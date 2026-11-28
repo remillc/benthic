@@ -8115,7 +8115,7 @@ Christian asked for this on 28 November 2026. Work in benthic-server (`api/src/c
 
 Under the search box of the cases column, two chips (same look as on « Signalements »): « À décider · N » (chosen by default) and « Remis à plus tard · N ». A case put off with « Décider plus tard » leaves « À décider » and shows only under « Remis à plus tard », where the same three actions are offered; so the « · à revoir » mention in the list goes. The chosen chip is in the address (`?state=later`), and the search filters within it. The scrolling list keeps the height of the window, minus the search and the chips.
 
-## [ ] 2026-11-28-425 Statistics on tablet: charts and « Où je plonge le plus » open in the right pane
+## [x] 2026-11-28-425 Statistics on tablet: charts and « Où je plonge le plus » open in the right pane
 
 Christian asked for this on 28 November 2026. Work in `main`.
 - Tablet, landscape (list on the left, pane on the right): the chart cards under « Graphiques » are clickable; a tap opens the chart, larger, in the right pane, and the card is outlined in blue (selected) in the left column.
