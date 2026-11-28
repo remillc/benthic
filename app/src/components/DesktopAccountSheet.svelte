@@ -335,7 +335,11 @@
       z-index: 13000;
       left: calc(var(--bc-nav-width) + var(--bc-safe-left) + 8px);
       bottom: 16px;
-      width: 380px;
+      /* As wide as its longest text, so that every line holds on one line (to-do #212): at least 380 px, at most the
+         room beside the rail. */
+      width: max-content;
+      min-width: 380px;
+      max-width: calc(100vw - var(--bc-nav-width) - var(--bc-safe-left) - 24px);
       max-height: calc(100vh - 32px);
       overflow-y: auto;
       box-sizing: border-box;

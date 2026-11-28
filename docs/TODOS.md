@@ -59,4 +59,3 @@ Next number: 213
 - #207 [design] rendre la console d'admin compatible avec tablettes et téléphones
 - #210 [code] Sur /dives/:id, améliorer ou changer l’effet sous le clic.
 - #211 [code] Corrige le texte de l’en-tête bleu : (1) retire espace tiret après « sites » ; (2) Dernière (« D » majuscule).
-- #212 [code] Sur tablette et desktop, menu Compte : l’élargir suffisamment pour que tout texte tienne sur une ligne.
