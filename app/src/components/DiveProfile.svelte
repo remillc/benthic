@@ -528,7 +528,7 @@
       {#if temperatureAvailable}
         <button
           type="button"
-          class="bc-dive-profile--filter"
+          class="bc-dive-profile--filter no-ripple"
           aria-pressed={temperatureLayer}
           onclick={() => remember('temperature', !temperatureLayer)}
         >
@@ -538,7 +538,7 @@
         </button>
       {/if}
       {#if gasAvailable}
-        <button type="button" class="bc-dive-profile--filter" aria-pressed={gasLayer} onclick={() => remember('gas', !gasLayer)}>
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={gasLayer} onclick={() => remember('gas', !gasLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!gasLayer} class:bc-dive-profile--chip-ink={gasLayer}>
             {#if gasLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.gas')}</span>
           </span>
@@ -547,7 +547,7 @@
       {#if ppo2Available}
         <button
           type="button"
-          class="bc-dive-profile--filter"
+          class="bc-dive-profile--filter no-ripple"
           aria-pressed={ppo2Layer}
           onclick={() => remember('ppo2', !ppo2Layer)}
         >
@@ -557,14 +557,14 @@
         </button>
       {/if}
       {#if ceilingAvailable}
-        <button type="button" class="bc-dive-profile--filter" aria-pressed={ceilingLayer} onclick={() => remember('ceiling', !ceilingLayer)}>
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={ceilingLayer} onclick={() => remember('ceiling', !ceilingLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!ceilingLayer} class:bc-dive-profile--chip-ceiling={ceilingLayer}>
             {#if ceilingLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.ceiling')}</span>
           </span>
         </button>
       {/if}
       {#if tissuesAvailable}
-        <button type="button" class="bc-dive-profile--filter" aria-pressed={tissuesLayer} onclick={() => remember('tissues', !tissuesLayer)}>
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={tissuesLayer} onclick={() => remember('tissues', !tissuesLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!tissuesLayer} class:bc-dive-profile--chip-ink={tissuesLayer}>
             {#if tissuesLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.tissues')}</span>
           </span>
@@ -907,6 +907,9 @@
       background: none;
       cursor: pointer;
       font: inherit;
+      /* The 48 dp target is not what the finger sees: no grey square under it, neither the system's highlight nor
+         Framework7's ripple (the no-ripple class; to-do #210); the press shows on the chip itself (below). */
+      -webkit-tap-highlight-color: transparent;
     }
   }
 
@@ -914,14 +917,17 @@
   .bc-dive-profile--layers {
     --f7-chip-outline-border-color: var(--bc-chip-outline);
 
-    /* Mouse: the Material 3 hover layer, 8 % of the content colour over the background. */
+    /* Material 3's state layers on the chip, in its own rounded shape: 8 % of the content colour under a mouse, 10 %
+       while pressed (to-do #210). Drawn as a background image, so a selected chip keeps its coloured border (an inset
+       shadow). */
     @media (hover: hover) and (pointer: fine) {
-      .bc-dive-profile--chip {
-        transition: box-shadow 120ms linear;
-      }
       .bc-dive-profile--filter:hover .bc-dive-profile--chip {
-        box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 8%, transparent);
+        background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent));
       }
+    }
+    /* :active, and Framework7's active-state class (set while a touch rests on it). */
+    .bc-dive-profile--filter:is(:active, .active-state) .bc-dive-profile--chip {
+      background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 10%, transparent));
     }
     @media (prefers-reduced-motion: reduce) {
       .bc-dive-profile--chip {
