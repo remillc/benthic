@@ -528,7 +528,7 @@
       {#if temperatureAvailable}
         <button
           type="button"
-          class="bc-dive-profile--filter"
+          class="bc-dive-profile--filter no-ripple"
           aria-pressed={temperatureLayer}
           onclick={() => remember('temperature', !temperatureLayer)}
         >
@@ -538,7 +538,7 @@
         </button>
       {/if}
       {#if gasAvailable}
-        <button type="button" class="bc-dive-profile--filter" aria-pressed={gasLayer} onclick={() => remember('gas', !gasLayer)}>
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={gasLayer} onclick={() => remember('gas', !gasLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!gasLayer} class:bc-dive-profile--chip-ink={gasLayer}>
             {#if gasLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.gas')}</span>
           </span>
@@ -547,7 +547,7 @@
       {#if ppo2Available}
         <button
           type="button"
-          class="bc-dive-profile--filter"
+          class="bc-dive-profile--filter no-ripple"
           aria-pressed={ppo2Layer}
           onclick={() => remember('ppo2', !ppo2Layer)}
         >
@@ -557,14 +557,14 @@
         </button>
       {/if}
       {#if ceilingAvailable}
-        <button type="button" class="bc-dive-profile--filter" aria-pressed={ceilingLayer} onclick={() => remember('ceiling', !ceilingLayer)}>
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={ceilingLayer} onclick={() => remember('ceiling', !ceilingLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!ceilingLayer} class:bc-dive-profile--chip-ceiling={ceilingLayer}>
             {#if ceilingLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.ceiling')}</span>
           </span>
         </button>
       {/if}
       {#if tissuesAvailable}
-        <button type="button" class="bc-dive-profile--filter" aria-pressed={tissuesLayer} onclick={() => remember('tissues', !tissuesLayer)}>
+        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={tissuesLayer} onclick={() => remember('tissues', !tissuesLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!tissuesLayer} class:bc-dive-profile--chip-ink={tissuesLayer}>
             {#if tissuesLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.tissues')}</span>
           </span>
@@ -907,8 +907,8 @@
       background: none;
       cursor: pointer;
       font: inherit;
-      /* The 48 dp target is not what the finger sees: no grey square from the system under it (to-do #210); the press
-         shows on the chip itself (below). */
+      /* The 48 dp target is not what the finger sees: no grey square under it, neither the system's highlight nor
+         Framework7's ripple (the no-ripple class; to-do #210); the press shows on the chip itself (below). */
       -webkit-tap-highlight-color: transparent;
     }
   }
