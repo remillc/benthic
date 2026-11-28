@@ -231,7 +231,8 @@
             <div class="item-inner">
               <div class="item-title">
                 {t('account.lastSync')}
-                <div class="item-footer">{t(logbook.pending > 0 ? 'sync.autoWaiting' : 'sync.autoLine')}</div>
+                <!-- Only while changes wait (task 2026-11-28-427: no « Automatique… » line under the last sync). -->
+                {#if logbook.pending > 0}<div class="item-footer">{t('sync.autoWaiting')}</div>{/if}
               </div>
               <div class="item-after bc-value">{lastSync}</div>
             </div>

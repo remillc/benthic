@@ -448,8 +448,6 @@
     },
     "cloud": "Synced with Subsurface cloud",
     "syncedAgo": "Synced {ago}",
-    "syncedAutomatically": "Synced {ago}, automatically",
-    "autoLine": "Automatic, as soon as a change is made",
     "autoWaiting": "Sent automatically when the network is back",
     "offline": "Offline: no changes waiting",
     "local": "Logbook stored on this device only",

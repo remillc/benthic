@@ -53,7 +53,8 @@ export async function syncStateFlows(h) {
     await sleep(900);
     const synced = await read(tab);
     expect(`${name}: synced, no sync button`, { open: true, noSyncButton: true }, synced);
-    expect(`${name}: synced, ${tablet ? 'the state on one line, automatically' : 'the second line says it is automatic'}`, tablet ? { inline: true } : { auto: true }, synced);
+    // Task 2026-11-28-427: no « Automatique, dès qu’une modification est faite » line, no « , automatiquement ».
+    expect(`${name}: synced, no line or suffix saying it is automatic`, { auto: false, inline: false }, synced);
     if (process.env.BC_SHOTS) await shot(tab, `sync-state-${name.replace(/\W+/g, '-')}-synced`);
     await setState(tab, { sync: 'offline', pending: 3, lastSync: new Date(Date.now() - 120000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19) });
     await sleep(fixed ? 150 : 500);
