@@ -907,6 +907,9 @@
       background: none;
       cursor: pointer;
       font: inherit;
+      /* The 48 dp target is not what the finger sees: no grey square from the system under it (to-do #210); the press
+         shows on the chip itself (below). */
+      -webkit-tap-highlight-color: transparent;
     }
   }
 
@@ -914,14 +917,17 @@
   .bc-dive-profile--layers {
     --f7-chip-outline-border-color: var(--bc-chip-outline);
 
-    /* Mouse: the Material 3 hover layer, 8 % of the content colour over the background. */
+    /* Material 3's state layers on the chip, in its own rounded shape: 8 % of the content colour under a mouse, 10 %
+       while pressed (to-do #210). Drawn as a background image, so a selected chip keeps its coloured border (an inset
+       shadow). */
     @media (hover: hover) and (pointer: fine) {
-      .bc-dive-profile--chip {
-        transition: box-shadow 120ms linear;
-      }
       .bc-dive-profile--filter:hover .bc-dive-profile--chip {
-        box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 8%, transparent);
+        background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent));
       }
+    }
+    /* :active, and Framework7's active-state class (set while a touch rests on it). */
+    .bc-dive-profile--filter:is(:active, .active-state) .bc-dive-profile--chip {
+      background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 10%, transparent));
     }
     @media (prefers-reduced-motion: reduce) {
       .bc-dive-profile--chip {
