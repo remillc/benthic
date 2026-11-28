@@ -37,7 +37,7 @@ export function savedOfRoute(current) {
   return '';
 }
 
-const STATISTICS_DETAIL = ['/statistics/result', '/statistics/dives/'];
+const STATISTICS_DETAIL = ['/statistics/result', '/statistics/dives/', '/statistics/chart', '/statistics/heatmap'];
 
 /** Statistiques, narrow to wide: the saved statistic of the detail pane is the selection; the pane goes. @param {any} router */
 export function statisticsToWide(router) {
