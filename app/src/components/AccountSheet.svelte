@@ -363,7 +363,11 @@
     :global(.sheet-modal.bc-account-sheet.bc-account-sheet--floating) {
       left: calc(var(--bc-nav-width) + var(--bc-safe-left) + 8px);
       bottom: calc(16px + var(--bc-safe-bottom));
-      width: 360px;
+      /* As wide as its longest text, so that every line holds on one line (to-do #212): at least 360 dp, at most the
+         room beside the rail. */
+      width: max-content;
+      min-width: 360px;
+      max-width: calc(100vw - var(--bc-nav-width) - var(--bc-safe-left) - var(--bc-safe-right) - 24px);
       border-radius: 36px;
       box-shadow: 0 2px 6px rgb(0 0 0 / 0.15), 0 8px 24px rgb(0 0 0 / 0.12);
 
