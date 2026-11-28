@@ -9,7 +9,7 @@
  * @param {object} h the harness of navigation.mjs
  */
 export async function statsPaneFlows(h) {
-  const { openTab, sleep, settled, tapText, readStack, expect, shot } = h;
+  const { openTab, sleep, settled, tapText, hardwareBack, readStack, expect, shot } = h;
   const route = async (t) => (await t.run(readStack)).current.replace(/\?.*$/, '');
   /** Waits for the route to be `wanted` (a page loaded on demand can take a moment), at most 8 s. */
   const reach = async (t, wanted) => {
@@ -69,6 +69,27 @@ export async function statsPaneFlows(h) {
   expect('stats pane: the live heat map, its full-screen button, the legend on the map, three figures; only its card outlined',
     { route: '/statistics/heatmap', button: true, legendOnMap: true, figures: 3, outlined: true, chartOutlined: false }, { route: heatRoute, ...heat });
   if (process.env.BC_SHOTS) { await sleep(3000); await shot(tab, 'stats-pane-heatmap'); } // the map's tiles first
+
+  // A dive opened from the dives of a row (Christian, 29 November 2026): it opens over that list in the pane, so its
+  // top bar has a Back button that returns to the list (it replaced the list, without Back, before).
+  // The section is under the charts and the heat map: brought on screen first (a tap only reaches what shows).
+  await tab.run(() => ([...document.querySelectorAll('.page-master .bc-statistics--toggle')].find((b) => /Par combinaison/.test(b.textContent))?.scrollIntoView({ block: 'center' }), 1));
+  await sleep(300);
+  await tapText(tab, '^\\s*Par combinaison', '.page-master');
+  await until(tab, () => !!document.querySelector('.page-master a.bc-statistics--row'));
+  await tab.run(() => (document.querySelector('.page-master a.bc-statistics--row').click(), 1));
+  await reach(tab, '/statistics/dives/');
+  await until(tab, () => !!document.querySelector('.page-current.bc-statistics-dives a.bc-dive-row--link'));
+  await tab.run(() => (document.querySelector('.page-current.bc-statistics-dives a.bc-dive-row--link').click(), 1));
+  let diveRoute = '';
+  for (let i = 0; i < 80 && !/^\/dives\//.test(diveRoute); i++) { diveRoute = await route(tab); await sleep(100); }
+  await settled(tab, 'stats pane: a dive of a row beside the list', { split: true });
+  const back = await tab.run(() => ({
+    back: [...document.querySelectorAll('.page-current .navbar .left a.back, .page-current .navbar .left .link.back')].some((e) => e.getClientRects().length > 0),
+  }));
+  expect('stats pane: a dive opened from a row\'s dives has a Back button', { dive: true, back: true }, { dive: /^\/dives\//.test(diveRoute), ...back });
+  await hardwareBack(tab);
+  expect('stats pane: Back returns to the row\'s dives', { route: '/statistics/dives/' }, { route: await reach(tab, '/statistics/dives/') });
   tab.ws.close();
 
   console.log('Phone, 390x844: Statistics unchanged');
