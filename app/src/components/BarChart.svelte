@@ -6,6 +6,9 @@
   // depth (same scale as the dive profile), a count or a time is blue. Labels
   // under the bars only when there are few of them.
   import { waterBottomColor } from '../lib/water-column.js';
+  import { locale } from '../lib/i18n.js';
+
+  const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
 
   /**
    * @type {{
@@ -18,6 +21,7 @@
    *   axis?: boolean,
    *   labelSize?: number,
    *   tinted?: boolean,
+   *   values?: boolean,
    * }}
    * `tinted`: the bars of a chart that is not about depth (ready-made charts
    * of the Statistics screen) go from --bc-chart-low for the smallest value
@@ -27,8 +31,10 @@
    * 1000 or 304.8 for millimetres in metres or feet); `unit` is written after
    * the top value of the axis. `axis: false`: no axis lines nor values, the
    * bars over the whole width. `labelSize`: px of the labels under the bars.
+   * `values`: the value of each bar written above it, when the labels show (few bars; the larger chart of
+   * the tablet's right pane, task 2026-11-28-425).
    */
-  let { bars, label, depth = false, height = 110, scale = 1, unit = '', axis: withAxis = true, labelSize = 10, tinted = false } = $props();
+  let { bars, label, depth = false, height = 110, scale = 1, unit = '', axis: withAxis = true, labelSize = 10, tinted = false, values = false } = $props();
 
   /** @param {number} value @param {number} min @param {number} max */
   const tint = (value, min, max) => {
@@ -43,6 +49,9 @@
   const showLabels = $derived(bars.length <= MAX_LABELS && bars.some((b) => b.label));
   /** The bottom of the bars: above the labels, or above room for the axis' "0". */
   const plot = $derived(height - (showLabels ? LABEL_HEIGHT : 7));
+  /** Room above the tallest bar: its value when `values` shows, else 6 px. */
+  const showValues = $derived(values && showLabels);
+  const headroom = $derived(showValues ? LABEL_HEIGHT + 4 : 6);
 
   /**
    * The y axis: 0 and round steps (1, 2 or 5 × 10ⁿ in the axis unit), about
@@ -80,7 +89,7 @@
     return bars.map((b, i) => {
       // Without an axis, the tallest bar reaches the top.
       const max = withAxis ? axis.max : highest;
-      const h = b.value > 0 ? Math.max(2, (b.value / max) * (plot - 6)) : 0;
+      const h = b.value > 0 ? Math.max(2, (b.value / max) * (plot - headroom)) : 0;
       return {
         x: AXIS_WIDTH + i * (barWidth + gap),
         y: plot - h,
@@ -88,6 +97,7 @@
         h,
         fill: depth ? waterBottomColor(b.value) : tinted ? tint(b.value, lowest, highest) : 'var(--bc-text)',
         label: b.label ?? '',
+        value: b.value,
       };
     });
   });
@@ -100,7 +110,7 @@
       <!-- The y axis: a thin line and the value at each round step. -->
       {#if withAxis}
         {#each axis.ticks as tick (tick)}
-          {@const y = plot - (tick * scale / axis.max) * (plot - 6)}
+          {@const y = plot - (tick * scale / axis.max) * (plot - headroom)}
           <line x1={AXIS_WIDTH} x2={width} y1={y} y2={y} class="bc-bar-chart--grid" />
           <text x={AXIS_WIDTH - 4} {y} class="bc-bar-chart--tick">{tickText(tick)}</text>
         {/each}
@@ -109,6 +119,9 @@
         <rect x={r.x} y={r.y} width={r.w} height={r.h} {rx} style:fill={r.fill} />
         {#if showLabels}
           <text x={r.x + r.w / 2} y={height - 3} class="bc-bar-chart--label" style:font-size="{labelSize}px">{r.label}</text>
+        {/if}
+        {#if showValues && r.h}
+          <text x={r.x + r.w / 2} y={r.y - 6} class="bc-bar-chart--value" style:font-size="{labelSize}px">{numbers.format(r.value / scale)}</text>
         {/if}
       {/each}
     </svg>
@@ -135,6 +148,12 @@
       fill: var(--bc-text-2);
       text-anchor: end;
       dominant-baseline: middle;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bc-bar-chart--value {
+      fill: var(--bc-text);
+      text-anchor: middle;
       font-variant-numeric: tabular-nums;
     }
 

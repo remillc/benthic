@@ -9,6 +9,8 @@
   // statistic"; By year, By mode, By suit, By buddy, accordions closed at first.
   // The charts are plain content; every row opens the list of its dives
   // (StatisticsDives.svelte). No totals by dive computer. Every figure comes from the core (lib/statistics.svelte.js).
+  // Tablet (task 2026-11-28-425): a chart card and « Où je plonge le plus » (a still picture there) open, larger, in
+  // the right pane (StatisticsChart.svelte, StatisticsHeatMap.svelte), the card outlined in blue while shown there.
   import { Page, Navbar, NavRight, Link, theme } from 'framework7-svelte';
   import Icon from '../components/Icon.svelte';
   import MenuButton from '../components/MenuButton.svelte';
@@ -29,7 +31,8 @@
     notSetLabel,
     summaryLine,
   } from '../lib/statistics.svelte.js';
-  import { formatTotalTime, formatLongDuration } from '../lib/format.js';
+  import { formatTotalTime } from '../lib/format.js';
+  import { chartHref, HEATMAP_HREF, yearBars as yearBarsOf, durationBars as durationBarsOf, durationRange as durationRangeOf } from '../lib/statistics-charts.js';
   import { t } from '../lib/i18n.js';
   import { layout } from '../lib/layout.svelte.js';
   import { chooseStatistic, statSelection } from '../lib/statistics-selection.svelte.js';
@@ -74,16 +77,8 @@
   });
   const yearly = $derived([...(result?.yearly ?? [])].sort((a, b) => b.year - a.year));
 
-  const durationBars = $derived(dives.map((d) => ({ value: d.durationSeconds })));
-  const durations = $derived(dives.map((d) => d.durationSeconds).filter((s) => s > 0));
-  const durationRange = $derived(
-    durations.length
-      ? t('stats.perDiveRange', {
-          min: formatLongDuration(Math.min(...durations)),
-          max: formatLongDuration(Math.max(...durations)),
-        })
-      : '',
-  );
+  const durationBars = $derived(durationBarsOf(dives));
+  const durationRange = $derived(durationRangeOf(dives));
   /**
    * The address of a saved statistic's row, for the statistic the desktop layout had chosen
    * (adaptive page: the same selection in both layouts); '' for any other.
@@ -117,9 +112,7 @@
     if (link) selected = link.getAttribute('href') ?? '';
   }
 
-  const yearBars = $derived(
-    [...(result?.yearly ?? [])].sort((a, b) => a.year - b.year).map((y) => ({ value: y.dives, label: String(y.year) })),
-  );
+  const yearBars = $derived(yearBarsOf(result));
 
   /** @typedef {{key: string, title: string, numeric?: boolean, support: string, after?: string, criteria: import('../lib/statistics.svelte.js').Criterion[]}} StatRow */
 
@@ -175,21 +168,38 @@
     <KeyFigures figures={result?.total ?? null} prefs={logbook.prefs} />
 
     <div class="block-title">{t('stats.charts')}</div>
+    <!-- Tablet: each card is a link to the chart, larger, in the right pane (task 2026-11-28-425); phone: plain content. -->
+    {#snippet chartCard(/** @type {string} */ kind, /** @type {import('svelte').Snippet} */ content)}
+      {#if layout.split}
+        {@const href = chartHref(kind)}
+        <a {href} data-reload-detail="true" class="bc-statistics--chart-card bc-statistics--chart-link" class:bc-statistics--chart-selected={selected === href} aria-current={selected === href ? 'true' : undefined} onclick={select}>
+          {@render content()}
+        </a>
+      {:else}
+        <section class="bc-statistics--chart-card">{@render content()}</section>
+      {/if}
+    {/snippet}
+    {#snippet years()}
+      <h3>{t('stats.chartYears')}</h3>
+      <p>{result ? t('stats.chartYearsText', { dives: t('trip.dives', { n: result.total.dives }), n: yearBars.length }) : ''}</p>
+      <BarChart bars={yearBars} tinted label={t('stats.chartYears')} />
+    {/snippet}
+    {#snippet durationsChart()}
+      <h3>{t('stats.chartDurations')}</h3>
+      <p>{durationRange}</p>
+      <BarChart bars={durationBars} tinted scale={60} unit={t('units.minutes')} label={t('stats.chartDurationsLabel', { n: dives.length })} />
+    {/snippet}
     <div class="bc-statistics--charts">
-      <section class="bc-statistics--chart-card">
-        <h3>{t('stats.chartYears')}</h3>
-        <p>{result ? t('stats.chartYearsText', { dives: t('trip.dives', { n: result.total.dives }), n: yearBars.length }) : ''}</p>
-        <BarChart bars={yearBars} tinted label={t('stats.chartYears')} />
-      </section>
-      <section class="bc-statistics--chart-card">
-        <h3>{t('stats.chartDurations')}</h3>
-        <p>{durationRange}</p>
-        <BarChart bars={durationBars} tinted scale={60} unit={t('units.minutes')} label={t('stats.chartDurationsLabel', { n: dives.length })} />
-      </section>
+      {@render chartCard('years', years)}
+      {@render chartCard('durations', durationsChart)}
     </div>
 
-    <!-- « Où je plonge le plus » (task 2026-11-14-152): after the charts, on the same filter. -->
-    <div class="bc-statistics--heatmap"><HeatMapCard {dives} {sites} /></div>
+    <!-- « Où je plonge le plus » (task 2026-11-14-152): after the charts, on the same filter. Tablet: a still picture
+         that opens the live map in the right pane (task 2026-11-28-425). -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div class="bc-statistics--heatmap" onclick={select}>
+      <HeatMapCard {dives} {sites} href={layout.split ? HEATMAP_HREF : ''} selected={layout.split && selected === HEATMAP_HREF} />
+    </div>
 
     <div class="block-title">{t('stats.mine')}</div>
     {#if myStatistics.list.length || theme.ios}
@@ -487,6 +497,18 @@
           line-height: 18px;
         }
       }
+    }
+
+    /* Tablet: a chart card is a link to the right pane, outlined in blue while its chart is shown there. */
+    .bc-statistics--chart-link {
+      color: inherit;
+      text-decoration: none;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .bc-statistics--chart-selected {
+      border-color: var(--bc-selected);
     }
 
     /* Android: "New statistic" is a tonal button under the list (MD3). */

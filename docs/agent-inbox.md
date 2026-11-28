@@ -8114,3 +8114,21 @@ Christian asked for this on 28 November 2026. Work in benthic-server (`api/src/c
 Christian asked for this on 28 November 2026. Work in benthic-server (`api/src/console.js`). Mock-up: `docs/mockups/admin/admin-fusions.dc.html`. Follows task 426.
 
 Under the search box of the cases column, two chips (same look as on « Signalements »): « À décider · N » (chosen by default) and « Remis à plus tard · N ». A case put off with « Décider plus tard » leaves « À décider » and shows only under « Remis à plus tard », where the same three actions are offered; so the « · à revoir » mention in the list goes. The chosen chip is in the address (`?state=later`), and the search filters within it. The scrolling list keeps the height of the window, minus the search and the chips.
+
+## [x] 2026-11-28-425 Statistics on tablet: charts and « Où je plonge le plus » open in the right pane
+
+Christian asked for this on 28 November 2026. Work in `main`.
+- Tablet, landscape (list on the left, pane on the right): the chart cards under « Graphiques » are clickable; a tap opens the chart, larger, in the right pane, and the card is outlined in blue (selected) in the left column.
+- The left column gets the card « Où je plonge le plus » (task 152) between « Graphiques » and « Mes statistiques ». In this column the card has **no full-screen button and is not interactive**: a static picture of the heat map (no pan, no zoom), title, « {site} en tête, {n} plongées », legend « Moins → Plus ». A tap opens it in the right pane (card outlined in blue).
+- In the right pane the heat map is the live map (tasks 154, 155, 162) with the full-screen button (« Afficher la carte de chaleur en plein écran ») at the top right and the legend in a white card at the bottom left; below it, « Le plus fréquenté », « Pays », « Sites ».
+- Phone is unchanged (card with its own full-screen button, task 147).
+
+Mock-ups: `android-tablette-stats-paysage` (30), `android-tablette-stats-graphique-paysage` (30a, new), `android-tablette-stats-chaleur-paysage` (30b, new).
+
+## [ ] 2026-11-28-426 À propos: tag date in parentheses after the version
+
+Christian asked for this on 28 November 2026. Work in `main`.
+- Every « À propos » (phone Android and iOS, tablet, desktop): the version line reads « Version x.y.z (AAAA-MM-JJ) », the date being the date of the release tag, e.g. « Version 0.3.0 (2026-11-24) ». On desktop it stays followed by « · Par Christian Rémillard ».
+- `about.versionDated` in `fr.json` becomes « Version {version} ({date}) » (English « Version {version} ({date}) » too), and use it on every device instead of `about.version` where the date is known. Date in ISO format (AAAA-MM-JJ).
+
+Mock-ups: `apropos-android`, `ios-apropos`, `android-tablette-apropos-paysage`, `bureau-apropos`.
