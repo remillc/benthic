@@ -2931,7 +2931,7 @@
   "about": {
     "title": "À propos",
     "version": "Version {version}",
-    "versionDated": "Version {version} · {date}",
+    "versionDated": "Version {version} ({date})",
     "author": "Par {name}",
     "diveSites": "Données des sites de plongée",
     "diveSitesText": "© contributeurs OpenDiving Commons et OpenStreetMap ; Wikidata ; NOAA Florida Keys et Thunder Bay ; Florida Fish and Wildlife Conservation Commission (FWC-FWRI). Base sous licence ODbL 1.0.",
