@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 212
+Next number: 213
 
 ## List
 
@@ -61,3 +61,4 @@ Next number: 212
 - #209 [code] ajouter un favicon (console d'admin)
 - #210 [code] Sur /dives/:id, améliorer ou changer l’effet sous le clic.
 - #211 [code] Corrige le texte de l’en-tête bleu : (1) retire espace tiret après « sites » ; (2) Dernière (« D » majuscule).
+- #212 [code] Sur tablette et desktop, menu Compte : l’élargir suffisamment pour que tout texte tienne sur une ligne.
