@@ -2618,6 +2618,10 @@
     "heatLess": "Less",
     "heatMore": "More",
     "heatFullscreen": "Show the heat map full screen",
+    "heatBusiest": "Most visited",
+    "heatBusiestValue": "{site}, {dives}",
+    "heatCountries": "Countries",
+    "heatSites": "Sites",
     "chartYearsText": {
       "one": "{dives} over {n} year",
       "other": "{dives} over {n} years"
@@ -2958,7 +2962,7 @@
       "Planner: rebuilt, with planned dives saved in the logbook, several levels and gases, the volume per gas with the reserve, and sharing (water slate to print, PDF, image, .ssrf file, QR codes).",
       "Dive: cylinders drawn with their gas, the rebreather seen from the back with the oxygen first, a cylinder opens its edit dialog on phones (a rebreather’s two together), weights as rows with a suggestion on Android, trip and invalid dive in Information, several dive computers (choose the main one, rename), visibility, current, waves, surge and chill ratings on request (Settings › Logbook), signatures as cards, any cylinder type with its own size, cylinders in the order you want, pressures editable on every dive, reading a digital gauge with the camera (Android), a map of the site behind the header.",
       "Sites: a shared map of dive sites next to your own, and “Clean up the sites” to merge duplicates and give a site to the dives that have none; on tablets and computers, “New site” is a floating button on the map; a shared site you tap shows its coordinates to copy, “Directions”, “Add to my sites” and “Report an error”; a dive’s site is chosen from the logbook or the shared map, or created from the dive, and coordinates are typed in decimal degrees, minutes or seconds.",
-      "Statistics: each row opens its dives, and the “Where I dive most” heat map shows where your dives concentrate.",
+      "Statistics: each row opens its dives, and the “Where I dive most” heat map shows where your dives concentrate; on a tablet, a chart or the heat map opens larger beside the list.",
       "Import and export: the .benthic file holds the whole logbook and your data; import of several files, Garmin watches (.fit) and the Suunto app; sending to divelogs.de.",
       "First launch: sign in, start a logbook on the device, import a logbook or try the sample logbook; a copy of the alpha’s logbook is offered.",
       "New name and new look: the app is now called Benthic, with a three-wave logo and an ocean-blue theme; stronger text and contrast when the system asks for it.",

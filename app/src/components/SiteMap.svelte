@@ -58,7 +58,10 @@
    *   baseSelected?: string|null,
    *   onbaseselect?: (id: string) => void,
    *   cross?: boolean,
+   *   still?: boolean,
    * }}
+   * still: a picture of the map, not a map to handle: no pan, no zoom, no full-screen button (the heat map's card in
+   *   the tablet's Statistics list, which opens the live map in the right pane; task 2026-11-28-425).
    * base: the whole shared map of dive sites (task 2026-11-19-315): its sites as teal dots, grouped on the device into
    *   numbered teal clusters at each whole zoom level while the map zooms (lib/shared-clusters.js); a tap on a cluster
    *   zooms to where it opens.
@@ -127,6 +130,7 @@
     baseSelected = null,
     onbaseselect,
     cross = false,
+    still = false,
   } = $props();
 
   /** Full screen: the map is moved to the end of <body>, over everything. */
@@ -587,6 +591,7 @@
       attributionControl: false,
       dragRotate: false,
       pitchWithRotate: false,
+      interactive: !still,
     });
     map = m;
     m.touchZoomRotate.disableRotation();
@@ -760,10 +765,12 @@
   {@render overlay?.(full)}
   <!-- Credits asked by OpenStreetMap's licence and the tile provider. -->
   {#if credits}<p class="bc-site-map--credits">{#if base}{t('sharedSites.mapCredits')}<br />{/if}{t('sites.mapCredits')}</p>{/if}
-  <button type="button" class="bc-map-fullscreen-button" bind:this={fullButton} onclick={() => setFull(!full)}>
-    <Icon name={full ? 'exitFullscreen' : 'fullscreen'} size={22} weight={2} />
-    <span class="bc-sr-only">{full ? t('sites.exitFullscreen') : fullscreenLabel || t('sites.fullscreen')}</span>
-  </button>
+  {#if !still}
+    <button type="button" class="bc-map-fullscreen-button" bind:this={fullButton} onclick={() => setFull(!full)}>
+      <Icon name={full ? 'exitFullscreen' : 'fullscreen'} size={22} weight={2} />
+      <span class="bc-sr-only">{full ? t('sites.exitFullscreen') : fullscreenLabel || t('sites.fullscreen')}</span>
+    </button>
+  {/if}
   {#if full && onlocate}
     <button type="button" class="bc-map-fullscreen-button bc-map-fullscreen--locate" onclick={onlocate}>
       <Icon name="locate" size={22} />
