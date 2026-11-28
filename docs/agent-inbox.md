@@ -8132,3 +8132,10 @@ Christian asked for this on 28 November 2026. Work in `main`.
 - `about.versionDated` in `fr.json` becomes « Version {version} ({date}) » (English « Version {version} ({date}) » too), and use it on every device instead of `about.version` where the date is known. Date in ISO format (AAAA-MM-JJ).
 
 Mock-ups: `apropos-android`, `ios-apropos`, `android-tablette-apropos-paysage`, `bureau-apropos`.
+
+## [ ] 2026-11-28-427 Sync status: no « Automatique… » line
+
+Christian asked for this on 28 November 2026. Work in `main`.
+- Wherever the sync status shows « Synchronisé il y a … » (account menu of the Carnet, account page, every device), remove the second line « Automatique, dès qu’une modification est faite » and the « , automatiquement » suffix: the status reads only « Synchronisé il y a 2 min ». The sync mode stays in the sync settings.
+
+Mock-ups: `android-tablette-accueil-portrait-menu`, `android-tablette-profil-compte-paysage`.
