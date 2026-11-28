@@ -44,11 +44,17 @@
   };
 
   /**
-   * "Version 0.1.0": the installed package's version (its build number stays
-   * internal); in a browser, the one of the web build (package.json).
+   * "Version 0.1.0 (2026-11-24)": the installed package's version (its build number stays
+   * internal); in a browser, the one of the web build (package.json). The date is the
+   * release's, from its heading in CHANGELOG.md (the day of its tag, ISO form; task
+   * 2026-11-28-426), shown when the installed version is the one this build was made for.
    */
   let appVersion = $state(__APP_VERSION__);
-  const version = $derived(t('about.version', { version: appVersion }));
+  const version = $derived(
+    __APP_RELEASE_DATE__ && appVersion === __APP_VERSION__
+      ? t('about.versionDated', { version: appVersion, date: __APP_RELEASE_DATE__ })
+      : t('about.version', { version: appVersion }),
+  );
   App.getInfo()
     .then((info) => (appVersion = info.version))
     .catch(() => {});
