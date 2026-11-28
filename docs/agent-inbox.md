@@ -8124,3 +8124,11 @@ Christian asked for this on 28 November 2026. Work in `main`.
 - Phone is unchanged (card with its own full-screen button, task 147).
 
 Mock-ups: `android-tablette-stats-paysage` (30), `android-tablette-stats-graphique-paysage` (30a, new), `android-tablette-stats-chaleur-paysage` (30b, new).
+
+## [ ] 2026-11-28-426 À propos: tag date in parentheses after the version
+
+Christian asked for this on 28 November 2026. Work in `main`.
+- Every « À propos » (phone Android and iOS, tablet, desktop): the version line reads « Version x.y.z (AAAA-MM-JJ) », the date being the date of the release tag, e.g. « Version 0.3.0 (2026-11-24) ». On desktop it stays followed by « · Par Christian Rémillard ».
+- `about.versionDated` in `fr.json` becomes « Version {version} ({date}) » (English « Version {version} ({date}) » too), and use it on every device instead of `about.version` where the date is known. Date in ISO format (AAAA-MM-JJ).
+
+Mock-ups: `apropos-android`, `ios-apropos`, `android-tablette-apropos-paysage`, `bureau-apropos`.
