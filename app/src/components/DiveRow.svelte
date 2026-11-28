@@ -32,15 +32,19 @@
    *   cardFirst?: boolean,
    *   cardLast?: boolean,
    *   gapBefore?: boolean,
+   *   reloadDetail?: boolean,
    * }}
    * `selecting`: the logbook's selection mode, a check box before the row;
    * the logbook handles the taps (data-dive gives the dive).
+   * `reloadDetail` (default true): beside the list (tablet), the dive replaces the pane's page and becomes its first
+   * screen, with no Back arrow. False for a list that is itself a pane (Statistics' dives): the dive opens above it,
+   * and its Back arrow returns to that list.
    * `appear`: the row of a trip just expanded slides into place (accordion).
    * `tripFirst`, `tripLast`: the ends of the white surface of an expanded trip.
    * `card`: the phone logbook's row (task 2026-11-18-278): date block, site, number and time, then the profile
    * and the values; `cardFirst`, `cardLast`: the ends of its white card, `gapBefore`: another card ends above it.
    */
-  let { dive, prefs, inTrip = false, index = undefined, top = undefined, selecting = false, checked = false, appear = false, tripFirst = false, tripLast = false, card = false, cardFirst = false, cardLast = false, gapBefore = false } = $props();
+  let { dive, prefs, inTrip = false, index = undefined, top = undefined, selecting = false, checked = false, appear = false, tripFirst = false, tripLast = false, card = false, cardFirst = false, cardLast = false, gapBefore = false, reloadDetail = true } = $props();
 
   // Dive number as in the detail ("N° 1234"); 0 means not numbered.
   const number = $derived(dive.number ? t('detail.number', { number: String(dive.number) }) : '');
@@ -75,7 +79,7 @@
   >
     <a
       href={diveUrl(dive)}
-      data-reload-detail="true"
+      data-reload-detail={reloadDetail ? 'true' : undefined}
       data-dive={dive.id}
       draggable="false"
       class="bc-dive-row--link bc-dive-row--surface"
@@ -116,7 +120,7 @@
   <!-- data-reload-detail: beside the list (tablet), the dive replaces the one shown. -->
   <a
     href={diveUrl(dive)}
-    data-reload-detail="true"
+    data-reload-detail={reloadDetail ? 'true' : undefined}
     data-dive={dive.id}
     draggable="false"
     class="item-link item-content bc-dive-row--link"

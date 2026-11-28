@@ -114,7 +114,7 @@
   <div class="list media-list {theme.ios ? 'chevron-center bc-statistics-dives--dividers' : ''} bc-dive-list bc-statistics-dives--list" bind:this={listEl}>
     <ul>
       {#each visible.items as dive, i (dive.id)}
-        <DiveRow {dive} prefs={logbook.prefs} index={visible.from + i} top={visible.topPosition} />
+        <DiveRow {dive} prefs={logbook.prefs} index={visible.from + i} top={visible.topPosition} reloadDetail={false} />
       {/each}
     </ul>
   </div>
