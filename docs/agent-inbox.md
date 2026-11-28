@@ -8133,7 +8133,7 @@ Christian asked for this on 28 November 2026. Work in `main`.
 
 Mock-ups: `apropos-android`, `ios-apropos`, `android-tablette-apropos-paysage`, `bureau-apropos`.
 
-## [ ] 2026-11-28-427 Sync status: no « Automatique… » line
+## [x] 2026-11-28-427 Sync status: no « Automatique… » line
 
 Christian asked for this on 28 November 2026. Work in `main`.
 - Wherever the sync status shows « Synchronisé il y a … » (account menu of the Carnet, account page, every device), remove the second line « Automatique, dès qu’une modification est faite » and the « , automatiquement » suffix: the status reads only « Synchronisé il y a 2 min ». The sync mode stays in the sync settings.

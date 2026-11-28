@@ -448,8 +448,6 @@
     },
     "cloud": "Synchronisé avec le cloud Subsurface",
     "syncedAgo": "Synchronisé {ago}",
-    "syncedAutomatically": "Synchronisé {ago}, automatiquement",
-    "autoLine": "Automatique, dès qu’une modification est faite",
     "autoWaiting": "Envoi automatique au retour du réseau",
     "offline": "Hors ligne : aucune modification en attente",
     "local": "Carnet enregistré sur cet appareil seulement",

@@ -59,15 +59,14 @@
   const base = $derived(states[sync]);
   const state = $derived.by(() => {
     if (waiting) return { icon: /** @type {const} */ ('offline'), text: t('nav.pendingChanges', { n: pending }), pending: true };
+    // « Synchronisé il y a 2 min » only (task 2026-11-28-427): the sync mode is in the sync settings, not repeated here.
     if (detail === 'inline' && sync === 'cloud' && logbook.lastSync) {
-      return { ...base, text: t('sync.syncedAutomatically', { ago: formatShortAgo(logbook.lastSync, now) }) };
+      return { ...base, text: t('sync.syncedAgo', { ago: formatShortAgo(logbook.lastSync, now) }) };
     }
     return base;
   });
-  /** The second line of the stacked variant. */
-  const second = $derived(
-    detail !== true || sync === 'syncing' ? '' : waiting ? t('sync.autoWaiting') : sync === 'cloud' ? t('sync.autoLine') : '',
-  );
+  /** The second line of the stacked variant: only while changes wait (« Envoi automatique au retour du réseau »; task 427). */
+  const second = $derived(detail !== true || sync === 'syncing' || !waiting ? '' : t('sync.autoWaiting'));
 </script>
 
 <div class="bc-sync-status" class:bc-sync-status--pending={state.pending} class:bc-sync-status--steady={steady} role={live ? 'status' : undefined}>
