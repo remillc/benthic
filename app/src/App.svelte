@@ -288,6 +288,9 @@
     { path: '/statistics/', component: Statistics },
     { path: '/statistics/result', component: StatisticsResult },
     { path: '/statistics/dives/', component: StatisticsDives },
+    // Tablet: a chart or « Où je plonge le plus », larger, beside the list (task 2026-11-28-425).
+    { path: '/statistics/chart', ...lazy(() => import('./pages/StatisticsChart.svelte')) },
+    { path: '/statistics/heatmap', ...lazy(() => import('./pages/StatisticsHeatMap.svelte')) },
     // Android: a full-screen dialog; iPhone: a sheet (the popup pushes the view back).
     {
       path: '/statistics/new',
@@ -340,6 +343,8 @@
       detailRoutes: [
         { path: '/statistics/result', component: StatisticsResult },
         { path: '/statistics/dives/', component: StatisticsDives },
+        { path: '/statistics/chart', ...lazy(() => import('./pages/StatisticsChart.svelte')) },
+        { path: '/statistics/heatmap', ...lazy(() => import('./pages/StatisticsHeatMap.svelte')) },
         PANE_EMPTY,
       ],
     },
@@ -619,20 +624,20 @@
       border-right: 0;
     }
     /* ... and no detail pane or empty-pane notice beside it (a detail opened in the tablet layout comes back when the window narrows). */
-    :global(.view-master-detail:has(> .page-master:is(.bc-desktop-statistics, .bc-desktop-settings)) > .page-master-detail:is(.bc-settings, .bc-statistics-result, .bc-statistics-dives, .bc-pane-empty, .bc-dive-detail, .bc-desktop-selection)),
+    :global(.view-master-detail:has(> .page-master:is(.bc-desktop-statistics, .bc-desktop-settings)) > .page-master-detail:is(.bc-settings, .bc-statistics-result, .bc-statistics-dives, .bc-statistics-chart, .bc-statistics-heatmap, .bc-pane-empty, .bc-dive-detail, .bc-desktop-selection)),
     :global(.view-master-detail:has(> .page-master:is(.bc-desktop-statistics, .bc-desktop-settings))::after) {
       display: none;
     }
     /* A screen opened over the section (the profile, an equipment piece, About's pages) is a detail page to Framework7 too:
        over the full-width desktop page it takes the whole view. Hidden, it measured 0 wide (bug of 19 November 2026). */
-    :global(.view-master-detail:has(> .page-master:is(.bc-desktop-statistics, .bc-desktop-settings)) > .page-master-detail:not(.bc-settings, .bc-statistics-result, .bc-statistics-dives, .bc-pane-empty, .bc-dive-detail, .bc-desktop-selection)) {
+    :global(.view-master-detail:has(> .page-master:is(.bc-desktop-statistics, .bc-desktop-settings)) > .page-master-detail:not(.bc-settings, .bc-statistics-result, .bc-statistics-dives, .bc-statistics-chart, .bc-statistics-heatmap, .bc-pane-empty, .bc-dive-detail, .bc-desktop-selection)) {
       inset: 0;
       width: 100%;
       z-index: 1000;
     }
     /* ... and it is not a pane's first screen: its Back button stays (nothing else leads back to the page under it). */
-    :global(.view-master-detail:has(> .page-master:is(.bc-desktop-statistics, .bc-desktop-settings)) > .page-master-detail-root:not(.bc-settings, .bc-statistics-result, .bc-statistics-dives, .bc-pane-empty, .bc-dive-detail, .bc-desktop-selection) .navbar .left),
-    :global(.view-master-detail:has(> .page-master:is(.bc-desktop-statistics, .bc-desktop-settings)) > .page-master-detail-root:not(.bc-settings, .bc-statistics-result, .bc-statistics-dives, .bc-pane-empty, .bc-dive-detail, .bc-desktop-selection) .navbar .left .back) {
+    :global(.view-master-detail:has(> .page-master:is(.bc-desktop-statistics, .bc-desktop-settings)) > .page-master-detail-root:not(.bc-settings, .bc-statistics-result, .bc-statistics-dives, .bc-statistics-chart, .bc-statistics-heatmap, .bc-pane-empty, .bc-dive-detail, .bc-desktop-selection) .navbar .left),
+    :global(.view-master-detail:has(> .page-master:is(.bc-desktop-statistics, .bc-desktop-settings)) > .page-master-detail-root:not(.bc-settings, .bc-statistics-result, .bc-statistics-dives, .bc-statistics-chart, .bc-statistics-heatmap, .bc-pane-empty, .bc-dive-detail, .bc-desktop-selection) .navbar .left .back) {
       display: flex;
     }
     :global(.view-master-detail .page-master-detail) {
