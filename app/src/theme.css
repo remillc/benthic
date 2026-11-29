@@ -1712,6 +1712,23 @@ html.ios {
   }
 }
 
+/*
+ * Bottom dialog on a tablet or a desktop (task 2026-11-29-431): a sheet that stays at the bottom, centred and as wide as its
+ * content (640 px), never the full width, with 28 px top corners and a drag handle (components/DialogHandle.svelte). The
+ * phone keeps the full-width sheet.
+ */
+@layer bc.components {
+  @media (min-width: 768px) {
+    .sheet-modal.bc-bottom-dialog {
+      left: 50%;
+      width: 640px;
+      max-width: calc(100% - 48px);
+      border-radius: 28px 28px 0 0;
+      translate: -50% 0;
+    }
+  }
+}
+
 @layer bc.components {
     /*
      * Android menu (spec, section 1, "Menus"): 16 dp corners (decided on
