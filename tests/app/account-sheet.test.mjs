@@ -301,7 +301,9 @@ test('every new text exists in French and in English', () => {
     }
   }
   assert.equal(langs.fr.account.manage.perYear, '{price} par an');
-  assert.equal(langs.fr.account.manage.renews, 'Renouvelé le {date} · acheté sur {store}');
+  // To-do #242: the store moved to a second line of its own.
+  assert.equal(langs.fr.account.manage.renews, 'Renouvelé le {date}');
+  assert.equal(langs.fr.account.manage.boughtOn, 'Acheté sur {store}');
   assert.equal(langs.fr.account.free.device, 'Carnet sur cet appareil');
 });
 
