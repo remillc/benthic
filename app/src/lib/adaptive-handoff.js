@@ -95,6 +95,8 @@ export function toolsToWide(router, root) {
 export function toolsToNarrow(router, root) {
   const path = pathOfTool(desktopTools.tool);
   if (!desktopTools.chosen || !path || route(router)?.path !== root) return;
+  // A tablet's Outils shows the chosen tool in its own pane (pages/Tools.svelte); only the planner is a page there.
+  if (layout.split && desktopTools.tool !== 'planner') return;
   router.navigate(path, { animate: false });
 }
 

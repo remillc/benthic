@@ -8140,7 +8140,7 @@ Christian asked for this on 28 November 2026. Work in `main`.
 
 Mock-ups: `android-tablette-accueil-portrait-menu`, `android-tablette-profil-compte-paysage`.
 
-## [ ] 2026-11-29-428 Tools: tablet layout of the gas tools, desaturation changes on every device
+## [x] 2026-11-29-428 Tools: tablet layout of the gas tools, desaturation changes on every device
 
 Christian asked for this on 29 November 2026 (to-dos #215, #216, #218, #219, #220, #221). Work in `main`.
 

@@ -2823,11 +2823,11 @@
     "notifyAt": "Notification {when}",
     "atRest": "Aucune plongée du carnet dans les 48 dernières heures : les tissus sont au repos.",
     "tissues": "Saturation des tissus",
-    "limit": "100 % · limite",
+    "limit": "limite",
     "fast": "rapides",
     "slow": "lents",
     "fastToSlow": "rapides → lents",
-    "restZero": "0 % · repos",
+    "restZero": "repos",
     "legendAlarm": "90 % et plus",
     "chartLabel": "Saturation des 16 compartiments, de {min} à {max} % de la limite.",
     "chartLabelHigh": {
@@ -2838,7 +2838,8 @@
     "overlap": "Deux plongées se chevauchent dans le carnet ({date}) : le calcul des tissus s’arrête avant elles. Corrigez leurs heures ou supprimez le doublon.",
     "modelGf": "Modèle Bühlmann, facteurs de gradient {low} / {high}.",
     "modelVpmb": "Modèle du planificateur : VPM-B +{n}.",
-    "usedDives": "Calculé à partir de",
+    "recentDives": "Dernières plongées",
+    "recentDivesLine": "Ces plongées entrent dans le calcul. Touchez-en une pour l’ouvrir.",
     "noDives": "Aucune plongée du carnet ne compte dans ce calcul.",
     "note": "Ce calcul ne connaît que les plongées du carnet. Une plongée manquante le fausse. Votre ordinateur de plongée fait foi.",
     "recommendation": "L’attente avant l’avion est une recommandation de Benthic, pas un calcul du modèle : 18 heures après plusieurs plongées dans une journée, 12 heures après une seule, ou la durée choisie dans les Réglages. Ce n’est jamais une garantie."
@@ -5079,7 +5080,7 @@
     "notifyOn": "Rappel activé",
     "legendMid": "50 à 89 %",
     "legendLow": "moins de 50 %",
-    "seeInLogbook": "Voir dans le carnet"
+    "recentDivesLine": "Ces plongées entrent dans le calcul. Cliquez-en une pour l’ouvrir."
   },
   "desktop": {
     "yearLine": "{year} · {dives}",
