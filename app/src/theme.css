@@ -2033,6 +2033,31 @@ html.md {
   }
 }
 
+/* Outils on a tablet with a tool open (pages/Tools.svelte, task 2026-11-29-428): the page is the list on the left, under its band
+   and bar, and the tool on the right. Out of the layers: it overrides Framework7's page and bar sizes. */
+.page.bc-tools--split {
+  --bc-tools-list: 360px;
+
+  & > .navbar {
+    right: auto;
+    width: var(--bc-tools-list);
+  }
+
+  & > .page-content.bc-tools--scroll {
+    width: var(--bc-tools-list);
+    border-right: 1px solid var(--bc-separator);
+  }
+
+  & > .bc-tools--pane {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: var(--bc-tools-list);
+    overflow-y: auto;
+  }
+}
+
 /* The top bar of a section continues into its band (SectionBand.svelte). Out of
    the layers: these override Framework7's variables and its navbar. */
 .navbar.bc-band-bar {
