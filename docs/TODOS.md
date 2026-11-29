@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 248
+Next number: 249
 
 ## List
 
@@ -93,3 +93,4 @@ Next number: 248
 - #245 [design] sur tablette et desktop, améliorer la maquette Équipement > Modifier la pièce: (1) ne pas ouvrir dans un dialogue, mais dans le même panneau avec une flèche de retour; ajouter un menu 3-dots à la droite d'enregistrer contenant Supprimer, dupliquer
 - #246 [design] Dans Entretien, les pièces d'équipement qui ont un entretien: ajouter une section Historique d'entretien. Dans Noter un entretien, champs Type, ajouter une option Ajustement
 - #247 [design] Entretien > Rappel d'entretien: sur tablette et desktop: redimensionner les boutons Retirer le rappel, Annuler et Enregistrer à leurs contenus et aligner à droite.
+- #248 [design] Noter un entretien sur tablette et desktop, ouvrir un dialogue en bas d'écran, le même type que pour Modifier un rappel. Pour ces 2 dialogues, ajouter une poignée pour fermer le dialogue.
