@@ -6,7 +6,7 @@
   // window size only swaps the layout, the page and its state stay.
   //
   // `bar`: where the page's own top bar goes. `main`: over the right pane (its title and buttons; the Back arrow goes,
-  // the navigation rail leads out); `none`: no bar (the panes draw their own titles); `dialog`: the dialog's header (the edit of a piece is `main` instead: it opens in the pane, task 2026-11-29-429); `steps`: a dialog that draws its own header and footer (a new piece's two steps), no page bar.
+  // the navigation rail leads out); `none`: no bar (the panes draw their own titles); `bottom`: a bottom dialog (task 2026-11-29-431): anchored at the bottom, centred, 640 px wide, drawing its own handle and header (the page's bar is hidden; `onclose` is the scrim's tap); `dialog`: the dialog's header (the edit of a piece is `main` instead: it opens in the pane, task 2026-11-29-429); `steps`: a dialog that draws its own header and footer (a new piece's two steps), no page bar.
   // `size`: the dialog's height, `s`, `m` or `l`.
   import ProfileNav from './ProfileNav.svelte';
   import ProfileGearList from './ProfileGearList.svelte';
@@ -16,10 +16,10 @@
   /**
    * @type {{
    *   section: 'gear'|'maintenance'|'certs'|'info', list?: 'gear'|'maintenance'|null, selected?: string|null,
-   *   bar?: 'main'|'none'|'dialog'|'steps', size?: 's'|'m'|'l', children?: import('svelte').Snippet
+   *   bar?: 'main'|'none'|'dialog'|'steps'|'bottom', size?: 's'|'m'|'l', onclose?: () => void, children?: import('svelte').Snippet
    * }}
    */
-  let { section, list = null, selected = null, bar = 'main', size = 'm', children } = $props();
+  let { section, list = null, selected = null, bar = 'main', size = 'm', onclose, children } = $props();
 </script>
 
 <div class="bc-pf bc-pf--bar-{bar} bc-pf--size-{size}" class:bc-pf--three={!!list}>
@@ -29,6 +29,10 @@
     <div class="bc-pf--main"></div>
     <div class="bc-pf--scrim"></div>
     <div class="bc-pf--box bc-pf--box-steps" role="dialog" aria-modal="true">{@render children?.()}</div>
+  {:else if bar === 'bottom'}
+    <div class="bc-pf--main"></div>
+    <div class="bc-pf--scrim" role="presentation" onclick={() => onclose?.()}></div>
+    <div class="bc-pf--box bc-pf--box-bottom" role="dialog" aria-modal="true">{@render children?.()}</div>
   {:else if bar === 'dialog'}
     <div class="bc-pf--main"></div>
     <div class="bc-pf--scrim"></div>
@@ -114,12 +118,34 @@
       flex-direction: column;
     }
 
+    /* A bottom dialog: at the bottom, centred, as wide as its content, 28 px top corners; the body scrolls. */
+    .bc-pf--bar-bottom .bc-pf--scrim {
+      position: fixed;
+      z-index: 650;
+    }
+    .bc-pf--box-bottom {
+      /* Centred in the window (the navigation rail does not move it). */
+      position: fixed;
+      inset: auto auto 0 calc(50% - var(--bc-pf-dw) / 2);
+      width: var(--bc-pf-dw);
+      z-index: 700;
+      height: fit-content;
+      max-height: 90%;
+      padding-top: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border-radius: 28px 28px 0 0;
+      background: var(--bc-drawer);
+    }
+
     /* The page's own bar (Framework7 puts it at the top of the page, over everything). */
     :global(.page-content:has(> .bc-pf)) {
       padding: 0 !important;
       overflow: hidden;
     }
     :global(.page:has(.bc-pf--bar-steps) > .navbar),
+    :global(.page:has(.bc-pf--bar-bottom) > .navbar),
     :global(.page:has(.bc-pf--bar-none) > .navbar) {
       display: none;
     }
