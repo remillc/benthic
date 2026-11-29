@@ -8194,7 +8194,7 @@ Christian asked for this on 29 November 2026 (to-dos #246, #247, #248, #250, #25
 
 Mock-ups: `android-tablette-profil-entretien-noter-paysage`, `android-tablette-profil-entretien-rappel-paysage`, `android-tablette-profil-entretien-paysage`, `android-tablette-profil-entretien-bouteille-paysage`, `bureau-profil-entretien-noter`, `bureau-profil-entretien-rappel`, `bureau-profil-entretien`, `bureau-profil-entretien-bouteille`, `ent-noter-android`, `ent-piece-android`, `ent-bouteille-android`.
 
-## [ ] 2026-11-29-432 Account: last sync check on a second line; subscription text
+## [x] 2026-11-29-432 Account: last sync check on a second line; subscription text
 
 Christian asked for this on 29 November 2026 (to-dos #237, #241; #236 already matches the tablet mock-up). Work in `main`.
 

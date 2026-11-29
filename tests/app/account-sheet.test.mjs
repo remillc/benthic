@@ -420,14 +420,16 @@ test('no sync button in any sheet or page, and no « automatic » line in the st
   const fr = JSON.parse(readFileSync(new URL('i18n/fr.json', root), 'utf8'));
   const en = JSON.parse(readFileSync(new URL('i18n/en.json', root), 'utf8'));
   assert.equal(fr.sync.autoWaiting, 'Envoi automatique au retour du réseau');
-  assert.equal(fr.account.sheet.syncFootnote, 'La synchronisation est automatique : chaque modification part dès que le réseau le permet.');
+  assert.equal(fr.sync.lastCheck, 'Dernière vérification à {time}');
+  assert.equal(en.sync.lastCheck, 'Last checked at {time}');
   assert.equal(fr.sync.syncedAgo, 'Synchronisé {ago}');
   for (const lang of [fr, en]) {
     assert.equal(lang.account.syncNow, undefined);
     assert.equal(lang.desktopSettings.account.syncNow, undefined);
     assert.equal(lang.sync.autoLine, undefined);
     assert.equal(lang.sync.syncedAutomatically, undefined);
-    assert.ok(lang.sync.autoWaiting && lang.account.sheet.syncFootnote);
+    assert.ok(lang.sync.autoWaiting && lang.sync.lastCheck);
+    assert.equal(lang.account.sheet.syncFootnote, undefined);
   }
   for (const file of ['components/SyncStatus.svelte', 'pages/Account.svelte']) assert.ok(!/autoLine|syncedAutomatically/.test(read(file)), file);
 });
@@ -436,7 +438,7 @@ test('the sheets show the state with its second line, the tablet on one line und
   assert.match(sheet, /<SyncStatus[^>]*detail=\{layout\.rail \? 'inline' : true\} \/>/);
   assert.ok(!sheet.includes('bc-account-sheet--state'), 'no third line under the account');
   assert.match(sheet, /bc-account-sheet--manage[\s\S]*?bc-account-sheet--divider[\s\S]*?<SyncStatus/);
-  assert.match(sheet, /account\.sheet\.syncFootnote/);
+  assert.ok(!sheet.includes('syncFootnote'), 'no automatic footnote under the iPhone group');
   assert.equal((desktopSheet.match(/<SyncStatus[^>]*detail \/>/g) ?? []).length, 3);
 });
 
@@ -459,4 +461,17 @@ test('Gérer le compte shows the profile\'s full name above the e-mail, for a su
   assert.match(manage, /benthicPlusSubscriber\(\) \? \(diver\.info\.fullName/);
   assert.match(manage, /\{#if fullName\}<span class="bc-account-manage--name">\{fullName\}<\/span>\{\/if\}\s*<span class="bc-account-manage--email"/);
   assert.ok(!/firstName|lastName|prenom/i.test(manage));
+});
+
+// Task 2026-11-29-432: the second line is the last check of the server; « Gérer le compte » says who manages the subscription.
+test('the sync status shows the time of the last check, and the subscription text names the store', () => {
+  const status = read('components/SyncStatus.svelte');
+  assert.match(status, /sync.lastCheck/);
+  assert.match(status, /logbook.lastCheck/);
+  assert.match(read('lib/logbook.svelte.js'), /bc.lastCheck/);
+  const fr = JSON.parse(readFileSync(new URL('i18n/fr.json', root), 'utf8')).account.manage;
+  assert.equal(fr.storeNote, 'Google Play gère votre abonnement : mode de paiement, reçus et renouvellement automatique.');
+  assert.equal(fr.storeNoteDesktop, 'Google Play gère votre abonnement, sur le téléphone qui a servi à l’achat : mode de paiement, reçus et renouvellement automatique.');
+  assert.equal(fr.storeNoteApple, 'L’App Store gère votre abonnement : mode de paiement, reçus et renouvellement automatique, dans Réglages › votre nom › Abonnements.');
+  assert.ok(read('components/AccountManage.svelte').includes("store === 'apple' ? 'account.manage.storeNoteApple' : desktopApp ? 'account.manage.storeNoteDesktop' : 'account.manage.storeNote'"));
 });
