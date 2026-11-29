@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 252
+Next number: 253
 
 ## List
 
@@ -97,3 +97,4 @@ Next number: 252
 - #249 [code] Entretien > Noter un entretien > Champs Fait par. Si aucune valeur n'est disponible pour populer le menu de suggestions, ne pas afficher le menu.
 - #250 [design] Entretien > Noter un entretien: retirer "(facultatif)" du champs Coût.
 - #251 [design] concernant tous les dialogues de bas de page sur tablette et desktop: ne pas les ouvrir à 100% de la largeur, mais plutôt les garder centrés et ajuster leurs largeurs à leur contenu.
+- #252 [code] Équipement > Ajouter une pièce: s'assurer que tous les champs date soient formatés selon les préférences dans les réglages.
