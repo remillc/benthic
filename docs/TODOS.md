@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 223
+Next number: 224
 
 ## List
 
@@ -68,3 +68,4 @@ Next number: 223
 - #220 [design] tablette: réduire la taille du graphique de saturation des tissus
 - #221 [design] Désaturation, sur desktop on affiche un bloc "Calculé à partir de" qui liste les plongées qui entrent dans le calcul, alors que sur tablette et mobile on affiche un bloc "Dernière plongée". Changer ces blocs pour un seul "Dernières plongées", qui liste les plongées qui entrent dans le calcul de la désaturation. Ce bloc contiendra un texte qui indique que les plongées qui suivent ont été prises en compte dans le calcul, ainsi que la liste des plongées, chacune cliquable. L'écran affiche Avant de prendre l'avion en premier, suivi de Dernière plongée, et non l'inverse. Ajouter une échelle au graphique de saturation: 0%, 25%, 50%, 75%, 100%
 - #222 [code] bogue: sur tablette, cliquer Outils > Désaturation, puis cliquer encore sur Outils, on devrait se retrouver sur le menu principal d'outils
+- #223 [code] bogue: Dans Équipement > Ordinateurs de plongée: il y avait un ordinateur Shearwater. J'ai cliqué sur Éditer, puis sélectionné Shearwater Petrel comme modèle, une photo du modèle s'affiche. J'ai cliqué enregistrer, on est de retour à Équipement. Dans la colonne du milieu l'icône devrait être une photo maintenant. Idem pour le panneau de droite.
