@@ -263,6 +263,8 @@
       <div class="bc-desktop-account--offer">
         <button type="button" class="bc-desktop-account--subscribe" onclick={() => plus('offer')}>{t('benthicPlus.offer.subscribe')}</button>
         <span class="bc-desktop-account--already">{t('benthicPlus.offer.already')}&nbsp;<button type="button" class="bc-desktop-account--sign-in" onclick={() => plus('signIn')}>{t('benthicPlus.offer.signIn')}</button></span>
+        <!-- A signed-in account whose subscription ended keeps its way to « Gérer le compte » and the account's deletion (to-do #239). -->
+        {#if benthicPlusAccount.signedIn}<button type="button" class="bc-outlined-button bc-desktop-account--manage-expired" data-row="manage-expired" onclick={() => leaveTo(openManageAccount)}>{t('nav.manageAccount')}</button>{/if}
       </div>
       <div class="bc-desktop-account--divider"></div>
       <button type="button" class="bc-desktop-account--row bc-desktop-account--plus-row" onclick={() => plus('offer')}>
@@ -453,6 +455,9 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 4px;
+    }
+    .bc-desktop-account--manage-expired {
+      margin-top: 8px;
     }
     .bc-desktop-account--subscribe {
       width: auto;

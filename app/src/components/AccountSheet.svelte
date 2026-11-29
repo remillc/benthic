@@ -104,6 +104,7 @@
         <div class="bc-account-sheet--ios-offer">
           <button type="button" class="bc-account-sheet--subscribe" onclick={() => plus('offer')}>{t('benthicPlus.offer.subscribe')}</button>
           <span class="bc-account-sheet--already">{t('benthicPlus.offer.already')}&nbsp;<button type="button" class="bc-account-sheet--sign-in" onclick={() => plus('signIn')}>{t('benthicPlus.offer.signIn')}</button></span>
+          {#if benthicPlusAccount.signedIn}<button type="button" class="bc-outlined-button bc-account-sheet--manage-expired" data-row="manage-expired" onclick={() => go(openManageAccount)}>{t('nav.manageAccount')}</button>{/if}
         </div>
       </div>
       {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
@@ -240,6 +241,7 @@
       <div class="bc-account-sheet--offer">
         <button type="button" class="bc-account-sheet--subscribe" onclick={() => plus('offer')}>{t('benthicPlus.offer.subscribe')}</button>
         <span class="bc-account-sheet--already">{t('benthicPlus.offer.already')}&nbsp;<button type="button" class="bc-account-sheet--sign-in" onclick={() => plus('signIn')}>{t('benthicPlus.offer.signIn')}</button></span>
+        {#if benthicPlusAccount.signedIn}<button type="button" class="bc-outlined-button bc-account-sheet--manage-expired" data-row="manage-expired" onclick={() => go(openManageAccount)}>{t('nav.manageAccount')}</button>{/if}
       </div>
     </div>
     {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
@@ -720,6 +722,11 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 4px;
+    }
+
+    /* A signed-in account whose subscription ended keeps its way to « Gérer le compte » and the account's deletion (to-do #239). */
+    .bc-account-sheet--manage-expired {
+      margin-top: 8px;
     }
 
     .bc-account-sheet--subscribe {
