@@ -123,6 +123,8 @@ export const logbook = $state({
   server: '',
   /** Local time of the last successful sync (ISO, no time zone), or null. */
   lastSync: /** @type {string|null} */ (readLastSync()),
+  /** Local time the server was last reached and answered, even when nothing changed (ISO, no time zone), or null. */
+  lastCheck: /** @type {string|null} */ (readLastCheck()),
   /** Local changes of the cloud log not sent yet. */
   pending: 0,
   /**
@@ -1171,9 +1173,11 @@ function forgetAccount(showWelcome) {
   logbook.pending = 0;
   logbook.pendingByDive = {};
   logbook.lastSync = null;
+  logbook.lastCheck = null;
   logbook.welcome = showWelcome;
   try {
     deviceStore.removeItem('bc.lastSync');
+    deviceStore.removeItem('bc.lastCheck');
   } catch {
     // Not fatal.
   }
@@ -1197,6 +1201,7 @@ export function startWithoutAccount() {
 export async function downloadAccountLogbook(cancelled = () => false) {
   logbook.firstDownload = { progress: null, n: 0, total: 0 };
   logbook.lastSync = null;
+  logbook.lastCheck = null;
   try {
     await loadLogbook({ force: true });
     if (cancelled()) {
@@ -1220,6 +1225,7 @@ export function accountReady() {
   logbook.welcome = false;
   writeWelcomeState('done');
   logbook.lastSync = null;
+  logbook.lastCheck = null;
   return loadLogbook();
 }
 
@@ -1237,8 +1243,10 @@ export function repositoryChanged() {
   logbook.conflict = null;
   clearFailure();
   logbook.lastSync = null;
+  logbook.lastCheck = null;
   try {
     deviceStore.removeItem('bc.lastSync');
+    deviceStore.removeItem('bc.lastCheck');
   } catch {
     // Not fatal.
   }
@@ -1395,6 +1403,14 @@ try {
   // Not fatal: it is ignored anyway.
 }
 
+function readLastCheck() {
+  try {
+    return deviceStore.getItem('bc.lastCheck');
+  } catch {
+    return null;
+  }
+}
+
 function readLastSync() {
   try {
     return deviceStore.getItem('bc.lastSync');
@@ -1433,15 +1449,22 @@ function clearFailure() {
   logbook.syncFailureOpen = false;
 }
 
-function markSynced() {
+/**
+ * Notes that the server answered. `unchanged`: nothing was exchanged (the log is at the server's head), so only the time of
+ * the last check moves; « Synchronisé il y a … » keeps the last exchange (task 2026-11-29-432).
+ * @param {boolean} [unchanged]
+ */
+function markSynced(unchanged = false) {
   clearFailure();
   const now = new Date();
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
-  logbook.lastSync = local;
+  logbook.lastCheck = local;
+  if (!unchanged || !logbook.lastSync) logbook.lastSync = local;
   try {
-    deviceStore.setItem('bc.lastSync', local);
+    deviceStore.setItem('bc.lastCheck', local);
+    if (logbook.lastSync === local) deviceStore.setItem('bc.lastSync', local);
   } catch {
-    // Not fatal: only the Account screen shows it.
+    // Not fatal: only the account sheets show it.
   }
 }
 
@@ -1546,7 +1569,7 @@ async function loadCloud(force, pre = null) {
   if (shownHead !== null) {
     if (server.ok && server.exists && server.head === shownHead) {
       logbook.sync = 'cloud';
-      markSynced();
+      markSynced(true);
       return true;
     }
     if (!server.ok) {

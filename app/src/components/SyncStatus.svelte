@@ -5,7 +5,7 @@
   import Icon from './Icon.svelte';
   import { logbook, syncFlavour, autoSyncing } from '../lib/logbook.svelte.js';
   import { t } from '../lib/i18n.js';
-  import { formatShortAgo, localNowIso } from '../lib/format.js';
+  import { formatShortAgo, formatTimeOfDay, localNowIso } from '../lib/format.js';
 
   /**
    * @type {{
@@ -65,8 +65,12 @@
     }
     return base;
   });
-  /** The second line of the stacked variant: only while changes wait (« Envoi automatique au retour du réseau »; task 427). */
-  const second = $derived(detail !== true || sync === 'syncing' || !waiting ? '' : t('sync.autoWaiting'));
+  /** The second line of the account sheets: the changes that wait, else the time of the last check of the server. */
+  const second = $derived.by(() => {
+    if (!detail || sync === 'syncing') return '';
+    if (waiting) return detail === true ? t('sync.autoWaiting') : '';
+    return sync === 'cloud' && logbook.lastCheck ? t('sync.lastCheck', { time: formatTimeOfDay(logbook.lastCheck) }) : '';
+  });
 </script>
 
 <div class="bc-sync-status" class:bc-sync-status--pending={state.pending} class:bc-sync-status--steady={steady} role={live ? 'status' : undefined}>

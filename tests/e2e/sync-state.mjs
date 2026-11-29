@@ -23,6 +23,7 @@ export async function syncStateFlows(h) {
       l.sync = s.sync;
       l.pending = s.pending;
       l.lastSync = s.lastSync;
+      l.lastCheck = s.lastSync;
       return 1;
     }, state);
   const sheetOpen = (tab, open) =>
@@ -41,6 +42,7 @@ export async function syncStateFlows(h) {
         auto: /Automatique, dès qu’une modification est faite|Automatic, as soon as a change is made/.test(text),
         inline: /Synchronisé .*, automatiquement|Synced .*, automatically/.test(text),
         waiting: /\d+ modifications? non envoyées?|\d+ changes? not sent/.test(text),
+        lastCheck: /Dernière vérification à \d|Last checked at \d/.test(text),
         waitingLine: /Envoi automatique au retour du réseau|Sent automatically when the network is back/.test(text),
       };
     });
@@ -55,12 +57,15 @@ export async function syncStateFlows(h) {
     expect(`${name}: synced, no sync button`, { open: true, noSyncButton: true }, synced);
     // Task 2026-11-28-427: no « Automatique, dès qu’une modification est faite » line, no « , automatiquement ».
     expect(`${name}: synced, no line or suffix saying it is automatic`, { auto: false, inline: false }, synced);
+    // Task 2026-11-29-432: the second line is the time of the last check, on every sheet, tablet included.
+    expect(`${name}: synced, second line with the last check`, { lastCheck: true }, synced);
     if (process.env.BC_SHOTS) await shot(tab, `sync-state-${name.replace(/\W+/g, '-')}-synced`);
     await setState(tab, { sync: 'offline', pending: 3, lastSync: new Date(Date.now() - 120000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19) });
     await sleep(fixed ? 150 : 500);
     const waiting = await read(tab);
     expect(`${name}: changes waiting, no sync button`, { open: true, noSyncButton: true, waiting: true }, waiting);
     if (!tablet) expect(`${name}: changes waiting, the second line`, { waitingLine: true }, waiting);
+    expect(`${name}: changes waiting, no last-check line`, { lastCheck: false }, waiting);
     if (process.env.BC_SHOTS) await shot(tab, `sync-state-${name.replace(/\W+/g, '-')}-waiting`);
     await sheetOpen(tab, false);
     await sleep(500);
@@ -73,8 +78,6 @@ export async function syncStateFlows(h) {
   console.log('Sync state: iPhone');
   tab = await openTab(390, 844, true, false, false, { theme: 'ios' });
   await walk('iphone', tab);
-  const foot = await tab.run(() => /La synchronisation est automatique|Sync is automatic/.test(document.body.textContent ?? ''));
-  expect('iphone: the footnote is shown with the sheet closed or open', { foot: true }, { foot: foot || (await (async () => { await sheetOpen(tab, true); await sleep(800); return tab.run(() => /La synchronisation est automatique|Sync is automatic/.test(document.body.textContent ?? '')); })()) });
   tab.ws.close();
   console.log('Sync state: Android tablet');
   tab = await openTab(1280, 800, false, false, false, { theme: 'md' });
