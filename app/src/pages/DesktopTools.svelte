@@ -6,6 +6,7 @@
   // 1200 dp the tablet's Tools.svelte shows instead (App.svelte).
   import { Page } from 'framework7-svelte';
   import { BenthicCore } from 'benthic-core';
+  import DesktopHeader from '../components/DesktopHeader.svelte';
   import Icon from '../components/Icon.svelte';
   import DesktopEadMod from '../components/DesktopEadMod.svelte';
   import DesktopBestMix from '../components/DesktopBestMix.svelte';
@@ -110,12 +111,15 @@
 
 <Page class="bc-desktop-tools" pageContent={false}>
   <div class="bc-desktop-tools--frame">
-    <header class="bc-desktop-tools--bar">
-      <h1 class="bc-desktop-tools--title">{t('tools.title')}</h1>
-      <p class="bc-desktop-tools--summary">{t('band.tools')}</p>
-    </header>
-
     <div class="bc-desktop-tools--columns">
+      <!-- The first column: the header on top of the list; the tool takes the right pane, up to the top (task 2026-11-29-435). -->
+      <div class="bc-desktop-tools--first">
+      <DesktopHeader class="bc-desktop-tools--bar">
+        <div class="bc-desktop-tools--head">
+          <h1 class="bc-desktop-tools--title bc-desktop-header--title">{t('tools.title')}</h1>
+          <p class="bc-desktop-tools--summary bc-desktop-header--summary">{t('band.tools')}</p>
+        </div>
+      </DesktopHeader>
       <nav class="bc-desktop-tools--list" data-bc-scroll aria-label={t('tools.title')}>
         {#each groups as group (group.id)}
           <h2 class="bc-desktop-tools--heading">{t(group.heading)}</h2>
@@ -141,6 +145,7 @@
           </ul>
         {/each}
       </nav>
+      </div>
 
       <main class="bc-desktop-tools--pane" data-bc-scroll aria-label={t(current.name)}>
         {#if current.id === 'planner'}
@@ -171,23 +176,25 @@
       height: 100%;
       background: var(--bc-background);
     }
-    .bc-desktop-tools--bar {
-      display: flex;
-      align-items: baseline;
-      gap: 16px;
-      padding: 16px 24px 12px;
-    }
-    .bc-desktop-tools--title {
-      margin: 0;
-      font-family: var(--bc-title-font);
-      font-size: 22px;
-      font-weight: 500;
-      color: var(--bc-text);
+    /* Title, then the summary on its own line (it may wrap to two lines). */
+    .bc-desktop-tools--head {
+      flex: 1;
+      min-width: 0;
+      padding-top: 4px;
     }
     .bc-desktop-tools--summary {
-      margin: 0;
+      white-space: normal;
+      overflow: visible;
       font-size: 14px;
-      color: var(--bc-text-2);
+      line-height: 20px;
+    }
+    .bc-desktop-tools--first {
+      flex: none;
+      width: clamp(260px, 25vw, 320px);
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--bc-separator);
     }
     .bc-desktop-tools--columns {
       display: flex;
@@ -195,11 +202,9 @@
       min-height: 0;
     }
     .bc-desktop-tools--list {
-      flex: none;
-      /* Fluid layout: 320 dp from 1280 dp of window, narrower below. */
-      width: clamp(260px, 25vw, 320px);
+      flex: 1;
+      min-height: 0;
       padding: 8px 8px 24px 12px;
-      border-right: 1px solid var(--bc-separator);
       overflow-y: auto;
       & ul {
         margin: 0;
@@ -297,10 +302,6 @@
 
     /* A short window: the bar, the rows and the pane's margins take less room, so that more of the tool shows. */
     @media (max-height: 700px) {
-      .bc-desktop-tools--bar {
-        padding-top: 8px;
-        padding-bottom: 4px;
-      }
       .bc-desktop-tools--row {
         height: 56px;
       }

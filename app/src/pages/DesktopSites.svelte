@@ -13,6 +13,7 @@
   import { cachedSites } from '../lib/core-cache.js';
   import Icon from '../components/Icon.svelte';
   import SearchClear from '../components/SearchClear.svelte';
+  import DesktopHeader from '../components/DesktopHeader.svelte';
   import DesktopContextMenu from '../components/DesktopContextMenu.svelte';
   import DesktopSiteMap from '../components/DesktopSiteMap.svelte';
   import DesktopSiteSheet from '../components/DesktopSiteSheet.svelte';
@@ -424,23 +425,29 @@
 
 <Page class="bc-desktop-sites" pageContent={false}>
   <div class="bc-desktop-sites--frame" bind:this={pageEl}>
-    <header class="bc-desktop-sites--bar">
-      <div class="bc-desktop-sites--titles">
-        <h1 class="bc-desktop-sites--title">{t('sites.title')}</h1>
-        {#if !common && summary}<p class="bc-desktop-sites--summary bc-value" title={summary} role="status">{summary}</p>{/if}
-      </div>
-      <label class="bc-desktop-sites--search">
-        <Icon name="search" size={20} />
-        <input type="search" bind:this={searchField} bind:value={query} placeholder={t('sites.search')} spellcheck="false" aria-keyshortcuts={desktopMac ? 'Meta+F' : 'Control+F'} autocomplete="off" />
-        {#if query}<SearchClear onclear={() => (query = '')} />{:else}<kbd class="bc-desktop-sites--hint">{mod}F</kbd>{/if}
-      </label>
-      <button type="button" class="bc-desktop-sites--icon-button" aria-label={t('desktopSites.moreSites')} title={t('desktopSites.moreSites')} aria-haspopup="menu" onclick={openMore}>
-        <Icon name="more" size={22} />
-      </button>
-    </header>
-
     <div class="bc-desktop-sites--body" bind:this={bodyEl}>
       <div class="bc-desktop-sites--list" style:width="{deskSites.width}px">
+        <!-- The header covers the first column only; the right pane goes up to the top (task 2026-11-29-435). -->
+        <DesktopHeader class="bc-desktop-sites--bar">
+          <div class="bc-desktop-sites--titles">
+            <h1 class="bc-desktop-sites--title bc-desktop-header--title">{t('sites.title')}</h1>
+            {#if !common && summary}<p class="bc-desktop-sites--summary bc-desktop-header--summary bc-value" title={summary} role="status">{summary}</p>{/if}
+          </div>
+          <label class="bc-desktop-sites--search bc-desktop-header--search">
+            <Icon name="search" size={20} />
+            <input type="search" bind:this={searchField} bind:value={query} placeholder={t('desktopSites.searchShort')} spellcheck="false" aria-keyshortcuts={desktopMac ? 'Meta+F' : 'Control+F'} autocomplete="off" />
+            {#if query}<SearchClear onclear={() => (query = '')} />{:else}<kbd class="bc-desktop-sites--hint">{mod}F</kbd>{/if}
+          </label>
+          {#if !common}
+            <button type="button" class="bc-desktop-header--action bc-desktop-sites--new" aria-keyshortcuts={desktopMac ? 'Meta+N' : 'Control+N'} title="{t('sites.newSite')} ({mod}N)" onclick={() => newSite()}>
+              <Icon name="plus" size={20} />{t('sites.newSite')}
+            </button>
+          {/if}
+          <button type="button" class="bc-desktop-sites--icon-button bc-desktop-header--icon-button" aria-label={t('desktopSites.moreSites')} title={t('desktopSites.moreSites')} aria-haspopup="menu" onclick={openMore}>
+            <Icon name="more" size={22} />
+          </button>
+        </DesktopHeader>
+        <div class="bc-desktop-sites--list-body">
         <!-- The bars never scroll: the list below is the only part that does (task 175). -->
         {#if !common && bar}
           <div class="bc-desktop-sites--todo" class:bc-desktop-sites--active={pane !== 'sites' && pane !== 'new'} role="status">
@@ -515,6 +522,7 @@
             {#if !rows.length}<p class="bc-desktop-sites--state" role="status">{t('sites.noMatch')}</p>{/if}
           </div>
         {/if}
+        </div>
       </div>
 
       <div class="bc-desktop-sites--handle" role="separator" aria-orientation="vertical" aria-label={t('desktopSites.resize')} aria-valuenow={deskSites.width} tabindex="0" onpointerdown={startResize} onkeydown={resizeKey}></div>
@@ -542,10 +550,6 @@
               {:else if baseSelected}
                 {#key baseSelected.id}<SharedSiteCard site={baseSelected} desktop onclose={() => (baseSelectedId = null)} />{/key}
               {/if}
-              <!-- « Nouveau site »: the FAB at the bottom right of the map, above the site card while it is open; not on « Carte commune ». -->
-              {#if !common}<button type="button" class="bc-desktop-sites--fab" style:bottom="{selectedSite ? 24 + cardHeight + 16 : 40}px" aria-label={t('sites.newSite')} title="{t('sites.newSite')} ({mod}N)" aria-keyshortcuts={desktopMac ? 'Meta+N' : 'Control+N'} onclick={() => newSite()}>
-                <Icon name="plus" size={24} />
-              </button>{/if}
             {/snippet}
           </DesktopSiteMap>
         </div>
@@ -603,63 +607,22 @@
       height: 100%;
       background: var(--bc-background);
     }
-    .bc-desktop-sites--bar {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 64px;
-      padding: 8px 8px 8px 12px;
-    }
+    /* The header (<DesktopHeader>) is the top of the first column: the title and its summary stacked, then the buttons. */
     .bc-desktop-sites--titles {
-      flex: 1 1 auto;
-      min-width: 140px;
-      display: flex;
-      align-items: baseline;
-      gap: 16px;
-    }
-    .bc-desktop-sites--title {
-      margin: 0;
-      font-family: var(--bc-title-font);
-      font-size: 22px;
-      font-weight: 500;
-      color: var(--bc-text);
-    }
-    .bc-desktop-sites--summary {
-      margin: 0;
-      font-size: 14px;
-      color: var(--bc-text-2);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .bc-desktop-sites--title {
-      flex: none;
+      flex: 0 1 auto;
+      min-width: 72px;
     }
     .bc-desktop-sites--search {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex: 0 1 300px;
-      min-width: 200px;
-      height: 44px;
-      padding: 0 12px 0 16px;
-      border: 2px solid transparent;
-      border-radius: 22px;
-      background: var(--bc-surface-container);
-      color: var(--bc-text-2);
-      &:focus-within {
-        border-color: var(--bc-secondary);
-        background: var(--bc-surface);
-      }
-      & input {
-        flex: 1;
-        min-width: 0;
-        border: 0;
-        background: none;
-        font: inherit;
-        font-size: 15px;
-        color: var(--bc-text);
-        outline: none;
+      flex: 1 1 140px;
+      min-width: 96px;
+      max-width: 300px;
+    }
+    :global(.bc-desktop-header) .bc-desktop-sites--new {
+      padding: 0 14px 0 10px;
+    }
+    @container (max-width: 640px) {
+      .bc-desktop-sites--hint {
+        display: none;
       }
     }
     .bc-desktop-sites--hint {
@@ -669,20 +632,6 @@
       font: inherit;
       font-size: 11px;
       color: var(--bc-text-2);
-    }
-    .bc-desktop-sites--icon-button {
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border: 0;
-      border-radius: 50%;
-      background: none;
-      color: var(--bc-text);
-      cursor: pointer;
-      &:hover {
-        background: color-mix(in srgb, var(--bc-text) 8%, transparent);
-      }
     }
     .bc-desktop-sites--outlined,
     .bc-desktop-sites--filled {
@@ -725,6 +674,12 @@
       min-height: 0;
       min-width: 360px;
       max-width: calc(100% - 469px);
+    }
+    .bc-desktop-sites--list-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
       padding: 0 8px 0 12px;
     }
     .bc-desktop-sites--todo {
@@ -962,35 +917,6 @@
       }
     }
     /* The selected site's card at the bottom of the map: white, 16 dp corners. */
-    /* MD3 FAB, 56 px, at the bottom right of the map. */
-    .bc-desktop-sites--fab {
-      position: absolute;
-      z-index: 4;
-      right: 24px;
-      width: 56px;
-      height: 56px;
-      padding: 0;
-      border: 0;
-      border-radius: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bc-primary-container);
-      color: var(--bc-on-primary-container);
-      box-shadow: 0 1px 3px rgb(0 0 0 / 0.3), 0 4px 8px 3px rgb(0 0 0 / 0.15);
-      cursor: pointer;
-      transition: bottom 150ms ease-out;
-
-      &:hover {
-        box-shadow: 0 2px 3px rgb(0 0 0 / 0.3), 0 6px 10px 4px rgb(0 0 0 / 0.15);
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--bc-text);
-        outline-offset: 2px;
-      }
-    }
-
     .bc-desktop-sites--card {
       position: absolute;
       z-index: 4;

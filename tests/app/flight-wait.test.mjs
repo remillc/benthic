@@ -128,7 +128,7 @@ test('tapping the notification opens the Desaturation tool', () => {
 
 test('the desktop logbook shows the shared flight banner above its dive table', () => {
   const page = readFileSync(new URL('../../app/src/pages/DesktopLogbook.svelte', import.meta.url), 'utf8');
-  assert.match(page, /<\/header>\s*<FlightBanner\s*\/>[\s\S]*<table class="bc-desktop-logbook--table"/);
+  assert.match(page, /<\/DesktopHeader>\s*<FlightBanner\s*\/>[\s\S]*<table class="bc-desktop-logbook--table"/);
 });
 
 test('a time in words: tomorrow, today, yesterday; further away as a date', () => {
