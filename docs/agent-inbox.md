@@ -8456,3 +8456,15 @@ Christian decided this on 29 November 2026: the admin console mock-ups could hel
 2. In tasks 415 to 450, `docs/mockups/admin/` now means **benthic-server**'s `docs/mockups/admin/`, not this repository's. Point `docs/console.md` there too.
 3. This repository no longer has `docs/mockups/admin/` (removed in the same commit as this task). From now on, admin console mock-ups live only in benthic-server; never copy them back here.
 4. Check that nothing else in this public repository shows the console's screens or its security (screenshots, `docs/console-shots/`, notes); if there is, move it to benthic-server and say so in this task.
+
+## [ ] 2026-11-29-438 Desktop Carnet: summary on two lines
+
+Christian asked for this on 29 November 2026 (canvas comment). Work in `main`. Desktop, Windows, Linux and macOS.
+- Under the Carnet title, the summary is split on **two lines**: first « {n} plongées · {n} sites », then « Dernière plongée il y a {durée} » (capital D), both 13 px, `#D4E2F2` on the blue header. Each line is cut with an ellipsis if the column is too narrow; the second line is never pushed to a third.
+- The mock-ups also show the title as the app already does on Windows and Linux: « Mon carnet ▾ » on the light pill that opens the logbook menu (`DesktopLogbookSelector.svelte`); nothing to change there. macOS keeps « Carnet ».
+
+Mock-ups: `bureau-carnet-profil-droite`, `bureau-carnet-macos`, `bureau-carnet-entete-largeur`, and every desktop board with the carnet list.
+
+**Check (tick each in your report):**
+- [ ] Two summary lines on Windows, Linux and macOS, at 520 px and 720 px column width.
+- [ ] The header grows to fit the two lines; the list below is not covered.
