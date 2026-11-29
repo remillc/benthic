@@ -8161,7 +8161,7 @@ Christian asked for this on 29 November 2026 (to-dos #215, #216, #218, #219, #22
 
 Mock-ups: `android-tablette-melangeur-paysage`, `android-tablette-ead-mod-paysage`, `android-tablette-meilleur-melange-paysage`, `android-tablette-desaturation-paysage`, `android-tablette-desaturation-rappel-paysage`, `outils-desaturation-android`, `outils-desaturation-rappel-android`, `outils-desaturation-terminee-android`, `bureau-outils-desaturation`.
 
-## [ ] 2026-11-29-429 Equipment: seven new types, regulator fields, Notes on 3 lines, overdue maintenance, edit in the pane
+## [x] 2026-11-29-429 Equipment: seven new types, regulator fields, Notes on 3 lines, overdue maintenance, edit in the pane
 
 Christian asked for this on 29 November 2026 (to-dos #226, #229, #232, #233, #244, #245). Work in `main`. Fields per type: `docs/equipment-fields.md` (updated in this commit).
 

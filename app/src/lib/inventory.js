@@ -76,11 +76,11 @@ export const RETIRE_REASONS = ['sold', 'lost', 'worn', 'other'];
 /**
  * The types of « Nouvelle pièce »: `rebreather` is « Recycleur », `o2Cells` « Cellules O₂ » (a rebreather's cells, task 2026-11-24-397), `bcd` is « Veste », `dsmb` « Parachute de palier »,
  * `floatBuoy` « Bouée de surface ».
- * @typedef {'computer'|'regulator'|'suit'|'undersuit'|'cylinder'|'rebreather'|'o2Cells'|'bcd'|'light'|'weights'|'mask'|'fins'|'wetGloves'|'dryGloves'|'scooter'|'camera'|'dsmb'|'floatBuoy'|'knife'|'diveKnife'|'compass'|'other'} GearType
+ * @typedef {'computer'|'regulator'|'suit'|'undersuit'|'heatedUndersuit'|'hood'|'cylinder'|'rebreather'|'o2Cells'|'bcd'|'light'|'weights'|'ankleWeights'|'mask'|'fins'|'wetGloves'|'dryGloves'|'heatedGloves'|'heatedSocks'|'scooter'|'camera'|'dsmb'|'floatBuoy'|'knife'|'diveKnife'|'compass'|'other'} GearType
  */
 
 /** The types, in the order of the type grid. @type {GearType[]} */
-export const GEAR_TYPES = ['computer', 'regulator', 'suit', 'undersuit', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'mask', 'fins', 'wetGloves', 'dryGloves', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other'];
+export const GEAR_TYPES = ['computer', 'regulator', 'suit', 'undersuit', 'heatedUndersuit', 'hood', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'ankleWeights', 'mask', 'fins', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other'];
 
 /** The groups of the inventory page and of the kit editor. @type {('computer'|'regulator'|'suit'|'cylinder'|'other')[]} */
 export const GROUPS = ['computer', 'regulator', 'suit', 'cylinder', 'other'];
@@ -481,6 +481,23 @@ export function createInventory(store, { now = () => new Date(), id = newId } = 
       if (piece.suitNames && !piece.suitNames.length) delete piece.suitNames;
       await commit([[`gear/${piece.id}.json`, piece]], await undismissPaths(piece.suitNames ?? []));
       return piece;
+    },
+
+    /**
+     * « Dupliquer » (task 2026-11-29-429): a new piece of the same type with the same name, brand, model, purchase date, note and type
+     * fields. What belongs to one physical piece or one logbook value is left out: the serial number, the photo, the links to
+     * the logbook's computers and suits, the reminders and the history.
+     * @param {string} gearId
+     * @returns {Promise<Gear>}
+     */
+    async duplicateGear(gearId) {
+      const piece = await store.read(`gear/${gearId}.json`);
+      if (!piece) throw new Error('GEAR_NOT_FOUND');
+      const { name, type, brand, model, purchasedOn, note } = piece;
+      const details = { ...(piece.details ?? {}) };
+      // A second stage's serial number belongs to its piece as the first one's does.
+      delete details.serialSecond;
+      return this.saveGear({ name, type, brand, model, purchasedOn, note, details });
     },
 
     /**

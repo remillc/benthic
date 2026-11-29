@@ -2952,7 +2952,7 @@
       "Sync: automatic, with changes waiting while offline, failures explained and conflicts resolved in a dialog that shows the differences.",
       "Backup and restore: get back a deleted dive, a version of a dive or the whole logbook at a date, on a timeline.",
       "Photos and videos (Benthic+): each dive has its gallery, in shooting order with the profile depth, sent to the account (10 GB) and available on every device.",
-      "Profile and equipment (Benthic+): diver profile, certifications drawn like the cards, scanned documents, an emergency sheet, 22 types of equipment with kits, and maintenance reminders by time or by number of dives. A dive’s Equipment tab fills the gear with a kit or the previous dive’s, and lists the other gear. A piece can be paired with the computers already in the logbook, and suits written in several ways merge into one piece. Every suit written in your dives and every dive computer of the logbook is a piece, and a dive’s Suit field picks from the suits. “Get the dive signed” asks a buddy or an instructor to sign. Settings › Weight types (on the desktop too): your weight types and their weight; a weight chosen starts from the previous dive’s. A long press selects several pieces to merge, retire or delete them; suggested regulator brands, wet gloves and a wetsuit icon.",
+      "Profile and equipment (Benthic+): diver profile, certifications drawn like the cards, scanned documents, an emergency sheet, 27 types of equipment with kits, and maintenance reminders by time or by number of dives. A dive’s Equipment tab fills the gear with a kit or the previous dive’s, and lists the other gear. A piece can be paired with the computers already in the logbook, and suits written in several ways merge into one piece. Every suit written in your dives and every dive computer of the logbook is a piece, and a dive’s Suit field picks from the suits. “Get the dive signed” asks a buddy or an instructor to sign. Settings › Weight types (on the desktop too): your weight types and their weight; a weight chosen starts from the previous dive’s. A long press selects several pieces to merge, retire or delete them; suggested regulator brands, gloves, hoods, heated pieces and ankle weights, a regulator’s type and connection, three-line notes, overdue maintenance under “Maintenance”, and editing a piece in its pane on tablet and desktop.",
       "Computer (Windows, macOS, Linux): Benthic in three panes, with a logbook table that stays fast with thousands of dives, a dive in tabs, right-click menus, a read-only logbook without Benthic+ or Benthic Desktop and windows for several logbooks.",
       "iPhone and iPad: Benthic follows the iOS look, with the tab bar, dive computer download over Bluetooth, “Continue with Apple” and the import of an Apple Watch Ultra’s dives from Health.",
       "Android: bottom navigation (Logbook, Sites, Statistics, Tools), account avatar and Material 3 Expressive components.",
@@ -5621,6 +5621,9 @@
     "field": {
       "serialSecond": "Second stage serial number",
       "connection": "Connection",
+      "regulatorType": "Type",
+      "attachment": "Attachment",
+      "ankleWeight": "Weight (per ankle)",
       "secondStages": "Number of second stages",
       "nitrox": "Nitrox compatible",
       "coldWater": "Cold water",
@@ -5656,6 +5659,8 @@
       "weightCapacity": "Weight the vest can carry, for example 8 kg",
       "battery": "For example, 12 Ah lithium pack",
       "burnTime": "For example, 3 h at full power",
+      "batteryHeated": "For example, 12 V, 10 Ah",
+      "burnTimeHeated": "For example, 3 h on the medium setting",
       "corrective": "The mask has lenses for your sight",
       "cellsNumber": "On the cell’s label",
       "typeName": "For example, repair kit",
@@ -5665,6 +5670,14 @@
     },
     "fieldOption": {
       "none": "None",
+      "regulatorType": {
+        "diaphragm": "Diaphragm",
+        "piston": "Piston"
+      },
+      "attachment": {
+        "rings": "Rings",
+        "cuffs": "Cuffs"
+      },
       "connection": {
         "din": "DIN",
         "yoke": "Yoke"
@@ -5803,6 +5816,11 @@
         "diveKnife": "Knives",
         "wetGloves": "Wet gloves",
         "dryGloves": "Dry gloves",
+        "heatedUndersuit": "Heated undersuits",
+        "hood": "Hoods",
+        "heatedGloves": "Heated gloves",
+        "heatedSocks": "Heated socks",
+        "ankleWeights": "Ankle weights",
         "compass": "Compasses",
         "regulator": "Regulators",
         "suit": "Suits",
@@ -5826,6 +5844,11 @@
         "diveKnife": "Knife",
         "wetGloves": "Wet gloves",
         "dryGloves": "Dry gloves",
+        "heatedUndersuit": "Heated undersuit",
+        "hood": "Hood",
+        "heatedGloves": "Heated gloves",
+        "heatedSocks": "Heated socks",
+        "ankleWeights": "Ankle weights",
         "compass": "Compass",
         "computer": "Dive computer",
         "regulator": "Regulator",
@@ -6001,6 +6024,8 @@
       "more": "More options",
       "delete": "Delete",
       "deleted": "Piece deleted",
+      "duplicate": "Duplicate",
+      "duplicated": "Piece duplicated",
       "dives": "dives",
       "hours": "under water",
       "deepest": "deepest",
@@ -6040,6 +6065,7 @@
       "addTitle": "New piece",
       "editTitle": "Edit the piece",
       "close": "Close",
+      "cancelEdit": "Discard changes",
       "save": "Save",
       "type": "Type",
       "name": "Name",
@@ -6050,6 +6076,7 @@
       "dateInvalid": "Enter a real date, as {example}",
       "note": "Notes (optional)",
       "noteHint": "For example, the main regulator",
+      "noteHint_heated": "For example, charge the battery the day before",
       "nameEmpty": "Enter a name",
       "readFromDownload": "The serial number and the firmware are read from the computer at each download.",
       "saved": "Piece saved"
@@ -6106,6 +6133,7 @@
       "serialHint_suit": "On the label of drysuits",
       "serialHint_cylinder": "The number stamped on the cylinder",
       "serialHint_rebreather": "On the unit’s plate",
+      "serialHint_heated": "On the label or the battery",
       "step1": "Step 1 of 2 · Choose the type of piece",
       "titleWithType": "New piece · {type}",
       "backToTypes": "Back to the type choice",
@@ -6122,6 +6150,11 @@
         "diveKnife": "Knife",
         "wetGloves": "Wet gloves",
         "dryGloves": "Dry gloves",
+        "heatedUndersuit": "Heated undersuit",
+        "hood": "Hood",
+        "heatedGloves": "Heated gloves",
+        "heatedSocks": "Heated socks",
+        "ankleWeights": "Ankle weights",
         "compass": "Compass",
         "computer": "Computer",
         "regulator": "Regulator",
@@ -6229,6 +6262,33 @@
     "listNote": "A notification warns you before each due date, then on the day.",
     "emptyTitle": "No reminder",
     "emptyText": "Add a reminder from the page of a piece: regulator, cylinder, computer…",
+    "upkeep": {
+      "late": {
+        "one": "{name} · {n} day overdue",
+        "other": "{name} · {n} days overdue"
+      },
+      "lateToday": "{name} · overdue",
+      "andOthers": {
+        "one": "and {n} other",
+        "other": "and {n} others"
+      },
+      "soonOthers": {
+        "one": "{n} other soon",
+        "other": "{n} others soon"
+      },
+      "soonOthersRange": {
+        "one": "{n} other in the next 60 days",
+        "other": "{n} others in the next 60 days"
+      },
+      "soonAlone": {
+        "one": "{n} soon",
+        "other": "{n} soon"
+      },
+      "soonAloneRange": {
+        "one": "{n} in the next 60 days",
+        "other": "{n} in the next 60 days"
+      }
+    },
     "cardLine": {
       "overdue": {
         "one": "{n} overdue",
