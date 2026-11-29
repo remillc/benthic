@@ -22,6 +22,7 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import { formatDate } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
+  import { upkeepLines } from '../lib/upkeep-lines.js';
 
   /** The tint of a type's tile, the same as the new piece dialog's. @type {Record<string, string>} */
   const TONES = { computer: 'var(--bc-release-tile)', bcd: 'var(--bc-release-tile)', regulator: 'var(--bc-tile-green)', suit: 'var(--bc-tile-beige)', undersuit: 'var(--bc-tile-beige)', cylinder: 'var(--bc-tile-violet)' };
@@ -41,14 +42,10 @@
   let field = $state();
 
   const groups = $derived(groupGear(searchGear(visibleGear(), query)));
-  const upkeep = $derived(maintenanceSections().counts);
-  const upkeepLine = $derived(
-    upkeep.overdue || upkeep.soon
-      ? [upkeep.overdue ? t('maintenance.cardLine.overdue', { n: upkeep.overdue }) : '', upkeep.soon ? t('maintenance.cardLine.soon', { n: upkeep.soon }) : ''].filter(Boolean).join(' · ')
-      : upkeep.ok
-        ? t('maintenance.cardLine.allGood')
-        : t('maintenance.cardLine.none'),
-  );
+  const upkeepSections = $derived(maintenanceSections());
+  const upkeep = $derived(upkeepSections.counts);
+  const upkeepText = $derived(upkeepLines(upkeepSections, (id) => gear.pieces.find((g) => g.id === id)?.name ?? '', { long: true }));
+  const upkeepLine = $derived(upkeep.overdue || upkeep.soon ? '' : upkeep.ok ? t('maintenance.cardLine.allGood') : t('maintenance.cardLine.none'));
   const empty = $derived(gear.ready && !gear.pieces.some((g) => !g.retired) && !retired.length);
   /** « Pièces retirées »: the row at the end of the list (task 2026-11-19-308). */
   const retired = $derived(retiredGear());
@@ -130,7 +127,9 @@
           <span class="bc-gear-list--upkeep-icon"><Icon name="clock" size={22} /></span>
           <span class="bc-gear-list--texts">
             <span class="bc-gear-list--name">{t('maintenance.entry')}</span>
-            <span class="bc-gear-list--supporting">{upkeepLine}</span>
+            {#if upkeepText.late}<span class="bc-gear-list--supporting bc-gear-list--late">{upkeepText.late}</span>{/if}
+            {#if upkeepText.soon}<span class="bc-gear-list--supporting">{upkeepText.soon}</span>{/if}
+            {#if upkeepLine}<span class="bc-gear-list--supporting">{upkeepLine}</span>{/if}
           </span>
           <Icon name="chevron" size={20} />
         </button>
@@ -289,6 +288,9 @@
       font: inherit;
       text-align: start;
       cursor: pointer;
+    }
+    .bc-gear-list--supporting.bc-gear-list--late {
+      color: var(--bc-alarm);
     }
     .bc-gear-list--upkeep-icon {
       flex: none;

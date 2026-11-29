@@ -22,6 +22,10 @@
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import RetirePieceDialog from '../components/RetirePieceDialog.svelte';
   import ProfileFrame from '../components/ProfileFrame.svelte';
+  import PieceEditMenu from '../components/PieceEditMenu.svelte';
+  import PieceDeleteDialog from '../components/PieceDeleteDialog.svelte';
+  /** The piece to delete, kept while the dialog is open. @type {{ id: string, name: string }|null} */
+  let confirmForever = $state(null);
   import { gear, loadInventory, change, readPhoto } from '../lib/inventory.svelte.js';
   import { gearProblems } from '../lib/inventory.js';
   import { getCatalog } from '../lib/dc-images.js';
@@ -30,7 +34,7 @@
   import { liveError } from '../lib/live-validation.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { profileWide } from '../lib/profile-frame.js';
-  import { ios } from '../lib/layout.svelte.js';
+  import { ios, layout } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /** @type {{ f7route: { params: Record<string, string> }, f7router: any }} */
@@ -197,7 +201,7 @@
     <TextField label={t('gear.pieceEdit.serial')} bind:value={serial} supporting={t('gear.pieceNew.serialHintComputer')} />
   {/if}
   <DateField label={t('gear.pieceEdit.purchasedOn')} bind:value={purchasedOn} maxYear={new Date().getFullYear()} supporting={dateLive.error} />
-  <div class="bc-computer-edit--wide-note"><TextField label={t('gear.pieceEdit.note')} bind:value={note} supporting={t('gear.computerEdit.noteHint')} /></div>
+  <div class="bc-computer-edit--wide-note"><TextField label={t('gear.pieceEdit.note')} bind:value={note} multiline supporting={t('gear.computerEdit.noteHint')} /></div>
 {/snippet}
 
 <!-- iPhone and iPad: grouped lists, label on the left, the value typed on the right (docs/mockups/ios-profil-piece-modifier.dc.html). -->
@@ -226,11 +230,12 @@
 
 {#snippet body()}
   <ReadOnlyNotice />
-  <h1 class="bc-computer-edit--title">{t('gear.computerEdit.title')}</h1>
+  <!-- In the pane (tablet in landscape, desktop) the title is in the header. -->
+  {#if !wide}<h1 class="bc-computer-edit--title">{t('gear.computerEdit.title')}</h1>{/if}
 
   {#if wide}
     <!-- Tablet and desktop: the dialog of « Nouvelle pièce »; the image on the left, the fields in two columns. -->
-    <div class="bc-computer-edit--wide">
+    <div class="bc-computer-edit--wide" class:bc-computer-edit--stack={!layout.desktop}>
       <div class="bc-computer-edit--image">{@render picture()}{@render changeImage()}</div>
       {#if ios}
         <div class="bc-computer-edit--ios-column">{@render iosFields()}</div>
@@ -255,7 +260,12 @@
 <Page class="bc-computer-edit{ios ? ' bc-computer-edit--ios' : ''}">
   <Navbar>
     {#snippet left()}
-      {#if ios}
+      {#if wide}
+        <!-- Task 2026-11-29-429: the edit opens in the piece's pane; the back arrow is the cancel, back to the sheet. -->
+        <a href="#cancel" class="link icon-only external bc-computer-edit--pane-back" role="button" onclick={(e) => (e.preventDefault(), f7router.back())}>
+          <Icon name="arrowBack" /><span class="bc-sr-only">{t('gear.pieceEdit.cancelEdit')}</span>
+        </a>
+      {:else if ios}
         <a href="#close" class="link external" role="button" onclick={(e) => (e.preventDefault(), f7router.back())}>{t('gear.retire.cancel')}</a>
       {:else}
         <a href="#close" class="link icon-only external" role="button" onclick={(e) => (e.preventDefault(), f7router.back())}>
@@ -263,8 +273,12 @@
         </a>
       {/if}
     {/snippet}
+    {#snippet title()}{#if wide}{t('gear.computerEdit.title')}{/if}{/snippet}
     {#snippet right()}
-      {#if ios}
+      {#if wide}
+        <button type="button" class="bc-computer-edit--save" disabled={!canSave} onclick={save}>{t('gear.pieceEdit.save')}</button>
+        <PieceEditMenu {piece} {f7router} ondelete={() => (confirmForever = piece ? { id: piece.id, name: piece.name } : null)} />
+      {:else if ios}
         <button type="button" class="bc-computer-edit--ios-ok" disabled={!canSave} onclick={save}>{t('gear.computerEdit.ok')}</button>
       {:else}
         <button type="button" class="bc-computer-edit--save" disabled={!canSave} onclick={save}>{t('gear.pieceEdit.save')}</button>
@@ -272,11 +286,15 @@
     {/snippet}
   </Navbar>
   {#if wide}
-    <ProfileFrame section="gear" list="gear" selected={id} bar="dialog" size="l">{@render body()}</ProfileFrame>
+    <ProfileFrame section="gear" list="gear" selected={id} bar="main" size="l">{@render body()}</ProfileFrame>
   {:else}
     {@render body()}
   {/if}
 </Page>
+
+{#if confirmForever}
+  <PieceDeleteDialog piece={confirmForever} {f7router} onclose={() => (confirmForever = null)} />
+{/if}
 
 {#if confirmDelete && piece}
   <RetirePieceDialog name={piece.name} computer oncancel={() => (confirmDelete = false)} onconfirm={retire} />
@@ -387,6 +405,27 @@
         margin: 0;
         flex: none;
         width: 160px;
+      }
+    }
+
+    /* A tablet's pane is narrow: the photo above the fields, one column (the desktop keeps the photo beside them). */
+    .bc-computer-edit--stack {
+      flex-direction: column;
+      align-items: stretch;
+
+      .bc-computer-edit--image {
+        width: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 16px;
+      }
+      .bc-computer-edit--fields-wide {
+        grid-template-columns: minmax(0, 1fr);
+
+        .bc-computer-edit--wide-note {
+          grid-column: 1;
+        }
       }
     }
 

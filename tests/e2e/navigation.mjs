@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 // Navigation e2e in a real browser (Chromium headless, driven through the DevTools protocol, no dependency).
 //
-//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--detail-only|--no-monkey|--cylinder-types-only] [--keep]
+//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--detail-only|--no-monkey|--cylinder-types-only] [--keep]
 //
 // It starts the app's development server (app/vite.e2e.config.js, port BC_E2E_PORT, default 5541) and opens the
 // app at 390x844 (phone, Material look) and at 1280x800 (tablet), with the sample logbook of the core. After each
@@ -2194,7 +2194,7 @@ async function gearTypeDialogFlows(expect) {
             expectedFooter: t('dialog.cancel'),
           };
         });
-        expect('tablet: step 1 is a grid of 22 types in 4 columns, with its subtitle, a close button and only Annuler', { tiles: 22, columns: 4, title: 'Nouvelle pièce', subtitle: grid.expectedSubtitle, close: true, footer: grid.expectedFooter }, { tiles: grid.tiles, columns: grid.columns, title: grid.title, subtitle: grid.subtitle, close: grid.close, footer: grid.footer });
+        expect('tablet: step 1 is a grid of 27 types in 4 columns, with its subtitle, a close button and only Annuler', { tiles: 27, columns: 4, title: 'Nouvelle pièce', subtitle: grid.expectedSubtitle, close: true, footer: grid.expectedFooter }, { tiles: grid.tiles, columns: grid.columns, title: grid.title, subtitle: grid.subtitle, close: grid.close, footer: grid.footer });
       }
       await selectType('rebreather');
       if (label === 'Android tablet') {
@@ -2922,6 +2922,128 @@ async function gearDeleteFlows(expect) {
   }
 }
 
+/**
+ * Task 2026-11-29-429: the lines under « Entretien » (the most overdue piece in red, then what comes up soon) in the profile
+ * hub and the equipment list; « Modifier la pièce » opens in the piece's pane on a tablet in landscape and on the desktop (a back
+ * arrow, the title, « Enregistrer », a ⋮ with « Dupliquer » and « Supprimer »), and stays a full-screen form on a phone.
+ */
+async function gearPaneEditFlows(expect) {
+  for (const [label, width, height, mobile, desktop] of [
+    ['phone', 390, 844, true, false],
+    ['tablet', 1280, 800, false, false],
+    ['desktop', 1400, 900, false, true],
+  ]) {
+    const wide = label !== 'phone';
+    const tab = await openPlusTab(width, height, mobile, false, desktop, { theme: 'md' });
+    const fixture = await tab.run(async (label) => {
+      const { change } = await import('/src/lib/inventory.svelte.js');
+      const day = (days) => { const d = new Date(); d.setDate(d.getDate() + days); return d.toISOString().slice(0, 10); };
+      return change(async (inv) => {
+        const late = await inv.saveGear({ type: 'regulator', name: `Late ${label}`, note: 'Une note', details: { connection: 'din' } });
+        await inv.saveMaintenance({ gearId: late.id, task: 'service', intervalMonths: 12, intervalDives: null, startOn: day(-425) });
+        const near = await inv.saveGear({ type: 'regulator', name: `Near ${label}` });
+        await inv.saveMaintenance({ gearId: near.id, task: 'service', intervalMonths: 12, intervalDives: null, startOn: day(-350) });
+        const computer = await inv.saveGear({ type: 'computer', name: `Computer ${label}`, brand: 'Shearwater', model: 'Perdix 2' });
+        return { late: late.id, near: near.id, computer: computer.id };
+      });
+    }, label);
+    const plain = (text) => text.replace(/[  ]/g, ' ').trim();
+    // The equipment list's card.
+    await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/'); });
+    await sleep(1000);
+    const card = await tab.run(() => {
+      const row = document.querySelector('.page-current .bc-gear-page--upkeep, .page-current .bc-gear-list--upkeep');
+      return row ? [...row.querySelectorAll('.bc-gear-list--supporting, .bc-gear-page--supporting')].map((e) => ({ text: e.textContent, late: e.className.includes('late') })) : [];
+    });
+    expect(`${label}: the maintenance card of the equipment names the most overdue piece in red, then the others soon`, { first: true, late: true, second: true }, { first: /^Late (phone|tablet|desktop) · en retard de \d+ jours( · et \d+ autres?)?$/.test(plain(card[0]?.text ?? '')) || plain(card[0]?.text ?? ''), late: !!card[0]?.late, second: /^\d+ autres? dans les 60 prochains jours$/.test(plain(card[1]?.text ?? '')) || plain(card[1]?.text ?? '') });
+    // The profile hub.
+    await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile'); });
+    await sleep(1000);
+    const hub = await tab.run(() => {
+      const row = [...document.querySelectorAll('.tab-active .bc-profile--row, .tab-active .bc-profile-nav--row')].find((r) => r.textContent.includes('Révisions'));
+      return row ? [...row.querySelectorAll('.bc-profile--supporting, .bc-profile-nav--supporting')].map((e) => e.textContent) : [];
+    });
+    expect(`${label}: the profile hub's maintenance row has the same two lines`, { first: true, second: true }, { first: /^Late (phone|tablet|desktop) · en retard de \d+ jours( · et \d+ autres?)?$/.test(plain(hub[0] ?? '')) || hub.join(' / '), second: /^\d+ autres? bientôt$/.test(plain(hub[1] ?? '')) || hub.join(' / ') });
+    // The edit of a piece.
+    await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}`); }, fixture.late);
+    await sleep(900);
+    await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}/edit`); }, fixture.late);
+    await sleep(1200);
+    const edit = await tab.run(() => {
+      const page = document.querySelector('.page-current.bc-piece-edit');
+      const visible = (el) => !!el && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+      const notes = page.querySelector('.bc-text-field--multiline textarea');
+      const pane = page.querySelector('.bc-pf--main');
+      const navbar = page.querySelector('.navbar');
+      return {
+        pane: !!page.querySelector('.bc-pf--bar-main') && !page.querySelector('.bc-pf--scrim') && !page.querySelector('.bc-pf--box'),
+        list: !!page.querySelector('.bc-gear-list'),
+        back: visible(page.querySelector('.bc-piece-edit--pane-back')),
+        title: navbar?.querySelector('.title')?.textContent.trim(),
+        save: visible(page.querySelector('.navbar .bc-piece-edit--save')),
+        menu: visible(page.querySelector('.navbar .bc-piece-edit-menu')),
+        close: [...page.querySelectorAll('.navbar .left a')].some((a) => visible(a) && !a.classList.contains('bc-piece-edit--pane-back')),
+        notesHeight: notes ? Math.round(notes.closest('.bc-text-field--box').getBoundingClientRect().height) : 0,
+        navInPane: !!pane && !!navbar && navbar.getBoundingClientRect().left >= pane.getBoundingClientRect().left - 1,
+        note: notes?.value,
+      };
+    });
+    expect(`${label}: editing a piece ${wide ? 'opens in its pane with a back arrow, the title, Enregistrer and ⋮' : 'is a full-screen form with a close button'}`, wide ? { pane: true, list: true, back: true, title: 'Modifier la pièce', save: true, menu: true, close: false } : { pane: false, list: false, back: false, title: 'Modifier la pièce', save: true, menu: false, close: true }, { pane: edit.pane, list: edit.list, back: edit.back, title: edit.title, save: edit.save, menu: edit.menu, close: edit.close });
+    expect(`${label}: Notes is a three-line text area (about 104 px) holding the note`, { height: 104, note: 'Une note' }, { height: edit.notesHeight, note: edit.note });
+    if (wide) {
+      expect(`${label}: the header sits over the piece's pane`, true, edit.navInPane);
+      await tab.run(() => document.querySelector('.page-current.bc-piece-edit .navbar .bc-piece-edit-menu').click());
+      await sleep(500);
+      const menu = await tab.run(() => [...document.querySelectorAll('.bc-menu [data-index]')].map((a) => ({ text: a.textContent.trim(), danger: !!a.querySelector('.item-title')?.getAttribute('style')?.includes('danger') })));
+      expect(`${label}: the ⋮ menu offers Dupliquer, then Supprimer in red`, ['Dupliquer|false', 'Supprimer|true'], menu.map((m) => `${m.text.replace(/\s+/g, ' ')}|${m.danger}`));
+      // Duplicate: a new piece opens in the same pane.
+      const before = await tab.run(async () => (await import('/src/lib/inventory.svelte.js')).gear.pieces.length);
+      await tab.run(() => [...document.querySelectorAll('.bc-menu [data-index="0"]')].pop().click());
+      await sleep(1500);
+      const dup = await tab.run(async (id) => {
+        const { gear } = await import('/src/lib/inventory.svelte.js');
+        const name = gear.pieces.find((p) => p.id === id).name;
+        return { count: gear.pieces.length, copies: gear.pieces.filter((g) => g.name === name).length, editing: !!document.querySelector('.page-current.bc-piece-edit .bc-pf--bar-main') };
+      }, fixture.late);
+      expect(`${label}: Dupliquer adds a copy and opens it in the pane`, { count: before + 1, copies: 2, editing: true }, dup);
+      // Delete: a confirmation, then the piece is gone.
+      await tab.run(() => document.querySelector('.page-current.bc-piece-edit .navbar .bc-piece-edit-menu').click());
+      await sleep(500);
+      await tab.run(() => [...document.querySelectorAll('.bc-menu [data-index="1"]')].pop().click());
+      await sleep(800);
+      expect(`${label}: Supprimer asks first`, true, await tab.run(() => !!document.querySelector('.bc-piece-forever')));
+      await tab.run(() => { const b = document.querySelector('.bc-piece-delete-dialog--confirm'); if (!b) throw new Error('NOBTN ' + (document.querySelector('.bc-piece-forever')?.outerHTML ?? 'nodialog').slice(0, 900)); b.click(); });
+      await sleep(1500);
+      expect(`${label}: confirming deletes the piece and shows the list`, { count: before, edit: false }, await tab.run(async () => ({ count: (await import('/src/lib/inventory.svelte.js')).gear.pieces.length, edit: !!document.querySelector('.page-current.bc-piece-edit') })));
+      // The computer's edit has the same header.
+      await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}`); }, fixture.computer);
+      await sleep(900);
+      await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}/edit-computer`); }, fixture.computer);
+      await sleep(1200);
+      const computer = await tab.run(() => {
+        const page = document.querySelector('.page-current.bc-computer-edit');
+        const visible = (el) => !!el && el.getClientRects().length > 0;
+        const image = page.querySelector('.bc-computer-edit--image')?.getBoundingClientRect();
+        const fields = page.querySelector('.bc-computer-edit--fields')?.getBoundingClientRect();
+        return {
+          pane: !!page.querySelector('.bc-pf--bar-main') && !page.querySelector('.bc-pf--box'),
+          back: visible(page.querySelector('.bc-computer-edit--pane-back')),
+          title: page.querySelector('.navbar .title')?.textContent.trim(),
+          save: visible(page.querySelector('.navbar .bc-computer-edit--save')),
+          menu: visible(page.querySelector('.navbar .bc-piece-edit-menu')),
+          layout: image && fields ? (fields.top >= image.bottom - 1 ? 'photo above' : 'photo beside') : '?',
+          notes: Math.round(page.querySelector('.bc-text-field--multiline .bc-text-field--box')?.getBoundingClientRect().height ?? 0),
+        };
+      });
+      expect(`${label}: the computer's edit opens in the pane too, ${desktop ? 'the photo beside the fields' : 'the photo above the fields'}`, { pane: true, back: true, title: 'Modifier l’ordinateur de plongée', save: true, menu: true, layout: desktop ? 'photo beside' : 'photo above', notes: 104 }, computer);
+      await tab.run(() => document.querySelector('.page-current.bc-computer-edit .bc-computer-edit--pane-back').click());
+      await sleep(1000);
+      expect(`${label}: the back arrow cancels, back to the piece's sheet`, { sheet: true, edit: false }, await tab.run(() => ({ sheet: !!document.querySelector('.page-current.bc-piece-page'), edit: !!document.querySelector('.page-current.bc-computer-edit') })));
+    }
+    tab.ws.close();
+  }
+}
+
 async function profileLayersFlows(expect) {
   for (const [label, width, height, mobile] of [['phone', 390, 844, true], ['tablet', 1280, 800, false]]) {
     const tab = await openTab(width, height, mobile);
@@ -3210,7 +3332,7 @@ async function accountBackFlows(expect) {
 const blocks = [];
 
 try {
-  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only'];
+  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--gear-delete-only', '--gear-selection-only', '--gear-pane-edit-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only'];
   const fixed = !ONLY.some((flag) => args.has(flag));
   const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
   /** One check: every key of `want` has that value in `got`. */
@@ -3262,6 +3384,7 @@ try {
     ['gear dates', '--gear-dates-only', 25, true, () => gearDatesFlows(expect)],
     ['gear delete', '--gear-delete-only', 30, true, () => gearDeleteFlows(expect)],
     ['gear selection', '--gear-selection-only', 30, true, () => gearSelectionFlows(expect)],
+    ['gear pane edit', '--gear-pane-edit-only', 25, !welcomeOnly, () => gearPaneEditFlows(expect)],
     ['certifications add', '--certs-fab-only', 20, !phoneOnly && !welcomeOnly, () => certsFabFlows(expect)],
     ['certification agencies', '--cert-agencies-only', 12, true, () => certificationAgencyFlows(expect)],
     ['settings', '--settings-computers-only', 45, true, () => settingsComputersFlows(expect)],
