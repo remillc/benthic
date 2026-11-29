@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 213
+Next number: 214
 
 ## List
 
@@ -58,3 +58,4 @@ Next number: 213
 - #206 [code] Concernant la console d'administration, analyser les mesures de sécurité en place, leurs forces et faiblesses et les manquements. Comme nous allons y stocker des informations liées au compte de personnes, il faudrait que ces informations soient encryptées dans la base de données. Est-ce possible tout en gardant les fonctionnalités du site?
 - #207 [design] rendre la console d'admin compatible avec tablettes et téléphones
 - #211 [code] Corrige le texte de l’en-tête bleu : (1) retire espace tiret après « sites » ; (2) Dernière (« D » majuscule).
+- #213 [code] Mélangeur de gaz: avec un AL80, pression de service de 2988psi, renseigner le champs pression finale désirée à 2988 fait apparaître un message "Au-dessus de la pression de service de 2988 psi".
