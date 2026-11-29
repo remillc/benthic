@@ -8447,3 +8447,12 @@ Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-serve
 - [ ] `tel-admin-reglages` (phone)
 
 **Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
+
+## [ ] 2026-11-29-451 Admin console mock-ups move to benthic-server (private)
+
+Christian decided this on 29 November 2026: the admin console mock-ups could help someone copy the console or look for security holes, so they leave this public repository. Work in benthic-server.
+
+1. The design agent copied every admin console mock-up (desktop `admin-*`, tablet `tab-admin-*`, phone `tel-admin-*`, 58 files) into your local benthic-server at `docs/mockups/admin/`; they are not committed yet. Commit them there and push (Christian as author, as usual).
+2. In tasks 415 to 450, `docs/mockups/admin/` now means **benthic-server**'s `docs/mockups/admin/`, not this repository's. Point `docs/console.md` there too.
+3. This repository no longer has `docs/mockups/admin/` (removed in the same commit as this task). From now on, admin console mock-ups live only in benthic-server; never copy them back here.
+4. Check that nothing else in this public repository shows the console's screens or its security (screenshots, `docs/console-shots/`, notes); if there is, move it to benthic-server and say so in this task.
