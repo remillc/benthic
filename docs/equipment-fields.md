@@ -7,20 +7,27 @@ Decided by Christian on 19 November 2026 (Benthic+, « Mon profil de plongeur �
 - **Storage:** the equipment inventory, maintenance and certifications are kept on the Benthic server, next to the logbook (decision of 19 November 2026; closes #42 and #61). Nothing is written into the Subsurface logbook.
 - **Wording:** fr-CA. The buoyancy compensator is « Veste » (fr-FR would say « Gilet stabilisateur »).
 
-Updated by Christian on 23 November 2026 (task 334). Labels as the app shows them in French. Every type also has « Date d’achat » and « Notes ».
+Updated by Christian on 23 November 2026 (task 334) and 29 November 2026 (task 429: seven new types, regulator Type and Type de prise). Labels as the app shows them in French. Every type also has « Date d’achat » and « Notes ».
 
 | Type | Photo | Identification | Fields of the type | Maintenance and reminders |
 |---|---|---|---|---|
 | Ordinateur | ✓ | Marque, modèle, n° de série | Micrologiciel (read at download, never typed) | None |
-| Détendeur | ✓ | Marque, modèle, n° de série | N° de série du deuxième étage · Raccord (DIN / Étrier) · Nombre de deuxièmes étages · Compatible nitrox · Eau froide | Révision every 12 months or 100 dives, whichever comes first |
+| Détendeur | ✓ | Marque, modèle, n° de série | N° de série du deuxième étage · Type (Diaphragme / Piston) · Type de prise (DIN / Étrier; « Raccord » until 29 November 2026) · Nombre de deuxièmes étages · Compatible nitrox · Eau froide | Révision every 12 months or 100 dives, whichever comes first |
 | Combinaison | — | Marque, modèle, n° de série | Type (Humide / Semi-étanche / Étanche) · Épaisseur · Taille · Matériau (Néoprène / Néoprène compressé / Trilaminé / Autre) | Étanche only: révision every 12 months |
 | Sous-vêtement | — | Marque, modèle | Taille | None |
+| Sous-vêtement chauffant | ✓ | Marque, modèle, n° de série | Batterie · Autonomie · Taille | None |
+| Cagoule | — | Marque, modèle | Épaisseur · Taille | None |
+| Gants humides | — | Marque, modèle | Épaisseur · Taille | None |
+| Gants étanches | — | Marque, modèle | Fixation (Anneaux / Manchettes) · Taille | None |
+| Gants chauffants | — | Marque, modèle, n° de série | Batterie · Autonomie · Taille | None |
+| Bas chauffants | — | Marque, modèle, n° de série | Batterie · Autonomie · Taille | None |
 | Bouteille | — | Nom (« AL80 jaune »), **marque** (new) | Type de bouteille · Matériau (Aluminium / Acier) · Robinet (DIN / Étrier) · n° de série · Propre O₂ · Dernière inspection visuelle · Dernier test hydrostatique (« 03/22 ») | Inspection visuelle every 12 months · test hydrostatique every 5 years |
 | Recycleur | ✓ | Marque, modèle, n° de série | Dernière révision (its O₂ cells are a piece of their own since task 397) | Révision every 12 months |
 | Cellules O₂ | — | Marque (no model, no photo, no serial number) | Numéro (« Sur l’étiquette de la cellule ») · Date de fabrication · Date d’installation (one row; no « Date d’achat ») | « Rappel de remplacement »: due at the **earlier** of manufacture date + 18 months and installation date + 12 months |
 | Veste | ✓ | Marque, modèle, n° de série | Type de veste (Veste / Wing / Side-mount) · Portance · Lest intégré · Taille | Révision every 12 months |
 | Lampe | ✓ | Marque, modèle | Puissance (lumens) · Batterie · Autonomie | None |
 | Lest | — | Nom | Type (À plombs / À poches / Harnais) | None |
+| Plombs de cheville | — | Marque, modèle | Poids (par cheville) | None |
 | Masque | — | Marque, modèle | Verres correcteurs | None |
 | Palmes | — | Marque, modèle | Type (Chausson / Réglables) · Taille | None |
 | Gants humides | — | Marque, modèle | Épaisseur · Taille | None |
