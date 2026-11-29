@@ -82,7 +82,6 @@ Next number: 255
 - #235 [code] sur desktop, retirer Réglages d'au-dessus du bouton Compte.
 - #236 [code] Dans le menu Compte > synchronisation, sur tablette, mettre Synchronisé sous Gérer le compte, avec un séparateur.
 - #237 [design] Dans le menu Compte > Synchronisé, Inscrire sur la première ligne: Synchronisé il y a ..., puis sur une seconde ligne, le moment de la dernière vérification.
-- #238 [code] Est-ce que nous avons comme information le nom et le prénom de l'usager via son compte? Si non, ajouter 2 champs dans Gérer le compte pour y inscrire son nom. Puis Afficher le nom dans le bouton Compte, au-dessus de l'adresse courriel (comme dans desktop).
 - #239 [code] Est-ce que l'option Supprimer le compte fonctionne si l'abonnement est échue?
 - #240 [code] Il me semble qu'on avait fixé la taille de l'espace usager pour les photos et vidéos à 10Go. Alors pourquoi est-ce qu'il y a affiché 10,7Go?
 - #241 [design] Dans Gérer le compte, rephraser "Le mode de paiement, les reçus et le renouvellement automatique se gèrent dans Google Play"
