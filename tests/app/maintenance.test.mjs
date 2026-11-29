@@ -48,7 +48,7 @@ const rule = (extra = {}) => ({
 });
 
 test('a new piece can be created for each equipment type', async () => {
-  assert.deepEqual(GEAR_TYPES, ['computer', 'regulator', 'suit', 'undersuit', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'mask', 'fins', 'wetGloves', 'dryGloves', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other']);
+  assert.deepEqual(GEAR_TYPES, ['computer', 'regulator', 'suit', 'undersuit', 'heatedUndersuit', 'hood', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'ankleWeights', 'mask', 'fins', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other']);
   const { inventory } = setup();
   for (const type of GEAR_TYPES) await inventory.saveGear({ type, name: `piece ${type}`, brand: 'Apeks' });
   const all = await inventory.listGear();
@@ -56,7 +56,7 @@ test('a new piece can be created for each equipment type', async () => {
   assert.deepEqual(new Set(all.map((g) => g.type)), new Set(GEAR_TYPES));
   // The vest, weight belt and accessories go in « Autres », with the lamps.
   const groups = groupGear(all);
-  assert.deepEqual(groups.find((g) => g.group === 'other').items.map((g) => g.type).sort(), ['bcd', 'camera', 'compass', 'diveKnife', 'dryGloves', 'dsmb', 'fins', 'floatBuoy', 'knife', 'light', 'mask', 'o2Cells', 'other', 'rebreather', 'scooter', 'weights', 'wetGloves']);
+  assert.deepEqual(groups.find((g) => g.group === 'other').items.map((g) => g.type).sort(), ['ankleWeights', 'bcd', 'camera', 'compass', 'diveKnife', 'dryGloves', 'dsmb', 'fins', 'floatBuoy', 'heatedGloves', 'heatedSocks', 'heatedUndersuit', 'hood', 'knife', 'light', 'mask', 'o2Cells', 'other', 'rebreather', 'scooter', 'weights', 'wetGloves']);
 });
 
 test('a kit can be duplicated under a name no other kit has, then deleted without touching the dives', async () => {
@@ -412,4 +412,20 @@ test('task 249: the « Fait par » field shows no menu when it has nothing to su
   assert.match(combo, /noMenu = \$derived\(hideWhenEmpty && !options\.some\(Boolean\)\)/);
   assert.match(combo, /if \(!open \|\| noMenu\) return \[\]/);
   assert.match(combo, /\{#if !noMenu\}<span class="bc-combo-field--arrow"/);
+});
+
+test('task 429: a piece is duplicated without what belongs to one physical piece', async () => {
+  const { inventory } = setup();
+  const a = await inventory.saveGear({ type: 'regulator', name: 'Apeks XTX50', brand: 'Apeks', model: 'XTX50', serial: 'A1', purchasedOn: '2021-05-12', note: 'principal', photoId: 'p1', details: { regulatorType: 'piston', connection: 'din', serialSecond: 'B2' } });
+  const copy = await inventory.duplicateGear(a.id);
+  assert.notEqual(copy.id, a.id);
+  assert.equal(copy.name, 'Apeks XTX50');
+  assert.equal(copy.brand, 'Apeks');
+  assert.equal(copy.purchasedOn, '2021-05-12');
+  assert.equal(copy.note, 'principal');
+  assert.deepEqual(copy.details, { regulatorType: 'piston', connection: 'din' });
+  assert.equal(copy.serial, undefined);
+  assert.equal(copy.photoId, undefined);
+  assert.equal((await inventory.listGear()).length, 2);
+  await assert.rejects(inventory.duplicateGear('nope'), /GEAR_NOT_FOUND/);
 });

@@ -6,7 +6,8 @@
   import { Page, Navbar, Link } from 'framework7-svelte';
   import Icon from '../components/Icon.svelte';
   import BenthicPlusChip from '../components/BenthicPlusChip.svelte';
-  import { gear, loadInventory, visibleGear, overdueBadge, hasActiveMaintenance } from '../lib/inventory.svelte.js';
+  import { gear, loadInventory, visibleGear, overdueBadge, hasActiveMaintenance, maintenanceSections } from '../lib/inventory.svelte.js';
+  import { upkeepLines } from '../lib/upkeep-lines.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { accountEmail } from '../lib/account-sheet.js';
@@ -28,6 +29,8 @@
   const divesLine = $derived(total ? t('gear.profile.divesSince', { n: total, year: String(since) }) : t('gear.profile.noDive'));
   const certsLine = $derived(documentsLine(diver.certs));
   const overdue = $derived(overdueBadge());
+  /** The two lines under « Entretien »: the most overdue piece in red, then what comes up soon. */
+  const upkeepText = $derived(upkeepLines(maintenanceSections(), (id) => gear.pieces.find((g) => g.id === id)?.name ?? ''));
   const equipmentLine = $derived(
     gear.ready && visibleGear().length ? `${t('gear.inventory.pieces', { n: visibleGear().length })} · ${t('gear.inventory.kitCount', { n: gear.kits.length })}` : t('gear.profile.noPiece'),
   );
@@ -74,6 +77,8 @@
         <span class="bc-profile--tile bc-profile--tile-amber"><Icon name="wrench" size={22} weight={1.8} /></span>
         <span class="bc-profile--texts">
           <span class="bc-profile--label">{t('maintenance.entry')}</span>
+          {#if upkeepText.late}<span class="bc-profile--supporting bc-profile--late">{upkeepText.late}</span>{/if}
+          {#if upkeepText.soon}<span class="bc-profile--supporting">{upkeepText.soon}</span>{/if}
         </span>
         {#if overdue > 0}<span class="bc-profile--badge" role="status" aria-label={t('maintenance.badge', { n: overdue })}>{overdue}</span>{/if}
         <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
@@ -299,6 +304,10 @@
       font-size: 13px;
       line-height: 18px;
       color: var(--bc-text-2);
+    }
+
+    .bc-profile--late {
+      color: var(--bc-alarm);
     }
 
     .bc-profile--chevron {

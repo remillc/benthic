@@ -26,7 +26,7 @@ test('the fields of the two examples of the mock-ups: the cylinder and the suit'
 
 test('the fields of each type follow docs/equipment-fields.md', () => {
   const keys = (/** @type {any} */ type) => [...detailFields(type).before, ...detailFields(type).after].map((f) => f.key);
-  assert.deepEqual(keys('regulator'), ['serialSecond', 'connection', 'secondStages', 'nitrox', 'coldWater']);
+  assert.deepEqual(keys('regulator'), ['serialSecond', 'regulatorType', 'connection', 'secondStages', 'nitrox', 'coldWater']);
   assert.deepEqual(keys('undersuit'), ['size']);
   assert.deepEqual(keys('bcd'), ['bcdType', 'lift', 'weightCapacity', 'size']);
   assert.deepEqual(keys('light'), ['lumens', 'battery', 'burnTime']);
@@ -200,4 +200,45 @@ test('to-do 225: a wet or semi-dry suit has the wetsuit drawing, a drysuit keeps
   assert.match(source, /type === 'suit' && \(kind === 'wet' \|\| kind === 'semi'\) \? 'wetsuit'/);
   assert.match(source, /const kind = \$derived\(suitType \?\? piece\?\.details\?\.suitType\)/);
   assert.deepEqual(detailFields('suit').after[0].options, ['wet', 'semi', 'dry']);
+});
+
+test('task 429: the seven types of gloves, hoods, heated pieces and ankle weights, with their fields', () => {
+  const keys = (/** @type {any} */ type) => [...detailFields(type).before, ...detailFields(type).after].map((f) => f.key);
+  assert.deepEqual(keys('heatedUndersuit'), ['battery', 'burnTime', 'size']);
+  assert.deepEqual(keys('hood'), ['thickness', 'size']);
+  assert.deepEqual(keys('wetGloves'), ['thickness', 'size']);
+  assert.deepEqual(keys('dryGloves'), ['attachment', 'size']);
+  assert.deepEqual(detailFields('dryGloves').after[0].options, ['rings', 'cuffs']);
+  assert.deepEqual(keys('heatedGloves'), ['battery', 'burnTime', 'size']);
+  assert.deepEqual(keys('heatedSocks'), ['battery', 'burnTime', 'size']);
+  assert.deepEqual(keys('ankleWeights'), ['ankleWeight']);
+  // The battery and the run time of a heated piece have their own hints; only the heated undersuit has a photo.
+  assert.equal(detailFields('heatedGloves').after[0].hintKey, 'batteryHeated');
+  assert.equal(langs.fr.gear.fieldHint.batteryHeated, 'Par exemple, 12 V, 10 Ah');
+  assert.equal(langs.fr.gear.fieldHint.burnTimeHeated, 'Par exemple, 3 h au réglage moyen');
+  assert.equal(SPECS.heatedUndersuit.photo, true);
+  for (const type of ['hood', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks', 'ankleWeights']) assert.ok(!SPECS[type].photo, type);
+  for (const type of ['heatedUndersuit', 'heatedGloves', 'heatedSocks']) assert.equal(SPECS[type].serial, true, type);
+  assert.deepEqual(['heatedUndersuit', 'hood', 'heatedGloves', 'heatedSocks', 'ankleWeights'].map((t) => langs.fr.gear.pieceNew.tile[t]), ['Sous-vêtement chauffant', 'Cagoule', 'Gants chauffants', 'Bas chauffants', 'Plombs de cheville']);
+});
+
+test('task 429: a regulator has a « Type » (diaphragm, piston) and « Type de prise » (the old « Raccord », same stored key)', () => {
+  const fields = detailFields('regulator').after;
+  assert.deepEqual(fields.find((f) => f.key === 'regulatorType').options, ['diaphragm', 'piston']);
+  assert.deepEqual(fields.find((f) => f.key === 'connection').options, ['din', 'yoke']);
+  assert.equal(langs.fr.gear.field.connection, 'Type de prise');
+  assert.equal(langs.en.gear.field.connection, 'Connection');
+  assert.equal(langs.fr.gear.fieldOption.regulatorType.piston, 'Piston');
+  // A piece saved before the change keeps its value under the same key.
+  assert.deepEqual(detailsToKeep('regulator', { connection: 'yoke' }, { connection: 'din' }), { connection: 'yoke' });
+  assert.deepEqual(detailRows('regulator', { connection: 'din' }, { label: (k) => k, option: (k, id) => id, yes: 'yes', date: (d) => d }), [{ label: 'connection', value: 'din' }]);
+});
+
+test('task 429: « Notes » is a three-line text area in every piece form', () => {
+  const edit = fs.readFileSync(new URL('../../app/src/pages/ProfilePieceEdit.svelte', import.meta.url), 'utf8');
+  assert.match(edit, /<TextField label=\{t\('gear\.pieceEdit\.note'\)\} bind:value=\{note\} multiline/);
+  const computer = fs.readFileSync(new URL('../../app/src/pages/ProfileComputerEdit.svelte', import.meta.url), 'utf8');
+  assert.match(computer, /<TextField label=\{t\('gear\.pieceEdit\.note'\)\} bind:value=\{note\} multiline/);
+  const field = fs.readFileSync(new URL('../../app/src/components/TextField.svelte', import.meta.url), 'utf8');
+  assert.match(field, /bc-text-field--multiline & \{\s*min-height: 104px;/);
 });
