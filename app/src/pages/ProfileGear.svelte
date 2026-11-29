@@ -167,7 +167,7 @@
     <div class="bc-gear-page--list">
       {#each items as g (g.id)}
         <button type="button" class="bc-gear-page--row" onclick={() => open(g.id)}>
-          <span class="bc-gear-page--tile">{#if g.type === 'computer'}<DcTile model={computerPhotoModel(g)} size={ios ? 36 : 40} radius={ios ? 8 : 10} photo={photos[g.id] ?? ''} fallback={computerIcon} />{:else}<GearIcon type={g.type} name={g.name} size={22} />{/if}</span>
+          <span class="bc-gear-page--tile">{#if g.type === 'computer'}<DcTile model={computerPhotoModel(g)} size={ios ? 36 : 40} radius={ios ? 8 : 10} photo={photos[g.id] ?? ''} fallback={computerIcon} />{:else}<GearIcon type={g.type} name={g.name} size={22} piece={g} />{/if}</span>
           <span class="bc-gear-page--texts">
             <span class="bc-gear-page--name">{g.name}</span>
             {#if subLine(g)}<span class="bc-gear-page--supporting">{subLine(g)}</span>{/if}
