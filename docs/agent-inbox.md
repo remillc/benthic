@@ -8494,3 +8494,20 @@ Mock-ups: `bureau-carnet-profil-droite` and every Windows/Linux desktop board wi
 **Check (tick each in your report):**
 - [ ] A new or unnamed logbook shows « Mon carnet ▾ » in the pill (French) and « My logbook ▾ » (English).
 - [ ] A renamed logbook shows its own name; the recent-logbooks menu uses the same names.
+
+## [ ] 2026-11-29-441 Compare the app again with the mock-ups: bottom dialogs, iOS list corners, « Voir les plongées » in the site card
+
+Christian decided this on 29 November 2026; the app already does it, and the mock-ups now follow. Work in `main`: compare the app with the mock-ups below and fix any difference.
+
+1. **Bottom dialogs on tablet and desktop** (as « Noter un entretien » and « Rappel d’entretien », task 431): anchored at the bottom, centred horizontally, as wide as their content (never full width), top corners 28 px, drag handle at the top (32 × 4 px, 48 px target, « Fermer »), scrim over the whole window. Content and buttons unchanged; phones and iOS action sheets unchanged.
+   - Overlapping pins: `android-tablette-sites-superposes-paysage`, `bureau-sites-superposes` (no iPad variant).
+   - Sync failure: `android-tablette-etat-synchro-motdepasse-paysage` (no other tablet, iPad or desktop variant).
+   - Share: `android-tablette-partage-paysage`, `android-tablette-partage-qr-paysage`, `bureau-partage`.
+   - Computers of this dive: `android-tablette-detail-ordinateurs-paysage`, `bureau-detail-ordinateurs`.
+2. **iOS lists on white paper** (task 436): the paper of dive and site lists has 20 px corners (was 10 px), as on Android: `ios-carnet`, `ios-sites`, `ios-choisir-site`, `ios-sites-fiche` (dives at this site), `ios-sites-doublons`, `ios-sites-sans-plongee`, `ios-etat-horsligne`, `ios-sauvegarde-plongee`. `listes-etats` shows Android and desktop only: unchanged.
+3. **Desktop Sites, read card** (task 437): « Voir les plongées » also shows while reading, at the top right of the map, the same place as in edit mode (there with the ⋮ menu): `bureau-sites`, `bureau-sites-fiche`.
+
+**Check (tick each in your report):**
+- [ ] The four dialogs open at the bottom on tablet and desktop, with the handle, and close by the handle, Esc and the scrim.
+- [ ] iOS dive and site lists have 20 px paper corners.
+- [ ] « Voir les plongées » sits at the top right of the map in read and edit mode.
