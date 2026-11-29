@@ -92,6 +92,12 @@ export const PICKER_GROUPS = GEAR_TYPES.filter((type) => type !== 'computer');
 /** True when a piece name is a surface marker buoy (« Saucisse », « parachute de palier », « Surface marker buoy »), to show its icon. @param {string} name */
 export const isBuoyName = (name) => /saucisse|parachute|bou[eé]e|\b(?:d?smb|sausage)\b|marker buoy/i.test(name ?? '');
 
+/** The tint of a type's icon square, in the new piece dialog and in the inventory list: blue, green, beige, violet, else grey. @type {Record<string, 'blue'|'green'|'beige'|'violet'>} */
+export const GEAR_TONES = { computer: 'blue', bcd: 'blue', regulator: 'green', suit: 'beige', undersuit: 'beige', cylinder: 'violet', rebreather: 'violet', o2Cells: 'violet', mask: 'green', fins: 'green', wetGloves: 'beige', dryGloves: 'beige', heatedGloves: 'beige', heatedSocks: 'beige', heatedUndersuit: 'beige', hood: 'beige', scooter: 'blue', camera: 'blue', dsmb: 'beige', floatBuoy: 'beige', knife: 'violet', diveKnife: 'violet', compass: 'blue' };
+
+/** The types a dive's undersuit slot takes: an undersuit and a heated undersuit (decided on 29 November 2026). @param {string} type */
+export const isUndersuitType = (type) => type === 'undersuit' || type === 'heatedUndersuit';
+
 export const groupOfType = (type) => (type === 'undersuit' ? 'suit' : GROUPS.includes(/** @type {any} */ (type)) ? type : 'other');
 
 /** Days the inventory stays readable after a subscription ends. */
@@ -169,7 +175,7 @@ export function applyKit(equipment, kit, gearById) {
     const g = gearById.get(gid);
     if (!g || g.retired) continue;
     if (g.type === 'suit') next.suitGearId = g.id;
-    else if (g.type === 'undersuit') next.undersuitGearId = g.id;
+    else if (isUndersuitType(g.type)) next.undersuitGearId = g.id;
     else if (g.type !== 'computer' && !next.gearIds.includes(g.id)) next.gearIds.push(g.id);
   }
   return next;

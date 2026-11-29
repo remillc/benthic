@@ -9,6 +9,7 @@
   // and the system Back close it (lib/back-button.js).
   import SelectField from './SelectField.svelte';
   import TextField from './TextField.svelte';
+  import DialogHandle from './DialogHandle.svelte';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -75,6 +76,7 @@
   <div class="bc-gauge-sheet--scrim" onclick={oncancel}></div>
   <div class="bc-gauge-sheet--surface" role="dialog" aria-modal="true" aria-labelledby={id} tabindex="-1">
     <span class="bc-gauge-sheet--handle" aria-hidden="true"></span>
+    <DialogHandle onclose={oncancel} />
     <div class="bc-gauge-sheet--body" data-bc-scroll>
       <h2 {id} class="bc-gauge-sheet--title">{t(two ? 'gauge.readTwo' : 'gauge.readOne')}</h2>
       <p class="bc-gauge-sheet--note">
@@ -169,6 +171,11 @@
       border-radius: 2px;
       background: var(--bc-text-2);
       opacity: 0.4;
+
+      /* Tablet and desktop: the tappable handle of the bottom dialog (decision of 29 November 2026) replaces it. */
+      @media (min-width: 768px) {
+        display: none;
+      }
     }
 
     .bc-gauge-sheet--body {

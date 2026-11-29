@@ -13,7 +13,7 @@
   import TextField from './TextField.svelte';
   import { gear, visibleGear, evaluations } from '../lib/inventory.svelte.js';
   import { taskLabel } from '../lib/maintenance-text.js';
-  import { addToEquipment, groupGear, searchGear, adhocProblem } from '../lib/inventory.js';
+  import { addToEquipment, isUndersuitType, groupGear, searchGear, adhocProblem } from '../lib/inventory.js';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -40,7 +40,7 @@
   });
 
   /** What can be added: no computers (a dive's come from its data), suits (they have their own menus), nor what the dive already has. */
-  const available = $derived(visibleGear().filter((g) => g.type !== 'computer' && g.type !== 'suit' && g.type !== 'undersuit' && !equipment.gearIds.includes(g.id)));
+  const available = $derived(visibleGear().filter((g) => g.type !== 'computer' && g.type !== 'suit' && !isUndersuitType(g.type) && !equipment.gearIds.includes(g.id)));
   const groups = $derived(groupGear(searchGear(available, query), { picker: true }));
   const ids = $derived(new Set(available.map((g) => g.id)));
   const kits = $derived(gear.kits.map((k) => ({ ...k, ours: k.gearIds.filter((id) => ids.has(id)) })).filter((k) => k.ours.length));

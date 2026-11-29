@@ -373,20 +373,18 @@ test('the dynamic maintenance keys exist for every task, kind, type and figure',
   }
 });
 
-test('the vocabulary: fr-CA entretien and épreuve hydraulique, fr révision and requalification, en Service', () => {
+test('the vocabulary: fr and fr-CA entretien, fr-CA épreuve hydraulique and fr requalification, en Service', () => {
   const fr = catalog('fr');
   const ca = catalog('fr-CA');
   const en = catalog('en');
-  assert.equal(fr.maintenance.task.service, 'Révision');
-  assert.equal(ca.maintenance.task.service, 'Entretien');
+  assert.equal(fr.maintenance.task.service, 'Entretien');
+  assert.equal(ca.maintenance.task?.service, undefined, 'fr-CA inherits « Entretien » from fr');
   assert.equal(en.maintenance.task.service, 'Service');
   assert.equal(fr.maintenance.task.hydrostatic, 'Requalification');
   assert.equal(ca.maintenance.task.hydrostatic, 'Épreuve hydraulique');
   assert.equal(en.maintenance.task.hydrostatic, 'Hydrostatic test');
-  assert.equal(ca.maintenance.note.title, 'Noter un entretien');
-  assert.equal(fr.maintenance.note.title, 'Noter une révision');
-  assert.equal(ca.maintenance.ruleSheet.title, 'Rappel d’entretien');
-  assert.equal(fr.maintenance.ruleSheet.title, 'Rappel de révision');
+  assert.equal(fr.maintenance.note.title, 'Noter un entretien');
+  assert.equal(fr.maintenance.ruleSheet.title, 'Rappel d’entretien');
 });
 
 test('the routes exist in the release edition, and the notification seam is wired at start', () => {
