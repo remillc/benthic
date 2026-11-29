@@ -8282,3 +8282,168 @@ Mock-ups: `bureau-sites`, `bureau-sites-fiche`, `bureau-sites-modifier` (with a 
 - [ ] Blur saves; « Terminé » and the back arrow only change the mode.
 - [ ] The card animates in both directions and never covers « Voir les plongées » / ⋮.
 - [ ] Copy icon, Itinéraire and ✕ work; the ⋮ menu has the three items.
+
+## [ ] 2026-11-29-443 Admin console, « Comptes »: « Renouvellement » column, sortable columns
+
+Christian asked for this on 28 November 2026. Work in benthic-server (`api/src/console-accounts.js`). Mock-up: `docs/mockups/admin/admin-comptes-recherche.dc.html`. The results table gets a last column « Renouvellement » (after « Créé le »): the date of the next automatic renewal of Benthic+ (`2027-03-14`), or « — » when the subscription is not renewed or ended. Every column sorts (Courriel, Benthic+, Benthic Desktop, Créé le, Renouvellement), same headers as the other lists; default: Courriel, A to Z.
+
+## [ ] 2026-11-29-444 Admin console on tablets and phones (1 of 7): the shared layout
+
+Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server (`assets/console.css`, the page shell in `api/src/console.js`, `docs/console.md`). Mock-ups: canvas « Benthic — Site web · Administration », pages **Tablette** (834 px) and **Téléphone** (390 px), copied in `docs/mockups/admin/` as `tab-admin-*.dc.html` and `tel-admin-*.dc.html` (the desktop ones are `admin-*.dc.html`; « Carte commune » is now « Carte mondiale » everywhere). Tasks 445 to 450 apply this to each group of pages; this one builds what they share. Do it with CSS rules and shared components, not page by page, so a page left out still gets the essentials.
+
+**Widths:** phone up to 599 px, tablet 600 to 1023 px, desktop from 1024 px.
+
+**Tablet:**
+- The header: the Benthic logo (the disc with the wave, 36 px) on the left, then « Benthic » (20 px) with « Administration » under it (13 px); no pill. The account avatar stays at the right.
+- The sidebar becomes a navigation rail 88 px wide: each entry an icon with its label under it (11.5 px, up to two lines), no counts; the separators stay.
+- Two-column pages (Signalements, Fusions à décider, Sites de la base) become two screens: the list, then the selected item on its own screen with a back link « ← <section> » above it. Other grids become one column.
+
+**Phone:**
+- The header: a ☰ button on the left, then the **section's name** (20 px, ellipsis if too long), then the avatar. No logo, no « Benthic », no pill. When the page's own title is the section's name, it is not repeated in the page.
+- No sidebar: ☰ opens a drawer from the left (300 px, scrim behind, ✕ to close; Escape and a tap outside close it too). Its top, on a white band across the drawer with a thin line under it: the logo (44 px), « Benthic+ » (22 px, 600) with « Administration » under it (16 px, #4B4A47), and ✕. Then the same entries as the sidebar, with their counts.
+- Tables become lists of cards: column headers hidden, each row a block with its values one under the other (16 px side padding, a line between rows). **Sorting** moves to a menu « Trier par » above each list (the sortable columns of that list, and the direction).
+- List and selected item are two screens, as on the tablet.
+- Dialogs take the width minus 16 px on each side; the error report side sheet and the account menu take the whole width.
+- Search boxes take the whole width; filter chips wrap under them.
+
+The rules the mock-ups use, as a starting point (they target the mock-ups' inline styles; translate them to the console's classes):
+
+```css
+/* both */
+.split{grid-template-columns:minmax(0,1fr)!important}
+/* tablet */
+.layout{grid-template-columns:88px minmax(0,1fr)!important}
+nav[aria-label="Administration"]{padding:12px 4px!important;gap:2px!important}
+nav[aria-label="Administration"]>a{flex-direction:column!important;justify-content:center!important;gap:4px!important;padding:8px 2px!important;min-height:60px!important;border-radius:16px!important;font-size:11.5px!important;text-align:center;line-height:1.15}
+nav[aria-label="Administration"]>a>span:last-child{display:none}
+nav[aria-label="Administration"]>a>span[style*="flex: 1"]{flex:none!important}
+nav[aria-label="Administration"]>[role=separator]{margin:6px 12px!important}
+main{padding:20px 24px!important}
+/* phone */
+.layout{grid-template-columns:minmax(0,1fr)!important}
+nav[aria-label="Administration"]{display:none!important}
+header{padding:0 4px 0 4px!important;gap:4px!important}
+header>span[style*="rgba(255,255,255,0.16)"]{display:none!important}
+main{padding:16px!important}
+main h1{font-size:24px!important}
+main table thead{display:none}
+main table,main tbody,main tr,main td{display:block!important;width:auto!important;max-width:none!important}
+main tbody>tr{padding:10px 0;border-top:1px solid #E3E1DC}
+main tbody>tr:first-child{border-top:none}
+main tbody>tr>td{border:none!important;padding:2px 16px!important;text-align:left!important;white-space:normal!important}
+main td a[style*="text-overflow"]{white-space:normal!important}
+main label[style*="max-width: 420px"],main label[style*="max-width: 480px"]{max-width:none!important;min-width:0!important;flex:1 1 100%!important}
+[role=dialog]:not(aside){width:calc(100vw - 32px)!important;padding:20px!important}
+aside[role=dialog]{width:100vw!important;max-width:100vw!important;border-radius:0!important}
+[role=menu][aria-label="Compte"]{right:8px!important;left:8px!important;width:auto!important}
+section[style*="min-width: 380px"]{min-width:0!important;flex-basis:100%!important}
+div[style*="min-width: 320px"]{min-width:0!important;flex-basis:100%!important}
+main h1{overflow-wrap:anywhere}
+/* phone, drawer open */
+nav[aria-label="Administration"]{display:flex!important;position:fixed;top:0;left:0;bottom:0;width:300px;z-index:220;background:#F5F4F0;padding:16px 12px!important;box-shadow:4px 0 24px rgba(0,0,0,0.2);border-radius:0 16px 16px 0;border-right:none!important}
+```
+
+**Responsive test** (new, `tests/console-responsive.*`): load every console page at 390, 834 and 1440 px wide and check: no horizontal scroll; the navigation is reachable (sidebar, rail or ☰); no button or field is cut off or outside the window; dialogs fit in the window. Each later task of this set adds its pages to it.
+
+**Checklist:**
+- [ ] Breakpoints and the page shell
+- [ ] Tablet header with logo and two lines
+- [ ] Navigation rail
+- [ ] Phone header with ☰ and the section's name
+- [ ] Drawer with its white top band
+- [ ] Tables as cards on the phone
+- [ ] « Trier par » menu on the phone
+- [ ] List and detail as two screens (shared component)
+- [ ] Dialogs, side sheet and account menu widths
+- [ ] Responsive test at three widths
+
+**Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
+
+## [ ] 2026-11-29-445 Admin console on tablets and phones (2 of 7): Signalements
+
+Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
+
+**Checklist** (one line per mock-up):
+- [ ] `tab-admin-signalements-liste` (tablet)
+- [ ] `tel-admin-signalements-liste` (phone)
+- [ ] `tab-admin-signalements-detail` (tablet)
+- [ ] `tel-admin-signalements-detail` (phone)
+- [ ] `tel-admin-signalements-tiroir` (phone, drawer open)
+
+**Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
+
+## [ ] 2026-11-29-446 Admin console on tablets and phones (3 of 7): Fusions à décider
+
+Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
+
+**Checklist** (one line per mock-up):
+- [ ] `tab-admin-fusions-liste` (tablet)
+- [ ] `tel-admin-fusions-liste` (phone)
+- [ ] `tab-admin-fusions-detail` (tablet)
+- [ ] `tel-admin-fusions-detail` (phone)
+
+**Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
+
+## [ ] 2026-11-29-447 Admin console on tablets and phones (4 of 7): Sites de la base and Carte mondiale des sites
+
+Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
+
+**Checklist** (one line per mock-up):
+- [ ] `tab-admin-sites-liste` (tablet)
+- [ ] `tel-admin-sites-liste` (phone)
+- [ ] `tab-admin-sites-detail` (tablet)
+- [ ] `tel-admin-sites-detail` (phone)
+- [ ] `tab-admin-carte` (tablet)
+- [ ] `tel-admin-carte` (phone)
+
+**Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
+
+## [ ] 2026-11-29-448 Admin console on tablets and phones (5 of 7): Journal des décisions
+
+Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
+
+**Checklist** (one line per mock-up):
+- [ ] `tab-admin-journal` (tablet)
+- [ ] `tel-admin-journal` (phone)
+
+**Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
+
+## [ ] 2026-11-29-449 Admin console on tablets and phones (6 of 7): Comptes
+
+Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
+
+**Checklist** (one line per mock-up):
+- [ ] `tab-admin-comptes-recherche` (tablet)
+- [ ] `tel-admin-comptes-recherche` (phone)
+- [ ] `tab-admin-comptes-recherche-vide` (tablet)
+- [ ] `tel-admin-comptes-recherche-vide` (phone)
+- [ ] `tab-admin-comptes-recherche-erreur` (tablet)
+- [ ] `tel-admin-comptes-recherche-erreur` (phone)
+- [ ] `tab-admin-comptes-fiche` (tablet)
+- [ ] `tel-admin-comptes-fiche` (phone)
+- [ ] `tab-admin-comptes-accorder` (tablet)
+- [ ] `tel-admin-comptes-accorder` (phone)
+- [ ] `tab-admin-comptes-retirer` (tablet)
+- [ ] `tel-admin-comptes-retirer` (phone)
+- [ ] `tab-admin-comptes-admin` (tablet)
+- [ ] `tel-admin-comptes-admin` (phone)
+
+**Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
+
+## [ ] 2026-11-29-450 Admin console on tablets and phones (7 of 7): Rapports d’erreurs, account menu, Mon compte, Réglages
+
+Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
+
+**Checklist** (one line per mock-up):
+- [ ] `tab-admin-erreurs` (tablet)
+- [ ] `tel-admin-erreurs` (phone)
+- [ ] `tab-admin-erreurs-detail` (tablet)
+- [ ] `tel-admin-erreurs-detail` (phone)
+- [ ] `tab-admin-menu-compte` (tablet)
+- [ ] `tel-admin-menu-compte` (phone)
+- [ ] `tab-admin-mon-compte` (tablet)
+- [ ] `tel-admin-mon-compte` (phone)
+- [ ] `tab-admin-reglages` (tablet)
+- [ ] `tel-admin-reglages` (phone)
+
+**Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
