@@ -163,7 +163,7 @@ test('task 334: the new labels exist in French and English', () => {
     assert.ok(!at(langs[l], 'gear.field.o2CellsMadeOn') && !at(langs[l], 'gear.field.o2CellsOn'), l);
     assert.ok(!at(langs[l], 'gear.field.speed') && !at(langs[l], 'gear.field.housingDepth') && !at(langs[l], 'gear.field.colour'), l);
   }
-  assert.equal(langs.fr.maintenance.reminderCard.suggestRebreather, 'Suggéré pour un recycleur : révision chaque année');
+  assert.equal(langs.fr.maintenance.reminderCard.suggestRebreather, 'Suggéré pour un recycleur : entretien chaque année');
 });
 
 test('task 230: the type grid and the type menu are sorted by label, « Autre » last', () => {

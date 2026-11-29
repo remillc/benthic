@@ -16,7 +16,7 @@
   import { createGearSelection } from '../lib/gear-selection.svelte.js';
   import { rowSelection } from '../lib/row-selection.js';
   import { gear, loadInventory, visibleGear, retiredGear, figuresOf, computerDiveCounts, setReadOnly, maintenanceSections, hasActiveMaintenance } from '../lib/inventory.svelte.js';
-  import { groupGear, searchGear } from '../lib/inventory.js';
+  import { groupGear, searchGear, GEAR_TONES } from '../lib/inventory.js';
   import { showProfilePath } from '../lib/profile-frame.js';
   import { openPopupMenu } from '../lib/popup-menu.js';
   import { showSnackbar } from '../lib/snackbar.js';
@@ -24,8 +24,10 @@
   import { t } from '../lib/i18n.js';
   import { upkeepLines } from '../lib/upkeep-lines.js';
 
-  /** The tint of a type's tile, the same as the new piece dialog's. @type {Record<string, string>} */
-  const TONES = { computer: 'var(--bc-release-tile)', bcd: 'var(--bc-release-tile)', regulator: 'var(--bc-tile-green)', suit: 'var(--bc-tile-beige)', undersuit: 'var(--bc-tile-beige)', cylinder: 'var(--bc-tile-violet)' };
+  /** The tint of a type's tile, the same as the new piece dialog's (`GEAR_TONES`). @type {Record<string, string>} */
+  const TILE_VARS = { blue: 'var(--bc-release-tile)', green: 'var(--bc-tile-green)', beige: 'var(--bc-tile-beige)', violet: 'var(--bc-tile-violet)' };
+  /** @param {string} type */
+  const toneOf = (type) => TILE_VARS[GEAR_TONES[type]] ?? 'var(--bc-background)';
 
   /** `selected`: the piece open in the right pane. @type {{ selected?: string|null }} */
   let { selected = null } = $props();
@@ -157,7 +159,7 @@
       {#each items as g (g.id)}
         <button type="button" class="bc-gear-list--row" data-gear={g.id} class:bc-gear-list--on={selected === g.id && !selection.active} aria-current={selected === g.id ? 'true' : undefined} aria-pressed={selection.active ? selection.isChecked(g.id) : undefined} aria-label={selection.active ? t('gear.inventory.selectPiece', { name: g.name }) : undefined} onclick={() => showProfilePath(`/profile/gear/${g.id}`)}>
           {#if selection.active}<span class="bc-gear-list--check" class:bc-gear-list--check-on={selection.isChecked(g.id)} aria-hidden="true">{#if selection.isChecked(g.id)}<Icon name="check" size={16} weight={3} />{/if}</span>{/if}
-          <span class="bc-gear-list--tile" style:background={TONES[g.type] ?? 'var(--bc-background)'}><GearIcon type={g.type} name={g.name} size={22} piece={g} tile={40} /></span>
+          <span class="bc-gear-list--tile" style:background={toneOf(g.type)}><GearIcon type={g.type} name={g.name} size={22} piece={g} tile={40} /></span>
           <span class="bc-gear-list--texts">
             <span class="bc-gear-list--name">{g.name}</span>
             {#if subLine(g)}<span class="bc-gear-list--supporting">{subLine(g)}</span>{/if}
@@ -178,7 +180,7 @@
         <div id="bc-gear-list-retired">
           {#each retired as g (g.id)}
             <button type="button" class="bc-gear-list--row" class:bc-gear-list--on={selected === g.id} aria-current={selected === g.id ? 'true' : undefined} onclick={() => showProfilePath(`/profile/gear/${g.id}`)}>
-              <span class="bc-gear-list--tile" style:background={TONES[g.type] ?? 'var(--bc-background)'}><GearIcon type={g.type} name={g.name} size={22} piece={g} tile={40} /></span>
+              <span class="bc-gear-list--tile" style:background={toneOf(g.type)}><GearIcon type={g.type} name={g.name} size={22} piece={g} tile={40} /></span>
               <span class="bc-gear-list--texts">
                 <span class="bc-gear-list--name">{g.name}</span>
                 <span class="bc-gear-list--supporting">{retiredLine(g)}</span>

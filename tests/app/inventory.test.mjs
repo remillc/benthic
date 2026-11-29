@@ -6,6 +6,9 @@ import { createFileStore, memoryBackend, sortedJson, indexedDbBackend } from '..
 import {
   createInventory,
   applyKit,
+  isUndersuitType,
+  GEAR_TONES,
+  GEAR_TYPES,
   copyEquipment,
   addToEquipment,
   removeFromEquipment,
@@ -219,6 +222,22 @@ test('a retired piece of a kit is not applied', () => {
   const g = { id: 'g', type: 'regulator', name: 'Old', retired: true };
   const out = applyKit(emptyEquipment(), { id: 'k', gearIds: ['g'] }, new Map([['g', g]]));
   assert.deepEqual(out.gearIds, []);
+});
+
+test('a heated undersuit takes the undersuit slot of a kit, like an undersuit (29 November 2026)', () => {
+  assert.equal(isUndersuitType('undersuit'), true);
+  assert.equal(isUndersuitType('heatedUndersuit'), true);
+  assert.equal(isUndersuitType('suit'), false);
+  const g = { id: 'h', type: 'heatedUndersuit', name: 'Heated' };
+  const out = applyKit(emptyEquipment(), { id: 'k', gearIds: ['h'] }, new Map([['h', g]]));
+  assert.equal(out.undersuitGearId, 'h');
+  assert.deepEqual(out.gearIds, []);
+});
+
+test('every type with a tile colour in the new piece dialog has one in the inventory list (one shared map)', () => {
+  for (const type of ['heatedUndersuit', 'hood', 'wetGloves', 'dryGloves', 'heatedGloves', 'heatedSocks']) {
+    assert.ok(GEAR_TYPES.includes(type) && GEAR_TONES[type], `${type} has a tone`);
+  }
 });
 
 test('a piece outside the inventory lives on its dive only', async () => {

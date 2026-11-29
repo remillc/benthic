@@ -51,7 +51,7 @@ test('the card reads « Rappel de remplacement » and « Le <date>, 12 mois apr�
 test('the rebreather card suggests a yearly service and its cells fields are gone (strings, fields, reminder)', () => {
   const fr = json('fr');
   const en = json('en');
-  assert.equal(fr.maintenance.reminderCard.suggestRebreather, 'Suggéré pour un recycleur : révision chaque année');
+  assert.equal(fr.maintenance.reminderCard.suggestRebreather, 'Suggéré pour un recycleur : entretien chaque année');
   assert.equal(en.maintenance.reminderCard.suggestRebreather, 'Suggested for a rebreather: service every year');
   for (const c of [fr, en]) assert.ok(!('o2CellsMadeOn' in c.gear.field) && !('o2CellsOn' in c.gear.field));
   const code = read('lib/gear-fields.js') + read('lib/maintenance.js');

@@ -44,7 +44,7 @@
   import { deletionOutcome, gasChangeMoments } from '../lib/gas-group.js';
   import { isRelease } from '../lib/edition.js';
   import { loadInventory, change as changeInventory, equipmentOf, gear, gearMap, visibleGear, figuresOf, computerDiveCounts, suitPieceFor, syncSuitPieces } from '../lib/inventory.svelte.js';
-  import { applyKit, cloneEquipment, diveKeyOf, equipmentIsEmpty, removeFromEquipment, sameEquipment } from '../lib/inventory.js';
+  import { applyKit, isUndersuitType, cloneEquipment, diveKeyOf, equipmentIsEmpty, removeFromEquipment, sameEquipment } from '../lib/inventory.js';
   import { BenthicCore } from 'benthic-core';
   import { openOver } from '../lib/navigation.svelte.js';
   import { addBaseSite } from '../lib/shared-sites.svelte.js';
@@ -107,7 +107,7 @@
   /** Visibilité, Courant, Vagues de surface, Flux-reflux, Froid: the optional conditions (task 2026-11-27-420). */
   const CONDITION_KEYS = ['visibility', 'current', 'wavesize', 'surge', 'chill'];
   const plus = $derived(isSubscriber());
-  const undersuits = $derived(visibleGear().filter((g) => g.type === 'undersuit'));
+  const undersuits = $derived(visibleGear().filter((g) => isUndersuitType(g.type)));
   /** The menu's last entry: a new undersuit in the inventory (the field shows to a subscriber even with none yet). */
   const ADD_UNDERSUIT = ':add-undersuit';
   const undersuitOptions = $derived([...undersuits.map((g) => ({ value: g.id, label: g.name })), { value: ADD_UNDERSUIT, label: t('desktopDetail.addUndersuit') }]);

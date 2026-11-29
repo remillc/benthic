@@ -4,6 +4,7 @@
   // « Brevets et documents » (doc-ajout-android) and « Partager le document » (doc-partager-android).
   import { Sheet } from 'framework7-svelte';
   import Icon from './Icon.svelte';
+  import DialogHandle from './DialogHandle.svelte';
 
   /**
    * @type {{
@@ -19,8 +20,9 @@
   let { opened, title, lead = '', options, cancel = '', onchoose, onclose } = $props();
 </script>
 
-<Sheet class="bc-doc-choice" {opened} onSheetClosed={onclose} backdrop swipeToClose push={false} aria-label={title}>
+<Sheet class="bc-doc-choice bc-bottom-dialog" {opened} onSheetClosed={onclose} backdrop swipeToClose push={false} aria-label={title}>
   <div class="bc-doc-choice--content">
+    <DialogHandle {onclose} />
     <h2 class="bc-doc-choice--title">{title}</h2>
     {#if lead}<p class="bc-doc-choice--lead">{lead}</p>{/if}
     <div class="bc-doc-choice--list">
@@ -51,6 +53,11 @@
 
     .bc-doc-choice--content {
       padding: 20px 0 calc(12px + var(--bc-safe-bottom));
+
+      /* The handle (tablet and desktop, decision of 29 November 2026) takes the place of the top padding. */
+      @media (min-width: 768px) {
+        padding-top: 0;
+      }
     }
 
     .bc-doc-choice--title {
