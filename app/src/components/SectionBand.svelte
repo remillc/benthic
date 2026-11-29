@@ -26,14 +26,51 @@
   });
 
   const PROFILE = BAND_PROFILE;
+
+  /**
+   * A summary's parts (« 1 358 plongées », « 236 sites », « dernière plongée il y a 3 jours »), joined by « · ». When a
+   * part starts a new line (a narrow band: the tablet's list), the « · » before it is hidden and its first letter is a
+   * capital (to-do #211): « 1 358 plongées · 236 sites » / « Dernière plongée il y a 3 jours ». Measured after layout and
+   * again when the band's width or the summary changes. The separator is hidden, not removed, so the lines stay the same.
+   * @param {HTMLElement} node @param {string} _summary
+   */
+  function wrapMarks(node, _summary) {
+    let frame = 0;
+    const mark = () => {
+      frame = 0;
+      const parts = /** @type {HTMLElement[]} */ ([...node.querySelectorAll('.bc-section-band--part')]);
+      parts.forEach((part, i) => {
+        const start = i > 0 && part.getBoundingClientRect().top > parts[i - 1].getBoundingClientRect().top + 2;
+        part.classList.toggle('bc-section-band--line-start', start);
+        part.previousElementSibling?.classList.toggle('bc-section-band--sep-hidden', start);
+      });
+    };
+    const later = () => { if (!frame) frame = requestAnimationFrame(mark); };
+    const observer = new ResizeObserver(later);
+    observer.observe(node);
+    later();
+    return { update: later, destroy: () => { observer.disconnect(); if (frame) cancelAnimationFrame(frame); } };
+  }
 </script>
+
+{#snippet summaryText()}
+  <p class="bc-section-band--summary bc-value" aria-hidden={placeholder || undefined} use:wrapMarks={summary}>
+    {#if placeholder}
+      <span class="bc-section-band--placeholder">{summary}</span>
+    {:else}
+      <!-- The parts are cut at « · » with a space or a no-break space around it; the « · » keeps to the part before it (no-break
+           space), so a line can only break after it. -->
+      {#each summary.split(/\s·\s/) as part, i (i)}{#if i}<span class="bc-section-band--sep">{'\u00A0· '}</span>{/if}<span class="bc-section-band--part">{part}</span>{/each}
+    {/if}
+  </p>
+{/snippet}
 
 {#if ios && !overMap}
   <!-- iPhone (task 289, ios-carnet.dc.html): no band; the summary under the large title, then what the page puts there
        (the search field). -->
   <div class="bc-section-band bc-section-band--ios">
     {#key summaryKey}
-      {#if summary}<p class="bc-section-band--summary bc-value" aria-hidden={placeholder || undefined}><span class:bc-section-band--placeholder={placeholder}>{summary}</span></p>{/if}
+      {#if summary}{@render summaryText()}{/if}
     {/key}
     {@render children?.()}
     <!-- No band here: the faint profile and the sync progress line go under the header (task 2026-11-23-340). -->
@@ -52,7 +89,7 @@
   {/if}
   <!-- A new summaryKey cross-fades to the new summary (Sites: the search count). -->
   {#key summaryKey}
-    {#if summary}<p class="bc-section-band--summary bc-value" aria-hidden={placeholder || undefined}><span class:bc-section-band--placeholder={placeholder}>{summary}</span></p>{/if}
+    {#if summary}{@render summaryText()}{/if}
   {/key}
   {@render children?.()}
 </div>
@@ -166,6 +203,20 @@
       border-radius: 4px;
       -webkit-box-decoration-break: clone;
       box-decoration-break: clone;
+    }
+
+    /* A part of the summary stays whole; one that starts a line begins with a capital (to-do #211). */
+    .bc-section-band--part {
+      display: inline-block;
+    }
+
+    /* Set by the script (wrapMarks), so Svelte must not drop them as unused. */
+    :global(.bc-section-band--line-start)::first-letter {
+      text-transform: uppercase;
+    }
+
+    :global(.bc-section-band--sep-hidden) {
+      visibility: hidden;
     }
 
     .bc-section-band--summary {
