@@ -276,16 +276,12 @@
           <span class="bc-account-sheet--name">{accountName}</span>
           {#if accountEmail}<span class="bc-account-sheet--email">{accountEmail}</span>{/if}
           <span class="bc-account-sheet--line">{accountLine}</span>
-          {#if layout.rail && logbook.email && !logbook.loading && !logbook.error && !logbook.syncFailure && !(logbook.conflict && logbook.conflictLater)}
-            <!-- Tablet: no row of its own, the state is a third line under the account (task 2026-11-23-356). -->
-            <span class="bc-account-sheet--state"><SyncStatus sync={logbook.sync} pending={logbook.pending} progress={logbook.syncProgress} live={false} detail="inline" /></span>
-          {/if}
         </span>
       </div>
       <div class="bc-account-sheet--manage">
         <button type="button" class="bc-outlined-button" onclick={manage}>{t('nav.manageAccount')}</button>
       </div>
-      {#if !logbook.loading && !logbook.error && (!layout.rail || logbook.syncFailure || (logbook.conflict && logbook.conflictLater))}
+      {#if !logbook.loading && !logbook.error}
         <div class="bc-account-sheet--divider"></div>
         <div class="bc-account-sheet--sync">
           {#if logbook.syncFailure}
@@ -293,8 +289,9 @@
           {:else if logbook.conflict && logbook.conflictLater}
             <SyncFailureRow conflict />
           {:else}
-            <!-- The state and, under it, what sync does by itself: no « Synchroniser » button (task 2026-11-23-356). -->
-            <SyncStatus sync={logbook.sync} pending={logbook.pending} progress={logbook.syncProgress} live={false} detail />
+            <!-- The state under « Gérer le compte », after a divider; on a tablet on one line (to-do #236). On the phone, under it,
+                 what sync does by itself: no « Synchroniser » button (task 2026-11-23-356). -->
+            <SyncStatus sync={logbook.sync} pending={logbook.pending} progress={logbook.syncProgress} live={false} detail={layout.rail ? 'inline' : true} />
           {/if}
         </div>
       {/if}
@@ -682,22 +679,6 @@
     /* « Données chiffrées verrouillées sur cet appareil »: the warning colour (pending). */
     .bc-account-sheet--row-line-locked {
       color: var(--bc-pending);
-    }
-
-    /* The tablet's third line under the account. */
-    .bc-account-sheet--state {
-      margin-top: 2px;
-
-      :global(.bc-sync-status) {
-        padding: 0;
-        font-size: 14px;
-        line-height: 20px;
-        color: var(--bc-text-2);
-      }
-
-      :global(.bc-sync-status--pending) {
-        color: var(--bc-pending);
-      }
     }
 
     /* The footnote of the iPhone sheet's group. */
