@@ -28,6 +28,23 @@ export async function statsPaneFlows(h) {
   console.log('Tablet, 1280x800: Statistics, the charts and « Où je plonge le plus » in the right pane');
   const tab = await openTab(1280, 800, false);
   await settled(tab, 'stats pane: logbook at start', { split: true });
+  // The logbook's band in the narrow list (to-do #211): a part of the summary that starts a line has no « · » before it
+  // on screen and begins with a capital (« Dernière plongée … »); every other part stays on its predecessor's line.
+  await until(tab, () => document.querySelectorAll('.page-master.bc-logbook .bc-section-band--summary .bc-section-band--part').length > 0);
+  await sleep(300);
+  const band = await tab.run(() => {
+    const parts = [...document.querySelectorAll('.page-master.bc-logbook .bc-section-band--summary .bc-section-band--part')];
+    const starts = parts.filter((p) => p.classList.contains('bc-section-band--line-start'));
+    return {
+      parts: parts.length,
+      wrapped: starts.length > 0,
+      sepHidden: starts.every((p) => getComputedStyle(p.previousElementSibling).visibility === 'hidden'),
+      capital: starts.every((p) => getComputedStyle(p, '::first-letter').textTransform === 'uppercase'),
+      sameLine: parts.every((p, i) => !i || p.classList.contains('bc-section-band--line-start') || Math.abs(p.getBoundingClientRect().top - parts[i - 1].getBoundingClientRect().top) < 2),
+    };
+  });
+  expect('tablet: the band summary wraps without a « · » at the end of a line, the next line starting with a capital', { parts: 3, wrapped: true, sepHidden: true, capital: true, sameLine: true }, band);
+  if (process.env.BC_SHOTS) await shot(tab, 'band-summary-tablet');
   await tapText(tab, '^\\s*Statistiques\\s*$', 'body');
   await reach(tab, '/statistics/');
   await until(tab, () => !!document.querySelector('.page-master .bc-statistics--chart-link'));
