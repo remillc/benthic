@@ -165,3 +165,11 @@ test('task 334: the new labels exist in French and English', () => {
   }
   assert.equal(langs.fr.maintenance.reminderCard.suggestRebreather, 'Suggéré pour un recycleur : révision chaque année');
 });
+
+test('to-do 231: « Gants humides » is an equipment type with brand, model, thickness and size', () => {
+  assert.ok(GEAR_TYPES.includes('wetGloves'));
+  assert.deepEqual([...detailFields('wetGloves').before, ...detailFields('wetGloves').after].map((f) => f.key), ['thickness', 'size']);
+  assert.ok(!SPECS.wetGloves.photo);
+  assert.equal(langs.fr.gear.pieceNew.tile.wetGloves, 'Gants humides');
+  assert.equal(langs.en.gear.pieceNew.tile.wetGloves, 'Wet gloves');
+});

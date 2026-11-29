@@ -200,7 +200,7 @@ test('task 334: reminders only for a cylinder, a BCD, a regulator, a rebreather 
   assert.equal(hasReminders('suit', { suitType: 'dry' }), true);
   assert.equal(hasReminders('suit', { suitType: 'wet' }), false);
   assert.equal(hasReminders('suit'), false);
-  for (const type of ['computer', 'light', 'scooter', 'camera', 'weights', 'mask', 'fins', 'undersuit', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other']) assert.equal(hasReminders(type), false, type);
+  for (const type of ['computer', 'light', 'scooter', 'camera', 'weights', 'mask', 'fins', 'wetGloves', 'undersuit', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other']) assert.equal(hasReminders(type), false, type);
   const items = [item({ id: 'a', gearId: 'l' }), item({ id: 'b', gearId: 'r' })];
   const all = evaluateAll({ items, pieces: [{ id: 'l', type: 'light' }, { id: 'r', type: 'regulator' }], diveKeysOf: () => [], today });
   assert.deepEqual(all.map((e) => e.item.id), ['b']);

@@ -130,6 +130,14 @@ export const SPECS = {
       { key: 'size', kind: 'text' },
     ],
   },
+  // Neoprene gloves, for cold-ish water (task 231): brand, model, thickness and size.
+  wetGloves: {
+    brand: true,
+    extras: [
+      { key: 'thickness', kind: 'text', hint: true },
+      { key: 'size', kind: 'text' },
+    ],
+  },
   scooter: {
     photo: true,
     brand: true,
