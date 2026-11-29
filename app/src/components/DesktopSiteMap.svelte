@@ -10,7 +10,7 @@
   import { formatDepth, formatNumber } from '../lib/format.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { placeAt } from '../lib/place-lookup.js';
-  import { createSiteMap, lngLatOf } from '../lib/desktop-map.js';
+  import { createSiteMap, lngLatOf, positionOf } from '../lib/desktop-map.js';
   import { stackPins } from '../lib/desktop-sites.js';
   import { groupsIn, indexSites, openingZoom } from '../lib/shared-clusters.js';
   import { SITE_NAMES_FROM_ZOOM } from '../lib/map-label.js';
@@ -25,11 +25,17 @@
    *   base?: { id: string, name: string, lat: number, lon: number }[],
    *   common?: boolean,
    *   onbaseselect?: (id: string) => void,
+   *   pin?: { latUdeg: number, lonUdeg: number }|null,
+   *   onpin?: (position: { latUdeg: number, lonUdeg: number }) => void,
+   *   hideUuid?: number|null,
+   *   placing?: boolean,
    *   onview?: (view: { center: [number, number], bounds: [number, number, number, number], zoom: number }) => void,
    *   overlay?: import('svelte').Snippet,
    * }}
+   * pin: the position being edited (the site card's edit mode or a new site): a blue pin to drag; with `placing`, a click
+   * on the map moves it there too; `onpin` gets the new position. hideUuid: the site whose own dot the pin replaces.
    */
-  let { sites, selected, matching, onselect, onclear, base = [], common = false, onbaseselect, onview, overlay } = $props();
+  let { sites, selected, matching, onselect, onclear, base = [], common = false, onbaseselect, onview, overlay, pin = null, onpin, hideUuid = null, placing = false } = $props();
 
   /** The whole shared map, grouped on the device at each whole zoom level (lib/shared-clusters.js). */
   const baseIndex = $derived(base.length ? indexSites(base) : null);
@@ -50,6 +56,8 @@
   /** @type {Map<number, HTMLElement>} */
   let dots = new Map();
   let framed = false;
+  /** @type {import('maplibre-gl').Marker|undefined} */
+  let pinMarker;
 
   /** The list opened by a merged pin: the sites, and where it opens (px in the pane). @type {{ uuids: number[], x: number, y: number, at: {latUdeg: number, lonUdeg: number}, place: string }|null} */
   let stack = $state(null);
@@ -159,6 +167,33 @@
       node.classList.toggle('bc-desktop-site-map--selected', uuid === selected);
       node.classList.toggle('bc-desktop-site-map--dim', !!matching && !matching.has(uuid));
       node.style.zIndex = uuid === selected ? '2' : '';
+      node.style.visibility = uuid === hideUuid ? 'hidden' : '';
+    }
+  }
+
+  /** The pin to drag: made once, moved with the position, removed when there is none. */
+  function placePin() {
+    if (!map || !maplibregl) return;
+    if (!pin) {
+      pinMarker?.remove();
+      pinMarker = undefined;
+      return;
+    }
+    if (!pinMarker) {
+      const node = document.createElement('div');
+      node.className = 'bc-desktop-site-map--pin';
+      node.setAttribute('role', 'img');
+      node.setAttribute('aria-label', t('desktopSites.pinLabel'));
+      node.append(document.createElement('i'));
+      pinMarker = new maplibregl.Marker({ element: node, anchor: 'center', draggable: true }).setLngLat(lngLatOf(pin)).addTo(map);
+      // The position being edited comes into view.
+      if (!map.getBounds().contains(lngLatOf(pin)) || map.getZoom() < 7) map.easeTo({ center: lngLatOf(pin), zoom: Math.max(map.getZoom(), 9), padding: { bottom: 320, right: 240 } });
+      pinMarker.on('dragend', () => {
+        const at = pinMarker?.getLngLat();
+        if (at) onpin?.(positionOf({ lat: at.lat, lng: at.lng }));
+      });
+    } else {
+      pinMarker.setLngLat(lngLatOf(pin));
     }
   }
 
@@ -219,9 +254,11 @@
     m.on('moveend', () => { render(); reportView(); });
     // The shared map's groups follow the zoom: drawn again at each whole level, not only once the map stops.
     m.on('zoom', () => { if (baseIndex && Math.floor(m.getZoom()) !== baseLevel) render(); });
-    m.on('click', () => {
+    m.on('click', (e) => {
       stack = null;
-      onclear();
+      // While a position is edited, a click on the map puts the pin there instead of clearing the selection.
+      if (placing && onpin) onpin(positionOf(e.lngLat));
+      else onclear();
     });
     const resize = new ResizeObserver(() => m.resize());
     resize.observe(container);
@@ -243,7 +280,13 @@
   $effect(() => {
     selected;
     matching;
+    hideUuid;
     mark();
+  });
+  $effect(() => {
+    pin;
+    map;
+    placePin();
   });
   // A site chosen in the table comes into view.
   $effect(() => {
@@ -326,6 +369,26 @@
       box-sizing: border-box;
       border-radius: 50%;
       background: var(--bc-text-2);
+    }
+    /* The position being edited: a blue disc with a halo, dragged by hand. */
+    :global(.bc-desktop-site-map--pin) {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      cursor: grab;
+      & i {
+        width: 18px;
+        height: 18px;
+        box-sizing: border-box;
+        border: 2px solid var(--bc-surface);
+        border-radius: 50%;
+        background: var(--bc-secondary);
+        box-shadow: 0 0 0 8px color-mix(in srgb, var(--bc-secondary) 25%, transparent);
+      }
+      &:active {
+        cursor: grabbing;
+      }
     }
     :global(.bc-desktop-site-map--shared) {
       width: 16px;

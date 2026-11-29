@@ -8264,7 +8264,7 @@ Mock-ups: `listes-etats` (new), `bureau-carnet-profil-droite`, `bureau-sites`, e
 - [ ] Each state works with mouse, touch and keyboard, alone and on a selected row.
 - [ ] One shared list-row style (or token set) is used, not per-screen colours.
 
-## [ ] 2026-11-29-437 Desktop Sites: site card in the map, edited in place
+## [x] 2026-11-29-437 Desktop Sites: site card in the map, edited in place
 
 Christian asked for this on 29 November 2026. Work in `main`. Desktop only.
 - **Site card (read):** a white card at the **bottom right of the map** (about 500 px wide, 16 px corners, shadow). Top: the site name, the stats line under it (« Nouvelle-Zélande · 1 plongée · 39,0 m au plus profond »), a **✕** at the top right (closes the card, deselects the site), and an **« Itinéraire »** button (directions icon) under the stats line. Then every field that has a value: Coordonnées (with a **copy icon** right after the value, « Copier les coordonnées »), Pays, Région, Description, Notes; empty fields are not shown. At the bottom right: **« Modifier »**. The main Sites screen shows the same card.

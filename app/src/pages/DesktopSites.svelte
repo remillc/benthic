@@ -16,7 +16,7 @@
   import DesktopHeader from '../components/DesktopHeader.svelte';
   import DesktopContextMenu from '../components/DesktopContextMenu.svelte';
   import DesktopSiteMap from '../components/DesktopSiteMap.svelte';
-  import DesktopSiteSheet from '../components/DesktopSiteSheet.svelte';
+  import DesktopSiteCard from '../components/DesktopSiteCard.svelte';
   import DesktopSiteNew from '../components/DesktopSiteNew.svelte';
   import DesktopSitesWithout from '../components/DesktopSitesWithout.svelte';
   import DesktopSitesCleanup from '../components/DesktopSitesCleanup.svelte';
@@ -141,8 +141,10 @@
     desktopMap?.centreOn(site.lat, site.lon);
   }
 
-  /** The open site card's height, for the FAB above it, px. */
-  let cardHeight = $state(0);
+  /** Where the pin to drag is on the map (the card in edit mode, or the new site), null when none. */
+  let pin = $state(/** @type {{latUdeg: number, lonUdeg: number}|null} */ (null));
+  /** @type {DesktopSiteNew|undefined} */
+  let newForm = $state();
 
   /** « Nouveau site » opened from a dive without a site: that dive, and where the site starts. */
   let newFor = $state(/** @type {{ id: number, at: {latUdeg: number, lonUdeg: number}|null }|null} */ (null));
@@ -303,7 +305,7 @@
   // --- Keyboard and the Mac's menu bar. ------------------------------------------------------
   /** @type {HTMLElement|undefined} */
   let pageEl = $state();
-  /** @type {DesktopSiteSheet|undefined} */
+  /** @type {DesktopSiteCard|undefined} */
   let sheet = $state();
 
   /** Whether the Sites page is the one in use (no menu, no dialog over it). */
@@ -529,8 +531,8 @@
 
       <div class="bc-desktop-sites--right">
         <!-- The map stays mounted under the other panes, so that its view is kept. -->
-        <div class="bc-desktop-sites--pane" hidden={pane !== 'sites' || sel.mode === 'sheet'}>
-          <DesktopSiteMap bind:this={desktopMap} sites={common ? [] : sites.filter((s) => s.hasLocation)} selected={sel.selected} {matching} base={baseLayer} {common} onview={(view) => mapView = view} onbaseselect={(id) => { select({ type: 'clear' }); baseSelectedId = id; }} onselect={(uuid) => { baseSelectedId = null; select({ type: 'pin' }, uuid); }} onclear={() => { baseSelectedId = null; select({ type: 'clear' }); }}>
+        <div class="bc-desktop-sites--pane" hidden={pane !== 'sites' && pane !== 'new'}>
+          <DesktopSiteMap bind:this={desktopMap} sites={common ? [] : sites.filter((s) => s.hasLocation)} selected={sel.selected} {matching} base={baseLayer} {common} {pin} placing={pane === 'new' || (sel.mode === 'sheet' && selectedSite !== null && pane === 'sites')} hideUuid={pane === 'sites' && sel.mode === 'sheet' ? sel.selected : null} onpin={(p) => (pane === 'new' ? newForm : sheet)?.place(p)} onview={(view) => mapView = view} onbaseselect={(id) => { select({ type: 'clear' }); baseSelectedId = id; }} onselect={(uuid) => { baseSelectedId = null; select({ type: 'pin' }, uuid); }} onclear={() => { baseSelectedId = null; select({ type: 'clear' }); }}>
             {#snippet overlay()}
               {#if canCommon}
                 <div class="bc-desktop-sites--mode" role="group" aria-label={t('sharedSites.show')}>
@@ -538,32 +540,29 @@
                   <button type="button" aria-pressed={common} onclick={() => setSitesMode('common')}>{t('sharedSites.commonMapButton')}</button>
                 </div>
               {/if}
-              {#if selectedSite}
-                <div class="bc-desktop-sites--card" bind:clientHeight={cardHeight}>
-                  <div class="bc-desktop-sites--card-text">
-                    <h2 class="bc-desktop-sites--card-title">{selectedSite.name || t('sites.noName')}</h2>
-                    <p class="bc-desktop-sites--card-line bc-value">{cardLine(selectedSite)}</p>
-                  </div>
-                  <button type="button" class="bc-desktop-sites--outlined" onclick={() => select({ type: 'edit' })}>{t('desktopSites.modify')}</button>
-                  <button type="button" class="bc-desktop-sites--filled" onclick={() => showSiteDives(selectedSite?.name ?? '')}>{t('desktopSites.seeDives')}</button>
-                </div>
+              {#if pane === 'new'}
+                <DesktopSiteNew card bind:this={newForm} {sites} at={newFor?.at ?? null} onpin={(p) => (pin = p)} oncreated={created} onuse={useExisting} oncancel={cancelNew} />
+              {:else if selectedSite && pane === 'sites'}
+                {#key selectedSite.uuid}
+                  <DesktopSiteCard
+                    bind:this={sheet}
+                    uuid={selectedSite.uuid}
+                    {sites}
+                    line={cardLine(selectedSite)}
+                    editing={sel.mode === 'sheet'}
+                    onedit={(editing) => select({ type: editing ? 'edit' : 'escape' })}
+                    onclose={() => select({ type: 'clear' })}
+                    ondeleted={() => select({ type: 'clear' })}
+                    onpin={(p) => (pin = p)}
+                  />
+                {/key}
               {:else if baseSelected}
                 {#key baseSelected.id}<SharedSiteCard site={baseSelected} desktop onclose={() => (baseSelectedId = null)} />{/key}
               {/if}
             {/snippet}
           </DesktopSiteMap>
         </div>
-        {#if pane === 'sites' && sel.mode === 'sheet' && sel.selected !== null}
-          <div class="bc-desktop-sites--pane">
-            {#key sel.selected}
-              <DesktopSiteSheet bind:this={sheet} uuid={sel.selected} {sites} ondeleted={() => select({ type: 'clear' })} />
-            {/key}
-          </div>
-        {:else if pane === 'new'}
-          <div class="bc-desktop-sites--pane">
-            <DesktopSiteNew {sites} at={newFor?.at ?? null} oncreated={created} onuse={useExisting} oncancel={cancelNew} />
-          </div>
-        {:else if pane === 'cleanup'}
+        {#if pane === 'cleanup'}
           <div class="bc-desktop-sites--pane">
             <DesktopSitesStatus {counts} onopen={openStep} />
           </div>
@@ -632,33 +631,6 @@
       font: inherit;
       font-size: 11px;
       color: var(--bc-text-2);
-    }
-    .bc-desktop-sites--outlined,
-    .bc-desktop-sites--filled {
-      flex: none;
-      width: auto;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      height: 44px;
-      padding: 0 20px;
-      border-radius: 22px;
-      font: inherit;
-      font-size: 15px;
-      cursor: pointer;
-    }
-    .bc-desktop-sites--outlined {
-      border: 1px solid var(--bc-outline);
-      background: none;
-      color: var(--bc-text);
-      &:hover {
-        background: color-mix(in srgb, var(--bc-text) 6%, transparent);
-      }
-    }
-    .bc-desktop-sites--filled {
-      border: 0;
-      background: var(--bc-primary-action);
-      color: var(--bc-on-primary-action);
     }
     .bc-desktop-sites--body {
       position: relative;
@@ -917,46 +889,8 @@
       }
     }
     /* The selected site's card at the bottom of the map: white, 16 dp corners. */
-    .bc-desktop-sites--card {
-      position: absolute;
-      z-index: 4;
-      left: 12px;
-      right: 12px;
-      bottom: 24px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      border-radius: 16px;
-      background: var(--bc-surface);
-      box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
-    }
-    .bc-desktop-sites--card-text {
-      flex: 1;
-      min-width: 0;
-    }
-    .bc-desktop-sites--card-title {
-      margin: 0;
-      font-family: var(--bc-title-font);
-      font-size: 20px;
-      line-height: 26px;
-      font-weight: 500;
-    }
-    .bc-desktop-sites--card-line {
-      margin: 0;
-      font-size: 14px;
-      color: var(--bc-text-2);
-    }
-
-
     /* Mouse: the Material 3 hover layer, 8 % of the content colour over the background. */
     @media (hover: hover) and (pointer: fine) {
-      .bc-desktop-sites--filled {
-        transition: box-shadow 120ms linear;
-      }
-      .bc-desktop-sites--filled:not(:disabled):hover {
-        box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 8%, transparent);
-      }
       .bc-desktop-sites--selected:hover td {
         box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 8%, transparent);
       }
