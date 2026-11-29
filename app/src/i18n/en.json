@@ -1665,7 +1665,7 @@
       },
       "subscription": "Subscription",
       "perYear": "{price} per year",
-      "renews": "Renews on {date} · bought on {store}",
+      "renews": "Renews on {date}",
       "boughtOn": "Bought on {store}",
       "googlePlay": "Google Play",
       "appStore": "the App Store",
