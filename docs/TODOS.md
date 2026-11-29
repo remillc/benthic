@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 238
+Next number: 239
 
 ## List
 
@@ -83,3 +83,4 @@ Next number: 238
 - #235 [code] sur desktop, retirer Réglages d'au-dessus du bouton Compte.
 - #236 [code] Dans le menu Compte > synchronisation, sur tablette, mettre Synchronisé sous Gérer le compte, avec un séparateur.
 - #237 [design] Dans le menu Compte > Synchronisé, Inscrire sur la première ligne: Synchronisé il y a ..., puis sur une seconde ligne, le moment de la dernière vérification.
+- #238 [code] Est-ce que nous avons comme information le nom et le prénom de l'usager via son compte? Si non, ajouter 2 champs dans Gérer le compte pour y inscrire son nom. Puis Afficher le nom dans le bouton Compte, au-dessus de l'adresse courriel (comme dans desktop).
