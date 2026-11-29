@@ -2821,6 +2821,10 @@ async function profileLayersFlows(expect) {
           button.click();
           await tick();
         },
+        /** The chips' widths, in their order: a chip keeps its size when a curve is chosen (no shift of the row). */
+        widths(index) {
+          return [...instances[index].target.querySelectorAll('.bc-dive-profile--chip')].map((c) => Math.round(c.getBoundingClientRect().width * 10) / 10).join(',');
+        },
         sparse: { ...full, temperatureMk: [], ppo2Mbar: [], tissues: [], cylinder: [-1, -1], ceilingMm: [] },
         scale(index) {
           const target = instances[index].target;
@@ -2831,9 +2835,11 @@ async function profileLayersFlows(expect) {
       await window.__layerTest.add();
     });
     expect(`${label}: the second profile starts with no curve on (the default)`, { state: JSON.stringify({ temperature: false, gas: false, ppo2: false, ceiling: false, tissues: false }) }, { state: JSON.stringify(await tab.run(() => window.__layerTest.state(1))) });
+    const widthsBefore = await tab.run(() => window.__layerTest.widths(0));
     await tab.run(async () => {
       for (const name of ['temperature', 'gas', 'ppo2', 'ceiling', 'tissues']) await window.__layerTest.toggle(0, name);
     });
+    expect(`${label}: choosing curves does not change the chips' widths (no shift)`, { widths: widthsBefore }, { widths: await tab.run(() => window.__layerTest.widths(0)) });
     expect(`${label}: choices update another mounted profile`, { state: JSON.stringify({ temperature: true, gas: true, ppo2: true, ceiling: true, tissues: true }), scale: 'ppo2' }, await tab.run(() => ({ state: JSON.stringify(window.__layerTest.state(1)), scale: window.__layerTest.scale(1) })));
     await tab.run(async () => {
       await window.__layerTest.remove(0);
