@@ -44,6 +44,8 @@
   const method = $derived(overview?.signInMethod ?? '');
   const store = $derived(subscriptionStore(overview?.subscription, ios));
   const storeName = $derived(t(store === 'apple' ? 'account.manage.appStore' : 'account.manage.googlePlay'));
+  // Who manages the subscription, said first (task 2026-11-29-432): Google Play (on the desktop: on the phone that bought it) or the App Store.
+  const storeNoteKey = $derived(store === 'apple' ? 'account.manage.storeNoteApple' : desktopApp ? 'account.manage.storeNoteDesktop' : 'account.manage.storeNote');
   const price = $derived(overview?.subscription?.price ?? t('benthicPlus.offer.price'));
   const renews = $derived(overview?.subscription?.renewsOn);
   const space = $derived(spaceUse(overview?.storage?.usedBytes, overview?.storage?.limitBytes));
@@ -139,7 +141,7 @@
       <a class="bc-account-manage--store" href={storeSubscriptionsUrl(store, APP_ID)} target="_blank" rel="noopener noreferrer">
         {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<Icon name="openInNew" size={18} />
       </a>
-      <span class="bc-account-manage--note">{t(desktopApp ? 'account.manage.storeNoteDesktop' : 'account.manage.storeNote', { store: storeName })}</span>
+      <span class="bc-account-manage--note">{t(storeNoteKey)}</span>
     </div>
   </div>
 
