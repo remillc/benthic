@@ -13,3 +13,6 @@ export function tissueColor(percent) {
   const mix = Math.max(0, Math.min(100, percent));
   return `color-mix(in srgb, var(--bc-water-bottom) ${mix}%, var(--bc-water-top))`;
 }
+
+/** The loads the Desaturation chart's scale marks, in percent (0 % at rest, 100 % at the limit). */
+export const SCALE_STEPS = [0, 25, 50, 75, 100];

@@ -97,7 +97,7 @@
   @layer bc.components {
     .bc-desktop-ead-mod {
       display: grid;
-      grid-template-columns: minmax(300px, 400px) minmax(0, 1fr);
+      grid-template-columns: minmax(300px, var(--bc-tool-form, 400px)) minmax(0, 1fr);
       gap: 32px;
       align-items: start;
     }

@@ -2823,11 +2823,11 @@
     "notifyAt": "Notification {when}",
     "atRest": "No logbook dive in the last 48 hours: tissues are at rest.",
     "tissues": "Tissue saturation",
-    "limit": "100 % · limit",
+    "limit": "limit",
     "fast": "fast",
     "slow": "slow",
     "fastToSlow": "fast → slow",
-    "restZero": "0 % · at rest",
+    "restZero": "rest",
     "legendAlarm": "90 % and over",
     "chartLabel": "Saturation of the 16 compartments, from {min} to {max} % of the limit.",
     "chartLabelHigh": {
@@ -2838,7 +2838,8 @@
     "overlap": "Two dives overlap in the logbook ({date}): the tissue calculation stops before them. Correct their times or delete the duplicate.",
     "modelGf": "Bühlmann model, gradient factors {low} / {high}.",
     "modelVpmb": "Planner model: VPM-B +{n}.",
-    "usedDives": "Calculated from",
+    "recentDives": "Recent dives",
+    "recentDivesLine": "These dives are part of the calculation. Tap one to open it.",
     "noDives": "No logbook dive counts in this calculation.",
     "note": "This calculation only knows the dives in the logbook. A missing dive makes it wrong. Your dive computer prevails.",
     "recommendation": "The wait before flying is a Benthic recommendation, not a result of the model: 18 hours after several dives in a day, 12 hours after a single one, or the length chosen in Settings. It is never a guarantee."
@@ -5079,7 +5080,7 @@
     "notifyOn": "Reminder on",
     "legendMid": "50 to 89 %",
     "legendLow": "under 50 %",
-    "seeInLogbook": "See in the logbook"
+    "recentDivesLine": "These dives are part of the calculation. Click one to open it."
   },
   "desktop": {
     "yearLine": "{year} · {dives}",
