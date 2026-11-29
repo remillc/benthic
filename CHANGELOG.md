@@ -6,6 +6,111 @@ All notable changes to Benthic are listed here, newest first. The format follows
 each release; the app's own "What's new" list (About) describes the current version
 in fewer words.
 
+## [0.4.0] - 2026-11-29
+
+This release covers everything since 0.3.0 (24 November 2026): a dive detail that takes
+over the edit screen, an equipment inventory that now holds suits and dive computers and
+many new types, a shared world map of dive sites, tablet and desktop layouts for Tools,
+Statistics and equipment, and the Benthic+ and Benthic Desktop access rules.
+
+### Added
+
+- **Benthic Desktop access.** The desktop app opens with Benthic+ or with a Benthic Desktop
+  purchase. When a subscription ends, a grace period keeps the logbook editable, then it
+  becomes read-only. An account whose subscription has ended stays signed in, keeps
+  "Manage account" and can still be deleted.
+- **World map of dive sites** (formerly the shared map). Its sites are grouped on the
+  device, live while zooming, and drawn like your own, with pin groups in dark blue and a
+  translucent halo. A shared site's card has copy, directions and add actions, and
+  "Report an error". It gains three feeds (Michigan underwater preserve wrecks, Queensland
+  public moorings, coastal British Columbia dive sites), credited in About.
+- **Choose or create the site of a dive** from the dive detail. The new-site map shows the
+  shared sites, the dive's position is found through same-named sites, and "Voyage" sits
+  under "Site" everywhere.
+- **Dive detail map.** A full-screen button, a 5:3 map on tablets, "Open in Maps", a copy of
+  the coordinates and a site field with a chevron.
+- **Equipment types and icons.** New types (wet and dry gloves, hoods, heated pieces, ankle
+  weights, O2 cells and others), regulator type, connection type and brand suggestions,
+  notes on three lines, and a redrawn icon set (suits, drysuit, jacket BCD, rebreather,
+  wetsuit, three-finger glove, O2 cell) in one 1.35 stroke.
+- **Suits and dive computers are equipment.** Every suit written in your dives and every
+  dive computer of the logbook is a piece of equipment, linked to the dive's "Combinaison"
+  field and to its computer. Suits written several ways merge into one piece, a downloaded
+  computer is matched with the inventory before it is added, and the diver's own photo of a
+  piece shows whole.
+- **Equipment selection.** A long press selects several pieces to merge, retire or delete.
+- **Maintenance.** Notes and reminders are bottom dialogs with an "Adjustment" entry type,
+  a "Cost" field, a history, suggestions for who did the work and overdue lines under
+  "Maintenance". Every date of a piece is chosen in the calendar.
+- **Weight types.** Settings > Types de lest (on the desktop too): one list of your types,
+  with dive counts, renamed in every dive. A weight chosen starts from the previous dive's
+  weight, and "Previous dive" copies the weights too.
+- **Dive detail takes over the edit screen.** Weights, cylinders, missing fields, the
+  oxygen first, the main dive computer and its renaming, the four conditions (current,
+  waves, surge, chill) and the undersuit are edited in place. Cylinders are edited in their
+  dialogs on phones, tablets and the desktop, with pressures editable on every dive, an
+  "Other…" type, an order you set, rebreather defaults and a removal confirmation.
+- **Conditions and Information.** A Conditions card (visibility and current are a setting),
+  "Invalid dive" in its own card, signatures as cards, tag chips and a plainer "New site"
+  card.
+- **Tablets.** Tools open in a right pane with the gas tools on two columns; Statistics open
+  a chart or the heat map larger in the right pane; the Gas tab has a wider first column in
+  landscape; swiping between dives beside the list shows both dives, drawn ahead.
+- **Desktop.** The first column sits under the blue wavy header, a site's card opens on the
+  map and is edited in place, and the logbook is named "Mon carnet" by default, with a
+  two-line summary.
+- **Desaturation.** Recent dives, a chart scale and a warning icon.
+- **Date pickers.** iPhone and iPad open the system's date picker; Android's calendar opens
+  on today when the field is empty, with month and year buttons.
+- **About.** "Version x.y.z (YYYY-MM-DD)", the date of the release tag, on every device.
+- **Dive computer images.** Uwatec Aladin Tec 2G.
+- **Device report.** The app reports its device (type, system, model, version, edition) with
+  its session, so the Benthic+ administration console lists an account's devices.
+
+### Changed
+
+- **Lists on white paper.** Dive and site lists sit on white paper with Material 3 row
+  states, and a long press on a row never selects text.
+- **Account and sync.** "Synchronisé il y a …" is the sync status's only line, with the
+  last server check as its second line. The tablet sync state sits under "Manage account"
+  after a divider, the diver's full name shows above the e-mail, "Bought on" has its own
+  line, and the account menu on tablets and the desktop is as wide as its longest text. The
+  subscription card names the store that manages the subscription, and the photo space
+  counts in 2^30 bytes so 10 GiB reads 10 GB.
+- **Desktop menus.** Settings leaves the rail above the account button and About leaves the
+  three-dot menus; the Tools home shows when Tools is chosen.
+- **Faster start.** The cached logbook is read as soon as the app starts on Android, the
+  neighbour dives wait for the list, a dive's detail is sent as text and parsed in
+  JavaScript, and the band shows a placeholder line while the logbook loads.
+- **Section bands.** The band's gradient continues under the 4 px scrollbar gutter of
+  phones and tablets, with one gradient for the tablet logbook's band.
+- **Choice fields** open their menu when the finger lifts and never throw; the suit and
+  undersuit fields list every suit on opening.
+- **Planner.** Its back arrow returns to the screen it was opened from, a dive included.
+- **Equipment list.** Piece types are sorted alphabetically; "Pièces retirées" opens under
+  its row on wide screens; "Exporter ou imprimer" offers PDF or CSV with "check all"; the
+  profile opens on Equipment on wide screens; the piece menu has no share action; the
+  catalog photo of the model chosen shows in the list and the pane.
+- **Renamed.** "Carte commune" becomes "Carte mondiale" (World map).
+
+### Fixed
+
+- Dismissed dive computers are synced; a refresh after a download is no longer a conflict
+  or an edit that beats a deletion.
+- Waiting account data is sent once the server is back, even when the device's network never
+  dropped.
+- A dive's water type survives an edit or an undo; two logbook sites with the same name no
+  longer crash the site sheet.
+- A dive's long date wraps inside its field; the profile's curve chips keep their width
+  when chosen and show their press on the chip, with no grey square.
+- A suit's hours, deepest and last dive are counted from the same dives as its dive count.
+- A computer's photo falls back to the computer's own name when the typed model is unknown.
+- On tablets, Back from a page opened over another section returns to that section; deleting
+  a piece goes back one page.
+- The gas blender accepts a final pressure that shows the working pressure; the "Prepare"
+  button of the best mix fits its content on the desktop.
+- Push notifications register only when the build has Firebase set up.
+
 ## [0.3.0] - 2026-11-24
 
 This release covers everything since 0.2.0 (8 November 2026): the app became Benthic,
