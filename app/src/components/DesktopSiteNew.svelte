@@ -7,7 +7,7 @@
   // A site already within 100 m is offered instead of a duplicate.
   // Opened from a dive (`dive`, task 2026-11-27-412; bureau-site-nouveau-plongee): the name typed in the chooser and the dive's
   // position are the opening values, the map adds « Chercher un lieu », the legend, the diver's sites and (Benthic+) the
-  // shared map's sites around, one of which a click reuses, and the button reads « Ajouter et associer ».
+  // world map's sites around, one of which a click reuses, and the button reads « Ajouter et associer ».
   import { onMount, untrack } from 'svelte';
   import { BenthicCore } from 'benthic-core';
   import Icon from './Icon.svelte';
@@ -54,7 +54,7 @@
   let nearby = $state(/** @type {import('benthic-core').SiteSummary|null} */ (null));
   /** The base site chosen on the map: the new site is linked to it when saved. */
   let useBase = $state(/** @type {string|null} */ (null));
-  /** The shared map's sites around the position (Benthic+, online), for the map of a site made for a dive. */
+  /** The world map's sites around the position (Benthic+, online), for the map of a site made for a dive. */
   let around = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]} */ ([]));
   /** @type {ReturnType<typeof setTimeout>|undefined} */
   let aroundTimer;

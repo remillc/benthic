@@ -7,7 +7,7 @@
   // until the change is kept. The nearby sites are 6 dp grey dots with their names. With
   // `placeOnClick` (a new site), a click on the map brings that point under the crosshair.
   // A new site from a dive (task 2026-11-27-412, mock-up bureau-site-nouveau-plongee) adds `search` (« Chercher un lieu »),
-  // `legend`, the diver's sites as blue dots, the shared map's sites (`shared`, green dots, a click reuses one) and a red crosshair.
+  // `legend`, the diver's sites as blue dots, the world map's sites (`shared`, green dots, a click reuses one) and a red crosshair.
   import { onMount, onDestroy } from 'svelte';
   import Icon from './Icon.svelte';
   import MapPlaceSearch from './MapPlaceSearch.svelte';
@@ -30,7 +30,7 @@
    * position: where the crosshair is (null: not placed yet; the map frames the other sites).
    * previous: the position before an uncommitted change, drawn as a dashed crosshair.
    * onmove: the diver moved the crosshair or the map (not a move made by the code).
-   * search: the place search over the map; legend: what the dots are; shared: the shared map's sites, onshared: one was clicked.
+   * search: the place search over the map; legend: what the dots are; shared: the world map's sites, onshared: one was clicked.
    */
   let { position, previous = null, others = [], hint = '', placeOnClick = false, search = false, legend = false, shared = [], onshared, onmove } = $props();
 
@@ -62,7 +62,7 @@
     });
   }
 
-  /** The shared map's sites: green dots with their names; a click reuses the site. */
+  /** The world map's sites: green dots with their names; a click reuses the site. */
   function drawShared() {
     if (!map || !maplibregl) return;
     for (const m of sharedMarkers) m.remove();

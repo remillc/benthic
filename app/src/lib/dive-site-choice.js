@@ -11,7 +11,7 @@ import { matchesSiteText } from './desktop-sites.js';
  * The sites of « Dans votre carnet »: the logbook's own sites only, matching the typed text on the name, the region or
  * the country, in the order of the logbook: the site of the most recent dive first (Christian, 27 November 2026), then
  * the sites without a dive in alphabetical order (accents and case ignored, numbers in order). A site with neither a name nor a
- * dive is left out, as the choice screens always did. The shared map's sites are never in this list.
+ * dive is left out, as the choice screens always did. The world map's sites are never in this list.
  * @template {ChoiceSite} S
  * @param {S[]} sites
  * @param {Map<number, string>} regions region of each site, by uuid (empty until read)

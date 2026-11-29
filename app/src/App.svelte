@@ -510,7 +510,7 @@
         .then((m) => m.loadInventory())
         .catch((e) => console.error('Inventory', e));
       // The same for the documents that expire (task 2026-11-19-309).
-      // The shared map of dive sites (task 2026-11-19-315): the terms once per version, then the account's sites sent when they change.
+      // The world map of dive sites (task 2026-11-19-315): the terms once per version, then the account's sites sent when they change.
       startSharedSites();
       import('./lib/document-notify.js')
         .then((m) => m.startDocumentNotifications())

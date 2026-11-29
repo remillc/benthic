@@ -1,7 +1,7 @@
 <script>
   // @ts-check
-  // The card of a site of the shared map (docs/mockups/sites-commun-fiche-android.dc.html; task 2026-11-19-315, point 3):
-  // name, country and region, the chip « Carte commune · 214 plongées », the map (2.1 : 1, task 314), the coordinates,
+  // The card of a site of the world map (docs/mockups/sites-commun-fiche-android.dc.html; task 2026-11-19-315, point 3):
+  // name, country and region, the chip « Carte mondiale · 214 plongées », the map (2.1 : 1, task 314), the coordinates,
   // « Ce que disent les carnets » (water type, the depth most often noted, dives of the last 12 months), « Ajouter à mes
   // sites » (the diver's own copy, linked to the base site) and « Signaler » (lib/shared-sites.svelte.js). A merged id
   // answers the surviving site: the stored links follow it. No diver's name anywhere.

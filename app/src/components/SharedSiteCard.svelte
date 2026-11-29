@@ -1,6 +1,6 @@
 <script>
   // @ts-check
-  // The card of a selected site of « Carte commune » (bc-shared-site-card, task 2026-11-25-398; docs/mockups/
+  // The card of a selected site of « Carte mondiale » (bc-shared-site-card, task 2026-11-25-398; docs/mockups/
   // sites-commun-android, ios-sites-commun, android-tablette-sites-commun-paysage, ipad-sites-commun, bureau-sites-commun).
   // A shared site only has a name and a position, so the card holds its actions instead of opening a page: the
   // coordinates (copied with one button), « Itinéraire » (the device's maps app; on the desktop, the map web page) and
@@ -138,7 +138,7 @@
       z-index: 4;
       left: 16px;
       right: 16px;
-      /* Phone: at the bottom of the short map, over « Mes sites | Carte commune » while it is open. */
+      /* Phone: at the bottom of the short map, over « Mes sites | Carte mondiale » while it is open. */
       bottom: 16px;
       box-sizing: border-box;
       padding: 16px;
@@ -342,7 +342,7 @@
       width: min(400px, calc(100% - 32px));
     }
 
-    /* Android phone: under « Mes sites | Carte commune » and the full-screen button, at the top of the map (task 399). */
+    /* Android phone: under « Mes sites | Carte mondiale » and the full-screen button, at the top of the map (task 399). */
     :global(.bc-sites--fold) .bc-shared-site-card {
       top: 86px;
       bottom: auto;
@@ -353,7 +353,7 @@
       bottom: 28px;
     }
 
-    /* Tablet: above « Mes sites | Carte commune » (40 dp, 32 dp from the bottom); desktop (the control is at the top):
+    /* Tablet: above « Mes sites | Carte mondiale » (40 dp, 32 dp from the bottom); desktop (the control is at the top):
        above the map credits. */
     :global(.bc-sites--split) .bc-shared-site-card {
       bottom: 84px;

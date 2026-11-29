@@ -1,5 +1,5 @@
 // @ts-check
-// The shared base of dive sites, « Carte commune » (task 2026-11-19-315; docs/architecture.md, section 11.10). Pure:
+// The shared base of dive sites, « Carte mondiale » (task 2026-11-19-315; docs/architecture.md, section 11.10). Pure:
 // the client of the server's routes (given a transport, so that node:test drives it), the list of the diver's sites
 // that is sent to the base, and the texts' choices. Nothing here reads the logbook or the device: the reactive side is
 // lib/shared-sites.svelte.js.
@@ -16,9 +16,9 @@ export const REPORT_REASONS = /** @type {const} */ (['wrong_position', 'duplicat
 
 /** Longest free text of a report (the server cuts there too). */
 export const REPORT_DETAILS_MAX = 500;
-/** Radius of the suggestion « La carte commune a déjà un site à … » when the diver places a new site, in metres. */
+/** Radius of the suggestion « La carte mondiale a déjà un site à … » when the diver places a new site, in metres. */
 export const SUGGEST_RADIUS_M = 300;
-/** Radius of the section « Dans la carte commune » of « Choisir un site », in metres. */
+/** Radius of the section « Dans la carte mondiale » of « Choisir un site », in metres. */
 export const CHOOSE_RADIUS_M = 50000;
 
 /**
@@ -169,7 +169,7 @@ export function createSharedSitesApi({ baseUrl, transport }) {
       return { links, total: num(r.total) ?? 0 };
     },
     /**
-     * The whole shared map, for grouping on the device (lib/shared-clusters.js). since: the version held; when it is still
+     * The whole world map, for grouping on the device (lib/shared-clusters.js). since: the version held; when it is still
      * current the server sends no rows and sites is null.
      * @param {string} token @param {string} [since]
      * @returns {Promise<{ version: string, sites: BaseSite[]|null }>}

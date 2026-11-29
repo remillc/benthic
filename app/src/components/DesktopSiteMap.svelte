@@ -31,7 +31,7 @@
    */
   let { sites, selected, matching, onselect, onclear, base = [], common = false, onbaseselect, onview, overlay } = $props();
 
-  /** The whole shared map, grouped on the device at each whole zoom level (lib/shared-clusters.js). */
+  /** The whole world map, grouped on the device at each whole zoom level (lib/shared-clusters.js). */
   const baseIndex = $derived(base.length ? indexSites(base) : null);
   let baseLevel = -1;
 
@@ -217,7 +217,7 @@
     frame();
     render();
     m.on('moveend', () => { render(); reportView(); });
-    // The shared map's groups follow the zoom: drawn again at each whole level, not only once the map stops.
+    // The world map's groups follow the zoom: drawn again at each whole level, not only once the map stops.
     m.on('zoom', () => { if (baseIndex && Math.floor(m.getZoom()) !== baseLevel) render(); });
     m.on('click', () => {
       stack = null;

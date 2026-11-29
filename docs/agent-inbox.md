@@ -8216,7 +8216,7 @@ Christian asked for this on 29 November 2026. Work in `main`.
 
 Mock-ups: `ent-regle-android`, `android-tablette-profil-entretien-rappel-paysage`, `bureau-profil-entretien-rappel`.
 
-## [ ] 2026-11-29-434 « Carte commune » becomes « Carte mondiale »
+## [x] 2026-11-29-434 « Carte commune » becomes « Carte mondiale »
 
 Christian asked for this on 29 November 2026 (to-do #204). Work in `main`.
 - Rename « Carte commune » to **« Carte mondiale »** everywhere: capitalized, lower case and plural forms (« carte commune » → « carte mondiale », « Cartes communes » → « Cartes mondiales »), in `fr.json`, the UI specification and every label, every device. English stays « World map » if it already says so; otherwise use « World map ».
@@ -8225,8 +8225,8 @@ Christian asked for this on 29 November 2026 (to-do #204). Work in `main`.
 Mock-ups: `choisir-site-commun-android`, `ios-choisir-site`, `ios-nouveau-site-plongee`, `ios-sites-commun`, `nouveau-site-plongee-android`, `sites-commun-android`, `sites-commun-fiche-android`, `sites-commun-signaler-android`, `sites-edition-commun-android`, `odplus-conditions-android`, `android-tablette-detail-choisir-site-paysage`, `android-tablette-site-nouveau-plongee-paysage`, `android-tablette-sites-commun-paysage`, `ipad-sites-commun`, `bureau-detail-choisir-site`, `bureau-site-nouveau-plongee`, `bureau-sites-commun`.
 
 **Check (tick each in your report, and say plainly if one is not done):**
-- [ ] No « carte commune » / « Carte commune » / « Cartes communes » left in the code, `fr.json` or `docs/` (history and the inbox excepted).
-- [ ] The map's chip, title and help texts read « Carte mondiale » on phone, tablet and desktop.
+- [x] No « carte commune » / « Carte commune » / « Cartes communes » left in the code, `fr.json` or `docs/` (history and the inbox excepted).
+- [x] The map's chip, title and help texts read « Carte mondiale » on phone, tablet and desktop.
 
 ## [ ] 2026-11-29-435 Desktop: blue page header with the wavy bottom edge, first column only
 
