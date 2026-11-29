@@ -87,7 +87,7 @@
   <span class="bc-dc-tile {extra}" style:width="{size}px" style:height="{size}px" style:border-radius="{corner}px" class:bc-dc-tile--shown={shown || !fade}>
     <span class="bc-dc-tile--placeholder" aria-hidden="true"><Icon name="wristComputer" size={size >= 96 ? 72 : 24} weight={1.8} /></span>
     {#if src}
-      <img class="bc-dc-tile--image" {src} alt="" width={size} height={size} onload={() => (shown = true)} onerror={() => (state = { ...state, phase: 'failed', src: null, failedAt: Date.now() })} />
+      <img class="bc-dc-tile--image" class:bc-dc-tile--own={!!photo} {src} alt="" width={size} height={size} onload={() => (shown = true)} onerror={() => (state = { ...state, phase: 'failed', src: null, failedAt: Date.now() })} />
     {/if}
   </span>
 {:else if fallback}
@@ -125,6 +125,11 @@
       object-fit: cover;
       opacity: 0;
       transition: opacity 150ms linear;
+    }
+
+    /* The diver's own photo is shown whole, whatever its proportions (task 253); the catalog's fills the tile. */
+    .bc-dc-tile--image.bc-dc-tile--own {
+      object-fit: contain;
     }
 
     .bc-dc-tile--shown .bc-dc-tile--image {

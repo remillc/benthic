@@ -179,3 +179,10 @@ test('task 254: a photo chosen by the diver shows no note under it', () => {
   }
   for (const l of ['fr', 'en']) assert.equal(at(langs[l], 'gear.computerEdit.photoNote'), undefined, l);
 });
+
+test('task 253: the diver’s own photo of a piece is shown whole, not cropped', () => {
+  const read = (/** @type {string} */ p) => fs.readFileSync(new URL(`../../app/src/${p}`, import.meta.url), 'utf8');
+  assert.match(read('components/DcTile.svelte'), /class:bc-dc-tile--own=\{!!photo\}/);
+  assert.match(read('components/DcTile.svelte'), /\.bc-dc-tile--image\.bc-dc-tile--own \{\s*object-fit: contain;/);
+  assert.match(read('pages/ProfilePiece.svelte'), /bc-piece-page--photo \{[^}]*object-fit: contain/s);
+});
