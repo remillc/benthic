@@ -2721,6 +2721,22 @@
   },
   {
     "vendor": "Uwatec",
+    "product": "Aladin Tec 2G",
+    "slug": "uwatec-aladin-tec-2g",
+    "hasImage": true,
+    "image512": "/v1/dc-images/512/uwatec-aladin-tec-2g.webp",
+    "image128": "/v1/dc-images/128/uwatec-aladin-tec-2g.webp",
+    "source_page_url": "https://www.100bestprice.com/public/gallery_prodotti/l_809772c336eba155d4499a3fa4458f29.jpg",
+    "original_url": "https://www.100bestprice.com/public/gallery_prodotti/l_809772c336eba155d4499a3fa4458f29.jpg",
+    "confidence": "manual",
+    "approx": false,
+    "fetched_at": "2026-11-29T17:07:50.755Z",
+    "width": 233,
+    "height": 350,
+    "cropped": "auto"
+  },
+  {
+    "vendor": "Uwatec",
     "product": "Galileo Sol",
     "slug": "uwatec-galileo-sol",
     "hasImage": true,
