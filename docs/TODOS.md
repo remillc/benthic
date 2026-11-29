@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 234
+Next number: 235
 
 ## List
 
@@ -79,3 +79,4 @@ Next number: 234
 - #231 [code] Équipement, ajouter le type gants humides
 - #232 [design] Équipement, ajouter les types gants chauffants et bas chauffants
 - #233 [design] Équipement, améliorer le visuel de Entretien en retard. Indiquer quel équipement est en retard et le nombre de jours.
+- #234 [code] sur Desktop, retirer de tous les menus 3-dots l'item À propos
