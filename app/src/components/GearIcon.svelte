@@ -12,9 +12,10 @@
    * A computer shows its photo (task 2026-11-19-306) when `piece` is given: the diver's own, else the catalog's
    * for the model; a model without a photo keeps the icon. `tile`: the side in px of the tile the photo fills (the
    * size of the icon it replaces); `radius`: its corner.
-   * @type {{ type: import('../lib/inventory.js').GearType|'kit'|'buoy', name?: string, size?: number, piece?: { brand?: string, model?: string, computerModel?: string, name?: string, photoId?: string }, tile?: number, radius?: number }}
+   * `suitType`: a suit's kind (`wet`, `semi`, `dry`), read from `piece.details` when not given: a wet or semi-dry suit has the wetsuit's drawing (to-do 225).
+   * @type {{ type: import('../lib/inventory.js').GearType|'kit'|'buoy', name?: string, size?: number, piece?: { brand?: string, model?: string, computerModel?: string, name?: string, photoId?: string, details?: Record<string, string> }, tile?: number, radius?: number, suitType?: string }}
    */
-  let { type, name = '', size = 24, piece, tile = 0, radius = ios ? 8 : 10 } = $props();
+  let { type, name = '', size = 24, piece, tile = 0, radius = ios ? 8 : 10, suitType } = $props();
 
   // The 20 drawings of the type board of « Nouvelle pièce » (docs/mockups/android-tablette-profil-piece-nouvelle-type-paysage.dc.html,
   // task 2026-11-22-324): 24 grid, round caps and joins, no fill. The mock-up's rectangles and circles are written as paths.
@@ -24,6 +25,8 @@
     regulator: 'M7 11a6 6 0 1 0 12 0a6 6 0 1 0 -12 0M10.6 11a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0 -4.8 0M7 9.5H4.8a1.5 1.5 0 0 0 0 3H7M9.5 18.6c1 .9 2.2 1.4 3.5 1.4s2.5-.5 3.5-1.4M19 10.5h.5a2 2 0 0 0 2-2V3',
     // A drysuit: one piece with legs and arms, built-in boots, inflator valve on the chest, dump valve on the shoulder (task 2026-11-26-406).
     suit: 'M10 3h4l3.5 2 1.8 7.5-1.8.5-1.5-4.5V21h-3.2l-.8-8.5-.8 8.5H8V8.5l-1.5 4.5-1.8-.5L6.5 5zM8 18.5h3.4M12.6 18.5h3.4M12 7.2a1.2 1.2 0 1 0 0.01 0M15.6 5.6a.9.9 0 1 0 0.01 0',
+    // A wetsuit (wet or semi-dry): the same body as the drysuit with a collar and a chest zip, knee seams, no valves (to-do 225).
+    wetsuit: 'M10 3h4l3.5 2 1.8 7.5-1.8.5-1.5-4.5V21h-3.2l-.8-8.5-.8 8.5H8V8.5l-1.5 4.5-1.8-.5L6.5 5zM10 3c.4 1.5 1.1 2.2 2 2.2s1.6-.7 2-2.2M12 5.2V10.4M8 16h3.4M12.6 16H16',
     undersuit: 'M8.5 4l-4.5 2.5 1.5 4.5 2-1V20h9V10l2 1 1.5-4.5L15.5 4c-.6 1.4-1.9 2.2-3.5 2.2S9.1 5.4 8.5 4zM8 13h8M8 16h8',
     cylinder: 'M10 2.5h4M12 2.5V5M9 8a3 3 0 0 1 6 0v12a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20zM9 11.5h6',
     // Two cylinders and a shorter body, no hoses (task 2026-11-26-408).
@@ -48,7 +51,8 @@
     other: 'M10.7 5.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M10.7 18.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0',
   };
   // An « Autre » piece named like a surface marker buoy shows the buoy of « Parachute de palier ».
-  const shown = $derived(type === 'buoy' || (type === 'other' && isBuoyName(name)) ? 'dsmb' : type);
+  const kind = $derived(suitType ?? piece?.details?.suitType);
+  const shown = $derived(type === 'buoy' || (type === 'other' && isBuoyName(name)) ? 'dsmb' : type === 'suit' && (kind === 'wet' || kind === 'semi') ? 'wetsuit' : type);
   const path = $derived(paths[shown]);
 </script>
 
