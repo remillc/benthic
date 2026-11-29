@@ -135,6 +135,8 @@
       /* Fluid layout: in a narrow window the pill gives way and the logbook's name is cut with an ellipsis. */
       max-width: 100%;
       min-width: 0;
+      /* 8 px more between the pill and the summary under it (task 2026-11-29-439). */
+      margin-bottom: 8px;
     }
     .bc-logbook-selector--pill {
       display: inline-flex;

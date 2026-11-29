@@ -69,8 +69,9 @@ export async function desktopSiteCardFlows(h) {
   await sleep(300);
   let c = await card();
   expect('read: the card is at the bottom right of the map, about 500 px wide, the row selected, no sheet in the right pane', { editing: false, title: 'Lake Coleridge', width: 500, bottomRight: true, selectedRow: 1, inRightPane: false }, { editing: c.editing, title: c.title, width: c.width, bottomRight: c.bottomRight, selectedRow: c.selectedRow, inRightPane: c.inRightPane });
-  expect('read: the stats line, « Itinéraire », ✕, the copy icon and « Modifier »', { line: true, directions: true, close: true, copy: true, buttons: 'Modifier', tools: false }, { line: /plongée/.test(c.line ?? ''), directions: c.directions, close: c.close, copy: c.copy, buttons: c.buttons.join('|'), tools: c.tools });
+  expect('read: the stats line, « Itinéraire », ✕, the copy icon and « Modifier »', { line: true, directions: true, close: true, copy: true, buttons: 'Modifier', tools: true }, { line: /plongée/.test(c.line ?? ''), directions: c.directions, close: c.close, copy: c.copy, buttons: c.buttons.join('|'), tools: c.tools });
   expect('read: only the fields that have a value (Coordonnées, no Nom)', true, c.labels.includes('Coordonnées') && !c.labels.includes('Nom'));
+  expect('read: « Voir les plongées » at the top right of the map like in edit mode, clear of the card, no ⋮', { dives: 'Voir les plongées', more: false, toolsClear: true }, await tab.run(() => ({ dives: document.querySelector('.bc-site-card-tools--dives')?.textContent.trim(), more: !!document.querySelector('.bc-site-card-tools--more'), toolsClear: document.querySelector('.bc-site-card-tools').getBoundingClientRect().bottom <= document.querySelector('.bc-site-card').getBoundingClientRect().top })));
   if (process.env.BC_SHOTS) await shot(tab, 'site-card-read');
 
   // --- Edit ---

@@ -5,6 +5,7 @@
   // only from the status row, never by itself.
   import { Sheet, f7 } from 'framework7-svelte';
   import Icon from './Icon.svelte';
+  import DialogHandle from './DialogHandle.svelte';
   import { isRelease } from '../lib/edition.js';
   import { logbook, syncNow, syncFlavour } from '../lib/logbook.svelte.js';
   import { t } from '../lib/i18n.js';
@@ -44,9 +45,10 @@
   }
 </script>
 
-<Sheet opened={logbook.syncFailureOpen && !!logbook.syncFailure} swipeToClose backdrop class="bc-sync-failure-sheet bc-sync-failure-sheet--failure-sheet bc-sheet-dialog" style="height: auto" onSheetClosed={close}>
+<Sheet opened={logbook.syncFailureOpen && !!logbook.syncFailure} swipeToClose backdrop class="bc-sync-failure-sheet bc-sync-failure-sheet--failure-sheet bc-bottom-dialog" style="height: auto" onSheetClosed={close}>
   <div class="bc-sync-failure-sheet--sheet" role="dialog" aria-labelledby="bc-failure-title">
     <div class="bc-sync-failure-sheet--handle" aria-hidden="true"></div>
+    <DialogHandle onclose={close} />
     <span class="badge" aria-hidden="true"><Icon name={gitServer && !logbook.benthicPlus ? 'git' : ICONS[cause]} weight={2} /></span>
     <h2 id="bc-failure-title" class="bc-sync-failure-sheet--title">{t(`sync.failure.${cause}.title${flavour}`)}</h2>
     <p class="bc-sync-failure-sheet--text">
@@ -71,6 +73,13 @@
 
     .bc-sync-failure-sheet--sheet {
       padding: 0 24px calc(32px + var(--f7-safe-area-bottom, 0px));
+    }
+
+    /* Tablet and desktop (decision of 29 November 2026): a bottom dialog; its DialogHandle replaces this bar. */
+    @media (min-width: 768px) {
+      .bc-sync-failure-sheet--handle {
+        display: none;
+      }
     }
 
     .bc-sync-failure-sheet--handle {

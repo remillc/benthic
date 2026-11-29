@@ -7,8 +7,8 @@
   // `onlink` is given, the https link that opens the dive in the app (deep
   // links, 13 November 2026). The system's share sheet follows.
   import { Sheet } from 'framework7-svelte';
+  import DialogHandle from './DialogHandle.svelte';
   import Icon from './Icon.svelte';
-  import { layout } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /** An icon name of Icon.svelte, from a row's text. @param {string} name @returns {any} */
@@ -28,9 +28,10 @@
   let { onpdf, onsummary, onclose, pdfText = t('share.pdfText'), summaryLabel = t('share.summary'), summaryText = t('share.summaryText'), heading = t('share.title'), rows = undefined, onlink = undefined, linkText = t('share.linkText'), onqr = undefined } = $props();
 </script>
 
-<Sheet opened swipeToClose backdrop class="bc-share-sheet{layout.split ? ' bc-share-sheet--dialog' : ''}" style="height: auto" onSheetClosed={onclose}>
+<Sheet opened swipeToClose backdrop class="bc-share-sheet bc-bottom-dialog" style="height: auto" onSheetClosed={onclose}>
   <div class="bc-share-sheet--sheet" role="dialog" aria-labelledby="bc-share-title">
     <div class="bc-share-sheet--handle" aria-hidden="true"></div>
+    <DialogHandle {onclose} />
     <h2 id="bc-share-title" class="bc-share-sheet--title">{heading}</h2>
     {#if rows}
       {#each rows as row (row.id)}
@@ -85,20 +86,11 @@
       padding: 8px 0 calc(16px + var(--f7-safe-area-bottom, 0px));
     }
 
-    /* Tablet and desktop (tasks 2026-11-19-293 and 297, bureau-partage): a dialog in the middle of the window, no handle. */
-    :global(.sheet-modal.bc-share-sheet.bc-share-sheet--dialog) {
-      left: 50%;
-      bottom: 50%;
-      width: 480px;
-      max-width: calc(100% - 48px);
-      border-radius: 28px;
-      translate: -50% 50%;
-    }
-    :global(.bc-share-sheet--dialog) .bc-share-sheet--handle {
-      display: none;
-    }
-    :global(.bc-share-sheet--dialog) .bc-share-sheet--title {
-      margin-top: 24px;
+    /* Tablet and desktop (decision of 29 November 2026): a bottom dialog (bc-bottom-dialog); its DialogHandle replaces this bar. */
+    @media (min-width: 768px) {
+      .bc-share-sheet--handle {
+        display: none;
+      }
     }
 
     .bc-share-sheet--handle {

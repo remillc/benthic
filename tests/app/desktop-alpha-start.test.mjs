@@ -17,7 +17,7 @@ const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(read(`i1
 const get = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
 
 const texts = {
-  'desktopLogbooks.mainName': 'Carnet de cet ordinateur',
+  'desktopLogbooks.mainName': 'Mon carnet',
   'desktopLogbooks.source.device': 'Cet ordinateur',
   'desktopLogbooks.source.git': 'Dépôt git',
   'desktopLogbooks.source.file': 'Fichier',
@@ -58,7 +58,7 @@ test('a row says where the logbook is kept and when it was last closed or opened
     ['cloud', 'plongees.ssrf', 'Google Drive · fermé il y a 2 min'],
     ['git', 'Club 2024', 'Dépôt git · github.com/club/carnet · fermé il y a 3 h'],
     ['file', 'essai.ssrf', 'Documents · ouvert le 2 nov.'],
-    ['device', 'Carnet de cet ordinateur', 'Cet ordinateur · ouvert le 2 nov.'],
+    ['device', 'Mon carnet', 'Cet ordinateur · ouvert le 2 nov.'],
   ]);
 });
 

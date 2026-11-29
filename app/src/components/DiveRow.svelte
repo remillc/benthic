@@ -372,13 +372,13 @@
     }
 
     :global(.ios) .bc-dive-row--card-first .bc-dive-row--surface {
-      border-top-left-radius: 10px;
-      border-top-right-radius: 10px;
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
     }
 
     :global(.ios) .bc-dive-row--card-last .bc-dive-row--surface {
-      border-bottom-left-radius: 10px;
-      border-bottom-right-radius: 10px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
     }
 
     :global(.ios) .bc-dive-row--date {
