@@ -165,3 +165,10 @@ test('task 334: the new labels exist in French and English', () => {
   }
   assert.equal(langs.fr.maintenance.reminderCard.suggestRebreather, 'Suggéré pour un recycleur : révision chaque année');
 });
+
+test('task 253: the diver’s own photo of a piece is shown whole, not cropped', () => {
+  const read = (/** @type {string} */ p) => fs.readFileSync(new URL(`../../app/src/${p}`, import.meta.url), 'utf8');
+  assert.match(read('components/DcTile.svelte'), /class:bc-dc-tile--own=\{!!photo\}/);
+  assert.match(read('components/DcTile.svelte'), /\.bc-dc-tile--image\.bc-dc-tile--own \{\s*object-fit: contain;/);
+  assert.match(read('pages/ProfilePiece.svelte'), /bc-piece-page--photo \{[^}]*object-fit: contain/s);
+});

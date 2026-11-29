@@ -292,7 +292,9 @@
       width: 100%;
       height: 100%;
       border-radius: 20px;
-      object-fit: cover;
+      /* Shown whole, whatever the proportions of the photo (task 253). */
+      object-fit: contain;
+      background: var(--bc-photo-ground);
     }
 
     .bc-piece-page--maintenance {
