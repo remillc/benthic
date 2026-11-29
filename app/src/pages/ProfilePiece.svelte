@@ -172,7 +172,7 @@
 
   {#if piece}
     <div class="bc-piece-page--image" role="img" aria-label={t('gear.piece.image')}>
-      {#if piece.type === 'computer'}<DcTile model={piece.computerModel || piece.name} size={150} radius={16} photo={photoUrl} fallback={genericIcon} />{:else if photoUrl}<img class="bc-piece-page--photo" src={photoUrl} alt="" />{:else}<GearIcon type={piece.type} name={piece.name} size={72} />{/if}
+      {#if piece.type === 'computer'}<DcTile model={piece.computerModel || piece.name} size={150} radius={16} photo={photoUrl} fallback={genericIcon} />{:else if photoUrl}<img class="bc-piece-page--photo" src={photoUrl} alt="" />{:else}<GearIcon type={piece.type} name={piece.name} size={72} {piece} />{/if}
     </div>
     <p class="bc-piece-page--type">{t(`gear.inventory.type.${piece.type}`)}</p>
     <h2 class="bc-piece-page--name">{piece.name}</h2>

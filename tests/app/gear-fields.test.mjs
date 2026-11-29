@@ -173,3 +173,10 @@ test('to-do 231: « Gants humides » is an equipment type with brand, model, thi
   assert.equal(langs.fr.gear.pieceNew.tile.wetGloves, 'Gants humides');
   assert.equal(langs.en.gear.pieceNew.tile.wetGloves, 'Wet gloves');
 });
+
+test('to-do 225: a wet or semi-dry suit has the wetsuit drawing, a drysuit keeps its own', () => {
+  const source = fs.readFileSync(new URL('../../app/src/components/GearIcon.svelte', import.meta.url), 'utf8');
+  assert.match(source, /type === 'suit' && \(kind === 'wet' \|\| kind === 'semi'\) \? 'wetsuit'/);
+  assert.match(source, /const kind = \$derived\(suitType \?\? piece\?\.details\?\.suitType\)/);
+  assert.deepEqual(detailFields('suit').after[0].options, ['wet', 'semi', 'dry']);
+});
