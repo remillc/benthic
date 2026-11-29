@@ -8459,7 +8459,7 @@ Christian decided this on 29 November 2026: the admin console mock-ups could hel
 3. This repository no longer has `docs/mockups/admin/` (removed in the same commit as this task). From now on, admin console mock-ups live only in benthic-server; never copy them back here.
 4. Check that nothing else in this public repository shows the console's screens or its security (screenshots, `docs/console-shots/`, notes); if there is, move it to benthic-server and say so in this task.
 
-## [ ] 2026-11-29-438 Desktop Carnet: summary on two lines
+## [x] 2026-11-29-438 Desktop Carnet: summary on two lines
 
 Christian asked for this on 29 November 2026 (canvas comment). Work in `main`. Desktop, Windows, Linux and macOS.
 - Under the Carnet title, the summary is split on **two lines**: first « {n} plongées · {n} sites », then « Dernière plongée il y a {durée} » (capital D), both 13 px, `#D4E2F2` on the blue header. Each line is cut with an ellipsis if the column is too narrow; the second line is never pushed to a third.
@@ -8468,10 +8468,12 @@ Christian asked for this on 29 November 2026 (canvas comment). Work in `main`. D
 Mock-ups: `bureau-carnet-profil-droite`, `bureau-carnet-macos`, `bureau-carnet-entete-largeur`, and every desktop board with the carnet list.
 
 **Check (tick each in your report):**
-- [ ] Two summary lines on Windows, Linux and macOS, at 520 px and 720 px column width.
-- [ ] The header grows to fit the two lines; the list below is not covered.
+- [x] Two summary lines on Windows, Linux and macOS, at 520 px and 720 px column width.
+- [x] The header grows to fit the two lines; the list below is not covered.
 
-## [ ] 2026-11-29-439 Desktop Carnet: more space under the logbook pill
+Done in the `fix/436-437-decisions` branch: `logbookSummaryLines` (`app/src/lib/logbook-summary.js`) gives the two lines, shown by `DesktopLogbook.svelte` (13 px, ellipsis each); checked at 520 and 720 px by `tests/e2e/desktop-header.mjs`.
+
+## [x] 2026-11-29-439 Desktop Carnet: more space under the logbook pill
 
 Christian asked for this on 29 November 2026 (canvas comment). Work in `main`. Windows and Linux.
 - In the Carnet header, leave **8 px more** between the « Mon carnet ▾ » pill (`DesktopLogbookSelector.svelte`) and the summary below it (« 17 plongées · 6 sites » / « Dernière plongée il y a … », task 438). The header grows by the same amount; the list below is not covered.
@@ -8479,10 +8481,12 @@ Christian asked for this on 29 November 2026 (canvas comment). Work in `main`. W
 Mock-ups: `bureau-carnet-profil-droite` and every Windows/Linux desktop board with the carnet list.
 
 **Check (tick each in your report):**
-- [ ] 8 px more between the pill and the first summary line, at 520 px and 720 px column width.
-- [ ] Nothing overlaps: pill, summary, search and the list below.
+- [x] 8 px more between the pill and the first summary line, at 520 px and 720 px column width.
+- [x] Nothing overlaps: pill, summary, search and the list below.
 
-## [ ] 2026-11-29-440 Desktop Carnet: the logbook pill reads « Mon carnet »
+Done in the same branch: 8 px of margin under the pill in `DesktopLogbookSelector.svelte`; the gap is 10 px (2 + 8) at 520 and 720 px, checked in `tests/e2e/desktop-header.mjs`.
+
+## [x] 2026-11-29-440 Desktop Carnet: the logbook pill reads « Mon carnet »
 
 Christian asked for this on 29 November 2026 (canvas comment). Work in `main`. Windows and Linux.
 - The Carnet title is the logbook pill of `DesktopLogbookSelector.svelte` (light pill on the blue header, name + ▾, opens the logbook menu), as the app does today; the mock-ups now show it.
@@ -8492,10 +8496,12 @@ Christian asked for this on 29 November 2026 (canvas comment). Work in `main`. W
 Mock-ups: `bureau-carnet-profil-droite` and every Windows/Linux desktop board with the carnet list.
 
 **Check (tick each in your report):**
-- [ ] A new or unnamed logbook shows « Mon carnet ▾ » in the pill (French) and « My logbook ▾ » (English).
-- [ ] A renamed logbook shows its own name; the recent-logbooks menu uses the same names.
+- [x] A new or unnamed logbook shows « Mon carnet ▾ » in the pill (French) and « My logbook ▾ » (English).
+- [x] A renamed logbook shows its own name; the recent-logbooks menu uses the same names.
 
-## [ ] 2026-11-29-441 Compare the app again with the mock-ups: bottom dialogs, iOS list corners, « Voir les plongées » in the site card
+Done in the same branch: `desktopLogbooks.mainName` is « Mon carnet » / « My logbook » in `fr.json` and `en.json`; the stub texts of `tests/app/desktop-alpha-start.test.mjs` and `desktop-recents.test.mjs` follow the new default name.
+
+## [x] 2026-11-29-441 Compare the app again with the mock-ups: bottom dialogs, iOS list corners, « Voir les plongées » in the site card
 
 Christian decided this on 29 November 2026; the app already does it, and the mock-ups now follow. Work in `main`: compare the app with the mock-ups below and fix any difference.
 
@@ -8508,6 +8514,8 @@ Christian decided this on 29 November 2026; the app already does it, and the moc
 3. **Desktop Sites, read card** (task 437): « Voir les plongées » also shows while reading, at the top right of the map, the same place as in edit mode (there with the ⋮ menu): `bureau-sites`, `bureau-sites-fiche`.
 
 **Check (tick each in your report):**
-- [ ] The four dialogs open at the bottom on tablet and desktop, with the handle, and close by the handle, Esc and the scrim.
-- [ ] iOS dive and site lists have 20 px paper corners.
-- [ ] « Voir les plongées » sits at the top right of the map in read and edit mode.
+- [x] The four dialogs open at the bottom on tablet and desktop, with the handle, and close by the handle, Esc and the scrim.
+- [x] iOS dive and site lists have 20 px paper corners.
+- [x] « Voir les plongées » sits at the top right of the map in read and edit mode.
+
+Done in the same branch: `MapStackSheet`, `SyncFailureSheet`, `ShareSheet` and `ComputersSheet` are `bc-bottom-dialog` with `DialogHandle` (`tests/e2e/bottom-dialogs.mjs`, `tests/app/bottom-dialogs.test.mjs`); 20 px iOS corners in `DiveRow`, `MapStackSheet`, `SiteChoose`, `SiteSheet` (dives at this site) and `DiveSiteChooser`; `DesktopSiteCard.svelte` shows « Voir les plongées » in read mode too.
