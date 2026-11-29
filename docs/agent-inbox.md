@@ -8215,3 +8215,70 @@ Christian asked for this on 29 November 2026. Work in `main`.
 - Buttons as in task 431: sized to their label, grouped on the right.
 
 Mock-ups: `ent-regle-android`, `android-tablette-profil-entretien-rappel-paysage`, `bureau-profil-entretien-rappel`.
+
+## [ ] 2026-11-29-434 « Carte commune » becomes « Carte mondiale »
+
+Christian asked for this on 29 November 2026 (to-do #204). Work in `main`.
+- Rename « Carte commune » to **« Carte mondiale »** everywhere: capitalized, lower case and plural forms (« carte commune » → « carte mondiale », « Cartes communes » → « Cartes mondiales »), in `fr.json`, the UI specification and every label, every device. English stays « World map » if it already says so; otherwise use « World map ».
+- « sites communs » (the shared sites themselves) does not change: only the name of the map.
+
+Mock-ups: `choisir-site-commun-android`, `ios-choisir-site`, `ios-nouveau-site-plongee`, `ios-sites-commun`, `nouveau-site-plongee-android`, `sites-commun-android`, `sites-commun-fiche-android`, `sites-commun-signaler-android`, `sites-edition-commun-android`, `odplus-conditions-android`, `android-tablette-detail-choisir-site-paysage`, `android-tablette-site-nouveau-plongee-paysage`, `android-tablette-sites-commun-paysage`, `ipad-sites-commun`, `bureau-detail-choisir-site`, `bureau-site-nouveau-plongee`, `bureau-sites-commun`.
+
+**Check (tick each in your report, and say plainly if one is not done):**
+- [ ] No « carte commune » / « Carte commune » / « Cartes communes » left in the code, `fr.json` or `docs/` (history and the inbox excepted).
+- [ ] The map's chip, title and help texts read « Carte mondiale » on phone, tablet and desktop.
+
+## [ ] 2026-11-29-435 Desktop: blue page header with the wavy bottom edge, first column only
+
+Christian asked for this on 29 November 2026 (to-do #203). Work in `main`.
+- **One shared desktop header component**, the same as the tablet's: the blue radial gradient (`radial-gradient(140% 115% at 38% -30%, #A9C4E2 0%, #7199C2 25%, #5584B5 37%, #2D5E90 59%, #114477 86%)`), the paper texture, the dive profile drawn faintly at the bottom, and the wave (`#F5F4F0`, 18–20 px high) along the bottom edge. The wave keeps the tablet's wavelength (one wave about every 200 px) whatever the column width: it is not stretched. White title, subtitle `#D4E2F2`, white icons and buttons, the search field on white.
+- **First column only:** on every desktop screen, the header sits on top of the first column (the list), never across the right pane; the right pane goes up to the top.
+  - Carnet (and its macOS variants): title and summary stacked, search, column picker, ⋮ (as today).
+  - Sites: title and summary stacked, search (placeholder « Rechercher »), « Nouveau site », ⋮.
+  - Statistiques, Outils: title row with the actions (annuler, rétablir, ⋮ for Statistiques), the summary on its own line below (it may wrap to two lines).
+- **Where:** Carnet, Sites, Statistiques, Outils and all their secondary screens (dialogs over the carnet, detail tabs, export, backup, download, account panes shown over the carnet, sites cleaning, statistics filters, gas tools, plans), Windows, Linux and macOS.
+- **Not:** Réglages, Profil de plongeur (with sync and recovery-key screens), first launch and the notebook chooser — as on the tablet.
+- Because the header is taller, the carnet list's scrollbar and its context menu stay aligned with the rows.
+
+Mock-ups: `bureau-carnet-profil-droite`, `bureau-sites`, `bureau-stats`, `bureau-outils`, `bureau-carnet-macos`, `bureau-carnets-menu-fichier-macos`, `bureau-profil-macos`, `bureau-profil-menu-macos`, `bureau-reglages-macos`, `bureau-carnet-entete-largeur` (the three header widths of #155, now blue), and every `bureau-carnet-*`, `bureau-detail-*`, `bureau-sites-*`, `bureau-stats-*`, `bureau-outils-*`, `bureau-telechargement-*`, `bureau-sauvegarde*`, `bureau-compte-*`, `bureau-profil-compte*`, `bureau-profil-plongee-*`, `bureau-partage`, `bureau-photo*`, `bureau-plans`, `bureau-voyage`, `bureau-import-fit`, `bureau-apropos`, `bureau-site-nouveau-plongee`.
+
+**Check (tick each in your report):**
+- [ ] One component, used by every screen listed; no screen keeps the old grey header.
+- [ ] The header covers the first column only, on Carnet, Sites, Statistiques and Outils.
+- [ ] The wave has the same wavelength at 320, 560 and 720 px wide.
+- [ ] Réglages and Profil de plongeur have no blue header.
+- [ ] macOS window and menu bar unchanged; only the header inside changes.
+
+## [ ] 2026-11-29-436 Dive and site lists on white paper, with separators and MD3 row states
+
+Christian asked for this on 29 November 2026. Work in `main`.
+- **Rule, every device:** every list of dives or of sites, with its header (the column titles on desktop), sits on **white paper** (`#FFFFFF`) with rounded corners (20 px on phone and tablet, 16 px on desktop) on the `#F5F4F0` background. Rows touch each other and are **separated by a 1 px grey line** (`#ECEAE4` phone and tablet, `#E3E1DC` desktop). No gaps or individual rounded rows inside the paper.
+- **Row states (Material 3), see the new mock-up `listes-etats`** (phone canvas, page « Thème et couleurs », under the palette): hover = `#1F2124` layer at 8 %; focus = 10 % + 2 px `#114477` inset outline; pressed = 10 % + ripple; selected = `#D4E2F2` with text `#114477`, full width; selected and hovered = add `#114477` at 8 %. The layer appears in 150 ms; the ripple fades in 300 ms. The separator is never hidden and the row height never changes.
+- **Desktop:** the carnet table (column titles sticky at the top of the paper, year headers on white, an open trip's header on `#E6EEF7`) and the sites table (the paper ends after the last row).
+- **Fixes on phone and tablet** (lists that were not on paper or had no separators): trips in selection mode, export, date shift, merge, « modifier ensemble », demo notebook, sticky-header carnet, folded search, divelogs export, replace notebook, server notebook, the « Dernières plongées » of Désaturation, overlapping pins.
+
+Mock-ups: `listes-etats` (new), `bureau-carnet-profil-droite`, `bureau-sites`, every desktop board with the carnet or sites list; tablet: `android-tablette-carnet-selection-paysage`, `android-tablette-carnet-selection-menu-paysage`, `android-tablette-carnet-export-paysage`, `android-tablette-carnet-decaler-heure-paysage`, `android-tablette-modifier-ensemble*-paysage`, `android-tablette-demo*-paysage`, `android-tablette-desaturation*-paysage`, `android-tablette-sites-superposes-paysage`; phone: `android-carnet-entetes`, `android-carnet-entetes-petit`, `android-carnet-recherche-repliee`, `android-carnet-remplacer-benthic`, `android-carnet-avion`, `android-carnet-menu`, `android-carnet-menu-gratuit`, `android-serveur-carnet`, `carnet-selection-android`, `carnet-selection-menu-android`, `validation-selection-menu-android`, `carnet-export-android`, `carnet-exporter-android`, `carnet-decaler-heure-android`, `carnet-fusion-android`, `carnet-fusion-menu-android`, `carnet-divelogs-*-android`, `outils-desaturation*-android`.
+
+**Check (tick each in your report):**
+- [ ] Phone, tablet, desktop: every dive list and site list is on white paper with separators (name the screens you checked).
+- [ ] Each state works with mouse, touch and keyboard, alone and on a selected row.
+- [ ] One shared list-row style (or token set) is used, not per-screen colours.
+
+## [ ] 2026-11-29-437 Desktop Sites: site card in the map, edited in place
+
+Christian asked for this on 29 November 2026. Work in `main`. Desktop only.
+- **Site card (read):** a white card at the **bottom right of the map** (about 500 px wide, 16 px corners, shadow). Top: the site name, the stats line under it (« Nouvelle-Zélande · 1 plongée · 39,0 m au plus profond »), a **✕** at the top right (closes the card, deselects the site), and an **« Itinéraire »** button (directions icon) under the stats line. Then every field that has a value: Coordonnées (with a **copy icon** right after the value, « Copier les coordonnées »), Pays, Région, Description, Notes; empty fields are not shown. At the bottom right: **« Modifier »**. The main Sites screen shows the same card.
+- **Edit in place:** « Modifier » turns the same card into the edit form: a **back arrow** left of the name, the stats line, then **every** field editable (Nom, Coordonnées with « Ou déplacez l’épingle sur la carte », Pays and Région with their refresh button and « Rempli d’après la position », Description on 2 lines, Notes on 3 lines — empty ones too), the line « Chaque champ est enregistré dès qu’on le quitte. » and **« Terminé »** at the bottom right. The card **grows upward** (450 ms, MD3 emphasized easing); « Terminé » or the back arrow shrink it back the same way to the read card, with the updated values.
+- **Saving:** each field is saved when it loses focus (blur), never on « Terminé ».
+- While editing, **« Voir les plongées »** and the **⋮** menu sit at the top right of the map (⋮: « Copier les coordonnées », « Exporter le site (.gpx) », « Supprimer le site… » in red).
+- **Pays suggestions while typing:** a list under the field (« Nouvelle-Zélande · 3 sites au carnet », « Nouvelle-Calédonie », …).
+- **New site:** the same card, titled « Nouveau site » with a ✕, all fields (Nom focused), the nearby-duplicate warning with « Utiliser ce site », and « Annuler » / « Ajouter le site » (here nothing is saved before « Ajouter le site »).
+- The old right-pane site sheet (map thumbnail, dives at this site, form on the right) goes away.
+
+Mock-ups: `bureau-sites`, `bureau-sites-fiche`, `bureau-sites-modifier` (with a sticky note on the animation and saving), `bureau-sites-modifier-pays`, `bureau-sites-nouveau`.
+
+**Check (tick each in your report):**
+- [ ] Read card shows only filled fields; edit card shows all of them.
+- [ ] Blur saves; « Terminé » and the back arrow only change the mode.
+- [ ] The card animates in both directions and never covers « Voir les plongées » / ⋮.
+- [ ] Copy icon, Itinéraire and ✕ work; the ⋮ menu has the three items.
