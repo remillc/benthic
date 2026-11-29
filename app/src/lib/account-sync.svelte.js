@@ -42,7 +42,8 @@ let started = false;
 /** Whether this device may sync its account data at all now. @param {{ manual: boolean }} options */
 function allowed({ manual }) {
   if (!isRelease || sideWindow) return false;
-  if (!benthicPlusAccount.signedIn) return false;
+  // Signed in without a subscription (its Benthic+ ended): nothing is synced.
+  if (!benthicPlusAccount.signedIn || !benthicPlusAccount.subscribed) return false;
   if (logbook.loading || logbook.welcome || logbook.error || logbook.browsing) return false;
   return manual || autoSyncing();
 }

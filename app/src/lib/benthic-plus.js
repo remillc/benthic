@@ -1,7 +1,8 @@
 // @ts-check
 // Benthic+ in the release edition (task 2026-11-17-265): where an account goes after the code, the benefits the
 // offer lists and the texts' keys. Pure, so that node:test can check the order. There is no free account: an account
-// exists only for a diver who subscribed; « Continuer sans compte » and « Continuer sans abonnement » create nothing.
+// exists only for a diver who subscribed; « Continuer sans compte » and « Continuer sans abonnement » create nothing. The one
+// exception is an account whose subscription ENDED (keepsFreeSession): it keeps a signed-in session, not subscribed (to-do #239).
 
 /**
  * Where a signed-in account goes: a subscribed one to its logbook, any other one to the offer. A session is kept on
@@ -25,6 +26,18 @@ export function afterSignIn(user, desktop = false) {
   // on the web) keeps its session too.
   if (desktop && user?.desktopAccess === true) return 'download';
   return user?.subscribed === true ? 'download' : 'offer';
+}
+
+/**
+ * Whether an account that goes to the offer still keeps its session on this device. Task 2026-11-17-265 keeps nothing for an
+ * account that never subscribed (there is no free account); the exception (to-do #239, 29 November 2026) is an account whose
+ * subscription ENDED: it stays signed in, not subscribed, so that « Gérer le compte » › « Supprimer le compte » is reachable
+ * from the app (App Store rule 5.1.1(v)).
+ * @param {{ subscribed?: boolean, subscriptionEndedOn?: string|null }|undefined} user the `user` of the server's sign-in answer
+ * @returns {boolean}
+ */
+export function keepsFreeSession(user) {
+  return user?.subscribed !== true && typeof user?.subscriptionEndedOn === 'string' && user.subscriptionEndedOn !== '';
 }
 
 /** The four cards of the offer, each with its soft colour (docs/mockups-release/android-odplus-offre.dc.html). */
