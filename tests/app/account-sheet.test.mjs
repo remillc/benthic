@@ -7,6 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolveBenthicPlusAccount, isSubscribed } from '../../app/src/lib/benthic-plus-state.js';
+import { formatStorageSize } from '../../app/src/lib/storage-format.js';
 import { accountEmail, sheetVariant, profileRow, storeSubscriptionsUrl, subscriptionStore, spaceUse, SPACE_LIMIT_BYTES } from '../../app/src/lib/account-sheet.js';
 import { forward, menuEntry, enterOffer, back, hasBack, leavesFirstLaunch, offerShowsSignIn } from '../../app/src/lib/first-launch-steps.js';
 import { evaluate, overdueCount, todayIso } from '../../app/src/lib/maintenance.js';
@@ -208,9 +209,13 @@ test('the store link: Google Play’s subscription page for this app, the App St
 });
 
 test('the photo space is 10 GB and shows its use; unknown use is a placeholder, never a number', () => {
-  assert.equal(SPACE_LIMIT_BYTES, 10_000_000_000);
-  assert.deepEqual(spaceUse(2_300_000_000), { known: true, used: 2_300_000_000, limit: 10_000_000_000, percent: 23 });
+  // To-do #240: the server's quota is 10 GiB (10 737 418 240 bytes); the app now counts in 2^30 bytes too, so it reads « 10 Go », not « 10,7 Go ».
+  assert.equal(SPACE_LIMIT_BYTES, 10_737_418_240);
+  assert.deepEqual(spaceUse(2_469_606_195), { known: true, used: 2_469_606_195, limit: 10_737_418_240, percent: 23 });
   assert.equal(spaceUse(12_000_000_000).percent, 100);
+  assert.equal(formatStorageSize(10_737_418_240).replace(/[\s  ]/g, ' '), '10 Go');
+  assert.equal(formatStorageSize(1_610_612_736).replace(/[\s  ]/g, ' '), '1,5 Go');
+  assert.equal(formatStorageSize(100 * 1024 * 1024).replace(/[\s  ]/g, ' '), '100 Mo');
   assert.equal(spaceUse(null).known, false);
   assert.equal(spaceUse(-1).known, false);
   assert.match(manage, /role="progressbar" aria-valuenow=\{space\.percent\}/);
