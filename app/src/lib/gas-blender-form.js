@@ -18,11 +18,14 @@ export function followCylinder({ current, lastAuto, workingMbar, mbarPerUnit, fa
 }
 
 /**
- * Whether a final pressure is above the working pressure of the cylinder (1 mbar of rounding
- * allowed). The calculation still runs.
+ * Whether a final pressure is above the working pressure of the cylinder. The working pressure
+ * is shown rounded to a whole display unit, so a value that shows the same number is not above
+ * it (half a display unit allowed: 2988 psi against a working pressure of 2987.7 psi). The
+ * calculation still runs.
  * @param {number} finalMbar
  * @param {number} workingMbar 0 when unknown
+ * @param {number} [mbarPerUnit] mbar in one display unit; 1 when omitted
  */
-export function aboveWorkingPressure(finalMbar, workingMbar) {
-  return workingMbar > 0 && finalMbar > workingMbar + 1;
+export function aboveWorkingPressure(finalMbar, workingMbar, mbarPerUnit = 1) {
+  return workingMbar > 0 && finalMbar > workingMbar + Math.max(1, mbarPerUnit / 2);
 }
