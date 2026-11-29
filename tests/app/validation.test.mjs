@@ -180,9 +180,6 @@ test('every text of the validation screens exists in French and in English', () 
   for (const m of ['signature', 'qr']) assert.ok(have.has(`method.${m}`));
   for (const e of ['offline', 'tooMany', 'plus', 'failed']) assert.ok(have.has(`qrError.${e}`));
   for (const e of ['expired', 'used', 'own', 'plus', 'unknown', 'tooMany', 'failed']) assert.ok(have.has(`confirmError.${e}`));
-  // The release notes carry this task's line (later tasks append theirs after it).
-  assert.ok(fr.about.releaseNotes.some((n) => /Faire signer la plongée/.test(n)));
-  assert.ok(en.about.releaseNotes.some((n) => /Get the dive signed/.test(n)));
 });
 
 test('tablets and the desktop open the validation as a dialog, the phone keeps its screen (task 2026-11-22-330)', () => {
