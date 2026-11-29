@@ -142,7 +142,7 @@
   /** Working pressure of the chosen cylinder, in mbar (0 when unknown). */
   const workingMbar = $derived(cylinders.find((c) => c.name === cylinder)?.workingPressureMbar ?? 0);
   const workingText = $derived(workingMbar > 0 ? pressureText(workingMbar) : '');
-  const aboveWorking = $derived(!finalInvalid && aboveWorkingPressure(Math.round(finalValue * MBAR_PER_UNIT), workingMbar));
+  const aboveWorking = $derived(!finalInvalid && aboveWorkingPressure(Math.round(finalValue * MBAR_PER_UNIT), workingMbar, MBAR_PER_UNIT));
 
   // The final pressure follows the cylinder's working pressure until the diver types a value;
   // a typed value stays when the cylinder changes.
