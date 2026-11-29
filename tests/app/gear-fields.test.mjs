@@ -165,3 +165,10 @@ test('task 334: the new labels exist in French and English', () => {
   }
   assert.equal(langs.fr.maintenance.reminderCard.suggestRebreather, 'Suggéré pour un recycleur : révision chaque année');
 });
+
+test('task 254: a photo chosen by the diver shows no note under it', () => {
+  for (const page of ['ProfilePieceEdit', 'ProfileComputerEdit']) {
+    assert.doesNotMatch(fs.readFileSync(new URL(`../../app/src/pages/${page}.svelte`, import.meta.url), 'utf8'), /photoNote|photo-note/, page);
+  }
+  for (const l of ['fr', 'en']) assert.equal(at(langs[l], 'gear.computerEdit.photoNote'), undefined, l);
+});
