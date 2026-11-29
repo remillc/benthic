@@ -1925,6 +1925,23 @@ async function certsFabFlows(expect) {
     await sleep(500);
     const sheet = await tab.run(() => document.querySelectorAll('.bc-doc-choice.modal-in .bc-doc-choice--option').length);
     expect(`${label}: Add opens the document choices`, { count: 4 }, { count: sheet });
+    // Decided on 29 November 2026: every bottom sheet of a tablet or a desktop is centred, 640 wide, 28 px top corners, with the 32 x 4 handle in a 48 px target.
+    const bottom = await tab.run(() => {
+      const el = document.querySelector('.bc-doc-choice.modal-in');
+      const r = el.getBoundingClientRect();
+      const h = el.querySelector('.bc-dialog-handle');
+      const hr = h?.getBoundingClientRect();
+      const bar = h?.querySelector('.bc-dialog-handle--bar')?.getBoundingClientRect();
+      return { centred: Math.abs(r.left + r.width / 2 - innerWidth / 2) < 2, width: Math.round(r.width), radius: getComputedStyle(el).borderTopLeftRadius, target: !!hr && Math.round(hr.height) === 48, bar: !!bar && Math.round(bar.width) === 32 && Math.round(bar.height) === 4, shown: !!hr && hr.width > 0 };
+    });
+    expect(`${label}: the document choices are a bottom dialog on a tablet, centred, 640 wide, 28 px corners, with the handle`, label.startsWith('tablet') ? { centred: true, width: 640, radius: '28px', target: true, bar: true, shown: true } : { centred: true, width: 390, radius: '28px', target: false, bar: false, shown: false }, bottom);
+    if (label.startsWith('tablet')) {
+      await tab.run(() => document.querySelector('.bc-doc-choice.modal-in .bc-dialog-handle').click());
+      await sleep(600);
+      expect(`${label}: tapping the handle closes the document choices`, { count: 0 }, { count: await tab.run(() => document.querySelectorAll('.bc-doc-choice.modal-in').length) });
+      await tab.run(() => document.querySelector('.page-current.bc-docs .bc-fab-add a').click());
+      await sleep(500);
+    }
     // Through the inventory, not on the state alone: since 26 November 2026 the Équipement page stands behind on wide
     // screens, and its next load reads the read-only state back from the inventory.
     await tab.run(async () => {
@@ -3091,7 +3108,7 @@ async function gearPaneEditFlows(expect) {
     await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile'); });
     await sleep(1000);
     const hub = await tab.run(() => {
-      const row = [...document.querySelectorAll('.tab-active .bc-profile--row, .tab-active .bc-profile-nav--row')].find((r) => r.textContent.includes('Révisions'));
+      const row = [...document.querySelectorAll('.tab-active .bc-profile--row, .tab-active .bc-profile-nav--row')].find((r) => r.textContent.includes('Entretien'));
       return row ? [...row.querySelectorAll('.bc-profile--supporting, .bc-profile-nav--supporting')].map((e) => e.textContent) : [];
     });
     expect(`${label}: the profile hub's maintenance row has the same two lines`, { first: true, second: true }, { first: /^Late (phone|tablet|desktop) · en retard de \d+ jours( · et \d+ autres?)?$/.test(plain(hub[0] ?? '')) || hub.join(' / '), second: /^\d+ autres? bientôt$/.test(plain(hub[1] ?? '')) || hub.join(' / ') });
@@ -3167,6 +3184,16 @@ async function gearPaneEditFlows(expect) {
         };
       });
       expect(`${label}: the computer's edit opens in the pane too, ${desktop ? 'the photo beside the fields' : 'the photo above the fields'}`, { pane: true, back: true, title: 'Modifier l’ordinateur de plongée', save: true, menu: true, layout: desktop ? 'photo beside' : 'photo above', notes: 104 }, computer);
+      // Decided on 29 November 2026: « Type de pièce » is shown, as in the other pieces' forms; on a desktop Marque and Modèle sit side by side.
+      const computerFields = await tab.run(() => {
+        const page = document.querySelector('.page-current.bc-computer-edit');
+        const box = (label) => [...page.querySelectorAll('.bc-computer-edit--fields .bc-select-field, .bc-computer-edit--fields .bc-combo-field, .bc-computer-edit--fields .bc-text-field')].find((e) => e.textContent.trim().startsWith(label))?.getBoundingClientRect();
+        const type = [...page.querySelectorAll('.bc-computer-edit--fields .bc-select-field')].find((e) => e.textContent.includes('Type de pièce'));
+        const brand = box('Marque');
+        const model = box('Modèle');
+        return { type: !!type && /Ordinateur/.test(type.textContent), disabled: !!type && !!type.querySelector('[disabled], [aria-disabled="true"]') || !!type?.className.match(/disabled/), brandModelSideBySide: !!brand && !!model && Math.abs(brand.y - model.y) < 4 && model.x > brand.x };
+      });
+      expect(`${label}: the computer's edit shows « Type de pièce » (Ordinateur, fixed)${desktop ? ', Marque and Modèle side by side' : ''}`, { type: true, disabled: true, brandModelSideBySide: desktop }, computerFields);
       await tab.run(() => document.querySelector('.page-current.bc-computer-edit .bc-computer-edit--pane-back').click());
       await sleep(1000);
       expect(`${label}: the back arrow cancels, back to the piece's sheet`, { sheet: true, edit: false }, await tab.run(() => ({ sheet: !!document.querySelector('.page-current.bc-piece-page'), edit: !!document.querySelector('.page-current.bc-computer-edit') })));

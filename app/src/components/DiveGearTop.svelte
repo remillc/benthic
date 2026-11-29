@@ -12,7 +12,7 @@
   import { gear, gearMap, visibleGear, evaluations } from '../lib/inventory.svelte.js';
   import { diveWarnings } from '../lib/maintenance.js';
   import { taskInline } from '../lib/maintenance-text.js';
-  import { applyKit, copyEquipment, cloneEquipment, kitSummary, equipmentIsEmpty } from '../lib/inventory.js';
+  import { applyKit, isUndersuitType, copyEquipment, cloneEquipment, kitSummary, equipmentIsEmpty } from '../lib/inventory.js';
   import { openPopupMenu } from '../lib/popup-menu.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { logbook } from '../lib/logbook.svelte.js';
@@ -39,7 +39,7 @@
   const NONE = '';
   const TEXT = '__text__';
   const suits = $derived(visibleGear().filter((g) => g.type === 'suit'));
-  const undersuits = $derived(visibleGear().filter((g) => g.type === 'undersuit'));
+  const undersuits = $derived(visibleGear().filter((g) => isUndersuitType(g.type)));
 
   /** The options of Combinaison: none, each suit, and the text the dive already has when it is not a piece. */
   const suitChoices = $derived([

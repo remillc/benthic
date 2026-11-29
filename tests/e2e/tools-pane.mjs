@@ -151,6 +151,28 @@ export async function toolsPaneFlows(h) {
   await sleep(800);
   expect('tools pane: Outils shows the home again', { home: true, pane: false }, await tab.run(() => ({ home: !!document.querySelector('.bc-tools--content'), pane: !!document.querySelector('.bc-tools--pane') })));
 
+  // Decided on 29 November 2026: the system Back (and Escape) closes the tool in the pane first, back to the list alone; a
+  // link to a tool opens it in the pane, as a tap in the list does.
+  await open('blender');
+  expect('tools pane: a tool is open before Back', true, await tab.run(() => !!document.querySelector('.bc-tools--pane')));
+  await tab.run(() => window.dispatchEvent(new Event('bc:back')));
+  await sleep(600);
+  expect('tools pane: Back closes the open tool and stays on Outils, the list alone', { pane: false, route: '/tools/' }, { pane: await tab.run(() => !!document.querySelector('.bc-tools--pane')), route: await route(tab) });
+  await open('eadMod');
+  await tab.run(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })));
+  await sleep(600);
+  expect('tools pane: Escape closes the open tool too', { pane: false, route: '/tools/' }, { pane: await tab.run(() => !!document.querySelector('.bc-tools--pane')), route: await route(tab) });
+  await tab.run(() => import('/src/lib/open-link.js').then((m) => m.handleLink('benthic://tools/desaturation')));
+  await until(tab, () => !!document.querySelector('.bc-tools--pane .bc-desaturation-panel'));
+  expect('tools pane: the link benthic://tools/desaturation opens the tool in the right pane of Outils, not a page', { pane: true, selected: true, route: '/tools/' }, {
+    pane: !!(await tab.run(() => document.querySelector('.bc-tools--pane .bc-desaturation-panel'))),
+    selected: await tab.run(() => !!document.querySelector('.bc-tools--list [data-tool="desaturation"].bc-tools--selected')),
+    route: await route(tab),
+  });
+  await tab.run(() => window.dispatchEvent(new Event('bc:back')));
+  await sleep(600);
+  expect('tools pane: Back after the link closes the pane first', { pane: false, route: '/tools/' }, { pane: await tab.run(() => !!document.querySelector('.bc-tools--pane')), route: await route(tab) });
+
   console.log('Phone, 390x844: the desaturation page');
   const phone = await openTab(390, 844, true);
   await settled(phone, 'tools pane: phone logbook', {});
@@ -175,6 +197,9 @@ export async function toolsPaneFlows(h) {
   await phone.run(() => (document.querySelector('.bc-desaturation--dive').click(), 1));
   for (let i = 0; i < 60 && !/^\/dives\//.test(await route(phone)); i++) await sleep(100);
   expect('phone: a dive of the calculation opens the dive', true, /^\/dives\//.test(await route(phone)));
+  await phone.run(() => import('/src/lib/open-link.js').then((m) => m.handleLink('benthic://tools/ead-mod')));
+  for (let i = 0; i < 60 && (await route(phone)) !== '/tools/ead-mod'; i++) await sleep(100);
+  expect('phone: the link to a tool still opens its page', { route: '/tools/ead-mod', pane: false }, { route: await route(phone), pane: await phone.run(() => !!document.querySelector('.bc-tools--pane')) });
 
   console.log('Desktop, 1400x900: the desaturation tool');
   const desk = await openTab(1400, 900, false, false, true, { theme: 'md' });

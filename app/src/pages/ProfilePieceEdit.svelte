@@ -25,7 +25,7 @@
   import { gear, loadInventory, change, readPhoto, logbookPairing } from '../lib/inventory.svelte.js';
   import LogbookPairList from '../components/LogbookPairList.svelte';
   import { pairRows, computerKey, totalDives, splitBrandModel, linkFields } from '../lib/logbook-pairing.js';
-  import { GEAR_TYPES, gearProblems } from '../lib/inventory.js';
+  import { GEAR_TYPES, GEAR_TONES, gearProblems } from '../lib/inventory.js';
   import { brandSuggestions } from '../lib/gear-brands.js';
   import { SPECS, detailFields, isNamedByHand, hasPurchaseDate, CELLS_DATE_KEYS, derivedName, detailProblems, detailsToKeep, parseStampText, stampText } from '../lib/gear-fields.js';
   import { cylinderChoices } from '../lib/cylinder-choices.js';
@@ -47,8 +47,6 @@
   let confirmDelete = $state(null);
   import { reducedMotion } from '../lib/reduced-motion.js';
 
-  /** The colour of a type's icon square on a wide screen, the inventory's: blue, green, beige, purple, else grey. @type {Record<string, string>} */
-  const TONES = { computer: 'blue', bcd: 'blue', regulator: 'green', suit: 'beige', undersuit: 'beige', cylinder: 'violet', rebreather: 'violet', o2Cells: 'violet', mask: 'green', fins: 'green', wetGloves: 'beige', dryGloves: 'beige', heatedGloves: 'beige', heatedSocks: 'beige', heatedUndersuit: 'beige', hood: 'beige', scooter: 'blue', camera: 'blue', dsmb: 'beige', floatBuoy: 'beige', knife: 'violet', diveKnife: 'violet', compass: 'blue' };
 
   /** @type {{ f7route: { params: Record<string, string> }, f7router: any }} */
   let { f7route, f7router } = $props();
@@ -484,7 +482,7 @@
           onclick={() => chooseType(value)}
         >
           {#if on}<span class="bc-piece-edit--check" aria-hidden="true"><Icon name="check" size={14} weight={3} /></span>{/if}
-          <span class="bc-piece-edit--tile-icon bc-piece-edit--tone-{TONES[value] ?? 'grey'}"><GearIcon type={value} size={profileWide() ? 22 : 26} /></span>
+          <span class="bc-piece-edit--tile-icon bc-piece-edit--tone-{GEAR_TONES[value] ?? 'grey'}"><GearIcon type={value} size={profileWide() ? 22 : 26} /></span>
           <span class="bc-piece-edit--tile-name">{t(`gear.pieceNew.tile.${value}`)}</span>
         </button>
       {/each}
