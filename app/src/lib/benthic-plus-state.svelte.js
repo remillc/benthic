@@ -24,6 +24,29 @@ export function setBenthicPlusAccount(next) {
   if (typeof next.subscribed === 'boolean' || next.signedIn === false) deviceStore.setItem(BENTHIC_PLUS_SUBSCRIBED_KEY, benthicPlusSubscriber() ? '1' : '0');
 }
 
+/**
+ * Keeps the session of an account whose subscription ended (lib/benthic-plus.js, keepsFreeSession) and puts the device in the
+ * « signed in, not subscribed » state, as the development tools' « Gratuit connecté » does. Nothing is synced for it.
+ * @param {import('./server-api.js').ServerSession} session the answer of the server's sign-in
+ * @param {(session: import('./server-api.js').ServerSession) => Promise<void>} [save] how the session is kept (default: the plugin's)
+ */
+export async function keepFreeSession(session, save = defaultSave) {
+  await save(session);
+  setBenthicPlusAccount({ signedIn: true, email: session.user.email, subscribed: false });
+}
+
+/** @param {import('./server-api.js').ServerSession} session */
+async function defaultSave(session) {
+  await BenthicCore.serverSessionSave({
+    email: session.user.email,
+    sessionToken: session.sessionToken,
+    repositoryUrl: session.repository.url,
+    branch: session.repository.branch || 'main',
+    gitUsername: session.git.username,
+    gitToken: session.git.token,
+  });
+}
+
 /** Reads the session and the remembered answer, then asks the server (when it answers) and keeps its answer. */
 export async function loadBenthicPlusAccount() {
   /** @type {any} */
