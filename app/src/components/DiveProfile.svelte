@@ -948,7 +948,7 @@
       }
     }
     /* :active, and Framework7's active-state class (set while a touch rests on it). */
-    .bc-dive-profile--filter:is(:active, .active-state) .bc-dive-profile--chip {
+    .bc-dive-profile--filter:is(:active, :global(.active-state)) .bc-dive-profile--chip {
       background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 10%, transparent));
     }
     @media (prefers-reduced-motion: reduce) {

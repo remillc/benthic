@@ -163,10 +163,10 @@ export const isOverPath = (path) => path.startsWith('/settings/') || path === '/
 export async function goToSection(section) {
   // The screen opened over the current section closes first and the switch waits for it: hiding the view in the middle
   // of its page change left it with no current page (report 33).
-  await closeOverPages(f7.views.current);
   // Choosing Outils shows the Tools home, not the tool last used: the wide layout's pane goes back to its start
   // and a tool pushed as a page (the narrow layouts) is closed (Christian's reports 214 and 222).
   if (section === 'tools') resetTools();
+  await closeOverPages(f7.views.current);
   showSection(section);
   await closeOverPages(f7.views.get(`#view-${section}`));
   if (section === 'tools') {
