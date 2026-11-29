@@ -8193,3 +8193,16 @@ Christian asked for this on 29 November 2026 (to-dos #246, #247, #248, #250, #25
 - **« Coût » (#250):** the field reads « Coût », without « (facultatif) ».
 
 Mock-ups: `android-tablette-profil-entretien-noter-paysage`, `android-tablette-profil-entretien-rappel-paysage`, `android-tablette-profil-entretien-paysage`, `android-tablette-profil-entretien-bouteille-paysage`, `bureau-profil-entretien-noter`, `bureau-profil-entretien-rappel`, `bureau-profil-entretien`, `bureau-profil-entretien-bouteille`, `ent-noter-android`, `ent-piece-android`, `ent-bouteille-android`.
+
+## [ ] 2026-11-29-432 Account: last sync check on a second line; subscription text
+
+Christian asked for this on 29 November 2026 (to-dos #237, #241; #236 already matches the tablet mock-up). Work in `main`.
+
+- **Sync status (#237), every device (account menu, account sheet, desktop account):** first line « Synchronisé il y a {durée} »; second line, smaller, « Dernière vérification à {heure} » — the time the app last checked the server, even when nothing changed. On tablet the status sits under « Gérer le compte », after a divider (#236).
+- **Correction of task 427:** the phone account sheet and the desktop account panes still had « Automatique, dès qu’une modification est faite »; it is gone everywhere, replaced by the « Dernière vérification » line.
+- **Gérer le compte (#241):** the subscription text says first who manages it:
+  - Google Play (phone, tablet): « Google Play gère votre abonnement : mode de paiement, reçus et renouvellement automatique. »
+  - Desktop, bought on Android: « Google Play gère votre abonnement, sur le téléphone qui a servi à l’achat : mode de paiement, reçus et renouvellement automatique. »
+  - iOS: « L’App Store gère votre abonnement : mode de paiement, reçus et renouvellement automatique, dans Réglages › votre nom › Abonnements. »
+
+Mock-ups: `android-tablette-accueil-portrait-menu`, `android-tablette-profil-compte-paysage`, `android-tablette-compte-gerer-paysage`, `nav-compte-profil-android`, `compte-android-connecte`, `compte-ios-connecte`, `bureau-profil-compte`, `bureau-profil-compte-git`, `bureau-compte-gerer`.
