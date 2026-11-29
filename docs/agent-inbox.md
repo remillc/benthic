@@ -8206,3 +8206,12 @@ Christian asked for this on 29 November 2026 (to-dos #237, #241; #236 already ma
   - iOS: « L’App Store gère votre abonnement : mode de paiement, reçus et renouvellement automatique, dans Réglages › votre nom › Abonnements. »
 
 Mock-ups: `android-tablette-accueil-portrait-menu`, `android-tablette-profil-compte-paysage`, `android-tablette-compte-gerer-paysage`, `nav-compte-profil-android`, `compte-android-connecte`, `compte-ios-connecte`, `bureau-profil-compte`, `bureau-profil-compte-git`, `bureau-compte-gerer`.
+
+## [ ] 2026-11-29-433 Maintenance reminder: stacked criteria on white, warning label
+
+Christian asked for this on 29 November 2026. Work in `main`.
+- « Rappel d’entretien » (every device): the two criteria stay stacked, full width, as in the app today, but each block is **white** (`#FFFFFF`, 16 px corners), not light blue. Each block: icon, title, help line, switch on the right; below, − / value in a small outlined box / +, then « ans | mois » for the duration, « plongées » for the dives. The two blocks have the same layout.
+- The switch « Avertir dans une plongée » becomes **« M’avertir lorsque je l’ajoute à une plongée »** (help line unchanged: « Quand la pièce est en retard d’entretien »). English: « Warn me when I add it to a dive ». Behaviour unchanged (task 308: the overdue piece shows its warning in « Ajouter de l’équipement »).
+- Buttons as in task 431: sized to their label, grouped on the right.
+
+Mock-ups: `ent-regle-android`, `android-tablette-profil-entretien-rappel-paysage`, `bureau-profil-entretien-rappel`.
