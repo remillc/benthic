@@ -51,9 +51,9 @@
       <button type="button" class="bc-map-stack-sheet--close" aria-label={t('sites.close')} onclick={close}><Icon name="close" size={20} /></button>
     </div>
     <p class="bc-map-stack-sheet--note">{place ? `${place}. ` : ''}{t('sites.stackNote')}</p>
-    <nav class="bc-map-stack-sheet--list">
-      {#each rows as site (site.uuid)}
-        <button type="button" class="bc-map-stack-sheet--row" onclick={() => ((chosen = site.uuid), close())}>
+    <nav class="bc-map-stack-sheet--list bc-list-paper">
+      {#each rows as site, i (site.uuid)}
+        <button type="button" class="bc-map-stack-sheet--row bc-list-row" class:bc-list-row--first={i === 0} onclick={() => ((chosen = site.uuid), close())}>
           {#if !hideDiveCounts}<span class="bc-map-stack-sheet--badge" aria-hidden="true">{formatNumber(site.dives)}</span>{/if}
           <span class="bc-map-stack-sheet--texts">
             <span class="bc-map-stack-sheet--name">{site.name || t('sites.noName')}</span>
@@ -136,9 +136,6 @@
 
     .bc-map-stack-sheet--list {
       margin: 0 16px;
-      border-radius: 20px;
-      background: var(--bc-surface);
-      overflow: hidden;
 
       :global(.ios) & {
         border-radius: 10px;
@@ -150,7 +147,8 @@
       width: 100%;
       min-height: 56px;
       padding: 6px 16px;
-      border: none;
+      border-width: 0;
+      border-top-width: 1px;
       background: none;
       color: var(--bc-text);
       font: inherit;
@@ -158,10 +156,6 @@
       display: flex;
       align-items: center;
       gap: 12px;
-
-      & + .bc-map-stack-sheet--row {
-        border-top: 1px solid var(--bc-row-divider);
-      }
 
       :global(.bc-icon) {
         flex: none;

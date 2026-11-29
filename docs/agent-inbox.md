@@ -8249,7 +8249,7 @@ Mock-ups: `bureau-carnet-profil-droite`, `bureau-sites`, `bureau-stats`, `bureau
 - [ ] Réglages and Profil de plongeur have no blue header.
 - [ ] macOS window and menu bar unchanged; only the header inside changes.
 
-## [ ] 2026-11-29-436 Dive and site lists on white paper, with separators and MD3 row states
+## [x] 2026-11-29-436 Dive and site lists on white paper, with separators and MD3 row states
 
 Christian asked for this on 29 November 2026. Work in `main`.
 - **Rule, every device:** every list of dives or of sites, with its header (the column titles on desktop), sits on **white paper** (`#FFFFFF`) with rounded corners (20 px on phone and tablet, 16 px on desktop) on the `#F5F4F0` background. Rows touch each other and are **separated by a 1 px grey line** (`#ECEAE4` phone and tablet, `#E3E1DC` desktop). No gaps or individual rounded rows inside the paper.

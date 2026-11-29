@@ -73,7 +73,9 @@
       href="/trips/{dives[0].trip?.id}"
       data-reload-detail="true"
       draggable="false"
-      class="bc-trip-row--surface"
+      class="bc-trip-row--surface bc-list-row"
+      class:bc-list-row--first={cardFirst}
+      class:bc-list-row--selected={selecting && checked}
       role={selecting ? 'checkbox' : undefined}
       aria-checked={selecting ? checked : undefined}
     >

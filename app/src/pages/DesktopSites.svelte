@@ -146,6 +146,9 @@
   /** « Nouveau site » opened from a dive without a site: that dive, and where the site starts. */
   let newFor = $state(/** @type {{ id: number, at: {latUdeg: number, lonUdeg: number}|null }|null} */ (null));
 
+  /** The selection last moved with the arrow keys: the selected row shows its focus ring (task 2026-11-29-436). */
+  let keys = $state(false);
+
   /** @param {Parameters<typeof reduceSelection>[1]} event @param {number} [uuid] */
   function select(event, uuid) {
     sel = reduceSelection(sel, event, uuid);
@@ -372,6 +375,7 @@
         e.preventDefault();
         const at = rows.findIndex((s) => s.uuid === sel.selected);
         const next = rows[Math.max(0, Math.min(rows.length - 1, at < 0 ? 0 : at + (e.key === 'ArrowDown' ? 1 : -1)))];
+        keys = true;
         sel = { selected: next.uuid, mode: sel.mode };
         return;
       }
@@ -481,7 +485,7 @@
           </div>
         {:else}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <div class="bc-desktop-sites--scroll" data-bc-scroll bind:this={scrollEl} onclick={emptyAreaClick}>
+          <div class="bc-desktop-sites--scroll bc-list-paper bc-list-paper--desktop bc-list-ripple-host" data-bc-scroll bind:this={scrollEl} onclick={emptyAreaClick}>
             <table class="bc-desktop-sites--table" aria-rowcount={rows.length} aria-label={t('sites.listLabel')}>
               <thead>
                 <tr>
@@ -498,11 +502,13 @@
               <tbody>
                 {#each rows as site (site.uuid)}
                   <tr
-                    class="bc-desktop-sites--row"
+                    class="bc-desktop-sites--row bc-list-trow"
                     class:bc-desktop-sites--selected={sel.selected === site.uuid}
+                    class:bc-list-trow--selected={sel.selected === site.uuid}
+                    class:bc-list-trow--focus={keys && sel.selected === site.uuid}
                     aria-selected={sel.selected === site.uuid}
                     data-site={site.uuid}
-                    onclick={() => select({ type: 'row' }, site.uuid)}
+                    onclick={() => ((keys = false), select({ type: 'row' }, site.uuid))}
                   >
                     <td class="bc-desktop-sites--site">{#if site.name}{#each highlightParts(site.name, typed ? query : '') as part}{#if part.match}<mark class="bc-desktop-sites--match">{part.text}</mark>{:else}{part.text}{/if}{/each}{:else}<span class="bc-desktop-sites--muted">{t('sites.noName')}</span>{/if}</td>
                     <td class="bc-desktop-sites--country">{#each highlightParts(site.country, typed ? query : '') as part}{#if part.match}<mark class="bc-desktop-sites--match">{part.text}</mark>{:else}{part.text}{/if}{/each}</td>
@@ -775,8 +781,9 @@
       font-size: 13px;
       color: var(--bc-text-2);
     }
+    /* The paper (bc-list-paper) ends after the last row: it grows with the rows up to the column's height. */
     .bc-desktop-sites--scroll {
-      flex: 1;
+      flex: 0 1 auto;
       min-height: 0;
       overflow: auto;
     }
@@ -819,8 +826,8 @@
       z-index: 1;
       height: 40px;
       padding: 0;
-      background: var(--bc-background);
-      border-bottom: 1px solid var(--bc-separator);
+      background: var(--bc-surface);
+      border-bottom: 1px solid var(--bc-table-divider);
       font-size: 13px;
       font-weight: 500;
       text-align: start;
@@ -860,7 +867,6 @@
     }
     .bc-desktop-sites--row {
       height: 44px;
-      border-bottom: 1px solid var(--bc-row-divider);
       cursor: pointer;
       & td {
         padding: 0 12px;
@@ -869,14 +875,6 @@
         text-overflow: ellipsis;
         max-width: 240px;
       }
-      &:hover {
-        background: color-mix(in srgb, var(--bc-text) 4%, transparent);
-      }
-    }
-    .bc-desktop-sites--selected,
-    .bc-desktop-sites--selected:hover {
-      background: var(--bc-table-selected);
-      color: var(--bc-on-table-selected);
     }
     .bc-desktop-sites--selected .bc-desktop-sites--site {
       font-weight: 500;
