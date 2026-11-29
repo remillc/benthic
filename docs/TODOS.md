@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 245
+Next number: 246
 
 ## List
 
@@ -90,3 +90,4 @@ Next number: 245
 - #242 [code] Dans Gé.rer le compte > Abonnement, mettre "Acheté sur ..." sur une deuxième ligne.
 - #243 [code] Équipement > Détendeur, faire une recherche sur le Web pour trouver les noms de Marques de détendeurs et en faire une liste qui sera offerte dans le champs Marque comme suggestion. Ce champs pourra toutefois inscrire une valeur non présente dans la liste.
 - #244 [design] Équipement > Détendeur, ajouter un champs type avec 2 options: Diaphragme ou Piston; Ajouter un nouveau champs Type de prise/soupape, avec les 2 valeurs DIN ou Étrier (DIN et Yoke en anglais)
+- #245 [design] sur tablette et desktop, améliorer la maquette Équipement > Modifier la pièce: (1) ne pas ouvrir dans un dialogue, mais dans le même panneau avec une flèche de retour; ajouter un menu 3-dots à la droite d'enregistrer contenant Supprimer, dupliquer
