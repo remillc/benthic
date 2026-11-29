@@ -83,8 +83,8 @@ test('short windows: the first launch, the tools and the new-logbook dialog give
 
 test('panes that scroll as lists are marked for the audit', () => {
   for (const [file, mark] of [
-    ['app/src/pages/DesktopLogbook.svelte', 'bc-desktop-logbook--scroll" data-bc-scroll'],
-    ['app/src/pages/DesktopSites.svelte', 'bc-desktop-sites--scroll" data-bc-scroll'],
+    ['app/src/pages/DesktopLogbook.svelte', 'bc-list-ripple-host" data-bc-scroll'],
+    ['app/src/pages/DesktopSites.svelte', 'bc-list-ripple-host" data-bc-scroll'],
     ['app/src/pages/DesktopStatistics.svelte', 'bc-desktop-statistics--list" data-bc-scroll'],
     ['app/src/pages/DesktopTools.svelte', 'bc-desktop-tools--pane" data-bc-scroll'],
     ['app/src/pages/Settings.svelte', 'bc-desktop-settings--pane" data-bc-scroll'],

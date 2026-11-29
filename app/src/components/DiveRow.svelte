@@ -70,7 +70,6 @@
     data-trip={inTrip ? dive.trip?.id : undefined}
     class:bc-dive-row--card-first={cardFirst}
     class:bc-dive-row--card-last={cardLast}
-    class:bc-dive-row--under-header={inTrip && tripFirst}
     class:bc-dive-row--gap-before={gapBefore}
     class:bc-dive-row--card-selected={layout.split && navigation.dive === String(dive.id)}
     class:bc-dive-row--appear={appear}
@@ -82,7 +81,9 @@
       data-reload-detail={reloadDetail ? 'true' : undefined}
       data-dive={dive.id}
       draggable="false"
-      class="bc-dive-row--link bc-dive-row--surface"
+      class="bc-dive-row--link bc-dive-row--surface bc-list-row"
+      class:bc-list-row--first={cardFirst}
+      class:bc-list-row--selected={(selecting && checked) || (layout.split && navigation.dive === String(dive.id))}
       role={selecting ? 'checkbox' : undefined}
       aria-checked={selecting ? checked : undefined}
       aria-label={label}
@@ -233,11 +234,7 @@
       text-decoration: none;
     }
 
-    /* Beside the detail (tablet): the dive shown keeps the pale blue of the selected rows. */
-    .bc-dive-row--card-selected .bc-dive-row--surface {
-      background: var(--bc-table-selected);
-    }
-
+    /* The paper's corners: the first and last rows of a card (the paper clips the rest; see theme.css, bc-list-row). */
     .bc-dive-row--card-first .bc-dive-row--surface {
       border-top-left-radius: 20px;
       border-top-right-radius: 20px;
@@ -246,17 +243,6 @@
     .bc-dive-row--card-last .bc-dive-row--surface {
       border-bottom-left-radius: 20px;
       border-bottom-right-radius: 20px;
-    }
-
-    /* The thin divider between two dives of a card, from the start of the text. */
-    .bc-dive-row--card:not(.bc-dive-row--card-first, .bc-dive-row--under-header) .bc-dive-row--surface::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      right: 0;
-      left: 74px;
-      height: 1px;
-      background: var(--bc-row-divider);
     }
 
     .bc-dive-row--date {
@@ -393,10 +379,6 @@
     :global(.ios) .bc-dive-row--card-last .bc-dive-row--surface {
       border-bottom-left-radius: 10px;
       border-bottom-right-radius: 10px;
-    }
-
-    :global(.ios) .bc-dive-row--card:not(.bc-dive-row--card-first, .bc-dive-row--under-header) .bc-dive-row--surface::before {
-      left: 68px;
     }
 
     :global(.ios) .bc-dive-row--date {

@@ -134,7 +134,9 @@ test('the phone and the tablet logbook draw the cards, the desktop keeps its tab
   assert.match(src('lib/layout.svelte.js'), /\(orientation: portrait\)/);
   // The selected dive keeps the pale blue token on the card's surface.
   const row = src('components/DiveRow.svelte');
-  assert.match(row, /bc-dive-row--card-selected \.bc-dive-row--surface \{\s*background: var\(--bc-table-selected\)/);
+  // (task 2026-11-29-436: the shared selected row style of theme.css, whose background is that same token.)
+  assert.match(row, /class:bc-list-row--selected=\{[^}]*layout\.split && navigation\.dive === String\(dive\.id\)\)\}/);
+  assert.match(src('theme.css'), /--bc-list-selected: var\(--bc-table-selected\)/);
   assert.match(logbook, /card=\{cards\}/);
   // The list stays virtual and its dives stay a raw array.
   assert.match(logbook, /f7\.virtualList\.create/);

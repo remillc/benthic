@@ -7,9 +7,12 @@
 import './theme.css';
 import { loadDeviceStore } from './lib/device-store.js';
 import { installSafeArea } from './lib/safe-area.js';
+import { installListRipple } from './lib/list-ripple.js';
 
 // Android: the window's insets, before anything is laid out (lib/safe-area.js).
 installSafeArea();
+// The press ripple of the rows of the dive and site lists (lib/list-ripple.js).
+installListRipple();
 
 // The catalogs of the language start loading at once, beside the app's code (lib/language.js).
 loadDeviceStore().then(() => {
