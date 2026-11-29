@@ -41,6 +41,7 @@ import { cylinderTypeFlows } from './cylinder-types.mjs';
 import { accountMenuWidthFlows } from './account-menu-width.mjs';
 import { statsPaneFlows } from './stats-pane.mjs';
 import { toolsHomeFlows } from './tools-home.mjs';
+import { desktopBestMixButtonFlows } from './tools-buttons.mjs';
 import { desktopDetailFlows } from './desktop-detail.mjs';
 import { desktopAccessFlows } from './desktop-access.mjs';
 import { multiDiveFlows, desktopSkeletonFlows } from './multi-dive.mjs';
@@ -3067,7 +3068,7 @@ async function accountBackFlows(expect) {
 const blocks = [];
 
 try {
-  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--gear-delete-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--account-menu-only', '--tools-home-only'];
+  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--gear-delete-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only'];
   const fixed = !ONLY.some((flag) => args.has(flag));
   const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
   /** One check: every key of `want` has that value in `got`. */
@@ -3158,6 +3159,7 @@ try {
     // The account menu as wide as its texts, on a tablet and the desktop (tests/e2e/account-menu-width.mjs).
     // Choosing Outils shows the Tools home (tests/e2e/tools-home.mjs).
     ['tools home', '--tools-home-only', 15, !phoneOnly && !welcomeOnly, () => toolsHomeFlows({ ...harness })],
+    ['desktop tools buttons', '--tools-buttons-only', 10, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopBestMixButtonFlows({ ...harness })],
     ['account menu width', '--account-menu-only', 15, !phoneOnly && !welcomeOnly, () => accountMenuWidthFlows({ ...harness, shot })],
     ['phone', '', 160, !tabletOnly && !welcomeOnly, () => phoneFlows()],
     ['first launch', '', 10, !tabletOnly, () => welcomeFlows()],
