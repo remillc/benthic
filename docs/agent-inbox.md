@@ -8160,3 +8160,15 @@ Christian asked for this on 29 November 2026 (to-dos #215, #216, #218, #219, #22
   - The saturation chart gets a scale on the left: 0 %, 25 %, 50 %, 75 %, 100 %, with light grid lines; the labels on the right become « limite » and « repos ».
 
 Mock-ups: `android-tablette-melangeur-paysage`, `android-tablette-ead-mod-paysage`, `android-tablette-meilleur-melange-paysage`, `android-tablette-desaturation-paysage`, `android-tablette-desaturation-rappel-paysage`, `outils-desaturation-android`, `outils-desaturation-rappel-android`, `outils-desaturation-terminee-android`, `bureau-outils-desaturation`.
+
+## [ ] 2026-11-29-429 Equipment: seven new types, regulator fields, Notes on 3 lines, overdue maintenance, edit in the pane
+
+Christian asked for this on 29 November 2026 (to-dos #226, #229, #232, #233, #244, #245). Work in `main`. Fields per type: `docs/equipment-fields.md` (updated in this commit).
+
+- **New types (#229, #232, and #231's « Gants humides »):** Sous-vêtement chauffant, Cagoule, Gants humides, Gants étanches, Gants chauffants, Bas chauffants, Plombs de cheville, with their fields from `docs/equipment-fields.md` (Batterie and Autonomie are free text with a hint, as on the light: « Par exemple, 12 V, 10 Ah », « Par exemple, 3 h au réglage moyen »). New icons in `GearIcon.svelte`, drawn in the mock-ups (glove; glove with a double cuff ring for dry gloves; glove or sock with three heat waves for the heated ones; hood; undersuit with heat waves; ankle weight), stroke 1.35. The type lists and grids are in alphabetical order, « Autre » last (#230); the phone list had lost Coupe-ligne and Boussole.
+- **Détendeur (#244):** new field « Type » (Diaphragme / Piston, segmented); « Raccord » is renamed « Type de prise » (DIN / Étrier; English « Connection »: DIN / Yoke).
+- **Notes (#226):** the « Notes » field of every piece form is a 3-line text area (about 104 px high), every type, every device.
+- **Overdue maintenance (#233):** under « Entretien » (profile hub, equipment list), the first line names the piece and the delay in red: « {pièce} · en retard de {n} jours » (several: the most overdue, then « et {n} autres »); the second line « {n} autre(s) bientôt » / « dans les 60 prochains jours ».
+- **Modifier la pièce on tablet and desktop (#245):** no dialog any more; the form opens in the piece's pane, in place of the sheet: header with a back arrow (= cancel, back to the sheet), the title, « Enregistrer », and a ⋮ menu with « Dupliquer » and « Supprimer » (red). On tablet the photo sits above the fields. The phone keeps its full-screen form.
+
+Mock-ups: `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`, `profil-piece-nouvelle-detendeur-android` (new), `profil-piece-nouvelle-gants-chauffants-android` (new), `android-tablette-profil-piece-modifier-paysage`, `bureau-profil-piece-modifier`, every piece form, the profile and equipment boards with « Entretien ».
