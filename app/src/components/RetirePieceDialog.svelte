@@ -13,13 +13,14 @@
   import { retireSheetButtons } from '../lib/action-sheet.js';
   import { t } from '../lib/i18n.js';
 
-  /** @type {{ name: string, computer?: boolean, onconfirm: (reason: 'sold'|'lost'|'worn'|'other'|undefined) => void, oncancel: () => void }} */
-  let { name, computer = false, onconfirm, oncancel } = $props();
+  /** `count`: more than one piece retired at once (to-do 227): the texts speak of the pieces. @type {{ name: string, computer?: boolean, count?: number, onconfirm: (reason: 'sold'|'lost'|'worn'|'other'|undefined) => void, oncancel: () => void }} */
+  let { name, computer = false, count = 1, onconfirm, oncancel } = $props();
 
   /** @type {'sold'|'lost'|'worn'|'other'|undefined} */
   let reason = $state();
-  const suffix = $derived(computer ? '' : 'Other');
-  const title = $derived(t(`gear.retire.title${suffix}`, { name }));
+  const many = $derived(count > 1);
+  const suffix = $derived(many ? 'Many' : computer ? '' : 'Other');
+  const title = $derived(t(`gear.retire.title${suffix}`, { name, n: count }));
 
   onMount(() => {
     if (!ios) return;
