@@ -5,6 +5,7 @@ import { layout, bottomNav, desktopMac } from './layout.svelte.js';
 import { horizontalSwipe, swipeGoesThrough, settle } from './swipe.js';
 import { isBusy } from './router-guard.js';
 import { trace } from './nav-trace.js';
+import { resetTools } from './desktop-tools.svelte.js';
 
 /** @typedef {'logbook'|'sites'|'profile'|'statistics'|'tools'|'account'} Section */
 
@@ -163,8 +164,15 @@ export async function goToSection(section) {
   // The screen opened over the current section closes first and the switch waits for it: hiding the view in the middle
   // of its page change left it with no current page (report 33).
   await closeOverPages(f7.views.current);
+  // Choosing Outils shows the Tools home, not the tool last used: the wide layout's pane goes back to its start
+  // and a tool pushed as a page (the narrow layouts) is closed (Christian's reports 214 and 222).
+  if (section === 'tools') resetTools();
   showSection(section);
   await closeOverPages(f7.views.get(`#view-${section}`));
+  if (section === 'tools') {
+    const router = f7.views.get('#view-tools')?.router;
+    if (router && router.history.length > 1) await backToFirstScreen(router);
+  }
 }
 
 /**

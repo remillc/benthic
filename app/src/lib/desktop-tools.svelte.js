@@ -59,6 +59,12 @@ export function openTool(id) {
   desktopTools.chosen = true;
 }
 
+/** The Outils home: the pane is back to its first tool and no tool counts as chosen. The values typed in the tools stay. */
+export function resetTools() {
+  desktopTools.tool = 'planner';
+  desktopTools.chosen = false;
+}
+
 /** @param {'nitrox'|'trimix'} mode */
 export function setBlenderMode(mode) {
   desktopTools.blender.mode = mode;
