@@ -1,9 +1,10 @@
 <script>
   // @ts-check
   // « Noter un entretien » (task 2026-11-18-274, docs/mockups-release/ent-noter-android.dc.html): the type (a connected
-  // group Entretien / Inspection / Autre, with one sentence on the chosen type), the date, « Fait par » with the
+  // group Entretien / Inspection / Ajustement / Autre, with one sentence on the chosen type), the date, « Fait par » with the
   // shops already used as suggestions, the cost (optional), the notes, a photo of the invoice, and a note of the next
-  // due date. The reminder is told by the query `item` (its id); without it the entry goes to the piece's first
+  // due date. On a tablet or a desktop it is a bottom dialog (task 2026-11-29-431: handle, title and Enregistrer in its
+  // own header); the phone keeps the full-screen form. The reminder is told by the query `item` (its id); without it the entry goes to the piece's first
   // reminder of the type, or to a new one without a rule.
   import { onMount } from 'svelte';
   import { Page, Navbar } from 'framework7-svelte';
@@ -12,6 +13,7 @@
   import DateField from '../components/DateField.svelte';
   import TextField from '../components/TextField.svelte';
   import ComboField from '../components/ComboField.svelte';
+  import DialogHandle from '../components/DialogHandle.svelte';
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import { gear, loadInventory, change } from '../lib/inventory.svelte.js';
   import { entryProblems } from '../lib/inventory.js';
@@ -31,7 +33,7 @@
   const gearId = f7route.params.id;
   const itemId = f7route.query?.item ?? '';
 
-  /** @type {'service'|'inspection'|'other'} */
+  /** @type {'service'|'inspection'|'adjustment'|'other'} */
   let kind = $state('service');
   let doneOn = $state(typedDate(todayIso()));
   /** The day, chosen in the calendar (every note but a hydrostatic test, which also takes a stamp typed by hand). */
@@ -124,6 +126,7 @@
       options={[
         { value: 'service', label: t('maintenance.kind.service') },
         { value: 'inspection', label: t('maintenance.kind.inspection') },
+        { value: 'adjustment', label: t('maintenance.kind.adjustment') },
         { value: 'other', label: t('maintenance.kind.other') },
       ]}
     />
@@ -156,6 +159,15 @@
   <div class="bc-maintenance-note--bottom"></div>
 {/snippet}
 
+{#snippet bottomDialog()}
+  <DialogHandle onclose={() => f7router.back()} />
+  <div class="bc-maintenance-note--header">
+    <h2 class="bc-maintenance-note--title">{t('maintenance.note.title')}</h2>
+    <button type="button" class="bc-maintenance-note--save" disabled={!canSave} onclick={save}>{t('maintenance.note.save')}</button>
+  </div>
+  <div class="bc-maintenance-note--scroll" data-bc-scroll>{@render body()}</div>
+{/snippet}
+
 <Page class="bc-maintenance-note">
   <Navbar>
     {#snippet left()}
@@ -169,7 +181,7 @@
     {/snippet}
   </Navbar>
   {#if profileWide()}
-    <ProfileFrame section="maintenance" list="maintenance" selected={gearId} bar="dialog" size="s">{@render body()}</ProfileFrame>
+    <ProfileFrame section="maintenance" list="maintenance" selected={gearId} bar="bottom" onclose={() => f7router.back()}>{@render bottomDialog()}</ProfileFrame>
   {:else}
     {@render body()}
   {/if}
@@ -183,6 +195,8 @@
     }
 
     .bc-maintenance-note--save {
+      flex: none;
+      width: auto;
       height: 40px;
       margin-inline-end: 8px;
       padding: 0 20px;
@@ -196,6 +210,28 @@
       &:disabled {
         opacity: 0.38;
       }
+    }
+
+    .bc-maintenance-note--header {
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 16px 0 24px;
+    }
+
+    .bc-maintenance-note--title {
+      margin: 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 400;
+    }
+
+    .bc-maintenance-note--scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
     }
 
     .bc-maintenance-note--what {

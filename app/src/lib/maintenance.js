@@ -31,7 +31,7 @@
 /**
  * @typedef {Object} HistoryEntry
  * @property {string} id
- * @property {'service'|'inspection'|'other'} kind
+ * @property {'service'|'inspection'|'adjustment'|'other'} kind
  * @property {string} doneOn YYYY-MM-DD
  * @property {string} [doneBy] the shop or person
  * @property {number} [cost] in the diver's currency, as typed

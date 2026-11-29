@@ -366,7 +366,7 @@ test('the dynamic maintenance keys exist for every task, kind, type and figure',
   for (const lang of ['fr', 'en']) {
     const c = catalog(lang);
     for (const task of TASKS.filter((x) => x !== 'custom')) assert.ok(has(c, `maintenance.task.${task}`), `${lang} task ${task}`);
-    for (const kind of ['service', 'inspection', 'other']) assert.ok(has(c, `maintenance.kind.${kind}`) && has(c, `maintenance.kindHelp.${kind}`), `${lang} kind ${kind}`);
+    for (const kind of ['service', 'inspection', 'adjustment', 'other']) assert.ok(has(c, `maintenance.kind.${kind}`) && has(c, `maintenance.kindHelp.${kind}`), `${lang} kind ${kind}`);
     for (const type of Object.keys(SUGGESTIONS)) assert.ok(has(c, `maintenance.reminderCard.suggest.${type}`), `${lang} suggest ${type}`);
     for (const type of GEAR_TYPES) assert.ok(has(c, `gear.pieceNew.tile.${type}`), `${lang} tile ${type}`);
     for (const k of ['overdue', 'soon', 'ok']) assert.ok(has(c, `maintenance.figures.${k}`) && has(c, `maintenance.sections.${k}`));

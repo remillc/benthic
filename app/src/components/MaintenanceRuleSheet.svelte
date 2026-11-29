@@ -2,11 +2,13 @@
   // @ts-check
   // « Rappel d'entretien » (task 2026-11-18-274, docs/mockups/ent-regle-android.dc.html): a bottom sheet with
   // two criteria, each a card with a switch (« Après une durée »: a stepper in years or months; « Selon les
-  // plongées »: a number of dives), « Me prévenir avant » 14, 30 or 60 days (task 2026-11-19-308), « Avertir dans une plongée », then
-  // Retirer le rappel, Annuler and Enregistrer. With both criteria the first one reached triggers the reminder.
+  // plongées »: a number of dives; white blocks, task 2026-11-29-433), « Me prévenir avant » 14, 30 or 60 days (task 2026-11-19-308),
+  // « M’avertir lorsque je l’ajoute à une plongée », then Retirer le rappel (red, first), Annuler and Enregistrer, sized to their
+  // label and grouped on the right (task 2026-11-29-431). On a tablet or a desktop the sheet is a centred bottom dialog with a handle. With both criteria the first one reached triggers the reminder.
   import { Sheet } from 'framework7-svelte';
   import ButtonGroup from './ButtonGroup.svelte';
   import Icon from './Icon.svelte';
+  import DialogHandle from './DialogHandle.svelte';
   import { NOTIFY_CHOICES, ruleProblems } from '../lib/maintenance.js';
   import { t } from '../lib/i18n.js';
 
@@ -64,8 +66,9 @@
   }
 </script>
 
-<Sheet class="bc-rule-sheet" {opened} onSheetClosed={onclose} backdrop swipeToClose push={false} aria-label={t('maintenance.ruleSheet.title')}>
+<Sheet class="bc-rule-sheet bc-bottom-dialog" {opened} onSheetClosed={onclose} backdrop swipeToClose push={false} aria-label={t('maintenance.ruleSheet.title')}>
   <div class="bc-rule-sheet--content">
+    <DialogHandle {onclose} />
     <h2 class="bc-rule-sheet--title">{t('maintenance.ruleSheet.title')}</h2>
     <p class="bc-rule-sheet--lead">{t('maintenance.ruleSheet.lead', { name })}</p>
 
@@ -144,7 +147,6 @@
       {#if removable}
         <button type="button" class="bc-rule-sheet--remove" onclick={() => onremove?.()}>{t('maintenance.ruleSheet.remove')}</button>
       {/if}
-      <span class="bc-rule-sheet--spacer"></span>
       <button type="button" class="bc-rule-sheet--text" onclick={onclose}>{t('maintenance.ruleSheet.cancel')}</button>
       <button type="button" class="bc-rule-sheet--main" disabled={!canSave} onclick={save}>{t('maintenance.ruleSheet.save')}</button>
     </div>
@@ -165,6 +167,11 @@
       flex-direction: column;
       max-height: 90vh;
       padding: 20px 0 calc(12px + var(--bc-safe-bottom));
+
+      /* The handle (tablet and desktop) takes the place of the top padding. */
+      @media (min-width: 768px) {
+        padding-top: 0;
+      }
     }
 
     .bc-rule-sheet--title {
@@ -191,14 +198,14 @@
     .bc-rule-sheet--card {
       margin-bottom: 8px;
       padding: 12px 16px;
-      border: var(--bc-outline-width) solid var(--bc-outline);
-      border-radius: 20px;
-      background: none;
+      border: var(--bc-outline-width) solid transparent;
+      border-radius: 16px;
+      background: var(--bc-surface);
     }
 
-    .bc-rule-sheet--card-on {
-      border-color: transparent;
-      background: var(--bc-selected-container);
+    /* A criterion that is off keeps the white block, with a quiet outline. */
+    .bc-rule-sheet--card:not(.bc-rule-sheet--card-on) {
+      border-color: var(--bc-outline);
     }
 
     .bc-rule-sheet--row {
@@ -330,17 +337,16 @@
     .bc-rule-sheet--actions {
       display: flex;
       align-items: center;
+      justify-content: flex-end;
       gap: 8px;
       padding: 12px 16px 0;
-    }
-
-    .bc-rule-sheet--spacer {
-      flex: 1;
     }
 
     .bc-rule-sheet--text,
     .bc-rule-sheet--main,
     .bc-rule-sheet--remove {
+      flex: none;
+      width: auto;
       height: 40px;
       padding: 0 16px;
       border: none;
