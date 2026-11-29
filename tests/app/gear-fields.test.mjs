@@ -165,3 +165,10 @@ test('task 334: the new labels exist in French and English', () => {
   }
   assert.equal(langs.fr.maintenance.reminderCard.suggestRebreather, 'Suggéré pour un recycleur : révision chaque année');
 });
+
+test('task 230: the type grid and the type menu are sorted by label, « Autre » last', () => {
+  const source = fs.readFileSync(new URL('../../app/src/pages/ProfilePieceEdit.svelte', import.meta.url), 'utf8');
+  assert.match(source, /\{#each sortedTypes as value/);
+  assert.match(source, /sortedTypes\.map\(\(value\) => \(\{ value, label/);
+  assert.doesNotMatch(source, /\{#each GEAR_TYPES as/);
+});

@@ -36,7 +36,7 @@
   import { photoToDataUrl } from '../lib/photo.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { t } from '../lib/i18n.js';
+  import { t, locale } from '../lib/i18n.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
   import { ios } from '../lib/layout.svelte.js';
@@ -143,8 +143,13 @@
   const fields = $derived(detailFields(/** @type {any} */ (type)));
   /** The name field is shown for the types the diver names (cylinder, weight belt, « Autre »); the others are named from brand and model. */
   const namedByHand = $derived(isNamedByHand(/** @type {any} */ (type)));
+  /** The types in alphabetical order of their label (the language's rules), « Autre » last (task 230). */
+  const sortedTypes = [...GEAR_TYPES].sort((a, b) => {
+    if (a === 'other' || b === 'other') return a === b ? 0 : a === 'other' ? 1 : -1;
+    return t(`gear.pieceNew.tile.${a}`).localeCompare(t(`gear.pieceNew.tile.${b}`), locale);
+  });
   /** The menu of the types on a phone, in the order of the grid. */
-  const typeOptions = GEAR_TYPES.map((value) => ({ value, label: t(`gear.pieceNew.tile.${value}`) }));
+  const typeOptions = sortedTypes.map((value) => ({ value, label: t(`gear.pieceNew.tile.${value}`) }));
   /** The computer's catalog name from what is typed, for its photo. */
   const catalogModel = $derived([brand, model].map((s) => s.trim()).filter(Boolean).join(' '));
   const typeLabel = $derived(type ? t(`gear.pieceNew.tile.${type}`) : '');
@@ -456,7 +461,7 @@
 {#snippet typeGrid()}
   {#if !steps}<h2 class="bc-piece-edit--title bc-piece-edit--type-heading" id="bc-piece-type" tabindex="-1">{t('gear.pieceNew.typeTitle')}</h2>{/if}
     <div class="bc-piece-edit--tiles" class:bc-piece-edit--compact={profileWide()} class:bc-piece-edit--four={steps} role="radiogroup" aria-labelledby={steps ? 'bc-piece-dialog-title' : 'bc-piece-type'}>
-      {#each GEAR_TYPES as value (value)}
+      {#each sortedTypes as value (value)}
         {@const on = type === value}
         <button
           type="button"
