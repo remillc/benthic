@@ -15,9 +15,10 @@
    *   value: string,
    *   options?: string[],
    *   supporting?: string,
+   *   hideWhenEmpty?: boolean,
    * }}
    */
-  let { label, value = $bindable(), options = [], supporting = '' } = $props();
+  let { label, value = $bindable(), options = [], supporting = '', hideWhenEmpty = false } = $props();
 
   let focused = $state(false);
   let open = $state(false);
@@ -37,7 +38,7 @@
    */
   let typed = $state(false);
   const proposals = $derived.by(() => {
-    if (!open) return [];
+    if (!open || noMenu) return [];
     const words = typed ? fold(value.trim()).split(/\s+/).filter(Boolean) : [];
     // Each name once: several sites can share a name.
     const list = [...new Set(options)].filter((o) => o && words.every((w) => fold(o).includes(w))).slice(0, 50);
@@ -53,7 +54,9 @@
     if (!open || typed || !menu) return;
     menu.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: 'nearest' });
   });
-  const isNew = $derived(open && value.trim() !== '' && !options.some((o) => fold(o) === fold(value.trim())));
+  /** With `hideWhenEmpty`, a field with no value to suggest has no menu, no « Add … » row and no arrow (task 249). */
+  const noMenu = $derived(hideWhenEmpty && !options.some(Boolean));
+  const isNew = $derived(!noMenu && open && value.trim() !== '' && !options.some((o) => fold(o) === fold(value.trim())));
 
   /** @param {string} choice */
   function choose(choice) {
@@ -113,7 +116,7 @@
         enterkeyhint="done"
       />
     </div>
-    <span class="bc-combo-field--arrow" class:bc-combo-field--up={open}><DropdownArrow /></span>
+    {#if !noMenu}<span class="bc-combo-field--arrow" class:bc-combo-field--up={open}><DropdownArrow /></span>{/if}
   </div>
   {#if proposals.length || isNew}
     <ul class="bc-combo-field--menu" role="listbox" aria-label={label} bind:this={menu} use:floatMenu={'.bc-combo-field--box'}>
