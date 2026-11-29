@@ -141,6 +141,13 @@
 
 <style>
   @layer bc.components {
+    .bc-trip-row {
+      /* A long press starts a selection: it must never select text nor open iOS's callout (to-do 257). */
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     /* Phone header (task 2026-11-18-278): the top of the trip's white card, pale blue. */
     .bc-trip-row--card {
       list-style: none;
