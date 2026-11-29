@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 231
+Next number: 232
 
 ## List
 
@@ -76,3 +76,4 @@ Next number: 231
 - #228 [code] Équipement: > panneau de droite: Menu 3-dots: retirer l'action Partager la fiche
 - #229 [design] Équipement, ajouter les nouveaux types: gants étanches, cagoule, heated undergarment (sous-vêtement chauffant), plombs de cheville.
 - #230 [code] Équipement > Nouvelle pièce: trier la liste d'équipement en ordre alphabétique
+- #231 [code] Équipement, ajouter le type gants humides
