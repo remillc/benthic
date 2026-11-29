@@ -396,7 +396,7 @@
 
 <!-- No photo for the model: the type's own drawing, large (task 2026-11-19-310). -->
 {#snippet pictureIcon()}
-  <span class="bc-piece-edit--generic" aria-hidden="true"><GearIcon {type} {name} size={96} /></span>
+  <span class="bc-piece-edit--generic" aria-hidden="true"><GearIcon {type} {name} size={96} suitType={details.suitType} /></span>
 {/snippet}
 
 {#snippet detail(/** @type {import('../lib/gear-fields.js').DetailField} */ f)}
