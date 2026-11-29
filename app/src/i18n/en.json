@@ -354,10 +354,7 @@
       "one": "{n} dive imported",
       "other": "{n} dives imported"
     },
-    "importedFrom": {
-      "one": "{n} dive imported from “{name}”",
-      "other": "{n} dives imported from “{name}”"
-    },
+    "importedFrom": {"one": "{n} dive imported from “{name}”", "other": "{n} dives imported from “{name}”"},
     "importTitle": "Import a file",
     "importNothingNew": "Every dive of this file is already in the logbook. No dive was changed.",
     "importNoDives": "This file holds no dive. No dive was changed.",
@@ -1101,14 +1098,8 @@
       "unknown": "Unknown",
       "possible": "Possible duplicate of “{name}” ({details}).",
       "possibleMany": "{n} possible duplicates.",
-      "possibleSame": {
-        "one": "Same model as “{name}” ({details}). Its dive most likely comes from the same computer.",
-        "other": "Same model as “{name}” ({details}). Its {n} dives most likely come from the same computer."
-      },
-      "possibleNoSerial": {
-        "one": "Same model as “{name}” ({details}), but with no serial number. Its dive most likely comes from the same computer.",
-        "other": "Same model as “{name}” ({details}), but with no serial number. Its {n} dives most likely come from the same computer."
-      },
+      "possibleSame": {"one": "Same model as “{name}” ({details}). Its dive most likely comes from the same computer.", "other": "Same model as “{name}” ({details}). Its {n} dives most likely come from the same computer."},
+      "possibleNoSerial": {"one": "Same model as “{name}” ({details}), but with no serial number. Its dive most likely comes from the same computer.", "other": "Same model as “{name}” ({details}), but with no serial number. Its {n} dives most likely come from the same computer."},
       "notDuplicate": "Not a duplicate, or no longer used?",
       "imageLabel": "Image of the {name}",
       "mergeWith": "Merge with {name}",
@@ -1194,19 +1185,10 @@
       "deleteTypeAction": "Delete",
       "deleteTypeSheet": "Delete “{name}”",
       "deleteTypeNone": "Not used in any dive.",
-      "deleteRemoved": {
-        "one": "Removes this cylinder from {n} dive.",
-        "other": "Removes this cylinder from {n} dives."
-      },
-      "deleteKept": {
-        "one": "In {n} dive where it is used for the profile or is the only cylinder, it stays, without a type.",
-        "other": "In {n} dives where it is used for the profile or is the only cylinder, it stays, without a type."
-      },
+      "deleteRemoved": { "one": "Removes this cylinder from {n} dive.", "other": "Removes this cylinder from {n} dives." },
+      "deleteKept": { "one": "In {n} dive where it is used for the profile or is the only cylinder, it stays, without a type.", "other": "In {n} dives where it is used for the profile or is the only cylinder, it stays, without a type." },
       "deleteIrreversible": "This action cannot be undone.",
-      "deleteRemovedDialog": {
-        "one": "Deleting it removes this cylinder from this dive.",
-        "other": "Deleting it removes this cylinder from these {n} dives."
-      },
+      "deleteRemovedDialog": { "one": "Deleting it removes this cylinder from this dive.", "other": "Deleting it removes this cylinder from these {n} dives." },
       "unknown": "Unknown type",
       "fromLogbook": "This type comes from the dives of the logbook. It stays offered while a dive uses it.",
       "nameInUse": "This name is already a type",
@@ -1316,11 +1298,7 @@
     }
   },
   "backup": {
-    "notOnServer": {
-      "title": "Logbook not on the server",
-      "line": "Versions are kept on the Benthic server. This logbook is only on this device.",
-      "send": "Send the logbook to the server"
-    },
+    "notOnServer": {"title": "Logbook not on the server", "line": "Versions are kept on the Benthic server. This logbook is only on this device.", "send": "Send the logbook to the server"},
     "title": "Backup and restore",
     "media": "Deleted photos and videos are kept for 90 days, then erased.",
     "status": {
@@ -1665,15 +1643,9 @@
     "sheet": {
       "backup": "Backup and restore",
       "backupText": "Go back to a version of the logbook or of a dive",
-      "plusDives": {
-        "one": "Benthic+ · {n} dive",
-        "other": "Benthic+ · {n} dives"
-      },
+      "plusDives": {"one": "Benthic+ · {n} dive", "other": "Benthic+ · {n} dives"},
       "gitTitle": "Personal git repository",
-      "gitLine": {
-        "one": "{repository} · {n} dive",
-        "other": "{repository} · {n} dives"
-      },
+      "gitLine": {"one":"{repository} · {n} dive","other":"{repository} · {n} dives"},
       "changeRepository": "Change repository",
       "backupTextGit": "Following your git repository’s history",
       "upgradeTitle": "Upgrade to Benthic+",
@@ -4639,18 +4611,8 @@
     "copyFailed": "Coordinates not copied.",
     "diveType": {
       "title": "Dive type",
-      "long": {
-        "OC": "Open circuit",
-        "CCR": "CCR rebreather",
-        "PSCR": "pSCR rebreather",
-        "Freedive": "Freediving"
-      },
-      "short": {
-        "OC": "Open",
-        "CCR": "CCR",
-        "PSCR": "pSCR",
-        "Freedive": "Freedive"
-      }
+      "long": { "OC": "Open circuit", "CCR": "CCR rebreather", "PSCR": "pSCR rebreather", "Freedive": "Freediving" },
+      "short": { "OC": "Open", "CCR": "CCR", "PSCR": "pSCR", "Freedive": "Freedive" }
     },
     "noGas": {
       "title": "No gas in freediving",
@@ -4664,19 +4626,9 @@
     "manageGear": "Manage the equipment",
     "ccrTileLabel": "Rebreather: {oxygen}; {diluent}",
     "pscrTileLabel": "pSCR rebreather: mix {mix}",
-    "role": {
-      "diluent": "Diluent",
-      "oxygen": "Oxygen"
-    },
-    "rebreatherCard": {
-      "title": "Rebreather",
-      "low": "Low setpoint",
-      "high": "High setpoint"
-    },
-    "kitMenu": {
-      "previous": "Previous dive",
-      "previousLine": "same equipment as dive no. {n}"
-    },
+    "role": { "diluent": "Diluent", "oxygen": "Oxygen" },
+    "rebreatherCard": { "title": "Rebreather", "low": "Low setpoint", "high": "High setpoint" },
+    "kitMenu": { "previous": "Previous dive", "previousLine": "same equipment as dive no. {n}" },
     "dateNote": "If the dive computer’s clock was off, fix it here. To fix several dives, use “Shift date and time” in the logbook selection.",
     "dateNoteDesktop": "If the dive computer’s clock was off, fix it here. To fix several dives, use “Shift date and time” in the logbook’s right-click menu.",
     "sheetSearch": "Search",
@@ -4876,9 +4828,7 @@
       "other": "{n} settings for “{text}”"
     },
     "resultsIn": "In {categories}",
-    "equipment": {
-      "defaults": "Cylinders added to new dives"
-    },
+    "equipment": { "defaults": "Cylinders added to new dives" },
     "system": "System",
     "unitValues": "How values are shown",
     "categories": {
@@ -6564,13 +6514,7 @@
       "contactNameHint": "For example Marc Tremblay",
       "relationLabel": "Relationship",
       "relationHint": "Choose from the list or type your own",
-      "relations": {
-        "spouse": "spouse",
-        "parent": "parent",
-        "child": "child",
-        "friend": "friend",
-        "sibling": "sibling"
-      },
+      "relations": {"spouse": "spouse", "parent": "parent", "child": "child", "friend": "friend", "sibling": "sibling"},
       "phoneHint": "The number formats itself for the country.",
       "bloodHint": "“Unknown” if you do not know it. Encrypted and only you can see it.",
       "unknown": "Unknown",
@@ -6605,25 +6549,7 @@
       "photoRemove": "Remove the photo",
       "photoReading": "Reading the photo…",
       "photoFailed": "The photo could not be read.",
-      "photoDialog": {
-        "title": "Check the photo",
-        "titleFront": "Front of the card",
-        "titleBack": "Back of the card",
-        "drop": "Drop an image here",
-        "paste": "or paste it with Ctrl+V",
-        "choose": "Choose an image",
-        "before": "Before",
-        "after": "After",
-        "framed": "Cropped to the card",
-        "notFramed": "Card not found: adjust the corners",
-        "straightened": "Straightened",
-        "glare": "Remove glare",
-        "local": "The processing happens on your device. The photo is sent nowhere.",
-        "adjust": "Adjust the corners",
-        "adjustDone": "Done adjusting",
-        "other": "Choose another image",
-        "use": "Use the photo"
-      },
+      "photoDialog": {"title": "Check the photo", "titleFront": "Front of the card", "titleBack": "Back of the card", "drop": "Drop an image here", "paste": "or paste it with Ctrl+V", "choose": "Choose an image", "before": "Before", "after": "After", "framed": "Cropped to the card", "notFramed": "Card not found: adjust the corners", "straightened": "Straightened", "glare": "Remove glare", "local": "The processing happens on your device. The photo is sent nowhere.", "adjust": "Adjust the corners", "adjustDone": "Done adjusting", "other": "Choose another image", "use": "Use the photo"},
       "agency": "Agency",
       "agencyName": "Agency name",
       "agencyOther": "Other agency",
@@ -7083,10 +7009,7 @@
       "title": "Your paired devices",
       "seenToday": "seen today",
       "seenYesterday": "seen yesterday",
-      "seenDays": {
-        "one": "seen {n} day ago",
-        "other": "seen {n} days ago"
-      },
+      "seenDays": { "one": "seen {n} day ago", "other": "seen {n} days ago" },
       "line": "The request shows on these devices as soon as Benthic is open on them. Approving it on one of them is enough.",
       "none": "No paired device is known. Use the recovery key, or start over without the encrypted data."
     },
@@ -7130,18 +7053,9 @@
       "cancel": "Cancel",
       "join": "Pair",
       "intro": "This device already had equipment. Benthic compared it with the equipment of your account.",
-      "doneRecognised": {
-        "one": "{n} piece recognised",
-        "other": "{n} pieces recognised"
-      },
-      "doneAdded": {
-        "one": "{n} new piece added",
-        "other": "{n} new pieces added"
-      },
-      "doneConfirmed": {
-        "one": "{n} confirmed",
-        "other": "{n} confirmed"
-      },
+      "doneRecognised": { "one": "{n} piece recognised", "other": "{n} pieces recognised" },
+      "doneAdded": { "one": "{n} new piece added", "other": "{n} new pieces added" },
+      "doneConfirmed": { "one": "{n} confirmed", "other": "{n} confirmed" },
       "doneText": "The data of this device is merged with that of your account: {parts}.",
       "doneTextNone": "The data of this device is merged with that of your account.",
       "doneSync": "It now syncs with your other devices.",
