@@ -583,7 +583,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
         <nav class="list no-chevron bc-sites--surface bc-sites--list bc-sites--common-list" aria-label={t('sharedSites.listLabel')} bind:this={baseListEl}>
           <ul>
             {#each baseVisible.items as b, i (b.id)}
-              <li data-virtual-list-index={baseVisible.from + i} aria-posinset={baseVisible.from + i + 1} aria-setsize={baseList.length} style:top="{baseVisible.top}px">
+              <li class="bc-list-row" class:bc-list-row--first={baseVisible.from + i === 0} class:bc-list-row--selected={b.id === baseSelectedId} data-virtual-list-index={baseVisible.from + i} aria-posinset={baseVisible.from + i + 1} aria-setsize={baseList.length} style:top="{baseVisible.top}px">
                 <button type="button" class="item-link item-content bc-sites--common-row" aria-pressed={b.id === baseSelectedId} onclick={() => pickBase(b)}>
                   <span class="bc-sites--common-dot" aria-hidden="true"></span>
                   <div class="item-inner">
@@ -611,7 +611,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       <!-- One row, « Nettoyer les sites » (bc-sites-todo), on every device (task 2026-11-24-395). -->
       <nav class="list bc-sites--links bc-sites--surface bc-sites-todo" aria-label={t('sites.todoLabel')}>
         <ul>
-          <li><a href="/sites/cleanup/" class="item-link item-content"><div class="item-inner"><div class="bc-sites--text"><div class="item-title">{t('sites.cleanupTitle')}</div><div class="item-text">{t('sites.pointsToFix', { n: pointsToFix })}</div></div></div></a></li>
+          <li class="bc-list-row bc-list-row--first"><a href="/sites/cleanup/" class="item-link item-content"><div class="item-inner"><div class="bc-sites--text"><div class="item-title">{t('sites.cleanupTitle')}</div><div class="item-text">{t('sites.pointsToFix', { n: pointsToFix })}</div></div></div></a></li>
         </ul>
       </nav>
       </div>
@@ -625,8 +625,8 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       <!-- No chevron on the site rows (android-sites.dc.html). -->
       <div class="list no-chevron bc-sites--surface bc-sites--list" use:selectable>
         <ul>
-          {#each listed as site (site.uuid)}
-            <li class="bc-sites--site-row" data-uuid={site.uuid}>
+          {#each listed as site, i (site.uuid)}
+            <li class="bc-sites--site-row bc-list-row" class:bc-list-row--first={i === 0} class:bc-list-row--selected={!!checked[site.uuid]} data-uuid={site.uuid}>
               {#if selection.length}
                 <label class="checkbox bc-sites--site-check">
                   <input type="checkbox" bind:checked={checked[site.uuid]} aria-label={t('sites.selectSite', { name: site.name || t('sites.noName') })} />
@@ -1304,10 +1304,6 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
 
       ul {
         background: none;
-      }
-
-      li + li {
-        border-top: 1px solid var(--bc-row-divider);
       }
     }
 

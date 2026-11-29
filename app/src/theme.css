@@ -429,8 +429,25 @@
   --bc-star-off: #8F8D86;
   --bc-person-initial: #114477;
   --bc-on-person-initial: #FFFFFF;
-    /* Dividers between the rows of a white surface (Sites). */
-    --bc-row-divider: #ECECEA;
+    /* Dividers between the rows of a white surface (Sites, the dive lists). */
+    --bc-row-divider: #ECEAE4;
+    /* Lists of dives and of sites (task 2026-11-29-436): the white paper (20 px corners on a phone or tablet, 16 px on the
+       desktop), the 1 px line between touching rows and the Material 3 state layers, laid in the row's text colour (8 % on
+       hover, 10 % on focus and press), the selected row's secondary container with its own layer on top. Shared by every
+       list: see the bc-list-paper and bc-list-row rules at the end of this file. */
+    --bc-list-paper: var(--bc-surface);
+    --bc-list-radius: 20px;
+    --bc-list-separator: var(--bc-row-divider);
+    --bc-list-layer: var(--bc-text);
+    --bc-list-hover: 8%;
+    --bc-list-focus: 10%;
+    --bc-list-press: 10%;
+    --bc-list-focus-ring: var(--bc-secondary);
+    --bc-list-selected: var(--bc-table-selected);
+    --bc-list-on-selected: var(--bc-on-table-selected);
+    --bc-list-selected-layer: var(--bc-on-table-selected);
+    --bc-list-layer-time: 150ms;
+    --bc-list-ripple-time: 300ms;
     --bc-action: #1F2124;
     --bc-on-action: #FFFFFF;
     --bc-primary-action: var(--bc-action);
@@ -2362,5 +2379,233 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
 
   html.bc-has-access-banner .bc-nav-rail {
     top: var(--bc-access-banner-h, 0px);
+  }
+}
+
+/*
+ * Lists of dives and of sites (task 2026-11-29-436; mock-up listes-etats): one shared look for every list.
+ *   .bc-list-paper          the white paper the list and its header sit on (20 px corners; 16 px with --desktop)
+ *   .bc-list-row            a row: rows touch, a 1 px line separates them (the line is never hidden, the height never
+ *                           changes), and the Material 3 state layers are laid in the row's text colour:
+ *                           hover 8 %, focus 10 % with a 2 px inset ring, pressed 10 % with the ripple
+ *                           (lib/list-ripple.js), 150 ms to appear
+ *   .bc-list-row--selected  the secondary container with its text colour, full width; its layers are the text colour
+ *   .bc-list-row--first     no line above the first row of a paper
+ * The tokens are --bc-list-* (the light and dark values are declared once, in the token block at the top).
+ */
+@layer bc.components {
+  .bc-list-paper {
+    overflow: hidden;
+    border-radius: var(--bc-list-radius);
+    background: var(--bc-list-paper);
+  }
+
+  .bc-list-paper--desktop {
+    --bc-list-radius: 16px;
+    --bc-list-separator: var(--bc-table-divider);
+  }
+
+  .bc-list-row {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-top: 1px solid var(--bc-list-separator);
+    -webkit-tap-highlight-color: transparent;
+
+    &.bc-list-row--first {
+      border-top-color: transparent;
+    }
+
+    /* The state layer: under the row's content, over its background. */
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      opacity: 0;
+      background: var(--bc-list-layer);
+      pointer-events: none;
+      transition: opacity var(--bc-list-layer-time) linear;
+    }
+
+    /* The focus ring: inside the row, over its content. */
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      box-shadow: inset 0 0 0 0 var(--bc-list-focus-ring);
+      pointer-events: none;
+    }
+
+    @media (hover: hover) {
+      &:hover::before {
+        opacity: var(--bc-list-hover);
+      }
+    }
+
+    /* The row itself, or the link or button inside it, has the keyboard focus. */
+    &:focus-visible,
+    &:has(:focus-visible) {
+      outline: none;
+    }
+
+    &:has(:focus-visible) :focus-visible {
+      outline: none;
+    }
+
+    &:focus-visible::before,
+    &:has(:focus-visible)::before {
+      opacity: var(--bc-list-focus);
+    }
+
+    &:focus-visible::after,
+    &:has(:focus-visible)::after {
+      box-shadow: inset 0 0 0 2px var(--bc-list-focus-ring);
+    }
+
+    /* Framework7's own pressed colour and ripple are replaced by these. */
+    &,
+    & .item-link,
+    & .item-content {
+      --f7-list-link-pressed-bg-color: transparent;
+      --f7-list-item-pressed-bg-color: transparent;
+    }
+
+    & .ripple-wave {
+      display: none;
+    }
+
+    & .item-link,
+    & .item-content {
+      background-color: transparent;
+    }
+
+    &:active::before,
+    &.bc-list-row--pressed::before {
+      opacity: var(--bc-list-press);
+    }
+
+    /* The class twice: a component's own scoped background and colour (two classes) never win over the selection. */
+    &.bc-list-row--selected.bc-list-row--selected {
+      background: var(--bc-list-selected);
+      color: var(--bc-list-on-selected);
+
+      &::before {
+        background: var(--bc-list-selected-layer);
+      }
+    }
+  }
+
+  /*
+   * The same states on a table row (the desktop tables): the layers go on the cells, laid over the paper. The tr carries
+   * .bc-list-trow; --selected and --focus are set by the table (the keyboard's current row, shown after an arrow key).
+   * The ripple (lib/list-ripple.js) runs in a clipping box over the row, inside the nearest .bc-list-ripple-host.
+   */
+  .bc-list-trow > td {
+    border-bottom: 1px solid var(--bc-list-separator);
+  }
+
+  .bc-list-trow:last-child > td {
+    border-bottom-color: transparent;
+  }
+
+  /* The layers are gradients of one colour, so that they sit over the cell's own background (the paper, a trip's header). */
+  @media (hover: hover) {
+    .bc-list-trow:hover > td {
+      --bc-list-tint: color-mix(in srgb, var(--bc-list-layer) var(--bc-list-hover), transparent);
+      background-image: linear-gradient(var(--bc-list-tint), var(--bc-list-tint));
+    }
+  }
+
+  .bc-list-trow:active > td,
+  .bc-list-trow.bc-list-trow--pressed > td {
+    --bc-list-tint: color-mix(in srgb, var(--bc-list-layer) var(--bc-list-press), transparent);
+    background-image: linear-gradient(var(--bc-list-tint), var(--bc-list-tint));
+  }
+
+  .bc-list-trow.bc-list-trow--focus > td {
+    --bc-list-tint: color-mix(in srgb, var(--bc-list-layer) var(--bc-list-focus), transparent);
+    background-image: linear-gradient(var(--bc-list-tint), var(--bc-list-tint));
+    box-shadow:
+      inset 0 2px 0 var(--bc-list-focus-ring),
+      inset 0 -2px 0 var(--bc-list-focus-ring);
+
+    &:first-child {
+      box-shadow:
+        inset 0 2px 0 var(--bc-list-focus-ring),
+        inset 0 -2px 0 var(--bc-list-focus-ring),
+        inset 2px 0 0 var(--bc-list-focus-ring);
+    }
+
+    &:last-child {
+      box-shadow:
+        inset 0 2px 0 var(--bc-list-focus-ring),
+        inset 0 -2px 0 var(--bc-list-focus-ring),
+        inset -2px 0 0 var(--bc-list-focus-ring);
+    }
+  }
+
+  .bc-list-trow.bc-list-trow--selected > td {
+    background-color: var(--bc-list-selected);
+    color: var(--bc-list-on-selected);
+  }
+
+  @media (hover: hover) {
+    .bc-list-trow.bc-list-trow--selected:hover > td {
+      --bc-list-tint: color-mix(in srgb, var(--bc-list-selected-layer) var(--bc-list-hover), transparent);
+    }
+  }
+
+  .bc-list-trow.bc-list-trow--selected:active > td,
+  .bc-list-trow.bc-list-trow--selected.bc-list-trow--pressed > td,
+  .bc-list-trow.bc-list-trow--selected.bc-list-trow--focus > td {
+    --bc-list-tint: color-mix(in srgb, var(--bc-list-selected-layer) var(--bc-list-press), transparent);
+  }
+
+  .bc-list-ripple-host {
+    position: relative;
+  }
+
+  .bc-list-ripple-clip {
+    position: absolute;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .bc-list-ripple-clip > .bc-list-ripple {
+    z-index: auto;
+  }
+
+  .bc-list-ripple {
+    position: absolute;
+    z-index: -1;
+    border-radius: 50%;
+    background: var(--bc-list-layer);
+    opacity: 0.08;
+    pointer-events: none;
+    transform: scale(0);
+    animation: bc-list-ripple-spread 450ms cubic-bezier(0.2, 0, 0, 1) forwards;
+    transition: opacity var(--bc-list-ripple-time) linear;
+
+    &.bc-list-ripple--fade {
+      opacity: 0;
+    }
+  }
+
+  .bc-list-row--selected > .bc-list-ripple {
+    background: var(--bc-list-selected-layer);
+  }
+
+  @keyframes bc-list-ripple-spread {
+    to {
+      transform: scale(1);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bc-list-ripple {
+      animation-duration: 0.01ms;
+    }
   }
 }

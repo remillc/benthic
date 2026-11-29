@@ -111,10 +111,10 @@
     {/snippet}
   </Navbar>
 
-  <div class="list media-list {theme.ios ? 'chevron-center bc-statistics-dives--dividers' : ''} bc-dive-list bc-statistics-dives--list" bind:this={listEl}>
+  <div class="list media-list bc-dive-list bc-statistics-dives--list" bind:this={listEl}>
     <ul>
       {#each visible.items as dive, i (dive.id)}
-        <DiveRow {dive} prefs={logbook.prefs} index={visible.from + i} top={visible.topPosition} reloadDetail={false} />
+        <DiveRow {dive} prefs={logbook.prefs} index={visible.from + i} top={visible.topPosition} reloadDetail={false} card cardFirst={visible.from + i === 0} cardLast={visible.from + i === dives.length - 1} />
       {/each}
     </ul>
   </div>
@@ -124,6 +124,12 @@
   @layer bc.components {
     .bc-statistics-dives--list {
       margin-top: 12px;
+      margin-bottom: 12px;
+
+      /* The rows are cards on the page's background (components/DiveRow.svelte, card). */
+      :global(ul) {
+        background: none;
+      }
     }
   }
 </style>
