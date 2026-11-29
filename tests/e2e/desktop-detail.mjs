@@ -87,7 +87,7 @@ export async function desktopDetailFlows(h) {
     state = await lines();
   }
   if (process.env.BC_SHOTS) await shot(tab, 'detail-374-closed');
-  expect('a closed trip row is 48 px high with a line above (the dive before) and below it, no radius', { folded: true, height: 48, above: true, below: true, radius: '0px' }, { folded: state.folded, height: state.height, above: state.before.bottom, below: state.trip.bottom, radius: state.radius });
+  expect('a closed trip row is 50 px high with a line above (the dive before) and below it, no radius', { folded: true, height: 50, above: true, below: true, radius: '0px' }, { folded: state.folded, height: state.height, above: state.before.bottom, below: state.trip.bottom, radius: state.radius });
   expect('the dive after a closed trip has no line above it (no double line)', { top: false }, { top: state.after.top });
 
   await toggle();
@@ -103,8 +103,8 @@ export async function desktopDetailFlows(h) {
     };
     return { end: end >= 0, endBottom: cell(all[end])?.bottom, afterTop: cell(all[end + 1])?.top, afterHeight: Math.round(all[end + 1]?.getBoundingClientRect().height ?? 0), headerHeight: Math.round(all.find((r) => r.classList.contains('bc-desktop-logbook--trip'))?.getBoundingClientRect().height ?? 0) };
   });
-  expect('an open trip: its header is 48 px; the card has no line under it, the row after it has one above it (48 px, no double line)', { end: true, endBottom: 0, afterTop: 1, afterHeight: 48, headerHeight: 48 }, rows);
-  expect('an open trip keeps its dives in the white card', { rows: true }, { rows: state.after.height === 48 });
+  expect('an open trip: its header is 50 px; the last dive of the trip has the 1 px line under it and the row after it none above it (50 px, no double line)', { end: true, endBottom: 1, afterTop: 0, afterHeight: 50, headerHeight: 50 }, rows);
+  expect('an open trip keeps its dives on the white paper', { rows: true }, { rows: state.after.height === 50 });
   await toggle();
   await sleep(300);
 

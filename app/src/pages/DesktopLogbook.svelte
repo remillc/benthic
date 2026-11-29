@@ -344,9 +344,13 @@
     return { title, range };
   }
 
+  /** The last move of the selection came from the arrow keys: the focused row shows its focus ring (task 2026-11-29-436). */
+  let keys = $state(false);
+
   // --- Selection with the mouse and the keyboard. -----------------------------------------
   /** @param {MouseEvent} e @param {number} id */
   function rowClick(e, id) {
+    keys = false;
     desk.selection = clickSelect(desk.selection, id, { shift: e.shiftKey, toggle: desktopMac ? e.metaKey : e.ctrlKey }, order);
   }
 
@@ -985,6 +989,7 @@
       else if (!typing && (e.key === 'Delete' || (desktopMac && e.key === 'Backspace' && e.metaKey))) cmd = 'delete';
       else if (!typing && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         e.preventDefault();
+        keys = true;
         desk.selection = stepSelect(desk.selection, e.key === 'ArrowDown' ? 1 : -1, order, e.shiftKey);
         revealFocus();
         return;
@@ -1170,7 +1175,7 @@
         <p class="bc-desktop-logbook--drop-note">{t('desktop.dropNote')}</p>
       </div>
     {:else}
-      <div class="bc-desktop-logbook--scroll" data-bc-scroll class:bc-desktop-logbook--scroll-bar-hover={barHover} bind:this={tableEl} onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)} onpointermove={trackBar} onpointerleave={() => (barHover = false)}>
+      <div class="bc-desktop-logbook--scroll bc-list-paper bc-list-paper--desktop bc-list-ripple-host" data-bc-scroll class:bc-desktop-logbook--scroll-bar-hover={barHover} class:bc-desktop-logbook--keys={keys} bind:this={tableEl} onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)} onpointermove={trackBar} onpointerleave={() => (barHover = false)}>
         <table class="bc-desktop-logbook--table" style={tableStyle} aria-multiselectable="true" aria-rowcount={rows.length + 1}>
           <thead>
             <tr aria-rowindex="1">
@@ -1222,7 +1227,7 @@
             {#each visibleRows as row, at (row.type === 'trip' ? `t${row.id}` : `d${row.dive.id}`)}
               {#if row.type === 'trip'}
                 {@const text = tripText(row)}
-                <tr class="bc-desktop-logbook--trip" class:bc-desktop-logbook--folded={!row.expanded} class:bc-desktop-logbook--trip-selected={desk.trip === row.id} aria-rowindex={windowStart + at + 2}>
+                <tr class="bc-desktop-logbook--trip bc-list-trow" class:bc-desktop-logbook--folded={!row.expanded} class:bc-list-trow--selected={desk.trip === row.id} class:bc-desktop-logbook--trip-selected={desk.trip === row.id} aria-rowindex={windowStart + at + 2}>
                   <td colspan={columnsNow.length}>
                     <button
                       type="button"
@@ -1249,10 +1254,12 @@
               {:else}
                 {@const dive = row.dive}
                 <tr
-                  class="bc-desktop-logbook--row"
+                  class="bc-desktop-logbook--row bc-list-trow"
                   class:bc-desktop-logbook--in-trip={row.inTrip}
                   class:bc-desktop-logbook--trip-end={row.inTrip && row.last}
                   class:bc-desktop-logbook--selected={selected.has(dive.id)}
+                  class:bc-list-trow--selected={selected.has(dive.id)}
+                  class:bc-list-trow--focus={keys && desk.selection.focus === dive.id}
                   class:bc-desktop-logbook--focus={desk.selection.focus === dive.id}
                   aria-selected={selected.has(dive.id)}
                   aria-rowindex={windowStart + at + 2}
@@ -1547,11 +1554,12 @@
         background: transparent;
       }
     }
-    /* The table (task 2026-11-15-193): no lines, 48 dp rows 2 dp apart, the selected row a pill. */
+    /* The table (tasks 2026-11-15-193 and 2026-11-29-436): the rows touch on the white paper (the scroll area, bc-list-paper), a 1 px
+       line under each; the states are the shared bc-list-trow ones (theme.css). */
     .bc-desktop-logbook--table {
       width: 100%;
       border-collapse: separate;
-      border-spacing: 0 2px;
+      border-spacing: 0;
       table-layout: fixed;
       font-size: 14px;
       color: var(--bc-text);
@@ -1562,9 +1570,9 @@
       z-index: 1;
       height: 36px;
       padding: 0;
-      background: var(--bc-background);
-      /* The 2 px between the header and the year line (or the first row) hides the rows passing under. */
-      box-shadow: 0 2px 0 var(--bc-background);
+      background: var(--bc-surface);
+      /* The column titles stay at the top of the paper; the line under them is inside the 36 px. */
+      box-shadow: inset 0 -1px 0 var(--bc-table-divider);
       font-size: 13px;
       font-weight: 500;
       text-align: start;
@@ -1573,12 +1581,12 @@
     /* The sticky year line (task 2026-11-18-279): under the header, on the list's background; the rows pass under both. */
     .bc-desktop-logbook--year {
       position: sticky;
-      top: 38px;
+      top: 36px;
       z-index: 1;
       height: 30px;
       padding: 0 10px;
-      background: var(--bc-background);
-      box-shadow: 0 2px 0 var(--bc-background);
+      background: var(--bc-surface);
+      box-shadow: inset 0 -1px 0 var(--bc-table-divider);
       font-size: 13px;
       font-weight: 600;
       text-align: start;
@@ -1659,7 +1667,7 @@
       font-variant-numeric: tabular-nums;
     }
     .bc-desktop-logbook--row {
-      height: 48px;
+      height: 50px;
       cursor: pointer;
       & td {
         padding: 0 10px;
@@ -1710,35 +1718,7 @@
       display: inline-flex;
       vertical-align: middle;
     }
-    .bc-desktop-logbook--row:hover td {
-      background: color-mix(in srgb, var(--bc-text) 4%, transparent);
-    }
-    /* Selection (task 2026-11-18-279): pale blue, with the number and the site in blue. */
-    .bc-desktop-logbook--selected td,
-    .bc-desktop-logbook--selected:hover td {
-      background: var(--bc-table-selected);
-      border-bottom-color: transparent;
-    }
-    .bc-desktop-logbook--selected td:first-child {
-      border-radius: 12px 0 0 12px;
-    }
-    .bc-desktop-logbook--selected td:last-child {
-      border-radius: 0 12px 12px 0;
-    }
-    .bc-desktop-logbook--selected td[data-col='number'],
-    .bc-desktop-logbook--selected td[data-col='site'] {
-      color: var(--bc-on-table-selected);
-    }
-    @media (hover: hover) and (pointer: fine) {
-      .bc-desktop-logbook--selected:hover td {
-        box-shadow: inset 0 0 0 100vmax color-mix(in srgb, var(--bc-on-table-selected) 8%, transparent);
-      }
-      .bc-desktop-logbook--in-trip.bc-desktop-logbook--selected:hover td {
-        box-shadow:
-          inset 0 0 0 100vmax color-mix(in srgb, var(--bc-on-table-selected) 8%, transparent),
-          0 2px 0 var(--bc-surface);
-      }
-    }
+    /* Selection: the secondary container with its text colour, full width (the shared bc-list-trow--selected). */
     .bc-desktop-logbook--pin {
       display: inline-flex;
       vertical-align: -2px;
@@ -1753,70 +1733,21 @@
     .bc-desktop-logbook--strong {
       font-weight: 700;
     }
-    /* A trip is a white card of 20 px corners: its header, then its dives (their gaps filled in white). */
-    .bc-desktop-logbook--in-trip:not(.bc-desktop-logbook--selected) td {
-      background: var(--bc-surface);
-    }
-    .bc-desktop-logbook--in-trip td {
-      box-shadow: 0 2px 0 var(--bc-surface);
-    }
-    .bc-desktop-logbook--in-trip td:first-child,
-    .bc-desktop-logbook--in-trip td:last-child {
-      border-radius: 0;
-    }
-    .bc-desktop-logbook--trip-end td {
-      box-shadow: none;
-      border-bottom: 0;
-
-      &:first-child {
-        border-radius: 0 0 0 20px;
-      }
-
-      &:last-child {
-        border-radius: 0 0 20px 0;
-      }
-    }
-    .bc-desktop-logbook--in-trip:not(.bc-desktop-logbook--selected):hover td {
-      background: color-mix(in srgb, var(--bc-text) 4%, var(--bc-surface));
-    }
     .bc-desktop-logbook--buddy {
       margin-inline-end: 8px;
     }
-    /* The windowing counts on these heights (ROW_HEIGHT and TRIP_HEIGHT in the script). */
+    /* The windowing counts on these heights (ROW_HEIGHT and TRIP_HEIGHT in the script). An open trip's header is pale blue
+       (--bc-trip-header, the same layers as a row); a folded trip is a plain row. */
     .bc-desktop-logbook--trip {
-      height: 48px;
+      height: 50px;
       & td {
         padding: 0;
-        background: var(--bc-surface);
-        border-radius: 20px 20px 0 0;
-        box-shadow: 0 2px 0 var(--bc-surface);
+        background: var(--bc-trip-header);
+        border-bottom: 1px solid var(--bc-table-divider);
       }
     }
-    .bc-desktop-logbook--trip-selected td {
-      background: var(--bc-selected-container);
-      box-shadow: 0 2px 0 var(--bc-selected-container);
-    }
-    /* A closed trip is a plain 48 px row with the dive rows' 1 px line (task 2026-11-23-374). */
     .bc-desktop-logbook--folded td {
       background: none;
-      border-radius: 0;
-      /* Inset, so that the line stays inside the 48 px like the dive rows' border. */
-      box-shadow: inset 0 -1px 0 var(--bc-table-divider);
-    }
-    .bc-desktop-logbook--folded.bc-desktop-logbook--trip-selected td {
-      background: var(--bc-selected-container);
-      box-shadow: none;
-      border-radius: 12px;
-    }
-    /* The row after an open trip's card is separated from it by a line above it (the card has none under it); an open trip
-       after it needs none, the gap between the cards is enough. */
-    .bc-desktop-logbook--trip-end + .bc-desktop-logbook--row:not(.bc-desktop-logbook--in-trip, .bc-desktop-logbook--selected) td {
-      border-top: 1px solid var(--bc-table-divider);
-    }
-    .bc-desktop-logbook--trip-end + .bc-desktop-logbook--folded:not(.bc-desktop-logbook--trip-selected) td {
-      box-shadow:
-        inset 0 1px 0 var(--bc-table-divider),
-        inset 0 -1px 0 var(--bc-table-divider);
     }
     .bc-desktop-logbook--pad td {
       padding: 0;

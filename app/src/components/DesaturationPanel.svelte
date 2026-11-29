@@ -153,10 +153,10 @@
     <h2 class="bc-desaturation--section">{t('desaturation.recentDives')}</h2>
     {#if desat.dives.length}
       <p class="bc-desaturation--caption bc-desaturation--recent-line">{t('desaturation.recentDivesLine')}</p>
-      <ul class="bc-desaturation--dives">
-        {#each [...desat.dives].reverse() as dive (dive.id)}
+      <ul class="bc-desaturation--dives bc-list-paper">
+        {#each [...desat.dives].reverse() as dive, i (dive.id)}
           <li>
-            <a href={diveUrl(dive)} class="bc-desaturation--dive ripple">
+            <a href={diveUrl(dive)} class="bc-desaturation--dive bc-list-row" class:bc-list-row--first={i === 0}>
               <span class="bc-desaturation--dive-text">
                 <span class="bc-desaturation--dive-date bc-value">{formatRelativeDateTime(dive.date, desat.now)}</span>
                 <span class="bc-desaturation--dive-line">
@@ -266,19 +266,6 @@
       margin: 0 16px;
       padding: 0;
       list-style: none;
-      border-radius: 16px;
-      background: var(--bc-surface);
-      overflow: hidden;
-
-      & li + li .bc-desaturation--dive::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        left: 16px;
-        right: 0;
-        height: 1px;
-        background: var(--bc-row-divider);
-      }
     }
 
     .bc-desaturation--dive {
