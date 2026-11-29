@@ -5709,6 +5709,8 @@
       "button": "Delete for good",
       "title": "Delete for good?",
       "text": "{name}, its photo and its service history will be erased. The piece will be removed from kits and dives, but the dives stay in the logbook. This cannot be undone.",
+      "titleMany": "Delete these {n} pieces for good?",
+      "textMany": "These pieces, their photos and their service history will be erased. They will be removed from kits and dives, but the dives stay in the logbook. This cannot be undone.",
       "confirm": "Delete"
     },
     "retire": {
@@ -5719,6 +5721,9 @@
       "textOther": "This piece leaves your lists, your kits and the reminders. Its service history and its dives are kept. You will find it in “Retired pieces”.",
       "textShort": "It leaves your lists, your kits and the reminders. Its service history and its dives are kept.",
       "textShortOther": "This piece leaves your lists, your kits and the reminders. Its service history and its dives are kept.",
+      "titleMany": "Retire these {n} pieces?",
+      "textMany": "They leave your lists, kits and reminders. Their service history and dives are kept. You find them in “Retired pieces”.",
+      "textShortMany": "They leave your lists, kits and reminders. Their service history and dives are kept.",
       "reasonLabel": "Reason (optional)",
       "reason": {
         "sold": "Sold",
@@ -5787,6 +5792,7 @@
         "other": "Other"
       },
       "typePlural": {
+        "computer": "Computers",
         "mask": "Masks",
         "fins": "Fins",
         "scooter": "Scooters",
@@ -5851,6 +5857,27 @@
       "readOnlyExpired": "The 30 days are over. Subscribe again or export your equipment to keep it.",
       "readOnlyExport": "Export",
       "readOnlyRefused": "The equipment is read only",
+      "selectPiece": "Select {name}",
+      "selectionClose": "Leave the selection",
+      "selected": {
+        "one": "{n} piece selected",
+        "other": "{n} pieces selected"
+      },
+      "mergeMenu": "Merge {type}",
+      "mergeKeepTitle": "Which piece to keep?",
+      "mergeKeepNote": "The kits, dives, reminders and photo of the other pieces move to this one, which takes what it lacks. The other pieces disappear. This cannot be undone.",
+      "merged": {
+        "one": "{n} piece merged",
+        "other": "{n} pieces merged"
+      },
+      "retiredMany": {
+        "one": "{n} piece retired",
+        "other": "{n} pieces retired"
+      },
+      "deletedMany": {
+        "one": "{n} piece deleted",
+        "other": "{n} pieces deleted"
+      },
       "pending": {
         "one": "{n} change waiting to be sent",
         "other": "{n} changes waiting to be sent"

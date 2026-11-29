@@ -14,6 +14,10 @@
   import DcTile from '../components/DcTile.svelte';
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import GearExportSheet from '../components/GearExportSheet.svelte';
+  import GearSelectionBar from '../components/GearSelectionBar.svelte';
+  import GearSelectionDialogs from '../components/GearSelectionDialogs.svelte';
+  import { createGearSelection } from '../lib/gear-selection.svelte.js';
+  import { rowSelection } from '../lib/row-selection.js';
   import { gear, loadInventory, visibleGear, retiredGear, figuresOf, computerDiveCounts, setReadOnly, maintenanceSections, readPhoto, hasActiveMaintenance } from '../lib/inventory.svelte.js';
   import { groupGear, searchGear, computerPhotoModel } from '../lib/inventory.js';
   import { openPopupMenu } from '../lib/popup-menu.js';
@@ -30,6 +34,10 @@
       if (g.type === 'computer' && g.photoId && !(g.id in photos)) readPhoto(g.photoId).then((url) => (photos[g.id] = url));
     }
   });
+  /** The pieces checked after a long press (to-do 227). */
+  const selection = createGearSelection();
+  /** @param {HTMLElement} row */
+  const selectOptions = () => ({ row: '.bc-gear-page--row[data-gear]', active: () => selection.active, onstart: (/** @type {HTMLElement} */ row) => selection.start(String(row.dataset.gear)), ontoggle: (/** @type {HTMLElement} */ row) => selection.toggle(String(row.dataset.gear)) });
   let searching = $state(false);
   let query = $state('');
   let exporting = $state(false);
@@ -164,9 +172,10 @@
 
   {#each groups as { group, items } (group)}
     <h2 class="bc-gear-page--title">{t(`gear.inventory.group.${group}`)}</h2>
-    <div class="bc-gear-page--list">
+    <div class="bc-gear-page--list" use:rowSelection={selectOptions()}>
       {#each items as g (g.id)}
-        <button type="button" class="bc-gear-page--row" onclick={() => open(g.id)}>
+        <button type="button" class="bc-gear-page--row" data-gear={g.id} aria-pressed={selection.active ? selection.isChecked(g.id) : undefined} aria-label={selection.active ? t('gear.inventory.selectPiece', { name: g.name }) : undefined} onclick={() => open(g.id)}>
+          {#if selection.active}<span class="bc-gear-page--check" class:bc-gear-page--check-on={selection.isChecked(g.id)} aria-hidden="true">{#if selection.isChecked(g.id)}<Icon name="check" size={16} weight={3} />{/if}</span>{/if}
           <span class="bc-gear-page--tile">{#if g.type === 'computer'}<DcTile model={computerPhotoModel(g)} size={ios ? 36 : 40} radius={ios ? 8 : 10} photo={photos[g.id] ?? ''} fallback={computerIcon} />{:else}<GearIcon type={g.type} name={g.name} size={22} piece={g} />{/if}</span>
           <span class="bc-gear-page--texts">
             <span class="bc-gear-page--name">{g.name}</span>
@@ -226,8 +235,10 @@
     {@render body()}
   {/if}
   {#snippet fixedContent()}
+    <!-- Pieces checked: the top bar gives way to their number and the ⋮ menu (to-do 227). -->
+    {#if selection.active && !profileWide()}<GearSelectionBar {selection} overlay />{/if}
     <!-- Read only: the button goes away (hidden, not removed: the slot is drawn once). -->
-    <div class="fab fab-right-bottom fab-extended bc-fab-add" style:display={gear.readOnly || ios || profileWide() ? 'none' : null}>
+    <div class="fab fab-right-bottom fab-extended bc-fab-add" style:display={gear.readOnly || ios || profileWide() || selection.active ? 'none' : null}>
       <a href="/profile/gear/new">
         <i class="icon"><Icon name="plus" size={24} /></i>
         <div class="fab-text">{t('gear.inventory.add')}</div>
@@ -237,6 +248,7 @@
 </Page>
 
 <GearExportSheet opened={exporting} pieces={gear.pieces} onclose={() => (exporting = false)} />
+<GearSelectionDialogs {selection} />
 
 <style>
   @layer bc.components {
@@ -487,6 +499,29 @@
           font-size: 17px;
         }
       }
+    }
+
+    /* The box of a checked row (to-do 227), before the tile: filled in the accent colour with a check when it is checked. */
+    .bc-gear-page--check {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      box-sizing: border-box;
+      border: 2px solid var(--bc-text-2);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bc-on-primary);
+
+      :global(.ios) & {
+        border-radius: 50%;
+      }
+    }
+
+    .bc-gear-page--check-on {
+      border-color: var(--bc-primary);
+      background: var(--bc-primary);
     }
 
     .bc-gear-page--tile {

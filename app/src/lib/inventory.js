@@ -651,6 +651,97 @@ export function createInventory(store, { now = () => new Date(), id = newId } = 
     },
 
     /**
+     * « Fusionner les <type> » (to-do 227): the pieces of `otherIds` become the piece `keepId`, in one transaction. What the
+     * kept piece does not have is filled from the others (brand, model, serial number, purchase date, note, details, tags,
+     * photo, the logbook texts of a suit, the tie of a computer to the logbook); the kits, the dives and the reminders of the
+     * others point to it, a reminder it already has for the same task taking the history of the other's; the others are
+     * deleted. A computer's tie that the kept piece cannot hold goes to the dismissed ones, so the logbook does not make the
+     * piece again. @param {string} keepId @param {string[]} otherIds
+     */
+    async mergeGear(keepId, otherIds) {
+      const all = await store.readAll('gear/');
+      const keep = all.find((g) => g.id === keepId);
+      const others = [...new Set(otherIds)].filter((x) => x !== keepId).map((x) => all.find((g) => g.id === x)).filter(Boolean);
+      if (!keep || !others.length) return;
+      const gone = new Set(others.map((g) => g.id));
+      /** @type {[string, unknown][]} */
+      const writes = [];
+      /** @type {string[]} */
+      const removes = [];
+      /** @type {Record<string, any>} */
+      const next = { ...keep };
+      for (const key of ['brand', 'model', 'serial', 'purchasedOn', 'note']) {
+        if (next[key]) continue;
+        const from = others.find((g) => g[key]);
+        if (from) next[key] = from[key];
+      }
+      /** @type {Record<string, string>} */
+      const details = {};
+      for (const g of [...others].reverse()) for (const [k, v] of Object.entries(g.details ?? {})) if (v) details[k] = v;
+      Object.assign(details, Object.fromEntries(Object.entries(keep.details ?? {}).filter(([, v]) => v)));
+      if (Object.keys(details).length) next.details = details;
+      const tags = [...new Set([...(keep.tags ?? []), ...others.flatMap((g) => g.tags ?? [])])];
+      if (tags.length) next.tags = tags;
+      const names = new Map();
+      for (const n of [...(keep.suitNames ?? []), ...others.flatMap((g) => g.suitNames ?? [])]) if (!names.has(suitNorm(n))) names.set(suitNorm(n), n.trim());
+      if (names.size) next.suitNames = [...names.values()];
+      // A computer: one tie to the logbook. The kept piece's, else the first other's; the rest are dismissed.
+      const tied = others.filter((g) => g.type === 'computer' && g.computerModel);
+      if (next.type === 'computer' && !next.computerModel && tied.length) {
+        const [first] = tied;
+        next.computerModel = first.computerModel;
+        if (first.computerSerial) next.computerSerial = first.computerSerial;
+        if (first.firmware) {
+          next.firmware = first.firmware;
+          if (first.firmwareReadAt) next.firmwareReadAt = first.firmwareReadAt;
+        }
+      }
+      for (const g of tied) {
+        if (g.computerModel === next.computerModel && (g.computerSerial ?? '') === (next.computerSerial ?? '')) continue;
+        writes.push([dismissedComputerPath(g.computerModel, g.computerSerial ?? ''), newDismissedComputer(g.computerModel, g.computerSerial ?? '', stamp())]);
+      }
+      // The photo: the kept piece's, else the first other's; the others' files go.
+      if (!next.photoId) next.photoId = others.find((g) => g.photoId)?.photoId;
+      if (!next.photoId) delete next.photoId;
+      for (const g of others) {
+        if (g.photoId && g.photoId !== next.photoId) removes.push(`gear-photos/${g.photoId}.json`);
+        removes.push(`gear/${g.id}.json`);
+      }
+      writes.push([`gear/${keepId}.json`, { ...next, updatedAt: stamp() }]);
+      // The kits and the dives.
+      /** @param {string[]|undefined} list */
+      const swap = (list) => [...new Set((list ?? []).map((x) => (gone.has(x) ? keepId : x)))];
+      for (const kit of await store.readAll('kits/')) {
+        if ((kit.gearIds ?? []).some((/** @type {string} */ x) => gone.has(x))) writes.push([`kits/${kit.id}.json`, { ...kit, gearIds: swap(kit.gearIds), updatedAt: stamp() }]);
+      }
+      for (const rec of await store.readAll('dive-equipment/')) {
+        if (!((rec.gearIds ?? []).some((/** @type {string} */ x) => gone.has(x)) || gone.has(rec.suitGearId) || gone.has(rec.undersuitGearId))) continue;
+        writes.push([`dive-equipment/${rec.id}.json`, { ...rec, gearIds: swap(rec.gearIds), suitGearId: gone.has(rec.suitGearId) ? keepId : (rec.suitGearId ?? ''), undersuitGearId: gone.has(rec.undersuitGearId) ? keepId : (rec.undersuitGearId ?? ''), updatedAt: stamp() }]);
+      }
+      // The reminders.
+      const items = await store.readAll('maintenance/');
+      /** @param {any} m */
+      const same = (m) => (/** @param {any} o */ (o) => o.gearId === keepId && o.task === m.task && (m.task !== 'custom' || o.label === m.label));
+      for (const m of items) {
+        if (!gone.has(m.gearId)) continue;
+        const twin = items.find(same(m));
+        if (twin) {
+          const history = [...(twin.history ?? []), ...(m.history ?? [])].sort((a, b) => (a.doneOn < b.doneOn ? 1 : a.doneOn > b.doneOn ? -1 : 0));
+          const i = writes.findIndex(([path]) => path === `maintenance/${twin.id}.json`);
+          const merged = { ...(i >= 0 ? writes[i][1] : twin), history, updatedAt: stamp() };
+          if (i >= 0) writes[i] = [`maintenance/${twin.id}.json`, merged];
+          else writes.push([`maintenance/${twin.id}.json`, merged]);
+          removes.push(`maintenance/${m.id}.json`);
+        } else {
+          const moved = { ...m, gearId: keepId, updatedAt: stamp() };
+          writes.push([`maintenance/${m.id}.json`, moved]);
+          items[items.indexOf(m)] = moved; // a later reminder of the same task of another piece joins this one
+        }
+      }
+      await commit(writes, [...removes, ...(await undismissPaths([...names.values()]))]);
+    },
+
+    /**
      * A computer downloaded from: enters the inventory the first time (serial and firmware), and its firmware and
      * download date are refreshed each time. Nothing is written while read only (the download itself is never blocked).
      * `add: false` (task 2026-11-19-306): a computer that is not in the equipment is not added (the end of the download
