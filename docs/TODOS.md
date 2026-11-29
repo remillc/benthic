@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 219
+Next number: 220
 
 ## List
 
@@ -64,3 +64,4 @@ Next number: 219
 - #216 [design] EAD et MOD sur tablette, en paysage calquer le visuel sur celui de desktop
 - #217 [code] bogue: sur desktop, Meilleur mélange: le bouton Préparer ce mélange est pleine largeur
 - #218 [design] Meilleur mélange : sur tablette, refaire le visuel en portrait, s'inspirer du visuel sur desktop
+- #219 [design] sur désaturation, Changer l'icône de Ce calcul ne connaît... pour un triangle avec un point d'exclamation. Faire le changement sur tous les appareils.
