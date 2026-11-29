@@ -55,7 +55,7 @@ export function errorFromResponse(status, body) {
 /**
  * @typedef {Object} ServerSession
  * @property {string} sessionToken
- * @property {{ id: string, email: string, isNew: boolean }} user
+ * @property {{ id: string, email: string, isNew: boolean, subscribed?: boolean, desktopAccess?: boolean, subscriptionEndedOn?: string|null }} user
  * @property {{ url: string, branch: string }} repository
  * @property {{ username: string, token: string }} git
  */

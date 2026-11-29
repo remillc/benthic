@@ -3,7 +3,7 @@
   // The Benthic+ screens of the release edition (task 2026-11-17-265; mock-ups docs/mockups-release/
   // android-odplus-connexion, -offre, -pret and -abonne): « Se connecter ou créer un compte », the offer, « Votre carnet
   // est prêt » and « Bienvenue dans Benthic+ ! ». There is no free account: an account exists only for a diver who
-  // subscribed. Each provider button and the purchase call one function of lib/benthic-plus-billing.js: Apple works on
+  // subscribed (but one whose subscription ended stays signed in, not subscribed: to-do #239). Each provider button and the purchase call one function of lib/benthic-plus-billing.js: Apple works on
   // iPhone and iPad; Google and the purchase need native parts that are not wired yet and answer « unavailable ».
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
@@ -20,11 +20,12 @@
   import { flow, go, goBack, goDownload, goOffer } from '../lib/first-launch.svelte.js';
   import { offerShowsSignIn } from '../lib/first-launch-steps.js';
   import { devAccounts } from '../lib/dev-switch.js';
-  import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, providerOrder, summaryRows } from '../lib/benthic-plus.js';
+  import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
   import { purchaseSubscription, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { browseReadOnly, desktopPurchaseUrl } from '../lib/desktop-access.svelte.js';
   import { BenthicCore } from 'benthic-core';
+  import { keepFreeSession } from '../lib/benthic-plus-state.svelte.js';
   import { createServerApi } from '../lib/server-api.js';
   import { serverTransport } from '../lib/server-transport.js';
   import { serverUrl } from '../lib/server-url.js';
@@ -110,8 +111,10 @@
         idToken: answer.idToken, nonce: answer.nonce ?? '', authorizationCode: answer.authorizationCode, name: answer.name, device: await currentDevice(),
       });
       flow.plus.email = session.user.email;
-      // As the e-mail sign-in: an account without a subscription goes to the offer, and nothing of it is kept on this device.
+      // As the e-mail sign-in: an account without a subscription goes to the offer, and nothing of it is kept on this device,
+      // except for an account whose subscription ended: it stays signed in, not subscribed (to-do #239).
       if (afterSignIn(session.user, desktopApp) === 'offer') {
+        if (keepsFreeSession(session.user)) await keepFreeSession(session);
         goOffer();
         return;
       }
@@ -150,6 +153,8 @@
       if (afterSignIn(session.user, desktopApp) === 'offer') {
         dev.rememberPending(session);
         flow.plus.email = session.user.email;
+        // An account whose subscription ended keeps its session, not subscribed (to-do #239).
+        if (keepsFreeSession(session.user)) await keepFreeSession(session, dev.saveSession);
         goOffer();
       } else {
         dev.rememberPending(null);

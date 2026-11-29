@@ -423,7 +423,7 @@
   // The diver's account data (profile, equipment, kits, maintenance, certifications) is synced with the Benthic server once the
   // logbook is open and a Benthic+ session exists (docs/account-sync.md); the triggers live in lib/account-sync.svelte.js.
   $effect(() => {
-    if (!isRelease || sideWindow || !benthicPlusAccount.signedIn || logbook.loading || logbook.welcome || logbook.error) return;
+    if (!isRelease || sideWindow || !benthicPlusAccount.signedIn || !benthicPlusAccount.subscribed || logbook.loading || logbook.welcome || logbook.error) return;
     void import('./lib/account-sync.svelte.js').then((m) => m.startAccountSync()).catch((e) => console.error('Account data sync', e));
   });
 

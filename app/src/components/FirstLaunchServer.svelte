@@ -23,7 +23,8 @@
   import { nextProgress } from '../lib/sync-progress.js';
   import { transferCount } from '../lib/first-launch.js';
   import { codeScreen, formatCountdown, lockMinutes } from '../lib/server-signin.js';
-  import { afterSignIn } from '../lib/benthic-plus.js';
+  import { afterSignIn, keepsFreeSession } from '../lib/benthic-plus.js';
+  import { keepFreeSession } from '../lib/benthic-plus-state.svelte.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { deviceKind, deviceKey } from '../lib/first-launch-phone.js';
   import { t } from '../lib/i18n.js';
@@ -126,8 +127,13 @@
     busy = true;
     try {
       const session = await api.verifyCode(s.email, s.code, await currentDevice());
-      // An account without a subscription goes to the offer, and nothing of it is kept on this device (task 2026-11-17-265).
+      // An account without a subscription goes to the offer, and nothing of it is kept on this device (task 2026-11-17-265),
+      // except for an account whose subscription ended: it stays signed in, not subscribed (to-do #239).
       if (afterSignIn(session.user, desktopApp) === 'offer') {
+        if (keepsFreeSession(session.user)) {
+          flow.plus.email = session.user.email;
+          await keepFreeSession(session);
+        }
         s.code = '';
         s.error = '';
         goOffer();
