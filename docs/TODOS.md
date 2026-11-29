@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 257
+Next number: 258
 
 ## List
 
@@ -55,3 +55,4 @@ Next number: 257
 - #206 [code] Concernant la console d'administration, analyser les mesures de sécurité en place, leurs forces et faiblesses et les manquements. Comme nous allons y stocker des informations liées au compte de personnes, il faudrait que ces informations soient encryptées dans la base de données. Est-ce possible tout en gardant les fonctionnalités du site?
 - #239 [code] Est-ce que l'option Supprimer le compte fonctionne si l'abonnement est échue?
 - #255 [code] Bogue, Équipement > Nouvelle pièce : lorsqu’on sélectionne une nouvelle pièce, on passe à l’étape 2 de 2. Si on clique sur la flèche de retour, la pièce est toujours sélectionnée. Or elle devrait être désélectionnée.
+- #257 [code] Listes dont un appui long fait apparaître une case à cocher (carnet, équipement, etc.) : appliquer `user-select: none` (et `-webkit-user-select: none`, `-webkit-touch-callout: none`) sur leurs lignes : un appui long ne doit jamais sélectionner de texte.
