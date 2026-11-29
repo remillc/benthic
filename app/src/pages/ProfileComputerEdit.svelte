@@ -184,7 +184,6 @@
   </button>
   {#if photoUrl}
     <button type="button" class="bc-computer-edit--remove-photo" onclick={removePhoto}>{t('gear.computerEdit.removeImage')}</button>
-    <p class="bc-computer-edit--photo-note">{t('gear.computerEdit.photoNote')}</p>
   {/if}
   <input bind:this={fileInput} class="bc-computer-edit--file" type="file" accept="image/*" tabindex="-1" aria-hidden="true" onchange={pickPhoto} />
 {/snippet}
@@ -572,14 +571,6 @@
       font: inherit;
       font-size: 14px;
       font-weight: 500;
-    }
-
-    .bc-computer-edit--photo-note {
-      margin: 0;
-      font-size: 14px;
-      line-height: 20px;
-      color: var(--bc-text-2);
-      text-align: center;
     }
 
     .bc-computer-edit--file {
