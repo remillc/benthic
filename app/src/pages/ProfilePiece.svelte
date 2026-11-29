@@ -8,7 +8,6 @@
   import BackLink from '../components/BackLink.svelte';
   import { onMount } from 'svelte';
   import { Page, Navbar, Link } from 'framework7-svelte';
-  import { Share } from '@capacitor/share';
   import Icon from '../components/Icon.svelte';
   import GearIcon from '../components/GearIcon.svelte';
   import DcTile from '../components/DcTile.svelte';
@@ -95,20 +94,6 @@
     showSnackbar(t('gear.inventory.readOnlyRefused'));
   }
 
-  async function share() {
-    if (!piece) return;
-    const text = t('gear.piece.shareText', {
-      name: piece.name,
-      type: t(`gear.inventory.type.${piece.type}`),
-      details: details.map((d) => `${d.label}: ${d.value}`).join('\n'),
-    });
-    try {
-      await Share.share({ title: piece.name, text, dialogTitle: t('gear.piece.share') });
-    } catch (e) {
-      console.info('Share piece', e);
-    }
-  }
-
   /** « Retirer de l'équipement » (task 2026-11-19-308): history and dives stay. @param {'sold'|'lost'|'worn'|'other'|undefined} reason */
   async function retire(reason) {
     confirmRetire = false;
@@ -152,7 +137,6 @@
     openPopupMenu(
       /** @type {HTMLElement} */ (e.currentTarget),
       [
-        { label: t('gear.piece.share'), onclick: share },
         ...(!retired && ((piece.type === 'computer' && !piece.computerModel) || piece.type === 'suit') ? [{ label: t(piece.type === 'suit' ? 'gear.pair.menuSuit' : 'gear.pair.menu'), onclick: () => (gear.readOnly ? refused() : (pairing = true)) }] : []),
         ...(retired ? [] : [{ label: t('gear.retire.button'), onclick: () => (gear.readOnly ? refused() : (confirmRetire = true)) }]),
         { label: t('gear.piece.delete'), onclick: () => (gear.readOnly ? refused() : (confirmForever = true)), danger: true },
