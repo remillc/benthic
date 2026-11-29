@@ -130,6 +130,11 @@ export const SPECS = {
       { key: 'size', kind: 'text' },
     ],
   },
+  // Dry gloves, sealed to a drysuit by a ring system (to-do 231): brand, model and size.
+  dryGloves: {
+    brand: true,
+    extras: [{ key: 'size', kind: 'text' }],
+  },
   // Neoprene gloves, for cold-ish water (task 231): brand, model, thickness and size.
   wetGloves: {
     brand: true,
