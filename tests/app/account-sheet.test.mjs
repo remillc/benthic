@@ -434,3 +434,15 @@ test('the sheets show the state with its second line, the tablet on one line und
   assert.match(sheet, /account\.sheet\.syncFootnote/);
   assert.equal((desktopSheet.match(/<SyncStatus[^>]*detail \/>/g) ?? []).length, 3);
 });
+
+// To-do #239: the server deletes an account on a valid session whatever the subscription (DELETE /v1/account has no
+// subscription condition), but a signed-in account whose subscription ended gets the free sheet, which had no way to
+// « Gérer le compte »: the deletion was out of reach. The free sheets show that button for a signed-in account.
+test('a signed-in account whose subscription ended can still open « Gérer le compte » (and so delete the account), in every free sheet', () => {
+  assert.equal(sheetVariant({ release: true, subscriber: false, email: '' }), 'free', 'an ended subscription gets the free sheet');
+  assert.equal((sheet.match(/data-row="manage-expired"/g) ?? []).length, 2, 'Android and iPhone free sheets');
+  assert.equal((desktopSheet.match(/data-row="manage-expired"/g) ?? []).length, 1);
+  for (const source of [sheet, desktopSheet]) {
+    assert.match(source, /\{#if benthicPlusAccount\.signedIn\}<button.*data-row="manage-expired".*openManageAccount/);
+  }
+});
