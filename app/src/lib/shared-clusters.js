@@ -1,5 +1,5 @@
 // @ts-check
-// The shared map's groups, made on the device with Supercluster: the app holds the whole map (GET /v1/sites/base/all) and
+// The world map's groups, made on the device with Supercluster: the app holds the whole map (GET /v1/sites/base/all) and
 // asks for the groups of the view at each whole zoom level, so a group follows the zoom while it happens, instead of
 // waiting for the map to stop and the server to answer.
 import Supercluster from 'supercluster';

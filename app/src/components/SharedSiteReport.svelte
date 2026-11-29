@@ -1,8 +1,8 @@
 <script>
   // @ts-check
-  // « Signaler un problème » on a site of the shared map (docs/mockups/sites-commun-signaler-android.dc.html; task
+  // « Signaler un problème » on a site of the world map (docs/mockups/sites-commun-signaler-android.dc.html; task
   // 2026-11-19-315, point 4): five reasons, an optional free text, « Envoyer ». The report goes to the moderation of the
-  // shared map, without the diver's name. For « Mauvaise position » the diver's own position of that site is sent when
+  // world map, without the diver's name. For « Mauvaise position » the diver's own position of that site is sent when
   // the logbook has it (the administrator moves the site to the mean of the reports).
   import Md3Dialog from './Md3Dialog.svelte';
   import ChoiceRow from './ChoiceRow.svelte';

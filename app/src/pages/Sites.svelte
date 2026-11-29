@@ -90,7 +90,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
    * magnifier while the page scrolls; there is no « open search » state, the box is always there.
    */
   const fold = $derived(!theme.ios && layout.phone && !desktopApp);
-  /** The box itself, on « Mes sites » and on « Carte commune » (there it searches the whole shared map). */
+  /** The box itself, on « Mes sites » and on « Carte mondiale » (there it searches the whole world map). */
   const folding = $derived(fold);
   const typed = $derived((folding || searching) && query.trim() !== '');
   /** The search takes the page: the list of things to do and the + button give way. */
@@ -313,11 +313,11 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     view = v;
   }
 
-  // « Mes sites | Carte commune » (task 2026-11-19-315, docs/mockups/sites-commun-android.dc.html): a signed-in Benthic+
-  // account sees the shared map over its own sites. Who may read it is the server's switch: a refusal shows the offer.
+  // « Mes sites | Carte mondiale » (task 2026-11-19-315, docs/mockups/sites-commun-android.dc.html): a signed-in Benthic+
+  // account sees the world map over its own sites. Who may read it is the server's switch: a refusal shows the offer.
   const canCommon = $derived(benthicPlusAccount.signedIn);
   const common = $derived(canCommon && sharedSites.mode === 'common');
-  /** The whole shared map, grouped on the device by the map (lib/shared-clusters.js). */
+  /** The whole world map, grouped on the device by the map (lib/shared-clusters.js). */
   let wholeMap = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]|null} */ (null));
   /** The base sites in the visible area, or matching the search anywhere, nearest the centre first. */
   const baseList = $derived(
@@ -405,7 +405,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
   const baseSelected = $derived(baseSelectedId === null ? null : (wholeMap?.find((x) => x.id === baseSelectedId) ?? null));
   let baseAsk = 0;
 
-  /** Reads the whole shared map (kept for the session, asked again with its version when old). */
+  /** Reads the whole world map (kept for the session, asked again with its version when old). */
   async function loadWholeMap() {
     const ask = ++baseAsk;
     if (!wholeMap) baseState = 'loading';
@@ -416,7 +416,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       baseState = 'ready';
     } catch (err) {
       if (ask !== baseAsk) return;
-      console.error('Shared map', err);
+      console.error('World map', err);
       const code = /** @type {any} */ (err)?.code;
       baseState = code === 'SUBSCRIPTION_REQUIRED' ? 'offer' : 'failed';
     }
@@ -458,7 +458,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
   );
 
   /**
-   * On « Carte commune » the map draws the shared sites only, yours among them like any other
+   * On « Carte mondiale » the map draws the shared sites only, yours among them like any other
    * (task 2026-11-24-394), and its accessible name counts them.
    */
   const commonMapLabel = $derived.by(() => {
@@ -502,7 +502,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
   {#if located.length || canCommon}
     <div class="bc-sites--map" class:bc-sites--card-open={!!selectedSite} class:bc-sites--shared-card-open={!selectedSite && !!baseSelected} class:bc-sites--no-fab={common}>
       <!-- Full screen keeps the pins and its own locate button. A tapped pin shows its card;
-           several under the finger open a sheet. The shared map shows names from zoom 13. -->
+           several under the finger open a sheet. The world map shows names from zoom 13. -->
       <SiteMap
         bind:this={siteMap}
         sites={common ? [] : located}
@@ -1056,12 +1056,12 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       bottom: 208px;
     }
 
-    /* Tablet, « Carte commune »: no FAB, so « Centrer sur ma position » comes down above the map credits. */
+    /* Tablet, « Carte mondiale »: no FAB, so « Centrer sur ma position » comes down above the map credits. */
     .bc-sites--split:not(.ios) .bc-sites--no-fab .bc-sites--locate {
       bottom: 64px;
     }
 
-    /* « Mes sites | Carte commune »: MD3 segmented button, 40 dp, over the bottom left of the map. */
+    /* « Mes sites | Carte mondiale »: MD3 segmented button, 40 dp, over the bottom left of the map. */
     .bc-sites--mode {
       position: absolute;
       z-index: 3;
@@ -1190,7 +1190,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     }
 
     /* Android phone (task 2026-11-25-399): the full-screen button at the top right of the map and « Mes sites |
-       Carte commune » level with it at the top left; a shared site's card starts under them. */
+       Carte mondiale » level with it at the top left; a shared site's card starts under them. */
     :global(.bc-sites--fold) .bc-sites--mode,
     :global(.bc-sites--fold) .bc-sites--card-open .bc-sites--mode {
       top: 34px;

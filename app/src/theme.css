@@ -237,7 +237,7 @@
     /* A safe outcome (the planner: no deco stop), in the oxygen green. */
     --bc-status-ok: var(--bc-oxygen);
     --bc-pending: #8A4B00;
-    /* The shared map of dive sites (task 2026-11-19-315): its dots, clusters, chip and banner (teal of the mock-ups). */
+    /* The world map of dive sites (task 2026-11-19-315): its dots, clusters, chip and banner (teal of the mock-ups). */
     --bc-shared-site: #0E6E6B;
     --bc-on-shared-site: #FFFFFF;
     --bc-shared-site-container: #D3ECEA;

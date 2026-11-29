@@ -1,4 +1,4 @@
-// The shared map grouped on the device (app/src/lib/shared-clusters.js) and its whole-map read (lib/shared-sites.js).
+// The world map grouped on the device (app/src/lib/shared-clusters.js) and its whole-map read (lib/shared-sites.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { groupsIn, indexSites, LAST_GROUPED_ZOOM, openingZoom, sitesInView, widenedBox } from '../../app/src/lib/shared-clusters.js';

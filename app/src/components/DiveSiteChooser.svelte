@@ -3,9 +3,9 @@
   // « Site de la plongée » (task 2026-11-27-412; mock-ups choisir-site-android, choisir-site-commun-android, ios-choisir-site,
   // android-tablette-detail-choisir-site-paysage, bureau-detail-choisir-site): what the dive detail's Site card opens.
   // A full screen on a phone (Android: the search bar with ←; iPhone: « Annuler », the title, the search field), a dialog on
-  // a tablet and on the desktop with « Dans votre carnet » and « Dans la carte commune » side by side.
+  // a tablet and on the desktop with « Dans votre carnet » and « Dans la carte mondiale » side by side.
   // The search filters both lists (name, region, country). « Dans votre carnet » is the logbook's sites, the site of the most
-  // recent dive first, the dive's site checked. « Dans la carte commune » (Benthic+, online, a position for the dive) lists the shared
+  // recent dive first, the dive's site checked. « Dans la carte mondiale » (Benthic+, online, a position for the dive) lists the shared
   // map's sites near the dive; choosing one adds it to the diver's sites (the caller does it and links it).
   // Choosing links at once: the caller writes the dive and this component is closed. « Plongée sans site » unlinks it.
   import { onMount } from 'svelte';
@@ -25,7 +25,7 @@
 
   /**
    * `current`: the uuid of the dive's site, 0 without one. `position`: where the dive was recorded, or null. The caller
-   * writes the dive: `onchoose` gets the logbook site, `onchoosebase` the shared map's site (it adds it to the diver's
+   * writes the dive: `onchoose` gets the logbook site, `onchoosebase` the world map's site (it adds it to the diver's
    * sites first and may reject), `onnone` unlinks. `onnew` gets the text typed in the search.
    * @type {{
    *   sites: import('benthic-core').SiteSummary[],
@@ -64,7 +64,7 @@
     return parts.filter(Boolean).join(' · ');
   }
 
-  // « Dans la carte commune »: the shared map's sites near the dive that the logbook does not have.
+  // « Dans la carte mondiale »: the world map's sites near the dive that the logbook does not have.
   const commonOn = $derived(!!position && benthicPlusAccount.signedIn && connection.online);
   let common = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]} */ ([]));
   /** @type {ReturnType<typeof setTimeout>|undefined} */
@@ -92,7 +92,7 @@
     return () => clearTimeout(commonTimer);
   });
 
-  /** « Carte commune · à 1,4 mi · 87 plongées ». @param {import('../lib/shared-sites.js').BaseSite} b */
+  /** « Carte mondiale · à 1,4 mi · 87 plongées ». @param {import('../lib/shared-sites.js').BaseSite} b */
   const commonLine = (b) => [t('sharedSites.commonMapButton'), b.distanceM !== undefined ? awayText(b.distanceM, unit) : '', baseDivesText(b)].filter(Boolean).join(' · ');
 
   /** Runs a choice once: the chooser stays until the dive is written, then closes. @param {() => void|Promise<void>} act */

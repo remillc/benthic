@@ -1,7 +1,7 @@
 <script>
   // @ts-check
   // « Avant de commencer » (docs/mockups/odplus-conditions-android.dc.html; task 2026-11-19-315, point 1): the terms of
-  // use of Benthic+ in short, shown once per version of the terms, before the account's sites feed the shared map.
+  // use of Benthic+ in short, shown once per version of the terms, before the account's sites feed the world map.
   // « Lire les conditions complètes » shows the full text (public/terms/<language>.html, also the public web page) in the
   // same popup. Back or the system gesture closes it without accepting: nothing is sent, and it comes back at the next
   // start. A full-screen popup on a phone, a dialog from the tablet's width.

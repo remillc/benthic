@@ -173,7 +173,7 @@
   const canCommon = $derived(benthicPlusAccount.signedIn);
   const common = $derived(canCommon && sharedSites.mode === 'common');
   let mapView = $state.raw(/** @type {{ center: [number, number], bounds: [number, number, number, number], zoom: number }|null} */ (null));
-  /** The whole shared map, grouped on the device by the map (lib/shared-clusters.js). */
+  /** The whole world map, grouped on the device by the map (lib/shared-clusters.js). */
   let baseBox = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]} */ ([]));
   let baseList = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]} */ ([]));
   let baseSelectedId = $state(/** @type {string|null} */ (null));
@@ -542,7 +542,7 @@
               {:else if baseSelected}
                 {#key baseSelected.id}<SharedSiteCard site={baseSelected} desktop onclose={() => (baseSelectedId = null)} />{/key}
               {/if}
-              <!-- « Nouveau site »: the FAB at the bottom right of the map, above the site card while it is open; not on « Carte commune ». -->
+              <!-- « Nouveau site »: the FAB at the bottom right of the map, above the site card while it is open; not on « Carte mondiale ». -->
               {#if !common}<button type="button" class="bc-desktop-sites--fab" style:bottom="{selectedSite ? 24 + cardHeight + 16 : 40}px" aria-label={t('sites.newSite')} title="{t('sites.newSite')} ({mod}N)" aria-keyshortcuts={desktopMac ? 'Meta+N' : 'Control+N'} onclick={() => newSite()}>
                 <Icon name="plus" size={24} />
               </button>{/if}

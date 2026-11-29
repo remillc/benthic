@@ -6,12 +6,12 @@
   // change of position (OpenStreetMap, else the offline Natural Earth file),
   // a corrected value is never replaced; description and notes. A site
   // within 100 m is offered instead of a duplicate. With ?dive=<id>, the new
-  // site is set on that dive (dives without a site). A new site next to a site of the shared map (Benthic+,
-  // task 2026-11-19-315, point 6; sites-edition-commun-android.dc.html) gets the teal banner « La carte commune a déjà
+  // site is set on that dive (dives without a site). A new site next to a site of the world map (Benthic+,
+  // task 2026-11-19-315, point 6; sites-edition-commun-android.dc.html) gets the teal banner « La carte mondiale a déjà
   // un site à 160 pi » with « Utiliser ce site »: its name and position fill the form and the saved site is linked to it.
   // A new site opened from a dive (?dive=, task 2026-11-27-412; nouveau-site-plongee-android, ios-nouveau-site-plongee): the
   // name typed in the chooser (?name=) and the dive's position are the opening values, the map shows the diver's sites
-  // (pins) and, for Benthic+, the shared map's sites around (dots; a tap on one reuses it), « Chercher un lieu », a legend
+  // (pins) and, for Benthic+, the world map's sites around (dots; a tap on one reuses it), « Chercher un lieu », a legend
   // and the new site as a red cross. Country and region suggest values while typed and keep any value.
   import { onMount } from 'svelte';
   import { Page, Navbar, Link } from 'framework7-svelte';
@@ -65,7 +65,7 @@
   let coordsText = $state('');
   let coordsError = $state(false);
   let nearby = $state(/** @type {import('benthic-core').SiteSummary|null} */ (null));
-  /** The closest site of the shared map, when the logbook has none close. */
+  /** The closest site of the world map, when the logbook has none close. */
   let commonNear = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite|null} */ (null));
   /** « Utiliser ce site »: the base site the new site is linked to when saved. */
   let useBase = $state(/** @type {string|null} */ (null));
@@ -94,7 +94,7 @@
   const flatMap = $derived(!editing && !layout.phone && !layout.portrait);
   const pins = $derived(forDive ? known.filter((x) => x.hasLocation && x.uuid !== editing) : []);
 
-  /** The shared map's sites around the position (Benthic+, online), for the map of a new site from a dive. */
+  /** The world map's sites around the position (Benthic+, online), for the map of a new site from a dive. */
   let around = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]} */ ([]));
   /** @type {ReturnType<typeof setTimeout>|undefined} */
   let aroundTimer;
@@ -119,7 +119,7 @@
   const baseLayer = $derived(
     around.length ? { sites: around.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lon: b.lon, label: `${b.name}, ${b.distanceM !== undefined ? awayText(b.distanceM, logbook.prefs) : t('sharedSites.commonMapButton')}` })), clusters: [] } : null,
   );
-  /** A tap on a dot of the shared map: that site is reused (its name and position fill the form). @param {string} id */
+  /** A tap on a dot of the world map: that site is reused (its name and position fill the form). @param {string} id */
   function pickShared(id) {
     const b = around.find((x) => x.id === id);
     if (!b) return;

@@ -129,7 +129,7 @@ test('the dive detail\'s Site card opens the chooser and links the dive through 
   assert.match(fields, /openOver\(newSiteUrl\(dive\.id, name, divePosition\)\)/);
 });
 
-test('the chooser lists the logbook alphabetically, the shared map apart, for Benthic+ only, with « Plongée sans site »', () => {
+test('the chooser lists the logbook alphabetically, the world map apart, for Benthic+ only, with « Plongée sans site »', () => {
   const chooser = read('components/DiveSiteChooser.svelte');
   assert.match(chooser, /logbookChoice\(sites, deskSites\.regions, query, language\)/);
   assert.match(chooser, /benthicPlusAccount\.signedIn && connection\.online/);

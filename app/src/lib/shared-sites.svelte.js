@@ -1,5 +1,5 @@
 // @ts-check
-// The « Carte commune » on the device (task 2026-11-19-315; docs/architecture.md, section 11.10): the terms of use,
+// The « Carte mondiale » on the device (task 2026-11-19-315; docs/architecture.md, section 11.10): the terms of use,
 // the contribution of the diver's sites, the links between the logbook's sites and the base, and the calls the screens
 // make. The pure side (the client, the list sent, the texts' choices) is lib/shared-sites.js.
 //
@@ -34,7 +34,7 @@ export const sharedSites = $state({
   /** Logbook site uuid (text) → base site id. @type {Record<string, string>} */
   links: {},
   linksLoaded: false,
-  /** The Sites tab shows the diver's sites or the shared map. @type {'mine'|'common'} */
+  /** The Sites tab shows the diver's sites or the world map. @type {'mine'|'common'} */
   mode: /** @type {'mine'|'common'} */ ('mine'),
 });
 
@@ -76,15 +76,15 @@ export async function withSession(f) {
   return f(api(), t);
 }
 
-/** The whole shared map is asked again after this, ms (the server then answers « unchanged » unless it moved). */
+/** The whole world map is asked again after this, ms (the server then answers « unchanged » unless it moved). */
 const WHOLE_MAP_FRESH_MS = 10 * 60 * 1000;
-/** The whole shared map held for the session. @type {{ version: string, sites: import('./shared-sites.js').BaseSite[], at: number }} */
+/** The whole world map held for the session. @type {{ version: string, sites: import('./shared-sites.js').BaseSite[], at: number }} */
 let whole = { version: '', sites: [], at: 0 };
 /** @type {Promise<import('./shared-sites.js').BaseSite[]>|null} */
 let wholeAsk = null;
 
 /**
- * The whole shared map, for grouping on the device (lib/shared-clusters.js): read once, then asked again with its version
+ * The whole world map, for grouping on the device (lib/shared-clusters.js): read once, then asked again with its version
  * when older than WHOLE_MAP_FRESH_MS. Throws the server's refusal (SUBSCRIPTION_REQUIRED shows the offer).
  * @returns {Promise<import('./shared-sites.js').BaseSite[]>}
  */
@@ -98,7 +98,7 @@ export function readWholeMap() {
   return wholeAsk;
 }
 
-/** Whether this device may show the shared map and contribute: a subscribed Benthic+ account. */
+/** Whether this device may show the world map and contribute: a subscribed Benthic+ account. */
 export const sharedSitesAvailable = () => benthicPlusSubscriber();
 
 // --- Mode of the Sites tab ---------------------------------------------------------------------------------------

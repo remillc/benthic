@@ -1,5 +1,5 @@
 // @ts-check
-// The words of the shared map and site sheet (task 2026-11-19-315).
+// The words of the world map and site sheet (task 2026-11-19-315).
 import { t } from './i18n.js';
 import { formatNumber } from './format.js';
 import { distanceParts } from './site-distance.js';

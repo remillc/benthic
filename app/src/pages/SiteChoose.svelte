@@ -7,7 +7,7 @@
   // (« {pays} · à {distance} · {n} plongées »), else the most recently dived first.
   // Typing filters on the name and the country. A site is chosen and the screen goes
   // back. On iPhone, a navigation bar with the title, and the search field under it.
-  // A signed-in Benthic+ account also sees « Dans la carte commune » (task 2026-11-19-315, point 5;
+  // A signed-in Benthic+ account also sees « Dans la carte mondiale » (task 2026-11-19-315, point 5;
   // choisir-site-commun-android.dc.html): base sites near the phone that the logbook does not have; choosing one adds
   // it to the diver's sites (lib/shared-sites.svelte.js, addBaseSite) and gives it back like any site.
   import { onDestroy } from 'svelte';
@@ -96,7 +96,7 @@
     }, q ? 300 : 0);
   });
 
-  /** « Carte commune · à 1,4 mi · 87 plongées ». @param {import('../lib/shared-sites.js').BaseSite} b */
+  /** « Carte mondiale · à 1,4 mi · 87 plongées ». @param {import('../lib/shared-sites.js').BaseSite} b */
   const commonLine = (b) => [t('sharedSites.commonMapButton'), b.distanceM !== undefined ? awayText(b.distanceM, logbook.prefs) : '', baseDivesText(b)].filter(Boolean).join(' · ');
 
   /** @param {import('../lib/shared-sites.js').BaseSite} b */

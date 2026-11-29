@@ -423,7 +423,7 @@
     if (site.uuid !== currentSite) await linkSite(site.uuid);
   }
 
-  /** A site of the shared map: added to the diver's sites, then linked. @param {import('../lib/shared-sites.js').BaseSite} base */
+  /** A site of the world map: added to the diver's sites, then linked. @param {import('../lib/shared-sites.js').BaseSite} base */
   async function chooseBase(base) {
     let uuid = 0;
     try {

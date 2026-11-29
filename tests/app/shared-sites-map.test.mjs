@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 
 const read = (file) => readFileSync(new URL(`../../app/src/${file}`, import.meta.url), 'utf8');
 
-test('the shared map hides dive counts without changing the personal map or site sheet', () => {
+test('the world map hides dive counts without changing the personal map or site sheet', () => {
   const sites = read('pages/Sites.svelte');
   assert.match(sites, /names=\{common \? 'atZoom' : 'atZoomOrFewInFullScreen'\}/);
   assert.match(sites, /hideDiveCounts=\{common\}/);
@@ -54,7 +54,7 @@ test('the Android tablet map clears the bottom system inset', () => {
   assert.match(sites, /\.bc-sites--split:not\(\.ios\) \.bc-sites--map-pane\s*\{[^}]*margin: 16px 16px calc\(16px \+ var\(--bc-safe-bottom\)\) 0/s);
 });
 
-test('the shared map mode control has 48 dp targets and clears the locate button', () => {
+test('the world map mode control has 48 dp targets and clears the locate button', () => {
   const sites = read('pages/Sites.svelte');
   assert.match(sites, /max-width: calc\(100% - 88px\)/);
   assert.match(sites, /\.bc-sites--mode-button\s*\{[^}]*width: auto/s);
@@ -76,7 +76,7 @@ test('desktop shared mode loads nearby sites and connects map markers to site sh
   assert.match(map, /#if common\}\{t\('sharedSites\.mapCredits'\)/);
 });
 
-test('on the shared map your sites look like the others (task 2026-11-24-394)', () => {
+test('on the world map your sites look like the others (task 2026-11-24-394)', () => {
   const sites = read('pages/Sites.svelte');
   assert.match(sites, /sites=\{common \? \[\] : located\}/);
   assert.doesNotMatch(sites, /inYourSites|common-mine/);

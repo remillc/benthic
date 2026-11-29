@@ -1,4 +1,4 @@
-// The shared map of dive sites (task 2026-11-19-315; docs/architecture.md, section 11.10): the client of the server's
+// The world map of dive sites (task 2026-11-19-315; docs/architecture.md, section 11.10): the client of the server's
 // routes against a fake transport (paths, bodies, error codes, the « Moins de 5 plongées » answers), the list of the
 // diver's sites that leaves the device (only the contract's fields, never a note), and the links kept between the
 // logbook's sites and the base.

@@ -62,7 +62,7 @@
    * }}
    * still: a picture of the map, not a map to handle: no pan, no zoom, no full-screen button (the heat map's card in
    *   the tablet's Statistics list, which opens the live map in the right pane; task 2026-11-28-425).
-   * base: the whole shared map of dive sites (task 2026-11-19-315): its sites as teal dots, grouped on the device into
+   * base: the whole world map of dive sites (task 2026-11-19-315): its sites as teal dots, grouped on the device into
    *   numbered teal clusters at each whole zoom level while the map zooms (lib/shared-clusters.js); a tap on a cluster
    *   zooms to where it opens.
    * baseSelected: the base site whose dot is selected; onbaseselect: a tap on a dot.
@@ -449,11 +449,11 @@
 
   /** @type {import('maplibre-gl').Marker[]} */
   let baseMarkers = [];
-  /** The shared map grouped on the device, and the whole zoom level its markers were drawn for. */
+  /** The world map grouped on the device, and the whole zoom level its markers were drawn for. */
   const baseIndex = $derived(base ? indexSites(base.sites) : null);
   let baseLevel = -1;
 
-  /** The shared map's dots (16 dp) and clusters (32 dp, the count inside), teal with a white ring. */
+  /** The world map's dots (16 dp) and clusters (32 dp, the count inside), teal with a white ring. */
   function drawBase() {
     if (!map) return;
     for (const m of baseMarkers) m.remove();
@@ -612,7 +612,7 @@
     m.on('move', scheduleHeat);
     m.on('zoom', () => {
       zoomLayers();
-      // The shared map's groups follow the zoom: drawn again at each whole level, not only once the map stops.
+      // The world map's groups follow the zoom: drawn again at each whole level, not only once the map stops.
       if (baseIndex && Math.floor(m.getZoom()) !== baseLevel) drawBase();
       if (names === 'atZoom' || names === 'atZoomOrFewInFullScreen') updateNames();
     });
@@ -929,7 +929,7 @@
       pointer-events: none;
     }
 
-    /* The shared map (task 2026-11-19-315): a dot per base site, a numbered disc per crowded cell. */
+    /* The world map (task 2026-11-19-315): a dot per base site, a numbered disc per crowded cell. */
     :global(.bc-site-map--base) {
       box-sizing: border-box;
       padding: 0;
