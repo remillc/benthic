@@ -8283,11 +8283,15 @@ Mock-ups: `bureau-sites`, `bureau-sites-fiche`, `bureau-sites-modifier` (with a 
 - [ ] The card animates in both directions and never covers « Voir les plongées » / ⋮.
 - [ ] Copy icon, Itinéraire and ✕ work; the ⋮ menu has the three items.
 
-## [ ] 2026-11-29-443 Admin console, « Comptes »: « Renouvellement » column, sortable columns
+## [x] 2026-11-29-443 Admin console, « Comptes »: « Renouvellement » column, sortable columns
+
+Done in benthic-server (private), branch feature/443-450-console-responsive merged on 29 November 2026 (b852ee5).
 
 Christian asked for this on 28 November 2026. Work in benthic-server (`api/src/console-accounts.js`). Mock-up: `docs/mockups/admin/admin-comptes-recherche.dc.html`. The results table gets a last column « Renouvellement » (after « Créé le »): the date of the next automatic renewal of Benthic+ (`2027-03-14`), or « — » when the subscription is not renewed or ended. Every column sorts (Courriel, Benthic+, Benthic Desktop, Créé le, Renouvellement), same headers as the other lists; default: Courriel, A to Z.
 
-## [ ] 2026-11-29-444 Admin console on tablets and phones (1 of 7): the shared layout
+## [x] 2026-11-29-444 Admin console on tablets and phones (1 of 7): the shared layout
+
+Done in benthic-server (private), branch feature/443-450-console-responsive merged on 29 November 2026 (c292684; screenshots in its docs/console-shots/444/).
 
 Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server (`assets/console.css`, the page shell in `api/src/console.js`, `docs/console.md`). Mock-ups: canvas « Benthic — Site web · Administration », pages **Tablette** (834 px) and **Téléphone** (390 px), copied in `docs/mockups/admin/` as `tab-admin-*.dc.html` and `tel-admin-*.dc.html` (the desktop ones are `admin-*.dc.html`; « Carte commune » is now « Carte mondiale » everywhere). Tasks 445 to 450 apply this to each group of pages; this one builds what they share. Do it with CSS rules and shared components, not page by page, so a page left out still gets the essentials.
 
@@ -8359,7 +8363,9 @@ nav[aria-label="Administration"]{display:flex!important;position:fixed;top:0;lef
 
 **Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
 
-## [ ] 2026-11-29-445 Admin console on tablets and phones (2 of 7): Signalements
+## [x] 2026-11-29-445 Admin console on tablets and phones (2 of 7): Signalements
+
+Done in benthic-server (private), branch feature/443-450-console-responsive merged on 29 November 2026 (c292684; screenshots in its docs/console-shots/445/).
 
 Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
 
@@ -8372,7 +8378,9 @@ Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-serve
 
 **Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
 
-## [ ] 2026-11-29-446 Admin console on tablets and phones (3 of 7): Fusions à décider
+## [x] 2026-11-29-446 Admin console on tablets and phones (3 of 7): Fusions à décider
+
+Done in benthic-server (private), branch feature/443-450-console-responsive merged on 29 November 2026 (c292684; screenshots in its docs/console-shots/446/).
 
 Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
 
@@ -8384,7 +8392,9 @@ Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-serve
 
 **Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
 
-## [ ] 2026-11-29-447 Admin console on tablets and phones (4 of 7): Sites de la base and Carte mondiale des sites
+## [x] 2026-11-29-447 Admin console on tablets and phones (4 of 7): Sites de la base and Carte mondiale des sites
+
+Done in benthic-server (private), branch feature/443-450-console-responsive merged on 29 November 2026 (c292684; screenshots in its docs/console-shots/447/).
 
 Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
 
@@ -8398,7 +8408,9 @@ Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-serve
 
 **Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
 
-## [ ] 2026-11-29-448 Admin console on tablets and phones (5 of 7): Journal des décisions
+## [x] 2026-11-29-448 Admin console on tablets and phones (5 of 7): Journal des décisions
+
+Done in benthic-server (private), branch feature/443-450-console-responsive merged on 29 November 2026 (c292684; screenshots in its docs/console-shots/448/).
 
 Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
 
@@ -8408,7 +8420,9 @@ Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-serve
 
 **Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
 
-## [ ] 2026-11-29-449 Admin console on tablets and phones (6 of 7): Comptes
+## [x] 2026-11-29-449 Admin console on tablets and phones (6 of 7): Comptes
+
+Done in benthic-server (private), branch feature/443-450-console-responsive merged on 29 November 2026 (c292684; screenshots in its docs/console-shots/449/).
 
 Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
 
@@ -8430,7 +8444,9 @@ Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-serve
 
 **Proof, in the same commit:** screenshots of every page of this task at 390, 834 and 1440 px wide (`docs/console-shots/<task number>/`), and the responsive test of task 444 passing for these pages. Tick each line of the checklist in the commit that does it.
 
-## [ ] 2026-11-29-450 Admin console on tablets and phones (7 of 7): Rapports d’erreurs, account menu, Mon compte, Réglages
+## [x] 2026-11-29-450 Admin console on tablets and phones (7 of 7): Rapports d’erreurs, account menu, Mon compte, Réglages
+
+Done in benthic-server (private), branch feature/443-450-console-responsive merged on 29 November 2026 (c292684; screenshots in its docs/console-shots/450/).
 
 Christian asked for this on 29 November 2026 (to-do #207). Work in benthic-server. Needs task 444. Apply the shared layout of task 444 to these pages and match each mock-up in `docs/mockups/admin/` (desktop unchanged). Anything a page needs beyond the shared rules goes in the console's CSS, not in the page.
 
