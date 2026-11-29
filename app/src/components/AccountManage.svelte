@@ -21,6 +21,8 @@
   import { formatStorageSize } from '../lib/storage-format.js';
   import { desktopApp, ios } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
+  import { diver, loadProfile } from '../lib/profile.svelte.js';
+  import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
 
   /**
    * `columns`: the dialog's two columns. `onclose`: leaves the page or the dialog (after signing out or deleting).
@@ -46,7 +48,11 @@
   const renews = $derived(overview?.subscription?.renewsOn);
   const space = $derived(spaceUse(overview?.storage?.usedBytes, overview?.storage?.limitBytes));
   const limit = $derived(formatStorageSize(space.limit));
-  const initial = $derived(email.trim().charAt(0).toLocaleUpperCase());
+  // The diver's full name from the diver profile (Benthic+ only; the one source of the name, to-do #238): first, with the
+  // e-mail under it in smaller grey text, as the account sheets show them (task 2026-11-19-312).
+  const fullName = $derived(benthicPlusSubscriber() ? (diver.info.fullName ?? '').trim() : '');
+  const initial = $derived((fullName || email).trim().charAt(0).toLocaleUpperCase());
+  onMount(() => { if (benthicPlusSubscriber()) loadProfile().catch((e) => console.error('Reading the profile', e)); });
 
   async function exportData() {
     const answer = await downloadMyData();
@@ -104,7 +110,8 @@
     <div class="bc-account-manage--card bc-account-manage--identity">
       <span class="bc-account-manage--initial" aria-hidden="true">{initial}</span>
       <span class="bc-account-manage--texts">
-        <span class="bc-account-manage--email">{email}</span>
+        {#if fullName}<span class="bc-account-manage--name">{fullName}</span>{/if}
+        <span class="bc-account-manage--email" class:bc-account-manage--email-under={!!fullName}>{email}</span>
         {#if method}
           <span class="bc-account-manage--method" data-method={method}>
             {#if method === 'google'}
@@ -239,6 +246,7 @@
       gap: 2px;
     }
 
+    .bc-account-manage--name,
     .bc-account-manage--email {
       font-size: 18px;
       line-height: 24px;
@@ -246,6 +254,14 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+    }
+
+    /* Under the name: the e-mail in smaller grey text. */
+    .bc-account-manage--email-under {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 400;
+      color: var(--bc-text-2);
     }
 
     .bc-account-manage--method {
