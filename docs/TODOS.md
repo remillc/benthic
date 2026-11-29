@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 256
+Next number: 257
 
 ## List
 
@@ -56,3 +56,4 @@ Next number: 256
 - #207 [design] rendre la console d'admin compatible avec tablettes et téléphones
 - #239 [code] Est-ce que l'option Supprimer le compte fonctionne si l'abonnement est échue?
 - #255 [code] Bogue, Équipement > Nouvelle pièce : lorsqu’on sélectionne une nouvelle pièce, on passe à l’étape 2 de 2. Si on clique sur la flèche de retour, la pièce est toujours sélectionnée. Or elle devrait être désélectionnée.
+- #256 [code] Console d’administration (benthic-server) : convertir le site en PWA installable.
