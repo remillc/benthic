@@ -5712,6 +5712,8 @@
       "button": "Supprimer pour de bon",
       "title": "Supprimer pour de bon ?",
       "text": "{name}, sa photo et son historique de révision seront effacés. La pièce sera retirée des kits et des plongées, mais les plongées restent dans le carnet. Ce choix est définitif.",
+      "titleMany": "Supprimer ces {n} pièces pour de bon ?",
+      "textMany": "Ces pièces, leurs photos et leur historique de révision seront effacés. Elles seront retirées des kits et des plongées, mais les plongées restent dans le carnet. Ce choix est définitif.",
       "confirm": "Supprimer"
     },
     "retire": {
@@ -5722,6 +5724,9 @@
       "textOther": "Cette pièce quitte vos listes, vos kits et les rappels. Son historique de révision et ses plongées sont gardés. Vous la retrouvez dans « Pièces retirées ».",
       "textShort": "Il quitte vos listes, vos kits et les rappels. Son historique de révision et ses plongées sont gardés.",
       "textShortOther": "Cette pièce quitte vos listes, vos kits et les rappels. Son historique de révision et ses plongées sont gardés.",
+      "titleMany": "Retirer ces {n} pièces ?",
+      "textMany": "Elles quittent vos listes, vos kits et les rappels. Leur historique de révision et leurs plongées sont gardés. Vous les retrouvez dans « Pièces retirées ».",
+      "textShortMany": "Elles quittent vos listes, vos kits et les rappels. Leur historique de révision et leurs plongées sont gardés.",
       "reasonLabel": "Raison (facultatif)",
       "reason": {
         "sold": "Vendue",
@@ -5790,6 +5795,7 @@
         "other": "Autres"
       },
       "typePlural": {
+        "computer": "Ordinateurs",
         "mask": "Masques",
         "fins": "Palmes",
         "scooter": "Scooters",
@@ -5852,6 +5858,27 @@
       "readOnlyExpired": "Les 30 jours sont écoulés. Abonnez-vous de nouveau ou exportez votre équipement pour le garder.",
       "readOnlyExport": "Exporter",
       "readOnlyRefused": "L’équipement est en lecture seule",
+      "selectPiece": "Sélectionner {name}",
+      "selectionClose": "Quitter la sélection",
+      "selected": {
+        "one": "{n} pièce sélectionnée",
+        "other": "{n} pièces sélectionnées"
+      },
+      "mergeMenu": "Fusionner les {type}",
+      "mergeKeepTitle": "Quelle pièce garder ?",
+      "mergeKeepNote": "Les kits, les plongées, les rappels et la photo des autres pièces passent à celle-ci, qui prend ce qui lui manque. Les autres pièces disparaissent. Ce choix est définitif.",
+      "merged": {
+        "one": "{n} pièce fusionnée",
+        "other": "{n} pièces fusionnées"
+      },
+      "retiredMany": {
+        "one": "{n} pièce retirée",
+        "other": "{n} pièces retirées"
+      },
+      "deletedMany": {
+        "one": "{n} pièce supprimée",
+        "other": "{n} pièces supprimées"
+      },
       "pending": {
         "one": "{n} modification en attente d’envoi",
         "other": "{n} modifications en attente d’envoi"

@@ -6,7 +6,7 @@
 //
 // Back closes the topmost thing that can close, one per press, in this order: a map's card or full screen, a row
 // menu, a dropdown, a suggestion list, the side menu, the « + » choices, the topmost dialog, sheet, popup or popover
-// (a form with unsaved changes asks first), the logbook's selection, a search; then it goes back one page (through
+// (a form with unsaved changes asks first), the logbook's or the equipment's selection, a search; then it goes back one page (through
 // the router guard, lib/router-guard.js), then to the Logbook, then it sends the app to the background.
 // Escape stops before the pages: it only closes what is open over them, and only when nothing else answered the key.
 // Each press is written to the navigation trace with what answered it (lib/nav-trace.js).
@@ -144,6 +144,9 @@ function dispatch(layersOnly) {
   // 4. The logbook's selection mode is left.
   const selection = document.querySelector('.bc-logbook--selection-bar');
   if (selection) return cancel(selection, 'selection');
+  // 4a. The equipment's selection mode is left (components/GearSelectionBar.svelte).
+  const gearSelection = document.querySelector('.bc-gear-selection-bar');
+  if (gearSelection) return cancel(gearSelection, 'gear-selection');
   // 4b. The Sites search closes (pages/Sites.svelte).
   const sitesSearch = document.querySelector('.bc-sites--search.bc-sites--open');
   if (sitesSearch) return cancel(sitesSearch, 'sites-search');

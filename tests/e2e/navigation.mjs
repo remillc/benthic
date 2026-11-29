@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 // Navigation e2e in a real browser (Chromium headless, driven through the DevTools protocol, no dependency).
 //
-//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--detail-only|--no-monkey|--cylinder-types-only] [--keep]
+//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--detail-only|--no-monkey|--cylinder-types-only] [--keep]
 //
 // It starts the app's development server (app/vite.e2e.config.js, port BC_E2E_PORT, default 5541) and opens the
 // app at 390x844 (phone, Material look) and at 1280x800 (tablet), with the sample logbook of the core. After each
@@ -2686,6 +2686,147 @@ async function maintenanceEntryFlows(expect) {
   }
 }
 
+/** To-do 227: a long press on a piece of the equipment shows boxes; the ⋮ menu offers the merge, « Retirer de l'équipement » and « Supprimer ». */
+async function gearSelectionFlows(expect) {
+  for (const [label, width, height, mobile, desktop, theme] of [
+    ['Android phone', 390, 844, true, false, 'md'],
+    ['Android tablet', 1280, 800, false, false, 'md'],
+    ['desktop', 1400, 900, false, true, 'md'],
+  ]) {
+    const tab = await openPlusTab(width, height, mobile, false, desktop, { theme });
+    const made = await tab.run(async (label) => {
+      const { change } = await import('/src/lib/inventory.svelte.js');
+      return change(async (inv) => {
+        const a = await inv.saveGear({ type: 'regulator', name: `Sel A ${label}` });
+        const b = await inv.saveGear({ type: 'regulator', name: `Sel B ${label}` });
+        const m = await inv.saveGear({ type: 'mask', name: `Sel mask ${label}` });
+        const k = await inv.saveKit({ name: `Sel kit ${label}`, gearIds: [a.id, b.id] });
+        return { a: a.id, b: b.id, m: m.id, k: k.id };
+      });
+    }, label);
+    await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/'); });
+    await sleep(1200);
+    const state = () => tab.run(() => {
+      const rows = [...document.querySelectorAll('[data-gear]')].filter((e) => e.offsetParent !== null);
+      return {
+        boxes: rows.filter((e) => e.hasAttribute('aria-pressed')).length,
+        checked: rows.filter((e) => e.getAttribute('aria-pressed') === 'true').length,
+        bar: !!document.querySelector('.bc-gear-selection-bar'),
+        route: (document.querySelector('.view-main')?.f7View?.router?.currentRoute?.url ?? '').replace(/\?.*$/, ''),
+      };
+    });
+    const point = (id) => tab.run((id) => {
+      const r = document.querySelector(`[data-gear="${id}"]`).getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    }, id);
+    const longPress = async (id) => {
+      const at = await point(id);
+      await tab.touch('touchStart', at.x, at.y);
+      await sleep(900);
+      await tab.touch('touchEnd', at.x, at.y);
+      await sleep(500);
+    };
+    const toggle = (id) => tapOn(`[data-gear="${id}"]`);
+    /** A touch on the centre of an element, as a finger does (a click without it would not start from a pointer down). */
+    const tapOn = async (selector) => {
+      const at = await tab.run((selector) => {
+        const r = document.querySelector(selector).getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      }, selector);
+      await tab.tapAt(at.x, at.y);
+    };
+    const menuButton = '.bc-gear-selection-bar [aria-haspopup="menu"]';
+    const menuItems = async () => {
+      await tapOn(menuButton);
+      await sleep(500);
+      const items = await tab.run(() => [...document.querySelectorAll('.bc-menu.modal-in [data-index]')].map((e) => e.textContent.trim()));
+      await hardwareBack(tab);
+      await sleep(400);
+      return items;
+    };
+    const choose = async (text) => {
+      await tapOn(menuButton);
+      await sleep(500);
+      await tab.run((text) => {
+        const item = [...document.querySelectorAll('.bc-menu.modal-in [data-index]')].find((e) => e.textContent.trim() === text);
+        if (!item) throw new Error(`Missing menu action ${text}`);
+        item.click();
+      }, text);
+      await sleep(500);
+    };
+    const texts = await tab.run(async () => {
+      const { t } = await import('/src/lib/i18n.js');
+      return { merge: t('gear.inventory.mergeMenu', { type: t('gear.inventory.typePlural.regulator').toLocaleLowerCase() }), retire: t('gear.retire.button'), remove: t('gear.piece.delete') };
+    });
+    const idle = await state();
+    expect(`${label}: no box before a long press`, { boxes: 0, bar: false }, { boxes: idle.boxes, bar: idle.bar });
+    await longPress(made.a);
+    const first = await state();
+    expect(`${label}: a long press checks the piece, shows the boxes and opens nothing`, { selecting: true, checked: 1, bar: true, opened: false }, { selecting: first.boxes > 0, checked: first.checked, bar: first.bar, opened: first.route.includes(made.a) });
+    expect(`${label}: one piece offers Retirer and Supprimer, no merge`, [texts.retire, texts.remove], await menuItems());
+    await toggle(made.b);
+    await sleep(300);
+    expect(`${label}: two pieces of a type offer the merge first`, [texts.merge, texts.retire, texts.remove], await menuItems());
+    await toggle(made.m);
+    await sleep(300);
+    const three = await state();
+    expect(`${label}: a third piece of another type adds no merge`, { checked: 3, items: [texts.merge, texts.retire, texts.remove].join(' | ') }, { checked: three.checked, items: (await menuItems()).join(' | ') });
+    await toggle(made.m);
+    await sleep(300);
+    await hardwareBack(tab);
+    await sleep(300);
+    const left = await state();
+    expect(`${label}: Back leaves the selection`, { boxes: 0, bar: false }, { boxes: left.boxes, bar: left.bar });
+    // Merge the two regulators: the dialog asks which one to keep, the first (the oldest) is offered.
+    await longPress(made.a);
+    await toggle(made.b);
+    await sleep(300);
+    await choose(texts.merge);
+    expect(`${label}: the merge asks which piece to keep`, { keep: true }, { keep: await tab.run(() => !!document.querySelector('.bc-choice-dialog')) });
+    // The first piece is chosen explicitly: both were made in the same second, so the offered one is not told apart by its date.
+    await tab.run((name) => [...document.querySelectorAll('.bc-choice-dialog--choice')].find((e) => e.textContent.includes(name)).click(), `Sel A ${label}`);
+    await sleep(200);
+    await tab.run(() => [...document.querySelectorAll('.bc-choice-dialog .bc-md3-dialog--actions button')].at(-1).click());
+    await sleep(1000);
+    const merged = await tab.run(async (made) => {
+      const { gear } = await import('/src/lib/inventory.svelte.js');
+      return {
+        a: gear.pieces.some((g) => g.id === made.a),
+        b: gear.pieces.some((g) => g.id === made.b),
+        kit: [...(gear.kits.find((k) => k.id === made.k)?.gearIds ?? [])],
+        boxes: [...document.querySelectorAll('[data-gear][aria-pressed]')].length,
+      };
+    }, made);
+    expect(`${label}: merging keeps one piece, moves the kit and leaves the selection`, { a: true, b: false, kit: made.a, boxes: 0 }, { ...merged, kit: merged.kit.join(',') });
+    // Retire the mask, then delete the kept regulator: confirmations as for one piece.
+    await longPress(made.m);
+    await choose(texts.retire);
+    expect(`${label}: Retirer asks for a confirmation`, { dialog: true }, { dialog: await tab.run(() => !!document.querySelector('.bc-retire-dialog')) });
+    await tab.run(() => [...document.querySelectorAll('.bc-retire-dialog .bc-md3-dialog--actions button')].at(-1).click());
+    await sleep(1000);
+    const retired = await tab.run(async (made) => ({
+      retired: (await import('/src/lib/inventory.svelte.js')).gear.pieces.find((g) => g.id === made.m)?.retired === true,
+      boxes: [...document.querySelectorAll('[data-gear][aria-pressed]')].length,
+    }), made);
+    expect(`${label}: the piece is retired and the selection ends`, { retired: true, boxes: 0 }, retired);
+    await longPress(made.a);
+    await choose(texts.remove);
+    expect(`${label}: Supprimer asks for a confirmation`, { dialog: true }, { dialog: await tab.run(() => !!document.querySelector('.bc-gear-selection--forever')) });
+    await tab.run(() => document.querySelector('.bc-gear-selection--forever .bc-md3-dialog--actions button').click());
+    await sleep(400);
+    expect(`${label}: cancelling keeps the piece`, { exists: true }, { exists: await tab.run(async (made) => (await import('/src/lib/inventory.svelte.js')).gear.pieces.some((g) => g.id === made.a), made) });
+    await choose(texts.remove);
+    await tab.run(() => document.querySelector('.bc-gear-selection--forever-confirm').click());
+    await sleep(1000);
+    const removed = await tab.run(async (made) => {
+      const { gear } = await import('/src/lib/inventory.svelte.js');
+      return { exists: gear.pieces.some((g) => g.id === made.a), kitLink: !!gear.kits.find((k) => k.id === made.k)?.gearIds.includes(made.a) };
+    }, made);
+    expect(`${label}: confirming deletes the piece and its links`, { exists: false, kitLink: false }, removed);
+    tab.ws.close();
+  }
+}
+
 async function gearDeleteFlows(expect) {
   for (const [label, width, height, mobile, desktop, theme] of [
     ['Android phone', 390, 844, true, false, 'md'],
@@ -3068,7 +3209,7 @@ async function accountBackFlows(expect) {
 const blocks = [];
 
 try {
-  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--gear-delete-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only'];
+  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only'];
   const fixed = !ONLY.some((flag) => args.has(flag));
   const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
   /** One check: every key of `want` has that value in `got`. */
@@ -3119,6 +3260,7 @@ try {
     ['gear type', '--gear-type-dialog-only', 35, true, () => gearTypeDialogFlows(expect)],
     ['gear dates', '--gear-dates-only', 25, true, () => gearDatesFlows(expect)],
     ['gear delete', '--gear-delete-only', 30, true, () => gearDeleteFlows(expect)],
+    ['gear selection', '--gear-selection-only', 30, true, () => gearSelectionFlows(expect)],
     ['certifications add', '--certs-fab-only', 20, !phoneOnly && !welcomeOnly, () => certsFabFlows(expect)],
     ['certification agencies', '--cert-agencies-only', 12, true, () => certificationAgencyFlows(expect)],
     ['settings', '--settings-computers-only', 45, true, () => settingsComputersFlows(expect)],
