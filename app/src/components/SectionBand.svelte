@@ -5,14 +5,17 @@
   // the one-line summary, and a wave that joins the content. `tall` when a
   // search bar follows the summary. `overMap`, on Sites, whose map runs under
   // the band: the wave cuts the band, so the map shows under the curve.
+  // `desktop`: the first column's header of the desktop app (task 2026-11-29-435): the same band, as high as its content,
+  // with the wave kept at the tablet's wavelength (a tile repeated along the width, not stretched with it). The page's
+  // own title row and buttons are the children.
   // The page title is not here: it sits on the ☰ row of the top bar (task 2026-11-14-117).
 
-  /** @type {{ summary?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, syncLine?: boolean, children?: import('svelte').Snippet }} */
+  /** @type {{ summary?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, syncLine?: boolean, desktop?: boolean, class?: string, children?: import('svelte').Snippet }} */
   import { ios } from '../lib/layout.svelte.js';
   import { BAND_PROFILE } from '../lib/band-profile.js';
   import { overlayScrollbar } from '../lib/overlay-scrollbar.js';
   import SyncProfileLine from './SyncProfileLine.svelte';
-  let { summary = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, syncLine = false, children } = $props();
+  let { summary = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, syncLine = false, desktop = false, class: extra = '', children } = $props();
 
   /** @type {HTMLElement|undefined} */
   let band = $state();
@@ -65,7 +68,7 @@
   </p>
 {/snippet}
 
-{#if ios && !overMap}
+{#if ios && !overMap && !desktop}
   <!-- iPhone (task 289, ios-carnet.dc.html): no band; the summary under the large title, then what the page puts there
        (the search field). -->
   <div class="bc-section-band bc-section-band--ios">
@@ -77,14 +80,16 @@
     {#if syncLine}<SyncProfileLine edge />{/if}
   </div>
 {:else}
-<div bind:this={band} class="bc-section-band bc-section-band--band" class:bc-section-band--tall={tall} class:bc-section-band--over-map={overMap} class:bc-section-band--pill={pill} class:bc-section-band--with-chip={chip} class:bc-section-band--bare={bare}>
+<div bind:this={band} class="bc-section-band bc-section-band--band {extra}" class:bc-section-band--desktop={desktop} class:bc-section-band--tall={tall} class:bc-section-band--over-map={overMap} class:bc-section-band--pill={pill} class:bc-section-band--with-chip={chip} class:bc-section-band--bare={bare}>
   {#if !bare}
     <svg class="bc-section-band--profile" width="300" height="34" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
       <path d="{PROFILE} V140 H0 Z" class="bc-section-band--area" />
       <path d={PROFILE} class="bc-section-band--line" vector-effect="non-scaling-stroke" />
     </svg>
   {/if}
-  {#if !overMap && !bare}
+  {#if desktop}
+    <span class="bc-section-band--wave bc-section-band--wave-tiled" aria-hidden="true"></span>
+  {:else if !overMap && !bare}
     <svg class="bc-section-band--wave" width="300" height="18" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q37.5 2 75 11 T150 11 T225 11 T300 11 V18 H0 Z" /></svg>
   {/if}
   <!-- A new summaryKey cross-fades to the new summary (Sites: the search count). -->
@@ -175,6 +180,20 @@
       path {
         fill: var(--f7-page-bg-color);
       }
+    }
+
+    /* Desktop: the band is as high as the header row (and its summary), the gradient covers it exactly, and the wave is a
+       tile of the tablet's wavelength (one wave about every 200 px) repeated along the width. */
+    .bc-section-band--band.bc-section-band--desktop {
+      padding: 0 8px 26px 16px;
+      background-size: 256px 256px, 100% 100%;
+      background-position: 0 0, 0 0;
+    }
+
+    .bc-section-band--wave-tiled {
+      background: var(--bc-background);
+      --bc-wave-tile: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%2018%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2011%20Q50%202%20100%2011%20T200%2011%20T300%2011%20T400%2011%20V18%20H0%20Z%27/%3E%3C/svg%3E");
+      mask: var(--bc-wave-tile) 0 0 / 400px 18px repeat-x;
     }
 
     @keyframes bc-summary-in {

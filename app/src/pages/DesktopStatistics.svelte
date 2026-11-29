@@ -10,6 +10,7 @@
   import { untrack } from 'svelte';
   import { Page } from 'framework7-svelte';
   import { Share } from '@capacitor/share';
+  import DesktopHeader from '../components/DesktopHeader.svelte';
   import Icon from '../components/Icon.svelte';
   import DesktopContextMenu from '../components/DesktopContextMenu.svelte';
   import DesktopStatChart from '../components/DesktopStatChart.svelte';
@@ -412,20 +413,26 @@
 
 <Page class="bc-desktop-statistics" pageContent={false}>
   <div class="bc-desktop-statistics--frame">
-    <header class="bc-desktop-statistics--bar">
-      <h1 class="bc-desktop-statistics--title">{t('stats.title')}</h1>
-      {#if summary}<p class="bc-desktop-statistics--summary bc-value" title={summary}>{summary}</p>{/if}
-      <span class="bc-desktop-statistics--spacer"></span>
-      <button type="button" class="bc-desktop-statistics--icon-button" aria-label={t('desktopStats.undo')} title="{t('desktopStats.undo')} ({mod}Z)" disabled={!logbook.undoText} onclick={() => step('undo')}>
-        <Icon name="undo" size={22} />
-      </button>
-      <button type="button" class="bc-desktop-statistics--icon-button" aria-label={t('desktopStats.redo')} title="{t('desktopStats.redo')} ({desktopMac ? '⇧⌘Z' : 'Ctrl+Maj+Z'})" disabled={!logbook.redoText} onclick={() => step('redo')}>
-        <Icon name="redo" size={22} />
-      </button>
-      <button type="button" class="bc-desktop-statistics--icon-button" aria-label={t('desktopStats.more')} title={t('desktopStats.more')} aria-haspopup="menu" onclick={openMore}>
-        <Icon name="more" size={22} />
-      </button>
-    </header>
+    <!-- The first column: the header on top of the list; the chosen statistic takes the right pane, up to the top (task 2026-11-29-435). -->
+    <div class="bc-desktop-statistics--first">
+    <DesktopHeader class="bc-desktop-statistics--bar">
+      <div class="bc-desktop-statistics--head">
+        <div class="bc-desktop-statistics--head-row">
+          <h1 class="bc-desktop-statistics--title bc-desktop-header--title">{t('stats.title')}</h1>
+          <span class="bc-desktop-statistics--spacer"></span>
+          <button type="button" class="bc-desktop-statistics--icon-button bc-desktop-header--icon-button" aria-label={t('desktopStats.undo')} title="{t('desktopStats.undo')} ({mod}Z)" disabled={!logbook.undoText} onclick={() => step('undo')}>
+            <Icon name="undo" size={22} />
+          </button>
+          <button type="button" class="bc-desktop-statistics--icon-button bc-desktop-header--icon-button" aria-label={t('desktopStats.redo')} title="{t('desktopStats.redo')} ({desktopMac ? '⇧⌘Z' : 'Ctrl+Maj+Z'})" disabled={!logbook.redoText} onclick={() => step('redo')}>
+            <Icon name="redo" size={22} />
+          </button>
+          <button type="button" class="bc-desktop-statistics--icon-button bc-desktop-header--icon-button" aria-label={t('desktopStats.more')} title={t('desktopStats.more')} aria-haspopup="menu" onclick={openMore}>
+            <Icon name="more" size={22} />
+          </button>
+        </div>
+        {#if summary}<p class="bc-desktop-statistics--summary bc-desktop-header--summary bc-value" title={summary}>{summary}</p>{/if}
+      </div>
+    </DesktopHeader>
 
     {#if logbook.loading}
       <p class="bc-desktop-statistics--state" role="status" aria-busy="true">{t('logbook.loading')}</p>
@@ -435,7 +442,6 @@
         <p>{t('stats.emptyText')}</p>
       </div>
     {:else}
-      <div class="bc-desktop-statistics--body">
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <section class="bc-desktop-statistics--list" data-bc-scroll aria-label={t('desktopStats.list')} onkeydown={listKey}>
           <ul role="list">
@@ -461,7 +467,10 @@
           </ul>
           <button type="button" class="bc-desktop-statistics--outlined bc-desktop-statistics--new" onclick={() => f7router?.navigate('/statistics/new')}>{t('desktopStats.newStatistic')}</button>
         </section>
+    {/if}
+    </div>
 
+    {#if !logbook.loading && logbook.dives.length}
         <div class="bc-desktop-statistics--divider" role="separator" aria-orientation="vertical"></div>
 
         <section class="bc-desktop-statistics--detail" aria-label={current.title}>
@@ -503,7 +512,6 @@
             {/if}
           {/if}
         </section>
-      </div>
     {/if}
 
     {#if moreAt}
@@ -517,7 +525,7 @@
     .bc-desktop-statistics--frame {
       position: relative;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       height: 100%;
       background: var(--bc-background);
     }
@@ -528,30 +536,36 @@
       display: none;
     }
 
-    .bc-desktop-statistics--bar {
+    /* The first column: the header, then the list (or the state) under it. */
+    .bc-desktop-statistics--first {
       flex: none;
+      width: 340px;
+      min-height: 0;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      min-height: 64px;
-      padding: 0 16px 0 24px;
+      flex-direction: column;
     }
 
-    .bc-desktop-statistics--title {
-      margin: 0;
-      font-family: var(--bc-title-font);
-      font-size: 22px;
-      font-weight: 500;
-      color: var(--bc-text);
+    /* Title row with the actions, the summary on its own line under it (it may wrap to two lines). */
+    .bc-desktop-statistics--head {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-top: 4px;
+    }
+
+    .bc-desktop-statistics--head-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .bc-desktop-statistics--summary {
-      margin: 0 0 0 12px;
+      white-space: normal;
+      overflow: visible;
       font-size: 14px;
-      color: var(--bc-text-2);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 20px;
     }
 
     .bc-desktop-statistics--spacer {
@@ -586,40 +600,15 @@
       }
     }
 
-    .bc-desktop-statistics--icon-button {
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      border: 0;
-      border-radius: 50%;
-      background: none;
-      color: var(--bc-text);
-      cursor: pointer;
-      &:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--bc-text) 8%, transparent);
-      }
-      &:disabled {
-        opacity: 0.38;
-        cursor: default;
-      }
-    }
-
     .bc-desktop-statistics--state {
       margin: 32px 24px;
       color: var(--bc-text-2);
     }
 
-    .bc-desktop-statistics--body {
-      flex: 1;
-      min-height: 0;
-      display: flex;
-    }
-
     /* The list of statistics: 340 dp. */
     .bc-desktop-statistics--list {
-      flex: none;
-      width: 340px;
+      flex: 1;
+      min-height: 0;
       padding-top: 8px;
       overflow-x: hidden;
       overflow-y: auto;

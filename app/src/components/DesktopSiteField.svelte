@@ -23,22 +23,26 @@
    *   updating?: boolean,
    *   readonly?: boolean,
    *   form?: boolean,
+   *   soft?: boolean,
    *   complete?: (text: string) => { value: string, count: number }[],
    *   countText?: (n: number) => string,
    *   error?: (text: string) => string,
+   *   onrefresh?: () => void,
+   *   refreshLabel?: string,
    *   onkeep: (value: string) => void,
    *   oninput?: (text: string) => void,
    *   oncancel?: () => void,
    *   field?: HTMLInputElement|HTMLTextAreaElement|undefined,
    * }}
-   * form: a field of a creation form (white at rest, nothing to keep: the form saves).
+   * form: a field of a creation form (white at rest, nothing to keep: the form saves); soft: grey at rest, as the card's.
    * hint: more under the field while it is edited (« ou déplacez la carte »).
    * updating: the value is being refilled from the position: #D4E2F2 with a refresh icon.
    * complete: the proposals for the typed text; countText says what the count of a logbook value means.
    * error: a message for a value that cannot be kept (the field stays open).
+   * onrefresh: fills the value again from the position; its button shows at rest, left of the pencil's place.
    * oninput: the text as it is typed (the parent may show it elsewhere, as the crosshair does).
    */
-  let { id, value, placeholder = '', multiline = false, note = '', hint = '', updating = false, readonly = false, form = false, complete, countText, error, onkeep, oninput, oncancel, field = $bindable() } = $props();
+  let { id, value, placeholder = '', multiline = false, note = '', hint = '', updating = false, readonly = false, form = false, soft = false, complete, countText, error, onrefresh, refreshLabel = '', onkeep, oninput, oncancel, field = $bindable() } = $props();
 
   let editing = $state(false);
   let draft = $state('');
@@ -142,7 +146,7 @@
   }
 </script>
 
-<div class="bc-site-field" class:bc-site-field--editing={editing} class:bc-site-field--updating={updating} class:bc-site-field--readonly={readonly} class:bc-site-field--form={form} class:bc-site-field--invalid={!!problem}>
+<div class="bc-site-field" class:bc-site-field--editing={editing} class:bc-site-field--updating={updating} class:bc-site-field--readonly={readonly} class:bc-site-field--form={form} class:bc-site-field--soft={soft} class:bc-site-field--invalid={!!problem}>
   <div class="bc-site-field--control">
     {#if ghost}
       <span class="bc-site-field--ghost" aria-hidden="true"><span class="bc-site-field--typed">{draft}</span>{ghost}</span>
@@ -154,6 +158,8 @@
     {/if}
     {#if updating}
       <span class="bc-site-field--icon" aria-hidden="true"><Icon name="refresh" size={20} /></span>
+    {:else if onrefresh && !editing && !readonly}
+      <button type="button" class="bc-site-field--refresh" aria-label={refreshLabel} title={refreshLabel} onclick={onrefresh}><Icon name="refresh" size={20} /></button>
     {:else if !editing && !readonly && !form}
       <span class="bc-site-field--pencil" aria-hidden="true"><Icon name="edit" size={18} /></span>
     {/if}
@@ -208,6 +214,10 @@
       background: var(--bc-surface);
       border-color: var(--bc-outline);
     }
+    .bc-site-field--form.bc-site-field--soft:not(.bc-site-field--editing) .bc-site-field--input {
+      background: var(--bc-surface-container-high);
+      border-color: transparent;
+    }
     .bc-site-field--input::placeholder {
       color: var(--bc-text-2);
       opacity: 1;
@@ -238,6 +248,24 @@
       display: flex;
       color: var(--bc-on-table-selected);
       pointer-events: none;
+    }
+    .bc-site-field--refresh {
+      position: absolute;
+      right: 4px;
+      top: 4px;
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: var(--bc-text-2);
+      cursor: pointer;
+      &:hover {
+        background: color-mix(in srgb, var(--bc-text) 8%, transparent);
+      }
     }
     .bc-site-field--pencil {
       display: none;

@@ -144,14 +144,15 @@
       padding: 0 12px 0 16px;
       border: none;
       border-radius: 22px;
-      background: var(--bc-surface-2);
-      color: var(--bc-text);
+      /* On the first column's blue band (task 2026-11-29-435): a light pill, the title in white. */
+      background: color-mix(in srgb, var(--bc-on-band) 18%, transparent);
+      color: var(--bc-on-band);
       font: inherit;
       cursor: pointer;
       max-width: 100%;
       min-width: 0;
       &:focus-visible {
-        outline: 2px solid var(--bc-action);
+        outline: 2px solid var(--bc-on-band);
         outline-offset: 2px;
       }
     }
