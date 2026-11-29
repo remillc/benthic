@@ -257,6 +257,13 @@
       justify-content: center;
       touch-action: none;
       cursor: grab;
+
+      /* Tablet and desktop: the 48 px target of the bottom dialog (decision of 29 November 2026). */
+      @media (min-width: 768px) {
+        width: 100%;
+        height: 48px;
+        margin: -8px 0 0;
+      }
     }
 
     .bc-detail-sheet--handle {

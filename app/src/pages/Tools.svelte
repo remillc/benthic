@@ -27,7 +27,7 @@
   import { layout, ios } from '../lib/layout.svelte.js';
   import { desaturationState } from '../lib/tools-page.js';
   import { DESKTOP_TOOLS, desaturationLine, plansLine } from '../lib/desktop-tools.js';
-  import { desktopTools, openTool } from '../lib/desktop-tools.svelte.js';
+  import { desktopTools, openTool, resetTools } from '../lib/desktop-tools.svelte.js';
   import { formatHoursMinutes } from '../lib/tools.js';
   import { formatDuration, localNowIso } from '../lib/format.js';
 
@@ -98,6 +98,16 @@
   function lineOf(tool) {
     const line = tool.text ? { key: tool.text, params: {} } : tool.id === 'planner' ? plansLine(plans) : desaturationLine(desat, desat?.kind === 'waiting' ? wait : '');
     return line ? t(line.key, line.params) : '';
+  }
+
+  /**
+   * The system Back and Escape (lib/back-button.js sends « bc-cancel ») close the open tool first: the pane goes away and
+   * the list stands alone again, as before a tool was chosen (decided on 29 November 2026).
+   * @param {HTMLElement} node
+   */
+  function closable(node) {
+    node.addEventListener('bc-cancel', resetTools);
+    return { destroy: () => node.removeEventListener('bc-cancel', resetTools) };
   }
 
   // The blender is its own chunk, read when first shown (as the desktop's pane).
@@ -244,7 +254,7 @@
   {#if open}
     <!-- The chosen tool, as the desktop's pane (pages/DesktopTools.svelte): its title, then the tool on its own layout. The
          container is the pane itself, so that a tool lays out by the pane's width (@container bc-tool). -->
-    <main class="bc-tools--pane" data-bc-scroll aria-label={t(current.name)}>
+    <main class="bc-tools--pane" data-bc-scroll aria-label={t(current.name)} use:closable>
       <div class="bc-tools--pane-body">
         <h2 class="bc-tools--pane-title">{t(current.name)}</h2>
         {#if desktopTools.tool === 'desaturation'}

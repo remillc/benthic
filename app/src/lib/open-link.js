@@ -17,6 +17,9 @@ import { replaceEligibility } from './replace-logbook.js';
 import { benthicProblemDialog, startBenthicReplace, startReplace } from './replace-logbook-ui.js';
 import { openBenthicSource } from './benthic-import.svelte.js';
 import { goToSection, openOver, backToFirstScreen } from './navigation.svelte.js';
+import { layout } from './layout.svelte.js';
+import { toolOfPath } from './desktop-tools.js';
+import { openTool } from './desktop-tools.svelte.js';
 import { anyDirty } from './leave-guard.js';
 import { checkSharedFile, importErrorKey, parseLink } from './deep-link.js';
 import { confirmAction } from './dialogs.js';
@@ -85,6 +88,12 @@ async function openTarget(target) {
     }
     const view = await freshView(target.section);
     const root = { logbook: '/', sites: '/sites/', statistics: '/statistics/', tools: '/tools/', account: '/account' }[target.section];
+    // A tablet or a desktop shows a tool in the right pane of Outils, as a tap in the list does, not as a page (decided on 29 November 2026).
+    const tool = target.section === 'tools' && layout.split ? toolOfPath(target.path) : null;
+    if (tool && tool !== 'planner') {
+      openTool(tool);
+      return;
+    }
     if (target.path !== root) /** @type {any} */ (view?.router).navigate(target.path, { reloadDetail: true });
     return;
   }

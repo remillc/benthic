@@ -18,6 +18,8 @@
   import Icon from '../components/Icon.svelte';
   import DcTile from '../components/DcTile.svelte';
   import ComboField from '../components/ComboField.svelte';
+  import SelectField from '../components/SelectField.svelte';
+  import GearIcon from '../components/GearIcon.svelte';
   import TextField from '../components/TextField.svelte';
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import RetirePieceDialog from '../components/RetirePieceDialog.svelte';
@@ -192,7 +194,15 @@
   <input bind:this={fileInput} class="bc-computer-edit--file" type="file" accept="image/*" tabindex="-1" aria-hidden="true" onchange={pickPhoto} />
 {/snippet}
 
+{#snippet typeIcon()}
+  <GearIcon type="computer" size={24} />
+{/snippet}
+
 {#snippet fields()}
+  <!-- The type is shown, as in the other pieces' forms, and cannot change here (the computer comes from the logbook). -->
+  <div class="bc-computer-edit--type">
+    <SelectField label={t('gear.pieceNew.typeTitle')} value="computer" options={[{ value: 'computer', label: t('gear.pieceNew.tile.computer') }]} disabled icon={typeIcon} />
+  </div>
   <ComboField label={t('gear.pieceEdit.brand')} bind:value={brand} options={lists.vendors} />
   <ComboField label={t('gear.pieceEdit.model')} bind:value={model} options={lists.modelsOf(brand)} />
   {#if tied}
@@ -207,6 +217,7 @@
 <!-- iPhone and iPad: grouped lists, label on the left, the value typed on the right (docs/mockups/ios-profil-piece-modifier.dc.html). -->
 {#snippet iosFields()}
   <div class="bc-computer-edit--group" role="list">
+    <div class="bc-computer-edit--ios-row"><span>{t('gear.pieceEdit.type')}</span><span class="bc-computer-edit--ios-value">{t('gear.pieceNew.tile.computer')}</span></div>
     <label class="bc-computer-edit--ios-row"><span>{t('gear.pieceEdit.brand')}</span><input list="bc-computer-edit-brands" bind:value={brand} autocomplete="off" autocapitalize="words" /></label>
     <label class="bc-computer-edit--ios-row"><span>{t('gear.pieceEdit.model')}</span><input list="bc-computer-edit-models" bind:value={model} autocomplete="off" autocapitalize="words" /></label>
   </div>
@@ -420,16 +431,26 @@
         align-items: center;
         gap: 16px;
       }
-      .bc-computer-edit--fields-wide {
+      .bc-computer-edit--fields.bc-computer-edit--fields-wide {
         grid-template-columns: minmax(0, 1fr);
 
         .bc-computer-edit--wide-note {
           grid-column: 1;
         }
+
+        .bc-computer-edit--type {
+          grid-column: 1;
+        }
       }
     }
 
-    .bc-computer-edit--fields-wide {
+    /* The type fills the first row of the two columns, so that Marque and Modèle sit side by side on the next one. */
+    .bc-computer-edit--fields-wide .bc-computer-edit--type {
+      grid-column: 1 / 3;
+    }
+
+    /* Doubled class: the phone's column (`.bc-computer-edit--fields`, below) comes later and would otherwise win. */
+    .bc-computer-edit--fields.bc-computer-edit--fields-wide {
       margin: 0;
       flex: 1;
       min-width: 0;
@@ -543,6 +564,12 @@
           color: var(--bc-text);
         }
       }
+    }
+
+    /* The type, a fixed value on the right of its row. */
+    .bc-computer-edit--ios-row > .bc-computer-edit--ios-value {
+      margin-inline-start: auto;
+      color: var(--bc-text-2);
     }
 
     .bc-computer-edit--ios-footer {

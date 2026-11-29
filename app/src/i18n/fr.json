@@ -2954,7 +2954,7 @@
       "Synchronisation : automatique, avec l’heure de la dernière vérification, les modifications en attente hors ligne, les échecs expliqués et les conflits résolus dans un dialogue qui montre les différences.",
       "Sauvegarde et restauration : retrouver une plongée supprimée, une version d’une plongée ou tout le carnet à une date, sur une ligne du temps.",
       "Photos et vidéos (Benthic+) : chaque plongée a sa galerie, dans l’ordre de prise de vue avec la profondeur du profil, envoyée au compte (10 Go) et disponible sur tous les appareils.",
-      "Profil et équipement (Benthic+) : fiche du plongeur, certifications dessinées comme les cartes, documents numérisés, fiche d’urgence, 27 types de pièces d’équipement avec kits, et rappels d’entretien par durée ou par nombre de plongées, avec le suivi de chaque révision, inspection ou ajustement. L’onglet Équipement d’une plongée remplit l’équipement avec un kit ou celui de la plongée précédente, et liste l’autre équipement. Une pièce s’associe aux ordinateurs déjà dans le carnet, et les combinaisons écrites de plusieurs façons se fusionnent en une seule pièce. Chaque combinaison écrite dans vos plongées et chaque ordinateur de plongée du carnet est une pièce, et le champ Combinaison d’une plongée propose les combinaisons. « Faire signer la plongée » demande la signature d’un équipier ou d’un instructeur. Réglages › Types de lest (aussi sur ordinateur) : vos types de lest et leur poids ; un lest choisi part du poids de la plongée précédente. Un appui long sélectionne plusieurs pièces pour les fusionner, les retirer ou les supprimer ; marques de détendeurs suggérées, gants, cagoules, pièces chauffantes et plombs de cheville, type et type de prise du détendeur, notes sur trois lignes, l’entretien en retard sous « Entretien », et la modification d’une pièce dans son volet sur tablette et ordinateur.",
+      "Profil et équipement (Benthic+) : fiche du plongeur, certifications dessinées comme les cartes, documents numérisés, fiche d’urgence, 27 types de pièces d’équipement avec kits, et rappels d’entretien par durée ou par nombre de plongées, avec le suivi de chaque entretien, inspection ou ajustement. L’onglet Équipement d’une plongée remplit l’équipement avec un kit ou celui de la plongée précédente, et liste l’autre équipement. Une pièce s’associe aux ordinateurs déjà dans le carnet, et les combinaisons écrites de plusieurs façons se fusionnent en une seule pièce. Chaque combinaison écrite dans vos plongées et chaque ordinateur de plongée du carnet est une pièce, et le champ Combinaison d’une plongée propose les combinaisons. « Faire signer la plongée » demande la signature d’un équipier ou d’un instructeur. Réglages › Types de lest (aussi sur ordinateur) : vos types de lest et leur poids ; un lest choisi part du poids de la plongée précédente. Un appui long sélectionne plusieurs pièces pour les fusionner, les retirer ou les supprimer ; marques de détendeurs suggérées, gants, cagoules, pièces chauffantes et plombs de cheville, type et type de prise du détendeur, notes sur trois lignes, l’entretien en retard sous « Entretien », et la modification d’une pièce dans son volet sur tablette et ordinateur.",
       "Ordinateur (Windows, macOS, Linux) : Benthic en trois volets, avec un tableau du carnet rapide même avec des milliers de plongées, une plongée en onglets, des menus au clic droit, un carnet en lecture seule sans Benthic+ ni Benthic Desktop et des fenêtres pour plusieurs carnets.",
       "iPhone et iPad : Benthic suit l’apparence d’iOS, avec la barre d’onglets, le téléchargement depuis un ordinateur de plongée en Bluetooth, « Continuer avec Apple » et l’import des plongées d’une Apple Watch Ultra depuis Santé.",
       "Android : navigation en bas (Carnet, Sites, Statistiques, Outils), avatar du compte et composants Material 3 Expressive.",
@@ -5653,7 +5653,7 @@
       "cellsNumber": "Numéro",
       "cellsMadeOn": "Date de fabrication",
       "cellsInstalledOn": "Date d’installation",
-      "lastService": "Dernière révision",
+      "lastService": "Dernier entretien",
       "lastHydro": "Dernier test hydrostatique"
     },
     "fieldHint": {
@@ -5726,22 +5726,22 @@
     "forever": {
       "button": "Supprimer pour de bon",
       "title": "Supprimer pour de bon ?",
-      "text": "{name}, sa photo et son historique de révision seront effacés. La pièce sera retirée des kits et des plongées, mais les plongées restent dans le carnet. Ce choix est définitif.",
+      "text": "{name}, sa photo et son historique d’entretien seront effacés. La pièce sera retirée des kits et des plongées, mais les plongées restent dans le carnet. Ce choix est définitif.",
       "titleMany": "Supprimer ces {n} pièces pour de bon ?",
-      "textMany": "Ces pièces, leurs photos et leur historique de révision seront effacés. Elles seront retirées des kits et des plongées, mais les plongées restent dans le carnet. Ce choix est définitif.",
+      "textMany": "Ces pièces, leurs photos et leur historique d’entretien seront effacés. Elles seront retirées des kits et des plongées, mais les plongées restent dans le carnet. Ce choix est définitif.",
       "confirm": "Supprimer"
     },
     "retire": {
       "button": "Retirer de l’équipement",
       "title": "Retirer le {name} ?",
       "titleOther": "Retirer {name} ?",
-      "text": "Il quitte vos listes, vos kits et les rappels. Son historique de révision et ses plongées sont gardés. Vous le retrouvez dans « Pièces retirées ».",
-      "textOther": "Cette pièce quitte vos listes, vos kits et les rappels. Son historique de révision et ses plongées sont gardés. Vous la retrouvez dans « Pièces retirées ».",
-      "textShort": "Il quitte vos listes, vos kits et les rappels. Son historique de révision et ses plongées sont gardés.",
-      "textShortOther": "Cette pièce quitte vos listes, vos kits et les rappels. Son historique de révision et ses plongées sont gardés.",
+      "text": "Il quitte vos listes, vos kits et les rappels. Son historique d’entretien et ses plongées sont gardés. Vous le retrouvez dans « Pièces retirées ».",
+      "textOther": "Cette pièce quitte vos listes, vos kits et les rappels. Son historique d’entretien et ses plongées sont gardés. Vous la retrouvez dans « Pièces retirées ».",
+      "textShort": "Il quitte vos listes, vos kits et les rappels. Son historique d’entretien et ses plongées sont gardés.",
+      "textShortOther": "Cette pièce quitte vos listes, vos kits et les rappels. Son historique d’entretien et ses plongées sont gardés.",
       "titleMany": "Retirer ces {n} pièces ?",
-      "textMany": "Elles quittent vos listes, vos kits et les rappels. Leur historique de révision et leurs plongées sont gardés. Vous les retrouvez dans « Pièces retirées ».",
-      "textShortMany": "Elles quittent vos listes, vos kits et les rappels. Leur historique de révision et leurs plongées sont gardés.",
+      "textMany": "Elles quittent vos listes, vos kits et les rappels. Leur historique d’entretien et leurs plongées sont gardés. Vous les retrouvez dans « Pièces retirées ».",
+      "textShortMany": "Elles quittent vos listes, vos kits et les rappels. Leur historique d’entretien et leurs plongées sont gardés.",
       "reasonLabel": "Raison (facultatif)",
       "reason": {
         "sold": "Vendue",
@@ -5760,7 +5760,7 @@
       "noReminders": "Plus de rappels pour cette pièce.",
       "restore": "Remettre en service",
       "empty": "Aucune pièce retirée",
-      "listNote": "Elles gardent leur historique de révision et leurs plongées."
+      "listNote": "Elles gardent leur historique d’entretien et leurs plongées."
     },
     "profile": {
       "title": "Mon profil de plongeur",
@@ -6191,9 +6191,9 @@
     "late": "{task} en retard",
     "export": {
       "button": "Exporter l’historique",
-      "title": "Historique de révision · exporté le {date}",
+      "title": "Historique d’entretien · exporté le {date}",
       "dives": "Plongées",
-      "next": "Prochaine révision",
+      "next": "Prochain entretien",
       "nextBoth": {
         "one": "{date} ou dans {n} plongée",
         "other": "{date} ou dans {n} plongées"
@@ -6202,7 +6202,7 @@
         "one": "Dans {n} plongée",
         "other": "Dans {n} plongées"
       },
-      "table": "Révisions",
+      "table": "Entretiens",
       "date": "Date",
       "type": "Type",
       "by": "Fait par",
@@ -6210,12 +6210,12 @@
       "notes": "Notes",
       "footer": "Produit par Benthic.",
       "footerInvoices": "Produit par Benthic. Les factures jointes sont ajoutées à la suite de cette page.",
-      "file": "historique-revision",
-      "share": "Historique de révision",
+      "file": "historique-entretien",
+      "share": "Historique d’entretien",
       "failed": "L’historique n’a pas pu être exporté"
     },
-    "title": "Révisions",
-    "entry": "Révisions",
+    "title": "Entretien",
+    "entry": "Entretien",
     "back": "Retour",
     "figures": {
       "overdue": "en retard",
@@ -6317,9 +6317,9 @@
       "noteHydrostatic": "Noter la requalification",
       "noteInspection": "Noter l’inspection",
       "byYouShort": "Par le plongeur",
-      "title": "Révision",
-      "cardTitle": "Révision",
-      "note": "Noter une révision",
+      "title": "Entretien",
+      "cardTitle": "Entretien",
+      "note": "Noter un entretien",
       "editRule": "Modifier le rappel",
       "add": "Ajouter",
       "none": "Aucun rappel",
@@ -6331,7 +6331,7 @@
         "other": "{done} plongées sur {total}"
       },
       "due": "Échéance : {date}",
-      "openAria": "Révisions de {name}",
+      "openAria": "Entretien de {name}",
       "openLine": "{rule}",
       "noRuleLine": "Aucun rappel",
       "by": "par {who}",
@@ -6355,7 +6355,7 @@
       }
     },
     "task": {
-      "service": "Révision",
+      "service": "Entretien",
       "inspection": "Inspection visuelle",
       "hydrostatic": "Requalification",
       "o2Cells": "Cellules O₂",
@@ -6364,20 +6364,20 @@
       "travelCheck": "Contrôle avant voyage"
     },
     "kind": {
-      "service": "Révision",
+      "service": "Entretien",
       "inspection": "Inspection",
       "adjustment": "Ajustement",
       "other": "Autre"
     },
     "kindHelp": {
-      "service": "Révision : démontage complet par un technicien, pièces d’usure changées et réglage.",
+      "service": "Entretien : démontage complet par un technicien, pièces d’usure changées et réglage.",
       "inspection": "Inspection : contrôle de l’état et du fonctionnement, sans changer de pièce.",
       "adjustment": "Ajustement : réglage d’une pièce, sans démontage ni changement de pièce.",
-      "other": "Autre : toute intervention qui n’est ni une révision ni une inspection, comme un nettoyage ou une réparation."
+      "other": "Autre : toute intervention qui n’est ni un entretien ni une inspection, comme un nettoyage ou une réparation."
     },
     "note": {
       "stampHint": "Date frappée sur la bouteille, comme 03/22, ou une date complète ({format})",
-      "title": "Noter une révision",
+      "title": "Noter un entretien",
       "close": "Fermer",
       "save": "Enregistrer",
       "type": "Type",
@@ -6393,18 +6393,18 @@
       "invoiceChange": "Changer la photo de la facture",
       "invoiceRemove": "Retirer la photo",
       "invoiceAlt": "Photo de la facture",
-      "nextBoth": "Prochaine révision : le {date}, ou après {n} plongées.",
-      "nextDate": "Prochaine révision : le {date}.",
-      "nextDives": "Prochaine révision : après {n} plongées.",
+      "nextBoth": "Prochain entretien : le {date}, ou après {n} plongées.",
+      "nextDate": "Prochain entretien : le {date}.",
+      "nextDives": "Prochain entretien : après {n} plongées.",
       "nextNone": "Aucun rappel n’est réglé pour cette pièce.",
-      "saved": "Révision notée",
-      "failed": "La révision n’a pas pu être enregistrée"
+      "saved": "Entretien noté",
+      "failed": "L’entretien n’a pas pu être enregistré"
     },
     "ruleSheet": {
-      "title": "Rappel de révision",
+      "title": "Rappel d’entretien",
       "lead": "{name} · choisissez un critère, ou les deux.",
       "time": "Après une durée",
-      "timeHelp": "Depuis la dernière révision",
+      "timeHelp": "Depuis le dernier entretien",
       "dives": "Selon les plongées",
       "divesHelp": "Les plongées où la pièce figure",
       "both": "Avec les deux, le premier atteint déclenche le rappel.",
@@ -6418,7 +6418,7 @@
       "notify": "Me prévenir avant",
       "days": "{n} jours",
       "warn": "M’avertir lorsque je l’ajoute à une plongée",
-      "warnHelp": "Quand la pièce est en retard de révision",
+      "warnHelp": "Quand la pièce est en retard d’entretien",
       "remove": "Retirer le rappel",
       "cancel": "Annuler",
       "save": "Enregistrer",
@@ -6431,7 +6431,7 @@
     "reminderCard": {
       "title": "Rappels d’entretien",
       "suggestCylinder": "Suggéré : inspection chaque année, test hydrostatique aux 5 ans",
-      "suggestRebreather": "Suggéré pour un recycleur : révision chaque année",
+      "suggestRebreather": "Suggéré pour un recycleur : entretien chaque année",
       "titleSingle": "Rappel d’entretien",
       "titleCells": "Rappel de remplacement",
       "cellsDueInstalled": "Le {date}, 12 mois après l’installation",
@@ -6451,11 +6451,11 @@
       "add": "Ajouter",
       "edit": "Modifier"
     },
-    "diveWarning": "{what} : retard de révision",
-    "diveWarningTitle": "Révision en retard",
+    "diveWarning": "{what} : retard d’entretien",
+    "diveWarningTitle": "Entretien en retard",
     "notify": {
       "snooze": "Me le rappeler dans 1 semaine",
-      "note": "Noter la révision",
+      "note": "Noter l’entretien",
       "view": "Voir",
       "overdueDives": "Les {n} plongées sont atteintes.",
       "overdueDate": "L’échéance était le {date}.",
@@ -6474,8 +6474,8 @@
       "denied": "Les notifications sont désactivées pour Benthic : le rappel reste dans l’app."
     },
     "channel": {
-      "name": "Révisions de l’équipement",
-      "description": "Prévient avant la date d’une révision, et le jour même"
+      "name": "Entretien de l’équipement",
+      "description": "Prévient avant la date d’un entretien, et le jour même"
     }
   },
   "diverProfile": {

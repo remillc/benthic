@@ -6,9 +6,9 @@
 //
 // Back closes the topmost thing that can close, one per press, in this order: a map's card or full screen, a row
 // menu, a dropdown, a suggestion list, the side menu, the « + » choices, the topmost dialog, sheet, popup or popover
-// (a form with unsaved changes asks first), the logbook's or the equipment's selection, a search; then it goes back one page (through
+// (a form with unsaved changes asks first), a tool open in the right pane of Outils (tablet), the logbook's or the equipment's selection, a search; then it goes back one page (through
 // the router guard, lib/router-guard.js), then to the Logbook, then it sends the app to the background.
-// Escape stops before the pages: it only closes what is open over them, and only when nothing else answered the key.
+// Escape stops before the pages: it only closes what is open over them (and the tool pane of Outils), and only when nothing else answered the key.
 // Each press is written to the navigation trace with what answered it (lib/nav-trace.js).
 import { App as CapacitorApp } from '@capacitor/app';
 import { f7 } from 'framework7-svelte';
@@ -140,6 +140,9 @@ function dispatch(layersOnly) {
     else return 'nothing';
     return ['actions-modal', 'dialog', 'sheet-modal', 'popup', 'popover'].find((c) => modal.classList.contains(c)) ?? 'modal';
   }
+  // 3d. A tool open in the right pane of Outils (tablet) closes first, back to the list alone (pages/Tools.svelte).
+  const toolPane = document.querySelector('.page-current .bc-tools--pane');
+  if (toolPane) return cancel(toolPane, 'tools-pane');
   if (layersOnly) return 'nothing';
   // 4. The logbook's selection mode is left.
   const selection = document.querySelector('.bc-logbook--selection-bar');
@@ -192,7 +195,7 @@ function dispatch(layersOnly) {
  */
 function enableEscape() {
   /** What is on top when the key goes down, before anyone answers it. */
-  const top = () => document.querySelector('.bc-row-menu, .bc-select-field--open, [data-bc-float-menu], .panel.panel-in, .bc-fab-menu--open, .fab-opened') ?? topModal();
+  const top = () => document.querySelector('.bc-row-menu, .bc-select-field--open, [data-bc-float-menu], .panel.panel-in, .bc-fab-menu--open, .fab-opened') ?? topModal() ?? document.querySelector('.page-current .bc-tools--pane');
   window.addEventListener(
     'keydown',
     (e) => {

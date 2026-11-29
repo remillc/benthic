@@ -1,16 +1,4 @@
 {
-  "gear": {
-    "retire": {
-      "text": "Il quitte vos listes, vos kits et les rappels. Son historique d’entretien et ses plongées sont gardés. Vous le retrouvez dans « Pièces retirées ».",
-      "textOther": "Cette pièce quitte vos listes, vos kits et les rappels. Son historique d’entretien et ses plongées sont gardés. Vous la retrouvez dans « Pièces retirées ».",
-      "textShort": "Il quitte vos listes, vos kits et les rappels. Son historique d’entretien et ses plongées sont gardés.",
-      "textShortOther": "Cette pièce quitte vos listes, vos kits et les rappels. Son historique d’entretien et ses plongées sont gardés.",
-      "listNote": "Elles gardent leur historique d’entretien et leurs plongées."
-    },
-    "forever": {
-      "text": "{name}, sa photo et son historique d’entretien seront effacés. La pièce sera retirée des kits et des plongées, mais les plongées restent dans le carnet. Ce choix est définitif."
-    }
-  },
   "logbook": {
     "deleteText": {
       "one": "La plongée est retirée du carnet, sur cet appareil et dans le nuage. Vous pourrez l'annuler pendant quelques secondes.",
@@ -110,56 +98,14 @@
     "opensMail": "s'ouvre dans l'application de courriel"
   },
   "maintenance": {
-    "export": {
-      "title": "Historique d’entretien · exporté le {date}",
-      "next": "Prochain entretien",
-      "table": "Entretiens",
-      "file": "historique-entretien",
-      "share": "Historique d’entretien"
-    },
-    "title": "Entretien",
-    "entry": "Entretien",
     "piece": {
-      "noteHydrostatic": "Noter l’épreuve",
-      "title": "Entretien",
-      "cardTitle": "Entretien",
-      "note": "Noter un entretien",
-      "openAria": "Entretien de {name}"
+      "noteHydrostatic": "Noter l’épreuve"
     },
     "task": {
-      "service": "Entretien",
       "hydrostatic": "Épreuve hydraulique"
-    },
-    "kind": {
-      "service": "Entretien"
-    },
-    "kindHelp": {
-      "service": "Entretien : démontage complet par un technicien, pièces d’usure changées et réglage."
-    },
-    "note": {
-      "title": "Noter un entretien",
-      "nextBoth": "Prochain entretien : le {date}, ou après {n} plongées.",
-      "nextDate": "Prochain entretien : le {date}.",
-      "nextDives": "Prochain entretien : après {n} plongées.",
-      "saved": "Entretien noté",
-      "failed": "L’entretien n’a pas pu être enregistré"
-    },
-    "ruleSheet": {
-      "title": "Rappel d’entretien",
-      "timeHelp": "Depuis le dernier entretien",
-      "warnHelp": "Quand la pièce est en retard d’entretien"
     },
     "reminderCard": {
       "title": "Rappel d’entretien"
-    },
-    "diveWarning": "{what} : retard d’entretien",
-    "diveWarningTitle": "Entretien en retard",
-    "notify": {
-      "note": "Noter l’entretien"
-    },
-    "channel": {
-      "name": "Entretien de l’équipement",
-      "description": "Prévient avant la date d’un entretien, et le jour même"
     }
   }
 }
