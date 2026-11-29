@@ -23,6 +23,7 @@ Updated by Christian on 23 November 2026 (task 334). Labels as the app shows the
 | Lest | — | Nom | Type (À plombs / À poches / Harnais) | None |
 | Masque | — | Marque, modèle | Verres correcteurs | None |
 | Palmes | — | Marque, modèle | Type (Chausson / Réglables) · Taille | None |
+| Gants humides | — | Marque, modèle | Épaisseur · Taille | None |
 | Scooter | ✓ | Marque, modèle, n° de série | — (**removed:** Batterie, Autonomie, Vitesse) | None |
 | Appareil photo | ✓ | Marque, modèle, n° de série | — (**removed:** Profondeur du caisson) | None |
 | Parachute de palier | — | Marque, modèle | Portance | None |

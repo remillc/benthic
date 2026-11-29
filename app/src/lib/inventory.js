@@ -64,11 +64,11 @@ export const RETIRE_REASONS = ['sold', 'lost', 'worn', 'other'];
 /**
  * The types of « Nouvelle pièce »: `rebreather` is « Recycleur », `o2Cells` « Cellules O₂ » (a rebreather's cells, task 2026-11-24-397), `bcd` is « Veste », `dsmb` « Parachute de palier »,
  * `floatBuoy` « Bouée de surface ».
- * @typedef {'computer'|'regulator'|'suit'|'undersuit'|'cylinder'|'rebreather'|'o2Cells'|'bcd'|'light'|'weights'|'mask'|'fins'|'scooter'|'camera'|'dsmb'|'floatBuoy'|'knife'|'diveKnife'|'compass'|'other'} GearType
+ * @typedef {'computer'|'regulator'|'suit'|'undersuit'|'cylinder'|'rebreather'|'o2Cells'|'bcd'|'light'|'weights'|'mask'|'fins'|'wetGloves'|'scooter'|'camera'|'dsmb'|'floatBuoy'|'knife'|'diveKnife'|'compass'|'other'} GearType
  */
 
 /** The types, in the order of the type grid. @type {GearType[]} */
-export const GEAR_TYPES = ['computer', 'regulator', 'suit', 'undersuit', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'mask', 'fins', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other'];
+export const GEAR_TYPES = ['computer', 'regulator', 'suit', 'undersuit', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'mask', 'fins', 'wetGloves', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other'];
 
 /** The groups of the inventory page and of the kit editor. @type {('computer'|'regulator'|'suit'|'cylinder'|'other')[]} */
 export const GROUPS = ['computer', 'regulator', 'suit', 'cylinder', 'other'];
