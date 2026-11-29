@@ -425,9 +425,10 @@ test('no sync button in any sheet or page, and no « automatic » line in the st
   for (const file of ['components/SyncStatus.svelte', 'pages/Account.svelte']) assert.ok(!/autoLine|syncedAutomatically/.test(read(file)), file);
 });
 
-test('the sheets show the state with its second line, the tablet as a third line under the account', () => {
-  assert.match(sheet, /<SyncStatus[^>]*detail \/>/);
-  assert.match(sheet, /detail="inline"/);
+test('the sheets show the state with its second line, the tablet on one line under « Gérer le compte » after a divider', () => {
+  assert.match(sheet, /<SyncStatus[^>]*detail=\{layout\.rail \? 'inline' : true\} \/>/);
+  assert.ok(!sheet.includes('bc-account-sheet--state'), 'no third line under the account');
+  assert.match(sheet, /bc-account-sheet--manage[\s\S]*?bc-account-sheet--divider[\s\S]*?<SyncStatus/);
   assert.match(sheet, /account\.sheet\.syncFootnote/);
   assert.equal((desktopSheet.match(/<SyncStatus[^>]*detail \/>/g) ?? []).length, 3);
 });
