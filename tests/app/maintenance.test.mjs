@@ -48,7 +48,7 @@ const rule = (extra = {}) => ({
 });
 
 test('a new piece can be created for each equipment type', async () => {
-  assert.deepEqual(GEAR_TYPES, ['computer', 'regulator', 'suit', 'undersuit', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'mask', 'fins', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other']);
+  assert.deepEqual(GEAR_TYPES, ['computer', 'regulator', 'suit', 'undersuit', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'mask', 'fins', 'wetGloves', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other']);
   const { inventory } = setup();
   for (const type of GEAR_TYPES) await inventory.saveGear({ type, name: `piece ${type}`, brand: 'Apeks' });
   const all = await inventory.listGear();
@@ -56,7 +56,7 @@ test('a new piece can be created for each equipment type', async () => {
   assert.deepEqual(new Set(all.map((g) => g.type)), new Set(GEAR_TYPES));
   // The vest, weight belt and accessories go in « Autres », with the lamps.
   const groups = groupGear(all);
-  assert.deepEqual(groups.find((g) => g.group === 'other').items.map((g) => g.type).sort(), ['bcd', 'camera', 'compass', 'diveKnife', 'dsmb', 'fins', 'floatBuoy', 'knife', 'light', 'mask', 'o2Cells', 'other', 'rebreather', 'scooter', 'weights']);
+  assert.deepEqual(groups.find((g) => g.group === 'other').items.map((g) => g.type).sort(), ['bcd', 'camera', 'compass', 'diveKnife', 'dsmb', 'fins', 'floatBuoy', 'knife', 'light', 'mask', 'o2Cells', 'other', 'rebreather', 'scooter', 'weights', 'wetGloves']);
 });
 
 test('a kit can be duplicated under a name no other kit has, then deleted without touching the dives', async () => {

@@ -2194,7 +2194,7 @@ async function gearTypeDialogFlows(expect) {
             expectedFooter: t('dialog.cancel'),
           };
         });
-        expect('tablet: step 1 is a grid of 20 types in 4 columns, with its subtitle, a close button and only Annuler', { tiles: 20, columns: 4, title: 'Nouvelle pièce', subtitle: grid.expectedSubtitle, close: true, footer: grid.expectedFooter }, { tiles: grid.tiles, columns: grid.columns, title: grid.title, subtitle: grid.subtitle, close: grid.close, footer: grid.footer });
+        expect('tablet: step 1 is a grid of 21 types in 4 columns, with its subtitle, a close button and only Annuler', { tiles: 21, columns: 4, title: 'Nouvelle pièce', subtitle: grid.expectedSubtitle, close: true, footer: grid.expectedFooter }, { tiles: grid.tiles, columns: grid.columns, title: grid.title, subtitle: grid.subtitle, close: grid.close, footer: grid.footer });
       }
       await selectType('rebreather');
       if (label === 'Android tablet') {

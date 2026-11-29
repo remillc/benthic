@@ -186,3 +186,11 @@ test('task 253: the diver’s own photo of a piece is shown whole, not cropped',
   assert.match(read('components/DcTile.svelte'), /\.bc-dc-tile--image\.bc-dc-tile--own \{\s*object-fit: contain;/);
   assert.match(read('pages/ProfilePiece.svelte'), /bc-piece-page--photo \{[^}]*object-fit: contain/s);
 });
+
+test('to-do 231: « Gants humides » is an equipment type with brand, model, thickness and size', () => {
+  assert.ok(GEAR_TYPES.includes('wetGloves'));
+  assert.deepEqual([...detailFields('wetGloves').before, ...detailFields('wetGloves').after].map((f) => f.key), ['thickness', 'size']);
+  assert.ok(!SPECS.wetGloves.photo);
+  assert.equal(langs.fr.gear.pieceNew.tile.wetGloves, 'Gants humides');
+  assert.equal(langs.en.gear.pieceNew.tile.wetGloves, 'Wet gloves');
+});
