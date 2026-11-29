@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 243
+Next number: 244
 
 ## List
 
@@ -88,3 +88,4 @@ Next number: 243
 - #240 [code] Il me semble qu'on avait fixé la taille de l'espace usager pour les photos et vidéos à 10Go. Alors pourquoi est-ce qu'il y a affiché 10,7Go?
 - #241 [design] Dans Gérer le compte, rephraser "Le mode de paiement, les reçus et le renouvellement automatique se gèrent dans Google Play"
 - #242 [code] Dans Gé.rer le compte > Abonnement, mettre "Acheté sur ..." sur une deuxième ligne.
+- #243 [code] Équipement > Détendeur, faire une recherche sur le Web pour trouver les noms de Marques de détendeurs et en faire une liste qui sera offerte dans le champs Marque comme suggestion. Ce champs pourra toutefois inscrire une valeur non présente dans la liste.
