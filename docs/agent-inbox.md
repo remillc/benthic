@@ -8228,7 +8228,7 @@ Mock-ups: `choisir-site-commun-android`, `ios-choisir-site`, `ios-nouveau-site-p
 - [ ] No « carte commune » / « Carte commune » / « Cartes communes » left in the code, `fr.json` or `docs/` (history and the inbox excepted).
 - [ ] The map's chip, title and help texts read « Carte mondiale » on phone, tablet and desktop.
 
-## [ ] 2026-11-29-435 Desktop: blue page header with the wavy bottom edge, first column only
+## [x] 2026-11-29-435 Desktop: blue page header with the wavy bottom edge, first column only
 
 Christian asked for this on 29 November 2026 (to-do #203). Work in `main`.
 - **One shared desktop header component**, the same as the tablet's: the blue radial gradient (`radial-gradient(140% 115% at 38% -30%, #A9C4E2 0%, #7199C2 25%, #5584B5 37%, #2D5E90 59%, #114477 86%)`), the paper texture, the dive profile drawn faintly at the bottom, and the wave (`#F5F4F0`, 18–20 px high) along the bottom edge. The wave keeps the tablet's wavelength (one wave about every 200 px) whatever the column width: it is not stretched. White title, subtitle `#D4E2F2`, white icons and buttons, the search field on white.

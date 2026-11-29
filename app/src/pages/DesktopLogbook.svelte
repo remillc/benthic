@@ -12,7 +12,7 @@
   import { Page, f7 } from 'framework7-svelte';
   import Icon from '../components/Icon.svelte';
   import SearchClear from '../components/SearchClear.svelte';
-  import SyncProfileLine from '../components/SyncProfileLine.svelte';
+  import DesktopHeader from '../components/DesktopHeader.svelte';
   import FabMenu from '../components/FabMenu.svelte';
   import ProfileThumbnail from '../components/ProfileThumbnail.svelte';
   import DesktopExportDialog from '../components/DesktopExportDialog.svelte';
@@ -1074,14 +1074,14 @@
 <Page class="bc-desktop-logbook" pageContent={false}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="bc-desktop-logbook--frame" bind:this={pageEl} oncontextmenu={areaMenu}>
-    <header class="bc-desktop-logbook--bar" class:bc-desktop-logbook--narrow={narrow} class:bc-desktop-logbook--searching={fieldOpen} bind:this={barEl}>
+    <DesktopHeader class="bc-desktop-logbook--bar{narrow ? ' bc-desktop-logbook--narrow' : ''}{fieldOpen ? ' bc-desktop-logbook--searching' : ''}" bind:el={barEl} sync>
       <!-- The list column's own header (task 2026-11-15-192): the title, the count on one line under it. -->
       <div class="bc-desktop-logbook--titles">
-        {#if desktopMac}<h1 class="bc-desktop-logbook--title">{t('logbook.title')}</h1>{:else}<DesktopLogbookSelector onexport={() => ((exportWhole = true), (exporting = true))} />{/if}
-        {#if summary}<p class="bc-desktop-logbook--summary bc-value" title={summary}>{summary}</p>{/if}
+        {#if desktopMac}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>{:else}<DesktopLogbookSelector onexport={() => ((exportWhole = true), (exporting = true))} />{/if}
+        {#if summary}<p class="bc-desktop-logbook--summary bc-desktop-header--summary bc-value" title={summary}>{summary}</p>{/if}
       </div>
       {#if !narrow || fieldOpen}
-        <label class="bc-desktop-logbook--search" class:bc-desktop-logbook--search-across={narrow}>
+        <label class="bc-desktop-logbook--search bc-desktop-header--search" class:bc-desktop-logbook--search-across={narrow}>
           <Icon name="search" size={20} />
           <input type="search" bind:this={searchField} bind:value={query} placeholder={t('logbook.search')} aria-keyshortcuts={desktopMac ? 'Meta+F' : 'Control+F'} />
           {#if narrow}
@@ -1089,12 +1089,12 @@
           {:else if query}<SearchClear onclear={() => (query = '')} />{:else}<kbd class="bc-desktop-logbook--hint">{mod}F</kbd>{/if}
         </label>
       {:else}
-        <button type="button" class="bc-desktop-logbook--icon-button bc-desktop-logbook--search-button" aria-label={t('desktop.openSearch')} title={t('desktop.openSearch')} aria-keyshortcuts={desktopMac ? 'Meta+F' : 'Control+F'} onclick={openSearch}>
+        <button type="button" class="bc-desktop-logbook--icon-button bc-desktop-header--icon-button bc-desktop-logbook--search-button" aria-label={t('desktop.openSearch')} title={t('desktop.openSearch')} aria-keyshortcuts={desktopMac ? 'Meta+F' : 'Control+F'} onclick={openSearch}>
           <Icon name="search" size={22} />
         </button>
       {/if}
       <div class="bc-desktop-logbook--columns-anchor">
-        <button type="button" class="bc-desktop-logbook--icon-button" aria-label={t('desktop.columnsShown')} title={t('desktop.columnsShown')} aria-expanded={columnsOpen} onclick={() => (columnsOpen = !columnsOpen)}>
+        <button type="button" class="bc-desktop-logbook--icon-button bc-desktop-header--icon-button" aria-label={t('desktop.columnsShown')} title={t('desktop.columnsShown')} aria-expanded={columnsOpen} onclick={() => (columnsOpen = !columnsOpen)}>
           <Icon name="columns" size={22} />
         </button>
         {#if columnsOpen}
@@ -1113,12 +1113,10 @@
           </div>
         {/if}
       </div>
-      <button type="button" class="bc-desktop-logbook--icon-button" aria-label={t('desktop.moreLogbook')} title={t('desktop.moreLogbook')} aria-haspopup="menu" onclick={openMore}>
+      <button type="button" class="bc-desktop-logbook--icon-button bc-desktop-header--icon-button" aria-label={t('desktop.moreLogbook')} title={t('desktop.moreLogbook')} aria-haspopup="menu" onclick={openMore}>
         <Icon name="more" size={22} />
       </button>
-      <!-- The exchange with the server at start: the line on a faint profile under the header (task 2026-11-23-340). -->
-      <SyncProfileLine edge />
-    </header>
+    </DesktopHeader>
 
     <FlightBanner />
 
@@ -1359,16 +1357,6 @@
       height: 100%;
       background: var(--bc-background);
     }
-    .bc-desktop-logbook--bar {
-      position: relative;
-      /* Above the table: the sync line is drawn just under the header. */
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-height: 64px;
-      padding: 8px 8px 8px 12px;
-    }
     .bc-desktop-logbook--titles {
       /* Fluid layout: the title and the search field share what the buttons leave; neither pushes a button out. */
       flex: 1 1 auto;
@@ -1411,15 +1399,16 @@
         outline: none;
       }
     }
-    .bc-desktop-logbook--narrow .bc-desktop-logbook--titles {
+    /* The modifiers sit on <DesktopHeader>'s own element, which this component's scope does not mark. */
+    :global(.bc-desktop-logbook--narrow) .bc-desktop-logbook--titles {
       /* The three buttons never give way: the title and its summary take what is left. */
       flex: 1 1 0;
     }
-    .bc-desktop-logbook--bar > .bc-desktop-logbook--icon-button,
+    .bc-desktop-logbook--icon-button,
     .bc-desktop-logbook--columns-anchor {
       flex: none;
     }
-    .bc-desktop-logbook--searching .bc-desktop-logbook--titles {
+    :global(.bc-desktop-logbook--searching) .bc-desktop-logbook--titles {
       display: none;
     }
     .bc-desktop-logbook--search-across {
@@ -1428,7 +1417,7 @@
       min-width: 0;
       /* The field's focus ring: 2 px, the Benthic blue. */
       &:focus-within {
-        outline: 2px solid var(--bc-secondary);
+        outline: 2px solid var(--bc-on-band);
         outline-offset: 0;
       }
     }
@@ -1874,7 +1863,7 @@
        turns tertiary container and the line a 3 dp rust. */
     .bc-desktop-logbook--handle {
       position: absolute;
-      top: 64px;
+      top: 0;
       right: 0;
       bottom: 0;
       width: 9px;

@@ -4908,6 +4908,7 @@
     "deepestAt": "{depth} at the deepest",
     "deepest": "Deepest",
     "moreSites": "More site options",
+    "searchShort": "Search",
     "resize": "Width of the site list",
     "emptyTitle": "No sites",
     "emptyText": "A site appears when a dive has one. “New site” adds one.",
