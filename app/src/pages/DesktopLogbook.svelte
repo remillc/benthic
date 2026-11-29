@@ -42,7 +42,7 @@
   import { filter } from '../lib/filter.svelte.js';
   import { navigation, openSettings } from '../lib/navigation.svelte.js';
   import { desktopMac, layout } from '../lib/layout.svelte.js';
-  import { logbookSummary } from '../lib/logbook-summary.js';
+  import { logbookSummaryLines } from '../lib/logbook-summary.js';
   import { undoNameKey } from '../lib/undo-name.js';
   import { orderOf, rememberFirstDetail, seedStartDetail } from '../lib/detail-snapshot.js';
   import { keepDive, loadDive } from '../lib/dive-preload.js';
@@ -166,7 +166,7 @@
   const rows = $derived(tableRows(sorted, desk.sort, desk.collapsed));
   const order = $derived(rowDiveIds(rows));
   const selected = $derived(new Set(desk.selection.ids));
-  const summary = $derived(logbookSummary(logbook.dives));
+  const summaryLines = $derived(logbookSummaryLines(logbook.dives));
 
   // --- Windowing: only the rows in view (plus a margin) are in the DOM; two spacer rows hold the rest's height. ---
   let scrollTop = $state(0);
@@ -1083,7 +1083,7 @@
       <!-- The list column's own header (task 2026-11-15-192): the title, the count on one line under it. -->
       <div class="bc-desktop-logbook--titles">
         {#if desktopMac}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>{:else}<DesktopLogbookSelector onexport={() => ((exportWhole = true), (exporting = true))} />{/if}
-        {#if summary}<p class="bc-desktop-logbook--summary bc-desktop-header--summary bc-value" title={summary}>{summary}</p>{/if}
+        {#each summaryLines as line, i (i)}<p class="bc-desktop-logbook--summary bc-desktop-header--summary bc-value" title={line}>{line}</p>{/each}
       </div>
       {#if !narrow || fieldOpen}
         <label class="bc-desktop-logbook--search bc-desktop-header--search" class:bc-desktop-logbook--search-across={narrow}>
@@ -1376,6 +1376,7 @@
       font-weight: 500;
       color: var(--bc-text);
     }
+    /* Two lines (task 2026-11-29-438), each one cut with an ellipsis, never a third. */
     .bc-desktop-logbook--summary {
       margin: 2px 0 0;
       font-size: 13px;

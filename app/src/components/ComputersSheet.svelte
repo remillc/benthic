@@ -8,10 +8,11 @@
   // serial number, so it names every dive of that computer). A computer is never removed here.
   // Android: a bottom sheet, a dialog on the tablet. iPhone: a page sheet « Ordinateurs » with OK.
   import { Sheet } from 'framework7-svelte';
+  import DialogHandle from './DialogHandle.svelte';
   import Icon from './Icon.svelte';
   import DcTile from './DcTile.svelte';
   import { ownComputerPhoto } from '../lib/gear-photos.svelte.js';
-  import { layout, ios } from '../lib/layout.svelte.js';
+  import { ios } from '../lib/layout.svelte.js';
   import { formatDate } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
 
@@ -40,7 +41,7 @@
 </script>
 
 <Sheet
-  class="bc-computers-sheet{layout.split ? ' bc-computers-sheet--dialog' : ''}"
+  class="bc-computers-sheet bc-bottom-dialog"
   {opened}
   onSheetClosed={onclose}
   backdrop
@@ -49,6 +50,7 @@
   aria-label={t('detail.computersTitle')}
 >
   <div class="bc-computers-sheet--content" data-bc-scroll>
+    {#if !ios}<DialogHandle {onclose} />{/if}
     {#if ios}
       <div class="bc-computers-sheet--ios-bar">
         <span class="bc-computers-sheet--ios-title">{t('detail.computersRow')}</span>
@@ -106,16 +108,6 @@
       height: auto;
       max-height: 85%;
       border-radius: 28px 28px 0 0;
-    }
-
-    /* Tablet: a dialog in the middle of the screen. */
-    :global(.sheet-modal.bc-computers-sheet.bc-computers-sheet--dialog) {
-      left: 50%;
-      bottom: 50%;
-      width: 480px;
-      max-width: calc(100% - 48px);
-      border-radius: 28px;
-      translate: -50% 50%;
     }
 
     :global(.ios .sheet-modal.bc-computers-sheet) {

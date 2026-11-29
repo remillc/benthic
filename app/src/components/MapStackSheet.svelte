@@ -8,6 +8,7 @@
   // close (lib/back-button.js closes an open sheet). On iPhone, the same in iOS form.
   import { Sheet, f7 } from 'framework7-svelte';
   import Icon from './Icon.svelte';
+  import DialogHandle from './DialogHandle.svelte';
   import { t } from '../lib/i18n.js';
   import { formatDepth, formatNumber } from '../lib/format.js';
   import { logbook } from '../lib/logbook.svelte.js';
@@ -43,9 +44,10 @@
   const title = $derived(t('sites.stackTitle', { n: sites.length }));
 </script>
 
-<Sheet class="bc-map-stack-sheet bc-sheet-dialog" opened onSheetClosed={closed} backdrop swipeToClose push={false} aria-label={title}>
+<Sheet class="bc-map-stack-sheet bc-bottom-dialog" opened onSheetClosed={closed} backdrop swipeToClose push={false} aria-label={title}>
   <div class="bc-map-stack-sheet--content" data-bc-scroll bind:this={content}>
     <div class="bc-map-stack-sheet--handle" aria-hidden="true"></div>
+    <DialogHandle onclose={close} />
     <div class="bc-map-stack-sheet--head">
       <h2 class="bc-map-stack-sheet--title">{title}</h2>
       <button type="button" class="bc-map-stack-sheet--close" aria-label={t('sites.close')} onclick={close}><Icon name="close" size={20} /></button>
@@ -77,6 +79,25 @@
 
       :global(.ios) & {
         border-radius: 10px 10px 0 0;
+      }
+
+      /* Tablet and desktop (decision of 29 November 2026): a bottom dialog, 28 px top corners, the DialogHandle instead. */
+      @media (min-width: 768px) {
+        border-radius: 28px 28px 0 0;
+
+        :global(.ios) & {
+          border-radius: 28px 28px 0 0;
+        }
+      }
+    }
+
+    @media (min-width: 768px) {
+      .bc-map-stack-sheet--handle {
+        display: none;
+      }
+
+      .bc-map-stack-sheet--content {
+        padding-top: 0;
       }
     }
 
@@ -137,9 +158,6 @@
     .bc-map-stack-sheet--list {
       margin: 0 16px;
 
-      :global(.ios) & {
-        border-radius: 10px;
-      }
     }
 
     .bc-map-stack-sheet--row {

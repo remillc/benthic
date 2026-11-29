@@ -4400,7 +4400,7 @@
     }
   },
   "desktopLogbooks": {
-    "mainName": "This computer's logbook",
+    "mainName": "My logbook",
     "rename": {
       "action": "Rename…",
       "title": "Rename logbook",

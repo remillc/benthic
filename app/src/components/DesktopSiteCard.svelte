@@ -5,7 +5,7 @@
   // Read: the name, the stats line, « Itinéraire », then each field that has a value (Coordonnées with its copy icon, Pays,
   // Région, Description, Notes) and « Modifier ». Edit, in the same card, which grows upward: a back arrow, every field
   // (the empty ones too), « Chaque champ est enregistré dès qu’on le quitte. » and « Terminé ». A field is saved when it loses
-  // the focus; « Terminé » and the back arrow only change the mode. While editing, « Voir les plongées » and the ⋮ menu sit at
+  // the focus; « Terminé » and the back arrow only change the mode. « Voir les plongées » (and, while editing, the ⋮ menu) sit at
   // the top right of the map. When the position changes (the pin dragged on the map, typed coordinates), country and region
   // are filled again from it; what the diver corrected is kept (task 2026-11-15-177).
   import { tick } from 'svelte';
@@ -391,13 +391,13 @@
     {/if}
   </section>
 
-  {#if editing}
-    <!-- Top right of the map while editing: the site's dives and the menu. They never sit under the card. -->
-    <div class="bc-site-card-tools">
-      <button type="button" class="bc-site-card-tools--dives" onclick={() => showSiteDives(site?.name ?? '')}>{t('desktopSites.seeDives')}</button>
+  <!-- Top right of the map, in both modes (decision of 29 November 2026): the site's dives; the menu only while editing. They never sit under the card. -->
+  <div class="bc-site-card-tools">
+    <button type="button" class="bc-site-card-tools--dives" onclick={() => showSiteDives(site?.name ?? '')}>{t('desktopSites.seeDives')}</button>
+    {#if editing}
       <button type="button" class="bc-site-card-tools--more" aria-label={t('sites.actions')} title={t('sites.actions')} aria-haspopup="menu" onclick={openMenu}><Icon name="more" size={22} /></button>
-    </div>
-  {/if}
+    {/if}
+  </div>
   {#if menuAt}
     <DesktopContextMenu x={menuAt.x} y={menuAt.y} heading="" entries={menuEntries} onchoose={menuChoose} onclose={() => (menuAt = null)} />
   {/if}

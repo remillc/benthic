@@ -4400,7 +4400,7 @@
     }
   },
   "desktopLogbooks": {
-    "mainName": "Carnet de cet ordinateur",
+    "mainName": "Mon carnet",
     "rename": {
       "action": "Renommer…",
       "title": "Renommer le carnet",

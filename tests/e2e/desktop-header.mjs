@@ -82,4 +82,45 @@ export async function desktopHeaderFlows(h) {
     expect(`the wave's tile at a header ${width} px wide`, { header: width, size: '400px 18px' }, tile);
     if (process.env.BC_SHOTS) await shot(tab, `desktop-header-wave-${width}`);
   }
+  // Carnet (tasks 2026-11-29-438 and -439): the summary on two lines under the pill, 8 px more room under the pill, the header
+  // grown to fit, nothing covered; at 520 and 720 px of column.
+  await tapText(tab, '^\s*Carnet\s*$', 'body');
+  await waitFor(() => !!document.querySelector('.bc-desktop-logbook .bc-desktop-header'));
+  await sleep(800);
+  for (const width of [520, 720]) {
+    const r = await tab.run((width) => {
+      const head = document.querySelector('.bc-desktop-logbook .bc-desktop-header');
+      const col = head.closest('.bc-desktop-logbook--list') ?? head.parentElement;
+      for (const el of [col, head]) {
+        el.style.width = `${width}px`;
+        el.style.minWidth = `${width}px`;
+        el.style.maxWidth = `${width}px`;
+      }
+      return new Promise((resolve) =>
+        setTimeout(() => {
+          const lines = [...head.querySelectorAll('.bc-desktop-logbook--summary')];
+          const pill = head.querySelector('.bc-logbook-selector--pill')?.getBoundingClientRect();
+          const box = head.getBoundingClientRect();
+          const first = lines[0]?.getBoundingClientRect();
+          const next = head.nextElementSibling?.getBoundingClientRect();
+          resolve({
+            lines: lines.map((l) => l.textContent.trim()),
+            rows: lines.map((l) => Math.round(l.getBoundingClientRect().height)),
+            colour: lines.map((l) => getComputedStyle(l).color),
+            size: lines.map((l) => getComputedStyle(l).fontSize),
+            gap: pill && first ? Math.round(first.top - pill.bottom) : -1,
+            pillLabel: head.querySelector('.bc-logbook-selector--title')?.textContent.trim(),
+            inside: !!first && lines.every((l) => l.getBoundingClientRect().bottom <= box.bottom + 0.5),
+            clear: !next || next.top >= box.bottom - 40,
+          });
+        }, 250),
+      );
+    }, width);
+    expect(`Carnet at ${width} px: two summary lines, the second with a capital`, true, r.lines.length === 2 && /^\d+ /.test(r.lines[0]) && /·/.test(r.lines[0]) && /^[A-Z]/.test(r.lines[1]));
+    expect(`Carnet at ${width} px: 13 px, #D4E2F2, one line each (no wrap)`, { size: '13px 13px', colour: 'rgb(212, 226, 242) rgb(212, 226, 242)', oneLine: true }, { size: r.size.join(' '), colour: r.colour.join(' '), oneLine: r.rows.every((h) => h < 26) });
+    expect(`Carnet at ${width} px: 10 px between the pill and the first line (2 px + the 8 px added)`, 10, r.gap);
+    expect(`Carnet at ${width} px: the lines are inside the header, the list is not covered`, true, r.inside && r.clear);
+    expect(`Carnet at ${width} px: the pill reads « Mon carnet » for a logbook without a name`, 'Mon carnet', r.pillLabel);
+    if (process.env.BC_SHOTS) await shot(tab, `desktop-header-carnet-${width}`);
+  }
 }
