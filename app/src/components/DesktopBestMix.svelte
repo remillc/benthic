@@ -180,6 +180,9 @@
     }
     .bc-desktop-best-mix--prepare {
       display: flex;
+      /* The button fits its content: left alone, a button wrapped onto its own line takes the line (report 217). */
+      width: max-content;
+      max-width: 100%;
       align-items: center;
       gap: 8px;
       height: 40px;
