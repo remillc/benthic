@@ -124,9 +124,9 @@
     <div class="bc-account-manage--card bc-account-manage--subscription">
       <span class="bc-account-manage--chip"><BenthicPlusChip onSheet /></span>
       <span class="bc-account-manage--price">{t('account.manage.perYear', { price })}</span>
-      <span class="bc-account-manage--line">
-        {#if renews}{t('account.manage.renews', { date: formatDate(renews), store: storeName })}{:else}{t('account.manage.boughtOn', { store: storeName })}{/if}
-      </span>
+      <!-- Two lines (to-do #242): the renewal date, then where it was bought. -->
+      {#if renews}<span class="bc-account-manage--line">{t('account.manage.renews', { date: formatDate(renews) })}</span>{/if}
+      <span class="bc-account-manage--line bc-account-manage--bought">{t('account.manage.boughtOn', { store: storeName })}</span>
       <!-- The store's own page: payment method, receipts and renewal are managed there, not here. A link, opened by the
            system (the browser or the store's app): no billing tool in Benthic. -->
       <a class="bc-account-manage--store" href={storeSubscriptionsUrl(store, APP_ID)} target="_blank" rel="noopener noreferrer">
