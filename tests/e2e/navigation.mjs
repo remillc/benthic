@@ -2076,7 +2076,8 @@ async function gearTypeDialogFlows(expect) {
       const { t } = await import('/src/lib/i18n.js');
       const page = document.querySelector('.page-current.bc-piece-edit');
       const stage = page.querySelector('.bc-piece-edit--stage');
-      const labels = [...stage.querySelectorAll('label')].map((element) => element.textContent.trim());
+      // A date is a button field (DateField), not a <label> + input: its label is read from the button.
+      const labels = [...stage.querySelectorAll('label, .bc-button-field--label')].map((element) => element.textContent.trim());
       return {
         sameSurface: stage === window.__gearSurface,
         step: stage.dataset.step,
@@ -2466,7 +2467,7 @@ async function gearDatesFlows(expect) {
           return { purchasedOn: labelled('gear.pieceEdit.purchasedOn'), lastService: labelled('gear.field.lastService') };
         });
         if (mode === 'edit') expect(`${label}, ${choice}: editing shows the dates in the chosen format`, { purchasedOn: purchaseDay, lastService: serviceDay }, read);
-        else expect(`${label}, ${choice}: a new piece shows the hint of the chosen format`, { purchasedOn: '', lastService: hint }, read);
+        else expect(`${label}, ${choice}: a new piece shows the hint of the chosen format`, { purchasedOn: hint, lastService: hint }, read);
         await tab.run(() => window.dispatchEvent(new Event('bc:back')));
         await sleep(500);
       }
