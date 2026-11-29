@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 221
+Next number: 222
 
 ## List
 
@@ -66,3 +66,4 @@ Next number: 221
 - #218 [design] Meilleur mélange : sur tablette, refaire le visuel en portrait, s'inspirer du visuel sur desktop
 - #219 [design] sur désaturation, Changer l'icône de Ce calcul ne connaît... pour un triangle avec un point d'exclamation. Faire le changement sur tous les appareils.
 - #220 [design] tablette: réduire la taille du graphique de saturation des tissus
+- #221 [design] Désaturation, sur desktop on affiche un bloc "Calculé à partir de" qui liste les plongées qui entrent dans le calcul, alors que sur tablette et mobile on affiche un bloc "Dernière plongée". Changer ces blocs pour un seul "Dernières plongées", qui liste les plongées qui entrent dans le calcul de la désaturation. Ce bloc contiendra un texte qui indique que les plongées qui suivent ont été prises en compte dans le calcul, ainsi que la liste des plongées, chacune cliquable. L'écran affiche Avant de prendre l'avion en premier, suivi de Dernière plongée, et non l'inverse. Ajouter une échelle au graphique de saturation: 0%, 25%, 50%, 75%, 100%
