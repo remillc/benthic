@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 230
+Next number: 231
 
 ## List
 
@@ -75,3 +75,4 @@ Next number: 230
 - #227 [code] dans Équipement, permettre un long press sur une pièce d'équipement qui fait apparaître des boîtes à cocher à côté de chaque pièce d'équipement. Lorsqu'au moins 2 pièces d'équipement du même type sont sélectionnés, faire apparaître dans le menu 3-dots d'Équiipement une option "Fusionner les <type d'équipement>". Ajouter l'option "Retirer de l'équipement" au même menu lorsqu'au moins une pièce d'équipement est sélectionnée. Idem pour l'option Supprimer.
 - #228 [code] Équipement: > panneau de droite: Menu 3-dots: retirer l'action Partager la fiche
 - #229 [design] Équipement, ajouter les nouveaux types: gants étanches, cagoule, heated undergarment (sous-vêtement chauffant), plombs de cheville.
+- #230 [code] Équipement > Nouvelle pièce: trier la liste d'équipement en ordre alphabétique
