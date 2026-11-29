@@ -31,11 +31,20 @@ const withoutNote = (text) => String(text ?? '').replace(/\s*[([].*$/, '');
  * and spacing; the product alone is accepted when it belongs to a single entry. A model the catalog does not list
  * (or lists without an image) gives null: the generic icon is shown.
  * @param {CatalogEntry[]|null|undefined} catalog
- * @param {string|null|undefined} model
+ * Several names may be given, best first (a piece's brand and model as the diver typed them, then the name the computer
+ * itself gave): the first one the catalog lists wins.
+ * @param {string|string[]|null|undefined} model
  * @param {string} [vendor] the vendor when it is known apart from the model
  * @returns {CatalogEntry|null}
  */
 export function findEntry(catalog, model, vendor = '') {
+  if (Array.isArray(model)) {
+    for (const one of model) {
+      const entry = findEntry(catalog, one, vendor);
+      if (entry) return entry;
+    }
+    return null;
+  }
   if (!catalog?.length || !model) return null;
   for (const text of [model, withoutNote(model)]) {
     const key = modelKey(vendor ? `${vendor} ${text}` : text);
@@ -52,7 +61,7 @@ export function findEntry(catalog, model, vendor = '') {
 /**
  * The entry to show: only a model with an image has one.
  * @param {CatalogEntry[]|null|undefined} catalog
- * @param {string|null|undefined} model
+ * @param {string|string[]|null|undefined} model
  * @param {string} [vendor]
  * @returns {CatalogEntry|null}
  */
