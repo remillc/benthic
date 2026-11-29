@@ -45,8 +45,8 @@
     ankleWeights: 'M9.5 3v10.5L6.5 18v3h11v-1.8c0-1.4-1.1-2.4-2.5-2.4h-1.5V3M8.6 9.5h5.8a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H8.6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM10.2 9.5v4M12.8 9.5v4',
     mask: 'M3.5 9a2.5 2.5 0 0 1 2.5-2.5h12A2.5 2.5 0 0 1 20.5 9v3.5a3.5 3.5 0 0 1-3.5 3.5h-2.3l-1.2-2a1.75 1.75 0 0 0-3 0l-1.2 2H7a3.5 3.5 0 0 1-3.5-3.5zM12 6.5v4.5M3.5 10H2M20.5 10H22',
     fins: 'M9 2.5h6l.6 5.5 2.7 11.6a1.6 1.6 0 0 1-1.6 1.9H7.3a1.6 1.6 0 0 1-1.6-1.9L8.4 8zM8.4 8h7.2M10.3 11.5l-.9 7.5M13.7 11.5l.9 7.5',
-    // Neoprene gloves: the five-finger glove with a cuff line (task 2026-11-29-429).
-    wetGloves: 'M7.5 21v-5.2L5.3 12.6a1.3 1.3 0 0 1 2.1-1.5l1.3 1.6V5.2a1.15 1.15 0 0 1 2.3 0V11V4a1.15 1.15 0 0 1 2.3 0v7V4.8a1.15 1.15 0 0 1 2.3 0v6.7V7a1.15 1.15 0 0 1 2.3 0v8.3c0 3-1.9 5.7-4.6 5.7zM7.5 18.5h9.4',
+    // Neoprene gloves, Beuchat style: three fingers, the thumb low on the side, a long cuff with one strap line (task 2026-11-29-430).
+    wetGloves: 'M8.4 15V13.3C6.8 12.5 5.5 11.1 4.9 9.6a1.3 1.3 0 0 1 2.3-1.2l1.2 1.8V5.4a2.25 2.25 0 0 1 4.5 0v3.8V6.3a2.1 2.1 0 0 1 4.2 0V15M8.4 15h8.7l-.2 6H8.6zM8.5 18.3h8.5',
     // A five-finger glove with a double cuff ring (task 2026-11-29-429, dry gloves).
     dryGloves: 'M7.5 21v-5.2L5.3 12.6a1.3 1.3 0 0 1 2.1-1.5l1.3 1.6V5.2a1.15 1.15 0 0 1 2.3 0V11V4a1.15 1.15 0 0 1 2.3 0v7V4.8a1.15 1.15 0 0 1 2.3 0v6.7V7a1.15 1.15 0 0 1 2.3 0v8.3c0 3-1.9 5.7-4.6 5.7zM6.8 18h10.8M6.8 20.2h10.8',
     // The five-finger glove with three heat waves (task 2026-11-29-429).
