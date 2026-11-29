@@ -354,7 +354,10 @@
       "one": "{n} plongée importée",
       "other": "{n} plongées importées"
     },
-    "importedFrom": {"one": "{n} plongée importée depuis « {name} »", "other": "{n} plongées importées depuis « {name} »"},
+    "importedFrom": {
+      "one": "{n} plongée importée depuis « {name} »",
+      "other": "{n} plongées importées depuis « {name} »"
+    },
     "importTitle": "Importer un fichier",
     "importNothingNew": "Toutes les plongées de ce fichier sont déjà dans le carnet. Aucune plongée n'a été modifiée.",
     "importNoDives": "Ce fichier ne contient aucune plongée. Aucune plongée n'a été modifiée.",
@@ -1098,8 +1101,14 @@
       "unknown": "Inconnu",
       "possible": "Doublon possible de « {name} » ({details}).",
       "possibleMany": "{n} doublons possibles.",
-      "possibleSame": {"one": "Même modèle que « {name} » ({details}). Sa plongée vient sans doute du même ordinateur.", "other": "Même modèle que « {name} » ({details}). Ses {n} plongées viennent sans doute du même ordinateur."},
-      "possibleNoSerial": {"one": "Même modèle que « {name} » ({details}), mais sans numéro de série. Sa plongée vient sans doute du même ordinateur.", "other": "Même modèle que « {name} » ({details}), mais sans numéro de série. Ses {n} plongées viennent sans doute du même ordinateur."},
+      "possibleSame": {
+        "one": "Même modèle que « {name} » ({details}). Sa plongée vient sans doute du même ordinateur.",
+        "other": "Même modèle que « {name} » ({details}). Ses {n} plongées viennent sans doute du même ordinateur."
+      },
+      "possibleNoSerial": {
+        "one": "Même modèle que « {name} » ({details}), mais sans numéro de série. Sa plongée vient sans doute du même ordinateur.",
+        "other": "Même modèle que « {name} » ({details}), mais sans numéro de série. Ses {n} plongées viennent sans doute du même ordinateur."
+      },
       "notDuplicate": "Pas un doublon, ou plus utilisé ?",
       "imageLabel": "Image du {name}",
       "mergeWith": "Fusionner avec {name}",
@@ -1185,10 +1194,19 @@
       "deleteTypeAction": "Supprimer",
       "deleteTypeSheet": "Supprimer « {name} »",
       "deleteTypeNone": "N’est utilisé dans aucune plongée.",
-      "deleteRemoved": { "one": "Retire cette bouteille de {n} plongée.", "other": "Retire cette bouteille de {n} plongées." },
-      "deleteKept": { "one": "Dans {n} plongée où elle sert au profil ou est la seule bouteille, elle reste, sans type.", "other": "Dans {n} plongées où elle sert au profil ou est la seule bouteille, elle reste, sans type." },
+      "deleteRemoved": {
+        "one": "Retire cette bouteille de {n} plongée.",
+        "other": "Retire cette bouteille de {n} plongées."
+      },
+      "deleteKept": {
+        "one": "Dans {n} plongée où elle sert au profil ou est la seule bouteille, elle reste, sans type.",
+        "other": "Dans {n} plongées où elle sert au profil ou est la seule bouteille, elle reste, sans type."
+      },
       "deleteIrreversible": "Cette action ne peut pas être annulée.",
-      "deleteRemovedDialog": { "one": "Le supprimer retire cette bouteille de cette plongée.", "other": "Le supprimer retire cette bouteille de ces {n} plongées." },
+      "deleteRemovedDialog": {
+        "one": "Le supprimer retire cette bouteille de cette plongée.",
+        "other": "Le supprimer retire cette bouteille de ces {n} plongées."
+      },
       "unknown": "Type inconnu",
       "fromLogbook": "Ce type vient des plongées du carnet. Il reste proposé tant qu’une plongée l’utilise.",
       "nameInUse": "Ce nom est déjà celui d’un type",
@@ -1298,7 +1316,11 @@
     }
   },
   "backup": {
-    "notOnServer": {"title": "Carnet pas encore sur le serveur", "line": "Les versions sont conservées sur le serveur Benthic. Ce carnet n’est que sur cet appareil.", "send": "Envoyer le carnet au serveur"},
+    "notOnServer": {
+      "title": "Carnet pas encore sur le serveur",
+      "line": "Les versions sont conservées sur le serveur Benthic. Ce carnet n’est que sur cet appareil.",
+      "send": "Envoyer le carnet au serveur"
+    },
     "title": "Sauvegarde et restauration",
     "media": "Les photos et vidéos supprimées sont gardées 90 jours, puis effacées.",
     "status": {
@@ -1643,9 +1665,15 @@
     "sheet": {
       "backup": "Sauvegarde et restauration",
       "backupText": "Revenir à une version du carnet ou d’une plongée",
-      "plusDives": {"one": "Benthic+ · {n} plongée", "other": "Benthic+ · {n} plongées"},
+      "plusDives": {
+        "one": "Benthic+ · {n} plongée",
+        "other": "Benthic+ · {n} plongées"
+      },
       "gitTitle": "Dépôt git personnel",
-      "gitLine": {"one":"{repository} · {n} plongée","other":"{repository} · {n} plongées"},
+      "gitLine": {
+        "one": "{repository} · {n} plongée",
+        "other": "{repository} · {n} plongées"
+      },
       "changeRepository": "Changer de dépôt",
       "backupTextGit": "Selon l’historique de votre dépôt git",
       "upgradeTitle": "Passer à Benthic+",
@@ -2949,13 +2977,25 @@
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
-      "Plongée : le détail remplace l’écran de modification. Lest, bouteilles (dialogue, pressions modifiables, ordre voulu), ordinateur principal, conditions, sous-vêtement et site se modifient sur place ; choisir ou créer le site d’une plongée ; carte en plein écran et « Ouvrir dans Maps ».",
-      "Profil et équipement : chaque combinaison et chaque ordinateur de plongée du carnet est une pièce ; nouveaux types (gants, cagoules, pièces chauffantes, plombs de cheville, cellules O₂), marques de détendeurs suggérées, icônes redessinées, sélection par appui long pour fusionner, retirer ou supprimer, et entretien en dialogues avec ajustement, coût et historique.",
-      "Types de lest : une liste unique dans Réglages, renommée dans toutes les plongées ; un lest choisi part du poids de la plongée précédente.",
-      "Carte mondiale : les sites partagés sont regroupés selon le zoom et se copient, s’ouvrent en itinéraire ou s’ajoutent à vos sites ; trois nouvelles sources (Michigan, Queensland, Colombie-Britannique) et « Signaler une erreur ».",
-      "Tablette et ordinateur : Outils et Statistiques s’ouvrent dans le volet de droite, glisser entre deux plongées montre les deux côte à côte, la fiche d’un site se modifie sur place, et les listes sont sur papier blanc.",
-      "Compte : accès à Benthic Desktop avec Benthic+ ou un achat Benthic Desktop (carnet en lecture seule à la fin), session conservée après la fin d’un abonnement, heure de la dernière vérification et magasin qui gère l’abonnement.",
-      "Calendrier : le sélecteur de date du système sur iPhone et iPad, et le calendrier de Benthic s’ouvre sur aujourd’hui sur Android."
+      "Benthic+ : le carnet, le profil, l’équipement, les certifications et les documents sont enregistrés sur le serveur Benthic et suivent la plongeuse ou le plongeur sur tous ses appareils. Connexion par courriel et code à 6 chiffres, ou avec Apple sur iPhone et iPad.",
+      "Nouvel appareil : un appareil déjà associé montre la demande avec un code à comparer avant d’accepter ; une clé de récupération sert en secours. Benthic prévient, même fermée, qu’un appareil demande l’accès.",
+      "Synchronisation : automatique, avec l’heure de la dernière vérification, les modifications en attente hors ligne, les échecs expliqués et les conflits résolus dans un dialogue qui montre les différences.",
+      "Sauvegarde et restauration : retrouver une plongée supprimée, une version d’une plongée ou tout le carnet à une date, sur une ligne du temps.",
+      "Photos et vidéos (Benthic+) : chaque plongée a sa galerie, dans l’ordre de prise de vue avec la profondeur du profil, envoyée au compte (10 Go) et disponible sur tous les appareils.",
+      "Profil et équipement (Benthic+) : fiche du plongeur, certifications dessinées comme les cartes, documents numérisés, fiche d’urgence, 27 types de pièces d’équipement avec kits, et rappels d’entretien par durée ou par nombre de plongées, avec le suivi de chaque entretien, inspection ou ajustement. L’onglet Équipement d’une plongée remplit l’équipement avec un kit ou celui de la plongée précédente, et liste l’autre équipement. Une pièce s’associe aux ordinateurs déjà dans le carnet, et les combinaisons écrites de plusieurs façons se fusionnent en une seule pièce. Chaque combinaison écrite dans vos plongées et chaque ordinateur de plongée du carnet est une pièce, et le champ Combinaison d’une plongée propose les combinaisons. « Faire signer la plongée » demande la signature d’un équipier ou d’un instructeur. Réglages › Types de lest (aussi sur ordinateur) : vos types de lest et leur poids ; un lest choisi part du poids de la plongée précédente. Un appui long sélectionne plusieurs pièces pour les fusionner, les retirer ou les supprimer ; marques de détendeurs suggérées, gants, cagoules, pièces chauffantes et plombs de cheville, type et type de prise du détendeur, notes sur trois lignes, l’entretien en retard sous « Entretien », et la modification d’une pièce dans son volet sur tablette et ordinateur.",
+      "Ordinateur (Windows, macOS, Linux) : Benthic en trois volets, avec un tableau du carnet rapide même avec des milliers de plongées, une plongée en onglets, des menus au clic droit, un carnet en lecture seule sans Benthic+ ni Benthic Desktop et des fenêtres pour plusieurs carnets.",
+      "iPhone et iPad : Benthic suit l’apparence d’iOS, avec la barre d’onglets, le téléchargement depuis un ordinateur de plongée en Bluetooth, « Continuer avec Apple » et l’import des plongées d’une Apple Watch Ultra depuis Santé.",
+      "Android : navigation en bas (Carnet, Sites, Statistiques, Outils), avatar du compte et composants Material 3 Expressive.",
+      "Carnet : plongées groupées par année, voyages sélectionnables, fusion, modification groupée et décalage de la date et de l’heure de plusieurs plongées, délai avant de voler au-dessus de la liste ; les listes de plongées et de sites sont sur un papier blanc, rangées séparées par un trait et teintées au survol, au focus du clavier et à la sélection.",
+      "Planificateur : refait, avec des plongées planifiées enregistrées dans le carnet, plusieurs paliers et gaz, le volume par gaz avec la réserve, et le partage (ardoise à imprimer, PDF, image, fichier .ssrf, codes QR).",
+      "Plongée : le détail remplace l’écran de modification, chaque champ se modifie sur place ; cylindres dessinés avec leur gaz, recycleur vu de dos avec l’oxygène en premier, une bouteille ouvre son dialogue de modification sur téléphone (les deux d’un recycleur ensemble), lest en lignes avec suggestion sur Android, voyage et plongée invalide dans Informations, ordinateurs de plongée multiples (choix du principal, renommage), visibilité, courant, vagues, ressac et froid notés à la demande (Réglages › Carnet), signatures en cartes, tout type de bouteille avec son volume, bouteilles dans l’ordre voulu, pressions modifiables sur toutes les plongées, lecture d’un manomètre numérique par l’appareil photo (Android), plan de site derrière l’en-tête.",
+      "Sites : carte mondiale des sites de plongée à côté des vôtres, « Nettoyer les sites » pour fusionner les doublons et rattacher les plongées sans site ; sur tablette, « Nouveau site » est un bouton flottant sur la carte ; sur ordinateur, la fiche d’un site s’ouvre sur la carte et se modifie sur place, champ par champ ; un site de la carte mondiale touché montre ses coordonnées à copier, « Itinéraire », « Ajouter à mes sites » et « Signaler une erreur » ; le site d’une plongée se choisit dans le carnet ou la carte mondiale, ou se crée depuis la plongée, et les coordonnées se saisissent en degrés décimaux, minutes ou secondes.",
+      "Statistiques : chaque ligne ouvre ses plongées, et la carte de chaleur « Où je plonge le plus » montre où se concentrent vos plongées ; sur tablette, un graphique ou la carte de chaleur s’ouvre en grand à côté de la liste.",
+      "Importer et exporter : le fichier .benthic contient tout le carnet et vos données ; import de plusieurs fichiers, des montres Garmin (.fit) et de l’application Suunto ; envoi vers divelogs.de.",
+      "Premier lancement : se connecter, créer un carnet sur l’appareil, importer un carnet ou essayer le carnet d’exemple ; une copie du carnet de l’alpha est proposée.",
+      "Nouveau nom et nouvelle apparence : l’application s’appelle Benthic, avec un logo à trois vagues et un thème bleu océan ; texte et contrastes renforcés si le système le demande.",
+      "Défilement : une barre de défilement reste visible quand le contenu d’une page, d’une feuille ou d’un dialogue dépasse l’écran.",
+      "Langues : français, français (Canada) et anglais ; les dates suivent le format choisi dans les Réglages et se choisissent avec le sélecteur du système sur iPhone et iPad."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -4599,8 +4639,18 @@
     "copyFailed": "Coordonnées non copiées.",
     "diveType": {
       "title": "Type de plongée",
-      "long": { "OC": "Circuit ouvert", "CCR": "Recycleur CCR", "PSCR": "Recycleur pSCR", "Freedive": "Apnée" },
-      "short": { "OC": "Ouvert", "CCR": "CCR", "PSCR": "pSCR", "Freedive": "Apnée" }
+      "long": {
+        "OC": "Circuit ouvert",
+        "CCR": "Recycleur CCR",
+        "PSCR": "Recycleur pSCR",
+        "Freedive": "Apnée"
+      },
+      "short": {
+        "OC": "Ouvert",
+        "CCR": "CCR",
+        "PSCR": "pSCR",
+        "Freedive": "Apnée"
+      }
     },
     "noGas": {
       "title": "Pas de gaz en apnée",
@@ -4614,9 +4664,19 @@
     "manageGear": "Gérer l’équipement",
     "ccrTileLabel": "Recycleur : {oxygen} ; {diluent}",
     "pscrTileLabel": "Recycleur pSCR : mélange {mix}",
-    "role": { "diluent": "Diluant", "oxygen": "Oxygène" },
-    "rebreatherCard": { "title": "Recycleur", "low": "Consigne basse", "high": "Consigne haute" },
-    "kitMenu": { "previous": "Plongée précédente", "previousLine": "même équipement que la plongée n° {n}" },
+    "role": {
+      "diluent": "Diluant",
+      "oxygen": "Oxygène"
+    },
+    "rebreatherCard": {
+      "title": "Recycleur",
+      "low": "Consigne basse",
+      "high": "Consigne haute"
+    },
+    "kitMenu": {
+      "previous": "Plongée précédente",
+      "previousLine": "même équipement que la plongée n° {n}"
+    },
     "dateNote": "Si l’horloge de l’ordinateur était décalée, corrigez ici ; pour plusieurs plongées, utilisez « Décaler la date et l’heure » dans la sélection du Carnet.",
     "dateNoteDesktop": "Si l’horloge de l’ordinateur était décalée, corrigez ici ; pour plusieurs plongées, utilisez « Décaler la date et l’heure » au clic droit dans le Carnet.",
     "sheetSearch": "Rechercher",
@@ -4816,7 +4876,9 @@
       "other": "{n} réglages pour « {text} »"
     },
     "resultsIn": "Dans {categories}",
-    "equipment": { "defaults": "Bouteilles ajoutées aux nouvelles plongées" },
+    "equipment": {
+      "defaults": "Bouteilles ajoutées aux nouvelles plongées"
+    },
     "system": "Système",
     "unitValues": "Affichage des valeurs",
     "categories": {
@@ -6505,7 +6567,13 @@
       "contactNameHint": "Par exemple Marc Tremblay",
       "relationLabel": "Lien",
       "relationHint": "Choisissez dans la liste ou écrivez le lien",
-      "relations": {"spouse": "conjoint", "parent": "parent", "child": "enfant", "friend": "ami", "sibling": "frère ou sœur"},
+      "relations": {
+        "spouse": "conjoint",
+        "parent": "parent",
+        "child": "enfant",
+        "friend": "ami",
+        "sibling": "frère ou sœur"
+      },
       "phoneHint": "Le numéro se met en forme tout seul selon le pays.",
       "bloodHint": "« Inconnu » si vous ne le connaissez pas. Chiffré et visible par vous seul.",
       "unknown": "Inconnu",
@@ -6540,7 +6608,25 @@
       "photoRemove": "Retirer la photo",
       "photoReading": "Lecture de la photo…",
       "photoFailed": "La photo n’a pas pu être lue.",
-      "photoDialog": {"title": "Vérifier la photo", "titleFront": "Photo du recto", "titleBack": "Photo du verso", "drop": "Déposez une image ici", "paste": "ou collez-la avec Ctrl+V", "choose": "Choisir une image", "before": "Avant", "after": "Après", "framed": "Recadrée sur la carte", "notFramed": "Carte non trouvée : ajustez les coins", "straightened": "Redressée", "glare": "Retirer les reflets", "local": "Le traitement se fait sur votre appareil. La photo n’est envoyée nulle part.", "adjust": "Ajuster les coins", "adjustDone": "Terminer l’ajustement", "other": "Choisir une autre image", "use": "Utiliser la photo"},
+      "photoDialog": {
+        "title": "Vérifier la photo",
+        "titleFront": "Photo du recto",
+        "titleBack": "Photo du verso",
+        "drop": "Déposez une image ici",
+        "paste": "ou collez-la avec Ctrl+V",
+        "choose": "Choisir une image",
+        "before": "Avant",
+        "after": "Après",
+        "framed": "Recadrée sur la carte",
+        "notFramed": "Carte non trouvée : ajustez les coins",
+        "straightened": "Redressée",
+        "glare": "Retirer les reflets",
+        "local": "Le traitement se fait sur votre appareil. La photo n’est envoyée nulle part.",
+        "adjust": "Ajuster les coins",
+        "adjustDone": "Terminer l’ajustement",
+        "other": "Choisir une autre image",
+        "use": "Utiliser la photo"
+      },
       "agency": "Agence",
       "agencyName": "Nom de l’agence",
       "agencyOther": "Autre agence",
@@ -7000,7 +7086,10 @@
       "title": "Vos appareils jumelés",
       "seenToday": "vu aujourd’hui",
       "seenYesterday": "vu hier",
-      "seenDays": { "one": "vu il y a {n} jour", "other": "vu il y a {n} jours" },
+      "seenDays": {
+        "one": "vu il y a {n} jour",
+        "other": "vu il y a {n} jours"
+      },
       "line": "La demande s’affiche sur ces appareils dès que Benthic y est ouvert. Il suffit de l’approuver sur l’un d’eux.",
       "none": "Aucun appareil jumelé n’est connu. Utilisez la clé de secours, ou repartez sans les données chiffrées."
     },
@@ -7044,9 +7133,18 @@
       "cancel": "Annuler",
       "join": "Jumeler",
       "intro": "Cet appareil avait déjà de l’équipement. Benthic l’a comparé avec celui de votre compte.",
-      "doneRecognised": { "one": "{n} pièce reconnue", "other": "{n} pièces reconnues" },
-      "doneAdded": { "one": "{n} nouvelle ajoutée", "other": "{n} nouvelles ajoutées" },
-      "doneConfirmed": { "one": "{n} confirmée", "other": "{n} confirmées" },
+      "doneRecognised": {
+        "one": "{n} pièce reconnue",
+        "other": "{n} pièces reconnues"
+      },
+      "doneAdded": {
+        "one": "{n} nouvelle ajoutée",
+        "other": "{n} nouvelles ajoutées"
+      },
+      "doneConfirmed": {
+        "one": "{n} confirmée",
+        "other": "{n} confirmées"
+      },
       "doneText": "Les données de cet appareil sont réunies avec celles de votre compte : {parts}.",
       "doneTextNone": "Les données de cet appareil sont réunies avec celles de votre compte.",
       "doneSync": "Elles se synchronisent maintenant avec vos autres appareils.",
