@@ -160,6 +160,13 @@
 
 <style>
   @layer bc.components {
+    .bc-dive-row {
+      /* A long press starts a selection: it must never select text nor open iOS's callout (to-do 257). */
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
     /* iOS: shifted on the left only, values and chevron aligned with the other
        rows. Android: a white surface, in theme.css. */
     :global(.ios) .bc-dive-row--in-trip .item-content {

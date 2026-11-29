@@ -338,6 +338,10 @@
       }
     }
     .bc-gear-list--row {
+      /* A long press starts a selection: it must never select text nor open iOS's callout (to-do 257). */
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       width: 100%;
       min-height: 64px;
       padding: 8px 12px;

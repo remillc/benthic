@@ -472,6 +472,10 @@
     }
 
     .bc-gear-page--row {
+      /* A long press starts a selection: it must never select text nor open iOS's callout (to-do 257). */
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
       box-sizing: border-box;
       width: 100%;
       min-height: 64px;
