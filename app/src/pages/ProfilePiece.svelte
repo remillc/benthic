@@ -17,6 +17,7 @@
   import PairLogbookDialog from '../components/PairLogbookDialog.svelte';
   import Md3Dialog from '../components/Md3Dialog.svelte';
   import { gear, loadInventory, change, figuresOf, computerFigures, suitFigures, computerDiveCounts, kitsOf, evaluations, readPhoto } from '../lib/inventory.svelte.js';
+  import { computerPhotoModel } from '../lib/inventory.js';
   import { tagText } from '../lib/maintenance-text.js';
   import { hasReminders } from '../lib/maintenance.js';
   import { detailRows } from '../lib/gear-fields.js';
@@ -172,7 +173,7 @@
 
   {#if piece}
     <div class="bc-piece-page--image" role="img" aria-label={t('gear.piece.image')}>
-      {#if piece.type === 'computer'}<DcTile model={piece.computerModel || piece.name} size={150} radius={16} photo={photoUrl} fallback={genericIcon} />{:else if photoUrl}<img class="bc-piece-page--photo" src={photoUrl} alt="" />{:else}<GearIcon type={piece.type} name={piece.name} size={72} />{/if}
+      {#if piece.type === 'computer'}<DcTile model={computerPhotoModel(piece)} size={150} radius={16} photo={photoUrl} fallback={genericIcon} />{:else if photoUrl}<img class="bc-piece-page--photo" src={photoUrl} alt="" />{:else}<GearIcon type={piece.type} name={piece.name} size={72} />{/if}
     </div>
     <p class="bc-piece-page--type">{t(`gear.inventory.type.${piece.type}`)}</p>
     <h2 class="bc-piece-page--name">{piece.name}</h2>
