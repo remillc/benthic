@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 216
+Next number: 217
 
 ## List
 
@@ -61,3 +61,4 @@ Next number: 216
 - #213 [code] Mélangeur de gaz: avec un AL80, pression de service de 2988psi, renseigner le champs pression finale désirée à 2988 fait apparaître un message "Au-dessus de la pression de service de 2988 psi".
 - #214 [code] bogue de navigation sur tablette : Aller dans Outils > Mélangeur de gaz, puis cliquer sur Profil, puis cliquer sur Outils dans le menu: on devrait se retrouver à l'accueil des outils alors qu'on se retrouve sur Mélangeur de gaz.
 - #215 [design] sur tablette, améliorer le visuel du mélangeur de gaz en s'inspirant du visuel de desktop
+- #216 [design] EAD et MOD sur tablette, en paysage calquer le visuel sur celui de desktop
