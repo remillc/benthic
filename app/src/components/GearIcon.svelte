@@ -4,7 +4,7 @@
   // Decorative: the row's text names the piece.
   import Icon from './Icon.svelte';
   import DcTile from './DcTile.svelte';
-  import { isBuoyName, computerPhotoModel } from '../lib/inventory.js';
+  import { isBuoyName, computerPhotoModels } from '../lib/inventory.js';
   import { ownPhoto } from '../lib/gear-photos.svelte.js';
   import { ios } from '../lib/layout.svelte.js';
 
@@ -73,7 +73,7 @@
 {/snippet}
 
 {#if type === 'computer' && piece && tile}
-  <DcTile model={computerPhotoModel(piece) || name} size={tile} {radius} photo={ownPhoto(piece.photoId)} fallback={computerIcon} />
+  <DcTile model={computerPhotoModels({ ...piece, name: piece.name || name })} size={tile} {radius} photo={ownPhoto(piece.photoId)} fallback={computerIcon} />
 {:else if type === 'kit'}
   <Icon name="briefcase" {size} weight={1.35} />
 {:else}

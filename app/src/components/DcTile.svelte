@@ -15,12 +15,15 @@
   import { ios } from '../lib/layout.svelte.js';
 
   /**
-   * `model`: the text Subsurface keeps ("Shearwater Perdix AI"). `size`: the tile's side in px (48 in lists, 40 in
+   * `model`: the text Subsurface keeps ("Shearwater Perdix AI"), or several names best first (a gear piece's). `size`: the tile's side in px (48 in lists, 40 in
    * the download choice, 192 on the edit screen). `radius`: the corner in px, 12 (10 on iPhone) by default.
    * `fallback`: what to show for a model without a photo.
-   * @type {{ model: string, size?: number, radius?: number, vendor?: string, photo?: string, fallback?: import('svelte').Snippet, class?: string }}
+   * @type {{ model: string|string[], size?: number, radius?: number, vendor?: string, photo?: string, fallback?: import('svelte').Snippet, class?: string }}
    */
   let { model, size = 48, radius, vendor = '', photo = '', fallback, class: extra = '' } = $props();
+
+  /** The names as one value, so that a new array with the same names does not start again. */
+  const modelNames = $derived([model].flat().join('|'));
 
   let state = $state(initialImageState());
   /** The catalog is loaded: `known` is then the entry, or null for a model without a photo. */
@@ -42,7 +45,7 @@
 
   // A new model: start again. The catalog first (kept on the device, so it is quick), then the photo.
   $effect(() => {
-    void model;
+    void modelNames;
     void vendor;
     if (photo) return;
     // Only the model, the vendor and the photo start it again: `send` reads the state it writes, which would make

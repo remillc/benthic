@@ -65,9 +65,20 @@ import { rekey as rekeyValidations } from './validation.js';
  * @param {{ brand?: string, model?: string, computerModel?: string, name?: string }} piece
  */
 export function computerPhotoModel(piece) {
+  return computerPhotoModels(piece)[0] ?? '';
+}
+
+/**
+ * The names to look a computer piece's photo up by, best first: the brand and model the diver chose, then the name the
+ * computer itself gave (`computerModel`, as libdivecomputer spells it), then the piece's name. A typed model the catalog
+ * does not know (« Aladin Tech 2G » for « Aladin Tec 2G », Christian, 29 November 2026) then still finds the photo.
+ * @param {{ brand?: string, model?: string, computerModel?: string, name?: string }} piece
+ * @returns {string[]}
+ */
+export function computerPhotoModels(piece) {
   // A brand alone (a computer paired from the logbook has its vendor and no model) names no model: the logbook's name stays.
   const chosen = (piece.model ?? '').trim() ? [piece.brand, piece.model].map((s) => (s ?? '').trim()).filter(Boolean).join(' ') : '';
-  return chosen || piece.computerModel || piece.name || '';
+  return [...new Set([chosen, piece.computerModel ?? '', piece.name ?? ''].map((s) => s.trim()).filter(Boolean))];
 }
 
 /** The reasons offered when a piece is retired. @type {readonly ('sold'|'lost'|'worn'|'other')[]} */

@@ -19,7 +19,7 @@
   import { createGearSelection } from '../lib/gear-selection.svelte.js';
   import { rowSelection } from '../lib/row-selection.js';
   import { gear, loadInventory, visibleGear, retiredGear, figuresOf, computerDiveCounts, setReadOnly, maintenanceSections, readPhoto, hasActiveMaintenance } from '../lib/inventory.svelte.js';
-  import { groupGear, searchGear, computerPhotoModel } from '../lib/inventory.js';
+  import { groupGear, searchGear, computerPhotoModels } from '../lib/inventory.js';
   import { openPopupMenu } from '../lib/popup-menu.js';
   import { connection } from '../lib/online.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
@@ -175,7 +175,7 @@
       {#each items as g (g.id)}
         <button type="button" class="bc-gear-page--row" data-gear={g.id} aria-pressed={selection.active ? selection.isChecked(g.id) : undefined} aria-label={selection.active ? t('gear.inventory.selectPiece', { name: g.name }) : undefined} onclick={() => open(g.id)}>
           {#if selection.active}<span class="bc-gear-page--check" class:bc-gear-page--check-on={selection.isChecked(g.id)} aria-hidden="true">{#if selection.isChecked(g.id)}<Icon name="check" size={16} weight={3} />{/if}</span>{/if}
-          <span class="bc-gear-page--tile">{#if g.type === 'computer'}<DcTile model={computerPhotoModel(g)} size={ios ? 36 : 40} radius={ios ? 8 : 10} photo={photos[g.id] ?? ''} fallback={computerIcon} />{:else}<GearIcon type={g.type} name={g.name} size={22} piece={g} />{/if}</span>
+          <span class="bc-gear-page--tile">{#if g.type === 'computer'}<DcTile model={computerPhotoModels(g)} size={ios ? 36 : 40} radius={ios ? 8 : 10} photo={photos[g.id] ?? ''} fallback={computerIcon} />{:else}<GearIcon type={g.type} name={g.name} size={22} piece={g} />{/if}</span>
           <span class="bc-gear-page--texts">
             <span class="bc-gear-page--name">{g.name}</span>
             {#if subLine(g)}<span class="bc-gear-page--supporting">{subLine(g)}</span>{/if}

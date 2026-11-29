@@ -157,7 +157,24 @@ test('task 223: a computer chosen as another model shows that model’s photo in
   assert.equal(computerPhotoModel({ name: 'My computer' }), 'My computer');
   for (const file of ['components/GearIcon.svelte', 'pages/ProfileGear.svelte', 'pages/ProfilePiece.svelte']) {
     const source = readFileSync(new URL(`../../app/src/${file}`, import.meta.url), 'utf8');
-    assert.match(source, /computerPhotoModel\(/, file);
+    // The photo is looked up by every name of the piece, best first (computerPhotoModels, 29 November 2026).
+    assert.match(source, /computerPhotoModels\(/, file);
     assert.doesNotMatch(source, /model=\{[^}]*computerModel \|\|/, file);
   }
+});
+
+test('a computer piece whose typed model the catalog does not know still finds its photo by the computer\'s own name (Christian, 29 November 2026)', async () => {
+  const { computerPhotoModels } = await import('../../app/src/lib/inventory.js');
+  const { imageEntry } = await import('../../app/src/lib/dc-model.js');
+  const piece = { type: 'computer', name: 'Uwatec Aladin Tech 2G', brand: 'Uwatec', model: 'Aladin Tech 2G', computerModel: 'Uwatec Aladin Tec 2G' };
+  assert.deepEqual(computerPhotoModels(piece), ['Uwatec Aladin Tech 2G', 'Uwatec Aladin Tec 2G']);
+  const catalog = [
+    { vendor: 'Uwatec', product: 'Aladin Tec 2G', slug: 'uwatec-aladin-tec-2g', hasImage: true },
+    { vendor: 'Shearwater', product: 'Petrel', slug: 'shearwater-petrel', hasImage: true },
+    { vendor: 'Shearwater', product: 'Perdix', slug: 'shearwater-perdix', hasImage: true },
+  ];
+  assert.equal(imageEntry(catalog, computerPhotoModels(piece))?.slug, 'uwatec-aladin-tec-2g');
+  // The diver's chosen model still wins when the catalog knows it.
+  assert.equal(imageEntry(catalog, computerPhotoModels({ brand: 'Shearwater', model: 'Petrel', computerModel: 'Shearwater Perdix' }))?.slug, 'shearwater-petrel');
+  assert.equal(imageEntry(catalog, []), null);
 });

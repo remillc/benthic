@@ -211,7 +211,7 @@ export function getCatalog() {
 /**
  * Whether a model has a picture, without waiting: its entry, null (it has none), or undefined (the catalog is not
  * loaded yet).
- * @param {string|null|undefined} model
+ * @param {string|string[]|null|undefined} model
  * @param {string} [vendor]
  * @returns {CatalogEntry|null|undefined}
  */
@@ -264,13 +264,13 @@ export function entryImage(entry, size) {
 /**
  * The picture of a computer model, with whether the device already had it; src is null for no picture, or when
  * offline and never fetched.
- * @param {string|null|undefined} model the text Subsurface keeps, such as "Shearwater Perdix AI"
+ * @param {string|string[]|null|undefined} model the text Subsurface keeps, such as "Shearwater Perdix AI"
  * @param {128|512} [size]
  * @param {string} [vendor] when the vendor is known apart from the model
  * @returns {Promise<{ src: string|null, cached: boolean }>}
  */
 export async function loadComputerImage(model, size = 128, vendor = '') {
-  if (!model) return { src: null, cached: false };
+  if (!model || (Array.isArray(model) && !model.length)) return { src: null, cached: false };
   const entry = imageEntry(await getCatalog(), model, vendor);
   return entry ? entryImage(entry, size) : { src: null, cached: false };
 }
