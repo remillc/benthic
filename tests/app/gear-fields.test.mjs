@@ -172,3 +172,10 @@ test('task 230: the type grid and the type menu are sorted by label, « Autre »
   assert.match(source, /sortedTypes\.map\(\(value\) => \(\{ value, label/);
   assert.doesNotMatch(source, /\{#each GEAR_TYPES as/);
 });
+
+test('task 254: a photo chosen by the diver shows no note under it', () => {
+  for (const page of ['ProfilePieceEdit', 'ProfileComputerEdit']) {
+    assert.doesNotMatch(fs.readFileSync(new URL(`../../app/src/pages/${page}.svelte`, import.meta.url), 'utf8'), /photoNote|photo-note/, page);
+  }
+  for (const l of ['fr', 'en']) assert.equal(at(langs[l], 'gear.computerEdit.photoNote'), undefined, l);
+});
