@@ -126,7 +126,7 @@
         <!-- android-tablette-profil-equipement-paysage: a tinted card, the icon alone (no tile); the late tint only when an
              upkeep is overdue. -->
         <button type="button" class="bc-gear-list--upkeep" class:bc-gear-list--upkeep-late={upkeep.overdue > 0} onclick={() => showProfilePath('/profile/maintenance/')}>
-          <span class="bc-gear-list--upkeep-icon"><Icon name="clock" size={22} /></span>
+          <span class="bc-gear-list--upkeep-icon"><Icon name="clock" size={32} /></span>
           <span class="bc-gear-list--texts">
             <span class="bc-gear-list--name">{t('maintenance.entry')}</span>
             {#if upkeepText.late}<span class="bc-gear-list--supporting bc-gear-list--late">{upkeepText.late}</span>{/if}

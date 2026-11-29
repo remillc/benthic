@@ -120,7 +120,7 @@
       <!-- profil-equipement-android: a tinted card (the late tint when an upkeep is overdue), the icon without a tile;
            ios-profil-equipement: a row of a grouped list. -->
       <a href="/profile/maintenance/" class="bc-gear-page--upkeep" class:bc-gear-page--upkeep-late={upkeep.overdue > 0}>
-        <span class="bc-gear-page--upkeep-icon"><Icon name="clock" size={22} /></span>
+        <span class="bc-gear-page--upkeep-icon"><Icon name="clock" size={32} /></span>
         <span class="bc-gear-page--texts">
           <span class="bc-gear-page--name">{t('maintenance.entry')}</span>
           {#if upkeepText.late}<span class="bc-gear-page--supporting bc-gear-page--late">{upkeepText.late}</span>{/if}
