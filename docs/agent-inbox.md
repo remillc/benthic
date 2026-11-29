@@ -8139,3 +8139,24 @@ Christian asked for this on 28 November 2026. Work in `main`.
 - Wherever the sync status shows « Synchronisé il y a … » (account menu of the Carnet, account page, every device), remove the second line « Automatique, dès qu’une modification est faite » and the « , automatiquement » suffix: the status reads only « Synchronisé il y a 2 min ». The sync mode stays in the sync settings.
 
 Mock-ups: `android-tablette-accueil-portrait-menu`, `android-tablette-profil-compte-paysage`.
+
+## [ ] 2026-11-29-428 Tools: tablet layout of the gas tools, desaturation changes on every device
+
+Christian asked for this on 29 November 2026 (to-dos #215, #216, #218, #219, #220, #221). Work in `main`.
+
+**Tablet, Outils (list on the left, tool in the right pane), as on desktop**
+- The open tool is highlighted in the list (`#D4E2F2`, as on desktop).
+- Gas tools in the right pane on two columns: the form on the left (about 340 px, fields two by two), the results on the right; notes and warnings under the results.
+- **Mélangeur de gaz (#215):** Nitrox / Trimix as a small outlined segmented button (desktop style); « Mélange voulu » (Oxygène, Bouteille, Pression finale désirée), « Dans la bouteille » (Pression, Mélange), « Compléter avec ». Right: « Gonflage, dans l’ordre » card with the tank drawn with **one band per gas added** (for a nitrox: oxygen then air — never a band for the gas already in the tank) and the numbered, coloured steps (gas, « + 305 psi · 9 pi³ », « jusqu’à 1 030 psi »); then the note and « Analysez le mélange avant de plonger ».
+- **EAD et MOD (#216):** form on the left; right: « Résultats pour EAN32 » as three tiles MOD / EAD / END, then the note.
+- **Meilleur mélange (#218):** same layout as the other tools (it opened alone, with a back arrow): Nitrox / Trimix, form on the left; right: « Mélange conseillé » card (big « 25/28 », « Trimix », « Préparer ce mélange »), then three tiles MOD, END at the depth, ppO₂ at the depth, then the note.
+
+**Désaturation, every device**
+- **#220 (tablet):** the tissue saturation chart is smaller (about 260 × 112 px instead of 326 × 140).
+- **#219:** the icon before « Ce calcul ne connaît que les plongées du carnet… » is a warning triangle with an exclamation mark (added on desktop, where there was none).
+- **#221:**
+  - The summary shows « Avant de prendre l’avion » first, then « Désaturation restante ».
+  - « Dernière plongée » (phone, tablet) and « Calculé à partir de » (all) become one block « Dernières plongées », right after the summary on phone and tablet (on desktop, the card beside the chart): a line « Ces plongées entrent dans le calcul. Touchez-en une pour l’ouvrir. » (desktop « Cliquez-en une ») then the dives of the calculation, each clickable (chevron) and opening the dive. Desktop loses « Voir dans le carnet ».
+  - The saturation chart gets a scale on the left: 0 %, 25 %, 50 %, 75 %, 100 %, with light grid lines; the labels on the right become « limite » and « repos ».
+
+Mock-ups: `android-tablette-melangeur-paysage`, `android-tablette-ead-mod-paysage`, `android-tablette-meilleur-melange-paysage`, `android-tablette-desaturation-paysage`, `android-tablette-desaturation-rappel-paysage`, `outils-desaturation-android`, `outils-desaturation-rappel-android`, `outils-desaturation-terminee-android`, `bureau-outils-desaturation`.
