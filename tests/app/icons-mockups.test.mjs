@@ -26,12 +26,12 @@ function table(source) {
 
 test('the 21 gear types, and the wetsuit, are drawn as the type board of « Nouvelle pièce » draws them (circles and rectangles are written as paths)', () => {
   const gear = table(read('app/src/components/GearIcon.svelte'));
-  const types = ['computer', 'regulator', 'suit', 'wetsuit', 'undersuit', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'mask', 'fins', 'wetGloves', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other'];
+  const types = ['computer', 'regulator', 'suit', 'wetsuit', 'undersuit', 'cylinder', 'rebreather', 'o2Cells', 'bcd', 'light', 'weights', 'mask', 'fins', 'wetGloves', 'dryGloves', 'scooter', 'camera', 'dsmb', 'floatBuoy', 'knife', 'diveKnife', 'compass', 'other'];
   assert.deepEqual(Object.keys(gear), types);
   // The subpaths written as paths in the board are found as they are; the shapes the board draws as <rect> and <circle> are
   // checked by the pieces that are paths.
   const board = readFileSync(new URL('android-tablette-profil-piece-nouvelle-type-paysage.dc.html', mockups), 'latin1');
-  // « diveKnife » is the drawing of task 2026-11-23-364 and « wetGloves » that of to-do 231 and « wetsuit » that of to-do 225, not the board's: they are not compared.
+  // « diveKnife » is the drawing of task 2026-11-23-364 and « wetGloves » and « dryGloves » those of to-do 231 and « wetsuit » that of to-do 225, not the board's: they are not compared.
   for (const type of ['suit', 'undersuit', 'bcd', 'dsmb', 'floatBuoy', 'cylinder', 'fins', 'mask', 'knife'])
     for (const sp of split(gear[type]).filter((p) => p.length > 12 && !/ 0 1 0 /.test(p)))
       assert.ok(board.includes(sp.replace(/^M/, 'M').slice(0, 20)) || [...board.matchAll(/ d="([^"]+)"/g)].some((m) => split(m[1]).includes(sp)), `${type}: ${sp}`);
