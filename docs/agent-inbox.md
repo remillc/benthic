@@ -8181,3 +8181,15 @@ Christian asked for this on 29 November 2026 (correction of task 429). Work in `
 - The dry and heated gloves keep the five-finger glove of task 429.
 
 Mock-ups: `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`.
+
+## [ ] 2026-11-29-431 Maintenance: bottom dialogs, « Ajustement », maintenance history, « Coût »
+
+Christian asked for this on 29 November 2026 (to-dos #246, #247, #248, #250, #251). Work in `main`.
+
+- **Bottom dialogs on tablet and desktop (#248, #251):** « Noter un entretien » opens as a bottom dialog, the same kind as « Modifier un rappel » / « Rappel d’entretien ». Every bottom dialog on tablet and desktop is **centred and as wide as its content** (about 620–640 px here), never the full width; top corners rounded (28 px), and a drag handle at the top (32 × 4 px, 48 px target, « Fermer ») that closes it (tap or drag down). The phone keeps its full-screen forms.
+- **Reminder buttons (#247):** « Retirer le rappel », « Annuler » and « Enregistrer » are sized to their label and grouped on the right (Retirer le rappel first, in red).
+- **« Ajustement » (#246):** a fourth type in « Noter un entretien »: Entretien / Inspection / Ajustement / Autre (every device; English « Adjustment »).
+- **Maintenance history (#246):** every piece that has maintenance shows a section « Historique d’entretien » (renamed from « Historique ») in its maintenance sheet, every device; make sure the app shows it for every such piece.
+- **« Coût » (#250):** the field reads « Coût », without « (facultatif) ».
+
+Mock-ups: `android-tablette-profil-entretien-noter-paysage`, `android-tablette-profil-entretien-rappel-paysage`, `android-tablette-profil-entretien-paysage`, `android-tablette-profil-entretien-bouteille-paysage`, `bureau-profil-entretien-noter`, `bureau-profil-entretien-rappel`, `bureau-profil-entretien`, `bureau-profil-entretien-bouteille`, `ent-noter-android`, `ent-piece-android`, `ent-bouteille-android`.
