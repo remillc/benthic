@@ -6,7 +6,7 @@
   // window size only swaps the layout, the page and its state stay.
   //
   // `bar`: where the page's own top bar goes. `main`: over the right pane (its title and buttons; the Back arrow goes,
-  // the navigation rail leads out); `none`: no bar (the panes draw their own titles); `dialog`: the dialog's header; `steps`: a dialog that draws its own header and footer (a new piece's two steps), no page bar.
+  // the navigation rail leads out); `none`: no bar (the panes draw their own titles); `dialog`: the dialog's header (the edit of a piece is `main` instead: it opens in the pane, task 2026-11-29-429); `steps`: a dialog that draws its own header and footer (a new piece's two steps), no page bar.
   // `size`: the dialog's height, `s`, `m` or `l`.
   import ProfileNav from './ProfileNav.svelte';
   import ProfileGearList from './ProfileGearList.svelte';
@@ -147,7 +147,7 @@
         --bc-pf-nav-width: 350px;
       }
     }
-    :global(.page:has(.bc-pf--bar-main) > .navbar .left:not(:has(.bc-profile-info--cancel-edit))) {
+    :global(.page:has(.bc-pf--bar-main) > .navbar .left:not(:has(.bc-profile-info--cancel-edit, .bc-piece-edit--pane-back, .bc-computer-edit--pane-back))) {
       display: none;
     }
     :global(.page:has(.bc-pf--bar-main) > .navbar .title) {

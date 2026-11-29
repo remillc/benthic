@@ -16,6 +16,7 @@
  * @property {'text'|'number'|'segments'|'select'|'switch'|'date'|'stamp'|'cylinderType'} kind
  * @property {string[]} [options] the ids of a choice; the labels are `gear.fieldOption.<key>.<id>`
  * @property {boolean} [hint] the field has a hint under it (`gear.fieldHint.<key>`)
+ * @property {string} [hintKey] the hint is `gear.fieldHint.<hintKey>` instead (a heated piece's battery is not the light's)
  */
 
 /**
@@ -25,7 +26,8 @@
  * @property {boolean} [brand] brand and model
  * @property {boolean} [brandOnly] with `brand`: the brand alone, after the name (a cylinder)
  * @property {boolean} [serial]
- * @property {string} [serialHint] a type's own hint for the serial number: `gear.pieceNew.serialHint.<serialHint>`
+ * @property {string} [serialHint] a type's own hint for the serial number: `gear.pieceNew.serialHint_<serialHint>`
+ * @property {string} [noteHint] a type's own hint for « Notes »: `gear.pieceEdit.noteHint_<noteHint>`
  * @property {DetailField[]} [before] fields between the name and the brand (the free type name of « Autre »)
  * @property {DetailField[]} [extras] fields after the serial number
  * @property {DetailField[]} [late] fields after « Date d'achat » (a rebreather's last service), before « Notes »
@@ -43,6 +45,12 @@ export const REMOVED_FIELDS = {
   floatBuoy: ['colour'],
 };
 
+/** @type {DetailField[]} */
+const HEATED_FIELDS = [
+  { key: 'battery', kind: 'text', hint: true, hintKey: 'batteryHeated' },
+  { key: 'burnTime', kind: 'text', hint: true, hintKey: 'burnTimeHeated' },
+];
+
 /** @type {Record<GearType, TypeSpec>} */
 export const SPECS = {
   computer: { photo: true, brand: true, serial: true },
@@ -52,6 +60,8 @@ export const SPECS = {
     serial: true,
     extras: [
       { key: 'serialSecond', kind: 'text' },
+      // Task 2026-11-29-429: the second stage's mechanism. « Raccord » became « Type de prise »; its key `connection` is unchanged, so a stored piece still opens.
+      { key: 'regulatorType', kind: 'segments', options: ['diaphragm', 'piston'] },
       { key: 'connection', kind: 'segments', options: ['din', 'yoke'] },
       { key: 'secondStages', kind: 'number' },
       { key: 'nitrox', kind: 'switch', hint: true },
@@ -70,6 +80,9 @@ export const SPECS = {
     ],
   },
   undersuit: { brand: true, extras: [{ key: 'size', kind: 'text' }] },
+  // Heated pieces (task 2026-11-29-429): the battery and the run time are free text, with their own hints.
+  heatedUndersuit: { photo: true, brand: true, serial: true, serialHint: 'heated', noteHint: 'heated', extras: [...HEATED_FIELDS, { key: 'size', kind: 'text' }] },
+  hood: { brand: true, extras: [{ key: 'thickness', kind: 'text', hint: true }, { key: 'size', kind: 'text' }] },
   // The last service, after « Date d'achat », feeds the rebreather's reminder. Its O₂ cells are a piece of their own
   // (`o2Cells`, task 2026-11-24-397); the two dates they used to have here moved there (lib/o2-cells-migration.js).
   rebreather: {
@@ -122,6 +135,7 @@ export const SPECS = {
     ],
   },
   weights: { named: true, extras: [{ key: 'weightsType', kind: 'segments', options: ['shot', 'pockets', 'harness'] }] },
+  ankleWeights: { brand: true, extras: [{ key: 'ankleWeight', kind: 'text' }] },
   mask: { brand: true, extras: [{ key: 'corrective', kind: 'switch', hint: true }] },
   fins: {
     brand: true,
@@ -130,12 +144,7 @@ export const SPECS = {
       { key: 'size', kind: 'text' },
     ],
   },
-  // Dry gloves, sealed to a drysuit by a ring system (to-do 231): brand, model and size.
-  dryGloves: {
-    brand: true,
-    extras: [{ key: 'size', kind: 'text' }],
-  },
-  // Neoprene gloves, for cold-ish water (task 231): brand, model, thickness and size.
+  // Neoprene gloves: brand, model, thickness and size.
   wetGloves: {
     brand: true,
     extras: [
@@ -143,6 +152,16 @@ export const SPECS = {
       { key: 'size', kind: 'text' },
     ],
   },
+  // Dry gloves: brand, model, how they fix to the suit (rings or cuffs) and size.
+  dryGloves: {
+    brand: true,
+    extras: [
+      { key: 'attachment', kind: 'segments', options: ['rings', 'cuffs'] },
+      { key: 'size', kind: 'text' },
+    ],
+  },
+  heatedGloves: { brand: true, serial: true, serialHint: 'heated', noteHint: 'heated', extras: [...HEATED_FIELDS, { key: 'size', kind: 'text' }] },
+  heatedSocks: { brand: true, serial: true, serialHint: 'heated', noteHint: 'heated', extras: [...HEATED_FIELDS, { key: 'size', kind: 'text' }] },
   scooter: {
     photo: true,
     brand: true,

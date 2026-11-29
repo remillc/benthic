@@ -17,7 +17,7 @@
    */
   let { type, name = '', size = 24, piece, tile = 0, radius = ios ? 8 : 10, suitType } = $props();
 
-  // The 20 drawings of the type board of « Nouvelle pièce » (docs/mockups/android-tablette-profil-piece-nouvelle-type-paysage.dc.html,
+  // The drawings of the type board of « Nouvelle pièce » (docs/mockups/android-tablette-profil-piece-nouvelle-type-paysage.dc.html,
   // task 2026-11-22-324): 24 grid, round caps and joins, no fill. The mock-up's rectangles and circles are written as paths.
   /** @type {Record<string, string>} */
   const paths = {
@@ -28,6 +28,10 @@
     // A wetsuit (wet or semi-dry): the same body as the drysuit with a collar and a chest zip, knee seams, no valves (to-do 225).
     wetsuit: 'M10 3h4l3.5 2 1.8 7.5-1.8.5-1.5-4.5V21h-3.2l-.8-8.5-.8 8.5H8V8.5l-1.5 4.5-1.8-.5L6.5 5zM10 3c.4 1.5 1.1 2.2 2 2.2s1.6-.7 2-2.2M12 5.2V10.4M8 16h3.4M12.6 16H16',
     undersuit: 'M8.5 4l-4.5 2.5 1.5 4.5 2-1V20h9V10l2 1 1.5-4.5L15.5 4c-.6 1.4-1.9 2.2-3.5 2.2S9.1 5.4 8.5 4zM8 13h8M8 16h8',
+    // An undersuit with three heat waves on the chest (task 2026-11-29-429).
+    heatedUndersuit: 'M8.5 4l-4.5 2.5 1.5 4.5 2-1V20h9V10l2 1 1.5-4.5L15.5 4c-.6 1.4-1.9 2.2-3.5 2.2S9.1 5.4 8.5 4zM9.8 16c.7-.7-.7-1.5 0-2.2M12.0 16c.7-.7-.7-1.5 0-2.2M14.200000000000001 16c.7-.7-.7-1.5 0-2.2',
+    // A hood: the head opening and the neck (task 2026-11-29-429).
+    hood: 'M12 3c-4.2 0-7 3.2-7 7.4V19c0 1.2.9 2 2 2h10c1.1 0 2-.8 2-2v-8.6C19 6.2 16.2 3 12 3zM8.6 11.4c0-2 1.5-3.4 3.4-3.4s3.4 1.4 3.4 3.4v2.4c0 1.7-1.5 3.1-3.4 3.1s-3.4-1.4-3.4-3.1z',
     cylinder: 'M10 2.5h4M12 2.5V5M9 8a3 3 0 0 1 6 0v12a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20zM9 11.5h6',
     // Two cylinders and a shorter body, no hoses (task 2026-11-26-408).
     rebreather: 'M7.53 2.00a1.95 1.95 0 0 1 1.95 1.95V17.32a1.95 1.95 0 0 1 -3.89 0V3.95a1.95 1.95 0 0 1 1.95 -1.95zM16.47 2.00a1.95 1.95 0 0 1 1.95 1.95V17.32a1.95 1.95 0 0 1 -3.89 0V3.95a1.95 1.95 0 0 1 1.95 -1.95zM9.47 5.89H14.53V19.89H9.47zM10.9 19.89L9.9 22.40H14.1L13.1 19.89',
@@ -37,12 +41,18 @@
     bcd: 'M9 3.5C7.5 3.5 6 4 5.5 5.5L5 8v11a1.5 1.5 0 0 0 1.5 1.5h4V9zM15 3.5c1.5 0 3 .5 3.5 2L19 8v11a1.5 1.5 0 0 1-1.5 1.5h-4V9zM9 3.5c.7 1.2 1.7 1.8 3 1.8s2.3-.6 3-1.8M5 16h5.5M13.5 16H19M7 16v-1.3h2V16M15 16v-1.3h2V16M10.5 10.5h3M6.5 4.8C4.3 5.8 3.3 8 3.3 10.5v1.5M2.3 12h2v3.5h-2zM3.3 15.5V17',
     light: 'M4 8.5h7a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1 -1.5 1.5h-7a1.5 1.5 0 0 1 -1.5 -1.5v-3a1.5 1.5 0 0 1 1.5 -1.5zM13.5 7h1.5a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-1.5a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1zM5.5 14.5V20a1.5 1.5 0 0 0 3 0v-5.5M18.5 7.5l2.5-1.5M19 11.5h2.5M18.5 15.5l2.5 1.5',
     weights: 'M5 10H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2M9 10h6M9 14h6M19 10h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2M6 7.5h2a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1zM16 7.5h2a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1z',
+    // An ankle weight: the strap round the ankle, the weight pocket on it (task 2026-11-29-429).
+    ankleWeights: 'M9.5 3v10.5L6.5 18v3h11v-1.8c0-1.4-1.1-2.4-2.5-2.4h-1.5V3M8.6 9.5h5.8a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H8.6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM10.2 9.5v4M12.8 9.5v4',
     mask: 'M3.5 9a2.5 2.5 0 0 1 2.5-2.5h12A2.5 2.5 0 0 1 20.5 9v3.5a3.5 3.5 0 0 1-3.5 3.5h-2.3l-1.2-2a1.75 1.75 0 0 0-3 0l-1.2 2H7a3.5 3.5 0 0 1-3.5-3.5zM12 6.5v4.5M3.5 10H2M20.5 10H22',
     fins: 'M9 2.5h6l.6 5.5 2.7 11.6a1.6 1.6 0 0 1-1.6 1.9H7.3a1.6 1.6 0 0 1-1.6-1.9L8.4 8zM8.4 8h7.2M10.3 11.5l-.9 7.5M13.7 11.5l.9 7.5',
-    // A glove: four fingers, the thumb out to the left, a cuff band (task 231).
-    wetGloves: 'M7.5 21v-3.2L4.8 13.6a1.3 1.3 0 0 1 2.2-1.4l1 1.6V7a1.3 1.3 0 0 1 2.6 0v3.5V4.8a1.3 1.3 0 0 1 2.6 0v5.7V5.6a1.3 1.3 0 0 1 2.6 0v5.9V8a1.3 1.3 0 0 1 2.6 0v7.5c0 1.5-.6 2.6-1.6 3.5V21zM7.5 19h9.6',
-    // The same glove with the ring of a dry glove system at the wrist, wider than the cuff (to-do 231, dry gloves).
-    dryGloves: 'M7.5 18.2v-.4L4.8 13.6a1.3 1.3 0 0 1 2.2-1.4l1 1.6V7a1.3 1.3 0 0 1 2.6 0v3.5V4.8a1.3 1.3 0 0 1 2.6 0v5.7V5.6a1.3 1.3 0 0 1 2.6 0v5.9V8a1.3 1.3 0 0 1 2.6 0v7.5c0 1.1-.3 2-.9 2.7M6.2 18.2h12.2v2.8H6.2z',
+    // Neoprene gloves, Beuchat style: three fingers, the thumb low on the side, a long cuff with one strap line (task 2026-11-29-430).
+    wetGloves: 'M8.4 15V13.3C6.8 12.5 5.5 11.1 4.9 9.6a1.3 1.3 0 0 1 2.3-1.2l1.2 1.8V5.4a2.25 2.25 0 0 1 4.5 0v3.8V6.3a2.1 2.1 0 0 1 4.2 0V15M8.4 15h8.7l-.2 6H8.6zM8.5 18.3h8.5',
+    // A five-finger glove with a double cuff ring (task 2026-11-29-429, dry gloves).
+    dryGloves: 'M7.5 21v-5.2L5.3 12.6a1.3 1.3 0 0 1 2.1-1.5l1.3 1.6V5.2a1.15 1.15 0 0 1 2.3 0V11V4a1.15 1.15 0 0 1 2.3 0v7V4.8a1.15 1.15 0 0 1 2.3 0v6.7V7a1.15 1.15 0 0 1 2.3 0v8.3c0 3-1.9 5.7-4.6 5.7zM6.8 18h10.8M6.8 20.2h10.8',
+    // The five-finger glove with three heat waves (task 2026-11-29-429).
+    heatedGloves: 'M7.5 21v-5.2L5.3 12.6a1.3 1.3 0 0 1 2.1-1.5l1.3 1.6V5.2a1.15 1.15 0 0 1 2.3 0V11V4a1.15 1.15 0 0 1 2.3 0v7V4.8a1.15 1.15 0 0 1 2.3 0v6.7V7a1.15 1.15 0 0 1 2.3 0v8.3c0 3-1.9 5.7-4.6 5.7zM7.5 18.5h9.4M9.6 16c.7-.7-.7-1.5 0-2.2M11.8 16c.7-.7-.7-1.5 0-2.2M14.0 16c.7-.7-.7-1.5 0-2.2',
+    // A sock with three heat waves (task 2026-11-29-429).
+    heatedSocks: 'M8 3h6.5v9.2l3.4 3.1a2.7 2.7 0 0 1-3.6 4L9.2 15.1A3.4 3.4 0 0 1 8 12.6zM8 6h6.5M9.3 11.5c.7-.7-.7-1.5 0-2.2M11.5 11.5c.7-.7-.7-1.5 0-2.2M13.700000000000001 11.5c.7-.7-.7-1.5 0-2.2',
     scooter: 'M16 8.5H6a3.5 3.5 0 0 0 0 7h10zM17.5 5.5h2a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1 -1.5 1.5h-2a1.5 1.5 0 0 1 -1.5 -1.5v-10a1.5 1.5 0 0 1 1.5 -1.5zM18.5 8v8M2.5 12h2',
     camera: 'M3 8h4l2-2.5h6L17 8h4v11H3zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0',
     dsmb: 'M7 3h10l-2 14H9zM12 17v4',

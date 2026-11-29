@@ -24,6 +24,7 @@
   import { connection } from '../lib/online.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { t } from '../lib/i18n.js';
+  import { upkeepLines } from '../lib/upkeep-lines.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
 
@@ -48,15 +49,11 @@
 
   const shown = $derived(searchGear(visibleGear(), query));
   const groups = $derived(groupGear(shown));
-  const upkeep = $derived(maintenanceSections().counts);
+  const upkeepSections = $derived(maintenanceSections());
+  const upkeep = $derived(upkeepSections.counts);
   /** The line of the « Entretien » card: what is overdue, what is coming up, else that all is well. */
-  const upkeepLine = $derived(
-    upkeep.overdue || upkeep.soon
-      ? [upkeep.overdue ? t('maintenance.cardLine.overdue', { n: upkeep.overdue }) : '', upkeep.soon ? t('maintenance.cardLine.soon', { n: upkeep.soon }) : ''].filter(Boolean).join(' · ')
-      : upkeep.ok
-        ? t('maintenance.cardLine.allGood')
-        : t('maintenance.cardLine.none'),
-  );
+  const upkeepText = $derived(upkeepLines(upkeepSections, (id) => gear.pieces.find((g) => g.id === id)?.name ?? '', { long: true }));
+  const upkeepLine = $derived(upkeep.overdue || upkeep.soon ? '' : upkeep.ok ? t('maintenance.cardLine.allGood') : t('maintenance.cardLine.none'));
   const empty = $derived(gear.ready && !gear.pieces.some((g) => !g.retired) && !retired.length);
   /** « Pièces retirées »: the row at the end of the list (task 2026-11-19-308). */
   const retired = $derived(retiredGear());
@@ -126,7 +123,9 @@
         <span class="bc-gear-page--upkeep-icon"><Icon name="clock" size={22} /></span>
         <span class="bc-gear-page--texts">
           <span class="bc-gear-page--name">{t('maintenance.entry')}</span>
-          <span class="bc-gear-page--supporting" class:bc-gear-page--late={upkeep.overdue > 0}>{upkeepLine}</span>
+          {#if upkeepText.late}<span class="bc-gear-page--supporting bc-gear-page--late">{upkeepText.late}</span>{/if}
+          {#if upkeepText.soon}<span class="bc-gear-page--supporting">{upkeepText.soon}</span>{/if}
+          {#if upkeepLine}<span class="bc-gear-page--supporting">{upkeepLine}</span>{/if}
         </span>
         {#if upkeep.overdue > 0}<span class="bc-gear-page--badge-red" role="status" aria-label={t('maintenance.badge', { n: upkeep.overdue })}>{upkeep.overdue}</span>{/if}
         <span class="bc-gear-page--chevron"><Icon name="chevron" size={20} /></span>
@@ -300,7 +299,7 @@
       }
     }
 
-    .bc-gear-page--late {
+    .bc-gear-page--supporting.bc-gear-page--late {
       color: var(--bc-alarm);
     }
 

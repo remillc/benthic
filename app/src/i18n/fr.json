@@ -2954,7 +2954,7 @@
       "Synchronisation : automatique, avec l’heure de la dernière vérification, les modifications en attente hors ligne, les échecs expliqués et les conflits résolus dans un dialogue qui montre les différences.",
       "Sauvegarde et restauration : retrouver une plongée supprimée, une version d’une plongée ou tout le carnet à une date, sur une ligne du temps.",
       "Photos et vidéos (Benthic+) : chaque plongée a sa galerie, dans l’ordre de prise de vue avec la profondeur du profil, envoyée au compte (10 Go) et disponible sur tous les appareils.",
-      "Profil et équipement (Benthic+) : fiche du plongeur, certifications dessinées comme les cartes, documents numérisés, fiche d’urgence, 22 types de pièces d’équipement avec kits, et rappels d’entretien par durée ou par nombre de plongées. L’onglet Équipement d’une plongée remplit l’équipement avec un kit ou celui de la plongée précédente, et liste l’autre équipement. Une pièce s’associe aux ordinateurs déjà dans le carnet, et les combinaisons écrites de plusieurs façons se fusionnent en une seule pièce. Chaque combinaison écrite dans vos plongées et chaque ordinateur de plongée du carnet est une pièce, et le champ Combinaison d’une plongée propose les combinaisons. « Faire signer la plongée » demande la signature d’un équipier ou d’un instructeur. Réglages › Types de lest (aussi sur ordinateur) : vos types de lest et leur poids ; un lest choisi part du poids de la plongée précédente. Un appui long sélectionne plusieurs pièces pour les fusionner, les retirer ou les supprimer ; marques de détendeurs suggérées, gants humides et icône de combinaison humide.",
+      "Profil et équipement (Benthic+) : fiche du plongeur, certifications dessinées comme les cartes, documents numérisés, fiche d’urgence, 27 types de pièces d’équipement avec kits, et rappels d’entretien par durée ou par nombre de plongées. L’onglet Équipement d’une plongée remplit l’équipement avec un kit ou celui de la plongée précédente, et liste l’autre équipement. Une pièce s’associe aux ordinateurs déjà dans le carnet, et les combinaisons écrites de plusieurs façons se fusionnent en une seule pièce. Chaque combinaison écrite dans vos plongées et chaque ordinateur de plongée du carnet est une pièce, et le champ Combinaison d’une plongée propose les combinaisons. « Faire signer la plongée » demande la signature d’un équipier ou d’un instructeur. Réglages › Types de lest (aussi sur ordinateur) : vos types de lest et leur poids ; un lest choisi part du poids de la plongée précédente. Un appui long sélectionne plusieurs pièces pour les fusionner, les retirer ou les supprimer ; marques de détendeurs suggérées, gants, cagoules, pièces chauffantes et plombs de cheville, type et type de prise du détendeur, notes sur trois lignes, l’entretien en retard sous « Entretien », et la modification d’une pièce dans son volet sur tablette et ordinateur.",
       "Ordinateur (Windows, macOS, Linux) : Benthic en trois volets, avec un tableau du carnet rapide même avec des milliers de plongées, une plongée en onglets, des menus au clic droit, un carnet en lecture seule sans Benthic+ ni Benthic Desktop et des fenêtres pour plusieurs carnets.",
       "iPhone et iPad : Benthic suit l’apparence d’iOS, avec la barre d’onglets, le téléchargement depuis un ordinateur de plongée en Bluetooth, « Continuer avec Apple » et l’import des plongées d’une Apple Watch Ultra depuis Santé.",
       "Android : navigation en bas (Carnet, Sites, Statistiques, Outils), avatar du compte et composants Material 3 Expressive.",
@@ -5625,7 +5625,10 @@
   "gear": {
     "field": {
       "serialSecond": "Numéro de série du deuxième étage",
-      "connection": "Raccord",
+      "connection": "Type de prise",
+      "regulatorType": "Type",
+      "attachment": "Fixation",
+      "ankleWeight": "Poids (par cheville)",
       "secondStages": "Nombre de deuxièmes étages",
       "nitrox": "Compatible nitrox",
       "coldWater": "Eau froide",
@@ -5661,6 +5664,8 @@
       "weightCapacity": "Poids que la veste peut porter, par exemple 8 kg",
       "battery": "Par exemple, accumulateur lithium 12 Ah",
       "burnTime": "Par exemple, 3 h à pleine puissance",
+      "batteryHeated": "Par exemple, 12 V, 10 Ah",
+      "burnTimeHeated": "Par exemple, 3 h au réglage moyen",
       "corrective": "Le masque porte des verres à votre vue",
       "cellsNumber": "Sur l’étiquette de la cellule",
       "typeName": "Par exemple, trousse de réparation",
@@ -5670,6 +5675,14 @@
     },
     "fieldOption": {
       "none": "Aucun",
+      "regulatorType": {
+        "diaphragm": "Diaphragme",
+        "piston": "Piston"
+      },
+      "attachment": {
+        "rings": "Anneaux",
+        "cuffs": "Manchettes"
+      },
       "connection": {
         "din": "DIN",
         "yoke": "Étrier"
@@ -5808,6 +5821,11 @@
         "diveKnife": "Couteaux",
         "wetGloves": "Gants humides",
         "dryGloves": "Gants étanches",
+        "heatedUndersuit": "Sous-vêtements chauffants",
+        "hood": "Cagoules",
+        "heatedGloves": "Gants chauffants",
+        "heatedSocks": "Bas chauffants",
+        "ankleWeights": "Plombs de cheville",
         "compass": "Boussoles",
         "regulator": "Détendeurs",
         "suit": "Combinaisons",
@@ -5831,6 +5849,11 @@
         "diveKnife": "Couteau",
         "wetGloves": "Gants humides",
         "dryGloves": "Gants étanches",
+        "heatedUndersuit": "Sous-vêtement chauffant",
+        "hood": "Cagoule",
+        "heatedGloves": "Gants chauffants",
+        "heatedSocks": "Bas chauffants",
+        "ankleWeights": "Plombs de cheville",
         "compass": "Boussole",
         "computer": "Ordinateur de plongée",
         "regulator": "Détendeur",
@@ -6006,6 +6029,8 @@
       "more": "Plus d’options",
       "delete": "Supprimer",
       "deleted": "Pièce supprimée",
+      "duplicate": "Dupliquer",
+      "duplicated": "Pièce dupliquée",
       "dives": "plongées",
       "hours": "sous l’eau",
       "deepest": "au plus profond",
@@ -6045,6 +6070,7 @@
       "addTitle": "Nouvelle pièce",
       "editTitle": "Modifier la pièce",
       "close": "Fermer",
+      "cancelEdit": "Annuler la modification",
       "save": "Enregistrer",
       "type": "Type",
       "name": "Nom",
@@ -6055,6 +6081,7 @@
       "dateInvalid": "Saisissez une date réelle, comme {example}",
       "note": "Notes (facultatif)",
       "noteHint": "Par exemple, le détendeur principal",
+      "noteHint_heated": "Par exemple, recharger la batterie la veille",
       "nameEmpty": "Saisissez un nom",
       "readFromDownload": "Le numéro de série et le firmware sont lus sur l’ordinateur à chaque téléchargement.",
       "saved": "Pièce enregistrée"
@@ -6111,6 +6138,7 @@
       "serialHint_suit": "Sur l’étiquette des combinaisons étanches",
       "serialHint_cylinder": "Numéro gravé sur la bouteille",
       "serialHint_rebreather": "Sur la plaque du boîtier",
+      "serialHint_heated": "Sur l’étiquette ou la batterie",
       "step1": "Étape 1 sur 2 · Choisissez le type de pièce",
       "titleWithType": "Nouvelle pièce · {type}",
       "backToTypes": "Revenir au choix du type",
@@ -6127,6 +6155,11 @@
         "diveKnife": "Couteau",
         "wetGloves": "Gants humides",
         "dryGloves": "Gants étanches",
+        "heatedUndersuit": "Sous-vêtement chauffant",
+        "hood": "Cagoule",
+        "heatedGloves": "Gants chauffants",
+        "heatedSocks": "Bas chauffants",
+        "ankleWeights": "Plombs de cheville",
         "compass": "Boussole",
         "computer": "Ordinateur",
         "regulator": "Détendeur",
@@ -6234,6 +6267,33 @@
     "listNote": "Une notification vous prévient avant chaque échéance, puis le jour même.",
     "emptyTitle": "Aucun rappel",
     "emptyText": "Ajoutez un rappel depuis la page d’une pièce : détendeur, bouteille, ordinateur…",
+    "upkeep": {
+      "late": {
+        "one": "{name} · en retard de {n} jour",
+        "other": "{name} · en retard de {n} jours"
+      },
+      "lateToday": "{name} · en retard",
+      "andOthers": {
+        "one": "et {n} autre",
+        "other": "et {n} autres"
+      },
+      "soonOthers": {
+        "one": "{n} autre bientôt",
+        "other": "{n} autres bientôt"
+      },
+      "soonOthersRange": {
+        "one": "{n} autre dans les 60 prochains jours",
+        "other": "{n} autres dans les 60 prochains jours"
+      },
+      "soonAlone": {
+        "one": "{n} bientôt",
+        "other": "{n} bientôt"
+      },
+      "soonAloneRange": {
+        "one": "{n} dans les 60 prochains jours",
+        "other": "{n} dans les 60 prochains jours"
+      }
+    },
     "cardLine": {
       "overdue": {
         "one": "{n} en retard",

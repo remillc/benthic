@@ -18,7 +18,6 @@ Updated by Christian on 23 November 2026 (task 334) and 29 November 2026 (task 4
 | Sous-vêtement chauffant | ✓ | Marque, modèle, n° de série | Batterie · Autonomie · Taille | None |
 | Cagoule | — | Marque, modèle | Épaisseur · Taille | None |
 | Gants humides | — | Marque, modèle | Épaisseur · Taille | None |
-| Gants étanches | — | Marque, modèle | Taille | None |
 | Gants étanches | — | Marque, modèle | Fixation (Anneaux / Manchettes) · Taille | None |
 | Gants chauffants | — | Marque, modèle, n° de série | Batterie · Autonomie · Taille | None |
 | Bas chauffants | — | Marque, modèle, n° de série | Batterie · Autonomie · Taille | None |
@@ -31,8 +30,6 @@ Updated by Christian on 23 November 2026 (task 334) and 29 November 2026 (task 4
 | Plombs de cheville | — | Marque, modèle | Poids (par cheville) | None |
 | Masque | — | Marque, modèle | Verres correcteurs | None |
 | Palmes | — | Marque, modèle | Type (Chausson / Réglables) · Taille | None |
-| Gants humides | — | Marque, modèle | Épaisseur · Taille | None |
-| Gants étanches | — | Marque, modèle | Taille | None |
 | Scooter | ✓ | Marque, modèle, n° de série | — (**removed:** Batterie, Autonomie, Vitesse) | None |
 | Appareil photo | ✓ | Marque, modèle, n° de série | — (**removed:** Profondeur du caisson) | None |
 | Parachute de palier | — | Marque, modèle | Portance | None |

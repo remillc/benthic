@@ -8161,7 +8161,7 @@ Christian asked for this on 29 November 2026 (to-dos #215, #216, #218, #219, #22
 
 Mock-ups: `android-tablette-melangeur-paysage`, `android-tablette-ead-mod-paysage`, `android-tablette-meilleur-melange-paysage`, `android-tablette-desaturation-paysage`, `android-tablette-desaturation-rappel-paysage`, `outils-desaturation-android`, `outils-desaturation-rappel-android`, `outils-desaturation-terminee-android`, `bureau-outils-desaturation`.
 
-## [ ] 2026-11-29-429 Equipment: seven new types, regulator fields, Notes on 3 lines, overdue maintenance, edit in the pane
+## [x] 2026-11-29-429 Equipment: seven new types, regulator fields, Notes on 3 lines, overdue maintenance, edit in the pane
 
 Christian asked for this on 29 November 2026 (to-dos #226, #229, #232, #233, #244, #245). Work in `main`. Fields per type: `docs/equipment-fields.md` (updated in this commit).
 
@@ -8173,7 +8173,7 @@ Christian asked for this on 29 November 2026 (to-dos #226, #229, #232, #233, #24
 
 Mock-ups: `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`, `profil-piece-nouvelle-detendeur-android` (new), `profil-piece-nouvelle-gants-chauffants-android` (new), `android-tablette-profil-piece-modifier-paysage`, `bureau-profil-piece-modifier`, every piece form, the profile and equipment boards with « Entretien ».
 
-## [ ] 2026-11-29-430 « Gants humides » icon: three-finger glove
+## [x] 2026-11-29-430 « Gants humides » icon: three-finger glove
 
 Christian asked for this on 29 November 2026 (correction of task 429). Work in `main`.
 - The « Gants humides » icon in `GearIcon.svelte` is a three-finger neoprene glove (Beuchat style): thumb low on the side, two rounded fingers split by a short slit, long cuff with one strap line. Stroke 1.35, 24 × 24:

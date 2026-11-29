@@ -4,7 +4,8 @@
   // (avatar, name, Benthic+ chip) and the four entries; the chosen one is lit.
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
-  import { gear, loadInventory, visibleGear, overdueBadge, hasActiveMaintenance } from '../lib/inventory.svelte.js';
+  import { gear, loadInventory, visibleGear, overdueBadge, hasActiveMaintenance, maintenanceSections } from '../lib/inventory.svelte.js';
+  import { upkeepLines } from '../lib/upkeep-lines.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { onMount } from 'svelte';
@@ -31,6 +32,8 @@
   const since = $derived(hero.since);
   const divesLine = $derived(total ? t('gear.profile.divesSince', { n: total, year: String(since) }) : t('gear.profile.noDive'));
   const overdue = $derived(overdueBadge());
+  /** The two lines under « Entretien »: the most overdue piece in red, then what comes up soon. */
+  const upkeepText = $derived(upkeepLines(maintenanceSections(), (id) => gear.pieces.find((g) => g.id === id)?.name ?? ''));
   /** @type {Record<string, string>} */
   const lines = $derived({
     gear: gear.ready && visibleGear().length ? `${t('gear.inventory.pieces', { n: visibleGear().length })} · ${t('gear.inventory.kitCount', { n: gear.kits.length })}` : t('gear.profile.noPiece'),
@@ -67,6 +70,8 @@
           <span class="bc-profile-nav--texts">
             <span class="bc-profile-nav--label">{t(e.label)}</span>
             {#if lines[e.id]}<span class="bc-profile-nav--supporting">{lines[e.id]}</span>{/if}
+            {#if e.id === 'maintenance' && upkeepText.late}<span class="bc-profile-nav--supporting bc-profile-nav--late">{upkeepText.late}</span>{/if}
+            {#if e.id === 'maintenance' && upkeepText.soon}<span class="bc-profile-nav--supporting">{upkeepText.soon}</span>{/if}
             {#if e.id === 'info'}<span class="bc-profile-nav--encrypted"><Icon name="lock" size={14} />{t('gear.profile.encrypted')}</span>{/if}
           </span>
           {#if e.id === 'maintenance' && overdue > 0}<span class="bc-profile-nav--badge" role="status" aria-label={t('maintenance.badge', { n: overdue })}>{overdue}</span>{/if}
@@ -208,6 +213,9 @@
     .bc-profile-nav--label {
       font-size: 16px;
       font-weight: 500;
+    }
+    .bc-profile-nav--supporting.bc-profile-nav--late {
+      color: var(--bc-alarm);
     }
     .bc-profile-nav--supporting {
       color: var(--bc-text-2);

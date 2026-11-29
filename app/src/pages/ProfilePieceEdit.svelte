@@ -40,11 +40,15 @@
   import { t, locale } from '../lib/i18n.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
-  import { ios } from '../lib/layout.svelte.js';
+  import { ios, layout } from '../lib/layout.svelte.js';
+  import PieceEditMenu from '../components/PieceEditMenu.svelte';
+  import PieceDeleteDialog from '../components/PieceDeleteDialog.svelte';
+  /** The piece to delete, kept while the dialog is open (the inventory may be read again under it). @type {{ id: string, name: string }|null} */
+  let confirmDelete = $state(null);
   import { reducedMotion } from '../lib/reduced-motion.js';
 
   /** The colour of a type's icon square on a wide screen, the inventory's: blue, green, beige, purple, else grey. @type {Record<string, string>} */
-  const TONES = { computer: 'blue', bcd: 'blue', regulator: 'green', suit: 'beige', undersuit: 'beige', cylinder: 'violet', rebreather: 'violet', o2Cells: 'violet', mask: 'green', fins: 'green', wetGloves: 'green', dryGloves: 'green', scooter: 'blue', camera: 'blue', dsmb: 'beige', floatBuoy: 'beige', knife: 'violet', diveKnife: 'violet', compass: 'blue' };
+  const TONES = { computer: 'blue', bcd: 'blue', regulator: 'green', suit: 'beige', undersuit: 'beige', cylinder: 'violet', rebreather: 'violet', o2Cells: 'violet', mask: 'green', fins: 'green', wetGloves: 'beige', dryGloves: 'beige', heatedGloves: 'beige', heatedSocks: 'beige', heatedUndersuit: 'beige', hood: 'beige', scooter: 'blue', camera: 'blue', dsmb: 'beige', floatBuoy: 'beige', knife: 'violet', diveKnife: 'violet', compass: 'blue' };
 
   /** @type {{ f7route: { params: Record<string, string> }, f7router: any }} */
   let { f7route, f7router } = $props();
@@ -136,6 +140,10 @@
 
   /** A new piece on a wide screen: a dialog in two steps (task 2026-11-22-324 and 325), drawn with its own header and footer. */
   const steps = $derived(!id && profileWide());
+  /** Changing a piece on a wide screen (task 2026-11-29-429): the form opens in the piece's pane, in place of its sheet, with its own header. */
+  const paneEdit = $derived(!!id && profileWide());
+  /** The desktop has the photo beside the fields, the tablet above them. */
+  const sideImage = $derived(paneEdit && layout.desktop);
   /** @type {HTMLElement|undefined} */
   let dialogTitle = $state();
   const piece = $derived(gear.pieces.find((x) => x.id === id));
@@ -409,14 +417,14 @@
 
 {#snippet detail(/** @type {import('../lib/gear-fields.js').DetailField} */ f)}
   {#if f.kind === 'text'}
-    <TextField label={t(`gear.field.${f.key}`)} bind:value={details[f.key]} supporting={f.hint ? t(`gear.fieldHint.${f.key}`) : ''} />
+    <TextField label={t(`gear.field.${f.key}`)} bind:value={details[f.key]} supporting={f.hint ? t(`gear.fieldHint.${f.hintKey ?? f.key}`) : ''} />
   {:else if f.kind === 'number'}
     <TextField
       label={t(`gear.field.${f.key}`)}
       bind:value={details[f.key]}
       inputmode="numeric"
       invalid={!!detailLive[/** @type {'secondStages'|'lumens'} */ (f.key)]?.error}
-      supporting={detailLive[/** @type {'secondStages'|'lumens'} */ (f.key)]?.error || (f.hint ? t(`gear.fieldHint.${f.key}`) : '')}
+      supporting={detailLive[/** @type {'secondStages'|'lumens'} */ (f.key)]?.error || (f.hint ? t(`gear.fieldHint.${f.hintKey ?? f.key}`) : '')}
     />
   {:else if f.kind === 'segments'}
     <div class="bc-piece-edit--segments">
@@ -438,7 +446,7 @@
       options={(f.options ?? []).map((o) => ({ value: o, label: t(`gear.fieldOption.${f.key}.${o}`) }))}
     />
   {:else if f.kind === 'switch'}
-    <SwitchField label={t(`gear.field.${f.key}`)} checked={details[f.key] === 'yes'} onchange={(v) => setDetail(f.key, v ? 'yes' : '')} supporting={f.hint ? t(`gear.fieldHint.${f.key}`) : ''} />
+    <SwitchField label={t(`gear.field.${f.key}`)} checked={details[f.key] === 'yes'} onchange={(v) => setDetail(f.key, v ? 'yes' : '')} supporting={f.hint ? t(`gear.fieldHint.${f.hintKey ?? f.key}`) : ''} />
   {:else if f.kind === 'date'}
     <DateField label={t(`gear.field.${f.key}`)} bind:value={details[f.key]} maxYear={new Date().getFullYear()} supporting={detailLive[/** @type {'lastInspection'|'o2CellsMadeOn'|'o2CellsOn'|'lastService'} */ (f.key)]?.error} />
   {:else if f.kind === 'stamp'}
@@ -520,7 +528,8 @@
     {:else}
       {#each fields.late as f (f.key)}{@render detail(f)}{/each}
     {/if}
-    <TextField label={t('gear.pieceEdit.note')} bind:value={note} supporting={computer ? t('gear.computerEdit.noteHint') : t('gear.pieceEdit.noteHint')} />
+    <!-- Three lines on every device (task 2026-11-29-429). -->
+    <TextField label={t('gear.pieceEdit.note')} bind:value={note} multiline supporting={computer ? t('gear.computerEdit.noteHint') : spec.noteHint ? t(`gear.pieceEdit.noteHint_${spec.noteHint}`) : t('gear.pieceEdit.noteHint')} />
     {#if showReminderCard}
       <div class="bc-piece-edit--reminder">
         <!-- The bell with a plus (Material Symbols notification_add), not the wrench of the maintenance screens. -->
@@ -676,24 +685,36 @@
   {#if !steps}
   <Navbar>
     {#snippet left()}
-      <a href="#close" class="link icon-only external" role="button" onclick={(e) => (e.preventDefault(), f7router.back())}>
-        <Icon name="close" /><span class="bc-sr-only">{t('gear.pieceEdit.close')}</span>
-      </a>
+      {#if paneEdit}
+        <!-- The back arrow is the cancel: back to the piece's sheet. -->
+        <a href="#cancel" class="link icon-only external bc-piece-edit--pane-back" role="button" onclick={(e) => (e.preventDefault(), f7router.back())}>
+          <Icon name="arrowBack" /><span class="bc-sr-only">{t('gear.pieceEdit.cancelEdit')}</span>
+        </a>
+      {:else}
+        <a href="#close" class="link icon-only external" role="button" onclick={(e) => (e.preventDefault(), f7router.back())}>
+          <Icon name="close" /><span class="bc-sr-only">{t('gear.pieceEdit.close')}</span>
+        </a>
+      {/if}
     {/snippet}
     {#snippet title()}{id ? t('gear.pieceEdit.editTitle') : t('gear.pieceEdit.addTitle')}{/snippet}
     {#snippet right()}
       {#if id || (!choosingType && !pairing)}<button type="button" class="bc-piece-edit--save" disabled={!canSave} onclick={save}>{t('gear.pieceEdit.save')}</button>{/if}
+      {#if paneEdit}<PieceEditMenu {piece} {f7router} ondelete={() => (confirmDelete = piece ? { id: piece.id, name: piece.name } : null)} />{/if}
     {/snippet}
   </Navbar>
   {/if}
   {#if steps}
     <ProfileFrame section="gear" list="gear" selected={id} bar="steps">{@render stepsDialog()}</ProfileFrame>
   {:else if profileWide()}
-    <ProfileFrame section="gear" list="gear" selected={id} bar="dialog" size="l">{@render body()}</ProfileFrame>
+    <ProfileFrame section="gear" list="gear" selected={id} bar={paneEdit ? 'main' : 'dialog'} size="l"><div class="bc-piece-edit--pane" class:bc-piece-edit--pane-side={sideImage}>{@render body()}</div></ProfileFrame>
   {:else}
     {@render body()}
   {/if}
 </Page>
+
+{#if confirmDelete}
+  <PieceDeleteDialog piece={confirmDelete} {f7router} onclose={() => (confirmDelete = null)} />
+{/if}
 
 {#if confirmRetire && id}
   <RetirePieceDialog name={effectiveName || name} computer={computer} oncancel={() => (confirmRetire = false)} onconfirm={retire} />
@@ -969,6 +990,25 @@
       justify-content: center;
       background: var(--bc-secondary);
       color: var(--bc-on-secondary);
+    }
+
+    /* The pane of an edit: the photo above the fields (tablet), or beside them (desktop, mock-up bureau-profil-piece-modifier). */
+    .bc-piece-edit--pane {
+      padding-bottom: 24px;
+    }
+    .bc-piece-edit--pane-side {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-items: start;
+      align-content: start;
+
+      > :global(*) {
+        grid-column: 2;
+      }
+      > :global(.bc-piece-edit--image) {
+        grid-column: 1;
+        grid-row: 1 / span 4;
+      }
     }
 
     .bc-piece-edit--fields {
