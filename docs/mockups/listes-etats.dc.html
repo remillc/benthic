@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Listes : papier blanc et états des rangées (MD3)</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="width: 1180px; min-height: 980px; box-sizing: border-box; padding: 36px 40px; background: #FFFFFF; font-family: Roboto, system-ui, sans-serif; color: #1F2124">
+  <h1 style="margin: 0; font-size: 28px; font-weight: 700">Listes de plongées et de sites : papier blanc et états des rangées</h1>
+  <p style="margin: 8px 0 22px 0; max-width: 1000px; font-size: 15px; line-height: 22px; color: #4A4D52">Règle commune au téléphone, à la tablette et au bureau. La liste et son en-tête (les titres de colonnes, au bureau) sont sur un papier blanc #FFFFFF aux coins de 20 px (16 px au bureau), posé sur le fond #F5F4F0. Les rangées se touchent et sont séparées par un trait de 1 px #ECEAE4 (#E3E1DC au bureau). Les états suivent les couches d’état de Material 3 : une couche de la couleur du texte posée sur la rangée, de 8 % au survol, 10 % au focus et 10 % à l’appui, avec l’onde d’appui. La rangée sélectionnée prend le conteneur secondaire #D4E2F2 et le texte #114477 ; les couches s’ajoutent par-dessus.</p>
+
+  <div style="display: grid; grid-template-columns: 500px 1fr; gap: 40px; align-items: start">
+    <div style="background: #F5F4F0; border-radius: 24px; padding: 20px">
+      <div style="font-size: 13px; font-weight: 600; color: #4A4D52; margin: 0 4px 10px">Téléphone et tablette</div>
+      <div style="background: #FFFFFF; border-radius: 20px; overflow: hidden">
+        <div style="display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 12px; min-height: 72px; box-sizing: border-box">
+          <span style="width: 48px; height: 48px; flex: none; border-radius: 14px; background: #E6EEF7; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 19px; font-weight: 700; color: #114477">24</span><span style="margin-top: 3px; font-size: 10px; font-weight: 700; color: #114477">AVR.</span></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Northern Arch</span><span style="font-size: 13px; color: #4B4A47">Normal</span></span>
+          <span style="font-size: 13px; color: #4B4A47">fond #FFFFFF</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 12px; min-height: 72px; box-sizing: border-box; border-top: 1px solid #ECEAE4; background: rgba(31,33,36,0.08)">
+          <span style="width: 48px; height: 48px; flex: none; border-radius: 14px; background: #E6EEF7; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 19px; font-weight: 700; color: #114477">23</span><span style="margin-top: 3px; font-size: 10px; font-weight: 700; color: #114477">MAI</span></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Hälvälä</span><span style="font-size: 13px; color: #4B4A47">Survol (souris, stylet)</span></span>
+          <span style="font-size: 13px; color: #4B4A47">#1F2124 à 8 %</span>
+        </div>
+        <div style="position: relative; overflow: hidden; display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 12px; min-height: 72px; box-sizing: border-box; border-top: 1px solid #ECEAE4; background: rgba(31,33,36,0.10)">
+          <span aria-hidden="true" style="position: absolute; left: 120px; top: -60px; width: 200px; height: 200px; border-radius: 50%; background: rgba(31,33,36,0.08)"></span>
+          <span style="position: relative; width: 48px; height: 48px; flex: none; border-radius: 14px; background: #E6EEF7; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 19px; font-weight: 700; color: #114477">2</span><span style="margin-top: 3px; font-size: 10px; font-weight: 700; color: #114477">AVR.</span></span>
+          <span style="position: relative; flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Lake Coleridge</span><span style="font-size: 13px; color: #4B4A47">Appui (clic, toucher) : onde</span></span>
+          <span style="position: relative; font-size: 13px; color: #4B4A47">#1F2124 à 10 %</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 12px; min-height: 72px; box-sizing: border-box; border-top: 1px solid #ECEAE4; background: rgba(31,33,36,0.10); box-shadow: inset 0 0 0 2px #114477">
+          <span style="width: 48px; height: 48px; flex: none; border-radius: 14px; background: #E6EEF7; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 19px; font-weight: 700; color: #114477">7</span><span style="margin-top: 3px; font-size: 10px; font-weight: 700; color: #114477">FÉVR.</span></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Site à préciser</span><span style="font-size: 13px; color: #4B4A47">Focus clavier</span></span>
+          <span style="font-size: 13px; color: #4B4A47">10 % + contour 2 px #114477</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 12px; min-height: 72px; box-sizing: border-box; border-top: 1px solid #ECEAE4; background: #D4E2F2; color: #114477">
+          <span style="width: 48px; height: 48px; flex: none; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 19px; font-weight: 700">2</span><span style="margin-top: 3px; font-size: 10px; font-weight: 700">AVR.</span></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Lake Coleridge</span><span style="font-size: 13px">Sélectionnée</span></span>
+          <span style="font-size: 13px">#D4E2F2, texte #114477</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px; padding: 10px 14px 10px 12px; min-height: 72px; box-sizing: border-box; border-top: 1px solid #ECEAE4; background: linear-gradient(rgba(17,68,119,0.08), rgba(17,68,119,0.08)), #D4E2F2; color: #114477">
+          <span style="width: 48px; height: 48px; flex: none; border-radius: 14px; background: #FFFFFF; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1"><span style="font-size: 19px; font-weight: 700">2</span><span style="margin-top: 3px; font-size: 10px; font-weight: 700">AVR.</span></span>
+          <span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Lake Coleridge</span><span style="font-size: 13px">Sélectionnée et survolée</span></span>
+          <span style="font-size: 13px">+ #114477 à 8 %</span>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div style="background: #F5F4F0; border-radius: 24px; padding: 20px">
+        <div style="font-size: 13px; font-weight: 600; color: #4A4D52; margin: 0 4px 10px">Bureau (tableau)</div>
+        <div style="background: #FFFFFF; border-radius: 16px; overflow: hidden; font-size: 15px; font-variant-numeric: tabular-nums">
+          <div style="display: grid; grid-template-columns: 22px 92px minmax(0,1fr) 62px 128px; white-space: nowrap; column-gap: 12px; height: 36px; align-items: center; padding: 0 10px; font-size: 13px; font-weight: 600; color: #4B4A47; border-bottom: 1px solid #E3E1DC"><span style="text-align: right">N°</span><span>Date ▾</span><span>Site</span><span style="text-align: right">Prof. max</span><span>État</span></div>
+          <div style="display: grid; grid-template-columns: 22px 92px minmax(0,1fr) 62px 128px; white-space: nowrap; column-gap: 12px; height: 48px; align-items: center; padding: 0 10px; border-bottom: 1px solid #E3E1DC"><span style="text-align: right">7</span><span>2022-04-24</span><span>Northern Arch</span><span style="text-align: right">60,4 m</span><span style="font-size: 13px; color: #4B4A47">Normal</span></div>
+          <div style="display: grid; grid-template-columns: 22px 92px minmax(0,1fr) 62px 128px; white-space: nowrap; column-gap: 12px; height: 48px; align-items: center; padding: 0 10px; border-bottom: 1px solid #E3E1DC; background: rgba(31,33,36,0.08)"><span style="text-align: right">6</span><span>2015-05-23</span><span>Hälvälä</span><span style="text-align: right">79,6 m</span><span style="font-size: 13px; color: #4B4A47">Survol, 8 %</span></div>
+          <div style="position: relative; overflow: hidden; display: grid; grid-template-columns: 22px 92px minmax(0,1fr) 62px 128px; white-space: nowrap; column-gap: 12px; height: 48px; align-items: center; padding: 0 10px; border-bottom: 1px solid #E3E1DC; background: rgba(31,33,36,0.10)"><span aria-hidden="true" style="position: absolute; left: 180px; top: -70px; width: 190px; height: 190px; border-radius: 50%; background: rgba(31,33,36,0.08)"></span><span style="position: relative; text-align: right">4</span><span style="position: relative">2013-02-04</span><span style="position: relative">Site à préciser</span><span style="position: relative; text-align: right">21,7 m</span><span style="position: relative; font-size: 13px; color: #4B4A47">Clic, 10 % + onde</span></div>
+          <div style="display: grid; grid-template-columns: 22px 92px minmax(0,1fr) 62px 128px; white-space: nowrap; column-gap: 12px; height: 48px; align-items: center; padding: 0 10px; border-bottom: 1px solid #E3E1DC; background: rgba(31,33,36,0.10); box-shadow: inset 0 0 0 2px #114477"><span style="text-align: right">3</span><span>2013-02-03</span><span>Site à préciser</span><span style="text-align: right">20,9 m</span><span style="font-size: 13px; color: #4B4A47">Focus clavier</span></div>
+          <div style="display: grid; grid-template-columns: 22px 92px minmax(0,1fr) 62px 128px; white-space: nowrap; column-gap: 12px; height: 48px; align-items: center; padding: 0 10px; border-bottom: 1px solid #E3E1DC; background: #D4E2F2; color: #114477; font-weight: 500"><span style="text-align: right">5</span><span>2014-04-02</span><span>Lake Coleridge</span><span style="text-align: right">39,0 m</span><span style="font-size: 13px">Sélectionnée</span></div>
+          <div style="display: grid; grid-template-columns: 22px 92px minmax(0,1fr) 62px 128px; white-space: nowrap; column-gap: 12px; height: 48px; align-items: center; padding: 0 10px; background: linear-gradient(rgba(17,68,119,0.08), rgba(17,68,119,0.08)), #D4E2F2; color: #114477; font-weight: 500"><span style="text-align: right">5</span><span>2014-04-02</span><span>Lake Coleridge</span><span style="text-align: right">39,0 m</span><span style="font-size: 13px">Sélectionnée, survol</span></div>
+        </div>
+      </div>
+      <div style="margin-top: 22px; font-size: 14px; line-height: 21px; color: #4A4D52">
+        <div style="font-weight: 600; color: #1F2124; margin-bottom: 6px">Précisions</div>
+        <div>• La couche d’état ne cache jamais le séparateur ; la rangée garde sa hauteur dans tous les états.</div>
+        <div>• Sélection multiple (mode sélection) : même #D4E2F2, avec la case cochée.</div>
+        <div>• En-tête de voyage dans la liste : fond #E6EEF7, mêmes couches d’état.</div>
+        <div>• Au bureau, l’en-tête de colonnes reste collé en haut du papier blanc au défilement.</div>
+        <div>• Animation : la couche apparaît en 150 ms ; l’onde part du point touché et s’efface en 300 ms (Material 3).</div>
+      </div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1180,"height":980}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
