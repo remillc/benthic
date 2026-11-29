@@ -11,6 +11,10 @@
   import GearIcon from './GearIcon.svelte';
   import ReadOnlyNotice from './ReadOnlyNotice.svelte';
   import GearExportSheet from './GearExportSheet.svelte';
+  import GearSelectionBar from './GearSelectionBar.svelte';
+  import GearSelectionDialogs from './GearSelectionDialogs.svelte';
+  import { createGearSelection } from '../lib/gear-selection.svelte.js';
+  import { rowSelection } from '../lib/row-selection.js';
   import { gear, loadInventory, visibleGear, retiredGear, figuresOf, computerDiveCounts, setReadOnly, maintenanceSections, hasActiveMaintenance } from '../lib/inventory.svelte.js';
   import { groupGear, searchGear } from '../lib/inventory.js';
   import { showProfilePath } from '../lib/profile-frame.js';
@@ -25,6 +29,9 @@
   /** `selected`: the piece open in the right pane. @type {{ selected?: string|null }} */
   let { selected = null } = $props();
 
+  /** The pieces checked after a long press (to-do 227). */
+  const selection = createGearSelection();
+  const selectOptions = () => ({ row: '.bc-gear-list--row[data-gear]', active: () => selection.active, onstart: (/** @type {HTMLElement} */ row) => selection.start(String(row.dataset.gear)), ontoggle: (/** @type {HTMLElement} */ row) => selection.toggle(String(row.dataset.gear)) });
   let searching = $state(false);
   let query = $state('');
   let exporting = $state(false);
@@ -96,6 +103,9 @@
 </script>
 
 <section class="bc-gear-list" aria-label={t('gear.inventory.title')}>
+  {#if selection.active}
+    <GearSelectionBar {selection} />
+  {:else}
   <header class="bc-gear-list--head">
     {#if searching}
       <div class="bc-gear-list--search">
@@ -109,7 +119,8 @@
       <button type="button" class="bc-gear-list--icon" aria-label={t('gear.inventory.more')} aria-haspopup="menu" onclick={more}><Icon name="more" size={22} weight={4} /></button>
     {/if}
   </header>
-  <div class="bc-gear-list--scroll">
+  {/if}
+  <div class="bc-gear-list--scroll" use:rowSelection={selectOptions()}>
     <ReadOnlyNotice onexport={() => (exporting = true)} />
     {#if !searching}
       {#if hasActiveMaintenance()}
@@ -145,7 +156,8 @@
     {#each groups as { group, items } (group)}
       <h2 class="bc-gear-list--group">{t(`gear.inventory.group.${group}`)}</h2>
       {#each items as g (g.id)}
-        <button type="button" class="bc-gear-list--row" class:bc-gear-list--on={selected === g.id} aria-current={selected === g.id ? 'true' : undefined} onclick={() => showProfilePath(`/profile/gear/${g.id}`)}>
+        <button type="button" class="bc-gear-list--row" data-gear={g.id} class:bc-gear-list--on={selected === g.id && !selection.active} aria-current={selected === g.id ? 'true' : undefined} aria-pressed={selection.active ? selection.isChecked(g.id) : undefined} aria-label={selection.active ? t('gear.inventory.selectPiece', { name: g.name }) : undefined} onclick={() => showProfilePath(`/profile/gear/${g.id}`)}>
+          {#if selection.active}<span class="bc-gear-list--check" class:bc-gear-list--check-on={selection.isChecked(g.id)} aria-hidden="true">{#if selection.isChecked(g.id)}<Icon name="check" size={16} weight={3} />{/if}</span>{/if}
           <span class="bc-gear-list--tile" style:background={TONES[g.type] ?? 'var(--bc-background)'}><GearIcon type={g.type} name={g.name} size={22} piece={g} tile={40} /></span>
           <span class="bc-gear-list--texts">
             <span class="bc-gear-list--name">{g.name}</span>
@@ -179,12 +191,13 @@
     {/if}
     <div class="bc-gear-list--bottom"></div>
   </div>
-  {#if !gear.readOnly}
+  {#if !gear.readOnly && !selection.active}
     <button type="button" class="bc-gear-list--add" onclick={() => push('/profile/gear/new')}><Icon name="plus" size={24} />{t('gear.inventory.add')}</button>
   {/if}
 </section>
 
 <GearExportSheet opened={exporting} pieces={gear.pieces} onclose={() => (exporting = false)} />
+<GearSelectionDialogs {selection} />
 
 <style>
   @layer bc.components {
@@ -337,6 +350,23 @@
       &:hover {
         background: color-mix(in srgb, var(--bc-text) 6%, transparent);
       }
+    }
+    /* The box of a checked row (to-do 227), before the tile. */
+    .bc-gear-list--check {
+      flex: none;
+      width: 22px;
+      height: 22px;
+      box-sizing: border-box;
+      border: 2px solid var(--bc-text-2);
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bc-on-primary);
+    }
+    .bc-gear-list--check-on {
+      border-color: var(--bc-primary);
+      background: var(--bc-primary);
     }
     .bc-gear-list--on,
     .bc-gear-list--on:hover {
