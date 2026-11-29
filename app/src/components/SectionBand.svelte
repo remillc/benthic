@@ -185,7 +185,7 @@
     /* Desktop: the band is as high as the header row (and its summary), the gradient covers it exactly, and the wave is a
        tile of the tablet's wavelength (one wave about every 200 px) repeated along the width. */
     .bc-section-band--band.bc-section-band--desktop {
-      padding: 0 8px 26px 16px;
+      padding: 4px 8px 52px 16px;
       background-size: 256px 256px, 100% 100%;
       background-position: 0 0, 0 0;
     }
