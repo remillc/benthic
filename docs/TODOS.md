@@ -60,9 +60,4 @@ Next number: 256
 - #237 [design] Dans le menu Compte > Synchronisé, Inscrire sur la première ligne: Synchronisé il y a ..., puis sur une seconde ligne, le moment de la dernière vérification.
 - #239 [code] Est-ce que l'option Supprimer le compte fonctionne si l'abonnement est échue?
 - #241 [design] Dans Gérer le compte, rephraser "Le mode de paiement, les reçus et le renouvellement automatique se gèrent dans Google Play"
-- #246 [design] Dans Entretien, les pièces d'équipement qui ont un entretien: ajouter une section Historique d'entretien. Dans Noter un entretien, champs Type, ajouter une option Ajustement
-- #247 [design] Entretien > Rappel d'entretien: sur tablette et desktop: redimensionner les boutons Retirer le rappel, Annuler et Enregistrer à leurs contenus et aligner à droite.
-- #248 [design] Noter un entretien sur tablette et desktop, ouvrir un dialogue en bas d'écran, le même type que pour Modifier un rappel. Pour ces 2 dialogues, ajouter une poignée pour fermer le dialogue.
-- #250 [design] Entretien > Noter un entretien: retirer "(facultatif)" du champs Coût.
-- #251 [design] concernant tous les dialogues de bas de page sur tablette et desktop: ne pas les ouvrir à 100% de la largeur, mais plutôt les garder centrés et ajuster leurs largeurs à leur contenu.
 - #255 [code] Bogue, Équipement > Nouvelle pièce : lorsqu’on sélectionne une nouvelle pièce, on passe à l’étape 2 de 2. Si on clique sur la flèche de retour, la pièce est toujours sélectionnée. Or elle devrait être désélectionnée.
