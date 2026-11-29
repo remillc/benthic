@@ -19,7 +19,7 @@
   import { logbook, undoLastChange } from '../lib/logbook.svelte.js';
   import { startup } from '../lib/startup.svelte.js';
   import { filter } from '../lib/filter.svelte.js';
-  import { navigation, goToSection, openAbout } from '../lib/navigation.svelte.js';
+  import { navigation, goToSection } from '../lib/navigation.svelte.js';
   import { desk, loadExtras } from '../lib/desktop-logbook.svelte.js';
   import { computeStatistics, myStatistics, summaryLine } from '../lib/statistics.svelte.js';
   import {
@@ -350,10 +350,8 @@
       { key: 'redo', label: '', text: undoEntryText('redo'), icon: 'redo', shortcut: desktopMac ? '⇧⌘Z' : 'Ctrl+Maj+Z', disabled: !logbook.redoText },
       { key: 'separator' },
       { key: 'new', label: '', text: t('stats.new'), icon: 'plus' },
-      // « Filtre libre… » leaves the top bar for the ⋮; « À propos » ends it (task 2026-11-15-202).
+      // « Filtre libre… » leaves the top bar for the ⋮.
       { key: 'filter', label: '', text: t('desktopSettings.filterFree'), icon: 'filter', shortcut: desktopMac ? '⇧⌘F' : 'Ctrl+Maj+F' },
-      { key: 'separator' },
-      { key: 'about', label: '', text: t('desktopSettings.about'), icon: 'info' },
     ]),
   );
 
@@ -370,7 +368,6 @@
     if (key === 'undo' || key === 'redo') step(key);
     else if (key === 'new') f7router?.navigate('/statistics/new');
     else if (key === 'filter') f7router?.navigate('/filter');
-    else if (key === 'about') openAbout();
   }
 
   // Ctrl/⌘+Z and Ctrl/⌘+Shift+Z while this section is the one shown.
