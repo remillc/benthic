@@ -8173,7 +8173,7 @@ Christian asked for this on 29 November 2026 (to-dos #226, #229, #232, #233, #24
 
 Mock-ups: `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`, `profil-piece-nouvelle-detendeur-android` (new), `profil-piece-nouvelle-gants-chauffants-android` (new), `android-tablette-profil-piece-modifier-paysage`, `bureau-profil-piece-modifier`, every piece form, the profile and equipment boards with « Entretien ».
 
-## [ ] 2026-11-29-430 « Gants humides » icon: three-finger glove
+## [x] 2026-11-29-430 « Gants humides » icon: three-finger glove
 
 Christian asked for this on 29 November 2026 (correction of task 429). Work in `main`.
 - The « Gants humides » icon in `GearIcon.svelte` is a three-finger neoprene glove (Beuchat style): thumb low on the side, two rounded fingers split by a short slit, long cuff with one strap line. Stroke 1.35, 24 × 24:

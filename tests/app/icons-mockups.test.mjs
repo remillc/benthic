@@ -33,7 +33,7 @@ test('the 26 gear types, and the wetsuit, are drawn as the type board of « Nouv
   const board = readFileSync(new URL('android-tablette-profil-piece-nouvelle-type-paysage.dc.html', mockups), 'latin1');
   // « diveKnife » is the drawing of task 2026-11-23-364 and « wetsuit » that of to-do 225, not the board's: they are not compared.
   // Tasks 429 and 430: the glove, hood, heated and ankle drawings are the board's (the ankle weight's rectangle is written as a path).
-  for (const type of ['suit', 'undersuit', 'heatedUndersuit', 'hood', 'heatedGloves', 'heatedSocks', 'dryGloves', 'bcd', 'dsmb', 'floatBuoy', 'cylinder', 'fins', 'mask', 'knife'])
+  for (const type of ['suit', 'undersuit', 'heatedUndersuit', 'hood', 'heatedGloves', 'heatedSocks', 'wetGloves', 'dryGloves', 'bcd', 'dsmb', 'floatBuoy', 'cylinder', 'fins', 'mask', 'knife'])
     for (const sp of split(gear[type]).filter((p) => p.length > 12 && !/ 0 1 0 /.test(p)))
       assert.ok(board.includes(sp.replace(/^M/, 'M').slice(0, 20)) || [...board.matchAll(/ d="([^"]+)"/g)].some((m) => split(m[1]).includes(sp)), `${type}: ${sp}`);
 });
