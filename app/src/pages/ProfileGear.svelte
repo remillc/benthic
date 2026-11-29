@@ -15,7 +15,7 @@
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import GearExportSheet from '../components/GearExportSheet.svelte';
   import { gear, loadInventory, visibleGear, retiredGear, figuresOf, computerDiveCounts, setReadOnly, maintenanceSections, readPhoto, hasActiveMaintenance } from '../lib/inventory.svelte.js';
-  import { groupGear, searchGear } from '../lib/inventory.js';
+  import { groupGear, searchGear, computerPhotoModel } from '../lib/inventory.js';
   import { openPopupMenu } from '../lib/popup-menu.js';
   import { connection } from '../lib/online.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
@@ -167,7 +167,7 @@
     <div class="bc-gear-page--list">
       {#each items as g (g.id)}
         <button type="button" class="bc-gear-page--row" onclick={() => open(g.id)}>
-          <span class="bc-gear-page--tile">{#if g.type === 'computer'}<DcTile model={g.computerModel || g.name} size={ios ? 36 : 40} radius={ios ? 8 : 10} photo={photos[g.id] ?? ''} fallback={computerIcon} />{:else}<GearIcon type={g.type} name={g.name} size={22} />{/if}</span>
+          <span class="bc-gear-page--tile">{#if g.type === 'computer'}<DcTile model={computerPhotoModel(g)} size={ios ? 36 : 40} radius={ios ? 8 : 10} photo={photos[g.id] ?? ''} fallback={computerIcon} />{:else}<GearIcon type={g.type} name={g.name} size={22} />{/if}</span>
           <span class="bc-gear-page--texts">
             <span class="bc-gear-page--name">{g.name}</span>
             {#if subLine(g)}<span class="bc-gear-page--supporting">{subLine(g)}</span>{/if}

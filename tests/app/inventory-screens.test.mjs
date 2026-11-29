@@ -147,3 +147,17 @@ test('on wide screens « Pièces retirées » opens under its row, its pieces dr
   assert.match(list, /\{#if retiredOpen\}[\s\S]*\{#each retired as g \(g\.id\)\}[\s\S]*class="bc-gear-list--row"[\s\S]*retiredLine\(g\)/);
   assert.doesNotMatch(list, /showProfilePath\('\/profile\/gear\/retired\/'\)/, 'no page of its own on wide screens');
 });
+
+test('task 223: a computer chosen as another model shows that model’s photo in the lists and the pane', async () => {
+  const { computerPhotoModel } = await import('../../app/src/lib/inventory.js');
+  // Tied to the logbook, then edited to « Shearwater Petrel »: the edited model wins over the logbook's name.
+  assert.equal(computerPhotoModel({ name: 'Shearwater Petrel', brand: 'Shearwater', model: 'Petrel', computerModel: 'Shearwater Perdix' }), 'Shearwater Petrel');
+  // Paired from the logbook: the vendor alone is not a model.
+  assert.equal(computerPhotoModel({ name: 'Shearwater Perdix', brand: 'Shearwater', computerModel: 'Shearwater Perdix' }), 'Shearwater Perdix');
+  assert.equal(computerPhotoModel({ name: 'My computer' }), 'My computer');
+  for (const file of ['components/GearIcon.svelte', 'pages/ProfileGear.svelte', 'pages/ProfilePiece.svelte']) {
+    const source = readFileSync(new URL(`../../app/src/${file}`, import.meta.url), 'utf8');
+    assert.match(source, /computerPhotoModel\(/, file);
+    assert.doesNotMatch(source, /model=\{[^}]*computerModel \|\|/, file);
+  }
+});
