@@ -354,10 +354,7 @@
       "one": "{n} plongée importée",
       "other": "{n} plongées importées"
     },
-    "importedFrom": {
-      "one": "{n} plongée importée depuis « {name} »",
-      "other": "{n} plongées importées depuis « {name} »"
-    },
+    "importedFrom": {"one": "{n} plongée importée depuis « {name} »", "other": "{n} plongées importées depuis « {name} »"},
     "importTitle": "Importer un fichier",
     "importNothingNew": "Toutes les plongées de ce fichier sont déjà dans le carnet. Aucune plongée n'a été modifiée.",
     "importNoDives": "Ce fichier ne contient aucune plongée. Aucune plongée n'a été modifiée.",
@@ -1101,14 +1098,8 @@
       "unknown": "Inconnu",
       "possible": "Doublon possible de « {name} » ({details}).",
       "possibleMany": "{n} doublons possibles.",
-      "possibleSame": {
-        "one": "Même modèle que « {name} » ({details}). Sa plongée vient sans doute du même ordinateur.",
-        "other": "Même modèle que « {name} » ({details}). Ses {n} plongées viennent sans doute du même ordinateur."
-      },
-      "possibleNoSerial": {
-        "one": "Même modèle que « {name} » ({details}), mais sans numéro de série. Sa plongée vient sans doute du même ordinateur.",
-        "other": "Même modèle que « {name} » ({details}), mais sans numéro de série. Ses {n} plongées viennent sans doute du même ordinateur."
-      },
+      "possibleSame": {"one": "Même modèle que « {name} » ({details}). Sa plongée vient sans doute du même ordinateur.", "other": "Même modèle que « {name} » ({details}). Ses {n} plongées viennent sans doute du même ordinateur."},
+      "possibleNoSerial": {"one": "Même modèle que « {name} » ({details}), mais sans numéro de série. Sa plongée vient sans doute du même ordinateur.", "other": "Même modèle que « {name} » ({details}), mais sans numéro de série. Ses {n} plongées viennent sans doute du même ordinateur."},
       "notDuplicate": "Pas un doublon, ou plus utilisé ?",
       "imageLabel": "Image du {name}",
       "mergeWith": "Fusionner avec {name}",
@@ -1194,19 +1185,10 @@
       "deleteTypeAction": "Supprimer",
       "deleteTypeSheet": "Supprimer « {name} »",
       "deleteTypeNone": "N’est utilisé dans aucune plongée.",
-      "deleteRemoved": {
-        "one": "Retire cette bouteille de {n} plongée.",
-        "other": "Retire cette bouteille de {n} plongées."
-      },
-      "deleteKept": {
-        "one": "Dans {n} plongée où elle sert au profil ou est la seule bouteille, elle reste, sans type.",
-        "other": "Dans {n} plongées où elle sert au profil ou est la seule bouteille, elle reste, sans type."
-      },
+      "deleteRemoved": { "one": "Retire cette bouteille de {n} plongée.", "other": "Retire cette bouteille de {n} plongées." },
+      "deleteKept": { "one": "Dans {n} plongée où elle sert au profil ou est la seule bouteille, elle reste, sans type.", "other": "Dans {n} plongées où elle sert au profil ou est la seule bouteille, elle reste, sans type." },
       "deleteIrreversible": "Cette action ne peut pas être annulée.",
-      "deleteRemovedDialog": {
-        "one": "Le supprimer retire cette bouteille de cette plongée.",
-        "other": "Le supprimer retire cette bouteille de ces {n} plongées."
-      },
+      "deleteRemovedDialog": { "one": "Le supprimer retire cette bouteille de cette plongée.", "other": "Le supprimer retire cette bouteille de ces {n} plongées." },
       "unknown": "Type inconnu",
       "fromLogbook": "Ce type vient des plongées du carnet. Il reste proposé tant qu’une plongée l’utilise.",
       "nameInUse": "Ce nom est déjà celui d’un type",
@@ -1316,11 +1298,7 @@
     }
   },
   "backup": {
-    "notOnServer": {
-      "title": "Carnet pas encore sur le serveur",
-      "line": "Les versions sont conservées sur le serveur Benthic. Ce carnet n’est que sur cet appareil.",
-      "send": "Envoyer le carnet au serveur"
-    },
+    "notOnServer": {"title": "Carnet pas encore sur le serveur", "line": "Les versions sont conservées sur le serveur Benthic. Ce carnet n’est que sur cet appareil.", "send": "Envoyer le carnet au serveur"},
     "title": "Sauvegarde et restauration",
     "media": "Les photos et vidéos supprimées sont gardées 90 jours, puis effacées.",
     "status": {
@@ -1665,15 +1643,9 @@
     "sheet": {
       "backup": "Sauvegarde et restauration",
       "backupText": "Revenir à une version du carnet ou d’une plongée",
-      "plusDives": {
-        "one": "Benthic+ · {n} plongée",
-        "other": "Benthic+ · {n} plongées"
-      },
+      "plusDives": {"one": "Benthic+ · {n} plongée", "other": "Benthic+ · {n} plongées"},
       "gitTitle": "Dépôt git personnel",
-      "gitLine": {
-        "one": "{repository} · {n} plongée",
-        "other": "{repository} · {n} plongées"
-      },
+      "gitLine": {"one":"{repository} · {n} plongée","other":"{repository} · {n} plongées"},
       "changeRepository": "Changer de dépôt",
       "backupTextGit": "Selon l’historique de votre dépôt git",
       "upgradeTitle": "Passer à Benthic+",
@@ -4639,18 +4611,8 @@
     "copyFailed": "Coordonnées non copiées.",
     "diveType": {
       "title": "Type de plongée",
-      "long": {
-        "OC": "Circuit ouvert",
-        "CCR": "Recycleur CCR",
-        "PSCR": "Recycleur pSCR",
-        "Freedive": "Apnée"
-      },
-      "short": {
-        "OC": "Ouvert",
-        "CCR": "CCR",
-        "PSCR": "pSCR",
-        "Freedive": "Apnée"
-      }
+      "long": { "OC": "Circuit ouvert", "CCR": "Recycleur CCR", "PSCR": "Recycleur pSCR", "Freedive": "Apnée" },
+      "short": { "OC": "Ouvert", "CCR": "CCR", "PSCR": "pSCR", "Freedive": "Apnée" }
     },
     "noGas": {
       "title": "Pas de gaz en apnée",
@@ -4664,19 +4626,9 @@
     "manageGear": "Gérer l’équipement",
     "ccrTileLabel": "Recycleur : {oxygen} ; {diluent}",
     "pscrTileLabel": "Recycleur pSCR : mélange {mix}",
-    "role": {
-      "diluent": "Diluant",
-      "oxygen": "Oxygène"
-    },
-    "rebreatherCard": {
-      "title": "Recycleur",
-      "low": "Consigne basse",
-      "high": "Consigne haute"
-    },
-    "kitMenu": {
-      "previous": "Plongée précédente",
-      "previousLine": "même équipement que la plongée n° {n}"
-    },
+    "role": { "diluent": "Diluant", "oxygen": "Oxygène" },
+    "rebreatherCard": { "title": "Recycleur", "low": "Consigne basse", "high": "Consigne haute" },
+    "kitMenu": { "previous": "Plongée précédente", "previousLine": "même équipement que la plongée n° {n}" },
     "dateNote": "Si l’horloge de l’ordinateur était décalée, corrigez ici ; pour plusieurs plongées, utilisez « Décaler la date et l’heure » dans la sélection du Carnet.",
     "dateNoteDesktop": "Si l’horloge de l’ordinateur était décalée, corrigez ici ; pour plusieurs plongées, utilisez « Décaler la date et l’heure » au clic droit dans le Carnet.",
     "sheetSearch": "Rechercher",
@@ -4876,9 +4828,7 @@
       "other": "{n} réglages pour « {text} »"
     },
     "resultsIn": "Dans {categories}",
-    "equipment": {
-      "defaults": "Bouteilles ajoutées aux nouvelles plongées"
-    },
+    "equipment": { "defaults": "Bouteilles ajoutées aux nouvelles plongées" },
     "system": "Système",
     "unitValues": "Affichage des valeurs",
     "categories": {
@@ -6567,13 +6517,7 @@
       "contactNameHint": "Par exemple Marc Tremblay",
       "relationLabel": "Lien",
       "relationHint": "Choisissez dans la liste ou écrivez le lien",
-      "relations": {
-        "spouse": "conjoint",
-        "parent": "parent",
-        "child": "enfant",
-        "friend": "ami",
-        "sibling": "frère ou sœur"
-      },
+      "relations": {"spouse": "conjoint", "parent": "parent", "child": "enfant", "friend": "ami", "sibling": "frère ou sœur"},
       "phoneHint": "Le numéro se met en forme tout seul selon le pays.",
       "bloodHint": "« Inconnu » si vous ne le connaissez pas. Chiffré et visible par vous seul.",
       "unknown": "Inconnu",
@@ -6608,25 +6552,7 @@
       "photoRemove": "Retirer la photo",
       "photoReading": "Lecture de la photo…",
       "photoFailed": "La photo n’a pas pu être lue.",
-      "photoDialog": {
-        "title": "Vérifier la photo",
-        "titleFront": "Photo du recto",
-        "titleBack": "Photo du verso",
-        "drop": "Déposez une image ici",
-        "paste": "ou collez-la avec Ctrl+V",
-        "choose": "Choisir une image",
-        "before": "Avant",
-        "after": "Après",
-        "framed": "Recadrée sur la carte",
-        "notFramed": "Carte non trouvée : ajustez les coins",
-        "straightened": "Redressée",
-        "glare": "Retirer les reflets",
-        "local": "Le traitement se fait sur votre appareil. La photo n’est envoyée nulle part.",
-        "adjust": "Ajuster les coins",
-        "adjustDone": "Terminer l’ajustement",
-        "other": "Choisir une autre image",
-        "use": "Utiliser la photo"
-      },
+      "photoDialog": {"title": "Vérifier la photo", "titleFront": "Photo du recto", "titleBack": "Photo du verso", "drop": "Déposez une image ici", "paste": "ou collez-la avec Ctrl+V", "choose": "Choisir une image", "before": "Avant", "after": "Après", "framed": "Recadrée sur la carte", "notFramed": "Carte non trouvée : ajustez les coins", "straightened": "Redressée", "glare": "Retirer les reflets", "local": "Le traitement se fait sur votre appareil. La photo n’est envoyée nulle part.", "adjust": "Ajuster les coins", "adjustDone": "Terminer l’ajustement", "other": "Choisir une autre image", "use": "Utiliser la photo"},
       "agency": "Agence",
       "agencyName": "Nom de l’agence",
       "agencyOther": "Autre agence",
@@ -7086,10 +7012,7 @@
       "title": "Vos appareils jumelés",
       "seenToday": "vu aujourd’hui",
       "seenYesterday": "vu hier",
-      "seenDays": {
-        "one": "vu il y a {n} jour",
-        "other": "vu il y a {n} jours"
-      },
+      "seenDays": { "one": "vu il y a {n} jour", "other": "vu il y a {n} jours" },
       "line": "La demande s’affiche sur ces appareils dès que Benthic y est ouvert. Il suffit de l’approuver sur l’un d’eux.",
       "none": "Aucun appareil jumelé n’est connu. Utilisez la clé de secours, ou repartez sans les données chiffrées."
     },
@@ -7133,18 +7056,9 @@
       "cancel": "Annuler",
       "join": "Jumeler",
       "intro": "Cet appareil avait déjà de l’équipement. Benthic l’a comparé avec celui de votre compte.",
-      "doneRecognised": {
-        "one": "{n} pièce reconnue",
-        "other": "{n} pièces reconnues"
-      },
-      "doneAdded": {
-        "one": "{n} nouvelle ajoutée",
-        "other": "{n} nouvelles ajoutées"
-      },
-      "doneConfirmed": {
-        "one": "{n} confirmée",
-        "other": "{n} confirmées"
-      },
+      "doneRecognised": { "one": "{n} pièce reconnue", "other": "{n} pièces reconnues" },
+      "doneAdded": { "one": "{n} nouvelle ajoutée", "other": "{n} nouvelles ajoutées" },
+      "doneConfirmed": { "one": "{n} confirmée", "other": "{n} confirmées" },
       "doneText": "Les données de cet appareil sont réunies avec celles de votre compte : {parts}.",
       "doneTextNone": "Les données de cet appareil sont réunies avec celles de votre compte.",
       "doneSync": "Elles se synchronisent maintenant avec vos autres appareils.",
