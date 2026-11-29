@@ -67,8 +67,8 @@ export function subscriptionStore(subscription, ios) {
   return ios ? 'apple' : 'google';
 }
 
-/** The photo and video space of a Benthic+ account: 10 GB (decimal, as the store and the server count). */
-export const SPACE_LIMIT_BYTES = 10 * 1000 * 1000 * 1000;
+/** The photo and video space of a Benthic+ account: 10 Go, counted in 2^30 bytes as the server does (its quota is 10 GiB). */
+export const SPACE_LIMIT_BYTES = 10 * 1024 ** 3;
 
 /**
  * The use of the photo space.
