@@ -8479,3 +8479,16 @@ Mock-ups: `bureau-carnet-profil-droite` and every Windows/Linux desktop board wi
 **Check (tick each in your report):**
 - [ ] 8 px more between the pill and the first summary line, at 520 px and 720 px column width.
 - [ ] Nothing overlaps: pill, summary, search and the list below.
+
+## [ ] 2026-11-29-440 Desktop Carnet: the logbook pill reads « Mon carnet »
+
+Christian asked for this on 29 November 2026 (canvas comment). Work in `main`. Windows and Linux.
+- The Carnet title is the logbook pill of `DesktopLogbookSelector.svelte` (light pill on the blue header, name + ▾, opens the logbook menu), as the app does today; the mock-ups now show it.
+- The logbook's default name becomes **« Mon carnet »** (English « My logbook »), the same as `defaultName` elsewhere in `fr.json`: `desktopLogbooks.mainName` is « Carnet de cet ordinateur » today. A logbook the user renamed keeps its name.
+- macOS keeps the plain « Carnet » title (its menu bar changes the logbook).
+
+Mock-ups: `bureau-carnet-profil-droite` and every Windows/Linux desktop board with the carnet list.
+
+**Check (tick each in your report):**
+- [ ] A new or unnamed logbook shows « Mon carnet ▾ » in the pill (French) and « My logbook ▾ » (English).
+- [ ] A renamed logbook shows its own name; the recent-logbooks menu uses the same names.
