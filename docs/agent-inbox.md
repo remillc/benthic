@@ -8468,3 +8468,14 @@ Mock-ups: `bureau-carnet-profil-droite`, `bureau-carnet-macos`, `bureau-carnet-e
 **Check (tick each in your report):**
 - [ ] Two summary lines on Windows, Linux and macOS, at 520 px and 720 px column width.
 - [ ] The header grows to fit the two lines; the list below is not covered.
+
+## [ ] 2026-11-29-439 Desktop Carnet: more space under the logbook pill
+
+Christian asked for this on 29 November 2026 (canvas comment). Work in `main`. Windows and Linux.
+- In the Carnet header, leave **8 px more** between the « Mon carnet ▾ » pill (`DesktopLogbookSelector.svelte`) and the summary below it (« 17 plongées · 6 sites » / « Dernière plongée il y a … », task 438). The header grows by the same amount; the list below is not covered.
+
+Mock-ups: `bureau-carnet-profil-droite` and every Windows/Linux desktop board with the carnet list.
+
+**Check (tick each in your report):**
+- [ ] 8 px more between the pill and the first summary line, at 520 px and 720 px column width.
+- [ ] Nothing overlaps: pill, summary, search and the list below.
