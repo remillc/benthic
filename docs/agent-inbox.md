@@ -8172,3 +8172,12 @@ Christian asked for this on 29 November 2026 (to-dos #226, #229, #232, #233, #24
 - **Modifier la pièce on tablet and desktop (#245):** no dialog any more; the form opens in the piece's pane, in place of the sheet: header with a back arrow (= cancel, back to the sheet), the title, « Enregistrer », and a ⋮ menu with « Dupliquer » and « Supprimer » (red). On tablet the photo sits above the fields. The phone keeps its full-screen form.
 
 Mock-ups: `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`, `profil-piece-nouvelle-detendeur-android` (new), `profil-piece-nouvelle-gants-chauffants-android` (new), `android-tablette-profil-piece-modifier-paysage`, `bureau-profil-piece-modifier`, every piece form, the profile and equipment boards with « Entretien ».
+
+## [ ] 2026-11-29-430 « Gants humides » icon: three-finger glove
+
+Christian asked for this on 29 November 2026 (correction of task 429). Work in `main`.
+- The « Gants humides » icon in `GearIcon.svelte` is a three-finger neoprene glove (Beuchat style): thumb low on the side, two rounded fingers split by a short slit, long cuff with one strap line. Stroke 1.35, 24 × 24:
+  `<path d="M8.4 15V13.3C6.8 12.5 5.5 11.1 4.9 9.6a1.3 1.3 0 0 1 2.3-1.2l1.2 1.8V5.4a2.25 2.25 0 0 1 4.5 0v3.8V6.3a2.1 2.1 0 0 1 4.2 0V15"/><path d="M8.4 15h8.7l-.2 6H8.6z"/><path d="M8.5 18.3h8.5"/>`
+- The dry and heated gloves keep the five-finger glove of task 429.
+
+Mock-ups: `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`.
