@@ -451,3 +451,12 @@ test('a signed-in account whose subscription ended can still open « Gérer le c
     assert.match(source, /\{#if benthicPlusAccount\.signedIn\}<button.*data-row="manage-expired".*openManageAccount/);
   }
 });
+
+// To-do #238: « Gérer le compte » shows the diver's full name from the diver profile (the one source of the name) above the
+// e-mail, for a Benthic+ subscriber, as the account sheets do; no name field of its own.
+test('Gérer le compte shows the profile\'s full name above the e-mail, for a subscriber', () => {
+  const manage = read('components/AccountManage.svelte');
+  assert.match(manage, /benthicPlusSubscriber\(\) \? \(diver\.info\.fullName/);
+  assert.match(manage, /\{#if fullName\}<span class="bc-account-manage--name">\{fullName\}<\/span>\{\/if\}\s*<span class="bc-account-manage--email"/);
+  assert.ok(!/firstName|lastName|prenom/i.test(manage));
+});
