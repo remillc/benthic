@@ -5971,7 +5971,6 @@
       "back": "Retour",
       "edit": "Modifier",
       "more": "Plus d’options",
-      "share": "Partager la fiche",
       "delete": "Supprimer",
       "deleted": "Pièce supprimée",
       "dives": "plongées",
@@ -5987,8 +5986,7 @@
       "inKits": "Dans les kits",
       "lastDive": "Dernière plongée le {date}, {site}.",
       "lastDiveNoSite": "Dernière plongée le {date}.",
-      "noDive": "Aucune plongée avec cette pièce pour l’instant.",
-      "shareText": "{name}\n{type}\n{details}"
+      "noDive": "Aucune plongée avec cette pièce pour l’instant."
     },
     "computerEdit": {
       "title": "Modifier l’ordinateur de plongée",
