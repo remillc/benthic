@@ -58,6 +58,18 @@ import { rekey as rekeyValidations } from './validation.js';
  * @property {'sold'|'lost'|'worn'|'other'} [retiredReason] « Vendue », « Perdue », « Hors d'usage », « Autre »
  */
 
+/**
+ * The text a computer's catalog photo is searched with: the brand and model the diver chose in « Modifier » (a computer
+ * tied to the logbook keeps its logbook name in `computerModel`, which must not win over them), else the logbook's name,
+ * else the piece's name (task 223).
+ * @param {{ brand?: string, model?: string, computerModel?: string, name?: string }} piece
+ */
+export function computerPhotoModel(piece) {
+  // A brand alone (a computer paired from the logbook has its vendor and no model) names no model: the logbook's name stays.
+  const chosen = (piece.model ?? '').trim() ? [piece.brand, piece.model].map((s) => (s ?? '').trim()).filter(Boolean).join(' ') : '';
+  return chosen || piece.computerModel || piece.name || '';
+}
+
 /** The reasons offered when a piece is retired. @type {readonly ('sold'|'lost'|'worn'|'other')[]} */
 export const RETIRE_REASONS = ['sold', 'lost', 'worn', 'other'];
 
