@@ -40,6 +40,11 @@ test('250 bar in a 232 bar cylinder is above the working pressure and still give
   assert.equal(aboveWorkingPressure(250000, D12), true);
   assert.equal(aboveWorkingPressure(232000, D12), false);
   assert.equal(aboveWorkingPressure(250000, 0), false);
+  // Task 213: AL80, working pressure 2987.7 psi shown as 2988 psi; typing 2988 is not above it.
+  const PSI = 68.947572932;
+  const al80 = Math.round(2987.7 * PSI);
+  assert.equal(aboveWorkingPressure(Math.round(2988 * PSI), al80, PSI), false);
+  assert.equal(aboveWorkingPressure(Math.round(2989 * PSI), al80, PSI), true);
   const blend = gasBlend(320, 0, 250000, 12000, 0, 210, 0, 210);
   assert.ok(!blend.error);
   assert.equal(blend.steps.at(-1).toMbar, 250000);
