@@ -12,7 +12,7 @@
   import AccountAvatar from './AccountAvatar.svelte';
   import SyncStatus from './SyncStatus.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
-  import { ios, desktopApp, desktopMac } from '../lib/layout.svelte.js';
+  import { ios } from '../lib/layout.svelte.js';
   import { navigation, sections, goToSection, openSettings, openAbout } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
   import { tolerantTaps } from '../lib/tap.js';
@@ -47,13 +47,6 @@
   {/each}
   <div class="bc-nav-rail--spacer"></div>
   {#if !ios}
-  <!-- Desktop, Windows and Linux: Réglages above the avatar (task 2026-11-15-169); the Mac has it in its menu bar. -->
-  {#if desktopApp && !desktopMac}
-    <a href="#settings" class="bc-nav-rail--item bc-nav-rail--settings" aria-current={navigation.page === 'settings' ? 'page' : undefined} title="{t('settings.title')} (Ctrl+,)" onclick={(e) => choose(e, openSettings)}>
-      <span class="bc-nav-rail--icon"><Icon name="settings" size={24} /></span>
-      <span class="bc-nav-rail--label">{t('settings.title')}</span>
-    </a>
-  {/if}
   <AccountAvatar rail />{:else}
   <a
     href="#account"
