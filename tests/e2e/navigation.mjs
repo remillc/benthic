@@ -2686,6 +2686,136 @@ async function maintenanceEntryFlows(expect) {
     expect(`${label}: deleting the last reminder hides the entry`, { visible: false }, { visible: await gearEntry() });
     tab.ws.close();
   }
+  await maintenanceDialogFlows(expect);
+}
+
+/**
+ * Tasks 2026-11-29-431 and 433: « Noter un entretien » and « Rappel d'entretien » are bottom dialogs on a tablet and a
+ * desktop (centred, not full width, a handle that closes them by tap or drag), the phone keeps its full-width forms;
+ * « Ajustement » is offered; the history section is named « Historique d'entretien »; the two criteria are white blocks;
+ * the warning switch has its new label; the buttons are sized to their label, grouped on the right.
+ */
+async function maintenanceDialogFlows(expect) {
+  for (const [label, width, height, mobile, desktop] of [
+    ['phone', 390, 844, true, false],
+    ['tablet', 1280, 800, false, false],
+    ['desktop', 1400, 900, false, true],
+  ]) {
+    const wide = width >= 768;
+    const tab = await openPlusTab(width, height, mobile, false, desktop, { theme: 'md' });
+    const ids = await tab.run(async (name) => {
+      const { change } = await import('/src/lib/inventory.svelte.js');
+      const piece = await change((inv) => inv.saveGear({ type: 'regulator', name }));
+      const item = await change((inv) => inv.saveMaintenance({ gearId: piece.id, task: 'service', intervalMonths: 12, intervalDives: null }));
+      return { piece: piece.id, item: item.id };
+    }, `Dialogs ${label}`);
+    const geometry = (selector) => tab.run((selector) => {
+      const e = document.querySelector(selector);
+      if (!e) return null;
+      const r = e.getBoundingClientRect();
+      return { cx: Math.round(r.x + r.width / 2), width: Math.round(r.width), bottom: Math.round(r.bottom), vw: innerWidth, vh: innerHeight, radius: getComputedStyle(e).borderTopLeftRadius };
+    }, selector);
+    const centred = (g) => !!g && Math.abs(g.cx - g.vw / 2) <= 2 && g.width <= 700 && g.width < g.vw - 40 && Math.abs(g.bottom - g.vh) <= 2;
+    const full = (g) => !!g && g.width >= g.vw - 2;
+    const handle = (scope) => tab.run((scope) => {
+      const h = document.querySelector(`${scope} .bc-dialog-handle`);
+      if (!h) return null;
+      const r = h.getBoundingClientRect();
+      const bar = h.querySelector('.bc-dialog-handle--bar').getBoundingClientRect();
+      return { shown: r.width > 0, targetHeight: Math.round(r.height), bar: [Math.round(bar.width), Math.round(bar.height)], label: h.getAttribute('aria-label') };
+    }, scope);
+    /** A drag down on the handle, as a pointer does it. */
+    const dragHandle = (scope) => tab.run((scope) => {
+      const h = document.querySelector(`${scope} .bc-dialog-handle`);
+      const r = h.getBoundingClientRect();
+      const at = (type, dy) => h.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, clientX: r.x + r.width / 2, clientY: r.y + 20 + dy }));
+      at('pointerdown', 0);
+      at('pointermove', 30);
+      at('pointerup', 80);
+    }, scope);
+    const noteRoute = (ids) => tab.run(async (ids) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${ids.piece}/maintenance/note?item=${ids.item}`); }, ids);
+
+    // « Noter un entretien ».
+    await noteRoute(ids);
+    await sleep(1200);
+    const noteBox = '.bc-pf--box-bottom';
+    if (wide) {
+      const g = await geometry(noteBox);
+      expect(`${label}: the maintenance note is a centred bottom dialog, not full width`, { centred: true, radius: '28px 28px 0px 0px' }, { centred: centred(g), radius: g ? `${g.radius} ${g.radius} 0px 0px` : null, g });
+      const h = await handle(noteBox);
+      expect(`${label}: the note's handle is 32 x 4 in a 48 px target named Close`, { shown: true, targetHeight: 48, bar: '32x4', named: true }, { shown: h?.shown, targetHeight: h?.targetHeight, bar: h && `${h.bar[0]}x${h.bar[1]}`, named: h?.label === 'Fermer' || h?.label === 'Close' });
+    } else {
+      expect(`${label}: the phone keeps the full-screen note`, { dialog: false }, { dialog: !!(await geometry(noteBox)) });
+    }
+    const kinds = await tab.run(async () => {
+      const { t } = await import('/src/lib/i18n.js');
+      const labels = [...document.querySelectorAll('.page-current .bc-button-group [role="radio"]')].map((b) => b.textContent.trim());
+      const costs = [...document.querySelectorAll('.page-current label, .page-current [class*="label"]')].map((e) => e.textContent.trim()).filter((x) => /^(Coût|Cost)/.test(x));
+      return { labels, expected: ['service', 'inspection', 'adjustment', 'other'].map((k) => t(`maintenance.kind.${k}`)), costs };
+    });
+    expect(`${label}: the note offers Entretien / Inspection / Ajustement / Autre`, kinds.expected, kinds.labels);
+    expect(`${label}: the cost field has no « (facultatif) »`, true, kinds.costs.length > 0 && kinds.costs.every((x) => !/optional|facultatif/i.test(x)));
+    if (wide) {
+      await dragHandle(noteBox);
+      await sleep(900);
+      expect(`${label}: dragging the handle down closes the note`, false, await tab.run(() => !!document.querySelector('.bc-pf--box-bottom')));
+      await noteRoute(ids);
+      await sleep(1200);
+      await tab.run(() => document.querySelector('.bc-pf--box-bottom .bc-dialog-handle').click());
+      await sleep(900);
+      expect(`${label}: tapping the handle closes the note`, false, await tab.run(() => !!document.querySelector('.bc-pf--box-bottom')));
+    } else {
+      await tab.run(() => { document.querySelector('.view-main').f7View.router.back(); });
+      await sleep(900);
+    }
+
+    // The maintenance page: history title, then « Rappel d'entretien ».
+    await tab.run(async (ids) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${ids.piece}/maintenance`); }, ids);
+    await sleep(1200);
+    const history = await tab.run(async () => {
+      const { t } = await import('/src/lib/i18n.js');
+      return { shown: [...document.querySelectorAll('.page-current .bc-piece-maintenance--title')].map((e) => e.textContent.trim()).includes(t('maintenance.piece.history')), text: t('maintenance.piece.history'), edit: t('maintenance.piece.editRule') };
+    });
+    expect(`${label}: the maintenance sheet shows « Historique d'entretien »`, { shown: true, named: true }, { shown: history.shown, named: /Historique d’entretien|Service history/.test(history.text) });
+    await tab.run((want) => {
+      [...document.querySelectorAll('.page-current .bc-piece-maintenance--outlined')].find((b) => b.textContent.trim() === want).click();
+    }, history.edit);
+    await sleep(1200);
+    const sheet = '.sheet-modal.bc-rule-sheet.modal-in';
+    const sg = await geometry(sheet);
+    if (wide) {
+      expect(`${label}: the reminder is a centred bottom dialog, not full width`, { centred: true, radius: '28px' }, { centred: centred(sg), radius: sg?.radius, sg });
+      const h = await handle(sheet);
+      expect(`${label}: the reminder's handle is 32 x 4 in a 48 px target`, { shown: true, targetHeight: 48, bar: '32x4' }, { shown: h?.shown, targetHeight: h?.targetHeight, bar: h && `${h.bar[0]}x${h.bar[1]}` });
+    } else {
+      expect(`${label}: the phone's reminder sheet stays full width`, { full: true, handle: false }, { full: full(sg), handle: !!(await handle(sheet))?.shown });
+    }
+    const rule = await tab.run(async () => {
+      const { t } = await import('/src/lib/i18n.js');
+      const cards = [...document.querySelectorAll('.bc-rule-sheet--card')].map((c) => {
+        const cs = getComputedStyle(c);
+        return { bg: cs.backgroundColor, radius: cs.borderTopLeftRadius, width: Math.round(c.getBoundingClientRect().width) };
+      });
+      const buttons = [...document.querySelectorAll('.bc-rule-sheet--actions button')].map((b) => ({ text: b.textContent.trim(), right: Math.round(b.getBoundingClientRect().right), left: Math.round(b.getBoundingClientRect().left), width: Math.round(b.getBoundingClientRect().width) }));
+      const warn = document.querySelector('#bc-rule-warn')?.textContent.trim();
+      return { cards, buttons, warn, wantWarn: t('maintenance.ruleSheet.warn') };
+    });
+    expect(`${label}: both criteria are white 16 px blocks, stacked at the same width`, { n: 2, white: true, radius: true, same: true }, { n: rule.cards.length, white: rule.cards.every((c) => c.bg === 'rgb(255, 255, 255)'), radius: rule.cards.every((c) => c.radius === '16px'), same: rule.cards[0].width === rule.cards[1].width, cards: rule.cards });
+    expect(`${label}: the warning switch reads « M'avertir lorsque je l'ajoute à une plongée »`, true, rule.warn === rule.wantWarn && /M’avertir lorsque je l’ajoute à une plongée|Warn me when I add it to a dive/.test(rule.warn));
+    const last = rule.buttons.slice(-1)[0];
+    expect(`${label}: the reminder buttons are Retirer, Annuler, Enregistrer, grouped on the right`, { n: 3, right: true, compact: true, ordered: true }, {
+      n: rule.buttons.length,
+      right: !!last && last.right >= (sg?.cx ?? 0) + (sg?.width ?? 0) / 2 - 24,
+      compact: rule.buttons.every((b) => b.width < 200),
+      ordered: rule.buttons.every((b, i) => i === 0 || b.left >= rule.buttons[i - 1].right),
+    });
+    if (wide) {
+      await dragHandle(sheet);
+      await sleep(900);
+      expect(`${label}: dragging the reminder's handle down closes it`, false, await tab.run(() => !!document.querySelector('.sheet-modal.bc-rule-sheet.modal-in')));
+    }
+    tab.ws.close();
+  }
 }
 
 /** To-do 227: a long press on a piece of the equipment shows boxes; the ⋮ menu offers the merge, « Retirer de l'équipement » and « Supprimer ». */

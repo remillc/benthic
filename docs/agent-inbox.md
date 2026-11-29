@@ -8182,7 +8182,7 @@ Christian asked for this on 29 November 2026 (correction of task 429). Work in `
 
 Mock-ups: `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`.
 
-## [ ] 2026-11-29-431 Maintenance: bottom dialogs, « Ajustement », maintenance history, « Coût »
+## [x] 2026-11-29-431 Maintenance: bottom dialogs, « Ajustement », maintenance history, « Coût »
 
 Christian asked for this on 29 November 2026 (to-dos #246, #247, #248, #250, #251). Work in `main`.
 
@@ -8207,7 +8207,7 @@ Christian asked for this on 29 November 2026 (to-dos #237, #241; #236 already ma
 
 Mock-ups: `android-tablette-accueil-portrait-menu`, `android-tablette-profil-compte-paysage`, `android-tablette-compte-gerer-paysage`, `nav-compte-profil-android`, `compte-android-connecte`, `compte-ios-connecte`, `bureau-profil-compte`, `bureau-profil-compte-git`, `bureau-compte-gerer`.
 
-## [ ] 2026-11-29-433 Maintenance reminder: stacked criteria on white, warning label
+## [x] 2026-11-29-433 Maintenance reminder: stacked criteria on white, warning label
 
 Christian asked for this on 29 November 2026. Work in `main`.
 - « Rappel d’entretien » (every device): the two criteria stay stacked, full width, as in the app today, but each block is **white** (`#FFFFFF`, 16 px corners), not light blue. Each block: icon, title, help line, switch on the right; below, − / value in a small outlined box / +, then « ans | mois » for the duration, « plongées » for the dives. The two blocks have the same layout.
