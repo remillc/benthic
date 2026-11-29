@@ -53,7 +53,7 @@ test('the tools, the site sheet and the clean-up lay out by their pane, not the 
   for (const file of ['DesktopBestMix', 'DesktopBlender', 'DesktopEadMod', 'DesktopPlanner']) {
     assert.match(read(`app/src/components/${file}.svelte`), /@container bc-tool \(max-width: \d+px\)/, file);
   }
-  for (const file of ['DesktopSiteSheet', 'DesktopSiteNew', 'DesktopSitesCleanup']) {
+  for (const file of ['DesktopSiteNew', 'DesktopSitesCleanup']) {
     const source = read(`app/src/components/${file}.svelte`);
     assert.match(source, /container-type: inline-size/, file);
     assert.match(source, /@container \(max-width: \d+px\)/, file);

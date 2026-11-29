@@ -30,15 +30,19 @@
    *   at?: { latUdeg: number, lonUdeg: number }|null,
    *   name?: string,
    *   dive?: { number: number|string }|null,
+   *   card?: boolean,
+   *   onpin?: (position: { latUdeg: number, lonUdeg: number }|null) => void,
    *   oncreated: (site: { uuid: number, name: string }) => void,
    *   onuse: (site: import('benthic-core').SiteSummary) => void,
    *   oncancel: () => void,
    * }}
    * at: where the site starts (the position recorded with a dive without a site).
    * name: the name it starts with; dive: the dive the site is made for (its number is told under the form).
+   * card: the form is the card at the bottom right of the Sites map (task 2026-11-29-437): the map is the page's, its pin
+   * (`onpin` says where it is, `place` moves it) and a click on it set the position; a ✕ closes the card.
    * oncreated: the site was added; onuse: the diver chose the site that exists nearby.
    */
-  let { sites, at = null, name: given = '', dive = null, oncreated, onuse, oncancel } = $props();
+  let { sites, at = null, name: given = '', dive = null, card = false, onpin, oncreated, onuse, oncancel } = $props();
 
   let name = $state(untrack(() => given));
   let description = $state('');
@@ -46,8 +50,8 @@
   let country = $state('');
   let region = $state('');
   /** The values last filled from the position: shown as automatic, replaced by the next position. */
-  let autoCountry = '';
-  let autoRegion = '';
+  let autoCountry = $state('');
+  let autoRegion = $state('');
   let position = $state(/** @type {{latUdeg: number, lonUdeg: number}|null} */ (null));
   let preview = $state(/** @type {{latUdeg: number, lonUdeg: number}|null} */ (null));
   let coordsText = $state('');
@@ -122,6 +126,27 @@
     return positionLookup;
   }
 
+  // The pin leaves the map with the card.
+  $effect(() => () => onpin?.(null));
+
+  /** The pin to drag on the page's map (card): the typed position, else the chosen one. */
+  $effect(() => {
+    onpin?.(preview ?? position);
+  });
+
+  /** The page's map moved the pin or was clicked (card). @param {{latUdeg: number, lonUdeg: number}} p */
+  export function place(p) {
+    setPosition(p);
+  }
+
+  /** The refresh button of Pays and Région: both are filled again from the position (card). */
+  function refreshPlace() {
+    if (!position) return;
+    country = autoCountry = '';
+    region = autoRegion = '';
+    setPosition(position);
+  }
+
   /** @param {string} text */
   const coordsError = (text) => (text.trim() === '' || parseCoordinates(text) ? '' : t('sites.coordinatesInvalid'));
 
@@ -187,32 +212,41 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<section class="bc-site-form" data-bc-scroll aria-label={t('sites.newSite')} onkeydown={keydown}>
-  <h2 class="bc-site-form--title">{t('sites.newSite')}</h2>
+<section class="bc-site-form" class:bc-site-form--card={card} data-bc-scroll aria-label={t('sites.newSite')} onkeydown={keydown}>
+  {#if card}
+    <header class="bc-site-form--card-head">
+      <h2 class="bc-site-form--title">{t('sites.newSite')}</h2>
+      <button type="button" class="bc-site-form--close" aria-label={t('sites.close')} title={t('sites.close')} onclick={oncancel}><Icon name="close" size={22} /></button>
+    </header>
+  {:else}
+    <h2 class="bc-site-form--title">{t('sites.newSite')}</h2>
+  {/if}
   <div class="bc-site-form--body">
+    {#if !card}
     <div class="bc-site-form--left">
       <DesktopSitePosMap position={preview ?? position} others={sites.filter((s) => s.hasLocation)} placeOnClick search={!!dive} legend={!!dive} shared={around} onshared={pickShared} onmove={setPosition} />
       <!-- No instruction over the map and no supporting text under the fields (task 2026-11-27-420). -->
     </div>
+    {/if}
     <div class="bc-site-form--right">
       <div class="bc-site-form--fields">
         <label for="bc-new-name">{t('sites.name')}</label>
-        <DesktopSiteField id="bc-new-name" form bind:this={nameField} value={name} oninput={(v) => (name = v)} onkeep={(v) => (name = v)} />
+        <DesktopSiteField id="bc-new-name" form soft={card} bind:this={nameField} value={name} oninput={(v) => (name = v)} onkeep={(v) => (name = v)} />
 
         <label for="bc-new-coords">{t('sites.coordinates')}</label>
-        <DesktopSiteField id="bc-new-coords" form value={coordsText} error={coordsError} oninput={(text) => (preview = parseCoordinates(text))} onkeep={typedCoordinates} oncancel={() => (preview = null)} />
+        <DesktopSiteField id="bc-new-coords" form soft={card} value={coordsText} note={card ? t('desktopSites.orMovePin') : ''} hint={card ? t('desktopSites.orMovePin') : ''} error={coordsError} oninput={(text) => (preview = parseCoordinates(text))} onkeep={typedCoordinates} oncancel={() => (preview = null)} />
 
         <label for="bc-new-country">{t('sites.country')}</label>
-        <DesktopSiteField id="bc-new-country" form value={country} complete={completeCountry} countText={siteCount} oninput={(v) => (country = v)} onkeep={(v) => (country = v)} />
+        <DesktopSiteField id="bc-new-country" form soft={card} value={country} note={card && country && country === autoCountry ? t('sites.fromPosition') : ''} onrefresh={card && position ? refreshPlace : undefined} refreshLabel={t('desktopSites.refreshPlace')} complete={completeCountry} countText={siteCount} oninput={(v) => (country = v)} onkeep={(v) => (country = v)} />
 
         <label for="bc-new-region">{t('sites.region')}</label>
-        <DesktopSiteField id="bc-new-region" form value={region} complete={completeRegion} countText={siteCount} oninput={(v) => (region = v)} onkeep={(v) => (region = v)} />
+        <DesktopSiteField id="bc-new-region" form soft={card} value={region} note={card && region && region === autoRegion ? t('sites.fromPosition') : ''} onrefresh={card && position ? refreshPlace : undefined} refreshLabel={t('desktopSites.refreshPlace')} complete={completeRegion} countText={siteCount} oninput={(v) => (region = v)} onkeep={(v) => (region = v)} />
 
         <label for="bc-new-description">{t('sites.description')}</label>
-        <DesktopSiteField id="bc-new-description" form multiline value={description} oninput={(v) => (description = v)} onkeep={(v) => (description = v)} />
+        <DesktopSiteField id="bc-new-description" form soft={card} multiline value={description} oninput={(v) => (description = v)} onkeep={(v) => (description = v)} />
 
         <label for="bc-new-notes">{t('sites.notes')}</label>
-        <DesktopSiteField id="bc-new-notes" form multiline value={notes} oninput={(v) => (notes = v)} onkeep={(v) => (notes = v)} />
+        <DesktopSiteField id="bc-new-notes" form soft={card} multiline value={notes} oninput={(v) => (notes = v)} onkeep={(v) => (notes = v)} />
       </div>
 
       {#if nearby}
@@ -258,6 +292,60 @@
     @container (max-width: 639px) {
       .bc-site-form--body {
         grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    /* The card at the bottom right of the Sites map: white, 16 dp corners, a shadow, 500 px wide. */
+    .bc-site-form--card {
+      position: absolute;
+      z-index: 4;
+      right: 24px;
+      bottom: 24px;
+      height: auto;
+      width: min(500px, calc(100% - 48px));
+      max-height: calc(100% - 48px);
+      padding: 16px 20px 16px;
+      border-radius: 16px;
+      background: var(--bc-surface);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.2), 0 4px 12px rgb(0 0 0 / 0.12);
+      & .bc-site-form--body {
+        grid-template-columns: minmax(0, 1fr);
+        margin-top: 12px;
+        padding-top: 12px;
+        border-top: 1px solid var(--bc-separator);
+      }
+      & .bc-site-form--fields {
+        grid-template-columns: 112px minmax(0, 1fr);
+        gap: 10px 12px;
+        & > label {
+          font-size: 14px;
+        }
+      }
+      & .bc-site-form--title {
+        margin: 0;
+        font-size: 20px;
+        line-height: 26px;
+      }
+    }
+    .bc-site-form--card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .bc-site-form--close {
+      display: grid;
+      place-items: center;
+      width: 40px;
+      height: 40px;
+      margin: -6px -12px -6px 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: var(--bc-text);
+      cursor: pointer;
+      &:hover {
+        background: color-mix(in srgb, var(--bc-text) 8%, transparent);
       }
     }
     .bc-site-form--explain {
