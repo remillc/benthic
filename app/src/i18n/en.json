@@ -5968,7 +5968,6 @@
       "back": "Back",
       "edit": "Edit",
       "more": "More options",
-      "share": "Share the sheet",
       "delete": "Delete",
       "deleted": "Piece deleted",
       "dives": "dives",
@@ -5984,8 +5983,7 @@
       "inKits": "In the kits",
       "lastDive": "Last dive on {date}, {site}.",
       "lastDiveNoSite": "Last dive on {date}.",
-      "noDive": "No dive with this piece yet.",
-      "shareText": "{name}\n{type}\n{details}"
+      "noDive": "No dive with this piece yet."
     },
     "computerEdit": {
       "title": "Edit the dive computer",
