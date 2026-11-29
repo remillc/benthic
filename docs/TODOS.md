@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 213
+Next number: 255
 
 ## List
 
@@ -58,3 +58,45 @@ Next number: 213
 - #206 [code] Concernant la console d'administration, analyser les mesures de sécurité en place, leurs forces et faiblesses et les manquements. Comme nous allons y stocker des informations liées au compte de personnes, il faudrait que ces informations soient encryptées dans la base de données. Est-ce possible tout en gardant les fonctionnalités du site?
 - #207 [design] rendre la console d'admin compatible avec tablettes et téléphones
 - #211 [code] Corrige le texte de l’en-tête bleu : (1) retire espace tiret après « sites » ; (2) Dernière (« D » majuscule).
+- #213 [code] Mélangeur de gaz: avec un AL80, pression de service de 2988psi, renseigner le champs pression finale désirée à 2988 fait apparaître un message "Au-dessus de la pression de service de 2988 psi".
+- #214 [code] bogue de navigation sur tablette : Aller dans Outils > Mélangeur de gaz, puis cliquer sur Profil, puis cliquer sur Outils dans le menu: on devrait se retrouver à l'accueil des outils alors qu'on se retrouve sur Mélangeur de gaz.
+- #215 [design] sur tablette, améliorer le visuel du mélangeur de gaz en s'inspirant du visuel de desktop
+- #216 [design] EAD et MOD sur tablette, en paysage calquer le visuel sur celui de desktop
+- #217 [code] bogue: sur desktop, Meilleur mélange: le bouton Préparer ce mélange est pleine largeur
+- #218 [design] Meilleur mélange : sur tablette, refaire le visuel en portrait, s'inspirer du visuel sur desktop
+- #219 [design] sur désaturation, Changer l'icône de Ce calcul ne connaît... pour un triangle avec un point d'exclamation. Faire le changement sur tous les appareils.
+- #220 [design] tablette: réduire la taille du graphique de saturation des tissus
+- #221 [design] Désaturation, sur desktop on affiche un bloc "Calculé à partir de" qui liste les plongées qui entrent dans le calcul, alors que sur tablette et mobile on affiche un bloc "Dernière plongée". Changer ces blocs pour un seul "Dernières plongées", qui liste les plongées qui entrent dans le calcul de la désaturation. Ce bloc contiendra un texte qui indique que les plongées qui suivent ont été prises en compte dans le calcul, ainsi que la liste des plongées, chacune cliquable. L'écran affiche Avant de prendre l'avion en premier, suivi de Dernière plongée, et non l'inverse. Ajouter une échelle au graphique de saturation: 0%, 25%, 50%, 75%, 100%
+- #222 [code] bogue: sur tablette, cliquer Outils > Désaturation, puis cliquer encore sur Outils, on devrait se retrouver sur le menu principal d'outils
+- #223 [code] bogue: Dans Équipement > Ordinateurs de plongée: il y avait un ordinateur Shearwater. J'ai cliqué sur Éditer, puis sélectionné Shearwater Petrel comme modèle, une photo du modèle s'affiche. J'ai cliqué enregistrer, on est de retour à Équipement. Dans la colonne du milieu l'icône devrait être une photo maintenant. Idem pour le panneau de droite.
+- #224 [code] Ajouter cette image pour l'ordinateur Uwatec Aladin Tec 2G: https://www.100bestprice.com/public/gallery_prodotti/l_809772c336eba155d4499a3fa4458f29.jpg
+- #225 [code] dessiner une icône pour combinaison étanche humide (wetsuit), et sélectionner cet icône lorsque dans Équipement on sélectionne "humide" ou "semi-étanche" pour une combinaison
+- #226 [design] Dans Équipement, mettre le champs note sur 3 lignes pour tous les types d'équipement.
+- #227 [code] dans Équipement, permettre un long press sur une pièce d'équipement qui fait apparaître des boîtes à cocher à côté de chaque pièce d'équipement. Lorsqu'au moins 2 pièces d'équipement du même type sont sélectionnés, faire apparaître dans le menu 3-dots d'Équiipement une option "Fusionner les <type d'équipement>". Ajouter l'option "Retirer de l'équipement" au même menu lorsqu'au moins une pièce d'équipement est sélectionnée. Idem pour l'option Supprimer.
+- #228 [code] Équipement: > panneau de droite: Menu 3-dots: retirer l'action Partager la fiche
+- #229 [design] Équipement, ajouter les nouveaux types: gants étanches, cagoule, heated undergarment (sous-vêtement chauffant), plombs de cheville.
+- #230 [code] Équipement > Nouvelle pièce: trier la liste d'équipement en ordre alphabétique
+- #231 [code] Équipement, ajouter le type gants humides
+- #232 [design] Équipement, ajouter les types gants chauffants et bas chauffants
+- #233 [design] Équipement, améliorer le visuel de Entretien en retard. Indiquer quel équipement est en retard et le nombre de jours.
+- #234 [code] sur Desktop, retirer de tous les menus 3-dots l'item À propos
+- #235 [code] sur desktop, retirer Réglages d'au-dessus du bouton Compte.
+- #236 [code] Dans le menu Compte > synchronisation, sur tablette, mettre Synchronisé sous Gérer le compte, avec un séparateur.
+- #237 [design] Dans le menu Compte > Synchronisé, Inscrire sur la première ligne: Synchronisé il y a ..., puis sur une seconde ligne, le moment de la dernière vérification.
+- #238 [code] Est-ce que nous avons comme information le nom et le prénom de l'usager via son compte? Si non, ajouter 2 champs dans Gérer le compte pour y inscrire son nom. Puis Afficher le nom dans le bouton Compte, au-dessus de l'adresse courriel (comme dans desktop).
+- #239 [code] Est-ce que l'option Supprimer le compte fonctionne si l'abonnement est échue?
+- #240 [code] Il me semble qu'on avait fixé la taille de l'espace usager pour les photos et vidéos à 10Go. Alors pourquoi est-ce qu'il y a affiché 10,7Go?
+- #241 [design] Dans Gérer le compte, rephraser "Le mode de paiement, les reçus et le renouvellement automatique se gèrent dans Google Play"
+- #242 [code] Dans Gé.rer le compte > Abonnement, mettre "Acheté sur ..." sur une deuxième ligne.
+- #243 [code] Équipement > Détendeur, faire une recherche sur le Web pour trouver les noms de Marques de détendeurs et en faire une liste qui sera offerte dans le champs Marque comme suggestion. Ce champs pourra toutefois inscrire une valeur non présente dans la liste.
+- #244 [design] Équipement > Détendeur, ajouter un champs type avec 2 options: Diaphragme ou Piston; Ajouter un nouveau champs Type de prise/soupape, avec les 2 valeurs DIN ou Étrier (DIN et Yoke en anglais)
+- #245 [design] sur tablette et desktop, améliorer la maquette Équipement > Modifier la pièce: (1) ne pas ouvrir dans un dialogue, mais dans le même panneau avec une flèche de retour; ajouter un menu 3-dots à la droite d'enregistrer contenant Supprimer, dupliquer
+- #246 [design] Dans Entretien, les pièces d'équipement qui ont un entretien: ajouter une section Historique d'entretien. Dans Noter un entretien, champs Type, ajouter une option Ajustement
+- #247 [design] Entretien > Rappel d'entretien: sur tablette et desktop: redimensionner les boutons Retirer le rappel, Annuler et Enregistrer à leurs contenus et aligner à droite.
+- #248 [design] Noter un entretien sur tablette et desktop, ouvrir un dialogue en bas d'écran, le même type que pour Modifier un rappel. Pour ces 2 dialogues, ajouter une poignée pour fermer le dialogue.
+- #249 [code] Entretien > Noter un entretien > Champs Fait par. Si aucune valeur n'est disponible pour populer le menu de suggestions, ne pas afficher le menu.
+- #250 [design] Entretien > Noter un entretien: retirer "(facultatif)" du champs Coût.
+- #251 [design] concernant tous les dialogues de bas de page sur tablette et desktop: ne pas les ouvrir à 100% de la largeur, mais plutôt les garder centrés et ajuster leurs largeurs à leur contenu.
+- #252 [code] Équipement > Ajouter une pièce: s'assurer que tous les champs date soient formatés selon les préférences dans les réglages.
+- #253 [code] Équipement > Modifier > Changer d'image: l'image ajoutée devrait être redimensionnée afin qu'elle puisse s'afficher en entier.
+- #254 [code] Modifier la pièce: lorsqu'il y a une photo sélectionnée par l'usager, retirer le texte "Cette photo reste dans votre compte..."
