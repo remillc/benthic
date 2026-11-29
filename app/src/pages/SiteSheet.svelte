@@ -220,7 +220,7 @@
 
     {#if site.diveList.length}
       <h2 class="bc-site-sheet--title">{t('sites.divesHere')}</h2>
-      <ul class="bc-site-sheet--surface">
+      <ul class="bc-site-sheet--surface bc-site-sheet--dives bc-list-paper">
         {#each latestFirst as dive (dive.id)}
           {@const listed = byId.get(dive.id)}
           <li>
@@ -337,6 +337,11 @@
 
     :global(.ios) .bc-site-sheet--surface {
       border-radius: 10px;
+    }
+
+    /* The paper of the dives at this site: 20 px corners on iPhone too (decision of 29 November 2026). */
+    :global(.ios) .bc-site-sheet--surface.bc-site-sheet--dives {
+      border-radius: 20px;
     }
 
     .bc-site-sheet--ios-coords {

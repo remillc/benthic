@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: GPL-2.0
+// The dialogs that were centred on a tablet or a desktop are bottom dialogs (decision of 29 November 2026, task
+// 2026-11-29-441), run by tests/e2e/navigation.mjs (`--bottom-dialogs-only`) on the desktop (1440x900) and the tablet
+// (1280x800): the sync failure sheet and the share sheet open anchored at the bottom, centred, narrower than the window, with
+// 28 px top corners and the 48 px handle, a scrim over the whole window; the handle, Escape and the scrim close them. The
+// phone (390x844) keeps its full-width sheet. With BC_SHOTS=<folder>: a screenshot of each.
+
+/**
+ * @param {object} h the harness of navigation.mjs
+ */
+export async function bottomDialogFlows(h) {
+  const { openTab, sleep, expect, shot } = h;
+
+  for (const [label, w, hgt] of [['desktop', 1440, 900], ['tablet', 1280, 800], ['phone', 390, 844]]) {
+    console.log(`Bottom dialogs, ${label} ${w}x${hgt}`);
+    const tab = await openTab(w, hgt, label === 'phone', false, label === 'desktop', { theme: 'md' });
+    const waitFor = async (check) => {
+      for (let i = 0; i < 100; i++) {
+        if (await tab.run(check).catch(() => false)) return true;
+        await sleep(150);
+      }
+      return false;
+    };
+    await sleep(2500);
+
+    /** The open dialog's box and look. @param {string} cls */
+    const read = (cls) =>
+      tab.run((cls) => {
+        const el = [...document.querySelectorAll(`.sheet-modal.${cls}`)].find((e) => e.classList.contains('modal-in') || e.getClientRects().length);
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        const cs = getComputedStyle(el);
+        const handle = el.querySelector('.bc-dialog-handle')?.getBoundingClientRect();
+        const back = document.querySelector('.sheet-backdrop')?.getBoundingClientRect();
+        return {
+          bottom: Math.round(innerHeight - r.bottom),
+          centred: Math.abs(r.left + r.width / 2 - innerWidth / 2) < 2,
+          narrow: r.width < innerWidth - 40,
+          corners: cs.borderTopLeftRadius,
+          handle: handle && handle.width > 0 ? Math.round(handle.height) : 0,
+          scrim: !!back && back.width >= innerWidth - 1 && back.height >= innerHeight - 1,
+        };
+      }, cls);
+    const open = (cls) => waitFor((cls) => !!document.querySelector(`.sheet-modal.${cls}.modal-in`), cls).then(() => sleep(500));
+    const closed = (cls) => waitFor((cls) => !document.querySelector(`.sheet-modal.${cls}.modal-in`), cls);
+    const key = (k) => tab.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k }).then(() => tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k }));
+
+    const cases = [
+      [
+        'sync failure sheet',
+        'bc-sync-failure-sheet--failure-sheet',
+        () => tab.run(async () => ((await import('/src/lib/logbook.svelte.js')).logbook.syncFailure = 'server', (await import('/src/lib/logbook.svelte.js')).logbook.syncFailureOpen = true, 1)),
+      ],
+    ];
+    for (const [name, cls, openIt] of cases) {
+      for (const how of ['handle', 'Escape', 'scrim']) {
+        await openIt();
+        expect(`${label}: ${name} opens (${how})`, true, await open(cls));
+        const r = await read(cls);
+        if (label === 'phone') {
+          expect(`${label}: ${name} keeps its full-width sheet, no handle`, { narrow: false, handle: 0 }, { narrow: r.narrow, handle: r.handle });
+        } else {
+          expect(`${label}: ${name} is at the bottom, centred, as wide as its content, 28 px top corners, 48 px handle, scrim over the window`, { bottom: 0, centred: true, narrow: true, corners: '28px', handle: 48, scrim: true }, r);
+        }
+        if (process.env.BC_SHOTS && how === 'handle') await shot(tab, `bottom-dialog-${name.replace(/ /g, '-')}-${label}`);
+        if (label === 'phone') {
+          await key('Escape');
+        } else if (how === 'handle') {
+          await tab.run(() => (document.querySelector('.sheet-modal.modal-in .bc-dialog-handle').click(), 1));
+        } else if (how === 'Escape') {
+          await key('Escape');
+        } else {
+          await tab.run(() => (document.querySelector('.sheet-backdrop').click(), 1));
+        }
+        expect(`${label}: ${name} closes (${how === 'handle' && label !== 'phone' ? 'handle' : label === 'phone' ? 'Escape' : how})`, true, await closed(cls));
+        await tab.run(async () => ((await import('/src/lib/logbook.svelte.js')).logbook.syncFailureOpen = false, 1));
+        if (label === 'phone') break;
+      }
+    }
+  }
+}

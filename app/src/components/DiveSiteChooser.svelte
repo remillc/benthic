@@ -589,7 +589,7 @@
     }
     .bc-dive-site-chooser--ios .bc-dive-site-chooser--card,
     .bc-dive-site-chooser--ios .bc-dive-site-chooser--list {
-      border-radius: 10px;
+      border-radius: 20px;
     }
   }
 </style>
