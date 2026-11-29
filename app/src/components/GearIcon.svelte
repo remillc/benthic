@@ -41,6 +41,8 @@
     fins: 'M9 2.5h6l.6 5.5 2.7 11.6a1.6 1.6 0 0 1-1.6 1.9H7.3a1.6 1.6 0 0 1-1.6-1.9L8.4 8zM8.4 8h7.2M10.3 11.5l-.9 7.5M13.7 11.5l.9 7.5',
     // A glove: four fingers, the thumb out to the left, a cuff band (task 231).
     wetGloves: 'M7.5 21v-3.2L4.8 13.6a1.3 1.3 0 0 1 2.2-1.4l1 1.6V7a1.3 1.3 0 0 1 2.6 0v3.5V4.8a1.3 1.3 0 0 1 2.6 0v5.7V5.6a1.3 1.3 0 0 1 2.6 0v5.9V8a1.3 1.3 0 0 1 2.6 0v7.5c0 1.5-.6 2.6-1.6 3.5V21zM7.5 19h9.6',
+    // The same glove with the ring of a dry glove system at the wrist, wider than the cuff (to-do 231, dry gloves).
+    dryGloves: 'M7.5 18.2v-.4L4.8 13.6a1.3 1.3 0 0 1 2.2-1.4l1 1.6V7a1.3 1.3 0 0 1 2.6 0v3.5V4.8a1.3 1.3 0 0 1 2.6 0v5.7V5.6a1.3 1.3 0 0 1 2.6 0v5.9V8a1.3 1.3 0 0 1 2.6 0v7.5c0 1.1-.3 2-.9 2.7M6.2 18.2h12.2v2.8H6.2z',
     scooter: 'M16 8.5H6a3.5 3.5 0 0 0 0 7h10zM17.5 5.5h2a1.5 1.5 0 0 1 1.5 1.5v10a1.5 1.5 0 0 1 -1.5 1.5h-2a1.5 1.5 0 0 1 -1.5 -1.5v-10a1.5 1.5 0 0 1 1.5 -1.5zM18.5 8v8M2.5 12h2',
     camera: 'M3 8h4l2-2.5h6L17 8h4v11H3zM8.5 13a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0 -7 0',
     dsmb: 'M7 3h10l-2 14H9zM12 17v4',
