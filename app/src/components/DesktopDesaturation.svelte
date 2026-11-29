@@ -4,17 +4,17 @@
   // before flying and the time since the last dive side by side, the 16 tissues, the dives the
   // calculation used. The data and the figures are the phone's (Desaturation.svelte): the core's
   // tissues, lib/tools.js for the wait, lib/desaturation.js for the surface interval. No figure
-  // of Benthic's own is added (the mock-up's « Désaturation restante » is left out).
+  // of Benthic's own is added (the mock-up's « Désaturation restante » is left out: the core has no criterion for it).
   import { BenthicCore } from 'benthic-core';
   import Icon from './Icon.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
   import { settings } from '../lib/settings.svelte.js';
   import { setFlightNotify } from '../lib/flight-reminder.svelte.js';
-  import { goToSection } from '../lib/navigation.svelte.js';
+  import { openDiveInCarnet } from '../lib/desktop-sites.svelte.js';
   import { formatDateTime, formatDepth, formatDuration, formatFullDate, formatLongDuration, formatRelativeDateTime, formatTimeAgo, formatTimeOfDay, locale } from '../lib/format.js';
   import { flightWait, formatHoursMinutes } from '../lib/tools.js';
   import { flightRule, lastDiveFigure } from '../lib/desktop-tools.js';
-  import { ALARM_PERCENT } from '../lib/tissues.js';
+  import { ALARM_PERCENT, SCALE_STEPS } from '../lib/tissues.js';
   import { overlapStart, surfaceSeconds } from '../lib/desaturation.js';
   import { t } from '../lib/i18n.js';
 
@@ -83,8 +83,11 @@
   const WIDTH = 600;
   const TOP = 20;
   const BOTTOM = 150;
+  const LEFT = 44; // room for the scale
   const GAP = 6;
-  const BAR = (WIDTH - 15 * GAP) / 16;
+  const BAR = (WIDTH - LEFT - 15 * GAP) / 16;
+  /** The height of the scale's line at a load. @param {number} value */
+  const lineY = (value) => BOTTOM - (value / 100) * (BOTTOM - TOP);
   /** @param {number} value */
   const barHeight = (value) => Math.max(2, (value / 100) * (BOTTOM - TOP));
 
@@ -109,11 +112,6 @@
 
     <section class="bc-desktop-desaturation--figures">
       <div class="bc-desktop-desaturation--figure">
-        <span class="bc-desktop-desaturation--label">{t('desaturation.lastDive')}</span>
-        <span class="bc-desktop-desaturation--value bc-value">{lastFigure.seconds === null ? t(lastFigure.key) : t(lastFigure.key, { time: formatHoursMinutes(lastFigure.seconds) })}</span>
-        {#if lastDive}<span class="bc-desktop-desaturation--sub bc-value">{surfaced}</span>{/if}
-      </div>
-      <div class="bc-desktop-desaturation--figure">
         <span class="bc-desktop-desaturation--label">{t('desaturation.beforeFlying')}</span>
         <span class="bc-desktop-desaturation--value bc-value">{waiting && wait ? formatHoursMinutes(wait.remainingSeconds) : wait ? t('desaturation.canFly') : t('desaturation.noWait')}</span>
         {#if waiting && wait}
@@ -121,6 +119,11 @@
         {:else if wait}
           <span class="bc-desktop-desaturation--sub bc-value">{t('desaturation.waitOverAt', { when: formatRelativeDateTime(wait.endsAt, desat.now, false) })}</span>
         {/if}
+      </div>
+      <div class="bc-desktop-desaturation--figure">
+        <span class="bc-desktop-desaturation--label">{t('desaturation.lastDive')}</span>
+        <span class="bc-desktop-desaturation--value bc-value">{lastFigure.seconds === null ? t(lastFigure.key) : t(lastFigure.key, { time: formatHoursMinutes(lastFigure.seconds) })}</span>
+        {#if lastDive}<span class="bc-desktop-desaturation--sub bc-value">{surfaced}</span>{/if}
       </div>
       {#if waiting}
         <button type="button" class="bc-desktop-desaturation--notify" aria-pressed={settings.flightNotify} onclick={() => setFlightNotify(!settings.flightNotify)}>
@@ -139,14 +142,18 @@
       <section class="bc-desktop-desaturation--card">
         <h3 class="bc-desktop-desaturation--heading">{t('desaturation.tissues')}</h3>
         <svg class="bc-desktop-desaturation--chart" viewBox="0 0 {WIDTH} 190" role="img" aria-label={chartLabel}>
-          <path class="bc-desktop-desaturation--limit" d="M0 {TOP} H{WIDTH}" />
+          {#each SCALE_STEPS as step (step)}
+            {#if step < 100}<path class="bc-desktop-desaturation--grid" d="M{LEFT} {lineY(step)} H{WIDTH}" />{/if}
+            <text class="bc-desktop-desaturation--axis" x={LEFT - 8} y={lineY(step) + 4} text-anchor="end">{step}&nbsp;{t('units.percent')}</text>
+          {/each}
+          <path class="bc-desktop-desaturation--limit" d="M{LEFT} {TOP} H{WIDTH}" />
           <text class="bc-desktop-desaturation--axis bc-desktop-desaturation--limit-text" x={WIDTH} y="12" text-anchor="end">{t('desaturation.limit')}</text>
           {#each desat.tissues as tissue, i (i)}
             {@const load = restLoad(tissue)}
             {@const h = barHeight(load)}
-            <rect class={barClass(load)} x={i * (BAR + GAP)} y={BOTTOM - h} width={BAR} height={h} rx="2" />
+            <rect class={barClass(load)} x={LEFT + i * (BAR + GAP)} y={BOTTOM - h} width={BAR} height={h} rx="2" />
           {/each}
-          <text class="bc-desktop-desaturation--axis" x="0" y="172">{t('desaturation.fast')}</text>
+          <text class="bc-desktop-desaturation--axis" x={LEFT} y="172">{t('desaturation.fast')}</text>
           <text class="bc-desktop-desaturation--axis" x={WIDTH} y="172" text-anchor="end">{t('desaturation.slow')}</text>
         </svg>
         <div class="bc-desktop-desaturation--legend" aria-hidden="true">
@@ -161,24 +168,32 @@
       </section>
 
       <section class="bc-desktop-desaturation--card">
-        <h3 class="bc-desktop-desaturation--heading bc-desktop-desaturation--ruled">{t('desaturation.usedDives')}</h3>
+        <h3 class="bc-desktop-desaturation--heading">{t('desaturation.recentDives')}</h3>
         {#if desat.dives.length}
+          <p class="bc-desktop-desaturation--caption bc-desktop-desaturation--recent-line">{t('desktopTools.recentDivesLine')}</p>
           <ul class="bc-desktop-desaturation--dives">
             {#each [...desat.dives].reverse() as dive (dive.id)}
               <li>
-                <span class="bc-desktop-desaturation--dive-date bc-value">{formatRelativeDateTime(dive.date, desat.now)}</span>
-                <span class="bc-desktop-desaturation--dive-line">{dive.site || t('dive.siteNotSet')} · {formatDepth(dive.maxDepthMm, logbook.prefs)} · {formatDuration(dive.durationSeconds)}</span>
+                <button type="button" class="bc-desktop-desaturation--dive" onclick={() => openDiveInCarnet(dive.id)}>
+                  <span class="bc-desktop-desaturation--dive-text">
+                    <span class="bc-desktop-desaturation--dive-date bc-value">{formatRelativeDateTime(dive.date, desat.now)}</span>
+                    <span class="bc-desktop-desaturation--dive-line">{dive.site || t('dive.siteNotSet')} · {formatDepth(dive.maxDepthMm, logbook.prefs)} · {formatDuration(dive.durationSeconds)}</span>
+                  </span>
+                  <span class="bc-desktop-desaturation--dive-chevron"><Icon name="chevron" size={18} /></span>
+                </button>
               </li>
             {/each}
           </ul>
-          <button type="button" class="bc-desktop-desaturation--link" onclick={() => goToSection('logbook')}>{t('desktopTools.seeInLogbook')}</button>
         {:else}
           <p class="bc-desktop-desaturation--caption">{t('desaturation.noDives')}</p>
         {/if}
       </section>
     </div>
 
-    <p class="bc-desktop-desaturation--note">{t('desaturation.note')}</p>
+    <p class="bc-desktop-desaturation--note" role="note">
+      <span class="bc-desktop-desaturation--note-icon"><Icon name="warning" size={18} /></span>
+      <span>{t('desaturation.note')}</span>
+    </p>
   {/if}
 </div>
 
@@ -263,10 +278,6 @@
       font-weight: 500;
       color: var(--bc-text);
     }
-    .bc-desktop-desaturation--ruled {
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--bc-separator);
-    }
     .bc-desktop-desaturation--chart {
       display: block;
       width: 100%;
@@ -275,6 +286,10 @@
       stroke: var(--bc-alarm);
       stroke-width: 1;
       stroke-dasharray: 4 3;
+    }
+    .bc-desktop-desaturation--grid {
+      stroke: var(--bc-separator);
+      stroke-width: 1;
     }
     .bc-desktop-desaturation--axis {
       font-size: 11px;
@@ -318,17 +333,41 @@
       line-height: 1.4;
       color: var(--bc-text-2);
     }
+    .bc-desktop-desaturation--recent-line {
+      margin: 0 0 4px;
+    }
     .bc-desktop-desaturation--dives {
       margin: 0;
       padding: 0;
       list-style: none;
-      & li {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-        padding: 10px 0;
-        border-bottom: 1px solid var(--bc-separator);
+      & li + li {
+        border-top: 1px solid var(--bc-separator);
       }
+    }
+    /* The whole row opens the dive in the logbook. */
+    .bc-desktop-desaturation--dive {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      padding: 10px 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      text-align: left;
+      color: var(--bc-text);
+      cursor: pointer;
+      &:focus-visible {
+        outline: 2px solid var(--bc-text);
+        outline-offset: 2px;
+      }
+    }
+    .bc-desktop-desaturation--dive-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
     .bc-desktop-desaturation--dive-date {
       font-size: 15px;
@@ -338,23 +377,24 @@
       font-size: 14px;
       color: var(--bc-text-2);
     }
-    .bc-desktop-desaturation--link {
-      margin: 12px 0 0;
-      padding: 0;
-      border: 0;
-      background: none;
-      font: inherit;
-      font-size: 14px;
-      color: var(--bc-desktop-selected-ink);
-      text-decoration: underline;
-      cursor: pointer;
+    .bc-desktop-desaturation--dive-chevron {
+      flex: none;
+      display: flex;
+      color: var(--bc-text-2);
     }
     .bc-desktop-desaturation--note {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
       margin: 0;
       max-width: 720px;
       font-size: 13px;
       line-height: 1.4;
       color: var(--bc-text);
+    }
+    .bc-desktop-desaturation--note-icon {
+      flex: none;
+      display: flex;
     }
   }
 </style>
