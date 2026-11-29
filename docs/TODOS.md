@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 228
+Next number: 229
 
 ## List
 
@@ -73,3 +73,4 @@ Next number: 228
 - #225 [code] dessiner une icône pour combinaison étanche humide (wetsuit), et sélectionner cet icône lorsque dans Équipement on sélectionne "humide" ou "semi-étanche" pour une combinaison
 - #226 [design] Dans Équipement, mettre le champs note sur 3 lignes pour tous les types d'équipement.
 - #227 [code] dans Équipement, permettre un long press sur une pièce d'équipement qui fait apparaître des boîtes à cocher à côté de chaque pièce d'équipement. Lorsqu'au moins 2 pièces d'équipement du même type sont sélectionnés, faire apparaître dans le menu 3-dots d'Équiipement une option "Fusionner les <type d'équipement>". Ajouter l'option "Retirer de l'équipement" au même menu lorsqu'au moins une pièce d'équipement est sélectionnée. Idem pour l'option Supprimer.
+- #228 [code] Équipement: > panneau de droite: Menu 3-dots: retirer l'action Partager la fiche
