@@ -134,7 +134,7 @@
     {:else}
       <DateField label={t('maintenance.note.date')} bind:value={doneDay} maxYear={new Date().getFullYear()} supporting={dateLive.error} />
     {/if}
-    <ComboField label={t('maintenance.note.doneBy')} bind:value={doneBy} options={shops} supporting={t('maintenance.note.doneByHint')} />
+    <ComboField label={t('maintenance.note.doneBy')} bind:value={doneBy} options={shops} hideWhenEmpty supporting={t('maintenance.note.doneByHint')} />
     <TextField label={t('maintenance.note.cost')} bind:value={cost} inputmode="decimal" invalid={!!costLive.error} supporting={costLive.error} />
     <TextField label={t('maintenance.note.notes')} bind:value={notes} multiline />
 

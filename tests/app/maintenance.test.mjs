@@ -403,3 +403,13 @@ test('a rebreather suggests a yearly service; the O₂ cells suggest their repla
   assert.deepEqual(suggestionsFor('o2Cells', {}), [{ task: 'o2Cells', months: 12 }]);
   assert.ok(TASKS.includes('o2Cells'));
 });
+
+test('task 249: the « Fait par » field shows no menu when it has nothing to suggest', async () => {
+  const { readFileSync } = await import('node:fs');
+  const read = (p) => readFileSync(new URL(`../../app/src/${p}`, import.meta.url), 'utf8');
+  assert.match(read('pages/ProfileMaintenanceNote.svelte'), /<ComboField[^>]*bind:value=\{doneBy\}[^>]*hideWhenEmpty/);
+  const combo = read('components/ComboField.svelte');
+  assert.match(combo, /noMenu = \$derived\(hideWhenEmpty && !options\.some\(Boolean\)\)/);
+  assert.match(combo, /if \(!open \|\| noMenu\) return \[\]/);
+  assert.match(combo, /\{#if !noMenu\}<span class="bc-combo-field--arrow"/);
+});
