@@ -522,6 +522,14 @@
     </svg>
   {/if}
 
+  <!-- A curve chip's face: the selected version (✓ and the label) and the plain one in the same cell, only one shown, so
+       the chip is always as wide as its selected version and choosing a curve shifts nothing (Christian, 28 November 2026). -->
+  {#snippet face(/** @type {boolean} */ on, /** @type {string} */ label)}
+    <span class="bc-dive-profile--face">
+      <span class="bc-dive-profile--face-on" class:bc-dive-profile--face-shown={on} aria-hidden={!on}><Icon name="check" size={18} weight={2.4} /><span class="chip-label">{label}</span></span>
+      <span class="bc-dive-profile--face-off" class:bc-dive-profile--face-shown={!on} aria-hidden={on}><span class="chip-label">{label}</span></span>
+    </span>
+  {/snippet}
   {#if temperatureAvailable || gasAvailable || ppo2Available || ceilingAvailable || tissuesAvailable || onenlarge}
     <div class="bc-dive-profile--layers" class:bc-dive-profile--layers-desk={hover} role="group" aria-label={t('profile.layers')}>
       <!-- MD3 filter chips, 48 px targets around 32 px chips (spec, section 3); the row scrolls sideways. -->
@@ -533,14 +541,14 @@
           onclick={() => remember('temperature', !temperatureLayer)}
         >
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!temperatureLayer} class:bc-dive-profile--chip-temperature={temperatureLayer}>
-            {#if temperatureLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t(layout.phone ? 'profile.temperatureShort' : 'profile.temperature')}</span>
+            {@render face(temperatureLayer, t(layout.phone ? 'profile.temperatureShort' : 'profile.temperature'))}
           </span>
         </button>
       {/if}
       {#if gasAvailable}
         <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={gasLayer} onclick={() => remember('gas', !gasLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!gasLayer} class:bc-dive-profile--chip-ink={gasLayer}>
-            {#if gasLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.gas')}</span>
+            {@render face(gasLayer, t('profile.gas'))}
           </span>
         </button>
       {/if}
@@ -552,21 +560,21 @@
           onclick={() => remember('ppo2', !ppo2Layer)}
         >
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!ppo2Layer} class:bc-dive-profile--chip-ppo2={ppo2Layer}>
-            {#if ppo2Layer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.ppo2')}</span>
+            {@render face(ppo2Layer, t('profile.ppo2'))}
           </span>
         </button>
       {/if}
       {#if ceilingAvailable}
         <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={ceilingLayer} onclick={() => remember('ceiling', !ceilingLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!ceilingLayer} class:bc-dive-profile--chip-ceiling={ceilingLayer}>
-            {#if ceilingLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.ceiling')}</span>
+            {@render face(ceilingLayer, t('profile.ceiling'))}
           </span>
         </button>
       {/if}
       {#if tissuesAvailable}
         <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={tissuesLayer} onclick={() => remember('tissues', !tissuesLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!tissuesLayer} class:bc-dive-profile--chip-ink={tissuesLayer}>
-            {#if tissuesLayer}<Icon name="check" size={18} weight={2.4} />{/if}<span class="chip-label">{t('profile.tissues')}</span>
+            {@render face(tissuesLayer, t('profile.tissues'))}
           </span>
         </button>
       {/if}
@@ -858,11 +866,6 @@
 
     .bc-dive-profile--chip {
       --bc-curve: var(--bc-trace);
-      gap: 8px;
-
-      &:not(.bc-dive-profile--chip-outline) {
-        padding-left: 8px;
-      }
 
       /* Selected curve button: text, check and border in the colour of its curve. */
       &:not(.bc-dive-profile--chip-outline) {
@@ -881,6 +884,25 @@
     .bc-dive-profile--layers-desk .bc-dive-profile--chip-outline {
       background: transparent;
       box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
+    }
+
+    /* The two faces of a chip in one grid cell: the cell is as wide as the wider (the selected one, with its ✓); the
+       hidden face keeps its room. A selected chip's ✓ sits at the chip's usual padding. */
+    .bc-dive-profile--face {
+      display: grid;
+
+      > span {
+        grid-area: 1 / 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        visibility: hidden;
+      }
+
+      > .bc-dive-profile--face-shown {
+        visibility: visible;
+      }
     }
 
     .bc-dive-profile--chip-temperature {
