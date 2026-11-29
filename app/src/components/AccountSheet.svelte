@@ -162,9 +162,6 @@
           {/if}
         {/if}
       </div>
-      {#if logbook.email && !logbook.loading && !logbook.error}
-        <p class="bc-account-sheet--ios-footnote">{t('account.sheet.syncFootnote')}</p>
-      {/if}
       {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
       {#if isRelease && !desktopApp}
         <!-- « Sauvegarde et restauration » (tasks 290, 291): the diver profile is a main destination now (task 2026-11-23-347). -->
@@ -681,14 +678,6 @@
     /* « Données chiffrées verrouillées sur cet appareil »: the warning colour (pending). */
     .bc-account-sheet--row-line-locked {
       color: var(--bc-pending);
-    }
-
-    /* The footnote of the iPhone sheet's group. */
-    .bc-account-sheet--ios-footnote {
-      margin: 8px 16px 0;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
     }
 
     /* Free version (task 2026-11-18-281): the grey silhouette, « S'abonner », « Déjà abonné ? Se connecter », the Benthic+ rows. */
