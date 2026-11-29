@@ -29,7 +29,7 @@ export const BRANCH = 'benthic';
  * key's file, the pairing files) is not in this list on purpose: those files never enter the local store; the engine
  * reads and writes them in the working copy only (`KEYS_PREFIX`, `readKeys`, `commitKeyFiles`).
  */
-export const SYNCED_PREFIXES = ['profile/', 'certifications/', 'documents/', 'gear/', 'gear-photos/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'media/', 'cylinder-types/', 'dismissed-suits/', 'weight-types/'];
+export const SYNCED_PREFIXES = ['profile/', 'certifications/', 'documents/', 'gear/', 'gear-photos/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'media/', 'cylinder-types/', 'dismissed-suits/', 'dismissed-computers/', 'weight-types/'];
 
 /** The folder of the key files in the working copy (docs/account-sync.md, « QR payloads and key files »). */
 export const KEYS_PREFIX = 'keys/';
@@ -166,6 +166,50 @@ function mergeGeneric(base, ours, theirs) {
   }
 }
 
+/** The fields a download from a computer rewrites by itself (`recordDownloadedComputer`): not something the diver edited. */
+const REFRESHED_KEYS = ['firmware', 'firmwareReadAt'];
+
+/**
+ * Whether `changed` differs from `base` only by what a download refreshes on a piece (the firmware, its read date) and the
+ * edit time: a deletion on the other device then stands (a refresh is not an edit that has to win over it).
+ * @param {Record<string, any>|null} base @param {Record<string, any>|null} changed
+ */
+function onlyRefreshed(base, changed) {
+  if (!base || !changed) return false;
+  const plain = (/** @type {Record<string, any>} */ f) => {
+    const { updatedAt, ...rest } = f;
+    for (const k of REFRESHED_KEYS) delete rest[k];
+    return rest;
+  };
+  return sortedJson(plain(base)) === sortedJson(plain(changed));
+}
+
+/**
+ * A piece of equipment edited on two devices: the generic merge, except that what no one edited is not a conflict: two
+ * downloads from one computer give the firmware and the read date of the later one, and two devices that made the same piece
+ * (its id comes from the computer) keep the earlier `createdAt`.
+ * @param {Record<string, any>|null} base @param {Record<string, any>|null} ours @param {Record<string, any>|null} theirs
+ */
+function mergeGearFile(base, ours, theirs) {
+  const merged = mergeGeneric(base, ours, theirs);
+  if (!ours || !theirs || !merged.value) return merged;
+  const value = { ...merged.value };
+  let conflicts = merged.conflicts;
+  if (conflicts.some((c) => REFRESHED_KEYS.includes(c.key))) {
+    const later = String(ours.firmwareReadAt ?? '') >= String(theirs.firmwareReadAt ?? '') ? ours : theirs;
+    for (const k of REFRESHED_KEYS) {
+      if (Object.hasOwn(later, k)) value[k] = later[k];
+      else delete value[k];
+    }
+    conflicts = conflicts.filter((c) => !REFRESHED_KEYS.includes(c.key));
+  }
+  if (conflicts.some((c) => c.key === 'createdAt')) {
+    if (typeof ours.createdAt === 'string' && typeof theirs.createdAt === 'string') value.createdAt = ours.createdAt <= theirs.createdAt ? ours.createdAt : theirs.createdAt;
+    conflicts = conflicts.filter((c) => c.key !== 'createdAt');
+  }
+  return { value, conflicts };
+}
+
 /** @param {Record<string, any>|null} file */
 const withoutHistory = (file) => {
   if (!file) return file;
@@ -234,8 +278,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     if (sameFile(ours, theirs)) quick = oursText;
     else if (sameFile(base, ours)) quick = theirsText;
     else if (sameFile(base, theirs)) quick = oursText;
-    else if (ours === null) quick = theirsText;
-    else if (theirs === null) quick = oursText;
+    else if (ours === null) quick = path.startsWith('gear/') && onlyRefreshed(base, theirs) ? oursText : theirsText;
+    else if (theirs === null) quick = path.startsWith('gear/') && onlyRefreshed(base, ours) ? theirsText : oursText;
     else if (path.startsWith('documents/')) quick = oursText; // named by the hash of its content: both sides hold the same bytes
     if (quick !== undefined && clean(parse(quick))) return { text: quick, keys: [], locked: false };
 
@@ -251,6 +295,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
         throw e;
       }
     } else if (path.startsWith('maintenance/')) result = mergeMaintenance(base, ours, theirs);
+    else if (path.startsWith('gear/')) result = mergeGearFile(base, ours, theirs);
     else if (path.startsWith('media/')) result = { value: mergeMediaFile(/** @type {any} */ (base), /** @type {any} */ (ours), /** @type {any} */ (theirs)), conflicts: [] };
     else result = mergeGeneric(base, ours, theirs);
     return { text: result.value === null ? null : sortedJson(result.value), keys: result.conflicts.map((c) => c.key), locked: false };
