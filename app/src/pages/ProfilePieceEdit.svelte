@@ -26,6 +26,7 @@
   import LogbookPairList from '../components/LogbookPairList.svelte';
   import { pairRows, computerKey, totalDives, splitBrandModel, linkFields } from '../lib/logbook-pairing.js';
   import { GEAR_TYPES, gearProblems } from '../lib/inventory.js';
+  import { brandSuggestions } from '../lib/gear-brands.js';
   import { SPECS, detailFields, isNamedByHand, hasPurchaseDate, CELLS_DATE_KEYS, derivedName, detailProblems, detailsToKeep, parseStampText, stampText } from '../lib/gear-fields.js';
   import { cylinderChoices } from '../lib/cylinder-choices.js';
   import { logbook } from '../lib/logbook.svelte.js';
@@ -145,6 +146,8 @@
   const namedByHand = $derived(isNamedByHand(/** @type {any} */ (type)));
   /** The menu of the types on a phone, in the order of the grid. */
   const typeOptions = GEAR_TYPES.map((value) => ({ value, label: t(`gear.pieceNew.tile.${value}`) }));
+  /** The brands suggested for the type (a regulator's), then the diver's own; free text is still accepted. */
+  const brandOptions = $derived(brandSuggestions(type, gear.pieces));
   /** The computer's catalog name from what is typed, for its photo. */
   const catalogModel = $derived([brand, model].map((s) => s.trim()).filter(Boolean).join(' '));
   const typeLabel = $derived(type ? t(`gear.pieceNew.tile.${type}`) : '');
@@ -610,6 +613,8 @@
     {#if spec.brand && !spec.brandOnly}
       {#if computer}
         <ComboField label={t('gear.pieceEdit.brand')} bind:value={brand} options={lists.vendors} />
+      {:else if brandOptions.length}
+        <ComboField label={t('gear.pieceEdit.brand')} bind:value={brand} options={brandOptions} />
       {:else}
         <TextField label={t('gear.pieceEdit.brand')} bind:value={brand} />
       {/if}
