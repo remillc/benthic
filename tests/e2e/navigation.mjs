@@ -37,6 +37,8 @@ import { diveMediaFlows } from './dive-media.mjs';
 import { desktopEquipmentFlows } from './desktop-equipment.mjs';
 import { benthicImportFlows } from './benthic-import-flow.mjs';
 import { desktopListHeaderFlows } from './desktop-list-header.mjs';
+import { desktopHeaderFlows } from './desktop-header.mjs';
+import { desktopSiteCardFlows } from './desktop-site-card.mjs';
 import { cylinderTypeFlows } from './cylinder-types.mjs';
 import { accountMenuWidthFlows } from './account-menu-width.mjs';
 import { statsPaneFlows } from './stats-pane.mjs';
@@ -3464,7 +3466,7 @@ async function accountBackFlows(expect) {
 const blocks = [];
 
 try {
-  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only'];
+  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only'];
   const fixed = !ONLY.some((flag) => args.has(flag));
   const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
   /** One check: every key of `want` has that value in `got`. */
@@ -3538,6 +3540,8 @@ try {
       }
     }],
     // The desktop logbook's list header at several column widths (tests/e2e/desktop-list-header.mjs).
+    ['desktop band header', '--desktop-header-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopHeaderFlows({ ...harness, shot })],
+    ['desktop site card', '--site-card-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopSiteCardFlows({ ...harness, shot })],
     ['desktop list header', '--list-header-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopListHeaderFlows({ ...harness, shot })],
     // Settings › Équipement › Types de bouteilles: one list, the chips, a new type, its deletion (tests/e2e/cylinder-types.mjs).
     ['cylinder types', '--cylinder-types-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => cylinderTypeFlows({ ...harness })],

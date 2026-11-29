@@ -72,15 +72,15 @@ test('the matching text is highlighted in the name', () => {
   ]);
 });
 
-test('a row and a pin select the same site; the row opens the sheet, the pin the map card', () => {
+test('a row and a pin select the same site and show its card; « Modifier » turns the card into the form', () => {
   let s = reduceSelection({ selected: null, mode: 'map' }, { type: 'pin' }, 3);
   assert.deepEqual(s, { selected: 3, mode: 'map' });
   s = reduceSelection(s, { type: 'edit' });
-  assert.deepEqual(s, { selected: 3, mode: 'sheet' }, '« Modifier » opens the sheet');
+  assert.deepEqual(s, { selected: 3, mode: 'sheet' }, '« Modifier » turns the card into the form');
   s = reduceSelection(s, { type: 'row' }, 1);
-  assert.deepEqual(s, { selected: 1, mode: 'sheet' });
-  s = reduceSelection(s, { type: 'escape' });
-  assert.deepEqual(s, { selected: 1, mode: 'map' }, 'Échap returns to the map');
+  assert.deepEqual(s, { selected: 1, mode: 'map' }, 'a row shows the read card, as a pin does (it opened the old sheet)');
+  s = reduceSelection(reduceSelection(s, { type: 'edit' }), { type: 'escape' });
+  assert.deepEqual(s, { selected: 1, mode: 'map' }, 'Échap returns to the read card');
   assert.deepEqual(reduceSelection(s, { type: 'escape' }), s);
 });
 

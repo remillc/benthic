@@ -100,7 +100,7 @@ test('the coordinates of a site are rewritten in the Settings format once typed'
   assert.match(edit, /coordsText = formatCoordinates\(p\.latUdeg, p\.lonUdeg\)/);
   const desktop = read('components/DesktopSiteNew.svelte');
   assert.match(desktop, /coordsText = formatCoordinates\(p\.latUdeg, p\.lonUdeg\)/);
-  assert.match(read('components/DesktopSiteSheet.svelte'), /const coordsText = \$derived\(site\?\.hasLocation \? formatCoordinates/);
+  assert.match(read('components/DesktopSiteCard.svelte'), /const coordsText = \$derived\(site\?\.hasLocation \? formatCoordinates/);
 });
 
 test('country and region suggest values on the phone form and keep any typed value', () => {
@@ -112,7 +112,7 @@ test('country and region suggest values on the phone form and keep any typed val
   assert.match(field, /onclick=\{\(\) => \(value = p\.value\)\}/);
   // The desktop forms had the completions already.
   assert.match(read('components/DesktopSiteNew.svelte'), /complete=\{completeCountry\}/);
-  assert.match(read('components/DesktopSiteSheet.svelte'), /complete=\{completeRegion\}/);
+  assert.match(read('components/DesktopSiteCard.svelte'), /complete=\{completeRegion\}/);
 });
 
 test('the dive detail\'s Site card opens the chooser and links the dive through the save path of the other fields', () => {

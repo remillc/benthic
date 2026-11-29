@@ -87,8 +87,8 @@ export function searchSites(sites, regions, query) {
  */
 
 /**
- * The selection after an event. A row opens the sheet; a pin selects the same row and shows its
- * card on the map; « Modifier » on the card opens the sheet; Échap or the list's empty area
+ * The selection after an event. A row or a pin selects the site and shows its card on the map (read);
+ * « Modifier » on the card turns it into the edit form (mode `sheet`); Échap or the list's empty area
  * returns to the map; a site that disappears (deleted, merged, filtered out) is no longer
  * selected.
  * @param {Selection} state
@@ -99,7 +99,7 @@ export function searchSites(sites, regions, query) {
 export function reduceSelection(state, event, uuid) {
   switch (event.type) {
     case 'row':
-      return uuid === undefined ? state : { selected: uuid, mode: 'sheet' };
+      return uuid === undefined ? state : { selected: uuid, mode: 'map' };
     case 'pin':
       return uuid === undefined ? state : { selected: uuid, mode: 'map' };
     case 'edit':

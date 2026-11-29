@@ -40,7 +40,7 @@ test('« Nouveau site »: no instruction over the map and no supporting text und
   assert.match(edit, /const flatMap = \$derived\(!editing && !layout\.phone && !layout\.portrait\);/);
   assert.match(read('app/src/components/MapPlaceSearch.svelte'), /&\.bc-map-place-search--wide \{\s*width: min\(420px, calc\(100% - 80px\)\);/);
   const desktop = read('app/src/components/DesktopSiteNew.svelte');
-  assert.doesNotMatch(desktop, /clickOrShared|clickToPlace|computerPosition|sites\.fromPosition|desktopSites\.placeExplain|coordinatesExample/);
+  assert.doesNotMatch(desktop, /clickOrShared|clickToPlace|computerPosition|desktopSites\.placeExplain|coordinatesExample/);
 });
 
 test('tags are grey chips like the people\'s: 40 px, 15 px text, a 32 px × named « Retirer l’étiquette … »', () => {

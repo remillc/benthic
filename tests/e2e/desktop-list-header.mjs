@@ -42,7 +42,7 @@ export async function desktopListHeaderFlows(h) {
       const field = bar.querySelector('.bc-desktop-logbook--search input');
       const button = bar.querySelector('.bc-desktop-logbook--search-button');
       const columns = bar.querySelector('.bc-desktop-logbook--columns-anchor > button');
-      const more = bar.querySelector(':scope > button.bc-desktop-logbook--icon-button:last-of-type');
+      const more = bar.querySelector('.bc-desktop-header--row > button.bc-desktop-logbook--icon-button:last-of-type');
       const titles = bar.querySelector('.bc-desktop-logbook--titles');
       const boxes = [button ?? bar.querySelector('.bc-desktop-logbook--search'), columns, more].map(box);
       return {
