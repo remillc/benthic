@@ -7,22 +7,22 @@
 /**
  * The categories, in the order of the left column. `groups` are the ids of the phone's groups of
  * rows (pages/Settings.svelte) and of the few blocks that are not rows (`unitSystem`,
- * `textSize`, `startup`, `logbookFile`, `computersKnown`, `reset`) shown in this category.
- * `icon`: the path of a 24 dp outline icon (the phone's overview uses the same).
+ * `textSize`, `logbookFile` (with the start-up choice), `decoGas`, `computersKnown`, `reset`) shown in this category.
+ * `icon`: the path of a 24 dp outline icon, as the desktop mock-ups draw them (bureau-reglages*).
  * @type {readonly { id: string, icon: string, groups: readonly string[] }[]}
  */
 export const CATEGORIES = [
-  { id: 'language', icon: 'M4 5h9 M8.5 3v2 M6 5c1 4 4 7 7 8 M11 5c-1 4-4 7-7 8 M13 20l4-9 4 9 M14.5 17h5', groups: ['language'] },
-  { id: 'units', icon: 'M3 17h18v-6H3z M7 11v3 M11 11v2 M15 11v3 M19 11v2', groups: ['unitSystem', 'units', 'units2'] },
-  { id: 'notifications', icon: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4z M10 21h4', groups: ['notifyMaintenance', 'notifyDive'] },
-  { id: 'display', icon: 'M12 3a9 9 0 1 0 0 18V3z M12 3a9 9 0 0 1 0 18', groups: ['display', 'textSize', 'profileDisplay', 'po2Graph'] },
-  { id: 'logbook', icon: 'M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z M9 8h6 M9 12h6', groups: ['logbook', 'startup', 'logbookFile'] },
-  { id: 'equipment', icon: 'M10.6 3v2c-2.5.5-4.5 2.7-4.5 5.7V19c0 1.7 1.3 2.5 3 2.5h5.8c1.7 0 3-.8 3-2.5v-8.3c0-3-2-5.2-4.5-5.7V3z', groups: ['equipment', 'cylinderTypes', 'weightTypes'] },
-  { id: 'decompression', icon: 'M3 5l3 7 4 3 5 1 3-4 3-7', groups: ['deco', 'conditions', 'flight'] },
-  { id: 'gases', icon: 'M8 21V9a4 4 0 0 1 8 0v12z M12 5V3 M8 14h8', groups: ['partialPressures'] },
-  { id: 'rebreather', icon: 'M4 12a8 8 0 0 1 14-5 M20 4v4h-4 M20 12a8 8 0 0 1-14 5 M4 20v-4h4', groups: ['rebreather'] },
-  { id: 'devices', icon: 'M7 4h10v16H7z M10 8h4 M12 16h.01', groups: ['computers', 'download', 'computersKnown'] },
-  { id: 'advanced', icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12l2-1-1-3-2 .5-1.5-1.5.5-2-3-1-1 2h-2l-1-2-3 1 .5 2L6 7.5 4 7 3 10l2 1v2l-2 1 1 3 2-.5 1.5 1.5-.5 2 3 1 1-2h2l1 2 3-1-.5-2 1.5-1.5 2 .5 1-3-2-1z', groups: ['reset'] },
+  { id: 'language', icon: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18', groups: ['language'] },
+  { id: 'units', icon: 'M3 17l14-14 4 4L7 21H3z M7 13l2 2 M10 10l2 2 M13 7l2 2', groups: ['unitSystem', 'units', 'units2'] },
+  { id: 'display', icon: 'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8 21h8 M12 17v4', groups: ['display', 'textSize', 'profileDisplay', 'po2Graph'] },
+  { id: 'notifications', icon: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 20a2 2 0 0 0 4 0', groups: ['notifyMaintenance', 'notifyDocuments', 'notifyDive'] },
+  { id: 'logbook', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z', groups: ['logbook', 'logbookFile'] },
+  { id: 'equipment', icon: 'M11 7h2a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z M10 4h4 M12 4v3', groups: ['equipment', 'cylinderTypes', 'weightTypes'] },
+  { id: 'decompression', icon: 'M3 6h4l4 10h4l3-6h3', groups: ['deco', 'decoGas', 'conditions', 'flight'] },
+  { id: 'gases', icon: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M9 12h6 M12 9v6', groups: ['partialPressures'] },
+  { id: 'rebreather', icon: 'M4 12a8 8 0 0 1 14-5 M20 12a8 8 0 0 1-14 5 M18 3v4h-4 M6 21v-4h4', groups: ['rebreather'] },
+  { id: 'devices', icon: 'M9 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z M9 11a3 3 0 1 0 6 0a3 3 0 1 0-6 0', groups: ['computers', 'download', 'computersKnown'] },
+  { id: 'advanced', icon: 'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M8 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0', groups: ['reset'] },
 ];
 
 /** The category that shows a group. @param {string} group @returns {string} */

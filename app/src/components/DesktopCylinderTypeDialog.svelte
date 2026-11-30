@@ -181,8 +181,8 @@
         {t('settings.cylinders.deleteType')}
       </button>
     {/if}
-    <button type="button" onclick={oncancel}>{t('dialog.cancel')}</button>
-    <button type="button" disabled={saving} onclick={save}>{t('edit.save')}</button>
+    <button type="button" class="bc-md3-dialog--link" onclick={oncancel}>{t('dialog.cancel')}</button>
+    <button type="button" class="bc-md3-dialog--filled" disabled={saving} onclick={save}>{t('edit.save')}</button>
   {/snippet}
 </Md3Dialog>
 

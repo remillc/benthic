@@ -368,6 +368,21 @@
       cursor: pointer;
     }
 
+    /* Android (reglages-planificateur-android): 56 dp rows (72 with a supporting line), 24 dp at the end, a divider
+       between the rows of a group. */
+    :global(.md) .bc-planner-settings--row {
+      min-height: 56px;
+      padding: 8px 24px 8px 16px;
+    }
+
+    :global(.md) .bc-planner-settings--row:has(.bc-planner-settings--supporting) {
+      min-height: 72px;
+    }
+
+    :global(.md) .bc-planner-settings--surface > [role='listitem'] + [role='listitem'] {
+      border-top: 1px solid var(--bc-row-divider);
+    }
+
     .bc-planner-settings--texts {
       flex: 1;
       min-width: 0;

@@ -60,6 +60,8 @@ import { diveDetailTabsFlows } from './dive-detail-tabs.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PORT = Number(process.env.BC_E2E_PORT || 5541);
 const args = new Set(process.argv.slice(2));
+/** Run as a script (the flows), or imported for its harness (tests/visual/compare.mjs). */
+const isMain = !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // --- What it needs -----------------------------------------------------------------------------------------------
@@ -287,8 +289,8 @@ class Tab {
   }
 }
 
-/** `opts`: `plus` (a Benthic+ account from the first screen), `theme` (md or ios; else BC_THEME), `reducedMotion` (« Remove animations »), `throttle` (a slower processor; else BC_THROTTLE). */
-async function openTab(width, height, mobile, welcome = false, desktop = false, opts = {}) {
+/** A blank page of the same Chrome, driven through the DevTools protocol: no app, no stand-in bridge. */
+async function blankTab() {
   const target = await (await fetch(`${wsBase}/json/new?about:blank`, { method: 'PUT' })).json();
   const ws = new WebSocket(target.webSocketDebuggerUrl);
   await new Promise((resolve, reject) => {
@@ -299,7 +301,13 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
   tab.targetId = target.id;
   await tab.send('Runtime.enable');
   await tab.send('Page.enable');
-  await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile });
+  return tab;
+}
+
+/** `opts`: `scale` (device pixel ratio, 2 by default), `platform` (the desktop bridge's, win32 by default), `query` (more of the address, « settings-window »), `plus` (a Benthic+ account from the first screen), `theme` (md or ios; else BC_THEME), `reducedMotion` (« Remove animations »), `throttle` (a slower processor; else BC_THROTTLE). */
+async function openTab(width, height, mobile, welcome = false, desktop = false, opts = {}) {
+  const tab = await blankTab();
+  await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: opts.scale ?? 2, mobile });
   // Every tab acts as the focused one: a tab opened beside others had no focus, so the desktop site card (which opens on
   // focus) measured 0 px and a focused field read unfocused, at random (--site-card-only, 30 November 2026).
   await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
@@ -349,7 +357,7 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
     tab.run((t, r) => window.__bcAnswer(t, r), token, reply).catch(() => {});
   };
   await tab.send('Page.addScriptToEvaluateOnNewDocument', {
-    source: `(${function (home, temp, stage, welcome, mediaPort, plus, access) {
+    source: `(${function (home, temp, stage, welcome, mediaPort, plus, access, platform) {
       // The very first start (no value) shows the first launch; otherwise the logbook.
       if (welcome) {
         localStorage.removeItem('CapacitorStorage.bc.welcomeBeta');
@@ -386,7 +394,7 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
         window.__bcCall(JSON.stringify({ token, kind, method, a }));
       });
       window.benthicDesktop = {
-        platform: 'win32',
+        platform,
         logbook: access && access.noLogbook ? null : { id: 'main', kind: 'main', name: '', location: '' },
         paths: { userData: home, temp, resourcesDir: stage, xsltDir: `${stage}/xslt`, caFile: `${temp}/ca.pem` },
         core: (m, a) => call('core', m, a),
@@ -408,9 +416,9 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
         media: { call: (op, o) => call('media', op, o) },
         mediaUrl: (hash, mime) => `http://127.0.0.1:${mediaPort}/${hash}?type=${encodeURIComponent(mime || '')}`,
       };
-    }})(${JSON.stringify(home)}, ${JSON.stringify(temp)}, ${JSON.stringify(stage || path.dirname(sample))}, ${JSON.stringify(welcome)}, ${PORT + 2000}, ${JSON.stringify(!!opts.plus)}, ${JSON.stringify(opts.access ?? null)})`,
+    }})(${JSON.stringify(home)}, ${JSON.stringify(temp)}, ${JSON.stringify(stage || path.dirname(sample))}, ${JSON.stringify(welcome)}, ${PORT + 2000}, ${JSON.stringify(!!opts.plus)}, ${JSON.stringify(opts.access ?? null)}, ${JSON.stringify(opts.platform ?? 'win32')})`,
   });
-  await tab.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?theme=${opts.theme || process.env.BC_THEME || 'md'}${desktop ? '&desktop=1' : ''}${opts.access ? '&access=1' : ''}` });
+  await tab.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?theme=${opts.theme || process.env.BC_THEME || 'md'}${desktop ? '&desktop=1' : ''}${opts.access ? '&access=1' : ''}${opts.query ? `&${opts.query}` : ''}` });
   for (let i = 0; i < 100; i++) {
     await sleep(200);
     if (await tab.run((w) => !!document.querySelector(w ? '.bc-welcome.modal-in .bc-first-launch, .bc-welcome.modal-in' : 'a[href^="/dives/"]'), welcome).catch(() => false)) break;
@@ -3669,169 +3677,176 @@ async function accountBackFlows(expect) {
   }
 }
 
+/**
+ * The harness for another script (tests/visual/compare.mjs): the same development server, core host, sample logbook and
+ * Chrome as the flows. `cleanup` stops them.
+ */
+export { blankTab, openTab, openPlusTab, makePlus, core, sleep, cleanup, PORT, root, seeded, home };
+
 /** What each block of flows made and how long it took, for the summary at the end. @type {{ name: string, checks: number, seconds: number }[]} */
 const blocks = [];
 
-try {
-  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--new-site-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--piece-mockups-only', '--choice-menu-only', '--site-edit-only'];
-  const fixed = !ONLY.some((flag) => args.has(flag));
-  const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
-  /** One check: every key of `want` has that value in `got`. */
-  const expect = (label, want, got) => {
-    checks++;
-    const bad = Object.entries(want).filter(([k, v]) => got[k] !== v).map(([k, v]) => `${k} is ${JSON.stringify(got[k])}, expected ${JSON.stringify(v)}`);
-    if (bad.length) {
-      failures.push({ label, problems: bad, got });
-      console.log(`  FAIL ${label}: ${bad.join('; ')}`);
-    } else console.log(`  ok   ${label}`);
-  };
-  /** Closes every other tab of Chrome (the earlier blocks leave theirs open, and a hidden tab does not lay out or animate). */
-  const closeOtherTabs = async (/** @type {string} */ keepId) => {
-    const list = await (await fetch(`${wsBase}/json/list`)).json();
-    for (const target of list) if (target.type === 'page' && target.id !== keepId) await fetch(`${wsBase}/json/close/${target.id}`).catch(() => {});
-  };
-  const harness = { openEditPage, openTab, closeOtherTabs, sleep, settled, tapDive, tapText, tapBack, hardwareBack, readStack, expect, failureCount: () => failures.length };
-  const monkey = (/** @type {string} */ only) => () =>
-    monkeyFlows({
-      ...harness,
-      only,
-      blankTab: async () => (await (await fetch(`${wsBase}/json/new?about:blank`, { method: 'PUT' })).json()).id,
-      activate: (id) => fetch(`${wsBase}/json/activate/${id}`),
-      count: () => void checks++,
-      fail: (label, problems, extra = {}) => {
-        failures.push({ label, problems, ...extra });
-        console.log(`  FAIL ${label}: ${problems.join('; ')}`);
-      },
-    });
-  /**
-   * Every block of flows: its name, the flag that runs it alone, its usual duration in seconds (to share the blocks among
-   * shards), whether the whole run includes it, and what it runs.
-   * @type {[string, string, number, boolean, () => Promise<unknown>][]}
-   */
-  const all = [
-    ['delete responsiveness', '--delete-only', 60, false, () => deleteFlows(expect)],
-    ['export', '--export-only', 17, true, () => exportFlows(expect)],
-    ['divelogs upload', '--divelogs-only', 30, true, () => divelogsFlows(expect)],
-    ['computer photo', '--computer-photo-only', 10, !phoneOnly && !tabletOnly && !welcomeOnly, () => computerPhotoFlows(expect)],
-    ['units', '--units-only', 2, true, () => unitsMenuFlows(expect)],
-    ['profile section', '--profile-section-only', 40, true, () => profileSectionFlows(expect)],
-    ['cold profile', '--cold-profile-only', 15, !phoneOnly && !welcomeOnly, () => coldProfileFlows(expect)],
-    ['account back', '--account-back-only', 25, !phoneOnly && !welcomeOnly, () => accountBackFlows(expect)],
-    ['profile insets', '--profile-insets-only', 19, !phoneOnly && !welcomeOnly, () => profileInsetsFlows(expect)],
-    ['profile info', '--profile-info-widths-only', 20, true, () => profileInfoWidthsFlows(expect)],
-    ['maintenance entry', '--maintenance-entry-only', 15, true, () => maintenanceEntryFlows(expect)],
-    ['gear add', '--gear-add-only', 15, !phoneOnly && !welcomeOnly, () => gearAddFlows(expect)],
-    ['gear type', '--gear-type-dialog-only', 35, true, () => gearTypeDialogFlows(expect)],
-    ['gear dates', '--gear-dates-only', 25, true, () => gearDatesFlows(expect)],
-    ['piece segments', '--piece-segments-only', 15, true, () => pieceSegmentsFlows(expect)],
-    ['piece menu', '--piece-menu-only', 20, true, () => pieceMenuFlows(expect)],
-    ['new piece back', '--new-piece-back-only', 15, true, () => newPieceBackFlows(expect)],
-    // Every date field follows the date format of Settings, on a phone, a tablet and the desktop (tests/e2e/date-fields.mjs).
-    ['date fields', '--date-fields-only', 60, !welcomeOnly, () => dateFieldsFlows({ ...harness, openPlusTab })],
-    // The equipment pieces against the per-type mock-ups: the maintenance history, the form's left edge, the segments, the cylinder (tests/e2e/piece-mockups.mjs).
-    ['piece mockups', '--piece-mockups-only', 45, !welcomeOnly, () => pieceMockupsFlows({ ...harness, openPlusTab, shot })],
-    // The single-choice widget of Settings on every device (tests/e2e/choice-menu.mjs).
-    ['choice menu', '--choice-menu-only', 20, !welcomeOnly, () => choiceMenuFlows({ ...harness, shot })],
-    ['gear delete', '--gear-delete-only', 30, true, () => gearDeleteFlows(expect)],
-    ['gear selection', '--gear-selection-only', 30, true, () => gearSelectionFlows(expect)],
-    ['gear pane edit', '--gear-pane-edit-only', 25, !welcomeOnly, () => gearPaneEditFlows(expect)],
-    ['certifications add', '--certs-fab-only', 20, !phoneOnly && !welcomeOnly, () => certsFabFlows(expect)],
-    ['certification agencies', '--cert-agencies-only', 12, true, () => certificationAgencyFlows(expect)],
-    ['settings', '--settings-computers-only', 45, true, () => settingsComputersFlows(expect)],
-    ['profile layers', '--profile-layers-only', 5, true, () => profileLayersFlows(expect)],
-    ['sync line', '--sync-line-only', 45, !phoneOnly && !tabletOnly && !welcomeOnly, () => syncLineFlows({ ...harness, shot })],
-    ['dive media', '--dive-media-only', 40, !phoneOnly && !tabletOnly && !welcomeOnly, () => diveMediaFlows({ ...harness, openPlusTab, makePlus, shot, mediaFolder })],
-    ['sync state', '--sync-state-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => syncStateFlows({ ...harness, shot })],
-    ['dive renumbering', '--dive-renumber-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => diveRenumberFlows({ ...harness, shot })],
-    // The download from a dive computer, step by step (tests/e2e/download-flow.mjs).
-    ['download', '--download-only', 60, !phoneOnly && !tabletOnly && !welcomeOnly, () => downloadFlows({ ...harness, shot })],
-    // The desktop dive detail's Équipement tab, one card per section (tests/e2e/desktop-equipment.mjs).
-    ['desktop equipment', '--equipment-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopEquipmentFlows({ ...harness, shot })],
-    // The import of a .benthic file, on every device (tests/e2e/benthic-import-flow.mjs).
-    ['benthic import', '--benthic-import-only', 90, !phoneOnly && !tabletOnly && !welcomeOnly, async () => {
-      try { await benthicImportFlows({ ...harness, shot, work, core, seeded }); } finally {
-        // The « Remplacer » flows leave the harness core with the file's dives (no cylinders); the blocks that follow in this process
-        // (cylinder types, ...) expect the sample logbook, which is loaded again into the same repository (the app reopens it at start).
-        await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
-      }
-    }],
-    // The desktop logbook's list header at several column widths (tests/e2e/desktop-list-header.mjs).
-    ['desktop band header', '--desktop-header-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopHeaderFlows({ ...harness, shot })],
-    ['desktop site card', '--site-card-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopSiteCardFlows({ ...harness, shot })],
-    ['bottom dialogs', '--bottom-dialogs-only', 30, !welcomeOnly, () => bottomDialogFlows({ ...harness, shot })],
-    ['desktop list header', '--list-header-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopListHeaderFlows({ ...harness, shot })],
-    // Settings › Équipement › Types de bouteilles: one list, the chips, a new type, its deletion (tests/e2e/cylinder-types.mjs).
-    ['cylinder types', '--cylinder-types-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => cylinderTypeFlows({ ...harness })],
-    // The desktop logbook's trip rows and the dive detail's right pane (tests/e2e/desktop-detail.mjs).
-    ['desktop detail', '--detail-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopDetailFlows({ ...harness, shot })],
-    // « Décaler la date et l’heure » and « Modifier ensemble » on the selected dives (tests/e2e/multi-dive.mjs).
-    ['multi-dive actions', '--multi-dive-only', 40, !phoneOnly && !tabletOnly && !welcomeOnly, async () => {
-      await multiDiveFlows({ ...harness, shot });
-      await desktopSkeletonFlows({ ...harness, shot });
-    }],
-    // The dive detail's tabs and in-place editing on the desktop, a tablet and a phone (tests/e2e/dive-detail-tabs.mjs).
-    ['dive detail tabs', '--dive-tabs-only', 60, !phoneOnly && !tabletOnly && !welcomeOnly, () => diveDetailTabsFlows({ ...harness, shot })],
-    // The right to the desktop app: the sign-in screen, the band from day 25, the read-only logbook (tests/e2e/desktop-access.mjs).
-    ['desktop access', '--access-only', 40, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopAccessFlows({ ...harness, shot })],
-    // Editing a site then reaching Région keeps the form open (tests/e2e/site-edit-region.mjs).
+// Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
+if (isMain) {
+  try {
+    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only'];
+    const fixed = !ONLY.some((flag) => args.has(flag));
+    const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
+    /** One check: every key of `want` has that value in `got`. */
+    const expect = (label, want, got) => {
+      checks++;
+      const bad = Object.entries(want).filter(([k, v]) => got[k] !== v).map(([k, v]) => `${k} is ${JSON.stringify(got[k])}, expected ${JSON.stringify(v)}`);
+      if (bad.length) {
+        failures.push({ label, problems: bad, got });
+        console.log(`  FAIL ${label}: ${bad.join('; ')}`);
+      } else console.log(`  ok   ${label}`);
+    };
+    /** Closes every other tab of Chrome (the earlier blocks leave theirs open, and a hidden tab does not lay out or animate). */
+    const closeOtherTabs = async (/** @type {string} */ keepId) => {
+      const list = await (await fetch(`${wsBase}/json/list`)).json();
+      for (const target of list) if (target.type === 'page' && target.id !== keepId) await fetch(`${wsBase}/json/close/${target.id}`).catch(() => {});
+    };
+    const harness = { openEditPage, openTab, closeOtherTabs, sleep, settled, tapDive, tapText, tapBack, hardwareBack, readStack, expect, failureCount: () => failures.length };
+    const monkey = (/** @type {string} */ only) => () =>
+      monkeyFlows({
+        ...harness,
+        only,
+        blankTab: async () => (await (await fetch(`${wsBase}/json/new?about:blank`, { method: 'PUT' })).json()).id,
+        activate: (id) => fetch(`${wsBase}/json/activate/${id}`),
+        count: () => void checks++,
+        fail: (label, problems, extra = {}) => {
+          failures.push({ label, problems, ...extra });
+          console.log(`  FAIL ${label}: ${problems.join('; ')}`);
+        },
+      });
+    /**
+     * Every block of flows: its name, the flag that runs it alone, its usual duration in seconds (to share the blocks among
+     * shards), whether the whole run includes it, and what it runs.
+     * @type {[string, string, number, boolean, () => Promise<unknown>][]}
+     */
+    const all = [
+      ['delete responsiveness', '--delete-only', 60, false, () => deleteFlows(expect)],
+      ['export', '--export-only', 17, true, () => exportFlows(expect)],
+      ['divelogs upload', '--divelogs-only', 30, true, () => divelogsFlows(expect)],
+      ['computer photo', '--computer-photo-only', 10, !phoneOnly && !tabletOnly && !welcomeOnly, () => computerPhotoFlows(expect)],
+      ['units', '--units-only', 2, true, () => unitsMenuFlows(expect)],
+      ['profile section', '--profile-section-only', 40, true, () => profileSectionFlows(expect)],
+      ['cold profile', '--cold-profile-only', 15, !phoneOnly && !welcomeOnly, () => coldProfileFlows(expect)],
+      ['account back', '--account-back-only', 25, !phoneOnly && !welcomeOnly, () => accountBackFlows(expect)],
+      ['profile insets', '--profile-insets-only', 19, !phoneOnly && !welcomeOnly, () => profileInsetsFlows(expect)],
+      ['profile info', '--profile-info-widths-only', 20, true, () => profileInfoWidthsFlows(expect)],
+      ['maintenance entry', '--maintenance-entry-only', 15, true, () => maintenanceEntryFlows(expect)],
+      ['gear add', '--gear-add-only', 15, !phoneOnly && !welcomeOnly, () => gearAddFlows(expect)],
+      ['gear type', '--gear-type-dialog-only', 35, true, () => gearTypeDialogFlows(expect)],
+      ['gear dates', '--gear-dates-only', 25, true, () => gearDatesFlows(expect)],
+      ['piece segments', '--piece-segments-only', 15, true, () => pieceSegmentsFlows(expect)],
+      ['piece menu', '--piece-menu-only', 20, true, () => pieceMenuFlows(expect)],
+      ['new piece back', '--new-piece-back-only', 15, true, () => newPieceBackFlows(expect)],
+      // Every date field follows the date format of Settings, on a phone, a tablet and the desktop (tests/e2e/date-fields.mjs).
+      ['date fields', '--date-fields-only', 60, !welcomeOnly, () => dateFieldsFlows({ ...harness, openPlusTab })],
+      // The equipment pieces against the per-type mock-ups: the maintenance history, the form's left edge, the segments, the cylinder (tests/e2e/piece-mockups.mjs).
+      ['piece mockups', '--piece-mockups-only', 45, !welcomeOnly, () => pieceMockupsFlows({ ...harness, openPlusTab, shot })],
+      // The single-choice widget of Settings on every device (tests/e2e/choice-menu.mjs).
+      ['choice menu', '--choice-menu-only', 20, !welcomeOnly, () => choiceMenuFlows({ ...harness, shot })],
+      ['gear delete', '--gear-delete-only', 30, true, () => gearDeleteFlows(expect)],
+      ['gear selection', '--gear-selection-only', 30, true, () => gearSelectionFlows(expect)],
+      ['gear pane edit', '--gear-pane-edit-only', 25, !welcomeOnly, () => gearPaneEditFlows(expect)],
+      ['certifications add', '--certs-fab-only', 20, !phoneOnly && !welcomeOnly, () => certsFabFlows(expect)],
+      ['certification agencies', '--cert-agencies-only', 12, true, () => certificationAgencyFlows(expect)],
+      ['settings', '--settings-computers-only', 45, true, () => settingsComputersFlows(expect)],
+      ['profile layers', '--profile-layers-only', 5, true, () => profileLayersFlows(expect)],
+      ['sync line', '--sync-line-only', 45, !phoneOnly && !tabletOnly && !welcomeOnly, () => syncLineFlows({ ...harness, shot })],
+      ['dive media', '--dive-media-only', 40, !phoneOnly && !tabletOnly && !welcomeOnly, () => diveMediaFlows({ ...harness, openPlusTab, makePlus, shot, mediaFolder })],
+      ['sync state', '--sync-state-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => syncStateFlows({ ...harness, shot })],
+      ['dive renumbering', '--dive-renumber-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => diveRenumberFlows({ ...harness, shot })],
+      // The download from a dive computer, step by step (tests/e2e/download-flow.mjs).
+      ['download', '--download-only', 60, !phoneOnly && !tabletOnly && !welcomeOnly, () => downloadFlows({ ...harness, shot })],
+      // The desktop dive detail's Équipement tab, one card per section (tests/e2e/desktop-equipment.mjs).
+      ['desktop equipment', '--equipment-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopEquipmentFlows({ ...harness, shot })],
+      // The import of a .benthic file, on every device (tests/e2e/benthic-import-flow.mjs).
+      ['benthic import', '--benthic-import-only', 90, !phoneOnly && !tabletOnly && !welcomeOnly, async () => {
+        try { await benthicImportFlows({ ...harness, shot, work, core, seeded }); } finally {
+          // The « Remplacer » flows leave the harness core with the file's dives (no cylinders); the blocks that follow in this process
+          // (cylinder types, ...) expect the sample logbook, which is loaded again into the same repository (the app reopens it at start).
+          await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
+        }
+      }],
+      // The desktop logbook's list header at several column widths (tests/e2e/desktop-list-header.mjs).
+      ['desktop band header', '--desktop-header-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopHeaderFlows({ ...harness, shot })],
+      ['desktop site card', '--site-card-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopSiteCardFlows({ ...harness, shot })],
+      ['bottom dialogs', '--bottom-dialogs-only', 30, !welcomeOnly, () => bottomDialogFlows({ ...harness, shot })],
+      ['desktop list header', '--list-header-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopListHeaderFlows({ ...harness, shot })],
+      // Settings › Équipement › Types de bouteilles: one list, the chips, a new type, its deletion (tests/e2e/cylinder-types.mjs).
+      ['cylinder types', '--cylinder-types-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => cylinderTypeFlows({ ...harness })],
+      // The desktop logbook's trip rows and the dive detail's right pane (tests/e2e/desktop-detail.mjs).
+      ['desktop detail', '--detail-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopDetailFlows({ ...harness, shot })],
+      // « Décaler la date et l’heure » and « Modifier ensemble » on the selected dives (tests/e2e/multi-dive.mjs).
+      ['multi-dive actions', '--multi-dive-only', 40, !phoneOnly && !tabletOnly && !welcomeOnly, async () => {
+        await multiDiveFlows({ ...harness, shot });
+        await desktopSkeletonFlows({ ...harness, shot });
+      }],
+      // The dive detail's tabs and in-place editing on the desktop, a tablet and a phone (tests/e2e/dive-detail-tabs.mjs).
+      ['dive detail tabs', '--dive-tabs-only', 60, !phoneOnly && !tabletOnly && !welcomeOnly, () => diveDetailTabsFlows({ ...harness, shot })],
+      // The right to the desktop app: the sign-in screen, the band from day 25, the read-only logbook (tests/e2e/desktop-access.mjs).
+      ['desktop access', '--access-only', 40, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopAccessFlows({ ...harness, shot })],
+      // Statistics on a tablet: a chart or the heat map in the right pane (tests/e2e/stats-pane.mjs).
+      ['statistics pane', '--stats-pane-only', 20, !phoneOnly && !welcomeOnly, () => statsPaneFlows({ ...harness, shot })],
+      // Dive and site lists on white paper, with separators and the Material row states (tests/e2e/lists-paper.mjs).
+      ['lists paper', '--lists-paper-only', 40, !welcomeOnly, () => listsPaperFlows({ ...harness, shot })],
+      // The account menu as wide as its texts, on a tablet and the desktop (tests/e2e/account-menu-width.mjs).
+      // Choosing Outils shows the Tools home (tests/e2e/tools-home.mjs).
+      ['tools home', '--tools-home-only', 15, !phoneOnly && !welcomeOnly, () => toolsHomeFlows({ ...harness })],
+      // Outils on a tablet: the tools list and the tool in the right pane (tests/e2e/tools-pane.mjs).
+      ['tools pane', '--tools-pane-only', 25, !phoneOnly && !welcomeOnly, () => toolsPaneFlows({ ...harness, shot })],
+      ['desktop tools buttons', '--tools-buttons-only', 10, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopBestMixButtonFlows({ ...harness })],
+      ['account menu width', '--account-menu-only', 15, !phoneOnly && !welcomeOnly, () => accountMenuWidthFlows({ ...harness, shot })],
+      ['phone', '', 160, !tabletOnly && !welcomeOnly, () => phoneFlows()],
+      ['first launch', '', 10, !tabletOnly, () => welcomeFlows()],
+      ['tablet', '', 8, !phoneOnly, () => tabletFlows()],
+      ['long press', '--long-press-only', 20, !welcomeOnly, () => longPressFlows(expect)],
+      ['desktop', '--desktop-only', 10, !phoneOnly && !tabletOnly, () => desktopFlows()],
+      // The touches the system takes away (tests/e2e/navigation-gestures.mjs).
+      ['gestures', '--gestures-only', 18, !tabletOnly && !welcomeOnly, () => gestureFlows(harness)],
+      // The faults the random sequences found (tests/e2e/navigation-regressions.mjs).
+      ['regressions', '--regressions-only', 25, !tabletOnly && !welcomeOnly, () => regressionFlows(harness)],
     ['site edit region', '--site-edit-only', 40, !welcomeOnly, () => siteEditRegionFlows({ ...harness, shot })],
-    // Statistics on a tablet: a chart or the heat map in the right pane (tests/e2e/stats-pane.mjs).
-    ['statistics pane', '--stats-pane-only', 20, !phoneOnly && !welcomeOnly, () => statsPaneFlows({ ...harness, shot })],
-    // « Nouveau site » and the world map: its sites on the map, the suggestions of « Nom » (tests/e2e/new-site-world-map.mjs).
     ['new site world map', '--new-site-only', 60, !phoneOnly && !tabletOnly && !welcomeOnly, () => newSiteWorldMapFlows({ ...harness, openPlusTab, shot })],
-    // Dive and site lists on white paper, with separators and the Material row states (tests/e2e/lists-paper.mjs).
-    ['lists paper', '--lists-paper-only', 40, !welcomeOnly, () => listsPaperFlows({ ...harness, shot })],
-    // The account menu as wide as its texts, on a tablet and the desktop (tests/e2e/account-menu-width.mjs).
-    // Choosing Outils shows the Tools home (tests/e2e/tools-home.mjs).
-    ['tools home', '--tools-home-only', 15, !phoneOnly && !welcomeOnly, () => toolsHomeFlows({ ...harness })],
-    // Outils on a tablet: the tools list and the tool in the right pane (tests/e2e/tools-pane.mjs).
-    ['tools pane', '--tools-pane-only', 25, !phoneOnly && !welcomeOnly, () => toolsPaneFlows({ ...harness, shot })],
-    ['desktop tools buttons', '--tools-buttons-only', 10, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopBestMixButtonFlows({ ...harness })],
-    ['account menu width', '--account-menu-only', 15, !phoneOnly && !welcomeOnly, () => accountMenuWidthFlows({ ...harness, shot })],
-    ['phone', '', 160, !tabletOnly && !welcomeOnly, () => phoneFlows()],
-    ['first launch', '', 10, !tabletOnly, () => welcomeFlows()],
-    ['tablet', '', 8, !phoneOnly, () => tabletFlows()],
-    ['long press', '--long-press-only', 20, !welcomeOnly, () => longPressFlows(expect)],
-    ['desktop', '--desktop-only', 10, !phoneOnly && !tabletOnly, () => desktopFlows()],
-    // The touches the system takes away (tests/e2e/navigation-gestures.mjs).
-    ['gestures', '--gestures-only', 18, !tabletOnly && !welcomeOnly, () => gestureFlows(harness)],
-    // The faults the random sequences found (tests/e2e/navigation-regressions.mjs).
-    ['regressions', '--regressions-only', 25, !tabletOnly && !welcomeOnly, () => regressionFlows(harness)],
-    // Seeded random sequences (tests/e2e/navigation-monkey.mjs), one block for each configuration.
-    ...['phone-md', 'phone-ios', 'tablet-md'].map((config) => /** @type {[string, string, number, boolean, () => Promise<unknown>]} */ ([`monkey ${config}`, '--monkey-only', 40, !args.has('--no-monkey') && !tabletOnly && !phoneOnly && !welcomeOnly, monkey(config)])),
-  ];
-  // --shard=2/3: this process runs its share of the blocks (the heaviest first, each to the lightest shard); see
-  // tests/e2e/navigation-parallel.mjs, which starts the shards together.
-  const shardArg = [...args].find((a) => a.startsWith('--shard='))?.slice(8).split('/').map(Number);
-  /** @type {Map<string, number>} */
-  const shardOf = new Map();
-  if (shardArg) {
-    const loads = Array(shardArg[1]).fill(0);
-    for (const [name, , seconds] of [...all].sort((a, b) => b[2] - a[2])) {
-      const lightest = loads.indexOf(Math.min(...loads));
-      loads[lightest] += seconds;
-      shardOf.set(name, lightest + 1);
+      // Seeded random sequences (tests/e2e/navigation-monkey.mjs), one block for each configuration.
+      ...['phone-md', 'phone-ios', 'tablet-md'].map((config) => /** @type {[string, string, number, boolean, () => Promise<unknown>]} */ ([`monkey ${config}`, '--monkey-only', 40, !args.has('--no-monkey') && !tabletOnly && !phoneOnly && !welcomeOnly, monkey(config)])),
+    ];
+    // --shard=2/3: this process runs its share of the blocks (the heaviest first, each to the lightest shard); see
+    // tests/e2e/navigation-parallel.mjs, which starts the shards together.
+    const shardArg = [...args].find((a) => a.startsWith('--shard='))?.slice(8).split('/').map(Number);
+    /** @type {Map<string, number>} */
+    const shardOf = new Map();
+    if (shardArg) {
+      const loads = Array(shardArg[1]).fill(0);
+      for (const [name, , seconds] of [...all].sort((a, b) => b[2] - a[2])) {
+        const lightest = loads.indexOf(Math.min(...loads));
+        loads[lightest] += seconds;
+        shardOf.set(name, lightest + 1);
+      }
     }
+    for (const [name, flag, , inWholeRun, run] of all) {
+      if (!(inWholeRun && fixed) && !(flag && args.has(flag))) continue;
+      if (shardArg && shardOf.get(name) !== shardArg[0]) continue;
+      const checksBefore = checks;
+      const started = Date.now();
+      await run();
+      blocks.push({ name, checks: checks - checksBefore, seconds: Math.round((Date.now() - started) / 1000) });
+    }
+  } catch (e) {
+    failures.push({ label: 'the run', problems: [String(e.stack ?? e)] });
+    console.log(`  ERROR ${e.stack ?? e}`);
   }
-  for (const [name, flag, , inWholeRun, run] of all) {
-    if (!(inWholeRun && fixed) && !(flag && args.has(flag))) continue;
-    if (shardArg && shardOf.get(name) !== shardArg[0]) continue;
-    const checksBefore = checks;
-    const started = Date.now();
-    await run();
-    blocks.push({ name, checks: checks - checksBefore, seconds: Math.round((Date.now() - started) / 1000) });
-  }
-} catch (e) {
-  failures.push({ label: 'the run', problems: [String(e.stack ?? e)] });
-  console.log(`  ERROR ${e.stack ?? e}`);
+  // A dependency that Vite meets for the first time while the run goes (a lazily loaded page) makes it optimise again and reload
+  // every open page: a pending Runtime.evaluate then fails with « Promise was collected ». Said at the end, so a failure of that kind is not read as the app's.
+  const reloads = viteOut.replace(/\x1b\[[0-9;]*m/g, '').split('\n').filter((line) => /new dependencies optimized|optimized dependencies changed|page reload|reloading/i.test(line));
+  if (reloads.length) console.log(`\nthe development server reloaded the pages during the run (${reloads.length}):\n  ${reloads.slice(0, 6).join('\n  ')}`);
+  if (blocks.length) console.log(`\n${blocks.map((b) => `  ${b.name.padEnd(24)} ${String(b.checks).padStart(4)} checks  ${String(b.seconds).padStart(4)} s`).join('\n')}`);
+  console.log(`\n${checks} checks, ${failures.length} failure(s)`);
+  if (failures.length) console.log(JSON.stringify(failures.slice(0, 3), null, 1));
+  process.exitCode = failures.length ? 1 : 0;
+  cleanup();
+  setTimeout(() => process.exit(process.exitCode), 300);
 }
-// A dependency that Vite meets for the first time while the run goes (a lazily loaded page) makes it optimise again and reload
-// every open page: a pending Runtime.evaluate then fails with « Promise was collected ». Said at the end, so a failure of that kind is not read as the app's.
-const reloads = viteOut.replace(/\x1b\[[0-9;]*m/g, '').split('\n').filter((line) => /new dependencies optimized|optimized dependencies changed|page reload|reloading/i.test(line));
-if (reloads.length) console.log(`\nthe development server reloaded the pages during the run (${reloads.length}):\n  ${reloads.slice(0, 6).join('\n  ')}`);
-if (blocks.length) console.log(`\n${blocks.map((b) => `  ${b.name.padEnd(24)} ${String(b.checks).padStart(4)} checks  ${String(b.seconds).padStart(4)} s`).join('\n')}`);
-console.log(`\n${checks} checks, ${failures.length} failure(s)`);
-if (failures.length) console.log(JSON.stringify(failures.slice(0, 3), null, 1));
-process.exitCode = failures.length ? 1 : 0;
-cleanup();
-setTimeout(() => process.exit(process.exitCode), 300);

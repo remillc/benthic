@@ -517,6 +517,8 @@
       margin: 24px 16px 0;
       display: flex;
       flex-direction: column;
+      /* The name field as wide as the cards under it (reglages2-ordinateur-modifier-android). */
+      --bc-field-margin: 0px;
 
       :global(.ios) & {
         margin-top: 4px;

@@ -8,6 +8,7 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import Icon from '../components/Icon.svelte';
   import TextField from '../components/TextField.svelte';
+  import IosFieldRow from '../components/IosFieldRow.svelte';
   import LeaveGuard from '../components/LeaveGuard.svelte';
   import { isDirty } from '../lib/leave-guard.js';
   import { t } from '../lib/i18n.js';
@@ -158,6 +159,16 @@
   </Navbar>
   <LeaveGuard bind:this={guard} noun="weightType" {dirty} {save} leave={() => f7router.back()} />
 
+  {#if ios}
+    <!-- iPhone (ios-reglages2-lest-modifier): a grouped form, then the weight's explanation as its footer. -->
+    <div class="bc-ios-field-row--group">
+      <IosFieldRow label={t('settings.weights.name')} bind:value={name} invalid={!!error} />
+      <IosFieldRow label={t('settings.weights.weight')} bind:value={weight} inputmode="decimal" {unit} invalid={!!weightLive.error} />
+    </div>
+    <p class="bc-weight-type--note" class:bc-weight-type--error={!!(error || weightLive.error)} role={error || weightLive.error ? 'alert' : undefined}>
+      {error || weightLive.error || (lastUsedGrams && !weight.trim() ? t('settings.weights.lastUsed', { weight: formatWeight(lastUsedGrams, logbook.prefs) }) : t('settings.weights.weightHelp'))}
+    </p>
+  {:else}
   <div class="bc-form-surface">
     <TextField label={t('settings.weights.name')} bind:value={name} supporting={error || t('settings.weights.nameHelp')} invalid={!!error} />
     <TextField label={t('settings.weights.weight')} bind:value={weight} inputmode="decimal" invalid={!!weightLive.error}
@@ -165,6 +176,7 @@
       {#snippet trailing()}<span class="bc-weight-type--unit">{unit}</span>{/snippet}
     </TextField>
   </div>
+  {/if}
 
   {#if editing && type}
     <p class="bc-weight-type--note">{usageNote}</p>
@@ -179,6 +191,13 @@
 
 <style>
   @layer bc.components {
+    /* « Enregistrer » in the secondary colour, 14 / 600 (reglages2-lest-modifier-android). */
+    :global(.md .bc-weight-type .navbar .right .link) {
+      color: var(--bc-secondary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
     .bc-weight-type--unit {
       padding-inline-end: 12px;
       font-size: 14px;
@@ -186,7 +205,7 @@
     }
 
     .bc-weight-type--note {
-      margin: 12px 20px 0;
+      margin: 12px 16px 0;
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text-2);
@@ -215,6 +234,20 @@
       gap: 8px;
       border-color: var(--bc-late);
       color: var(--bc-late-text);
+    }
+
+    /* iPhone: the explanations as group footers, 13 pt secondary grey. */
+    :global(.ios) .bc-weight-type--note {
+      margin: 8px 32px 0;
+      font-size: 13px;
+      line-height: 18px;
+      text-align: start;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    .bc-weight-type--note.bc-weight-type--error,
+    :global(.ios) .bc-weight-type--note.bc-weight-type--error {
+      color: var(--bc-alarm);
     }
   }
 </style>

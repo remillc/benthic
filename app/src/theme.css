@@ -126,6 +126,14 @@
     --bc-secondary: #114477;
     --bc-on-secondary: #FFFFFF;
     --bc-secondary-container: #D4E2F2;
+    /* iPhone and iPad: a switch that is on, in the system green (ios-reglages-* mock-ups). */
+    --bc-ios-switch-on: #34C759;
+    --bc-ios-switch-knob: #FFFFFF;
+    /* A dialog's secondary text button beside a filled main one (bureau-reglages-equipement-type). */
+    --bc-dialog-link: #1F5C99;
+    /* iOS lists (ios-reglages-*): values and group titles in the secondary label grey, chevrons in the tertiary grey. */
+    --bc-ios-secondary-label: #6C6C70;
+    --bc-ios-chevron: #8E8E93;
     --bc-on-secondary-container: #0B2440;
     /* The « Alpha » badge of the first launch (tasks 2026-11-16-225 and 229). */
     --bc-alpha-badge: #DCE7F3;
@@ -467,6 +475,8 @@
     --bc-desktop-selected: #D4E2F2;
     --bc-desktop-selected-ink: #114477;
     --bc-desktop-banner: #FBE3B2;
+    /* The warning card of Réglages › Profil et décompression on the desktop (bureau-reglages-decompression). */
+    --bc-desktop-warning: #FFF4D6;
     --bc-desktop-banner-ink: #3D3A33;
     --bc-gas-helium: #7FA3C8;
     --bc-gas-oxygen: #4E9A6A;
@@ -646,6 +656,10 @@
     --bc-secondary: #8FB6E6;
     --bc-on-secondary: #0B2440;
     --bc-secondary-container: #1E3552;
+    --bc-ios-switch-on: #30D158;
+    --bc-dialog-link: #8FB6E6;
+    --bc-ios-secondary-label: #AEAEB2;
+    --bc-ios-chevron: #636366;
     --bc-on-secondary-container: #D4E2F2;
     --bc-alpha-badge: #1E3552;
     --bc-on-alpha-badge: #D4E2F2;
@@ -806,6 +820,7 @@
     --bc-desktop-selected: #1E3552;
     --bc-desktop-selected-ink: #8FB6E6;
     --bc-desktop-banner: #4A3A1A;
+    --bc-desktop-warning: #3D3420;
     --bc-desktop-banner-ink: #F4E4C0;
     --bc-gas-helium: #6E93BC;
     --bc-gas-oxygen: #5FB07F;
@@ -1161,6 +1176,16 @@ html.ios {
     border-radius: 20px;
     background: var(--bc-surface);
     --bc-field-margin: 12px;
+  }
+
+  /* Settings › Modifier le type (reglages2-bouteille-vos-modifier-android, reglages2-lest-modifier-android): the fields
+     sit on the page background, 16 dp from the edges. */
+  .md :is(.bc-cylinder-type, .bc-weight-type) .bc-form-surface {
+    margin: 0;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    --bc-field-margin: 16px;
   }
 
   /* MD3: check boxes (18 dp) and radio buttons (20 dp) keep their size in
@@ -1986,6 +2011,28 @@ html.md {
 
 /* Framework7's dialogs (alerts, confirmations): grow (spatial) and fade (effects). */
 @layer bc.base {
+  /* The surface, width and text of a basic dialog (reglages2-avance-reinitialiser-android): the dialog colour, 24 dp
+     from the screen edges up to 560 dp, the text in 14/20 secondary. */
+  .md .dialog {
+    --f7-dialog-bg-color: var(--bc-dialog);
+    --f7-dialog-width: min(560px, calc(100vw - 48px));
+  }
+
+  .md .dialog .dialog-text {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--bc-text-2);
+  }
+
+  /* The main action (the last button) in 600, the other ones in 500. */
+  .md .dialog .dialog-button {
+    font-weight: 500;
+  }
+
+  .md .dialog .dialog-button:last-child {
+    font-weight: 600;
+  }
+
   .md .dialog {
     transition-property: transform, opacity;
     transition-duration: var(--bc-motion-spatial-fast-ms, 200ms), var(--bc-motion-effects-default-ms, 200ms);
@@ -2612,12 +2659,26 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
   }
 }
 
-/* Settings: every switch is on the ocean-night blue when on, light and dark, Android and iOS (Christian, 30 November
-   2026). Framework7 variables, outside the layers so that they win over Framework7's own values. */
+/* Settings: every switch is on the ocean-night blue when on, light and dark (Christian, 30 November 2026; the
+   reglages-notifications-android and bureau-reglages-* mock-ups). On iPhone and iPad the mock-ups (ios-reglages-*,
+   tablette-reglages-*) draw the system green. Framework7 variables, outside the layers so that they win over
+   Framework7's own values. */
 .bc-settings,
 .bc-desktop-settings,
 .bc-planner-settings {
   --f7-toggle-active-bg-color: var(--bc-secondary);
   --f7-toggle-active-border-color: var(--bc-secondary);
   --f7-toggle-active-knob-bg-color: var(--bc-on-secondary);
+}
+
+.ios .bc-settings,
+.ios .bc-planner-settings {
+  --f7-toggle-active-bg-color: var(--bc-ios-switch-on);
+  --f7-toggle-active-border-color: var(--bc-ios-switch-on);
+  --f7-toggle-active-knob-bg-color: var(--bc-ios-switch-knob);
+}
+
+/* The top app bar title of the Settings pages: 22 px, medium (reglages-*-android, reglages2-*-android). */
+.md :is(.bc-settings, .bc-settings-bailout, .bc-cylinder-types, .bc-cylinder-type, .bc-weight-types, .bc-weight-type, .bc-logbook-computers, .bc-logbook-computer) {
+  --f7-navbar-title-font-weight: 500;
 }
