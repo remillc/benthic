@@ -2,7 +2,8 @@
 // The single-choice widget of Settings (« Format de la date », « Format de l’heure »), run by tests/e2e/navigation.mjs
 // (`--choice-menu-only`). Mock-ups: reglages2-langue-date-android (phone and tablet: an anchored menu, 280 dp wide,
 // 16 dp corners, options 48 dp high, the current one tinted, semibold, with a check; 56 dp with a help line) and
-// bureau-reglages-langue (desktop: a slider selector, Système first). With BC_SHOTS=<folder>: a screenshot of each.
+// bureau-reglages-langue (desktop: Système first; drawn there as a pill selector, it is the outlined segmented button of
+// bureau-reglages-affichage since Christian's decision of 30 November 2026). With BC_SHOTS=<folder>: a screenshot of each.
 
 /** @param {object} h the harness of navigation.mjs */
 export async function choiceMenuFlows(h) {
@@ -26,9 +27,9 @@ export async function choiceMenuFlows(h) {
         const group = await tab.run((p) => {
           const g = [...document.querySelectorAll('.bc-desktop-settings--row')].find((r) => new RegExp(p, 'i').test(r.querySelector('.bc-desktop-settings--label')?.textContent ?? ''))?.querySelector('[role="radiogroup"]');
           const radios = [...(g?.querySelectorAll('[role="radio"]') ?? [])];
-          return { radios: radios.length, checked: radios.filter((r) => r.getAttribute('aria-checked') === 'true').length, first: radios[0]?.textContent.trim() ?? '' };
+          return { radios: radios.length, checked: radios.filter((r) => r.getAttribute('aria-checked') === 'true').length, first: radios[0]?.textContent.trim() ?? '', outlined: !!g?.classList.contains('bc-button-group--outlined') };
         }, pattern);
-        expect(`${label}: ${name} is a slider selector, Système first and checked`, { radios: count, checked: 1, first: 'Système' }, group);
+        expect(`${label}: ${name} is an outlined segmented button, Système first and checked`, { radios: count, checked: 1, first: 'Système', outlined: true }, group);
         if (process.env.BC_SHOTS) await shot(tab, `choice-${label.replace(/ /g, '-')}-${count}`);
         continue;
       }

@@ -114,6 +114,8 @@
 <style>
   @layer bc.components {
     .bc-desktop-best-mix {
+      /* Nitrox / Trimix: 18 px on each side of a segment (bureau-outils-meilleur-melange). */
+      --bc-segmented-padding: 18px;
       display: grid;
       grid-template-columns: minmax(300px, var(--bc-tool-form, 400px)) minmax(0, 1fr);
       gap: 32px;

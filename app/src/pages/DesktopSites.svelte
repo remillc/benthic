@@ -555,8 +555,8 @@
             {#snippet overlay()}
               {#if canCommon}
                 <div class="bc-desktop-sites--mode" role="group" aria-label={t('sharedSites.show')}>
-                  <button type="button" aria-pressed={!common} onclick={() => setSitesMode('mine')}>{t('sharedSites.mine')}</button>
-                  <button type="button" aria-pressed={common} onclick={() => setSitesMode('common')}>{t('sharedSites.commonMapButton')}</button>
+                  <button type="button" aria-pressed={!common} onclick={() => setSitesMode('mine')}>{#if !common}<svg class="bc-desktop-sites--mode-check" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{/if}{t('sharedSites.mine')}</button>
+                  <button type="button" class="bc-desktop-sites--mode-common" aria-pressed={common} onclick={() => setSitesMode('common')}>{#if common}<svg class="bc-desktop-sites--mode-check" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{/if}{t('sharedSites.commonMapButton')}</button>
                 </div>
               {/if}
               {#if pane === 'new'}
@@ -883,30 +883,51 @@
     .bc-desktop-sites--mode {
       position: absolute;
       z-index: 4;
-      top: 16px;
-      left: 16px;
+      top: 24px;
+      left: 24px;
       display: flex;
+      height: 40px;
       border-radius: 20px;
       background: var(--bc-surface);
       box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
       overflow: hidden;
 
+      /* bureau-sites-commun: 40 high, 16 px padding (12 before the check), 14 px 500; the chosen side 600 with an 18 px check. */
       button {
         width: auto;
-        min-height: 40px;
+        height: 40px;
         padding: 0 16px;
         border: 0;
         background: transparent;
         color: var(--bc-text);
         font: inherit;
+        font-size: 14px;
+        font-weight: 500;
         white-space: nowrap;
         cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
 
         &[aria-pressed='true'] {
+          padding-left: 12px;
           background: var(--bc-secondary-container);
           color: var(--bc-on-secondary-container);
           font-weight: 600;
         }
+
+        &.bc-desktop-sites--mode-common[aria-pressed='true'] {
+          background: var(--bc-shared-site-container);
+          color: var(--bc-shared-site);
+        }
+      }
+      .bc-desktop-sites--mode-check {
+        flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
     }
     /* The selected site's card at the bottom of the map: white, 16 dp corners. */

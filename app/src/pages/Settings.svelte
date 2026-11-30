@@ -1257,7 +1257,7 @@
   /** Rows that stay a drop-down although they have a few options. */
   const DROPDOWN_ROWS = ['appLanguage', ...UNIT_MENU_ROWS];
 
-  /** The choices of a row that has two to four short options, for the desktop's slider selector (else null). @param {any} row */
+  /** The choices of a row that has two to four short options, for the desktop's outlined segmented button (bureau-reglages-affichage) (else null). @param {any} row */
   function smallChoice(row) {
     if (DROPDOWN_ROWS.includes(row.id)) return null;
     try {
@@ -1330,7 +1330,7 @@
         <span class="bc-settings--label">{row.label}</span>
         {#if row.text}<span class="bc-settings--supporting">{row.text}</span>{/if}
       </span>
-      <ButtonGroup ariaLabel={row.label} value={row.current} options={row.options} outlined onchange={(v) => !row.dimmed && row.set(v)} />
+      <ButtonGroup ariaLabel={row.label} value={row.current} options={row.options} outlined fill onchange={(v) => !row.dimmed && row.set(v)} />
     </div>
   {:else if row.kind === 'info'}
     <div class="bc-settings--row">
@@ -1407,7 +1407,7 @@
       {#if row.kind === 'file'}<span class="bc-desktop-settings--helper bc-desktop-settings--path">{@render hl(row.value)}</span>{/if}
       <!-- « Délai par défaut »: an outlined segmented button under the label, 420 px at most (bureau-reglages-notifications). -->
       {#if row.kind === 'segmented'}
-        <span class="bc-desktop-settings--segments"><ButtonGroup ariaLabel={row.label} value={row.current} outlined options={row.options} onchange={(v) => !row.dimmed && row.set(v)} /></span>
+        <span class="bc-desktop-settings--segments"><ButtonGroup ariaLabel={row.label} value={row.current} outlined fill options={row.options} onchange={(v) => !row.dimmed && row.set(v)} /></span>
       {/if}
     </span>
     <span class="bc-desktop-settings--control">
@@ -1419,7 +1419,7 @@
       {:else if row.kind === 'unitSystem'}
         <ButtonGroup class="bc-desktop-settings--unit-system" ariaLabel={row.label} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
       {:else if row.kind === 'textSize'}
-        <ButtonGroup ariaLabel={row.label} value={textSize.id} marked options={TEXT_SIZES.map((s) => ({ value: s.id, label: t(`desktopSettings.textSize.${s.id}`) }))} onchange={(v) => setTextSize(textSizeOf(v))} />
+        <ButtonGroup ariaLabel={row.label} value={textSize.id} outlined look="desktop" options={TEXT_SIZES.map((s) => ({ value: s.id, label: t(`desktopSettings.textSize.${s.id}`) }))} onchange={(v) => setTextSize(textSizeOf(v))} />
       {:else if row.kind === 'bailout'}
         <button type="button" class="bc-outlined-button" onclick={() => f7.views.current.router.navigate(row.href)}>{t('settings.defaultCylinder.bailoutEdit')}</button>
       {:else if row.kind === 'file'}
@@ -1429,7 +1429,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="18.5" r="2"></circle></svg>
         </button>
       {:else if small}
-        <ButtonGroup slider ariaLabel={row.label} value={row.current} options={small} onchange={(v) => row.set(v)} />
+        <ButtonGroup outlined look="desktop" ariaLabel={row.label} value={row.current} options={small} onchange={(v) => row.set(v)} />
       {:else if menu}
         <span class="bc-desktop-settings--value">{row.value}</span>
       {:else if row.kind === 'choice' || row.kind === 'number'}
@@ -2622,7 +2622,8 @@
     }
     .bc-desktop-settings--segments {
       display: block;
-      max-width: 420px;
+      /* The mock-up's 420 px content box and its 1 px outline (bureau-reglages-notifications). */
+      max-width: 422px;
       margin-top: 6px;
 
       :global(.bc-button-group) {

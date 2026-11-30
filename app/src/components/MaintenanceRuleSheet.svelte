@@ -89,6 +89,7 @@
             <input type="text" inputmode="numeric" bind:value={timeValue} aria-label={t('maintenance.ruleSheet.value')} aria-invalid={!!problems.months} />
             <button type="button" aria-label={t('maintenance.ruleSheet.more')} onclick={() => step('time', 1)}><Icon name="plus" size={20} /></button>
             <ButtonGroup
+              compact
               ariaLabel={t('maintenance.ruleSheet.unit')}
               value={years ? 'years' : 'months'}
               onchange={(v) => (years = v === 'years')}
