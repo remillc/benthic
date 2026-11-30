@@ -28,7 +28,7 @@
   import FirstLaunchBenthic from './FirstLaunchBenthic.svelte';
   import BenthicFileCard from './BenthicFileCard.svelte';
   import BenthicContents from './BenthicContents.svelte';
-  import { isBenthicName, openBenthicFile, runBenthicImport } from '../lib/benthic-import.svelte.js';
+  import { isBenthicFile, openBenthicFile, runBenthicImport } from '../lib/benthic-import.svelte.js';
   import { BenthicImportError } from '../lib/benthic-import.js';
   import { flow, go, goBack, goBackTo, editName, currentStep, importIsRead, resetFlow } from '../lib/first-launch.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
@@ -690,7 +690,7 @@
    * @param {File[]} files
    */
   async function bring(files) {
-    if (files.length === 1 && isBenthicName(files[0].name) && !busy) return bringBenthic(files[0]);
+    if (files.length === 1 && !busy && (await isBenthicFile(files[0]))) return bringBenthic(files[0]);
     const picked = files.length ? pickCsvFiles(files) : null;
     const file = picked?.csv ?? files[0];
     if (!file || busy) return;

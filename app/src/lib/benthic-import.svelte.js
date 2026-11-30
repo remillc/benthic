@@ -8,10 +8,10 @@ import { services } from './profile.svelte.js';
 import { loadProfile } from './profile.svelte.js';
 import { loadInventory } from './inventory.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
-import { BenthicImportError, importBenthic, inspectBenthic, isBenthicName } from './benthic-import.js';
+import { BenthicImportError, importBenthic, inspectBenthic, isBenthicFile, isBenthicName } from './benthic-import.js';
 import { blobSource } from './zip-read.js';
 
-export { isBenthicName };
+export { isBenthicFile, isBenthicName };
 
 /**
  * What the screens read. `phase` is the engine's; `active` while a run goes on.

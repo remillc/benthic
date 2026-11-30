@@ -21,7 +21,7 @@
 import { logbookLabel, logbooksInFile } from './replace-logbook.js';
 import { isZipName, MAX_ZIP_BYTES } from './zip-fit.js';
 import { isCancelled } from './import-progress.js';
-import { isBenthicName } from './benthic-import.js';
+import { hasBenthicManifest, isBenthicName } from './benthic-import.js';
 import { stagedSource } from './zip-read.js';
 import { MAX_SITES_FILE, readAllBytes, scanIsSitesOnly, scanLogbook, stageBytes, stagedHead } from './staged-file.js';
 
@@ -448,7 +448,8 @@ async function handleStaged(deps, staged, replaced, keep, wait) {
   const checking = progress?.reporter('check');
   const label = staged.name || '';
   // A .benthic file (the full export) follows the flow of « Un fichier »: the first launch's import, or « Remplacer ce carnet ? ».
-  if (deps.openBenthic && isBenthicName(staged.name)) {
+  // Known by its name or, under any other name (iOS may hand over a copy named otherwise), by its manifest.
+  if (deps.openBenthic && (isBenthicName(staged.name) || (await hasBenthicManifest(stagedSource(core, staged.path, staged.size))))) {
     /** @type {import('./benthic-import.js').Inspection} */
     let inspection;
     try {
