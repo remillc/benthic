@@ -897,11 +897,19 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        visibility: hidden;
+        /* Hidden by opacity, not visibility: on Android tablets, the labels hidden and shown by visibility inside the
+           sideways-scrolling row stayed fixed on the screen while the dive's details scrolled (Christian, 30 November 2026). */
+        opacity: 0;
       }
 
       > .bc-dive-profile--face-shown {
-        visibility: visible;
+        opacity: 1;
+      }
+
+      /* Framework7's chip label is relative and clips: no layer of its own here, so it scrolls with its chip. */
+      :global(.chip-label) {
+        position: static;
+        overflow: visible;
       }
     }
 
