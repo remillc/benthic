@@ -50,3 +50,16 @@ test('« Entretien » is a spanner and « Ouvrir un autre carnet » an open note
   assert.match(read('app/src/components/ProfileNav.svelte'), /id: 'maintenance', icon: 'wrench'/);
   assert.match(read('app/src/pages/Logbook.svelte'), /<MenuItem icon="notebook" text=\{t\('welcomeSteps\.menuOpenOther'\)\}/);
 });
+
+// Task 2026-11-30-453: the ankle weight's leg is stroked and its roll is the one solid part, filled with the stroke colour;
+// both subpaths are the mock-ups' (docs/mockups/equipement/tel-ankle-weights-fiche.dc.html).
+test('« ankleWeights » is a stroked leg and a solid roll, as its mock-ups draw them; no other icon has a solid part', () => {
+  const source = read('app/src/components/GearIcon.svelte');
+  const gear = table(source.slice(0, source.indexOf('const solids = {')));
+  const solids = Object.fromEntries([...source.slice(source.indexOf('const solids = {')).matchAll(/^\s*([a-zA-Z0-9]+): '([^']*)',/gm)].map((m) => [m[1], m[2]]));
+  assert.deepEqual(Object.keys(solids), ['ankleWeights']);
+  const mock = readFileSync(new URL('equipement/tel-ankle-weights-fiche.dc.html', mockups), 'latin1');
+  assert.ok(mock.includes(`<path d="${gear.ankleWeights}"></path>`));
+  assert.ok(mock.includes(`<path d="${solids.ankleWeights}" style="fill: #1F2124"></path>`));
+  assert.match(source, /\.bc-gear-icon--solid \{\s*fill: currentColor;/);
+});

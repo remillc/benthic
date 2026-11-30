@@ -8561,7 +8561,9 @@ A new canvas, « Benthic — Équipement par type » ([online](https://claude.ai
 - [ ] Date fields are content-wide on every device.
 - [ ] The cylinder icon is `CylinderIcon`, white, in the list, the read screen and the type select.
 
-## [ ] 2026-11-30-453 New ankle weights icon: straight leg, solid weight roll
+## [x] 2026-11-30-453 New ankle weights icon: straight leg, solid weight roll
+
+Done in Redraw the ankle weights icon with a straight leg and a solid roll
 
 Christian asked for this on 30 November 2026. Work in `main`. Every device.
 
@@ -8574,8 +8576,8 @@ This is the first gear icon with a filled part: give `GearIcon` a second path (o
 Mock-ups: `icones-gearicon-svelte`, `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`, and `equipement/{tel|tab|bur}-ankle-weights-{fiche|modifier}`.
 
 **Check (tick each in your report):**
-- [ ] Ankle weights show the new drawing everywhere the type appears (lists, read screen, type select, « Nouvelle pièce »), the roll filled, in light and dark themes.
-- [ ] The other gear icons are unchanged (strokes only).
+- [x] Ankle weights show the new drawing everywhere the type appears (lists, read screen, type select, « Nouvelle pièce »), the roll filled, in light and dark themes.
+- [x] The other gear icons are unchanged (strokes only).
 
 ## [x] 2026-11-30-455 Give `.benthic` files the Benthic document icon
 
