@@ -299,6 +299,9 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
   await tab.send('Runtime.enable');
   await tab.send('Page.enable');
   await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile });
+  // Every tab acts as the focused one: a tab opened beside others had no focus, so the desktop site card (which opens on
+  // focus) measured 0 px and a focused field read unfocused, at random (--site-card-only, 30 November 2026).
+  await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
   const throttle = Number(opts.throttle || process.env.BC_THROTTLE || 0);
   if (throttle) await tab.send('Emulation.setCPUThrottlingRate', { rate: throttle });
   if (opts.reducedMotion) await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -1175,7 +1178,6 @@ async function longPressFlows(expect) {
 
 async function deleteFlows(expect) {
   const tab = await openTab(1280, 800, false);
-  await tab.send('Page.bringToFront');
   await tab.run(async () => {
     const { logbook } = await import('/src/lib/logbook.svelte.js');
     const ordered = [...logbook.dives].filter((d) => d.number > 0).sort((a, b) => a.date.localeCompare(b.date));
@@ -1848,7 +1850,6 @@ async function gearAddFlows(expect) {
 async function certsFabFlows(expect) {
   for (const [label, width, height, mobile, desktop, theme] of [['Android phone', 390, 844, true, false, 'md'], ['tablet landscape', 1280, 800, false, false, 'md']]) {
     const tab = await openPlusTab(width, height, mobile, false, desktop, { theme });
-    await tab.send('Page.bringToFront');
     // Each device starts with no certification: the tabs share the browser storage, and the phone adds one further down.
     await tab.run(() => new Promise((resolve) => {
       const open = indexedDB.open('benthic-files');
@@ -1979,7 +1980,6 @@ async function certificationAgencyFlows(expect) {
   // The agencies and their levels are in tests/app/cert-agencies.test.mjs; one layout shows that the form uses them.
   for (const [label, width, height, mobile, desktop] of [['phone', 390, 844, true, false]]) {
     const tab = await openPlusTab(width, height, mobile, false, desktop, { theme: 'md' });
-    await tab.send('Page.bringToFront');
     await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/certs/new'); });
     await sleep(1600);
     await tab.run(() => {
