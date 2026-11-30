@@ -8,7 +8,8 @@
 //   ios-sites-commun, ipad-sites-commun);
 //   outlined (the forms): reglages-notifications-android, android-tablette-reglages-notifications-paysage;
 //   outlined, desktop look: bureau-reglages-affichage (« Thème », « Unités »), bureau-outils-melangeur (Nitrox / Trimix);
-//   outlined, even look: « Ce lest était » on every device (ios-detail-onglets, android-tablette-detail-onglet-equipement-paysage);
+//   rail: « Ce lest était » on every device (Christian, 30 November 2026: detail3-android, edition-equipement-plus-android,
+//   detail-ordinateurs-android, bureau-carnet-onglet-equipement);
 //   outlined, block look: bureau-carnet-onglet-gaz (dive mode);
 //   secondary: mockups-release/bureau-profil-brevet (Recto / Verso).
 // With BC_SHOTS=<folder>: a screenshot of each.
@@ -26,6 +27,11 @@ function readGroup(texts) {
   const r = rest ? getComputedStyle(rest) : null;
   const svg = chosen?.querySelector('svg');
   const round = (v) => Math.round(v * 2) / 2;
+  const pill = g.querySelector('.bc-button-group--pill');
+  const p = pill ? getComputedStyle(pill) : null;
+  const gr = g.getBoundingClientRect();
+  const pcs = getComputedStyle(g.parentElement);
+  const parentWidth = g.parentElement.clientWidth - parseFloat(pcs.paddingLeft) - parseFloat(pcs.paddingRight);
   return {
     height: round(g.getBoundingClientRect().height),
     radius: cs.borderTopLeftRadius,
@@ -36,6 +42,16 @@ function readGroup(texts) {
     chosenWeight: c?.fontWeight,
     chosenRadius: c ? `${c.borderTopLeftRadius} ${c.borderTopRightRadius}` : '',
     restBackground: r?.backgroundColor,
+    restText: r?.color,
+    restWeight: r?.fontWeight,
+    background: cs.backgroundColor,
+    padding: cs.padding,
+    pill: p && p.opacity !== '0' ? p.backgroundColor : 'none',
+    pillRadius: p?.borderTopLeftRadius ?? '',
+    pillHeight: pill ? round(pill.getBoundingClientRect().height) : 0,
+    pillOnChosen: !!(pill && chosen && Math.abs(pill.getBoundingClientRect().left - chosen.getBoundingClientRect().left) < 1 && Math.abs(pill.getBoundingClientRect().width - chosen.getBoundingClientRect().width) < 1),
+    width: round(gr.width),
+    fill: Math.abs(gr.width - parentWidth) < 1,
     fontSize: r?.fontSize,
     check: svg ? round(svg.getBoundingClientRect().width) : 0,
     radios: buttons.length,
@@ -64,11 +80,14 @@ export async function segmentedFlows(h) {
   const units = ['Métrique', 'Impérial', 'Personnalisé'];
   const delay = ['2 semaines', '30 jours', '60 jours'];
   const forms = { height: 42, radius: '20px', outline: '1px rgb(117, 120, 124)', separator: '1px rgb(117, 120, 124)', chosenBackground: 'rgb(212, 226, 242)', chosenText: 'rgb(31, 33, 36)', chosenWeight: '600', fontSize: '14px', check: 16, labelled: true };
-  // « Ce lest était » (ios-detail-onglets, android-tablette-detail-onglet-equipement-paysage): the same on every device.
+  // « Ce lest était »: the rail of the mock-ups on every device (detail3-android, edition-equipement-plus-android,
+  // detail-ordinateurs-android, bureau-carnet-onglet-equipement): a 48 px track #EBEAE5 with 4 px padding and 24 px corners,
+  // a 40 px #114477 pill with 20 px corners under the chosen label, labels 14 px 500, white on the pill, ink on the track,
+  // no outline, separators or check. Full width on a phone, 360 wide from 600 px up.
   const weight = ['Trop léger', 'Juste', 'Trop lourd'];
-  const even = { height: 42, radius: '20px', outline: '1px rgb(117, 120, 124)', separator: '1px rgb(117, 120, 124)', chosenBackground: 'rgb(212, 226, 242)', chosenText: 'rgb(11, 35, 64)', chosenWeight: '500', restBackground: 'rgba(0, 0, 0, 0)', fontSize: '14px', check: 0, labelled: true, narrow: true };
-  /** Adds `narrow`: the weight's group is at most 360 wide (the mock-ups' max-width). */
-  const widthOf = async (tab, read) => ({ ...read, narrow: await tab.run(() => { const g = [...document.querySelectorAll('[role=radiogroup]')].find((n) => n.getClientRects().length && /Trop léger/.test(n.textContent ?? '')); return !!g && g.getBoundingClientRect().width <= 360.5; }) });
+  const rail = { height: 48, radius: '24px', outline: 'none', separator: 'none', background: 'rgb(235, 234, 229)', padding: '4px', pill: 'rgb(17, 68, 119)', pillRadius: '20px', pillHeight: 40, pillOnChosen: true, chosenBackground: 'rgba(0, 0, 0, 0)', chosenText: 'rgb(255, 255, 255)', chosenWeight: '500', restBackground: 'rgba(0, 0, 0, 0)', restText: 'rgb(31, 33, 36)', restWeight: '500', fontSize: '14px', check: 0, labelled: true };
+  const railPhone = { ...rail, fill: true };
+  const railWide = { ...rail, width: 360 };
   /** The weight's choice in « Modifier la plongée » of the first dive (Benthic+), read with its width. */
   const weightGroup = async (tab) => {
     const id = await tab.run(async () => {
@@ -77,7 +96,8 @@ export async function segmentedFlows(h) {
       return logbook.dives[0].id;
     });
     await go(tab, `/dives/${id}/edit`);
-    return widthOf(tab, await measure(tab, weight, 'Juste'));
+    await sleep(400);
+    return measure(tab, weight, 'Juste');
   };
   /** « Mes sites / Carte mondiale » on iOS: the segmented control at the one iOS size, « Carte mondiale » in the shared sites' colour. */
   const iosSites = { height: 31, radius: '9px', outline: 'none', chosenBackground: 'rgb(255, 255, 255)', chosenText: 'rgb(14, 110, 107)', chosenWeight: '600', chosenRadius: '7px 7px', fontSize: '13px', check: 0, labelled: true };
@@ -119,7 +139,7 @@ export async function segmentedFlows(h) {
   // « Ce lest était » on the Android phone, the iPhone and the Android tablet.
   for (const [device, w, h, mobile, theme] of [['Android phone', 390, 844, true, 'md'], ['iPhone', 390, 844, true, 'ios'], ['Android tablet', 1280, 800, false, 'md']]) {
     const tab = await openPlusTab(w, h, mobile, false, false, { theme });
-    expect(`${device}, Modifier la plongée: « Ce lest était » is the outlined group of ios-detail-onglets, not the rail`, even, await weightGroup(tab));
+    expect(`${device}, Modifier la plongée: « Ce lest était » is the rail of the mock-ups`, mobile ? railPhone : railWide, await weightGroup(tab));
     if (process.env.BC_SHOTS) await shot(tab, `segmented-weight-${theme}-${w}`);
     await tab.send('Page.close').catch(() => {});
     tab.ws.close();
@@ -201,7 +221,7 @@ export async function segmentedFlows(h) {
       await tab.run(() => { [...document.querySelectorAll('[role=tab]')].find((t) => t.getClientRects().length && /^Équipement/.test(t.textContent?.trim() ?? ''))?.click(); return 1; });
       await sleep(500);
     }
-    expect('desktop, the dive detail: « Ce lest était » is the outlined group of the tablet mock-up, not the rail', even, await widthOf(tab, await measure(tab, weight, 'Juste')));
+    expect('desktop, the dive detail: « Ce lest était » is the rail of bureau-carnet-onglet-equipement', railWide, await measure(tab, weight, 'Juste'));
     await tab.send('Page.close').catch(() => {});
     tab.ws.close();
   }

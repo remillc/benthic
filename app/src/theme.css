@@ -487,10 +487,12 @@
     --bc-segmented-chosen: #D4E2F2;
     --bc-segmented-chosen-ink: #114477;
     --bc-segmented-chosen-deep: #0B2A4A;
-    /* « Ce lest était » (ios-detail-onglets, android-tablette-detail-onglet-equipement-paysage): outline, chosen segment, its label. */
-    --bc-segmented-even-line: #75787C;
-    --bc-segmented-even-chosen: #D4E2F2;
-    --bc-segmented-even-ink: #0B2340;
+    /* « Ce lest était », the sliding rail (detail3-android, detail-ordinateurs-android, bureau-carnet-onglet-equipement):
+       the track, the chosen pill, its label, the other labels. */
+    --bc-segmented-rail-track: #EBEAE5;
+    --bc-segmented-rail-pill: #114477;
+    --bc-segmented-rail-pill-ink: #FFFFFF;
+    --bc-segmented-rail-ink: #1F2124;
     /* iOS segmented control (ios-reglages-unites). */
     --bc-ios-segmented-track: #E3E1DC;
     --bc-ios-segmented-thumb: #FFFFFF;
@@ -848,10 +850,11 @@
     --bc-segmented-chosen: #1E3552;
     --bc-segmented-chosen-ink: #8FB6E6;
     --bc-segmented-chosen-deep: #D4E2F2;
-    /* « Ce lest était », dark: measured on detail3-ios-sombre. */
-    --bc-segmented-even-line: #9A9DA1;
-    --bc-segmented-even-chosen: #24344A;
-    --bc-segmented-even-ink: #D4E2F2;
+    /* « Ce lest était », dark: measured on detail3-android-sombre. */
+    --bc-segmented-rail-track: #2A2B2E;
+    --bc-segmented-rail-pill: #A9C4E2;
+    --bc-segmented-rail-pill-ink: #1C1D1F;
+    --bc-segmented-rail-ink: #E8E8E6;
     --bc-ios-segmented-track: #2C2C2E;
     --bc-ios-segmented-thumb: #636366;
     --bc-ios-segmented-ink: #FFFFFF;
