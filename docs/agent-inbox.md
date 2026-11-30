@@ -8560,3 +8560,19 @@ A new canvas, « Benthic — Équipement par type » ([online](https://claude.ai
 - [ ] Segmented groups match the mock-ups, content-wide on tablet and desktop, full width on phones.
 - [ ] Date fields are content-wide on every device.
 - [ ] The cylinder icon is `CylinderIcon`, white, in the list, the read screen and the type select.
+
+## [ ] 2026-11-30-453 New ankle weights icon: straight leg, solid weight roll
+
+Christian asked for this on 30 November 2026. Work in `main`. Every device.
+
+Redraw `ankleWeights` in `app/src/components/GearIcon.svelte` (24 grid, stroke 1.35, round caps and joins):
+- the leg, straight, the foot pointing right (stroked, no fill): `M9.5 2V19.5a1.5 1.5 0 0 0 1.5 1.5H19.5v-.8c0-1-.6-1.7-1.6-2.1l-2.6-1.1c-1-.4-1.3-1-1.3-2V2`;
+- the weight, a **solid** roll round the ankle, drawn after the leg and filled with the stroke colour (`currentColor`): `M8.9 12.2h5.6a1.3 1.3 0 0 1 0 2.6H8.9a1.3 1.3 0 0 1 0-2.6z`.
+
+This is the first gear icon with a filled part: give `GearIcon` a second path (or a per-type fill) for it, so the roll is filled while the other icons stay strokes only.
+
+Mock-ups: `icones-gearicon-svelte`, `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`, and `equipement/{tel|tab|bur}-ankle-weights-{fiche|modifier}`.
+
+**Check (tick each in your report):**
+- [ ] Ankle weights show the new drawing everywhere the type appears (lists, read screen, type select, « Nouvelle pièce »), the roll filled, in light and dark themes.
+- [ ] The other gear icons are unchanged (strokes only).
