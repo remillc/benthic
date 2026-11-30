@@ -3571,8 +3571,8 @@ async function profileSectionFlows(expect) {
     await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).navigation.accountOpen = true; });
     await sleep(900);
     const sheet = await tab.run(() => ({ profile: !!document.querySelector('.bc-account-sheet [href="#profile"], .bc-account-sheet [data-row="profile"], .bc-desktop-account [data-row="profile"]'), text: /Mon profil de plongeur|My diver profile/.test(document.querySelector('.modal-in, .bc-desktop-account')?.textContent ?? ''), open: !!document.querySelector('.modal-in, .bc-desktop-account') }));
-    // The iPad has an Account section instead of a sheet.
-    expect(`${label}: the account sheet has no « Mon profil de plongeur » row`, { open: label !== 'iPad', profile: false, text: false }, sheet);
+    // The iPad's is a popover from the sidebar's account row (task 2026-11-30-463).
+    expect(`${label}: the account sheet has no « Mon profil de plongeur » row`, { open: true, profile: false, text: false }, sheet);
     if (process.env.BC_SHOTS && sheet.open) await shot(tab, `347-${label.replace(/ /g, '-')}-sheet`);
     await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).navigation.accountOpen = false; });
     await sleep(600);

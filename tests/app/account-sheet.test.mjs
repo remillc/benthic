@@ -167,7 +167,7 @@ test('the Profil entry: the badge counts the overdue pieces, with the count of t
 
 test('the Profil badge is red with white text, hidden at 0, and labelled with the count', () => {
   const badge = read('components/NavBadge.svelte');
-  assert.match(badge, /\{#if late\.late\}<span class="bc-nav-badge" role="status" aria-label=\{t\('maintenance\.badge'/);
+  assert.match(badge, /\{#if late\.late\}<span class="bc-nav-badge" class:bc-nav-badge--inline={inline} role="status" aria-label=\{t\('maintenance\.badge'/);
   assert.match(badge, /\.bc-nav-badge \{[^}]*background: var\(--bc-alarm\);[^}]*color: #FFFFFF;/);
   assert.equal(langs.fr.account.sheet.maintenanceLate.one, 'Entretien : {n} pièce en retard');
 });

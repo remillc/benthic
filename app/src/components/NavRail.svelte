@@ -2,7 +2,8 @@
   // @ts-check
   // Main navigation of the tablet layout (spec, section 3): the 220 px sidebar
   // on iPad, the 96 px navigation rail on Android (no "+": it is the floating button of the
-  // Logbook, spec section 7). iPad: the sections, then Account, Settings and About. Android (task
+  // Logbook, spec section 7). iPad (task 2026-11-30-463): the sections, then at the bottom the account row (it opens the
+  // account popover), Réglages and À propos. Android (task
   // 2026-11-14-126): the sections drawn as in the phone's bottom bar, and at the bottom only the
   // account avatar, which opens the account sheet. The phones have their own navigation
   // (NavigationBar.svelte on Android, NavMenu.svelte on iPhone).
@@ -10,12 +11,14 @@
   import NavIcon from './NavIcon.svelte';
   import NavBadge from './NavBadge.svelte';
   import AccountAvatar from './AccountAvatar.svelte';
-  import SyncStatus from './SyncStatus.svelte';
-  import { logbook } from '../lib/logbook.svelte.js';
+  import NavRailAccount from './NavRailAccount.svelte';
   import { ios } from '../lib/layout.svelte.js';
   import { navigation, sections, chooseSection, openSettings, openAbout } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
   import { tolerantTaps } from '../lib/tap.js';
+
+  // iPad: Réglages or À propos lit while it shows over a section (the row the iPhone's side menu lights too).
+  const current = $derived(navigation.page || navigation.section);
 
   /**
    * @param {MouseEvent} e
@@ -35,39 +38,30 @@
     <a
       href="#{section}"
       class="bc-nav-rail--item"
-      aria-current={navigation.section === section ? 'page' : undefined}
+      aria-current={(ios ? current : navigation.section) === section ? 'page' : undefined}
       onclick={(e) => choose(e, () => chooseSection(section))}
     >
       <span class="bc-nav-rail--icon">
         {#if ios}<Icon name={section} size={22} />{:else}<NavIcon {section} active={navigation.section === section} />{/if}
-        {#if section === 'profile'}<NavBadge />{/if}
+        {#if section === 'profile' && !ios}<NavBadge />{/if}
       </span>
       <span class="bc-nav-rail--label">{t(`tabs.${section}`)}</span>
+      <!-- iPad: the count of overdue maintenance at the end of the row (tablette-carnet.dc.html). -->
+      {#if section === 'profile' && ios}<NavBadge inline />{/if}
     </a>
   {/each}
   <div class="bc-nav-rail--spacer"></div>
   {#if !ios}
   <AccountAvatar rail />{:else}
-  <a
-    href="#account"
-    class="bc-nav-rail--item bc-nav-rail--bottom"
-    aria-current={navigation.section === 'account' ? 'page' : undefined}
-    onclick={(e) => choose(e, () => chooseSection('account'))}
-  >
-    <span class="bc-nav-rail--icon"><Icon name="account" size={ios ? 22 : 24} /></span>
-    <span class="bc-nav-rail--label" class:bc-sr-only={!ios}>{t('account.title')}</span>
+  <NavRailAccount />
+  <a href="#settings" class="bc-nav-rail--item" aria-current={current === 'settings' ? 'page' : undefined} onclick={(e) => choose(e, openSettings)}>
+    <span class="bc-nav-rail--icon"><Icon name="settings" size={22} /></span>
+    <span class="bc-nav-rail--label">{t('settings.title')}</span>
   </a>
-  <a href="#settings" class="bc-nav-rail--item bc-nav-rail--bottom" onclick={(e) => choose(e, openSettings)}>
-    <span class="bc-nav-rail--icon"><Icon name="settings" size={ios ? 22 : 24} /></span>
-    <span class="bc-nav-rail--label" class:bc-sr-only={!ios}>{t('settings.title')}</span>
+  <a href="#about" class="bc-nav-rail--item" aria-current={current === 'about' ? 'page' : undefined} onclick={(e) => choose(e, openAbout)}>
+    <span class="bc-nav-rail--icon"><Icon name="info" size={22} /></span>
+    <span class="bc-nav-rail--label">{t('about.title')}</span>
   </a>
-  <a href="#about" class="bc-nav-rail--item" onclick={(e) => choose(e, openAbout)}>
-    <span class="bc-nav-rail--icon"><Icon name="info" size={ios ? 22 : 24} /></span>
-    <span class="bc-nav-rail--label" class:bc-sr-only={!ios}>{t('about.title')}</span>
-  </a>
-  {/if}
-  {#if ios && !logbook.loading && !logbook.error}
-    <div class="bc-nav-rail--status"><SyncStatus sync={logbook.sync} pending={logbook.pending} progress={logbook.syncProgress} live={false} /></div>
   {/if}
 </nav>
 
@@ -135,17 +129,6 @@
         }
       }
 
-      /* Account and Settings: icons only in the rail, in 48 dp targets. */
-      &.bc-nav-rail--bottom {
-        gap: 0;
-
-        .bc-nav-rail--icon {
-          width: 48px;
-          height: 48px;
-          border-radius: 24px;
-        }
-      }
-
       /* Mouse (the desktop app, task 2026-11-15-180): the Material 3 hover layer on the pill, ink
          for the icon and label; the active pill keeps its colours under the layer. An action: the hand pointer
          (docs/system-design.md, « Pointer »). */
@@ -193,8 +176,7 @@
       flex: 1;
     }
 
-    .bc-nav-rail--title,
-    .bc-nav-rail--status {
+    .bc-nav-rail--title {
       display: none;
     }
 
@@ -214,8 +196,7 @@
         font-weight: 700;
       }
 
-      .bc-nav-rail--item,
-      .bc-nav-rail--item.bc-nav-rail--bottom {
+      .bc-nav-rail--item {
         height: 44px;
         flex-direction: row;
         gap: 10px;
@@ -226,8 +207,7 @@
         font-weight: 400;
         letter-spacing: normal;
 
-        .bc-nav-rail--icon,
-        &.bc-nav-rail--bottom .bc-nav-rail--icon {
+        .bc-nav-rail--icon {
           width: 22px;
           height: 22px;
           border-radius: 0;
@@ -244,9 +224,10 @@
         }
       }
 
-      .bc-nav-rail--status {
-        display: block;
-        margin: 6px 10px 0;
+      /* The label takes the row's width: the Profil badge sits at its end. */
+      .bc-nav-rail--label {
+        flex: 1;
+        min-width: 0;
       }
     }
   }
