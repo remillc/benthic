@@ -16,6 +16,8 @@
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		A084ECDBA7D38E1E42DFC39D /* Pods_App.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AF277DCFFFF123FFC6DF26C7 /* Pods_App.framework */; };
 		7D1E0A2B3C4D5E6F70819210 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 7D1E0A2B3C4D5E6F70819211 /* Localizable.strings */; };
+		7D1E0A2B3C4D5E6F70819220 /* BenthicFile64.png in Resources */ = {isa = PBXBuildFile; fileRef = 7D1E0A2B3C4D5E6F70819222 /* BenthicFile64.png */; };
+		7D1E0A2B3C4D5E6F70819221 /* BenthicFile320.png in Resources */ = {isa = PBXBuildFile; fileRef = 7D1E0A2B3C4D5E6F70819223 /* BenthicFile320.png */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -34,6 +36,8 @@
 		FC68EB0AF532CFC21C3344DD /* Pods-App.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-App.debug.xcconfig"; path = "Pods/Target Support Files/Pods-App/Pods-App.debug.xcconfig"; sourceTree = "<group>"; };
 		7D1E0A2B3C4D5E6F70819212 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		7D1E0A2B3C4D5E6F70819213 /* fr */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/Localizable.strings; sourceTree = "<group>"; };
+		7D1E0A2B3C4D5E6F70819222 /* BenthicFile64.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = DocumentIcons/BenthicFile64.png; sourceTree = "<group>"; };
+		7D1E0A2B3C4D5E6F70819223 /* BenthicFile320.png */ = {isa = PBXFileReference; lastKnownFileType = image.png; path = DocumentIcons/BenthicFile320.png; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -87,6 +91,8 @@
 				7D1E0A2B3C4D5E6F70819211 /* Localizable.strings */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
+				7D1E0A2B3C4D5E6F70819222 /* BenthicFile64.png */,
+				7D1E0A2B3C4D5E6F70819223 /* BenthicFile320.png */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -171,6 +177,8 @@
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				7D1E0A2B3C4D5E6F70819210 /* Localizable.strings in Resources */,
+				7D1E0A2B3C4D5E6F70819220 /* BenthicFile64.png in Resources */,
+				7D1E0A2B3C4D5E6F70819221 /* BenthicFile320.png in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

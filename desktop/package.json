@@ -69,7 +69,8 @@
         "name": "Benthic file",
         "description": "Benthic file",
         "mimeType": "application/vnd.benthic+zip",
-        "role": "Viewer"
+        "role": "Viewer",
+        "icon": "file-benthic"
       }
     ],
     "win": {
@@ -100,6 +101,14 @@
       ],
       "category": "Utility",
       "icon": "resources/icon-round.png"
+    },
+    "flatpak": {
+      "files": [
+        [
+          "resources/linux/share",
+          "/share"
+        ]
+      ]
     }
   }
 }

@@ -8577,7 +8577,7 @@ Mock-ups: `icones-gearicon-svelte`, `profil-piece-nouvelle-type-menu-android`, `
 - [ ] Ankle weights show the new drawing everywhere the type appears (lists, read screen, type select, « Nouvelle pièce »), the roll filled, in light and dark themes.
 - [ ] The other gear icons are unchanged (strokes only).
 
-## [ ] 2026-11-30-455 Give `.benthic` files the Benthic document icon
+## [x] 2026-11-30-455 Give `.benthic` files the Benthic document icon
 
 Christian asked for this on 30 November 2026 (to-do #197; replaces the withdrawn 454). Work in `main`. Windows, macOS, Linux, iOS.
 
@@ -8592,3 +8592,7 @@ Export it as `.ico` (Windows), `.icns` (macOS), PNG for the Linux MIME type `app
 - [ ] A `.benthic` file shows the icon in Windows Explorer, macOS Finder and GNOME Files after installing the app.
 - [ ] In the iOS Files app, a `.benthic` file shows the icon and opens in Benthic.
 - [ ] `.ssrf` and other logbook files keep their current look.
+
+Done in `feature/455-benthic-file-icon`: source `docs/brand/benthic-file-icon.svg` (the task's paths, 64 grid); `desktop/resources/file-benthic.{ico,icns,png}` (ico: 16 to 256, icns: 16 to 1024, made with ImageMagick and a small Node script); `icon: "file-benthic"` on the `.benthic` association; Flatpak MIME XML and hicolor mimetypes icons in `desktop/resources/linux/share` (`flatpak.files`); iOS `DocumentIcons/BenthicFile64.png` and `BenthicFile320.png` in the Xcode project, `CFBundleTypeIconFiles` on the « Benthic file » type, `UTTypeIconFiles` and `public.data` on its `UTExportedTypeDeclarations` entry. `.ssrf` and other types untouched.
+
+Verified here: the Windows NSIS build (electron-builder 26) registers the association with `$INSTDIResourcesile-benthic.ico`; the plist parses and holds the new keys; tests/app: only the 5 expected worktree failures. **Not verified here (no Windows Explorer run, no Mac, no GNOME, no iPhone):** the three check boxes above, i.e. the icon in Explorer, Finder, GNOME Files and the iOS Files app, and the macOS `.icns` association. Linux: the AppImage target installs no MIME type at all (electron-builder only writes the MIME XML for deb/rpm), so only the Flatpak shows the icon; Flatpak exported icon names must start with the app id, hence `app.benthicdivelog.benthic-file` rather than `application-vnd.benthic+zip`. The Xcode project and plist edits were not opened in Xcode.

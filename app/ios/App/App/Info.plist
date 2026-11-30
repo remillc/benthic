@@ -79,6 +79,12 @@
 			<key>UTTypeConformsTo</key>
 			<array>
 				<string>public.zip-archive</string>
+				<string>public.data</string>
+			</array>
+			<key>UTTypeIconFiles</key>
+			<array>
+				<string>BenthicFile64.png</string>
+				<string>BenthicFile320.png</string>
 			</array>
 			<key>UTTypeTagSpecification</key>
 			<dict>
@@ -140,6 +146,11 @@
 		<dict>
 			<key>CFBundleTypeName</key>
 			<string>Benthic file</string>
+			<key>CFBundleTypeIconFiles</key>
+			<array>
+				<string>BenthicFile64.png</string>
+				<string>BenthicFile320.png</string>
+			</array>
 			<key>CFBundleTypeRole</key>
 			<string>Viewer</string>
 			<key>LSHandlerRank</key>
