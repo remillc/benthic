@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 267
+Next number: 268
 
 ## List
 
@@ -57,3 +57,4 @@ Next number: 267
 - #264 [design] Maquettes bureau-reglages-affichage, -carnet, -decompression : sélecteurs à pilules des tâches 388 et 392 à la place des boutons segmentés et listes déroulantes (décision du 30 nov. 2026).
 - #265 [design] Maquette bureau-reglages-ordinateur-modifier : on passe d’abord par la page « Ordinateurs du carnet » avant « Modifier l’ordinateur », comme dans l’app (décision du 30 nov. 2026).
 - #266 [design] Maquette bureau-reglages-affichage : ajouter la ligne « Contraste élevé » (« Suit le réglage de l’ordinateur », menu Système / Activé / Désactivé) sous « Taille du texte » dans la carte « Apparence », comme dans l’app (Christian, 30 nov. 2026 : on la garde).
+- #267 [code] Réglages › Types de lest : « Enregistrer » après une modification prend du temps (le nom est renommé dans toutes les plongées). Mesurer la durée ; si elle dépasse normalement ~300 ms, afficher un progrès (bouton en attente, puis indicateur), et voir si l’enregistrement peut être accéléré.
