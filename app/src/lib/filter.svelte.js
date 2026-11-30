@@ -7,7 +7,7 @@
 // one of Subsurface's filter presets, and a saved filter applied again.
 import { BenthicCore } from 'benthic-core';
 import { t } from './i18n.js';
-import { formatNumber, readTypedDate } from './format.js';
+import { formatDate, formatNumber, readTypedDate, typedDate } from './format.js';
 import { withoutFeedbackTags } from './weight-feedback.js';
 import { logbook } from './logbook.svelte.js';
 import { currentDiveIds, onDiveIdsRenumbered } from './dive-ids.js';
@@ -603,6 +603,10 @@ export function presetCriteria(p, prefs) {
 /** Opening the Filter screen: the draft starts from the applied filter. */
 export function startDraft() {
   filter.draft = copy(filter.applied);
+  // The date bounds are kept as YYYY-MM-DD: the fields show them in the format of Settings as it is now.
+  const range = filter.draft.date;
+  range.min = typedDate(range.min) || range.min;
+  range.max = typedDate(range.max) || range.max;
   filter.draftCount = null;
 }
 
@@ -630,6 +634,10 @@ export async function countDraft(prefs) {
  */
 export async function applyFilter(c, prefs) {
   filter.applied = copy(c);
+  // A date typed in the format of Settings is kept as YYYY-MM-DD, so that a later change of format never rereads it wrongly.
+  const range = filter.applied.date;
+  range.min = readTypedDate(range.min) ?? range.min;
+  range.max = readTypedDate(range.max) ?? range.max;
   filter.failed = false;
   if (isEmpty(c)) {
     filter.ids = null;
@@ -713,8 +721,9 @@ export function valueText(key, c, prefs, tripName = (id) => id) {
   if (kind === 'range') {
     const r = /** @type {Range} */ (value);
     const unit = unitOf(key, prefs);
-    const min = r.min.trim();
-    const max = r.max.trim();
+    const shown = (/** @type {string} */ s) => (key === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(s.trim()) ? formatDate(s.trim()) : s.trim());
+    const min = shown(r.min);
+    const max = shown(r.max);
     if (!min && !max) return t('filter.any');
     if (min && max) return t(unit ? 'filter.rangeBoth' : 'filter.rangeBothNoUnit', { min, max, unit });
     if (min) return t(unit ? 'filter.rangeMin' : 'filter.rangeMinNoUnit', { min, unit });

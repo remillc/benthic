@@ -446,9 +446,10 @@
   {:else if f.kind === 'switch'}
     <SwitchField label={t(`gear.field.${f.key}`)} checked={details[f.key] === 'yes'} onchange={(v) => setDetail(f.key, v ? 'yes' : '')} supporting={f.hint ? t(`gear.fieldHint.${f.hintKey ?? f.key}`) : ''} />
   {:else if f.kind === 'date'}
-    <DateField label={t(`gear.field.${f.key}`)} bind:value={details[f.key]} maxYear={new Date().getFullYear()} supporting={detailLive[/** @type {'lastInspection'|'o2CellsMadeOn'|'o2CellsOn'|'lastService'} */ (f.key)]?.error} />
+    <DateField compact label={t(`gear.field.${f.key}`)} bind:value={details[f.key]} maxYear={new Date().getFullYear()} supporting={detailLive[/** @type {'lastInspection'|'o2CellsMadeOn'|'o2CellsOn'|'lastService'} */ (f.key)]?.error} />
   {:else if f.kind === 'stamp'}
     <TextField
+      compact
       label={t(`gear.field.${f.key}`)}
       bind:value={stampTyped}
       inputmode="numeric"
@@ -517,7 +518,7 @@
   <div class="bc-piece-edit--fields">
     {#if hasPurchaseDate(/** @type {any} */ (type))}
       <!-- Every date of a piece is chosen in the calendar (Christian, 26 November 2026). -->
-      <DateField label={t('gear.pieceEdit.purchasedOn')} bind:value={purchasedOn} maxYear={new Date().getFullYear()} supporting={dateLive.error} />
+      <DateField compact label={t('gear.pieceEdit.purchasedOn')} bind:value={purchasedOn} maxYear={new Date().getFullYear()} supporting={dateLive.error} />
     {/if}
     {#if type === 'o2Cells'}
       <div class="bc-piece-edit--date-row">
