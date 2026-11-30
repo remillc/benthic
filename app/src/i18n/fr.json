@@ -2456,6 +2456,7 @@
     "deleteCount": "Supprimer ({n})",
     "opensElsewhere": "s’ouvre dans une autre app",
     "deleteSite": "Supprimer le site",
+    "editMenu": "Plus d’options",
     "deleteSiteHint": "Les plongées qui l’utilisent restent dans le carnet, sans site. Une confirmation est demandée.",
     "deleteSiteTitle": "Supprimer le site ?",
     "deleteSiteText": {
