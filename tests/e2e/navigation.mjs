@@ -2488,6 +2488,55 @@ async function pieceSegmentsFlows(expect) {
   }
 }
 
+/**
+ * Every piece's sheet has a ⋮ menu whose first item is « Dupliquer », retired pieces too; duplicating opens the copy's
+ * form (Christian, 30 November 2026), on a phone, a tablet and the desktop.
+ * @param {(label: string, want: unknown, got: unknown) => void} expect
+ */
+async function pieceMenuFlows(expect) {
+  for (const [label, width, height, mobile, desktop, theme] of /** @type {const} */ ([
+    ['Android phone', 390, 844, true, false, 'md'],
+    ['Android tablet', 1280, 800, false, false, 'md'],
+    ['desktop', 1400, 900, false, true, 'md'],
+  ])) {
+    const tab = await openPlusTab(width, height, mobile, false, desktop, { theme });
+    const ids = await tab.run(async () => {
+      const { change, loadInventory } = await import('/src/lib/inventory.svelte.js');
+      await loadInventory();
+      const active = await change((inv) => inv.saveGear({ type: 'mask', name: 'Menu probe' }));
+      const retired = await change((inv) => inv.saveGear({ type: 'fins', name: 'Menu probe retired' }));
+      await change((inv) => inv.retireGear(retired.id, 'worn'));
+      return { active: active.id, retired: retired.id };
+    });
+    const firstItem = async (id) => {
+      await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}`); }, id);
+      await sleep(1200);
+      const opened = await tab.run(() => {
+        const button = document.querySelector('.page-current.bc-piece-page [aria-haspopup="menu"]');
+        button?.click();
+        return !!button;
+      });
+      await sleep(500);
+      return { menu: opened, first: await tab.run(() => document.querySelector('.bc-menu [data-index]')?.textContent.trim() ?? '') };
+    };
+    const want = await tab.run(async () => (await import('/src/lib/i18n.js')).t('gear.piece.duplicate'));
+    expect(`${label}: a piece's ⋮ menu offers Dupliquer first`, { menu: true, first: want }, await firstItem(ids.active));
+    const before = await tab.run(async () => (await import('/src/lib/inventory.svelte.js')).gear.pieces.length);
+    await tab.run(() => document.querySelector('.bc-menu [data-index]')?.click());
+    await sleep(1400);
+    expect(`${label}: Dupliquer adds a copy and opens its form`, { added: 1, form: true }, await tab.run(async (before) => ({
+      added: (await import('/src/lib/inventory.svelte.js')).gear.pieces.length - before,
+      form: !!document.querySelector('.page-current.bc-piece-edit'),
+    }), before));
+    await tab.run(() => window.dispatchEvent(new Event('bc:back')));
+    await sleep(500);
+    await tab.run(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+    expect(`${label}: a retired piece has the ⋮ menu with Dupliquer too`, { menu: true, first: want }, await firstItem(ids.retired));
+    await tab.run(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+    tab.ws.close();
+  }
+}
+
 async function gearDatesFlows(expect) {
   const formats = { system: ['14/03/2026', '01/02/2026', 'jj/mm/aaaa'], iso: ['2026-03-14', '2026-02-01', 'aaaa-mm-jj'], dmy: ['14/03/2026', '01/02/2026', 'jj/mm/aaaa'], mdy: ['03/14/2026', '02/01/2026', 'mm/jj/aaaa'] };
   for (const [label, width, height, mobile, desktop, theme] of [
@@ -3533,7 +3582,7 @@ async function accountBackFlows(expect) {
 const blocks = [];
 
 try {
-  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only'];
+  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only'];
   const fixed = !ONLY.some((flag) => args.has(flag));
   const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
   /** One check: every key of `want` has that value in `got`. */
@@ -3584,6 +3633,7 @@ try {
     ['gear type', '--gear-type-dialog-only', 35, true, () => gearTypeDialogFlows(expect)],
     ['gear dates', '--gear-dates-only', 25, true, () => gearDatesFlows(expect)],
     ['piece segments', '--piece-segments-only', 15, true, () => pieceSegmentsFlows(expect)],
+    ['piece menu', '--piece-menu-only', 20, true, () => pieceMenuFlows(expect)],
     // Every date field follows the date format of Settings, on a phone, a tablet and the desktop (tests/e2e/date-fields.mjs).
     ['date fields', '--date-fields-only', 60, !welcomeOnly, () => dateFieldsFlows({ ...harness, openPlusTab })],
     ['gear delete', '--gear-delete-only', 30, true, () => gearDeleteFlows(expect)],

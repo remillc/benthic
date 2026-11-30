@@ -131,6 +131,18 @@
     }
   }
 
+  /** « Dupliquer » (Christian, 30 November 2026: every piece has it): the copy opens in its form, ready to be changed. */
+  async function duplicate() {
+    if (!piece) return;
+    try {
+      const copy = await change((inv) => inv.duplicateGear(/** @type {{ id: string }} */ (piece).id));
+      showSnackbar(t('gear.piece.duplicated'));
+      f7router.navigate(`/profile/gear/${copy.id}/${copy.type === 'computer' ? 'edit-computer' : 'edit'}`);
+    } catch (e) {
+      showSnackbar(t(/** @type {any} */ (e)?.name === 'ReadOnlyError' ? 'gear.inventory.readOnlyRefused' : 'gear.inventory.saveFailed'));
+    }
+  }
+
   /** @param {MouseEvent} e */
   function more(e) {
     if (!piece) return;
@@ -138,6 +150,7 @@
     openPopupMenu(
       /** @type {HTMLElement} */ (e.currentTarget),
       [
+        { label: t('gear.piece.duplicate'), onclick: () => (gear.readOnly ? refused() : duplicate()) },
         ...(!retired && ((piece.type === 'computer' && !piece.computerModel) || piece.type === 'suit') ? [{ label: t(piece.type === 'suit' ? 'gear.pair.menuSuit' : 'gear.pair.menu'), onclick: () => (gear.readOnly ? refused() : (pairing = true)) }] : []),
         ...(retired ? [] : [{ label: t('gear.retire.button'), onclick: () => (gear.readOnly ? refused() : (confirmRetire = true)) }]),
         { label: t('gear.piece.delete'), onclick: () => (gear.readOnly ? refused() : (confirmForever = true)), danger: true },
@@ -237,6 +250,9 @@
         >
           <Icon name="edit" /><span class="bc-sr-only">{t('gear.piece.edit')}</span>
         </a>
+      {/if}
+      <!-- Every piece, retired too, has the ⋮ menu with « Dupliquer » (Christian, 30 November 2026). -->
+      {#if piece}
         <a href="#more" class="link icon-only external" role="button" aria-haspopup="menu" onclick={(e) => (e.preventDefault(), more(e))}>
           <Icon name="more" weight={4} /><span class="bc-sr-only">{t('gear.piece.more')}</span>
         </a>
