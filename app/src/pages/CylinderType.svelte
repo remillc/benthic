@@ -324,12 +324,13 @@
       color: var(--bc-text-2);
     }
 
-    /* iPhone: the explanations as group footers, 15 pt secondary grey. */
+    /* iPhone: the explanations as group footers, 13 pt secondary grey. */
     :global(.ios) .bc-cylinder-type--note,
     :global(.ios) .bc-cylinder-type--delete-note {
       margin: 8px 32px 0;
-      font-size: 15px;
-      line-height: 20px;
+      font-size: 13px;
+      line-height: 18px;
+      text-align: start;
       color: var(--bc-ios-secondary-label);
     }
 

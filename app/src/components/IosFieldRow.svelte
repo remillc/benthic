@@ -54,9 +54,10 @@
       background: var(--bc-separator);
     }
 
+    /* The value column starts about half way, as in the mock-ups (« Pression de service » on one line). */
     .bc-ios-field-row--label {
       flex: none;
-      width: 40%;
+      width: 48%;
     }
 
     .bc-ios-field-row--input {

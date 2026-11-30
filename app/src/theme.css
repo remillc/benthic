@@ -2022,6 +2022,15 @@ html.md {
     color: var(--bc-text-2);
   }
 
+  /* The main action (the last button) in 600, the other ones in 500. */
+  .md .dialog .dialog-button {
+    font-weight: 500;
+  }
+
+  .md .dialog .dialog-button:last-child {
+    font-weight: 600;
+  }
+
   .md .dialog {
     transition-property: transform, opacity;
     transition-duration: var(--bc-motion-spatial-fast-ms, 200ms), var(--bc-motion-effects-default-ms, 200ms);

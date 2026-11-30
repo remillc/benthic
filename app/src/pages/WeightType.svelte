@@ -236,10 +236,12 @@
       color: var(--bc-late-text);
     }
 
-    /* iPhone: the explanations as group footers, 15 pt secondary grey. */
+    /* iPhone: the explanations as group footers, 13 pt secondary grey. */
     :global(.ios) .bc-weight-type--note {
       margin: 8px 32px 0;
-      font-size: 15px;
+      font-size: 13px;
+      line-height: 18px;
+      text-align: start;
       color: var(--bc-ios-secondary-label);
     }
 

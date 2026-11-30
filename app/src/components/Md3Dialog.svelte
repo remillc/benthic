@@ -251,6 +251,11 @@
         margin-right: auto;
       }
 
+      /* The main action, the last button, in 600 (reglages2-gaz-nombre-android). */
+      & :global(button:last-child) {
+        font-weight: 600;
+      }
+
       /* The main action filled in the secondary colour, the other one a link-coloured text button, both 600
          (bureau-reglages-equipement-type, bureau-reglages-equipement-lest). */
       & :global(.bc-md3-dialog--filled) {
