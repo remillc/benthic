@@ -8685,3 +8685,23 @@ Mock-ups (updated): `reglages-unites-android`, `filtre-android`, `outils-melange
 - [ ] iOS and iPadOS keep their segmented control.
 - [ ] Desktop Réglages › Affichage › Contraste élevé is a segmented button « Désactivé | Activé | Système ».
 - [ ] Arrow keys still move the choice; screen readers still announce a radio group.
+
+## [ ] 2026-11-30-461 Settings: « Profil et décompression » ends with the flight wait; desktop menu organised as on the tablet
+
+Christian asked for this on 30 November 2026. Work in `main`. Every device (phone, tablet, desktop; Android, iOS, iPadOS, Windows, Linux, macOS).
+
+1. **Outils** keeps only « Type d’eau » and « Altitude » (and its note). The « Attente avant l’avion » group (`id: 'flight'`: « Durée de l’attente » and the note « Compté depuis la sortie de l’eau… ») moves to the **end of the « Profil et décompression » page**, after the deco note. The menu stays a menu on its row (`reglages2-avion-android`). The overview's Outils summary keeps « Eau de mer · altitude 0 pi ».
+2. **Section name**: the section the overview calls « Décompression » is named « Profil et décompression » on every device (overview row, page title, search results, the « Réglages › Profil et décompression » reference under « Plafond calculé »). The « Décompression » group inside the page keeps its name. On iPhone the title is long: the back button shows the chevron alone, as in `ios-reglages-profil-deco`.
+3. **Desktop Réglages menu** (Windows, Linux, macOS), as on the tablet:
+   - three groups with a bold heading, each on a white card (rows separated by a hairline, the selected row pale blue across the card): **Général** (Affichage, Notifications, Langue et formats, Unités), **Plongée** (Carnet, Équipement, Profil et décompression, Gaz et recycleur, Outils), **Appareils et données** (Ordinateurs et téléchargement, Avancé);
+   - « Gaz et pressions partielles » and « Recycleur » become one page, « Gaz et recycleur » (Pressions partielles, then Recycleur);
+   - a new « Outils » page: « Type d’eau » (segmented button Eau douce | Eau de mer | EN 13319) and « Altitude », with the note;
+   - « Ordinateurs du carnet » opens its own page (back link « ‹ Ordinateurs et téléchargement », the list, the duplicate note); « Modifier l’ordinateur » opens over that page.
+
+Mock-ups: `reglages-profil-deco-android`, `reglages-outils-android`, `ios-reglages-profil-deco`, `ios-reglages-outils`, `ios-reglages-apercu`, `reglages-apercu-android`, `android-tablette-reglages-*-paysage`, `bureau-reglages*` (`bureau-reglages-gaz`, `bureau-reglages-outils`, `bureau-reglages-decompression`, `bureau-reglages-ordinateurs-carnet`, `bureau-reglages-ordinateur-modifier`, `bureau-reglages-macos`).
+
+**Check (tick each in your report):**
+- [ ] On every device, Outils shows only Type d’eau and Altitude; « Attente avant l’avion » is the last group of « Profil et décompression » and its menu still works; the Desaturation tool and the flight reminder still use the chosen wait.
+- [ ] « Profil et décompression » is the section's name everywhere, in French and English (« Profile and decompression »).
+- [ ] On desktop, the menu shows the three groups on white cards in the order above; « Gaz et recycleur » and « Outils » open their pages; « Ordinateurs du carnet » opens its page, then a computer opens « Modifier l’ordinateur ».
+- [ ] Settings search finds the moved rows under their new section.
