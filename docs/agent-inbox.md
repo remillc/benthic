@@ -8536,7 +8536,7 @@ Christian decided this on 29 November 2026; the app already does it, and the moc
 
 Done in the same branch: `MapStackSheet`, `SyncFailureSheet`, `ShareSheet` and `ComputersSheet` are `bc-bottom-dialog` with `DialogHandle` (`tests/e2e/bottom-dialogs.mjs`, `tests/app/bottom-dialogs.test.mjs`); 20 px iOS corners in `DiveRow`, `MapStackSheet`, `SiteChoose`, `SiteSheet` (dives at this site) and `DiveSiteChooser`; `DesktopSiteCard.svelte` shows « Voir les plongées » in read mode too.
 
-## [ ] 2026-11-30-452 Equipment pieces: compare the app with the new per-type mock-ups
+## [x] 2026-11-30-452 Equipment pieces: compare the app with the new per-type mock-ups
 
 Christian asked for this on 30 November 2026. Work in `main`. Phone, tablet and desktop.
 
@@ -8555,11 +8555,13 @@ A new canvas, « Benthic — Équipement par type » ([online](https://claude.ai
 3. **Cylinder icon.** The cylinder piece uses the shape of `CylinderIcon.svelte` (the gas rows’ cylinder), **filled white** with the ink outline, in the equipment list, the image tile of the read screen and the « Type de pièce » select.
 
 **Check (tick each in your report):**
-- [ ] The six types show « Historique d’entretien » on their read screen, on phone, tablet and desktop, with « Noter un entretien » and « Exporter l’historique »; the other 21 types do not.
-- [ ] On « Modifier la pièce », every field starts at the same left edge.
-- [ ] Segmented groups match the mock-ups, content-wide on tablet and desktop, full width on phones.
-- [ ] Date fields are content-wide on every device.
-- [ ] The cylinder icon is `CylinderIcon`, white, in the list, the read screen and the type select.
+- [x] The six types show « Historique d’entretien » on their read screen, on phone, tablet and desktop, with « Noter un entretien » and « Exporter l’historique »; the other 21 types do not.
+- [x] On « Modifier la pièce », every field starts at the same left edge.
+- [x] Segmented groups match the mock-ups, content-wide on tablet and desktop, full width on phones.
+- [x] Date fields are content-wide on every device.
+- [x] The cylinder icon is `CylinderIcon`, white, in the list, the read screen and the type select.
+
+Done in `feature/452-equipment-mockups`: `components/PieceHistory.svelte` (the history on the sheet of the six types, under « Détails »: « Noter un entretien » opens the existing note dialog, « Exporter l’historique » the existing PDF, which comes back to the sheet; entries newest first with a kind icon, the line « date · par qui · coût » and the note); `ButtonGroup` gets an `outlined` variant (40 high, 20 corners, 1 px `--bc-release-field-border` outline and separators, chosen side `--bc-secondary-container` with a check and weight 600; full width under 600 px, content-wide above, each button at least 120 with 20 px padding; iOS keeps its segmented control) used by the piece form only; the form’s fields add no margin of their own (`--bc-field-margin: 0`) so every field, select, segmented group, switch row and date field starts at the form’s 16 px; `GearIcon` draws `CylinderIcon` (new `height` and `white` props, filled `--bc-surface`) for the cylinder piece. Test: `tests/e2e/piece-mockups.mjs` (`--piece-mockups-only`); `tests/app/icons-mockups.test.mjs` no longer reads a `cylinder` path in the table (the piece is no longer a stroked path). Left as in the app, not in the mock-ups: the vertical gap between form fields (the app keeps its 30 px, the mock-ups 12), the cost without a currency sign (the app stores it as typed), and the history of a retired piece (shown, without « Noter un entretien »).
 
 ## [x] 2026-11-30-453 New ankle weights icon: straight leg, solid weight roll
 
