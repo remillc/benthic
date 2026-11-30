@@ -8705,3 +8705,16 @@ Mock-ups: `reglages-profil-deco-android`, `reglages-outils-android`, `ios-reglag
 - [ ] « Profil et décompression » is the section's name everywhere, in French and English (« Profile and decompression »).
 - [ ] On desktop, the menu shows the three groups on white cards in the order above; « Gaz et recycleur » and « Outils » open their pages; « Ordinateurs du carnet » opens its page, then a computer opens « Modifier l’ordinateur ».
 - [ ] Settings search finds the moved rows under their new section.
+
+## [ ] 2026-11-30-462 Desktop Settings menu: a one-line summary under each section, as on the tablet
+
+Christian asked for this on 30 November 2026. Work in `main`. Desktop (Windows, Linux, macOS). Follows task 461 (the menu in three groups on white cards).
+
+1. Under each section name in the desktop Réglages menu, show the same one-line summary as the tablet overview (the `summary` the overview already builds from the stored values): Affichage « Thème : système », Notifications « Rappels d’entretien · avion permis », Langue et formats « Français · 24 heures · papier Lettre », Unités « Métrique : mètres, bar, kilogrammes · °C », Carnet, Équipement, Profil et décompression « Bühlmann, GF 30/75 », Gaz et recycleur, Outils « Eau de mer · altitude 0 m », Ordinateurs et téléchargement, Avancé. Values follow the user's settings and units.
+2. Rows become two lines: name in 15 px, summary in 13 px `--bc-text-2` (in the selected row, the summary takes the selection's ink), cut with an ellipsis when too long; at least 56 high. The menu pane is 340 wide (300 before). macOS keeps its compact sidebar: rows at least 40 high, summary in 11 px.
+
+Mock-ups: `bureau-reglages*` (all 18), `bureau-reglages-macos`.
+
+**Check (tick each in your report):**
+- [ ] On Windows, Linux and macOS, each menu row shows its summary, which changes when a setting changes (e.g. switch Unités to Impérial).
+- [ ] The whole menu fits at the default window size without a scroll bar on Windows and Linux.
