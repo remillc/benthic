@@ -1620,10 +1620,9 @@
         border-radius: 1px;
         background: transparent;
       }
-    }
-    .bc-desktop-logbook--edge:hover::after,
-    .bc-desktop-logbook--edge:focus-visible::after {
-      background: var(--bc-outline);
+      &:hover::after, &:focus-visible::after {
+        background: var(--bc-outline);
+      }
     }
     .bc-desktop-logbook--arrow {
       margin-inline-start: 4px;

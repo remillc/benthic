@@ -414,10 +414,9 @@
       border: none;
       background: var(--bc-secondary);
       color: var(--bc-on-secondary);
-    }
-
-    .bc-piece-page--filled:disabled {
-      opacity: 0.38;
+      &:disabled {
+        opacity: 0.38;
+      }
     }
 
     /* Only from a retired piece, at the bottom: red text, no fill. */

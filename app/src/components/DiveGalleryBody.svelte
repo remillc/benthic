@@ -317,10 +317,9 @@
       background: none;
       color: inherit;
       padding: 0;
-    }
-
-    .bc-dive-gallery--icon:disabled {
-      opacity: 0.4;
+      &:disabled {
+        opacity: 0.4;
+      }
     }
 
     .bc-dive-gallery--bar-texts {
@@ -719,10 +718,9 @@
       border: 0;
       background: none;
       color: var(--bc-secondary);
-    }
-
-    .bc-dive-gallery--tool:disabled {
-      opacity: 0.4;
+      &:disabled {
+        opacity: 0.4;
+      }
     }
 
     .bc-dive-gallery--tool-text {
