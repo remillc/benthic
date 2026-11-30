@@ -8614,3 +8614,21 @@ Mock-ups: phone and iOS `detail3-android`, `detail3-ios`, `detail3-ios-sombre`, 
 - [ ] On phone, tablet and desktop, the « E » of « Entrée » lines up with the left edge of the « 0 » label, and « Sortie hh:mm » ends at the right edge of the last time label, at several widths.
 - [ ] Short dives (10- or 5-minute ticks) and the other units keep the alignment.
 - [ ] Nothing overlaps the row under the chart (temperature labels, buttons below).
+
+## [ ] 2026-11-30-457 Settings: « Notifications » under « Affichage », on every device; « Brevets et documents » on iOS and desktop
+
+Christian asked for this on 30 November 2026. Work in `main`. Phone, tablet and desktop (Android, iOS, iPadOS, Windows, Linux, macOS).
+
+1. **Place.** In Réglages, « Notifications » comes right **after « Affichage »** (today it follows « Unités »):
+   - phone and tablet overview (`cards` in `Settings.svelte`, card « Général »): Affichage, Notifications, Langue et formats, Unités;
+   - desktop category list (`desktopSettings.categories`, Windows, Linux and the macOS settings window): Langue et formats, Unités, Affichage, **Notifications**, Carnet…; make sure the entry is there in every desktop settings view;
+   - tablet and iPad: the same order wherever the settings list or the long settings page shows the sections.
+2. **The Notifications page** stays as the app has it (« Entretien de l’équipement », « Brevets et documents », « Vos appareils » where it applies, « Après la plongée », the 9 h note). The mock-ups now show « Brevets et documents » (« Expiration des documents ») on iPhone and desktop too: check it shows there.
+3. New mock-ups for tablet: `android-tablette-reglages-notifications-paysage` (Android tablet, the page in the 600 px column) and `tablette-reglages-notifications` (iPad, iOS style). Follow them for the tablet page.
+
+Mock-ups: `reglages-apercu-android`, `ios-reglages-apercu`, `ios-reglages-notifications`, `reglages-notifications-android`, `android-tablette-reglages-paysage`, `android-tablette-reglages-notifications-paysage`, `tablette-reglages`, `tablette-reglages-notifications`, `bureau-reglages` and every `bureau-reglages-*` (category list), `bureau-reglages-notifications`, `bureau-reglages-macos`.
+
+**Check (tick each in your report):**
+- [ ] On phone and tablet (Android, iOS), « Notifications » is the row right under « Affichage » in Réglages.
+- [ ] On desktop (Windows, Linux, macOS), « Notifications » is the category right under « Affichage », and opens the Notifications page.
+- [ ] « Brevets et documents » shows on the Notifications page on every device.
