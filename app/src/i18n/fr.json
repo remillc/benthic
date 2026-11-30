@@ -2980,7 +2980,7 @@
       "Premier lancement : se connecter, créer un carnet sur l’appareil, importer un carnet ou essayer le carnet d’exemple ; une copie du carnet de l’alpha est proposée.",
       "Nouveau nom et nouvelle apparence : l’application s’appelle Benthic, avec un logo à trois vagues et un thème bleu océan ; texte et contrastes renforcés si le système le demande.",
       "Défilement : une barre de défilement reste visible quand le contenu d’une page, d’une feuille ou d’un dialogue dépasse l’écran.",
-      "Réglages : une page par groupe, « Notifications » juste sous « Affichage », et des rangées, interrupteurs, boutons segmentés et dialogues redessinés sur téléphone, tablette, iPhone, iPad et ordinateur ; sur iPhone, une barre plate où « ‹ » porte le nom de la page précédente.",
+      "Réglages : une page par groupe, « Notifications » juste sous « Affichage », et des rangées, interrupteurs, boutons segmentés et dialogues redessinés sur téléphone, tablette, iPhone, iPad et ordinateur ; un seul style de boutons segmentés dans toute l’application (une seule taille sur iPhone et iPad) ; sur iPhone, une barre plate où « ‹ » porte le nom de la page précédente.",
       "Langues : français, français (Canada) et anglais ; les dates suivent le format choisi dans les Réglages et se choisissent avec le sélecteur du système sur iPhone et iPad."
     ],
     "source": "Code source",

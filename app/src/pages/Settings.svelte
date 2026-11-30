@@ -1417,7 +1417,7 @@
           <span class="toggle-icon"></span>
         </span>
       {:else if row.kind === 'unitSystem'}
-        <ButtonGroup class="bc-desktop-settings--unit-system" ariaLabel={row.label} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
+        <ButtonGroup outlined look="desktop" ariaLabel={row.label} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
       {:else if row.kind === 'textSize'}
         <ButtonGroup ariaLabel={row.label} value={textSize.id} outlined look="desktop" options={TEXT_SIZES.map((s) => ({ value: s.id, label: t(`desktopSettings.textSize.${s.id}`) }))} onchange={(v) => setTextSize(textSizeOf(v))} />
       {:else if row.kind === 'bailout'}
@@ -1621,7 +1621,7 @@
     {#if !section}<h2 class="bc-settings--title">{t('settings.groups.units')}</h2>{/if}
     {#if unitsShown}
       <div class="bc-settings--segmented">
-        <ButtonGroup ariaLabel={t('settings.unitSystem.label')} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
+        <ButtonGroup outlined ariaLabel={t('settings.unitSystem.label')} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
       </div>
     {/if}
     {#if group('units').rows.length}
@@ -2652,15 +2652,6 @@
 
       & :global(.bc-button-group--button) {
         white-space: nowrap;
-      }
-    }
-    /* Système d’unités: the tablet's connected button group, 360 px wide in all. */
-    .bc-desktop-settings--control :global(.bc-desktop-settings--unit-system) {
-      width: 360px;
-      max-width: 100%;
-
-      & :global(.bc-button-group--button) {
-        flex: 1;
       }
     }
     .bc-desktop-settings--value {

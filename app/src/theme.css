@@ -477,8 +477,6 @@
     --bc-desktop-selected: #D4E2F2;
     --bc-desktop-selected-ink: #114477;
     /* Segmented buttons (ButtonGroup), measured on their mock-ups (fix/segmented-match-mockups, 30 November 2026). */
-    /* Connected group (reglages-unites-android, outils-*-android, bureau-reglages): the chosen label. */
-    --bc-segmented-on-chosen: #F5F4F0;
     /* The secondary connected group (Recto / Verso, Entretien / Inspection) from 600 px up: the unchosen segments. */
     --bc-segmented-secondary-rest: #E3E2DE;
     /* Outlined group of the forms (equipement/*-modifier, reglages-notifications-android): outline and separators. */
@@ -489,6 +487,10 @@
     --bc-segmented-chosen: #D4E2F2;
     --bc-segmented-chosen-ink: #114477;
     --bc-segmented-chosen-deep: #0B2A4A;
+    /* « Ce lest était » (ios-detail-onglets, android-tablette-detail-onglet-equipement-paysage): outline, chosen segment, its label. */
+    --bc-segmented-even-line: #75787C;
+    --bc-segmented-even-chosen: #D4E2F2;
+    --bc-segmented-even-ink: #0B2340;
     /* iOS segmented control (ios-reglages-unites). */
     --bc-ios-segmented-track: #E3E1DC;
     --bc-ios-segmented-thumb: #FFFFFF;
@@ -840,13 +842,16 @@
     --bc-desktop-selected: #1E3552;
     --bc-desktop-selected-ink: #8FB6E6;
     /* Segmented buttons, dark (no dark mock-up: the light roles' dark counterparts). */
-    --bc-segmented-on-chosen: var(--bc-on-primary-action);
     --bc-segmented-secondary-rest: var(--bc-surface-container-highest);
     --bc-segmented-outline: #8F9296;
     --bc-segmented-outline-soft: #8A8D91;
     --bc-segmented-chosen: #1E3552;
     --bc-segmented-chosen-ink: #8FB6E6;
     --bc-segmented-chosen-deep: #D4E2F2;
+    /* « Ce lest était », dark: measured on detail3-ios-sombre. */
+    --bc-segmented-even-line: #9A9DA1;
+    --bc-segmented-even-chosen: #24344A;
+    --bc-segmented-even-ink: #D4E2F2;
     --bc-ios-segmented-track: #2C2C2E;
     --bc-ios-segmented-thumb: #636366;
     --bc-ios-segmented-ink: #FFFFFF;

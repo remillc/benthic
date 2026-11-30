@@ -308,7 +308,7 @@
   {#if showMode && !search.trim()}
     <h2 class="bc-filter--group-title" id="bc-filter-mode">{t('filter.mode')}</h2>
     <div class="bc-filter--mode">
-      <ButtonGroup ariaLabelledby="bc-filter-mode" value={filter.draft.mode} options={modes.map((mode) => ({ value: mode, label: t(`filter.modes.${mode}`) }))} onchange={(mode) => setMode(/** @type {any} */ (mode))} />
+      <ButtonGroup outlined ariaLabelledby="bc-filter-mode" value={filter.draft.mode} options={modes.map((mode) => ({ value: mode, label: t(`filter.modes.${mode}`) }))} onchange={(mode) => setMode(/** @type {any} */ (mode))} />
     </div>
   {/if}
 

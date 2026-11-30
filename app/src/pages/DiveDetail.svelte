@@ -1420,7 +1420,7 @@
       }
     }
 
-    /* iPhone: a segmented control, 28 pt high, 7 pt segments, the selected segment raised (mock-up ios-detail-onglets). */
+    /* iPhone: a segmented control, 27 pt segments in a 2 pt track (31 pt, the one iOS size: Christian, 30 November 2026), 7 pt corners, the selected segment raised (mock-up ios-detail-onglets). */
     .bc-dive-detail--tabs.bc-dive-detail--segmented {
       margin: 0;
       padding: 2px;
@@ -1431,7 +1431,7 @@
       background: var(--bc-field-rest);
       & button {
         flex: auto;
-        height: 28px;
+        height: 27px;
         padding: 0 4px;
         border-radius: 7px;
         font-size: 13px;
