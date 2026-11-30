@@ -1,0 +1,805 @@
+[
+ {
+  "mockup": "docs/mockups/reglages-apercu-android.dc.html",
+  "device": "phone",
+  "route": "/settings/"
+ },
+ {
+  "mockup": "docs/mockups/reglages-affichage-android.dc.html",
+  "device": "phone",
+  "route": "/settings/display"
+ },
+ {
+  "mockup": "docs/mockups/reglages-notifications-android.dc.html",
+  "device": "phone",
+  "route": "/settings/notifications",
+  "plus": true
+ },
+ {
+  "mockup": "docs/mockups/reglages-langue-android.dc.html",
+  "device": "phone",
+  "route": "/settings/language"
+ },
+ {
+  "mockup": "docs/mockups/reglages-unites-android.dc.html",
+  "device": "phone",
+  "route": "/settings/units"
+ },
+ {
+  "mockup": "docs/mockups/reglages-carnet-android.dc.html",
+  "device": "phone",
+  "route": "/settings/logbook"
+ },
+ {
+  "mockup": "docs/mockups/reglages-equipement-android.dc.html",
+  "device": "phone",
+  "route": "/settings/equipment"
+ },
+ {
+  "mockup": "docs/mockups/reglages-profil-deco-android.dc.html",
+  "device": "phone",
+  "route": "/settings/decompression"
+ },
+ {
+  "mockup": "docs/mockups/reglages-gaz-android.dc.html",
+  "device": "phone",
+  "route": "/settings/gases"
+ },
+ {
+  "mockup": "docs/mockups/reglages-outils-android.dc.html",
+  "device": "phone",
+  "route": "/settings/tools"
+ },
+ {
+  "mockup": "docs/mockups/reglages-ordinateurs-telechargement-android.dc.html",
+  "device": "phone",
+  "route": "/settings/download"
+ },
+ {
+  "mockup": "docs/mockups/reglages-avance-android.dc.html",
+  "device": "phone",
+  "route": "/settings/advanced"
+ },
+ {
+  "mockup": "docs/mockups/reglages-notifications-refusees-android.dc.html",
+  "device": "phone",
+  "route": "/settings/notifications",
+  "plus": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/push-notifications.svelte.js').then((m) => { m.pushState.view = 'refused'; })"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages2-affichage-theme-android.dc.html",
+  "device": "phone",
+  "route": "/settings/display",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Thème"
+   }
+  ],
+  "crop": {
+   "selector": ".page-current .bc-settings--row",
+   "text": "^\\s*Thème",
+   "top": 16
+  }
+ },
+ {
+  "mockup": "docs/mockups/reglages2-langue-date-android.dc.html",
+  "device": "phone",
+  "route": "/settings/language",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Format de la date"
+   }
+  ],
+  "crop": {
+   "selector": ".page-current .bc-settings--row",
+   "text": "^\\s*Format de la date",
+   "top": 16
+  }
+ },
+ {
+  "mockup": "docs/mockups/reglages2-unites-coordonnees-android.dc.html",
+  "device": "phone",
+  "route": "/settings/units",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Coordonnées"
+   }
+  ],
+  "crop": {
+   "selector": ".page-current .bc-settings--row",
+   "text": "^\\s*Coordonnées",
+   "top": 16
+  }
+ },
+ {
+  "mockup": "docs/mockups/reglages2-unites-duree-android.dc.html",
+  "device": "phone",
+  "route": "/settings/units",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Durée"
+   }
+  ],
+  "crop": {
+   "selector": ".page-current .bc-settings--row",
+   "text": "^\\s*Durée",
+   "top": 16
+  }
+ },
+ {
+  "mockup": "docs/mockups/reglages2-unites-vitesses-android.dc.html",
+  "device": "phone",
+  "route": "/settings/units",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Vitesses"
+   }
+  ],
+  "crop": {
+   "selector": ".page-current .bc-settings--row",
+   "text": "^\\s*Vitesses",
+   "top": 16
+  }
+ },
+ {
+  "mockup": "docs/mockups/reglages2-carnet-type-eau-android.dc.html",
+  "device": "phone",
+  "route": "/settings/logbook",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Type d’eau des plongées"
+   }
+  ],
+  "crop": {
+   "selector": ".page-current .bc-settings--row",
+   "text": "^\\s*Type d’eau des plongées",
+   "top": 16
+  }
+ },
+ {
+  "mockup": "docs/mockups/reglages2-avion-android.dc.html",
+  "device": "phone",
+  "route": "/settings/tools",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Durée de l’attente"
+   }
+  ],
+  "crop": {
+   "selector": ".page-current .bc-settings--row",
+   "text": "^\\s*Durée de l’attente",
+   "top": 16
+  }
+ },
+ {
+  "mockup": "docs/mockups/reglages2-gaz-nombre-android.dc.html",
+  "device": "phone",
+  "route": "/settings/gases",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Seuils"
+   }
+  ],
+  "crop": {
+   "selector": ".bc-wheel-dialog",
+   "top": 24
+  }
+ },
+ {
+  "mockup": "docs/mockups/reglages2-avance-reinitialiser-android.dc.html",
+  "device": "phone",
+  "route": "/settings/advanced",
+  "setup": [
+   {
+    "click": ".page-current .bc-outlined-button"
+   }
+  ],
+  "crop": {
+   "selector": ".dialog.modal-in",
+   "top": 24
+  }
+ },
+ {
+  "mockup": "docs/mockups/reglages2-secours-android.dc.html",
+  "device": "phone",
+  "route": "/settings/bailout"
+ },
+ {
+  "mockup": "docs/mockups/reglages2-lest-android.dc.html",
+  "device": "phone",
+  "route": "/settings/weights/"
+ },
+ {
+  "mockup": "docs/mockups/reglages2-lest-modifier-android.dc.html",
+  "device": "phone",
+  "route": "/settings/weights/",
+  "setup": [
+   {
+    "click": ".page-current [class*=\"bc-weight-types--row\"]"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages2-ordinateurs-android.dc.html",
+  "device": "phone",
+  "route": "/settings/computers/"
+ },
+ {
+  "mockup": "docs/mockups/reglages2-ordinateur-modifier-android.dc.html",
+  "device": "phone",
+  "route": "/settings/computers/",
+  "setup": [
+   {
+    "click": ".page-current a[href^=\"/settings/computers/edit\"]"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages2-ordinateur-fusion-android.dc.html",
+  "device": "phone",
+  "route": "/settings/computers/",
+  "setup": [
+   {
+    "click": ".page-current a[href^=\"/settings/computers/edit\"]"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages2-ordinateurs-menu-android.dc.html",
+  "device": "phone",
+  "route": "/settings/download"
+ },
+ {
+  "mockup": "docs/mockups-release/reglages2-bouteilles-android.dc.html",
+  "device": "phone",
+  "route": "/settings/cylinders/"
+ },
+ {
+  "mockup": "docs/mockups-release/reglages2-bouteille-modifier-android.dc.html",
+  "device": "phone",
+  "route": "/settings/cylinders/",
+  "setup": [
+   {
+    "click": ".page-current .bc-cylinder-types--row"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups-release/reglages2-bouteille-vos-modifier-android.dc.html",
+  "device": "phone",
+  "route": "/settings/cylinders/",
+  "setup": [
+   {
+    "click": ".page-current .bc-cylinder-types--row"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups-release/reglages2-bouteille-supprimer-android.dc.html",
+  "device": "phone",
+  "route": "/settings/cylinders/",
+  "setup": [
+   {
+    "click": ".page-current .bc-cylinder-types--row"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages2-bouteille-type-android.dc.html",
+  "device": "phone",
+  "route": "/settings/cylinders/new"
+ },
+ {
+  "mockup": "docs/mockups/reglages-bouteille-choix-android.dc.html",
+  "device": "phone",
+  "route": "/settings/equipment",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Bouteille, circuit ouvert"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages-choix-android.dc.html",
+  "device": "phone",
+  "route": "/settings/language",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Format de la date"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages-coordonnees-android.dc.html",
+  "device": "phone",
+  "route": "/settings/units",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Coordonnées"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages-duree-android.dc.html",
+  "device": "phone",
+  "route": "/settings/units",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Durée"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages-vitesse-android.dc.html",
+  "device": "phone",
+  "route": "/settings/units",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Vitesses"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages-type-eau-android.dc.html",
+  "device": "phone",
+  "route": "/settings/logbook",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Type d’eau des plongées"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages-nombre-android.dc.html",
+  "device": "phone",
+  "route": "/settings/gases",
+  "setup": [
+   {
+    "click": ".page-current .bc-settings--row",
+    "text": "^\\s*Seuils"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages-reinitialiser-android.dc.html",
+  "device": "phone",
+  "route": "/settings/advanced",
+  "setup": [
+   {
+    "click": ".page-current .bc-outlined-button"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/reglages-menu-android.dc.html",
+  "device": "phone",
+  "route": "/settings/download"
+ },
+ {
+  "mockup": "docs/mockups/reglages-planificateur-android.dc.html",
+  "device": "phone",
+  "route": "/settings/planner"
+ },
+ {
+  "mockup": "docs/mockups/android-reglages.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages-apercu-android and the subpages (task 111)"
+ },
+ {
+  "mockup": "docs/mockups/reglages-bouteilles-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by mockups-release/reglages2-bouteilles-android"
+ },
+ {
+  "mockup": "docs/mockups/reglages-bouteille-modifier-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by mockups-release/reglages2-bouteille-modifier-android"
+ },
+ {
+  "mockup": "docs/mockups/reglages-bouteille-type-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-bouteille-type-android"
+ },
+ {
+  "mockup": "docs/mockups/reglages-avion-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-avion-android"
+ },
+ {
+  "mockup": "docs/mockups/reglages-secours-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-secours-android"
+ },
+ {
+  "mockup": "docs/mockups/reglages-ordinateurs-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-ordinateurs-android"
+ },
+ {
+  "mockup": "docs/mockups/reglages-ordinateur-modifier-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-ordinateur-modifier-android"
+ },
+ {
+  "mockup": "docs/mockups/reglages-ordinateur-fusion-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-ordinateur-fusion-android"
+ },
+ {
+  "mockup": "docs/mockups/reglages2-bouteille-modifier-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by mockups-release/reglages2-bouteille-modifier-android (same name)"
+ },
+ {
+  "mockup": "docs/mockups/reglages2-bouteilles-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by mockups-release/reglages2-bouteilles-android (same name)"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages.dc.html",
+  "device": "tablet",
+  "route": "/settings/",
+  "skip": "superseded by android-tablette-reglages-paysage and the section boards (task 458)"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages.dc.html",
+  "device": "iphone",
+  "route": "/settings/",
+  "skip": "superseded by ios-reglages-apercu and the subpages"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-apercu.dc.html",
+  "device": "iphone",
+  "route": "/settings/"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-affichage.dc.html",
+  "device": "iphone",
+  "route": "/settings/display"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-notifications.dc.html",
+  "device": "iphone",
+  "route": "/settings/notifications",
+  "plus": true
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-langue.dc.html",
+  "device": "iphone",
+  "route": "/settings/language"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-unites.dc.html",
+  "device": "iphone",
+  "route": "/settings/units"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-equipement.dc.html",
+  "device": "iphone",
+  "route": "/settings/equipment"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-profil-deco.dc.html",
+  "device": "iphone",
+  "route": "/settings/decompression"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-gaz.dc.html",
+  "device": "iphone",
+  "route": "/settings/gases"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages2-bouteilles.dc.html",
+  "device": "iphone",
+  "route": "/settings/cylinders/"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages2-lest.dc.html",
+  "device": "iphone",
+  "route": "/settings/weights/"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-notifications-refusees.dc.html",
+  "device": "iphone",
+  "route": "/settings/notifications",
+  "plus": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/push-notifications.svelte.js').then((m) => { m.pushState.view = 'refused'; })"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-ordinateur-modifier.dc.html",
+  "device": "iphone",
+  "route": "/settings/computers/",
+  "setup": [
+   {
+    "click": ".page-current a[href^=\"/settings/computers/edit\"]"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages2-bouteille-vos-modifier.dc.html",
+  "device": "iphone",
+  "route": "/settings/cylinders/",
+  "setup": [
+   {
+    "click": ".page-current .bc-cylinder-types--row"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages2-bouteille-supprimer.dc.html",
+  "device": "iphone",
+  "route": "/settings/cylinders/",
+  "setup": [
+   {
+    "click": ".page-current .bc-cylinder-types--row"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages2-lest-modifier.dc.html",
+  "device": "iphone",
+  "route": "/settings/weights/",
+  "setup": [
+   {
+    "click": ".page-current [class*=\"bc-weight-types--row\"]"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/display"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-notifications-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/notifications",
+  "plus": true
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-langue-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/language"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-unites-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/units"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-carnet-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/logbook"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-equipement-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/equipment"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-deco-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/decompression"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-gaz-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/gases"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-outils-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/tools"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-ordinateurs-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/download"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-avance-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/advanced"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-reglages-planificateur-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/planner"
+ },
+ {
+  "mockup": "docs/mockups/tablette-reglages.dc.html",
+  "device": "ipad",
+  "route": "/settings/display"
+ },
+ {
+  "mockup": "docs/mockups/tablette-reglages-notifications.dc.html",
+  "device": "ipad",
+  "route": "/settings/notifications",
+  "plus": true
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "units"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-langue.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "language"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-affichage.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "display"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-notifications.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "notifications",
+  "plus": true
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-carnet.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "logbook"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-equipement.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "equipment"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-decompression.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "decompression"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-gaz.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "gases"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-recycleur.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "rebreather"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-ordinateurs.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "devices"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-avance.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "advanced"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-equipement-type.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "equipment",
+  "setup": [
+   {
+    "click": ".bc-desktop-cylinder-types--row"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-equipement-supprimer.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "equipment",
+  "setup": [
+   {
+    "click": ".bc-desktop-cylinder-types--row"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-equipement-lest.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "equipment",
+  "setup": [
+   {
+    "click": "[class*=\"bc-desktop-weight-types--row\"]"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-ordinateur-modifier.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "devices",
+  "setup": [
+   {
+    "click": ".bc-desktop-settings a[href^=\"/settings/computers\"]"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-recherche.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "units",
+  "setup": [
+   {
+    "eval": "(() => { const i = document.querySelector('.bc-desktop-settings input'); i.value = 'pro'; i.dispatchEvent(new Event('input', { bubbles: true })); })()"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-groupe.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "logbook"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-compte.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "units"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-macos.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "name": "bureau-reglages-macos-fenetre",
+  "frameStyle": "width: 980px; height: 680px",
+  "platform": "darwin",
+  "query": "settings-window",
+  "chrome": 0,
+  "category": "units"
+ },
+ {
+  "mockup": "docs/mockups/bureau-reglages-cartes.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "skip": "offline maps removed on 23 November 2026"
+ }
+]
