@@ -8729,3 +8729,19 @@ Mock-ups: `bureau-reglages*` (all 18), `bureau-reglages-macos`.
 **Check (tick each in your report):**
 - [ ] On Windows, Linux and macOS, each menu row shows its summary, which changes when a setting changes (e.g. switch Unités to Impérial).
 - [ ] The whole menu fits at the default window size without a scroll bar on Windows and Linux.
+
+## [ ] 2026-11-30-463 iPad: account, Settings and About at the bottom of the sidebar; « Profil » under Sites; account popover and « Gérer le compte » sheet
+
+Christian asked for this on 30 November 2026. Work in `main`. iPad only (iPadOS, landscape and portrait sidebar). The iPhone keeps its « Compte » sheet.
+
+1. **Sidebar** (every iPad screen): main sections Carnet, Sites, **Profil** (person icon; red count of overdue maintenance, as on the tablet rail), Statistiques, Outils. At the bottom, from top to bottom: the **account row** (avatar, e-mail cut with an ellipsis, « Synchronisé il y a 2 min »), **Réglages**, **À propos**. Remove « Synchronisé avec le cloud Subsurface ».
+2. **Account popover**: the account row opens an iPadOS popover (« Compte », arrow pointing at the row, ~380 wide): account card (avatar, e-mail, Benthic+ badge, « Cloud · N plongées »), « Gérer le compte », the sync line with « Synchroniser », then « Sauvegarde et restauration ». No « Mon profil de plongeur », « Réglages » or « À propos » in it (they are in the sidebar).
+3. **« Gérer le compte »** opens a centred sheet (~760 wide, as high as its content, « OK » top right) in two columns: left, the account (« Connexion avec Apple ») and Abonnement (Benthic+, price, renewal, « Gérer dans l’App Store » and its note); right, Espace (photos and videos bar and note), Vos données (« Télécharger mes données », « Se déconnecter ») and « Supprimer le compte » in red. Same content as the Android tablet's dialog, with App Store wording.
+
+Mock-ups (iPad page of the Tablette canvas): `tablette-compte`, `tablette-compte-gerer`, and the sidebar of `tablette-carnet`, `tablette-sites`, `tablette-stats`, `tablette-outils`, `tablette-reglages*`, `ipad-sites-*`.
+
+**Check (tick each in your report):**
+- [ ] On iPad, the sidebar shows Carnet, Sites, Profil, Statistiques, Outils, then at the bottom the account row, Réglages, À propos; no Subsurface wording.
+- [ ] The account row opens the popover; « Gérer le compte » opens the two-column sheet; « OK » closes it.
+- [ ] « Profil » opens Mon profil de plongeur, with its badge when a piece is overdue.
+- [ ] The iPhone's « Compte » sheet is unchanged.
