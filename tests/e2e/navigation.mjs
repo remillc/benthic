@@ -44,7 +44,7 @@ import { cylinderTypeFlows } from './cylinder-types.mjs';
 import { accountMenuWidthFlows } from './account-menu-width.mjs';
 import { statsPaneFlows } from './stats-pane.mjs';
 import { segmentedFlows } from './segmented.mjs';
-import { menuResetFlows } from './menu-reset.mjs';
+import { menuResetFlows, settingsBackFlows } from './menu-reset.mjs';
 import { newSiteWorldMapFlows } from './new-site-world-map.mjs';
 import { siteEditRegionFlows } from './site-edit-region.mjs';
 import { choiceMenuFlows } from './choice-menu.mjs';
@@ -3797,6 +3797,8 @@ if (isMain) {
       ['segmented buttons', '--segmented-only', 40, !welcomeOnly, () => segmentedFlows({ ...harness, openPlusTab, shot })],
       // The main menu opens each section in its default state, on every device (Christian's report of 30 November 2026).
       ['menu reset', '--menu-reset-only', 90, !welcomeOnly, () => menuResetFlows({ ...harness, openPlusTab })],
+      // Back from a screen opened over Réglages on the desktop leads to Réglages in one step (Christian's error report of 30 November 2026).
+      ['settings back', '--settings-back-only', 40, !phoneOnly && !tabletOnly && !welcomeOnly, () => settingsBackFlows({ ...harness })],
       // Dive and site lists on white paper, with separators and the Material row states (tests/e2e/lists-paper.mjs).
       ['lists paper', '--lists-paper-only', 40, !welcomeOnly, () => listsPaperFlows({ ...harness, shot })],
       // The account menu as wide as its texts, on a tablet and the desktop (tests/e2e/account-menu-width.mjs).
