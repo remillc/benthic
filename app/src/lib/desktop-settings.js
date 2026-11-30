@@ -11,8 +11,8 @@
  * rows (`unitSystem`, `textSize`, `logbookFile` (with the start-up choice), `decoGas`, `computersKnown`,
  * `reset`) shown in this category. `section`: the phone's subpage that shows the same settings (/settings/<section>).
  * `icon`: the inner elements of a 24 dp outline icon, copied from the mock-ups. `look`: how the category's mock-up draws
- * its rows: « tall » (72 px rows, 4 px inside the card), « compact » (56 px rows), « notify » (bureau-reglages-notifications).
- * @typedef {{ id: string, look: 'tall'|'compact'|'notify', section: string, icon: string, groups: readonly string[] }} Category
+ * its rows: « tall » (72 px rows, 4 px inside the card), « compact » (56 px rows). Notifications takes « tall » (decided on 30 November 2026).
+ * @typedef {{ id: string, look: 'tall'|'compact', section: string, icon: string, groups: readonly string[] }} Category
  * @type {readonly { id: string, categories: readonly Category[] }[]}
  */
 export const MENU = [
@@ -20,7 +20,7 @@ export const MENU = [
     id: 'general',
     categories: [
       { id: 'display', look: 'tall', section: 'display', icon: '<rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8 M12 17v4"></path>', groups: ['display', 'textSize', 'profileDisplay', 'po2Graph'] },
-      { id: 'notifications', look: 'notify', section: 'notifications', icon: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path>', groups: ['notifyMaintenance', 'notifyDocuments', 'notifyDive'] },
+      { id: 'notifications', look: 'tall', section: 'notifications', icon: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path>', groups: ['notifyMaintenance', 'notifyDocuments', 'notifyDive'] },
       { id: 'language', look: 'compact', section: 'language', icon: '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"></path>', groups: ['language'] },
       { id: 'units', look: 'tall', section: 'units', icon: '<path d="M3 17l14-14 4 4L7 21H3z M7 13l2 2 M10 10l2 2 M13 7l2 2"></path>', groups: ['unitSystem', 'units', 'units2'] },
     ],

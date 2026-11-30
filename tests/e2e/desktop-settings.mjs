@@ -9,6 +9,10 @@
 //     « Contraste élevé » is a segmented button, « Système » first;
 //   - the Mac's settings window (bureau-reglages-macos): its compact sidebar, rows 40 px, 11 px summaries;
 //   - the altitude of Outils (Christian, 30 November 2026): no list, no unit menu; its unit follows Unités (m, then ft);
+//   - Notifications on the template of the other pages (Christian, 30 November 2026), at 1440x864, 1400x900 and 1200x864
+//     (the narrowest desktop layout): the title, group titles, cards, rows, labels, helpers and lines measure as on
+//     Affichage and Carnet, every row 72 px, « Délai par défaut » an outlined segmented button on the right of its row,
+//     a note under each card, nothing cut off;
 //   - the tablet's Réglages list (1280x800 and 1024x768): every name and summary on one line.
 
 /**
@@ -66,6 +70,77 @@ export async function desktopSettingsFlows(h) {
     };
   };
 
+  /** The look of the pane, read value by value: what a page of the template shares with every other. */
+  const readLook = () => {
+    const pane = document.querySelector('.page-current .bc-desktop-settings--pane');
+    if (!pane) return null;
+    const font = (el) => (el ? ((s) => `${s.fontSize}/${s.lineHeight} ${s.fontWeight} ${s.fontFamily.split(',')[0]}`)(getComputedStyle(el)) : '');
+    const fonts = (sel) => [...new Set([...pane.querySelectorAll(sel)].map(font))];
+    const cards = [...pane.querySelectorAll('.bc-desktop-settings--card')];
+    const rows = [...pane.querySelectorAll('.bc-desktop-settings--card .bc-desktop-settings--row')];
+    const p = pane.getBoundingClientRect();
+    const title = pane.querySelector('.bc-desktop-settings--pane-title');
+    const cut = [];
+    for (const card of cards) {
+      const c = card.getBoundingClientRect();
+      for (const el of card.querySelectorAll('.bc-desktop-settings--label, .bc-desktop-settings--helper, .bc-desktop-settings--control > *')) {
+        const b = el.getBoundingClientRect();
+        if (b.top < c.top - 0.5 || b.bottom > c.bottom + 0.5 || b.left < c.left - 0.5 || b.right > c.right + 0.5 || el.scrollWidth > el.clientWidth + 1) cut.push(el.textContent.trim().slice(0, 40));
+      }
+    }
+    return {
+      title: [font(title), Math.round((title?.getBoundingClientRect().y ?? 0) - p.y)],
+      firstHeading: Math.round((pane.querySelector('.bc-desktop-settings--heading')?.getBoundingClientRect().y ?? 0) - p.y),
+      firstCard: Math.round((cards[0]?.getBoundingClientRect().y ?? 0) - p.y),
+      headings: fonts('.bc-desktop-settings--heading'),
+      cards: [...new Set(cards.map((c) => `${getComputedStyle(c).borderRadius} ${getComputedStyle(c).padding} ${getComputedStyle(c).backgroundColor}`))],
+      rowHeights: [...new Set(rows.map((r) => Math.round(r.getBoundingClientRect().height)))],
+      rowPadding: [...new Set(rows.map((r) => getComputedStyle(r).padding))],
+      labels: fonts('.bc-desktop-settings--card .bc-desktop-settings--label'),
+      helpers: fonts('.bc-desktop-settings--card .bc-desktop-settings--helper'),
+      lines: [...new Set([...pane.querySelectorAll('.bc-desktop-settings--line')].map((l) => {
+        const b = l.getBoundingClientRect();
+        const c = l.parentElement.getBoundingClientRect();
+        return `${Math.round(b.x - c.x)} ${Math.round(c.right - b.right)} ${getComputedStyle(l).backgroundColor}`;
+      }))],
+      notes: [...pane.querySelectorAll('.bc-desktop-settings--note')].map((n) => `${font(n)} ${Math.round(n.getBoundingClientRect().y - n.previousElementSibling.getBoundingClientRect().bottom)}`),
+      cut,
+      scrolls: pane.scrollHeight > pane.clientHeight + 1,
+    };
+  };
+  /** Notifications against Affichage and Carnet, in a tab open on Réglages. */
+  const checkNotifications = async (tab, label) => {
+    const look = {};
+    for (const c of ['display', 'logbook', 'notifications']) {
+      await category(tab, c);
+      await sleep(400);
+      look[c] = await tab.run(readLook);
+    }
+    const shared = (l) => l && { title: l.title, firstHeading: l.firstHeading, firstCard: l.firstCard, headings: l.headings, cards: l.cards, rowHeights: l.rowHeights, rowPadding: l.rowPadding, labels: l.labels, lines: l.lines };
+    expect(`desktop ${label}: Notifications has the title, group titles, cards, 72 px rows and lines of Affichage`, shared(look.display), shared(look.notifications));
+    expect(`desktop ${label}: Notifications has the rows, labels and helpers of Carnet`, { rowHeights: look.logbook?.rowHeights, labels: look.logbook?.labels, helpers: look.logbook?.helpers }, { rowHeights: look.notifications?.rowHeights, labels: look.notifications?.labels, helpers: look.notifications?.helpers });
+    const pane = await tab.run(readPane);
+    const note = '13px/normal 400 "Source Sans 3" 8';
+    expect(`desktop ${label}: Notifications, its three groups and five rows, a 13 px note 8 px under each card, nothing cut off, no scroll bar`, {
+      groups: ['Entretien de l’équipement', 'Brevets et documents', 'Après la plongée'],
+      rows: ['Rappels d’entretien', 'Délai par défaut', 'Rappeler si en retard', 'Expiration des documents', 'Me prévenir quand je peux prendre l’avion'],
+      notes: [note, note, note],
+      cut: [],
+      scrolls: false,
+    }, { groups: pane.groups, rows: pane.rows, notes: look.notifications?.notes, cut: look.notifications?.cut, scrolls: look.notifications?.scrolls });
+    const delay = await tab.run(() => {
+      const row = [...document.querySelectorAll('.page-current .bc-desktop-settings--row')].find((r) => r.querySelector('.bc-desktop-settings--label')?.textContent.trim() === 'Délai par défaut');
+      const g = row?.querySelector('.bc-desktop-settings--control [role="radiogroup"]');
+      return {
+        onTheRight: !!g,
+        outline: g ? `${getComputedStyle(g).borderTopWidth} ${getComputedStyle(g).borderTopStyle}` : '',
+        height: g ? Math.round(g.getBoundingClientRect().height) : 0,
+        options: [...(g?.querySelectorAll('[role="radio"]') ?? [])].map((b) => b.textContent.replace(/\s+/g, ' ').trim()),
+      };
+    });
+    expect(`desktop ${label}: « Délai par défaut » keeps its outlined segmented button, on the right of its row as « Thème »`, { onTheRight: true, outline: '1px solid', height: 42, options: ['2 semaines', '30 jours', '60 jours'] }, delay);
+  };
+
   for (const [w, hgt, label] of [[1440, 864, 'the default window (1440x900, its title bar taken)'], [1400, 900, '1400x900']]) {
     console.log(`Desktop ${w}x${hgt}: the Réglages menu`);
     const tab = await openPlusTab(w, hgt, false, false, true, { theme: 'md', scale: 1 });
@@ -78,6 +153,7 @@ export async function desktopSettingsFlows(h) {
       expect(`desktop ${label}: 340 px, rows at least 56 px, a summary under every name, each on one line, no scroll bar`, { width: 340, minHeight: 56, everySummary: true, oneLine: [], scrolls: false, summarySize: '13px' }, {
         width: menu?.width, minHeight: menu?.minHeight, everySummary: menu?.everySummary, oneLine: menu?.oneLine, scrolls: menu?.scrolls, summarySize: menu?.summarySize,
       });
+      await checkNotifications(tab, label);
       if (w !== 1440) continue;
       // Each row opens its page.
       const pages = {};
@@ -179,6 +255,20 @@ export async function desktopSettingsFlows(h) {
       await tab.run(() => { /** @type {HTMLElement|null} */ (document.querySelector('.page-current .bc-logbook-computers--desk .bc-logbook-computers--row'))?.click(); return 1; });
       const edit = await until(tab, () => !!document.querySelector('.page-current .bc-logbook-computer--sheet[role="dialog"]'));
       expect('desktop: a computer of that page opens « Modifier l’ordinateur »', true, edit);
+    } finally {
+      await tab.send('Page.close').catch(() => {});
+      tab.ws.close();
+    }
+  }
+
+  console.log('Desktop 1200x864 (the narrowest desktop layout): Notifications');
+  {
+    const tab = await openPlusTab(1200, 864, false, false, true, { theme: 'md', scale: 1 });
+    try {
+      await go(tab, '/settings/');
+      await until(tab, () => !!document.querySelector('.page-current .bc-desktop-settings--category'));
+      await sleep(600);
+      await checkNotifications(tab, '1200x864');
     } finally {
       await tab.send('Page.close').catch(() => {});
       tab.ws.close();

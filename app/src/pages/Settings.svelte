@@ -1259,7 +1259,7 @@
           : null;
       case 'flight':
         return group ? { title: group.title, rows: group.rows, note: t('settings.flight.note') } : null;
-      // Notifications (bureau-reglages-notifications): a note under each card, the 9 h note under the last.
+      // Notifications: the template of the other pages (« tall », decided on 30 November 2026), a note under each card, the 9 h note under the last.
       case 'notifyMaintenance':
         return group ? { title: group.title, rows: group.rows, note: t('settings.notifications.leadNote') } : null;
       case 'notifyDocuments':
@@ -1467,10 +1467,6 @@
         <span class="bc-desktop-settings--helper">{#if lead}{lead}{#if row.text && row.kind !== 'file' && !sample}{' · '}{/if}{/if}{#if row.kind !== 'file' && !sample}{@render hl(row.text ?? '')}{/if}</span>
       {/if}
       {#if row.kind === 'file'}<span class="bc-desktop-settings--helper bc-desktop-settings--path">{@render hl(row.value)}</span>{/if}
-      <!-- « Délai par défaut »: an outlined segmented button under the label, 420 px at most (bureau-reglages-notifications). -->
-      {#if row.kind === 'segmented'}
-        <span class="bc-desktop-settings--segments"><ButtonGroup ariaLabel={row.label} value={row.current} outlined fill options={row.options} onchange={(v) => !row.dimmed && row.set(v)} /></span>
-      {/if}
     </span>
     <span class="bc-desktop-settings--control" class:bc-desktop-settings--control-system={row.kind === 'unitSystem'}>
       {#if row.kind === 'switch'}
@@ -1481,6 +1477,9 @@
       {:else if row.kind === 'unitSystem'}
         <!-- 360 px, three equal segments (bureau-reglages). -->
         <ButtonGroup outlined fill look="desktop" ariaLabel={row.label} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
+      {:else if row.kind === 'segmented'}
+        <!-- « Délai par défaut »: the outlined segmented button on the right of its row, as « Thème » (decided on 30 November 2026). -->
+        <ButtonGroup outlined look="desktop" ariaLabel={row.label} value={row.current} options={row.options} onchange={(v) => !row.dimmed && row.set(v)} />
       {:else if row.kind === 'textSize'}
         <ButtonGroup ariaLabel={row.label} value={textSize.id} outlined look="desktop" options={TEXT_SIZES.map((s) => ({ value: s.id, label: t(`desktopSettings.textSize.${s.id}`) }))} onchange={(v) => setTextSize(textSizeOf(v))} />
       {:else if row.kind === 'bailout'}
@@ -1591,12 +1590,11 @@
         </nav>
         <div class="bc-desktop-settings--split" aria-hidden="true"></div>
         <!-- The page (bureau-reglages*): the title, then a 720 px column of groups 20 px apart, each a title, its white card and
-             its note 8 px apart. Each mock-up draws its rows one of three ways (`look`, desktop-settings.js). -->
+             its note 8 px apart. Each mock-up draws its rows one of two ways (`look`, desktop-settings.js). -->
         <main
           class="bc-desktop-settings--pane" data-bc-scroll
           class:bc-desktop-settings--look-tall={paneLook === 'tall'}
           class:bc-desktop-settings--look-compact={paneLook === 'compact'}
-          class:bc-desktop-settings--look-notify={paneLook === 'notify'}
           aria-label={searching ? t('desktopSettings.results', { n: found.count, text: search.trim() }) : t(`desktopSettings.categories.${deskState.category}`)}
         >
           {#if searching}
@@ -2881,66 +2879,6 @@
         margin: 0 0 0 16px;
       }
     }
-    /* « notify » (bureau-reglages-notifications): a 24 / 32 title, 14 px group titles 28 px over cards with 20 px
-       corners, rows 72 px with 20 px sides, 16 px labels and 14 px helpers, a full-width line between rows. */
-    .bc-desktop-settings--look-notify {
-      .bc-desktop-settings--pane-title {
-        margin: 16px 0 4px;
-        font-size: 24px;
-        line-height: 32px;
-        font-weight: 400;
-      }
-      .bc-desktop-settings--content {
-        max-width: none;
-        padding-top: 20px;
-        gap: 40px;
-      }
-      .bc-desktop-settings--group {
-        gap: 28px;
-      }
-      .bc-desktop-settings--group:last-child .bc-desktop-settings--note {
-        margin-top: 8px;
-      }
-      .bc-desktop-settings--heading {
-        font-family: inherit;
-        font-size: 14px;
-      }
-      .bc-desktop-settings--card {
-        max-width: 720px;
-        border-radius: 20px;
-      }
-      .bc-desktop-settings--row {
-        padding: 8px 20px;
-      }
-      .bc-desktop-settings--line {
-        margin: 0;
-        background: var(--bc-desktop-menu-divider);
-      }
-      .bc-desktop-settings--label {
-        font-size: 16px;
-        line-height: normal;
-      }
-      .bc-desktop-settings--helper {
-        font-size: 14px;
-        line-height: normal;
-      }
-      /* « Délai par défaut »: under the row it belongs to, no line above, a 14 px label 8 px over a 420 px group. */
-      .bc-desktop-settings--line:has(+ .bc-desktop-settings--row .bc-desktop-settings--segments) {
-        display: none;
-      }
-      .bc-desktop-settings--row:has(.bc-desktop-settings--segments) {
-        min-height: 0;
-        padding: 4px 20px 16px;
-
-        .bc-desktop-settings--label {
-          font-size: 14px;
-          color: var(--bc-text-2);
-        }
-        .bc-desktop-settings--segments {
-          margin-top: 8px;
-        }
-      }
-    }
     label.bc-desktop-settings--row {
       cursor: pointer;
     }
@@ -2958,20 +2896,6 @@
     .bc-desktop-settings--label {
       font-size: 15px;
       line-height: 20px;
-    }
-    .bc-desktop-settings--segments {
-      display: block;
-      /* The mock-up's 420 px content box and its 1 px outline (bureau-reglages-notifications). */
-      max-width: 422px;
-      margin-top: 6px;
-
-      :global(.bc-button-group) {
-        width: 100%;
-      }
-
-      :global(.bc-button-group--button) {
-        flex: 1;
-      }
     }
     .bc-desktop-settings--helper {
       font-size: 13px;
@@ -3166,8 +3090,7 @@
       line-height: 18px;
       color: var(--bc-text-2);
     }
-    .bc-desktop-settings--look-tall .bc-desktop-settings--note,
-    .bc-desktop-settings--look-notify .bc-desktop-settings--note {
+    .bc-desktop-settings--look-tall .bc-desktop-settings--note {
       line-height: normal;
     }
     /* A note under a group, the column's width (bureau-reglages-decompression, -avance). */
