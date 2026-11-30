@@ -1795,7 +1795,7 @@
       {@render groupView('notifyDocuments', true, 'notify')}
       {#if !query && group('notifyDocuments')?.rows.length}<p class="bc-settings--note bc-settings--notify-note">{t('settings.notifications.documentsNote')}</p>{/if}
       {@render groupView('notifyDive', true, 'notify')}
-      {#if !query}<p class="bc-settings--note bc-settings--notify-note bc-settings--notify-last">{t(desk ? 'settings.notifications.note' : 'settings.notifications.noteAndroid')}</p>{/if}
+      {#if !query}<p class="bc-settings--note bc-settings--notify-note bc-settings--notify-last">{t(desktopApp ? 'settings.notifications.noteDesktop' : desk ? 'settings.notifications.note' : 'settings.notifications.noteAndroid')}</p>{/if}
     {/if}
   {/if}
 
