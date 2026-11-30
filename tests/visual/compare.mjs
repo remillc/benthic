@@ -220,6 +220,15 @@ function score(a, b) {
 }
 
 mkdirSync(out, { recursive: true });
+// A first tab warms the development server: the dependencies it optimises on first sight would otherwise reload the
+// first entry's page halfway (« Failed to fetch dynamically imported module »).
+{
+  const warm = await openTab(390, 844, true, false, false, { theme: 'md' });
+  await warm.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/settings/'); return 1; }).catch(() => {});
+  await sleep(2500);
+  await warm.send('Page.close').catch(() => {});
+  warm.ws.close();
+}
 /** @type {{ name: string, device: string, file: string, score: number|null, note?: string, error?: string }[]} */
 const results = [];
 for (const e of entries) {
