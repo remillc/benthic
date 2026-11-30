@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 281
+Next number: 282
 
 ## List
 
@@ -61,3 +61,4 @@ Next number: 281
 - #278 [design] Maquette bureau-reglages-macos : la barre latérale de la fenêtre des Réglages passe de 240 à 268 px, pour que chaque nom et chaque résumé tiennent sur une ligne sans points de suspension (« Métrique : mètres, bar, kilogrammes · °C » demande 26 px de plus ; Christian, 30 nov. 2026).
 - #279 [design] Maquettes des Notifications (reglages-notifications-android, ios-reglages-notifications, android-tablette-reglages-notifications-paysage, tablette-reglages-notifications, bureau-reglages-notifications) : le texte du rappel de l’avion devient « … Réglez l’attente dans Profil et décompression. », l’attente ayant quitté Outils (tâche 461).
 - #280 [design] Réglages du bureau : les maquettes bureau-reglages-affichage et bureau-reglages-ordinateurs montrent « Carte du site derrière l’en-tête du détail » et « Ports USB », que l’app n’a pas. Décider s’ils restent (et alors les spécifier : « Ports USB » dépend du téléchargement par USB au bureau, pas encore fait) ou s’ils sortent des maquettes (Christian, 30 nov. 2026 : à trancher côté design).
+- #281 [design] Maquette bureau-reglages-notifications à redessiner avec le gabarit actuel des Réglages du bureau (bureau-reglages-affichage, -carnet, -outils) : titre 22, titres de groupe 15/600, cartes coins 16 avec 4 px dedans, lignes de 72 px, libellés 15 et aides 13, filet à 16 px des deux côtés, note 13 px 8 px sous chaque carte, « Délai par défaut » en bouton segmenté à contour à droite de sa ligne comme « Thème ». L’ancien gabarit écrase ses cartes et coupe « Rappeler si en retard » ; l’app suit déjà le nouveau (Christian, 30 nov. 2026).
