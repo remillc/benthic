@@ -299,18 +299,17 @@
       </header>
       <div class="bc-site-card--fields">
         <label for="bc-card-name">{t('sites.name')}</label>
-        <DesktopSiteField id="bc-card-name" form soft bind:this={nameField} value={site.name} placeholder={t('desktopSites.addName')} onkeep={(v) => edit('name', v.trim())} />
+        <DesktopSiteField id="bc-card-name" form soft quiet bind:this={nameField} value={site.name} placeholder={t('desktopSites.addName')} onkeep={(v) => edit('name', v.trim())} />
 
         <label for="bc-card-coords">{t('sites.coordinates')}</label>
         <DesktopSiteField
           id="bc-card-coords"
           form
           soft
+          quiet
           bind:this={coordsField}
           value={coordsText}
           placeholder={t('desktopSites.addCoordinates')}
-          note={t('desktopSites.orMovePin')}
-          hint={t('desktopSites.orMovePin')}
           error={coordsError}
           oninput={typedCoordinates}
           onkeep={keepCoordinates}
@@ -322,10 +321,10 @@
           id="bc-card-country"
           form
           soft
+          quiet
           value={site.country}
           placeholder={t('desktopSites.addCountry')}
           {updating}
-          note={updating || updated ? t('desktopSites.updatedFromPosition') : site.hasLocation && !site.countryTaxonomy.manual && site.country ? t('sites.fromPosition') : ''}
           complete={completeCountry}
           countText={siteCount}
           onrefresh={site.hasLocation ? refreshPlace : undefined}
@@ -338,10 +337,10 @@
           id="bc-card-region"
           form
           soft
+          quiet
           value={site.region.value}
           placeholder={t('desktopSites.addRegion')}
           {updating}
-          note={updating || updated ? t('desktopSites.updatedFromPosition') : site.hasLocation && !site.region.manual && site.region.value ? t('sites.fromPosition') : ''}
           complete={completeRegion}
           countText={siteCount}
           onrefresh={site.hasLocation ? refreshPlace : undefined}
@@ -350,13 +349,13 @@
         />
 
         <label for="bc-card-description">{t('sites.description')}</label>
-        <DesktopSiteField id="bc-card-description" form soft multiline value={site.description} placeholder={t('desktopSites.addDescription')} onkeep={(v) => edit('description', v)} />
+        <DesktopSiteField id="bc-card-description" form soft quiet multiline value={site.description} placeholder={t('desktopSites.addDescription')} onkeep={(v) => edit('description', v)} />
 
         <label for="bc-card-notes">{t('sites.notes')}</label>
-        <DesktopSiteField id="bc-card-notes" form soft multiline value={site.notes} placeholder={t('desktopSites.addNotes')} onkeep={(v) => edit('notes', v)} />
+        <DesktopSiteField id="bc-card-notes" form soft quiet multiline value={site.notes} placeholder={t('desktopSites.addNotes')} onkeep={(v) => edit('notes', v)} />
       </div>
-      <footer class="bc-site-card--foot">
-        <p class="bc-site-card--saved">{t('desktopSites.savedOnLeave')}</p>
+      <!-- No note about saving on leave (Christian, 30 November 2026): « Terminé » alone, at the right. -->
+      <footer class="bc-site-card--foot bc-site-card--foot-read">
         <button type="button" class="bc-site-card--text" onclick={() => setMode(false)}>{t('desktopSites.done')}</button>
       </footer>
     {:else}
@@ -538,13 +537,6 @@
 
     .bc-site-card--foot-read {
       justify-content: flex-end;
-    }
-
-    .bc-site-card--saved {
-      margin: 0;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
     }
 
     .bc-site-card--outlined,

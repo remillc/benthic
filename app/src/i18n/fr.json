@@ -2457,6 +2457,7 @@
     "deleteCount": "Supprimer ({n})",
     "opensElsewhere": "s’ouvre dans une autre app",
     "deleteSite": "Supprimer le site",
+    "editMenu": "Plus d’options",
     "deleteSiteHint": "Les plongées qui l’utilisent restent dans le carnet, sans site. Une confirmation est demandée.",
     "deleteSiteTitle": "Supprimer le site ?",
     "deleteSiteText": {
@@ -4912,7 +4913,6 @@
     "searchShort": "Rechercher",
     "done": "Terminé",
     "backToSite": "Revenir à la fiche du site",
-    "savedOnLeave": "Chaque champ est enregistré dès qu’on le quitte.",
     "exportGpx": "Exporter le site (.gpx)",
     "deleteSiteMenu": "Supprimer le site…",
     "pinLabel": "Position du site, à déplacer",

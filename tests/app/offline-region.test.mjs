@@ -17,6 +17,7 @@ const cases = [
   [-35.4485, 174.732, 'en', 'New Zealand', 'Northland'], // Northern Arch, offshore
   [20.35, -87.03, 'fr', 'Mexique', 'Quintana Roo'], // off Cozumel
   [48.8566, 2.3522, 'fr', 'France', 'Île-de-France'], // région, not département
+  [19.7573, -70.5208, 'fr', 'République dominicaine', 'Puerto Plata'], // Sosúa, pasted as « 19.7573, -70.5208 »
   [30.0, -40.0, 'en', null, null], // mid-Atlantic
 ];
 

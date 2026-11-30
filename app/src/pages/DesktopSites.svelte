@@ -163,8 +163,10 @@
     if (event.type === 'row' || event.type === 'pin' || event.type === 'edit') pane = 'sites';
   }
 
-  // A site that goes (deleted, merged, a search that hides it) is no longer selected.
+  // A site that goes (deleted, merged, a search that hides it) is no longer selected; the card being edited stays until
+  // « Terminé » (the effect reads the mode), as a rename that the search no longer matches closes nothing.
   $effect(() => {
+    sel.mode;
     const uuids = rows.map((s) => s.uuid);
     const next = reduceSelection(untrack(() => sel), { type: 'visible', uuids });
     if (next !== untrack(() => sel)) sel = next;

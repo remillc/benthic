@@ -106,3 +106,10 @@ test('neither the server nor the offline file knows the position: null', async (
   };
   assert.equal(await placeAt(30000000, -40000000, 'en', { get, now: () => 0, sleep: async () => {}, offlineLookup: noOffline }), null);
 });
+
+test('online answer without a region: the region comes from the offline file, the answer stays online', async () => {
+  const get = async () => answer({ country: 'République dominicaine', town: 'Sosúa' });
+  const offline = async () => ({ country: 'Dominican Republic', region: 'Puerto Plata' });
+  const place = await placeAt(19757300, -70520800, 'fr', { get, now: () => 0, sleep: async () => {}, offlineLookup: offline });
+  assert.deepEqual(place, { country: 'République dominicaine', region: 'Puerto Plata', county: '', city: 'Sosúa', offline: false });
+});

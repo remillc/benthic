@@ -39,9 +39,9 @@
    *   oncancel?: () => void,
    *   field?: HTMLInputElement|HTMLTextAreaElement|undefined,
    * }}
+   * quiet: no hint or note under the field, only the error, in a line that is always there when the field can fail (the form
+   * keeps its height while typing: the site card, 30 November 2026).
    * form: a field of a creation form (white at rest, nothing to keep: the form saves); soft: grey at rest, as the card's.
-   * quiet: no text under the field (the desktop new-site card, to-do #202): no note nor hint; an error floats under the
-   *   field, over what follows, so the form keeps its height.
    * hint: more under the field while it is edited (« ou déplacez la carte »).
    * updating: the value is being refilled from the position: #D4E2F2 with a refresh icon.
    * complete: the proposals for the typed text; countText says what the count of a logbook value means.
@@ -213,7 +213,7 @@
     {/if}
   </div>
   {#if quiet}
-    {#if problem}<p class="bc-site-field--error-float" role="alert">{problem}</p>{/if}
+    {#if error}<p class="bc-site-field--note bc-site-field--reserved" class:bc-site-field--error={!!problem} role={problem ? 'alert' : undefined}>{problem}</p>{/if}
   {:else if editing && (!form || problem || hint)}
     <p class="bc-site-field--note" class:bc-site-field--error={!!problem}>{problem || [form ? '' : t('desktopSites.keepHint'), hint].filter(Boolean).join(' · ')}</p>
   {:else if note}
@@ -376,26 +376,14 @@
       font-size: 13px;
       color: var(--bc-text-2);
     }
-    .bc-site-field--error-float {
-      position: absolute;
-      z-index: 2;
-      top: 100%;
-      left: 0;
-      margin: 2px 0 0;
-      padding: 2px 8px;
-      border-radius: 6px;
-      background: var(--bc-surface);
-      box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
-      font-size: 12px;
-      line-height: 16px;
-      color: var(--bc-error);
-      pointer-events: none;
-    }
     .bc-site-field--note {
       margin: 4px 0 0;
       font-size: 12px;
       line-height: 16px;
       color: var(--bc-text-2);
+    }
+    .bc-site-field--reserved {
+      min-height: 16px;
     }
     .bc-site-field--error {
       color: var(--bc-alarm-on-field);

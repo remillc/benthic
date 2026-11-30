@@ -25,6 +25,7 @@
   import Icon from '../components/Icon.svelte';
   import TextField from '../components/TextField.svelte';
   import SiteMap from '../components/SiteMap.svelte';
+  import { openPopupMenu } from '../lib/popup-menu.js';
   import SuggestField from '../components/SuggestField.svelte';
   import MapPlaceSearch from '../components/MapPlaceSearch.svelte';
   import { cachedSites } from '../lib/core-cache.js';
@@ -396,6 +397,11 @@
     });
   }
 
+  /** @param {Event} e */
+  function openMenu(e) {
+    openPopupMenu(/** @type {HTMLElement} */ (e.currentTarget), [{ label: t('sites.deleteSite'), danger: true, onclick: deleteSite }], t('sites.editMenu'));
+  }
+
   /** The existing site instead of a duplicate: the logbook site chosen in « Nom »'s suggestions, else the site nearby. */
   async function useNearby(/** @type {MouseEvent} */ e) {
     e.preventDefault();
@@ -429,6 +435,10 @@
       {/if}
     {/snippet}
     {#snippet right()}
+      <!-- A ⋮ with « Supprimer le site » beside Enregistrer (30 November 2026); the iPhone keeps its red row at the bottom. -->
+      {#if editing && !ios}
+        <Link iconOnly onClick={openMenu} class="bc-site-edit--more"><Icon name="more" /><span class="bc-sr-only">{t('sites.editMenu')}</span></Link>
+      {/if}
       <Link onClick={save} class={saving ? 'disabled' : ''}>{t(ios ? 'dialog.ok' : 'edit.save')}</Link>
     {/snippet}
   </Navbar>
@@ -482,7 +492,7 @@
       onchange={typedCoordinates}
       oninput={() => { ++lookups; }}
       invalid={coordsBad}
-      supporting={coordsBad ? t('sites.coordinatesInvalid') : editing ? t('sites.coordinatesHint') : ''}
+      supporting={coordsBad ? t('sites.coordinatesInvalid') : '\u00a0'}
     >
       {#snippet trailing()}
         <button type="button" class="bc-icon-button" onclick={useDevicePosition}>
@@ -491,10 +501,9 @@
         </button>
       {/snippet}
     </TextField>
-    <SuggestField label={t('sites.country')} bind:value={country} suggest={completeCountry} supporting={editing && country && country === autoCountry ? t('sites.fromPosition') : ''} />
-    <SuggestField label={t('sites.region')} bind:value={region} suggest={completeRegion} supporting={editing && region && region === autoRegion ? t('sites.fromPosition') : ''} />
-    <!-- « Nouveau site » has no supporting text under its fields (task 2026-11-27-420); editing a site keeps them. -->
-    {#if editing}<p class="bc-site-edit--explain">{t('sites.placeExplain')}</p>{/if}
+    <SuggestField label={t('sites.country')} bind:value={country} suggest={completeCountry} />
+    <SuggestField label={t('sites.region')} bind:value={region} suggest={completeRegion} />
+    <!-- No hint under the fields, new site or edit (30 November 2026): the form keeps its height; the coordinates' error has its line reserved. -->
   </div>
 
   <div class="bc-form-surface">
@@ -506,9 +515,10 @@
     <p class="bc-site-edit--explain">{t('diveSite.newNote', { action: t(ios ? 'dialog.ok' : 'edit.save'), number: diveNumber })}</p>
   {/if}
 
-  {#if editing}
+  <!-- The iPhone keeps its red row at the bottom (ios-sites-modifier); Android deletes from the ⋮ only (Christian, 30 November 2026). -->
+  {#if editing && ios}
     <div class="bc-form-surface bc-site-edit--delete">
-      <button type="button" class={ios ? 'bc-site-edit--delete-ios' : 'bc-outlined-button bc-danger'} onclick={deleteSite}>{t('sites.deleteSite')}</button>
+      <button type="button" class="bc-site-edit--delete-ios" onclick={deleteSite}>{t('sites.deleteSite')}</button>
       <p class="bc-site-edit--explain">{t('sites.deleteSiteHint')}</p>
     </div>
   {/if}

@@ -35,8 +35,9 @@ test('« Nouveau site »: no instruction over the map and no supporting text und
   const edit = read('app/src/pages/SiteEdit.svelte');
   assert.doesNotMatch(edit, /diveSite\.touchToPlace|diveSite\.computerPosition/);
   assert.match(edit, /\{:else if editing\}\s*<span class="chip bc-site-edit--chip"/);
-  assert.match(edit, /supporting=\{coordsBad \? t\('sites\.coordinatesInvalid'\) : editing \? t\('sites\.coordinatesHint'\) : ''\}/);
-  assert.match(edit, /\{#if editing\}<p class="bc-site-edit--explain">\{t\('sites\.placeExplain'\)\}<\/p>\{\/if\}/);
+  // 30 November 2026: no hint under the fields of a new site or of an edit; the coordinates' error keeps its line (a no-break space).
+  assert.ok(edit.includes("supporting={coordsBad ? t('sites.coordinatesInvalid') : '\\u00a0'}"));
+  assert.doesNotMatch(edit, /sites\.coordinatesHint|sites\.placeExplain|sites\.fromPosition/);
   assert.match(edit, /const flatMap = \$derived\(!editing && !layout\.phone && !layout\.portrait\);/);
   assert.match(read('app/src/components/MapPlaceSearch.svelte'), /&\.bc-map-place-search--wide \{\s*width: min\(420px, calc\(100% - 80px\)\);/);
   const desktop = read('app/src/components/DesktopSiteNew.svelte');

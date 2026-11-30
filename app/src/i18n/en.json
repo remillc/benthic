@@ -2457,6 +2457,7 @@
     "deleteCount": "Delete ({n})",
     "opensElsewhere": "opens in another app",
     "deleteSite": "Delete the site",
+    "editMenu": "More options",
     "deleteSiteHint": "The dives that use it stay in the logbook, without a site. You will be asked to confirm.",
     "deleteSiteTitle": "Delete the site?",
     "deleteSiteText": {
@@ -4912,7 +4913,6 @@
     "searchShort": "Search",
     "done": "Done",
     "backToSite": "Back to the site card",
-    "savedOnLeave": "Each field is saved as soon as you leave it.",
     "exportGpx": "Export the site (.gpx)",
     "deleteSiteMenu": "Delete the site…",
     "pinLabel": "Site position, drag to move",

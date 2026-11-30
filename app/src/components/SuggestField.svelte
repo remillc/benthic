@@ -58,6 +58,7 @@
   }
 </script>
 
+<!-- The list floats under the field: typing never changes the height of the form. -->
 <div class="bc-suggest-field" onfocusin={() => (focused = true)} onfocusout={() => ((focused = false), (active = -1))}>
   <TextField {label} bind:value {supporting} oninput={() => ((closed = false), (active = -1))} onkeydown={keydown} combobox={{ listId, expanded: proposals.length > 0, activeId: active >= 0 && proposals.length ? `${listId}-${active}` : '' }} />
   {#if proposals.length}
@@ -79,7 +80,14 @@
 
 <style>
   @layer bc.components {
+    .bc-suggest-field {
+      position: relative;
+    }
     .bc-suggest-field--list {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      z-index: 5;
       margin: 0 var(--bc-field-margin, 16px);
       padding: 4px 0;
       list-style: none;
