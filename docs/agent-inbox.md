@@ -8535,3 +8535,28 @@ Christian decided this on 29 November 2026; the app already does it, and the moc
 - [x] « Voir les plongées » sits at the top right of the map in read and edit mode.
 
 Done in the same branch: `MapStackSheet`, `SyncFailureSheet`, `ShareSheet` and `ComputersSheet` are `bc-bottom-dialog` with `DialogHandle` (`tests/e2e/bottom-dialogs.mjs`, `tests/app/bottom-dialogs.test.mjs`); 20 px iOS corners in `DiveRow`, `MapStackSheet`, `SiteChoose`, `SiteSheet` (dives at this site) and `DiveSiteChooser`; `DesktopSiteCard.svelte` shows « Voir les plongées » in read mode too.
+
+## [ ] 2026-11-30-452 Equipment pieces: compare the app with the new per-type mock-ups
+
+Christian asked for this on 30 November 2026. Work in `main`. Phone, tablet and desktop.
+
+A new canvas, « Benthic — Équipement par type » ([online](https://claude.ai/artifact/AyjdGEf58ZiR4dA8ZeR5cM), private), draws the read screen (`ProfilePiece.svelte`) and the edit screen (`ProfilePieceEdit.svelte`) of each of the 27 piece types, on Android phone, Android tablet (landscape) and desktop. Copies are in `docs/mockups/equipement/`: `{tel|tab|bur}-{type}-{fiche|modifier}.dc.html` (`tel` phone, `tab` tablet, `bur` desktop; `type` is the kebab-case type, for example `o2-cells`, `heated-undersuit`). They follow the app as it is today, with the changes below. Sample values are invented. Desktop boards are taller than a real window only to show all their content; the window layout does not change.
+
+1. **Maintenance history on the read screen.** For the six types that take a maintenance reminder (regulator, suit, cylinder, rebreather, O₂ cells, BCD), the read screen shows the history under « Détails »:
+   - a row with the « Historique d’entretien » title (18 px bold, like « Détails ») and, on the right, a text button « + Noter un entretien » that opens the existing note dialog;
+   - the entries, newest first, on one white card (20 px corners, gray separators, like the « Détails » rows): a 36 px round tile (`#E6EEF7`) with an icon for the kind, then the kind or task (« Entretien », « Inspection », « Ajustement », « Inspection visuelle », « Requalification »…), then « {date} · par {who} · {cost} » (« par vous » when done by the diver; cost left out when empty), then the note if any;
+   - under the card, a text button « Exporter l’historique » (the existing export);
+   - with no entry: « Aucune entrée pour l’instant » (`maintenance.piece.historyEmpty`) and the note button only.
+   Use the existing strings under `maintenance.piece` and `maintenance.export`; the history and its dialogs stay where they are today as well.
+2. **Edit screen (« Modifier la pièce »)**, Christian’s notes:
+   - **All fields are aligned on the left, on the same line**: every field, select, segmented group, switch row and date field starts at the same left edge of the form column.
+   - **Segmented buttons** (Diaphragme / Piston, DIN / Étrier, Aluminium / Acier…): copy the style of the mock-ups. 40 px high, 20 px corners, 1 px `#75787C` outline and separators, the chosen side `#D4E2F2` with a check and 600 weight. On **tablet and desktop** the group is as wide as its content (each button at least 120 px, 20 px side padding), never the full column; on phones it keeps the full width.
+   - **Date fields** (date of purchase, last inspection, last hydrostatic test date, cells made/installed on…) are as wide as their content (label, date, calendar icon), on every device, not the full column.
+3. **Cylinder icon.** The cylinder piece uses the shape of `CylinderIcon.svelte` (the gas rows’ cylinder), **filled white** with the ink outline, in the equipment list, the image tile of the read screen and the « Type de pièce » select.
+
+**Check (tick each in your report):**
+- [ ] The six types show « Historique d’entretien » on their read screen, on phone, tablet and desktop, with « Noter un entretien » and « Exporter l’historique »; the other 21 types do not.
+- [ ] On « Modifier la pièce », every field starts at the same left edge.
+- [ ] Segmented groups match the mock-ups, content-wide on tablet and desktop, full width on phones.
+- [ ] Date fields are content-wide on every device.
+- [ ] The cylinder icon is `CylinderIcon`, white, in the list, the read screen and the type select.
