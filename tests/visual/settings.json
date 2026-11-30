@@ -497,7 +497,19 @@
  {
   "mockup": "docs/mockups/ios-reglages2-lest.dc.html",
   "device": "iphone",
-  "route": "/settings/weights/"
+  "route": "/settings/weights/",
+  "note": "opened from Réglages › Équipement, as the mock-up draws it (its back button names that page)",
+  "direct": true,
+  "setup": [
+   {
+    "navigate": "/settings/equipment",
+    "wait": 800
+   },
+   {
+    "navigate": "/settings/weights/",
+    "wait": 800
+   }
+  ]
  },
  {
   "mockup": "docs/mockups/ios-reglages-notifications-refusees.dc.html",

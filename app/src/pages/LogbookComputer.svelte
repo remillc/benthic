@@ -352,7 +352,7 @@
 {/snippet}
 
 <Page class="bc-logbook-computer{ios ? ' bc-logbook-computer--ios' : ''}{layout.split ? ' bc-logbook-computer--wide' : ''}">
-  <Navbar title={ios ? '' : undefined}>
+  <Navbar class="bc-flat-bar" title={ios ? '' : undefined}>
     {#snippet left()}
       {#if ios}
         <a href="#close" class="link external" role="button" onclick={(e) => (e.preventDefault(), guard?.attempt())}>{t('dialog.cancel')}</a>

@@ -3,7 +3,8 @@
   // Settings, "Secours (bailout), recycleur" (spec, Settings table;
   // docs/mockups/reglages-secours-android.dc.html): the cylinder types added
   // as open-circuit cylinders when a dive becomes CCR or pSCR.
-  import { Page, Navbar, Link } from 'framework7-svelte';
+  import { Page, Navbar } from 'framework7-svelte';
+  import BackLink from '../components/BackLink.svelte';
   import { showSnackbar } from '../lib/snackbar.js';
   import Icon from '../components/Icon.svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
@@ -41,12 +42,9 @@
 </script>
 
 <Page class="bc-settings-bailout">
-  <Navbar title={t('settings.defaultCylinder.bailout')}>
+  <Navbar class="bc-flat-bar" title={t('settings.defaultCylinder.bailout')}>
     {#snippet left()}
-      <Link back iconOnly>
-        <i class="icon icon-back"></i>
-        <span class="bc-sr-only">{t('detail.back')}</span>
-      </Link>
+      <BackLink label={t('settings.sections.equipment')} name={t('detail.back')} />
     {/snippet}
   </Navbar>
 

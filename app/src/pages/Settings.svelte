@@ -18,6 +18,7 @@
   import { hiddenBluetooth, showAllBluetooth } from '../lib/hidden-bluetooth.svelte.js';
   import { onMount } from 'svelte';
   import { Page, Navbar, Link, f7 } from 'framework7-svelte';
+  import BackLink from '../components/BackLink.svelte';
   import { showSnackbar } from '../lib/snackbar.js';
   import { BenthicCore } from 'benthic-core';
   import RowMenu from '../components/RowMenu.svelte';
@@ -1549,12 +1550,16 @@
   {@render deskView()}
 {:else}
 <Page data-bc-scroll class="bc-settings" onPageAfterIn={openFirstSubpage} onPageBeforeIn={() => (navigation.page = 'settings')} onPageBeforeOut={() => (navigation.page = '')}>
-  <Navbar large={ios && !section && !layout.split} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
+  <!-- A subpage on iPhone: the flat bar of the ios-reglages-* mock-ups (decided on 30 November 2026), « ‹ Réglages ». -->
+  <Navbar class={section ? 'bc-flat-bar' : ''} large={ios && !section && !layout.split} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
     {#snippet left()}
       {#if section && layout.split}
         <!-- Beside the overview on a tablet: nothing to go back to. -->
       {:else if !section && !layout.rail && !bottomNav()}
         <MenuButton />
+      {:else if section}
+        <!-- ios-reglages-langue draws the chevron alone; every other subpage « ‹ Réglages ». -->
+        <BackLink label={section === 'language' ? '' : t('settings.title')} name={t('detail.back')} />
       {:else}
         <Link back iconOnly>
           <i class="icon icon-back"></i>
@@ -1862,6 +1867,16 @@
         height: 0.5px;
         background: var(--bc-separator);
       }
+    }
+
+    /* iPhone subpage under the flat bar (ios-reglages-*): what opens the page starts 16 pt under the bar, the warning
+       of Décompression 6 pt; a group title keeps its own margin. */
+    :global(html.ios.bc-bottom-nav .bc-settings:has(> .navbar.bc-flat-bar) > .page-content > :is(.bc-settings--surface, .bc-settings--segmented):first-child) {
+      margin-top: 16px;
+    }
+
+    :global(html.ios.bc-bottom-nav .bc-settings:has(> .navbar.bc-flat-bar) > .page-content > .bc-settings--warning:first-child) {
+      margin-top: 6px;
     }
 
     /* The warning of Décompression is the page header on iPhone (ios-reglages-profil-deco). */

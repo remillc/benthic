@@ -189,7 +189,7 @@
 </script>
 
 <Page class="bc-cylinder-type">
-  <Navbar title={editing ? t('settings.cylinders.editTitle') : t('settings.cylinders.newTitle')}>
+  <Navbar class="bc-flat-bar" title={editing ? t('settings.cylinders.editTitle') : t('settings.cylinders.newTitle')}>
     {#snippet left()}
       {#if ios}
         <Link onClick={() => guard?.attempt()}>{t('dialog.cancel')}</Link>

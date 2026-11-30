@@ -142,7 +142,7 @@
 </script>
 
 <Page class="bc-weight-type">
-  <Navbar title={editing ? t(ios ? 'settings.weights.editTitleIos' : 'settings.weights.editTitle') : t('settings.weights.newTitle')}>
+  <Navbar class="bc-flat-bar" title={editing ? t(ios ? 'settings.weights.editTitleIos' : 'settings.weights.editTitle') : t('settings.weights.newTitle')}>
     {#snippet left()}
       {#if ios}
         <Link onClick={() => guard?.attempt()}>{t('dialog.cancel')}</Link>
