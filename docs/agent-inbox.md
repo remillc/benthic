@@ -8632,3 +8632,15 @@ Mock-ups: `reglages-apercu-android`, `ios-reglages-apercu`, `ios-reglages-notifi
 - [ ] On phone and tablet (Android, iOS), « Notifications » is the row right under « Affichage » in Réglages.
 - [ ] On desktop (Windows, Linux, macOS), « Notifications » is the category right under « Affichage », and opens the Notifications page.
 - [ ] « Brevets et documents » shows on the Notifications page on every device.
+
+## [ ] 2026-11-30-458 Tablet Settings: the section page groups its rows on white cards
+
+Christian asked for this on 30 November 2026. Work in `main`. Android tablet and iPad (the Réglages master-detail, `layout.split`).
+
+In the detail pane (the page of the chosen section, beside the overview), the app shows the whole pane on one plain background. It must look like the phone: the section page sits on the page background (`#F5F4F0`), and each group of rows is a **white card** (`--bc-surface`, 20 px corners, rows separated as on the phone), with its group title and notes outside the cards, in the 600 px centred column. Same for every section: Affichage, Notifications, Langue et formats, Unités, Carnet, Équipement, Décompression, Gaz et recycleur, Outils, Ordinateurs et téléchargement, Avancé.
+
+Mock-ups (tablet canvas, section « Tablette Android · Réglages », row « Sections »): `android-tablette-reglages-paysage` (Affichage), `android-tablette-reglages-notifications-paysage`, `-langue-`, `-unites-`, `-carnet-`, `-equipement-`, `-deco-`, `-gaz-`, `-outils-`, `-ordinateurs-`, `-avance-paysage`. New sub-pages drawn as well: `android-tablette-lest-paysage`, `android-tablette-lest-modifier-paysage` (types de lest).
+
+**Check (tick each in your report):**
+- [ ] On an Android tablet and an iPad in landscape, each section page in the right pane shows its groups on white cards over the page background, as in the mock-ups.
+- [ ] The overview on the left keeps its look; the selected section stays highlighted.

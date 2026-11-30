@@ -235,3 +235,14 @@ Example values (decided on 8 November 2026): the mock-ups show depths in feet, p
 | `icone-fichier-benthic.dc.html` | Icône du fichier .benthic (30 novembre 2026) |
 | `android-tablette-reglages-notifications-paysage.dc.html` | Réglages, Notifications · tablette Android, paysage |
 | `tablette-reglages-notifications.dc.html` | Réglages, Notifications · iPad |
+| `android-tablette-reglages-langue-paysage.dc.html` | Réglages, section langue · tablette Android, paysage (deux volets) |
+| `android-tablette-reglages-unites-paysage.dc.html` | Réglages, section unites · tablette Android, paysage (deux volets) |
+| `android-tablette-reglages-carnet-paysage.dc.html` | Réglages, section carnet · tablette Android, paysage (deux volets) |
+| `android-tablette-reglages-equipement-paysage.dc.html` | Réglages, section equipement · tablette Android, paysage (deux volets) |
+| `android-tablette-reglages-deco-paysage.dc.html` | Réglages, section deco · tablette Android, paysage (deux volets) |
+| `android-tablette-reglages-gaz-paysage.dc.html` | Réglages, section gaz · tablette Android, paysage (deux volets) |
+| `android-tablette-reglages-outils-paysage.dc.html` | Réglages, section outils · tablette Android, paysage (deux volets) |
+| `android-tablette-reglages-ordinateurs-paysage.dc.html` | Réglages, section ordinateurs · tablette Android, paysage (deux volets) |
+| `android-tablette-reglages-avance-paysage.dc.html` | Réglages, section avance · tablette Android, paysage (deux volets) |
+| `android-tablette-lest-paysage.dc.html` | Réglages, lest · tablette Android, paysage |
+| `android-tablette-lest-modifier-paysage.dc.html` | Réglages, lest-modifier · tablette Android, paysage |
