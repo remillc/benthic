@@ -40,7 +40,7 @@
   import { canMerge, mergeErrorKey } from '../lib/multi-dive.js';
   import { selectionText, copyDives, clipboardDives, textToBase64 } from '../lib/desktop-clipboard.js';
   import { filter } from '../lib/filter.svelte.js';
-  import { navigation, openSettings } from '../lib/navigation.svelte.js';
+  import { navigation, openSettings, onSectionReset } from '../lib/navigation.svelte.js';
   import { desktopMac, layout } from '../lib/layout.svelte.js';
   import { logbookSummaryLines } from '../lib/logbook-summary.js';
   import { undoNameKey } from '../lib/undo-name.js';
@@ -72,6 +72,7 @@
     moveColumn,
     dropTarget,
     DEFAULT_COLUMNS,
+    EMPTY_SELECTION,
     rowOffsets,
     windowRange,
     scrollForRow,
@@ -275,6 +276,25 @@
     }, 1500);
     return () => clearTimeout(timer);
   });
+
+  // The Carnet chosen in the main menu: its default state. The search closes, the selection goes back to the first dive of
+  // the table (trip page and several-dive pane included), the menus close, the table is at its top. The sort, the columns
+  // and the filters stay: they are data.
+  $effect(() =>
+    onSectionReset('logbook', async () => {
+      query = '';
+      searchOpen = false;
+      menuAt = emptyMenuAt = moreAt = null;
+      columnsOpen = false;
+      desk.trip = null;
+      if (tableEl) tableEl.scrollTop = scrollTop = 0;
+      const id = order[0];
+      desk.selection = id === undefined ? EMPTY_SELECTION : { ids: [id], anchor: id, focus: id };
+      await tick();
+      // The pane shows another screen over the dive (Filtrer, a new dive): the selection did not change, the pane goes back.
+      if (id !== undefined && layout.desktop) showDetail(diveUrlOfCore(id));
+    }),
+  );
 
   /** @param {string} url */
   function showDetail(url) {

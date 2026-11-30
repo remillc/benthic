@@ -247,3 +247,51 @@ test('the watchdog of a page animation starts counting at the first frames, not 
   timers[0][0]();
   assert.equal(ended, 1);
 });
+
+test('a Back that comes while another is being started is dropped; the forced Back goes through', () => {
+  const calls = [];
+  const router = {
+    allowPageChange: true,
+    currentRoute: { url: '/a' },
+    back: (...a) => {
+      calls.push(a);
+      // Framework7 opens the page change after its route queue: the router is still open when these nested calls come.
+      if (calls.length === 1) {
+        router.back();
+        router.back('/x', { force: true });
+      }
+    },
+    navigate: () => {},
+  };
+  guardRouter(router, { setTimeout: () => 0, now: () => 0 });
+  router.back();
+  assert.deepEqual(calls, [[], ['/x', { force: true }]], 'the first Back and the forced one; the plain nested one is dropped');
+  assert.equal(router.bcBacking, false, 'the next press is not blocked by the earlier one');
+});
+
+test('a screen over a full-width master gets Framework7\'s Back with the master kept under it (Réglages on the desktop)', () => {
+  const classes = (list) => ({ contains: (c) => list.includes(c), matches: (sel) => sel.split(',').map((s) => s.trim().replace('.', '')).some((c) => list.includes(c)) });
+  const page = (list) => ({ classList: classes(list), matches: classes(list).matches });
+  const view = {
+    classList: classes(['view-master-detail']),
+    querySelector: (sel) => (sel.includes('page-master') ? page(['page-master', 'bc-desktop-settings']) : page(['page-current', 'page-master-detail', 'bc-settings-bailout'])),
+  };
+  const seen = [];
+  const router = {
+    el: view,
+    params: { masterDetailBreakpoint: 768 },
+    allowPageChange: true,
+    currentRoute: { url: '/settings/bailout' },
+    back: (...a) => seen.push([router.params.masterDetailBreakpoint, a]),
+    navigate: () => {},
+  };
+  guardRouter(router, { setTimeout: () => 0, now: () => 0 });
+  router.back();
+  assert.ok(seen[0][0] > 1e9, 'the breakpoint is out of reach during the call');
+  assert.deepEqual(seen[0][1], [{ animate: false }]);
+  assert.equal(router.params.masterDetailBreakpoint, 768, 'and back to its value after');
+  // A pane's own screen (a Réglages category) keeps Framework7's rule.
+  view.querySelector = (sel) => (sel.includes('page-master') ? page(['page-master', 'bc-desktop-settings']) : page(['page-current', 'page-master-detail', 'bc-settings']));
+  router.back();
+  assert.equal(seen[1][0], 768);
+});

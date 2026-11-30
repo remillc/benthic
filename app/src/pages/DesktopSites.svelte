@@ -41,7 +41,7 @@
   } from '../lib/desktop-sites.js';
   import { clampTableWidth } from '../lib/desktop-table.js';
   import { undoNameKey } from '../lib/undo-name.js';
-  import { navigation } from '../lib/navigation.svelte.js';
+  import { navigation, onSectionReset } from '../lib/navigation.svelte.js';
   import { connection } from '../lib/online.svelte.js';
   import { desktopMac, layout } from '../lib/layout.svelte.js';
   import { formatDepth, formatDate, locale } from '../lib/format.js';
@@ -233,6 +233,21 @@
     if (uuid === null) return;
     tick().then(() => scrollEl?.querySelector(`[data-site="${uuid}"]`)?.scrollIntoView({ block: 'nearest' }));
   });
+
+  // The Sites chosen in the main menu: its default state. The search is empty, the right pane shows the map again (no site
+  // card, no new site, no clean-up step), nothing is selected. The sort, the widths and the map's view stay.
+  $effect(() =>
+    onSectionReset('sites', () => {
+      query = '';
+      pane = 'sites';
+      newFor = null;
+      placing = 0;
+      baseSelectedId = null;
+      sel = reduceSelection(sel, { type: 'clear' });
+      moreAt = null;
+      if (scrollEl) scrollEl.scrollTop = 0;
+    }),
+  );
 
   /** A click on the list's empty area returns to the map. @param {MouseEvent} e */
   function emptyAreaClick(e) {

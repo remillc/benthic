@@ -56,7 +56,7 @@
   import { layout, deviceKind, desktopApp } from '../lib/layout.svelte.js';
   import FoldingSearch from '../components/FoldingSearch.svelte';
   import { deviceKey } from '../lib/first-launch.js';
-  import { navigation } from '../lib/navigation.svelte.js';
+  import { navigation, onSectionReset } from '../lib/navigation.svelte.js';
   import { startup } from '../lib/startup.svelte.js';
   import { formatDateTime, formatDate } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
@@ -908,6 +908,33 @@
     seedStartDetail(dive, keepDive);
     f7router.navigate(diveUrl(dive), { reloadDetail: true });
   });
+
+  // The Carnet chosen in the main menu: its default state. The search closes, the selection mode ends, the trips go back to
+  // their default fold, and beside the list (tablet) the pane shows the first dive again. The filters stay: they are data.
+  $effect(() =>
+    onSectionReset('logbook', async () => {
+      endSelection();
+      query = '';
+      expanded = {};
+      // Framework7's search bar keeps its own text: emptied the way a person would, so that its own events fire.
+      const bar = /** @type {HTMLElement|null|undefined} */ (f7router?.el?.querySelector(':scope > .page-master .searchbar, :scope > .page .searchbar'));
+      const input = bar?.querySelector('input');
+      if (input?.value) {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      if (bar?.classList.contains('searchbar-enabled')) f7.searchbar.disable(bar);
+      await tick();
+      if (!layout.split || logbook.loading || logbook.error) return;
+      const first = untrack(() => entries[0]);
+      const dive = first?.type === 'trip' ? first.dives[0] : first?.dive;
+      if (!dive) return;
+      const url = diveUrl(dive);
+      if (f7router.currentRoute?.url === url) return;
+      seedStartDetail(dive, keepDive);
+      f7router.navigate(url, { reloadDetail: true, animate: false });
+    }),
+  );
 
   // Tablet: a logbook emptied (signed out, data of this device deleted) keeps
   // no dive beside the list; the dive of the account that left must not stay.

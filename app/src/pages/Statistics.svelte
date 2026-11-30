@@ -36,6 +36,7 @@
   import { t } from '../lib/i18n.js';
   import { layout } from '../lib/layout.svelte.js';
   import { chooseStatistic, statSelection } from '../lib/statistics-selection.svelte.js';
+  import { onSectionReset } from '../lib/navigation.svelte.js';
   import { keepInSvelteRange } from '../lib/master-detail.js';
   import HeatMapCard from '../components/HeatMapCard.svelte';
   import { BenthicCore } from 'benthic-core';
@@ -104,6 +105,18 @@
     // Framework7 does not go back to the master alone in a list-detail pair: show the empty pane.
     f7router?.navigate('/pane/empty', { reloadDetail: true, animate: false });
   }
+
+  // The Statistiques chosen in the main menu: its default state. The « By … » sections are closed, and the pane beside the
+  // list (tablet) is emptied; a page opened over the list (phone) is closed by the menu before.
+  $effect(() =>
+    onSectionReset('statistics', () => {
+      selected = '';
+      openSections = {};
+      chooseStatistic('byYear');
+      const open = f7router?.currentRoute?.url;
+      if (layout.split && open && open !== '/statistics/' && open !== '/pane/empty') f7router.navigate('/pane/empty', { reloadDetail: true, animate: false });
+    }),
+  );
 
   /** @param {MouseEvent} e */
   function select(e) {

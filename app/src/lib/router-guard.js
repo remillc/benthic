@@ -38,10 +38,51 @@ export const LOCK_LIMIT = 8000;
  * @typedef {{
  *   allowPageChange?: boolean, currentRoute?: { url?: string, path?: string }, bcLocks?: number,
  *   back: Function, navigate: Function, animate?: Function, history?: string[], el?: Element, params?: any, findMatchingRoute?: Function,
- *   bcRaw?: { back: Function, navigate: Function }, bcBusySince?: number|null, bcAnimating?: boolean, bcName?: string,
+ *   bcRaw?: { back: Function, navigate: Function }, bcBacking?: boolean, bcBusySince?: number|null, bcAnimating?: boolean, bcName?: string,
  *   [key: string]: any,
  * }} GuardedRouter
  */
+
+/** The pages that are a pane's own screens on a wide list-and-detail view (the same list as the CSS of App.svelte). */
+const PANE_SCREENS = '.bc-settings, .bc-statistics-result, .bc-statistics-dives, .bc-statistics-chart, .bc-statistics-heatmap, .bc-pane-empty, .bc-dive-detail, .bc-desktop-selection';
+
+/**
+ * Whether the page on top is a screen opened over a full-width master (Réglages or Statistiques of the desktop layout:
+ * « Bouteilles de secours », an equipment piece, a page of À propos). Framework7 takes any page opened over a master
+ * for a detail, and a Back from a detail of a wide view skips the master, which stands beside it: from such a screen
+ * it went past Réglages to the page under it (the account), and the view was left with no current page (report of
+ * 30 November 2026). Here the master is the page under the screen, not a column beside it: Back returns to it.
+ * @param {GuardedRouter} router
+ */
+export function overFullWidthMaster(router) {
+  const view = router.el;
+  if (!view?.classList?.contains('view-master-detail')) return false;
+  const master = view.querySelector(':scope > .page-master.bc-desktop-statistics, :scope > .page-master.bc-desktop-settings');
+  const top = view.querySelector(':scope > .page-current');
+  return !!master && !!top && top.classList.contains('page-master-detail') && !top.matches(PANE_SCREENS);
+}
+
+/**
+ * Framework7's `back`, with the master of a full-width view taken for the page under the current one (see
+ * `overFullWidthMaster`): its breakpoint is out of reach for the time of the call, so that it does not skip the master.
+ * @param {GuardedRouter} router
+ * @param {any[]} args
+ */
+function rawBack(router, args) {
+  const raw = router.bcRaw ?? router;
+  if (!overFullWidthMaster(router) || !router.params) return raw.back(...args);
+  const breakpoint = router.params.masterDetailBreakpoint;
+  router.params.masterDetailBreakpoint = Number.MAX_SAFE_INTEGER;
+  // The master stands still under the screen (it has no page animation): an animated Back would wait for an end that
+  // never comes, until the watchdog ends it.
+  const last = args[args.length - 1];
+  const given = last && typeof last === 'object' && !Array.isArray(last) ? [...args.slice(0, -1), { ...last, animate: false }] : [...args, { animate: false }];
+  try {
+    return raw.back(...given);
+  } finally {
+    router.params.masterDetailBreakpoint = breakpoint;
+  }
+}
 
 /** @param {GuardedRouter} router */
 export const isBusy = (router) => (router.bcLocks ?? 0) > 0 || router.allowPageChange === false;
@@ -217,8 +258,21 @@ export function guardRouter(router, clock = {}) {
       trace('back-ignored', `${nameOf(router)} ${(router.bcLocks ?? 0) > 0 ? 'held' : 'changing'}`);
       return router;
     }
+    // A Back that comes while another one is still being started (Framework7 has not closed the router yet: its page
+    // change opens after the route queue) is a second Back for one press: it is dropped. Framework7's own calls inside a
+    // Back carry `force`.
+    const nested = router.bcBacking && !args.some((a) => a && typeof a === 'object' && a.force);
+    if (nested) {
+      trace('back-ignored', `${nameOf(router)} nested`);
+      return router;
+    }
     trace('back', `${nameOf(router)} from ${pathOf(currentUrl(router))}`);
-    return raw.back(...args);
+    router.bcBacking = true;
+    try {
+      return rawBack(router, args);
+    } finally {
+      router.bcBacking = false;
+    }
   };
   router.navigate = function (...given) {
     reopenIfStuck();
@@ -297,7 +351,7 @@ export function heldNavigate(router, ...given) {
  */
 export function heldBack(router, ...args) {
   trace('back', `${nameOf(router)} from ${pathOf(currentUrl(router))} held`);
-  return (router.bcRaw ?? router).back(...args);
+  return rawBack(router, args);
 }
 
 /**

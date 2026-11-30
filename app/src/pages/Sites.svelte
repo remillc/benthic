@@ -25,6 +25,7 @@
   import { offerUndo } from '../lib/undo.js';
   import { formatDepth, formatDate, locale } from '../lib/format.js';
   import { layout, ios, listWidth, desktopApp } from '../lib/layout.svelte.js';
+  import { onSectionReset } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
 import { connection } from '../lib/online.svelte.js';
 import { distanceKm, inBbox, normalizeBbox } from '../lib/geo.js';
@@ -190,6 +191,21 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     viewBeforeSearch = null;
     fadeIn([searchEl?.closest('.view')?.querySelector('.bc-sites--bar .navbar-inner') ?? null, todoEl, fabEl]);
   }
+
+  // The Sites chosen in the main menu: its default state. The search closes, no site or stack of pins is open, nothing is
+  // checked, the map leaves full screen. The sort, « Mes sites » or the world map, and the map's view stay.
+  $effect(() =>
+    onSectionReset('sites', () => {
+      closeSearch();
+      query = '';
+      selectedUuid = null;
+      stack = null;
+      baseSelectedId = null;
+      checked = {};
+      choosingKeeper = false;
+      siteMap?.exitFullScreen();
+    }),
+  );
 
   function clearSearch() {
     query = '';

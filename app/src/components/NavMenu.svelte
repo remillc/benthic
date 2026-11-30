@@ -12,7 +12,7 @@
   import SyncStatus from './SyncStatus.svelte';
   import SyncFailureRow from './SyncFailureRow.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
-  import { navigation, sections, goToSection, closeMenu, restoreFocus, openSettings, openAbout } from '../lib/navigation.svelte.js';
+  import { navigation, sections, chooseSection, closeMenu, restoreFocus, openSettings, openAbout } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
   import { BAND_PROFILE } from '../lib/band-profile.js';
   import { tolerantTaps } from '../lib/tap.js';
@@ -87,7 +87,7 @@
         <img src="logo-menu.svg" alt="" width="44" height="44" />
         <span class="bc-nav-menu--name">{t('menu.title')}</span>
       </div>
-      <a href="#account" class="bc-nav-menu--account" aria-label={t('menu.accountLabel', { name: accountName })} onclick={(e) => choose(e, () => goToSection('account'))}>
+      <a href="#account" class="bc-nav-menu--account" aria-label={t('menu.accountLabel', { name: accountName })} onclick={(e) => choose(e, () => chooseSection('account'))}>
         <Icon name="account" />
         <span class="bc-nav-menu--texts">
           <span class="bc-nav-menu--address">{accountName}</span>
@@ -99,7 +99,7 @@
     </div>
 
     {#each sections() as section (section)}
-      <a href="#{section}" class="bc-nav-menu--item" aria-current={current === section ? 'page' : undefined} onclick={(e) => choose(e, () => goToSection(section))}>
+      <a href="#{section}" class="bc-nav-menu--item" aria-current={current === section ? 'page' : undefined} onclick={(e) => choose(e, () => chooseSection(section))}>
         <Icon name={icons[section]} />
         <span>{t(`tabs.${section}`)}</span>
       </a>
