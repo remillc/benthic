@@ -507,11 +507,10 @@
       color: var(--bc-text);
       text-align: start;
       cursor: pointer;
-    }
-    .bc-desktop-site-map--stack-row:hover,
-    .bc-desktop-site-map--stack-row:focus-visible {
-      background: color-mix(in srgb, var(--bc-text) 8%, transparent);
-      outline: none;
+      &:hover, &:focus-visible {
+        background: color-mix(in srgb, var(--bc-text) 8%, transparent);
+        outline: none;
+      }
     }
     .bc-desktop-site-map--stack-count {
       flex: none;

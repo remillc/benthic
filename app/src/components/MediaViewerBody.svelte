@@ -562,10 +562,9 @@
       background: rgb(255 255 255 / 20%);
       color: #fff;
       transition: opacity 180ms ease;
-    }
-
-    .bc-media-viewer--step:disabled {
-      opacity: 0.3;
+      &:disabled {
+        opacity: 0.3;
+      }
     }
 
     .bc-media-viewer--prev {

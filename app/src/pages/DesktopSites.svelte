@@ -111,6 +111,8 @@
   const results = $derived(searchSites(sites, deskSites.regions, query));
   const rows = $derived(sortSites(results, deskSites.sort, locale));
   const matching = $derived(typed ? new Set(results.map((s) => s.uuid)) : null);
+  /** The line without a search: its width is kept while searching, so the search box does not move (Christian, 30 November 2026). */
+  const restSummary = $derived(sites.length ? [t('band.sites', { n: sites.length }), t('band.dives', { n: diveCount })].join(' · ') : '');
   const summary = $derived(
     typed
       ? results.length
@@ -440,7 +442,13 @@
         <DesktopHeader class="bc-desktop-sites--bar">
           <div class="bc-desktop-sites--titles">
             <h1 class="bc-desktop-sites--title bc-desktop-header--title">{t('sites.title')}</h1>
-            {#if !common && summary}<p class="bc-desktop-sites--summary bc-desktop-header--summary bc-value" title={summary} role="status">{summary}</p>{/if}
+            {#if !common && summary}
+              <!-- The count of a search and the resting line share one cell: the column keeps the resting line's width. -->
+              <div class="bc-desktop-sites--summary-cell">
+                <p class="bc-desktop-sites--summary bc-desktop-header--summary bc-value" title={summary} role="status">{summary}</p>
+                {#if typed && restSummary}<p class="bc-desktop-sites--summary-room bc-desktop-header--summary bc-value" aria-hidden="true">{restSummary}</p>{/if}
+              </div>
+            {/if}
           </div>
           <label class="bc-desktop-sites--search bc-desktop-header--search">
             <Icon name="search" size={20} />
@@ -619,6 +627,16 @@
     .bc-desktop-sites--titles {
       flex: 0 1 auto;
       min-width: 72px;
+    }
+    .bc-desktop-sites--summary-cell {
+      display: grid;
+
+      > * {
+        grid-area: 1 / 1;
+      }
+    }
+    .bc-desktop-sites--summary-room {
+      visibility: hidden;
     }
     .bc-desktop-sites--search {
       flex: 1 1 140px;

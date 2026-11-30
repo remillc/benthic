@@ -314,10 +314,9 @@
       background: transparent;
       color: var(--bc-text-2);
       font-size: 12px;
-    }
-
-    .bc-dive-media--add:disabled {
-      opacity: 0.5;
+      &:disabled {
+        opacity: 0.5;
+      }
     }
 
     .bc-dive-media--file {

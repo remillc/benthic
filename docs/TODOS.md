@@ -34,7 +34,6 @@ Next number: 259
 - #112 [beta] Liste des bêta-testeurs : Marc Bélaire, Martin Dupuis, Nicolas Pinsonneault, Julie Cardinal, Cyrill Jouzeau, Véronique Lizy, Benoît Turcotte.
 - #118 [code] il reste encore le nom OpenDives dans le code source du projet, corriger.
 - #121 [code] Bouton Profile sur Desktop: faire en sorte qu'un click sur le bouton lorsque le menu est ouvert, le ferme.
-- #122 [code] Appliquer l'imbrication css dans les feuilles de style.
 - #134 [code] On /profile/info, in edit mode, place Save at the bottom right.
 - #136 [code] Encrypt all the information in the profile > Information. Evaluate the impacts on the rest of the application. On /profile/info, update the sentence to say that all information in this section is encrypted. Décidé le 22 nov. 2026 : la date de naissance, le contact d’urgence et les informations de santé sont chiffrés de bout en bout.
 - #138 [code] Some files are named OpenDives or od. Rename them to Benthic and bc.

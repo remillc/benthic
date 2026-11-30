@@ -221,11 +221,10 @@
       font-size: 15px;
       text-align: start;
       cursor: pointer;
-    }
-    .bc-logbook-selector--item:hover,
-    .bc-logbook-selector--item:focus-visible {
-      background: var(--bc-surface-2);
-      outline: none;
+      &:hover, &:focus-visible {
+        background: var(--bc-surface-2);
+        outline: none;
+      }
     }
     .bc-logbook-selector--check {
       flex: none;

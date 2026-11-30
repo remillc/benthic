@@ -125,11 +125,10 @@
         opacity: 0.38;
         cursor: default;
       }
-    }
-    .bc-context-menu--item:not(:disabled):hover,
-    .bc-context-menu--item:focus-visible {
-      background: color-mix(in srgb, var(--bc-text) 8%, transparent);
-      outline: none;
+      &:not(:disabled):hover, &:focus-visible {
+        background: color-mix(in srgb, var(--bc-text) 8%, transparent);
+        outline: none;
+      }
     }
     .bc-context-menu--label {
       flex: 1;
