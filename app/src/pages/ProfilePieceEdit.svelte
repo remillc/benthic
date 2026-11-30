@@ -433,6 +433,7 @@
     <div class="bc-piece-edit--segments">
       <span class="bc-piece-edit--segments-label" id={`bc-piece-${f.key}`}>{t(`gear.field.${f.key}`)}</span>
       <ButtonGroup
+        outlined
         ariaLabelledby={`bc-piece-${f.key}`}
         value={details[f.key] ?? ''}
         onchange={(v) => setDetail(f.key, v)}
@@ -1021,6 +1022,9 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      /* Every field, select, segmented group, switch row and date field starts on the form's own 16 px (docs/mockups/equipement,
+         task 2026-11-30-452): the fields add no margin of theirs. */
+      --bc-field-margin: 0px;
     }
 
     .bc-piece-edit--type-field {
@@ -1192,12 +1196,6 @@
       display: none;
     }
 
-    /* The segmented buttons and the switches sit on the same margin as the text fields (16 dp page + 16 dp field). */
-    .bc-piece-edit--segments,
-    .bc-piece-edit--fields > :global(.bc-switch-field) {
-      margin-inline: 16px;
-    }
-
     .bc-piece-edit--segments {
       display: flex;
       flex-direction: column;
@@ -1212,7 +1210,7 @@
     }
 
     .bc-piece-edit--segments-label {
-      padding: 0 4px;
+      padding: 0;
       font-size: 13px;
       line-height: 18px;
       color: var(--bc-text-2);

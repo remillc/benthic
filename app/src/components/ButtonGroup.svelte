@@ -13,9 +13,13 @@
   // the chosen choice is touched again. The same on every platform.
   // Option `slider` (desktop Réglages, task 2026-11-24-388/392): the rail's behaviour, smaller: 4 padding, 20 corners,
   // 32 high options at 14 px, the thumb black (--bc-ink) with white 600 text, sliding in 200 ms.
+  // Option `outlined` (the piece form, task 2026-11-30-452, docs/mockups/equipement/*-modifier): one outlined pill, 40 high, 20
+  // corners, a 1 px outline and 1 px separators, the chosen side pale blue with a check and weight 600. Full width on a
+  // phone; as wide as its content from 600 px up (each button at least 120 wide, 20 side padding). iOS keeps its segmented control.
   // Accessibility: a radio group, roving tabindex, arrow keys move the choice.
 
   import Icon from './Icon.svelte';
+  import { ios } from '../lib/layout.svelte.js';
 
   /**
    * @type {{
@@ -29,10 +33,12 @@
    *   marked?: boolean,
    *   rail?: boolean,
    *   slider?: boolean,
+   *   outlined?: boolean,
    * }}
    */
-  let { options, value, onchange, ariaLabel, ariaLabelledby, class: extra = '', clearable = false, marked = false, rail: railProp = false, slider = false } = $props();
+  let { options, value, onchange, ariaLabel, ariaLabelledby, class: extra = '', clearable = false, marked = false, rail: railProp = false, slider = false, outlined = false } = $props();
   const rail = $derived(railProp || slider);
+  const outline = $derived(outlined && !rail && !ios);
 
   /** @type {HTMLDivElement|undefined} */
   let group = $state();
@@ -56,7 +62,7 @@
   }
 </script>
 
-<div bind:this={group} class="bc-button-group {extra}" class:bc-button-group--marked={marked && !rail} class:bc-button-group--rail={rail} class:bc-button-group--slider={slider} role="radiogroup" aria-label={ariaLabel} aria-labelledby={ariaLabelledby}>
+<div bind:this={group} class="bc-button-group {extra}" class:bc-button-group--marked={marked && !rail} class:bc-button-group--rail={rail} class:bc-button-group--slider={slider} class:bc-button-group--outlined={outline} role="radiogroup" aria-label={ariaLabel} aria-labelledby={ariaLabelledby}>
   {#if rail}
     <span class="bc-button-group--pill" class:bc-button-group--pill-hidden={selectedIndex < 0} style:width="calc((100% - 8px) / {options.length})" style:transform="translateX({lastIndex * 100}%)" aria-hidden="true"></span>
   {/if}
@@ -71,7 +77,7 @@
       onclick={() => (value !== option.value ? onchange(option.value) : clearable && onchange(''))}
       onkeydown={(e) => key(e, i)}
     >
-      {#if marked && !rail && value === option.value}<Icon name="check" size={18} weight={2.4} />{/if}
+      {#if (marked || outline) && !rail && value === option.value}<Icon name="check" size={18} weight={2.4} />{/if}
       {option.label}
     </button>
   {/each}
@@ -186,6 +192,54 @@
     .bc-button-group--marked .bc-button-group--button.bc-button-group--selected {
       background: var(--bc-secondary);
       color: var(--bc-on-secondary);
+    }
+
+    /* The outlined variant (the piece form). */
+    .bc-button-group--outlined {
+      gap: 0;
+      height: 40px;
+      box-sizing: border-box;
+      border: 1px solid var(--bc-release-field-border);
+      border-radius: 20px;
+      overflow: hidden;
+
+      .bc-button-group--button,
+      .bc-button-group--button:first-child,
+      .bc-button-group--button:last-child,
+      .bc-button-group--button.bc-button-group--selected {
+        min-height: 0;
+        width: auto;
+        height: 100%;
+        padding: 0 12px;
+        border-radius: 0;
+        background: transparent;
+        color: var(--bc-text);
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .bc-button-group--button + .bc-button-group--button {
+        border-inline-start: 1px solid var(--bc-release-field-border);
+      }
+
+      .bc-button-group--button.bc-button-group--selected {
+        background: var(--bc-secondary-container);
+        font-weight: 600;
+      }
+
+      /* Tablet and desktop: as wide as the content, each button at least 120 wide with 20 on each side. */
+      @media (min-width: 600px) {
+        width: fit-content;
+
+        .bc-button-group--button,
+        .bc-button-group--button:first-child,
+        .bc-button-group--button:last-child,
+        .bc-button-group--button.bc-button-group--selected {
+          flex: 1 0 auto;
+          min-width: 120px;
+          padding: 0 20px;
+        }
+      }
     }
 
     /* Mouse: the Material 3 hover layer, 8 % of the content colour over the background. */

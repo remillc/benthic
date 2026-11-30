@@ -3,6 +3,7 @@
   // The icon of a piece of equipment, by type (task 2026-11-17-267). Simple strokes on 24 × 24, as Icon.svelte.
   // Decorative: the row's text names the piece.
   import Icon from './Icon.svelte';
+  import CylinderIcon from './CylinderIcon.svelte';
   import DcTile from './DcTile.svelte';
   import { isBuoyName, computerPhotoModels } from '../lib/inventory.js';
   import { ownPhoto } from '../lib/gear-photos.svelte.js';
@@ -32,7 +33,6 @@
     heatedUndersuit: 'M8.5 4l-4.5 2.5 1.5 4.5 2-1V20h9V10l2 1 1.5-4.5L15.5 4c-.6 1.4-1.9 2.2-3.5 2.2S9.1 5.4 8.5 4zM9.8 16c.7-.7-.7-1.5 0-2.2M12.0 16c.7-.7-.7-1.5 0-2.2M14.200000000000001 16c.7-.7-.7-1.5 0-2.2',
     // A hood: the head opening and the neck (task 2026-11-29-429).
     hood: 'M12 3c-4.2 0-7 3.2-7 7.4V19c0 1.2.9 2 2 2h10c1.1 0 2-.8 2-2v-8.6C19 6.2 16.2 3 12 3zM8.6 11.4c0-2 1.5-3.4 3.4-3.4s3.4 1.4 3.4 3.4v2.4c0 1.7-1.5 3.1-3.4 3.1s-3.4-1.4-3.4-3.1z',
-    cylinder: 'M10 2.5h4M12 2.5V5M9 8a3 3 0 0 1 6 0v12a1.5 1.5 0 0 1-1.5 1.5h-3A1.5 1.5 0 0 1 9 20zM9 11.5h6',
     // Two cylinders and a shorter body, no hoses (task 2026-11-26-408).
     rebreather: 'M7.53 2.00a1.95 1.95 0 0 1 1.95 1.95V17.32a1.95 1.95 0 0 1 -3.89 0V3.95a1.95 1.95 0 0 1 1.95 -1.95zM16.47 2.00a1.95 1.95 0 0 1 1.95 1.95V17.32a1.95 1.95 0 0 1 -3.89 0V3.95a1.95 1.95 0 0 1 1.95 -1.95zM9.47 5.89H14.53V19.89H9.47zM10.9 19.89L9.9 22.40H14.1L13.1 19.89',
     // A rebreather's O₂ cell from the side, upright: body with its label band, O-ring, narrower threaded neck, connector below (task 2026-11-26-407).
@@ -80,6 +80,9 @@
 
 {#if type === 'computer' && piece && tile}
   <DcTile model={computerPhotoModels({ ...piece, name: piece.name || name })} size={tile} {radius} photo={ownPhoto(piece.photoId)} fallback={computerIcon} />
+{:else if shown === 'cylinder'}
+  <!-- The cylinder of the gas rows, filled white with the ink outline (task 2026-11-30-452). -->
+  <CylinderIcon height={size} white />
 {:else if type === 'kit'}
   <Icon name="briefcase" {size} weight={1.35} />
 {:else}

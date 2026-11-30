@@ -11,6 +11,7 @@
   import Icon from '../components/Icon.svelte';
   import GearIcon from '../components/GearIcon.svelte';
   import DcTile from '../components/DcTile.svelte';
+  import PieceHistory from '../components/PieceHistory.svelte';
   import RetirePieceDialog from '../components/RetirePieceDialog.svelte';
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import PairLogbookDialog from '../components/PairLogbookDialog.svelte';
@@ -90,6 +91,22 @@
         ].filter((row) => row.value)
       : [],
   );
+
+  /** The next maintenance of the piece in words, for the history's PDF: « 12 décembre 2026 ou dans 18 plongées ». */
+  const nextText = $derived.by(() => {
+    const e = worst;
+    if (!e) return '';
+    const date = e.dueDate ? formatDate(e.dueDate) : '';
+    if (date && e.divesLeft != null) return t('maintenance.export.nextBoth', { date, n: e.divesLeft });
+    if (date) return date;
+    return e.divesLeft != null ? t('maintenance.export.nextDives', { n: e.divesLeft }) : '';
+  });
+  /** « Noter un entretien » from the history: the note dialog of the reminder the sheet's line shows, else a plain service. */
+  const notePath = $derived(`/profile/gear/${id}/maintenance/note${worst ? `?item=${worst.item.id}` : ''}`);
+  function noteService() {
+    if (gear.readOnly) refused();
+    else f7router.navigate(notePath);
+  }
 
   function refused() {
     showSnackbar(t('gear.inventory.readOnlyRefused'));
@@ -207,6 +224,10 @@
           <div class="bc-piece-page--detail"><dt>{row.label}</dt><dd>{row.value}</dd></div>
         {/each}
       </dl>
+    {/if}
+
+    {#if hasReminders(piece.type, piece.details)}
+      <PieceHistory {piece} dives={figures.dives} next={nextText} noteHref={notePath} onnote={noteService} />
     {/if}
 
     <p class="bc-piece-page--last">
