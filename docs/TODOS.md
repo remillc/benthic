@@ -55,4 +55,3 @@ Next number: 259
 - #206 [code] Concernant la console d'administration, analyser les mesures de sécurité en place, leurs forces et faiblesses et les manquements. Comme nous allons y stocker des informations liées au compte de personnes, il faudrait que ces informations soient encryptées dans la base de données. Est-ce possible tout en gardant les fonctionnalités du site?
 - #239 [code] Est-ce que l'option Supprimer le compte fonctionne si l'abonnement est échue?
 - #255 [code] Bogue, Équipement > Nouvelle pièce : lorsqu’on sélectionne une nouvelle pièce, on passe à l’étape 2 de 2. Si on clique sur la flèche de retour, la pièce est toujours sélectionnée. Or elle devrait être désélectionnée.
-- #258 [design] Refaire l’icône de la combinaison humide (wetsuit).
