@@ -100,7 +100,7 @@
   {#if spread && weightTotal && onfeedback}
     <div class="bc-equipment-card--feedback">
       <p class="bc-equipment-card--feedback-title" id="bc-weight-feedback-title">{t('weightFeedback.title')}</p>
-      <ButtonGroup options={feedbackOptions} value={feedback} onchange={(v) => onfeedback(v)} ariaLabelledby="bc-weight-feedback-title" clearable rail />
+      <ButtonGroup options={feedbackOptions} value={feedback} onchange={(v) => onfeedback(v)} ariaLabelledby="bc-weight-feedback-title" clearable look="even" />
     </div>
   {/if}
   {#if spread && computer && !computerInSummary && !several}

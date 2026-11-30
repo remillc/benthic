@@ -10,6 +10,7 @@
   import Md3Dialog from './Md3Dialog.svelte';
   import WheelPicker from './WheelPicker.svelte';
   import DesktopSegments from './DesktopSegments.svelte';
+  import ButtonGroup from './ButtonGroup.svelte';
   import Icon from './Icon.svelte';
   import { logbook, shiftDives } from '../lib/logbook.svelte.js';
   import { WHEEL_TEXTS, shiftPreview, shiftSeconds } from '../lib/time-shift.js';
@@ -74,11 +75,8 @@
   <div class="bc-shift-time--body" class:bc-shift-time--body-sheet={sheet}>
     {#if ios}
       <div class="bc-shift-time--direction">
-        <div class="bc-shift-time--ios-segments" role="radiogroup" aria-label={t('shiftTime.direction')}>
-          {#each direction as option (option.value)}
-            <button type="button" role="radio" aria-checked={(option.value === 'later') === later} class:bc-shift-time--ios-on={(option.value === 'later') === later} onclick={() => (later = option.value === 'later')}>{option.label}</button>
-          {/each}
-        </div>
+        <!-- The iOS segmented control of ButtonGroup: the one iOS size (31 pt, 13 pt labels; Christian, 30 November 2026). -->
+        <ButtonGroup options={direction} value={later ? 'later' : 'earlier'} onchange={(v) => (later = v === 'later')} ariaLabel={t('shiftTime.direction')} />
       </div>
     {:else}
       <div class="bc-shift-time--direction">
@@ -254,31 +252,6 @@
 
     .bc-shift-time--body-sheet {
       padding-bottom: calc(16px + var(--bc-safe-bottom));
-    }
-
-    /* iPhone: a two-part segmented control. */
-    .bc-shift-time--ios-segments {
-      display: flex;
-      padding: 2px;
-      border-radius: 9px;
-      background: var(--bc-surface-container);
-
-      & button {
-        flex: 1;
-        height: 32px;
-        border: 0;
-        border-radius: 7px;
-        background: none;
-        color: var(--bc-text);
-        font: inherit;
-        font-size: 14px;
-      }
-
-      & .bc-shift-time--ios-on {
-        background: var(--bc-surface);
-        font-weight: 600;
-        box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
-      }
     }
   }
 </style>

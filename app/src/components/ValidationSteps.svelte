@@ -215,7 +215,7 @@
     <TextField label={t('validation.name')} bind:value={name} invalid={touched && !!problems.name} supporting={touched && problems.name ? t('validation.nameRequired') : ''} autocomplete="name" />
     <div class="bc-validate--role">
       <span class="bc-validate--label" id="bc-validate-role">{t('validation.role')}</span>
-      <ButtonGroup options={roleOptions} value={role} onchange={(v) => (role = v)} ariaLabelledby="bc-validate-role" />
+      <ButtonGroup outlined fill options={roleOptions} value={role} onchange={(v) => (role = v)} ariaLabelledby="bc-validate-role" />
     </div>
     <TextField label={t('validation.number')} bind:value={instructorNumber} />
     <div class="bc-validate--pad">

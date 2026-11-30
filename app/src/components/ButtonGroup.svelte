@@ -4,15 +4,16 @@
   // on the mock-ups in headless Chrome (branch fix/segmented-match-mockups, 30 November 2026); the colours are the
   // --bc-segmented-* tokens of theme.css.
   //
-  // Default: the Material 3 Expressive connected button group (reglages-unites-android, outils-*-android, filtre-android,
-  //   bureau-reglages): 40 high, 2 px gaps, 12 px padding, 14 px 500; unchosen segments grey with 8 px inner corners and
-  //   20 px outer ends; the chosen one filled with the ink and fully rounded, no check mark.
+  // One segmented look (Christian, 30 November 2026): the default is the outlined group below; the Material 3 connected
+  //   group (grey segments, a black chosen pill) is gone. `outlined` is kept for readability at the call sites.
+  // The secondary connected base (40 high, 2 px gaps, 12 px padding, 14 px 500, grey segments with 8 px inner corners and
+  //   20 px outer ends) is only drawn by `secondary` and `marked`.
   // `secondary` (Recto / Verso, mockups-release profil-brevet-android, bureau-profil-brevet): the chosen segment filled
   //   with the ocean blue and keeping its connected shape. From 600 px up (tablets, desktop) the segments are 600 weight
   //   with 6 px inner corners and 6 px padding, on --bc-segmented-secondary-rest.
   // `marked` (Entretien / Inspection, ent-noter-android): `secondary` with a white check on the chosen segment on a phone;
   //   no check from 600 px up (bureau-profil-entretien-noter, android-tablette-profil-entretien-noter-paysage).
-  // `outlined` (the forms: equipement/*-modifier, reglages-notifications-android, doc-assurance-nouvelle-android): a 1 px
+  // Outlined, the default (the forms: equipement/*-modifier, reglages-notifications-android, doc-assurance-nouvelle-android): a 1 px
   //   outline around 40 px segments (42 in all: the mock-ups' 40 px content box and its border), 20 px corners, 1 px separators, the chosen segment pale blue, 600, with a
   //   16 px check (stroke 2.6, 4 px from the label). Full width on a phone (6 px padding); from 600 px up as wide as its
   //   content, each segment at least 120 wide with 20 px padding (`fill` keeps the full width).
@@ -24,14 +25,15 @@
   //   blue 600 with an 18 px check (stroke 2.2, 6 px from the label).
   //   The outlined looks are the same on iOS (the mock-ups draw no iOS variant of them), except the forms' default look,
   //   which keeps the iOS segmented control there.
-  // `rail` (« Ce lest était », task 2026-11-19-302, docs/mockups/detail-ordinateurs-android.dc.html): one rounded rail,
-  //   48 high, with 4 inside padding; a pill slides from one choice to the next in 300 ms (none when reduced motion is
-  //   on); the chosen label turns white, no check mark; with `clearable`, the pill fades out when the chosen choice is
-  //   touched again. The same on every platform.
+  //   `look="even"` (« Ce lest était », Christian, 30 November 2026: ios-detail-onglets, detail3-ios(-sombre),
+  //   android-tablette-detail-onglet-equipement-paysage): the forms' outline, 42 high in all, three equal segments,
+  //   14 px 500 on both sides, the chosen segment pale blue with a deep blue label and no check, full width up to 360
+  //   and centred. The same on every platform, iOS included.
   // `compact` (ans / mois, ent-regle-android, bureau-profil-entretien-rappel): a rail 36 high on the chip fill, no inside
   //   padding, the chosen segment ocean blue with white 600 text, unchosen 400, 14 px padding, as wide as its content.
   // iOS (any other group): the segmented control of ios-reglages-unites: a 2 px track, 9 px corners, 27 px segments with
-  //   7 px corners, 13 px labels, 400 / 600, the chosen one white with a light shadow.
+  //   7 px corners, 13 px labels, 400 / 600, the chosen one white with a light shadow: 31 high, the one iOS size of the
+  //   app (Christian, 30 November 2026).
   // Option `clearable`: a tap on the selected button clears the choice (onchange gets '').
   // Accessibility: a radio group, roving tabindex, arrow keys move the choice.
 
@@ -48,30 +50,23 @@
    *   clearable?: boolean,
    *   marked?: boolean,
    *   secondary?: boolean,
-   *   rail?: boolean,
    *   compact?: boolean,
    *   outlined?: boolean,
    *   fill?: boolean,
-   *   look?: ''|'desktop'|'block',
+   *   look?: ''|'desktop'|'block'|'even',
    * }}
    */
-  let { options, value, onchange, ariaLabel, ariaLabelledby, class: extra = '', clearable = false, marked = false, secondary = false, rail: railProp = false, compact = false, outlined = false, fill = false, look = '' } = $props();
-  const rail = $derived(railProp || compact);
-  const outline = $derived(outlined && !rail && (!ios || look !== ''));
+  let { options, value, onchange, ariaLabel, ariaLabelledby, class: extra = '', clearable = false, marked = false, secondary = false, compact = false, outlined = false, fill = false, look = '' } = $props();
+  const rail = $derived(compact);
+  /** Every group is outlined but the secondary ones and the compact rail; on iOS only the named looks are. */
+  const outline = $derived(!rail && (outlined || !(secondary || marked)) && (!ios || look !== ''));
   const tone = $derived(!rail && !outline && !ios && (secondary || marked));
   /** The check's size and path, as the mock-up of each look draws it. */
   const check = $derived(look === 'block' ? { size: 18, path: 'M5 12l5 5 9-10' } : { size: outline && look === '' ? 16 : 18, path: 'M5 12.5l4.5 4.5L19 7.5' });
-  const checked = $derived(outline || (tone && marked));
+  const checked = $derived((outline && look !== 'even') || (tone && marked));
 
   /** @type {HTMLDivElement|undefined} */
   let group = $state();
-
-  /** The rail's pill rests on the last choice made while none is chosen, so it fades out in place. */
-  let lastIndex = $state(0);
-  const selectedIndex = $derived(options.findIndex((o) => o.value === value));
-  $effect(() => {
-    if (selectedIndex >= 0) lastIndex = selectedIndex;
-  });
 
   /** @param {KeyboardEvent} e @param {number} index */
   function key(e, index) {
@@ -96,13 +91,11 @@
   class:bc-button-group--fill={outline && fill}
   class:bc-button-group--desktop={outline && look === 'desktop'}
   class:bc-button-group--block={outline && look === 'block'}
+  class:bc-button-group--even={outline && look === 'even'}
   role="radiogroup"
   aria-label={ariaLabel}
   aria-labelledby={ariaLabelledby}
 >
-  {#if rail && !compact}
-    <span class="bc-button-group--pill" class:bc-button-group--pill-hidden={selectedIndex < 0} style:width="calc((100% - 8px) / {options.length})" style:transform="translateX({lastIndex * 100}%)" aria-hidden="true"></span>
-  {/if}
   {#each options as option, i (option.value)}
     <button
       type="button"
@@ -157,12 +150,6 @@
       &:last-child {
         border-start-end-radius: 20px;
         border-end-end-radius: 20px;
-      }
-
-      &.bc-button-group--selected {
-        border-radius: 20px;
-        background: var(--bc-primary-action);
-        color: var(--bc-segmented-on-chosen);
       }
 
       &:focus-visible {
@@ -232,63 +219,11 @@
       }
     }
 
-    /* The rail (« Ce lest était »): the pill is the selection, the buttons are transparent labels over it. */
-    .bc-button-group--rail {
-      position: relative;
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      gap: 0;
-      height: 48px;
-      padding: 4px;
-      box-sizing: border-box;
-      border-radius: 24px;
-      background: var(--bc-surface-container-high);
-
-      .bc-button-group--pill {
-        position: absolute;
-        top: 4px;
-        left: 4px;
-        height: 40px;
-        border-radius: 20px;
-        background: var(--bc-secondary);
-        transition:
-          transform 300ms cubic-bezier(0.2, 0, 0, 1),
-          opacity 200ms linear;
-      }
-
-      .bc-button-group--pill-hidden {
-        opacity: 0;
-      }
-
-      .bc-button-group--button,
-      .bc-button-group--button.bc-button-group--selected {
-        position: relative;
-        z-index: 1;
-        min-height: 40px;
-        height: 40px;
-        padding: 0 4px;
-        border-radius: 20px;
-        background: none;
-        color: var(--bc-text);
-        transition: color 200ms linear;
-      }
-
-      .bc-button-group--button.bc-button-group--selected {
-        color: var(--bc-on-secondary);
-      }
-
-      @media (prefers-reduced-motion: reduce) {
-        .bc-button-group--pill,
-        .bc-button-group--button {
-          transition: none;
-        }
-      }
-    }
-
     /* The compact rail (ans / mois): 36 high, no inside padding, as wide as its content; the chosen segment is the pill. */
     .bc-button-group--rail.bc-button-group--compact {
+      position: relative;
       display: flex;
+      gap: 0;
       width: fit-content;
       height: 36px;
       padding: 0;
@@ -298,6 +233,7 @@
       .bc-button-group--button,
       .bc-button-group--button.bc-button-group--selected {
         flex: none;
+        position: relative;
         min-height: 36px;
         height: 36px;
         padding: 0 14px;
@@ -305,6 +241,8 @@
         font-weight: 400;
         letter-spacing: 0;
         white-space: nowrap;
+        background: none;
+        color: var(--bc-text);
         transition:
           background-color 200ms linear,
           color 200ms linear;
@@ -428,6 +366,30 @@
       }
     }
 
+    /* The even look (« Ce lest était »): the forms' outline, equal segments, no check, full width up to 360, centred. */
+    .bc-button-group--outlined.bc-button-group--even {
+      --bc-segmented-line: var(--bc-segmented-even-line);
+      width: 100%;
+      max-width: 360px;
+      margin-inline: auto;
+
+      .bc-button-group--button,
+      .bc-button-group--button:first-child,
+      .bc-button-group--button:last-child,
+      .bc-button-group--button.bc-button-group--selected {
+        flex: 1 1 0;
+        min-width: 0;
+        padding: 0;
+        gap: 6px;
+        font-weight: 500;
+      }
+
+      .bc-button-group--button.bc-button-group--selected {
+        background: var(--bc-segmented-even-chosen);
+        color: var(--bc-segmented-even-ink);
+      }
+    }
+
     /* Mouse: the Material 3 hover layer, 8 % of the content colour over the background. */
     @media (hover: hover) and (pointer: fine) {
       .bc-button-group--button {
@@ -467,7 +429,8 @@
         &.bc-button-group--selected {
           border-radius: 7px;
           background: var(--bc-ios-segmented-thumb);
-          color: var(--bc-ios-segmented-ink);
+          /* A screen may tint the chosen label (« Carte mondiale » in the shared sites' colour, ios-sites-commun). */
+          color: var(--bc-ios-segmented-chosen-ink, var(--bc-ios-segmented-ink));
           font-weight: 600;
           box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
         }

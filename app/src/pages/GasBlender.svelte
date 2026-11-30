@@ -234,7 +234,7 @@
   </Navbar>
 
   <div class="bc-gas-blender--modes">
-    <ButtonGroup ariaLabel={t('tools.blendMode')} value={mode} options={MODES.map((choice) => ({ value: choice, label: t(`tools.${choice}`) }))} onchange={(choice) => setMode(/** @type {any} */ (choice))} />
+    <ButtonGroup outlined ariaLabel={t('tools.blendMode')} value={mode} options={MODES.map((choice) => ({ value: choice, label: t(`tools.${choice}`) }))} onchange={(choice) => setMode(/** @type {any} */ (choice))} />
   </div>
 
   <h2 class="bc-gas-blender--label">{t('tools.blendWanted')}</h2>
@@ -307,7 +307,7 @@
       <h2 class="bc-gas-blender--title">{t('tools.blendFill')}</h2>
       {#if trimix}
         <div class="bc-gas-blender--modes bc-gas-blender--order">
-          <ButtonGroup ariaLabel={t('tools.blendOrder')} value={order} options={ORDERS.map((choice) => ({ value: choice, label: t(choice === 'helium' ? 'tools.blendOrderHelium' : 'tools.blendOrderOxygen') }))} onchange={(choice) => setOrder(/** @type {any} */ (choice))} />
+          <ButtonGroup outlined ariaLabel={t('tools.blendOrder')} value={order} options={ORDERS.map((choice) => ({ value: choice, label: t(choice === 'helium' ? 'tools.blendOrderHelium' : 'tools.blendOrderOxygen') }))} onchange={(choice) => setOrder(/** @type {any} */ (choice))} />
         </div>
       {/if}
       <ol class="bc-gas-blender--steps" aria-live="polite">

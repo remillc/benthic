@@ -1046,7 +1046,7 @@
           <div class="bc-desktop-dive-fields--feedback">
             <span class="bc-desktop-dive-fields--feedback-label" id="bc-df-feedback">{t('weightFeedback.title')}</span>
             <div class="bc-desktop-dive-fields--feedback-group">
-              <ButtonGroup options={feedbackOptions} value={feedback} onchange={(v) => saveFeedback(v)} ariaLabelledby="bc-df-feedback" clearable rail />
+              <ButtonGroup options={feedbackOptions} value={feedback} onchange={(v) => saveFeedback(v)} ariaLabelledby="bc-df-feedback" clearable look="even" />
             </div>
           </div>
         {/if}

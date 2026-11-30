@@ -1286,7 +1286,7 @@
             onchange={(v) => (feedback = toggleFeedback(feedback, /** @type {any} */ (v)))}
             ariaLabelledby="bc-edit-weight-feedback"
             clearable
-            rail
+            look="even"
           />
         </div>
       {/if}

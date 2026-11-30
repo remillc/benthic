@@ -94,7 +94,7 @@
 
 {#snippet body()}
   <div class="bc-gear-export--format">
-    <ButtonGroup options={formats} value={format} onchange={(v) => (format = /** @type {'pdf'|'csv'} */ (v))} ariaLabel={t('gear.inventory.exportFormat')} />
+    <ButtonGroup outlined fill options={formats} value={format} onchange={(v) => (format = /** @type {'pdf'|'csv'} */ (v))} ariaLabel={t('gear.inventory.exportFormat')} />
   </div>
   <div class="bc-gear-export--count-row">
     <p class="bc-gear-export--count">{t('gear.inventory.exportChosen', { n: selected.length })}</p>

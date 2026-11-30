@@ -81,7 +81,7 @@
       }
     }
 
-    /* iPhone: a segmented control. */
+    /* iPhone: a segmented control at the one iOS size (31 pt, 13 pt labels; Christian, 30 November 2026). */
     .bc-multi-edit-tabs--ios {
       margin: 8px 16px;
       padding: 2px;
@@ -90,9 +90,10 @@
       background: var(--bc-surface-container);
 
       & button {
-        height: 32px;
+        height: 27px;
         padding: 0 4px;
         border-radius: 7px;
+        font-size: 13px;
         color: var(--bc-text);
         font-weight: 400;
 

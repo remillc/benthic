@@ -100,7 +100,7 @@
   </Navbar>
 
   <div class="bc-gas-best-mix--modes">
-    <ButtonGroup ariaLabel={t('tools.blendMode')} value={mode} options={MODES.map((choice) => ({ value: choice, label: t(`tools.${choice}`) }))} onchange={(choice) => (mode = /** @type {any} */ (choice))} />
+    <ButtonGroup outlined ariaLabel={t('tools.blendMode')} value={mode} options={MODES.map((choice) => ({ value: choice, label: t(`tools.${choice}`) }))} onchange={(choice) => (mode = /** @type {any} */ (choice))} />
   </div>
 
   <div class="bc-gas-best-mix--pair">

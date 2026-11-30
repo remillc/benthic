@@ -17,6 +17,7 @@
   import SiteMap from '../components/SiteMap.svelte';
   import MenuItem from '../components/MenuItem.svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
+  import ButtonGroup from '../components/ButtonGroup.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
   import { startup } from '../lib/startup.svelte.js';
   import { cleanupCounts, siteChange } from '../lib/sites.svelte.js';
@@ -547,7 +548,13 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
           {/if}
         {/snippet}
       </SiteMap>
-      {#if canCommon}
+      {#if canCommon && ios}
+        <!-- iPhone and iPad: the iOS segmented control of ios-sites-commun and ipad-sites-commun, at the one iOS size (31 pt,
+             13 pt labels: Christian, 30 November 2026); « Carte mondiale » chosen has the shared sites' colour. -->
+        <div class="bc-sites--mode-ios" style:--bc-ios-segmented-chosen-ink={common ? 'var(--bc-shared-site)' : null}>
+          <ButtonGroup ariaLabel={t('sharedSites.show')} value={common ? 'common' : 'mine'} options={[{ value: 'mine', label: t('sharedSites.mine') }, { value: 'common', label: t('sharedSites.commonMapButton') }]} onchange={(v) => setSitesMode(/** @type {'mine'|'common'} */ (v))} />
+        </div>
+      {:else if canCommon}
         <!-- MD3 segmented button over the map (sites-commun-android.dc.html): the selected side has a check mark. -->
         <div class="bc-sites--mode" role="group" aria-label={t('sharedSites.show')}>
           <button type="button" class="bc-sites--mode-button" aria-pressed={!common} onclick={() => setSitesMode('mine')}>
@@ -1142,6 +1149,24 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     }
     .bc-sites--card-open .bc-sites--mode {
       bottom: 116px;
+    }
+    /* iPhone (ios-sites-commun): across the top of the map, 4 pt above the full-screen button's top and 16 pt short of
+       it; iPad (ipad-sites-commun): 300 pt wide, 16 pt from the top left of the map pane. */
+    .bc-sites--mode-ios {
+      position: absolute;
+      z-index: 3;
+      left: 16px;
+      right: 72px;
+      top: calc(var(--bc-map-button-top) - 4px);
+
+      :global(.bc-button-group) {
+        box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+      }
+    }
+    .bc-sites--map-pane .bc-sites--mode-ios {
+      top: 16px;
+      right: auto;
+      width: 300px;
     }
     /* A row of the shared list is a button: it selects the site on the map. */
     .bc-sites--common-row {
