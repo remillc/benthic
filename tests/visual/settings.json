@@ -194,8 +194,8 @@
    }
   ],
   "crop": {
-   "selector": ".bc-wheel-dialog",
-   "top": 24
+   "selector": ".bc-md3-dialog--surface",
+   "top": 16
   }
  },
  {
@@ -209,7 +209,7 @@
   ],
   "crop": {
    "selector": ".dialog.modal-in",
-   "top": 24
+   "top": 16
   }
  },
  {
@@ -294,6 +294,10 @@
   "setup": [
    {
     "click": ".page-current .bc-cylinder-types--row"
+   },
+   {
+    "click": ".page-current button",
+    "text": "Supprimer ce type"
    }
   ]
  },
@@ -312,87 +316,6 @@
     "text": "^\\s*Bouteille, circuit ouvert"
    }
   ]
- },
- {
-  "mockup": "docs/mockups/reglages-choix-android.dc.html",
-  "device": "phone",
-  "route": "/settings/language",
-  "setup": [
-   {
-    "click": ".page-current .bc-settings--row",
-    "text": "^\\s*Format de la date"
-   }
-  ]
- },
- {
-  "mockup": "docs/mockups/reglages-coordonnees-android.dc.html",
-  "device": "phone",
-  "route": "/settings/units",
-  "setup": [
-   {
-    "click": ".page-current .bc-settings--row",
-    "text": "^\\s*Coordonnées"
-   }
-  ]
- },
- {
-  "mockup": "docs/mockups/reglages-duree-android.dc.html",
-  "device": "phone",
-  "route": "/settings/units",
-  "setup": [
-   {
-    "click": ".page-current .bc-settings--row",
-    "text": "^\\s*Durée"
-   }
-  ]
- },
- {
-  "mockup": "docs/mockups/reglages-vitesse-android.dc.html",
-  "device": "phone",
-  "route": "/settings/units",
-  "setup": [
-   {
-    "click": ".page-current .bc-settings--row",
-    "text": "^\\s*Vitesses"
-   }
-  ]
- },
- {
-  "mockup": "docs/mockups/reglages-type-eau-android.dc.html",
-  "device": "phone",
-  "route": "/settings/logbook",
-  "setup": [
-   {
-    "click": ".page-current .bc-settings--row",
-    "text": "^\\s*Type d’eau des plongées"
-   }
-  ]
- },
- {
-  "mockup": "docs/mockups/reglages-nombre-android.dc.html",
-  "device": "phone",
-  "route": "/settings/gases",
-  "setup": [
-   {
-    "click": ".page-current .bc-settings--row",
-    "text": "^\\s*Seuils"
-   }
-  ]
- },
- {
-  "mockup": "docs/mockups/reglages-reinitialiser-android.dc.html",
-  "device": "phone",
-  "route": "/settings/advanced",
-  "setup": [
-   {
-    "click": ".page-current .bc-outlined-button"
-   }
-  ]
- },
- {
-  "mockup": "docs/mockups/reglages-menu-android.dc.html",
-  "device": "phone",
-  "route": "/settings/download"
  },
  {
   "mockup": "docs/mockups/reglages-planificateur-android.dc.html",
@@ -476,6 +399,54 @@
   "device": "iphone",
   "route": "/settings/",
   "skip": "superseded by ios-reglages-apercu and the subpages"
+ },
+ {
+  "mockup": "docs/mockups/reglages-choix-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-langue-date-android (drawn over the single Réglages page of before task 111)"
+ },
+ {
+  "mockup": "docs/mockups/reglages-coordonnees-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-unites-coordonnees-android (same)"
+ },
+ {
+  "mockup": "docs/mockups/reglages-duree-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-unites-duree-android (same)"
+ },
+ {
+  "mockup": "docs/mockups/reglages-vitesse-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-unites-vitesses-android (same)"
+ },
+ {
+  "mockup": "docs/mockups/reglages-type-eau-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-carnet-type-eau-android (same)"
+ },
+ {
+  "mockup": "docs/mockups/reglages-nombre-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-gaz-nombre-android (same)"
+ },
+ {
+  "mockup": "docs/mockups/reglages-reinitialiser-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-avance-reinitialiser-android (same)"
+ },
+ {
+  "mockup": "docs/mockups/reglages-menu-android.dc.html",
+  "device": "phone",
+  "route": "/settings/",
+  "skip": "superseded by reglages2-ordinateurs-menu-android (same)"
  },
  {
   "mockup": "docs/mockups/ios-reglages-apercu.dc.html",
@@ -566,6 +537,10 @@
   "setup": [
    {
     "click": ".page-current .bc-cylinder-types--row"
+   },
+   {
+    "click": ".page-current button",
+    "text": "Supprimer ce type"
    }
   ]
  },
@@ -758,7 +733,12 @@
   "category": "devices",
   "setup": [
    {
-    "click": ".bc-desktop-settings a[href^=\"/settings/computers\"]"
+    "click": ".bc-desktop-settings--row",
+    "text": "Ordinateurs du carnet"
+   },
+   {
+    "wait": 1200,
+    "click": "a[href^=\"/settings/computers/edit\"]"
    }
   ]
  },

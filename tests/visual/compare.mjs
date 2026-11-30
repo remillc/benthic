@@ -125,8 +125,8 @@ function framesOf() {
 }
 
 /** @param {any} tab @param {string} file @param {{ x: number, y: number, width: number, height: number }} clip @param {number} scale */
-async function capture(tab, file, clip, scale) {
-  const { data } = await tab.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 }, captureBeyondViewport: true });
+async function capture(tab, file, clip, scale, beyond = false) {
+  const { data } = await tab.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 }, captureBeyondViewport: beyond });
   writeFileSync(file, Buffer.from(data, 'base64'));
   void scale;
 }
@@ -178,6 +178,7 @@ async function setUp(tab, /** @type {Entry} */ e, device) {
   } else await go(e.route);
   await sleep(1000);
   for (const step of e.setup ?? []) {
+    if (process.env.BC_VISUAL_DEBUG) console.log(`  step ${JSON.stringify(step)}`);
     if (step.click) {
       const ok = await tab.run((sel, text) => {
         const re = text ? new RegExp(text) : null;
@@ -186,7 +187,10 @@ async function setUp(tab, /** @type {Entry} */ e, device) {
         return !!el;
       }, step.click, step.text ?? '');
       if (!ok) console.log(`  setup: nothing to click for ${step.click}${step.text ? ` (${step.text})` : ''}`);
-    } else if (step.eval) await tab.run(new Function(`return (async () => (${step.eval}))().then(() => 1)`));
+    } else if (step.eval) {
+      const value = await tab.run(new Function(`return (async () => (${step.eval}))()`));
+      if (process.env.BC_VISUAL_DEBUG) console.log(`  = ${JSON.stringify(value)}`);
+    }
     else if (step.navigate) await tab.run((p) => { document.querySelector('.views > .view.tab-active').f7View.router.navigate(p); return 1; }, step.navigate);
     else if (step.detail) await tab.run((p) => { document.querySelector('#view-account').f7View.router.navigate(p, { reloadDetail: true }); return 1; }, step.detail);
     else if (step.scroll !== undefined || step.y !== undefined) {
