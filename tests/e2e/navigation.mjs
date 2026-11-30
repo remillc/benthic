@@ -2449,6 +2449,44 @@ async function gearTypeDialogFlows(expect) {
  * Every date of a piece's form follows Réglages › Format de la date, on the phone, the tablet and the desktop, when a piece is
  * added and when it is edited (task 2026-11-24-397, point 5).
  */
+/**
+ * The segmented buttons of a piece's form (dry gloves: Anneaux / Manchettes) are as wide as their labels, not the whole
+ * form (Christian, 30 November 2026), on a phone, a tablet and the desktop.
+ * @param {(label: string, want: unknown, got: unknown) => void} expect
+ */
+async function pieceSegmentsFlows(expect) {
+  for (const [label, width, height, mobile, desktop, theme] of /** @type {const} */ ([
+    ['Android phone', 390, 844, true, false, 'md'],
+    ['Android tablet', 1280, 800, false, false, 'md'],
+    ['desktop', 1400, 900, false, true, 'md'],
+  ])) {
+    const tab = await openPlusTab(width, height, mobile, false, desktop, { theme });
+    const id = await tab.run(async () => {
+      const { change, loadInventory } = await import('/src/lib/inventory.svelte.js');
+      await loadInventory();
+      return (await change((inv) => inv.saveGear({ type: 'dryGloves', name: 'Segments probe' }))).id;
+    });
+    await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}/edit`); }, id);
+    await sleep(1300);
+    const read = await tab.run(() => {
+      const form = document.querySelector('.bc-piece-edit--segments')?.parentElement;
+      const group = document.querySelector('.bc-piece-edit--segments .bc-button-group');
+      const buttons = [...(group?.querySelectorAll('.bc-button-group--button') ?? [])];
+      const label = (b) => { const r = document.createRange(); r.selectNodeContents(b); return r.getBoundingClientRect().width; };
+      return {
+        group: !!group,
+        narrow: !!group && !!form && group.getBoundingClientRect().width < form.getBoundingClientRect().width * 0.8,
+        labelsFit: buttons.length === 2 && buttons.every((b) => label(b) <= b.getBoundingClientRect().width + 0.5),
+      };
+    });
+    expect(`${label}: Anneaux / Manchettes are as wide as their labels, not the whole form`, { group: true, narrow: true, labelsFit: true }, read);
+    await tab.run(() => window.dispatchEvent(new Event('bc:back')));
+    await sleep(400);
+    await tab.run(async (id) => { const { change } = await import('/src/lib/inventory.svelte.js'); await change((inv) => inv.deleteGear(id)); }, id).catch(() => {});
+    tab.ws.close();
+  }
+}
+
 async function gearDatesFlows(expect) {
   const formats = { system: ['14/03/2026', '01/02/2026', 'jj/mm/aaaa'], iso: ['2026-03-14', '2026-02-01', 'aaaa-mm-jj'], dmy: ['14/03/2026', '01/02/2026', 'jj/mm/aaaa'], mdy: ['03/14/2026', '02/01/2026', 'mm/jj/aaaa'] };
   for (const [label, width, height, mobile, desktop, theme] of [
@@ -3494,7 +3532,7 @@ async function accountBackFlows(expect) {
 const blocks = [];
 
 try {
-  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only'];
+  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only'];
   const fixed = !ONLY.some((flag) => args.has(flag));
   const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
   /** One check: every key of `want` has that value in `got`. */
@@ -3544,6 +3582,7 @@ try {
     ['gear add', '--gear-add-only', 15, !phoneOnly && !welcomeOnly, () => gearAddFlows(expect)],
     ['gear type', '--gear-type-dialog-only', 35, true, () => gearTypeDialogFlows(expect)],
     ['gear dates', '--gear-dates-only', 25, true, () => gearDatesFlows(expect)],
+    ['piece segments', '--piece-segments-only', 15, true, () => pieceSegmentsFlows(expect)],
     ['gear delete', '--gear-delete-only', 30, true, () => gearDeleteFlows(expect)],
     ['gear selection', '--gear-selection-only', 30, true, () => gearSelectionFlows(expect)],
     ['gear pane edit', '--gear-pane-edit-only', 25, !welcomeOnly, () => gearPaneEditFlows(expect)],

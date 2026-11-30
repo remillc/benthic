@@ -1195,6 +1195,8 @@
     .bc-piece-edit--segments {
       display: flex;
       flex-direction: column;
+      /* The buttons as wide as their labels, not the whole form (Christian, 30 November 2026: Anneaux / Manchettes). */
+      align-items: flex-start;
       gap: 6px;
     }
 
