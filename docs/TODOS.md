@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 266
+Next number: 267
 
 ## List
 
@@ -56,3 +56,4 @@ Next number: 266
 - #263 [design] Maquette reglages2-avion-android : « Délai avant l’avion » s’ouvre en menu sur sa ligne (décision du 12 nov., confirmée le 30 nov. 2026), pas en page avec boutons radio.
 - #264 [design] Maquettes bureau-reglages-affichage, -carnet, -decompression : sélecteurs à pilules des tâches 388 et 392 à la place des boutons segmentés et listes déroulantes (décision du 30 nov. 2026).
 - #265 [design] Maquette bureau-reglages-ordinateur-modifier : on passe d’abord par la page « Ordinateurs du carnet » avant « Modifier l’ordinateur », comme dans l’app (décision du 30 nov. 2026).
+- #266 [design] Maquette bureau-reglages-affichage : ajouter la ligne « Contraste élevé » (« Suit le réglage de l’ordinateur », menu Système / Activé / Désactivé) sous « Taille du texte » dans la carte « Apparence », comme dans l’app (Christian, 30 nov. 2026 : on la garde).
