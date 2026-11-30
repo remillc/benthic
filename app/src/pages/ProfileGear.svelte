@@ -27,6 +27,7 @@
   import { upkeepLines } from '../lib/upkeep-lines.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
+  import { onSectionReset } from '../lib/navigation.svelte.js';
 
   /** The diver's own photos of their computers, by piece id (they win over the catalog photo). @type {Record<string, string>} */
   let photos = $state({});
@@ -82,6 +83,15 @@
     searching = false;
     query = '';
   }
+
+  // The Profil chosen in the main menu: its default state, here the search closed, nothing checked, the export sheet closed.
+  $effect(() =>
+    onSectionReset('profile', () => {
+      closeSearch();
+      selection.clear();
+      exporting = false;
+    }),
+  );
 
   /** @param {MouseEvent} e */
   function more(e) {

@@ -13,7 +13,7 @@
   import SyncStatus from './SyncStatus.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
   import { ios } from '../lib/layout.svelte.js';
-  import { navigation, sections, goToSection, openSettings, openAbout } from '../lib/navigation.svelte.js';
+  import { navigation, sections, chooseSection, openSettings, openAbout } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
   import { tolerantTaps } from '../lib/tap.js';
 
@@ -36,7 +36,7 @@
       href="#{section}"
       class="bc-nav-rail--item"
       aria-current={navigation.section === section ? 'page' : undefined}
-      onclick={(e) => choose(e, () => goToSection(section))}
+      onclick={(e) => choose(e, () => chooseSection(section))}
     >
       <span class="bc-nav-rail--icon">
         {#if ios}<Icon name={section} size={22} />{:else}<NavIcon {section} active={navigation.section === section} />{/if}
@@ -52,7 +52,7 @@
     href="#account"
     class="bc-nav-rail--item bc-nav-rail--bottom"
     aria-current={navigation.section === 'account' ? 'page' : undefined}
-    onclick={(e) => choose(e, () => goToSection('account'))}
+    onclick={(e) => choose(e, () => chooseSection('account'))}
   >
     <span class="bc-nav-rail--icon"><Icon name="account" size={ios ? 22 : 24} /></span>
     <span class="bc-nav-rail--label" class:bc-sr-only={!ios}>{t('account.title')}</span>

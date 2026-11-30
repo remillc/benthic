@@ -6,24 +6,19 @@
   // 56 × 32 dp pill in the primary container and a filled icon. Tapping the current section
   // scrolls its page to the top.
   import { t } from '../lib/i18n.js';
-  import { navigation, goToSection, sections } from '../lib/navigation.svelte.js';
+  import { navigation, chooseSection, sections } from '../lib/navigation.svelte.js';
   import NavIcon from './NavIcon.svelte';
   import NavBadge from './NavBadge.svelte';
   import { ios } from '../lib/layout.svelte.js';
 
   /**
-   * A tap: another section opens; the current one scrolls back to its top.
+   * A tap: the section opens in its default state, the current one included.
    * @param {MouseEvent} e
    * @param {import('../lib/navigation.svelte.js').Section} section
    */
   function choose(e, section) {
     e.preventDefault();
-    if (navigation.section !== section) {
-      goToSection(section);
-      return;
-    }
-    const content = /** @type {HTMLElement|null} */ (document.querySelector(`#view-${section} > .page-current .page-content, #view-${section} > .page-master .page-content`));
-    content?.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    chooseSection(section);
   }
 </script>
 

@@ -20,7 +20,7 @@
   import { logbook, undoLastChange } from '../lib/logbook.svelte.js';
   import { startup } from '../lib/startup.svelte.js';
   import { filter } from '../lib/filter.svelte.js';
-  import { navigation, goToSection } from '../lib/navigation.svelte.js';
+  import { navigation, goToSection, onSectionReset } from '../lib/navigation.svelte.js';
   import { desk, loadExtras } from '../lib/desktop-logbook.svelte.js';
   import { computeStatistics, myStatistics, summaryLine } from '../lib/statistics.svelte.js';
   import {
@@ -148,6 +148,14 @@
   $effect(() => {
     if (!rows.some((r) => r.key === selected)) choose('byYear');
   });
+
+  // The Statistiques chosen in the main menu: its default state, the first statistic in the pane and no menu open.
+  $effect(() =>
+    onSectionReset('statistics', () => {
+      moreAt = null;
+      chooseStatistic(untrack(() => rows[0]?.key ?? 'byYear'));
+    }),
+  );
 
   // --- The chart of the chosen statistic. ---------------------------------------------------
   const current = $derived(rows.find((r) => r.key === selected) ?? rows[0]);

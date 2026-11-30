@@ -6,6 +6,7 @@ import { horizontalSwipe, swipeGoesThrough, settle } from './swipe.js';
 import { isBusy } from './router-guard.js';
 import { trace } from './nav-trace.js';
 import { resetTools } from './desktop-tools.svelte.js';
+import { profileWide } from './profile-frame.js';
 
 /** @typedef {'logbook'|'sites'|'profile'|'statistics'|'tools'|'account'} Section */
 
@@ -173,6 +174,73 @@ export async function goToSection(section) {
     const router = f7.views.get('#view-tools')?.router;
     if (router && router.history.length > 1) await backToFirstScreen(router);
   }
+}
+
+/**
+ * What each section's page does to go back to its default display state (search closed, selection and pane back to the
+ * first item, cards and sheets closed, scroll at the top), by section. The pages register while they are mounted.
+ * @type {Map<Section, Set<() => void|Promise<void>>>}
+ */
+const resetters = new Map();
+
+/**
+ * A section's page tells how it goes back to its default display state when the diver chooses the section in the menu
+ * (`chooseSection`). The filters, the sort and the columns are data the diver set: they are not reset.
+ * @param {Section} section
+ * @param {() => void|Promise<void>} reset
+ * @returns {() => void} the way to unregister it (the page is destroyed)
+ */
+export function onSectionReset(section, reset) {
+  const set = resetters.get(section) ?? new Set();
+  resetters.set(section, set);
+  set.add(reset);
+  return () => void set.delete(reset);
+}
+
+/**
+ * Brings a section back to its default display state: the pages pushed in its view are closed, then each page of the
+ * section resets what it keeps (`onSectionReset`), the scroll goes to the top. Only a tap on a menu item does this
+ * (`chooseSection`); Back, the deep links and the window resize keep what they restore.
+ * @param {Section} section
+ * @returns {Promise<void>}
+ */
+export async function resetSection(section) {
+  const view = f7.views.get(`#view-${section}`);
+  const router = view?.router;
+  // A wide layout keeps its detail pane in the router (the page replaces the pane): the section's page puts it back. Elsewhere
+  // the pages pushed over the first screen go.
+  if (router && router.history.length > 1 && !view.el?.classList.contains('view-master-detail')) await backToFirstScreen(router);
+  // The Profil's wide layout shows a piece, a document or a section in place of the first screen (no page pushed): the first
+  // screen comes back in its place. Its address depends on the layout (profile-frame.js).
+  if (section === 'profile' && router) {
+    const first = profileWide() ? '/profile/gear/' : '/profile';
+    if (router.currentRoute?.url !== first) {
+      router.navigate(first, { reloadCurrent: true, animate: false });
+      await untilFree(router);
+    }
+  }
+  for (const reset of [...(resetters.get(section) ?? [])]) {
+    try {
+      await reset();
+    } catch (e) {
+      console.error('Section reset', section, e);
+    }
+  }
+  view?.el?.querySelectorAll(':scope > .page-current .page-content, :scope > .page-master .page-content').forEach((/** @type {Element} */ content) => {
+    content.scrollTop = 0;
+  });
+}
+
+/**
+ * A section chosen by hand in the main menu (bottom bar, navigation rail, sidebar, side menu), the one shown included: it
+ * opens in its default state, every time. Everything else that shows a section (a link, the Back key, a button that opens
+ * a dive in the Carnet) uses `goToSection` and keeps what it sets.
+ * @param {Section} section
+ * @returns {Promise<void>} settled once the section is shown and reset
+ */
+export async function chooseSection(section) {
+  await goToSection(section);
+  await resetSection(section);
 }
 
 /**
