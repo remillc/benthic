@@ -39,3 +39,51 @@ It runs on `main` when the native side changes, and by hand (Actions → iOS →
 Run workflow) on any branch. The `Benthic-simulator` artifact is the app for
 the simulator, to upload to Appetize. The minimum iOS version, `IOS_MIN` in
 `native/ios/env.sh`, follows Capacitor's.
+
+## Simulator against the local dev stack
+
+Development only: the simulator app (in the macOS VM) signs in with the
+development accounts and syncs with the Benthic+ stack running on Windows
+(`benthic-server`, docs/dev-accounts.md). Never for TestFlight: the workflow
+refuses `testflight` with the development inputs.
+
+How it connects: QEMU shows the loopback of the `macos-vm` WSL distro to the
+guest as `10.0.2.2`, and Docker Desktop publishes the stack's `127.0.0.1` ports
+there too, so the Mac reaches the stack at `10.0.2.2:8080` (API), `:3443` (git,
+https) and `:9000` (media). The server hands out `127.0.0.1` addresses
+(repository `https://127.0.0.1:3443/...`), so a small relay in macOS
+(`tools/dev/ios-sim-relay.py`, loopback only) makes the Mac's `127.0.0.1`
+lead to `10.0.2.2`; the simulator shares the Mac's network, and the app is
+built for `http://127.0.0.1:8080`, like an Android phone over adb reverse.
+
+The development build (by hand, from the workflow) carries
+`VITE_SERVER_URL`, `VITE_DEV_ACCOUNTS=1` and `VITE_SHOW_ROUTE=1`, an App
+Transport Security exception (`NSAllowsLocalNetworking`, added to Info.plist in
+the workflow only) and the stack's certificate authority appended to the
+plugin's `cacert.pem` (the git code uses mbedTLS with that file, not the
+simulator's keychain: `simctl keychain add-root-cert` is not needed). The
+authority is public; its key (`ca.key`) never leaves the server folder. If the
+stack is reset and makes a new authority, build again.
+
+On Windows (Git Bash), with the stack and the VM running:
+
+```sh
+tools/dev/ios-sim-relay.sh        # checks 8080/3443/9000 as the VM sees them, copies the relay and ca.pem to the share
+gh workflow run ios.yml -R remillc/benthic --ref main -f dev_server=http://127.0.0.1:8080 \
+  -f dev_accounts=true -f dev_ca="$(base64 -w0 ../benthic-server/.data/tls/ca.pem)"
+tools/dev/ios-sim-relay.sh --artifact <run-id>   # puts Benthic-simulator-dev.zip in the share
+```
+
+In macOS, Terminal (leave the window open while testing; after a restart of
+the Mac, run the last line again):
+
+```sh
+mkdir -p ~/benthic-sim && cd ~/benthic-sim
+curl -fO http://10.0.2.2:8000/benthic-sim/Benthic-simulator-dev.zip -fO http://10.0.2.2:8000/benthic-sim/ios-sim-relay.py
+rm -rf App.app && unzip -q Benthic-simulator-dev.zip
+python3 ios-sim-relay.py
+```
+
+Then drag `~/benthic-sim/App.app` onto each simulator window (iPhone, iPad);
+it replaces the app already installed. In the app: « Se connecter » →
+« Continuer avec Google » → the simulated sheet.

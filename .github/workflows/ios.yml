@@ -28,12 +28,45 @@ on:
         description: Sign the app and send it to TestFlight (App Store Connect)
         type: boolean
         default: false
+      dev_server:
+        description: "Development build for the simulator only: the server address built in (http://127.0.0.1:8080, see native/ios/README.md). Empty for a normal build"
+        type: string
+        default: ''
+      dev_accounts:
+        description: Development build only, with dev_server - the simulated sign-in and the developer tools (VITE_DEV_ACCOUNTS)
+        type: boolean
+        default: false
+      dev_ca:
+        description: Development build only, with dev_server - the development stack's PUBLIC certificate authority (ca.pem) in base64, trusted by the git code. Never a private key
+        type: string
+        default: ''
 
 jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 120
+    env:
+      # A development build (by hand only): the simulator app talks to a development stack. Never signed, never sent.
+      DEV_SERVER: ${{ inputs.dev_server }}
+      DEV_ACCOUNTS: ${{ inputs.dev_accounts }}
+      DEV_CA: ${{ inputs.dev_ca }}
     steps:
+      # The development switches never reach TestFlight, and only point at this machine's loopback or the VM's host.
+      - name: Check the development inputs
+        if: inputs.dev_server != '' || inputs.dev_accounts || inputs.dev_ca != ''
+        env:
+          TESTFLIGHT: ${{ inputs.testflight }}
+        run: |
+          [ "$TESTFLIGHT" != "true" ] || { echo "a development build is never sent to TestFlight"; exit 1; }
+          [ -n "$DEV_SERVER" ] || { echo "dev_accounts and dev_ca need dev_server"; exit 1; }
+          echo "$DEV_SERVER" | grep -Eq '^http://(127\.0\.0\.1|localhost|10\.0\.2\.2):[0-9]+$' \
+            || { echo "dev_server must be http://127.0.0.1:<port>, http://localhost:<port> or http://10.0.2.2:<port>"; exit 1; }
+          if [ -n "$DEV_CA" ]; then
+            echo "$DEV_CA" | base64 --decode > "$RUNNER_TEMP/dev-ca.pem" || { echo "dev_ca is not base64"; exit 1; }
+            grep -q 'PRIVATE KEY' "$RUNNER_TEMP/dev-ca.pem" && { echo "dev_ca holds a private key: send only ca.pem"; exit 1; }
+            openssl x509 -noout -subject -enddate -in "$RUNNER_TEMP/dev-ca.pem" || { echo "dev_ca is not a PEM certificate"; exit 1; }
+          fi
+
       - uses: actions/checkout@v4
         with:
           submodules: recursive
@@ -72,7 +105,30 @@ jobs:
         run: bash tests/ios/run-simulator.sh
 
       - name: Prepare the app
+        env:
+          # Empty in a normal build. Vite reads them from the environment (app/.env.local is not in git).
+          VITE_SERVER_URL: ${{ inputs.dev_server }}
+          VITE_DEV_ACCOUNTS: ${{ inputs.dev_server != '' && inputs.dev_accounts && '1' || '' }}
+          VITE_SHOW_ROUTE: ${{ inputs.dev_server != '' && '1' || '' }}
         run: bash native/ios/prepare-app.sh
+
+      # Development build only: plain http to the development stack (App Transport Security), and its certificate
+      # authority for the git code (libgit2 and mbedTLS read the plugin's cacert.pem, not the simulator's keychain).
+      # The committed Info.plist and cacert.pem are not changed in git.
+      - name: Make it a development build
+        if: inputs.dev_server != ''
+        run: |
+          plist=app/ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity" "$plist" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" \
+            -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$plist"
+          if [ -n "$DEV_CA" ]; then
+            echo "$DEV_CA" | base64 --decode > "$RUNNER_TEMP/dev-ca.pem"
+            printf '\n' >> plugins/benthic-core/ios/Resources/cacert.pem
+            cat "$RUNNER_TEMP/dev-ca.pem" >> plugins/benthic-core/ios/Resources/cacert.pem
+          fi
+          grep -l -F "$DEV_SERVER" app/dist/assets/*.js >/dev/null || { echo "the web bundle does not carry $DEV_SERVER"; exit 1; }
+          echo "development build for $DEV_SERVER (developer accounts: $DEV_ACCOUNTS, authority: $([ -n "$DEV_CA" ] && echo yes || echo no))"
 
       - name: Build the app for the simulator
         run: |
@@ -128,8 +184,8 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Benthic-simulator
-          path: build/ios/Benthic-simulator.zip
+          name: ${{ inputs.dev_server != '' && 'Benthic-simulator-dev' || 'Benthic-simulator' }}
+          path: build/ios/Benthic-simulator*.zip
           if-no-files-found: ignore
 
       - name: Keep the app's first screen and log
