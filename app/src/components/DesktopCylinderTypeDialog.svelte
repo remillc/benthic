@@ -12,7 +12,6 @@
   import CylinderSizeChips from './CylinderSizeChips.svelte';
   import { t } from '../lib/i18n.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { confirmAction } from '../lib/dialogs.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { formatNumber, locale } from '../lib/format.js';
   import { logbook, previewCylinderTypeDeletion } from '../lib/logbook.svelte.js';
@@ -136,7 +135,11 @@
     }
   }
 
+  /** The text of the deletion's confirmation while it is open, else null. @type {string|null} */
+  let confirming = $state(null);
+
   async function deleteNow() {
+    confirming = null;
     if (!type) return;
     try {
       await deleteType(type);
@@ -151,13 +154,9 @@
     try {
       if (!type.dives) return await deleteNow();
       const counts = deletion ?? (await previewCylinderTypeDeletion(original));
-      confirmAction({
-        title: t('settings.cylinders.deleteTypeTitle', { name: original }),
-        text: [...deletionSentences(counts), t('settings.cylinders.deleteIrreversible')].join(' '),
-        action: t('settings.cylinders.deleteTypeAction'),
-        danger: true,
-        onConfirm: deleteNow,
-      });
+      // The confirmation is a second dialog of the same kind, drawn over this one: Framework7's own dialog opened under
+      // it, so « Supprimer ce type » seemed to do nothing (Christian, 30 November 2026).
+      confirming = [...deletionSentences(counts), t('settings.cylinders.deleteIrreversible')].join(' ');
     } catch (e) {
       failure(e);
     }
@@ -197,6 +196,15 @@
     <button type="button" class="bc-md3-dialog--filled" disabled={saving} onclick={save}>{t('edit.save')}</button>
   {/snippet}
 </Md3Dialog>
+{#if confirming !== null}
+  <Md3Dialog class="bc-desktop-cylinder-type--confirm" title={t('settings.cylinders.deleteTypeTitle', { name: original })} text={confirming} role="alertdialog" oncancel={() => (confirming = null)}>
+    <span></span>
+    {#snippet actions()}
+      <button type="button" class="bc-md3-dialog--link" onclick={() => (confirming = null)}>{t('dialog.cancel')}</button>
+      <button type="button" class="bc-md3-dialog--filled bc-desktop-cylinder-type--confirm-delete" onclick={deleteNow}>{t('settings.cylinders.deleteTypeAction')}</button>
+    {/snippet}
+  </Md3Dialog>
+{/if}
 
 <style>
   @layer bc.components {
