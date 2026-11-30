@@ -45,6 +45,17 @@
   let volume = $state(start.volume);
   let pressure = $state(start.pressure);
   let error = $state('');
+  /** A size refused at saving, shown under its own field; cleared when that field changes. */
+  let volumeError = $state('');
+  let pressureError = $state('');
+  $effect(() => {
+    void volume;
+    volumeError = '';
+  });
+  $effect(() => {
+    void pressure;
+    pressureError = '';
+  });
   let saving = $state(false);
   /** What deleting the type does to the dives. @type {import('benthic-core').CylinderTypeDeletion|null} */
   let deletion = $state(null);
@@ -110,7 +121,8 @@
     // working pressure, which cubic feet cannot show).
     const size = type && volume === start.volume && pressure === start.pressure ? { ml: type.ml, mbar: type.mbar } : typedSize(volume, pressure, { cuft, psi });
     if ('invalid' in size) {
-      error = t(sizeErrorKey(size.invalid));
+      if (size.invalid === 'volume') volumeError = t(sizeErrorKey(size.invalid));
+      else pressureError = t(sizeErrorKey(size.invalid));
       return;
     }
     saving = true;
@@ -162,10 +174,10 @@
   >
     <TextField label={t('settings.cylinders.name')} bind:value={name} supporting={error || t('settings.cylinders.nameHelp')} invalid={!!error} />
     <div class="bc-desktop-cylinder-type--pair">
-      <TextField label={t('settings.cylinders.volume')} bind:value={volume} inputmode="decimal" invalid={!!volumeLive.error} supporting={volumeLive.error}>
+      <TextField label={t('settings.cylinders.volume')} bind:value={volume} inputmode="decimal" invalid={!!(volumeLive.error || volumeError)} supporting={volumeLive.error || volumeError}>
         {#snippet trailing()}<span class="bc-desktop-cylinder-type--unit">{t(cuft ? 'units.cubicFeet' : 'units.liters')}</span>{/snippet}
       </TextField>
-      <TextField label={t('settings.cylinders.pressure')} bind:value={pressure} inputmode="decimal" invalid={!!pressureLive.error} supporting={pressureLive.error}>
+      <TextField label={t('settings.cylinders.pressure')} bind:value={pressure} inputmode="decimal" invalid={!!(pressureLive.error || pressureError)} supporting={pressureLive.error || pressureError}>
         {#snippet trailing()}<span class="bc-desktop-cylinder-type--unit">{t(psi ? 'units.psi' : 'units.bar')}</span>{/snippet}
       </TextField>
     </div>
