@@ -2844,6 +2844,49 @@ async function maintenanceDialogFlows(expect) {
     }, scope);
     const noteRoute = (ids) => tab.run(async (ids) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${ids.piece}/maintenance/note?item=${ids.item}`); }, ids);
 
+    // « Noter un entretien » from the piece's own maintenance screen (2026-11-30): the dialog opens over that screen, not over the
+    // « Entretien » list, and every way of closing it leaves the user there.
+    const here = () => tab.run((id) => {
+      const url = (document.querySelector('.views .tab-active.view, .views > .view.tab-active') || document.querySelector('.view-main')).f7View.router.currentRoute.url;
+      // The page that holds the dialog, not the page under it (the stack keeps the piece's own page in the DOM).
+      const pane = document.querySelector('.bc-pf--box-bottom')?.closest('.page')?.querySelector('.bc-pf--main');
+      const page = document.querySelector('.page-current');
+      return { url, behind: !!pane?.querySelector('.bc-piece-maintenance--head'), screen: !!document.querySelector('.page-current .bc-piece-maintenance--head'), dialog: !!document.querySelector('.bc-pf--box-bottom'), list: !!document.querySelector('.bc-maintenance-list') };
+    }, ids.piece);
+    const pieceUrl = '/maintenance'; // the address carries the piece's short id: only its end is compared
+    const tail = (u) => u.split('?')[0].replace(/^.*?(\/maintenance(\/note)?)$/, '$1');
+    const openNote = async () => {
+      await tab.run(async (ids) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${ids.piece}/maintenance`); }, ids);
+      await sleep(1200);
+      await tab.run(() => document.querySelector('.page-current .bc-piece-maintenance--filled').click());
+      await sleep(1200);
+    };
+    const keyOf = (k) => tab.send('Input.dispatchKeyEvent', { type: 'keyDown', key: k, code: k }).then(() => tab.send('Input.dispatchKeyEvent', { type: 'keyUp', key: k, code: k }));
+    if (wide) {
+      for (const how of ['close button', 'Cancel handle', 'scrim', 'Escape', 'Back']) {
+        await openNote();
+        const open = await here();
+        expect(`${label}: the note opens over the regulator's maintenance screen (${how})`, { route: true, behind: true, dialog: true, list: true }, { route: tail(open.url) === `${pieceUrl}/note`, behind: open.behind, dialog: open.dialog, list: open.list });
+        if (how === 'close button') {
+          const x = await tab.run(() => { const b = document.querySelector('.bc-pf--box-bottom .bc-dialog-head--close'); if (!b) return null; const r = b.getBoundingClientRect(); const box = document.querySelector('.bc-pf--box-bottom').getBoundingClientRect(); b.click(); return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(box.right - r.right) < 24, top: Math.round(r.top - box.top) < 24, name: b.getAttribute('aria-label'), icon: !!b.querySelector('svg, .bc-icon, i') }; });
+          expect(`${label}: the note has a 48 px close button at its top right, named Close`, { w: 48, h: 48, right: true, top: true, icon: true, named: true }, { w: x?.w, h: x?.h, right: x?.right, top: x?.top, icon: x?.icon, named: x?.name === 'Fermer' || x?.name === 'Close' });
+        } else if (how === 'Cancel handle') await tab.run(() => document.querySelector('.bc-pf--box-bottom .bc-dialog-handle').click());
+        else if (how === 'scrim') await tab.run(() => document.querySelector('.bc-pf--scrim').click());
+        else if (how === 'Escape') await keyOf('Escape');
+        else await tab.run(() => { window.dispatchEvent(new Event('bc:back')); });
+        await sleep(1000);
+        const after = await here();
+        expect(`${label}: closing the note (${how}) leaves the regulator's maintenance screen`, { url: pieceUrl, dialog: false, screen: true, list: true }, { url: tail(after.url), dialog: after.dialog, screen: after.screen, list: after.list });
+      }
+    } else {
+      await openNote();
+      const open = await here();
+      expect(`${label}: the phone opens the full-screen note from the regulator's maintenance screen`, { route: true, dialog: false }, { route: tail(open.url) === `${pieceUrl}/note`, dialog: open.dialog });
+      await tab.run(() => { (document.querySelector('.views .tab-active.view, .views > .view.tab-active') || document.querySelector('.view-main')).f7View.router.back(); });
+      await sleep(900);
+      expect(`${label}: closing the note returns to the regulator's maintenance screen`, { url: pieceUrl, screen: true }, { url: tail((await here()).url), screen: (await here()).screen });
+    }
+
     // « Noter un entretien ».
     await noteRoute(ids);
     await sleep(1200);
@@ -2922,6 +2965,15 @@ async function maintenanceDialogFlows(expect) {
       await dragHandle(sheet);
       await sleep(900);
       expect(`${label}: dragging the reminder's handle down closes it`, false, await tab.run(() => !!document.querySelector('.sheet-modal.bc-rule-sheet.modal-in')));
+      await tab.run((want) => { [...document.querySelectorAll('.page-current .bc-piece-maintenance--outlined')].find((b) => b.textContent.trim() === want).click(); }, history.edit);
+      await sleep(1200);
+      expect(`${label}: the reminder has a 48 px close button that closes it`, { size: '48x48', closed: true }, await tab.run(async () => {
+        const b = document.querySelector('.sheet-modal.bc-rule-sheet.modal-in .bc-dialog-head--close');
+        const r = b?.getBoundingClientRect();
+        b?.click();
+        await new Promise((ok) => setTimeout(ok, 1000));
+        return { size: r && `${Math.round(r.width)}x${Math.round(r.height)}`, closed: !document.querySelector('.sheet-modal.bc-rule-sheet.modal-in') };
+      }));
     }
     tab.ws.close();
   }

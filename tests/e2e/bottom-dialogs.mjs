@@ -53,7 +53,8 @@ export async function bottomDialogFlows(h) {
       ],
     ];
     for (const [name, cls, openIt] of cases) {
-      for (const how of ['handle', 'Escape', 'scrim']) {
+      for (const how of ['handle', 'close button', 'Escape', 'scrim']) {
+        if (how === 'close button' && label === 'phone') continue;
         await openIt();
         expect(`${label}: ${name} opens (${how})`, true, await open(cls));
         const r = await read(cls);
@@ -67,12 +68,16 @@ export async function bottomDialogFlows(h) {
           await key('Escape');
         } else if (how === 'handle') {
           await tab.run(() => (document.querySelector('.sheet-modal.modal-in .bc-dialog-handle').click(), 1));
+        } else if (how === 'close button') {
+          const x = await tab.run(() => { const b = document.querySelector('.sheet-modal.modal-in .bc-dialog-head--close'); if (!b) return null; const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), name: b.getAttribute('aria-label') }; });
+          expect(`${label}: ${name} has a 48 px close button named Close`, { w: 48, h: 48, named: true }, { w: x?.w, h: x?.h, named: x?.name === 'Fermer' || x?.name === 'Close' });
+          await tab.run(() => (document.querySelector('.sheet-modal.modal-in .bc-dialog-head--close').click(), 1));
         } else if (how === 'Escape') {
           await key('Escape');
         } else {
           await tab.run(() => (document.querySelector('.sheet-backdrop').click(), 1));
         }
-        expect(`${label}: ${name} closes (${how === 'handle' && label !== 'phone' ? 'handle' : label === 'phone' ? 'Escape' : how})`, true, await closed(cls));
+        expect(`${label}: ${name} closes (${label === 'phone' ? 'Escape' : how})`, true, await closed(cls));
         await tab.run(async () => ((await import('/src/lib/logbook.svelte.js')).logbook.syncFailureOpen = false, 1));
         if (label === 'phone') break;
       }
