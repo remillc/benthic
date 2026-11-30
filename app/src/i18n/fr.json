@@ -2388,8 +2388,8 @@
     "closeSearch": "Fermer la recherche",
     "clearSearch": "Effacer",
     "searchCount": {
-      "one": "{n} site correspond à « {text} »",
-      "other": "{n} sites correspondent à « {text} »"
+      "one": "{n} site correspond",
+      "other": "{n} sites correspondent"
     },
     "noMatch": "Aucun site ne correspond",
     "centreOnMe": "Centrer sur ma position",

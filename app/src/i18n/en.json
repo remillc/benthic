@@ -2388,8 +2388,8 @@
     "closeSearch": "Close the search",
     "clearSearch": "Clear",
     "searchCount": {
-      "one": "{n} site matches “{text}”",
-      "other": "{n} sites match “{text}”"
+      "one": "{n} site matches",
+      "other": "{n} sites match"
     },
     "noMatch": "No site matches",
     "centreOnMe": "Centre on my position",

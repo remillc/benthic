@@ -128,4 +128,29 @@ export async function desktopHeaderFlows(h) {
     expect(`Carnet at ${width} px: the pill reads « Mon carnet » for a logbook without a name`, 'Mon carnet', r.pillLabel);
     if (process.env.BC_SHOTS) await shot(tab, `desktop-header-carnet-${width}`);
   }
+
+  // Sites: while searching, the line reads « n sites correspondent » (without the query) and the search box keeps its
+  // width (Christian, 30 November 2026).
+  await tab.run(() => document.querySelector('.bc-desktop-logbook--list')?.style.removeProperty('width'));
+  await tapText(tab, '^\s*Sites\s*$', 'body');
+  await sleep(900);
+  const widths = [];
+  const lines = [];
+  for (const text of ['', 'a', 'lo', 'lock', 'zzzz']) {
+    const r = await tab.run(async (text) => {
+      const input = document.querySelector('.bc-desktop-sites--search input');
+      const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;
+      set.call(input, text);
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      return {
+        width: Math.round(document.querySelector('.bc-desktop-sites--search').getBoundingClientRect().width),
+        line: document.querySelector('.bc-desktop-sites--summary')?.textContent.trim() ?? '',
+      };
+    }, text);
+    widths.push(r.width);
+    lines.push(r.line);
+  }
+  expect('Sites: the search box keeps its width while typing', 1, new Set(widths).size);
+  expect('Sites: the count does not repeat the query', false, lines.some((l) => /«|»/.test(l)));
 }
