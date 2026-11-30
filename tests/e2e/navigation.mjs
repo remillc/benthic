@@ -2539,6 +2539,38 @@ async function pieceMenuFlows(expect) {
   }
 }
 
+/**
+ * « Nouvelle pièce »: choosing a type goes to step 2; the back arrow returns to step 1 with no type checked (to-do #255),
+ * on a phone, a tablet and the desktop.
+ * @param {(label: string, want: unknown, got: unknown) => void} expect
+ */
+async function newPieceBackFlows(expect) {
+  for (const [label, width, height, mobile, desktop, theme] of /** @type {const} */ ([
+    ['Android phone', 390, 844, true, false, 'md'],
+    ['Android tablet', 1280, 800, false, false, 'md'],
+    ['desktop', 1400, 900, false, true, 'md'],
+  ])) {
+    const tab = await openPlusTab(width, height, mobile, false, desktop, { theme });
+    await tab.run(async () => { await (await import('/src/lib/inventory.svelte.js')).loadInventory(); });
+    await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
+    await sleep(1300);
+    await tab.run(async () => {
+      const { t } = await import('/src/lib/i18n.js');
+      [...document.querySelectorAll('.bc-piece-edit--tile')].find((e) => e.textContent.trim() === t('gear.pieceNew.tile.mask'))?.click();
+    });
+    await sleep(900);
+    const step2 = await tab.run(() => document.querySelector('.bc-piece-edit--stage')?.dataset.step ?? '');
+    await tab.run(() => window.dispatchEvent(new Event('bc:back')));
+    await sleep(900);
+    expect(`${label}: back from step 2 shows the types with none checked`, { step2: 'form', step: 'choose', checked: 0 }, await tab.run((step2) => ({
+      step2,
+      step: document.querySelector('.bc-piece-edit--stage')?.dataset.step ?? '',
+      checked: document.querySelectorAll('.bc-piece-edit--tile[aria-checked="true"]').length,
+    }), step2));
+    tab.ws.close();
+  }
+}
+
 async function gearDatesFlows(expect) {
   const formats = { system: ['14/03/2026', '01/02/2026', 'jj/mm/aaaa'], iso: ['2026-03-14', '2026-02-01', 'aaaa-mm-jj'], dmy: ['14/03/2026', '01/02/2026', 'jj/mm/aaaa'], mdy: ['03/14/2026', '02/01/2026', 'mm/jj/aaaa'] };
   for (const [label, width, height, mobile, desktop, theme] of [
@@ -3637,7 +3669,7 @@ async function accountBackFlows(expect) {
 const blocks = [];
 
 try {
-  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only'];
+  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only'];
   const fixed = !ONLY.some((flag) => args.has(flag));
   const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
   /** One check: every key of `want` has that value in `got`. */
@@ -3689,6 +3721,7 @@ try {
     ['gear dates', '--gear-dates-only', 25, true, () => gearDatesFlows(expect)],
     ['piece segments', '--piece-segments-only', 15, true, () => pieceSegmentsFlows(expect)],
     ['piece menu', '--piece-menu-only', 20, true, () => pieceMenuFlows(expect)],
+    ['new piece back', '--new-piece-back-only', 15, true, () => newPieceBackFlows(expect)],
     // Every date field follows the date format of Settings, on a phone, a tablet and the desktop (tests/e2e/date-fields.mjs).
     ['date fields', '--date-fields-only', 60, !welcomeOnly, () => dateFieldsFlows({ ...harness, openPlusTab })],
     ['gear delete', '--gear-delete-only', 30, true, () => gearDeleteFlows(expect)],

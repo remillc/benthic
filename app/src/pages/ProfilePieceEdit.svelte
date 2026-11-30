@@ -288,6 +288,11 @@
     direction = 'back';
     pairing = false;
     link = null;
+    // Back to step 1 of a new piece: no type is chosen any more (to-do #255), so its tile is not checked.
+    if (!id) {
+      type = '';
+      reminder = null;
+    }
     choosingType = true;
     await tick();
     /** @type {HTMLElement|null|undefined} */ (steps ? dialogTitle : stage?.querySelector('.bc-piece-edit--type-heading'))?.focus({ preventScroll: true });
