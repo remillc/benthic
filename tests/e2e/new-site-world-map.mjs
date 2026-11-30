@@ -226,7 +226,7 @@ export async function newSiteWorldMapFlows(h) {
   const before = await tab.run(() => document.querySelector('.bc-site-form--card').getBoundingClientRect().height);
   await type(tab, '#bc-new-coords', 'abc');
   await sleep(300);
-  const bad = await tab.run(() => ({ error: document.querySelector('.bc-site-form--card .bc-site-field--error-float')?.textContent.trim() ?? '', height: document.querySelector('.bc-site-form--card').getBoundingClientRect().height }));
+  const bad = await tab.run(() => ({ error: document.querySelector('.bc-site-form--card .bc-site-field--error')?.textContent.trim() ?? '', height: document.querySelector('.bc-site-form--card').getBoundingClientRect().height }));
   expect('desktop: a position that cannot be read shows its message without changing the card\'s height', { error: true, same: true }, { error: bad.error !== '', same: Math.abs(bad.height - before) < 1 });
   if (process.env.BC_SHOTS) await shot(tab, 'new-site-desktop-error');
   await type(tab, '#bc-new-coords', `${AT.lat}, ${AT.lon}`);
