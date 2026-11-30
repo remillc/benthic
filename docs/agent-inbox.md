@@ -8617,7 +8617,9 @@ Mock-ups: phone and iOS `detail3-android`, `detail3-ios`, `detail3-ios-sombre`, 
 - [ ] Short dives (10- or 5-minute ticks) and the other units keep the alignment.
 - [ ] Nothing overlaps the row under the chart (temperature labels, buttons below).
 
-## [ ] 2026-11-30-457 Settings: « Notifications » under « Affichage », on every device; « Brevets et documents » on iOS and desktop
+## [x] 2026-11-30-457 Settings: « Notifications » under « Affichage », on every device; « Brevets et documents » on iOS and desktop
+
+Done in « Merge remote-tracking branch 'origin/fix/settings-match-mockups' » (Settings compared with every mock-up, 30 November 2026).
 
 Christian asked for this on 30 November 2026. Work in `main`. Phone, tablet and desktop (Android, iOS, iPadOS, Windows, Linux, macOS).
 
@@ -8635,7 +8637,9 @@ Mock-ups: `reglages-apercu-android`, `ios-reglages-apercu`, `ios-reglages-notifi
 - [ ] On desktop (Windows, Linux, macOS), « Notifications » is the category right under « Affichage », and opens the Notifications page.
 - [ ] « Brevets et documents » shows on the Notifications page on every device.
 
-## [ ] 2026-11-30-458 Tablet Settings: the section page groups its rows on white cards
+## [x] 2026-11-30-458 Tablet Settings: the section page groups its rows on white cards
+
+Done in « Merge remote-tracking branch 'origin/fix/settings-match-mockups' » (Settings compared with every mock-up, 30 November 2026).
 
 Christian asked for this on 30 November 2026. Work in `main`. Android tablet and iPad (the Réglages master-detail, `layout.split`).
 
@@ -8647,7 +8651,9 @@ Mock-ups (tablet canvas, section « Tablette Android · Réglages », row « Sec
 - [ ] On an Android tablet and an iPad in landscape, each section page in the right pane shows its groups on white cards over the page background, as in the mock-ups.
 - [ ] The overview on the left keeps its look; the selected section stays highlighted.
 
-## [ ] 2026-11-30-459 Settings › Notifications: clearer flight reminder, no « Vos appareils » group
+## [x] 2026-11-30-459 Settings › Notifications: clearer flight reminder, no « Vos appareils » group
+
+Done in « Merge remote-tracking branch 'origin/fix/settings-match-mockups' » (Settings compared with every mock-up, 30 November 2026).
 
 Christian asked for this on 30 November 2026. Work in `main`. Every device (phone, tablet, desktop; Android, iOS, iPadOS, Windows, Linux, macOS).
 

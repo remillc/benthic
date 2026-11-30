@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 259
+Next number: 266
 
 ## List
 
@@ -49,3 +49,10 @@ Next number: 259
 - #205 [code] Recruter les testeurs pour le test fermé Google Play (compte personnel créé après le 13 nov. 2023 : au moins 12 testeurs inscrits sans interruption pendant 14 jours avant de pouvoir demander l’accès à la production ; seul le test fermé compte, pas le test interne ni ouvert). Viser une vingtaine de testeurs. Sources : compagnons de plongée, club, boutique ; liste de diffusion et forum de Subsurface, utilisateurs Android du cloud Subsurface ; groupes de plongée en ligne (Québec, Canada, plongée sous glace, technique et recycleur ; Reddit r/scuba et r/diving) ; en dernier recours, communautés d’échange de testeurs (r/AndroidClosedTesting), au faible engagement. Gérer les inscriptions avec un groupe Google. Donner une raison de rester (importer son carnet, télécharger ses plongées, essayer Benthic+), relancer pendant les 14 jours, recueillir les retours avec un formulaire : Google demande de résumer les retours, l’engagement et les changements faits. Fournir un compte de test qui fonctionne si une connexion est requise. Éviter les services payants de testeurs.
 - #206 [code] Concernant la console d'administration, analyser les mesures de sécurité en place, leurs forces et faiblesses et les manquements. Comme nous allons y stocker des informations liées au compte de personnes, il faudrait que ces informations soient encryptées dans la base de données. Est-ce possible tout en gardant les fonctionnalités du site?
 - #239 [code] Est-ce que l'option Supprimer le compte fonctionne si l'abonnement est échue?
+- #259 [design] Maquettes Réglages, Android (téléphone et tablette) : retirer le chevron des lignes qui ouvrent un menu ou un dialogue (Format de la date, unités, thème…). Règle « Trailing chevron » de docs/system-design.md, confirmée par Christian le 30 nov. 2026.
+- #260 [design] Maquette ios-reglages-apercu : l’entrée des Réglages sur iPhone est une page avec bouton de retour et champ de recherche, pas une feuille avec « OK » (décision du 30 nov. 2026).
+- #261 [design] Maquettes android-tablette-reglages-*-paysage : ajouter la flèche ← au-dessus de « Réglages » dans le volet de liste, comme dans l’app (décision du 30 nov. 2026).
+- #262 [design] Maquettes iPad des Réglages : redessiner tablette-reglages et tablette-reglages-notifications selon la disposition liste et détail de la tâche 111 (sans mention de Subsurface).
+- #263 [design] Maquette reglages2-avion-android : « Délai avant l’avion » s’ouvre en menu sur sa ligne (décision du 12 nov., confirmée le 30 nov. 2026), pas en page avec boutons radio.
+- #264 [design] Maquettes bureau-reglages-affichage, -carnet, -decompression : sélecteurs à pilules des tâches 388 et 392 à la place des boutons segmentés et listes déroulantes (décision du 30 nov. 2026).
+- #265 [design] Maquette bureau-reglages-ordinateur-modifier : on passe d’abord par la page « Ordinateurs du carnet » avant « Modifier l’ordinateur », comme dans l’app (décision du 30 nov. 2026).
