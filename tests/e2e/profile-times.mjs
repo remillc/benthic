@@ -4,10 +4,13 @@
 // ends at the right edge of its last label, within 0.5 px, 15 px under the axis labels, inside the chart and clear of the
 // labels and buttons around it; on a phone, a tablet and the desktop at several widths, and for short (5- and 10-minute
 // ticks) and long dives and imperial units (the profile mounted alone with a sample dive stretched to that length).
+// The time axis runs on to the next labelled tick after the end of the dive (« 80 min » for a 78-minute dive) while the
+// curve ends at its real end; on the desktop every label carries « min », every 10 minutes for a usual dive; on every
+// device the labels stay apart.
 // With BC_SHOTS=<folder>: a screenshot of each device.
 
 /** In the page: the row and the axis labels of the last visible profile (or of the one under `scope`). */
-function measureRow(scope) {
+function measureRow(scope, minutes) {
   const svgs = [...document.querySelectorAll(scope ?? '.bc-dive-profile--frame svg')].filter((s) => s.getClientRects().length && s.getBoundingClientRect().width > 0 && s.getBoundingClientRect().right <= innerWidth + 1);
   const svg = svgs[svgs.length - 1];
   if (!svg) return { found: false };
@@ -26,6 +29,19 @@ function measureRow(scope) {
     return b.left < row.right && b.right > row.left && b.top < row.bottom && b.bottom > row.top;
   });
   const dLeft = r(entry).left - r(zero).left;
+  // The axis line: the horizontal line that starts at the « 0 » tick and goes furthest.
+  const zeroX = Number(zero.getAttribute('x'));
+  const lastX = Number(last.getAttribute('x'));
+  const axisEnd = Math.max(...[...svg.querySelectorAll('line.bc-dive-profile--axis')].filter((l) => l.getAttribute('y1') === l.getAttribute('y2') && Number(l.getAttribute('x1')) === zeroX).map((l) => Number(l.getAttribute('x2'))));
+  const lastMinutes = Number((last.textContent ?? '').match(/\d+/)?.[0]);
+  const values = labels.map((l) => Number((l.textContent ?? '').match(/\d+/)?.[0]));
+  const d = svg.querySelector('.bc-dive-profile--trace')?.getAttribute('d') ?? '';
+  const points = [...d.matchAll(/[ML]([\d.]+),/g)];
+  const curveEnd = points.length ? Number(points[points.length - 1][1]) : NaN;
+  // The real end of the dive: `minutes` when given (a stretched dive), else the last sample's time read back from the scale.
+  const expectedEnd = minutes ? zeroX + (minutes / lastMinutes) * (lastX - zeroX) : curveEnd;
+  const steps = values.slice(1).map((v, i) => v - values[i]);
+  const gaps = labels.slice(1).map((l, i) => r(l).left - r(labels[i]).right);
   const dRight = r(exit).right - r(last).right;
   return {
     found: true,
@@ -38,13 +54,21 @@ function measureRow(scope) {
     inside: row.bottom <= r(svg).bottom + 0.5,
     apart: r(exit).left - r(entry).right >= 4,
     overlaps: overlaps.length,
+    axisToLastTick: Math.abs(axisEnd - lastX) < 0.01,
+    curveEnds: Math.abs(curveEnd - expectedEnd) <= 0.5 && curveEnd <= lastX + 0.01,
+    lastAfterEnd: !minutes || (lastMinutes >= minutes && lastMinutes - steps[steps.length - 1] < minutes),
+    evenSteps: steps.every((v) => v === steps[0]),
+    apartLabels: gaps.every((g) => g >= 10),
+    allUnits: labels.every((l) => /\smin$/.test(l.textContent ?? '')),
+    step: steps[0],
+    last: (last.textContent ?? '').replace(/\u00A0/g, ' '),
     dLeft: +dLeft.toFixed(2),
     dRight: +dRight.toFixed(2),
   };
 }
 
 /** In the page: mounts DiveProfile alone, `width` wide, with the first sample dive stretched to `minutes`. */
-async function mountStretched(minutes, width, imperial) {
+async function mountStretched(minutes, width, imperial, hover) {
   const svelteUrl = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/\.vite\/deps\/svelte\.js/.test(n));
   if (!svelteUrl) return 0;
   const { mount, unmount } = await import(svelteUrl);
@@ -63,7 +87,7 @@ async function mountStretched(minutes, width, imperial) {
   host.style.cssText = `position:fixed;left:0;top:0;width:${Math.min(width, innerWidth)}px;background:#fff;z-index:99999`;
   document.body.appendChild(host);
   const prefs = imperial ? { ...logbook.prefs, length: 'ft', temperature: 'F', pressure: 'psi', volume: 'cuft', weight: 'lbs' } : logbook.prefs;
-  const app = mount(DiveProfile, { target: host, props: { samples, cylinders: dive.cylinders, divemode: dive.divemode, maxDepthMm: dive.maxDepthMm, durationSeconds: minutes * 60, startIso: dive.date, meanDepthMm: dive.meanDepthMm, prefs } });
+  const app = mount(DiveProfile, { target: host, props: { samples, cylinders: dive.cylinders, divemode: dive.divemode, maxDepthMm: dive.maxDepthMm, durationSeconds: minutes * 60, startIso: dive.date, meanDepthMm: dive.meanDepthMm, prefs, hover: !!hover } });
   host.bcUnmount = () => unmount(app);
   return 1;
 }
@@ -73,7 +97,7 @@ async function mountStretched(minutes, width, imperial) {
  */
 export async function profileTimesFlows(h) {
   const { openTab, closeOtherTabs, sleep, expect, shot } = h;
-  const want = { found: true, entry: true, exit: true, left: true, right: true, under: true, inside: true, apart: true, overlaps: 0 };
+  const want = { found: true, entry: true, exit: true, left: true, right: true, under: true, inside: true, apart: true, overlaps: 0, axisToLastTick: true, curveEnds: true, lastAfterEnd: true, evenSteps: true, apartLabels: true };
   const visible = (tab) => tab.run(() => [...document.querySelectorAll('.bc-dive-profile--frame svg')].some((s) => s.getClientRects().length)).catch(() => false);
 
   for (const [label, width, height, mobile, desktop, theme, others] of /** @type {const} */ ([
@@ -86,6 +110,12 @@ export async function profileTimesFlows(h) {
     const tab = await openTab(width, height, mobile, false, desktop, { theme });
     await closeOtherTabs?.(tab.targetId);
     await sleep(1500);
+    // The sample logbook is read (a cold development server can take several seconds).
+    for (let i = 0; i < 100; i++) {
+      const n = await tab.run(async () => (await import('/src/lib/logbook.svelte.js')).logbook.dives.length).catch(() => 0);
+      if (n > 0) break;
+      await sleep(200);
+    }
     if (desktop) {
       await tab.run(() => (document.querySelector('.bc-desktop-logbook--row')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })), 1));
     } else {
@@ -101,20 +131,32 @@ export async function profileTimesFlows(h) {
     }
     for (let i = 0; i < 60 && !(await visible(tab)); i++) await sleep(150);
     await sleep(1200);
-    expect(`${label} ${width}: the row lines up with the time labels`, want, await tab.run(measureRow));
+    // The desktop layout (not the tablet layout the desktop app takes under 1200 px): « min » on every label, every 10 min.
+    const deskLabels = (/** @type {number} */ w) => (desktop && w >= 1200 ? { allUnits: true, step: 10 } : { allUnits: false });
+    expect(`${label} ${width}: the row lines up with the time labels, the axis ends on its last label`, { ...want, ...deskLabels(width) }, await tab.run(measureRow));
     if (process.env.BC_SHOTS) await shot(tab, `profile-times-${label}-${width}`);
     for (const other of others) {
       await tab.send('Emulation.setDeviceMetricsOverride', { width: other, height, deviceScaleFactor: 2, mobile });
       await sleep(1200);
-      expect(`${label} ${other}: the row lines up with the time labels`, want, await tab.run(measureRow));
+      expect(`${label} ${other}: the row lines up with the time labels, the axis ends on its last label`, { ...want, ...deskLabels(other) }, await tab.run(measureRow));
     }
     if (label === 'phone' || label === 'desktop') {
       await tab.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 2, mobile });
       await sleep(800);
-      for (const [minutes, imperial, box] of /** @type {const} */ ([[8, false, 320], [12, false, 362], [12, true, 540], [190, false, 362], [78, true, 900]])) {
-        await tab.run(mountStretched, minutes, box, imperial);
+      // Each case: the dive's length, the units, the box's width, and the axis expected (the mock-ups' 78-minute dive:
+      // « 80 min » last; phone and tablet every 20 min, 10 or 5 for short dives; desktop every 10 min, 5 for short dives).
+      /** @type {[number, boolean, number, Record<string, unknown>][]} */
+      const cases = desktop
+        ? [[8, false, 320, { last: '10 min', step: 5 }], [12, false, 540, { last: '15 min', step: 5 }], [25, true, 540, { last: '30 min', step: 10 }], [78, false, 900, { last: '80 min', step: 10 }], [78, true, 540, { last: '80 min', step: 10 }], [190, false, 540, {}], [300, false, 900, {}]]
+        : [[8, false, 320, { last: '10 min', step: 5 }], [12, false, 362, { last: '15 min', step: 5 }], [25, true, 362, { last: '30 min', step: 10 }], [78, false, 362, { last: '80 min', step: 20 }], [78, true, 390, { last: '80 min', step: 20 }], [190, false, 362, {}], [300, false, 320, {}]];
+      for (const [minutes, imperial, box, axis] of cases) {
+        await tab.run(mountStretched, minutes, box, imperial, desktop);
         await sleep(700);
-        expect(`${label}: a ${minutes}-minute dive${imperial ? ' in imperial units' : ''}, ${Math.min(box, width)} px wide, keeps the alignment`, want, await tab.run(measureRow, '#bc-profile-times .bc-dive-profile--frame svg'));
+        expect(
+          `${label}: a ${minutes}-minute dive${imperial ? ' in imperial units' : ''}, ${Math.min(box, width)} px wide: the row lines up, the axis runs to the next label, the curve ends at the dive's end`,
+          { ...want, allUnits: desktop, ...axis },
+          await tab.run(measureRow, '#bc-profile-times .bc-dive-profile--frame svg', minutes),
+        );
       }
       await tab.run(() => {
         const host = /** @type {any} */ (document.querySelector('#bc-profile-times'));

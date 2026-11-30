@@ -96,17 +96,43 @@
     return { list };
   });
 
-  // Time axis: labelled ticks every 20 min (10 or 5 for short dives), the
-  // last label with the unit; minor ticks in between.
+  /** Width of a time label in the axis's font (a canvas, so that the axis can be chosen before it is drawn). */
+  let measureCanvas = /** @type {CanvasRenderingContext2D|null} */ (null);
+  /** @param {string} text */
+  function labelWidth(text) {
+    const sample = svgEl?.querySelector('.bc-dive-profile--time-label');
+    if (typeof document !== 'undefined' && sample) {
+      measureCanvas ??= document.createElement('canvas').getContext('2d');
+      if (measureCanvas) {
+        const style = getComputedStyle(sample);
+        measureCanvas.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+        return measureCanvas.measureText(text).width;
+      }
+    }
+    return text.length * 6.5;
+  }
+
+  // Time axis (task 2026-11-30-456): it runs on to the next labelled tick after the end of the dive (« 80 min » for a
+  // 78-minute dive), the curve ending at its real end. Phone and tablet: a label every 20 min (10 or 5 for short dives),
+  // the last one with the unit. Desktop: every label with the unit, every 10 min (5 under 15 min). On every device a
+  // wider step (20, 30, 60, 120 min) is taken when the labels would come closer than 12 px (a long dive on a narrow
+  // chart). Minor ticks halfway.
   const timeTicks = $derived.by(() => {
     const minutes = tMax / 60;
-    const major = minutes >= 40 ? 20 : minutes >= 15 ? 10 : 5;
+    const usual = hover ? (minutes < 15 ? 5 : 10) : minutes >= 40 ? 20 : minutes >= 15 ? 10 : 5;
+    void fontsLoaded;
+    const steps = [usual, ...[20, 30, 60, 120].filter((step) => step > usual)];
+    const major =
+      steps.find((step) => {
+        const end = Math.max(1, Math.ceil(minutes / step - 1e-9)) * step;
+        return (plotWidth * step) / end >= labelWidth(`${end}\u00A0${t('units.minutes')}`) + 12;
+      }) ?? steps[steps.length - 1];
+    const axisMinutes = Math.max(1, Math.ceil(minutes / major - 1e-9)) * major;
     const minor = major / 2;
     /** @type {{ m: number, major: boolean }[]} */
     const list = [];
-    for (let m = 0; m * 60 <= tMax + 1e-9; m += minor) list.push({ m, major: m % major === 0 });
-    const lastMajor = [...list].reverse().find((tick) => tick.major)?.m ?? 0;
-    return { list, lastMajor };
+    for (let m = 0; m <= axisMinutes + 1e-9; m += minor) list.push({ m, major: m % major === 0 });
+    return { list, lastMajor: axisMinutes, axisSeconds: axisMinutes * 60, everyUnit: hover };
   });
 
   // Water temperature: the samples (0 where unknown) in the display unit,
@@ -151,14 +177,14 @@
   // The deepest point sits just above the time axis.
   const scaleHeight = $derived(plotHeight - 1);
   /** @param {number} s */
-  const x = (s) => MARGIN_LEFT + (s / tMax) * plotWidth;
+  const x = (s) => MARGIN_LEFT + (s / timeTicks.axisSeconds) * plotWidth;
   /** @param {number} mm */
   const y = (mm) => MARGIN_TOP + (mm / dMax) * scaleHeight;
 
   // The samples each curve draws: all of them for a short profile, else a few per pixel column
   // (lib/profile-decimate.js). Worked out again when the plot's width changes, not at each cursor move.
   /** @param {ArrayLike<number>} values @param {(i: number) => boolean} [valid] @param {(i: number) => boolean} [must] */
-  const drawn = (values, valid, must) => decimate(times, values, { width: plotWidth, tMax, valid, must }) ?? times.map((_, i) => i);
+  const drawn = (values, valid, must) => decimate(times, values, { width: (plotWidth * tMax) / timeTicks.axisSeconds, tMax, valid, must }) ?? times.map((_, i) => i);
   const switches = $derived(changesAt(samples.cylinder));
   const depthIndices = $derived.by(() => {
     const ceiling = samples.ceilingMm;
@@ -290,7 +316,7 @@
   function placeCursor(e) {
     const svg = /** @type {SVGSVGElement} */ (e.currentTarget);
     const r = svg.getBoundingClientRect();
-    const s = ((e.clientX - r.left - MARGIN_LEFT) / plotWidth) * tMax;
+    const s = Math.min(tMax, ((e.clientX - r.left - MARGIN_LEFT) / plotWidth) * timeTicks.axisSeconds);
     let lo = 0;
     let hi = times.length - 1;
     while (lo < hi) {
@@ -452,7 +478,7 @@
         {/if}
         {#if showMean && hover}
           <!-- Desktop (task 2026-11-15-185): above the water, under the curves and the cursor; the label just above its left end. -->
-          <line class="bc-dive-profile--mean-desk" x1={MARGIN_LEFT} x2={MARGIN_LEFT + plotWidth} y1={meanY} y2={meanY} />
+          <line class="bc-dive-profile--mean-desk" x1={MARGIN_LEFT} x2={x(tMax)} y1={meanY} y2={meanY} />
           <text class="bc-dive-profile--mean-desk-label bc-value" x={MARGIN_LEFT + 4} y={meanY - 4}>{t('desktopDetail.mean', { depth: formatDepth(meanDepthMm, prefs) })}</text>
         {/if}
         <path d={paths.line} class="bc-dive-profile--trace-outline" />
@@ -465,13 +491,13 @@
         <line class="bc-dive-profile--axis" x1={tx} x2={tx} y1={MARGIN_TOP + plotHeight} y2={MARGIN_TOP + plotHeight + (tick.major ? 6 : 4)} />
         {#if tick.major}
           <text class="bc-dive-profile--tick bc-dive-profile--time-label bc-value" x={tx} y={MARGIN_TOP + plotHeight + 17} text-anchor="middle"
-            >{tick.m === timeTicks.lastMajor && tick.m > 0 ? `${tick.m}\u00A0${t('units.minutes')}` : tick.m}</text
+            >{timeTicks.everyUnit || (tick.m === timeTicks.lastMajor && tick.m > 0) ? `${tick.m}\u00A0${t('units.minutes')}` : tick.m}</text
           >
         {/if}
       {/each}
 
       {#if showMean && !hover}
-        <line class="bc-dive-profile--mean" x1={MARGIN_LEFT} x2={MARGIN_LEFT + plotWidth} y1={meanY} y2={meanY} />
+        <line class="bc-dive-profile--mean" x1={MARGIN_LEFT} x2={x(tMax)} y1={meanY} y2={meanY} />
         <text class="bc-dive-profile--mean-label bc-value" x={MARGIN_LEFT - 4} y={meanLabel + 3} text-anchor="end"
           >{t('profile.mean', { depth: depthValue(meanDepthMm, prefs) })}</text
         >
