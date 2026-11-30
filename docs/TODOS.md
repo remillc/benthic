@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 280
+Next number: 281
 
 ## List
 
@@ -60,3 +60,4 @@ Next number: 280
 - #277 [design] Maquettes android-tablette-reglages-*-paysage et tablette-reglages* : la colonne de la liste des Réglages passe de 340 à 384 px, pour que chaque nom et chaque résumé tiennent sur une ligne en français et en anglais (« Voyages · champs affichés et masqués » demande 43 px de plus ; Christian, 30 nov. 2026).
 - #278 [design] Maquette bureau-reglages-macos : la barre latérale de la fenêtre des Réglages passe de 240 à 268 px, pour que chaque nom et chaque résumé tiennent sur une ligne sans points de suspension (« Métrique : mètres, bar, kilogrammes · °C » demande 26 px de plus ; Christian, 30 nov. 2026).
 - #279 [design] Maquettes des Notifications (reglages-notifications-android, ios-reglages-notifications, android-tablette-reglages-notifications-paysage, tablette-reglages-notifications, bureau-reglages-notifications) : le texte du rappel de l’avion devient « … Réglez l’attente dans Profil et décompression. », l’attente ayant quitté Outils (tâche 461).
+- #280 [design] Réglages du bureau : les maquettes bureau-reglages-affichage et bureau-reglages-ordinateurs montrent « Carte du site derrière l’en-tête du détail » et « Ports USB », que l’app n’a pas. Décider s’ils restent (et alors les spécifier : « Ports USB » dépend du téléchargement par USB au bureau, pas encore fait) ou s’ils sortent des maquettes (Christian, 30 nov. 2026 : à trancher côté design).
