@@ -474,6 +474,23 @@
     --bc-desktop-field: #ECEAE4;
     --bc-desktop-selected: #D4E2F2;
     --bc-desktop-selected-ink: #114477;
+    /* Segmented buttons (ButtonGroup), measured on their mock-ups (fix/segmented-match-mockups, 30 November 2026). */
+    /* Connected group (reglages-unites-android, outils-*-android, bureau-reglages): the chosen label. */
+    --bc-segmented-on-chosen: #F5F4F0;
+    /* The secondary connected group (Recto / Verso, Entretien / Inspection) from 600 px up: the unchosen segments. */
+    --bc-segmented-secondary-rest: #E3E2DE;
+    /* Outlined group of the forms (equipement/*-modifier, reglages-notifications-android): outline and separators. */
+    --bc-segmented-outline: #75787C;
+    /* Outlined group of the desktop and the tools (bureau-reglages-affichage, bureau-outils-*), of the dive mode and « Décaler ». */
+    --bc-segmented-outline-soft: #8F8D86;
+    /* The chosen segment of every outlined group, and the label of the dive mode's chosen segment (detail-onglets-android). */
+    --bc-segmented-chosen: #D4E2F2;
+    --bc-segmented-chosen-ink: #114477;
+    --bc-segmented-chosen-deep: #0B2A4A;
+    /* iOS segmented control (ios-reglages-unites). */
+    --bc-ios-segmented-track: #E3E1DC;
+    --bc-ios-segmented-thumb: #FFFFFF;
+    --bc-ios-segmented-ink: #000000;
     --bc-desktop-banner: #FBE3B2;
     /* The warning card of Réglages › Profil et décompression on the desktop (bureau-reglages-decompression). */
     --bc-desktop-warning: #FFF4D6;
@@ -819,6 +836,17 @@
     --bc-desktop-field: #2E3033;
     --bc-desktop-selected: #1E3552;
     --bc-desktop-selected-ink: #8FB6E6;
+    /* Segmented buttons, dark (no dark mock-up: the light roles' dark counterparts). */
+    --bc-segmented-on-chosen: var(--bc-on-primary-action);
+    --bc-segmented-secondary-rest: var(--bc-surface-container-highest);
+    --bc-segmented-outline: #8F9296;
+    --bc-segmented-outline-soft: #8A8D91;
+    --bc-segmented-chosen: #1E3552;
+    --bc-segmented-chosen-ink: #8FB6E6;
+    --bc-segmented-chosen-deep: #D4E2F2;
+    --bc-ios-segmented-track: #2C2C2E;
+    --bc-ios-segmented-thumb: #636366;
+    --bc-ios-segmented-ink: #FFFFFF;
     --bc-desktop-banner: #4A3A1A;
     --bc-desktop-warning: #3D3420;
     --bc-desktop-banner-ink: #F4E4C0;

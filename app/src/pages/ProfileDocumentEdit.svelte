@@ -273,7 +273,7 @@
 {#snippet notify()}
   <div class="bc-doc-edit--notify">
     <span class="bc-doc-edit--notify-label" id="bc-doc-notify">{t('docs.insurance.notify')}</span>
-    <ButtonGroup ariaLabelledby="bc-doc-notify" value={String(notifyDays)} onchange={(v) => v && (notifyDays = /** @type {14|30|60} */ (Number(v)))} options={notifyOptions} />
+    <ButtonGroup outlined fill ariaLabelledby="bc-doc-notify" value={String(notifyDays)} onchange={(v) => v && (notifyDays = /** @type {14|30|60} */ (Number(v)))} options={notifyOptions} />
   </div>
 {/snippet}
 

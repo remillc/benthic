@@ -535,10 +535,10 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
         <!-- MD3 segmented button over the map (sites-commun-android.dc.html): the selected side has a check mark. -->
         <div class="bc-sites--mode" role="group" aria-label={t('sharedSites.show')}>
           <button type="button" class="bc-sites--mode-button" aria-pressed={!common} onclick={() => setSitesMode('mine')}>
-            {#if !common}<Icon name="check" size={18} weight={2} />{/if}{t('sharedSites.mine')}
+            {#if !common}<svg class="bc-sites--mode-check" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{/if}{t('sharedSites.mine')}
           </button>
           <button type="button" class="bc-sites--mode-button bc-sites--mode-common" aria-pressed={common} onclick={() => setSitesMode('common')}>
-            {#if common}<Icon name="check" size={18} weight={2} />{/if}{t('sharedSites.commonMapButton')}
+            {#if common}<svg class="bc-sites--mode-check" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{/if}{t('sharedSites.commonMapButton')}
           </button>
         </div>
       {/if}
@@ -1084,7 +1084,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       width: auto;
       min-width: 48px;
       height: 40px;
-      padding: 0 12px;
+      padding: 0 16px;
       border: none;
       background: transparent;
       font: inherit;
@@ -1105,8 +1105,13 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
         position: absolute;
         inset: -4px 0;
       }
-      :global(.bc-icon) {
+      .bc-sites--mode-check {
         flex: none;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
       }
       &[aria-pressed='true'] {
         padding-left: 12px;
@@ -1117,7 +1122,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     }
     .bc-sites--mode-common[aria-pressed='true'] {
       background: var(--bc-shared-site-container);
-      color: var(--bc-on-shared-site-container);
+      color: var(--bc-shared-site);
     }
     .bc-sites--card-open .bc-sites--mode {
       bottom: 116px;

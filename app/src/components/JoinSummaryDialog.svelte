@@ -47,7 +47,7 @@
       <div class="bc-join-summary--match" data-match={match.id}>
         <p class="bc-join-summary--side">{t('accountSync.join.thisDevice', { name: match.thisDevice })}</p>
         <p class="bc-join-summary--side">{t('accountSync.join.account', { name: match.account })}</p>
-        <ButtonGroup class="bc-join-summary--choice" ariaLabel={`${match.thisDevice} / ${match.account}`} {options} value={choices[match.id] ?? defaultChoice} onchange={(v) => (choices[match.id] = v === 'two' ? 'two' : 'same')} />
+        <ButtonGroup class="bc-join-summary--choice" outlined fill ariaLabel={`${match.thisDevice} / ${match.account}`} {options} value={choices[match.id] ?? defaultChoice} onchange={(v) => (choices[match.id] = v === 'two' ? 'two' : 'same')} />
       </div>
     {/each}
   </div>

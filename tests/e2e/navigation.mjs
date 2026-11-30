@@ -43,6 +43,7 @@ import { bottomDialogFlows } from './bottom-dialogs.mjs';
 import { cylinderTypeFlows } from './cylinder-types.mjs';
 import { accountMenuWidthFlows } from './account-menu-width.mjs';
 import { statsPaneFlows } from './stats-pane.mjs';
+import { segmentedFlows } from './segmented.mjs';
 import { newSiteWorldMapFlows } from './new-site-world-map.mjs';
 import { siteEditRegionFlows } from './site-edit-region.mjs';
 import { choiceMenuFlows } from './choice-menu.mjs';
@@ -3689,7 +3690,7 @@ const blocks = [];
 // Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
 if (isMain) {
   try {
-    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only'];
+    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only'];
     const fixed = !ONLY.some((flag) => args.has(flag));
     const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
     /** One check: every key of `want` has that value in `got`. */
@@ -3791,6 +3792,8 @@ if (isMain) {
       ['desktop access', '--access-only', 40, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopAccessFlows({ ...harness, shot })],
       // Statistics on a tablet: a chart or the heat map in the right pane (tests/e2e/stats-pane.mjs).
       ['statistics pane', '--stats-pane-only', 20, !phoneOnly && !welcomeOnly, () => statsPaneFlows({ ...harness, shot })],
+      // The segmented buttons against their mock-ups, per look and device (tests/e2e/segmented.mjs).
+      ['segmented buttons', '--segmented-only', 40, !welcomeOnly, () => segmentedFlows({ ...harness, openPlusTab, shot })],
       // Dive and site lists on white paper, with separators and the Material row states (tests/e2e/lists-paper.mjs).
       ['lists paper', '--lists-paper-only', 40, !welcomeOnly, () => listsPaperFlows({ ...harness, shot })],
       // The account menu as wide as its texts, on a tablet and the desktop (tests/e2e/account-menu-width.mjs).

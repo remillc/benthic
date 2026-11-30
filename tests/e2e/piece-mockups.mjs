@@ -141,7 +141,7 @@ export async function pieceMockupsFlows(h) {
     if (process.env.BC_SHOTS) await shot(tab, `piece-edit-${label}`);
     if (process.env.BC_DEBUG) console.log(form.dbg);
     expect(`${label}: on « Modifier la pièce » every field starts at the same left edge (${form.lefts.join(', ')})`, { distinct: 1 }, { distinct: form.distinct.length });
-    expect(`${label}: the segmented groups follow the mock-ups (40 high, 20 corners, 1 px outline, chosen pale blue 600 with a check)`, { groups: 2, height: 40, radius: '20px', outline: '1px solid', outlineColor: 'rgb(117, 120, 124)', chosenBackground: 'rgb(212, 226, 242)', chosenWeight: '600', check: true, separators: true }, form);
+    expect(`${label}: the segmented groups follow the mock-ups (42 high: 40 px segments in a 1 px outline, 20 corners, chosen pale blue 600 with a check)`, { groups: 2, height: 42, radius: '20px', outline: '1px solid', outlineColor: 'rgb(117, 120, 124)', chosenBackground: 'rgb(212, 226, 242)', chosenWeight: '600', check: true, separators: true }, form);
     if (mobile) expect(`${label}: the segmented groups take the full width of the form`, { wide: true }, form);
     else expect(`${label}: the segmented groups are as wide as their content, each button at least 120 wide with 20 px padding`, { wide: false, minOk: true, padding: '20px' }, { wide: form.wide, minOk: form.minButton >= 119.5, padding: form.padding });
     expect(`${label}: the segmented group starts at the left edge of its label`, { same: true }, { same: form.groupLeft === form.labelLeft });

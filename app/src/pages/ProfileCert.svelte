@@ -99,7 +99,7 @@
       {/if}
     </div>
     <div class="bc-cert--toggle">
-      <ButtonGroup options={sides} value={side} onchange={(v) => (side = v)} ariaLabel={t('diverProfile.cert.photoOf')} />
+      <ButtonGroup secondary options={sides} value={side} onchange={(v) => (side = v)} ariaLabel={t('diverProfile.cert.photoOf')} />
     </div>
 
     <h2 class="bc-cert--section">{t('diverProfile.cert.details')}</h2>
@@ -188,10 +188,13 @@
       font-size: 14px;
     }
 
+    /* Recto / Verso: the width of the column, its two segments equal (profil-brevet-android, bureau-profil-brevet). */
     .bc-cert--toggle {
       margin: 12px 16px 0;
-      display: flex;
-      justify-content: center;
+
+      > :global(.bc-button-group) {
+        width: 100%;
+      }
     }
 
     .bc-cert--section {
