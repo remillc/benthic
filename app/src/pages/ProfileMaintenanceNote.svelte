@@ -14,6 +14,7 @@
   import TextField from '../components/TextField.svelte';
   import ComboField from '../components/ComboField.svelte';
   import DialogHandle from '../components/DialogHandle.svelte';
+  import DialogTitle from '../components/DialogTitle.svelte';
   import PieceMaintenance from '../components/PieceMaintenance.svelte';
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import { gear, loadInventory, change } from '../lib/inventory.svelte.js';
@@ -162,10 +163,9 @@
 
 {#snippet bottomDialog()}
   <DialogHandle onclose={() => f7router.back()} />
-  <div class="bc-maintenance-note--header">
-    <h2 class="bc-maintenance-note--title">{t('maintenance.note.title')}</h2>
+  <DialogTitle class="bc-maintenance-note--header" title={t('maintenance.note.title')} onclose={() => f7router.back()}>
     <button type="button" class="bc-maintenance-note--save" disabled={!canSave} onclick={save}>{t('maintenance.note.save')}</button>
-  </div>
+  </DialogTitle>
   <div class="bc-maintenance-note--scroll" data-bc-scroll>{@render body()}</div>
 {/snippet}
 
@@ -202,7 +202,6 @@
       flex: none;
       width: auto;
       height: 40px;
-      margin-inline-end: 8px;
       padding: 0 20px;
       border: none;
       border-radius: 20px;
@@ -216,17 +215,9 @@
       }
     }
 
-    .bc-maintenance-note--header {
+    :global(.bc-maintenance-note--header) {
       flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
       padding: 0 16px 0 24px;
-    }
-
-    .bc-maintenance-note--title {
-      margin: 0;
       font-size: 22px;
       line-height: 28px;
       font-weight: 400;

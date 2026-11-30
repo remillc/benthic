@@ -69,9 +69,10 @@ export async function bottomDialogFlows(h) {
         } else if (how === 'handle') {
           await tab.run(() => (document.querySelector('.sheet-modal.modal-in .bc-dialog-handle').click(), 1));
         } else if (how === 'close button') {
-          const x = await tab.run(() => { const b = document.querySelector('.sheet-modal.modal-in .bc-dialog-head--close'); if (!b) return null; const r = b.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), name: b.getAttribute('aria-label') }; });
-          expect(`${label}: ${name} has a 48 px close button named Close`, { w: 48, h: 48, named: true }, { w: x?.w, h: x?.h, named: x?.name === 'Fermer' || x?.name === 'Close' });
-          await tab.run(() => (document.querySelector('.sheet-modal.modal-in .bc-dialog-head--close').click(), 1));
+          const sel = '.sheet-modal.modal-in .bc-dialog-title--close, .sheet-modal.modal-in .bc-map-stack-sheet--close, .sheet-modal.modal-in .bc-computers-sheet--close';
+          const x = await tab.run((sel) => { const b = document.querySelector(sel); if (!b) return null; const r = b.getBoundingClientRect(); const h = document.querySelector('.sheet-modal.modal-in h2'); const hr = h?.getBoundingClientRect(); const m = document.querySelector('.sheet-modal.modal-in').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), name: b.getAttribute('aria-label') || b.textContent.trim(), line: !!hr && Math.abs((r.top + r.bottom) / 2 - (hr.top + hr.bottom) / 2) <= 6, right: m.right - r.right < 32, count: document.querySelectorAll(sel).length }; }, sel);
+          expect(`${label}: ${name} has one 48 px close button named Close, on the title's line at its right end`, { w: 48, h: 48, named: true, line: true, right: true, count: 1 }, { w: x?.w, h: x?.h, named: x?.name === 'Fermer' || x?.name === 'Close', line: x?.line, right: x?.right, count: x?.count });
+          await tab.run((sel) => (document.querySelector(sel).click(), 1), sel);
         } else if (how === 'Escape') {
           await key('Escape');
         } else {

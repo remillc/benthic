@@ -2868,8 +2868,8 @@ async function maintenanceDialogFlows(expect) {
         const open = await here();
         expect(`${label}: the note opens over the regulator's maintenance screen (${how})`, { route: true, behind: true, dialog: true, list: true }, { route: tail(open.url) === `${pieceUrl}/note`, behind: open.behind, dialog: open.dialog, list: open.list });
         if (how === 'close button') {
-          const x = await tab.run(() => { const b = document.querySelector('.bc-pf--box-bottom .bc-dialog-head--close'); if (!b) return null; const r = b.getBoundingClientRect(); const box = document.querySelector('.bc-pf--box-bottom').getBoundingClientRect(); b.click(); return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(box.right - r.right) < 24, top: Math.round(r.top - box.top) < 24, name: b.getAttribute('aria-label'), icon: !!b.querySelector('svg, .bc-icon, i') }; });
-          expect(`${label}: the note has a 48 px close button at its top right, named Close`, { w: 48, h: 48, right: true, top: true, icon: true, named: true }, { w: x?.w, h: x?.h, right: x?.right, top: x?.top, icon: x?.icon, named: x?.name === 'Fermer' || x?.name === 'Close' });
+          const x = await tab.run(() => { const b = document.querySelector('.bc-pf--box-bottom .bc-dialog-title--close'); if (!b) return null; const r = b.getBoundingClientRect(); const box = document.querySelector('.bc-pf--box-bottom').getBoundingClientRect(); const h = document.querySelector('.bc-pf--box-bottom .bc-dialog-title--text').getBoundingClientRect(); const save = document.querySelector('.bc-pf--box-bottom .bc-maintenance-note--save').getBoundingClientRect(); const n = document.querySelectorAll('.bc-pf--box-bottom .bc-dialog-title--close').length; b.click(); return { w: Math.round(r.width), h: Math.round(r.height), right: Math.round(box.right - r.right) < 24, line: Math.abs((r.top + r.bottom) / 2 - (h.top + h.bottom) / 2) <= 6, saveBefore: save.right <= r.left, one: n === 1, name: b.getAttribute('aria-label'), icon: !!b.querySelector('svg, .bc-icon, i') }; });
+          expect(`${label}: the note has one 48 px close button on the title's line at its right end, after Enregistrer, named Close`, { w: 48, h: 48, right: true, line: true, saveBefore: true, one: true, icon: true, named: true }, { w: x?.w, h: x?.h, right: x?.right, line: x?.line, saveBefore: x?.saveBefore, one: x?.one, icon: x?.icon, named: x?.name === 'Fermer' || x?.name === 'Close' });
         } else if (how === 'Cancel handle') await tab.run(() => document.querySelector('.bc-pf--box-bottom .bc-dialog-handle').click());
         else if (how === 'scrim') await tab.run(() => document.querySelector('.bc-pf--scrim').click());
         else if (how === 'Escape') await keyOf('Escape');
@@ -2967,12 +2967,13 @@ async function maintenanceDialogFlows(expect) {
       expect(`${label}: dragging the reminder's handle down closes it`, false, await tab.run(() => !!document.querySelector('.sheet-modal.bc-rule-sheet.modal-in')));
       await tab.run((want) => { [...document.querySelectorAll('.page-current .bc-piece-maintenance--outlined')].find((b) => b.textContent.trim() === want).click(); }, history.edit);
       await sleep(1200);
-      expect(`${label}: the reminder has a 48 px close button that closes it`, { size: '48x48', closed: true }, await tab.run(async () => {
-        const b = document.querySelector('.sheet-modal.bc-rule-sheet.modal-in .bc-dialog-head--close');
+      expect(`${label}: the reminder has a 48 px close button on the title's line that closes it`, { size: '48x48', line: true, closed: true }, await tab.run(async () => {
+        const b = document.querySelector('.sheet-modal.bc-rule-sheet.modal-in .bc-dialog-title--close');
         const r = b?.getBoundingClientRect();
+        const hr = document.querySelector('.sheet-modal.bc-rule-sheet.modal-in .bc-dialog-title--text')?.getBoundingClientRect();
         b?.click();
         await new Promise((ok) => setTimeout(ok, 1000));
-        return { size: r && `${Math.round(r.width)}x${Math.round(r.height)}`, closed: !document.querySelector('.sheet-modal.bc-rule-sheet.modal-in') };
+        return { size: r && `${Math.round(r.width)}x${Math.round(r.height)}`, line: !!r && !!hr && Math.abs((r.top + r.bottom) / 2 - (hr.top + hr.bottom) / 2) <= 6, closed: !document.querySelector('.sheet-modal.bc-rule-sheet.modal-in') };
       }));
     }
     tab.ws.close();
