@@ -500,7 +500,16 @@ export function desktopSink(bridge) {
  * @returns {Promise<ExportDeps>}
  */
 export async function defaultDeps(overrides = {}) {
-  const [{ services }, { BenthicCore }, { deviceSettingsSnapshot }] = await Promise.all([import('./profile.svelte.js'), import('benthic-core'), import('./device-store.js')]);
+  const [{ services }, { BenthicCore }, { deviceSettingsSnapshot }, { logbook: shown }] = await Promise.all([
+    import('./profile.svelte.js'),
+    import('benthic-core'),
+    import('./device-store.js'),
+    import('./logbook.svelte.js'),
+  ]);
+  // The dives of the logbook the app shows, as the core holds them now. Never `listDives`: it reads the logbook kept
+  // on the device without an account, so a cloud or Benthic+ logbook was exported with no dive (30 November 2026),
+  // and it would load that other logbook into the core under the one shown.
+  const shownIds = () => shown.dives.map((d) => d.id);
   const { store, profile } = services();
   const bridge = /** @type {any} */ (globalThis).window?.benthicDesktop ?? null;
   /** @type {ExportDeps['openFile']} */
@@ -516,17 +525,16 @@ export async function defaultDeps(overrides = {}) {
     appVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '',
     logbook: {
       async diveCount() {
-        const { exists, dives } = await BenthicCore.listDives();
-        return exists ? dives.length : 0;
+        return shownIds().length;
       },
       // The core writes the .ssrf to a file of the cache; the archive reads it in pieces of 3 MB.
       async siteCount() {
         return (/** @type {unknown[]} */ (await BenthicCore.siteQuery({ kind: 'list' }))).length;
       },
       async open() {
-        const { exists, dives } = await BenthicCore.listDives();
-        if (!exists || !dives.length) return null;
-        const { path = '', size = 0 } = await BenthicCore.exportDives({ ids: dives.map((d) => d.id), format: 'ssrf', anonymize: false, name: 'logbook.ssrf', stage: true });
+        const ids = shownIds();
+        if (!ids.length) return null;
+        const { path = '', size = 0 } = await BenthicCore.exportDives({ ids, format: 'ssrf', anonymize: false, name: 'logbook.ssrf', stage: true });
         if (!path) return null;
         const { readChunks } = await import('./staged-file.js');
         return { size, chunks: () => readChunks(BenthicCore, path, size), dispose: () => BenthicCore.discardImport({ path }) };
