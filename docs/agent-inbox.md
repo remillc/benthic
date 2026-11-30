@@ -8667,3 +8667,21 @@ Mock-ups: `reglages-notifications-android`, `reglages-notifications-refusees-and
 **Check (tick each in your report):**
 - [ ] The flight switch reads « Me prévenir quand je peux prendre l’avion » with the new text, in French and English, on every device.
 - [ ] The Notifications page no longer shows « Vos appareils »; pairing a new device while Benthic is closed still notifies.
+
+## [ ] 2026-11-30-460 Segmented buttons: one look everywhere, the outlined one from Réglages › Affichage
+
+Christian asked for this on 30 November 2026. Work in `main`. Every device except iOS and iPadOS, which keep their segmented control (phone, tablet, desktop; Android, Windows, Linux, macOS).
+
+The mock-ups showed two looks for the same widget: black (the selected button filled with the ink, the others grey with 8 px inner corners) and outlined (Réglages › Affichage on desktop). Christian keeps the outlined one and wants it everywhere.
+
+1. **`ButtonGroup.svelte`**: the default look becomes the `outlined` one from task 452: one pill 40 high, 20 corners, a 1 px outline `#8F8D86` and 1 px separators, no gap; the chosen button pale blue (`#D4E2F2`), text `#114477`, weight 600, with the check icon before its label; the others transparent, text in the ink, weight 500. Full width on a phone when the mock-up shows it so; as wide as its content otherwise (Filtrer › Mode de plongée, Langue et formats).
+2. The `slider` option (desktop Réglages, tasks 388/392) and the plain black look go: every `<ButtonGroup>` that used them takes the new default. `marked` becomes redundant. Leave `rail` (« Ce lest était ») as it is.
+3. **Contraste élevé** (Réglages › Affichage, desktop): a segmented button « Désactivé | Activé | Système » replaces the menu, like « Thème » above it.
+
+Mock-ups (updated): `reglages-unites-android`, `filtre-android`, `outils-melangeur-android`, `outils-melangeur-nitrox-android`, `outils-meilleur-melange-android`, `outils-meilleur-melange-trimix-android`, `reglages-bouteille-choix-android`, `android-tablette-filtre-paysage`, `android-tablette-reglages-unites-paysage`, `bureau-reglages`, `bureau-reglages-langue`, `bureau-reglages-macos`, `bureau-reglages-affichage`.
+
+**Check (tick each in your report):**
+- [ ] No segmented button in the app shows the black look any more; Unités, Langue et formats, Filtrer, Mélangeur de gaz, Meilleur mélange and the cylinder choice show the outlined look with the check, on Android phone and tablet, Windows, Linux and macOS.
+- [ ] iOS and iPadOS keep their segmented control.
+- [ ] Desktop Réglages › Affichage › Contraste élevé is a segmented button « Désactivé | Activé | Système ».
+- [ ] Arrow keys still move the choice; screen readers still announce a radio group.
