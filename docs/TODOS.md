@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 276
+Next number: 277
 
 ## List
 
@@ -56,3 +56,4 @@ Next number: 276
 - #271 [design] Maquette bureau-reglages-notifications (« Délai par défaut ») : la coche du segment choisi est l’icône des maquettes Android, pas le caractère « ✓ » (décision du 30 nov. 2026).
 - #272 [design] Maquette bureau-reglages-langue : redessiner les rangées de la date, de l’heure et du papier avec les boutons segmentés à contour du bureau (bureau-reglages-affichage), au lieu des pilules (décision du 30 nov. 2026).
 - #273 [design] Maquettes : le groupe connecté noir (segments gris, pilule noire choisie) disparaît ; redessiner avec le groupe à contour (contour 1 px, séparateurs, segment choisi bleu pâle #D4E2F2 avec la coche, comme le formulaire de pièce et les Réglages du bureau) : android-tablette-reglages-unites-paysage, reglages-unites-android, bureau-reglages (Unités), filtre-android et ses variantes, outils-*-android (décision du 30 nov. 2026 : un seul style de boutons segmentés).
+- #276 [design] Maquettes de docs/mockups-release detail-equipement-plus-android, edition-equipement-plus-android et edition-kit-menu-android : « Ce lest était » en rail (piste #EBEAE5, pilule #114477 au texte blanc), comme leurs copies de docs/mockups et l’app (Christian, 30 nov. 2026).
