@@ -284,16 +284,17 @@
           kind: 'choice',
           id: 'dateFormat',
           label: t('settings.dateFormat.label'),
-          value: formatDateChoice(today, settings.dateFormat),
+          value: settings.dateFormat === 'system' ? t('settings.system') : formatDateChoice(today, settings.dateFormat),
           current: settings.dateFormat,
-          // The dates themselves, the device's format first (spec).
+          // « Système » first, with today in the device's format, as « Format de l’heure » (Christian, 30 November 2026:
+          // the option did not read « Système » on phones and tablets); then the other formats, as dates.
           options: () => {
             const system = formatDateChoice(today, 'system');
             /** @type {Option[]} */
-            const list = [{ value: 'system', label: system, short: t('settings.system') }];
+            const list = [{ value: 'system', label: t('settings.system'), example: system, short: t('settings.system') }];
             for (const choice of /** @type {const} */ (['iso', 'medium', 'dmy', 'mdy'])) {
               const label = formatDateChoice(today, choice);
-              if (!list.some((o) => o.label === label)) list.push({ value: choice, label });
+              if (label !== system && !list.some((o) => o.label === label)) list.push({ value: choice, label });
             }
             return list;
           },
