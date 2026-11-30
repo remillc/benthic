@@ -2,7 +2,8 @@
   // The subpage shown beside the overview on a tablet, for the overview's selected row.
   const selected = $state({ id: '' });
   // The desktop's chosen category (task 2026-11-15-202), kept while the page is left and reopened.
-  const deskState = $state({ category: 'language' });
+  // `sub`: a page inside a category's pane, « computers » for Ordinateurs du carnet (bureau-reglages-ordinateurs-carnet).
+  const deskState = $state({ category: 'display', sub: '' });
 </script>
 
 <script>
@@ -23,14 +24,15 @@
   import { BenthicCore } from 'benthic-core';
   import RowMenu from '../components/RowMenu.svelte';
   import SearchClear from '../components/SearchClear.svelte';
-  import AltitudeField from '../components/AltitudeField.svelte';
+  import AltitudeInput from '../components/AltitudeInput.svelte';
+  import LogbookComputersList from '../components/LogbookComputersList.svelte';
   import ButtonGroup from '../components/ButtonGroup.svelte';
   import MenuButton from '../components/MenuButton.svelte';
   import { layout, ios, bottomNav, desktopApp, desktopMac } from '../lib/layout.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import WheelDialog from '../components/WheelDialog.svelte';
   import { t, tIfExists, deviceLanguage, locale } from '../lib/i18n.js';
-  import { CATEGORIES, categoryOf, searchBlocks, highlightParts, categoriesOf, TEXT_SIZES, textSizeOf } from '../lib/desktop-settings.js';
+  import { MENU, CATEGORIES, categoryOf, searchBlocks, highlightParts, categoriesOf, TEXT_SIZES, textSizeOf } from '../lib/desktop-settings.js';
   import { textSize, setTextSize } from '../lib/text-size.svelte.js';
   import { STARTUP_MODES } from '../lib/desktop-logbooks.js';
   import { logbook } from '../lib/logbook.svelte.js';
@@ -47,6 +49,7 @@
     TIME_PATTERNS,
   } from '../lib/settings.svelte.js';
   import { confirmAction } from '../lib/dialogs.js';
+  import { CONTRAST_CHOICES, refreshContrast } from '../lib/contrast.js';
   import { formatNumber, formatDuration, formatDateChoice, formatTimeChoice, formatDepth, formatPartialPressure, ppUnitLabel, depthUnit } from '../lib/format.js';
   import { depthToMm, mmToDepth } from '../lib/planner-rules.js';
   import { o2RateValues, o2RateText } from '../lib/sac-field.js';
@@ -315,8 +318,8 @@
           current: settings.timeFormat,
           options: () => [
             { value: 'system', label: t('settings.system'), example: formatTimeChoice(today, 'system') },
-            { value: '24', label: t('settings.timeFormat.h24'), example: formatTimeChoice(today, '24') },
-            { value: '12', label: t('settings.timeFormat.h12'), example: formatTimeChoice(today, '12') },
+            { value: '24', label: t('settings.timeFormat.h24'), example: formatTimeChoice(today, '24'), short: t('settings.timeFormat.h24Short') },
+            { value: '12', label: t('settings.timeFormat.h12'), example: formatTimeChoice(today, '12'), short: t('settings.timeFormat.h12Short') },
           ],
           set: (v) => {
             const choice = /** @type {'system'|'24'|'12'} */ (v);
@@ -445,6 +448,8 @@
           kind: 'choice',
           id: 'flightWait',
           label: t('settings.flight.label'),
+          // « 12 h après une plongée, 18 h après plusieurs » under the label while the wait follows the dives (reglages-profil-deco-android).
+          text: settings.flightWait === 'auto' ? t('settings.flight.autoShort') : undefined,
           value: flightWaitName(settings.flightWait),
           current: settings.flightWait,
           options: () =>
@@ -964,7 +969,7 @@
     if (section || !layout.split || !f7router) return;
     const detail = f7router.currentRoute?.path ?? '';
     // Adaptive page: arriving from the desktop layout, the subpage of the category chosen there.
-    const chosen = CATEGORIES.find((c) => c.id === deskState.category)?.groups.find((g) => cards.some((card) => card.rows.some((row) => row.id === g)));
+    const chosen = CATEGORIES.find((c) => c.id === deskState.category)?.section;
     if (!detail.startsWith('/settings/') || detail === '/settings/') f7router.navigate(`/settings/${chosen ?? 'display'}`, { reloadDetail: true });
   }
 
@@ -1071,6 +1076,7 @@
         try {
           logbook.prefs = await resetAllSettings(defaults);
           applyTheme('system');
+          refreshContrast();
           showSnackbar(t('settings.advanced.resetDone'));
         } catch (e) {
           failed(e);
@@ -1086,7 +1092,7 @@
   const searching = $derived(desk && !!search.trim());
 
   /** « Ctrl++ et Ctrl+- » (⌘ on the Mac): the keys of « Taille du texte ». */
-  const textKeys = desktopMac ? '⌘+ · ⌘-' : 'Ctrl++ · Ctrl+-';
+  const textKeys = $derived(t('desktopSettings.textSize.keys', desktopMac ? { plus: '⌘+', minus: '⌘-' } : { plus: 'Ctrl++', minus: 'Ctrl+-' }));
 
   /** Where the logbook is kept on this computer: the folder the bridge calls userData, then carnet. */
   const logbookPath = (() => {
@@ -1152,18 +1158,23 @@
         const rows = [...(logbookPath ? [{ kind: 'file', id: 'logbookLocation', label: t('desktopSettings.file.location'), value: logbookPath }] : []), ...(deskBlock('startup')?.rows ?? [])];
         return desktopApp && rows.length ? { title: t('desktopSettings.file.title'), rows } : null;
       }
+      // The remembered computers are rows of « Téléchargement », each with « Oublier » (bureau-reglages-ordinateurs).
       case 'computersKnown':
-        return computers.length
+        return null;
+      case 'download':
+        return group || computers.length
           ? {
-              title: t('settings.computers.overline', { n: computers.length }),
+              title: t('settings.groups.download'),
               rows: [
-                ...computers.map((c) => ({ kind: 'computer', id: `computer${c.slot}`, label: computerName(c), computer: c })),
-                { kind: 'forgetAll', id: 'forgetAll', label: t('settings.computers.forgetAll', { n: computers.length }) },
+                ...(group?.rows ?? []),
+                ...computers.map((c) => ({ kind: 'computer', id: `computer${c.slot}`, label: t('desktopSettings.forget.label'), text: computerName(c), computer: c })),
+                ...(computers.length > 1 ? [{ kind: 'forgetAll', id: 'forgetAll', label: t('settings.computers.forgetAll', { n: computers.length }) }] : []),
               ],
             }
           : null;
+      // bureau-reglages-avance: a titled card, « Réinitialiser… » on its row, the note under the card.
       case 'reset':
-        return { title: '', rows: [{ kind: 'reset', id: 'reset', label: t('settings.advanced.reset'), text: t('settings.advanced.resetText') }], note: t('settings.advanced.note') };
+        return { title: t('settings.groups.advanced'), rows: [{ kind: 'reset', id: 'reset', label: t('settings.advanced.reset'), text: t('desktopSettings.advanced.resetText') }], aside: t('desktopSettings.advanced.note') };
       // Équipement (task 2026-11-19-287, bureau-reglages-equipement): the cylinders added to new dives, then the
       // cylinder types with their two switches. The phone's « Types de bouteilles » link is the card itself here.
       case 'equipment':
@@ -1193,18 +1204,59 @@
         return group ? { title: group.title, rows: group.rows.filter((r) => DECO_MODEL_ROWS.includes(r.id)), warning: t('settings.deco.warning') } : null;
       case 'decoGas': {
         const deco = groups.find((g) => g.id === 'deco');
-        return deco ? { title: t('desktopSettings.narcoticGases'), rows: deco.rows.filter((r) => !DECO_MODEL_ROWS.includes(r.id)), note: t('settings.deco.note') } : null;
+        return deco ? { title: t('desktopSettings.narcoticGases'), rows: deco.rows.filter((r) => !DECO_MODEL_ROWS.includes(r.id)), aside: t('settings.deco.note') } : null;
       }
       // The theme and the text size under « Apparence » (bureau-reglages-affichage).
       case 'display': {
         const size = desktopApp ? [{ kind: 'textSize', id: 'textSize', label: t('desktopSettings.textSize.label'), text: t('desktopSettings.textSize.text', { keys: textKeys }), value: t(`desktopSettings.textSize.${textSize.id}`) }] : [];
         if (!group) return size.length ? { title: t('settings.groups.appearance'), rows: size } : null;
         // The theme first, the text size under it, then the other rows of the group.
-        const [first, ...rest] = group.rows;
-        return { title: t('settings.groups.appearance'), rows: [first, ...size, ...rest] };
+        // The desktop's own helper line: « comme l’ordinateur » (bureau-reglages-affichage).
+        const [first, ...rest] = group.rows.map((row) => (row.id === 'theme' && row.text ? { ...row, text: t('desktopSettings.display.themeText') } : row));
+        // « Contraste élevé » under the text size (bureau-reglages-affichage), « Système » first (Christian, 30 November 2026).
+        const contrast = desktopApp
+          ? [
+              {
+                kind: 'choice',
+                id: 'contrast',
+                label: t('desktopSettings.contrast.label'),
+                text: settings.contrast === 'system' ? t('desktopSettings.contrast.text') : undefined,
+                value: t(`desktopSettings.contrast.${settings.contrast}`),
+                current: settings.contrast,
+                options: () => CONTRAST_CHOICES.map((value) => ({ value, label: t(`desktopSettings.contrast.${value}`) })),
+                set: (/** @type {string} */ v) => {
+                  setAppSetting('contrast', /** @type {'system'|'off'|'on'} */ (v));
+                  refreshContrast();
+                },
+              },
+            ]
+          : [];
+        return { title: t('settings.groups.appearance'), rows: [first, ...size, ...contrast, ...rest] };
       }
+      // Outils (bureau-reglages-outils): « Valeurs de départ », the water type as a segmented button, the altitude, a helper line under each.
+      // « Français, comme le système » (bureau-reglages-langue).
+      case 'language':
+        return group
+          ? { title: group.title, rows: group.rows.map((row) => (row.id === 'appLanguage' && row.text ? { ...row, text: t('desktopSettings.languageText', { language: languageNames[deviceLanguage] }) } : row)) }
+          : null;
+      // Profil de plongée (bureau-reglages-affichage): the desktop's shorter helper lines, none under « Plafond donné par l’ordinateur ».
+      case 'profileDisplay':
+        return group
+          ? {
+              title: group.title,
+              rows: group.rows.map((row) =>
+                row.id === 'showAverageDepth' ? { ...row, text: t('desktopSettings.display.averageDepthText') } : row.id === 'redCeiling' ? { ...row, text: t('desktopSettings.display.redCeilingText') } : row.id === 'dcCeiling' ? { ...row, text: undefined } : row,
+              ),
+            }
+          : null;
       case 'conditions':
-        return group ? { title: group.title, rows: group.rows, note: t('settings.conditions.note') } : null;
+        return group
+          ? {
+              title: t('desktopSettings.tools.title'),
+              rows: group.rows.map((row) => ({ ...row, text: t(row.id === 'defaultWater' ? 'desktopSettings.tools.waterText' : 'desktopSettings.tools.altitudeText') })),
+              note: t('desktopSettings.tools.note'),
+            }
+          : null;
       case 'flight':
         return group ? { title: group.title, rows: group.rows, note: t('settings.flight.note') } : null;
       // Notifications (bureau-reglages-notifications): a note under each card, the 9 h note under the last.
@@ -1231,16 +1283,22 @@
       : [],
   );
   const pageBlocks = $derived(deskBlocks.filter((b) => b.category === deskState.category));
+  /** How the page draws its rows: its mock-up's (desktop-settings.js); the results of a search and Ordinateurs du carnet as « tall ». */
+  const paneLook = $derived(searching ? 'tall' : deskState.sub ? 'compact' : (CATEGORIES.find((c) => c.id === deskState.category)?.look ?? 'tall'));
   const found = $derived(searchBlocks(deskBlocks, search));
 
   /** @param {string} id */
   function chooseCategory(id) {
     search = '';
     deskState.category = id;
+    deskState.sub = '';
     // Kept for the tablet layout: its overview marks the row of this category.
-    const group = CATEGORIES.find((c) => c.id === id)?.groups.find((g) => cards.some((card) => card.rows.some((row) => row.id === g)));
+    const group = CATEGORIES.find((c) => c.id === id)?.section;
     if (group) selected.id = group;
   }
+
+  /** The one-line summary of a phone subpage, as the tablet overview builds it (task 2026-11-30-462). @param {string} section */
+  const summaryOf = (section) => cards.flatMap((card) => card.rows).find((row) => row.id === section)?.summary ?? '';
 
   /** « Affichage et Profil et décompression »: the categories of the results. @param {{ category: string }[]} blocks */
   function listCategories(blocks) {
@@ -1254,17 +1312,19 @@
 
   /** Rows of Réglages › Unités that open a menu on the desktop: a name, the value on the right (task 2026-11-24-392). */
   const UNIT_MENU_ROWS = ['length', 'pressure', 'ppUnit', 'volume', 'temperature', 'weight', 'verticalSpeed'];
-  /** Rows that stay a drop-down although they have a few options. */
-  const DROPDOWN_ROWS = ['appLanguage', ...UNIT_MENU_ROWS];
+  /** The rows the mock-ups draw as an outlined segmented button (bureau-reglages-affichage, -langue, -outils); every other choice is a drop-down field. */
+  const SEGMENTED_ROWS = ['theme', 'contrast', 'dateFormat', 'timeFormat', 'paperSize', 'defaultWater'];
+  /** Drop-down fields 220 px wide (bureau-reglages-langue, -decompression); the others are 200. */
+  const WIDE_FIELD_ROWS = ['appLanguage', 'decoModel'];
 
-  /** The choices of a row that has two to four short options, for the desktop's outlined segmented button (bureau-reglages-affichage) (else null). @param {any} row */
+  /** The choices of a row drawn as a segmented button (else null). @param {any} row */
   function smallChoice(row) {
-    if (DROPDOWN_ROWS.includes(row.id)) return null;
+    if (!SEGMENTED_ROWS.includes(row.id)) return null;
     try {
       const options = row.options();
       if (!Array.isArray(options) || options.length < 2 || options.length > 4) return null;
       const list = options.map((/** @type {Option} */ o) => ({ value: o.value, label: o.short ?? o.label }));
-      return list.every((/** @type {{ label: string }} */ o) => o.label.length <= 16) ? list : null;
+      return list;
     } catch {
       return null;
     }
@@ -1313,17 +1373,19 @@
       </span>
     </label>
   {:else if row.kind === 'altitude'}
-    <div class="bc-settings--altitude">
-      <AltitudeField
-        label={row.label}
-        value={defaultAltitude}
-        feet={p.length === 'ft'}
-        unit={depthUnit(p)}
-        ariaLabel={`${row.label}: ${formatNumber(defaultAltitude)}\u00A0${depthUnit(p)}`}
-        openLabel={t('plan.sacOpen')}
-        onchange={(v) => setAppSetting('defaultAltitudeMm', depthToMm(v, p.length === 'ft'))}
-      />
-    </div>
+    <!-- A row with the altitude typed on its right, in the length unit of Unités, no list (reglages-outils-android, Christian, 30 November 2026). -->
+    <label class="bc-settings--row bc-settings--altitude-row">
+      <span class="bc-settings--texts"><span class="bc-settings--label">{row.label}</span></span>
+      <span class="bc-settings--value">
+        <AltitudeInput
+          value={defaultAltitude}
+          feet={p.length === 'ft'}
+          unit={depthUnit(p)}
+          ariaLabel={`${row.label} (${depthUnit(p)})`}
+          onchange={(v) => setAppSetting('defaultAltitudeMm', depthToMm(v, p.length === 'ft'))}
+        />
+      </span>
+    </label>
   {:else if row.kind === 'segmented'}
     <div class="bc-settings--segmented-row" class:bc-settings--dimmed={row.dimmed}>
       <span class="bc-settings--texts">
@@ -1389,7 +1451,7 @@
 {/snippet}
 
 {#snippet deskRow(/** @type {any} */ row, /** @type {string} */ lead)}
-  {@const whole = row.kind === 'link' || row.kind === 'reset' || row.kind === 'forgetAll' || UNIT_MENU_ROWS.includes(row.id)}
+  {@const whole = row.kind === 'link' || row.kind === 'forgetAll' || UNIT_MENU_ROWS.includes(row.id)}
   {@const small = row.kind === 'choice' ? smallChoice(row) : null}
   {@const menu = row.kind === 'choice' && UNIT_MENU_ROWS.includes(row.id)}
   {@const sample = small && (row.id === 'dateFormat' || row.id === 'timeFormat')}
@@ -1410,45 +1472,60 @@
         <span class="bc-desktop-settings--segments"><ButtonGroup ariaLabel={row.label} value={row.current} outlined fill options={row.options} onchange={(v) => !row.dimmed && row.set(v)} /></span>
       {/if}
     </span>
-    <span class="bc-desktop-settings--control">
+    <span class="bc-desktop-settings--control" class:bc-desktop-settings--control-system={row.kind === 'unitSystem'}>
       {#if row.kind === 'switch'}
         <span class="toggle">
           <input type="checkbox" checked={row.checked} disabled={row.dimmed} onchange={(e) => row.set(e.currentTarget.checked)} />
           <span class="toggle-icon"></span>
         </span>
       {:else if row.kind === 'unitSystem'}
-        <ButtonGroup outlined look="desktop" ariaLabel={row.label} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
+        <!-- 360 px, three equal segments (bureau-reglages). -->
+        <ButtonGroup outlined fill look="desktop" ariaLabel={row.label} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
       {:else if row.kind === 'textSize'}
         <ButtonGroup ariaLabel={row.label} value={textSize.id} outlined look="desktop" options={TEXT_SIZES.map((s) => ({ value: s.id, label: t(`desktopSettings.textSize.${s.id}`) }))} onchange={(v) => setTextSize(textSizeOf(v))} />
       {:else if row.kind === 'bailout'}
-        <button type="button" class="bc-outlined-button" onclick={() => f7.views.current.router.navigate(row.href)}>{t('settings.defaultCylinder.bailoutEdit')}</button>
+        <button type="button" class="bc-desktop-settings--button" onclick={() => f7.views.current.router.navigate(row.href)}>{t('settings.defaultCylinder.bailoutEdit')}</button>
       {:else if row.kind === 'file'}
-        <button type="button" class="bc-outlined-button" onclick={showLogbookFolder}>{t('desktopSettings.file.show')}</button>
+        <button type="button" class="bc-desktop-settings--button bc-desktop-settings--button-soft" onclick={showLogbookFolder}>{t('desktopSettings.file.show')}</button>
       {:else if row.kind === 'computer'}
-        <button type="button" class="bc-desktop-settings--more" aria-label={t('settings.computers.more', { name: row.label })} onclick={(e) => computerMenu(e, row.computer)}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5.5" r="2"></circle><circle cx="12" cy="12" r="2"></circle><circle cx="12" cy="18.5" r="2"></circle></svg>
-        </button>
+        <!-- « Oublier » on the row (bureau-reglages-ordinateurs). -->
+        <button
+          type="button"
+          class="bc-desktop-settings--button bc-desktop-settings--button-strong"
+          aria-label="{t('desktopSettings.forget.button')} : {row.text}"
+          onclick={() =>
+            confirmAction({
+              title: t('settings.computers.forgetOneTitle', { name: row.text }),
+              text: t('settings.computers.forgetOneText'),
+              action: t('settings.computers.forget'),
+              onConfirm: () => forget(row.computer.slot),
+            })}>{t('desktopSettings.forget.button')}</button
+        >
+      {:else if row.kind === 'reset'}
+        <button type="button" class="bc-desktop-settings--button bc-desktop-settings--button-strong" onclick={confirmReset}>{t('desktopSettings.advanced.resetButton')}</button>
       {:else if small}
         <ButtonGroup outlined look="desktop" ariaLabel={row.label} value={row.current} options={small} onchange={(v) => row.set(v)} />
       {:else if menu}
         <span class="bc-desktop-settings--value">{row.value}</span>
-      {:else if row.kind === 'choice' || row.kind === 'number'}
-        <button type="button" class="bc-desktop-settings--field" aria-haspopup={row.kind === 'choice' ? 'listbox' : 'dialog'} aria-label="{row.label} : {row.value}" disabled={row.dimmed} onclick={(e) => open(row, e.currentTarget)}>
+      {:else if row.kind === 'number'}
+        <!-- A number: a 120 px field, the value on its right (bureau-reglages-gaz, -decompression). -->
+        <button type="button" class="bc-desktop-settings--number" aria-haspopup="dialog" aria-label="{row.label} : {row.value}" disabled={row.dimmed} onclick={(e) => open(row, e.currentTarget)}>{row.value}</button>
+      {:else if row.kind === 'choice'}
+        <button type="button" class="bc-desktop-settings--field" class:bc-desktop-settings--field-wide={WIDE_FIELD_ROWS.includes(row.id)} aria-haspopup={row.kind === 'choice' ? 'listbox' : 'dialog'} aria-label="{row.label} : {row.value}" disabled={row.dimmed} onclick={(e) => open(row, e.currentTarget)}>
           <span class="bc-desktop-settings--field-value">{row.value}</span>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg>
         </button>
       {:else if row.kind === 'altitude'}
-        <div class="bc-desktop-settings--altitude">
-          <AltitudeField
-            label={row.label}
+        <!-- A 120 px field, the altitude typed in the length unit of Unités, the unit after it (bureau-reglages-outils). -->
+        <span class="bc-desktop-settings--number bc-desktop-settings--altitude">
+          <AltitudeInput
             value={defaultAltitude}
             feet={p.length === 'ft'}
             unit={depthUnit(p)}
-            ariaLabel={`${row.label}: ${formatNumber(defaultAltitude)} ${depthUnit(p)}`}
-            openLabel={t('plan.sacOpen')}
+            ariaLabel={`${row.label} (${depthUnit(p)})`}
             onchange={(v) => setAppSetting('defaultAltitudeMm', depthToMm(v, p.length === 'ft'))}
           />
-        </div>
+        </span>
       {:else if row.kind === 'info' || (row.kind === 'link' && row.value)}
         <span class="bc-desktop-settings--value">{row.value}</span>
       {/if}
@@ -1461,7 +1538,7 @@
         aria-label={menu ? `${row.label} : ${row.value}` : row.label}
         aria-haspopup={menu ? 'listbox' : undefined}
         disabled={row.kind === 'link' && row.disabled}
-        onclick={(e) => (row.kind === 'reset' ? confirmReset() : row.kind === 'forgetAll' ? confirmForgetAll() : open(row, e.currentTarget))}
+        onclick={(e) => (row.kind === 'forgetAll' ? confirmForgetAll() : row.id === 'logbookComputers' ? ((search = ''), (deskState.sub = 'computers')) : open(row, e.currentTarget))}
       ></button>
       {#if row.kind === 'link' && row.href}<svg class="bc-desktop-settings--chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>{/if}
     {/if}
@@ -1482,64 +1559,102 @@
       <div class="bc-desktop-settings--columns">
         <nav class="bc-desktop-settings--categories" data-bc-scroll aria-label={t('settings.title')}>
           {#if windowed}{@render deskSearchField()}{/if}
+          <!-- Three groups, each a bold heading over a white card, a one-line summary under each name (bureau-reglages*,
+               tasks 2026-11-30-461 and 462). -->
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-          <ul role="list" onkeydown={categoryKey}>
-            {#each CATEGORIES as cat (cat.id)}
-              {@const current = !searching && deskState.category === cat.id}
-              <li>
-                <button
-                  type="button"
-                  class="bc-desktop-settings--category"
-                  class:bc-desktop-settings--selected={current}
-                  data-category={cat.id}
-                  aria-current={current ? 'page' : undefined}
-                  onclick={() => chooseCategory(cat.id)}
-                >
-                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d={cat.icon}></path></svg>
-                  <span class="bc-desktop-settings--category-name">{t(`desktopSettings.categories.${cat.id}`)}</span>
-                </button>
-              </li>
+          <div class="bc-desktop-settings--menu" onkeydown={categoryKey}>
+            {#each MENU as part (part.id)}
+              <h2 class="bc-desktop-settings--menu-heading">{t(`settings.sections.${part.id}`)}</h2>
+              <ul class="bc-desktop-settings--menu-card" role="list">
+                {#each part.categories as cat (cat.id)}
+                  {@const current = !searching && deskState.category === cat.id}
+                  <li>
+                    <button
+                      type="button"
+                      class="bc-desktop-settings--category"
+                      class:bc-desktop-settings--selected={current}
+                      data-category={cat.id}
+                      aria-current={current ? 'page' : undefined}
+                      onclick={() => chooseCategory(cat.id)}
+                    >
+                      <svg viewBox="0 0 24 24" aria-hidden="true">{@html cat.icon}</svg>
+                      <span class="bc-desktop-settings--category-texts">
+                        <span class="bc-desktop-settings--category-name">{t(`desktopSettings.categories.${cat.id}`)}</span>
+                        {#if summaryOf(cat.section)}<span class="bc-desktop-settings--category-summary">{summaryOf(cat.section)}</span>{/if}
+                      </span>
+                    </button>
+                  </li>
+                {/each}
+              </ul>
             {/each}
-          </ul>
+          </div>
         </nav>
-        <main class="bc-desktop-settings--pane" data-bc-scroll aria-label={searching ? t('desktopSettings.results', { n: found.count, text: search.trim() }) : t(`desktopSettings.categories.${deskState.category}`)}>
-          <div class="bc-desktop-settings--content">
-            {#if searching}
+        <div class="bc-desktop-settings--split" aria-hidden="true"></div>
+        <!-- The page (bureau-reglages*): the title, then a 720 px column of groups 20 px apart, each a title, its white card and
+             its note 8 px apart. Each mock-up draws its rows one of three ways (`look`, desktop-settings.js). -->
+        <main
+          class="bc-desktop-settings--pane" data-bc-scroll
+          class:bc-desktop-settings--look-tall={paneLook === 'tall'}
+          class:bc-desktop-settings--look-compact={paneLook === 'compact'}
+          class:bc-desktop-settings--look-notify={paneLook === 'notify'}
+          aria-label={searching ? t('desktopSettings.results', { n: found.count, text: search.trim() }) : t(`desktopSettings.categories.${deskState.category}`)}
+        >
+          {#if searching}
+            <div class="bc-desktop-settings--head">
               <h2 class="bc-desktop-settings--pane-title">{t('desktopSettings.results', { n: found.count, text: search.trim() })}</h2>
-              {#if found.count}
-                <p class="bc-desktop-settings--pane-note">{t('desktopSettings.resultsIn', { categories: listCategories(found.blocks) })}</p>
+              <p class="bc-desktop-settings--pane-note">{found.count ? t('desktopSettings.resultsIn', { categories: listCategories(found.blocks) }) : t('settings.noResult', { text: search.trim() })}</p>
+            </div>
+            {#if found.count}
+              <div class="bc-desktop-settings--content">
                 <div class="bc-desktop-settings--card" role="list">
                   {#each found.blocks as block (block.id)}
-                    {#each block.rows as row (row.id)}{@render deskRow(row, t(`desktopSettings.categories.${block.category}`))}{/each}
+                    {#each block.rows as row, i (row.id)}{#if i || block !== found.blocks[0]}<div class="bc-desktop-settings--line" role="separator"></div>{/if}{@render deskRow(row, t(`desktopSettings.categories.${block.category}`))}{/each}
                   {/each}
                 </div>
-              {:else}
-                <p class="bc-desktop-settings--pane-note">{t('settings.noResult', { text: search.trim() })}</p>
-              {/if}
-            {:else}
+              </div>
+            {/if}
+          {:else if deskState.sub === 'computers'}
+            <!-- Ordinateurs du carnet, in the pane of its category (task 2026-11-30-461, bureau-reglages-ordinateurs-carnet); a
+                 computer opens « Modifier l’ordinateur » over it. -->
+            <div class="bc-desktop-settings--head">
+              <button type="button" class="bc-desktop-settings--back" onclick={() => (deskState.sub = '')}>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>{t(`desktopSettings.categories.${deskState.category}`)}
+              </button>
+              <h2 class="bc-desktop-settings--pane-title bc-desktop-settings--sub-title">{t('settings.logbookComputers.title')}</h2>
+              <p class="bc-desktop-settings--pane-note bc-desktop-settings--sub-note">{t('settings.logbookComputers.intro')}</p>
+            </div>
+            <LogbookComputersList desk />
+          {:else}
+            <div class="bc-desktop-settings--head">
               <h2 class="bc-desktop-settings--pane-title">{t(`desktopSettings.categories.${deskState.category}`)}</h2>
               {#if tIfExists(`desktopSettings.notes.${deskState.category}`)}<p class="bc-desktop-settings--pane-note">{t(`desktopSettings.notes.${deskState.category}`)}</p>{/if}
+            </div>
+            <div class="bc-desktop-settings--content">
               {#each pageBlocks as block (block.id)}
-                <!-- The mock-ups title every card, the first one too (bureau-reglages-carnet, -langue); a warning comes before its card's title. -->
+                <!-- A warning comes before its group (bureau-reglages-decompression). -->
                 {#if block.warning}
                   <div class="bc-desktop-settings--warning" role="note">{block.warning}</div>
                 {/if}
-                {#if block.title}<h3 class="bc-desktop-settings--heading">{block.title}</h3>{/if}
-                <div class="bc-desktop-settings--card" role="list">
-                  {#if block.custom === 'cylinderTypes'}
-                    <DesktopCylinderTypes>
-                      {#each block.rows as row (row.id)}{@render deskRow(row, '')}{/each}
-                    </DesktopCylinderTypes>
-                  {:else if block.custom === 'weightTypes'}
-                    <DesktopWeightTypes />
-                  {:else}
-                    {#each block.rows as row (row.id)}{@render deskRow(row, '')}{/each}
-                  {/if}
-                </div>
-                {#if block.note}<p class="bc-desktop-settings--note">{block.note}</p>{/if}
+                <section class="bc-desktop-settings--group">
+                  {#if block.title}<h3 class="bc-desktop-settings--heading">{block.title}</h3>{/if}
+                  <div class="bc-desktop-settings--card" role="list">
+                    {#if block.custom === 'cylinderTypes'}
+                      <DesktopCylinderTypes>
+                        {#each block.rows as row (row.id)}{@render deskRow(row, '')}{/each}
+                      </DesktopCylinderTypes>
+                    {:else if block.custom === 'weightTypes'}
+                      <DesktopWeightTypes />
+                    {:else}
+                      {#each block.rows as row, i (row.id)}{#if i}<div class="bc-desktop-settings--line" role="separator"></div>{/if}{@render deskRow(row, '')}{/each}
+                    {/if}
+                  </div>
+                  {#if block.note}<p class="bc-desktop-settings--note">{block.note}</p>{/if}
+                </section>
+                <!-- A note under the group, as wide as the column (bureau-reglages-decompression, -avance). -->
+                {#if block.aside}<p class="bc-desktop-settings--aside">{block.aside}</p>{/if}
               {/each}
-            {/if}
-          </div>
+            </div>
+          {/if}
         </main>
       </div>
     </div>
@@ -1558,8 +1673,8 @@
       {:else if !section && !layout.rail && !bottomNav()}
         <MenuButton />
       {:else if section}
-        <!-- ios-reglages-langue draws the chevron alone; every other subpage « ‹ Réglages ». -->
-        <BackLink label={section === 'language' ? '' : t('settings.title')} name={t('detail.back')} />
+        <!-- ios-reglages-langue and ios-reglages-profil-deco (a long title) draw the chevron alone; every other subpage « ‹ Réglages ». -->
+        <BackLink label={section === 'language' || section === 'decompression' ? '' : t('settings.title')} name={t('detail.back')} />
       {:else}
         <Link back iconOnly>
           <i class="icon icon-back"></i>
@@ -1714,6 +1829,11 @@
     </div>
     <p class="bc-settings--note">{t('settings.deco.note')}</p>
   {/if}
+  <!-- « Attente avant l’avion » ends the « Profil et décompression » page (task 2026-11-30-461, reglages-profil-deco-android). -->
+  {#if inPage('decompression') && group('flight').rows.length}
+    {@render groupView('flight')}
+    <p class="bc-settings--note">{t('settings.flight.note')}</p>
+  {/if}
 
   <!-- Used by the tools only (task 2026-11-12-47): after Décompression. -->
   {#if inPage('tools') && group('conditions').rows.length}
@@ -1722,10 +1842,6 @@
     <p class="bc-settings--note">{t('settings.conditions.note')}</p>
   {/if}
 
-  {#if inPage('tools') && group('flight').rows.length}
-    {@render groupView('flight')}
-    <p class="bc-settings--note">{t('settings.flight.note')}</p>
-  {/if}
 
   {#if inPage('gases')}
     {@render groupView('partialPressures')}
@@ -1992,10 +2108,6 @@
     }
 
     /* An editable dropdown in its group: 12 dp from the edges, as every field in a white surface. */
-    .bc-settings--altitude {
-      --bc-field-margin: 12px;
-      padding-bottom: 8px;
-    }
 
     /* reglages-*-android: 48 px rows, 6 px above and below the texts. */
     .bc-settings--row {
@@ -2460,51 +2572,113 @@
       flex: 1;
       min-height: 0;
     }
+    /* The menu (bureau-reglages*, tasks 2026-11-30-461 and 462): 340 px wide, three bold headings, each over a white
+       card of two-line rows (name 15 px, summary 13 px) split by a 1 px line; the chosen row pale blue across the card. */
     .bc-desktop-settings--categories {
       flex: none;
-      width: 300px;
+      width: 340px;
       box-sizing: border-box;
-      padding: 8px 12px 24px 12px;
-      border-right: 1px solid var(--bc-separator);
+      padding: 0 0 8px;
       overflow-y: auto;
 
       ul {
-        margin: 0;
+        margin: 0 8px 0 12px;
         padding: 0;
         list-style: none;
       }
     }
-    .bc-desktop-settings--windowed .bc-desktop-settings--categories {
-      width: 240px;
-      padding-top: 16px;
+    /* The line between the menu and the page: 9 px of room, a 1 px line in its middle (the mock-ups' resize handle). */
+    .bc-desktop-settings--split {
+      flex: none;
+      width: 9px;
+      display: flex;
+      justify-content: center;
 
+      &::before {
+        content: '';
+        width: 1px;
+        background: var(--bc-desktop-split);
+      }
+    }
+    .bc-desktop-settings--menu-heading {
+      margin: 0;
+      padding: 18px 16px 8px;
+      font-family: var(--bc-title-font);
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 700;
+      color: var(--bc-text);
+    }
+    .bc-desktop-settings--menu-card {
+      border-radius: 20px;
+      background: var(--bc-surface);
+      overflow: hidden;
+
+      li + li .bc-desktop-settings--category {
+        border-top: 1px solid var(--bc-desktop-menu-divider);
+      }
+    }
+    /* The Mac's settings window (bureau-reglages-macos): the grey sidebar, 268 px so that every name and summary holds on
+       one line in French and English (240 in the mock-up, « Métrique : mètres, bar, kilogrammes · °C » needs 26 px more:
+       Christian, 30 November 2026), its search field 30 px high. */
+    .bc-desktop-settings--windowed .bc-desktop-settings--categories {
+      width: 268px;
+      padding: 52px 0 6px;
+      background: var(--bc-desktop-field);
+
+      ul {
+        margin: 0 8px;
+      }
       .bc-desktop-settings--search {
-        height: 34px;
-        margin-bottom: 8px;
+        width: auto;
+        height: 30px;
+        margin: 0 12px 6px;
+        padding: 0 8px;
+        gap: 6px;
         border-radius: 8px;
+        background: var(--bc-desktop-mac-search);
+        font-size: 13px;
+
+        svg {
+          width: 14px;
+          height: 14px;
+        }
+        input {
+          font-size: 13px;
+        }
+      }
+      .bc-desktop-settings--menu-heading {
+        padding: 10px 16px 4px;
+        font-family: inherit;
+        font-size: 13px;
+        line-height: 18px;
+      }
+      .bc-desktop-settings--menu-card {
+        border-radius: 12px;
       }
     }
     .bc-desktop-settings--category {
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 12px;
       width: 100%;
-      height: 48px;
+      min-height: 56px;
       box-sizing: border-box;
       padding: 0 12px;
       border: 0;
-      border-radius: 12px;
+      border-radius: 0;
       background: none;
       font: inherit;
       font-size: 15px;
+      line-height: normal;
       text-align: left;
       color: var(--bc-text);
       cursor: pointer;
 
       svg {
         flex: none;
-        width: 22px;
-        height: 22px;
+        width: 20px;
+        height: 20px;
         fill: none;
         stroke: currentColor;
         stroke-width: 2;
@@ -2522,66 +2696,159 @@
       &.bc-desktop-settings--selected:hover {
         background: var(--bc-desktop-selected);
         color: var(--bc-desktop-selected-ink);
-        font-weight: 500;
+        font-weight: 600;
       }
     }
-    .bc-desktop-settings--windowed .bc-desktop-settings--category {
-      height: 36px;
-      border-radius: 8px;
-      font-size: 14px;
-    }
-    .bc-desktop-settings--category-name {
+    .bc-desktop-settings--category-texts {
       flex: 1;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .bc-desktop-settings--category-name,
+    .bc-desktop-settings--category-summary {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .bc-desktop-settings--category-summary {
+      font-size: 13px;
+      line-height: 17px;
+      font-weight: 400;
+      color: var(--bc-text-2);
+    }
+    .bc-desktop-settings--selected .bc-desktop-settings--category-summary {
+      color: inherit;
+    }
+    /* macOS: the compact sidebar (bureau-reglages-macos), rows 40 high, 14 px names, 18 px icons, 11 px summaries. */
+    .bc-desktop-settings--windowed .bc-desktop-settings--category {
+      min-height: 40px;
+      font-size: 14px;
+
+      svg {
+        width: 18px;
+        height: 18px;
+      }
+    }
+    .bc-desktop-settings--windowed .bc-desktop-settings--category-summary {
+      font-size: 11px;
+      line-height: 15px;
+    }
+    /* ... no line between the sidebar and the page; the page's title in a 52 px bar, 15 / 600, the page 24 px in. */
+    .bc-desktop-settings--windowed {
+      .bc-desktop-settings--split {
+        display: none;
+      }
+      .bc-desktop-settings--pane {
+        padding: 0 24px 24px;
+      }
+      .bc-desktop-settings--head:not(:has(.bc-desktop-settings--back)) {
+        height: 52px;
+        display: flex;
+        align-items: center;
+        flex: none;
+        margin-bottom: -20px;
+
+        .bc-desktop-settings--pane-title {
+          font-family: inherit;
+          font-size: 15px;
+          font-weight: 600;
+        }
+        .bc-desktop-settings--pane-note {
+          display: none;
+        }
+      }
+    }
+    /* The page (bureau-reglages*): 8 px above, 24 px around, its parts 20 px apart. */
     .bc-desktop-settings--pane {
       flex: 1;
       min-width: 0;
       overflow-y: auto;
-      padding: 8px 32px 40px;
+      box-sizing: border-box;
+      padding: 8px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
     .bc-desktop-settings--content {
       max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
     }
     .bc-desktop-settings--pane-title {
       margin: 0;
       font-family: var(--bc-title-font);
-      font-size: 24px;
+      font-size: 22px;
+      line-height: normal;
       font-weight: 500;
       color: var(--bc-text);
     }
     .bc-desktop-settings--pane-note {
       margin: 2px 0 0;
       font-size: 14px;
+      line-height: normal;
       color: var(--bc-text-2);
     }
-    /* bureau-reglages*: 15 / 600 group titles, 20 px between groups, 8 px above their card. */
+    /* « ‹ Ordinateurs et téléchargement » over a page inside a category (bureau-reglages-ordinateurs-carnet). */
+    .bc-desktop-settings--back {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin: 0 0 0 -4px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      font-size: 14px;
+      line-height: normal;
+      color: var(--bc-desktop-selected-ink);
+      cursor: pointer;
+
+      svg {
+        flex: none;
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+    .bc-desktop-settings--sub-title {
+      margin-top: 6px;
+    }
+    .bc-desktop-settings--sub-note {
+      margin-top: 4px;
+    }
+    .bc-desktop-settings--group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    /* 15 / 600 group titles, 4 px in. */
     .bc-desktop-settings--heading {
-      margin: 20px 0 8px;
-      padding: 0 4px;
+      margin: 0 4px;
+      font-family: var(--bc-title-font);
       font-size: 15px;
+      line-height: normal;
       font-weight: 600;
       color: var(--bc-text-2);
     }
-    .bc-desktop-settings--pane-title + .bc-desktop-settings--heading,
-    .bc-desktop-settings--pane-note + .bc-desktop-settings--heading {
-      margin-top: 20px;
-    }
-    .bc-desktop-settings--pane-title + .bc-desktop-settings--card,
-    .bc-desktop-settings--pane-note + .bc-desktop-settings--card {
-      margin-top: 16px;
-    }
     .bc-desktop-settings--card {
       margin: 0;
-      padding: 4px 0;
       border-radius: 16px;
       background: var(--bc-surface);
       overflow: hidden;
     }
-    /* bureau-reglages*: 72 px rows (56 inside 8 px padding), a 1 px line 16 px in from both sides between them. */
+    /* The line between two rows, 1 px high. */
+    .bc-desktop-settings--line {
+      height: 1px;
+      margin: 0 16px;
+      background: var(--bc-row-divider);
+    }
     .bc-desktop-settings--row {
       position: relative;
       box-sizing: border-box;
@@ -2591,15 +2858,87 @@
       min-height: 72px;
       padding: 8px 16px;
       color: var(--bc-text);
+    }
+    /* « tall » (bureau-reglages, -affichage, -carnet, -equipement): 4 px inside the card, rows 56 px inside 8 px, the
+       line 16 px in from both sides, one-line texts at their font's own height. */
+    .bc-desktop-settings--look-tall {
+      .bc-desktop-settings--card {
+        padding: 4px 0;
+      }
+      .bc-desktop-settings--label,
+      .bc-desktop-settings--helper {
+        line-height: normal;
+      }
+    }
+    /* « compact » (bureau-reglages-langue, -decompression, -gaz, -outils, -ordinateurs, -avance): rows 56 px with their
+       padding, 14 px between texts and control, the line from 16 px in to the right edge. */
+    .bc-desktop-settings--look-compact {
+      .bc-desktop-settings--row {
+        min-height: 56px;
+        gap: 14px;
+      }
+      .bc-desktop-settings--line {
+        margin: 0 0 0 16px;
+      }
+    }
+    /* « notify » (bureau-reglages-notifications): a 24 / 32 title, 14 px group titles 28 px over cards with 20 px
+       corners, rows 72 px with 20 px sides, 16 px labels and 14 px helpers, a full-width line between rows. */
+    .bc-desktop-settings--look-notify {
+      .bc-desktop-settings--pane-title {
+        margin: 16px 0 4px;
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 400;
+      }
+      .bc-desktop-settings--content {
+        max-width: none;
+        padding-top: 20px;
+        gap: 40px;
+      }
+      .bc-desktop-settings--group {
+        gap: 28px;
+      }
+      .bc-desktop-settings--group:last-child .bc-desktop-settings--note {
+        margin-top: 8px;
+      }
+      .bc-desktop-settings--heading {
+        font-family: inherit;
+        font-size: 14px;
+      }
+      .bc-desktop-settings--card {
+        max-width: 720px;
+        border-radius: 20px;
+      }
+      .bc-desktop-settings--row {
+        padding: 8px 20px;
+      }
+      .bc-desktop-settings--line {
+        margin: 0;
+        background: var(--bc-desktop-menu-divider);
+      }
+      .bc-desktop-settings--label {
+        font-size: 16px;
+        line-height: normal;
+      }
+      .bc-desktop-settings--helper {
+        font-size: 14px;
+        line-height: normal;
+      }
+      /* « Délai par défaut »: under the row it belongs to, no line above, a 14 px label 8 px over a 420 px group. */
+      .bc-desktop-settings--line:has(+ .bc-desktop-settings--row .bc-desktop-settings--segments) {
+        display: none;
+      }
+      .bc-desktop-settings--row:has(.bc-desktop-settings--segments) {
+        min-height: 0;
+        padding: 4px 20px 16px;
 
-      & + .bc-desktop-settings--row::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: 16px;
-        left: 16px;
-        height: 1px;
-        background: var(--bc-row-divider);
+        .bc-desktop-settings--label {
+          font-size: 14px;
+          color: var(--bc-text-2);
+        }
+        .bc-desktop-settings--segments {
+          margin-top: 8px;
+        }
       }
     }
     label.bc-desktop-settings--row {
@@ -2650,6 +2989,9 @@
       justify-content: flex-end;
       max-width: 55%;
 
+      &:has(:global(.bc-button-group)) {
+        max-width: none;
+      }
       & :global(.bc-button-group--button) {
         white-space: nowrap;
       }
@@ -2669,11 +3011,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      min-width: 200px;
+      width: 200px;
       max-width: 100%;
       height: 40px;
       box-sizing: border-box;
-      padding: 0 8px 0 12px;
+      padding: 0 10px 0 12px;
       border: 0;
       border-radius: 8px;
       background: var(--bc-desktop-field);
@@ -2684,10 +3026,10 @@
 
       svg {
         flex: none;
-        width: 20px;
-        height: 20px;
+        width: 18px;
+        height: 18px;
         fill: none;
-        stroke: currentColor;
+        stroke: var(--bc-text-2);
         stroke-width: 2;
         stroke-linecap: round;
         stroke-linejoin: round;
@@ -2700,13 +3042,83 @@
         outline-offset: 2px;
       }
     }
+    .bc-desktop-settings--control-system {
+      width: 360px;
+
+      :global(.bc-button-group) {
+        width: 100%;
+      }
+      :global(.bc-button-group--outlined.bc-button-group--desktop .bc-button-group--button) {
+        flex: 1 1 0;
+        min-width: 0;
+      }
+    }
     .bc-desktop-settings--field-value {
+      line-height: normal;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    /* A number: 120 × 40, the value on the right (bureau-reglages-gaz, -outils). */
+    .bc-desktop-settings--number {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      width: 120px;
+      height: 40px;
+      box-sizing: border-box;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--bc-desktop-field);
+      font: inherit;
+      font-size: 15px;
+      color: var(--bc-text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:disabled {
+        cursor: default;
+      }
+      &:focus-visible,
+      &:focus-within {
+        outline: 2px solid var(--bc-text);
+        outline-offset: 2px;
+      }
+    }
     .bc-desktop-settings--altitude {
-      --bc-field-margin: 0px;
+      cursor: text;
+    }
+    /* The buttons of a row (bureau-reglages-equipement « Modifier », -ordinateurs « Oublier », -avance « Réinitialiser… »):
+       42 high with their outline, 20 px sides; « Afficher dans le dossier » (-carnet) 40 with a paler outline. */
+    .bc-desktop-settings--button {
+      height: 42px;
+      padding: 0 20px;
+      border: 1px solid var(--bc-segmented-outline);
+      border-radius: 20px;
+      background: none;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--bc-text);
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-text);
+        outline-offset: 2px;
+      }
+    }
+    .bc-desktop-settings--button-soft {
+      height: 40px;
+      border-color: var(--bc-language-divider);
+    }
+    .bc-desktop-settings--button-strong {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .bc-desktop-settings--field-wide {
       width: 220px;
     }
     .bc-desktop-settings--row-button {
@@ -2738,26 +3150,9 @@
       stroke-linecap: round;
       stroke-linejoin: round;
     }
-    .bc-desktop-settings--more {
-      width: 40px;
-      height: 40px;
-      border: 0;
-      border-radius: 20px;
-      background: none;
-      cursor: pointer;
-
-      svg {
-        width: 22px;
-        height: 22px;
-        fill: var(--bc-text);
-      }
-      &:hover {
-        background: color-mix(in srgb, var(--bc-text) 8%, transparent);
-      }
-    }
     /* bureau-reglages-decompression: a pale yellow card above the first group, 16 px corners, no icon. */
     .bc-desktop-settings--warning {
-      margin: 20px 0 0;
+      margin: 0;
       padding: 12px 16px;
       border-radius: 16px;
       background: var(--bc-desktop-warning);
@@ -2766,9 +3161,20 @@
       line-height: 20px;
     }
     .bc-desktop-settings--note {
-      margin: 8px 4px 0;
+      margin: 0 4px;
       font-size: 13px;
       line-height: 18px;
+      color: var(--bc-text-2);
+    }
+    .bc-desktop-settings--look-tall .bc-desktop-settings--note,
+    .bc-desktop-settings--look-notify .bc-desktop-settings--note {
+      line-height: normal;
+    }
+    /* A note under a group, the column's width (bureau-reglages-decompression, -avance). */
+    .bc-desktop-settings--aside {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
       color: var(--bc-text-2);
     }
 

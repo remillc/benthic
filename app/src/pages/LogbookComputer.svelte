@@ -351,7 +351,9 @@
   {/if}
 {/snippet}
 
-<Page class="bc-logbook-computer{ios ? ' bc-logbook-computer--ios' : ''}{layout.split ? ' bc-logbook-computer--wide' : ''}">
+<!-- The desktop: the page is see-through, Réglages and its « Ordinateurs du carnet » page stay under the scrim (task 2026-11-30-461,
+     bureau-reglages-ordinateur-modifier). -->
+<Page class="bc-logbook-computer{ios ? ' bc-logbook-computer--ios' : ''}{layout.split ? ' bc-logbook-computer--wide' : ''}{layout.desktop ? ' bc-logbook-computer--over' : ''}">
   <Navbar class="bc-flat-bar" title={ios ? '' : undefined}>
     {#snippet left()}
       {#if ios}
@@ -371,10 +373,12 @@
   <LeaveGuard bind:this={guard} noun="computer" {dirty} {save} leave={() => f7router.back()} />
 
   {#if layout.split}
+    {#if !layout.desktop}
     <div class="bc-logbook-computer--behind" inert>
       <h1 class="bc-logbook-computer--behind-title">{t('settings.logbookComputers.title')}</h1>
       <LogbookComputersList selected={{ model, serial }} />
     </div>
+    {/if}
     <div class="bc-logbook-computer--scrim"></div>
     <div class="bc-logbook-computer--sheet" class:bc-logbook-computer--sheet-dialog={layout.desktop} role="dialog" aria-modal="true" aria-label={t('settings.logbookComputers.editTitle')}>
       {@render sheet()}
@@ -761,6 +765,16 @@
 
     /* A tablet and the desktop: the list stays behind a scrim; the edit is a 440 dp sheet from the right, or on the desktop a
        dialog (760 dp) with the two cards side by side and « Annuler » / « Enregistrer » at the foot. */
+    :global(.view-master-detail .page.bc-logbook-computer--over),
+    :global(.page.bc-logbook-computer--over .page-content) {
+      background: transparent;
+    }
+    /* ... the scrim over the whole window, the rail too, and the dialog in its middle (bureau-reglages-ordinateur-modifier). */
+    :global(.page.bc-logbook-computer--over) .bc-logbook-computer--scrim,
+    :global(.page.bc-logbook-computer--over) .bc-logbook-computer--sheet-dialog {
+      position: fixed;
+    }
+
     :global(.bc-logbook-computer--wide > .navbar) {
       display: none;
     }

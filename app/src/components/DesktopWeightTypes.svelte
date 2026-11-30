@@ -7,7 +7,6 @@
   import { onMount } from 'svelte';
   import { readWeightTypeRows } from '../lib/weight-types.svelte.js';
   import DesktopWeightTypeDialog from './DesktopWeightTypeDialog.svelte';
-  import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { weightPlaceName } from '../lib/desktop-detail.js';
@@ -52,8 +51,7 @@
   {/each}
 
   <div class="bc-desktop-weight-types--add">
-    <button type="button" class="bc-outlined-button bc-desktop-weight-types--add-button" aria-haspopup="dialog" onclick={() => (dialog = { type: null })}>
-      <Icon name="plus" size={18} />
+    <button type="button" class="bc-desktop-weight-types--add-button" aria-haspopup="dialog" onclick={() => (dialog = { type: null })}>
       {t('settings.weights.add')}
     </button>
   </div>
@@ -67,21 +65,28 @@
   @layer bc.components {
     .bc-desktop-weight-types--intro {
       margin: 0;
-      padding: 14px 16px 4px;
+      padding: 8px 16px 4px;
       font-size: 13px;
       line-height: 18px;
       color: var(--bc-text-2);
     }
 
+    /* bureau-reglages-equipement: a 1 px line 16 px in from both sides between two types, the add button on the right. */
     .bc-desktop-weight-types--item + .bc-desktop-weight-types--item {
-      box-shadow: inset 0 1px 0 var(--bc-separator);
+      border-top: 1px solid var(--bc-row-divider);
+      margin: 0 16px;
+
+      .bc-desktop-weight-types--row {
+        margin: 0 -16px;
+        width: calc(100% + 32px);
+      }
     }
 
     .bc-desktop-weight-types--row {
       box-sizing: border-box;
       width: 100%;
-      min-height: 56px;
-      padding: 8px 16px;
+      min-height: 60px;
+      padding: 6px 16px;
       display: flex;
       align-items: center;
       gap: 16px;
@@ -103,16 +108,17 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
+      gap: 2px;
     }
 
     .bc-desktop-weight-types--label {
-      font-size: 16px;
-      line-height: 22px;
+      font-size: 15px;
+      line-height: normal;
     }
 
     .bc-desktop-weight-types--supporting {
       font-size: 13px;
-      line-height: 18px;
+      line-height: normal;
       color: var(--bc-text-2);
     }
 
@@ -124,13 +130,29 @@
     }
 
     .bc-desktop-weight-types--add {
-      padding: 8px 16px 14px;
+      display: flex;
+      justify-content: flex-end;
+      padding: 8px 16px 12px;
     }
 
     .bc-desktop-weight-types--add-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      flex: none;
+      width: auto;
+      height: 42px;
+      padding: 0 20px;
+      border: 1px solid var(--bc-segmented-outline);
+      border-radius: 20px;
+      background: none;
+      font: inherit;
+      font-size: 15px;
+      color: var(--bc-text);
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-text);
+        outline-offset: 2px;
+      }
     }
 
     @media (hover: hover) and (pointer: fine) {

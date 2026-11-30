@@ -820,7 +820,7 @@
       "overdue": "Rappeler si en retard",
       "overdueText": "Une fois par semaine, jusqu’à ce que l’entretien soit noté.",
       "flight": "Me prévenir quand je peux prendre l’avion",
-      "flightText": "Benthic vous avertit dès que vous pouvez reprendre l’avion. Réglez l’attente dans Outils.",
+      "flightText": "Benthic vous avertit dès que vous pouvez reprendre l’avion. Réglez l’attente dans Profil et décompression.",
       "maintenanceNoteIos": "Une notification quand une pièce approche de sa date ou de son nombre de plongées. Si elle est en retard, un rappel par semaine.",
       "note": "Les notifications arrivent à 9 h, sauf celle de l’avion. Pour les couper toutes, passez par les réglages du système.",
       "noteAndroid": "Les notifications arrivent à 9 h, sauf celle de l’avion. Pour les couper toutes, passez par les réglages d’Android.",
@@ -870,7 +870,7 @@
       "units": "Unités",
       "logbook": "Carnet",
       "equipment": "Équipement",
-      "decompression": "Décompression",
+      "decompression": "Profil et décompression",
       "gases": "Gaz et recycleur",
       "tools": "Outils",
       "download": "Ordinateurs et téléchargement",
@@ -904,7 +904,8 @@
       "hours": "{h} h",
       "note": "Compté depuis la sortie de l’eau de la dernière plongée. Votre ordinateur de plongée fait foi.",
       "notify": "Me prévenir quand je peux prendre l’avion",
-      "notifyText": "Après chaque plongée"
+      "notifyText": "Après chaque plongée",
+      "autoShort": "12 h après une plongée, 18 h après plusieurs"
     },
     "language": {
       "label": "Langue de l’app",
@@ -917,7 +918,9 @@
       "label": "Format de l’heure",
       "h24": "24 heures",
       "h12": "12 heures",
-      "text": "{name}, {example}"
+      "text": "{name}, {example}",
+      "h24Short": "24 h",
+      "h12Short": "12 h"
     },
     "unitSystem": {
       "label": "Système d’unités",
@@ -1031,7 +1034,7 @@
     "redCeiling": "Plafond en rouge",
     "calcCeiling": {
       "label": "Plafond calculé",
-      "text": "Calculé par le modèle de Réglages › Décompression, affiché en plus de celui de l’ordinateur"
+      "text": "Calculé par le modèle de Réglages › Profil et décompression, affiché en plus de celui de l’ordinateur"
     },
     "deco": {
       "warning": "Ces réglages changent les paliers et les limites calculés par l’app. Une mauvaise valeur expose à un accident de décompression.",
@@ -2980,7 +2983,7 @@
       "Premier lancement : se connecter, créer un carnet sur l’appareil, importer un carnet ou essayer le carnet d’exemple ; une copie du carnet de l’alpha est proposée.",
       "Nouveau nom et nouvelle apparence : l’application s’appelle Benthic, avec un logo à trois vagues et un thème bleu océan ; texte et contrastes renforcés si le système le demande.",
       "Défilement : une barre de défilement reste visible quand le contenu d’une page, d’une feuille ou d’un dialogue dépasse l’écran.",
-      "Réglages : une page par groupe, « Notifications » juste sous « Affichage », et des rangées, interrupteurs, boutons segmentés et dialogues redessinés sur téléphone, tablette, iPhone, iPad et ordinateur ; un seul style de boutons segmentés dans toute l’application (une seule taille sur iPhone et iPad) ; sur iPhone, une barre plate où « ‹ » porte le nom de la page précédente.",
+      "Réglages : une page par groupe, « Notifications » juste sous « Affichage », « Profil et décompression » terminé par l’attente avant l’avion, sur ordinateur un menu en trois groupes avec un résumé sous chaque nom, « Contraste élevé » et l’altitude des outils saisie dans l’unité choisie, et des rangées, interrupteurs, boutons segmentés et dialogues redessinés sur téléphone, tablette, iPhone, iPad et ordinateur ; un seul style de boutons segmentés dans toute l’application (une seule taille sur iPhone et iPad) ; sur iPhone, une barre plate où « ‹ » porte le nom de la page précédente.",
       "Langues : français, français (Canada) et anglais ; les dates suivent le format choisi dans les Réglages et se choisissent avec le sélecteur du système sur iPhone et iPad."
     ],
     "source": "Code source",
@@ -4854,20 +4857,21 @@
       "logbook": "Carnet",
       "equipment": "Équipement",
       "decompression": "Profil et décompression",
-      "gases": "Gaz et pressions partielles",
-      "rebreather": "Recycleur",
+      "gases": "Gaz et recycleur",
       "devices": "Ordinateurs et téléchargement",
-      "advanced": "Avancé"
+      "advanced": "Avancé",
+      "tools": "Outils"
     },
     "notes": {
       "units": "Elles s’appliquent au carnet, aux outils et aux exports."
     },
     "textSize": {
       "label": "Taille du texte",
-      "text": "Aussi avec {keys}",
+      "text": "{keys} la changent aussi",
       "small": "Petite",
       "normal": "Normale",
-      "large": "Grande"
+      "large": "Grande",
+      "keys": "{plus} et {minus}"
     },
     "file": {
       "title": "Fichier du carnet",
@@ -4881,7 +4885,36 @@
       "manage": "Gérer le compte"
     },
     "about": "À propos de Benthic",
-    "filterFree": "Filtre libre…"
+    "filterFree": "Filtre libre…",
+    "tools": {
+      "title": "Valeurs de départ",
+      "waterText": "Densité utilisée pour convertir la profondeur en pression",
+      "altitudeText": "Au-dessus du niveau de la mer",
+      "note": "Le planificateur, EAD et MOD et Meilleur mélange partent de ces valeurs. Vous pouvez les changer dans chaque outil."
+    },
+    "advanced": {
+      "resetText": "Revient aux valeurs par défaut pour tous les réglages de cet ordinateur",
+      "resetButton": "Réinitialiser…",
+      "note": "Les paramètres de planification (vitesses, réserve, SAC, pO₂, déco) ainsi que le regroupement en voyages ne sont pas modifiés."
+    },
+    "contrast": {
+      "label": "Contraste élevé",
+      "text": "Suit le réglage de l’ordinateur",
+      "system": "Système",
+      "off": "Désactivé",
+      "on": "Activé"
+    },
+    "forget": {
+      "label": "Ordinateur mémorisé pour le Bluetooth",
+      "button": "Oublier"
+    },
+    "computersNote": "Doublon possible : même numéro de série qu’un autre ordinateur, mêmes profils de plongée, ou même modèle sans numéro de série. Cliquez dessus pour le fusionner dans l’ordinateur à garder, ou le retirer de la liste.",
+    "display": {
+      "themeText": "Clair ou sombre, comme l’ordinateur",
+      "averageDepthText": "Ligne pointillée sur le profil",
+      "redCeilingText": "Plutôt qu’en découpe"
+    },
+    "languageText": "{language}, comme le système"
   },
   "diveSite": {
     "title": "Site de la plongée",

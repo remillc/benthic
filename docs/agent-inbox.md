@@ -8673,7 +8673,9 @@ Mock-ups: `reglages-notifications-android`, `reglages-notifications-refusees-and
 - [ ] The flight switch reads « Me prévenir quand je peux prendre l’avion » with the new text, in French and English, on every device.
 - [ ] The Notifications page no longer shows « Vos appareils »; pairing a new device while Benthic is closed still notifies.
 
-## [ ] 2026-11-30-460 Segmented buttons: one look everywhere, the outlined one from Réglages › Affichage
+## [x] 2026-11-30-460 Segmented buttons: one look everywhere, the outlined one from Réglages › Affichage
+
+Done in `fix/desktop-settings-mockups` (desktop Réglages as the mock-ups draw it, 30 November 2026), with two differences from the task, both decided by Christian: « Ce lest était » left the rail for the outlined group, and the `marked`, `secondary` and `compact` options of ButtonGroup were kept. Items 1 and 2 were done by the segmented branches (one outlined look, no black look, iOS keeps its control); item 3 here: « Contraste élevé » is a new desktop row (it did not exist in the app), an outlined segmented button in Christian's order, « Système | Désactivé | Activé » (« Système » first, decided on 30 November 2026), not the task's « Désactivé | Activé | Système ». Checked by `--segmented-only` and `--desktop-settings-only`.
 
 Christian asked for this on 30 November 2026. Work in `main`. Every device except iOS and iPadOS, which keep their segmented control (phone, tablet, desktop; Android, Windows, Linux, macOS).
 
@@ -8691,7 +8693,9 @@ Mock-ups (updated): `reglages-unites-android`, `filtre-android`, `outils-melange
 - [ ] Desktop Réglages › Affichage › Contraste élevé is a segmented button « Désactivé | Activé | Système ».
 - [ ] Arrow keys still move the choice; screen readers still announce a radio group.
 
-## [ ] 2026-11-30-461 Settings: « Profil et décompression » ends with the flight wait; desktop menu organised as on the tablet
+## [x] 2026-11-30-461 Settings: « Profil et décompression » ends with the flight wait; desktop menu organised as on the tablet
+
+Done in `fix/desktop-settings-mockups` (30 November 2026): Outils keeps Type d’eau and Altitude (the altitude typed in the length unit of Unités, no list, Christian's request); « Attente avant l’avion » ends Profil et décompression on every device; the section is « Profil et décompression » / « Profile and decompression » (iPhone: chevron alone); the desktop menu in three groups on white cards; one « Gaz et recycleur » page; a new « Outils » page; « Ordinateurs du carnet » opens in the pane with « ‹ Ordinateurs et téléchargement », a computer opens « Modifier l’ordinateur » over it. Checked by `--desktop-settings-only`.
 
 Christian asked for this on 30 November 2026. Work in `main`. Every device (phone, tablet, desktop; Android, iOS, iPadOS, Windows, Linux, macOS).
 
@@ -8711,7 +8715,9 @@ Mock-ups: `reglages-profil-deco-android`, `reglages-outils-android`, `ios-reglag
 - [ ] On desktop, the menu shows the three groups on white cards in the order above; « Gaz et recycleur » and « Outils » open their pages; « Ordinateurs du carnet » opens its page, then a computer opens « Modifier l’ordinateur ».
 - [ ] Settings search finds the moved rows under their new section.
 
-## [ ] 2026-11-30-462 Desktop Settings menu: a one-line summary under each section, as on the tablet
+## [x] 2026-11-30-462 Desktop Settings menu: a one-line summary under each section, as on the tablet
+
+Done in `fix/desktop-settings-mockups` (30 November 2026): each row shows the tablet's summary (15 px name, 13 px summary, 56 px rows, 340 px pane); the Mac's sidebar keeps 40 px rows and 11 px summaries but is 268 px wide (240 in the mock-up) so that every name and summary holds on one line (Christian, to-do #278); the menu fits 1440x900 and 1400x900 without a scroll bar, and the Unités summary follows Impérial. Checked by `--desktop-settings-only`.
 
 Christian asked for this on 30 November 2026. Work in `main`. Desktop (Windows, Linux, macOS). Follows task 461 (the menu in three groups on white cards).
 
