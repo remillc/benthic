@@ -1196,9 +1196,14 @@
     .bc-piece-edit--segments {
       display: flex;
       flex-direction: column;
-      /* The buttons as wide as their labels, not the whole form (Christian, 30 November 2026: Anneaux / Manchettes). */
+      /* Tablet and desktop: the buttons as wide as their labels, not the whole column (Christian, 30 November 2026,
+         Anneaux / Manchettes; task 2026-11-30-452). A phone keeps the full width. */
       align-items: flex-start;
       gap: 6px;
+
+      @media (max-width: 599px) {
+        align-items: stretch;
+      }
     }
 
     .bc-piece-edit--segments-label {

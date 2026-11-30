@@ -2480,7 +2480,9 @@ async function pieceSegmentsFlows(expect) {
         labelsFit: buttons.length === 2 && buttons.every((b) => label(b) <= b.getBoundingClientRect().width + 0.5),
       };
     });
-    expect(`${label}: Anneaux / Manchettes are as wide as their labels, not the whole form`, { group: true, narrow: true, labelsFit: true }, read);
+    // A phone keeps the full width (task 2026-11-30-452, Christian's answer of 30 November 2026); tablet and desktop: the labels' width.
+    if (mobile) expect(`${label}: Anneaux / Manchettes take the full width of the form`, { group: true, narrow: false, labelsFit: true }, read);
+    else expect(`${label}: Anneaux / Manchettes are as wide as their labels, not the whole form`, { group: true, narrow: true, labelsFit: true }, read);
     await tab.run(() => window.dispatchEvent(new Event('bc:back')));
     await sleep(400);
     await tab.run(async (id) => { const { change } = await import('/src/lib/inventory.svelte.js'); await change((inv) => inv.deleteGear(id)); }, id).catch(() => {});
