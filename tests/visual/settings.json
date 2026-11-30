@@ -613,7 +613,17 @@
  {
   "mockup": "docs/mockups/android-tablette-reglages-planificateur-paysage.dc.html",
   "device": "tablet",
-  "route": "/settings/planner"
+  "route": "/settings/planner",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => m.showSection('tools'))"
+   },
+   {
+    "navigate": "/settings/planner",
+    "wait": 1200
+   }
+  ]
  },
  {
   "mockup": "docs/mockups/tablette-reglages.dc.html",
@@ -712,6 +722,9 @@
   "setup": [
    {
     "click": ".bc-desktop-cylinder-types--row"
+   },
+   {
+    "click": ".bc-desktop-cylinder-type--delete"
    }
   ]
  },
@@ -733,11 +746,12 @@
   "category": "devices",
   "setup": [
    {
-    "click": ".bc-desktop-settings--row",
-    "text": "Ordinateurs du carnet"
+    "click": ".bc-desktop-settings--row-button[aria-label=\"Ordinateurs du carnet\"]"
    },
    {
-    "wait": 1200,
+    "wait": 1200
+   },
+   {
     "click": "a[href^=\"/settings/computers/edit\"]"
    }
   ]
@@ -749,7 +763,7 @@
   "category": "units",
   "setup": [
    {
-    "eval": "(() => { const i = document.querySelector('.bc-desktop-settings input'); i.value = 'pro'; i.dispatchEvent(new Event('input', { bubbles: true })); })()"
+    "eval": "(() => { const i = document.querySelector('.bc-desktop-settings input'); i.value = 'plafond'; i.dispatchEvent(new Event('input', { bubbles: true })); })()"
    }
   ]
  },
@@ -757,13 +771,13 @@
   "mockup": "docs/mockups/bureau-reglages-groupe.dc.html",
   "device": "desktop",
   "route": "/settings/",
-  "category": "logbook"
+  "skip": "an earlier copy of bureau-reglages (offline maps, « comme Subsurface »), superseded by tasks 388 to 393"
  },
  {
   "mockup": "docs/mockups/bureau-reglages-compte.dc.html",
   "device": "desktop",
   "route": "/settings/",
-  "category": "units"
+  "skip": "a « Compte et synchronisation » category beside « Cartes hors ligne » (removed on 23 November 2026); the account is not in the desktop Réglages"
  },
  {
   "mockup": "docs/mockups/bureau-reglages-macos.dc.html",

@@ -35,7 +35,7 @@
 //   { "detail": "<path>" }                          the Account view's detail pane (tablet Réglages);
 //   { "scroll": "<selector>", "y": 400 }            scrolls an element (the current page's content by default);
 //   { "wait": 500 }.
-// Without setup: phone and iPhone open the route over the current section; tablet and iPad open Réglages and put the
+// With "direct": true only the steps run. Without setup: phone and iPhone open the route over the current section; tablet and iPad open Réglages and put the
 // route in its detail pane; the desktop opens Réglages and clicks the category `category` (an entry field).
 
 import { spawnSync } from 'node:child_process';
@@ -54,7 +54,7 @@ const opt = (name) => {
 const out = path.resolve(opt('out') ?? path.join(tmpdir(), 'bc-visual'));
 const only = opt('only');
 
-/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, crop?: { selector: string, text?: string, top?: number } }} Entry */
+/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, crop?: { selector: string, text?: string, top?: number }, direct?: boolean }} Entry */
 /** @type {Entry[]} */
 let entries;
 if (opt('list')) entries = JSON.parse(readFileSync(path.resolve(opt('list')), 'utf8'));
@@ -163,7 +163,10 @@ async function renderMockup(/** @type {Entry} */ e, /** @type {string} */ file, 
 /** Runs the setup steps of an entry in the app. */
 async function setUp(tab, /** @type {Entry} */ e, device) {
   const go = (p) => tab.run(async (p) => { (await import('/src/lib/navigation.svelte.js')).openOver(p); return 1; }, p);
-  if (device === 'tablet' || device === 'ipad') {
+  // `direct`: the steps alone open the screen (a page reached from another section, as the planner's settings).
+  if (e.direct) {
+    // nothing before the steps
+  } else if (device === 'tablet' || device === 'ipad') {
     await go('/settings/');
     await sleep(900);
     if (e.route !== '/settings/') {
