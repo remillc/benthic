@@ -160,6 +160,46 @@ static void cylinder_types_library_checks(const std::string &folder)
 	check(set_added_cylinder_types("{\"added\":[\"no tabs\"]}", error) != 0, "a bad entry is refused");
 }
 
+// 30 November 2026: every remaining type of the log deleted one after the other, each followed by the save and the read of the
+// git log (what the app does after a deletion), then the whole history undone and redone: nothing may fail or stop the program,
+// and the dives must keep their cylinders' count where a dive depends on one.
+static void cylinder_types_every_type_deleted_checks(const std::string &a)
+{
+	std::string json, error, result;
+	check(cylinder_types(json) == 0, "every type: list");
+	std::vector<std::string> names;
+	const std::string head = json.substr(0, json.find("\"library\":["));
+	for (size_t pos = head.find("\"name\":\""); pos != std::string::npos; pos = head.find("\"name\":\"", pos + 1)) {
+		size_t start = pos + 8, end = head.find('"', start);
+		names.push_back(head.substr(start, end - start));
+	}
+	int steps = 0;
+	for (const std::string &name: names) {
+		if (name == "unknown")
+			continue; // the type the cylinders keep: refused below
+		check(cylinder_type_delete(name, false, json, error) == 0, "every type: delete " + name + ": " + error);
+		error.clear();
+		check(save_local(error) == 0, "every type: save after " + name + ": " + error);
+		error.clear();
+		check(list_dives(a, json, error) == 0, "every type: reload after " + name + ": " + error);
+		error.clear();
+		for (const auto &d: divelog.dives)
+			check(!d->cylinders.empty() || d->number == 0, "every type: dive " + std::to_string(d->number) + " still has a cylinder");
+		steps++;
+	}
+	// The unknown type the cylinders kept is a type of the list now, and cannot be deleted.
+	check(cylinder_type_delete("unknown", false, json, error) != 0 && error == "NOT_FOUND", "every type: the unknown type is refused");
+	error.clear();
+	for (int i = 0; i < 40 && undo(result, error) == 0; i++)
+		;
+	error.clear();
+	for (int i = 0; i < 40 && redo(result, error) == 0; i++)
+		;
+	error.clear();
+	check(save_local(error) == 0, "every type: save after undo and redo: " + error);
+	check(steps > 0, "every type: something was deleted");
+}
+
 int main(int argc, char **argv)
 {
 	if (argc != 3) {
@@ -191,6 +231,15 @@ int main(int argc, char **argv)
 	error.clear();
 	check(cylinder_type_delete("No such type", true, json, error) != 0 && error == "NOT_FOUND", "a type that is nowhere is not found");
 	error.clear();
+	// 30 November 2026: a request the screen should not make (the type a cylinder keeps, no name) is refused cleanly, for the
+	// preview and for the deletion, and changes nothing.
+	for (const char *refused: { "unknown", "" })
+		for (bool dry: { true, false }) {
+			const std::string label = std::string("'") + refused + "'" + (dry ? " preview" : " delete");
+			check(cylinder_type_delete(refused, dry, json, error) != 0 && error == "NOT_FOUND", label + " is refused with NOT_FOUND: " + error);
+			error.clear();
+		}
+	verify(BEFORE, "after the refused requests");
 
 	check(cylinder_type_delete("Mon 3L", false, json, error) == 0, "delete: " + error);
 	check(json.find("\"deletion\":{\"removed\":3,\"kept\":3}") != std::string::npos, "delete counts: " + json);
@@ -213,6 +262,7 @@ int main(int argc, char **argv)
 	error.clear();
 	check(cylinder_type_delete("Mon 3L", false, json, error) != 0 && error == "NOT_FOUND", "deleted twice");
 	error.clear();
+	cylinder_types_every_type_deleted_checks(a);
 	cylinder_types_library_checks(folder);
 	printf(failures ? "%d failures\n" : "all checks passed\n", failures);
 	return failures ? 1 : 0;

@@ -93,11 +93,15 @@ export async function saveCylinderType(row, { name, ml, mbar }) {
 
 /**
  * Deletes a type. One a dive uses (or one only the logbook has) goes through the core, with the dives' confirmation; an
- * added type no dive uses is only a file, removed (it syncs as a deletion). The file goes too when there is one.
+ * added type no dive uses is only a file, removed (it syncs as a deletion). The file goes too when there is one. The unknown
+ * type is refused (NOT_DELETABLE).
  * @param {import('./cylinder-type-files.js').TypeRow} row
  */
 export async function deleteType(row) {
-  if (row.name === UNKNOWN_CYLINDER_TYPE) return;
+  // The type a cylinder keeps when its own is deleted is not one of the diver's: the core refuses it (NOT_FOUND). It is refused
+  // here, before any request, so that a screen which offers the deletion by mistake gets an error and not a dialog that closes
+  // as if the type were gone.
+  if (row.name === UNKNOWN_CYLINDER_TYPE) throw new Error('NOT_DELETABLE');
   if (row.dives > 0 || !row.fileId) {
     await deleteCylinderType(row.name);
     forgetFed();

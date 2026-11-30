@@ -98,3 +98,26 @@ test('renaming a type keeps its size when the size fields were not touched, on t
   assert.match(page, /sizeUntouched && type \? \{ ml: type\.ml, mbar: type\.mbar \}/);
   assert.match(dialog, /volume === start\.volume && pressure === start\.pressure \? \{ ml: type\.ml, mbar: type\.mbar \}/);
 });
+
+// 30 November 2026: the deletion on the desktop. Deleting a type read the dives again (`logbook.dives = ...`); the desktop
+// logbook's effect then showed the selected dive's page in the pane and replaced Réglages under its own dialog. And closing the
+// dialog read `dialog.type` of a `dialog` already null.
+test('the desktop logbook does not replace Réglages or À propos with the dive\'s page when its list is read again', () => {
+  const src = readFileSync(new URL('../../app/src/pages/DesktopLogbook.svelte', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('function showDetail(url)'));
+  assert.match(body.slice(0, 400), /untrack\(\(\) => navigation\.over\)\) return;/);
+  assert.ok(src.includes("import { navigation }") || /navigation[,} ]/.test(src.slice(0, src.indexOf('</script>'))));
+});
+
+test('the desktop type list keeps the dialog\'s type apart from its open flag (no `dialog.type` of null)', () => {
+  const src = readFileSync(new URL('../../app/src/components/DesktopCylinderTypes.svelte', import.meta.url), 'utf8');
+  assert.doesNotMatch(src, /dialog\.type/);
+  assert.match(src, /\{#if dialogOpen\}/);
+});
+
+test('the desktop dialog asks once: a second click while a deletion runs does nothing', () => {
+  const src = readFileSync(new URL('../../app/src/components/DesktopCylinderTypeDialog.svelte', import.meta.url), 'utf8');
+  assert.match(src, /let deleting = false;/);
+  assert.match(src, /if \(!type \|\| deleting\) return;/);
+  assert.match(src, /if \(!type \|\| deleting \|\| confirming !== null\) return;/);
+});

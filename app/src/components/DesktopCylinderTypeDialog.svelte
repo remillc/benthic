@@ -137,20 +137,25 @@
 
   /** The text of the deletion's confirmation while it is open, else null. @type {string|null} */
   let confirming = $state(null);
+  /** The deletion is under way: a second click on « Supprimer » (or on « Supprimer ce type ») does nothing. */
+  let deleting = false;
 
   async function deleteNow() {
     confirming = null;
-    if (!type) return;
+    if (!type || deleting) return;
+    deleting = true;
     try {
       await deleteType(type);
       ondone();
     } catch (e) {
       failure(e);
+    } finally {
+      deleting = false;
     }
   }
 
   async function deleteTheType() {
-    if (!type) return;
+    if (!type || deleting || confirming !== null) return;
     try {
       if (!type.dives) return await deleteNow();
       const counts = deletion ?? (await previewCylinderTypeDeletion(original));

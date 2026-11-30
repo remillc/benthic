@@ -278,6 +278,9 @@
 
   /** @param {string} url */
   function showDetail(url) {
+    // Réglages or À propos open over the section: a list read again (a cylinder type deleted, a sync) must not replace them
+    // with the dive's page (it closed Réglages under the deletion's dialog, 30 November 2026).
+    if (untrack(() => navigation.over)) return;
     // What the pane really shows: another screen opened there (Filtrer) is replaced too.
     const current = untrack(() => f7router.currentRoute?.url);
     if (url === current && url !== '/pane/selection') return;

@@ -204,3 +204,21 @@ test('an undone rename of a type: the file takes the name the core has again; wh
   await library.followCoreTypes([{ name: 'A', library: true }, { name: 'B', library: true }]);
   assert.equal((await inventoryState.readCylinderTypes())[0].name, 'Steel 10L', 'two unknown names: left alone');
 });
+
+test('the unknown type a cylinder keeps is refused by the library before any request to the core', async () => {
+  const core = fakeCore({ dives: { unknown: { ml: 11100, mbar: 206000, dives: 39 } } });
+  const row = (await library.readTypeRows()).find((r) => r.name === 'unknown');
+  assert.ok(row, 'the unknown type is a row of the list');
+  const before = core.calls.length;
+  await assert.rejects(library.deleteType(row), /NOT_DELETABLE/);
+  assert.equal(core.calls.length, before, 'no request reached the core');
+  assert.deepEqual(core.deleted, []);
+  assert.deepEqual(await inventoryState.readCylinderTypes(), [], 'no file touched');
+});
+
+test('a type the dives use is deleted through the core once, and the list no longer has it', async () => {
+  const core = fakeCore({ dives: { 'ALU 3L': { ml: 3000, mbar: 200000, dives: 12 }, Oxygen: { ml: 3000, mbar: 200000, dives: 1 } } });
+  await library.deleteType((await library.readTypeRows()).find((r) => r.name === 'ALU 3L'));
+  assert.deepEqual(core.deleted, ['ALU 3L']);
+  assert.deepEqual((await library.readTypeRows()).map((r) => r.name), ['Oxygen']);
+});
