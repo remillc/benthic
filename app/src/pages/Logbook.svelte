@@ -41,7 +41,7 @@
   import { exportDives } from '../lib/share.js';
   import { replaceEligibility, replacementFromFile } from '../lib/replace-logbook.js';
   import { benthicProblemDialog, startBenthicReplace, startReplace } from '../lib/replace-logbook-ui.js';
-  import { isBenthicName, openBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { isBenthicFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
   import { importErrorKey } from '../lib/deep-link.js';
   import CsvImportDialog from '../components/CsvImportDialog.svelte';
   import { pickCsvFiles } from '../lib/csv-import.js';
@@ -1348,7 +1348,7 @@
       return;
     }
     // A .benthic file (the full export): « Remplacer ce carnet ? », then the progress (task 2026-11-23-360).
-    if (files.length === 1 && isBenthicName(files[0].name)) {
+    if (files.length === 1 && (await isBenthicFile(files[0]))) {
       let inspection;
       try {
         inspection = await openBenthicFile(files[0]);

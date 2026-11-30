@@ -10,7 +10,7 @@ import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js'
 import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
 import { createProfile } from '../../app/src/lib/profile.js';
 import { buildExport } from '../../app/src/lib/full-export.js';
-import { BenthicImportError, importBenthic, inspectBenthic, isBenthicName, verifyBenthic } from '../../app/src/lib/benthic-import.js';
+import { BenthicImportError, importBenthic, inspectBenthic, isBenthicFile, isBenthicName, verifyBenthic } from '../../app/src/lib/benthic-import.js';
 import { blobSource, stagedSource } from '../../app/src/lib/zip-read.js';
 import { fakeStagedCore } from './fake-staged-core.mjs';
 
@@ -122,6 +122,25 @@ test('isBenthicName', () => {
   assert.ok(isBenthicName('X.BENTHIC'));
   assert.ok(!isBenthicName('a.ssrf'));
   assert.ok(!isBenthicName('a.benthic.zip'));
+});
+
+test('isBenthicFile: the name, else the manifest (a renamed export is still one; another ZIP or file is not)', async () => {
+  const { createZipWriter } = await import('../../app/src/lib/zip-stream.js');
+  const zipOf = async (name) => {
+    const parts = [];
+    const zip = createZipWriter(async (b) => void parts.push(Uint8Array.from(b)));
+    const bytes = new TextEncoder().encode('{}');
+    await zip.add(name, bytes, { size: bytes.length });
+    await zip.finish();
+    return new Blob(parts);
+  };
+  const file = (blob, name) => Object.assign(blob, { name });
+  assert.ok(await isBenthicFile(file(new Blob(['x']), 'a.benthic')));
+  assert.ok(await isBenthicFile(file(await zipOf('manifest.json'), 'renamed.zip')));
+  assert.ok(await isBenthicFile(file(await zipOf('manifest.json'), 'no-extension')));
+  assert.ok(!(await isBenthicFile(file(await zipOf('logbook.ssrf'), 'carnets.zip'))));
+  assert.ok(!(await isBenthicFile(file(new Blob(['<divelog/>']), 'a.ssrf'))));
+  assert.ok(!(await isBenthicFile(file(new Blob([]), 'empty'))));
 });
 
 test('round trip: export then import on a fresh device gives the same logbook, equipment, profile and certifications', async () => {
@@ -458,7 +477,7 @@ test('the texts exist in French and English and the screens are wired (the inter
   assert.equal(fr.benthicImport.incompleteText.other, 'Dans « {file} », {n} fichiers ne correspondent pas à leur empreinte. Rien n’a été importé. Refaites l’export sur l’appareil d’origine.');
   assert.ok(fr.about.releaseNotes.some((n) => n.includes('.benthic')) && en.about.releaseNotes.some((n) => n.includes('.benthic')));
   const read = (p) => readFileSync(p, 'utf8');
-  assert.match(read('app/src/components/FirstLaunchSteps.svelte'), /isBenthicName\(files\[0\]\.name\)/);
+  assert.match(read('app/src/components/FirstLaunchSteps.svelte'), /isBenthicFile\(files\[0\]\)/);
   assert.match(read('app/src/pages/Logbook.svelte'), /startBenthicReplace/);
   assert.match(read('app/src/pages/DesktopLogbook.svelte'), /startBenthicReplace/);
   assert.match(read('app/src/lib/first-launch-steps.js'), /'importNew:benthic': 'importBenthic'/);

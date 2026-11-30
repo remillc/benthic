@@ -26,6 +26,30 @@ export const SUPPORTED_FORMAT = 1;
 export const isBenthicName = (name) => /\.benthic$/i.test(String(name));
 
 /**
+ * Whether an archive is a `.benthic` file by its contents, whatever its name: a ZIP whose root holds `manifest.json` (only
+ * the full export writes one). A file handed over by another app may arrive under another name (iOS: a copy made by Safari,
+ * the Inbox or a provider; a file renamed by the diver). Reads the first bytes and the archive's end only; never throws.
+ * @param {import('./zip-read.js').ByteSource} source
+ */
+export async function hasBenthicManifest(source) {
+  try {
+    const head = await source.read(0, 4);
+    if (!(head.length === 4 && head[0] === 0x50 && head[1] === 0x4b && head[2] === 3 && head[3] === 4)) return false;
+    return (await readCentralDirectory(source)).some((e) => e.name === 'manifest.json');
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Whether a picked or dropped file is a `.benthic` file: by its name, else by its manifest.
+ * @param {Blob & { name: string }} file
+ */
+export async function isBenthicFile(file) {
+  return isBenthicName(file.name) || hasBenthicManifest(blobSource(file));
+}
+
+/**
  * What is wrong with the file. `code`: `NOT_BENTHIC` (not an archive of Benthic: unreadable), `INCOMPLETE` (it is one, but
  * files are missing or differ from their hash: `bad` lists them; null when the archive itself is cut short), `TOO_NEW`
  * (written by a newer version), `CANCELLED`, `BAD_LOGBOOK` (the logbook inside cannot be read), `FAILED`.

@@ -78,3 +78,46 @@ test('another file is not taken for a .benthic file', async () => {
   assert.equal(log.refused[0].key, 'link.fileNotLogbook');
   assert.equal(log.sources.length, 0);
 });
+
+// iOS (« Open in », a file dropped on the simulator) hands over a file:// address whose last component is the name the
+// plugin returns (stageSharedFile: url.lastPathComponent); a copy made on the way (Safari's download, the Inbox, a
+// provider) need not end in « .benthic ». The archive is a .benthic by its contents: a ZIP with Benthic's manifest.json.
+async function zipOf(entries) {
+  const { createZipWriter } = await import('../../app/src/lib/zip-stream.js');
+  const parts = [];
+  const zip = createZipWriter(async (b) => void parts.push(Uint8Array.from(b)));
+  for (const [name, text] of entries) {
+    const bytes = new TextEncoder().encode(text);
+    await zip.add(name, bytes, { size: bytes.length });
+  }
+  await zip.finish();
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) (out.set(p, at), (at += p.length));
+  return out;
+}
+
+const MANIFEST = JSON.stringify({ app: 'Benthic', format: 1, files: [] });
+
+for (const name of ['mon-carnet', 'mon-carnet.benthic.zip', 'mon-carnet.zip', 'mon-carnet.benthic ', 'download']) {
+  test(`a .benthic archive named « ${name} » is still recognised by its manifest`, async () => {
+    const bytes = await zipOf([['manifest.json', MANIFEST], ['logbook/logbook.ssrf', '<divelog/>']]);
+    const { deps, log, staging } = fake({ welcome: true, name });
+    deps.stage = async () => staging.put(name, bytes);
+    assert.equal(await openSharedFile(deps, 'file:///private/var/mobile/Containers/Data/Application/X/Documents/Inbox/x'), 'first-launch');
+    assert.deepEqual(log.refused, []);
+    assert.equal(log.first.length, 1);
+    assert.equal(log.first[0].staged.name, name);
+  });
+}
+
+test('a ZIP without the manifest is not taken for a .benthic file', async () => {
+  const bytes = await zipOf([['logbook.ssrf', '<divelog><dives/></divelog>']]);
+  const { deps, log, staging } = fake({ welcome: true, name: 'carnets.zip' });
+  deps.stage = async () => staging.put('carnets.zip', bytes);
+  deps.toFirstLaunch = () => {};
+  await openSharedFile(deps, 'file:///x/carnets.zip');
+  assert.equal(log.sources.length, 0);
+  assert.equal(log.first.length, 0);
+});
+
