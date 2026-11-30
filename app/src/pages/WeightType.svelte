@@ -179,6 +179,13 @@
 
 <style>
   @layer bc.components {
+    /* « Enregistrer » in the secondary colour, 14 / 600 (reglages2-lest-modifier-android). */
+    :global(.md .bc-weight-type .navbar .right .link) {
+      color: var(--bc-secondary);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
     .bc-weight-type--unit {
       padding-inline-end: 12px;
       font-size: 14px;
@@ -186,7 +193,7 @@
     }
 
     .bc-weight-type--note {
-      margin: 12px 20px 0;
+      margin: 12px 16px 0;
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text-2);

@@ -77,6 +77,13 @@
 
 <style>
   @layer bc.components {
+    /* « Ajouter un type »: extended FAB in the secondary container, 24 dp above the bottom (reglages2-lest-android). */
+    :global(.md .bc-weight-types .bc-fab-add) {
+      --f7-fab-bg-color: var(--bc-secondary-container);
+      --f7-fab-text-color: var(--bc-on-secondary-container);
+      bottom: calc(24px + var(--f7-safe-area-bottom, 0px));
+    }
+
     .bc-weight-types--intro {
       margin: 8px 20px 0;
       font-size: 14px;
@@ -139,6 +146,57 @@
     /* Room for the floating button over the last row. */
     .bc-weight-types--bottom {
       height: 96px;
+    }
+
+    /* iPhone (ios-reglages2-bouteilles, ios-reglages2-lest): an inset grouped list, 17 pt rows with a hairline
+       between them, values in the secondary grey, small tertiary chevrons. */
+    :global(.ios) .bc-weight-types--intro {
+      margin: 8px 32px 0;
+      font-size: 15px;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios) .bc-weight-types--surface {
+      border-radius: 10px;
+    }
+
+    :global(.ios) .bc-weight-types--row {
+      position: relative;
+      min-height: 44px;
+      padding: 8px 16px;
+    }
+
+    :global(.ios) .bc-weight-types--surface > :global(*) + :global(*) .bc-weight-types--row::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 16px;
+      height: 0.5px;
+      background: var(--bc-separator);
+    }
+
+    :global(.ios) .bc-weight-types--label {
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    :global(.ios) .bc-weight-types--supporting {
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios) .bc-weight-types--value {
+      font-size: 17px;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios) .bc-weight-types--chevron {
+      color: var(--bc-ios-chevron);
+
+      :global(svg) {
+        width: 14px;
+        height: 14px;
+      }
     }
   }
 </style>

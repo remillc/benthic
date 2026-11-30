@@ -250,6 +250,20 @@
       & :global(.bc-md3-dialog--start) {
         margin-right: auto;
       }
+
+      /* The main action filled in the secondary colour, the other one a link-coloured text button, both 600
+         (bureau-reglages-equipement-type, bureau-reglages-equipement-lest). */
+      & :global(.bc-md3-dialog--filled) {
+        padding: 0 24px;
+        background: var(--bc-secondary);
+        color: var(--bc-on-secondary);
+        font-weight: 600;
+      }
+
+      & :global(.bc-md3-dialog--link) {
+        color: var(--bc-dialog-link);
+        font-weight: 600;
+      }
     }
 
     /* Not on one line: one per line, aligned to the end, the main action (the last) on top. */

@@ -166,5 +166,56 @@
     .bc-cylinder-types--bottom {
       height: 96px;
     }
+
+    /* iPhone (ios-reglages2-bouteilles, ios-reglages2-lest): an inset grouped list, 17 pt rows with a hairline
+       between them, values in the secondary grey, small tertiary chevrons. */
+    :global(.ios) .bc-cylinder-types--intro {
+      margin: 8px 32px 0;
+      font-size: 15px;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios) .bc-cylinder-types--surface {
+      border-radius: 10px;
+    }
+
+    :global(.ios) .bc-cylinder-types--row {
+      position: relative;
+      min-height: 44px;
+      padding: 8px 16px;
+    }
+
+    :global(.ios) .bc-cylinder-types--surface > :global(*) + :global(*) .bc-cylinder-types--row::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 16px;
+      height: 0.5px;
+      background: var(--bc-separator);
+    }
+
+    :global(.ios) .bc-cylinder-types--label {
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    :global(.ios) .bc-cylinder-types--supporting {
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios) .bc-cylinder-types--value {
+      font-size: 17px;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios) .bc-cylinder-types--chevron {
+      color: var(--bc-ios-chevron);
+
+      :global(svg) {
+        width: 14px;
+        height: 14px;
+      }
+    }
   }
 </style>

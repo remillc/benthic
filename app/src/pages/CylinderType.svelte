@@ -237,6 +237,19 @@
 
 <style>
   @layer bc.components {
+    /* « Enregistrer »: a text button, 14 / 600 (reglages2-bouteille-vos-modifier-android). */
+    :global(.md .bc-cylinder-type .navbar .right .link) {
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    /* Android: two fields side by side, 12 dp apart, 16 dp from the edges (reglages2-bouteille-vos-modifier-android). */
+    :global(.md) .bc-cylinder-type--pair {
+      gap: 12px;
+      padding: 0 16px;
+      --bc-field-margin: 0px;
+    }
+
     .bc-cylinder-type--pair {
       display: flex;
       gap: 16px;
