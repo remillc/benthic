@@ -1118,10 +1118,10 @@
         return { title: t('desktopSettings.system'), rows: [{ kind: 'unitSystem', id: 'unitSystem', label: t('settings.unitSystem.label') }], note: t('settings.unitSystem.note') };
       case 'units2':
         return { title: t('desktopSettings.unitValues'), rows: group?.rows ?? [] };
+      // The text size is a row of the « Apparence » card, under the theme, as bureau-reglages-affichage draws it (it had a
+      // card of its own, without a line between the two: Christian, 30 November 2026).
       case 'textSize':
-        return desktopApp
-          ? { title: '', rows: [{ kind: 'textSize', id: 'textSize', label: t('desktopSettings.textSize.label'), text: t('desktopSettings.textSize.text', { keys: textKeys }), value: t(`desktopSettings.textSize.${textSize.id}`) }] }
-          : null;
+        return null;
       case 'startup':
         return desktopApp
           ? {
@@ -1195,8 +1195,13 @@
         return deco ? { title: t('desktopSettings.narcoticGases'), rows: deco.rows.filter((r) => !DECO_MODEL_ROWS.includes(r.id)), note: t('settings.deco.note') } : null;
       }
       // The theme and the text size under « Apparence » (bureau-reglages-affichage).
-      case 'display':
-        return group ? { title: t('settings.groups.appearance'), rows: group.rows } : null;
+      case 'display': {
+        const size = desktopApp ? [{ kind: 'textSize', id: 'textSize', label: t('desktopSettings.textSize.label'), text: t('desktopSettings.textSize.text', { keys: textKeys }), value: t(`desktopSettings.textSize.${textSize.id}`) }] : [];
+        if (!group) return size.length ? { title: t('settings.groups.appearance'), rows: size } : null;
+        // The theme first, the text size under it, then the other rows of the group.
+        const [first, ...rest] = group.rows;
+        return { title: t('settings.groups.appearance'), rows: [first, ...size, ...rest] };
+      }
       case 'conditions':
         return group ? { title: group.title, rows: group.rows, note: t('settings.conditions.note') } : null;
       case 'flight':
