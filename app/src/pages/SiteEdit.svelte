@@ -449,9 +449,10 @@
     <p class="bc-site-edit--explain">{t('diveSite.newNote', { action: t(ios ? 'dialog.ok' : 'edit.save'), number: diveNumber })}</p>
   {/if}
 
-  {#if editing}
+  <!-- The iPhone keeps its red row at the bottom (ios-sites-modifier); Android deletes from the ⋮ only (Christian, 30 November 2026). -->
+  {#if editing && ios}
     <div class="bc-form-surface bc-site-edit--delete">
-      <button type="button" class={ios ? 'bc-site-edit--delete-ios' : 'bc-outlined-button bc-danger'} onclick={deleteSite}>{t('sites.deleteSite')}</button>
+      <button type="button" class="bc-site-edit--delete-ios" onclick={deleteSite}>{t('sites.deleteSite')}</button>
       <p class="bc-site-edit--explain">{t('sites.deleteSiteHint')}</p>
     </div>
   {/if}

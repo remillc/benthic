@@ -134,6 +134,7 @@ export async function siteEditRegionFlows(h) {
         if (process.env.BC_SHOTS) await shot(tab, `${label}-edit`);
         expect(`${label}: the edit has a ⋮ button`, { ok: true }, { ok: !!(await openMenu()) });
         if (process.env.BC_SHOTS) await shot(tab, `${label}-menu`);
+        if (!desktop) expect(`${label}: no « Supprimer le site » row at the bottom, the ⋮ only`, false, await tab.run(() => !!document.querySelector('.page-current .bc-site-edit--delete')));
         expect(`${label}: the ⋮ menu offers the deletion`, { first: desktop ? 'Copier les coordonnées' : 'Supprimer le site', has: true }, { first: (await items())[0], has: (await items()).some((x) => /^Supprimer le site/.test(x)) });
         await chooseDelete();
         const asked = await dialog();

@@ -354,8 +354,8 @@
         <label for="bc-card-notes">{t('sites.notes')}</label>
         <DesktopSiteField id="bc-card-notes" form soft quiet multiline value={site.notes} placeholder={t('desktopSites.addNotes')} onkeep={(v) => edit('notes', v)} />
       </div>
-      <footer class="bc-site-card--foot">
-        <p class="bc-site-card--saved">{t('desktopSites.savedOnLeave')}</p>
+      <!-- No note about saving on leave (Christian, 30 November 2026): « Terminé » alone, at the right. -->
+      <footer class="bc-site-card--foot bc-site-card--foot-read">
         <button type="button" class="bc-site-card--text" onclick={() => setMode(false)}>{t('desktopSites.done')}</button>
       </footer>
     {:else}
@@ -537,13 +537,6 @@
 
     .bc-site-card--foot-read {
       justify-content: flex-end;
-    }
-
-    .bc-site-card--saved {
-      margin: 0;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
     }
 
     .bc-site-card--outlined,

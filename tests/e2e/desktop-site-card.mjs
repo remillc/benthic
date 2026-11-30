@@ -79,7 +79,7 @@ export async function desktopSiteCardFlows(h) {
   await waitFor(() => !!document.querySelector('.bc-site-card--editing .bc-site-card--fields'));
   await sleep(700);
   c = await card();
-  expect('edit: the same card with every field (the empty ones too), the note and « Terminé »', { editing: true, labels: 'Nom|Coordonnées|Pays|Région|Description|Notes', saved: 'Chaque champ est enregistré dès qu’on le quitte.', buttons: 'Terminé', back: true, close: false }, { editing: c.editing, labels: c.labels.join('|'), saved: c.saved, buttons: c.buttons.join('|'), back: c.back, close: c.close });
+  expect('edit: the same card with every field (the empty ones too), the note and « Terminé »', { editing: true, labels: 'Nom|Coordonnées|Pays|Région|Description|Notes', saved: '', buttons: 'Terminé', back: true, close: false }, { editing: c.editing, labels: c.labels.join('|'), saved: c.saved, buttons: c.buttons.join('|'), back: c.back, close: c.close });
   expect('edit: « Voir les plongées » and ⋮ at the top right of the map, never under the card', { tools: true, toolsClear: true, bottomRight: true }, { tools: c.tools, toolsClear: c.toolsClear, bottomRight: c.bottomRight });
   expect('edit: the blue pin is on the map', true, await tab.run(() => !!document.querySelector('.bc-desktop-site-map--pin')));
   if (process.env.BC_SHOTS) await shot(tab, 'site-card-edit');
