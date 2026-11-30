@@ -6,7 +6,7 @@
 //
 // Back closes the topmost thing that can close, one per press, in this order: a map's card or full screen, a row
 // menu, a dropdown, a suggestion list, the side menu, the « + » choices, the topmost dialog, sheet, popup or popover
-// (a form with unsaved changes asks first), a tool open in the right pane of Outils (tablet), the logbook's or the equipment's selection, a search; then it goes back one page (through
+// (a form with unsaved changes asks first), a page shown as a bottom dialog, a tool open in the right pane of Outils (tablet), the logbook's or the equipment's selection, a search; then it goes back one page (through
 // the router guard, lib/router-guard.js), then to the Logbook, then it sends the app to the background.
 // Escape stops before the pages: it only closes what is open over them (and the tool pane of Outils), and only when nothing else answered the key.
 // Each press is written to the navigation trace with what answered it (lib/nav-trace.js).
@@ -143,6 +143,13 @@ function dispatch(layersOnly) {
   // 3d. A tool open in the right pane of Outils (tablet) closes first, back to the list alone (pages/Tools.svelte).
   const toolPane = document.querySelector('.page-current .bc-tools--pane');
   if (toolPane) return cancel(toolPane, 'tools-pane');
+  // 3e. A page that is a bottom dialog on a tablet or a desktop (« Noter un entretien », components/ProfileFrame.svelte) is a layer
+  // too: Escape and Back close it and leave the screen it opened over.
+  const pageDialog = document.querySelector('.page-current .bc-pf--box-bottom');
+  if (pageDialog && f7.views.current && !isBusy(f7.views.current.router)) {
+    f7.views.current.router.back();
+    return 'page-dialog';
+  }
   if (layersOnly) return 'nothing';
   // 4. The logbook's selection mode is left.
   const selection = document.querySelector('.bc-logbook--selection-bar');
@@ -195,7 +202,7 @@ function dispatch(layersOnly) {
  */
 function enableEscape() {
   /** What is on top when the key goes down, before anyone answers it. */
-  const top = () => document.querySelector('.bc-row-menu, .bc-select-field--open, [data-bc-float-menu], .panel.panel-in, .bc-fab-menu--open, .fab-opened') ?? topModal() ?? document.querySelector('.page-current .bc-tools--pane');
+  const top = () => document.querySelector('.bc-row-menu, .bc-select-field--open, [data-bc-float-menu], .panel.panel-in, .bc-fab-menu--open, .fab-opened') ?? topModal() ?? document.querySelector('.page-current .bc-tools--pane') ?? document.querySelector('.page-current .bc-pf--box-bottom');
   window.addEventListener(
     'keydown',
     (e) => {

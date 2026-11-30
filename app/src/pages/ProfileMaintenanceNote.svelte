@@ -14,6 +14,7 @@
   import TextField from '../components/TextField.svelte';
   import ComboField from '../components/ComboField.svelte';
   import DialogHandle from '../components/DialogHandle.svelte';
+  import PieceMaintenance from '../components/PieceMaintenance.svelte';
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import { gear, loadInventory, change } from '../lib/inventory.svelte.js';
   import { entryProblems } from '../lib/inventory.js';
@@ -181,7 +182,10 @@
     {/snippet}
   </Navbar>
   {#if profileWide()}
-    <ProfileFrame section="maintenance" list="maintenance" selected={gearId} bar="bottom" onclose={() => f7router.back()}>{@render bottomDialog()}</ProfileFrame>
+    <ProfileFrame section="maintenance" list="maintenance" selected={gearId} bar="bottom" onclose={() => f7router.back()}>
+      {#snippet behind()}<PieceMaintenance id={gearId} sheet={false} />{/snippet}
+      {@render bottomDialog()}
+    </ProfileFrame>
   {:else}
     {@render body()}
   {/if}
