@@ -7,7 +7,7 @@
 /**
  * The categories, in the order of the left column. `groups` are the ids of the phone's groups of
  * rows (pages/Settings.svelte) and of the few blocks that are not rows (`unitSystem`,
- * `textSize`, `startup`, `logbookFile`, `computersKnown`, `reset`) shown in this category.
+ * `textSize`, `logbookFile` (with the start-up choice), `decoGas`, `computersKnown`, `reset`) shown in this category.
  * `icon`: the path of a 24 dp outline icon, as the desktop mock-ups draw them (bureau-reglages*).
  * @type {readonly { id: string, icon: string, groups: readonly string[] }[]}
  */
@@ -16,9 +16,9 @@ export const CATEGORIES = [
   { id: 'units', icon: 'M3 17l14-14 4 4L7 21H3z M7 13l2 2 M10 10l2 2 M13 7l2 2', groups: ['unitSystem', 'units', 'units2'] },
   { id: 'display', icon: 'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8 21h8 M12 17v4', groups: ['display', 'textSize', 'profileDisplay', 'po2Graph'] },
   { id: 'notifications', icon: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 20a2 2 0 0 0 4 0', groups: ['notifyMaintenance', 'notifyDocuments', 'notifyDive'] },
-  { id: 'logbook', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z', groups: ['logbook', 'startup', 'logbookFile'] },
+  { id: 'logbook', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z', groups: ['logbook', 'logbookFile'] },
   { id: 'equipment', icon: 'M11 7h2a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z M10 4h4 M12 4v3', groups: ['equipment', 'cylinderTypes', 'weightTypes'] },
-  { id: 'decompression', icon: 'M3 6h4l4 10h4l3-6h3', groups: ['deco', 'conditions', 'flight'] },
+  { id: 'decompression', icon: 'M3 6h4l4 10h4l3-6h3', groups: ['deco', 'decoGas', 'conditions', 'flight'] },
   { id: 'gases', icon: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M9 12h6 M12 9v6', groups: ['partialPressures'] },
   { id: 'rebreather', icon: 'M4 12a8 8 0 0 1 14-5 M20 12a8 8 0 0 1-14 5 M18 3v4h-4 M6 21v-4h4', groups: ['rebreather'] },
   { id: 'devices', icon: 'M9 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z M9 11a3 3 0 1 0 6 0a3 3 0 1 0-6 0', groups: ['computers', 'download', 'computersKnown'] },

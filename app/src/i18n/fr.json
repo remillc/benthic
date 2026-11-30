@@ -4843,6 +4843,7 @@
     "equipment": { "defaults": "Bouteilles ajoutées aux nouvelles plongées" },
     "system": "Système",
     "unitValues": "Affichage des valeurs",
+    "narcoticGases": "Gaz narcotiques",
     "categories": {
       "notifications": "Notifications",
       "language": "Langue et formats",

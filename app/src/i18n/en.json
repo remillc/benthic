@@ -4843,6 +4843,7 @@
     "equipment": { "defaults": "Cylinders added to new dives" },
     "system": "System",
     "unitValues": "How values are shown",
+    "narcoticGases": "Narcotic gases",
     "categories": {
       "notifications": "Notifications",
       "language": "Language and formats",

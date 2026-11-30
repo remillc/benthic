@@ -474,6 +474,8 @@
     --bc-desktop-selected: #D4E2F2;
     --bc-desktop-selected-ink: #114477;
     --bc-desktop-banner: #FBE3B2;
+    /* The warning card of Réglages › Profil et décompression on the desktop (bureau-reglages-decompression). */
+    --bc-desktop-warning: #FFF4D6;
     --bc-desktop-banner-ink: #3D3A33;
     --bc-gas-helium: #7FA3C8;
     --bc-gas-oxygen: #4E9A6A;
@@ -816,6 +818,7 @@
     --bc-desktop-selected: #1E3552;
     --bc-desktop-selected-ink: #8FB6E6;
     --bc-desktop-banner: #4A3A1A;
+    --bc-desktop-warning: #3D3420;
     --bc-desktop-banner-ink: #F4E4C0;
     --bc-gas-helium: #6E93BC;
     --bc-gas-oxygen: #5FB07F;

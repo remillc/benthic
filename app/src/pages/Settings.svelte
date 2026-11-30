@@ -1108,6 +1108,9 @@
    * @param {string} id
    * @returns {{ title: string, rows: any[], warning?: string, note?: string }|null}
    */
+  /** The rows of the « Décompression » card of the desktop; the others go under « Gaz narcotiques ». */
+  const DECO_MODEL_ROWS = ['decoModel', 'gf', 'vpmbConservatism'];
+
   function deskBlock(id) {
     const group = groups.find((g) => g.id === id);
     switch (id) {
@@ -1143,10 +1146,11 @@
               ],
             }
           : null;
-      case 'logbookFile':
-        return desktopApp && logbookPath
-          ? { title: t('desktopSettings.file.title'), rows: [{ kind: 'file', id: 'logbookLocation', label: t('desktopSettings.file.location'), value: logbookPath }] }
-          : null;
+      // « Fichier du carnet »: the location, then « Ouvrir au démarrage » in the same card (bureau-reglages-carnet).
+      case 'logbookFile': {
+        const rows = [...(logbookPath ? [{ kind: 'file', id: 'logbookLocation', label: t('desktopSettings.file.location'), value: logbookPath }] : []), ...(deskBlock('startup')?.rows ?? [])];
+        return desktopApp && rows.length ? { title: t('desktopSettings.file.title'), rows } : null;
+      }
       case 'computersKnown':
         return computers.length
           ? {
@@ -1183,8 +1187,16 @@
           custom: 'cylinderTypes',
           rows: (groups.find((g) => g.id === 'equipment')?.rows ?? []).filter((row) => row.kind === 'switch'),
         };
+      // bureau-reglages-decompression: the warning first, the model and its factors, then « Gaz narcotiques » and the note.
       case 'deco':
-        return group ? { title: group.title, rows: group.rows, warning: t('settings.deco.warning'), note: t('settings.deco.note') } : null;
+        return group ? { title: group.title, rows: group.rows.filter((r) => DECO_MODEL_ROWS.includes(r.id)), warning: t('settings.deco.warning') } : null;
+      case 'decoGas': {
+        const deco = groups.find((g) => g.id === 'deco');
+        return deco ? { title: t('desktopSettings.narcoticGases'), rows: deco.rows.filter((r) => !DECO_MODEL_ROWS.includes(r.id)), note: t('settings.deco.note') } : null;
+      }
+      // The theme and the text size under « Apparence » (bureau-reglages-affichage).
+      case 'display':
+        return group ? { title: t('settings.groups.appearance'), rows: group.rows } : null;
       case 'conditions':
         return group ? { title: group.title, rows: group.rows, note: t('settings.conditions.note') } : null;
       case 'flight':
@@ -1501,14 +1513,12 @@
             {:else}
               <h2 class="bc-desktop-settings--pane-title">{t(`desktopSettings.categories.${deskState.category}`)}</h2>
               {#if tIfExists(`desktopSettings.notes.${deskState.category}`)}<p class="bc-desktop-settings--pane-note">{t(`desktopSettings.notes.${deskState.category}`)}</p>{/if}
-              {#each pageBlocks as block, i (block.id)}
-                {#if block.title && !(i === 0 && block.title === t(`desktopSettings.categories.${deskState.category}`))}<h3 class="bc-desktop-settings--heading">{block.title}</h3>{/if}
+              {#each pageBlocks as block (block.id)}
+                <!-- The mock-ups title every card, the first one too (bureau-reglages-carnet, -langue); a warning comes before its card's title. -->
                 {#if block.warning}
-                  <div class="bc-desktop-settings--warning" role="note">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9.5 17h-19z M12 10v4.5 M12 17.5v.01"></path></svg>
-                    <span>{block.warning}</span>
-                  </div>
+                  <div class="bc-desktop-settings--warning" role="note">{block.warning}</div>
                 {/if}
+                {#if block.title}<h3 class="bc-desktop-settings--heading">{block.title}</h3>{/if}
                 <div class="bc-desktop-settings--card" role="list">
                   {#if block.custom === 'cylinderTypes'}
                     <DesktopCylinderTypes>
@@ -2352,6 +2362,11 @@
     :global(.md .bc-settings .page-content > :first-child:not(.bc-settings--title, .bc-settings--search)) {
       margin-top: 8px;
     }
+
+    /* Unités: the unit system 12 px under the app bar (reglages-unites-android). */
+    :global(.md .bc-settings .page-content > .bc-settings--segmented:first-child) {
+      margin-top: 12px;
+    }
     /* --- The desktop Réglages (task 2026-11-15-202, bureau-reglages*) ----------------------- */
     .bc-desktop-settings--frame {
       display: flex;
@@ -2728,27 +2743,15 @@
         background: color-mix(in srgb, var(--bc-text) 8%, transparent);
       }
     }
+    /* bureau-reglages-decompression: a pale yellow card above the first group, 16 px corners, no icon. */
     .bc-desktop-settings--warning {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      margin: 0 0 12px;
+      margin: 20px 0 0;
       padding: 12px 16px;
-      border-radius: 12px;
-      background: var(--bc-desktop-banner);
-      color: var(--bc-desktop-banner-ink);
+      border-radius: 16px;
+      background: var(--bc-desktop-warning);
+      color: var(--bc-text);
       font-size: 14px;
-
-      svg {
-        flex: none;
-        width: 22px;
-        height: 22px;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
+      line-height: 20px;
     }
     .bc-desktop-settings--note {
       margin: 8px 4px 0;
