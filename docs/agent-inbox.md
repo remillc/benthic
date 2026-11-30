@@ -8560,3 +8560,35 @@ A new canvas, « Benthic — Équipement par type » ([online](https://claude.ai
 - [ ] Segmented groups match the mock-ups, content-wide on tablet and desktop, full width on phones.
 - [ ] Date fields are content-wide on every device.
 - [ ] The cylinder icon is `CylinderIcon`, white, in the list, the read screen and the type select.
+
+## [ ] 2026-11-30-453 New ankle weights icon: straight leg, solid weight roll
+
+Christian asked for this on 30 November 2026. Work in `main`. Every device.
+
+Redraw `ankleWeights` in `app/src/components/GearIcon.svelte` (24 grid, stroke 1.35, round caps and joins):
+- the leg, straight, the foot pointing right (stroked, no fill): `M9.5 2V19.5a1.5 1.5 0 0 0 1.5 1.5H19.5v-.8c0-1-.6-1.7-1.6-2.1l-2.6-1.1c-1-.4-1.3-1-1.3-2V2`;
+- the weight, a **solid** roll round the ankle, drawn after the leg and filled with the stroke colour (`currentColor`): `M8.9 12.2h5.6a1.3 1.3 0 0 1 0 2.6H8.9a1.3 1.3 0 0 1 0-2.6z`.
+
+This is the first gear icon with a filled part: give `GearIcon` a second path (or a per-type fill) for it, so the roll is filled while the other icons stay strokes only.
+
+Mock-ups: `icones-gearicon-svelte`, `profil-piece-nouvelle-type-menu-android`, `android-tablette-profil-piece-nouvelle-type-paysage`, `bureau-profil-piece-nouvelle-type`, and `equipement/{tel|tab|bur}-ankle-weights-{fiche|modifier}`.
+
+**Check (tick each in your report):**
+- [ ] Ankle weights show the new drawing everywhere the type appears (lists, read screen, type select, « Nouvelle pièce »), the roll filled, in light and dark themes.
+- [ ] The other gear icons are unchanged (strokes only).
+
+## [ ] 2026-11-30-454 Give `.benthic` files an icon
+
+Christian asked for this on 30 November 2026 (was to-do #197). Work in `main`. Windows, macOS, Linux, iOS, Android.
+
+A `.benthic` file has no icon today: the file managers show a blank or generic document. The association already exists (`fileAssociations` in `desktop/package.json`, `CFBundleDocumentTypes` in `app/ios/App/App/Info.plist`, the « Open with Benthic » intent filter in `AndroidManifest.xml`); only the icon is missing.
+- Make a **document icon** from the app's logo (the simple logo the mock-ups use): a page with a folded corner and the logo on it, at the sizes each platform needs (`.ico` for Windows, `.icns` for macOS, PNG for the Linux MIME type, iOS document icons).
+- Desktop: add `icon` to the `.benthic` entry of `fileAssociations` (and register the MIME type `application/vnd.benthic+zip` with its icon on Linux).
+- iOS: `CFBundleTypeIconFiles` (or the asset catalog's document icon) on the « Benthic file » type, and a `UTExportedTypeDeclarations` entry for the type if it is not there yet.
+- Android cannot set an icon for a file type: nothing to do there beyond what exists; say so in your report.
+- Show the drawing in your report so Christian can check it.
+
+**Check (tick each in your report):**
+- [ ] A `.benthic` file shows the new icon in Windows Explorer, macOS Finder and a Linux file manager (GNOME Files) after installing the app.
+- [ ] In the iOS Files app, a `.benthic` file shows the icon and opens in Benthic.
+- [ ] `.ssrf` and other logbook files keep their current look.

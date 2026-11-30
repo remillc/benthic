@@ -47,7 +47,6 @@ Next number: 259
 - #194 [design] identifier les use cases pour la renumérotation des plongées.
 - #195 [design] réévaluer la pertinence de synchroniser les photos et vidéos. L'alternative est de les garder sur le serveur et les servir à la demande. Ça pose problème cependant pour exporter un fichier .benthic.
 - #196 [design] stratégie de campagne de communication et publicité pour rejoindre les potentiels acheteurs de l’app.
-- #197 [design] l’extension .benthic n’a pas d’icône.
 - #200 [design] design et code : constituer une base de données des modèles de recycleurs pour utilisation dans Équipement.
 - #201 [code] mettre en place une étape de validation de la version gratuite avant chaque release : parcourir l’APK de publication sans compte et vérifier qu’aucun serveur n’apparaît.
 - #202 [code] sur /sites/new, afficher sur la carte les sites communs. Une punaise peut être sélectionnée à la place de créer une nouvelle punaise.
@@ -55,4 +54,3 @@ Next number: 259
 - #206 [code] Concernant la console d'administration, analyser les mesures de sécurité en place, leurs forces et faiblesses et les manquements. Comme nous allons y stocker des informations liées au compte de personnes, il faudrait que ces informations soient encryptées dans la base de données. Est-ce possible tout en gardant les fonctionnalités du site?
 - #239 [code] Est-ce que l'option Supprimer le compte fonctionne si l'abonnement est échue?
 - #255 [code] Bogue, Équipement > Nouvelle pièce : lorsqu’on sélectionne une nouvelle pièce, on passe à l’étape 2 de 2. Si on clique sur la flèche de retour, la pièce est toujours sélectionnée. Or elle devrait être désélectionnée.
-- #258 [design] Refaire l’icône de la combinaison humide (wetsuit).
