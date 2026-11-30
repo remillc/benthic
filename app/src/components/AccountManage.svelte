@@ -4,6 +4,8 @@
   // compte-android-connecte, android-tablette-compte-gerer-paysage, bureau-compte-gerer): the account and its sign-in
   // method, the subscription (managed in the store, never here), the photo and video space, the diver's data, and the
   // deletion of the account. One body for the phone's page and for the dialog of a tablet and of the desktop (`columns`).
+  // `grouped`: the iPad's sheet (task 2026-11-30-463, tablette-compte-gerer.dc.html), in iOS grouped lists: headings in
+  // capitals, the notes under their card, 44 pt rows with a plain icon.
   // What the server cannot tell yet (lib/benthic-plus-account.js) shows a placeholder, never a made-up number.
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
@@ -14,7 +16,7 @@
   import { logbook, signOut } from '../lib/logbook.svelte.js';
   import { showSection } from '../lib/navigation.svelte.js';
   import { deleteServerAccount, downloadMyData, loadOverview } from '../lib/benthic-plus-account.js';
-  import { spaceUse, storeSubscriptionsUrl, subscriptionStore } from '../lib/account-sheet.js';
+  import { accountEmail, spaceUse, storeSubscriptionsUrl, subscriptionStore } from '../lib/account-sheet.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { formatDate } from '../lib/format.js';
@@ -22,13 +24,14 @@
   import { desktopApp, ios } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
-  import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
+  import { benthicPlusAccount, benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
 
   /**
-   * `columns`: the dialog's two columns. `onclose`: leaves the page or the dialog (after signing out or deleting).
-   * @type {{ columns?: boolean, onclose: () => void }}
+   * `columns`: the dialog's two columns. `grouped`: the iPad's grouped lists. `onclose`: leaves the page or the dialog
+   * (after signing out or deleting).
+   * @type {{ columns?: boolean, grouped?: boolean, onclose: () => void }}
    */
-  let { columns = false, onclose } = $props();
+  let { columns = false, grouped = false, onclose } = $props();
 
   const APP_ID = 'app.benthicdivelog';
 
@@ -40,7 +43,8 @@
     return () => (alive = false);
   });
 
-  const email = $derived(overview?.email || logbook.email);
+  // The overview's e-mail, else the signed-in Benthic+ account's (a server logbook's git username is not an e-mail).
+  const email = $derived(overview?.email || accountEmail(benthicPlusAccount, logbook));
   const method = $derived(overview?.signInMethod ?? '');
   const store = $derived(subscriptionStore(overview?.subscription, ios));
   const storeName = $derived(t(store === 'apple' ? 'account.manage.appStore' : 'account.manage.googlePlay'));
@@ -107,7 +111,7 @@
   }
 </script>
 
-<div class="bc-account-manage" class:bc-account-manage--columns={columns}>
+<div class="bc-account-manage" class:bc-account-manage--columns={columns} class:bc-account-manage--grouped={grouped}>
   <div class="bc-account-manage--column">
     <div class="bc-account-manage--card bc-account-manage--identity">
       <span class="bc-account-manage--initial" aria-hidden="true">{initial}</span>
@@ -131,18 +135,26 @@
 
     <h2 class="bc-account-manage--heading">{t('account.manage.subscription')}</h2>
     <div class="bc-account-manage--card bc-account-manage--subscription">
-      <span class="bc-account-manage--chip"><BenthicPlusChip onSheet /></span>
-      <span class="bc-account-manage--price">{t('account.manage.perYear', { price })}</span>
-      <!-- Two lines (to-do #242): the renewal date, then where it was bought. -->
-      {#if renews}<span class="bc-account-manage--line">{t('account.manage.renews', { date: formatDate(renews) })}</span>{/if}
-      <span class="bc-account-manage--line bc-account-manage--bought">{t('account.manage.boughtOn', { store: storeName })}</span>
+      <span class="bc-account-manage--plan">
+        <span class="bc-account-manage--chip"><BenthicPlusChip onSheet /></span>
+        <span class="bc-account-manage--price">{t('account.manage.perYear', { price })}</span>
+        {#if grouped}
+          <!-- iPad: one line, « Renouvelé le … · acheté sur l’App Store ». -->
+          <span class="bc-account-manage--line bc-account-manage--bought">{renews ? t('account.manage.renewsBought', { date: formatDate(renews), store: storeName }) : t('account.manage.boughtOn', { store: storeName })}</span>
+        {:else}
+          <!-- Two lines (to-do #242): the renewal date, then where it was bought. -->
+          {#if renews}<span class="bc-account-manage--line">{t('account.manage.renews', { date: formatDate(renews) })}</span>{/if}
+          <span class="bc-account-manage--line bc-account-manage--bought">{t('account.manage.boughtOn', { store: storeName })}</span>
+        {/if}
+      </span>
       <!-- The store's own page: payment method, receipts and renewal are managed there, not here. A link, opened by the
            system (the browser or the store's app): no billing tool in Benthic. -->
       <a class="bc-account-manage--store" href={storeSubscriptionsUrl(store, APP_ID)} target="_blank" rel="noopener noreferrer">
-        {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<Icon name="openInNew" size={18} />
+        {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<Icon name="openInNew" size={grouped ? 16 : 18} />
       </a>
-      <span class="bc-account-manage--note">{t(storeNoteKey)}</span>
+      {#if !grouped}<span class="bc-account-manage--note">{t(storeNoteKey)}</span>{/if}
     </div>
+    {#if grouped}<p class="bc-account-manage--note bc-account-manage--note-under">{t(storeNoteKey)}</p>{/if}
   </div>
 
   <div class="bc-account-manage--column">
@@ -161,8 +173,9 @@
           <span class="bc-account-manage--bar-fill" style:width="{space.percent}%"></span>
         </span>
       {/if}
-      <span class="bc-account-manage--note">{t('account.manage.spaceNote')}</span>
+      {#if !grouped}<span class="bc-account-manage--note">{t('account.manage.spaceNote')}</span>{/if}
     </div>
+    {#if grouped}<p class="bc-account-manage--note bc-account-manage--note-under">{t('account.manage.spaceNote')}</p>{/if}
 
     <h2 class="bc-account-manage--heading">{t('account.manage.data')}</h2>
     <div class="bc-account-manage--card bc-account-manage--rows">
@@ -467,6 +480,184 @@
       height: 1px;
       margin-left: 72px;
       background: var(--bc-row-divider);
+    }
+
+    /* The chip, the price and the purchase lines: one block on the iPad, part of the card's column elsewhere. */
+    .bc-account-manage--plan {
+      display: contents;
+    }
+
+    /* iPad (tablette-compte-gerer.dc.html): iOS grouped lists on the sheet's grouped background. */
+    .bc-account-manage--grouped {
+      padding: 16px 8px 24px;
+      font-size: 17px;
+
+      .bc-account-manage--column + .bc-account-manage--column {
+        margin-top: -20px;
+      }
+
+      .bc-account-manage--card {
+        border-radius: 10px;
+      }
+
+      .bc-account-manage--identity {
+        margin-top: 0;
+        padding: 12px 16px;
+        gap: 12px;
+      }
+
+      .bc-account-manage--initial {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        font-size: 21px;
+      }
+
+      .bc-account-manage--name,
+      .bc-account-manage--email {
+        font-size: 17px;
+        line-height: 22px;
+        font-weight: 600;
+      }
+
+      .bc-account-manage--email-under {
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 400;
+      }
+
+      .bc-account-manage--method {
+        font-size: 13px;
+      }
+
+      .bc-account-manage--logo,
+      .bc-account-manage--logo :global(svg) {
+        width: 14px;
+        height: 14px;
+      }
+
+      .bc-account-manage--apple {
+        width: auto;
+      }
+
+      .bc-account-manage--heading {
+        margin: 20px 16px 6px;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 400;
+        text-transform: uppercase;
+      }
+
+      .bc-account-manage--subscription {
+        padding: 0;
+        gap: 0;
+      }
+
+      .bc-account-manage--plan {
+        padding: 12px 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .bc-account-manage--chip :global(.bc-plus-chip) {
+        height: 20px;
+        padding: 0 8px;
+        border-radius: 10px;
+        font-weight: 700;
+      }
+
+      .bc-account-manage--price {
+        margin-top: 0;
+        font-size: 20px;
+        line-height: 25px;
+        font-weight: 700;
+      }
+
+      .bc-account-manage--line {
+        font-size: 13px;
+        line-height: 18px;
+      }
+
+      /* « Gérer dans l’App Store »: a row of the card, in the accent colour, after a separator. */
+      .bc-account-manage--store {
+        align-self: stretch;
+        margin: 0;
+        min-height: 44px;
+        padding: 0 16px;
+        border: none;
+        border-top: 0.5px solid var(--bc-separator);
+        border-radius: 0;
+        color: var(--bc-secondary);
+        font-size: 17px;
+        font-weight: 400;
+        display: flex;
+      }
+
+      .bc-account-manage--note-under {
+        margin: 6px 16px 0;
+      }
+
+      .bc-account-manage--space {
+        padding: 12px 16px;
+      }
+
+      .bc-account-manage--space-head {
+        font-size: 17px;
+      }
+
+      .bc-account-manage--figures {
+        font-weight: 600;
+      }
+
+      .bc-account-manage--bar,
+      .bc-account-manage--bar-fill {
+        height: 6px;
+        border-radius: 3px;
+      }
+
+      .bc-account-manage--bar-fill {
+        background: var(--bc-secondary);
+      }
+
+      .bc-account-manage--danger {
+        margin-top: 20px;
+      }
+
+      .bc-account-manage--row {
+        min-height: 44px;
+        padding: 0 16px;
+        gap: 12px;
+
+        .bc-account-manage--texts {
+          gap: 1px;
+          padding: 8px 0;
+        }
+      }
+
+      /* A plain 22 pt icon in the accent colour, no tile (the alarm colour for the deletion). */
+      .bc-account-manage--tile {
+        width: 22px;
+        height: 22px;
+        border-radius: 0;
+        background: none;
+        color: var(--bc-secondary);
+      }
+
+      .bc-account-manage--tile-late {
+        color: var(--bc-late-text);
+      }
+
+      .bc-account-manage--label {
+        font-size: 17px;
+        line-height: 22px;
+      }
+
+      .bc-account-manage--divider {
+        height: 0.5px;
+        margin-left: 50px;
+        background: var(--bc-separator);
+      }
     }
   }
 </style>

@@ -5,7 +5,9 @@
   // menu held that is not a section: the account (« Gérer le compte » opens Compte), the sync
   // line with « Synchroniser », Réglages and À propos.
   // Compte, Réglages and À propos open over the current section, with a back arrow.
-  import { Sheet } from 'framework7-svelte';
+  // iPad (task 2026-11-30-463, docs/mockups/tablette-compte.dc.html): the iPhone's content in a popover beside the sidebar,
+  // its arrow at the sidebar's account row, without Réglages and À propos (they are in the sidebar).
+  import { Popover, Sheet } from 'framework7-svelte';
   import Icon from './Icon.svelte';
   import SyncStatus from './SyncStatus.svelte';
   import SyncFailureRow from './SyncFailureRow.svelte';
@@ -32,6 +34,10 @@
   const accountEmail = $derived(fullName ? email : '');
   const accountLine = $derived(
     t(logbook.email ? (logbook.mode === 'git' ? (logbook.benthicPlus ? 'menu.serverDives' : 'menu.gitDives') : 'menu.cloudDives') : 'menu.localDives', { n: logbook.dives.length }),
+  );
+  // iPad popover (tablette-compte.dc.html, task 2026-11-30-463): a logbook on the Benthic server reads « Cloud · N plongées ».
+  const popoverLine = $derived(
+    logbook.email && logbook.mode === 'git' && logbook.benthicPlus ? t('menu.cloudDives', { n: logbook.dives.length }) : accountLine,
   );
 
   // The three versions of the sheet (task 2026-11-18-281): without a Benthic+ account (the release edition's free
@@ -69,26 +75,45 @@
     navigation.accountOpen = false;
     open();
   }
+
+  /** iPad: the popover's arrow, measured from its bottom edge, points at the middle of the sidebar's account row. */
+  const ARROW_FROM_BOTTOM = 46;
+
+  /**
+   * Places the iPad popover beside the sidebar, its arrow at the account row (Framework7 would put it above the row,
+   * over the sidebar). It replaces the popover's own placement, which Framework7 runs again when the window changes size.
+   * @param {any} popover a Framework7 popover
+   */
+  function place(popover) {
+    const el = /** @type {HTMLElement|undefined} */ (popover?.el);
+    const row = document.querySelector('.bc-nav-rail-account');
+    const nav = row?.closest('.bc-nav-rail');
+    if (!el || !row || !nav) return;
+    const r = row.getBoundingClientRect();
+    const center = r.top + r.height / 2;
+    const height = el.offsetHeight;
+    const top = Math.max(8, Math.min(center + ARROW_FROM_BOTTOM - height, window.innerHeight - height - 8));
+    el.style.left = `${nav.getBoundingClientRect().right + 16}px`;
+    el.style.top = `${top}px`;
+    el.style.setProperty('--bc-account-popover-arrow', `${center - top}px`);
+    el.style.transformOrigin = `0 ${center - top}px`;
+  }
+
+  /** @param {any} popover */
+  function popoverOpen(popover) {
+    popover.resize = () => place(popover);
+  }
 </script>
 
-<!-- Tablet (task 2026-11-14-126): a 360 dp panel next to the rail, over the scrim. -->
-<Sheet
-  class="bc-account-sheet{layout.rail ? ' bc-account-sheet--floating' : ''}"
-  opened={navigation.accountOpen}
-  onSheetClosed={() => (navigation.accountOpen = false)}
-  backdrop
-  swipeToClose
-  push={false}
-  aria-label={t(free ? 'nav.accountLabelFree' : 'nav.accountSheet')}
->
-  {#if ios}
+{#snippet iosBody(/** @type {boolean} */ popover)}
   <!-- iPhone (task 2026-11-14-127, appbar-tiroir-ios-ouvert.dc.html): a page sheet « Compte » with
-       OK, in grouped lists: the account, the sync, then Réglages and À propos. Its rows are buttons: `data-row` names
+       OK, in grouped lists: the account, the sync, then Réglages and À propos. The iPad's popover (`popover`): no OK, no
+       Réglages and À propos. Its rows are buttons: `data-row` names
        them as the Android rows' addresses do (« #backup » there, data-row="backup" here), for the navigation tests. -->
-  <div class="bc-account-sheet--ios">
+  <div class="bc-account-sheet--ios" class:bc-account-sheet--ios-popover={popover}>
     <div class="bc-account-sheet--ios-bar">
       <span class="bc-account-sheet--ios-title">{t('account.title')}</span>
-      <button type="button" class="bc-account-sheet--ios-ok" onclick={() => (navigation.accountOpen = false)}>{t('dialog.ok')}</button>
+      {#if !popover}<button type="button" class="bc-account-sheet--ios-ok" onclick={() => (navigation.accountOpen = false)}>{t('dialog.ok')}</button>{/if}
     </div>
     {#if free}
       <!-- Free version (ios-compte-gratuit.dc.html, task 289): the logbook on this iPhone, « S'abonner », « Déjà abonné ? »,
@@ -97,7 +122,7 @@
         <div class="bc-account-sheet--ios-row bc-account-sheet--ios-identity">
           <span class="bc-account-sheet--initial bc-account-sheet--silhouette" aria-hidden="true"><Icon name="account" size={22} weight={2} /></span>
           <span class="bc-account-sheet--texts">
-            <span class="bc-account-sheet--name">{t('account.free.deviceIos')}</span>
+            <span class="bc-account-sheet--name">{t(popover ? 'account.free.deviceIpad' : 'account.free.deviceIos')}</span>
             <span class="bc-account-sheet--line">{t('logbook.count', { n: logbook.dives.length })}</span>
           </span>
         </div>
@@ -142,7 +167,7 @@
               {#if subscriber}<span class="bc-account-sheet--plus-dot" aria-hidden="true">+</span><span class="bc-sr-only">{t('benthicPlus.chipName')}</span>{/if}
             </span>
             {#if accountEmail}<span class="bc-account-sheet--email">{accountEmail}</span>{/if}
-            <span class="bc-account-sheet--line">{accountLine}</span>
+            <span class="bc-account-sheet--line">{popover ? popoverLine : accountLine}</span>
           </span>
         </div>
         <button type="button" class="bc-account-sheet--ios-row bc-account-sheet--ios-link" onclick={manage}>
@@ -190,6 +215,7 @@
         </div>
       {/if}
     {/if}
+    {#if !popover}
     <div class="bc-account-sheet--ios-group">
       <button type="button" class="bc-account-sheet--ios-row" data-row="settings" onclick={() => go(openSettings)}>
         <Icon name="settings" />
@@ -202,7 +228,36 @@
         <Icon name="chevron" size={20} />
       </button>
     </div>
+    {/if}
   </div>
+{/snippet}
+
+{#if ios && layout.rail}
+<!-- iPad: a popover beside the sidebar (Framework7's, placed by `place`), with no dimmed backdrop, as iPadOS draws one. -->
+<Popover
+  class="bc-account-popover"
+  opened={navigation.accountOpen}
+  backdrop={false}
+  closeByOutsideClick
+  onPopoverOpen={popoverOpen}
+  onPopoverClosed={() => (navigation.accountOpen = false)}
+  aria-label={t(free ? 'nav.accountLabelFree' : 'nav.accountSheet')}
+>
+  {@render iosBody(true)}
+</Popover>
+{:else}
+<!-- Tablet (task 2026-11-14-126): a 360 dp panel next to the rail, over the scrim. -->
+<Sheet
+  class="bc-account-sheet{layout.rail ? ' bc-account-sheet--floating' : ''}"
+  opened={navigation.accountOpen}
+  onSheetClosed={() => (navigation.accountOpen = false)}
+  backdrop
+  swipeToClose
+  push={false}
+  aria-label={t(free ? 'nav.accountLabelFree' : 'nav.accountSheet')}
+>
+  {#if ios}
+  {@render iosBody(false)}
   {:else}
   <div class="bc-account-sheet--content">
     <div class="bc-account-sheet--head">
@@ -346,6 +401,7 @@
   </div>
   {/if}
 </Sheet>
+{/if}
 
 <style>
   @layer bc.components {
@@ -485,6 +541,62 @@
 
     .bc-account-sheet--ios-link {
       color: var(--bc-secondary);
+    }
+
+    /* iPad popover (tablette-compte.dc.html): 380 pt wide, 13 pt corners, on the grouped background, an arrow on its left
+       edge at the sidebar's account row (`place`). Not Framework7's glass: the same plain surface as the iPhone sheet. */
+    :global(.popover.bc-account-popover) {
+      --f7-popover-width: 380px;
+      --f7-popover-border-radius: 13px;
+      border-radius: 13px;
+      background: var(--bc-background);
+      box-shadow: 0 10px 40px rgb(0 0 0 / 0.22), 0 0 0 0.5px rgb(0 0 0 / 0.08);
+
+      &::before {
+        content: '';
+        position: absolute;
+        left: -9px;
+        top: calc(var(--bc-account-popover-arrow, 50%) - 10px);
+        border-block: 10px solid transparent;
+        border-right: 10px solid var(--bc-background);
+      }
+
+      :global(.popover-inner) {
+        max-height: calc(100vh - 16px);
+        background: none;
+        box-shadow: none;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        transform: none;
+      }
+    }
+
+    .bc-account-sheet--ios-popover {
+      padding: 0 16px 16px;
+
+      .bc-account-sheet--ios-bar {
+        height: 52px;
+      }
+
+      .bc-account-sheet--ios-group {
+        margin-top: 24px;
+      }
+
+      .bc-account-sheet--ios-bar + .bc-account-sheet--ios-group {
+        margin-top: 0;
+      }
+
+      .bc-account-sheet--name {
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      .bc-account-sheet--initial {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        font-size: 21px;
+      }
     }
 
     .bc-account-sheet--content {

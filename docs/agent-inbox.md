@@ -8730,7 +8730,7 @@ Mock-ups: `bureau-reglages*` (all 18), `bureau-reglages-macos`.
 - [ ] On Windows, Linux and macOS, each menu row shows its summary, which changes when a setting changes (e.g. switch Unités to Impérial).
 - [ ] The whole menu fits at the default window size without a scroll bar on Windows and Linux.
 
-## [ ] 2026-11-30-463 iPad: account, Settings and About at the bottom of the sidebar; « Profil » under Sites; account popover and « Gérer le compte » sheet
+## [x] 2026-11-30-463 iPad: account, Settings and About at the bottom of the sidebar; « Profil » under Sites; account popover and « Gérer le compte » sheet
 
 Christian asked for this on 30 November 2026. Work in `main`. iPad only (iPadOS, landscape and portrait sidebar). The iPhone keeps its « Compte » sheet.
 
