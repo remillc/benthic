@@ -26,6 +26,7 @@
    *   updating?: boolean,
    *   readonly?: boolean,
    *   form?: boolean,
+   *   quiet?: boolean,
    *   soft?: boolean,
    *   complete?: (text: string) => { value: string, count?: number, detail?: string, key?: string }[],
    *   onchoose?: (proposal: any) => void,
@@ -39,6 +40,8 @@
    *   field?: HTMLInputElement|HTMLTextAreaElement|undefined,
    * }}
    * form: a field of a creation form (white at rest, nothing to keep: the form saves); soft: grey at rest, as the card's.
+   * quiet: no text under the field (the desktop new-site card, to-do #202): no note nor hint; an error floats under the
+   *   field, over what follows, so the form keeps its height.
    * hint: more under the field while it is edited (« ou déplacez la carte »).
    * updating: the value is being refilled from the position: #D4E2F2 with a refresh icon.
    * complete: the proposals for the typed text; countText says what the count of a logbook value means.
@@ -47,7 +50,7 @@
    * onrefresh: fills the value again from the position; its button shows at rest, left of the pencil's place.
    * oninput: the text as it is typed (the parent may show it elsewhere, as the crosshair does).
    */
-  let { id, value, placeholder = '', multiline = false, note = '', hint = '', updating = false, readonly = false, form = false, soft = false, complete, onchoose, countText, error, onrefresh, refreshLabel = '', onkeep, oninput, oncancel, field = $bindable() } = $props();
+  let { id, value, placeholder = '', multiline = false, note = '', hint = '', updating = false, readonly = false, form = false, quiet = false, soft = false, complete, onchoose, countText, error, onrefresh, refreshLabel = '', onkeep, oninput, oncancel, field = $bindable() } = $props();
 
   let editing = $state(false);
   let draft = $state('');
@@ -209,7 +212,9 @@
       </ul>
     {/if}
   </div>
-  {#if editing && (!form || problem || hint)}
+  {#if quiet}
+    {#if problem}<p class="bc-site-field--error-float" role="alert">{problem}</p>{/if}
+  {:else if editing && (!form || problem || hint)}
     <p class="bc-site-field--note" class:bc-site-field--error={!!problem}>{problem || [form ? '' : t('desktopSites.keepHint'), hint].filter(Boolean).join(' · ')}</p>
   {:else if note}
     <p class="bc-site-field--note">{note}</p>
@@ -219,6 +224,7 @@
 <style>
   @layer bc.components {
     .bc-site-field {
+      position: relative;
       min-width: 0;
     }
     .bc-site-field--control {
@@ -369,6 +375,21 @@
       flex: none;
       font-size: 13px;
       color: var(--bc-text-2);
+    }
+    .bc-site-field--error-float {
+      position: absolute;
+      z-index: 2;
+      top: 100%;
+      left: 0;
+      margin: 2px 0 0;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bc-surface);
+      box-shadow: 0 1px 3px rgb(0 0 0 / 0.2);
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--bc-error);
+      pointer-events: none;
     }
     .bc-site-field--note {
       margin: 4px 0 0;

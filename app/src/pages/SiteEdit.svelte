@@ -93,8 +93,8 @@
   const completeCountry = (text) => completions(text, countryCounts, worldNames);
   /** @param {string} text */
   const completeRegion = (text) => completions(text, regionsOfCountry(known, deskSites.regions, country, language), []);
-  /** The map of a new site from a dive: square on a phone (358 x 360), wide on a tablet (1128 x 400); other forms 2.1 : 1. */
-  const mapRatio = $derived(forDive ? (layout.phone ? 1 : 2.8) : 2.1);
+  /** The map of a new site (from a dive or not, to-do #202): square on a phone (358 x 360), wide on a tablet (1128 x 400); other forms 2.1 : 1. */
+  const mapRatio = $derived(!editing ? (layout.phone ? 1 : 2.8) : 2.1);
   /** A tablet in landscape: « Nouveau site »'s map is 320 px high, the width of the fields (task 2026-11-27-420). */
   const flatMap = $derived(!editing && !layout.phone && !layout.portrait);
   const pins = $derived(!editing ? known.filter((x) => x.hasLocation) : []);
@@ -442,13 +442,11 @@
 
   <!-- Full screen (SiteMap's button): the pin still moves, and the new position is kept. -->
   <div class="bc-site-edit--map-card">
-    <SiteMap pin={position} editable cross={!!forDive} sites={pins} hideDiveCounts names="atZoom" namesFromZoom={12} base={baseLayer} baseCredits={false} onbaseselect={useShared} label={!editing ? t('diveSite.mapLabel') : undefined} onmove={setPosition} onview={viewMoved} ratio={flatMap ? 0 : mapRatio} height={flatMap ? '320px' : undefined}>
+    <SiteMap pin={position} editable cross={!editing} sites={pins} hideDiveCounts names="atZoom" namesFromZoom={12} base={baseLayer} baseCredits={false} onbaseselect={useShared} label={!editing ? t('diveSite.mapLabel') : undefined} onmove={setPosition} onview={viewMoved} ratio={flatMap ? 0 : mapRatio} height={flatMap ? '320px' : undefined}>
       {#snippet overlay(/** @type {boolean} */ full)}
-        {#if forDive}
+        {#if !editing}
           <!-- No instruction over the map (task 2026-11-27-420). -->
           <MapPlaceSearch onpick={setPosition} wide={!layout.phone} />
-        {/if}
-        {#if !editing}
           <div class="bc-site-edit--legend" role="group" aria-label={t('diveSite.legend')}>
             <span><svg width="12" height="16" viewBox="-11 -31 22 32" aria-hidden="true"><path d="M0 0c-7-8-11-13-11-19a11 11 0 0 1 22 0c0 6-4 11-11 19z" /></svg>{t('diveSite.legendYours')}</span>
             {#if benthicPlusAccount.signedIn}<span><i class="bc-site-edit--legend-dot" aria-hidden="true"></i>{t('sharedSites.commonMapButton')}<b class="bc-site-edit--legend-plus">B+</b></span>{/if}

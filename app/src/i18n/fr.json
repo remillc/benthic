@@ -4917,6 +4917,7 @@
     "deleteSiteMenu": "Supprimer le site…",
     "pinLabel": "Position du site, à déplacer",
     "orMovePin": "Ou déplacez l’épingle sur la carte",
+    "newSubtitle": "Placez l’épingle sur la carte ou entrez les coordonnées",
     "refreshPlace": "Remplir d’après la position",
     "gpxFailed": "Le fichier du site n’a pas été enregistré.",
     "resize": "Largeur de la liste des sites",

@@ -114,9 +114,13 @@ export async function newSiteWorldMapFlows(h) {
     const map = await tab.run(() => ({
       dots: document.querySelectorAll('.page-current.bc-site-edit .bc-site-map--base-site').length > 0,
       yours: document.querySelectorAll('.page-current.bc-site-edit .bc-site-map--site-marker').length > 0,
+      // As the mock-ups draw it (nouveau-site-plongee-android): « Chercher un lieu », the red crosshair, the diver's sites as blue pins.
+      search: !!document.querySelector('.page-current.bc-site-edit .bc-map-place-search'),
+      cross: !!document.querySelector('.page-current.bc-site-edit .bc-site-map--center-cross'),
+      form: !!document.querySelector('.page-current.bc-site-edit .bc-site-map--form'),
       legend: document.querySelector('.page-current.bc-site-edit .bc-site-edit--legend')?.textContent.replace(/\s+/g, ' ').trim() ?? '',
     }));
-    expect(`${label}: the world map's sites are on the new site's map, with the diver's sites and the legend`, { dots: true, shown: true, yours: true, legend: 'VossitesCartemondialeB+' }, { dots, shown: map.dots, yours: map.yours, legend: map.legend.replace(/ /g, '') });
+    expect(`${label}: the world map's sites are on the new site's map, with the diver's sites and the legend`, { dots: true, shown: true, yours: true, search: true, cross: true, form: true, legend: 'VossitesCartemondialeB+' }, { dots, shown: map.dots, yours: map.yours, search: map.search, cross: map.cross, form: map.form, legend: map.legend.replace(/ /g, '') });
     if (process.env.BC_SHOTS) await shot(tab, `new-site-${label}-map`);
 
     // « Nom »: the suggestions, nearest first, each with its source and distance.
@@ -203,6 +207,28 @@ export async function newSiteWorldMapFlows(h) {
   await until(tab, () => !!document.querySelector('.bc-site-form--card'));
   await sleep(400);
   // The position typed (Entrée keeps it): the map goes there and the world map's sites around show.
+  // The card as bureau-sites-nouveau draws it: ✕ before the title, the instruction under it, no text under the fields, the
+  // placeholders of Description and Notes, the blue « Ajouter le site ».
+  const look = await tab.run(() => {
+    const c = document.querySelector('.bc-site-form--card');
+    const head = c.querySelector('.bc-site-form--card-head');
+    return {
+      first: head.firstElementChild?.classList.contains('bc-site-form--close'),
+      subtitle: c.querySelector('.bc-site-form--subtitle')?.textContent.trim(),
+      notes: c.querySelectorAll('.bc-site-field--note').length,
+      description: document.getElementById('bc-new-description')?.getAttribute('placeholder'),
+      notesPlaceholder: document.getElementById('bc-new-notes')?.getAttribute('placeholder'),
+      blue: getComputedStyle(c.querySelector('.bc-site-form--filled')).backgroundColor,
+    };
+  });
+  expect('desktop: the new-site card has ✕ first, its instruction, no hint under the fields, the placeholders and the blue button', { first: true, subtitle: 'Placez l’épingle sur la carte ou entrez les coordonnées', notes: 0, description: 'Ajouter une description', notesPlaceholder: 'Ajouter des notes', blue: 'rgb(17, 68, 119)' }, look);
+  // A bad position: its message floats under the field, the card keeps its height.
+  const before = await tab.run(() => document.querySelector('.bc-site-form--card').getBoundingClientRect().height);
+  await type(tab, '#bc-new-coords', 'abc');
+  await sleep(300);
+  const bad = await tab.run(() => ({ error: document.querySelector('.bc-site-form--card .bc-site-field--error-float')?.textContent.trim() ?? '', height: document.querySelector('.bc-site-form--card').getBoundingClientRect().height }));
+  expect('desktop: a position that cannot be read shows its message without changing the card\'s height', { error: true, same: true }, { error: bad.error !== '', same: Math.abs(bad.height - before) < 1 });
+  if (process.env.BC_SHOTS) await shot(tab, 'new-site-desktop-error');
   await type(tab, '#bc-new-coords', `${AT.lat}, ${AT.lon}`);
   await key(tab, '#bc-new-coords', 'Enter');
   // The world map's sites around, as dots or grouped in a numbered disc (lib/shared-clusters.js) at the map's zoom.

@@ -149,7 +149,7 @@ test('the site form from a dive takes the typed name and the dive\'s position, a
   assert.match(edit, /let name = \$state\(f7route\.query\?\.name \?\? ''\)/);
   assert.match(edit, /await saveDiveChanges\(forDive, \{ site: uuid \}\)/);
   assert.match(edit, /<MapPlaceSearch onpick=\{setPosition\} wide=\{!layout\.phone\} \/>/);
-  assert.match(edit, /cross=\{!!forDive\}/);
+  assert.match(edit, /cross=\{!editing\}/);
   assert.match(edit, /onbaseselect=\{useShared\}/);
   const desktop = read('components/DesktopSiteNew.svelte');
   assert.match(desktop, /search=\{!!dive\} legend=\{!!dive\} shared=\{around\} onshared=\{useShared\}/);

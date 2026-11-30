@@ -4917,6 +4917,7 @@
     "deleteSiteMenu": "Delete the site…",
     "pinLabel": "Site position, drag to move",
     "orMovePin": "Or drag the pin on the map",
+    "newSubtitle": "Place the pin on the map or enter the coordinates",
     "refreshPlace": "Fill in from the position",
     "gpxFailed": "The site file was not saved.",
     "resize": "Width of the site list",

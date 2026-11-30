@@ -160,6 +160,7 @@
     --bc-first-tile-warn: #FBEFD9;
     /* The band about the right to the desktop app (task 2026-11-27-414; bureau-acces-*.dc.html): yellow warning, grey read only. */
     --bc-access-warning: #FFF4D6;
+    --bc-site-notice: #FFF3D6;
     --bc-access-warning-icon: #8A5A00;
     --bc-access-read-only: #EBEAE5;
     --bc-access-action: #1F5C99;
@@ -676,6 +677,7 @@
     --bc-first-tile: #1E3552;
     --bc-first-tile-warn: #4A3216;
     --bc-access-warning: #3A2E12;
+    --bc-site-notice: #3A2E12;
     --bc-access-warning-icon: #E5B04A;
     --bc-access-read-only: #2A2C2F;
     --bc-access-action: #9CC3EE;

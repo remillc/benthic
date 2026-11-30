@@ -282,9 +282,13 @@
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 <section class="bc-site-form" class:bc-site-form--card={card} data-bc-scroll aria-label={t('sites.newSite')} onkeydown={keydown}>
   {#if card}
+    <!-- bureau-sites-nouveau: ✕ before the title, the instruction under it. -->
     <header class="bc-site-form--card-head">
-      <h2 class="bc-site-form--title">{t('sites.newSite')}</h2>
       <button type="button" class="bc-site-form--close" aria-label={t('sites.close')} title={t('sites.close')} onclick={oncancel}><Icon name="close" size={22} /></button>
+      <div class="bc-site-form--heading">
+        <h2 class="bc-site-form--title">{t('sites.newSite')}</h2>
+        <p class="bc-site-form--subtitle">{t('desktopSites.newSubtitle')}</p>
+      </div>
     </header>
   {:else}
     <h2 class="bc-site-form--title">{t('sites.newSite')}</h2>
@@ -299,28 +303,28 @@
     <div class="bc-site-form--right">
       <div class="bc-site-form--fields">
         <label for="bc-new-name">{t('sites.name')}</label>
-        <DesktopSiteField id="bc-new-name" form soft={card} bind:this={nameField} value={name} complete={suggestName} onchoose={chooseName} oninput={(v) => (name = v)} onkeep={(v) => (name = v)} />
+        <DesktopSiteField id="bc-new-name" form soft={card} quiet={card} bind:this={nameField} value={name} complete={suggestName} onchoose={chooseName} oninput={(v) => (name = v)} onkeep={(v) => (name = v)} />
 
         <label for="bc-new-coords">{t('sites.coordinates')}</label>
-        <DesktopSiteField id="bc-new-coords" form soft={card} value={coordsText} note={card ? t('desktopSites.orMovePin') : ''} hint={card ? t('desktopSites.orMovePin') : ''} error={coordsError} oninput={(text) => (preview = parseCoordinates(text))} onkeep={typedCoordinates} oncancel={() => (preview = null)} />
+        <DesktopSiteField id="bc-new-coords" form soft={card} quiet={card} value={coordsText} error={coordsError} oninput={(text) => (preview = parseCoordinates(text))} onkeep={typedCoordinates} oncancel={() => (preview = null)} />
 
         <label for="bc-new-country">{t('sites.country')}</label>
-        <DesktopSiteField id="bc-new-country" form soft={card} value={country} note={card && country && country === autoCountry ? t('sites.fromPosition') : ''} onrefresh={card && position ? refreshPlace : undefined} refreshLabel={t('desktopSites.refreshPlace')} complete={completeCountry} countText={siteCount} oninput={(v) => (country = v)} onkeep={(v) => (country = v)} />
+        <DesktopSiteField id="bc-new-country" form soft={card} quiet={card} value={country} onrefresh={card && position ? refreshPlace : undefined} refreshLabel={t('desktopSites.refreshPlace')} complete={completeCountry} countText={siteCount} oninput={(v) => (country = v)} onkeep={(v) => (country = v)} />
 
         <label for="bc-new-region">{t('sites.region')}</label>
-        <DesktopSiteField id="bc-new-region" form soft={card} value={region} note={card && region && region === autoRegion ? t('sites.fromPosition') : ''} onrefresh={card && position ? refreshPlace : undefined} refreshLabel={t('desktopSites.refreshPlace')} complete={completeRegion} countText={siteCount} oninput={(v) => (region = v)} onkeep={(v) => (region = v)} />
+        <DesktopSiteField id="bc-new-region" form soft={card} quiet={card} value={region} onrefresh={card && position ? refreshPlace : undefined} refreshLabel={t('desktopSites.refreshPlace')} complete={completeRegion} countText={siteCount} oninput={(v) => (region = v)} onkeep={(v) => (region = v)} />
 
         <label for="bc-new-description">{t('sites.description')}</label>
-        <DesktopSiteField id="bc-new-description" form soft={card} multiline value={description} oninput={(v) => (description = v)} onkeep={(v) => (description = v)} />
+        <DesktopSiteField id="bc-new-description" form soft={card} quiet={card} multiline placeholder={card ? t('desktopSites.addDescription') : ''} value={description} oninput={(v) => (description = v)} onkeep={(v) => (description = v)} />
 
         <label for="bc-new-notes">{t('sites.notes')}</label>
-        <DesktopSiteField id="bc-new-notes" form soft={card} multiline value={notes} oninput={(v) => (notes = v)} onkeep={(v) => (notes = v)} />
+        <DesktopSiteField id="bc-new-notes" form soft={card} quiet={card} multiline placeholder={card ? t('desktopSites.addNotes') : ''} value={notes} oninput={(v) => (notes = v)} onkeep={(v) => (notes = v)} />
       </div>
 
       {#if pickedShown || nearby}
         {@const existing = pickedShown ?? nearby}
         <div class="bc-site-form--notice" role="status">
-          <Icon name="warning" size={22} />
+          {#if !card}<Icon name="warning" size={22} />{/if}
           <p>{pickedShown ? t('sites.inLogbookShort', { site: pickedShown.name }) : t('sites.nearbyShort', { site: nearby?.name || t('sites.noName') })}</p>
           <button type="button" class="bc-site-form--text" onclick={() => existing && onuse(existing)}>{t('sites.useNearby')}</button>
         </div>
@@ -330,7 +334,7 @@
 
       <div class="bc-site-form--actions">
         <button type="button" class="bc-site-form--text" onclick={oncancel}>{t('desktopSites.cancel')}</button>
-        <button type="button" class="bc-site-form--filled" disabled={!valid || saving} onclick={add}>{t(dive ? 'diveSite.addAndLink' : 'desktopSites.addSite')}</button>
+        <button type="button" class="bc-site-form--filled" class:bc-site-form--filled-blue={card} disabled={!valid || saving} onclick={add}>{t(dive ? 'diveSite.addAndLink' : 'desktopSites.addSite')}</button>
       </div>
     </div>
   </div>
@@ -385,8 +389,10 @@
       & .bc-site-form--fields {
         grid-template-columns: 112px minmax(0, 1fr);
         gap: 10px 12px;
+        /* bureau-sites-nouveau: 13 px labels in the secondary text colour, on the first line of their field. */
         & > label {
-          font-size: 14px;
+          padding-top: 11px;
+          font-size: 13px;
         }
       }
       & .bc-site-form--title {
@@ -394,19 +400,51 @@
         font-size: 20px;
         line-height: 26px;
       }
+      /* bureau-sites-nouveau: Description 60 px, Notes 80 px high. */
+      & :global(#bc-new-description) {
+        min-height: 60px;
+      }
+      & :global(#bc-new-notes) {
+        min-height: 80px;
+      }
+      /* The banner of a site that exists: pale yellow, no icon, the action in the secondary blue. */
+      & .bc-site-form--notice {
+        gap: 10px;
+        background: var(--bc-site-notice);
+        color: var(--bc-text);
+        & .bc-site-form--text {
+          height: 32px;
+          border-radius: 16px;
+          color: var(--bc-secondary);
+        }
+      }
+    }
+    .bc-site-form--filled.bc-site-form--filled-blue {
+      padding: 0 20px;
+      background: var(--bc-secondary);
+      color: var(--bc-on-secondary);
     }
     .bc-site-form--card-head {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
+      align-items: flex-start;
       gap: 8px;
+    }
+    .bc-site-form--heading {
+      flex: 1;
+      min-width: 0;
+    }
+    .bc-site-form--subtitle {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
     }
     .bc-site-form--close {
       display: grid;
       place-items: center;
       width: 40px;
       height: 40px;
-      margin: -6px -12px -6px 0;
+      margin: -6px 0 -6px -10px;
       padding: 0;
       border: 0;
       border-radius: 50%;
