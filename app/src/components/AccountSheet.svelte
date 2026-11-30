@@ -35,6 +35,10 @@
   const accountLine = $derived(
     t(logbook.email ? (logbook.mode === 'git' ? (logbook.benthicPlus ? 'menu.serverDives' : 'menu.gitDives') : 'menu.cloudDives') : 'menu.localDives', { n: logbook.dives.length }),
   );
+  // iPad popover (tablette-compte.dc.html, task 2026-11-30-463): a logbook on the Benthic server reads « Cloud · N plongées ».
+  const popoverLine = $derived(
+    logbook.email && logbook.mode === 'git' && logbook.benthicPlus ? t('menu.cloudDives', { n: logbook.dives.length }) : accountLine,
+  );
 
   // The three versions of the sheet (task 2026-11-18-281): without a Benthic+ account (the release edition's free
   // version), with one, and the alpha's or a cloud account's, which keeps what it had.
@@ -163,7 +167,7 @@
               {#if subscriber}<span class="bc-account-sheet--plus-dot" aria-hidden="true">+</span><span class="bc-sr-only">{t('benthicPlus.chipName')}</span>{/if}
             </span>
             {#if accountEmail}<span class="bc-account-sheet--email">{accountEmail}</span>{/if}
-            <span class="bc-account-sheet--line">{accountLine}</span>
+            <span class="bc-account-sheet--line">{popover ? popoverLine : accountLine}</span>
           </span>
         </div>
         <button type="button" class="bc-account-sheet--ios-row bc-account-sheet--ios-link" onclick={manage}>
