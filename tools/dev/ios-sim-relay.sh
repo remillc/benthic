@@ -44,10 +44,12 @@ cp "$ca" "$share/dev-ca.pem"
 echo "Copied to $share: ios-sim-relay.py, dev-ca.pem"
 
 if [ -n "$run" ]; then
-  tmp="$(mktemp -d)"
-  gh run download "$run" -R remillc/benthic -n Benthic-simulator-dev -D "$tmp"
-  mv -f "$tmp/Benthic-simulator-dev.zip" "$share/Benthic-simulator-dev.zip"
-  rm -rf "$tmp"
+  # gh is a Windows program: give it a Windows path (MSYS_NO_PATHCONV is set). The artifact holds Benthic-simulator.zip.
+  tmp="$share/download-$run"
+  mkdir -p "$tmp"
+  gh run download "$run" -R remillc/benthic -n Benthic-simulator-dev -D "$(cygpath -m "$tmp")"
+  mv -f "$tmp/Benthic-simulator.zip" "$share/Benthic-simulator-dev.zip"
+  rmdir "$tmp"
   echo "Downloaded $share/Benthic-simulator-dev.zip"
 fi
 

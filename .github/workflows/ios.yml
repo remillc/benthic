@@ -185,7 +185,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.dev_server != '' && 'Benthic-simulator-dev' || 'Benthic-simulator' }}
-          path: build/ios/Benthic-simulator*.zip
+          path: build/ios/Benthic-simulator.zip
           if-no-files-found: ignore
 
       - name: Keep the app's first screen and log
