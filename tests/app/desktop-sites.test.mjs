@@ -85,9 +85,12 @@ test('a row and a pin select the same site and show its card; « Modifier » tur
 });
 
 test('a site that is no longer listed is no longer selected', () => {
-  const s = { selected: 3, mode: /** @type {const} */ ('sheet') };
+  const s = { selected: 3, mode: /** @type {const} */ ('map') };
   assert.deepEqual(reduceSelection(s, { type: 'visible', uuids: [1, 2, 3] }), s);
   assert.deepEqual(reduceSelection(s, { type: 'visible', uuids: [1, 2] }), { selected: null, mode: 'map' });
+  // The card being edited stays: saving a name that the search no longer matches must not close the form (30 November 2026).
+  const editing = { selected: 3, mode: /** @type {const} */ ('sheet') };
+  assert.deepEqual(reduceSelection(editing, { type: 'visible', uuids: [1, 2] }), editing);
   assert.deepEqual(reduceSelection({ selected: null, mode: 'map' }, { type: 'visible', uuids: [] }), { selected: null, mode: 'map' });
 });
 
