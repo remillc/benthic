@@ -24,6 +24,7 @@
    *   readonly?: boolean,
    *   form?: boolean,
    *   soft?: boolean,
+   *   quiet?: boolean,
    *   complete?: (text: string) => { value: string, count: number }[],
    *   countText?: (n: number) => string,
    *   error?: (text: string) => string,
@@ -34,6 +35,8 @@
    *   oncancel?: () => void,
    *   field?: HTMLInputElement|HTMLTextAreaElement|undefined,
    * }}
+   * quiet: no hint or note under the field, only the error, in a line that is always there when the field can fail (the form
+   * keeps its height while typing: the site card, 30 November 2026).
    * form: a field of a creation form (white at rest, nothing to keep: the form saves); soft: grey at rest, as the card's.
    * hint: more under the field while it is edited (« ou déplacez la carte »).
    * updating: the value is being refilled from the position: #D4E2F2 with a refresh icon.
@@ -42,7 +45,7 @@
    * onrefresh: fills the value again from the position; its button shows at rest, left of the pencil's place.
    * oninput: the text as it is typed (the parent may show it elsewhere, as the crosshair does).
    */
-  let { id, value, placeholder = '', multiline = false, note = '', hint = '', updating = false, readonly = false, form = false, soft = false, complete, countText, error, onrefresh, refreshLabel = '', onkeep, oninput, oncancel, field = $bindable() } = $props();
+  let { id, value, placeholder = '', multiline = false, note = '', hint = '', updating = false, readonly = false, form = false, soft = false, quiet = false, complete, countText, error, onrefresh, refreshLabel = '', onkeep, oninput, oncancel, field = $bindable() } = $props();
 
   let editing = $state(false);
   let draft = $state('');
@@ -175,7 +178,9 @@
       </ul>
     {/if}
   </div>
-  {#if editing && (!form || problem || hint)}
+  {#if quiet}
+    {#if error}<p class="bc-site-field--note bc-site-field--reserved" class:bc-site-field--error={!!problem} role={problem ? 'alert' : undefined}>{problem}</p>{/if}
+  {:else if editing && (!form || problem || hint)}
     <p class="bc-site-field--note" class:bc-site-field--error={!!problem}>{problem || [form ? '' : t('desktopSites.keepHint'), hint].filter(Boolean).join(' · ')}</p>
   {:else if note}
     <p class="bc-site-field--note">{note}</p>
@@ -331,6 +336,9 @@
       font-size: 12px;
       line-height: 16px;
       color: var(--bc-text-2);
+    }
+    .bc-site-field--reserved {
+      min-height: 16px;
     }
     .bc-site-field--error {
       color: var(--bc-alarm-on-field);

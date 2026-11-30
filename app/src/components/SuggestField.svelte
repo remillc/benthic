@@ -20,6 +20,7 @@
   const proposals = $derived(focused && value ? suggest(value).filter((p) => p.value !== value) : []);
 </script>
 
+<!-- The list floats under the field: typing never changes the height of the form. -->
 <div class="bc-suggest-field" onfocusin={() => (focused = true)} onfocusout={() => (focused = false)}>
   <TextField {label} bind:value {supporting} />
   {#if proposals.length}
@@ -38,7 +39,14 @@
 
 <style>
   @layer bc.components {
+    .bc-suggest-field {
+      position: relative;
+    }
     .bc-suggest-field--list {
+      position: absolute;
+      inset-inline: 0;
+      top: 100%;
+      z-index: 5;
       margin: 0 var(--bc-field-margin, 16px);
       padding: 4px 0;
       list-style: none;
