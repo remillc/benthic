@@ -46,7 +46,7 @@ test('the detail: a sheet of the types instead of the system list, « Gérer les
   assert.match(src, /openOver\('\/settings\/weights\/'\)/);
   assert.match(src, /previous\.find\(\(w\) => w\.description === name && w\.grams > 0\)\?\.grams \|\| types\.find/);
   assert.match(source('components/DesktopDiveFields.svelte'), /previous=\{previousWeights\}/);
-  assert.match(source('lib/account-sync.js'), /'weight-types\/'\]/);
+  assert.match(source('lib/account-sync.js'), /export const SYNCED_PREFIXES = \[[^\]]*'weight-types\/'[,\]]/);
   assert.match(source('App.svelte'), /path: '\/settings\/weights\/'/);
   // Adding a weight keeps the others in sight, and « Ajouter » keeps it without Enter.
   assert.match(src, /const others = \$derived\(shown\.chips\.filter\(\(chip\) => chip\.index !== editing\?\.index\)\)/);

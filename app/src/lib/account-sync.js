@@ -13,6 +13,7 @@ import { sortedJson } from './file-store.js';
 import { CYLINDER_TYPES_FOLDER, mergeSameName } from './cylinder-type-files.js';
 import { mergeAccountFile, mergeEncryptedAccountFile } from './account-data-merge.js';
 import { mergeMediaFile } from './dive-media.js';
+import { SETTINGS_FOLDER, mergeSettingsFile } from './settings-sync.js';
 import { repositoryKey } from './server-logbook.js';
 import { ALIASES_PATH, ensureShortIds, isOldIdPath, newestWins, planShortIds, splitPath } from './short-id-migration.js';
 import { setIdAliases } from './short-id.js';
@@ -29,7 +30,7 @@ export const BRANCH = 'benthic';
  * key's file, the pairing files) is not in this list on purpose: those files never enter the local store; the engine
  * reads and writes them in the working copy only (`KEYS_PREFIX`, `readKeys`, `commitKeyFiles`).
  */
-export const SYNCED_PREFIXES = ['profile/', 'certifications/', 'documents/', 'gear/', 'gear-photos/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'media/', 'cylinder-types/', 'dismissed-suits/', 'dismissed-computers/', 'weight-types/'];
+export const SYNCED_PREFIXES = ['profile/', 'certifications/', 'documents/', 'gear/', 'gear-photos/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'media/', 'cylinder-types/', 'dismissed-suits/', 'dismissed-computers/', 'weight-types/', SETTINGS_FOLDER];
 
 /** The folder of the key files in the working copy (docs/account-sync.md, « QR payloads and key files »). */
 export const KEYS_PREFIX = 'keys/';
@@ -296,6 +297,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       }
     } else if (path.startsWith('maintenance/')) result = mergeMaintenance(base, ours, theirs);
     else if (path.startsWith('gear/')) result = mergeGearFile(base, ours, theirs);
+    else if (path.startsWith(SETTINGS_FOLDER)) result = mergeSettingsFile(base, ours, theirs);
     else if (path.startsWith('media/')) result = { value: mergeMediaFile(/** @type {any} */ (base), /** @type {any} */ (ours), /** @type {any} */ (theirs)), conflicts: [] };
     else result = mergeGeneric(base, ours, theirs);
     return { text: result.value === null ? null : sortedJson(result.value), keys: result.conflicts.map((c) => c.key), locked: false };
@@ -752,7 +754,9 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       if (!syncState) {
         const remote = (await core.bgitFiles({ dir })).files.filter(isSyncedPath);
         const local = await localSyncedPaths();
-        if (local.length && remote.length) return { status: 'joinNeeded', keyMissing: keys.keyMissing, hasRecovery: !!keys.recovery };
+        // The settings are not data to recognise: on both sides they merge key by key (the newer change wins), through git.
+        const data = (/** @type {string[]} */ paths) => paths.filter((p) => !p.startsWith(SETTINGS_FOLDER));
+        if (data(local).length && data(remote).length) return { status: 'joinNeeded', keyMissing: keys.keyMissing, hasRecovery: !!keys.recovery };
         if (local.length && !pullOnly) await markAllPending(local);
       } else if (!syncState.seeded && !pullOnly) {
         await seedMissing(dir);
@@ -793,8 +797,23 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
 
         // 3. Into the working copy, one commit. A path edited during an earlier pass joins what the server has.
         if (send.length) {
-          const heads = hints.size ? (await core.bgitRead({ dir, paths: send.map((s) => s.path) })).texts : [];
+          const mergeHere = (/** @type {string} */ path) => hints.has(path) || path.startsWith(SETTINGS_FOLDER);
+          const heads = send.some((s) => mergeHere(s.path)) ? (await core.bgitRead({ dir, paths: send.map((s) => s.path) })).texts : [];
           for (const [i, item] of send.entries()) {
+            // The settings are never written over what the working copy holds: on a first sync it is the server's copy
+            // (no join for settings), and key by key the newer change wins whatever the base (lib/settings-sync.js).
+            if (!hints.has(item.path) && item.path.startsWith(SETTINGS_FOLDER)) {
+              const current = heads[i] ?? null;
+              if (current !== null && current !== item.text) {
+                try {
+                  const merged = mergeSettingsFile(null, parse(item.text), parse(current)).value;
+                  if (merged) item.text = sortedJson(merged);
+                } catch {
+                  // An unreadable side: this device's text goes as it is; the next pull merges again.
+                }
+              }
+              continue;
+            }
             if (!hints.has(item.path)) continue;
             const current = heads[i] ?? null;
             const base = hints.get(item.path) ?? null;

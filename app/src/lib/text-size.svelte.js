@@ -1,10 +1,12 @@
 // @ts-check
 // « Taille du texte » of the desktop app (task 2026-11-15-202): Petite, Normale or Grande, the
 // window's zoom (Electron's webFrame, through the preload's setZoom), remembered by the device
-// store. Ctrl++ and Ctrl+- (⌘ on the Mac) step through the three sizes.
+// store and synced with the account like every setting (lib/settings.svelte.js, `app.textSize`). Ctrl++ and Ctrl+-
+// (⌘ on the Mac) step through the three sizes.
 import { deviceStore } from './device-store.js';
 import { desktopApp } from './layout.svelte.js';
 import { textSizeOf, zoomOf, stepTextSize } from './desktop-settings.js';
+import { noteChanged, onSettingsApplied } from './settings.svelte.js';
 
 const KEY = 'bc.textSize';
 
@@ -30,6 +32,7 @@ export function applyTextSize() {
 
 /** @param {'small'|'normal'|'large'} id */
 export function setTextSize(id) {
+  if (textSize.id !== id) noteChanged(['app.textSize']);
   textSize.id = id;
   try {
     if (id === 'normal') deviceStore.removeItem(KEY);
@@ -44,3 +47,10 @@ export function setTextSize(id) {
 export function stepSize(direction) {
   setTextSize(direction === 0 ? 'normal' : stepTextSize(textSize.id, direction));
 }
+
+// Another device changed the size (the account's settings).
+onSettingsApplied((keys) => {
+  if (!keys.includes('app.textSize')) return;
+  textSize.id = read();
+  applyTextSize();
+});

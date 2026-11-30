@@ -1,12 +1,17 @@
 // @ts-check
-// Settings of this device (docs/ui-specification.md, section 4, "Settings,
-// modelled on Subsurface"). As in Subsurface, they belong to the device, not
-// to the logbook: the values of the core's preferences changed by the diver
-// are kept here and set again in the core at each start (applyDeviceSettings),
-// before the logbook is loaded.
+// The diver's settings (docs/ui-specification.md, section 4, "Settings,
+// modelled on Subsurface"). They belong to the account, not to the device nor
+// to the logbook (decided on 30 November 2026, replacing the device-only rule
+// of 6 November): the values the diver changed are kept here, in the device
+// store (fast, offline), with the time of each change (bc.settingsSetAt), and
+// copied to the account data (settings/settings.json, lib/settings-sync.js,
+// lib/settings-account.js), which Benthic+ syncs between devices. The core's
+// preferences are set again in the core at each start (applyDeviceSettings),
+// before the logbook is loaded, and when another device changed them.
 //
-// The app's own settings (language, theme, date and time formats, GPS
-// coordinates, Bluetooth filter) live here only.
+// A few stay on each device by nature (lib/settings-sync.js, DEVICE_APP_KEYS
+// and DEVICE_CORE_KEYS): the remembered dive computers, what this device keeps
+// of the dives' photos and videos.
 import { mark } from './perf.js';
 import { deviceStore } from './device-store.js';
 import { BenthicCore } from 'benthic-core';
@@ -14,12 +19,17 @@ import { invalidateCoreCache } from './core-cache.js';
 import { impliedPpUnit, systemAfterPpUnit, ppUnitAfterReset } from './pp-unit.js';
 import { DEFAULT_STRESS_FACTOR, DEFAULT_DIVERS, coreSacFactor, reserveSettings } from './reserve-factor.js';
 import { BC_CORE_DEFAULTS, coreResetChanges, storedAfterReset, appSettingsAfterReset } from './settings-reset.js';
+import { changedKeys, isSyncedSetting, migratedSetAt } from './settings-sync.js';
 
 const CORE_KEY = 'bc.corePrefs';
 const LIBRARY_KEY = 'bc.cylinderLibrary';
 const APP_KEY = 'bc.appSettings';
 /** The last dive computer used and the four remembered ones (setPrefs diveComputerList). */
 const COMPUTERS_KEY = 'bc.diveComputers';
+/** When the diver last changed each setting, `<app|core>.<name>` to an ISO time (lib/settings-sync.js). */
+const SET_AT_KEY = 'bc.settingsSetAt';
+/** « Taille du texte » (lib/text-size.svelte.js), synced as the app setting `textSize`. */
+const TEXT_SIZE_KEY = 'bc.textSize';
 
 /** The units set one by one (Subsurface's "personalize" system). */
 const UNIT_KEYS = /** @type {const} */ (['length', 'temperature', 'pressure', 'volume', 'weight']);
@@ -156,6 +166,28 @@ if ('showPhotos' in storedApp) {
 const reserve = reserveSettings(storedApp, storedCore.sacFactor);
 if (storedApp.stressFactor == null) writeJson(APP_KEY, { ...APP_DEFAULTS, ...storedApp, ...reserve });
 
+/** @param {string} key @returns {string|null} */
+function readText(key) {
+  try {
+    return deviceStore.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * When the diver last changed each setting. The first start of this version counts what the device already holds as the
+ * diver's (only what differs from the defaults: lib/settings-sync.js, migratedSetAt), dated so that any later change wins.
+ * @type {Record<string, string>}
+ */
+const setAt = (() => {
+  const kept = readJson(SET_AT_KEY);
+  if (kept && typeof kept === 'object') return kept;
+  const first = migratedSetAt({ app: { ...storedApp, ...reserve }, appDefaults: APP_DEFAULTS, core: storedCore, coreForced: BC_CORE_DEFAULTS, textSize: readText(TEXT_SIZE_KEY) });
+  writeJson(SET_AT_KEY, first);
+  return first;
+})();
+
 export const settings = $state({
   ...APP_DEFAULTS,
   ...storedApp,
@@ -241,6 +273,7 @@ export async function setCorePrefs(changes) {
   invalidateCoreCache(); // the planner's setup follows the preferences
   // Changing one unit makes the system "personalize" in the core: kept too.
   const prefs = await BenthicCore.getPrefs();
+  const before = { ...storedCore };
   Object.assign(storedCore, changes);
   // A chosen system replaces the units kept one by one: restored later, they would override it.
   if (changes.unitSystem && changes.unitSystem !== 'personalize') for (const key of UNIT_KEYS) if (!(key in changes)) delete storedCore[key];
@@ -252,6 +285,7 @@ export async function setCorePrefs(changes) {
     if (prefs.unitSystem === 'personalize') for (const key of UNIT_KEYS) storedCore[key] = /** @type {any} */ (prefs[key]);
   }
   writeJson(CORE_KEY, storedCore);
+  noteChanged(changedKeys('core', before, storedCore));
   if ('extraEnvironmental' in changes) settings.extraConditions = changes.extraEnvironmental === true;
   // Métrique and Impérial carry their partial pressure unit with them.
   const implied = changes.unitSystem ? impliedPpUnit(changes.unitSystem) : null;
@@ -290,8 +324,10 @@ export async function resetCorePrefs(keys) {
   /** @type {Partial<CorePrefValues>} */
   const changes = Object.fromEntries(keys.map((key) => [key, defaults[key]]));
   await BenthicCore.setPrefs({ changes });
+  const before = { ...storedCore };
   for (const key of keys) delete storedCore[key];
   writeJson(CORE_KEY, storedCore);
+  noteChanged(changedKeys('core', before, storedCore));
 }
 
 /** Forgets one remembered dive computer (slot 1 to 4), or all of them (0). @param {number} slot */
@@ -332,12 +368,19 @@ export function dropOldCylinderLibrary() {
  * @param {AppSettings[K]} value
  */
 export function setAppSetting(key, value) {
+  const changed = JSON.stringify(settings[key]) !== JSON.stringify(value);
   /** @type {any} */ (settings)[key] = value;
+  writeJson(APP_KEY, appValues());
+  if (changed) noteChanged([`app.${key}`].filter(isSyncedSetting));
+  if (key === 'language') location.reload(); // the texts are chosen at start (i18n.js)
+}
+
+/** The app's own settings as kept in bc.appSettings. @returns {Record<string, unknown>} */
+function appValues() {
   /** @type {Record<string, unknown>} */
   const app = {};
-  for (const k of /** @type {(keyof AppSettings)[]} */ (Object.keys(APP_DEFAULTS))) app[k] = settings[k];
-  writeJson(APP_KEY, app);
-  if (key === 'language') location.reload(); // the texts are chosen at start (i18n.js)
+  for (const k of /** @type {(keyof AppSettings)[]} */ (Object.keys(APP_DEFAULTS))) app[k] = $state.snapshot(settings[k]);
+  return app;
 }
 
 /**
@@ -350,6 +393,8 @@ export function setAppSetting(key, value) {
  */
 export async function resetAllSettings(defaults) {
   await BenthicCore.setPrefs({ changes: { ...coreResetChanges(defaults), ...BC_CORE_DEFAULTS } });
+  const beforeCore = { ...storedCore };
+  const beforeApp = appValues();
   const kept = storedAfterReset(storedCore);
   for (const key of Object.keys(storedCore)) delete storedCore[/** @type {keyof CorePrefValues} */ (key)];
   Object.assign(storedCore, kept, BC_CORE_DEFAULTS);
@@ -363,6 +408,123 @@ export async function resetAllSettings(defaults) {
   Object.assign(settings, appSettingsAfterReset(settings, APP_DEFAULTS), { extraConditions: defaults.extraEnvironmental === true, duration: defaults.duration ?? 'mixed' });
   settings.ppUnit = ppUnitAfterReset(defaults.unitSystem);
   setAppSetting('theme', settings.theme);
+  noteChanged([...changedKeys('core', beforeCore, storedCore), ...changedKeys('app', beforeApp, appValues())]);
   if (languageChanged) location.reload();
   return BenthicCore.getPrefs();
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The settings follow the account (lib/settings-sync.js, lib/settings-account.js)
+
+/** @type {ReturnType<typeof setTimeout>|null} */
+let copyTimer = null;
+
+/**
+ * The diver changed these settings on this device: their time is kept, and the account's copy is written soon after
+ * (several changes in a row make one write), which the account sync sends.
+ * @param {string[]} keys `<app|core>.<name>`
+ */
+export function noteChanged(keys) {
+  if (!keys.length) return;
+  const at = new Date().toISOString();
+  for (const key of keys) setAt[key] = at;
+  writeJson(SET_AT_KEY, setAt);
+  if (copyTimer) clearTimeout(copyTimer);
+  copyTimer = setTimeout(() => {
+    copyTimer = null;
+    import('./settings-account.js')
+      .then((m) => m.pushSettings())
+      .catch((/** @type {unknown} */ e) => console.error('Copying the settings to the account data', e));
+  }, 500);
+}
+
+/**
+ * The settings the diver changed, with their values and times: the device's side of lib/settings-sync.js.
+ * @returns {import('./settings-sync.js').SettingsState}
+ */
+export function localSettingsState() {
+  /** @type {Record<string, unknown>} */
+  const values = {};
+  for (const key of Object.keys(setAt)) {
+    const name = key.slice(key.indexOf('.') + 1);
+    if (key === 'app.textSize') values[key] = readText(TEXT_SIZE_KEY) ?? 'normal';
+    else if (key.startsWith('app.') && name in APP_DEFAULTS) values[key] = $state.snapshot(/** @type {any} */ (settings)[name]);
+    else if (key.startsWith('core.') && name in storedCore) values[key] = /** @type {any} */ (storedCore)[name];
+  }
+  return { values, setAt: { ...setAt } };
+}
+
+/** @type {Set<(keys: string[]) => void>} */
+const appliedListeners = new Set();
+
+/**
+ * Called after settings changed by another device were applied here (the theme, the text size, the notifications follow).
+ * @param {(keys: string[]) => void} listener
+ * @returns {() => void}
+ */
+export function onSettingsApplied(listener) {
+  appliedListeners.add(listener);
+  return () => appliedListeners.delete(listener);
+}
+
+/**
+ * Takes the values another device set (lib/settings-sync.js, syncSettings): the app's settings, the text size and the
+ * core's preferences, with the other device's times, so that nothing here counts as a new change and nothing is sent
+ * back. The language is kept for the next start (the texts are chosen at start; reloading under the diver's hands is
+ * worse than waiting).
+ * @param {Record<string, { at: string, present: boolean, value?: unknown }>} incoming
+ */
+export async function applyIncomingSettings(incoming) {
+  /** @type {Record<string, unknown>} */
+  const coreChanges = {};
+  /** @type {string[]} */
+  const unset = [];
+  /** @type {string[]} */
+  const applied = [];
+  let appChanged = false;
+  for (const [key, entry] of Object.entries(incoming)) {
+    if (!isSyncedSetting(key)) continue;
+    const name = key.slice(key.indexOf('.') + 1);
+    if (key === 'app.textSize') {
+      if (entry.present && entry.value !== 'normal') deviceStore.setItem(TEXT_SIZE_KEY, String(entry.value));
+      else deviceStore.removeItem(TEXT_SIZE_KEY);
+    } else if (key.startsWith('app.')) {
+      if (!(name in APP_DEFAULTS)) continue; // a setting of a newer version: kept in the account's copy only
+      /** @type {any} */ (settings)[name] = entry.present ? entry.value : /** @type {any} */ (APP_DEFAULTS)[name];
+      appChanged = true;
+    } else if (entry.present) {
+      coreChanges[name] = entry.value;
+      /** @type {any} */ (storedCore)[name] = entry.value;
+    } else {
+      unset.push(name);
+      delete (/** @type {any} */ (storedCore))[name];
+    }
+    setAt[key] = entry.at;
+    applied.push(key);
+  }
+  if (unset.length) {
+    const prefs = await BenthicCore.getPrefs().catch(() => null);
+    const defaults = /** @type {Record<string, unknown>|undefined} */ (prefs?.defaults);
+    for (const name of unset) if (defaults && name in defaults) coreChanges[name] = defaults[name];
+  }
+  if (applied.includes('app.stressFactor') || applied.includes('app.reserveDivers')) {
+    storedCore.sacFactor = coreSacFactor(settings.stressFactor, settings.reserveDivers);
+    coreChanges.sacFactor = storedCore.sacFactor;
+  }
+  if (Object.keys(coreChanges).length) {
+    await BenthicCore.setPrefs({ changes: /** @type {Partial<CorePrefValues>} */ (coreChanges) }).catch((/** @type {unknown} */ e) => console.error('Settings from another device', e));
+    invalidateCoreCache();
+    writeJson(CORE_KEY, storedCore);
+    if ('extraEnvironmental' in coreChanges) settings.extraConditions = coreChanges.extraEnvironmental === true;
+    if ('duration' in coreChanges) settings.duration = coreChanges.duration === 'minutes' ? 'minutes' : 'mixed';
+  }
+  if (appChanged) writeJson(APP_KEY, appValues());
+  writeJson(SET_AT_KEY, setAt);
+  for (const listener of [...appliedListeners]) {
+    try {
+      listener(applied);
+    } catch (e) {
+      console.error('Settings applied', e);
+    }
+  }
 }
