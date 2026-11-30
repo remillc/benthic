@@ -49,6 +49,7 @@
    *   heat?: { lon: number, lat: number, count: number }[]|null,
    *   frame?: [number, number][]|null,
    *   credits?: boolean,
+   *   baseCredits?: boolean,
    *   desaturated?: boolean,
    *   fullscreenLabel?: string,
    *   roundButton?: boolean,
@@ -73,6 +74,7 @@
    *   desaturated without the heat.
    * frame: the points the map opens on (lon, lat), in place of the sites.
    * credits: the OpenStreetMap line (not on the heat map: it is in About).
+   * baseCredits: the world map's sources over the map with its sites (false: the screen writes them elsewhere, « Nouveau site »).
    * desaturated: the base map at about 25 % saturation.
    * roundButton: the full-screen button is a round 44 px button (the dive's Carte, task 2026-11-27-416).
    * fullscreenLabel: the full-screen button's name, when not « Afficher la carte en plein écran ».
@@ -121,6 +123,7 @@
     heat = null,
     frame = null,
     credits = true,
+    baseCredits = true,
     desaturated = false,
     fullscreenLabel = '',
     roundButton = false,
@@ -532,6 +535,13 @@
   function fit() {
     if (!map) return;
     // A given frame first; numbered points frame the map; the sites are then only what lies around.
+    // An editable map with its pin (« Nouveau site »): the pin is the place; the other sites are only what lies around.
+    if (editable && pin && !frame?.length && !points.length) {
+      map.jumpTo({ center: lngLat(pin), zoom: Math.max(map.getZoom(), 12) }, { programmatic: true });
+      heatScale.reset();
+      zoomLayers();
+      return;
+    }
     const framed = frame?.length ? frame : points.length ? points.map(lngLat) : [...sites.map(lngLat), ...(pin ? [lngLat(pin)] : [])];
     if (framed.length === 1) {
       map.jumpTo({ center: framed[0], zoom: 13 }, { programmatic: true });
@@ -764,7 +774,7 @@
   {/if}
   {@render overlay?.(full)}
   <!-- Credits asked by OpenStreetMap's licence and the tile provider. -->
-  {#if credits}<p class="bc-site-map--credits">{#if base}{t('sharedSites.mapCredits')}<br />{/if}{t('sites.mapCredits')}</p>{/if}
+  {#if credits}<p class="bc-site-map--credits">{#if base && baseCredits}{t('sharedSites.mapCredits')}<br />{/if}{t('sites.mapCredits')}</p>{/if}
   {#if !still}
     <button type="button" class="bc-map-fullscreen-button" bind:this={fullButton} onclick={() => setFull(!full)}>
       <Icon name={full ? 'exitFullscreen' : 'fullscreen'} size={22} weight={2} />

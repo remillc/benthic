@@ -109,7 +109,7 @@ test('country and region suggest values on the phone form and keep any typed val
   assert.match(edit, /<SuggestField label=\{t\('sites\.region'\)\} bind:value=\{region\} suggest=\{completeRegion\}/);
   const field = read('components/SuggestField.svelte');
   assert.match(field, /bind:value/);
-  assert.match(field, /onclick=\{\(\) => \(value = p\.value\)\}/);
+  assert.match(field, /\} else value = p\.value;/);
   // The desktop forms had the completions already.
   assert.match(read('components/DesktopSiteNew.svelte'), /complete=\{completeCountry\}/);
   assert.match(read('components/DesktopSiteCard.svelte'), /complete=\{completeRegion\}/);
@@ -150,9 +150,9 @@ test('the site form from a dive takes the typed name and the dive\'s position, a
   assert.match(edit, /await saveDiveChanges\(forDive, \{ site: uuid \}\)/);
   assert.match(edit, /<MapPlaceSearch onpick=\{setPosition\} wide=\{!layout\.phone\} \/>/);
   assert.match(edit, /cross=\{!!forDive\}/);
-  assert.match(edit, /onbaseselect=\{pickShared\}/);
+  assert.match(edit, /onbaseselect=\{useShared\}/);
   const desktop = read('components/DesktopSiteNew.svelte');
-  assert.match(desktop, /search=\{!!dive\} legend=\{!!dive\} shared=\{around\} onshared=\{pickShared\}/);
+  assert.match(desktop, /search=\{!!dive\} legend=\{!!dive\} shared=\{around\} onshared=\{useShared\}/);
   assert.match(desktop, /t\(dive \? 'diveSite\.addAndLink' : 'desktopSites\.addSite'\)/);
   assert.match(read('components/DesktopSitePosMap.svelte'), /MapPlaceSearch/);
 });

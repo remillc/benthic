@@ -146,6 +146,9 @@
   /** @type {DesktopSiteNew|undefined} */
   let newForm = $state();
 
+  /** The world map's sites around the new site (Benthic+, online), drawn on the map while the card is open (to-do #202). */
+  let newShared = $state.raw(/** @type {{ id: string, name: string, lat: number, lon: number }[]} */ ([]));
+
   /** « Nouveau site » opened from a dive without a site: that dive, and where the site starts. */
   let newFor = $state(/** @type {{ id: number, at: {latUdeg: number, lonUdeg: number}|null }|null} */ (null));
 
@@ -538,7 +541,7 @@
       <div class="bc-desktop-sites--right">
         <!-- The map stays mounted under the other panes, so that its view is kept. -->
         <div class="bc-desktop-sites--pane" hidden={pane !== 'sites' && pane !== 'new'}>
-          <DesktopSiteMap bind:this={desktopMap} sites={common ? [] : sites.filter((s) => s.hasLocation)} selected={sel.selected} {matching} base={baseLayer} {common} {pin} placing={pane === 'new' || (sel.mode === 'sheet' && selectedSite !== null && pane === 'sites')} hideUuid={pane === 'sites' && sel.mode === 'sheet' ? sel.selected : null} onpin={(p) => (pane === 'new' ? newForm : sheet)?.place(p)} onview={(view) => mapView = view} onbaseselect={(id) => { select({ type: 'clear' }); baseSelectedId = id; }} onselect={(uuid) => { baseSelectedId = null; select({ type: 'pin' }, uuid); }} onclear={() => { baseSelectedId = null; select({ type: 'clear' }); }}>
+          <DesktopSiteMap bind:this={desktopMap} sites={common ? [] : sites.filter((s) => s.hasLocation)} selected={sel.selected} {matching} base={pane === 'new' && !common ? newShared : baseLayer} {common} {pin} placing={pane === 'new' || (sel.mode === 'sheet' && selectedSite !== null && pane === 'sites')} hideUuid={pane === 'sites' && sel.mode === 'sheet' ? sel.selected : null} onpin={(p) => (pane === 'new' ? newForm : sheet)?.place(p)} onview={(view) => mapView = view} onbaseselect={(id) => { if (pane === 'new') { newForm?.useShared(id); return; } select({ type: 'clear' }); baseSelectedId = id; }} onselect={(uuid) => { baseSelectedId = null; select({ type: 'pin' }, uuid); }} onclear={() => { baseSelectedId = null; select({ type: 'clear' }); }}>
             {#snippet overlay()}
               {#if canCommon}
                 <div class="bc-desktop-sites--mode" role="group" aria-label={t('sharedSites.show')}>
@@ -547,7 +550,7 @@
                 </div>
               {/if}
               {#if pane === 'new'}
-                <DesktopSiteNew card bind:this={newForm} {sites} at={newFor?.at ?? null} onpin={(p) => (pin = p)} oncreated={created} onuse={useExisting} oncancel={cancelNew} />
+                <DesktopSiteNew card bind:this={newForm} {sites} at={newFor?.at ?? null} centre={mapView ? { latUdeg: Math.round(mapView.center[1] * 1e6), lonUdeg: Math.round(mapView.center[0] * 1e6) } : null} onshared={(list) => (newShared = list.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lon: b.lon })))} onpin={(p) => (pin = p)} oncreated={created} onuse={useExisting} oncancel={cancelNew} />
               {:else if selectedSite && pane === 'sites'}
                 {#key selectedSite.uuid}
                   <DesktopSiteCard

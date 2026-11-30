@@ -8,6 +8,10 @@
   // Opened from a dive (`dive`, task 2026-11-27-412; bureau-site-nouveau-plongee): the name typed in the chooser and the dive's
   // position are the opening values, the map adds « Chercher un lieu », the legend, the diver's sites and (Benthic+) the
   // world map's sites around, one of which a click reuses, and the button reads « Ajouter et associer ».
+  // Every new site (to-do #202): for Benthic+ online, the world map's sites around the position (or the map's centre) are on
+  // the map (the card's are on the page's map, given by `onshared`); a click on one adds it to the diver's sites and uses it,
+  // as « Choisir un site » does. « Nom » suggests the logbook's and the world map's sites whose name holds the typed text,
+  // nearest first (lib/site-name-suggestions.js): a logbook site offers « Utiliser ce site », a world map's site is used.
   import { onMount, untrack } from 'svelte';
   import { BenthicCore } from 'benthic-core';
   import Icon from './Icon.svelte';
@@ -16,7 +20,10 @@
   import { formatCoordinates, parseCoordinates, siteChange } from '../lib/sites.svelte.js';
   import { deskSites, fillPlace } from '../lib/desktop-sites.svelte.js';
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
-  import { linkSite, loadLinks, sharedSites, withSession } from '../lib/shared-sites.svelte.js';
+  import { addBaseSite, linkSite, loadLinks, readWholeMap, sharedSites, withSession } from '../lib/shared-sites.svelte.js';
+  import { nameSuggestions } from '../lib/site-name-suggestions.js';
+  import { distanceText as awayText } from '../lib/shared-sites-format.js';
+  import { logbook } from '../lib/logbook.svelte.js';
   import { inYourSites } from '../lib/shared-sites.js';
   import { connection } from '../lib/online.svelte.js';
   import { completions, countValues, regionsOfCountry, worldCountries } from '../lib/desktop-sites.js';
@@ -32,6 +39,8 @@
    *   dive?: { number: number|string }|null,
    *   card?: boolean,
    *   onpin?: (position: { latUdeg: number, lonUdeg: number }|null) => void,
+   *   centre?: { latUdeg: number, lonUdeg: number }|null,
+   *   onshared?: (sites: import('../lib/shared-sites.js').BaseSite[]) => void,
    *   oncreated: (site: { uuid: number, name: string }) => void,
    *   onuse: (site: import('benthic-core').SiteSummary) => void,
    *   oncancel: () => void,
@@ -40,9 +49,12 @@
    * name: the name it starts with; dive: the dive the site is made for (its number is told under the form).
    * card: the form is the card at the bottom right of the Sites map (task 2026-11-29-437): the map is the page's, its pin
    * (`onpin` says where it is, `place` moves it) and a click on it set the position; a ✕ closes the card.
-   * oncreated: the site was added; onuse: the diver chose the site that exists nearby.
+   * centre: the centre of the page's map (card), where the world map's sites and the suggestions start without a position.
+   * onshared: the world map's sites around, for the page's map (card).
+   * oncreated: the site was added; onuse: the diver chose a site of the logbook (nearby, suggested, or the world map's
+   * one just added).
    */
-  let { sites, at = null, name: given = '', dive = null, card = false, onpin, oncreated, onuse, oncancel } = $props();
+  let { sites, at = null, name: given = '', dive = null, card = false, onpin, centre = null, onshared, oncreated, onuse, oncancel } = $props();
 
   let name = $state(untrack(() => given));
   let description = $state('');
@@ -62,10 +74,16 @@
   let around = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]} */ ([]));
   /** @type {ReturnType<typeof setTimeout>|undefined} */
   let aroundTimer;
+  /** The centre of the form's own map (not the card). */
+  let ownCentre = $state.raw(/** @type {{latUdeg: number, lonUdeg: number}|null} */ (null));
+  /** Where the world map's sites and the suggestions start: the position, else the map's centre. */
+  const from = $derived(position ?? (card ? centre : ownCentre));
+  /** The world map may be read now (Benthic+, online). */
+  const worldOn = $derived(benthicPlusAccount.signedIn && connection.online);
   $effect(() => {
-    const p = position;
+    const p = from;
     clearTimeout(aroundTimer);
-    if (!dive || !p || !benthicPlusAccount.signedIn || !connection.online) {
+    if (!p || !worldOn) {
       around = [];
       return;
     }
@@ -80,13 +98,63 @@
     }, 400);
     return () => clearTimeout(aroundTimer);
   });
-  /** A click on a green dot: that site is reused, its name and position fill the form. @param {string} id */
-  function pickShared(id) {
-    const b = around.find((x) => x.id === id);
-    if (!b) return;
-    name = b.name;
-    useBase = b.id;
-    setPosition({ latUdeg: Math.round(b.lat * 1e6), lonUdeg: Math.round(b.lon * 1e6) });
+  // The card's world map's sites are drawn by the page's map.
+  $effect(() => {
+    onshared?.(around);
+  });
+  $effect(() => () => onshared?.([]));
+
+  /** The whole world map, for the suggestions of « Nom » (read once per session, lib/shared-sites.svelte.js). */
+  let worldSites = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]} */ ([]));
+  $effect(() => {
+    if (!worldOn) {
+      worldSites = [];
+      return;
+    }
+    let live = true;
+    (sharedSites.linksLoaded ? Promise.resolve() : loadLinks())
+      .then(() => readWholeMap())
+      .then(
+        (list) => { if (live) worldSites = list; },
+        () => { if (live) worldSites = []; },
+      );
+    return () => { live = false; };
+  });
+  /** « Nom »'s suggestions: the sites whose name holds the typed text, nearest first. @param {string} text */
+  const suggestName = (text) =>
+    nameSuggestions(text, { logbook: sites, world: worldSites, worldOn, links: sharedSites.links, from }).map((x) => ({
+      value: x.name,
+      key: x.key,
+      detail: [x.kind === 'logbook' ? t('diveSite.inLogbook') : t('sharedSites.commonMapButton'), x.metres !== null ? awayText(x.metres, logbook.prefs) : ''].filter(Boolean).join(' · '),
+      suggestion: x,
+    }));
+  /** The logbook site chosen in « Nom »'s suggestions: « Utiliser ce site » is offered while the name is its. */
+  let picked = $state.raw(/** @type {import('benthic-core').SiteSummary|null} */ (null));
+  const pickedShown = $derived(picked && name.trim() === picked.name ? picked : null);
+  /** A suggestion of « Nom » chosen. @param {{ suggestion: import('../lib/site-name-suggestions.js').NameSuggestion }} p */
+  function chooseName(p) {
+    const x = p.suggestion;
+    if (x.kind === 'world') {
+      useShared(x.site.id);
+      return;
+    }
+    name = x.name;
+    picked = sites.find((s) => s.uuid === x.site.uuid) ?? null;
+  }
+  /** A click on a green dot, or a world map's suggestion: the site is added to the diver's sites and used. @param {string} id */
+  export async function useShared(id) {
+    if (saving) return;
+    saving = true;
+    try {
+      const b = around.find((x) => x.id === id) ?? worldSites.find((x) => x.id === id);
+      const uuid = await addBaseSite(id);
+      onuse(/** @type {import('benthic-core').SiteSummary} */ (/** @type {unknown} */ ({ uuid, name: b?.name ?? '' })));
+    } catch (e) {
+      console.error('Use a world map site', e);
+      showSnackbar(t('sharedSites.card.addFailed'));
+    } finally {
+      saving = false;
+    }
   }
   /** The position still is the one the dive's computer recorded. */
   const fromComputer = $derived(!!at && !!position && position.latUdeg === at.latUdeg && position.lonUdeg === at.lonUdeg);
@@ -224,14 +292,14 @@
   <div class="bc-site-form--body">
     {#if !card}
     <div class="bc-site-form--left">
-      <DesktopSitePosMap position={preview ?? position} others={sites.filter((s) => s.hasLocation)} placeOnClick search={!!dive} legend={!!dive} shared={around} onshared={pickShared} onmove={setPosition} />
+      <DesktopSitePosMap position={preview ?? position} others={sites.filter((s) => s.hasLocation)} placeOnClick search={!!dive} legend={!!dive} shared={around} onshared={useShared} onmove={setPosition} oncentre={(p) => (ownCentre = p)} />
       <!-- No instruction over the map and no supporting text under the fields (task 2026-11-27-420). -->
     </div>
     {/if}
     <div class="bc-site-form--right">
       <div class="bc-site-form--fields">
         <label for="bc-new-name">{t('sites.name')}</label>
-        <DesktopSiteField id="bc-new-name" form soft={card} bind:this={nameField} value={name} oninput={(v) => (name = v)} onkeep={(v) => (name = v)} />
+        <DesktopSiteField id="bc-new-name" form soft={card} bind:this={nameField} value={name} complete={suggestName} onchoose={chooseName} oninput={(v) => (name = v)} onkeep={(v) => (name = v)} />
 
         <label for="bc-new-coords">{t('sites.coordinates')}</label>
         <DesktopSiteField id="bc-new-coords" form soft={card} value={coordsText} note={card ? t('desktopSites.orMovePin') : ''} hint={card ? t('desktopSites.orMovePin') : ''} error={coordsError} oninput={(text) => (preview = parseCoordinates(text))} onkeep={typedCoordinates} oncancel={() => (preview = null)} />
@@ -249,11 +317,12 @@
         <DesktopSiteField id="bc-new-notes" form soft={card} multiline value={notes} oninput={(v) => (notes = v)} onkeep={(v) => (notes = v)} />
       </div>
 
-      {#if nearby}
+      {#if pickedShown || nearby}
+        {@const existing = pickedShown ?? nearby}
         <div class="bc-site-form--notice" role="status">
           <Icon name="warning" size={22} />
-          <p>{t('sites.nearbyShort', { site: nearby.name || t('sites.noName') })}</p>
-          <button type="button" class="bc-site-form--text" onclick={() => nearby && onuse(nearby)}>{t('sites.useNearby')}</button>
+          <p>{pickedShown ? t('sites.inLogbookShort', { site: pickedShown.name }) : t('sites.nearbyShort', { site: nearby?.name || t('sites.noName') })}</p>
+          <button type="button" class="bc-site-form--text" onclick={() => existing && onuse(existing)}>{t('sites.useNearby')}</button>
         </div>
       {/if}
 

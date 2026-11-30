@@ -6,6 +6,9 @@
   // under it. Entrée or leaving the field keeps the value (the parent saves it); Échap restores
   // it. Tab goes to the next field. With `complete`, the most likely completion shows in grey
   // inside the field, with a list under it; Tab or Entrée accepts it, Échap cancels.
+  // With `onchoose` (« Nom » of a new site, to-do #202), a proposal is a site to use, not a completion: no grey text, a
+  // second line (`detail`), nothing highlighted until an arrow key; Entrée or a click on a proposal calls `onchoose`.
+  // The field is a combobox and its list a listbox.
   import { floatMenu } from '../lib/float-menu.js';
   import { tick } from 'svelte';
   import Icon from './Icon.svelte';
@@ -24,7 +27,8 @@
    *   readonly?: boolean,
    *   form?: boolean,
    *   soft?: boolean,
-   *   complete?: (text: string) => { value: string, count: number }[],
+   *   complete?: (text: string) => { value: string, count?: number, detail?: string, key?: string }[],
+   *   onchoose?: (proposal: any) => void,
    *   countText?: (n: number) => string,
    *   error?: (text: string) => string,
    *   onrefresh?: () => void,
@@ -38,11 +42,12 @@
    * hint: more under the field while it is edited (« ou déplacez la carte »).
    * updating: the value is being refilled from the position: #D4E2F2 with a refresh icon.
    * complete: the proposals for the typed text; countText says what the count of a logbook value means.
+   * onchoose: a proposal is chosen (the proposals are sites, not completions).
    * error: a message for a value that cannot be kept (the field stays open).
    * onrefresh: fills the value again from the position; its button shows at rest, left of the pencil's place.
    * oninput: the text as it is typed (the parent may show it elsewhere, as the crosshair does).
    */
-  let { id, value, placeholder = '', multiline = false, note = '', hint = '', updating = false, readonly = false, form = false, soft = false, complete, countText, error, onrefresh, refreshLabel = '', onkeep, oninput, oncancel, field = $bindable() } = $props();
+  let { id, value, placeholder = '', multiline = false, note = '', hint = '', updating = false, readonly = false, form = false, soft = false, complete, onchoose, countText, error, onrefresh, refreshLabel = '', onkeep, oninput, oncancel, field = $bindable() } = $props();
 
   let editing = $state(false);
   let draft = $state('');
@@ -50,8 +55,12 @@
   /** Set when Échap or a click away must not keep the draft. */
   let cancelled = false;
 
-  const proposals = $derived(editing && complete ? complete(draft) : []);
-  const ghost = $derived(editing && complete ? inlineCompletion(draft, proposals) : '');
+  /** Échap closed the list of sites: it opens again with the next key typed. */
+  let closed = $state(false);
+  const proposals = $derived(editing && complete && !(onchoose && closed) ? complete(draft) : []);
+  const ghost = $derived(editing && complete && !onchoose ? inlineCompletion(draft, /** @type {{ value: string, count: number }[]} */ (proposals)) : '');
+  const listId = $derived(`${id}-list`);
+  const keyOf = (/** @type {{ value: string, key?: string }} */ p) => p.key ?? p.value;
   const problem = $derived(editing && error ? error(draft) : '');
 
   /** The value shown: what is typed while editing. */
@@ -62,7 +71,17 @@
     editing = true;
     cancelled = false;
     draft = value;
-    active = 0;
+    active = onchoose ? -1 : 0;
+    closed = false;
+  }
+
+  /** A site of the list chosen: the field closes as it is. @param {{ value: string }} p */
+  function choose(p) {
+    closed = true;
+    active = -1;
+    keep();
+    field?.blur();
+    onchoose?.(p);
   }
 
   /** @param {string} text */
@@ -92,7 +111,17 @@
 
   /** @param {KeyboardEvent} e */
   function keydown(e) {
-    if (e.key === 'Escape') {
+    if (onchoose && e.key === 'Escape' && proposals.length) {
+      // The first Échap closes the list of sites; the next one leaves the field.
+      e.stopPropagation();
+      e.preventDefault();
+      closed = true;
+      active = -1;
+    } else if (onchoose && e.key === 'Enter' && proposals.length && active >= 0) {
+      e.preventDefault();
+      e.stopPropagation();
+      choose(proposals[Math.min(active, proposals.length - 1)]);
+    } else if (e.key === 'Escape') {
       // The first Échap closes the list or the field; the page's own Échap (back to the map) does not see it.
       e.stopPropagation();
       e.preventDefault();
@@ -112,14 +141,15 @@
       active = (active + 1) % proposals.length;
     } else if (e.key === 'ArrowUp' && proposals.length) {
       e.preventDefault();
-      active = (active - 1 + proposals.length) % proposals.length;
+      active = active <= 0 ? proposals.length - 1 : active - 1;
     }
   }
 
   /** @param {Event} e */
   function input(e) {
     draft = /** @type {HTMLInputElement} */ (e.currentTarget).value;
-    active = 0;
+    active = onchoose ? -1 : 0;
+    closed = false;
     oninput?.(draft);
   }
 
@@ -154,7 +184,7 @@
     {#if multiline}
       <textarea {id} rows="1" class="bc-site-field--input" {placeholder} {readonly} value={shown} bind:this={field} onfocus={begin} oninput={input} onkeydown={keydown} onblur={keep}></textarea>
     {:else}
-      <input {id} type="text" class="bc-site-field--input" {placeholder} {readonly} value={shown} autocomplete="off" spellcheck="false" bind:this={field} onfocus={begin} oninput={input} onkeydown={keydown} onblur={keep} />
+      <input {id} type="text" class="bc-site-field--input" {placeholder} {readonly} value={shown} autocomplete="off" spellcheck="false" role={complete ? 'combobox' : undefined} aria-autocomplete={complete ? 'list' : undefined} aria-expanded={complete ? proposals.length > 0 : undefined} aria-controls={proposals.length ? listId : undefined} aria-activedescendant={proposals.length && active >= 0 ? `${listId}-${Math.min(active, proposals.length - 1)}` : undefined} bind:this={field} onfocus={begin} oninput={input} onkeydown={keydown} onblur={keep} />
     {/if}
     {#if updating}
       <span class="bc-site-field--icon" aria-hidden="true"><Icon name="refresh" size={20} /></span>
@@ -164,11 +194,15 @@
       <span class="bc-site-field--pencil" aria-hidden="true"><Icon name="edit" size={18} /></span>
     {/if}
     {#if proposals.length}
-      <ul class="bc-site-field--list" role="listbox" use:floatMenu>
-        {#each proposals as p, i (p.value)}
+      <ul class="bc-site-field--list" id={listId} role="listbox" use:floatMenu>
+        {#each proposals as p, i (keyOf(p))}
           <!-- A press, not a click: the field would lose the focus first and keep what is typed. -->
-          <li role="option" aria-selected={i === active} class:bc-site-field--active={i === active} onmousedown={(e) => (e.preventDefault(), accept(p.value), keep(), field?.blur())}>
-            <span class="bc-site-field--option">{p.value}</span>
+          <li id={`${listId}-${i}`} role="option" aria-selected={i === active} class:bc-site-field--active={i === active} onmousedown={(e) => (e.preventDefault(), onchoose ? choose(p) : (accept(p.value), keep(), field?.blur()))}>
+            {#if p.detail}
+              <span class="bc-site-field--option bc-site-field--option-site"><span>{p.value}</span><span class="bc-site-field--detail">{p.detail}</span></span>
+            {:else}
+              <span class="bc-site-field--option">{p.value}</span>
+            {/if}
             {#if p.count && countText}<span class="bc-site-field--count">{countText(p.count)}</span>{/if}
           </li>
         {/each}
@@ -320,6 +354,16 @@
     .bc-site-field--list li:hover,
     .bc-site-field--active {
       background: var(--bc-surface-container-high);
+    }
+    .bc-site-field--option-site {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .bc-site-field--detail {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-text-2);
     }
     .bc-site-field--count {
       flex: none;

@@ -26,13 +26,15 @@
    *   shared?: { id: string, name: string, lat: number, lon: number }[],
    *   onshared?: (id: string) => void,
    *   onmove: (pos: { latUdeg: number, lonUdeg: number }) => void,
+   *   oncentre?: (pos: { latUdeg: number, lonUdeg: number }) => void,
    * }}
    * position: where the crosshair is (null: not placed yet; the map frames the other sites).
    * previous: the position before an uncommitted change, drawn as a dashed crosshair.
    * onmove: the diver moved the crosshair or the map (not a move made by the code).
+   * oncentre: where the map looks, each time it stops (any move).
    * search: the place search over the map; legend: what the dots are; shared: the world map's sites, onshared: one was clicked.
    */
-  let { position, previous = null, others = [], hint = '', placeOnClick = false, search = false, legend = false, shared = [], onshared, onmove } = $props();
+  let { position, previous = null, others = [], hint = '', placeOnClick = false, search = false, legend = false, shared = [], onshared, onmove, oncentre } = $props();
 
   /** @type {HTMLElement|undefined} */
   let container = $state();
@@ -152,10 +154,12 @@
     drawPrevious();
     // The map moved by the diver: the position under the crosshair, once it stops.
     m.on('moveend', (e) => {
+      oncentre?.(positionOf(m.getCenter()));
       // Only a move the diver made (a drag, the wheel): it carries the pointer's event.
       if (/** @type {any} */ (e).programmatic || !/** @type {any} */ (e).originalEvent) return;
       onmove(positionOf(m.getCenter()));
     });
+    oncentre?.(positionOf(m.getCenter()));
     if (placeOnClick) m.on('click', (e) => m.easeTo({ center: e.lngLat, duration: 200 }));
     const resize = new ResizeObserver(() => m.resize());
     resize.observe(container);

@@ -13,6 +13,10 @@
   // name typed in the chooser (?name=) and the dive's position are the opening values, the map shows the diver's sites
   // (pins) and, for Benthic+, the world map's sites around (dots; a tap on one reuses it), « Chercher un lieu », a legend
   // and the new site as a red cross. Country and region suggest values while typed and keep any value.
+  // Every new site (to-do #202): the map shows the diver's sites and, for Benthic+ online, the world map's sites around the pin
+  // (or the map's centre); a tap on a world map's site adds it to the diver's sites and uses it, as « Choisir un site » does.
+  // « Nom » suggests the logbook's and the world map's sites whose name holds the typed text, nearest first
+  // (lib/site-name-suggestions.js); a logbook site offers « Utiliser ce site », a world map's site is used as its dot is.
   import { onMount } from 'svelte';
   import { Page, Navbar, Link } from 'framework7-svelte';
   import { ios, layout } from '../lib/layout.svelte.js';
@@ -35,7 +39,8 @@
   import { confirmAction } from '../lib/dialogs.js';
   import LeaveGuard from '../components/LeaveGuard.svelte';
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
-  import { linkSite, loadLinks, sharedSites, withSession } from '../lib/shared-sites.svelte.js';
+  import { addBaseSite, linkSite, loadLinks, readWholeMap, sharedSites, withSession } from '../lib/shared-sites.svelte.js';
+  import { nameSuggestions } from '../lib/site-name-suggestions.js';
   import { SUGGEST_RADIUS_M, inYourSites } from '../lib/shared-sites.js';
   import { distanceText as awayText } from '../lib/shared-sites-format.js';
   import { baseDivesText, distanceValue } from '../lib/shared-sites-format.js';
@@ -92,16 +97,22 @@
   const mapRatio = $derived(forDive ? (layout.phone ? 1 : 2.8) : 2.1);
   /** A tablet in landscape: « Nouveau site »'s map is 320 px high, the width of the fields (task 2026-11-27-420). */
   const flatMap = $derived(!editing && !layout.phone && !layout.portrait);
-  const pins = $derived(forDive ? known.filter((x) => x.hasLocation && x.uuid !== editing) : []);
+  const pins = $derived(!editing ? known.filter((x) => x.hasLocation) : []);
+  /** Where the map looks: the world map's sites and the name suggestions start from it while there is no pin. */
+  let mapCentre = $state.raw(/** @type {{latUdeg: number, lonUdeg: number}|null} */ (null));
+  /** @param {{ center: [number, number] }} v */
+  const viewMoved = (v) => (mapCentre = { latUdeg: Math.round(v.center[1] * 1e6), lonUdeg: Math.round(v.center[0] * 1e6) });
+  /** The world map may be read now (Benthic+, online). */
+  const worldOn = $derived(!editing && benthicPlusAccount.signedIn && connection.online);
 
   /** The world map's sites around the position (Benthic+, online), for the map of a new site from a dive. */
   let around = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]} */ ([]));
   /** @type {ReturnType<typeof setTimeout>|undefined} */
   let aroundTimer;
   $effect(() => {
-    const p = position;
+    const p = position ?? mapCentre;
     clearTimeout(aroundTimer);
-    if (!forDive || !p || !benthicPlusAccount.signedIn || !connection.online) {
+    if (!p || !worldOn) {
       around = [];
       return;
     }
@@ -119,13 +130,57 @@
   const baseLayer = $derived(
     around.length ? { sites: around.map((b) => ({ id: b.id, name: b.name, lat: b.lat, lon: b.lon, label: `${b.name}, ${b.distanceM !== undefined ? awayText(b.distanceM, logbook.prefs) : t('sharedSites.commonMapButton')}` })), clusters: [] } : null,
   );
-  /** A tap on a dot of the world map: that site is reused (its name and position fill the form). @param {string} id */
-  function pickShared(id) {
-    const b = around.find((x) => x.id === id);
-    if (!b) return;
-    name = b.name;
-    useBase = b.id;
-    setPosition({ latUdeg: Math.round(b.lat * 1e6), lonUdeg: Math.round(b.lon * 1e6) });
+  /** The whole world map, for the suggestions of « Nom » (read once per session, lib/shared-sites.svelte.js). */
+  let worldSites = $state.raw(/** @type {import('../lib/shared-sites.js').BaseSite[]} */ ([]));
+  $effect(() => {
+    if (!worldOn) {
+      worldSites = [];
+      return;
+    }
+    let live = true;
+    (sharedSites.linksLoaded ? Promise.resolve() : loadLinks())
+      .then(() => readWholeMap())
+      .then(
+        (list) => { if (live) worldSites = list; },
+        () => { if (live) worldSites = []; },
+      );
+    return () => { live = false; };
+  });
+  /** « Nom »'s suggestions: the sites whose name holds the typed text, nearest first. @param {string} text */
+  const suggestName = (text) =>
+    nameSuggestions(text, { logbook: known, world: worldSites, worldOn, links: sharedSites.links, from: position ?? mapCentre }).map((s) => ({
+      value: s.name,
+      key: s.key,
+      detail: [s.kind === 'logbook' ? t('diveSite.inLogbook') : t('sharedSites.commonMapButton'), s.metres !== null ? awayText(s.metres, logbook.prefs) : ''].filter(Boolean).join(' · '),
+      suggestion: s,
+    }));
+  /** The logbook site chosen in « Nom »'s suggestions: « Utiliser ce site » is offered while the name is its. */
+  let picked = $state.raw(/** @type {{ uuid: number, name: string }|null} */ (null));
+  const pickedShown = $derived(picked && name.trim() === picked.name ? picked : null);
+  /** A suggestion of « Nom » chosen. @param {{ suggestion: import('../lib/site-name-suggestions.js').NameSuggestion }} p */
+  function chooseName(p) {
+    const s = p.suggestion;
+    if (s.kind === 'world') {
+      useShared(s.site.id);
+      return;
+    }
+    name = s.name;
+    picked = s.site;
+  }
+  /** A tap on a dot of the world map, or a world map's suggestion: the site is added to the diver's sites and used. @param {string} id */
+  async function useShared(id) {
+    if (saving) return;
+    saving = true;
+    try {
+      const b = around.find((x) => x.id === id) ?? worldSites.find((x) => x.id === id);
+      const uuid = await addBaseSite(id);
+      await useSite({ uuid, name: b?.name ?? '' });
+    } catch (e) {
+      console.error('Use a world map site', e);
+      showSnackbar(t('sharedSites.card.addFailed'));
+    } finally {
+      saving = false;
+    }
   }
   /** The dive's number, for the note under the form. */
   const diveNumber = $derived(forDive ? (logbook.dives.find((d) => d.id === forDive)?.number ?? '') : '');
@@ -341,20 +396,25 @@
     });
   }
 
-  /** The existing site instead of a duplicate. */
+  /** The existing site instead of a duplicate: the logbook site chosen in « Nom »'s suggestions, else the site nearby. */
   async function useNearby(/** @type {MouseEvent} */ e) {
     e.preventDefault();
-    if (!nearby) return;
+    const site = pickedShown ?? nearby;
+    if (site) await useSite(site);
+  }
+
+  /** A site of the logbook used in place of a new one. @param {{ uuid: number, name: string }} site */
+  async function useSite(site) {
     if (forChoice) {
-      // The site nearby is the one chosen.
-      deliverSite({ uuid: nearby.uuid, name: nearby.name });
+      // That site is the one chosen.
+      deliverSite({ uuid: site.uuid, name: site.name });
       f7router.back();
     } else if (forDive) {
-      await saveDiveChanges(forDive, { site: nearby.uuid });
+      await saveDiveChanges(forDive, { site: site.uuid });
       logbook.sitesVersion++;
       f7router.back();
     } else {
-      f7router.navigate(`/sites/${nearby.uuid}`, { reloadCurrent: true });
+      f7router.navigate(`/sites/${site.uuid}`, { reloadCurrent: true });
     }
   }
 </script>
@@ -374,15 +434,21 @@
   </Navbar>
   <LeaveGuard bind:this={guard} noun="site" {dirty} {save} leave={() => f7router.back()} />
 
-  <TextField label={t('sites.name')} bind:value={name} />
+  {#if editing}
+    <TextField label={t('sites.name')} bind:value={name} />
+  {:else}
+    <SuggestField label={t('sites.name')} bind:value={name} suggest={suggestName} onchoose={chooseName} />
+  {/if}
 
   <!-- Full screen (SiteMap's button): the pin still moves, and the new position is kept. -->
   <div class="bc-site-edit--map-card">
-    <SiteMap pin={position} editable cross={!!forDive} sites={pins} hideDiveCounts names="atZoom" namesFromZoom={12} base={baseLayer} onbaseselect={pickShared} label={forDive ? t('diveSite.mapLabel') : undefined} onmove={setPosition} ratio={flatMap ? 0 : mapRatio} height={flatMap ? '320px' : undefined}>
+    <SiteMap pin={position} editable cross={!!forDive} sites={pins} hideDiveCounts names="atZoom" namesFromZoom={12} base={baseLayer} baseCredits={false} onbaseselect={useShared} label={!editing ? t('diveSite.mapLabel') : undefined} onmove={setPosition} onview={viewMoved} ratio={flatMap ? 0 : mapRatio} height={flatMap ? '320px' : undefined}>
       {#snippet overlay(/** @type {boolean} */ full)}
         {#if forDive}
           <!-- No instruction over the map (task 2026-11-27-420). -->
           <MapPlaceSearch onpick={setPosition} wide={!layout.phone} />
+        {/if}
+        {#if !editing}
           <div class="bc-site-edit--legend" role="group" aria-label={t('diveSite.legend')}>
             <span><svg width="12" height="16" viewBox="-11 -31 22 32" aria-hidden="true"><path d="M0 0c-7-8-11-13-11-19a11 11 0 0 1 22 0c0 6-4 11-11 19z" /></svg>{t('diveSite.legendYours')}</span>
             {#if benthicPlusAccount.signedIn}<span><i class="bc-site-edit--legend-dot" aria-hidden="true"></i>{t('sharedSites.commonMapButton')}<b class="bc-site-edit--legend-plus">B+</b></span>{/if}
@@ -394,15 +460,17 @@
       {/snippet}
     </SiteMap>
   </div>
+  <!-- The world map's sources under the map: over it, they would hide the legend (to-do #202). -->
+  {#if baseLayer}<p class="bc-site-edit--credits">{t('sharedSites.mapCredits')}</p>{/if}
 
-  {#if !editing && nearby}
+  {#if !editing && (pickedShown || nearby)}
     <div class="bc-site-edit--nearby" role="note">
-      <span>{t('sites.nearbyShort', { site: nearby.name || t('sites.noName') })}</span>
+      <span>{pickedShown ? t('sites.inLogbookShort', { site: pickedShown.name }) : t('sites.nearbyShort', { site: nearby?.name || t('sites.noName') })}</span>
       <button type="button" class="bc-text-button bc-site-edit--use" onclick={useNearby}>{t('sites.useNearby')}</button>
     </div>
   {/if}
 
-  {#if !editing && !nearby && commonNear && useBase !== commonNear.id}
+  {#if !editing && !pickedShown && !nearby && commonNear && useBase !== commonNear.id}
     <div class="bc-site-edit--common" role="note">
       <span>{t('sharedSites.suggest', { distance: distanceValue(commonNear.distanceM ?? 0, logbook.prefs), name: commonNear.name, dives: baseDivesText(commonNear) })}</span>
       <button type="button" class="bc-text-button bc-site-edit--use" onclick={useCommon}>{t('sites.useNearby')}</button>
@@ -460,6 +528,13 @@
       /* The credits stay inside the rounded corners. */
       --bc-map-credits-right: 12px;
       --bc-map-credits-bottom: 8px;
+    }
+
+    .bc-site-edit--credits {
+      margin: 4px 20px 0;
+      font-size: 11px;
+      line-height: 14px;
+      color: var(--bc-text-2);
     }
 
     .bc-site-edit--chip {

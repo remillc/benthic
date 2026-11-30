@@ -30,9 +30,12 @@
    *   keepTrailing?: boolean,
    *   warning?: boolean,
    *   compact?: boolean,
+   *   onkeydown?: (e: KeyboardEvent) => void,
+   *   combobox?: { listId: string, expanded: boolean, activeId: string }|null,
    * }}
    * keepTrailing: the trailing content stays beside the error icon.
    * compact: the box is as wide as a typed date, not the form (the helper text keeps the full width).
+   * combobox: the field drives a list of suggestions (components/SuggestField.svelte): its ARIA combobox attributes.
    * warning: the helper text is a warning (alarm colour and a triangle) and the field is not in error.
    */
   let {
@@ -51,6 +54,8 @@
     keepTrailing = false,
     warning = false,
     compact = false,
+    onkeydown,
+    combobox = null,
   } = $props();
 
   let focused = $state(false);
@@ -79,6 +84,12 @@
           bind:value
           {onchange}
           {oninput}
+          {onkeydown}
+          role={combobox ? 'combobox' : undefined}
+          aria-autocomplete={combobox ? 'list' : undefined}
+          aria-expanded={combobox ? combobox.expanded : undefined}
+          aria-controls={combobox?.expanded ? combobox.listId : undefined}
+          aria-activedescendant={combobox?.activeId || undefined}
           onfocus={() => (focused = true)}
           onblur={() => (focused = false)}
           aria-invalid={invalid}
