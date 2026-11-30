@@ -12,6 +12,7 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import Icon from '../components/Icon.svelte';
   import TextField from '../components/TextField.svelte';
+  import IosFieldRow from '../components/IosFieldRow.svelte';
   import LeaveGuard from '../components/LeaveGuard.svelte';
   import { isDirty } from '../lib/leave-guard.js';
   import { t } from '../lib/i18n.js';
@@ -205,6 +206,15 @@
   </Navbar>
   <LeaveGuard bind:this={guard} noun="cylinderType" {dirty} {save} leave={() => f7router.back()} />
 
+  {#if ios}
+    <!-- iPhone (ios-reglages2-bouteille-vos-modifier): a grouped form, the label left and the value right. -->
+    <div class="bc-ios-field-row--group">
+      <IosFieldRow label={t('settings.cylinders.name')} bind:value={name} invalid={!!error} />
+      <IosFieldRow label={t('settings.cylinders.volume')} bind:value={volume} inputmode="decimal" unit={t(cuft ? 'units.cubicFeet' : 'units.liters')} invalid={!!volumeLive.error} />
+      <IosFieldRow label={t('settings.cylinders.pressure')} bind:value={pressure} inputmode="decimal" unit={t(psi ? 'units.psi' : 'units.bar')} invalid={!!pressureLive.error} />
+    </div>
+    {#if error || volumeLive.error || pressureLive.error}<p class="bc-cylinder-type--note bc-cylinder-type--error" role="alert">{error || volumeLive.error || pressureLive.error}</p>{/if}
+  {:else}
   <div class="bc-form-surface">
     <TextField label={t('settings.cylinders.name')} bind:value={name} supporting={error || t('settings.cylinders.nameHelp')} invalid={!!error} />
     <div class="bc-cylinder-type--pair">
@@ -216,6 +226,7 @@
       </TextField>
     </div>
   </div>
+  {/if}
   <p class="bc-cylinder-type--note bc-cylinder-type--first">{t(cuft ? 'settings.cylinders.volumeNoteCuft' : 'settings.cylinders.volumeNoteLitres')}</p>
   {#if !editing}<CylinderSizeChips {sizes} onpick={pick} />{/if}
   {#if usageNote}<p class="bc-cylinder-type--note">{usageNote}</p>{/if}
@@ -311,6 +322,20 @@
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text-2);
+    }
+
+    /* iPhone: the explanations as group footers, 15 pt secondary grey. */
+    :global(.ios) .bc-cylinder-type--note,
+    :global(.ios) .bc-cylinder-type--delete-note {
+      margin: 8px 32px 0;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    .bc-cylinder-type--note.bc-cylinder-type--error,
+    :global(.ios) .bc-cylinder-type--note.bc-cylinder-type--error {
+      color: var(--bc-alarm);
     }
   }
 </style>
