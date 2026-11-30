@@ -43,6 +43,7 @@ import { bottomDialogFlows } from './bottom-dialogs.mjs';
 import { cylinderTypeFlows } from './cylinder-types.mjs';
 import { accountMenuWidthFlows } from './account-menu-width.mjs';
 import { statsPaneFlows } from './stats-pane.mjs';
+import { choiceMenuFlows } from './choice-menu.mjs';
 import { dateFieldsFlows } from './date-fields.mjs';
 import { pieceMockupsFlows } from './piece-mockups.mjs';
 import { listsPaperFlows } from './lists-paper.mjs';
@@ -3670,7 +3671,7 @@ async function accountBackFlows(expect) {
 const blocks = [];
 
 try {
-  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--piece-mockups-only'];
+  const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--piece-mockups-only', '--choice-menu-only'];
   const fixed = !ONLY.some((flag) => args.has(flag));
   const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
   /** One check: every key of `want` has that value in `got`. */
@@ -3727,6 +3728,8 @@ try {
     ['date fields', '--date-fields-only', 60, !welcomeOnly, () => dateFieldsFlows({ ...harness, openPlusTab })],
     // The equipment pieces against the per-type mock-ups: the maintenance history, the form's left edge, the segments, the cylinder (tests/e2e/piece-mockups.mjs).
     ['piece mockups', '--piece-mockups-only', 45, !welcomeOnly, () => pieceMockupsFlows({ ...harness, openPlusTab, shot })],
+    // The single-choice widget of Settings on every device (tests/e2e/choice-menu.mjs).
+    ['choice menu', '--choice-menu-only', 20, !welcomeOnly, () => choiceMenuFlows({ ...harness, shot })],
     ['gear delete', '--gear-delete-only', 30, true, () => gearDeleteFlows(expect)],
     ['gear selection', '--gear-selection-only', 30, true, () => gearSelectionFlows(expect)],
     ['gear pane edit', '--gear-pane-edit-only', 25, !welcomeOnly, () => gearPaneEditFlows(expect)],

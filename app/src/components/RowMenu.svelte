@@ -173,7 +173,7 @@
       background: transparent;
     }
 
-    /* 16 dp corners, surface #F5F4F0 (the page background), elevation level 2. */
+    /* 16 dp corners, surface #F5F4F0 (the page background), shadow 0 3 12 at 24 % as drawn in reglages2-langue-date-android. */
     .bc-row-menu {
       position: fixed;
       z-index: 14000;
@@ -182,7 +182,7 @@
       flex-direction: column;
       border-radius: 16px;
       background: var(--bc-background);
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.24);
       overflow: hidden;
 
       :global(html.dark) & {
