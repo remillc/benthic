@@ -2609,3 +2609,13 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
     }
   }
 }
+
+/* Settings: every switch is on the ocean-night blue when on, light and dark, Android and iOS (Christian, 30 November
+   2026). Framework7 variables, outside the layers so that they win over Framework7's own values. */
+.bc-settings,
+.bc-desktop-settings,
+.bc-planner-settings {
+  --f7-toggle-active-bg-color: var(--bc-secondary);
+  --f7-toggle-active-border-color: var(--bc-secondary);
+  --f7-toggle-active-knob-bg-color: var(--bc-on-secondary);
+}
