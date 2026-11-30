@@ -42,7 +42,7 @@
     light: 'M4 8.5h7a1.5 1.5 0 0 1 1.5 1.5v3a1.5 1.5 0 0 1 -1.5 1.5h-7a1.5 1.5 0 0 1 -1.5 -1.5v-3a1.5 1.5 0 0 1 1.5 -1.5zM13.5 7h1.5a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-1.5a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1zM5.5 14.5V20a1.5 1.5 0 0 0 3 0v-5.5M18.5 7.5l2.5-1.5M19 11.5h2.5M18.5 15.5l2.5 1.5',
     weights: 'M5 10H3a1 1 0 0 0-1 1v2a1 1 0 0 0 1 1h2M9 10h6M9 14h6M19 10h2a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1h-2M6 7.5h2a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1zM16 7.5h2a1 1 0 0 1 1 1v7a1 1 0 0 1 -1 1h-2a1 1 0 0 1 -1 -1v-7a1 1 0 0 1 1 -1z',
     // An ankle weight: the strap round the ankle, the weight pocket on it (task 2026-11-29-429).
-    ankleWeights: 'M9.5 3v10.5L6.5 18v3h11v-1.8c0-1.4-1.1-2.4-2.5-2.4h-1.5V3M8.6 9.5h5.8a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H8.6a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1zM10.2 9.5v4M12.8 9.5v4',
+    ankleWeights: 'M9.5 2V19.5a1.5 1.5 0 0 0 1.5 1.5H19.5v-.8c0-1-.6-1.7-1.6-2.1l-2.6-1.1c-1-.4-1.3-1-1.3-2V2',
     mask: 'M3.5 9a2.5 2.5 0 0 1 2.5-2.5h12A2.5 2.5 0 0 1 20.5 9v3.5a3.5 3.5 0 0 1-3.5 3.5h-2.3l-1.2-2a1.75 1.75 0 0 0-3 0l-1.2 2H7a3.5 3.5 0 0 1-3.5-3.5zM12 6.5v4.5M3.5 10H2M20.5 10H22',
     fins: 'M9 2.5h6l.6 5.5 2.7 11.6a1.6 1.6 0 0 1-1.6 1.9H7.3a1.6 1.6 0 0 1-1.6-1.9L8.4 8zM8.4 8h7.2M10.3 11.5l-.9 7.5M13.7 11.5l.9 7.5',
     // Neoprene gloves, Beuchat style: three fingers, the thumb low on the side, a long cuff with one strap line (task 2026-11-29-430).
@@ -62,10 +62,16 @@
     compass: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0M15.5 8.5l-2 5-5 2 2-5z',
     other: 'M10.7 5.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M10.7 12a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0M10.7 18.5a1.3 1.3 0 1 0 2.6 0a1.3 1.3 0 1 0 -2.6 0',
   };
+  // The solid parts, drawn after the stroked path and filled with the stroke colour (task 2026-11-30-453): the roll of the ankle weight.
+  /** @type {Record<string, string>} */
+  const solids = {
+    ankleWeights: 'M8.9 12.2h5.6a1.3 1.3 0 0 1 0 2.6H8.9a1.3 1.3 0 0 1 0-2.6z',
+  };
   // An « Autre » piece named like a surface marker buoy shows the buoy of « Parachute de palier ».
   const kind = $derived(suitType ?? piece?.details?.suitType);
   const shown = $derived(type === 'buoy' || (type === 'other' && isBuoyName(name)) ? 'dsmb' : type === 'suit' && (kind === 'wet' || kind === 'semi') ? 'wetsuit' : type);
   const path = $derived(paths[shown]);
+  const solid = $derived(solids[shown]);
 </script>
 
 {#snippet computerIcon()}
@@ -77,11 +83,14 @@
 {:else if type === 'kit'}
   <Icon name="briefcase" {size} weight={1.35} />
 {:else}
-  <svg class="bc-gear-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d={path ?? paths.other} /></svg>
+  <svg class="bc-gear-icon" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true"><path d={path ?? paths.other} />{#if solid}<path class="bc-gear-icon--solid" d={solid} />{/if}</svg>
 {/if}
 
 <style>
   @layer bc.components {
+    .bc-gear-icon--solid {
+      fill: currentColor;
+    }
     .bc-gear-icon {
       flex: none;
       fill: none;
