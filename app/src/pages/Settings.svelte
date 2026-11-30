@@ -3048,8 +3048,9 @@
       :global(.bc-button-group) {
         width: 100%;
       }
-      :global(.bc-button-group--button) {
-        flex: 1;
+      :global(.bc-button-group--outlined.bc-button-group--desktop .bc-button-group--button) {
+        flex: 1 1 0;
+        min-width: 0;
       }
     }
     .bc-desktop-settings--field-value {
