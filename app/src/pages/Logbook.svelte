@@ -916,12 +916,14 @@
       endSelection();
       query = '';
       expanded = {};
-      const bar = listEl?.closest('.page')?.querySelector('.searchbar');
-      if (bar) {
-        const searchbar = f7.searchbar.get(/** @type {HTMLElement} */ (bar));
-        searchbar?.clear?.();
-        searchbar?.disable?.();
+      // Framework7's search bar keeps its own text: emptied the way a person would, so that its own events fire.
+      const bar = /** @type {HTMLElement|null|undefined} */ (f7router?.el?.querySelector(':scope > .page-master .searchbar, :scope > .page .searchbar'));
+      const input = bar?.querySelector('input');
+      if (input?.value) {
+        input.value = '';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
       }
+      if (bar?.classList.contains('searchbar-enabled')) f7.searchbar.disable(bar);
       await tick();
       if (!layout.split || logbook.loading || logbook.error) return;
       const first = untrack(() => entries[0]);
