@@ -809,20 +809,28 @@
   "settings": {
     "notifications": {
       "documents": "Expiration des documents",
-      "documentsText": "Assurance, certificat médical et autres documents qui ont une date d’expiration. Le délai se choisit dans chaque document.",
+      "documentsText": "Assurance, certificat médical et autres documents qui ont une date d’expiration.",
+      "documentsNote": "Le délai se choisit dans chaque document.",
       "maintenance": "Rappels d’entretien",
       "maintenanceText": "Une notification quand une pièce approche de sa date ou de son nombre de plongées.",
       "leadDays": "Délai par défaut",
-      "leadDaysText": "Combien de temps avant l’échéance. Chaque rappel d’une pièce peut avoir son propre délai.",
+      "leadNote": "Chaque rappel d’une pièce peut avoir son propre délai.",
       "weeks2": "2 semaines",
       "days": "{n} jours",
       "overdue": "Rappeler si en retard",
       "overdueText": "Une fois par semaine, jusqu’à ce que l’entretien soit noté.",
-      "flight": "Avion permis",
-      "flightText": "Quand l’attente avant l’avion est terminée.",
+      "flight": "Me prévenir quand je peux prendre l’avion",
+      "flightText": "Benthic vous avertit dès que vous pouvez reprendre l’avion. Réglez l’attente dans Outils.",
+      "maintenanceNoteIos": "Une notification quand une pièce approche de sa date ou de son nombre de plongées. Si elle est en retard, un rappel par semaine.",
       "note": "Les notifications arrivent à 9 h, sauf celle de l’avion. Pour les couper toutes, passez par les réglages du système.",
+      "noteAndroid": "Les notifications arrivent à 9 h, sauf celle de l’avion. Pour les couper toutes, passez par les réglages d’Android.",
+      "noteIphone": "Les notifications arrivent à 9 h, sauf celle de l’avion. Pour les couper toutes, passez par les Réglages de l’iPhone.",
+      "noteIpad": "Les notifications arrivent à 9 h, sauf celle de l’avion. Pour les couper toutes, passez par les Réglages de l’iPad.",
+      "noteDesktop": "Les notifications arrivent à 9 h, sauf celle de l’avion. Elles s’affichent par le système d’exploitation.",
       "on": "activés",
-      "off": "désactivés"
+      "off": "désactivés",
+      "onIos": "Activées",
+      "offIos": "Désactivées"
     },
     "title": "Réglages",
     "search": "Rechercher dans les réglages",
@@ -834,7 +842,6 @@
     "groups": {
       "notifyDocuments": "Brevets et documents",
       "notifyDive": "Après la plongée",
-      "notifyDevices": "Vos appareils",
       "notifyMaintenance": "Entretien de l’équipement",
       "language": "Langue et formats",
       "units": "Unités",
@@ -850,6 +857,7 @@
       "computers": "Ordinateurs de plongée",
       "download": "Téléchargement",
       "display": "Affichage",
+      "appearance": "Apparence",
       "advanced": "Avancé"
     },
     "sections": {
@@ -872,6 +880,9 @@
     },
     "overview": {
       "notifications": "Rappels d’entretien : {state}",
+      "notifyMaintenance": "Rappels d’entretien",
+      "notifyFlight": "avion permis",
+      "notifyNone": "Aucune notification",
       "theme": "Thème : {value}",
       "paper": "papier {value}",
       "units": "{system} : {units}",
@@ -2967,6 +2978,7 @@
       "Premier lancement : se connecter, créer un carnet sur l’appareil, importer un carnet ou essayer le carnet d’exemple ; une copie du carnet de l’alpha est proposée.",
       "Nouveau nom et nouvelle apparence : l’application s’appelle Benthic, avec un logo à trois vagues et un thème bleu océan ; texte et contrastes renforcés si le système le demande.",
       "Défilement : une barre de défilement reste visible quand le contenu d’une page, d’une feuille ou d’un dialogue dépasse l’écran.",
+      "Réglages : une page par groupe, « Notifications » juste sous « Affichage », et des rangées, interrupteurs et dialogues redessinés sur téléphone, tablette, iPhone, iPad et ordinateur.",
       "Langues : français, français (Canada) et anglais ; les dates suivent le format choisi dans les Réglages et se choisissent avec le sélecteur du système sur iPhone et iPad."
     ],
     "source": "Code source",
@@ -6941,11 +6953,8 @@
       "askNote": "Le serveur Benthic n’envoie aucune autre notification.",
       "later": "Plus tard",
       "continue": "Continuer",
-      "requests": "Demandes d’accès d’un nouvel appareil",
-      "requestsIos": "Demandes d’accès",
-      "requestsText": "Toujours activées : sans elles, un nouvel appareil ne peut pas être jumelé quand Benthic est fermé ici.",
-      "always": "Toujours",
       "refusedTitle": "Notifications désactivées pour Benthic",
+      "refusedTitleIos": "Notifications désactivées",
       "refusedText": "Les demandes d’accès d’un nouvel appareil et les rappels n’apparaîtront qu’à l’ouverture de l’app.",
       "openAndroid": "Ouvrir les réglages d’Android",
       "openIos": "Ouvrir les Réglages de l’iPhone"

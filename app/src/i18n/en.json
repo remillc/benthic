@@ -809,20 +809,28 @@
   "settings": {
     "notifications": {
       "documents": "Document expiry",
-      "documentsText": "Insurance, medical certificate and other documents that have an expiry date. The lead time is set in each document.",
+      "documentsText": "Insurance, medical certificate and other documents that have an expiry date.",
+      "documentsNote": "The lead time is set in each document.",
       "maintenance": "Maintenance reminders",
       "maintenanceText": "A notification when a piece nears its date or its number of dives.",
       "leadDays": "Default lead time",
-      "leadDaysText": "How long before the due date. Each reminder of a piece can have its own.",
+      "leadNote": "Each reminder of a piece can have its own lead time.",
       "weeks2": "2 weeks",
       "days": "{n} days",
       "overdue": "Remind me when late",
       "overdueText": "Once a week, until the maintenance is recorded.",
-      "flight": "Flight allowed",
-      "flightText": "When the wait before flying is over.",
+      "flight": "Notify me when I can fly",
+      "flightText": "Benthic lets you know as soon as you can fly again. Set the wait in Tools.",
+      "maintenanceNoteIos": "A notification when a piece nears its date or its number of dives. When it is late, a reminder each week.",
       "note": "Notifications arrive at 9:00, except the flight one. To turn them all off, use the system settings.",
+      "noteAndroid": "Notifications arrive at 9:00, except the flight one. To turn them all off, use the Android settings.",
+      "noteIphone": "Notifications arrive at 9:00, except the flight one. To turn them all off, use the iPhone Settings.",
+      "noteIpad": "Notifications arrive at 9:00, except the flight one. To turn them all off, use the iPad Settings.",
+      "noteDesktop": "Notifications arrive at 9:00, except the flight one. The operating system shows them.",
       "on": "on",
-      "off": "off"
+      "off": "off",
+      "onIos": "On",
+      "offIos": "Off"
     },
     "title": "Settings",
     "search": "Search settings",
@@ -834,7 +842,6 @@
     "groups": {
       "notifyDocuments": "Certifications and documents",
       "notifyDive": "After the dive",
-      "notifyDevices": "Your devices",
       "notifyMaintenance": "Equipment maintenance",
       "language": "Language and formats",
       "units": "Units",
@@ -850,6 +857,7 @@
       "computers": "Dive computers",
       "download": "Download",
       "display": "Display",
+      "appearance": "Appearance",
       "advanced": "Advanced"
     },
     "sections": {
@@ -872,6 +880,9 @@
     },
     "overview": {
       "notifications": "Maintenance reminders: {state}",
+      "notifyMaintenance": "Maintenance reminders",
+      "notifyFlight": "flight allowed",
+      "notifyNone": "No notifications",
       "theme": "Theme: {value}",
       "paper": "{value} paper",
       "units": "{system}: {units}",
@@ -2967,6 +2978,7 @@
       "First launch: sign in, start a logbook on the device, import a logbook or try the sample logbook; a copy of the alpha’s logbook is offered.",
       "New name and new look: the app is now called Benthic, with a three-wave logo and an ocean-blue theme; stronger text and contrast when the system asks for it.",
       "Scrolling: a scrollbar stays visible when the content of a page, a sheet or a dialog is taller than the screen.",
+      "Settings: one page per group, Notifications right under Display, and redrawn rows, switches and dialogs on phone, tablet, iPhone, iPad and desktop.",
       "Languages: French, French (Canada) and English; dates follow the format chosen in Settings and are picked with the system picker on iPhone and iPad."
     ],
     "source": "Source code",
@@ -6938,11 +6950,8 @@
       "askNote": "The Benthic server sends no other notification.",
       "later": "Later",
       "continue": "Continue",
-      "requests": "Access requests from a new device",
-      "requestsIos": "Access requests",
-      "requestsText": "Always on: without them, a new device cannot be paired while Benthic is closed here.",
-      "always": "Always",
       "refusedTitle": "Notifications are off for Benthic",
+      "refusedTitleIos": "Notifications are off",
       "refusedText": "Access requests from a new device and reminders will only appear when the app is open.",
       "openAndroid": "Open Android settings",
       "openIos": "Open iPhone Settings"

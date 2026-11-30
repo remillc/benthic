@@ -60,7 +60,6 @@
   import DesktopWeightTypes from '../components/DesktopWeightTypes.svelte';
   import NotifyRefusedBanner from '../components/NotifyRefusedBanner.svelte';
   import { pushState, refreshPushPermission } from '../lib/push-notifications.svelte.js';
-  import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
 
   /** @typedef {import('benthic-core').CorePrefValues} CorePrefValues */
   /** @typedef {{ value: string, label: string, example?: string, short?: string }} Option */
@@ -477,7 +476,6 @@
           kind: 'segmented',
           id: 'maintenanceLeadDays',
           label: t('settings.notifications.leadDays'),
-          text: t('settings.notifications.leadDaysText'),
           current: String(settings.maintenanceLeadDays),
           dimmed: !settings.maintenanceNotify,
           options: NOTIFY_CHOICES.map((n) => ({ value: String(n), label: t(n === 14 ? 'settings.notifications.weeks2' : 'settings.notifications.days', { n }) })),
@@ -870,18 +868,28 @@
   /**
    * The overview's cards: each row opens a subpage and
    * says the current values in one line. `groups`: the groups of rows of the subpage.
-   * @type {{ id: string, rows: { id: string, icon: string, href: string, summary: string }[] }[]}
+   * `value`: on iPhone, the rows of « Général » show one value on the right instead of the summary (ios-reglages-apercu).
+   * @type {{ id: string, rows: { id: string, icon: string, href: string, summary: string, value?: string }[] }[]}
    */
   const cards = $derived([
     {
       id: 'general',
       rows: [
-        { id: 'display', icon: 'M12 3a9 9 0 1 0 0 18V3z M12 3a9 9 0 0 1 0 18', href: '/settings/display', summary: t('settings.overview.theme', { value: lower(rowOf('theme')?.value ?? '') }) },
+        { id: 'display', icon: 'M12 3a9 9 0 1 0 0 18V3z M12 3a9 9 0 0 1 0 18', href: '/settings/display', summary: t('settings.overview.theme', { value: lower(rowOf('theme')?.value ?? '') }), value: rowOf('theme')?.value ?? '' },
+        // Right under Affichage (task 2026-11-30-457); the reminders that are on (reglages-apercu-android).
+        {
+          id: 'notifications',
+          icon: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4z M10 21h4',
+          href: '/settings/notifications',
+          summary: [settings.maintenanceNotify && t('settings.overview.notifyMaintenance'), settings.flightNotify && t('settings.overview.notifyFlight')].filter(Boolean).join(' · ') || t('settings.overview.notifyNone'),
+          value: t(settings.maintenanceNotify || settings.flightNotify || settings.documentNotify ? 'settings.notifications.onIos' : 'settings.notifications.offIos'),
+        },
         {
           id: 'language',
           icon: 'M4 5h9 M8.5 3v2 M6 5c1 4 4 7 7 8 M11 5c-1 4-4 7-7 8 M13 20l4-9 4 9 M14.5 17h5',
           href: '/settings/language',
           summary: [short(rowOf('appLanguage')), short(rowOf('timeFormat')), t('settings.overview.paper', { value: short(rowOf('paperSize')) })].join(' · '),
+          value: short(rowOf('appLanguage')),
         },
         {
           id: 'units',
@@ -891,12 +899,7 @@
             system: t(`settings.unitSystem.${p.unitSystem}`),
             units: `${['length', 'pressure', 'weight'].map((k) => lower(rowOf(k)?.value ?? '')).join(', ')} · ${rowOf('temperature')?.value ?? ''}`,
           }),
-        },
-        {
-          id: 'notifications',
-          icon: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4z M10 21h4',
-          href: '/settings/notifications',
-          summary: t('settings.overview.notifications', { state: t(settings.maintenanceNotify ? 'settings.notifications.on' : 'settings.notifications.off') }),
+          value: t(`settings.unitSystem.${p.unitSystem}`),
         },
       ],
     },
@@ -914,13 +917,13 @@
           id: 'decompression',
           icon: 'M3 5l3 7 4 3 5 1 3-4 3-7',
           href: '/settings/decompression',
-          summary: [rowOf('decoModel')?.value, rowOf('gf')?.dimmed || !rowOf('gf')?.value ? '' : `GF ${rowOf('gf').value.replace(/\s/g, '')}`].filter(Boolean).join(', '),
+          summary: [String(rowOf('decoModel')?.value ?? '').replace(/\s+ZH\S*/u, ''), rowOf('gf')?.dimmed || !rowOf('gf')?.value ? '' : `GF ${rowOf('gf').value.replace(/\s/g, '')}`].filter(Boolean).join(', '),
         },
         {
           id: 'gases',
           icon: 'M8 21V9a4 4 0 0 1 8 0v12z M12 5V3 M8 14h8',
           href: '/settings/gases',
-          summary: [t('settings.overview.po2', { value: String(rowOf('po2')?.value ?? '').split('–').pop()?.trim() ?? '' }), t('settings.overview.setpoint', { value: rowOf('setpoint')?.value ?? '' })].join(' · '),
+          summary: [t('settings.overview.po2', { value: String(rowOf('po2')?.value ?? '').split('–').pop()?.trim() ?? '' }), !ios && t('settings.overview.setpoint', { value: rowOf('setpoint')?.value ?? '' })].filter(Boolean).join(' · '),
         },
         {
           id: 'tools',
@@ -943,7 +946,8 @@
           id: 'advanced',
           icon: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M19 12l2-1-1-3-2 .5-1.5-1.5.5-2-3-1-1 2h-2l-1-2-3 1 .5 2L6 7.5 4 7 3 10l2 1v2l-2 1 1 3 2-.5 1.5 1.5-.5 2 3 1 1-2h2l1 2 3-1-.5-2 1.5-1.5 2 .5 1-3-2-1z',
           href: '/settings/advanced',
-          summary: t('settings.overview.advanced'),
+          // iPhone: the name alone (ios-reglages-apercu).
+          summary: ios ? '' : t('settings.overview.advanced'),
         },
         // Desktop, Windows and Linux: À propos is the last row of Réglages (task 2026-11-15-169);
         // the Mac has it in its menu bar.
@@ -1185,6 +1189,13 @@
         return group ? { title: group.title, rows: group.rows, note: t('settings.conditions.note') } : null;
       case 'flight':
         return group ? { title: group.title, rows: group.rows, note: t('settings.flight.note') } : null;
+      // Notifications (bureau-reglages-notifications): a note under each card, the 9 h note under the last.
+      case 'notifyMaintenance':
+        return group ? { title: group.title, rows: group.rows, note: t('settings.notifications.leadNote') } : null;
+      case 'notifyDocuments':
+        return group ? { title: group.title, rows: group.rows, note: t('settings.notifications.documentsNote') } : null;
+      case 'notifyDive':
+        return group ? { title: group.title, rows: group.rows, note: t('settings.notifications.noteDesktop') } : null;
       default:
         return group ? { title: group.title, rows: group.rows } : null;
     }
@@ -1301,7 +1312,7 @@
         <span class="bc-settings--label">{row.label}</span>
         {#if row.text}<span class="bc-settings--supporting">{row.text}</span>{/if}
       </span>
-      <ButtonGroup ariaLabel={row.label} value={row.current} options={row.options} onchange={(v) => !row.dimmed && row.set(v)} />
+      <ButtonGroup ariaLabel={row.label} value={row.current} options={row.options} outlined onchange={(v) => !row.dimmed && row.set(v)} />
     </div>
   {:else if row.kind === 'info'}
     <div class="bc-settings--row">
@@ -1323,36 +1334,18 @@
       </span>
       {#if row.kind === 'link' && row.badge}<span class="badge">{row.badge}</span>{/if}
       {#if row.kind !== 'link' || row.value}<span class="bc-settings--value">{row.value}</span>{/if}
-      <!-- A chevron only when the row opens a page; a menu, a dialog or an action has none (system-design, « Trailing chevron »). -->
-      {#if row.kind === 'link' && row.href}<svg class="bc-settings--chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>{/if}
+      <!-- A chevron only when the row opens a page; a menu, a dialog or an action has none (system-design, « Trailing chevron »).
+           iPhone and iPad: every value row has its small grey chevron (ios-reglages-*). -->
+      {#if (row.kind === 'link' && row.href) || (ios && (row.kind === 'choice' || row.kind === 'number'))}<svg class="bc-settings--chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>{/if}
     </button>
   {/if}
 {/snippet}
 
-<!-- « Vos appareils » (inbox task 2026-11-23-356, part 4; Benthic+, phone and tablet): no switch, the access request is always on. -->
-{#snippet devicesView()}
-  {#if pushState.view !== 'unsupported' && benthicPlusSubscriber()}
-    <h2 class="bc-settings--title">{t('settings.groups.notifyDevices')}</h2>
-    <div class="bc-settings--surface" role="list">
-      <div role="listitem">
-        <div class="bc-settings--row bc-settings--access-requests">
-          <span class="bc-settings--texts">
-            <span class="bc-settings--label">{t(ios ? 'accountSync.push.requestsIos' : 'accountSync.push.requests')}</span>
-            {#if !ios}<span class="bc-settings--supporting">{t('accountSync.push.requestsText')}</span>{/if}
-          </span>
-          {#if ios}<span class="bc-settings--value">{t('accountSync.push.always')}</span>{/if}
-        </div>
-      </div>
-    </div>
-    {#if ios}<p class="bc-settings--note">{t('accountSync.push.requestsText')}</p>{/if}
-  {/if}
-{/snippet}
-
-{#snippet groupView(/** @type {string} */ id, /** @type {boolean} */ titled = true)}
+{#snippet groupView(/** @type {string} */ id, /** @type {boolean} */ titled = true, /** @type {string} */ variant = '')}
   {@const g = group(id)}
-  {#if g.rows.length}
-    {#if titled}<h2 class="bc-settings--title">{g.title}</h2>{/if}
-    <div class="bc-settings--surface" role="list">
+  {#if g?.rows.length}
+    {#if titled}<h2 class="bc-settings--title" class:bc-settings--small-title={variant === 'notify'}>{g.title}</h2>{/if}
+    <div class="bc-settings--surface" class:bc-settings--notify={variant === 'notify'} role="list">
       {#each g.rows as row (row.id)}<div role="listitem">{@render rowView(row)}</div>{/each}
     </div>
   {/if}
@@ -1394,6 +1387,10 @@
         <span class="bc-desktop-settings--helper">{#if lead}{lead}{#if row.text && row.kind !== 'file' && !sample}{' · '}{/if}{/if}{#if row.kind !== 'file' && !sample}{@render hl(row.text ?? '')}{/if}</span>
       {/if}
       {#if row.kind === 'file'}<span class="bc-desktop-settings--helper bc-desktop-settings--path">{@render hl(row.value)}</span>{/if}
+      <!-- « Délai par défaut »: an outlined segmented button under the label, 420 px at most (bureau-reglages-notifications). -->
+      {#if row.kind === 'segmented'}
+        <span class="bc-desktop-settings--segments"><ButtonGroup ariaLabel={row.label} value={row.current} outlined options={row.options} onchange={(v) => !row.dimmed && row.set(v)} /></span>
+      {/if}
     </span>
     <span class="bc-desktop-settings--control">
       {#if row.kind === 'switch'}
@@ -1401,8 +1398,6 @@
           <input type="checkbox" checked={row.checked} disabled={row.dimmed} onchange={(e) => row.set(e.currentTarget.checked)} />
           <span class="toggle-icon"></span>
         </span>
-      {:else if row.kind === 'segmented'}
-        <ButtonGroup ariaLabel={row.label} value={row.current} marked options={row.options} onchange={(v) => !row.dimmed && row.set(v)} />
       {:else if row.kind === 'unitSystem'}
         <ButtonGroup class="bc-desktop-settings--unit-system" ariaLabel={row.label} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
       {:else if row.kind === 'textSize'}
@@ -1574,8 +1569,9 @@
               <span class="bc-settings--overview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={row.icon}></path></svg></span>
               <span class="bc-settings--texts">
                 <span class="bc-settings--label">{t(`settings.sections.${row.id}`)}</span>
-                <span class="bc-settings--overview-summary">{row.summary}</span>
+                {#if row.summary && !(ios && card.id === 'general')}<span class="bc-settings--overview-summary">{row.summary}</span>{/if}
               </span>
+              {#if ios && card.id === 'general' && row.value}<span class="bc-settings--value">{row.value}</span>{/if}
               <svg class="bc-settings--chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
             </a>
           </div>
@@ -1588,7 +1584,13 @@
        of one group, the app bar names it: no second title. -->
   <!-- Affichage: the theme, then what the dive profile and the rebreather's pO₂ graph show (task 2026-11-14-121). -->
   {#if inPage('display')}
-    {@render groupView('display', !section)}
+    {#if ios && section && !query && group('display')?.rows.length}
+      <!-- iPhone: the theme under its own title, « Apparence » (ios-reglages-affichage). -->
+      <h2 class="bc-settings--title">{t('settings.groups.appearance')}</h2>
+      {@render groupView('display', false)}
+    {:else}
+      {@render groupView('display', !section)}
+    {/if}
     {@render groupView('profileDisplay')}
     {@render groupView('po2Graph')}
   {/if}
@@ -1618,15 +1620,68 @@
   <!-- Notifications (task 2026-11-19-308): the maintenance reminders, then « Après la plongée ». -->
   {#if inPage('notifications')}
     {#if pushState.view === 'refused' && !query}<NotifyRefusedBanner />{/if}
-    {@render groupView('notifyMaintenance')}
-    {@render groupView('notifyDocuments')}
-    {@render groupView('notifyDive')}
-    {@render devicesView()}
-    {#if !query}<p class="bc-settings--note">{t('settings.notifications.note')}</p>{/if}
+    {#if ios && !query}
+      <!-- iPhone and iPad (ios-reglages-notifications, tablette-reglages-notifications): label-only switches, the
+           explanations as group footers, the default lead time as a checked list. -->
+      {@const maintenance = group('notifyMaintenance')?.rows ?? []}
+      {@const lead = maintenance.find((r) => r.kind === 'segmented')}
+      {#if maintenance.length}
+        <h2 class="bc-settings--title">{group('notifyMaintenance').title}</h2>
+        <div class="bc-settings--surface" role="list">
+          {#each maintenance.filter((r) => r.kind === 'switch') as row (row.id)}<div role="listitem">{@render rowView({ ...row, text: undefined })}</div>{/each}
+        </div>
+        <p class="bc-settings--note">{t('settings.notifications.maintenanceNoteIos')}</p>
+      {/if}
+      {#if lead && lead.kind === 'segmented'}
+        <h2 class="bc-settings--title">{lead.label}</h2>
+        <div class="bc-settings--surface" role="radiogroup" aria-label={lead.label}>
+          {#each lead.options as option (option.value)}
+            <button type="button" role="radio" aria-checked={lead.current === option.value} class="bc-settings--row bc-settings--check-row" class:bc-settings--dimmed={lead.dimmed} disabled={lead.dimmed} onclick={() => lead.set(option.value)}>
+              <span class="bc-settings--texts"><span class="bc-settings--label">{option.label}</span></span>
+              {#if lead.current === option.value}<svg class="bc-settings--check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>{/if}
+            </button>
+          {/each}
+        </div>
+        <p class="bc-settings--note">{t('settings.notifications.leadNote')}</p>
+      {/if}
+      {#each [['notifyDocuments', [t('settings.notifications.documentsText'), t('settings.notifications.documentsNote')].join(' ')], ['notifyDive', t('settings.notifications.flightText')]] as [id, footer] (id)}
+        {@const g = group(id)}
+        {#if g?.rows.length}
+          <h2 class="bc-settings--title">{g.title}</h2>
+          <div class="bc-settings--surface" role="list">
+            {#each g.rows as row (row.id)}<div role="listitem">{@render rowView({ ...row, text: undefined })}</div>{/each}
+          </div>
+          <p class="bc-settings--note">{footer}</p>
+        {/if}
+      {/each}
+      <p class="bc-settings--note">{t(layout.split ? 'settings.notifications.noteIpad' : 'settings.notifications.noteIphone')}</p>
+    {:else}
+      <!-- Android (reglages-notifications-android): small group titles, two- and three-line rows, the notes under the cards. -->
+      {@render groupView('notifyMaintenance', true, 'notify')}
+      {#if !query && group('notifyMaintenance')?.rows.length}<p class="bc-settings--note bc-settings--notify-note">{t('settings.notifications.leadNote')}</p>{/if}
+      {@render groupView('notifyDocuments', true, 'notify')}
+      {#if !query && group('notifyDocuments')?.rows.length}<p class="bc-settings--note bc-settings--notify-note">{t('settings.notifications.documentsNote')}</p>{/if}
+      {@render groupView('notifyDive', true, 'notify')}
+      {#if !query}<p class="bc-settings--note bc-settings--notify-note bc-settings--notify-last">{t(desk ? 'settings.notifications.note' : 'settings.notifications.noteAndroid')}</p>{/if}
+    {/if}
   {/if}
 
   {#if inPage('logbook')}{@render groupView('logbook', !section)}{/if}
-  {#if inPage('equipment')}{@render groupView('equipment', !section)}{/if}
+  {#if inPage('equipment')}
+    {#if ios && section && !query}
+      <!-- iPhone: the type lists, the default cylinders, then the switch, each in its own group (ios-reglages-equipement). -->
+      {#each [(/** @type {Row} */ r) => r.kind === 'link' && r.id !== 'defaultBailout', (/** @type {Row} */ r) => (r.kind !== 'link' && r.kind !== 'switch') || r.id === 'defaultBailout', (/** @type {Row} */ r) => r.kind === 'switch'] as keep, i (i)}
+        {@const rows = (group('equipment')?.rows ?? []).filter(keep)}
+        {#if rows.length}
+          <div class="bc-settings--surface bc-settings--ios-group" role="list">
+            {#each rows as row (row.id)}<div role="listitem">{@render rowView(row)}</div>{/each}
+          </div>
+        {/if}
+      {/each}
+    {:else}
+      {@render groupView('equipment', !section)}
+    {/if}
+  {/if}
   <!-- Décompression: opens on the warning; the app bar names the page, so no heading there. -->
   {#if inPage('decompression') && decoWarningShown}
     {#if !section}<h2 class="bc-settings--title">{t('settings.groups.deco')}</h2>{/if}
@@ -1642,7 +1697,8 @@
 
   <!-- Used by the tools only (task 2026-11-12-47): after Décompression. -->
   {#if inPage('tools') && group('conditions').rows.length}
-    {@render groupView('conditions')}
+    <!-- The first group of the Outils page has no title: the app bar names it (reglages-outils-android). -->
+    {@render groupView('conditions', !section)}
     <p class="bc-settings--note">{t('settings.conditions.note')}</p>
   {/if}
 
@@ -1751,7 +1807,61 @@
       line-height: 18px;
       font-weight: 400;
       text-transform: uppercase;
-      color: var(--bc-text-2);
+      color: var(--bc-ios-secondary-label);
+    }
+
+    /* iPhone (ios-reglages-*): group footers and values in the secondary label grey, values in 17 pt, small
+       tertiary chevrons, a hairline between the rows of a group (16 pt in). */
+    :global(.ios .bc-settings .bc-settings--note),
+    :global(.ios .bc-settings .bc-settings--supporting),
+    :global(.ios .bc-settings .bc-settings--overview-summary) {
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios .bc-settings .bc-settings--note) {
+      margin: 6px 32px 0;
+    }
+
+    :global(.ios .bc-settings .bc-settings--value) {
+      font-size: 17px;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios .bc-settings .bc-settings--chevron) {
+      width: 12px;
+      height: 12px;
+      stroke: var(--bc-ios-chevron);
+      stroke-width: 2.5;
+    }
+
+    :global(.ios .bc-settings .bc-settings--surface > [role='listitem'] + [role='listitem'] > .bc-settings--row),
+    :global(.ios .bc-settings .bc-settings--surface > .bc-settings--row + .bc-settings--row) {
+      position: relative;
+
+      &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        left: 16px;
+        height: 0.5px;
+        background: var(--bc-separator);
+      }
+    }
+
+    /* The warning of Décompression is the page header on iPhone (ios-reglages-profil-deco). */
+    :global(.ios .bc-settings .bc-settings--warning) {
+      margin: 0 32px 12px;
+      padding: 0;
+      border: none;
+      border-radius: 0;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-ios-secondary-label);
+
+      svg {
+        display: none;
+      }
     }
 
     :global(.ios .bc-settings .bc-settings--surface) {
@@ -1776,9 +1886,10 @@
       display: none;
     }
 
+    /* 44 pt for a name alone, the summary under it adds a line (ios-reglages-apercu). */
     :global(.ios .bc-settings .bc-settings--overview-row) {
-      min-height: 56px;
-      gap: 12px;
+      min-height: 44px;
+      gap: 10px;
     }
 
     :global(.ios .bc-settings .bc-settings--search) {
@@ -1856,11 +1967,12 @@
       padding-bottom: 8px;
     }
 
+    /* reglages-*-android: 48 px rows, 6 px above and below the texts. */
     .bc-settings--row {
       box-sizing: border-box;
       width: 100%;
-      min-height: 56px;
-      padding: 8px 24px 8px 16px;
+      min-height: 48px;
+      padding: 6px 24px 6px 16px;
       display: flex;
       align-items: center;
       gap: 12px;
@@ -1886,28 +1998,34 @@
       cursor: default;
     }
 
-    /* A row with a label and its segmented buttons under it (« Délai par défaut »). */
+    /* A row with a label and its segmented buttons under it (« Délai par défaut », reglages-notifications-android):
+       the label in 14 px, secondary, 8 px above an outlined segmented button. */
     .bc-settings--segmented-row {
       box-sizing: border-box;
-      padding: 12px 16px;
+      padding: 4px 16px 16px;
       display: flex;
       flex-direction: column;
       align-items: stretch;
-      gap: 12px;
+      gap: 8px;
+
+      .bc-settings--label {
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--bc-text-2);
+      }
+
+      /* As wide as the row on a tablet too (android-tablette-reglages-notifications-paysage). */
+      :global(.bc-button-group) {
+        width: 100%;
+      }
+
+      :global(.bc-button-group--button) {
+        flex: 1;
+      }
 
       &.bc-settings--dimmed {
         opacity: 0.55;
       }
-    }
-
-    /* MD3: two-line item, 72 dp. */
-    :global(.md) .bc-settings--row:has(.bc-settings--supporting) {
-      min-height: 72px;
-    }
-
-    :global(.md) .bc-settings--supporting {
-      font-size: 14px;
-      line-height: 20px;
     }
 
     .bc-settings--texts {
@@ -1920,7 +2038,7 @@
 
     .bc-settings--label {
       font-size: 16px;
-      line-height: 22px;
+      line-height: normal;
     }
 
     .bc-settings--supporting {
@@ -1963,6 +2081,35 @@
       text-decoration: none;
     }
 
+    /* Tablet (task 2026-11-30-458, android-tablette-reglages-*, tablette-reglages-notifications): the section beside the
+       list sits on the page background, its groups on white cards, its title over the column, a line between the panes. */
+    :global(.view-master-detail > .page-master-detail.bc-settings) {
+      background: var(--bc-background);
+      border-left: 1px solid var(--bc-separator);
+    }
+
+    :global(.view-master-detail > .page-master-detail.bc-settings .navbar-bg) {
+      background: var(--bc-background);
+    }
+
+    :global(.views .view-master-detail > .page-master-detail-root.bc-settings .navbar .left + .title) {
+      margin-left: max(20px, calc((100% - 600px) / 2 + 20px));
+    }
+
+    /* iPad (tablette-reglages-notifications): the section's name as a bold title over the column, not centred by
+       Framework7 (it measured the hidden Back and pushed the title under the list). */
+    :global(.ios .views .view-master-detail > .page-master-detail-root.bc-settings .navbar .title) {
+      left: 0 !important;
+      text-align: start;
+      font-size: 28px;
+      font-weight: 700;
+    }
+
+    /* Android: a divider between the rows of a card (reglages-apercu-android). */
+    :global(.md) .bc-settings--surface > [role='listitem'] + [role='listitem'] > .bc-settings--overview-row {
+      border-top: 1px solid var(--bc-row-divider);
+    }
+
     /* Tablet: the subpage shown beside the overview. */
     .bc-settings--overview-selected {
       background: var(--bc-water-top);
@@ -1988,6 +2135,15 @@
         stroke-linecap: round;
         stroke-linejoin: round;
       }
+    }
+
+    .bc-settings--overview-row .bc-settings--label {
+      line-height: 24px;
+    }
+
+    /* iPhone: groups without a title, 18 pt apart (ios-reglages-equipement). */
+    .bc-settings--ios-group {
+      margin-top: 18px;
     }
 
     .bc-settings--overview-summary {
@@ -2037,6 +2193,58 @@
 
     .bc-settings--segmented {
       margin: 4px var(--bc-settings-margin) 0;
+    }
+
+    /* Réglages › Notifications on Android (reglages-notifications-android): small titles, taller rows with 14 px
+       supporting text, a divider before « Rappeler si en retard », the notes 32 px in. */
+    .bc-settings--title.bc-settings--small-title {
+      padding: 24px 32px 8px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--bc-text-2);
+    }
+
+    :global(.bc-settings .page-content > .bc-settings--small-title:first-child),
+    :global(.bc-notify-refused) + .bc-settings--small-title {
+      padding-top: 8px;
+    }
+
+    .bc-settings--notify {
+      .bc-settings--row {
+        min-height: 72px;
+        padding: 8px 16px;
+        gap: 16px;
+      }
+
+      .bc-settings--supporting {
+        font-size: 14px;
+        line-height: 20px;
+      }
+
+      [role='listitem']:has(.bc-settings--segmented-row) + [role='listitem'] {
+        border-top: 1px solid var(--bc-row-divider);
+      }
+    }
+
+    .bc-settings--note.bc-settings--notify-note {
+      margin-inline: 32px;
+
+      &.bc-settings--notify-last {
+        margin-top: 16px;
+      }
+    }
+
+    /* iPhone and iPad: the default lead time as a checked list (ios-reglages-notifications). */
+    .bc-settings--check {
+      flex: none;
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: var(--bc-secondary);
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     /* An overline on the page background, above a card (task 2026-11-12-51). */
@@ -2107,15 +2315,21 @@
       height: 32px;
     }
 
-    /* Tablets: a 600 px centred column (spec, section 3). */
+    /* Tablets: a 600 px centred column, the cards 16 px inside it (spec, section 3; android-tablette-reglages-*). */
     @media (min-width: 768px) {
       :global(.bc-settings .page-content) {
-        --bc-settings-margin: max(16px, calc((100% - 600px) / 2));
+        --bc-settings-margin: max(16px, calc((100% - 600px) / 2 + 16px));
       }
 
       .bc-settings--title,
       .bc-settings--note {
-        padding-inline: max(20px, calc((100% - 600px) / 2 + 4px));
+        padding-inline: max(20px, calc((100% - 600px) / 2 + 20px));
+      }
+
+      .bc-settings--title.bc-settings--small-title,
+      .bc-settings--note.bc-settings--notify-note {
+        margin-inline: 0;
+        padding-inline: max(32px, calc((100% - 600px) / 2 + 32px));
       }
 
       .bc-settings--note {
@@ -2126,11 +2340,17 @@
     /* iOS: the same groups with the system's sizes. */
     :global(.ios) .bc-settings--row {
       min-height: 44px;
-      padding-right: 16px;
+      padding: 8px 16px;
     }
 
     :global(.ios) .bc-settings--label {
       font-size: 17px;
+      line-height: 22px;
+    }
+
+    /* A subpage that starts with a card or the warning: 8 px under the top app bar (reglages-*-android). */
+    :global(.md .bc-settings .page-content > :first-child:not(.bc-settings--title, .bc-settings--search)) {
+      margin-top: 8px;
     }
     /* --- The desktop Réglages (task 2026-11-15-202, bureau-reglages*) ----------------------- */
     .bc-desktop-settings--frame {
@@ -2303,16 +2523,17 @@
       font-size: 14px;
       color: var(--bc-text-2);
     }
+    /* bureau-reglages*: 15 / 600 group titles, 20 px between groups, 8 px above their card. */
     .bc-desktop-settings--heading {
-      margin: 24px 0 8px;
+      margin: 20px 0 8px;
       padding: 0 4px;
-      font-size: 14px;
-      font-weight: 500;
+      font-size: 15px;
+      font-weight: 600;
       color: var(--bc-text-2);
     }
     .bc-desktop-settings--pane-title + .bc-desktop-settings--heading,
     .bc-desktop-settings--pane-note + .bc-desktop-settings--heading {
-      margin-top: 16px;
+      margin-top: 20px;
     }
     .bc-desktop-settings--pane-title + .bc-desktop-settings--card,
     .bc-desktop-settings--pane-note + .bc-desktop-settings--card {
@@ -2320,23 +2541,30 @@
     }
     .bc-desktop-settings--card {
       margin: 0;
+      padding: 4px 0;
       border-radius: 16px;
       background: var(--bc-surface);
       overflow: hidden;
     }
+    /* bureau-reglages*: 72 px rows (56 inside 8 px padding), a 1 px line 16 px in from both sides between them. */
     .bc-desktop-settings--row {
       position: relative;
       box-sizing: border-box;
       display: flex;
       align-items: center;
       gap: 16px;
-      min-height: 64px;
-      padding: 10px 16px;
+      min-height: 72px;
+      padding: 8px 16px;
       color: var(--bc-text);
 
-      & + .bc-desktop-settings--row {
-        box-shadow: inset 0 1px 0 var(--bc-separator);
-        /* The line starts at the text, as the mock-up's rows. */
+      & + .bc-desktop-settings--row::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 16px;
+        left: 16px;
+        height: 1px;
+        background: var(--bc-row-divider);
       }
     }
     label.bc-desktop-settings--row {
@@ -2354,8 +2582,21 @@
       gap: 2px;
     }
     .bc-desktop-settings--label {
-      font-size: 16px;
-      line-height: 22px;
+      font-size: 15px;
+      line-height: 20px;
+    }
+    .bc-desktop-settings--segments {
+      display: block;
+      max-width: 420px;
+      margin-top: 6px;
+
+      :global(.bc-button-group) {
+        width: 100%;
+      }
+
+      :global(.bc-button-group--button) {
+        flex: 1;
+      }
     }
     .bc-desktop-settings--helper {
       font-size: 13px;

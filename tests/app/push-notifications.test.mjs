@@ -253,25 +253,23 @@ test('the account flows register after the device record, remove when unpaired, 
   assert.match(logbook, /await signOutPush\(\);\s*\n\s*await BenthicCore\.serverSessionClear\(\)/);
 });
 
-test('the explanation, « Vos appareils » and the refused banner use the task\'s texts in French and English', () => {
+// « Vos appareils » left Réglages › Notifications (task 2026-11-30-459 and every notifications mock-up: a row that cannot be
+// changed is not a setting); access requests from a new device stay always on.
+test('the explanation and the refused banner use the task\'s texts in French and English; Notifications has no « Vos appareils »', () => {
   const fr = JSON.parse(read('i18n/fr.json')).accountSync.push;
   const en = JSON.parse(read('i18n/en.json')).accountSync.push;
   assert.equal(fr.askTitle, 'Être prévenu des demandes d’accès');
   assert.equal(fr.askText, 'Quand un nouvel appareil demande l’accès à vos données chiffrées, Benthic vous prévient sur cet appareil, même s’il est fermé. Vous comparez le code et répondez.');
   assert.equal(fr.askNote, 'Le serveur Benthic n’envoie aucune autre notification.');
   assert.equal([fr.later, fr.continue].join('|'), 'Plus tard|Continuer');
-  assert.equal(JSON.parse(read('i18n/fr.json')).settings.groups.notifyDevices, 'Vos appareils');
-  assert.equal(fr.requests, 'Demandes d’accès d’un nouvel appareil');
-  assert.equal(fr.requestsText, 'Toujours activées : sans elles, un nouvel appareil ne peut pas être jumelé quand Benthic est fermé ici.');
-  assert.equal(fr.requestsIos, 'Demandes d’accès');
-  assert.equal(fr.always, 'Toujours');
+  assert.equal(JSON.parse(read('i18n/fr.json')).settings.groups.notifyDevices, undefined);
   assert.equal(fr.refusedTitle, 'Notifications désactivées pour Benthic');
   assert.equal(fr.refusedText, 'Les demandes d’accès d’un nouvel appareil et les rappels n’apparaîtront qu’à l’ouverture de l’app.');
   assert.equal(fr.openAndroid, 'Ouvrir les réglages d’Android');
   assert.equal(fr.openIos, 'Ouvrir les Réglages de l’iPhone');
   assert.deepEqual(Object.keys(en).sort(), Object.keys(fr).sort());
   const settings = read('pages/Settings.svelte');
-  assert.match(settings, /pushState\.view !== 'unsupported' && benthicPlusSubscriber\(\)/, '« Vos appareils » is for Benthic+ on a phone or a tablet');
+  assert.doesNotMatch(settings, /notifyDevices|devicesView/, 'no « Vos appareils » group in Notifications');
   assert.match(settings, /pushState\.view === 'refused'[^\n]*NotifyRefusedBanner/);
   const host = read('components/AccountSyncHost.svelte');
   assert.match(host, /pushExplanationDue\(\)/);
