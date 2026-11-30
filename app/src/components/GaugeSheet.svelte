@@ -10,6 +10,7 @@
   import SelectField from './SelectField.svelte';
   import TextField from './TextField.svelte';
   import DialogHandle from './DialogHandle.svelte';
+  import DialogTitle from './DialogTitle.svelte';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -78,7 +79,7 @@
     <span class="bc-gauge-sheet--handle" aria-hidden="true"></span>
     <DialogHandle onclose={oncancel} />
     <div class="bc-gauge-sheet--body" data-bc-scroll>
-      <h2 {id} class="bc-gauge-sheet--title">{t(two ? 'gauge.readTwo' : 'gauge.readOne')}</h2>
+      <DialogTitle {id} class="bc-gauge-sheet--title" title={t(two ? 'gauge.readTwo' : 'gauge.readOne')} onclose={oncancel} />
       <p class="bc-gauge-sheet--note">
         {#if two}
           {t(field === 'start' ? 'gauge.noteTwoStart' : 'gauge.noteTwoEnd')}
@@ -185,7 +186,7 @@
       padding: 0 24px;
     }
 
-    .bc-gauge-sheet--title {
+    :global(.bc-gauge-sheet--title) {
       margin: 0 0 4px;
       font-size: 22px;
       line-height: 28px;

@@ -47,7 +47,7 @@
 <Sheet class="bc-map-stack-sheet bc-bottom-dialog" opened onSheetClosed={closed} backdrop swipeToClose push={false} aria-label={title}>
   <div class="bc-map-stack-sheet--content" data-bc-scroll bind:this={content}>
     <div class="bc-map-stack-sheet--handle" aria-hidden="true"></div>
-    <DialogHandle onclose={close} close={false} />
+    <DialogHandle onclose={close} />
     <div class="bc-map-stack-sheet--head">
       <h2 class="bc-map-stack-sheet--title">{title}</h2>
       <button type="button" class="bc-map-stack-sheet--close" aria-label={t('sites.close')} onclick={close}><Icon name="close" size={20} /></button>

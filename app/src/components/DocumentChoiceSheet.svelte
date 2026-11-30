@@ -5,6 +5,7 @@
   import { Sheet } from 'framework7-svelte';
   import Icon from './Icon.svelte';
   import DialogHandle from './DialogHandle.svelte';
+  import DialogTitle from './DialogTitle.svelte';
 
   /**
    * @type {{
@@ -23,7 +24,7 @@
 <Sheet class="bc-doc-choice bc-bottom-dialog" {opened} onSheetClosed={onclose} backdrop swipeToClose push={false} aria-label={title}>
   <div class="bc-doc-choice--content">
     <DialogHandle {onclose} />
-    <h2 class="bc-doc-choice--title">{title}</h2>
+    <DialogTitle class="bc-doc-choice--title" {title} {onclose} />
     {#if lead}<p class="bc-doc-choice--lead">{lead}</p>{/if}
     <div class="bc-doc-choice--list">
       {#each options as o (o.value)}
@@ -60,7 +61,7 @@
       }
     }
 
-    .bc-doc-choice--title {
+    :global(.bc-doc-choice--title) {
       margin: 0 24px 8px;
       font-size: 22px;
       line-height: 28px;

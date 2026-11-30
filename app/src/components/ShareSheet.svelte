@@ -8,6 +8,7 @@
   // links, 13 November 2026). The system's share sheet follows.
   import { Sheet } from 'framework7-svelte';
   import DialogHandle from './DialogHandle.svelte';
+  import DialogTitle from './DialogTitle.svelte';
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
 
@@ -32,7 +33,7 @@
   <div class="bc-share-sheet--sheet" role="dialog" aria-labelledby="bc-share-title">
     <div class="bc-share-sheet--handle" aria-hidden="true"></div>
     <DialogHandle {onclose} />
-    <h2 id="bc-share-title" class="bc-share-sheet--title">{heading}</h2>
+    <DialogTitle id="bc-share-title" class="bc-share-sheet--title" title={heading} {onclose} />
     {#if rows}
       {#each rows as row (row.id)}
         <button type="button" class="bc-share-sheet--row" class:bc-share-sheet--disabled={row.disabled} disabled={row.disabled} onclick={row.onclick}>
@@ -102,7 +103,7 @@
       opacity: 0.4;
     }
 
-    .bc-share-sheet--title {
+    :global(.bc-share-sheet--title) {
       margin: 0 24px 8px;
       font-size: 22px;
       line-height: 28px;

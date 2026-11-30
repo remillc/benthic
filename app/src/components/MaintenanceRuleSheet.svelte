@@ -9,6 +9,7 @@
   import ButtonGroup from './ButtonGroup.svelte';
   import Icon from './Icon.svelte';
   import DialogHandle from './DialogHandle.svelte';
+  import DialogTitle from './DialogTitle.svelte';
   import { NOTIFY_CHOICES, ruleProblems } from '../lib/maintenance.js';
   import { t } from '../lib/i18n.js';
 
@@ -69,7 +70,7 @@
 <Sheet class="bc-rule-sheet bc-bottom-dialog" {opened} onSheetClosed={onclose} backdrop swipeToClose push={false} aria-label={t('maintenance.ruleSheet.title')}>
   <div class="bc-rule-sheet--content">
     <DialogHandle {onclose} />
-    <h2 class="bc-rule-sheet--title">{t('maintenance.ruleSheet.title')}</h2>
+    <DialogTitle class="bc-rule-sheet--title" title={t('maintenance.ruleSheet.title')} {onclose} />
     <p class="bc-rule-sheet--lead">{t('maintenance.ruleSheet.lead', { name })}</p>
 
     <div class="bc-rule-sheet--scroll" data-bc-scroll>
@@ -174,7 +175,7 @@
       }
     }
 
-    .bc-rule-sheet--title {
+    :global(.bc-rule-sheet--title) {
       margin: 0 24px;
       font-size: 22px;
       line-height: 28px;
