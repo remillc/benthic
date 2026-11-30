@@ -3,7 +3,7 @@
 //
 // Tiles come from OpenFreeMap online (map-tiles.js); with no network, the
 // simplified world map shipped with the app (land and coasts only) is drawn.
-import { language } from './i18n.js';
+import { currentLanguage, onLanguageChange } from './i18n.js';
 import { TILE_PROTOCOL, TILE_MAX_ZOOM, registerTileProtocol } from './map-tiles.js';
 
 // Coloured base map (Christian's choice): water, land use and relief read at
@@ -77,14 +77,28 @@ export async function buildMapStyle(maplibregl, channel = 'map') {
   return { style: await offlineStyle(), degraded: true };
 }
 
+/** @param {import('maplibre-gl').Map} map */
+function setLabels(map) {
+  for (const layer of map.getStyle().layers) {
+    if (layer.type === 'symbol' && map.getLayoutProperty(layer.id, 'text-field')) {
+      map.setLayoutProperty(layer.id, 'text-field', ['coalesce', ['get', `name:${currentLanguage()}`], ['get', 'name:latin'], ['get', 'name']]);
+    }
+  }
+}
+
 /**
- * Place names in the app's language, else in Latin script, else local.
+ * Place names in the app's language, else in Latin script, else local; again when the language changes, until the map
+ * is removed.
  * @param {import('maplibre-gl').Map} map
  */
 export function showLabelsInLanguage(map) {
-  for (const layer of map.getStyle().layers) {
-    if (layer.type === 'symbol' && map.getLayoutProperty(layer.id, 'text-field')) {
-      map.setLayoutProperty(layer.id, 'text-field', ['coalesce', ['get', `name:${language}`], ['get', 'name:latin'], ['get', 'name']]);
+  setLabels(map);
+  const off = onLanguageChange(() => {
+    try {
+      setLabels(map);
+    } catch (e) {
+      console.warn('Map labels in the new language', e);
     }
-  }
+  });
+  map.once('remove', off);
 }

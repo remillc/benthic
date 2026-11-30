@@ -5,10 +5,12 @@
   // 12-hour format only, a 256 dp dial (tap or drag: hour, then minutes in
   // steps of 1) and a keyboard icon that switches to two typed fields.
   // Confirms with { hour (0..23), minute }.
+  import { untrack } from 'svelte';
   import Md3Dialog from './Md3Dialog.svelte';
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
-  import { locale } from '../lib/format.js';
+  import { currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { settings } from '../lib/settings.svelte.js';
   import { dialValue, isInnerHour, localeUses12Hour, parseHour, parseMinute, pointAngle, to12Hour, to24Hour, valueAngle } from '../lib/date-time-picker.js';
 
@@ -21,7 +23,8 @@
    */
   let { hour, minute, onconfirm, oncancel } = $props();
 
-  const twelve = settings.timeFormat === '12' || (settings.timeFormat === 'system' && localeUses12Hour(locale));
+  // Read once: the dialog's fields are laid out for it (a language picked meanwhile applies at the next opening).
+  const twelve = untrack(() => settings.timeFormat === '12' || (settings.timeFormat === 'system' && localeUses12Hour(locale)));
   const two = (/** @type {number} */ n) => String(n).padStart(2, '0');
 
   // svelte-ignore state_referenced_locally

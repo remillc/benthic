@@ -6,8 +6,8 @@
 // from the core (one planDive call per extra plan, made by the page).
 import { Share } from '@capacitor/share';
 import { BenthicCore } from 'benthic-core';
-import { decoSummary, formatDate, formatInstantDate, formatDepth, formatGasVolume, locale } from './format.js';
-import { t } from './i18n.js';
+import { decoSummary, formatDate, formatInstantDate, formatDepth, formatGasVolume } from './format.js';
+import { t, currentLocale } from './i18n.js';
 import { planRows } from './plan-rows.js';
 import { letterPaper, planGas } from './share.js';
 import { alignRows, cardHtml, rowSymbol, slateLayout, slatePageHtml, slateSize, slateText, FEET_STEP_MM, METRE_STEP_MM } from './slate.js';
@@ -174,7 +174,7 @@ export async function shareSlate({ card, result, size, file }) {
   let uri;
   let mime;
   if (file === 'pdf') {
-    ({ uri } = await BenthicCore.htmlToPdf({ html: slatePageHtml(card, layout, letter, locale), name: `${name}.pdf`, letter }));
+    ({ uri } = await BenthicCore.htmlToPdf({ html: slatePageHtml(card, layout, letter, currentLocale()), name: `${name}.pdf`, letter }));
     mime = 'application/pdf';
   } else {
     ({ uri } = await BenthicCore.writeShareFile({ name: `${name}.png`, base64: await cardPng(card, layout) }));

@@ -32,7 +32,7 @@
 
   const id = `bc-gauge-sheet-${Math.random().toString(36).slice(2, 9)}`;
   const two = readings.length > 1;
-  const label = t(field === 'start' ? 'edit.start' : 'edit.end');
+  const label = $derived(t(field === 'start' ? 'edit.start' : 'edit.end'));
   let rows = $state(
     readings.map((r, i) => ({
       text: r.text,

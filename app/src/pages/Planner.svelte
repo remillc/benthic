@@ -33,7 +33,8 @@
   import { simplifyProfile } from '../lib/profile-levels.js';
   import { planRows } from '../lib/plan-rows.js';
   import { waterBottomColor } from '../lib/water-column.js';
-  import { formatDate, formatDateTime, formatDuration, formatGasVolume, formatMixName, formatGasLong, formatNumber, formatPartialPressure, formatSac, formatTimeOfDay, decoSummary, depthUnit, locale } from '../lib/format.js';
+  import { formatDate, formatDateTime, formatDuration, formatGasVolume, formatMixName, formatGasLong, formatNumber, formatPartialPressure, formatSac, formatTimeOfDay, decoSummary, depthUnit, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { t } from '../lib/i18n.js';
   import { ios } from '../lib/layout.svelte.js';
   import { WATER_TYPES, altitudeToPressureMbar, formatHoursMinutes, pressureToAltitudeMm, waterTypeName, waterTypeOfSalinity } from '../lib/tools.js';
@@ -389,7 +390,7 @@
   const thisYear = new Date().getFullYear();
   // The core reads dates up to 2029 only (utc_mktime).
   const years = Array.from({ length: Math.max(1, 2030 - thisYear) }, (_, i) => thisYear + i);
-  const monthNames = Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(locale, { month: 'short' }));
+  const monthNames = $derived(Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(locale, { month: 'short' })));
   const dateWheels = $derived([
     { label: t('newDive.day'), values: Array.from({ length: 31 }, (_, i) => String(i + 1)), index: whenDate.getUTCDate() - 1, defaultIndex: whenDate.getUTCDate() - 1 },
     { label: t('newDive.month'), values: monthNames, index: whenDate.getUTCMonth(), defaultIndex: whenDate.getUTCMonth() },
@@ -429,7 +430,7 @@
     planner.salinity = salinity;
     planner.version++;
   });
-  const waterOptions = WATER_TYPES.map((w) => ({ value: w.id, label: waterTypeName(w.id) }));
+  const waterOptions = $derived(WATER_TYPES.map((w) => ({ value: w.id, label: waterTypeName(w.id) })));
 
   /** @param {number} v a whole foot or metre, already clamped by the field */
   function setAltitude(v) {

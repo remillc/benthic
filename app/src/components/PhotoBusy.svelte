@@ -11,7 +11,7 @@
   /** @type {{ size?: number, class?: string }} */
   let { size = 32, class: extraClass = '' } = $props();
   const ios = f7.theme === 'ios';
-  const label = t('diverProfile.cert.photoReading');
+  const label = $derived(t('diverProfile.cert.photoReading'));
 </script>
 
 <span class="bc-photo-busy {extraClass}">

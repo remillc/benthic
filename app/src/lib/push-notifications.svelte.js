@@ -93,6 +93,12 @@ export async function refreshPushPermission() {
 
 let listening = false;
 
+/** iPhone: the « Répondre » action of an access request notification, in the language (again when it changes). */
+export async function registerAnswerAction() {
+  if (platform !== 'ios') return;
+  await registerActionTypes({ types: [{ id: ACCESS_REQUEST_CATEGORY, actions: [{ id: ACCESS_REQUEST_ANSWER, title: t('accountSync.push.answer'), foreground: true }] }] }).catch((e) => console.warn('Registering the access request action', e));
+}
+
 /** The listeners of the token and of the notification that was touched; once per run. */
 async function listen() {
   if (listening || !platform) return;
@@ -100,7 +106,7 @@ async function listen() {
   try {
     const { push } = await plugins();
     // iPhone: the « Répondre » action of the notification (the system also has it from the app, see AppDelegate.swift).
-    if (platform === 'ios') void registerActionTypes({ types: [{ id: ACCESS_REQUEST_CATEGORY, actions: [{ id: ACCESS_REQUEST_ANSWER, title: t('accountSync.push.answer'), foreground: true }] }] }).catch((e) => console.warn('Registering the access request action', e));
+    void registerAnswerAction();
     void push.addListener('registration', async (t) => void (await pushClient.onToken(t.value, await deviceIdOf())));
     void push.addListener('registrationError', (e) => console.warn('Push registration', e));
     // iPhone: a notification touched (the « Répondre » action or the notification itself), or one that arrived while the app is open.

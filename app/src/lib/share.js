@@ -22,9 +22,8 @@ import {
   formatTemperature,
   formatTimeOfDay,
   formatWeight,
-  locale,
 } from './format.js';
-import { t, tIfExists } from './i18n.js';
+import { t, tIfExists, currentLocale } from './i18n.js';
 import { deviceStore } from './device-store.js';
 import { logbookExportName, localDay } from './logbook-name.js';
 import { settings } from './settings.svelte.js';
@@ -202,7 +201,7 @@ export function sheetHtml(dive, prefs, svg, anonymize = false, validations = [],
   const validationRows = validations
     .filter((v) => !v.pending)
     .map((v) => {
-      const role = (tIfExists(`validation.roles.${v.role}`) ?? v.role).toLocaleLowerCase(locale);
+      const role = (tIfExists(`validation.roles.${v.role}`) ?? v.role).toLocaleLowerCase(currentLocale());
       const detail = [t(`validation.method.${v.method}`), v.at ? formatInstantDate(new Date(v.at)) : '', v.instructorNumber].filter(Boolean).join(' · ');
       const image = v.signature ? `<img class="sig" src="${esc(v.signature)}" alt="">` : '';
       const modified = v.modified ? `<div class="modified">${esc(t('validation.modified'))}</div>` : '';
@@ -211,7 +210,7 @@ export function sheetHtml(dive, prefs, svg, anonymize = false, validations = [],
     .join('');
   const time = formatTimeOfDay(dive.date);
   const end = new Date(new Date(dive.date).getTime() + dive.durationSeconds * 1000);
-  const endText = end.toLocaleTimeString(locale, { timeStyle: 'short' });
+  const endText = end.toLocaleTimeString(currentLocale(), { timeStyle: 'short' });
   const minWater = dive.waterTempMk ? formatTemperature(dive.waterTempMk, prefs) : '';
   const place = [dive.siteLocation.city, dive.siteLocation.region, dive.siteLocation.country].filter(Boolean).join(', ');
   const trip = dive.trip?.location ? t('detail.tripLine', { name: dive.trip.location }) : '';
@@ -262,7 +261,7 @@ export function sheetHtml(dive, prefs, svg, anonymize = false, validations = [],
     list.map(([k, v]) => `<div class="kv"><dt>${esc(k ?? '')}</dt><dd>${esc(v ?? '')}</dd></div>`).join('');
   const created = formatInstantDate(new Date());
 
-  return `<!DOCTYPE html><html lang="${esc(locale)}"><head><meta charset="utf-8"><style>
+  return `<!DOCTYPE html><html lang="${esc(currentLocale())}"><head><meta charset="utf-8"><style>
 @page { size: ${letterPaper() ? 'letter' : 'A4'}; margin: 14mm 14mm 16mm; }
 * { box-sizing: border-box; }
 body { margin: 0; font-family: sans-serif; color: #1F2124; font-size: 10pt; line-height: 1.35; }
@@ -527,7 +526,7 @@ export async function sharePlanSummary(result, request, prefs, title) {
 export function planSheetHtml(result, request, prefs, title) {
   const f = planFacts(result, request, prefs);
   const created = formatInstantDate(new Date());
-  return `<!DOCTYPE html><html lang="${esc(locale)}"><head><meta charset="utf-8"><style>
+  return `<!DOCTYPE html><html lang="${esc(currentLocale())}"><head><meta charset="utf-8"><style>
 @page { size: ${letterPaper() ? 'letter' : 'A4'}; margin: 14mm; }
 body { margin: 0; font-family: sans-serif; color: #1F2124; font-size: 10pt; line-height: 1.35; }
 h1 { margin: 0 0 2px; font-size: 20pt; } h2 { font-size: 11pt; margin: 14px 0 6px; }

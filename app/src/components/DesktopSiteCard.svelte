@@ -21,7 +21,8 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { offerUndo } from '../lib/undo.js';
-  import { language, t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
 
   /**
    * @type {{

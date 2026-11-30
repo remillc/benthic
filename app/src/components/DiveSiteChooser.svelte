@@ -12,7 +12,8 @@
   import Icon from './Icon.svelte';
   import SearchClear from './SearchClear.svelte';
   import { ios, layout } from '../lib/layout.svelte.js';
-  import { language, t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
   import { logbook } from '../lib/logbook.svelte.js';
   import { deskSites, loadRegions } from '../lib/desktop-sites.svelte.js';
   import { logbookChoice } from '../lib/dive-site-choice.js';

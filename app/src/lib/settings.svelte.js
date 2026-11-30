@@ -20,6 +20,7 @@ import { impliedPpUnit, systemAfterPpUnit, ppUnitAfterReset } from './pp-unit.js
 import { DEFAULT_STRESS_FACTOR, DEFAULT_DIVERS, coreSacFactor, reserveSettings } from './reserve-factor.js';
 import { BC_CORE_DEFAULTS, coreResetChanges, storedAfterReset, appSettingsAfterReset } from './settings-reset.js';
 import { changedKeys, isSyncedSetting, migratedSetAt } from './settings-sync.js';
+import { setLanguage } from './i18n.js';
 
 const CORE_KEY = 'bc.corePrefs';
 const LIBRARY_KEY = 'bc.cylinderLibrary';
@@ -375,7 +376,7 @@ export function setAppSetting(key, value) {
   /** @type {any} */ (settings)[key] = value;
   writeJson(APP_KEY, appValues());
   if (changed) noteChanged([`app.${key}`].filter(isSyncedSetting));
-  if (key === 'language') void reloadAfterSaving(); // the texts are chosen at start (i18n.js)
+  if (key === 'language') void applyLanguage();
 }
 
 /** The app's own settings as kept in bc.appSettings. @returns {Record<string, unknown>} */
@@ -407,12 +408,11 @@ export async function resetAllSettings(defaults) {
   } catch {
     // Not fatal.
   }
-  const languageChanged = settings.language !== APP_DEFAULTS.language;
   Object.assign(settings, appSettingsAfterReset(settings, APP_DEFAULTS), { extraConditions: defaults.extraEnvironmental === true, duration: defaults.duration ?? 'mixed' });
   settings.ppUnit = ppUnitAfterReset(defaults.unitSystem);
   setAppSetting('theme', settings.theme);
   noteChanged([...changedKeys('core', beforeCore, storedCore), ...changedKeys('app', beforeApp, appValues())]);
-  if (languageChanged) void reloadAfterSaving();
+  void applyLanguage();
   return BenthicCore.getPrefs();
 }
 
@@ -442,23 +442,12 @@ export function noteChanged(keys) {
 }
 
 /**
- * Reloads the app (a new language) once the change is kept: the device's settings and their times written for sure, and
- * the account's copy written, which the account sync sends at the next start. A reload at once lost both writes (they
- * run after the call), so a language chosen on one device never reached the others (30 November 2026).
+ * Applies the "App language" setting at once (lib/i18n.js, setLanguage): the screens are drawn again in it, Framework7's
+ * dialog buttons and the planned notifications follow (lib/language-follow.js). Nothing restarts; the setting is
+ * kept and copied to the account like any other.
  */
-async function reloadAfterSaving() {
-  if (copyTimer) {
-    clearTimeout(copyTimer);
-    copyTimer = null;
-  }
-  try {
-    await deviceStore.setItemConfirmed(APP_KEY, JSON.stringify(appValues()));
-    await deviceStore.setItemConfirmed(SET_AT_KEY, JSON.stringify(setAt));
-    await (await import('./settings-account.js')).syncSettingsCopy();
-  } catch (e) {
-    console.error('Keeping the settings before the reload', e);
-  }
-  location.reload();
+export function applyLanguage() {
+  return setLanguage(settings.language).catch((/** @type {unknown} */ e) => console.error('Changing the language', e));
 }
 
 /**
@@ -493,8 +482,7 @@ export function onSettingsApplied(listener) {
 /**
  * Takes the values another device set (lib/settings-sync.js, syncSettings): the app's settings, the text size and the
  * core's preferences, with the other device's times, so that nothing here counts as a new change and nothing is sent
- * back. The language is kept for the next start (the texts are chosen at start; reloading under the diver's hands is
- * worse than waiting).
+ * back. A new language applies at once, as when the diver picks it here (lib/settings-account.js, applyLanguage).
  * @param {Record<string, { at: string, present: boolean, value?: unknown }>} incoming
  */
 export async function applyIncomingSettings(incoming) {

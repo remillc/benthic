@@ -4,7 +4,7 @@
 import { deviceStore } from './device-store.js';
 import { BenthicCore } from 'benthic-core';
 import { logbook, refreshAfterChange } from './logbook.svelte.js';
-import { language, tIfExists } from './i18n.js';
+import { currentLanguage, tIfExists } from './i18n.js';
 import { placeAt } from './place-lookup.js';
 import { settings } from './settings.svelte.js';
 import { formatMinutes } from './format.js';
@@ -63,7 +63,7 @@ export async function geocodeSite(uuid) {
   try {
     const site = await BenthicCore.siteQuery({ kind: 'site', uuid });
     if (!site || site.hasLocation === false) return false;
-    const place = await placeAt(site.latUdeg, site.lonUdeg, language);
+    const place = await placeAt(site.latUdeg, site.lonUdeg, currentLanguage());
     if (!place) return false;
     await siteChange({ action: 'geocode', uuid, country: place.country, region: place.region, county: place.county, city: place.city });
     return true;
@@ -151,7 +151,7 @@ export function restorePair(a, b) {
  */
 export function formatCoordinates(latUdeg, lonUdeg, format = /** @type {any} */ (settings).coordinatesFormat ?? 'decimal') {
   if (format === 'decimal') return `${(latUdeg / 1e6).toFixed(4)}, ${(lonUdeg / 1e6).toFixed(4)}`;
-  const tenth = new Intl.NumberFormat(language, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const tenth = new Intl.NumberFormat(currentLanguage(), { minimumFractionDigits: 1, maximumFractionDigits: 1 });
   /** @param {number} udeg @param {string} pos @param {string} neg */
   const part = (udeg, pos, neg) => {
     const hemisphere = udeg < 0 ? neg : pos;

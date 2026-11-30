@@ -47,7 +47,7 @@
 
   const form = new MultiEditForm(ids);
   const n = ids.length;
-  const many = t('multiDive.manyValues');
+  const many = $derived(t('multiDive.manyValues'));
   const uid = Math.random().toString(36).slice(2, 9);
   let tab = $state('info');
 
@@ -81,7 +81,7 @@
     form.kitTouched = true;
   }
 
-  const modeOptions = MODES.map((m) => ({ value: m, label: t(`multiDive.modesShort.${m}`) }));
+  const modeOptions = $derived(MODES.map((m) => ({ value: m, label: t(`multiDive.modesShort.${m}`) })));
 
   async function save() {
     if (!form.state || form.busy || form.invalid) return;

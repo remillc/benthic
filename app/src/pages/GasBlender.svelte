@@ -45,7 +45,7 @@
   const prefs = logbook.prefs;
   const psi = prefs.pressure === 'psi';
   const MBAR_PER_UNIT = psi ? 68.947572932 : 1000;
-  const pressureUnit = t(psi ? 'units.psi' : 'units.bar');
+  const pressureUnit = $derived(t(psi ? 'units.psi' : 'units.bar'));
 
   const MODES = /** @type {const} */ (['nitrox', 'trimix']);
   const ORDERS = /** @type {const} */ (['helium', 'oxygen']);
@@ -218,9 +218,9 @@
     { value: 'nitrox', label: t('tools.blendTopUpNitrox') },
   ]);
   /** 0 to 100 %, for the oxygen and helium left in the cylinder (any combination). */
-  const percentOptions = Array.from({ length: 101 }, (_, i) => ({ value: String(i), label: `${i} ${t('units.percent')}` }));
+  const percentOptions = $derived(Array.from({ length: 101 }, (_, i) => ({ value: String(i), label: `${i} ${t('units.percent')}` })));
   /** Oxygen left in a nitrox cylinder, one mix: "EAN32". */
-  const nitroxOptions = Array.from({ length: 101 }, (_, i) => ({ value: String(i), label: i === 0 ? `0 ${t('units.percent')}` : `EAN${i}` }));
+  const nitroxOptions = $derived(Array.from({ length: 101 }, (_, i) => ({ value: String(i), label: i === 0 ? `0 ${t('units.percent')}` : `EAN${i}` })));
 </script>
 
 <Page class="bc-gas-blender">

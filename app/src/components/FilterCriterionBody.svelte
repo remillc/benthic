@@ -11,7 +11,8 @@
   import Icon from './Icon.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
   import { filter, kindOf, choices, unitOf, validBound } from '../lib/filter.svelte.js';
-  import { formatDate, dateHint, locale } from '../lib/format.js';
+  import { formatDate, dateHint, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { t } from '../lib/i18n.js';
 
   /** @typedef {import('../lib/filter.svelte.js').Criteria} Criteria */

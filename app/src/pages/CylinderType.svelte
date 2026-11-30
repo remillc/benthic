@@ -24,7 +24,8 @@
   import CylinderSizeChips from '../components/CylinderSizeChips.svelte';
   import { confirmAction, confirmActionSheet } from '../lib/dialogs.js';
   import { ios } from '../lib/layout.svelte.js';
-  import { formatNumber, locale } from '../lib/format.js';
+  import { formatNumber, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
 
   /** @type {{ f7route: { query: { name?: string } }, f7router: any }} */
   let { f7route, f7router } = $props();

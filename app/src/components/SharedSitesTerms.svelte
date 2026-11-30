@@ -7,7 +7,8 @@
   // start. A full-screen popup on a phone, a dialog from the tablet's width.
   import { Popup, Page, Navbar, Link } from 'framework7-svelte';
   import Icon from './Icon.svelte';
-  import { language, t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
   import { showSnackbar } from '../lib/snackbar.js';
   import { acceptTerms, sharedSites } from '../lib/shared-sites.svelte.js';
 

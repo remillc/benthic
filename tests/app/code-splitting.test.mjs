@@ -37,7 +37,8 @@ test('the language catalogs are loaded one by one, only the ones the language ne
   const i18n = read('lib/language.js');
   assert.doesNotMatch(i18n, /^import .*\.json/m, 'a catalog is imported statically');
   assert.equal([...i18n.matchAll(/import\('\.\.\/i18n\/([\w-]+)\.json'\)/g)].map((m) => m[1]).sort().join(), 'en,fr,fr-CA');
-  assert.match(i18n, /catalogChain\(language\)\.map/);
+  assert.match(i18n, /catalogChain\(lang\)\.filter/);
+  assert.match(i18n, /await loadCatalogs\(startLanguage\)/);
 });
 
 test('Framework7: the core and the used components, not the full bundles', () => {

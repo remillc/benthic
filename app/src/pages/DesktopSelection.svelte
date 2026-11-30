@@ -8,9 +8,10 @@
   import { desk } from '../lib/desktop-logbook.svelte.js';
   import { selectionSummary } from '../lib/desktop-table.js';
   import { formatDepth, formatNumber } from '../lib/format.js';
-  import { t, locale } from '../lib/i18n.js';
+  import { t, currentLocale } from '../lib/i18n.js';
+  const locale = $derived(currentLocale());
 
-  const conjunction = new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' });
+  const conjunction = $derived(new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }));
 
   const dives = $derived(logbook.dives.filter((d) => desk.selection.ids.includes(d.id)));
   const summary = $derived(selectionSummary(dives));

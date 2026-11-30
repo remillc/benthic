@@ -72,8 +72,8 @@
   const bigName = $derived(result ? (trimix ? `${o2Text}/${heText}` : `EAN${o2Text}`) : '—');
   const po2Here = $derived(result ? po2AtDepth(result.bestO2, Math.round(depthValue * mmPerUnit), salinity) : 0);
   const over = $derived(!!mix && po2Here > Number(po2) + 5);
-  const po2Options = po2Choices().map((mbar) => ({ value: String(mbar), label: formatPartialPressure(mbar / 1000, 1) }));
-  const waterOptions = WATER_TYPES.map((w) => ({ value: w.id, label: waterTypeName(w.id) }));
+  const po2Options = $derived(po2Choices().map((mbar) => ({ value: String(mbar), label: formatPartialPressure(mbar / 1000, 1) })));
+  const waterOptions = $derived(WATER_TYPES.map((w) => ({ value: w.id, label: waterTypeName(w.id) })));
   const note = $derived(t(trimix ? (logbook.prefs.o2narcotic ? 'tools.bestMixNoteNarcotic' : 'tools.bestMixNoteNotNarcotic') : 'tools.bestMixNoteNitrox'));
 </script>
 

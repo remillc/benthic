@@ -6,9 +6,10 @@
   // depth (same scale as the dive profile), a count or a time is blue. Labels
   // under the bars only when there are few of them.
   import { waterBottomColor } from '../lib/water-column.js';
-  import { locale } from '../lib/i18n.js';
+  import { currentLocale } from '../lib/i18n.js';
+  const locale = $derived(currentLocale());
 
-  const numbers = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const numbers = $derived(new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }));
 
   /**
    * @type {{

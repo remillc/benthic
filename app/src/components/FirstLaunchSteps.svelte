@@ -56,7 +56,8 @@
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { cloudErrorKey, creationErrorKey } from '../lib/desktop-logbooks.js';
   import { DROP_STEPS, droppedFiles, nameFromGitUrl, parkPending, pendingFromSource, signInFailure, signInTo, PENDING_IMPORT_KEY } from '../lib/desktop-first-launch.js';
-  import { t, locale } from '../lib/i18n.js';
+  import { t, currentLocale } from '../lib/i18n.js';
+  const locale = $derived(currentLocale());
   import { formatInstantDate } from '../lib/format.js';
   import { desktopReadOnly, showSignIn } from '../lib/desktop-access.svelte.js';
 

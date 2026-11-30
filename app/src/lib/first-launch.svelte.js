@@ -5,7 +5,7 @@
 // panel does not read it: it stays as it is on every step.
 import { back, backToName, backToStep, enterCreate, enterDownload, enterOffer, forward, importRead, menuEntry, replaceTop } from './first-launch-steps.js';
 import { newDownloadProgress } from './first-launch-import.js';
-import { t } from './i18n.js';
+import { onLanguageChange, t } from './i18n.js';
 
 /** @typedef {import('./first-launch-steps.js').Step} Step */
 /** @typedef {import('./import-summary.js').ImportSummary} ImportSummary */
@@ -99,6 +99,12 @@ export const flow = $state({
   },
 });
 
+/** The logbook's name as first offered (« Mon carnet »): it follows the language until the diver types another. */
+let defaultName = flow.name;
+onLanguageChange(() => {
+  if (flow.name === defaultName) flow.name = defaultName = t('welcomeSteps.defaultName');
+});
+
 /** @returns {Step} */
 export function currentStep() {
   return flow.stack[flow.stack.length - 1];
@@ -188,7 +194,7 @@ export function resetFlow() {
   flow.desktopAccess = false;
   flow.stack = ['start'];
   flow.direction = 'forward';
-  flow.name = t('welcomeSteps.defaultName');
+  flow.name = defaultName = t('welcomeSteps.defaultName');
   flow.service = '';
   flow.account = '';
   flow.connection = 'idle';

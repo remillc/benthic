@@ -12,7 +12,7 @@
   let { f7route } = $props();
   const row = f7route.params.key;
   const keys = $derived(rowCriteria(row, filter.options));
-  const title = row in combinedRows ? t(`filter.combined.${row}`) : t(`filter.criteria.${row}`);
+  const title = $derived(row in combinedRows ? t(`filter.combined.${row}`) : t(`filter.criteria.${row}`));
 </script>
 
 <Page class="bc-filter-criterion">

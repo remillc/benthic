@@ -7,7 +7,8 @@
   // ever one wave, so nothing swaps while scrolling. The texts of the band stay
   // in <SectionBand bare>, above this layer, and fade as they leave.
   import { onMount } from 'svelte';
-  import { locale } from '../lib/format.js';
+  import { currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { monthYearLabel } from '../lib/carnet-months.js';
   import { t } from '../lib/i18n.js';
   import { BAND_PROFILE } from '../lib/band-profile.js';

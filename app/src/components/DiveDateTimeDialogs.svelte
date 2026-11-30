@@ -7,7 +7,8 @@
   import TimePickerDialog from './TimePickerDialog.svelte';
   import WheelDialog from './WheelDialog.svelte';
   import { ios } from '../lib/layout.svelte.js';
-  import { locale } from '../lib/format.js';
+  import { currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { t } from '../lib/i18n.js';
 
   /**
@@ -23,20 +24,20 @@
   const current = { year, month: month - 1, day, hour, minute, second: second || 0 };
   const thisYear = new Date().getFullYear();
   const years = Array.from({ length: thisYear + 2 - 1950 }, (_, i) => 1950 + i);
-  const monthNames = Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(locale, { month: 'short' }));
+  const monthNames = $derived(Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(locale, { month: 'short' })));
 
   /** @param {{ year: number, month: number, day: number, hour: number, minute: number, second: number }} d */
   const iso = (d) => `${d.year}-${two(d.month + 1)}-${two(Math.min(d.day, daysIn(d.year, d.month)))}T${two(d.hour)}:${two(d.minute)}:${two(d.second)}`;
 
-  const dateWheels = [
+  const dateWheels = $derived([
     { label: t('newDive.day'), values: Array.from({ length: 31 }, (_, i) => String(i + 1)), index: current.day - 1, defaultIndex: current.day - 1 },
     { label: t('newDive.month'), values: monthNames, index: current.month, defaultIndex: current.month },
     { label: t('newDive.year'), values: years.map(String), index: Math.max(0, years.indexOf(current.year)), defaultIndex: Math.max(0, years.indexOf(current.year)) },
-  ];
-  const timeWheels = [
+  ]);
+  const timeWheels = $derived([
     { label: t('newDive.hour'), values: Array.from({ length: 24 }, (_, i) => two(i)), index: current.hour, defaultIndex: current.hour },
     { label: t('newDive.minute'), values: Array.from({ length: 60 }, (_, i) => two(i)), index: current.minute, defaultIndex: current.minute },
-  ];
+  ]);
 </script>
 
 {#if kind === 'date' && !ios}

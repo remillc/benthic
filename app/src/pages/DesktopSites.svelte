@@ -44,7 +44,8 @@
   import { navigation, onSectionReset } from '../lib/navigation.svelte.js';
   import { connection } from '../lib/online.svelte.js';
   import { desktopMac, layout } from '../lib/layout.svelte.js';
-  import { formatDepth, formatDate, locale } from '../lib/format.js';
+  import { formatDepth, formatDate, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { showSnackbar } from '../lib/snackbar.js';
   import { setDiveSite } from '../lib/dive-site.js';
   import { t } from '../lib/i18n.js';

@@ -13,7 +13,8 @@
   import { t } from '../lib/i18n.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { liveError } from '../lib/live-validation.svelte.js';
-  import { formatNumber, locale } from '../lib/format.js';
+  import { formatNumber, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { logbook, previewCylinderTypeDeletion } from '../lib/logbook.svelte.js';
   import { deletable, deletionSentences, sizeFields, sizeErrorKey, typedSize, parseSizeNumber as parse } from '../lib/cylinder-types.js';
   import { addCylinderType, saveCylinderType, deleteType, readDefaultSizes } from '../lib/cylinder-type-library.svelte.js';

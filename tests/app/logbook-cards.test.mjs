@@ -6,8 +6,10 @@ import { test } from 'node:test';
 import { groupByMonth } from '../../app/src/lib/carnet-months.js';
 import { buildRows, dayOfMonth, monthAbbreviation } from '../../app/src/lib/logbook-cards.js';
 import { diveRowLabel, spokenDepth, spokenDuration } from '../../app/src/lib/dive-row-text.js';
-import { formatDate, formatTimeOfDay, locale } from '../../app/src/lib/format.js';
-import { language } from '../../app/src/lib/i18n.js';
+import { formatDate, formatTimeOfDay, currentLocale } from '../../app/src/lib/format.js';
+import { currentLanguage } from '../../app/src/lib/i18n.js';
+const language = currentLanguage();
+const locale = currentLocale();
 
 const src = (path) => readFileSync(new URL(`../../app/src/${path}`, import.meta.url), 'utf8').split(String.fromCharCode(13)).join('');
 const catalog = (lang) => JSON.parse(src(`i18n/${lang}.json`));

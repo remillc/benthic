@@ -12,7 +12,8 @@
   import ProfileThumbnail from './ProfileThumbnail.svelte';
   import { conflictChoices, conflictLayout } from '../lib/conflict-choices.js';
   import { SETTINGS_FILE, compareComputers, computerNames } from '../lib/conflict-text.js';
-  import { formatDateTime, formatInstantDateTime, locale } from '../lib/format.js';
+  import { formatDateTime, formatInstantDateTime, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { logbook } from '../lib/logbook.svelte.js';
   import { t, tIfExists } from '../lib/i18n.js';
 

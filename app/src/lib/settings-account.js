@@ -8,7 +8,7 @@
 import { syncSettings } from './settings-sync.js';
 import { accountDataDeps } from './profile.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
-import { applyIncomingSettings, localSettingsState, onSettingsApplied, settings } from './settings.svelte.js';
+import { applyIncomingSettings, applyLanguage, localSettingsState, onSettingsApplied, settings } from './settings.svelte.js';
 
 /** One at a time: a change on screen and a sync run may ask together. @type {Promise<unknown>} */
 let queue = Promise.resolve();
@@ -30,8 +30,10 @@ export async function pushSettings() {
 }
 
 // What the screens show follows the settings another device set. The theme is set on Framework7 here, as Settings does;
-// the notifications are planned again with the new choices (no permission is asked: that is the diver's own action).
+// the language applies at once, as when picked here (the notifications then follow it, lib/language-follow.js); the
+// notifications are planned again with the new choices (no permission is asked: that is the diver's own action).
 onSettingsApplied((keys) => {
+  if (keys.includes('app.language')) void applyLanguage();
   if (keys.includes('app.theme')) {
     import('framework7-svelte')
       .then(({ f7 }) => /** @type {any} */ (f7)?.setDarkMode?.(settings.theme === 'system' ? 'auto' : settings.theme === 'dark'))

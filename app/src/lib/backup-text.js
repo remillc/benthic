@@ -1,7 +1,7 @@
 // @ts-check
 // The words of the backup and restore screens (task 2026-11-19-290), pure so that node:test can check them: how a version's
 // differences with the current logbook, and what a sync changed in a dive, read. The screens print what these return.
-import { t, locale } from './i18n.js';
+import { t, currentLocale } from './i18n.js';
 import { formatRelativeDateTime, formatDateTime, formatDate, formatShortAgo, localNowIso } from './format.js';
 
 /** @typedef {import('./backup-history.js').FieldChange} FieldChange */
@@ -15,7 +15,7 @@ export function numbersText(dives) {
   const labelled = dives.filter((d) => d.number != null).map((d) => String(d.number));
   const loose = dives.filter((d) => d.number == null).map((d) => d.key.slice(0, 16));
   const all = [...labelled, ...loose];
-  const list = typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(locale, { style: 'long', type: 'conjunction' }).format(all) : all.join(', ');
+  const list = typeof Intl.ListFormat === 'function' ? new Intl.ListFormat(currentLocale(), { style: 'long', type: 'conjunction' }).format(all) : all.join(', ');
   return labelled.length ? t('backup.version.numbers', { list }) : list;
 }
 
@@ -136,7 +136,7 @@ export function confirmText(d) {
   }
   if (!parts.length) return `${t('backup.confirm.nothing')} ${t('backup.confirm.keep')}`;
   // « La plongée N° 310 sera retirée, et la plongée N° 298 reprendra … » : the first part starts with a capital, the others do not.
-  const first = parts[0].charAt(0).toLocaleUpperCase(locale) + parts[0].slice(1);
+  const first = parts[0].charAt(0).toLocaleUpperCase(currentLocale()) + parts[0].slice(1);
   const rest = parts.slice(1);
   const sentence = rest.length ? `${[first, ...rest.slice(0, -1)].join(', ')}, ${t('backup.confirm.and')} ${rest[rest.length - 1]}` : first;
   return `${sentence}. ${t('backup.confirm.keep')}`;

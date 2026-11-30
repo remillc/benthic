@@ -13,7 +13,8 @@
   import Md3Dialog from './Md3Dialog.svelte';
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
-  import { locale, formatDateChoice } from '../lib/format.js';
+  import { currentLocale, formatDateChoice } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { settings } from '../lib/settings.svelte.js';
   import { addDays, addMonths, daysInMonth, formatDateInput, monthGrid, parseDateInput, weekStart, weekday, weekdayOrder } from '../lib/date-time-picker.js';
 
@@ -70,15 +71,15 @@
   let text = $state(formatDateInput(selected, locale, settings.dateFormat));
   let touched = $state(false);
 
-  const first = weekStart(locale);
+  const first = $derived(weekStart(locale));
   const rows = $derived(monthGrid(view.year, view.month, first));
-  const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
-  const fullFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
-  const monthFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-  const narrow = new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' });
-  const long = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
+  const weekdayShort = $derived(new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }));
+  const fullFormat = $derived(new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' }));
+  const monthFormat = $derived(new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }));
+  const narrow = $derived(new Intl.DateTimeFormat(locale, { weekday: 'narrow', timeZone: 'UTC' }));
+  const long = $derived(new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' }));
   // 2023-01-01 is a Sunday.
-  const weekdays = weekdayOrder(first).map((w) => ({ initial: narrow.format(new Date(Date.UTC(2023, 0, 1 + w))), name: long.format(new Date(Date.UTC(2023, 0, 1 + w))) }));
+  const weekdays = $derived(weekdayOrder(first).map((w) => ({ initial: narrow.format(new Date(Date.UTC(2023, 0, 1 + w))), name: long.format(new Date(Date.UTC(2023, 0, 1 + w))) })));
   const years = Array.from({ length: maxYear - minYear + 1 }, (_, i) => minYear + i);
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${today.getMonth()}-${today.getDate()}`;
@@ -87,10 +88,10 @@
   const utc = (y, m, d) => new Date(Date.UTC(y, m, d));
   const headline = $derived(`${weekdayShort.format(utc(selected.year, selected.month, selected.day))} ${formatDateChoice(utc(selected.year, selected.month, selected.day), settings.dateFormat)}`);
   const monthLabel = $derived(monthFormat.format(utc(view.year, view.month, 1)));
-  const monthLong = new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
-  const monthShort = new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' });
+  const monthLong = $derived(new Intl.DateTimeFormat(locale, { month: 'long', timeZone: 'UTC' }));
+  const monthShort = $derived(new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'UTC' }));
   const monthName = $derived(monthLong.format(utc(view.year, view.month, 1)));
-  const months = Array.from({ length: 12 }, (_, m) => ({ m, short: monthShort.format(utc(2023, m, 1)), long: monthLong.format(utc(2023, m, 1)) }));
+  const months = $derived(Array.from({ length: 12 }, (_, m) => ({ m, short: monthShort.format(utc(2023, m, 1)), long: monthLong.format(utc(2023, m, 1)) })));
   const canPrev = $derived(view.year * 12 + view.month > minYear * 12);
   const canNext = $derived(view.year * 12 + view.month < maxYear * 12 + 11);
   const parsed = $derived(parseDateInput(text, locale, minYear, maxYear, settings.dateFormat));

@@ -97,7 +97,7 @@
   const pdfFiles = $derived(files.filter((f) => f.pdf));
   /** What the card would look like with the details entered: the preview at the top of an insurance. @type {import('../lib/profile.js').Certification} */
   const preview = $derived(/** @type {any} */ ({ kind, insurer, plan, policyNumber, emergencyPhone, title, doctor, notes, documents: [] }));
-  const notifyOptions = EXPIRY_LEAD_CHOICES.map((n) => ({ value: String(n), label: n === 14 ? t('docs.notifyChoice.weeks2') : t('docs.notifyChoice.days', { n }) }));
+  const notifyOptions = $derived(EXPIRY_LEAD_CHOICES.map((n) => ({ value: String(n), label: n === 14 ? t('docs.notifyChoice.weeks2') : t('docs.notifyChoice.days', { n }) })));
 
   /** @param {string} message */
   const fail = (message) => showSnackbar(message);

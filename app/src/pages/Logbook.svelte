@@ -1212,25 +1212,25 @@
    * first of the list is the lowest: "Scanner un code QR" is last, at the top.
    * @type {{ key: string, icon: 'download'|'file'|'edit'|'qr', text: string }[]}
    */
-  const addChoices = [
+  const addChoices = $derived([
     { key: 'download', icon: 'download', text: t('logbook.addDownload') },
     { key: 'import', icon: 'file', text: t('logbook.addImport'), sub: t('logbook.addImportFormats') },
     { key: 'manual', icon: 'edit', text: t('logbook.addManual') },
     { key: 'scan', icon: 'qr', text: t('logbook.addScan') },
     // iPhone only: the dives of an Apple Watch Ultra, from Apple Health (to-do #67).
     ...(theme.ios && layout.phone ? [{ key: 'health', icon: /** @type {'download'} */ ('download'), text: t('logbook.addHealth') }] : []),
-  ];
+  ]);
 
   /**
    * The empty logbook (task 2026-11-15-204): the dive computer has its own
    * large button; these are the other ways to add dives.
    * @type {{ key: string, icon: 'download'|'cloud'|'edit', text: string, note: string }[]}
    */
-  const emptyChoices = [
+  const emptyChoices = $derived([
     { key: 'import', icon: 'download', text: t('logbook.emptyImport'), note: t('logbook.emptyImportNote') },
     { key: 'divelogs', icon: 'cloud', text: t('logbook.emptyDivelogs'), note: t('logbook.emptyDivelogsNote') },
     { key: 'manual', icon: 'edit', text: t('logbook.emptyManual'), note: t('logbook.emptyManualNote') },
-  ];
+  ]);
 
   /**
    * Where each choice leads. The download from the dive computer is built

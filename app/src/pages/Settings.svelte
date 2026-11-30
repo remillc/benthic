@@ -31,7 +31,8 @@
   import { layout, ios, bottomNav, desktopApp, desktopMac } from '../lib/layout.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import WheelDialog from '../components/WheelDialog.svelte';
-  import { t, tIfExists, deviceLanguage, locale } from '../lib/i18n.js';
+  import { t, tIfExists, deviceLanguage, currentLocale } from '../lib/i18n.js';
+  const locale = $derived(currentLocale());
   import { MENU, CATEGORIES, categoryOf, searchBlocks, highlightParts, categoriesOf, TEXT_SIZES, textSizeOf } from '../lib/desktop-settings.js';
   import { textSize, setTextSize } from '../lib/text-size.svelte.js';
   import { STARTUP_MODES } from '../lib/desktop-logbooks.js';

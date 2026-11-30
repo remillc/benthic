@@ -24,7 +24,8 @@
   import { desktopApp } from '../lib/layout.svelte.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { language, t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
 
@@ -71,7 +72,7 @@
   });
   onDestroy(() => Object.values(photos).forEach((p) => p.url && URL.revokeObjectURL(p.url)));
 
-  const agencyOptions = certAgencyOptions(language);
+  const agencyOptions = $derived(certAgencyOptions(language));
   const selectedAgency = $derived(certAgencySelection(agencyText, agencyOptions, originalAgency));
   const agency = $derived(selectedAgency.agency);
   const suggestions = $derived(LEVEL_SUGGESTIONS[agency] ?? []);

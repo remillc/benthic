@@ -93,7 +93,7 @@
   const nameValid = $derived(validLogbookName(name));
   const gitReady = $derived(gitFormReady({ url, branch, token, username }));
   const cloudReady = $derived(cloudFormReady({ provider, connected: isConnected(provider), webdav: { server, username: davUser, password: davPassword } }));
-  const services = t(desktopMac ? 'desktopLogbooks.new.cloudServicesMac' : 'desktopLogbooks.new.cloudServices');
+  const services = $derived(t(desktopMac ? 'desktopLogbooks.new.cloudServicesMac' : 'desktopLogbooks.new.cloudServices'));
   const count = $derived(stepCount(step, where));
   const stepLine = $derived(step === 'choice' ? t('desktopLogbooks.new.step', count) : t('desktopLogbooks.new.stepNamed', { ...count, name: name.trim() }));
   const connection = $derived(connectionState({ connected: isConnected(provider), signingIn: !!signingIn }));

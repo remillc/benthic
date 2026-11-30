@@ -4,14 +4,14 @@
 // display time, never in the data.
 
 import { keepUnits } from './nbsp.js';
-import { t, locale } from './i18n.js';
+import { t, currentLocale } from './i18n.js';
 import { settings } from './settings.svelte.js';
 import { dateInputPattern, formatDateInput, parseDateInput } from './date-time-picker.js';
 
 /** Units only: the full preferences (logbook.prefs) can be passed. @typedef {import('benthic-core').Units} Prefs */
 
-/** Locale of the formats (lib/i18n.js): the device's, or fr-CA when the interface is fr-CA. */
-export { locale };
+/** Locale of the formats (lib/i18n.js): the device's, or fr-CA when the interface is fr-CA. It follows the language. */
+export { currentLocale };
 
 const NBSP = ' '; // non-breaking space before units
 /** @type {Map<string, Intl.NumberFormat>} */
@@ -19,11 +19,31 @@ const formats = new Map();
 
 /** @param {number} decimals */
 function numberFormat(decimals) {
-  const key = String(decimals);
+  const locale = currentLocale();
+  const key = `${locale}|${decimals}`;
   let f = formats.get(key);
   if (!f) {
     f = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
     formats.set(key, f);
+  }
+  return f;
+}
+
+/** @type {Map<string, Intl.DateTimeFormat>} */
+const dateFormats = new Map();
+
+/**
+ * A date format of the current locale (currentLocale), made once per locale and options: the language can change
+ * while the app runs, so a format is never kept in a constant.
+ * @param {Intl.DateTimeFormatOptions} options
+ */
+export function dateFormatOf(options) {
+  const locale = currentLocale();
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let f = dateFormats.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, options);
+    dateFormats.set(key, f);
   }
   return f;
 }
@@ -191,8 +211,8 @@ export function formatPercent(permille) {
 
 // The core gives the dive's local time without a time zone: it is read and
 // shown in UTC so that it is never shifted.
-const dateTimeFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
-const dateOnlyFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone: 'UTC' });
+const dateTimeFormat = () => dateFormatOf({ dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' });
+const dateOnlyFormat = () => dateFormatOf({ dateStyle: 'medium', timeZone: 'UTC' });
 
 /** @param {string} iso */
 function toDate(iso) {
@@ -205,10 +225,11 @@ const chosenFormats = new Map();
 
 /** @param {string} key @param {Intl.DateTimeFormatOptions} options */
 function chosenFormat(key, options) {
-  let f = chosenFormats.get(key);
+  const locale = currentLocale();
+  let f = chosenFormats.get(`${locale}|${key}`);
   if (!f) {
     f = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' });
-    chosenFormats.set(key, f);
+    chosenFormats.set(`${locale}|${key}`, f);
   }
   return f;
 }
@@ -251,14 +272,14 @@ export function formatMonthChoice(date, choice) {
  * @param {'system'|'iso'|'medium'|'dmy'|'mdy'} [choice]
  */
 export function dateHint(choice = settings.dateFormat) {
-  const { order, separator } = dateInputPattern(locale, choice);
+  const { order, separator } = dateInputPattern(currentLocale(), choice);
   return order.map((k) => t(`datePicker.pattern.${k}`)).join(separator);
 }
 
 /** A YYYY-MM-DD date as typed in a field, in the numeric order of the "Date format" setting ("06/11/2026"); '' when it is not one. @param {string} iso */
 export function typedDate(iso) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso ?? '');
-  return m ? formatDateInput({ year: Number(m[1]), month: Number(m[2]) - 1, day: Number(m[3]) }, locale, settings.dateFormat) : '';
+  return m ? formatDateInput({ year: Number(m[1]), month: Number(m[2]) - 1, day: Number(m[3]) }, currentLocale(), settings.dateFormat) : '';
 }
 
 /**
@@ -268,7 +289,7 @@ export function typedDate(iso) {
  */
 export function readTypedDate(text) {
   const iso = /^\s*(\d{4})-(\d{1,2})-(\d{1,2})\s*$/.exec(text);
-  const d = iso ? { year: Number(iso[1]), month: Number(iso[2]) - 1, day: Number(iso[3]) } : parseDateInput(text, locale, 1900, 2100, settings.dateFormat);
+  const d = iso ? { year: Number(iso[1]), month: Number(iso[2]) - 1, day: Number(iso[3]) } : parseDateInput(text, currentLocale(), 1900, 2100, settings.dateFormat);
   if (!d || d.month < 0 || d.month > 11 || d.day < 1 || d.day > new Date(Date.UTC(d.year, d.month + 1, 0)).getUTCDate()) return null;
   return `${String(d.year).padStart(4, '0')}-${String(d.month + 1).padStart(2, '0')}-${String(d.day).padStart(2, '0')}`;
 }
@@ -280,7 +301,7 @@ export function readTypedDate(text) {
  */
 export function formatTimeChoice(date, choice) {
   // « 9:35 AM », « 14 h 30 »: the time and its AM/PM or « h » never part (lib/nbsp.js).
-  if (choice === 'system') return keepUnits(timeFormat.format(date));
+  if (choice === 'system') return keepUnits(timeFormat().format(date));
   return keepUnits(chosenFormat(`time${choice}`, { hour: 'numeric', minute: '2-digit', hour12: choice === '12' }).format(date));
 }
 
@@ -301,19 +322,19 @@ export function formatInstantDateTime(instant) {
 
 /** Short date and time, for a list row, in the formats chosen in Settings. @param {string} iso */
 export function formatDateTime(iso) {
-  if (settings.dateFormat === 'system' && settings.timeFormat === 'system') return keepUnits(dateTimeFormat.format(toDate(iso)));
+  if (settings.dateFormat === 'system' && settings.timeFormat === 'system') return keepUnits(dateTimeFormat().format(toDate(iso)));
   const date = toDate(iso);
-  const day = settings.dateFormat === 'system' ? dateOnlyFormat.format(date) : formatDateChoice(date, settings.dateFormat);
+  const day = settings.dateFormat === 'system' ? dateOnlyFormat().format(date) : formatDateChoice(date, settings.dateFormat);
   return `${day} ${formatTimeChoice(date, settings.timeFormat)}`;
 }
 
 /** Date without the time, in the format chosen in Settings: "2026-11-09". @param {string} iso */
 export function formatDate(iso) {
   const date = toDate(iso);
-  return settings.dateFormat === 'system' ? dateOnlyFormat.format(date) : formatDateChoice(date, settings.dateFormat);
+  return settings.dateFormat === 'system' ? dateOnlyFormat().format(date) : formatDateChoice(date, settings.dateFormat);
 }
 
-const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
+const weekdayFormat = () => dateFormatOf({ weekday: 'short', timeZone: 'UTC' });
 
 /**
  * Short date with the day of the week before it, in the format chosen in Settings: "lun. 14 sept. 2026" (the desktop
@@ -321,7 +342,7 @@ const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZo
  * @param {string} iso
  */
 export function formatWeekdayDate(iso) {
-  return `${weekdayFormat.format(toDate(iso))} ${formatDate(iso)}`;
+  return `${weekdayFormat().format(toDate(iso))} ${formatDate(iso)}`;
 }
 
 /** Month and year, for a date that is only known to the month (a cylinder's stamped test), in the format chosen in Settings: "2022-03". @param {string} iso */
@@ -334,18 +355,18 @@ export function formatMinutes(seconds) {
   return `${Math.round(seconds / 60)}${NBSP}${t('units.minutes')}`;
 }
 
-const weekdayLong = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
-const timeFormat = new Intl.DateTimeFormat(locale, { timeStyle: 'short', timeZone: 'UTC' });
+const weekdayLong = () => dateFormatOf({ weekday: 'long', timeZone: 'UTC' });
+const timeFormat = () => dateFormatOf({ timeStyle: 'short', timeZone: 'UTC' });
 
 /** Date and time with the weekday, for the dive detail: "dimanche 2026-04-24 10:30". @param {string} iso */
 export function formatFullDate(iso) {
-  return `${weekdayLong.format(toDate(iso))} ${formatDateTime(iso)}`;
+  return `${weekdayLong().format(toDate(iso))} ${formatDateTime(iso)}`;
 }
 
 /** Date with the weekday, capitalised for the start of a line: "Dimanche 2022-04-24". @param {string} iso */
 export function formatDiveDay(iso) {
-  const text = `${weekdayLong.format(toDate(iso))} ${formatDate(iso)}`;
-  return text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
+  const text = `${weekdayLong().format(toDate(iso))} ${formatDate(iso)}`;
+  return text.charAt(0).toLocaleUpperCase(currentLocale()) + text.slice(1);
 }
 
 /**
@@ -390,7 +411,7 @@ export function formatGasVolume(ml, prefs) {
  */
 export function formatWeight(grams, prefs) {
   const value = prefs.weight === 'lbs' ? grams / 453.59237 : grams / 1000;
-  const text = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value);
+  const text = new Intl.NumberFormat(currentLocale(), { maximumFractionDigits: 1 }).format(value);
   return `${text}${NBSP}${t(prefs.weight === 'lbs' ? 'units.pounds' : 'units.kilograms')}`;
 }
 
@@ -455,7 +476,7 @@ export const oneLine = (text) => text.replace(/ /g, '\u00a0');
 export function formatTimeAgo(iso) {
   const DAY = 86400000;
   const days = Math.floor(toDate(localNowIso()).getTime() / DAY) - Math.floor(toDate(iso).getTime() / DAY);
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+  const rtf = new Intl.RelativeTimeFormat(currentLocale(), { numeric: 'auto' });
   if (days < 7) return oneLine(rtf.format(-days, 'day'));
   if (days < 60) return oneLine(rtf.format(-Math.floor(days / 7), 'week'));
   if (days < 365) return oneLine(rtf.format(-Math.floor(days / 30.44), 'month'));
@@ -470,7 +491,7 @@ export function formatTimeAgo(iso) {
  */
 export function formatShortAgo(iso, now = localNowIso()) {
   const minutes = Math.floor((toDate(now).getTime() - toDate(iso).getTime()) / 60000);
-  const rtf = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+  const rtf = new Intl.RelativeTimeFormat(currentLocale(), { numeric: 'auto', style: 'short' });
   if (minutes < 1) return oneLine(rtf.format(0, 'second'));
   if (minutes < 60) return oneLine(rtf.format(-minutes, 'minute'));
   if (minutes < 24 * 60) return oneLine(rtf.format(-Math.floor(minutes / 60), 'hour'));
@@ -488,8 +509,8 @@ export function formatRelativeDateTime(iso, now = localNowIso(), capital = true)
   const DAY = 86400000;
   const days = Math.floor(toDate(now).getTime() / DAY) - Math.floor(toDate(iso).getTime() / DAY);
   if (days !== 0 && days !== 1) return formatDateTime(iso);
-  const day = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-days, 'day');
-  const text = capital ? day.charAt(0).toLocaleUpperCase(locale) + day.slice(1) : day;
+  const day = new Intl.RelativeTimeFormat(currentLocale(), { numeric: 'auto' }).format(-days, 'day');
+  const text = capital ? day.charAt(0).toLocaleUpperCase(currentLocale()) + day.slice(1) : day;
   return oneLine(`${text}, ${formatTimeChoice(toDate(iso), settings.timeFormat)}`);
 }
 
@@ -503,7 +524,7 @@ export function formatDayAt(iso, now = localNowIso()) {
   const DAY = 86400000;
   const days = Math.floor(toDate(now).getTime() / DAY) - Math.floor(toDate(iso).getTime() / DAY);
   if (days < -1 || days > 1) return formatDateTime(iso);
-  const day = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' }).format(-days, 'day');
+  const day = new Intl.RelativeTimeFormat(currentLocale(), { numeric: 'auto' }).format(-days, 'day');
   return oneLine(t('flight.at', { day, time: formatTimeChoice(toDate(iso), settings.timeFormat) }));
 }
 

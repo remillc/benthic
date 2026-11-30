@@ -10,7 +10,7 @@
   // the system Back, Escape or the button leave it.
   import { loadMapLibre } from '../lib/maplibre.js';
   import { onMount, onDestroy, tick } from 'svelte';
-  import { t } from '../lib/i18n.js';
+  import { t, currentLanguage } from '../lib/i18n.js';
   import { mapLabel, SITE_NAMES_FROM_ZOOM } from '../lib/map-label.js';
   import { createHeatScale, rgb, SPOT_GRADIENTS, SPOT_OPACITY, spotKind, spotRadius } from '../lib/heat-density.js';
   import Icon from './Icon.svelte';
@@ -272,7 +272,7 @@
   /** Whether names controlled by the map's display mode are shown. */
   let namesOn = $state(false);
 
-  const numbers = new Intl.NumberFormat(typeof document === 'undefined' ? undefined : document.documentElement.lang || undefined);
+  const numbers = $derived(new Intl.NumberFormat(currentLanguage()));
 
   /** @param {{latUdeg: number, lonUdeg: number}} p */
   const lngLat = (p) => /** @type {[number, number]} */ ([p.lonUdeg / 1e6, p.latUdeg / 1e6]);

@@ -4,7 +4,7 @@
 import { deviceStore } from './device-store.js';
 
 // Each catalog is its own chunk, loaded when the language needs it: the language chosen, English as the
-// fallback, and French under fr-CA. The others are never downloaded (the language changes only with a restart).
+// fallback, and French under fr-CA. Another language's catalogs are downloaded when the diver picks it (loadCatalogs).
 /** @type {Record<string, () => Promise<{ default: Record<string, any> }>>} */
 const loaders = {
   fr: () => import('../i18n/fr.json'),
@@ -44,21 +44,49 @@ export function pickLanguage(tags) {
 export const deviceLanguage = pickLanguage(typeof navigator !== 'undefined' ? navigator.languages ?? [navigator.language] : []);
 
 /**
- * Interface language: the one chosen in Settings ("App language", kept by
- * settings.svelte.js), else the device's. Changing it restarts the app.
+ * Interface language for the "App language" setting: the language chosen, or the device's for 'system' (or a
+ * language this version does not have).
+ * @param {string|undefined} choice
  */
-export const language = (() => {
+export function languageOf(choice) {
+  return choice && choice in loaders ? choice : deviceLanguage;
+}
+
+/**
+ * Interface language at start: the one chosen in Settings ("App language", kept by settings.svelte.js), else the
+ * device's. It changes while the app runs through i18n.js, setLanguage.
+ */
+export const startLanguage = (() => {
   try {
-    const chosen = JSON.parse(deviceStore.getItem('bc.appSettings') ?? '{}').language;
-    if (chosen in loaders) return chosen;
+    return languageOf(JSON.parse(deviceStore.getItem('bc.appSettings') ?? '{}').language);
   } catch {
-    // The device's language.
+    return deviceLanguage;
   }
-  return deviceLanguage;
 })();
 
-// The catalogs of this session are read before any module that uses t() runs (top-level await: the modules
+/**
+ * Loads the catalogs a language reads (catalogChain), the ones not loaded yet.
+ * @param {string} lang
+ */
+export async function loadCatalogs(lang) {
+  await Promise.all(catalogChain(lang).filter((name) => !catalogs[name]).map(async (name) => (catalogs[name] = (await loaders[name]()).default)));
+}
+
+/**
+ * Locale of the numbers, dates and times: the device's own ("10:44" in fr-FR,
+ * "10 h 44" in fr-CA). When the interface is fr-CA (chosen in Settings, or
+ * the device is fr-CA) and the device region says otherwise, fr-CA wins so
+ * that the times read "10 h 44" with the "pi" of the unit labels.
+ * @param {string} lang interface language
+ * @param {string|undefined} deviceTag navigator.language
+ */
+export function formatLocale(lang, deviceTag) {
+  if (lang === 'fr-CA') return 'fr-CA';
+  return deviceTag || lang;
+}
+
+// The catalogs of the start language are read before any module that uses t() runs (top-level await: the modules
 // that import this one wait for it; their own files are fetched meanwhile).
-await Promise.all(catalogChain(language).map(async (name) => (catalogs[name] = (await loaders[name]()).default)));
+await loadCatalogs(startLanguage);
 
 

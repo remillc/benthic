@@ -27,7 +27,8 @@
   import { logbook, addDive, renumberDives, renumberPlanFrom } from '../lib/logbook.svelte.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { parseNumber } from '../lib/filter.svelte.js';
-  import { depthUnit, formatCylinderSize, formatDate, locale } from '../lib/format.js';
+  import { depthUnit, formatCylinderSize, formatDate, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { t } from '../lib/i18n.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { ios } from '../lib/layout.svelte.js';
@@ -101,7 +102,7 @@
 
   // Wheels: day, month, year; hour, minute.
   const years = Array.from({ length: start.getFullYear() + 2 - 1950 }, (_, i) => 1950 + i);
-  const monthNames = Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(locale, { month: 'short' }));
+  const monthNames = $derived(Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(locale, { month: 'short' })));
   const dateWheels = $derived([
     { label: t('newDive.day'), values: Array.from({ length: 31 }, (_, i) => String(i + 1)), index: day - 1, defaultIndex: start.getDate() - 1 },
     { label: t('newDive.month'), values: monthNames, index: month, defaultIndex: start.getMonth() },

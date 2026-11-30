@@ -7,7 +7,8 @@
   import { onMount } from 'svelte';
   import Md3Dialog from './Md3Dialog.svelte';
   import LinearWavyProgress from './LinearWavyProgress.svelte';
-  import { t, language } from '../lib/i18n.js';
+  import { t, currentLanguage } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
   import { groupedCode, namesText, remainingMs, remainingText } from '../lib/account-sync-screens.js';
 
   /**

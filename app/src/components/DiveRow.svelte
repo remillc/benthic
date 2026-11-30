@@ -6,7 +6,8 @@
   import { theme } from 'framework7-svelte';
   import Icon from './Icon.svelte';
   import ProfileThumbnail from './ProfileThumbnail.svelte';
-  import { formatDateTime, formatDepth, formatDuration, formatTimeOfDay, locale } from '../lib/format.js';
+  import { formatDateTime, formatDepth, formatDuration, formatTimeOfDay, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { diveRowLabel } from '../lib/dive-row-text.js';
   import { dayOfMonth, monthAbbreviation } from '../lib/logbook-cards.js';
   import { layout } from '../lib/layout.svelte.js';

@@ -53,6 +53,7 @@ import { newSiteWorldMapFlows } from './new-site-world-map.mjs';
 import { siteEditRegionFlows } from './site-edit-region.mjs';
 import { choiceMenuFlows } from './choice-menu.mjs';
 import { dateFieldsFlows } from './date-fields.mjs';
+import { liveLanguageFlows } from './live-language.mjs';
 import { pieceMockupsFlows } from './piece-mockups.mjs';
 import { listsPaperFlows } from './lists-paper.mjs';
 import { toolsHomeFlows } from './tools-home.mjs';
@@ -3695,7 +3696,7 @@ const blocks = [];
 // Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
 if (isMain) {
   try {
-    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only'];
+    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only'];
     const fixed = !ONLY.some((flag) => args.has(flag));
     const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
     /** One check: every key of `want` has that value in `got`. */
@@ -3750,6 +3751,8 @@ if (isMain) {
       ['new piece back', '--new-piece-back-only', 15, true, () => newPieceBackFlows(expect)],
       // Every date field follows the date format of Settings, on a phone, a tablet and the desktop (tests/e2e/date-fields.mjs).
       ['date fields', '--date-fields-only', 60, !welcomeOnly, () => dateFieldsFlows({ ...harness, openPlusTab })],
+      // The language picked in Réglages or on another device applies at once, without a restart (tests/e2e/live-language.mjs).
+      ['live language', '--live-language-only', 40, !welcomeOnly, () => liveLanguageFlows({ ...harness, openPlusTab, readStack })],
       // The equipment pieces against the per-type mock-ups: the maintenance history, the form's left edge, the segments, the cylinder (tests/e2e/piece-mockups.mjs).
       ['piece mockups', '--piece-mockups-only', 45, !welcomeOnly, () => pieceMockupsFlows({ ...harness, openPlusTab, shot })],
       // The single-choice widget of Settings on every device (tests/e2e/choice-menu.mjs).

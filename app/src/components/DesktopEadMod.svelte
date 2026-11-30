@@ -56,8 +56,8 @@
     return `${formatNumber(feet ? mm / 304.8 : mm / 1000, 0)} ${depthUnit(logbook.prefs)}`;
   }
 
-  const po2Options = po2Choices().map((mbar) => ({ value: String(mbar), label: formatPartialPressure(mbar / 1000, 1) }));
-  const waterOptions = WATER_TYPES.map((w) => ({ value: w.id, label: waterTypeName(w.id) }));
+  const po2Options = $derived(po2Choices().map((mbar) => ({ value: String(mbar), label: formatPartialPressure(mbar / 1000, 1) })));
+  const waterOptions = $derived(WATER_TYPES.map((w) => ({ value: w.id, label: waterTypeName(w.id) })));
   const gasName = $derived(result ? formatMixName(result.o2, result.he) : '');
 </script>
 

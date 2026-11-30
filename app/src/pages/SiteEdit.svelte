@@ -35,7 +35,8 @@
   import { formatCoordinates, geocodeSite, parseCoordinates, siteChange } from '../lib/sites.svelte.js';
   import { placeAt } from '../lib/place-lookup.js';
   import { deliverSite } from '../lib/site-choice.js';
-  import { language, t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
   import { liveError } from '../lib/live-validation.svelte.js';
   import { confirmAction } from '../lib/dialogs.js';
   import LeaveGuard from '../components/LeaveGuard.svelte';

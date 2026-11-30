@@ -1,6 +1,7 @@
 <script>
   // @ts-check
-  import { locale } from '../lib/format.js';
+  import { currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { parseAltitude, altitudeText } from '../lib/altitude-field.js';
   // Réglages › Outils › Altitude (Christian, 30 November 2026): a number typed in the length unit of Réglages › Unités
   // (metres or feet), the unit written after it, no list and no unit menu. The value is a whole metre or foot, clamped

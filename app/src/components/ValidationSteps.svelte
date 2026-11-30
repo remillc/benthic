@@ -59,7 +59,7 @@
   let pad = $state();
   const problems = $derived(signerProblems({ name, role }));
   const canSign = $derived(!problems.name && !problems.role && inked && !saving);
-  const roleOptions = ROLES.map((r) => ({ value: r, label: t(`validation.roles.${r}`) }));
+  const roleOptions = $derived(ROLES.map((r) => ({ value: r, label: t(`validation.roles.${r}`) })));
 
   async function sign() {
     touched = true;

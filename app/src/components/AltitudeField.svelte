@@ -1,7 +1,8 @@
 <script>
   // @ts-check
   import NumberComboField from './NumberComboField.svelte';
-  import { locale } from '../lib/format.js';
+  import { currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { altitudePresets } from '../lib/planner-rules.js';
   import { parseAltitude, altitudeText } from '../lib/altitude-field.js';
   // An altitude (task 72; mock-up android-planificateur-altitude): the editable

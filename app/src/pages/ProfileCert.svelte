@@ -54,10 +54,10 @@
 
   const agency = $derived(card ? (card.agency === 'other' ? card.agencyName || t('diverProfile.cert.agencyOther') : card.agency) : '');
   const photo = $derived(urls[side] ?? '');
-  const sides = [
+  const sides = $derived([
     { value: 'front', label: t('diverProfile.cert.recto') },
     { value: 'back', label: t('diverProfile.cert.verso') },
-  ];
+  ]);
 
   /** @param {MouseEvent} e */
   function more(e) {

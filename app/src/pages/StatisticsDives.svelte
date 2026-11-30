@@ -19,7 +19,7 @@
   // The route of a page does not change.
   const query = untrack(() => f7route.query);
   const title = query.title ?? '';
-  const section = t(`stats.${query.section}`);
+  const section = $derived(t(`stats.${query.section}`));
   const criteria = decodeCriteria(query.c);
 
   let result = $state(/** @type {import('../lib/statistics.svelte.js').StatsResult|null} */ (null));

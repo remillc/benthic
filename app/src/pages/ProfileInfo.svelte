@@ -74,7 +74,7 @@
     if (formatted !== number) number = formatted;
   });
 
-  const countryOptions = COUNTRIES.map((c) => ({ value: c.code, label: countryLabel(c.code) }));
+  const countryOptions = $derived(COUNTRIES.map((c) => ({ value: c.code, label: countryLabel(c.code) })));
   const bloodOptions = $derived([{ value: UNKNOWN_BLOOD, label: t('diverProfile.info.unknown') }, ...BLOOD_GROUPS.map((g) => ({ value: g, label: g }))]);
   /** The usual relationships; « Lien » also takes any other text. */
   const relationOptions = $derived(['spouse', 'parent', 'child', 'friend', 'sibling'].map((k) => t(`diverProfile.info.relations.${k}`)));

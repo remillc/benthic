@@ -6,29 +6,86 @@
 // Diver data (site names, notes, tags) never goes through this module.
 import { keepUnits } from './nbsp.js';
 
-import { catalogs, catalogChain, deviceLanguage, language, pickLanguage, FALLBACK } from './language.js';
+import { catalogs, catalogChain, deviceLanguage, formatLocale, languageOf, loadCatalogs, pickLanguage } from './language.js';
+import { deviceTag, languageState } from './language-state.svelte.js';
 
-export { catalogChain, deviceLanguage, language, pickLanguage };
+export { catalogChain, deviceLanguage, formatLocale, pickLanguage };
 
 /**
- * Locale of the numbers, dates and times: the device's own ("10:44" in fr-FR,
- * "10 h 44" in fr-CA). When the interface is fr-CA (chosen in Settings, or
- * the device is fr-CA) and the device region says otherwise, fr-CA wins so
- * that the times read "10 h 44" with the "pi" of the unit labels.
- * @param {string} lang interface language
- * @param {string|undefined} deviceTag navigator.language
+ * Interface language ('fr', 'fr-CA', 'en'). It can change while the app runs (setLanguage): read it when it is used,
+ * never once into a constant. In a component, `const language = $derived(currentLanguage())`.
  */
-export function formatLocale(lang, deviceTag) {
-  if (lang === 'fr-CA') return 'fr-CA';
-  return deviceTag || lang;
+export function currentLanguage() {
+  return languageState.language;
 }
 
-/** Locale of every number, date and time the app formats. */
-export const locale = formatLocale(language, typeof navigator !== 'undefined' ? navigator.language : undefined);
+/**
+ * Locale of every number, date and time the app formats (formatLocale). Like the language, read it when it is used;
+ * in a component, `const locale = $derived(currentLocale())`.
+ */
+export function currentLocale() {
+  return languageState.locale;
+}
 
-/** Number format: the device's ("1 353" in French). */
-const numbers = new Intl.NumberFormat(locale);
-const plurals = new Intl.PluralRules(language.split('-')[0]); // fr-CA follows French
+/** @type {{ locale: string, format: Intl.NumberFormat }|undefined} number format of the parameters: the device's ("1 353" in French) */
+let numbers;
+/** @type {{ language: string, rules: Intl.PluralRules }|undefined} */
+let plurals;
+
+/** @param {string} locale */
+function numberFormat(locale) {
+  if (numbers?.locale !== locale) numbers = { locale, format: new Intl.NumberFormat(locale) };
+  return numbers.format;
+}
+
+/** @param {string} language */
+function pluralRules(language) {
+  if (plurals?.language !== language) plurals = { language, rules: new Intl.PluralRules(language.split('-')[0]) }; // fr-CA follows French
+  return plurals.rules;
+}
+
+/** @type {Set<(previous: string) => void>} */
+const changeListeners = new Set();
+
+/**
+ * Called after the interface language changed (setLanguage), with the language before: for what is not drawn by a
+ * screen (Framework7's own texts, the notifications already planned).
+ * @param {(previous: string) => void} listener
+ * @returns {() => void}
+ */
+export function onLanguageChange(listener) {
+  changeListeners.add(listener);
+  return () => changeListeners.delete(listener);
+}
+
+let changeCount = 0;
+
+/**
+ * Applies the "App language" setting at once, without a restart: its catalogs are loaded, then the language changes,
+ * every screen that reads t() or the formats is drawn again, and the listeners run. Several changes in a row: the
+ * last one wins.
+ * @param {string|undefined} choice 'system', 'fr', 'fr-CA', 'en'
+ * @returns {Promise<boolean>} whether the language changed
+ */
+export async function setLanguage(choice) {
+  const next = languageOf(choice);
+  const mine = ++changeCount;
+  await loadCatalogs(next);
+  if (mine !== changeCount) return false;
+  const previous = languageState.language;
+  if (next === previous) return false;
+  languageState.language = next;
+  languageState.locale = formatLocale(next, deviceTag);
+  if (typeof document !== 'undefined') document.documentElement.lang = next;
+  for (const listener of changeListeners) {
+    try {
+      listener(previous);
+    } catch (e) {
+      console.error('After the language changed', e);
+    }
+  }
+  return true;
+}
 
 /**
  * @param {Record<string, any>} catalog
@@ -40,7 +97,7 @@ function lookup(catalog, key) {
 
 /** @param {string} key */
 function find(key) {
-  for (const name of catalogChain(language)) {
+  for (const name of catalogChain(languageState.language)) {
     const value = lookup(catalogs[name], key);
     if (value != null) return value;
   }
@@ -63,14 +120,14 @@ export function t(key, params = {}) {
   }
   if (typeof value === 'object') {
     const n = typeof params.n === 'number' ? params.n : 0;
-    value = value[plurals.select(n)] ?? value.other;
+    value = value[pluralRules(languageState.language).select(n)] ?? value.other;
   }
   // A number and its unit never part (docs/ui-writing.md): « 9 plongées », « 302 Mo ».
   return keepUnits(
     String(value).replace(/\{(\w+)\}/g, (whole, name) => {
       if (!(name in params)) return whole;
       const v = params[name];
-      return typeof v === 'number' ? numbers.format(v) : v;
+      return typeof v === 'number' ? numberFormat(languageState.locale).format(v) : v;
     }),
   );
 }
@@ -85,4 +142,4 @@ export function tIfExists(key) {
   return typeof value === 'string' ? value : undefined;
 }
 
-if (typeof document !== 'undefined') document.documentElement.lang = language;
+if (typeof document !== 'undefined') document.documentElement.lang = languageState.language;

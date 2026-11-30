@@ -11,7 +11,8 @@
   import { settings } from '../lib/settings.svelte.js';
   import { setFlightNotify } from '../lib/flight-reminder.svelte.js';
   import { openDiveInCarnet } from '../lib/desktop-sites.svelte.js';
-  import { formatDateTime, formatDepth, formatDuration, formatFullDate, formatLongDuration, formatRelativeDateTime, formatTimeAgo, formatTimeOfDay, locale } from '../lib/format.js';
+  import { formatDateTime, formatDepth, formatDuration, formatFullDate, formatLongDuration, formatRelativeDateTime, formatTimeAgo, formatTimeOfDay, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { flightWait, formatHoursMinutes } from '../lib/tools.js';
   import { flightRule, lastDiveFigure } from '../lib/desktop-tools.js';
   import { ALARM_PERCENT, SCALE_STEPS } from '../lib/tissues.js';

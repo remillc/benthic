@@ -16,7 +16,7 @@
   import { formatDateTime, formatNumber, depthUnit } from '../lib/format.js';
   import { SITE_SUGGESTION_LIMIT_M, distanceInDepthUnit, suggestByDistance } from '../lib/site-suggestion.js';
   import { diveLines } from '../lib/sites.svelte.js';
-  import { t } from '../lib/i18n.js';
+  import { t, currentLanguage } from '../lib/i18n.js';
 
   /** @type {{ f7router: any }} */
   let { f7router } = $props();
@@ -75,7 +75,7 @@
   /** The site near a dive's position, or null (none within the limit). @param {{ latUdeg: number, lonUdeg: number }} p */
   const nearOf = (p) => suggestByDistance(p, placed);
 
-  const listFormat = new Intl.ListFormat(document.documentElement.lang || undefined, { type: 'conjunction' });
+  const listFormat = $derived(new Intl.ListFormat(currentLanguage(), { type: 'conjunction' }));
   const mapLabel = $derived(
     [
       t('sites.withoutMapLabel', { n: points.length, list: listFormat.format(points.map((p) => formatNumber(p.n))) }),

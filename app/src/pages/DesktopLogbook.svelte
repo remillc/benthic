@@ -787,11 +787,11 @@
   let columnsOpen = $state(false);
 
   // --- Adding dives: the floating button's choices, as on the tablet. ------------------------
-  const addChoices = [
+  const addChoices = $derived([
     { key: 'download', icon: /** @type {const} */ ('download'), text: t('logbook.addDownload') },
     { key: 'import', icon: /** @type {const} */ ('file'), text: t('logbook.addImport'), sub: t('logbook.addImportFormats') },
     { key: 'manual', icon: /** @type {const} */ ('edit'), text: t('logbook.addManual') },
-  ];
+  ]);
   /** @type {HTMLInputElement|undefined} */
   let fileInput = $state();
 

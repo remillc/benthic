@@ -100,6 +100,7 @@
   import { rememberHero, heroOf, profileWide } from './lib/profile-frame.js';
   import { resumePendingImport } from './lib/desktop-pending-import.js';
   import { t } from './lib/i18n.js';
+  import { dialogTexts, startLanguageFollow } from './lib/language-follow.js';
   import { lazyRoute, safeAsync, stylesheetsReady } from './lib/lazy-route.js';
   import { mark } from './lib/perf.js';
   import { settings } from './lib/settings.svelte.js';
@@ -383,8 +384,8 @@
     // A fingertip tap moves a little: past 5 px (Framework7's default) the tap
     // was dropped, so a button or a menu entry did nothing now and then.
     touch: { touchClicksDistanceThreshold: TAP_SLOP },
-    // Framework7's own dialog buttons are in English.
-    dialog: { buttonOk: t('dialog.ok'), buttonCancel: t('dialog.cancel') },
+    // Framework7's own dialog buttons are in English; they follow the language (lib/language-follow.js).
+    dialog: dialogTexts(),
     // A screen with a back arrow goes back with a swipe to the right, from
     // anywhere on it (not only from the edge); the page follows the finger.
     // Not where the swipe already means something: the dive detail (previous
@@ -477,6 +478,8 @@
     void startDesktopAccess();
     // The desktop app's shortcuts and text size; the Mac's Réglages window stops there (task 2026-11-15-202).
     startDesktopShell();
+    // A language picked while the app runs: Framework7's dialog buttons and the notifications follow it.
+    startLanguageFollow(() => f7, { notifications: !sideWindow });
     if (sideWindow) {
       enableDialogFit(f7);
       return;

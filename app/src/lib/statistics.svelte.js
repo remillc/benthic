@@ -9,8 +9,8 @@
 // are passed as an "id" criterion.
 import { deviceStore } from './device-store.js';
 import { BenthicCore } from 'benthic-core';
-import { t, tIfExists } from './i18n.js';
-import { formatGasLong, formatTotalTime, formatDate, locale } from './format.js';
+import { t, tIfExists, currentLocale } from './i18n.js';
+import { formatGasLong, formatTotalTime, formatDate, dateFormatOf } from './format.js';
 import { filter } from './filter.svelte.js';
 import { withoutFeedbackTags } from './weight-feedback.js';
 
@@ -111,7 +111,7 @@ export async function criterionValues(field, dives) {
     }))
     .sort((a, b) => {
       if (!a.key || !b.key) return a.key ? -1 : b.key ? 1 : 0;
-      return descending ? b.key.localeCompare(a.key) : a.label.localeCompare(b.label, locale);
+      return descending ? b.key.localeCompare(a.key) : a.label.localeCompare(b.label, currentLocale());
     });
 }
 
@@ -144,11 +144,9 @@ export function chronological(dives) {
   return [...dives].sort((a, b) => a.date.localeCompare(b.date));
 }
 
-const monthYearFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-
 /** @param {number} year @param {number} month */
 function monthYearName(year, month) {
-  return monthYearFormat.format(new Date(Date.UTC(year, month - 1, 1)));
+  return dateFormatOf({ month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
 
 /**

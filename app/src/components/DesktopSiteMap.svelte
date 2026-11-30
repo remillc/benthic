@@ -6,7 +6,8 @@
   // on it opens the list of those sites; a search dims the sites that do not match. A click on
   // a dot selects the site (the table's row follows), a click on the empty map clears it.
   import { onMount, onDestroy } from 'svelte';
-  import { t, language } from '../lib/i18n.js';
+  import { t, currentLanguage } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
   import { formatDepth, formatNumber } from '../lib/format.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { placeAt } from '../lib/place-lookup.js';

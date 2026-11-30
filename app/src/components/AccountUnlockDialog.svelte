@@ -7,7 +7,8 @@
   // props and callbacks only.
   import Md3Dialog from './Md3Dialog.svelte';
   import Icon from './Icon.svelte';
-  import { t, language } from '../lib/i18n.js';
+  import { t, currentLanguage } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
   import { namesText } from '../lib/account-sync-screens.js';
 
   /**

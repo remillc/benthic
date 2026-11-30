@@ -6,7 +6,8 @@
   // and the privacy policy (public/privacy/<language>.html, also the source
   // of the public web page built by site/build.mjs).
   import { Page, Navbar, Link } from 'framework7-svelte';
-  import { language, t, tIfExists } from '../lib/i18n.js';
+  import { currentLanguage, t, tIfExists } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
 
   /** @type {{ which: 'notes'|'licence'|'privacy' }} */
   let { which } = $props();
@@ -35,12 +36,15 @@
 
   /** The release notes: about.releaseNotes.0, .1, … */
   /** @type {string[]} */
-  const notes = [];
-  for (let i = 0; ; i++) {
-    const item = tIfExists(`about.releaseNotes.${i}`);
-    if (!item) break;
-    notes.push(item);
-  }
+  const notes = $derived.by(() => {
+    const list = [];
+    for (let i = 0; ; i++) {
+      const item = tIfExists(`about.releaseNotes.${i}`);
+      if (!item) break;
+      list.push(item);
+    }
+    return list;
+  });
 </script>
 
 <Page data-bc-scroll class="bc-about-text">

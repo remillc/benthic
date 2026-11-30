@@ -24,7 +24,8 @@
   import { openOver } from '../lib/navigation.svelte.js';
   import { planRows } from '../lib/plan-rows.js';
   import { waterBottomColor } from '../lib/water-column.js';
-  import { formatDateTime, formatDuration, formatGasVolume, formatGasLong, formatMixName, formatNumber, formatPartialPressure, depthUnit, locale } from '../lib/format.js';
+  import { formatDateTime, formatDuration, formatGasVolume, formatGasLong, formatMixName, formatNumber, formatPartialPressure, depthUnit, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { t } from '../lib/i18n.js';
   import { WATER_TYPES, formatHoursMinutes, pressureToAltitudeMm, waterTypeName, waterTypeOfSalinity } from '../lib/tools.js';
   import { sharePlanPdf, sharePlanSummary } from '../lib/share.js';

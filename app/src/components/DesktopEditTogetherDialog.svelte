@@ -35,7 +35,7 @@
   /** @type {import('benthic-core').SiteSummary[]} */
   let sites = $state([]);
   const typed = $state({ guides: '', buddies: '', tags: '' });
-  const many = t('multiDive.manyValues');
+  const many = $derived(t('multiDive.manyValues'));
 
   onMount(async () => {
     await form.load();

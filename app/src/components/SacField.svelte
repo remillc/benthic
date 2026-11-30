@@ -1,7 +1,8 @@
 <script>
   // @ts-check
   import NumberComboField from './NumberComboField.svelte';
-  import { locale } from '../lib/format.js';
+  import { currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { sacPresets, sacPresetText, parseSac, sacText } from '../lib/sac-field.js';
   // A SAC (task 71; mock-up android-planificateur-sac): the editable dropdown
   // (NumberComboField) with the SAC rules of lib/sac-field.js. The value is in ml/min.

@@ -45,7 +45,8 @@
   import { offerUndo } from '../lib/undo.js';
   import { parseNumber } from '../lib/filter.svelte.js';
   import { WATER_TYPES, waterTypeName, waterTypeOfSalinity } from '../lib/tools.js';
-  import { formatCylinderSize, formatDepth, formatDate, formatMinSec, formatNumber, formatPressure, formatWeight, locale } from '../lib/format.js';
+  import { formatCylinderSize, formatDepth, formatDate, formatMinSec, formatNumber, formatPressure, formatWeight, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { canMove, dropIndex, gasName, moveItem, OTHER_TYPE, pressureUsed, typeHelper } from '../lib/cylinder-card.js';
   import { deletionOutcome, fillRatio, gasChangeMoments, typeLine } from '../lib/gas-group.js';
   import { t, tIfExists } from '../lib/i18n.js';
@@ -386,7 +387,7 @@
   const timeText = $derived(new Date(2000, 0, 1, date.hour, date.minute).toLocaleTimeString(locale, { timeStyle: 'short' }));
   const thisYear = new Date().getFullYear();
   const years = Array.from({ length: thisYear + 2 - 1950 }, (_, i) => 1950 + i);
-  const monthNames = Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(locale, { month: 'short' }));
+  const monthNames = $derived(Array.from({ length: 12 }, (_, m) => new Date(2000, m, 1).toLocaleDateString(locale, { month: 'short' })));
   const dateWheels = $derived([
     { label: t('newDive.day'), values: Array.from({ length: 31 }, (_, i) => String(i + 1)), index: date.day - 1, defaultIndex: date.day - 1 },
     { label: t('newDive.month'), values: monthNames, index: date.month, defaultIndex: date.month },
@@ -400,7 +401,7 @@
   // --- Choices -------------------------------------------------------------------
   /** @param {string} mode */
   const formatDiveMode = (mode) => tIfExists(`detail.modes.${mode}`) ?? mode;
-  const modeOptions = MODES.map((m) => ({ value: m, label: tIfExists(`detail.modes.${m}`) ?? m }));
+  const modeOptions = $derived(MODES.map((m) => ({ value: m, label: tIfExists(`detail.modes.${m}`) ?? m })));
   const useOptions = $derived(USES.map((u) => ({ value: u, label: t(useKey(u, f.divemode)) })));
   const waterOptions = $derived([{ value: '', label: t('edit.notSet') }, ...WATER_TYPES.map((w) => ({ value: w.id, label: waterTypeName(w.id) }))]);
   /** The cylinder types, with this cylinder's own when it is not among them. @param {string} own */

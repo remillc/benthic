@@ -5,7 +5,8 @@
   // Nominatim for the place (lib/place-search.js, the app's one-request-a-second policy); the places found are listed
   // under it, and choosing one gives its position to the map.
   import Icon from './Icon.svelte';
-  import { language, t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
   import { searchPlaces } from '../lib/place-search.js';
 
   /** @type {{ onpick: (place: import('../lib/place-search.js').FoundPlace) => void, wide?: boolean }} */

@@ -12,7 +12,8 @@
   import { searchPlaces } from '../lib/place-search.js';
   import { offerUndo } from '../lib/undo.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { language, t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
 
   /**
    * @type {{

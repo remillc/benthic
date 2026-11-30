@@ -37,7 +37,8 @@
   import { photoToDataUrl } from '../lib/photo.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { t, locale } from '../lib/i18n.js';
+  import { t, currentLocale } from '../lib/i18n.js';
+  const locale = $derived(currentLocale());
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
   import { ios, layout } from '../lib/layout.svelte.js';
@@ -151,12 +152,14 @@
   /** The name field is shown for the types the diver names (cylinder, weight belt, « Autre »); the others are named from brand and model. */
   const namedByHand = $derived(isNamedByHand(/** @type {any} */ (type)));
   /** The types in alphabetical order of their label (the language's rules), « Autre » last (task 230). */
-  const sortedTypes = [...GEAR_TYPES].sort((a, b) => {
-    if (a === 'other' || b === 'other') return a === b ? 0 : a === 'other' ? 1 : -1;
-    return t(`gear.pieceNew.tile.${a}`).localeCompare(t(`gear.pieceNew.tile.${b}`), locale);
-  });
+  const sortedTypes = $derived(
+    [...GEAR_TYPES].sort((a, b) => {
+      if (a === 'other' || b === 'other') return a === b ? 0 : a === 'other' ? 1 : -1;
+      return t(`gear.pieceNew.tile.${a}`).localeCompare(t(`gear.pieceNew.tile.${b}`), locale);
+    }),
+  );
   /** The menu of the types on a phone, in the order of the grid. */
-  const typeOptions = sortedTypes.map((value) => ({ value, label: t(`gear.pieceNew.tile.${value}`) }));
+  const typeOptions = $derived(sortedTypes.map((value) => ({ value, label: t(`gear.pieceNew.tile.${value}`) })));
   /** The brands suggested for the type (a regulator's), then the diver's own; free text is still accepted. */
   const brandOptions = $derived(brandSuggestions(type, gear.pieces));
   /** The computer's catalog name from what is typed, for its photo. */

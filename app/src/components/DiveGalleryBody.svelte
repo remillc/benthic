@@ -120,7 +120,7 @@
   }
 
   const iosLarge = ios;
-  const hint = desktopMac ? t('detail.mediaHintMac') : t('detail.mediaHint');
+  const hint = $derived(desktopMac ? t('detail.mediaHintMac') : t('detail.mediaHint'));
 
   /** @param {import('../lib/dive-media.svelte.js').DiveMediaItem} item @param {number} index */
   const labelOf = (item, index) => (item.kind === 'video' ? t('detail.mediaVideoLabel', { n: index + 1, duration: durationText(item.durationMs ?? 0) }) : t('detail.mediaPhotoLabel', { n: index + 1 }));

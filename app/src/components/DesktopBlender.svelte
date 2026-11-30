@@ -10,7 +10,8 @@
   import DesktopSegments from './DesktopSegments.svelte';
   import Icon from './Icon.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
-  import { formatGasVolume, formatNumber, locale } from '../lib/format.js';
+  import { formatGasVolume, formatNumber, currentLocale } from '../lib/format.js';
+  const locale = $derived(currentLocale());
   import { parseDecimal } from '../lib/tools.js';
   import { gasBlend } from '../lib/gas-blend.js';
   import { aboveWorkingPressure, cylinderLayers, followCylinder, suggestedFinalPressure } from '../lib/desktop-tools.js';
@@ -21,7 +22,7 @@
   const prefs = logbook.prefs;
   const psi = prefs.pressure === 'psi';
   const MBAR_PER_UNIT = psi ? 68.947572932 : 1000;
-  const pressureUnit = t(psi ? 'units.psi' : 'units.bar');
+  const pressureUnit = $derived(t(psi ? 'units.psi' : 'units.bar'));
   const trimix = $derived(b.mode === 'trimix');
   const oxygenFirst = $derived(trimix && b.order === 'oxygen');
 

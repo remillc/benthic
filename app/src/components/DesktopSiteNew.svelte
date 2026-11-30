@@ -29,7 +29,8 @@
   import { completions, countValues, regionsOfCountry, worldCountries } from '../lib/desktop-sites.js';
   import { placeAt } from '../lib/place-lookup.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { language, t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  const language = $derived(currentLanguage());
 
   /**
    * @type {{
