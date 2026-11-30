@@ -375,7 +375,7 @@ export function setAppSetting(key, value) {
   /** @type {any} */ (settings)[key] = value;
   writeJson(APP_KEY, appValues());
   if (changed) noteChanged([`app.${key}`].filter(isSyncedSetting));
-  if (key === 'language') location.reload(); // the texts are chosen at start (i18n.js)
+  if (key === 'language') void reloadAfterSaving(); // the texts are chosen at start (i18n.js)
 }
 
 /** The app's own settings as kept in bc.appSettings. @returns {Record<string, unknown>} */
@@ -412,7 +412,7 @@ export async function resetAllSettings(defaults) {
   settings.ppUnit = ppUnitAfterReset(defaults.unitSystem);
   setAppSetting('theme', settings.theme);
   noteChanged([...changedKeys('core', beforeCore, storedCore), ...changedKeys('app', beforeApp, appValues())]);
-  if (languageChanged) location.reload();
+  if (languageChanged) void reloadAfterSaving();
   return BenthicCore.getPrefs();
 }
 
@@ -439,6 +439,26 @@ export function noteChanged(keys) {
       .then((m) => m.pushSettings())
       .catch((/** @type {unknown} */ e) => console.error('Copying the settings to the account data', e));
   }, 500);
+}
+
+/**
+ * Reloads the app (a new language) once the change is kept: the device's settings and their times written for sure, and
+ * the account's copy written, which the account sync sends at the next start. A reload at once lost both writes (they
+ * run after the call), so a language chosen on one device never reached the others (30 November 2026).
+ */
+async function reloadAfterSaving() {
+  if (copyTimer) {
+    clearTimeout(copyTimer);
+    copyTimer = null;
+  }
+  try {
+    await deviceStore.setItemConfirmed(APP_KEY, JSON.stringify(appValues()));
+    await deviceStore.setItemConfirmed(SET_AT_KEY, JSON.stringify(setAt));
+    await (await import('./settings-account.js')).syncSettingsCopy();
+  } catch (e) {
+    console.error('Keeping the settings before the reload', e);
+  }
+  location.reload();
 }
 
 /**
