@@ -613,6 +613,7 @@ export function askDifferentAccount() {
 async function conflictName(path) {
   const { store } = accountDataDeps();
   if (path.startsWith('profile/')) return t('accountSync.itemProfile');
+  if (path.startsWith('settings/')) return t('accountSync.itemSettings');
   const json = await store.read(path).catch(() => null);
   return String(json?.name ?? json?.task ?? json?.title ?? '') || t('accountSync.item');
 }

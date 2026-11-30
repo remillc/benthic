@@ -23,6 +23,7 @@ import { loadInventory } from './inventory.svelte.js';
 import { startToIdMap } from './dive-id-migration.js';
 import { sideWindow } from './layout.svelte.js';
 import { refreshMedia } from './dive-media.svelte.js';
+import { syncSettingsCopy } from './settings-account.js';
 
 /**
  * What the screens read: `status` (idle, syncing, synced, offline, error), `locked` (sealed items waiting for the data
@@ -56,13 +57,21 @@ function build() {
   // A date of birth still in clear is sealed before anything leaves the device (the engine calls this before each pass).
   const engine = createAccountSync({ core, store, box, sealClear: () => profile.migrateBirthDate(), diveIds: () => startToIdMap(logbook.dives) });
   syncEngine = engine;
+  // The settings (docs/account-sync.md, « Settings »): the account's copy is brought up to date before each run, so that
+  // what is sent is current, and what another device set is applied after it.
+  const settingsRun = {
+    run: async () => {
+      await settingsCopy();
+      return engine.run();
+    },
+  };
   const base = createAccountSyncRunner({
-    engine,
+    engine: settingsRun,
     state: accountSync,
     allowed,
     hasPending: async () => ((await store.read('meta/pending.json'))?.paths?.length ?? 0) > 0,
     afterRun: async () => {
-      await Promise.all([loadInventory(), loadProfile()]);
+      await Promise.all([loadInventory(), loadProfile(), settingsCopy()]);
       // Dive photos and videos: new references from another device, uploads waiting (quiet, never blocks).
       refreshMedia();
     },
@@ -70,6 +79,19 @@ function build() {
   runner = base;
   joiner = createAccountJoin({ core, store, box });
   return { runner: base, joiner, engine };
+}
+
+/**
+ * The settings of the device and the account's copy agree (lib/settings-account.js); the screens read the core's
+ * preferences again when another device changed one. Never fails a run.
+ */
+async function settingsCopy() {
+  try {
+    const { applied } = await syncSettingsCopy();
+    if (applied.some((k) => k.startsWith('core.'))) logbook.prefs = await BenthicCore.getPrefs();
+  } catch (e) {
+    console.error('Settings and the account data', e);
+  }
 }
 
 /**
@@ -168,7 +190,7 @@ export async function commitAccountKeyFiles(changes) {
   const { engine, runner: r } = build();
   const result = await engine.commitKeyFiles(changes);
   r.record(result);
-  if (result.status === 'synced' && (result.received || result.conflicts?.length)) await Promise.all([loadInventory(), loadProfile()]);
+  if (result.status === 'synced' && (result.received || result.conflicts?.length)) await Promise.all([loadInventory(), loadProfile(), settingsCopy()]);
   return result;
 }
 
@@ -185,7 +207,7 @@ export async function applyJoin(resolutions = []) {
   const { runner: r, joiner: j } = build();
   const result = await j.apply(resolutions);
   if (result.state === 'joined') {
-    await Promise.all([loadInventory(), loadProfile()]);
+    await Promise.all([loadInventory(), loadProfile(), settingsCopy()]);
     r.resolved();
   }
   return result;

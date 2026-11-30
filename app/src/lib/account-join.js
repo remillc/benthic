@@ -15,6 +15,7 @@ import { sameComputer } from './dc-model.js';
 import { recordKey } from './inventory.js';
 import { fromBase64 } from './secret-box.js';
 import { BRANCH, SYNCED_PREFIXES, codeOf, isSyncedPath, workingCopyName } from './account-sync.js';
+import { SETTINGS_PATH, mergeSettingsFile } from './settings-sync.js';
 import { typeKey } from './cylinder-type-files.js';
 
 /** The commit message of the join. */
@@ -460,6 +461,15 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       const r = certMatch.get(l.id);
       if (r) dropLocal.add(l.path);
       certWork.push({ path: r ? r.path : l.path, from: String(l.file.sealId ?? l.id), to: r ? r.id : l.id, seal: String((r ? r.file : l.file).sealId ?? (r ? r.id : l.id)), file: r ? r.file : l.file, payload: l.payload, remotePayload: r ? r.payload : null, localNewer: String(l.file.updatedAt ?? '') > String(r?.file.updatedAt ?? '') });
+    }
+
+    // --- The settings: key by key, the newer change wins; a tie keeps the account's (lib/settings-sync.js). Not counted on the summary.
+    const ls = local.get(SETTINGS_PATH);
+    const rs = remote.get(SETTINGS_PATH);
+    if (ls && rs) {
+      handled.add(SETTINGS_PATH);
+      const merged = mergeSettingsFile(null, ls, rs).value;
+      if (merged) finalFiles.set(SETTINGS_PATH, equal(merged, rs) ? rs : merged);
     }
 
     // Local files no rule above covered (photos, documents, other kinds) go as they are.

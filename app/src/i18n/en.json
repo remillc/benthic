@@ -2962,7 +2962,7 @@
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
-      "Benthic+: the logbook, the profile, the equipment, the certifications and the documents are saved on the Benthic server and follow the diver on every device. Sign in with an e-mail address and a 6-digit code, or with Apple on iPhone and iPad.",
+      "Benthic+: the logbook, the profile, the equipment, the settings, the certifications and the documents are saved on the Benthic server and follow the diver on every device. Sign in with an e-mail address and a 6-digit code, or with Apple on iPhone and iPad.",
       "New device: a device that is already paired shows the request with a code to compare before approving; a recovery key is the fallback. Benthic notifies you, even when closed, that a device asks for access.",
       "Sync: automatic, with the time of the last check, changes waiting while offline, failures explained and conflicts resolved in a dialog that shows the differences.",
       "Backup and restore: get back a deleted dive, a version of a dive or the whole logbook at a date, on a timeline.",
@@ -7096,6 +7096,7 @@
     "twoDevices": "“{name}” was changed on two devices. The most recent change is kept.",
     "item": "An item",
     "itemProfile": "The profile",
+    "itemSettings": "A setting",
     "different": {
       "title": "Another account",
       "text": "This device last synced with another account. “Use this account” adds this device’s data to it; “Keep separate” sends nothing.",

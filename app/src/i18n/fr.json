@@ -2962,7 +2962,7 @@
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
-      "Benthic+ : le carnet, le profil, l’équipement, les certifications et les documents sont enregistrés sur le serveur Benthic et suivent la plongeuse ou le plongeur sur tous ses appareils. Connexion par courriel et code à 6 chiffres, ou avec Apple sur iPhone et iPad.",
+      "Benthic+ : le carnet, le profil, l’équipement, les réglages, les certifications et les documents sont enregistrés sur le serveur Benthic et suivent la plongeuse ou le plongeur sur tous ses appareils. Connexion par courriel et code à 6 chiffres, ou avec Apple sur iPhone et iPad.",
       "Nouvel appareil : un appareil déjà associé montre la demande avec un code à comparer avant d’accepter ; une clé de récupération sert en secours. Benthic prévient, même fermée, qu’un appareil demande l’accès.",
       "Synchronisation : automatique, avec l’heure de la dernière vérification, les modifications en attente hors ligne, les échecs expliqués et les conflits résolus dans un dialogue qui montre les différences.",
       "Sauvegarde et restauration : retrouver une plongée supprimée, une version d’une plongée ou tout le carnet à une date, sur une ligne du temps.",
@@ -7099,6 +7099,7 @@
     "twoDevices": "« {name} » a été modifié sur deux appareils. La modification la plus récente est gardée.",
     "item": "Un élément",
     "itemProfile": "Le profil",
+    "itemSettings": "Un réglage",
     "different": {
       "title": "Un autre compte",
       "text": "Cet appareil a été synchronisé avec un autre compte. « Utiliser ce compte » y ajoute les données de cet appareil ; « Garder séparé » n’envoie rien.",

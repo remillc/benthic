@@ -112,7 +112,7 @@ The whole logbook lives in **a local Git repository**, in the app's private stor
 
 **Photos and videos.** The repository only keeps the reference of each media item (file name and offset within the dive), like Subsurface. Benthic also keeps, locally and outside the repository, a table linking each reference to the photo in the device gallery. On another device, the dive shows that a media item exists without being able to display it.
 
-**Settings.** Settings that change calculations (GF, max ppO2, default SAC) and units follow Subsurface: saved in the repository when Subsurface does so, otherwise on the device. Benthic's display settings stay on the device.
+**Settings.** ~~Settings that change calculations (GF, max ppO2, default SAC) and units follow Subsurface: saved in the repository when Subsurface does so, otherwise on the device. Benthic's display settings stay on the device.~~ Replaced (decided on 30 November 2026): the settings belong to the account. The device keeps them in its device store (`lib/device-store.js`, the fast and offline copy, plus `bc.settingsSetAt`, the time of each change); the account data holds `settings/settings.json` on the `benthic` branch, merged key by key, the newer change winning (`lib/settings-sync.js`, `docs/account-sync.md`, « Settings »). Without Benthic+ the copy is never sent. What Subsurface writes into the logbook is unchanged: when the core saves, `save_settings` writes `00-Subsurface` with the units (`units METRIC|IMPERIAL|PERSONALIZE …`, vertical speed included), `prefs TANKBAR`, `DCCEILING`, `SHOW_SETPOINT`, `SHOW_SENSORS`, `PO2_GRAPH`, `autogroup` and the dive computers' nicknames, from the core's preferences of the moment; on load `apply_log_prefs` reads them back, then the app sets the diver's own values again (`prefsAfterLoad`).
 
 **One logbook on a phone or a tablet (decided on 18 November 2026).** The core holds one logbook; moving to another one goes through Subsurface files. "Remplacer ce carnet" (`app/src/lib/replace-logbook.js`, `replace-logbook-ui.js`, `replaceDeviceLogbook` in `logbook.svelte.js`) removes the dives and sites of the device logbook and imports the file with the core's own import, after taking an `.ssrf` copy it puts back if the import fails. It refuses a logbook connected to an account (cloud, git, Benthic+ server), because those deletions would be synchronised. The core has no notion of several logbooks in one file: an archive with several `.ssrf` is read in JavaScript (`filesInZip`) and only the main one is handed to the core.
 
@@ -359,9 +359,7 @@ maintenance/<id>.json              reminder or service record (#47)
 gas-analyses/<id>.json             analysis of a cylinder's gas (#49)
 certifications/<id>.json           certification or document (#48), sensitive: encrypted
 profile/diver.json                 diver profile (#63): plain fields + one encrypted block
-settings/units.json                the units, each measure separately
-settings/planner.json              planner defaults
-settings/computers.json            dive computers list (nicknames, serials)
+settings/settings.json             the diver's settings (30 November 2026, replacing the planned units.json, planner.json and computers.json): { format: 1, values: { "app.<name>"|"core.<name>": value }, setAt: { key: ISO time }, updatedAt }; only the keys the diver changed; merged key by key (docs/account-sync.md, « Settings »). The remembered dive computers stay on the device
 keys/wrapped.json                  data key wrapped for the optional recovery phrase (section 11.5)
 gear-photos/<id>.json              a photo of a piece or of an invoice, as a data URL (`photoId`, `invoicePhotoId`); moved from `media/` by a one-time migration
 media/<dive id>.json               photos and videos of a dive, by hash (section 11.6)

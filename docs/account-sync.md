@@ -21,8 +21,8 @@ section 11 (11.3 the `benthic` branch and its merge rules, 11.5 encryption) stay
 | Card photos, scans, PDFs | `documents/<hash>.json` (sealed base64) | branch (v1), encrypted; photos re-encoded at 1024 px, PDFs capped at about 10 MB; object storage with signed URLs later |
 | Gear and invoice photos | `media/<id>.json` | renamed **`gear-photos/<id>.json`** before anything reaches the server (`media/` is reserved for dive media, 11.6) |
 | Dive photos and videos | on the device (`<media folder>/<sha-256>`) | synced for Benthic+ (decided on 23 November 2026): objects by hash in object storage, references in `media/<benthic id>.json` on the branch (architecture 11.6), merged as a union by hash (`lib/dive-media.js`). `<benthic id>` is the dive's Benthic id (`7k2m9q4x1d`), so the same dive on two devices is one file; before 23 November 2026 it was the start time made safe for a file name (`2026-05-01T10-30-00`), moved once (« Dive ids »). The transfers are `lib/media-sync.js`, not the git sync. |
-| Diver settings (phase 2): units, cylinder library, planner defaults, dive computer list | `deviceStore` | `settings/units.json`, `settings/planner.json`, `settings/computers.json`, newest file wins |
-| Device settings: language, theme, date/time format, notifications, Bluetooth, paper/slate, autoSync, network, maps, snoozes | `deviceStore` | stay on the device |
+| Settings (decided on 30 November 2026, replacing the phase 2 plan of three files and the « device settings » row): every row of Settings, the planner's, the notifications', the theme, the language, the text size | `deviceStore` (`bc.appSettings`, `bc.corePrefs`, `bc.textSize`, plus `bc.settingsSetAt`) | `settings/settings.json`, merged key by key, the later change wins (« Settings » below) |
+| Per device by nature: remembered dive computers (`bc.diveComputers`), hidden Bluetooth devices, « Photos / Vidéos sur cet appareil », the network rule, the desktop's startup choice, window and table layout, sort orders and other remembered choices, snoozes, push token | `deviceStore` | stay on the device |
 | `meta/*` (pending, state, sync head, consent) | IndexedDB | never synced |
 | Data key | secure storage | never in clear; only wrapped: `keys/recovery.json`, `keys/pairing/<id>.json` (the answer to `keys/requests/<id>.json`), plus `keys/account.json` `{kid}` |
 
@@ -234,6 +234,82 @@ Every dive carries a stable **Benthic id** in the logbook itself (extra data `Be
 
 A start time that matches **no dive with an id** (the dive is not loaded yet, has no id yet, or was deleted) is **kept as it is** and tried again at the next run; a screen reads a key either way (`recordKey`: `benthicId`, else `start`). Editing a dive's start time no longer re-keys anything once it has an id.
 
+## Settings (30 November 2026)
+
+Decided by Christian on 30 November 2026: **the settings belong to the account, not to the device.** This replaces the rule of
+6 November 2026 (docs/ui-specification.md, « Settings, modelled on Subsurface »: « these settings belong to the device ») and the
+three files planned for phase 2.
+
+**What follows the account.** Every row of Settings on every device (units, date, time and coordinate formats, language, theme,
+text size, paper size, logbook, equipment defaults, partial pressures, rebreather, decompression, profile display, tools'
+conditions, flight wait, notifications), the planner's settings (rates, reserve, SAC, ppO₂, stops, gas switches, stress factor
+and divers), the bailout defaults and the slate's last choices. The core's preferences are sent to the core when they arrive.
+
+**What stays on each device**, by nature (lib/settings-sync.js `DEVICE_APP_KEYS`, `DEVICE_CORE_KEYS`, and the device-store keys
+that are not settings): the remembered dive computers (`bc.diveComputers`, the core's `diveComputerList`), the hidden Bluetooth
+devices, « Photos sur cet appareil » and « Vidéos sur cet appareil » (`mediaPhotos`, `mediaVideos`: this device's storage), the
+network rule « Only on Wi-Fi or cable » (`bc.syncUnmeteredOnly`), the desktop's « Ouvrir au démarrage » and logbook files (kept
+by the main process), window, column and pane sizes, sort orders and the other remembered choices (export format, blender mode,
+statistics selection, profile layers), snoozes, the push token and the device's keys. Values the app derives or forces at each
+start are not settings either: the core's `sacFactor` (stress factor × divers, both synced), `displayDefaultTankInfos`. The high
+contrast follows the system and is not a setting.
+
+**Storage.** One file of the account data, `settings/settings.json` (`SETTINGS_FOLDER` is in `SYNCED_PREFIXES`; nothing in it is
+sensitive, so it is not sealed):
+
+```json
+{ "format": 1,
+  "values": { "app.theme": "dark", "core.gfLow": 30, "core.unitSystem": "imperial" },
+  "setAt":  { "app.theme": "2026-11-30T09:12:03.418Z", "core.gfLow": "2000-01-01T00:00:00.000Z",
+              "core.unitSystem": "2026-11-30T09:15:40.002Z", "core.length": "2026-11-30T09:15:40.002Z" },
+  "updatedAt": "2026-11-30T09:15:40.002Z" }
+```
+
+`app.<name>` is a key of `AppSettings` (`bc.appSettings`) or `app.textSize`; `core.<name>` a key of the core's preferences
+(`bc.corePrefs`, `setPrefs`). A key is in `setAt` only once the diver changed it on some device: defaults are never written. A key
+in `setAt` without a value was set back to its default (a core preference « forgotten », as `resetCorePrefs` and choosing Métrique
+do for the five units): the other devices forget it too. `updatedAt` is the latest `setAt`, so the same content is the same bytes
+on every device. Keys a newer version adds are kept by the merge and ignored by an older app.
+
+The device keeps its copy where it was (`lib/device-store.js`), read at once at start and used offline, plus `bc.settingsSetAt`
+(the time of each change, ISO with milliseconds). `lib/settings.svelte.js` dates each change in its setters (`setAppSetting`,
+`setCorePrefs`, `setPpUnit`, `resetCorePrefs`, `resetAllSettings`; the text size in `text-size.svelte.js`): the keys whose value
+changed get the time (`noteChanged`), and 0.5 s later `lib/settings-account.js` `pushSettings` writes the account copy as a tracked
+change and tells the sync.
+
+**Merge.** `reconcileSettings` (device ↔ the store's copy) and `mergeSettingsFile` (two copies, in `resolveFile` and in the join) use
+one rule: key by key, the later `setAt` wins; a tie keeps the account's side (in a git merge, the server's: the copy that reached
+the account first). The engine also merges a settings file it sends with what the working copy holds (a first sync starts from a
+clone of the server), so a device never writes its copy over another's. A real edit on two devices (both sides changed the
+same key since the merge base, to different values) is reported as a conflict and shows the notice « « Un réglage » a été modifié
+sur deux appareils »; a first sync (no base), different keys or the same value never do.
+
+**Applying.** `lib/account-sync.svelte.js` runs `syncSettingsCopy` before each run (the copy sent is current) and after a run
+that received something, after the join, and after a key-file commit that received something. What the account holds that is
+newer is applied by `applyIncomingSettings`: the app's settings, the text size, the core's preferences (`setPrefs`; a key set
+back to its default gets the core's default; `sacFactor` is derived again from the stress factor and divers), with the other
+device's times, so nothing is counted as a change here and nothing is written back (no loop). The theme is applied at once
+(`f7.setDarkMode`), the notifications are planned again (no permission is asked: on a device that has not granted it, the
+reminders stay silent and Settings shows the refused banner), the screens read the core's preferences again. A language that
+changed elsewhere takes effect at the next start (the texts are chosen at start; reloading under the diver's hands would be worse).
+
+**Without Benthic+.** Free accounts, local mode and accounts without a subscription never run the account sync
+(`allowed()`): the copy is written in the device's store and never sent, so the settings stay on the device. A subscription that
+ended pulls only. A later subscription sends the copy with the first sync.
+
+**First sync after this change (migration).** The first start of this version dates what the device already holds
+(`migratedSetAt`): only what the diver changed counts: an app setting that differs from its default, a core preference the
+device kept (it kept only what the diver changed; the values Benthic forces at start — `salinityEdit` and `includeUnusedTanks` on —
+are left out when they equal Benthic's default), the text size when it is not Normale. They get `2000-01-01T00:00:00.000Z`
+(`MIGRATED_AT`), earlier than any real change. So: the first device to sync uploads its values; a second device keeps the
+account's value for every key both had (a tie goes to the account: it never overwrites the first), adds the keys only it had, and
+adopts the rest; a new device, which changed nothing, uploads nothing. Any change made afterwards wins over the migrated values.
+Settings are not data to recognise: a device with settings and no other data never gets the join screen (the engine leaves
+`settings/` out of the « join needed » test), and the join merges the two copies with the same rule, uncounted on the summary.
+
+**Limits.** A value equal to its default on an old device cannot be told from one the diver chose: it is not uploaded. Two edits
+of one key on two devices are decided by the devices' clocks.
+
 ## Short ids (to-do #149)
 
 Decided on 23 November 2026. Benthic's own ids (pieces, kits, reminders and their history entries, photos, what a dive used and its
@@ -315,7 +391,7 @@ the old (`ownLegacyDeviceId`).
 6. Triggers, status and screens (pairing, recovery key, join summary, locked items, the conflict notice) — the screens
    from Claude Conception's mock-ups (to-do in `docs/TODOS.md`).
 7. Two-device integration test against the dev server; then a check on the real tablet and phone.
-8. Phase 2: diver settings; later object storage for documents.
+8. Phase 2: diver settings (done on 30 November 2026, « Settings »); later object storage for documents.
 
 ## Screens (step 6, inbox task 2026-11-23-338)
 
