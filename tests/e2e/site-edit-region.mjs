@@ -22,7 +22,7 @@ export async function siteEditRegionFlows(h) {
   };
   /** Runs in the page: the visible input of the field called `label` (the desktop card's, or the form's). */
   const FIND = `(label) => {
-    const card = { Nom: 'bc-card-name', 'Région': 'bc-card-region' }[label];
+    const card = { Nom: 'bc-card-name', 'Région': 'bc-card-region', Pays: 'bc-card-country', 'Coordonnées': 'bc-card-coords' }[label];
     if (document.querySelector('.bc-site-card--editing') && card) return document.getElementById(card);
     const box = [...document.querySelectorAll('.bc-text-field')].filter((b) => b.getClientRects().length).find((b) => b.querySelector('.bc-text-field--label')?.textContent.trim() === label);
     return box?.querySelector('input');
@@ -37,7 +37,7 @@ export async function siteEditRegionFlows(h) {
     ['tablet', 1280, 800, false, false],
     ['desktop', 1400, 900, false, true],
   ]) {
-    for (const how of desktop ? ['delete', 'ctrl-x', 'searched'] : ['delete', 'ctrl-x']) {
+    for (const how of desktop ? ['delete', 'ctrl-x', 'searched', 'paste'] : ['delete', 'ctrl-x', 'paste']) {
       console.log(`Site edit then Région, ${label} ${width}x${height}, ${how}`);
       const tab = await openTab(width, height, mobile, false, desktop);
       await until(tab, () => document.querySelectorAll('a[href^="/dives/"], .bc-desktop-logbook--row').length > 0);
@@ -61,6 +61,17 @@ export async function siteEditRegionFlows(h) {
       await tapText(tab, '^\\s*Modifier\\s*$', 'body');
       await sleep(1200);
       expect(`${label}: « Modifier » opens the edit form`, { ok: true }, { ok: await editing(tab) });
+      if (how === 'paste') {
+        // Coordinates pasted as written by a map (« lat, lon »): country and region are found from them (Sosúa, Dominican Republic).
+        await page(tab, '(() => { const i = find("Coordonnées"); i.focus(); i.select(); return 1; })()');
+        await tab.send('Input.insertText', { text: '19.7573, -70.5208' });
+        await sleep(300);
+        // Leaving the field keeps the position (Entrée does too).
+        await page(tab, '(() => { find("Nom").focus(); return 1; })()');
+        await sleep(2500);
+        expect(`${label}, paste: the country and the region are found from the pasted position`, { country: 'République dominicaine', region: 'Puerto Plata' }, { country: await read(tab, 'Pays'), region: await read(tab, 'Région') });
+        continue;
+      }
       // Select the first three letters of the name, then cut them.
       await page(tab, '(() => { const i = find("Nom"); i.focus(); i.setSelectionRange(0, 3); return 1; })()');
       if (how !== 'ctrl-x') await key(tab, 'Delete', 'Delete', 46);

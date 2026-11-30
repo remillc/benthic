@@ -122,7 +122,13 @@ export async function placeAt(latUdeg, lonUdeg, lang, deps = {}) {
     offlineLookup = offlineRegion,
   } = deps;
   const online = await nominatimLookup(latUdeg, lonUdeg, lang, { get, now, sleep });
-  if (online) return online;
+  if (online) {
+    // An answer without a country or without a region (a coast, a country whose states Nominatim does not name): the
+    // blanks come from the offline file, so that a position never leaves them empty while the file knows them.
+    if (online.country && online.region) return online;
+    const gap = await offlineLookup(latUdeg, lonUdeg, lang);
+    return gap ? { ...online, country: online.country || gap.country, region: online.region || gap.region } : online;
+  }
   const local = await offlineLookup(latUdeg, lonUdeg, lang);
   return local ? { country: local.country, region: local.region, county: '', city: '', offline: true } : null;
 }
