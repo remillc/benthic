@@ -14,6 +14,13 @@
   import { ios } from '../lib/layout.svelte.js';
   import { logbook } from '../lib/logbook.svelte.js';
 
+  let { f7route, f7router } = $props();
+  /** Opened from Réglages › Équipement (not from a dive's weight menu). While the page is built, the router's history
+   * may not hold it yet: the previous page is the last entry that is not this one. */
+  const history = f7router?.history ?? [];
+  const previous = history.at(-1) === f7route?.url ? history.at(-2) : history.at(-1);
+  const fromSettings = (previous ?? '').startsWith('/settings/');
+
   /** @type {import('../lib/weight-type-files.js').WeightTypeRow[]} */
   let types = $state([]);
 
@@ -35,9 +42,10 @@
 </script>
 
 <Page class="bc-weight-types" onPageBeforeIn={refresh}>
-  <Navbar title={t('settings.weights.title')}>
+  <Navbar class="bc-flat-bar" title={t('settings.weights.title')}>
     {#snippet left()}
-      <BackLink label={t('common.back')} name={t('common.back')} />
+      <!-- « ‹ Équipement » from Réglages (ios-reglages2-lest); « ‹ Retour » from a dive's weight menu. -->
+      <BackLink label={fromSettings ? t('settings.sections.equipment') : t('common.back')} name={t('common.back')} />
     {/snippet}
     {#snippet right()}
       {#if ios}<Link href="/settings/weights/new" iconOnly><Icon name="plus" /><span class="bc-sr-only">{t('settings.weights.add')}</span></Link>{/if}

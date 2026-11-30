@@ -61,7 +61,7 @@
 {/snippet}
 
 <Page class="bc-cylinder-types" onPageBeforeIn={refresh}>
-  <Navbar title={t('settings.cylinders.title')}>
+  <Navbar class="bc-flat-bar" title={t('settings.cylinders.title')}>
     {#snippet left()}
       <BackLink label={t('common.back')} name={t('common.back')} />
     {/snippet}

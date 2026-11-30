@@ -2980,7 +2980,7 @@
       "First launch: sign in, start a logbook on the device, import a logbook or try the sample logbook; a copy of the alpha’s logbook is offered.",
       "New name and new look: the app is now called Benthic, with a three-wave logo and an ocean-blue theme; stronger text and contrast when the system asks for it.",
       "Scrolling: a scrollbar stays visible when the content of a page, a sheet or a dialog is taller than the screen.",
-      "Settings: one page per group, Notifications right under Display, and redrawn rows, switches and dialogs on phone, tablet, iPhone, iPad and desktop.",
+      "Settings: one page per group, Notifications right under Display, and redrawn rows, switches and dialogs on phone, tablet, iPhone, iPad and desktop; on iPhone, a flat bar whose “‹” names the previous page.",
       "Languages: French, French (Canada) and English; dates follow the format chosen in Settings and are picked with the system picker on iPhone and iPad."
     ],
     "source": "Source code",

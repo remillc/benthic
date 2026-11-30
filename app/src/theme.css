@@ -134,6 +134,8 @@
     /* iOS lists (ios-reglages-*): values and group titles in the secondary label grey, chevrons in the tertiary grey. */
     --bc-ios-secondary-label: #6C6C70;
     --bc-ios-chevron: #8E8E93;
+    /* The flat navigation bar of the iPhone Réglages subpages (ios-reglages-*): its background; the line under it is --bc-separator. */
+    --bc-ios-bar: #F9F9F7;
     --bc-on-secondary-container: #0B2440;
     /* The « Alpha » badge of the first launch (tasks 2026-11-16-225 and 229). */
     --bc-alpha-badge: #DCE7F3;
@@ -660,6 +662,7 @@
     --bc-dialog-link: #8FB6E6;
     --bc-ios-secondary-label: #AEAEB2;
     --bc-ios-chevron: #636366;
+    --bc-ios-bar: #1C1D1F;
     --bc-on-secondary-container: #D4E2F2;
     --bc-alpha-badge: #1E3552;
     --bc-on-alpha-badge: #D4E2F2;
@@ -2374,6 +2377,81 @@ html.bc-bottom-nav-on.bc-demo-bottom-on .view.tab-active > .page-master > .page-
 /* iPhone: the tab bar is 49 pt high, and there is no floating « + » to lift. */
 html.ios.bc-bottom-nav-on {
   --bc-bottom-nav-height: 49px;
+}
+
+/* iPhone, the Réglages subpages (decided on 30 November 2026; ios-reglages-*, ios-reglages2-* mock-ups): a flat
+   44 pt bar instead of Framework7's glass buttons. A solid background with a 0.5 pt line under it, the back button as
+   text (« ‹ Réglages », components/BackLink.svelte), the other buttons as plain text in the secondary colour, the
+   title 17 pt semibold and centred. Only these pages: the rest of the iPhone app keeps Framework7's round buttons.
+   The page's offset follows the bar's height (Framework7 reads --f7-navbar-height on the navbar's siblings). */
+html.ios.bc-bottom-nav .page:has(> .navbar.bc-flat-bar),
+html.ios.bc-bottom-nav .navbar.bc-flat-bar {
+  --f7-navbar-height: 44px;
+}
+
+html.ios.bc-bottom-nav .navbar.bc-flat-bar {
+  & .navbar-bg {
+    background: var(--bc-ios-bar);
+    border-bottom: 0.5px solid var(--bc-separator);
+
+    &::before,
+    &::after {
+      content: none;
+    }
+  }
+
+  & .navbar-inner {
+    padding: var(--f7-safe-area-top) 8px 0;
+  }
+
+  & .left,
+  & .right {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: 0;
+  }
+
+  & .title {
+    font-size: 17px;
+    font-weight: 600;
+  }
+
+  & :is(.left, .right) a.link {
+    padding: 0 8px;
+    font-size: 17px;
+    color: var(--bc-secondary);
+  }
+
+  & .right a.link:not(.icon-only) {
+    font-weight: 600;
+  }
+
+  /* The back button: the chevron 2 pt from its label, flush with the bar's 8 pt margin; the chevron alone keeps no
+     44 pt centred box (ios-reglages-langue). */
+  & .left a.link.back {
+    width: auto;
+    justify-content: flex-start;
+    gap: 2px;
+    padding: 0;
+
+    & span {
+      margin: 0;
+    }
+
+    /* The mock-ups' chevron (22 pt, stroke 2.6) instead of Framework7's 20 pt glyph. */
+    & .icon-back {
+      width: 22px;
+      height: 22px;
+      background-color: currentColor;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 5l-7 7 7 7' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px 22px no-repeat;
+
+      &::after {
+        content: none;
+      }
+    }
+  }
 }
 
 /* iPhone (tab bar): no ☰, and no empty glass button where it was. */
