@@ -7,14 +7,17 @@
   import { formatFieldDate, partsOf, isoOf } from '../lib/profile-format.js';
   import { dateHint } from '../lib/format.js';
 
-  /** @type {{ label: string, value: string, placeholder?: string, supporting?: string, minYear?: number, maxYear?: number }} */
-  let { label, value = $bindable(), placeholder = dateHint(), supporting = '', minYear = 1920, maxYear = new Date().getFullYear() } = $props();
+  /** @type {{ label: string, value: string, placeholder?: string, supporting?: string, minYear?: number, maxYear?: number, compact?: boolean }} */
+  let { label, value = $bindable(), placeholder = dateHint(), supporting = '', minYear = 1920, maxYear = new Date().getFullYear(), compact = false } = $props();
 
   let open = $state(false);
   const parts = $derived(partsOf(value, maxYear));
 </script>
 
-<ButtonField {label} value={value ? formatFieldDate(value) : placeholder} icon="calendar" {supporting} onclick={() => (open = true)} />
+<!-- compact: the box is as wide as the date, its calendar icon and its padding (the equipment forms); the supporting text keeps the full width. -->
+<div class="bc-date-field" class:bc-date-field--compact={compact}>
+  <ButtonField {label} value={value ? formatFieldDate(value) : placeholder} icon="calendar" {supporting} onclick={() => (open = true)} />
+</div>
 
 {#if open}
   <DatePickerDialog
@@ -30,3 +33,13 @@
     }}
   />
 {/if}
+
+<style>
+  @layer bc.components {
+    .bc-date-field--compact :global(.bc-button-field--box) {
+      width: fit-content;
+      min-width: 11rem;
+      max-width: 100%;
+    }
+  }
+</style>

@@ -210,7 +210,7 @@
   {:else}
     <TextField label={t('gear.pieceEdit.serial')} bind:value={serial} supporting={t('gear.pieceNew.serialHintComputer')} />
   {/if}
-  <DateField label={t('gear.pieceEdit.purchasedOn')} bind:value={purchasedOn} maxYear={new Date().getFullYear()} supporting={dateLive.error} />
+  <DateField compact label={t('gear.pieceEdit.purchasedOn')} bind:value={purchasedOn} maxYear={new Date().getFullYear()} supporting={dateLive.error} />
   <div class="bc-computer-edit--wide-note"><TextField label={t('gear.pieceEdit.note')} bind:value={note} multiline supporting={t('gear.computerEdit.noteHint')} /></div>
 {/snippet}
 

@@ -3,6 +3,7 @@
 // fichier contient », the size, the list of the replace dialog. Pure functions over the counts read from the manifest
 // (lib/benthic-import.js) and a `t` function, so that node:test checks them.
 import { sizeParts } from './import-progress.js';
+import { formatDate } from './format.js';
 
 /** @typedef {(key: string, params?: Record<string, string|number>) => string} T */
 
@@ -59,8 +60,11 @@ export function replaceContents(counts, t, format = (n) => String(n)) {
   return `${parts.slice(0, -1).join(', ')}${t('benthicImport.replace.and')}${parts[parts.length - 1]}`;
 }
 
-/** The export's day, « 2026-11-20 », from the manifest's instant. @param {string} exportedAt */
-export const exportDay = (exportedAt) => String(exportedAt).slice(0, 10);
+/** The export's day, in the date format of Settings, from the manifest's instant (as the file wrote it when it is not a date). @param {string} exportedAt */
+export const exportDay = (exportedAt) => {
+  const day = String(exportedAt).slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(day) ? formatDate(day) : day;
+};
 
 /**
  * The steps of the progress list and where each stands, from the phase the engine is in.

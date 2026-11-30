@@ -8,7 +8,7 @@
   import { onMount } from 'svelte';
   import Md3Dialog from './Md3Dialog.svelte';
   import Icon from './Icon.svelte';
-  import ReleaseField from './ReleaseField.svelte';
+  import DateTimeField from './DateTimeField.svelte';
   import { BenthicCore } from 'benthic-core';
   import { stageFile } from '../lib/staged-file.js';
   import {
@@ -253,7 +253,7 @@
             <span class="bc-csv-import--select-chevron"><Icon name="chevron" size={18} weight={2} /></span>
           </label>
           {#if needsDiveDate(s)}
-            <ReleaseField class="bc-csv-import--date" label={t('csvImport.columns.diveDate')} type="datetime-local" bind:value={s.diveDate} />
+            <DateTimeField class="bc-csv-import--date" label={t('csvImport.columns.diveDate')} bind:value={s.diveDate} />
           {/if}
           {#if needsFormats(s).date}
             <label class="bc-csv-import--select bc-csv-import--select-narrow">
@@ -670,7 +670,7 @@
       align-items: flex-start;
 
       :global(.bc-csv-import--date) {
-        width: 260px;
+        width: 320px;
       }
     }
 

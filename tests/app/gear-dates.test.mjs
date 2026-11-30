@@ -8,13 +8,13 @@ const source = (path) => readFileSync(new URL(`../../app/src/${path}`, import.me
 
 test('the purchase dates and the maintenance dates use the calendar', () => {
   const piece = source('pages/ProfilePieceEdit.svelte');
-  assert.match(piece, /<DateField label=\{t\('gear\.pieceEdit\.purchasedOn'\)\} bind:value=\{purchasedOn\}/);
-  assert.match(piece, /\{:else if f\.kind === 'date'\}\s*<DateField/);
+  assert.match(piece, /<DateField compact label=\{t\('gear\.pieceEdit\.purchasedOn'\)\} bind:value=\{purchasedOn\}/);
+  assert.match(piece, /\{:else if f\.kind === 'date'\}\s*<DateField compact/);
   const computer = source('pages/ProfileComputerEdit.svelte');
-  assert.match(computer, /<DateField label=\{t\('gear\.pieceEdit\.purchasedOn'\)\} bind:value=\{purchasedOn\}/);
+  assert.match(computer, /<DateField compact label=\{t\('gear\.pieceEdit\.purchasedOn'\)\} bind:value=\{purchasedOn\}/);
   assert.match(computer, /class="bc-computer-edit--ios-row bc-computer-edit--ios-date" onclick=\{\(\) => \(pickingDate = true\)\}/);
   assert.match(computer, /<DatePickerDialog/);
   const note = source('pages/ProfileMaintenanceNote.svelte');
-  assert.match(note, /\{#if hydro\}\s*<TextField label=\{t\('maintenance\.note\.date'\)\}/);
-  assert.match(note, /<DateField label=\{t\('maintenance\.note\.date'\)\} bind:value=\{doneDay\}/);
+  assert.match(note, /\{#if hydro\}\s*<TextField compact label=\{t\('maintenance\.note\.date'\)\}/);
+  assert.match(note, /<DateField compact label=\{t\('maintenance\.note\.date'\)\} bind:value=\{doneDay\}/);
 });

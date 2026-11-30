@@ -29,8 +29,10 @@
    *   trailing?: import('svelte').Snippet,
    *   keepTrailing?: boolean,
    *   warning?: boolean,
+   *   compact?: boolean,
    * }}
    * keepTrailing: the trailing content stays beside the error icon.
+   * compact: the box is as wide as a typed date, not the form (the helper text keeps the full width).
    * warning: the helper text is a warning (alarm colour and a triangle) and the field is not in error.
    */
   let {
@@ -48,6 +50,7 @@
     trailing,
     keepTrailing = false,
     warning = false,
+    compact = false,
   } = $props();
 
   let focused = $state(false);
@@ -57,7 +60,7 @@
   const floated = $derived(focused || !!value);
 </script>
 
-<div class="bc-text-field bc-text-field--field" class:bc-text-field--focused={focused} class:bc-text-field--invalid={invalid} class:bc-text-field--floated={floated} class:bc-text-field--multiline={multiline} class:disabled>
+<div class="bc-text-field bc-text-field--field" class:bc-text-field--focused={focused} class:bc-text-field--invalid={invalid} class:bc-text-field--floated={floated} class:bc-text-field--multiline={multiline} class:bc-text-field--compact={compact} class:disabled>
   <!-- A tap anywhere in the field focuses the input. -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="bc-text-field--box" onclick={() => input?.focus()}>
@@ -101,6 +104,11 @@
   @layer bc.components {
     .bc-text-field--field {
       margin: 18px var(--bc-field-margin, 16px) 0;
+    }
+
+    .bc-text-field--compact .bc-text-field--box {
+      width: 12rem;
+      max-width: 100%;
     }
 
     .bc-text-field--box {

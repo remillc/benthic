@@ -133,9 +133,9 @@
     <p class="bc-maintenance-note--help">{t(`maintenance.kindHelp.${kind}`)}</p>
 
     {#if hydro}
-      <TextField label={t('maintenance.note.date')} bind:value={doneOn} inputmode="numeric" invalid={!!dateLive.error} supporting={dateLive.error || t('maintenance.note.stampHint', { format: dateHint() })} />
+      <TextField compact label={t('maintenance.note.date')} bind:value={doneOn} inputmode="numeric" invalid={!!dateLive.error} supporting={dateLive.error || t('maintenance.note.stampHint', { format: dateHint() })} />
     {:else}
-      <DateField label={t('maintenance.note.date')} bind:value={doneDay} maxYear={new Date().getFullYear()} supporting={dateLive.error} />
+      <DateField compact label={t('maintenance.note.date')} bind:value={doneDay} maxYear={new Date().getFullYear()} supporting={dateLive.error} />
     {/if}
     <ComboField label={t('maintenance.note.doneBy')} bind:value={doneBy} options={shops} hideWhenEmpty supporting={t('maintenance.note.doneByHint')} />
     <TextField label={t('maintenance.note.cost')} bind:value={cost} inputmode="decimal" invalid={!!costLive.error} supporting={costLive.error} />
