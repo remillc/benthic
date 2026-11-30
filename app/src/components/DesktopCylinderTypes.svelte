@@ -19,8 +19,16 @@
 
   /** @type {import('../lib/cylinder-type-files.js').TypeRow[]} */
   let types = $state([]);
-  /** The dialog: a type to edit, or `{ type: null }` for a new one. @type {{ type: import('../lib/cylinder-type-files.js').TypeRow|null }|null} */
-  let dialog = $state(null);
+  /** The dialog is open. */
+  let dialogOpen = $state(false);
+  /** The type it edits, null for a new one. Kept apart from `dialogOpen` so that closing the dialog never leaves the dialog's `type` prop reading a missing object. @type {import('../lib/cylinder-type-files.js').TypeRow|null} */
+  let dialogType = $state(null);
+
+  /** @param {import('../lib/cylinder-type-files.js').TypeRow|null} type */
+  function openDialog(type) {
+    dialogType = type;
+    dialogOpen = true;
+  }
 
   async function refresh() {
     try {
@@ -44,7 +52,7 @@
   }
 
   async function done() {
-    dialog = null;
+    dialogOpen = false;
     await refresh();
   }
 </script>
@@ -52,7 +60,7 @@
 {#snippet list(/** @type {import('../lib/cylinder-type-files.js').TypeRow[]} */ items)}
   {#each items as type (type.name)}
     <div role="listitem" class="bc-desktop-cylinder-types--item">
-      <button type="button" class="bc-desktop-cylinder-types--row" aria-haspopup="dialog" onclick={() => (dialog = { type })}>
+      <button type="button" class="bc-desktop-cylinder-types--row" aria-haspopup="dialog" onclick={() => openDialog(type)}>
         <span class="bc-desktop-cylinder-types--texts">
           <span class="bc-desktop-cylinder-types--label">{cylinderTypeLabel(type.name)}{#if !type.dives && type.fileId}<span class="bc-desktop-cylinder-types--unused">{t('settings.cylinders.unused')}</span>{/if}</span>
           <span class="bc-desktop-cylinder-types--supporting">{inDives(type)}</span>
@@ -69,7 +77,7 @@
   {@render list(types)}
 
   <div class="bc-desktop-cylinder-types--add">
-    <button type="button" class="bc-outlined-button bc-desktop-cylinder-types--add-button" aria-haspopup="dialog" onclick={() => (dialog = { type: null })}>
+    <button type="button" class="bc-outlined-button bc-desktop-cylinder-types--add-button" aria-haspopup="dialog" onclick={() => openDialog(null)}>
       <Icon name="plus" size={18} />
       {t('settings.cylinders.add')}
     </button>
@@ -77,8 +85,8 @@
   {@render children?.()}
 </div>
 
-{#if dialog}
-  <DesktopCylinderTypeDialog type={dialog.type} oncancel={() => (dialog = null)} ondone={done} />
+{#if dialogOpen}
+  <DesktopCylinderTypeDialog type={dialogType} oncancel={() => (dialogOpen = false)} ondone={done} />
 {/if}
 
 <style>

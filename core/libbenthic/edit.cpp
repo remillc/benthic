@@ -1645,7 +1645,7 @@ static bool cylinder_removable(const dive &d, int idx)
 int cylinder_type_delete(const std::string &name, bool dry_run, std::string &json, std::string &error)
 {
 	std::vector<tank_info> &library = internal::cylinder_library();
-	if (name == UNKNOWN_CYLINDER_TYPE || (!get_tank_info(library, name) && !get_tank_info(tank_info_table, name))) {
+	if (name.empty() || name == UNKNOWN_CYLINDER_TYPE || (!get_tank_info(library, name) && !get_tank_info(tank_info_table, name))) {
 		error = "NOT_FOUND";
 		return -1;
 	}
