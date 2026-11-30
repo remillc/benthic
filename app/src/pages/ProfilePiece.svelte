@@ -279,7 +279,9 @@
       border-radius: 20px;
       /* Shown whole, whatever the proportions of the photo (task 253). */
       object-fit: contain;
-      background: var(--bc-photo-ground);
+      /* The diver's own photo sits on the pale blue of its tile, around it where the proportions leave room (Christian,
+         30 November 2026); only the catalog's product photos keep their white ground (--bc-photo-ground). */
+      background: transparent;
     }
 
     .bc-piece-page--maintenance {
