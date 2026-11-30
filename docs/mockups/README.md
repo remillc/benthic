@@ -233,3 +233,5 @@ Example values (decided on 8 November 2026): the mock-ups show depths in feet, p
 | `profil-piece-nouvelle-recycleur-android.dc.html` | Mon profil de plongeur, nouvelle pièce, type Recycleur · Android |
 | `bureau-carnets-rail-survol.dc.html` | Carnet · bureau (Windows, Linux), rail entre les volets survolé |
 | `icone-fichier-benthic.dc.html` | Icône du fichier .benthic (30 novembre 2026) |
+| `android-tablette-reglages-notifications-paysage.dc.html` | Réglages, Notifications · tablette Android, paysage |
+| `tablette-reglages-notifications.dc.html` | Réglages, Notifications · iPad |
