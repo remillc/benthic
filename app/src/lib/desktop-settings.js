@@ -5,29 +5,58 @@
 // pages/Settings.svelte).
 
 /**
- * The categories, in the order of the left column. `groups` are the ids of the phone's groups of
- * rows (pages/Settings.svelte) and of the few blocks that are not rows (`unitSystem`,
- * `textSize`, `logbookFile` (with the start-up choice), `decoGas`, `computersKnown`, `reset`) shown in this category.
- * `icon`: the path of a 24 dp outline icon, as the desktop mock-ups draw them (bureau-reglages*).
- * @type {readonly { id: string, icon: string, groups: readonly string[] }[]}
+ * The categories, in the order of the left column, in three groups as the desktop mock-ups draw them
+ * (bureau-reglages*, task 2026-11-30-461): each group has a bold heading and its categories on one white card.
+ * `groups` are the ids of the phone's groups of rows (pages/Settings.svelte) and of the few blocks that are not
+ * rows (`unitSystem`, `textSize`, `logbookFile` (with the start-up choice), `decoGas`, `computersKnown`,
+ * `reset`) shown in this category. `section`: the phone's subpage that shows the same settings (/settings/<section>).
+ * `icon`: the inner elements of a 24 dp outline icon, copied from the mock-ups. `look`: how the category's mock-up draws
+ * its rows: « tall » (72 px rows, 4 px inside the card), « compact » (56 px rows), « notify » (bureau-reglages-notifications).
+ * @typedef {{ id: string, look: 'tall'|'compact'|'notify', section: string, icon: string, groups: readonly string[] }} Category
+ * @type {readonly { id: string, categories: readonly Category[] }[]}
  */
-export const CATEGORIES = [
-  { id: 'language', icon: 'M3 12a9 9 0 1 0 18 0a9 9 0 1 0-18 0 M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18', groups: ['language'] },
-  { id: 'units', icon: 'M3 17l14-14 4 4L7 21H3z M7 13l2 2 M10 10l2 2 M13 7l2 2', groups: ['unitSystem', 'units', 'units2'] },
-  { id: 'display', icon: 'M5 4h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M8 21h8 M12 17v4', groups: ['display', 'textSize', 'profileDisplay', 'po2Graph'] },
-  { id: 'notifications', icon: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z M10 20a2 2 0 0 0 4 0', groups: ['notifyMaintenance', 'notifyDocuments', 'notifyDive'] },
-  { id: 'logbook', icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z', groups: ['logbook', 'logbookFile'] },
-  { id: 'equipment', icon: 'M11 7h2a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3v-8a3 3 0 0 1 3-3z M10 4h4 M12 4v3', groups: ['equipment', 'cylinderTypes', 'weightTypes'] },
-  { id: 'decompression', icon: 'M3 6h4l4 10h4l3-6h3', groups: ['deco', 'decoGas', 'conditions', 'flight'] },
-  { id: 'gases', icon: 'M4 12a8 8 0 1 0 16 0a8 8 0 1 0-16 0 M9 12h6 M12 9v6', groups: ['partialPressures'] },
-  { id: 'rebreather', icon: 'M4 12a8 8 0 0 1 14-5 M20 12a8 8 0 0 1-14 5 M18 3v4h-4 M6 21v-4h4', groups: ['rebreather'] },
-  { id: 'devices', icon: 'M9 3h6a3 3 0 0 1 3 3v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3z M9 11a3 3 0 1 0 6 0a3 3 0 1 0-6 0', groups: ['computers', 'download', 'computersKnown'] },
-  { id: 'advanced', icon: 'M4 7h10 M18 7h2 M4 17h4 M12 17h8 M14 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0 M8 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0', groups: ['reset'] },
+export const MENU = [
+  {
+    id: 'general',
+    categories: [
+      { id: 'display', look: 'tall', section: 'display', icon: '<rect x="3" y="4" width="18" height="13" rx="2"></rect><path d="M8 21h8 M12 17v4"></path>', groups: ['display', 'textSize', 'profileDisplay', 'po2Graph'] },
+      { id: 'notifications', look: 'notify', section: 'notifications', icon: '<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"></path><path d="M10 20a2 2 0 0 0 4 0"></path>', groups: ['notifyMaintenance', 'notifyDocuments', 'notifyDive'] },
+      { id: 'language', look: 'compact', section: 'language', icon: '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"></path>', groups: ['language'] },
+      { id: 'units', look: 'tall', section: 'units', icon: '<path d="M3 17l14-14 4 4L7 21H3z M7 13l2 2 M10 10l2 2 M13 7l2 2"></path>', groups: ['unitSystem', 'units', 'units2'] },
+    ],
+  },
+  {
+    id: 'diving',
+    categories: [
+      { id: 'logbook', look: 'tall', section: 'logbook', icon: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path>', groups: ['logbook', 'logbookFile'] },
+      { id: 'equipment', look: 'tall', section: 'equipment', icon: '<rect x="8" y="7" width="8" height="14" rx="3"></rect><path d="M10 4h4 M12 4v3"></path>', groups: ['equipment', 'cylinderTypes', 'weightTypes'] },
+      // « Attente avant l’avion » ends the page (task 2026-11-30-461).
+      { id: 'decompression', look: 'compact', section: 'decompression', icon: '<path d="M3 6h4l4 10h4l3-6h3"></path>', groups: ['deco', 'decoGas', 'flight'] },
+      // One page: Pressions partielles, then Recycleur (task 2026-11-30-461, bureau-reglages-gaz).
+      { id: 'gases', look: 'compact', section: 'gases', icon: '<circle cx="12" cy="12" r="8"></circle><path d="M9 12h6 M12 9v6"></path>', groups: ['partialPressures', 'rebreather'] },
+      // Type d’eau and Altitude (bureau-reglages-outils).
+      { id: 'tools', look: 'compact', section: 'tools', icon: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L4 17v3h3l5.3-5.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.4-.6-.6-2.4z"></path>', groups: ['conditions'] },
+    ],
+  },
+  {
+    id: 'devices',
+    categories: [
+      { id: 'devices', look: 'compact', section: 'download', icon: '<rect x="6" y="3" width="12" height="18" rx="3"></rect><circle cx="12" cy="11" r="3"></circle>', groups: ['computers', 'download', 'computersKnown'] },
+      { id: 'advanced', look: 'compact', section: 'advanced', icon: '<path d="M4 7h10 M18 7h2 M4 17h4 M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle>', groups: ['reset'] },
+    ],
+  },
 ];
 
-/** The category that shows a group. @param {string} group @returns {string} */
+/** Every category, in the order of the left column. */
+export const CATEGORIES = MENU.flatMap((group) => group.categories);
+
+/**
+ * The category that shows a group of rows, or the one of a phone subpage (its `section`).
+ * @param {string} group
+ * @returns {string}
+ */
 export function categoryOf(group) {
-  return CATEGORIES.find((c) => c.groups.includes(group))?.id ?? '';
+  return (CATEGORIES.find((c) => c.groups.includes(group)) ?? CATEGORIES.find((c) => c.section === group))?.id ?? '';
 }
 
 /**

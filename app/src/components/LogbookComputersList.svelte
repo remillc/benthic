@@ -13,8 +13,13 @@
 
   /** @type {import('benthic-core').LogbookComputer[]} */
   let computers = $state([]);
-  /** `selected`: the computer being edited (tablet and desktop: the list stays behind the sheet). @type {{ selected?: { model: string, serial: string }|null }} */
-  let { selected = null } = $props();
+  /**
+   * `selected`: the computer being edited (tablet and desktop: the list stays behind the sheet). `desk`: the desktop
+   * Réglages page (bureau-reglages-ordinateurs-carnet): no intro (the page's head has it), no photo nor chevron, the
+   * duplicate tag at the end of the row, a line between rows.
+   * @type {{ selected?: { model: string, serial: string }|null, desk?: boolean }}
+   */
+  let { selected = null, desk = false } = $props();
 
   // Again after each change of the logbook, undo included.
   $effect(() => {
@@ -48,31 +53,38 @@
 
   
 
-  <p class="bc-logbook-computers--intro">{t('settings.logbookComputers.intro')}</p>
+{#snippet tag(/** @type {import('benthic-core').LogbookComputer} */ c)}
+  {#if mergeTargets(c, computers).length}
+    <span class="bc-logbook-computers--tag">{t('settings.logbookComputers.duplicate')}</span>
+  {:else if duplicatesOf(c, computers).length}
+    <span class="bc-logbook-computers--tag">{t('settings.logbookComputers.hasDuplicate')}</span>
+  {/if}
+{/snippet}
+
+<div class="bc-logbook-computers--list" class:bc-logbook-computers--desk={desk}>
+  {#if !desk}<p class="bc-logbook-computers--intro">{t('settings.logbookComputers.intro')}</p>{/if}
   {#if computers.length}
     <div class="bc-logbook-computers--group">
-      {#each computers as c (`${c.model}\n${c.serial}`)}
+      {#each computers as c, i (`${c.model}\n${c.serial}`)}
+        {#if desk && i}<div class="bc-logbook-computers--line" role="separator"></div>{/if}
         <a class="bc-logbook-computers--row" href={link(c)} aria-current={selected && selected.model === c.model && selected.serial === c.serial ? 'true' : undefined}>
-          <span class="bc-logbook-computers--photo" aria-hidden="true"><DcTile model={c.model} size={40} radius={10} photo={ownComputerPhoto(c.model, c.serial)} fallback={generic} /></span>
+          {#if !desk}<span class="bc-logbook-computers--photo" aria-hidden="true"><DcTile model={c.model} size={40} radius={10} photo={ownComputerPhoto(c.model, c.serial)} fallback={generic} /></span>{/if}
           <span class="bc-logbook-computers--texts">
             <span class="bc-logbook-computers--name">
               <span>{computerName(c)}</span>
-              {#if mergeTargets(c, computers).length}
-                <span class="bc-logbook-computers--tag">{t('settings.logbookComputers.duplicate')}</span>
-              {:else if duplicatesOf(c, computers).length}
-                <span class="bc-logbook-computers--tag">{t('settings.logbookComputers.hasDuplicate')}</span>
-              {/if}
+              {#if !desk}{@render tag(c)}{/if}
             </span>
             <span class="bc-logbook-computers--details bc-value">{details(c)}</span>
           </span>
-          <span class="bc-logbook-computers--chevron"><Icon name="chevron" size={20} /></span>
+          {#if desk}{@render tag(c)}{:else}<span class="bc-logbook-computers--chevron"><Icon name="chevron" size={20} /></span>{/if}
         </a>
       {/each}
     </div>
-    {#if anyDuplicate}<p class="bc-logbook-computers--note">{t('settings.logbookComputers.duplicateNote')}</p>{/if}
+    {#if anyDuplicate}<p class="bc-logbook-computers--note">{t(desk ? 'desktopSettings.computersNote' : 'settings.logbookComputers.duplicateNote')}</p>{/if}
   {:else}
     <p class="bc-logbook-computers--note">{t('settings.logbookComputers.empty')}</p>
   {/if}
+</div>
 
 
 <style>
@@ -168,6 +180,51 @@
       font-size: 13px;
       line-height: 18px;
       color: var(--bc-text-2);
+    }
+
+    /* The desktop Réglages page (bureau-reglages-ordinateurs-carnet): a 720 px column, the card and its note 8 px apart,
+       64 px rows 16 px in, 15 / 20 names, a line from 16 px in to the right edge, the tag a pale amber chip at the end. */
+    .bc-logbook-computers--desk {
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+
+      .bc-logbook-computers--group {
+        margin: 0;
+        border-radius: 16px;
+      }
+      .bc-logbook-computers--row {
+        padding: 8px 16px;
+        gap: 14px;
+        text-decoration: none;
+      }
+      .bc-logbook-computers--name {
+        font-size: 15px;
+        line-height: 20px;
+      }
+      .bc-logbook-computers--line {
+        height: 1px;
+        margin-left: 16px;
+        background: var(--bc-row-divider);
+      }
+      .bc-logbook-computers--tag {
+        flex: none;
+        height: 24px;
+        padding: 0 8px;
+        border: 0;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        background: var(--bc-desktop-tag);
+        color: var(--bc-desktop-tag-ink);
+        font-size: 12px;
+        line-height: normal;
+        font-weight: 600;
+      }
+      .bc-logbook-computers--note {
+        margin: 0 4px;
+      }
     }
   }
 </style>

@@ -22,6 +22,11 @@ export async function choiceMenuFlows(h) {
       await tab.run(() => document.querySelector('.bc-settings--overview-row[href="/settings/language"]')?.click());
       await sleep(900);
     }
+    // The desktop opens on Affichage, the first row of its menu (task 2026-11-30-461): Langue et formats is chosen.
+    if (desktop) {
+      await tab.run(() => { /** @type {HTMLElement|null} */ (document.querySelector('.bc-desktop-settings--category[data-category="language"]'))?.click(); return 1; });
+      await sleep(600);
+    }
     for (const [name, pattern, count] of [['Format de la date', 'date', 4], ['Format de l’heure', 'heure|time', 3]]) {
       if (desktop) {
         const group = await tab.run((p) => {

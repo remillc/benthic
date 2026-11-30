@@ -30,6 +30,8 @@ const UNIT_KEYS = /** @type {const} */ (['length', 'temperature', 'pressure', 'v
  * @typedef {Object} AppSettings
  * @property {'system'|'fr'|'fr-CA'|'en'} language
  * @property {'system'|'light'|'dark'} theme
+ * @property {'system'|'off'|'on'} contrast « Contraste élevé » of the desktop (bureau-reglages-affichage): « system » follows
+ *   the system's request for more contrast (lib/contrast.js), « on » and « off » force it. Per device
  * @property {'system'|'iso'|'medium'|'dmy'|'mdy'} dateFormat
  * @property {'system'|'24'|'12'} timeFormat
  * @property {'decimal'|'minutes'|'seconds'} coordinatesFormat GPS coordinates, formatted by
@@ -76,6 +78,7 @@ const UNIT_KEYS = /** @type {const} */ (['length', 'temperature', 'pressure', 'v
 const APP_DEFAULTS = {
   language: 'system',
   theme: 'system',
+  contrast: 'system',
   dateFormat: 'system',
   timeFormat: 'system',
   coordinatesFormat: 'decimal',

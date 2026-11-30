@@ -616,6 +616,11 @@
         --f7-page-master-width: 360px;
       }
     }
+    /* Réglages: the list as wide as its longest name and summary on one line, measured in French and English (« Voyages ·
+       champs affichés et masqués » needs 43 px more than the 340 of android-tablette-reglages-*: Christian, 30 November 2026). */
+    :global(:where(html:not(.bc-desktop-app) .views.bc-tablet #view-account)) {
+      --f7-page-master-width: 384px;
+    }
 
     /* Logbook, list and dive side by side (Framework7 master-detail). */
     /* Adaptive pages: the desktop layout of a master route fills the view, with no list column's width or border. */

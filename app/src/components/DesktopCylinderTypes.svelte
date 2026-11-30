@@ -8,7 +8,6 @@
   import { onMount } from 'svelte';
   import { readTypeRows } from '../lib/cylinder-type-library.svelte.js';
   import DesktopCylinderTypeDialog from './DesktopCylinderTypeDialog.svelte';
-  import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { cylinderTypeLabel } from '../lib/cylinder-types.js';
@@ -77,11 +76,11 @@
   {@render list(types)}
 
   <div class="bc-desktop-cylinder-types--add">
-    <button type="button" class="bc-outlined-button bc-desktop-cylinder-types--add-button" aria-haspopup="dialog" onclick={() => openDialog(null)}>
-      <Icon name="plus" size={18} />
+    <button type="button" class="bc-desktop-cylinder-types--add-button" aria-haspopup="dialog" onclick={() => openDialog(null)}>
       {t('settings.cylinders.add')}
     </button>
   </div>
+  {#if children}<div class="bc-desktop-cylinder-types--line" role="separator"></div>{/if}
   {@render children?.()}
 </div>
 
@@ -93,21 +92,28 @@
   @layer bc.components {
     .bc-desktop-cylinder-types--intro {
       margin: 0;
-      padding: 14px 16px 4px;
+      padding: 8px 16px 4px;
       font-size: 13px;
       line-height: 18px;
       color: var(--bc-text-2);
     }
 
+    /* bureau-reglages-equipement: a 1 px line 16 px in from both sides between two types, the add button on the right. */
     .bc-desktop-cylinder-types--item + .bc-desktop-cylinder-types--item {
-      box-shadow: inset 0 1px 0 var(--bc-separator);
+      border-top: 1px solid var(--bc-row-divider);
+      margin: 0 16px;
+
+      .bc-desktop-cylinder-types--row {
+        margin: 0 -16px;
+        width: calc(100% + 32px);
+      }
     }
 
     .bc-desktop-cylinder-types--row {
       box-sizing: border-box;
       width: 100%;
-      min-height: 56px;
-      padding: 8px 16px;
+      min-height: 60px;
+      padding: 6px 16px;
       display: flex;
       align-items: center;
       gap: 16px;
@@ -129,16 +135,17 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
+      gap: 2px;
     }
 
     .bc-desktop-cylinder-types--label {
-      font-size: 16px;
-      line-height: 22px;
+      font-size: 15px;
+      line-height: normal;
     }
 
     .bc-desktop-cylinder-types--supporting {
       font-size: 13px;
-      line-height: 18px;
+      line-height: normal;
       color: var(--bc-text-2);
     }
 
@@ -146,11 +153,17 @@
     .bc-desktop-cylinder-types--unused {
       margin-inline-start: 8px;
       padding: 0 6px;
-      border: var(--bc-outline-width) solid var(--bc-text-2);
-      border-radius: 8px;
-      font-size: 11px;
-      line-height: 16px;
+      border: 1px solid var(--bc-segmented-outline);
+      border-radius: 6px;
+      font-size: 12px;
+      line-height: 18px;
       color: var(--bc-text-2);
+    }
+
+    .bc-desktop-cylinder-types--line {
+      height: 1px;
+      margin: 0 16px;
+      background: var(--bc-row-divider);
     }
 
     .bc-desktop-cylinder-types--value {
@@ -161,13 +174,29 @@
     }
 
     .bc-desktop-cylinder-types--add {
-      padding: 8px 16px 14px;
+      display: flex;
+      justify-content: flex-end;
+      padding: 8px 16px 12px;
     }
 
     .bc-desktop-cylinder-types--add-button {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
+      flex: none;
+      width: auto;
+      height: 42px;
+      padding: 0 20px;
+      border: 1px solid var(--bc-segmented-outline);
+      border-radius: 20px;
+      background: none;
+      font: inherit;
+      font-size: 15px;
+      color: var(--bc-text);
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-text);
+        outline-offset: 2px;
+      }
     }
 
     @media (hover: hover) and (pointer: fine) {

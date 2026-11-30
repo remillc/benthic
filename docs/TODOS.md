@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 275
+Next number: 278
 
 ## List
 
@@ -57,3 +57,6 @@ Next number: 275
 - #272 [design] Maquette bureau-reglages-langue : redessiner les rangées de la date, de l’heure et du papier avec les boutons segmentés à contour du bureau (bureau-reglages-affichage), au lieu des pilules (décision du 30 nov. 2026).
 - #273 [design] Maquettes : le groupe connecté noir (segments gris, pilule noire choisie) disparaît ; redessiner avec le groupe à contour (contour 1 px, séparateurs, segment choisi bleu pâle #D4E2F2 avec la coche, comme le formulaire de pièce et les Réglages du bureau) : android-tablette-reglages-unites-paysage, reglages-unites-android, bureau-reglages (Unités), filtre-android et ses variantes, outils-*-android (décision du 30 nov. 2026 : un seul style de boutons segmentés).
 - #274 [design] Maquettes detail-ordinateurs-android et bureau-carnet-onglet-equipement : « Ce lest était » en groupe segmenté à contour (comme ios-detail-onglets et android-tablette-detail-onglet-equipement-paysage), plus en rail (décision du 30 nov. 2026).
+- #275 [design] Maquettes android-tablette-reglages-*-paysage et tablette-reglages* : la colonne de la liste des Réglages passe de 340 à 384 px, pour que chaque nom et chaque résumé tiennent sur une ligne en français et en anglais (« Voyages · champs affichés et masqués » demande 43 px de plus ; Christian, 30 nov. 2026).
+- #276 [design] Maquette bureau-reglages-macos : la barre latérale de la fenêtre des Réglages passe de 240 à 268 px, pour que chaque nom et chaque résumé tiennent sur une ligne sans points de suspension (« Métrique : mètres, bar, kilogrammes · °C » demande 26 px de plus ; Christian, 30 nov. 2026).
+- #277 [design] Maquettes des Notifications (reglages-notifications-android, ios-reglages-notifications, android-tablette-reglages-notifications-paysage, tablette-reglages-notifications, bureau-reglages-notifications) : le texte du rappel de l’avion devient « … Réglez l’attente dans Profil et décompression. », l’attente ayant quitté Outils (tâche 461).

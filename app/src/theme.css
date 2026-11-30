@@ -498,6 +498,13 @@
     --bc-desktop-banner: #FBE3B2;
     /* The warning card of Réglages › Profil et décompression on the desktop (bureau-reglages-decompression). */
     --bc-desktop-warning: #FFF4D6;
+    /* Desktop Réglages (bureau-reglages*): the lines of the menu card, the line between menu and page, the Mac sidebar's search field. */
+    --bc-desktop-menu-divider: #ECECEA;
+    --bc-desktop-split: #DCDAD3;
+    --bc-desktop-mac-search: #E0DED8;
+    /* « Doublon possible » of the desktop Ordinateurs du carnet (bureau-reglages-ordinateurs-carnet). */
+    --bc-desktop-tag: #FCEBD5;
+    --bc-desktop-tag-ink: #7A4A00;
     --bc-desktop-banner-ink: #3D3A33;
     --bc-gas-helium: #7FA3C8;
     --bc-gas-oxygen: #4E9A6A;
@@ -857,6 +864,11 @@
     --bc-ios-segmented-ink: #FFFFFF;
     --bc-desktop-banner: #4A3A1A;
     --bc-desktop-warning: #3D3420;
+    --bc-desktop-menu-divider: #3A3C40;
+    --bc-desktop-split: #3A3C40;
+    --bc-desktop-mac-search: #3A3C40;
+    --bc-desktop-tag: #4A3A1A;
+    --bc-desktop-tag-ink: #F4E4C0;
     --bc-desktop-banner-ink: #F4E4C0;
     --bc-gas-helium: #6E93BC;
     --bc-gas-oxygen: #5FB07F;

@@ -820,7 +820,7 @@
       "overdue": "Remind me when late",
       "overdueText": "Once a week, until the maintenance is recorded.",
       "flight": "Notify me when I can fly",
-      "flightText": "Benthic lets you know as soon as you can fly again. Set the wait in Tools.",
+      "flightText": "Benthic lets you know as soon as you can fly again. Set the wait in Profile and decompression.",
       "maintenanceNoteIos": "A notification when a piece nears its date or its number of dives. When it is late, a reminder each week.",
       "note": "Notifications arrive at 9:00, except the flight one. To turn them all off, use the system settings.",
       "noteAndroid": "Notifications arrive at 9:00, except the flight one. To turn them all off, use the Android settings.",
@@ -870,7 +870,7 @@
       "units": "Units",
       "logbook": "Logbook",
       "equipment": "Equipment",
-      "decompression": "Decompression",
+      "decompression": "Profile and decompression",
       "gases": "Gases and rebreather",
       "tools": "Tools",
       "download": "Computers and download",
@@ -904,7 +904,8 @@
       "hours": "{h} h",
       "note": "Counted from the last dive's exit from the water. Your dive computer prevails.",
       "notify": "Notify me when I can fly",
-      "notifyText": "After each dive"
+      "notifyText": "After each dive",
+      "autoShort": "12 h after one dive, 18 h after several"
     },
     "language": {
       "label": "App language",
@@ -917,7 +918,9 @@
       "label": "Time format",
       "h24": "24-hour",
       "h12": "12-hour",
-      "text": "{name}, {example}"
+      "text": "{name}, {example}",
+      "h24Short": "24 h",
+      "h12Short": "12 h"
     },
     "unitSystem": {
       "label": "Unit system",
@@ -1031,7 +1034,7 @@
     "redCeiling": "Ceiling in red",
     "calcCeiling": {
       "label": "Calculated ceiling",
-      "text": "Computed by the model in Settings › Decompression, shown in addition to the dive computer’s"
+      "text": "Computed by the model in Settings › Profile and decompression, shown in addition to the dive computer’s"
     },
     "deco": {
       "warning": "These settings change the stops and limits the app calculates. A wrong value exposes you to decompression sickness.",
@@ -2980,7 +2983,7 @@
       "First launch: sign in, start a logbook on the device, import a logbook or try the sample logbook; a copy of the alpha’s logbook is offered.",
       "New name and new look: the app is now called Benthic, with a three-wave logo and an ocean-blue theme; stronger text and contrast when the system asks for it.",
       "Scrolling: a scrollbar stays visible when the content of a page, a sheet or a dialog is taller than the screen.",
-      "Settings: one page per group, Notifications right under Display, and redrawn rows, switches, segmented buttons and dialogs on phone, tablet, iPhone, iPad and desktop; one style of segmented buttons across the app (one size on iPhone and iPad); on iPhone, a flat bar whose “‹” names the previous page.",
+      "Settings: one page per group, Notifications right under Display, Profile and decompression ending with the wait before flying, on desktop a menu in three groups with a summary under each name, High contrast, and the tools’ altitude typed in the chosen unit, and redrawn rows, switches, segmented buttons and dialogs on phone, tablet, iPhone, iPad and desktop; one style of segmented buttons across the app (one size on iPhone and iPad); on iPhone, a flat bar whose “‹” names the previous page.",
       "Languages: French, French (Canada) and English; dates follow the format chosen in Settings and are picked with the system picker on iPhone and iPad."
     ],
     "source": "Source code",
@@ -4854,20 +4857,21 @@
       "logbook": "Logbook",
       "equipment": "Equipment",
       "decompression": "Profile and decompression",
-      "gases": "Gases and partial pressures",
-      "rebreather": "Rebreather",
+      "gases": "Gases and rebreather",
       "devices": "Computers and download",
-      "advanced": "Advanced"
+      "advanced": "Advanced",
+      "tools": "Tools"
     },
     "notes": {
       "units": "They apply to the logbook, the tools and the exports."
     },
     "textSize": {
       "label": "Text size",
-      "text": "Also with {keys}",
+      "text": "{keys} change it too",
       "small": "Small",
       "normal": "Normal",
-      "large": "Large"
+      "large": "Large",
+      "keys": "{plus} and {minus}"
     },
     "file": {
       "title": "Logbook file",
@@ -4881,7 +4885,36 @@
       "manage": "Manage account"
     },
     "about": "About Benthic",
-    "filterFree": "Free filter…"
+    "filterFree": "Free filter…",
+    "tools": {
+      "title": "Starting values",
+      "waterText": "Density used to convert depth to pressure",
+      "altitudeText": "Above sea level",
+      "note": "The planner, EAD and MOD and Best mix start from these values. You can change them in each tool."
+    },
+    "advanced": {
+      "resetText": "Goes back to the default values for every setting of this computer",
+      "resetButton": "Reset…",
+      "note": "Planning parameters (rates, reserve, SAC, pO₂, deco) and trip grouping are not changed."
+    },
+    "contrast": {
+      "label": "High contrast",
+      "text": "Follows the computer’s setting",
+      "system": "System",
+      "off": "Off",
+      "on": "On"
+    },
+    "forget": {
+      "label": "Computer remembered for Bluetooth",
+      "button": "Forget"
+    },
+    "computersNote": "Possible duplicate: same serial number as another computer, same dive profiles, or same model without a serial number. Click it to merge it into the computer to keep, or to remove it from the list.",
+    "display": {
+      "themeText": "Light or dark, as the computer",
+      "averageDepthText": "Dotted line on the profile",
+      "redCeilingText": "Rather than cut out"
+    },
+    "languageText": "{language}, as the system"
   },
   "diveSite": {
     "title": "Dive site",
