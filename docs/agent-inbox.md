@@ -8576,3 +8576,19 @@ Mock-ups: `icones-gearicon-svelte`, `profil-piece-nouvelle-type-menu-android`, `
 **Check (tick each in your report):**
 - [ ] Ankle weights show the new drawing everywhere the type appears (lists, read screen, type select, « Nouvelle pièce »), the roll filled, in light and dark themes.
 - [ ] The other gear icons are unchanged (strokes only).
+
+## [ ] 2026-11-30-455 Give `.benthic` files the Benthic document icon
+
+Christian asked for this on 30 November 2026 (to-do #197; replaces the withdrawn 454). Work in `main`. Windows, macOS, Linux, iOS.
+
+A `.benthic` file has no icon today. The association already exists (`fileAssociations` in `desktop/package.json`, `CFBundleDocumentTypes` in `app/ios/App/App/Info.plist`); only the icon is missing. Christian’s drawing is the mock-up `icone-fichier-benthic` (`docs/mockups/icone-fichier-benthic.dc.html`): use it as is, on a 64 grid:
+- page: `M14 4h26l12 12v42a2 2 0 0 1-2 2H14a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z`, fill `#FFFFFF`, stroke `#A9A7A0` 1.25, round joins;
+- folded corner: `M40 4v10a2 2 0 0 0 2 2h10`, fill `#E3E1DC`, same stroke;
+- the app’s simple logo: disc `cx 32 cy 38 r 13` fill `#114477`, wave `M23.73 39.18q4.14-3.55 8.27 0t8.27 0`, stroke `#FFFFFF` 2.4, round caps.
+
+Export it as `.ico` (Windows), `.icns` (macOS), PNG for the Linux MIME type `application/vnd.benthic+zip`, and the iOS document icons. Desktop: add `icon` to the `.benthic` entry of `fileAssociations`. iOS: the document icon on the « Benthic file » type, and a `UTExportedTypeDeclarations` entry if it is missing. Android cannot set an icon for a file type: nothing to do there.
+
+**Check (tick each in your report):**
+- [ ] A `.benthic` file shows the icon in Windows Explorer, macOS Finder and GNOME Files after installing the app.
+- [ ] In the iOS Files app, a `.benthic` file shows the icon and opens in Benthic.
+- [ ] `.ssrf` and other logbook files keep their current look.
