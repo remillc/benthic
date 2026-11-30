@@ -30,6 +30,5 @@ test('a sign may accompany a matching hemisphere but not contradict it', () => {
 
 test('a pair pasted from a map, with a comma and a space, is read (Sosúa)', () => {
   assert.deepEqual(parseCoordinates('19.7573, -70.5208'), { latUdeg: 19757300, lonUdeg: -70520800 });
-  assert.deepEqual(parseCoordinates(' 19.7573, -70.5208
-'), { latUdeg: 19757300, lonUdeg: -70520800 });
+  assert.deepEqual(parseCoordinates(' 19.7573, -70.5208\n'), { latUdeg: 19757300, lonUdeg: -70520800 });
 });
