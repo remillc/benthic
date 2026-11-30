@@ -8599,9 +8599,12 @@ Export it as `.ico` (Windows), `.icns` (macOS), PNG for the Linux MIME type `app
 
 Done in `feature/455-benthic-file-icon`: source `docs/brand/benthic-file-icon.svg` (the task's paths, 64 grid); `desktop/resources/file-benthic.{ico,icns,png}` (ico: 16 to 256, icns: 16 to 1024, made with ImageMagick and a small Node script); `icon: "file-benthic"` on the `.benthic` association; Flatpak MIME XML and hicolor mimetypes icons in `desktop/resources/linux/share` (`flatpak.files`); iOS `DocumentIcons/BenthicFile64.png` and `BenthicFile320.png` in the Xcode project, `CFBundleTypeIconFiles` on the « Benthic file » type, `UTTypeIconFiles` and `public.data` on its `UTExportedTypeDeclarations` entry. `.ssrf` and other types untouched.
 
-Verified here: the Windows NSIS build (electron-builder 26) registers the association with `$INSTDIResourcesile-benthic.ico`; the plist parses and holds the new keys; tests/app: only the 5 expected worktree failures. **Not verified here (no Windows Explorer run, no Mac, no GNOME, no iPhone):** the three check boxes above, i.e. the icon in Explorer, Finder, GNOME Files and the iOS Files app, and the macOS `.icns` association. Linux: the AppImage target installs no MIME type at all (electron-builder only writes the MIME XML for deb/rpm), so only the Flatpak shows the icon; Flatpak exported icon names must start with the app id, hence `app.benthicdivelog.benthic-file` rather than `application-vnd.benthic+zip`. The Xcode project and plist edits were not opened in Xcode.
+Verified here: the Windows NSIS build (electron-builder 26) registers the association with `$INSTDIR
+esourcesile-benthic.ico`; the plist parses and holds the new keys; tests/app: only the 5 expected worktree failures. **Not verified here (no Windows Explorer run, no Mac, no GNOME, no iPhone):** the three check boxes above, i.e. the icon in Explorer, Finder, GNOME Files and the iOS Files app, and the macOS `.icns` association. Linux: the AppImage target installs no MIME type at all (electron-builder only writes the MIME XML for deb/rpm), so only the Flatpak shows the icon; Flatpak exported icon names must start with the app id, hence `app.benthicdivelog.benthic-file` rather than `application-vnd.benthic+zip`. The Xcode project and plist edits were not opened in Xcode.
 
-## [ ] 2026-11-30-456 Dive profile: entry and exit times aligned with the time axis
+## [x] 2026-11-30-456 Dive profile: entry and exit times aligned with the time axis
+
+Done in « Align the profile's entry and exit times with the time axis » (feature/456-profile-times): each time is one text, « Entrée 10:00 » from the left edge of the « 0 » label and « Sortie 11:18 » to the right edge of the last time label, both edges read with getBBox from the rendered labels (again when the width, the ticks, the fonts or the pane's visibility change). Measured within 0.1 px on phone (360, 390, 412), tablet (800, 1024, 1180, 1280) and desktop (1100, 1400, 1800), and for 8-, 12-, 25-, 78- and 190-minute dives in metric and imperial units; the row stays 15 px under the axis labels, inside the chart (tablet and desktop already showed it), clear of the temperature labels and the chips. Test: `node tests/e2e/navigation.mjs --profile-times-only`.
 
 Christian asked for this on 30 November 2026. Work in `main`. Every device (phone, tablet, desktop; Android, iOS, Windows, Linux, macOS): the row under the profile in `DiveProfile.svelte` (lines with `profile.entry` / `profile.exit`).
 
@@ -8613,9 +8616,9 @@ Today « Entrée » and « Sortie » hang around the plot edges (`MARGIN_LEFT - 
 Mock-ups: phone and iOS `detail3-android`, `detail3-ios`, `detail3-ios-sombre`, `detail-onglets-android`, `ios-detail-onglets`, `detail2-ios-menu`, `detail-equipement-plus-android`, `detail-ordinateurs-android`, `validation-choix-android`, `validation-detail-android`; every tablet board with the profile (e.g. `android-tablette-accueil-paysage`, `android-tablette-detail-onglets-portrait`) and every desktop board with the profile (e.g. `bureau-carnet-colonnes`, `bureau-carnet-profil-droite`).
 
 **Check (tick each in your report):**
-- [ ] On phone, tablet and desktop, the « E » of « Entrée » lines up with the left edge of the « 0 » label, and « Sortie hh:mm » ends at the right edge of the last time label, at several widths.
-- [ ] Short dives (10- or 5-minute ticks) and the other units keep the alignment.
-- [ ] Nothing overlaps the row under the chart (temperature labels, buttons below).
+- [x] On phone, tablet and desktop, the « E » of « Entrée » lines up with the left edge of the « 0 » label, and « Sortie hh:mm » ends at the right edge of the last time label, at several widths.
+- [x] Short dives (10- or 5-minute ticks) and the other units keep the alignment.
+- [x] Nothing overlaps the row under the chart (temperature labels, buttons below).
 
 ## [x] 2026-11-30-457 Settings: « Notifications » under « Affichage », on every device; « Brevets et documents » on iOS and desktop
 

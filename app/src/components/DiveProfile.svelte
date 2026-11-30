@@ -49,6 +49,7 @@
 
   const uid = $props.id();
   let width = $state(320);
+  let shown = $state(0);
   /**
    * Keeps the width state at the element's width. A ResizeObserver reports it after the browser has laid the page out, so
    * the width is not read (forced layout) in the middle of a change of the page, as bind:clientWidth does.
@@ -58,6 +59,8 @@
     const observer = new ResizeObserver((entries) => {
       const w = Math.round(entries[entries.length - 1].contentRect.width);
       if (w && w !== width) width = w;
+      // Shown again after being hidden (a pane, a tab): the labels can be measured now.
+      if (w) shown++;
     });
     observer.observe(node);
     return { destroy: () => observer.disconnect() };
@@ -334,6 +337,33 @@
 
   // Entry and exit times (the exit is the last sample) and the average depth.
   const ends = $derived(entryExitTimes(startIso, tMax, formatTimeOfDay));
+
+  // The row of entry and exit times (task 2026-11-30-456): « Entrée 10:00 » starts at the left edge of the time axis's
+  // « 0 » label, « Sortie 11:18 » ends at the right edge of its last label. Both edges are read from the rendered labels
+  // (their width depends on the font, the language and the minutes shown), again whenever the axis or the fonts change.
+  /** @type {SVGSVGElement|undefined} */
+  let svgEl = $state();
+  let rowEdges = $state({ start: MARGIN_LEFT - 3, end: 0 });
+  let fontsLoaded = $state(0);
+  $effect(() => {
+    if (typeof document === 'undefined' || !document.fonts) return;
+    const again = () => fontsLoaded++;
+    document.fonts.ready.then(again);
+    document.fonts.addEventListener('loadingdone', again);
+    return () => document.fonts.removeEventListener('loadingdone', again);
+  });
+  $effect(() => {
+    // Read so that the effect runs again when the axis is laid out anew.
+    void [plotWidth, timeTicks, ends, fontsLoaded, shown, t('units.minutes')];
+    const labels = svgEl?.querySelectorAll('.bc-dive-profile--time-label');
+    if (!labels?.length) return;
+    const first = /** @type {SVGTextElement} */ (labels[0]).getBBox();
+    const last = /** @type {SVGTextElement} */ (labels[labels.length - 1]).getBBox();
+    // Not laid out (a hidden pane): measured when it shows.
+    if (!first.width || !last.width) return;
+    const next = { start: first.x, end: last.x + last.width };
+    if (next.start !== rowEdges.start || next.end !== rowEdges.end) rowEdges = next;
+  });
   const showMean = $derived(meanDepthMm > 0 && times.length > 0);
   const meanY = $derived(y(meanDepthMm));
   const meanLabel = $derived(
@@ -383,6 +413,7 @@
 
   <div class="bc-dive-profile--frame" use:widthOf>
     <svg
+      bind:this={svgEl}
       {width}
       height={HEIGHT + (gasLayer ? BAND + 4 : 0)}
       role="img"
@@ -433,7 +464,7 @@
         {@const tx = x(tick.m * 60)}
         <line class="bc-dive-profile--axis" x1={tx} x2={tx} y1={MARGIN_TOP + plotHeight} y2={MARGIN_TOP + plotHeight + (tick.major ? 6 : 4)} />
         {#if tick.major}
-          <text class="bc-dive-profile--tick bc-value" x={tx} y={MARGIN_TOP + plotHeight + 17} text-anchor="middle"
+          <text class="bc-dive-profile--tick bc-dive-profile--time-label bc-value" x={tx} y={MARGIN_TOP + plotHeight + 17} text-anchor="middle"
             >{tick.m === timeTicks.lastMajor && tick.m > 0 ? `${tick.m}\u00A0${t('units.minutes')}` : tick.m}</text
           >
         {/if}
@@ -447,12 +478,13 @@
       {/if}
 
       {#if ends}
-        <!-- Second label row: the first digit of each time on its tick, the word to its left. -->
+        <!-- Second label row, 15 px under the axis labels: « Entrée 10:00 » from the left edge of the « 0 » label,
+             « Sortie 11:18 » to the right edge of the last time label (rowEdges, measured above). -->
         {@const rowY = MARGIN_TOP + plotHeight + 32}
-        <text class="bc-dive-profile--tick bc-value" x={MARGIN_LEFT - 7} y={rowY} text-anchor="end">{t('profile.entry')}</text>
-        <text class="bc-dive-profile--tick bc-value" x={MARGIN_LEFT - 3} y={rowY}>{ends.entry}</text>
-        <text class="bc-dive-profile--tick bc-value" x={MARGIN_LEFT + plotWidth - 7} y={rowY} text-anchor="end">{t('profile.exit')}</text>
-        <text class="bc-dive-profile--tick bc-value" x={MARGIN_LEFT + plotWidth - 3} y={rowY}>{ends.exit}</text>
+        <text class="bc-dive-profile--tick bc-dive-profile--entry bc-value" x={rowEdges.start} y={rowY}>{`${t('profile.entry')} ${ends.entry}`}</text>
+        <text class="bc-dive-profile--tick bc-dive-profile--exit bc-value" x={rowEdges.end || MARGIN_LEFT + plotWidth} y={rowY} text-anchor="end"
+          >{`${t('profile.exit')} ${ends.exit}`}</text
+        >
       {/if}
 
       {#if showPpo2}
