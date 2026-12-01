@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 284
+Next number: 286
 
 ## List
 
@@ -64,3 +64,5 @@ Next number: 284
 - #281 [design] Maquette bureau-reglages-notifications à redessiner avec le gabarit actuel des Réglages du bureau (bureau-reglages-affichage, -carnet, -outils) : titre 22, titres de groupe 15/600, cartes coins 16 avec 4 px dedans, lignes de 72 px, libellés 15 et aides 13, filet à 16 px des deux côtés, note 13 px 8 px sous chaque carte, « Délai par défaut » en bouton segmenté à contour à droite de sa ligne comme « Thème ». L’ancien gabarit écrase ses cartes et coupe « Rappeler si en retard » ; l’app suit déjà le nouveau (Christian, 30 nov. 2026).
 - #282 [design] Barre latérale de l’iPad (tâche 463) : décider si elle prend les icônes au trait des maquettes (tablette-carnet et les autres écrans iPad) ou garde les icônes actuelles de l’app (Christian, 30 nov. 2026).
 - #283 [question] Réglages › Avancé : ajouter « Réinitialiser l’app » ? Effacerait les données locales, déconnecterait du serveur Benthic+, puis relancerait l’écran de premier lancement. À trancher : ce qui est effacé (carnet local non synchronisé, photos, clés de l’appareil), l’avertissement avant, et l’écart avec « Se déconnecter » (le carnet reste sur l’appareil). Question de Christian, 1 déc. 2026. Note : trouver d’abord les cas d’usage (pourquoi on réinitialiserait plutôt que se déconnecter ou désinstaller).
+- #284 [design] Maquettes compte-android-nom et compte-ios-nom : la fenêtre « Modifier le nom » est centrée dans l’écran, comme dans l’app, et non placée à 300 px du haut (décision de Christian, 1 déc. 2026, tâche 465).
+- #285 [design] Maquettes android-tablette-compte-nom-paysage et bureau-compte-nom (et compte-android-nom) : la fenêtre « Modifier le nom » garde le style des fenêtres de l’app : fond --bc-dialog (#F0F0EE) au lieu de #F5F4F0, boutons à 10 px sous le champ, texte du bouton de droite à 24 px du bord (décision de Christian, 1 déc. 2026, tâche 465).
