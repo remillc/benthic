@@ -10,7 +10,8 @@
   import { navigation } from '../lib/navigation.svelte.js';
   import { accountEmail, sheetVariant } from '../lib/account-sheet.js';
   import { isRelease } from '../lib/edition.js';
-  import { formatShortAgo, localNowIso } from '../lib/format.js';
+  import { formatShortAgo } from '../lib/format.js';
+  import { useClock } from '../lib/clock.svelte.js';
   import { t } from '../lib/i18n.js';
 
   const email = $derived(accountEmail(benthicPlusAccount, logbook));
@@ -18,12 +19,8 @@
   const initial = $derived(free ? '' : email.trim().charAt(0).toLocaleUpperCase());
   const name = $derived(free ? t('account.free.deviceIpad') : email || t('menu.noAccount'));
 
-  // The clock of « il y a N min »: moves every 30 s.
-  let now = $state(localNowIso());
-  $effect(() => {
-    const id = setInterval(() => (now = localNowIso()), 30000);
-    return () => clearInterval(id);
-  });
+  // « il y a N min » moves on while it is shown (lib/clock.svelte.js).
+  const clock = useClock();
 
   /** The second line: the sync state in a few words, or the number of dives of a logbook kept on this iPad. */
   const line = $derived.by(() => {
@@ -32,7 +29,7 @@
     if (logbook.sync === 'syncing') return t(`sync.syncing${syncFlavour()}`);
     if (logbook.pending > 0) return t('nav.pendingChanges', { n: logbook.pending });
     if (logbook.sync === 'offline') return t('sync.offline');
-    if (logbook.lastSync) return t('sync.syncedAgo', { ago: formatShortAgo(logbook.lastSync, now) });
+    if (logbook.lastSync) return t('sync.syncedAgo', { ago: formatShortAgo(logbook.lastSync, clock.now) });
     return t(logbook.mode === 'git' ? (logbook.benthicPlus ? 'menu.serverDives' : 'menu.gitDives') : 'menu.cloudDives', { n: logbook.dives.length });
   });
   const waiting = $derived(!free && logbook.pending > 0);

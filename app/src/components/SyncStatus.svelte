@@ -5,7 +5,8 @@
   import Icon from './Icon.svelte';
   import { logbook, syncFlavour, autoSyncing } from '../lib/logbook.svelte.js';
   import { t } from '../lib/i18n.js';
-  import { formatShortAgo, formatTimeOfDay, localNowIso } from '../lib/format.js';
+  import { formatShortAgo, formatTimeOfDay } from '../lib/format.js';
+  import { useClock } from '../lib/clock.svelte.js';
 
   /**
    * @type {{
@@ -28,12 +29,8 @@
    */
   let { sync, live = true, pending = 0, progress = null, steady = false, detail = false } = $props();
 
-  // The clock of "il y a N min": moves every 30 s while the line is shown.
-  let now = $state(localNowIso());
-  $effect(() => {
-    const id = setInterval(() => (now = localNowIso()), 30000);
-    return () => clearInterval(id);
-  });
+  // « il y a N min » moves on while it is shown (lib/clock.svelte.js).
+  const clock = useClock();
 
   const showProgress =$derived(sync === 'syncing' && !!progress);
   const percent = $derived(progress ? Math.round(progress.fraction * 100) : 0);
@@ -44,7 +41,7 @@
     // With a known last sync: "Synchronisé il y a 2 min", as the side menu's mock-up says.
     cloud: {
       icon: logbook.lastSync ? 'cloud' : 'check',
-      text: logbook.lastSync ? t('sync.syncedAgo', { ago: formatShortAgo(logbook.lastSync, now) }) : t(`sync.cloud${syncFlavour()}`),
+      text: logbook.lastSync ? t('sync.syncedAgo', { ago: formatShortAgo(logbook.lastSync, clock.now) }) : t(`sync.cloud${syncFlavour()}`),
       pending: false,
     },
     offline: {
@@ -61,7 +58,7 @@
     if (waiting) return { icon: /** @type {const} */ ('offline'), text: t('nav.pendingChanges', { n: pending }), pending: true };
     // « Synchronisé il y a 2 min » only (task 2026-11-28-427): the sync mode is in the sync settings, not repeated here.
     if (detail === 'inline' && sync === 'cloud' && logbook.lastSync) {
-      return { ...base, text: t('sync.syncedAgo', { ago: formatShortAgo(logbook.lastSync, now) }) };
+      return { ...base, text: t('sync.syncedAgo', { ago: formatShortAgo(logbook.lastSync, clock.now) }) };
     }
     return base;
   });

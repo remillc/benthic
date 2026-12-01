@@ -10,6 +10,7 @@
   import { backup, loadVersions, loadDeleted } from '../lib/backup.svelte.js';
   import { logbook, syncNow } from '../lib/logbook.svelte.js';
   import { formatShortAgo } from '../lib/format.js';
+  import { useClock } from '../lib/clock.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -23,13 +24,16 @@
     if (backup.deleted === null) loadDeleted();
   });
 
+  // « Enregistré il y a N min » moves on while it is shown (lib/clock.svelte.js).
+  const clock = useClock();
+
   /** The state of the backup: what the logbook tells about its last sync. */
   const status = $derived.by(() => {
     if (logbook.syncFailure) return { kind: 'failed', title: t('backup.status.failed'), line: t('backup.status.failedLine') };
     if (logbook.sync === 'offline') return { kind: 'pending', title: t('backup.status.offline'), line: t('backup.status.offlineLine') };
     if (logbook.pending > 0) return { kind: 'pending', title: t('backup.status.pending', { n: logbook.pending }), line: t('backup.status.pendingLine') };
     return logbook.lastSync
-      ? { kind: 'saved', title: t('backup.status.saved', { when: formatShortAgo(logbook.lastSync) }), line: t('backup.status.savedLine') }
+      ? { kind: 'saved', title: t('backup.status.saved', { when: formatShortAgo(logbook.lastSync, clock.now) }), line: t('backup.status.savedLine') }
       : { kind: 'pending', title: t('backup.status.never'), line: t('backup.status.neverLine') };
   });
 
