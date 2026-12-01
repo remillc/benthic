@@ -71,7 +71,7 @@ function build() {
     allowed,
     hasPending: async () => ((await store.read('meta/pending.json'))?.paths?.length ?? 0) > 0,
     afterRun: async () => {
-      await Promise.all([loadInventory(), loadProfile(), settingsCopy()]);
+      await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
       // Dive photos and videos: new references from another device, uploads waiting (quiet, never blocks).
       refreshMedia();
     },
@@ -79,6 +79,20 @@ function build() {
   runner = base;
   joiner = createAccountJoin({ core, store, box });
   return { runner: base, joiner, engine };
+}
+
+/**
+ * The dive validations another device signed (`dive-validations/`): read again after a run that may have brought some, so
+ * that a new device shows the signatures of its first sync without a restart (1 December 2026: an iPad showed none). Never
+ * fails a run.
+ */
+async function reloadValidations() {
+  try {
+    const { loadValidations, validations } = await import('./validation.svelte.js');
+    if (validations.ready) await loadValidations();
+  } catch (e) {
+    console.error('Validations after a sync', e);
+  }
 }
 
 /**
@@ -190,7 +204,7 @@ export async function commitAccountKeyFiles(changes) {
   const { engine, runner: r } = build();
   const result = await engine.commitKeyFiles(changes);
   r.record(result);
-  if (result.status === 'synced' && (result.received || result.conflicts?.length)) await Promise.all([loadInventory(), loadProfile(), settingsCopy()]);
+  if (result.status === 'synced' && (result.received || result.conflicts?.length)) await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
   return result;
 }
 
@@ -207,7 +221,7 @@ export async function applyJoin(resolutions = []) {
   const { runner: r, joiner: j } = build();
   const result = await j.apply(resolutions);
   if (result.state === 'joined') {
-    await Promise.all([loadInventory(), loadProfile(), settingsCopy()]);
+    await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
     r.resolved();
   }
   return result;

@@ -223,3 +223,10 @@ test('the privacy policy says what is kept about a signer, in both languages', (
     assert.match(readFileSync(new URL(`../../app/public/privacy/${lang}.html`, import.meta.url), 'utf8'), needle);
   }
 });
+
+test('the validations are read again after an account sync run (a new device shows the signatures of its first sync)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../../app/src/lib/account-sync.svelte.js', import.meta.url), 'utf8');
+  assert.equal((source.match(/Promise\.all\(\[loadInventory\(\), loadProfile\(\), settingsCopy\(\), reloadValidations\(\)\]\)/g) || []).length, 3);
+  assert.match(source, /async function reloadValidations\(\) \{[\s\S]*?if \(validations\.ready\) await loadValidations\(\);/);
+});
