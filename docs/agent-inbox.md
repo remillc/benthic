@@ -8772,3 +8772,29 @@ Mock-ups: `compte-android-connecte` + `compte-android-nom` (phone), `compte-ios-
 **Check (tick each in your report):**
 - [ ] On every device, « Gérer le compte » shows the name above the e-mail, and the pencil opens the dialog with the name selected.
 - [ ] Saving changes the name in the card at once and on another signed-in device after sync; « Annuler » changes nothing; an empty name cannot be saved.
+
+## [ ] 2026-12-01-466 New device: the encrypted-data step, rewritten so people understand it
+
+Christian asked for this on 1 December 2026. Work in `main`. Every device (Android phone and tablet, iPhone, iPad, Windows, Linux, macOS). It replaces the « Déverrouiller vos données chiffrées » dialog (`accountSync.unlock`, mock-up `bureau-sync-deverrouiller`) and the « Jumeler cet appareil » step (`accountSync.pairStep`).
+
+Why: encryption is hard to grasp. The old dialog named the technique, not what is missing, and showed two options that read like two steps. Words used from now on: **chiffré** (keep it), **donner son accord / approuver** instead of « jumeler / appareil jumelé », **clé de secours** (never « clé de récupération »).
+
+1. **When.** On a new device, right after sign-in, as a **full-screen step** of the first launch (not a dialog over the logbook). Later, the same screen opens from the Profil's locked card and from Compte.
+2. **Accueil** (`*-chiffre-accueil`, iPad `tablette-protege-accueil`): shield badge; title « Votre carnet est là. Il reste vos informations chiffrées. »; text « Vos brevets, vos documents (assurance, certificat médical) et votre fiche d’urgence (nom, date de naissance, contact d’urgence, groupe sanguin) sont chiffrés : seuls vos appareils en ont la clé, même Benthic ne peut pas les lire. Pour les ouvrir sur {cet iPad | cet iPhone | ce téléphone | cette tablette | cet ordinateur} : ». Then the two **alternatives**:
+   - a large card with a 2 px `#114477` outline, phone icon in a pale-blue circle, « Approuver sur un autre appareil », « Sur {the account's other devices, by name} : le plus simple. », filled button « Demander l’accord »;
+   - a thin « ou » divider;
+   - a compact white row (key icon) « Saisir ma clé de secours » / « Les 26 caractères notés quand vous l’avez créée », chevron.
+   At the bottom, text buttons « Je n’ai plus aucun de ces appareils » and « Plus tard ». Phones stack the card's button under its text and the two bottom buttons.
+3. **Plus tard** (`*-chiffre-plus-tard`, iPad `tablette-protege-plus-tard`): a confirmation (iOS alert; M3 dialog elsewhere) « Continuer sans vos informations chiffrées ? » / « Votre carnet, vos sites et votre équipement marchent déjà. Vous retrouverez cette étape dans le Profil et dans Compte. » — « Retour » / « Plus tard ».
+4. **En attente** (`*-chiffre-attente`, iPad `tablette-protege-attente`): « Ouvrez Benthic sur votre {device} » / « Une demande vient d’y apparaître. Vérifiez que le {device} montre ce code, puis touchez « Autoriser ». », the 6-digit code in large tiles (3 + 3), spinner « En attente de votre {device}… La demande expire dans N min. », note « Le code ne correspond pas ? Touchez « Les codes sont différents » sur le {device} : rien ne sera partagé. », « Annuler ». {device} is the most recently used other device; any of them can approve.
+5. **Arrivées** (`*-chiffre-fait`, iPad `tablette-protege-fait`): green check, « Vos informations chiffrées sont arrivées » / « Vos brevets, vos documents et votre fiche d’urgence s’affichent maintenant sur {this device}. {This device} peut à son tour donner son accord à vos prochains appareils. », « Continuer ».
+6. **Plus d’appareil ni de clé** (`*-chiffre-sans-appareil`, iPad `tablette-protege-sans-appareil`): lock badge (amber), « Sans appareil ni clé de secours, personne ne peut ouvrir ces informations » / « Pas même Benthic : c’est le principe du chiffrement. Vérifiez d’abord un vieux téléphone, une tablette ou un ordinateur où vous avez déjà ouvert Benthic, et l’endroit où vous avez noté la clé de secours. », a white box « Si vous repartez sans elles : Benthic efface du compte vos brevets, vos documents et votre fiche d’urgence, sur tous vos appareils. Votre carnet, votre équipement, vos kits et l’entretien restent intacts. Vous pourrez ajouter de nouveau vos brevets et vos documents. »; buttons « Chercher encore » (filled, main) and « Effacer et repartir » (red text; it keeps the existing start-over confirmation).
+7. Elsewhere, replace « jumeler / jumelé » by the new words (locked card, account sheet row, approval prompt on the other device: keep its code check). Keep the existing logic (pairing request, code, expiry, recovery key, start over).
+
+Mock-ups: iPhone `ios-chiffre-*`, Android phone `android-chiffre-*`, Android tablet `android-tablette-chiffre-*-paysage`, iPad `tablette-protege-*`, desktop `bureau-chiffre-*` (group « Informations chiffrées (nouvel appareil) » on each canvas). `bureau-sync-deverrouiller` is superseded.
+
+**Check (tick each in your report):**
+- [ ] On each device, signing in on a new device with encrypted data shows the full-screen step; « Demander l’accord » sends the request and shows the code; approving on another device shows « Vos informations chiffrées sont arrivées ».
+- [ ] « Saisir ma clé de secours » opens key entry; « Plus tard » asks first, then goes to the logbook; the step reopens from the Profil and from Compte.
+- [ ] « Je n’ai plus aucun de ces appareils » shows the explanation, and « Effacer et repartir » keeps its confirmation.
+- [ ] No « jumeler / jumelé » left in the French and English UI for this flow; « chiffré » stays.
