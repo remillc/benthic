@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 286
+Next number: 288
 
 ## List
 
@@ -66,3 +66,5 @@ Next number: 286
 - #283 [question] Réglages › Avancé : ajouter « Réinitialiser l’app » ? Effacerait les données locales, déconnecterait du serveur Benthic+, puis relancerait l’écran de premier lancement. À trancher : ce qui est effacé (carnet local non synchronisé, photos, clés de l’appareil), l’avertissement avant, et l’écart avec « Se déconnecter » (le carnet reste sur l’appareil). Question de Christian, 1 déc. 2026. Note : trouver d’abord les cas d’usage (pourquoi on réinitialiserait plutôt que se déconnecter ou désinstaller).
 - #284 [design] Maquettes compte-android-nom et compte-ios-nom : la fenêtre « Modifier le nom » est centrée dans l’écran, comme dans l’app, et non placée à 300 px du haut (décision de Christian, 1 déc. 2026, tâche 465).
 - #285 [design] Maquettes android-tablette-compte-nom-paysage et bureau-compte-nom (et compte-android-nom) : la fenêtre « Modifier le nom » garde le style des fenêtres de l’app : fond --bc-dialog (#F0F0EE) au lieu de #F5F4F0, boutons à 10 px sous le champ, texte du bouton de droite à 24 px du bord (décision de Christian, 1 déc. 2026, tâche 465).
+- #286 [design] Maquettes compte-ios-connecte et compte-ios-nom : le crayon « Modifier le nom » est au bord droit de la carte du compte, comme sur la maquette de l’iPad (tablette-compte-gerer), pas juste après le texte (décision de Christian, 1 déc. 2026, tâche 465).
+- #287 [design] Maquettes iPhone (compte-ios-* et les autres pages ios-*) : la barre du haut est celle de l’app (barre iOS de Framework7, bouton de retour « ‹ Compte » en pastille, plus haute) ; redessiner la barre des maquettes en conséquence (décision de Christian, 1 déc. 2026, tâche 465).
