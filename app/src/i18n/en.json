@@ -2441,6 +2441,7 @@
     "mapPlaceWest": "in the west",
     "mapPlaceNorthWest": "in the north-west",
     "mapCredits": "© OpenFreeMap, OpenMapTiles, OpenStreetMap contributors",
+    "mapUnavailable": "Map not available on this device",
     "listLabel": "List of the sites",
     "unplacedTitle": "Sites without coordinates",
     "unplacedIntro": "A site without coordinates is not on the map.",
