@@ -32,6 +32,7 @@ function rig({ localMain = '', localBenthic = '', allowed = true, session = { ur
     session,
     outcome: /** @type {any} */ (undefined),
     sessionFails: false,
+    accounts: 0,
   };
   const channel = createPushEvents({
     open: async (o) => void r.opens.push(o),
@@ -58,6 +59,7 @@ function rig({ localMain = '', localBenthic = '', allowed = true, session = { ur
       timers = timers.filter((t) => t.id !== id);
     },
     random: () => 0,
+    onAccount: () => void r.accounts++,
   });
   const flush = () => new Promise((resolve) => setImmediate(resolve));
   return Object.assign(r, {
@@ -103,6 +105,16 @@ test('the parser: events, comments, retry, CRLF, split data lines', () => {
   for (const l of [': ping', 'retry: 4000', '', 'event: hello\r', 'data: {"a":1}\r', '\r', 'data: x', 'data: y', '', 'event: lonely', '']) p.line(l);
   assert.deepEqual(retries, [4000]);
   assert.deepEqual(seen, [{ type: 'hello', data: '{"a":1}' }, { type: 'message', data: 'x\ny' }]);
+});
+
+// Task 2026-12-01-465 (benthic-server task 466): the server says the account changed (its name); no sync starts.
+test('an account event tells the app, and starts no sync', async () => {
+  const r = rig();
+  await r.start();
+  await r.serve(['event: account', 'data: {}', '']);
+  await r.advance(5000);
+  assert.equal(r.accounts, 1);
+  assert.deepEqual(r.syncs, []);
 });
 
 test('start opens the stream with the session; stop closes it and nothing is left running', async () => {

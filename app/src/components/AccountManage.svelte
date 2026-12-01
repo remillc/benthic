@@ -4,9 +4,13 @@
   // compte-android-connecte, android-tablette-compte-gerer-paysage, bureau-compte-gerer): the account and its sign-in
   // method, the subscription (managed in the store, never here), the photo and video space, the diver's data, and the
   // deletion of the account. One body for the phone's page and for the dialog of a tablet and of the desktop (`columns`).
-  // `grouped`: the iPad's sheet (task 2026-11-30-463, tablette-compte-gerer.dc.html), in iOS grouped lists: headings in
-  // capitals, the notes under their card, 44 pt rows with a plain icon.
+  // `grouped`: iOS grouped lists, on the iPad's sheet (task 2026-11-30-463, tablette-compte-gerer.dc.html) and on the
+  // iPhone's page (compte-ios-connecte.dc.html, Christian's decision of 1 December 2026): headings in capitals, the notes
+  // under their card, 44 pt rows with a plain icon; on the iPhone the deletion row has no icon.
   // What the server cannot tell yet (lib/benthic-plus-account.js) shows a placeholder, never a made-up number.
+  // The account's name (task 2026-12-01-465): from the server's overview, above the e-mail, with a pencil that opens
+  // « Modifier le nom » (components/AccountNameDialog.svelte; on iPhone and iPad the alert of lib/account-name.js). No
+  // name yet, or no answer from the server: the e-mail alone, the pencil still there and the field empty.
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
@@ -15,7 +19,9 @@
   import appleLogoWhite from '../assets/brands/apple-logo-white.svg';
   import { logbook, signOut } from '../lib/logbook.svelte.js';
   import { showSection } from '../lib/navigation.svelte.js';
-  import { deleteServerAccount, downloadMyData, loadOverview } from '../lib/benthic-plus-account.js';
+  import AccountNameDialog from './AccountNameDialog.svelte';
+  import { deleteServerAccount, downloadMyData, loadOverview, onAccountChanged, saveAccountName } from '../lib/benthic-plus-account.js';
+  import { askAccountNameIos } from '../lib/account-name.js';
   import { accountEmail, spaceUse, storeSubscriptionsUrl, subscriptionStore } from '../lib/account-sheet.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { showSnackbar } from '../lib/snackbar.js';
@@ -23,11 +29,10 @@
   import { formatStorageSize } from '../lib/storage-format.js';
   import { desktopApp, ios } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
-  import { diver, loadProfile } from '../lib/profile.svelte.js';
-  import { benthicPlusAccount, benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
+  import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
 
   /**
-   * `columns`: the dialog's two columns. `grouped`: the iPad's grouped lists. `onclose`: leaves the page or the dialog
+   * `columns`: the dialog's two columns. `grouped`: iOS grouped lists (iPhone and iPad). `onclose`: leaves the page or the dialog
    * (after signing out or deleting).
    * @type {{ columns?: boolean, grouped?: boolean, onclose: () => void }}
    */
@@ -39,8 +44,14 @@
   let overview = $state(null);
   onMount(() => {
     let alive = true;
-    loadOverview().then((o) => alive && (overview = o));
-    return () => (alive = false);
+    const load = () => loadOverview().then((o) => alive && o && (overview = o));
+    void load();
+    // Renamed on another device: the push channel says so, the overview is read again.
+    const stop = onAccountChanged(load);
+    return () => {
+      alive = false;
+      stop();
+    };
   });
 
   // The overview's e-mail, else the signed-in Benthic+ account's (a server logbook's git username is not an e-mail).
@@ -54,11 +65,53 @@
   const renews = $derived(overview?.subscription?.renewsOn);
   const space = $derived(spaceUse(overview?.storage?.usedBytes, overview?.storage?.limitBytes));
   const limit = $derived(formatStorageSize(space.limit));
-  // The diver's full name from the diver profile (Benthic+ only; the one source of the name, to-do #238): first, with the
-  // e-mail under it in smaller grey text, as the account sheets show them (task 2026-11-19-312).
-  const fullName = $derived(benthicPlusSubscriber() ? (diver.info.fullName ?? '').trim() : '');
+  // The account's name (task 2026-12-01-465): first, with the e-mail under it in smaller grey text.
+  const fullName = $derived(overview?.name ?? '');
   const initial = $derived((fullName || email).trim().charAt(0).toLocaleUpperCase());
-  onMount(() => { if (benthicPlusSubscriber()) loadProfile().catch((e) => console.error('Reading the profile', e)); });
+
+  let editingName = $state(false);
+
+  // The line icons of these screens, copied from their mock-ups (Christian's decision of 1 December 2026): Android, tablet
+  // and desktop (compte-android-connecte, android-tablette-compte-gerer-paysage, bureau-compte-gerer), iPhone
+  // (compte-ios-connecte) and iPad (tablette-compte-gerer). Not the app's icon set.
+  const look = $derived(grouped ? (columns ? 'ipad' : 'iphone') : 'md');
+  const ICONS = {
+    md: {
+      download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
+      signOut: 'M10 17l5-5-5-5 M15 12H3 M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4',
+      delete: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13',
+    },
+    iphone: { download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14', signOut: 'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10', delete: '' },
+    ipad: {
+      download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
+      signOut: 'M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4 M14 8l4 4-4 4 M18 12H9',
+      delete: 'M5 7h14 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3',
+    },
+  };
+  const OPEN_IN_NEW = 'M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5';
+  const CHEVRON = 'M9 5l7 7-7 7';
+  const icons = $derived(ICONS[look]);
+  // The row icons: 1.8 on Android, tablet and desktop, 2 on iPhone and iPad.
+  const rowStroke = $derived(look === 'md' ? 1.8 : 2);
+  // « 2,3 Go sur 10 Go »: the used space in 600 on Android, tablet and desktop (compte-android-connecte); the text around it.
+  const spaceParts = $derived(t('account.manage.spaceOf', { used: '{used}', limit }).split('{used}'));
+
+  /** Saves the name; the card shows the server's answer at once. Rejects (after its snackbar) when it could not be saved. @param {string} name */
+  async function saveName(name) {
+    try {
+      const answer = await saveAccountName(name);
+      overview = { ...(overview ?? {}), ...answer, name: answer.name ?? name };
+    } catch (e) {
+      console.error('Saving the account name', e);
+      showSnackbar(t('account.manage.nameFailed'));
+      throw e;
+    }
+  }
+
+  function editName() {
+    if (ios) askAccountNameIos({ name: fullName, onsave: saveName });
+    else editingName = true;
+  }
 
   async function exportData() {
     const answer = await downloadMyData();
@@ -89,6 +142,7 @@
       title: t('account.manage.deleteTitle'),
       text: t('account.manage.deleteText', { store: storeName }),
       action: t('account.manage.deleteConfirm'),
+      danger: true,
       onConfirm: async () => {
         try {
           await deleteServerAccount();
@@ -111,6 +165,10 @@
   }
 </script>
 
+{#if editingName}
+  <AccountNameDialog name={fullName} oncancel={() => (editingName = false)} onsave={async (name) => { await saveName(name); editingName = false; }} />
+{/if}
+
 <div class="bc-account-manage" class:bc-account-manage--columns={columns} class:bc-account-manage--grouped={grouped}>
   <div class="bc-account-manage--column">
     <div class="bc-account-manage--card bc-account-manage--identity">
@@ -131,6 +189,9 @@
           </span>
         {/if}
       </span>
+      <button type="button" class="bc-account-manage--edit-name" aria-label={t('account.manage.nameEdit')} onclick={editName}>
+        <svg width={grouped || ios ? 20 : 22} height={grouped || ios ? 20 : 22} viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4" /></svg>
+      </button>
     </div>
 
     <h2 class="bc-account-manage--heading">{t('account.manage.subscription')}</h2>
@@ -138,19 +199,14 @@
       <span class="bc-account-manage--plan">
         <span class="bc-account-manage--chip"><BenthicPlusChip onSheet /></span>
         <span class="bc-account-manage--price">{t('account.manage.perYear', { price })}</span>
-        {#if grouped}
-          <!-- iPad: one line, « Renouvelé le … · acheté sur l’App Store ». -->
-          <span class="bc-account-manage--line bc-account-manage--bought">{renews ? t('account.manage.renewsBought', { date: formatDate(renews), store: storeName }) : t('account.manage.boughtOn', { store: storeName })}</span>
-        {:else}
-          <!-- Two lines (to-do #242): the renewal date, then where it was bought. -->
-          {#if renews}<span class="bc-account-manage--line">{t('account.manage.renews', { date: formatDate(renews) })}</span>{/if}
-          <span class="bc-account-manage--line bc-account-manage--bought">{t('account.manage.boughtOn', { store: storeName })}</span>
-        {/if}
+        <!-- One line on every device (Christian's decision of 1 December 2026): « Renouvelé le … · acheté sur … », the date
+             in the format of Réglages. -->
+        <span class="bc-account-manage--line bc-account-manage--bought">{renews ? t('account.manage.renewsBought', { date: formatDate(renews), store: storeName }) : t('account.manage.boughtOn', { store: storeName })}</span>
       </span>
       <!-- The store's own page: payment method, receipts and renewal are managed there, not here. A link, opened by the
            system (the browser or the store's app): no billing tool in Benthic. -->
       <a class="bc-account-manage--store" href={storeSubscriptionsUrl(store, APP_ID)} target="_blank" rel="noopener noreferrer">
-        {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<Icon name="openInNew" size={grouped ? 16 : 18} />
+        {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<svg class="bc-account-manage--line-icon" width={look === 'ipad' ? 16 : 18} height={look === 'ipad' ? 16 : 18} viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d={OPEN_IN_NEW} /></svg>
       </a>
       {#if !grouped}<span class="bc-account-manage--note">{t(storeNoteKey)}</span>{/if}
     </div>
@@ -163,7 +219,11 @@
       <span class="bc-account-manage--space-head">
         <span>{t('account.manage.photosVideos')}</span>
         {#if space.known}
-          <span class="bc-account-manage--figures">{t('account.manage.spaceOf', { used: formatStorageSize(space.used), limit })}</span>
+          {#if look === 'md' && spaceParts.length === 2}
+            <span class="bc-account-manage--figures">{spaceParts[0]}<b class="bc-account-manage--used">{formatStorageSize(space.used)}</b>{spaceParts[1]}</span>
+          {:else}
+            <span class="bc-account-manage--figures">{t('account.manage.spaceOf', { used: formatStorageSize(space.used), limit })}</span>
+          {/if}
         {:else}
           <span class="bc-account-manage--figures bc-account-manage--unknown">{t('account.manage.spaceUnknown', { limit })}</span>
         {/if}
@@ -180,26 +240,26 @@
     <h2 class="bc-account-manage--heading">{t('account.manage.data')}</h2>
     <div class="bc-account-manage--card bc-account-manage--rows">
       <button type="button" class="bc-account-manage--row bc-account-manage--export" onclick={exportData}>
-        <span class="bc-account-manage--tile"><Icon name="download" size={22} weight={1.8} /></span>
+        <span class="bc-account-manage--tile"><svg class="bc-account-manage--line-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width={rowStroke} aria-hidden="true"><path d={icons.download} /></svg></span>
         <span class="bc-account-manage--texts">
           <span class="bc-account-manage--label">{t('account.manage.export')}</span>
           <span class="bc-account-manage--supporting">{t('account.manage.exportText')}</span>
         </span>
-        <Icon name="chevron" size={20} />
+        <span class="bc-account-manage--chevron"><svg class="bc-account-manage--line-icon" width={grouped ? 12 : 20} height={grouped ? 12 : 20} viewBox="0 0 24 24" stroke-width={grouped ? 2.5 : 2} aria-hidden="true"><path d={CHEVRON} /></svg></span>
       </button>
       <div class="bc-account-manage--divider"></div>
       <button type="button" class="bc-account-manage--row bc-account-manage--sign-out" onclick={askSignOut}>
-        <span class="bc-account-manage--tile"><Icon name="logout" size={22} weight={1.8} /></span>
+        <span class="bc-account-manage--tile"><svg class="bc-account-manage--line-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width={rowStroke} aria-hidden="true"><path d={icons.signOut} /></svg></span>
         <span class="bc-account-manage--texts">
           <span class="bc-account-manage--label">{t('account.manage.signOut')}</span>
-          <span class="bc-account-manage--supporting">{t('account.manage.signOutText')}</span>
+          <span class="bc-account-manage--supporting">{t(grouped && !columns ? 'account.manage.signOutTextIphone' : 'account.manage.signOutText')}</span>
         </span>
       </button>
     </div>
 
     <div class="bc-account-manage--card bc-account-manage--danger">
       <button type="button" class="bc-account-manage--row bc-account-manage--delete" onclick={askDelete}>
-        <span class="bc-account-manage--tile bc-account-manage--tile-late"><Icon name="delete" size={22} weight={1.8} /></span>
+        {#if icons.delete}<span class="bc-account-manage--tile bc-account-manage--tile-late"><svg class="bc-account-manage--line-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width={rowStroke} aria-hidden="true"><path d={icons.delete} /></svg></span>{/if}
         <span class="bc-account-manage--texts">
           <span class="bc-account-manage--label">{t('account.manage.delete')}</span>
           <span class="bc-account-manage--supporting">{t('account.manage.deleteSupporting')}</span>
@@ -221,7 +281,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       align-items: start;
-      padding-bottom: 8px;
+      /* 24 px under the last card, as the dialog's mock-ups draw it. */
+      padding-bottom: 24px;
     }
 
     .bc-account-manage--card {
@@ -277,6 +338,55 @@
       line-height: 20px;
       font-weight: 400;
       color: var(--bc-text-2);
+    }
+
+    /* The pencil: a 48 dp touch target on the phone (its icon on the card's padding), 40 on the tablet and the desktop. */
+    .bc-account-manage--edit-name {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      margin-right: -8px;
+      padding: 0;
+      border: none;
+      border-radius: 24px;
+      background: none;
+      color: var(--bc-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background: var(--bc-release-hover);
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-release-row-main);
+        outline-offset: -2px;
+      }
+    }
+
+    /* iPhone and iPad: « Enregistrer » of the alert (lib/account-name.js) is off while the name is empty. */
+    :global(.dialog.bc-account-name-alert .dialog-button.bc-account-name-alert--off) {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    .bc-account-manage--columns .bc-account-manage--edit-name {
+      width: 40px;
+      height: 40px;
+      margin-right: 0;
+      border-radius: 20px;
     }
 
     .bc-account-manage--method {
@@ -395,6 +505,29 @@
       gap: 12px;
     }
 
+    .bc-account-manage--line-icon {
+      flex: none;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Android, tablet and desktop: the chevron and the store link's icon in the secondary text colour (compte-android-connecte). */
+    .bc-account-manage--chevron {
+      display: flex;
+      color: var(--bc-text-2);
+    }
+
+    .bc-account-manage--store .bc-account-manage--line-icon {
+      color: var(--bc-text-2);
+    }
+
+    .bc-account-manage--used {
+      font-weight: 600;
+    }
+
     .bc-account-manage--figures {
       font-variant-numeric: tabular-nums;
     }
@@ -492,8 +625,57 @@
       padding: 16px 8px 24px;
       font-size: 17px;
 
-      .bc-account-manage--column + .bc-account-manage--column {
+      &.bc-account-manage--columns .bc-account-manage--column + .bc-account-manage--column {
         margin-top: -20px;
+      }
+
+      /* The iPhone's page (compte-ios-connecte): cards 16 pt from the edges, headings and notes 32 pt. */
+      &:not(.bc-account-manage--columns) {
+        padding: 16px 0 calc(24px + var(--bc-safe-bottom));
+
+        .bc-account-manage--heading {
+          margin: 22px 32px 6px;
+        }
+
+        .bc-account-manage--note-under {
+          margin: 6px 32px 0;
+        }
+
+        .bc-account-manage--danger {
+          margin-top: 24px;
+        }
+
+        .bc-account-manage--price {
+          font-size: 17px;
+          line-height: 22px;
+          font-weight: 600;
+        }
+
+        .bc-account-manage--figures {
+          font-weight: 400;
+          color: var(--bc-text-2);
+        }
+
+        /* « Gérer dans l’App Store »: its icon at the end of the row. */
+        .bc-account-manage--store {
+          justify-content: space-between;
+        }
+
+        /* The hairline above « Gérer dans l’App Store » starts 16 pt in, as compte-ios-connecte draws it. */
+        .bc-account-manage--store {
+          position: relative;
+          border-top: none;
+
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 16px;
+            right: 0;
+            height: 0.5px;
+            background: var(--bc-separator);
+          }
+        }
       }
 
       .bc-account-manage--card {
@@ -521,9 +703,18 @@
       }
 
       .bc-account-manage--email-under {
-        font-size: 13px;
-        line-height: 18px;
+        font-size: 15px;
+        line-height: 20px;
         font-weight: 400;
+      }
+
+      /* The pencil: 36 pt, its 20 pt icon in the accent colour (tablette-compte-gerer). */
+      .bc-account-manage--edit-name {
+        width: 36px;
+        height: 36px;
+        margin-right: 0;
+        border-radius: 18px;
+        color: var(--bc-secondary);
       }
 
       .bc-account-manage--method {
@@ -596,6 +787,14 @@
 
       .bc-account-manage--note-under {
         margin: 6px 16px 0;
+      }
+
+      .bc-account-manage--chevron {
+        color: var(--bc-ios-chevron);
+      }
+
+      .bc-account-manage--store .bc-account-manage--line-icon {
+        color: currentColor;
       }
 
       .bc-account-manage--space {

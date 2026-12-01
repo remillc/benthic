@@ -201,7 +201,7 @@ test('the store link: Google Play’s subscription page for this app, the App St
   const appId = JSON.parse(readFileSync(new URL('../../app/capacitor.config.json', import.meta.url), 'utf8')).appId;
   assert.match(manage, new RegExp(`const APP_ID = '${appId.replace(/\./g, '\\.')}'`), 'the package is the app’s id');
   assert.match(manage, /<a class="bc-account-manage--store" href=\{storeSubscriptionsUrl\(store, APP_ID\)\} target="_blank" rel="noopener noreferrer">/);
-  assert.match(manage, /<Icon name="openInNew"/, 'the outlined button carries the external-link icon');
+  assert.ok(manage.includes('<path d={OPEN_IN_NEW} /></svg>'), 'the outlined button carries the external-link icon (the mock-ups’ line icon)');
   // No billing tool of our own: nothing here changes a payment method or cancels.
   assert.ok(!/cancelSubscription|updatePayment|purchaseSubscription/i.test(manage));
   assert.equal(langs.fr.account.manage.manageGooglePlay, 'Gérer dans Google Play');
@@ -306,8 +306,9 @@ test('every new text exists in French and in English', () => {
     }
   }
   assert.equal(langs.fr.account.manage.perYear, '{price} par an');
-  // To-do #242: the store moved to a second line of its own.
-  assert.equal(langs.fr.account.manage.renews, 'Renouvelé le {date}');
+  // To-do #242 put the store on a second line; Christian's decision of 1 December 2026 brings it back to one line, as the
+  // mock-ups draw it, on every device.
+  assert.equal(langs.fr.account.manage.renewsBought, 'Renouvelé le {date} · acheté sur {store}');
   assert.equal(langs.fr.account.manage.boughtOn, 'Acheté sur {store}');
   assert.equal(langs.fr.account.free.device, 'Carnet sur cet appareil');
 });
@@ -454,11 +455,11 @@ test('a signed-in account whose subscription ended can still open « Gérer le c
   }
 });
 
-// To-do #238: « Gérer le compte » shows the diver's full name from the diver profile (the one source of the name) above the
-// e-mail, for a Benthic+ subscriber, as the account sheets do; no name field of its own.
-test('Gérer le compte shows the profile\'s full name above the e-mail, for a subscriber', () => {
+// To-do #238 showed the diver profile's full name here; task 2026-12-01-465 replaces it with the account's own name, read from
+// the server's overview and edited with the pencil (tests/app/account-name.test.mjs). No first and last name fields.
+test('Gérer le compte shows the account name above the e-mail', () => {
   const manage = read('components/AccountManage.svelte');
-  assert.match(manage, /benthicPlusSubscriber\(\) \? \(diver\.info\.fullName/);
+  assert.match(manage, /const fullName = \$derived\(overview\?\.name \?\? ''\)/);
   assert.match(manage, /\{#if fullName\}<span class="bc-account-manage--name">\{fullName\}<\/span>\{\/if\}\s*<span class="bc-account-manage--email"/);
   assert.ok(!/firstName|lastName|prenom/i.test(manage));
 });

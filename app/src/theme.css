@@ -152,6 +152,9 @@
     /* iOS lists (ios-reglages-*): values and group titles in the secondary label grey, chevrons in the tertiary grey. */
     --bc-ios-secondary-label: #6C6C70;
     --bc-ios-chevron: #8E8E93;
+    --bc-ios-alert: rgb(242 242 239 / 0.98);
+    --bc-ios-alert-line: #C7C7CC;
+    --bc-ios-alert-pressed: rgb(0 0 0 / 0.08);
     /* The flat navigation bar of the iPhone Réglages subpages (ios-reglages-*): its background; the line under it is --bc-separator. */
     --bc-ios-bar: #F9F9F7;
     --bc-on-secondary-container: #0B2440;
@@ -708,6 +711,9 @@
     --bc-dialog-link: #8FB6E6;
     --bc-ios-secondary-label: #AEAEB2;
     --bc-ios-chevron: #636366;
+    --bc-ios-alert: rgb(44 44 46 / 0.98);
+    --bc-ios-alert-line: #545458;
+    --bc-ios-alert-pressed: rgb(255 255 255 / 0.1);
     --bc-ios-bar: #1C1D1F;
     --bc-on-secondary-container: #D4E2F2;
     --bc-alpha-badge: #1E3552;
@@ -2100,6 +2106,97 @@ html.md {
 
   .md .dialog .dialog-button:last-child {
     font-weight: 600;
+  }
+
+  /* iPhone and iPad (Christian's decision of 1 December 2026): the classic iOS alert every iOS alert mock-up draws
+     (compte-ios-nom, tablette-compte-nom, ios-sauvegarde-restaurer, ios-premier-lancement-production-importer-fichier-erreur):
+     270 pt, 14 pt corners, the title and text centred, the buttons as plain text in rows of 44 pt under a hairline, a hairline
+     between two buttons side by side, the main action (the last one) in 600. Not Framework7's pill buttons. */
+  .ios .dialog {
+    --f7-dialog-width: 270px;
+    --f7-dialog-border-radius: 14px;
+    --f7-dialog-text-align: center;
+    --f7-dialog-inner-padding: 19px 16px 16px;
+    --f7-dialog-bg-color: var(--bc-ios-alert);
+    --f7-dialog-font-size: 13px;
+    box-shadow: none;
+  }
+
+  /* The dim behind an iOS alert: 0.2 black, as compte-ios-nom and tablette-compte-nom draw it (not the sheets' or popovers'). */
+  .ios .dialog-backdrop {
+    background: rgb(0 0 0 / 0.2);
+  }
+
+  .ios .dialog .dialog-inner {
+    padding: 19px 16px 16px;
+  }
+
+  .ios .dialog .dialog-buttons {
+    gap: 0;
+    padding: 0;
+    border-top: 0.5px solid var(--bc-ios-alert-line);
+  }
+
+  .ios .dialog .dialog-button {
+    height: 44px;
+    margin: 0;
+    padding: 0 8px;
+    border-radius: 0;
+    background: none;
+    color: var(--bc-secondary);
+    font-size: 17px;
+    font-weight: 400;
+    letter-spacing: 0;
+
+    &:last-child {
+      font-weight: 600;
+    }
+
+    & + .dialog-button {
+      border-left: 0.5px solid var(--bc-ios-alert-line);
+    }
+
+    &.active-state {
+      background: var(--bc-ios-alert-pressed);
+    }
+
+    &::before,
+    &::after {
+      display: none;
+    }
+  }
+
+  /* Buttons one per row (a long label, lib/dialog-fit.js): a hairline above each, the main action on top, Annuler last. */
+  .ios .dialog.bc-dialog-stacked .dialog-buttons {
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .ios .dialog.bc-dialog-stacked .dialog-button {
+    text-align: center;
+    min-height: 44px;
+
+    & + .dialog-button {
+      border-left: none;
+    }
+
+    &:not(:last-child) {
+      border-top: 0.5px solid var(--bc-ios-alert-line);
+    }
+  }
+
+  .ios .dialog .dialog-input-field {
+    margin-top: 14px;
+  }
+
+  .ios .dialog input.dialog-input[type] {
+    height: 30px;
+    margin-top: 0;
+    padding: 0 8px;
+    border: 0.5px solid var(--bc-ios-alert-line);
+    border-radius: 6px;
+    background: var(--bc-surface);
+    font-size: 14px;
   }
 
   .md .dialog {

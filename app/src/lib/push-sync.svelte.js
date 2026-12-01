@@ -19,6 +19,7 @@ import { createFrontGate } from './push-front.js';
 import { setPushLive } from './push-state.js';
 import { refreshRequests } from './account-sync-flows.svelte.js';
 import { serverUrl } from './server-url.js';
+import { accountChanged } from './benthic-plus-account.js';
 
 /** @type {ReturnType<typeof createPushEvents>|null} */
 let channel = null;
@@ -42,6 +43,7 @@ function build() {
     },
     allowed: () => syncAllowedOnThisNetwork(),
     onLive: setPushLive,
+    onAccount: accountChanged,
     handlers: {
       main: { localHead: divesLocalHead, sync: () => syncFromPush() },
       benthic: {
