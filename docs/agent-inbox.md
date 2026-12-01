@@ -8745,3 +8745,14 @@ Mock-ups (iPad page of the Tablette canvas): `tablette-compte`, `tablette-compte
 - [ ] The account row opens the popover; « Gérer le compte » opens the two-column sheet; « OK » closes it.
 - [ ] « Profil » opens Mon profil de plongeur, with its badge when a piece is overdue.
 - [ ] The iPhone's « Compte » sheet is unchanged.
+
+## [ ] 2026-12-01-464 Settings: « Langue et formats » before « Notifications »
+
+Christian asked for this on 1 December 2026. Work in `main`. Every device (phone, tablet, desktop; Android, iOS, iPadOS, Windows, Linux, macOS).
+
+In the Settings overview and menus, the « Général » group reads: Affichage, **Langue et formats**, **Notifications**, Unités. Apply it to the phone overview, the tablet list pane, the iPad list, the desktop menu (macOS too) and the settings search results order.
+
+Mock-ups: `reglages-apercu-android`, `ios-reglages-apercu`, `android-tablette-reglages-*-paysage`, `tablette-reglages*`, `bureau-reglages*`.
+
+**Check (tick each in your report):**
+- [ ] On every device, « Langue et formats » comes right after « Affichage » and before « Notifications ».
