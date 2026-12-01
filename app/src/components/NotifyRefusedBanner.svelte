@@ -6,6 +6,7 @@
   // ios-reglages-notifications-refusees.
   import { ios } from '../lib/layout.svelte.js';
   import { openNotificationSettings } from '../lib/push-notifications.svelte.js';
+  import ExternalMark from './ExternalMark.svelte';
   import { t } from '../lib/i18n.js';
 </script>
 
@@ -17,12 +18,12 @@
     <span class="bc-notify-refused--text">
       <span class="bc-notify-refused--title">{t(ios ? 'accountSync.push.refusedTitleIos' : 'accountSync.push.refusedTitle')}</span>
       <span class="bc-notify-refused--body">{t('accountSync.push.refusedText')}</span>
-      {#if ios}<button type="button" class="bc-notify-refused--link" onclick={() => void openNotificationSettings()}>{t('accountSync.push.openIos')}</button>{/if}
+      {#if ios}<button type="button" class="bc-notify-refused--link" onclick={() => void openNotificationSettings()}>{t('accountSync.push.openIos')}<ExternalMark size={17} /></button>{/if}
     </span>
   </div>
   {#if !ios}
     <div class="bc-notify-refused--actions">
-      <button type="button" class="bc-notify-refused--button" onclick={() => void openNotificationSettings()}>{t('accountSync.push.openAndroid')}</button>
+      <button type="button" class="bc-notify-refused--button" onclick={() => void openNotificationSettings()}>{t('accountSync.push.openAndroid')}<ExternalMark size={14} /></button>
     </div>
   {/if}
 </div>

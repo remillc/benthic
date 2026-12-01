@@ -7,7 +7,7 @@
   // On the phone it fills a page under the top bar (pages/RepositoryHelp.svelte, pages/TokenHelp.svelte); on a tablet
   // or the desktop `embedded` puts it in the step column of the first launch (pages/GitRepository.svelte), where
   // the tabs scroll with the column. The hosts and their steps are lib/git-help.js.
-  import Icon from './Icon.svelte';
+  import ExternalMark from './ExternalMark.svelte';
   import MarkedText from './MarkedText.svelte';
   import { GIT_HELP, helpStepKeys } from '../lib/git-help.js';
   import { desktopApp } from '../lib/layout.svelte.js';
@@ -94,7 +94,7 @@
     </ol>
     <a href={provider.page} class="bc-git-help--open external" target="_blank" rel="noopener">
       <span>{kind === 'repository' ? t('repoHelp.open', { name, page: t(`repoHelp.${provider.id}.page`) }) : t(`tokenHelp.${provider.id}.open`)}</span>
-      <Icon name="openInNew" size={20} />
+      <ExternalMark size={20} row />
     </a>
   </div>
 

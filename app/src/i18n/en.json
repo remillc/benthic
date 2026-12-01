@@ -2477,7 +2477,6 @@
     "searchPlaceFailed": "Search is not possible offline",
     "dragPin": "Drag the pin onto the site",
     "deleteCount": "Delete ({n})",
-    "opensElsewhere": "opens in another app",
     "deleteSite": "Delete the site",
     "editMenu": "More options",
     "deleteSiteHint": "The dives that use it stay in the logbook, without a site. You will be asked to confirm.",
@@ -2620,7 +2619,8 @@
     "offline": "No connection. The report is kept and will be offered again."
   },
   "common": {
-    "back": "Back"
+    "back": "Back",
+    "opensAnotherApp": "Opens another app"
   },
   "stats": {
     "title": "Statistics",
@@ -2968,8 +2968,6 @@
     "rate": "Rate Benthic",
     "rateTextAndroid": "Give a rating in Google Play",
     "rateTextIos": "Give a rating in the App Store",
-    "rateOpensAndroid": "opens in Google Play",
-    "rateOpensIos": "opens in the App Store",
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
@@ -2989,7 +2987,7 @@
       "Statistics: each row opens its dives, and the “Where I dive most” heat map shows where your dives concentrate; on a tablet, a chart or the heat map opens larger beside the list.",
       "Import and export: the .benthic file holds the whole logbook and your data; import of several files, Garmin watches (.fit) and the Suunto app; sending to divelogs.de.",
       "First launch: sign in, start a logbook on the device, import a logbook or try the sample logbook; a copy of the alpha’s logbook is offered.",
-      "New name and new look: the app is now called Benthic, with a three-wave logo and an ocean-blue theme; stronger text and contrast when the system asks for it.",
+      "New name and new look: the app is now called Benthic, with a three-wave logo and an ocean-blue theme; stronger text and contrast when the system asks for it; an icon marks every link or button that opens another app or a web page.",
       "Scrolling: a scrollbar stays visible when the content of a page, a sheet or a dialog is taller than the screen.",
       "Settings: one page per group, Notifications right under Display, Profile and decompression ending with the wait before flying, on desktop a menu in three groups with a summary under each name, High contrast, and the tools’ altitude typed in the chosen unit, and redrawn rows, switches, segmented buttons and dialogs on phone, tablet, iPhone, iPad and desktop; one style of segmented buttons across the app (one size on iPhone and iPad); on iPhone, a flat bar whose “‹” names the previous page.",
       "Languages: French, French (Canada) and English; a language you choose applies at once, without a restart, on this device and your other devices; dates follow the format chosen in Settings and are picked with the system picker on iPhone and iPad."
@@ -3032,17 +3030,15 @@
       "git": "Git repository",
       "server": "Benthic server"
     },
-    "opensElsewhere": "opens in the browser",
     "credit": "The dive core comes from Subsurface, created by Linus Torvalds and Dirk Hohndel, and its contributors.",
     "librariesIntro": "Tapping a library opens its website in the browser.",
-    "libraryLink": "{name}, {licence} (opens in the browser)",
     "free": {
       "title": "Free, and so is your logbook",
       "code": "The base plan always stays free. The apps and their code are on GitHub: anyone can always download the apps there for free, read the code, change it and share it.",
       "logbook": "Exportable at any time, your logbook belongs to you.",
       "github": "See on GitHub",
       "website": "Website",
-      "websiteLabel": "Benthic website (opens in the browser)"
+      "websiteLabel": "Benthic website"
     }
   },
   "bringLogbook": {

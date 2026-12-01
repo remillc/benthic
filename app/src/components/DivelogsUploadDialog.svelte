@@ -11,6 +11,7 @@
   import Md3Dialog from './Md3Dialog.svelte';
   import ReleaseField from './ReleaseField.svelte';
   import DivelogsSteps from './DivelogsSteps.svelte';
+  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import { createDivelogsUpload } from '../lib/divelogs-upload.js';
   import { divelogsTransport, divelogsUrl } from '../lib/divelogs-transport.js';
@@ -136,7 +137,7 @@
       <button type="button" onclick={cancel}>{t('dialog.cancel')}</button>
       {#if failed}<button type="button" class="bc-divelogs-upload--primary" onclick={() => void run()}>{t('divelogsUpload.retry')}</button>{/if}
     {:else}
-      <a class="bc-divelogs-upload--link bc-md3-dialog--start" href="https://divelogs.de" target="_blank" rel="noopener noreferrer"><Icon name="openInNew" size={18} />{t('divelogsUpload.open')}</a>
+      <a class="bc-divelogs-upload--link bc-md3-dialog--start" href="https://divelogs.de" target="_blank" rel="noopener noreferrer">{t('divelogsUpload.open')}<ExternalMark size={18} /></a>
       <button type="button" class="bc-divelogs-upload--primary" onclick={onclose}>{t('divelogsUpload.ok')}</button>
     {/if}
   {/snippet}
@@ -175,7 +176,7 @@
       width: calc(100% - 32px);
     }
 
-    /* The link « Ouvrir divelogs.de » looks like the dialog's text buttons, with its icon. */
+    /* The link « Ouvrir divelogs.de » looks like the dialog's text buttons, with its icon after the text (task 2026-12-01-471). */
     .bc-divelogs-upload--link {
       display: inline-flex;
       align-items: center;
@@ -189,6 +190,11 @@
       letter-spacing: 0.1px;
       text-decoration: none;
       white-space: nowrap;
+
+      /* 6 px from the text: the 8 px gap less 2. */
+      :global(.bc-external-mark) {
+        margin-inline-start: -2px;
+      }
     }
 
     .bc-divelogs-upload--primary:disabled {

@@ -5,7 +5,8 @@
   // the library's website in the system browser.
   import { Page, Navbar } from 'framework7-svelte';
   import BackLink from '../components/BackLink.svelte';
-  import Icon from '../components/Icon.svelte';
+  import ExternalMark from '../components/ExternalMark.svelte';
+  import { ios } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /** The dive core and its native libraries, then the app's web layer. */
@@ -55,13 +56,13 @@
       <ul>
         {#each group.rows as [name, licence, url] (name)}
           <li>
-            <a href={url} class="item-link item-content external no-chevron" target="_blank" rel="noopener" aria-label={t('about.libraryLink', { name, licence })}>
+            <a href={url} class="item-link item-content external no-chevron" target="_blank" rel="noopener">
               <div class="item-inner">
                 <div class="item-title">
                   {name}
                   <div class="item-footer">{licence}</div>
                 </div>
-                <div class="item-after"><Icon name="openInNew" size={24} /></div>
+                <div class="item-after"><ExternalMark size={ios ? 16 : 24} row /></div>
               </div>
             </a>
           </li>

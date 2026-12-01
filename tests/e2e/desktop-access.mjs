@@ -35,7 +35,7 @@ export async function desktopAccessFlows(h) {
   let r = await tab.run(() => ({
     title: document.querySelector('.bc-desktop-first-launch .bc-plus--title')?.textContent?.trim(),
     providers: [...document.querySelectorAll('.bc-desktop-first-launch .bc-plus--provider')].map((b) => b.textContent.trim()),
-    buy: document.querySelector('.bc-plus--buy')?.textContent?.trim(),
+    buy: document.querySelector('.bc-plus--buy')?.textContent?.replace(/, (Ouvre une autre app|Opens another app)$/, '').trim(),
     buyHref: document.querySelector('.bc-plus--buy')?.getAttribute('href'),
     readOnly: [...document.querySelectorAll('.bc-plus--text-link')].map((b) => b.textContent.trim()),
     banner: !!document.querySelector('.bc-access-banner'),
@@ -71,7 +71,7 @@ export async function desktopAccessFlows(h) {
   await sleep(500);
   r = await tab.run(() => ({
     band: document.querySelector('.bc-access-banner--text')?.textContent?.replace(/\s+/g, ' ').trim(),
-    retry: [...document.querySelectorAll('.bc-access-banner--button')].map((b) => b.textContent.trim()),
+    retry: [...document.querySelectorAll('.bc-access-banner--button')].map((b) => b.textContent.replace(/, (Ouvre une autre app|Opens another app)$/, '').trim()),
     readOnlyClass: document.documentElement.classList.contains('bc-access-read-only'),
     plus: [...document.querySelectorAll('[class*="bc-fab"]')].some((e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0),
     rowsEditable: document.querySelectorAll('.bc-desktop-logbook--row').length > 0,
@@ -98,7 +98,7 @@ export async function desktopAccessFlows(h) {
   await sleep(600);
   r = await tab.run(() => ({
     band: document.querySelector('.bc-access-banner--readOnly')?.textContent?.replace(/\s+/g, ' ').trim(),
-    actions: [...document.querySelectorAll('.bc-access-banner--button')].map((b) => b.textContent.trim()),
+    actions: [...document.querySelectorAll('.bc-access-banner--button')].map((b) => b.textContent.replace(/, (Ouvre une autre app|Opens another app)$/, '').trim()),
     readOnlyClass: document.documentElement.classList.contains('bc-access-read-only'),
     fab: [...document.querySelectorAll('[class*="bc-fab"]')].some((e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0),
   }));

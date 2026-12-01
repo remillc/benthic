@@ -24,6 +24,7 @@
   import { hiddenBluetooth, hideBluetooth, showBluetooth } from '../lib/hidden-bluetooth.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { BenthicCore } from 'benthic-core';
+  import ExternalMark from '../components/ExternalMark.svelte';
   import Icon from '../components/Icon.svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
   import LoadingIndicator from '../components/LoadingIndicator.svelte';
@@ -611,7 +612,7 @@
       {#if phase === 'permission'}
         <button type="button" class="bc-download--filled" onclick={askPermission}>{t('download.permission.button')}</button>
       {:else if phase === 'denied'}
-        <button type="button" class="bc-download--filled" onclick={() => BenthicCore.openAppSettings()}>{t('download.denied.button')}</button>
+        <button type="button" class="bc-download--filled" onclick={() => BenthicCore.openAppSettings()}>{t('download.denied.button')}<ExternalMark size={theme.ios ? 17 : 15} /></button>
         <button type="button" class="bc-text-button" onclick={askPermission}>{t('download.denied.again')}</button>
       {:else if phase === 'off'}
         <button type="button" class="bc-download--filled bc-download--filled-blue" onclick={turnOn}>{t('download.off.button')}</button>
@@ -1432,6 +1433,11 @@
       border: none;
       border-radius: 24px;
       background: var(--bc-primary-action);
+
+      /* « Ouvrir les réglages » leaves the app (task 2026-12-01-471): its mark 6 px after the text, the 8 px gap less 2. */
+      :global(.bc-external-mark) {
+        margin-inline-start: -2px;
+      }
       color: var(--bc-on-primary-action);
       font: inherit;
       font-size: 14px;
