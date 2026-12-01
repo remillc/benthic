@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 298
+Next number: 299
 
 ## List
 
@@ -55,3 +55,4 @@ Next number: 298
 - #288 [design] Maquettes de « Gérer le compte » (téléphone, iPhone, tablettes, bureau) : la pastille « Benthic+ » porte l’étoile ✦ de l’app devant le mot, pas un « + » (décision de Christian, 1 déc. 2026, tâche 465).
 - #289 [design] Maquettes ios-sauvegarde-restaurer et ios-premier-lancement-production-importer-fichier-erreur : le fond derrière une alerte iOS est noir à 20 %, comme compte-ios-nom et tablette-compte-nom, pas 32 % (décision de Christian, 1 déc. 2026, tâche 465).
 - #296 [code] dans le carnet, lorsqu'on clique sur Tissus, une bande apparaît au bas du graphique. Animer cette apparition.
+- #298 [design] maquettes : ajouter le choix « Combinaison | Étanche » (protection thermique de la plongée, tâche 470) dans la section Équipement de la plongée sur iPhone, téléphone Android, tablette Android et bureau ; le code le montre déjà sur ces appareils, à côté des rangées de combinaison.
