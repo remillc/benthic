@@ -25,6 +25,9 @@ import {
   gearProblems,
   readOnlyInfo,
   ReadOnlyError,
+  protectionOf,
+  PROTECTIONS,
+  equipmentIsEmpty,
 } from '../../app/src/lib/inventory.js';
 import { isShortId } from '../../app/src/lib/short-id.js';
 
@@ -432,4 +435,39 @@ test('the photos kept in media/ move to gear-photos/ once; dive media and a file
   assert.deepEqual(await store.list('media/'), ['media/dive-1.json']);
   assert.ok((await inventory.pendingPaths()).includes('gear-photos/a.json'));
   assert.equal(await inventory.migrateGearPhotos(), 0);
+});
+
+test('the thermal protection of a dive is kept in its equipment record, never anywhere else (task 2026-12-01-470)', async () => {
+  const { inventory, backend } = setup();
+  assert.deepEqual([...PROTECTIONS], ['wet', 'dry']);
+  const key = '2014-04-02T10:00:00';
+  const only = { ...emptyEquipment(), protection: /** @type {'dry'} */ ('dry') };
+  assert.equal(equipmentIsEmpty(only), false, 'a protection alone is something to keep');
+  assert.equal(sameEquipment(only, emptyEquipment()), false);
+  await inventory.saveDiveEquipment(key, only);
+  const [rec] = await inventory.listDiveEquipment();
+  assert.equal(rec.protection, 'dry');
+  await inventory.saveDiveEquipment(key, { ...only, protection: 'wet' });
+  assert.equal((await inventory.listDiveEquipment())[0].protection, 'wet');
+  // Cleared, with nothing else on the dive: the record goes.
+  await inventory.saveDiveEquipment(key, { ...only, protection: '' });
+  assert.deepEqual(await inventory.listDiveEquipment(), []);
+  // An unknown value reads as not chosen.
+  await inventory.saveDiveEquipment(key, { ...emptyEquipment(), gearIds: ['x'], protection: /** @type {any} */ ('semi') });
+  assert.equal((await inventory.listDiveEquipment())[0].protection, '');
+});
+
+test('until chosen, the protection follows the type of the suit worn (task 2026-12-01-470)', () => {
+  const dry = { type: 'suit', details: { suitType: 'dry' } };
+  const wet = { type: 'suit', details: { suitType: 'wet' } };
+  const semi = { type: 'suit', details: { suitType: 'semi' } };
+  const e = { ...emptyEquipment(), suitGearId: 's' };
+  assert.equal(protectionOf(e, dry), 'dry');
+  assert.equal(protectionOf(e, wet), 'wet');
+  assert.equal(protectionOf(e, semi), 'wet', 'a semi-dry suit is a wetsuit here');
+  assert.equal(protectionOf(e, { type: 'suit', details: {} }), '', 'a suit of unknown type: nothing chosen');
+  assert.equal(protectionOf(e, undefined), '', 'no piece known: nothing chosen');
+  assert.equal(protectionOf(e, { type: 'undersuit', details: { suitType: 'dry' } }), '', 'only a suit counts');
+  assert.equal(protectionOf({ ...e, protection: 'wet' }, dry), 'wet', 'the choice wins over the suit');
+  assert.equal(protectionOf(null, dry), 'dry');
 });

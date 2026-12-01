@@ -86,8 +86,13 @@
   const plansText = $derived(plans === null ? '' : plans === 0 ? t('tools.plansNone') : t('tools.plansCount', { n: plans }));
 
   /** Tablet: a tool chosen in the list, shown in the right pane; the planner is a page of its own. */
-  const open = $derived(layout.split && desktopTools.chosen && desktopTools.tool !== 'planner');
-  const current = $derived(DESKTOP_TOOLS.find((tool) => tool.id === desktopTools.tool) ?? DESKTOP_TOOLS[0]);
+  /**
+   * iPad (task 2026-12-01-470, tablette-outils): the list and a tool side by side from the start, as the desktop: until a tool is
+   * chosen, the pane shows Désaturation, the first tool of the list that opens there (the planner is a page of its own).
+   */
+  const paneTool = $derived(ipad() && desktopTools.tool === 'planner' ? 'desaturation' : desktopTools.tool);
+  const open = $derived(layout.split && (desktopTools.chosen || ipad()) && paneTool !== 'planner');
+  const current = $derived(DESKTOP_TOOLS.find((tool) => tool.id === paneTool) ?? DESKTOP_TOOLS[0]);
   const groups = /** @type {const} */ ([
     { id: 'dive', heading: 'desktopTools.groupDive' },
     { id: 'gas', heading: 'tools.groupGas' },
@@ -113,7 +118,7 @@
   // The blender is its own chunk, read when first shown (as the desktop's pane).
   let Blender = $state.raw(/** @type {any} */ (null));
   $effect(() => {
-    if (open && desktopTools.tool === 'blender' && !Blender) import('../components/DesktopBlender.svelte').then((m) => (Blender = m.default));
+    if (open && paneTool === 'blender' && !Blender) import('../components/DesktopBlender.svelte').then((m) => (Blender = m.default));
   });
 
   /** @type {{ id: 'eadMod'|'bestMix'|'blender', href: string, icon: 'depthGauge'|'bestMix'|'blender', shape: string, name: string, text: string }[]} */
@@ -126,7 +131,7 @@
 
 <Page class="bc-tools{open ? ' bc-tools--split' : ''}" pageContent={false} onPageBeforeIn={() => startup.ready && readPlans()}>
   <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
-  <Navbar large={theme.ios && !ipad()} class={ipad() ? 'bc-band-bar' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-titled'} title={ipad() ? '' : t('tools.title')}>
+  <Navbar large={theme.ios && !ipad()} class={ipad() ? 'bc-band-bar' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-titled'} title={t('tools.title')}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight><AccountAvatar /></NavRight>
   </Navbar>
@@ -155,9 +160,9 @@
                 <button
                   type="button"
                   class="bc-tools--gas"
-                  class:bc-tools--selected={desktopTools.tool === tool.id}
+                  class:bc-tools--selected={paneTool === tool.id}
                   data-tool={tool.id}
-                  aria-current={desktopTools.tool === tool.id ? 'page' : undefined}
+                  aria-current={paneTool === tool.id ? 'page' : undefined}
                   onclick={() => openTool(tool.id)}
                 >
                   <span class="bc-tools--gas-icon bc-tools--plain"><Icon name={tool.icon} /></span>
@@ -258,11 +263,11 @@
     <main class="bc-tools--pane" data-bc-scroll aria-label={t(current.name)} use:closable>
       <div class="bc-tools--pane-body">
         <h2 class="bc-tools--pane-title">{t(current.name)}</h2>
-        {#if desktopTools.tool === 'desaturation'}
+        {#if paneTool === 'desaturation'}
           <DesaturationPanel tablet />
-        {:else if desktopTools.tool === 'eadMod'}
+        {:else if paneTool === 'eadMod'}
           <DesktopEadMod />
-        {:else if desktopTools.tool === 'bestMix'}
+        {:else if paneTool === 'bestMix'}
           <DesktopBestMix />
         {:else if Blender}
           <Blender />

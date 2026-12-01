@@ -6,6 +6,9 @@
   // header (task 2026-11-23-366). The chips wrap on a second line when there are many. A click on a chip edits it
   // in place (place and weight); Entrée or leaving the field keeps it and saves it at once, Échap restores it. `onsave` gets the rows of desktop-edit.js
   // weightChanges and returns false when the change could not be saved.
+  // `rows` (the iPad's dive page in reading style, task 2026-12-01-470, tablette-plongee-equipement): « Lest total » first, then one
+  // iOS row per weight of the dive, labelled by its type (« Ceinture », « Intégré à la veste », or any other type), its weight
+  // and a chevron that edits it in place, then « Ajouter ». The weights are the dive's weight systems, read and written as before.
   import { tick } from 'svelte';
   import DetailSheet from './DetailSheet.svelte';
   import { readWeightTypeRows } from '../lib/weight-types.svelte.js';
@@ -22,10 +25,11 @@
    *   previous?: { grams: number, description: string }[],
    *   prefs: { weight: string },
    *   label: string,
+   *   rows?: boolean,
    *   onsave: (rows: { description: string, text: string, grams0: number, text0: string }[]) => Promise<boolean|void>|boolean|void,
    * }}
    */
-  let { weights, previous = [], prefs, label, onsave } = $props();
+  let { weights, previous = [], prefs, label, rows = false, onsave } = $props();
 
   /** Subsurface's own weight types: the list when the core cannot give the logbook's. */
   const PLACES = ['integrated', 'belt', 'ankle', 'backplate', 'clip-on'];
@@ -159,9 +163,19 @@
   }
 </script>
 
-<div class="bc-desktop-weights" role="group" aria-label={label}>
+<div class="bc-desktop-weights" class:bc-desktop-weights--rows={rows} role="group" aria-label={label}>
+  {#if rows}
+    {#if shown.total}
+      <div class="bc-desktop-weights--row bc-desktop-weights--total-row"><span>{t('desktopDetail.reading.weightTotal')}</span><strong class="bc-value">{shown.total}</strong></div>
+    {/if}
+    {#each others as chip (chip.index)}
+      <button type="button" class="bc-desktop-weights--row" data-weight={chip.description} onclick={() => edit(chip.index)}>
+        <span>{chip.place}</span><span class="bc-desktop-weights--row-value bc-value">{chip.weight}</span><Icon name="chevron" size={20} />
+      </button>
+    {/each}
+    {#if !editing}<button type="button" class="bc-desktop-weights--row bc-desktop-weights--add-row" onclick={add}>{t('desktopDetail.add')}</button>{/if}
   <!-- The weights already entered stay in sight while one is typed: only the one being edited leaves the row. -->
-  {#if !editing || others.length}
+  {:else if !editing || others.length}
     <div class="bc-desktop-weights--rest">
       {#each others as chip (chip.index)}
         <span class="bc-desktop-weights--chip">

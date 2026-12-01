@@ -169,6 +169,27 @@ export async function ipadReadingFlows(h) {
     };
   };
 
+  /** The small title of the bar over a list pane with the blue header. */
+  const smallTitle = () => {
+    const view = document.querySelector('.view.tab-active');
+    const bar = [...(view?.querySelectorAll('.navbar.bc-band-bar') ?? [])].find((x) => x.getBoundingClientRect().width > 0);
+    const title = bar?.querySelector('.title');
+    if (!bar || !title) return { shown: false };
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const tr = range.getBoundingClientRect();
+    const br = bar.getBoundingClientRect();
+    return {
+      shown: getComputedStyle(title).opacity === '1',
+      text: title.textContent.trim(),
+      size: getComputedStyle(title).fontSize,
+      centred: Math.abs(tr.left + tr.width / 2 - (br.left + br.width / 2)) <= 4,
+    };
+  };
+  const scrollList = async (tab, selector, top) => {
+    await tab.run((sel, y) => (document.querySelector(sel)?.scrollTo({ top: y }), 1), selector, top);
+    await sleep(600);
+  };
   const goTab = async (tab, key) => {
     await tab.run((k) => (document.querySelector(`#view-logbook > .page-current.bc-dive-detail [role="tab"][data-tab="${k}"]`)?.click(), 1), key);
     await sleep(700);
@@ -209,6 +230,11 @@ export async function ipadReadingFlows(h) {
     expect(`${name}: Carnet's blue header (gradient, grain, profile, wave), the title white 34 pt bold, the summary #D4E2F2, the white 40 pt search field with 12 pt corners, « ⋯ + » on the blue in the bars' tint`, { band: true, gradient: true, grain: true, profile: true, wave: true, title: 'Carnet', titleSize: '34px', titleWeight: '700', titleColour: 'rgb(255, 255, 255)', summaryColour: 'rgb(212, 226, 242)', field: true, fieldHeight: 40, fieldRadius: '12px', fieldWhite: true, buttonsTint: 'rgb(17, 68, 119)', buttonsOnBlue: true }, b);
     expect(`${name}: each year a grey title with the year only, one white group with 12 pt corners, the trips rows of their year's group`, { yearOnly: true, yearGrey: true, groupRadius: '12px', groupWhite: true, tripsInGroups: true, tripsWhite: true }, await tab.run(list));
     await snap(tab, `${name}-carnet`);
+    expect(`${name}: at the top, no small title in the bar`, { shown: false }, await tab.run(smallTitle));
+    await scrollList(tab, '#view-logbook > .page-master .page-content', 400);
+    expect(`${name}: the list scrolled, the bar shows « Carnet » small and centred`, { shown: true, text: 'Carnet', size: '17px', centred: true }, await tab.run(smallTitle));
+    await snap(tab, `${name}-carnet-scrolled`);
+    await scrollList(tab, '#view-logbook > .page-master .page-content', 0);
 
     // --- The sidebar over the list, its icons, the account popover from it, Back.
     await openSidebar(tab);
@@ -248,6 +274,54 @@ export async function ipadReadingFlows(h) {
 
     await goTab(tab, 'equipment');
     expect(`${name}, Équipement: the same reading style`, { noCards: true, titlesBlue: true, groups: true, column: true }, await tab.run(dive));
+    // « Combinaison | Étanche »: an iOS segmented control; the choice is kept in the dive's equipment record.
+    const protection = () => {
+      const group = document.querySelector('#view-logbook > .page-current.bc-dive-detail [data-field="protection"] .bc-button-group');
+      const buttons = [...(group?.querySelectorAll('[role="radio"]') ?? [])];
+      return {
+        control: !!group && !group.classList.contains('bc-button-group--outlined'),
+        labels: buttons.map((x) => x.textContent.trim()).join(','),
+        chosen: buttons.find((x) => x.getAttribute('aria-checked') === 'true')?.textContent.trim() ?? '',
+      };
+    };
+    expect(`${name}, Équipement: « Combinaison | Étanche » as an iOS segmented control`, { control: true, labels: 'Combinaison,Étanche' }, await tab.run(protection));
+    // The other choice than the one shown (a run before may have chosen one): a tap on the chosen one clears it.
+    const want = (await tab.run(protection)).chosen === 'Étanche' ? 'Combinaison' : 'Étanche';
+    await tab.run((w) => ([...document.querySelectorAll('#view-logbook > .page-current.bc-dive-detail [data-field="protection"] [role="radio"]')].find((x) => x.textContent.trim() === w)?.click(), 1), want);
+    await sleep(900);
+    await goTab(tab, 'gas');
+    await goTab(tab, 'equipment');
+    expect(`${name}, Équipement: « ${want} » chosen and kept`, { chosen: want }, await tab.run(protection));
+    const record = await tab.run(async (w) => {
+      const { inventoryApi } = await import('/src/lib/inventory.svelte.js');
+      const list = await inventoryApi().listDiveEquipment();
+      return { stored: list.some((r) => r.protection === (w === 'Étanche' ? 'dry' : 'wet')) };
+    }, want);
+    expect(`${name}, Équipement: the choice is stored in the dive's equipment record`, { stored: true }, record);
+    // The weights as rows: one weight added, then « Lest total » and its row.
+    await tab.run(() => (/** @type {HTMLElement} */ (document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-desktop-weights--add-row'))?.click(), 1));
+    await sleep(500);
+    await tab.run(() => {
+      const input = /** @type {HTMLInputElement|null} */ (document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-desktop-weights--input'));
+      if (!input) return 0;
+      input.value = '5';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+      /** @type {HTMLElement|null} */ (document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-desktop-weights--confirm'))?.click();
+      return 1;
+    });
+    await waitFor(tab, () => !!document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-desktop-weights--total-row'));
+    const weights = await tab.run(() => {
+      const box = document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-desktop-weights--rows');
+      const rows = [...(box?.querySelectorAll('.bc-desktop-weights--row') ?? [])];
+      return {
+        rows: rows.length >= 3,
+        total: !!box?.querySelector('.bc-desktop-weights--total-row strong'),
+        add: !!box?.querySelector('.bc-desktop-weights--add-row'),
+        tall: rows.length > 0 && rows.every((x) => x.getBoundingClientRect().height >= 43.5),
+        chips: !!box?.querySelector('.bc-desktop-weights--chip'),
+      };
+    });
+    expect(`${name}, Équipement: the weights as rows, « Lest total », each weight with its chevron, « Ajouter »; no chips`, { rows: true, total: true, add: true, tall: true, chips: false }, weights);
     await snap(tab, `${name}-dive-equipment`);
 
     await goTab(tab, 'gas');
@@ -271,6 +345,7 @@ export async function ipadReadingFlows(h) {
 
     await goTab(tab, 'notes');
     expect(`${name}, Notes: the same reading style`, { noCards: true, titlesBlue: true, column: true }, await tab.run(dive));
+    expect(`${name}, Notes: the help line under the group`, { help: true }, await tab.run(() => ({ help: !!document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-desktop-dive-fields--notes-help')?.textContent.trim() })));
     await snap(tab, `${name}-dive-notes`);
 
     await goTab(tab, 'map');
@@ -303,7 +378,64 @@ export async function ipadReadingFlows(h) {
       b = await tab.run(header);
       expect(`${name}, ${title}: the blue header, the title white 34 pt, the summary #D4E2F2${field ? ', the white 40 pt search field with 12 pt corners' : ''}`, { band: true, gradient: true, wave: true, title, titleSize: '34px', titleColour: 'rgb(255, 255, 255)', summaryColour: 'rgb(212, 226, 242)', ...(field ? { field: true, fieldHeight: 40, fieldRadius: '12px', fieldWhite: true } : {}) }, b);
       await snap(tab, `${name}-${id}`);
+      expect(`${name}, ${title}: at the top, no small title in the bar`, { shown: false }, await tab.run(smallTitle));
+      if (id !== 'tools') {
+        const scroller = id === 'sites' ? '#view-sites .bc-sites--scroll' : '#view-statistics > .page-master .page-content';
+        // A list shorter than its pane (Sites upright) cannot take its header under the bar: nothing to check there.
+        const room = await tab.run((sel) => { const el = document.querySelector(sel); return el ? el.scrollHeight - el.clientHeight : 0; }, scroller);
+        if (room < 160) {
+          console.log(`  (${name}, ${title}: the list does not scroll, no small title to check)`);
+        } else {
+          await scrollList(tab, scroller, 500);
+          expect(`${name}, ${title}: scrolled, the bar shows « ${title} » small and centred`, { shown: true, text: title, size: '17px', centred: true }, await tab.run(smallTitle));
+          await snap(tab, `${name}-${id}-scrolled`);
+          await scrollList(tab, scroller, 0);
+        }
+      }
+      if (id === 'statistics') {
+        const filter = await tab.run(() => {
+          const right = [...document.querySelectorAll('#view-statistics .navbar .right')].find((x) => x.getBoundingClientRect().width > 0);
+          const link = right?.querySelector('.link');
+          const cs = right ? getComputedStyle(right) : null;
+          return { text: link?.textContent.trim() ?? '', white: !!link && getComputedStyle(link).color === 'rgb(255, 255, 255)', bubble: !!cs && (cs.backgroundColor !== 'rgba(0, 0, 0, 0)' || cs.boxShadow !== 'none') };
+        });
+        expect(`${name}, Statistiques: « Filtre libre » as white text on the blue, no bubble`, { text: 'Filtre libre', white: true, bubble: false }, filter);
+      }
+      if (id === 'tools') {
+        const tools = await tab.run(() => {
+          const page = document.querySelector('#view-tools > .page-current');
+          const list = page?.querySelector('.bc-tools--list')?.getBoundingClientRect();
+          const pane = page?.querySelector('.bc-tools--pane')?.getBoundingClientRect();
+          return {
+            split: !!page?.classList.contains('bc-tools--split'),
+            sideBySide: !!list && !!pane && pane.left >= list.right - 1 && pane.width > 300,
+            selected: page?.querySelector('.bc-tools--selected')?.getAttribute('data-tool') ?? '',
+            title: page?.querySelector('.bc-tools--pane-title')?.textContent.trim() ?? '',
+          };
+        });
+        expect(`${name}, Outils: the tools list and the tool side by side from the start, Désaturation chosen`, { split: true, sideBySide: true, selected: 'desaturation', title: 'Désaturation' }, tools);
+        await tab.run(() => (/** @type {HTMLElement|null} */ (document.querySelector('#view-tools > .page-current [data-tool="eadMod"]'))?.click(), 1));
+        await sleep(800);
+        expect(`${name}, Outils: another tool opens in the pane, the list stays`, { split: true, sideBySide: true, selected: 'eadMod' }, await tab.run(() => {
+          const page = document.querySelector('#view-tools > .page-current');
+          const list = page?.querySelector('.bc-tools--list')?.getBoundingClientRect();
+          const pane = page?.querySelector('.bc-tools--pane')?.getBoundingClientRect();
+          return { split: !!page?.classList.contains('bc-tools--split'), sideBySide: !!list && !!pane && pane.left >= list.right - 1, selected: page?.querySelector('.bc-tools--selected')?.getAttribute('data-tool') ?? '' };
+        }));
+        await snap(tab, `${name}-tools-eadmod`);
+      }
     }
+    // À propos: a section like Réglages, the sidebar button and no back arrow.
+    await section(tab, 'about');
+    s = await tab.run(sidebar);
+    const about = await tab.run(() => {
+      const page = [...document.querySelectorAll('.page.bc-about')].find((x) => x.getBoundingClientRect().width > 0 && /page-current/.test(x.className));
+      const back = page?.querySelector('.navbar .left a.back');
+      return { about: !!page, back: !!back && back.getBoundingClientRect().width > 0, button: !!page?.querySelector('.navbar .bc-sidebar-button') };
+    });
+    expect(`${name}, À propos: the sidebar button at the top left, no back arrow`, { about: true, back: false, button: true }, about);
+    expect(`${name}, À propos: the sidebar folded, its button not over the title`, { open: false, covers: false }, s);
+    await snap(tab, `${name}-about`);
     await section(tab, 'settings');
     s = await tab.run(sidebar);
     expect(`${name}, Réglages: the sidebar folded, its button at the top left, not over the title`, { open: false, button: true, buttonTopLeft: true, covers: false }, s);

@@ -33,6 +33,48 @@
   const PROFILE = BAND_PROFILE;
 
   /**
+   * iPad (task 2026-12-01-470): once the header's title has scrolled under the bar, the bar shows the title small and centred,
+   * as an iOS large title collapses (theme.css, data-bc-band-title on the bar). Attributes, not classes: Svelte owns the
+   * bar's class.
+   */
+  $effect(() => {
+    if (!ipad() || !band) return;
+    const title = band.querySelector('.bc-section-band--title');
+    const scroller = /** @type {HTMLElement|null} */ (band.closest('.page-content, [data-bc-scroll]'));
+    const page = /** @type {any} */ (band.closest('.page'));
+    if (!title || !scroller || !page) return;
+    // The page's bar: Framework7's iOS theme keeps the bars of a view together, outside the pages.
+    const barOf = () => /** @type {HTMLElement|null} */ (page.f7Page?.navbarEl ?? page.querySelector(':scope > .navbar'));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const bar = barOf();
+      const r = title.getBoundingClientRect();
+      // A section not on screen (a hidden tab) has no layout: it is measured again once shown (the observer below).
+      if (!bar || !r.height) return;
+      const shown = r.bottom <= bar.getBoundingClientRect().bottom;
+      if (shown) bar.setAttribute('data-bc-band-title', 'shown');
+      else bar.removeAttribute('data-bc-band-title');
+      bar.querySelector('.title')?.setAttribute('aria-hidden', String(!shown));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    scroller.addEventListener('scroll', schedule, { passive: true });
+    const sizes = new ResizeObserver(schedule);
+    sizes.observe(title);
+    schedule();
+    return () => {
+      scroller.removeEventListener('scroll', schedule);
+      sizes.disconnect();
+      cancelAnimationFrame(frame);
+      const bar = barOf();
+      bar?.removeAttribute('data-bc-band-title');
+      bar?.querySelector('.title')?.removeAttribute('aria-hidden');
+    };
+  });
+
+  /**
    * A summary's parts (« 1 358 plongées », « 236 sites », « dernière plongée il y a 3 jours »), joined by « · ». When a
    * part starts a new line (a narrow band: the tablet's list), the « · » before it is hidden and its first letter is a
    * capital (to-do #211): « 1 358 plongées · 236 sites » / « Dernière plongée il y a 3 jours ». Measured after layout and

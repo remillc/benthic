@@ -787,7 +787,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     />
   {/if}
 
-  <Navbar class="bc-band-bar bc-sites--bar{searching ? ' bc-sites--searching' : ''}{folding || ipad() ? ' bc-band-tall' : ''}" title={ipad() ? '' : t('sites.title')}>
+  <Navbar class="bc-band-bar bc-sites--bar{searching ? ' bc-sites--searching' : ''}{folding || ipad() ? ' bc-band-tall' : ''}" title={t('sites.title')}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       {#if fold}

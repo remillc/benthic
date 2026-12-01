@@ -493,3 +493,101 @@
 .bc-dive-detail--bar-solid .bc-dive-detail--tabs-wrap {
   border-bottom: 0.5px solid var(--bc-separator);
 }
+
+/* Équipement (task 2026-12-01-470, tablette-plongee-equipement): « Combinaison | Étanche » as a segmented control on its own row,
+   then the weights as rows: « Lest total » in bold, one row per weight with a chevron, « Ajouter » in the tint. */
+.bc-desktop-dive-fields--reading {
+  & .bc-desktop-dive-fields--protection {
+    padding: 8px var(--bc-reading-inset) 8px 0;
+  }
+
+  & .bc-desktop-weights--rows {
+    display: flex;
+    flex-direction: column;
+  }
+
+  & [data-card='weights'] .bc-desktop-equipment-card--body > [data-field='weights'] {
+    border-bottom: 0.5px solid var(--bc-separator);
+  }
+
+  & .bc-desktop-weights--row {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 44px;
+    width: 100%;
+    padding: 0 var(--bc-reading-inset) 0 0;
+    border: 0;
+    border-bottom: 0.5px solid var(--bc-separator);
+    background: none;
+    font: inherit;
+    font-size: 17px;
+    color: var(--bc-text);
+    text-align: start;
+    cursor: pointer;
+
+    &:last-child {
+      border-bottom: 0;
+    }
+
+    & > span:first-child {
+      flex: 1;
+      min-width: 0;
+    }
+
+    & .bc-icon {
+      flex: none;
+      color: var(--bc-ios-chevron);
+    }
+  }
+
+  & .bc-desktop-weights--row-value {
+    color: var(--bc-text-2);
+  }
+
+  & .bc-desktop-weights--total-row {
+    cursor: default;
+
+    & strong {
+      font-weight: 700;
+    }
+  }
+
+  & .bc-desktop-weights--add-row {
+    color: var(--bc-secondary);
+  }
+
+  & .bc-desktop-weights--editing {
+    padding: 8px var(--bc-reading-inset) 8px 0;
+  }
+
+  /* Notes: the help line under the group (tablette-plongee-notes). */
+  & .bc-desktop-dive-fields--notes-help {
+    margin: -16px 0 0;
+    padding: 0 var(--bc-reading-inset);
+  }
+}
+
+/* Équipement in the mock-up's order: Kit, Ordinateurs de plongée, Lest, Protection thermique, then the other pieces. */
+.bc-desktop-dive-fields--reading .bc-desktop-dive-fields--equipment {
+  & > [data-card='kit'] {
+    order: 1;
+  }
+
+  & > [data-card='computers'] {
+    order: 2;
+  }
+
+  & > [data-card='weights'] {
+    order: 3;
+  }
+
+  & > [data-card='protection'] {
+    order: 4;
+  }
+
+  & > :not([data-card='kit'], [data-card='computers'], [data-card='weights'], [data-card='protection']) {
+    order: 5;
+  }
+}

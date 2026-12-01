@@ -50,7 +50,8 @@ test('the detail: a sheet of the types instead of the system list, « Gérer les
   assert.match(source('App.svelte'), /path: '\/settings\/weights\/'/);
   // Adding a weight keeps the others in sight, and « Ajouter » keeps it without Enter.
   assert.match(src, /const others = \$derived\(shown\.chips\.filter\(\(chip\) => chip\.index !== editing\?\.index\)\)/);
-  assert.match(src, /\{#if !editing \|\| others\.length\}/);
+  // The chips' branch (the iPad's reading style draws rows instead, task 2026-12-01-470).
+  assert.match(src, /\{:else if !editing \|\| others\.length\}/);
   assert.match(src, /class="bc-desktop-weights--confirm".*onclick=\{\(\) => keep\(\)\}>\{editing\.index < 0 \? t\('desktopDetail\.add'\)/);
 });
 

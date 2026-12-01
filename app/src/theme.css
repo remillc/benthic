@@ -1135,8 +1135,41 @@ html.bc-ipad .navbar.bc-band-bar {
     --bc-band-h: calc(var(--f7-safe-area-top) + 290px);
   }
 
-  & :is(.left, .right) .link {
+  /* The title, small and centred, shows once the header's own has scrolled under the bar (SectionBand.svelte). */
+  & .title {
+    font-size: 17px;
+    font-weight: 600;
+    opacity: 0;
+    transition: opacity 150ms ease-out;
+
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+    }
+  }
+
+  &[data-bc-band-title='shown'] .title {
+    opacity: 1;
+  }
+
+  & :is(.left, .right) .link.icon-only {
     color: var(--bc-secondary);
+  }
+
+  /* A text button alone (Statistiques « Filtre libre »): white text on the blue, no glass (tablette-stats). */
+  & .right:has(.link):not(:has(.icon-only)) {
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    & .link {
+      color: var(--bc-on-band);
+    }
   }
 
   /* No empty glass bubble where a page has no button for that side (Outils). */

@@ -155,11 +155,11 @@
 
 <Page data-bc-scroll class="bc-statistics" onPageInit={keepInSvelteRange}>
   <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
-  <Navbar large={theme.ios && !ipad()} class={ipad() ? 'bc-band-bar' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-titled'} title={ipad() ? '' : t('stats.title')}>
+  <Navbar large={theme.ios && !ipad()} class={ipad() ? 'bc-band-bar' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-titled'} title={t('stats.title')}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       {#if theme.ios}
-        <Link href="/filter">{t('stats.filterShort')}</Link>
+        <Link href="/filter">{t(ipad() ? 'stats.freeFilter' : 'stats.filterShort')}</Link>
       {:else}
         <Link class="bc-statistics--filter-button" href="/filter"><Icon name="filter" size={18} weight={2} />{t('stats.freeFilter')}</Link>
       {/if}

@@ -65,7 +65,7 @@
   import { t } from '../lib/i18n.js';
   import { computerRole, consumption, cylinderSpan, diveTypeOptions, gasCards, gasText, gasTiles, knownMode, parseGas, parsePressurePair, setpointsOf, weightChips } from '../lib/desktop-detail.js';
   import { KIT_MANAGE, KIT_PREVIOUS, kitMenuOptions } from '../lib/detail-pick.js';
-  import { copyEquipment } from '../lib/inventory.js';
+  import { copyEquipment, protectionOf, PROTECTIONS } from '../lib/inventory.js';
   import { formatDiveDay, formatTimeOfDay } from '../lib/format.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
   import { formatCoordinates, mapsLink, openInMapsApp } from '../lib/sites.svelte.js';
@@ -243,6 +243,17 @@
     });
   }
   let addingGear = $state(false);
+  /**
+   * iPad (task 2026-12-01-470): « Combinaison | Étanche », the dive's thermal protection, kept in Benthic's own record of what the
+   * dive used (never in the Subsurface log); until chosen, the type of the suit worn when the app knows the piece.
+   */
+  const protection = $derived(equipment ? protectionOf(equipment, gear.pieces.find((g) => g.id === equipment.suitGearId)) : '');
+  const protectionOptions = $derived(PROTECTIONS.map((value) => ({ value, label: t(`desktopDetail.reading.protection.${value}`) })));
+  /** @param {string} value '' when the chosen segment is tapped again */
+  function saveProtection(value) {
+    if (!equipment) return;
+    saveEquipment({ ...equipment, protection: value === 'wet' || value === 'dry' ? value : '' });
+  }
   /** @param {import('../lib/inventory.js').DiveEquipment} next */
   async function saveEquipment(next) {
     if (!equipment || sameEquipment(next, equipment)) return;
@@ -1066,6 +1077,11 @@
 
       <DesktopEquipmentCard name="protection" title={t('desktopDetail.section.protection')}>
         {#snippet icon()}<GearIcon type="suit" size={22} />{/snippet}
+        {#if reading && equipment}
+          <div class="bc-desktop-dive-fields--protection" data-field="protection">
+            <ButtonGroup options={protectionOptions} value={protection} onchange={saveProtection} clearable ariaLabel={t('desktopDetail.section.protection')} />
+          </div>
+        {/if}
         <div class="bc-desktop-dive-fields--two-columns">
           {#if plus && equipment}
             <DesktopEditField stacked tall name="suit" kind="site" label={t('desktopDetail.label.suit')} value={dive.suit ?? ''} invitation={t('desktopDetail.invitation.suit')} known={suitKnown} newLabel={t('desktopDetail.newSuit')} manage={{ label: t('desktopDetail.manageGear'), onclick: () => openOver('/profile/gear/') }} showHint={false} onsave={(v) => saveSuit(v)} />
@@ -1081,13 +1097,13 @@
       <DesktopEquipmentCard name="weights" title={t('desktopDetail.label.weights')}>
         {#snippet icon()}<GearIcon type="weights" size={22} />{/snippet}
         {#snippet action()}
-          {#if weightsShown.total}<span class="bc-desktop-dive-fields--total">{t('desktopDetail.weightTotal')}<strong>{weightsShown.total}</strong></span>{/if}
+          {#if weightsShown.total && !reading}<span class="bc-desktop-dive-fields--total">{t('desktopDetail.weightTotal')}<strong>{weightsShown.total}</strong></span>{/if}
         {/snippet}
         <div data-field="weights">
           {#if rowsLayout}
             <DiveWeightRows weights={dive.weights ?? []} previous={previousWeights} {prefs} suggestion={suggestionShown} onuse={useSuggestion} ondismiss={() => (dismissedFor = ruleKey)} onsave={(rows) => saveWeights(rows)} />
           {:else}
-            <DesktopWeights weights={dive.weights ?? []} previous={previousWeights} {prefs} label={t('desktopDetail.label.weights')} onsave={(rows) => saveWeights(rows)} />
+            <DesktopWeights rows={reading} weights={dive.weights ?? []} previous={previousWeights} {prefs} label={t('desktopDetail.label.weights')} onsave={(rows) => saveWeights(rows)} />
           {/if}
         </div>
         {#if plus}
@@ -1162,6 +1178,7 @@
           {#snippet icon()}<Icon name="document" size={22} />{/snippet}
           <DesktopEditField name="notes" kind="multiline" label={t('desktopDetail.label.notes')} value={dive.notes} invitation={t('desktopDetail.invitation.notes')} onsave={(v) => save('notes', v)} />
         </DesktopEquipmentCard>
+        <p class="bc-desktop-dive-fields--kit-note bc-desktop-dive-fields--notes-help">{t('desktopDetail.reading.notesHelp')}</p>
       </div>
     {:else}
     <DesktopEditField name="notes" kind="multiline" label={t('desktopDetail.label.notes')} value={dive.notes} invitation={t('desktopDetail.invitation.notes')} onsave={(v) => save('notes', v)} />

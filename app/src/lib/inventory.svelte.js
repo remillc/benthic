@@ -8,7 +8,7 @@ import { createFileStore, indexedDbBackend, memoryBackend, requestPersistence } 
 import { sameComputer } from './dc-model.js';
 import { suitCountKey, computerItems, suitItems, linkFields } from './logbook-pairing.js';
 import { deviceStore } from './device-store.js';
-import { createInventory, diveKeyOf, recordKey, startKeyOf, readOnlyInfo, pieceFigures, emptyEquipment, cloneEquipment } from './inventory.js';
+import { createInventory, diveKeyOf, recordKey, startKeyOf, readOnlyInfo, pieceFigures, emptyEquipment, cloneEquipment, asProtection } from './inventory.js';
 import { logbook, isSubscriber } from './logbook.svelte.js';
 import { planSuitPieces, planIsEmpty } from './suit-pieces.js';
 import { planComputerPieces } from './computer-pieces.js';
@@ -281,7 +281,7 @@ export const retiredGear = () => gear.pieces.filter((g) => g.retired).sort((a, b
 export function equipmentOf(dive) {
   const key = diveKeyOf(dive);
   const rec = gear.records.find((r) => recordKey(r.diveKey) === key);
-  return rec ? cloneEquipment({ suitGearId: rec.suitGearId ?? '', undersuitGearId: rec.undersuitGearId ?? '', gearIds: rec.gearIds ?? [], adhoc: rec.adhoc ?? [], kitId: rec.kitId ?? '' }) : emptyEquipment();
+  return rec ? cloneEquipment({ suitGearId: rec.suitGearId ?? '', undersuitGearId: rec.undersuitGearId ?? '', gearIds: rec.gearIds ?? [], adhoc: rec.adhoc ?? [], kitId: rec.kitId ?? '', protection: asProtection(rec.protection) }) : emptyEquipment();
 }
 
 /** The keys of the dives that used a piece (a computer: through its serial number, below). @param {string} gearId */

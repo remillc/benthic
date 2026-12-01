@@ -151,19 +151,48 @@ export const keyField = (key) => (isShortId(key) ? { benthicId: key } : { start:
  * @property {string[]} gearIds the pieces of « Autre équipement »
  * @property {{ id: string, name: string }[]} adhoc pieces outside the inventory, kept on this dive only
  * @property {string} kitId the kit last applied; '' when none
+ * @property {Protection} [protection] the thermal protection chosen for the dive (task 2026-12-01-470); '' when not chosen
  */
 
+/**
+ * The thermal protection of a dive, « Combinaison » or « Étanche » (task 2026-12-01-470). Benthic's own data, kept in the dive's
+ * equipment record (`dive-equipment/<id>.json`), never in the Subsurface log: Subsurface reads the same log as before.
+ * @typedef {''|'wet'|'dry'} Protection
+ */
+
+/** The two choices, in the order shown. */
+export const PROTECTIONS = /** @type {const} */ (['wet', 'dry']);
+
+/** A stored value as a protection: anything else reads as not chosen. @param {unknown} value @returns {Protection} */
+export const asProtection = (value) => (value === 'wet' || value === 'dry' ? value : '');
+
+/**
+ * The protection shown for a dive: the one chosen, else the type of the suit worn when the app knows the piece (a dry suit
+ * reads « Étanche », a wet or semi-dry one « Combinaison »), else none.
+ * @param {DiveEquipment|null|undefined} equipment
+ * @param {{ type?: string, details?: Record<string, any> }|undefined} suit the piece of `suitGearId`
+ * @returns {Protection}
+ */
+export function protectionOf(equipment, suit) {
+  const chosen = asProtection(equipment?.protection);
+  if (chosen) return chosen;
+  if (suit?.type !== 'suit') return '';
+  const kind = suit.details?.suitType;
+  return kind === 'dry' ? 'dry' : kind === 'wet' || kind === 'semi' ? 'wet' : '';
+}
+
 /** @returns {DiveEquipment} */
-export const emptyEquipment = () => ({ suitGearId: '', undersuitGearId: '', gearIds: [], adhoc: [], kitId: '' });
+export const emptyEquipment = () => ({ suitGearId: '', undersuitGearId: '', gearIds: [], adhoc: [], kitId: '', protection: /** @type {Protection} */ ('') });
 
 /** @param {DiveEquipment} e */
-export const equipmentIsEmpty = (e) => !e.suitGearId && !e.undersuitGearId && !e.gearIds.length && !e.adhoc.length && !e.kitId;
+export const equipmentIsEmpty = (e) => !e.suitGearId && !e.undersuitGearId && !e.gearIds.length && !e.adhoc.length && !e.kitId && !asProtection(e.protection);
 
 /** @param {DiveEquipment} a @param {DiveEquipment} b */
 export const sameEquipment = (a, b) =>
   a.suitGearId === b.suitGearId &&
   a.undersuitGearId === b.undersuitGearId &&
   a.kitId === b.kitId &&
+  asProtection(a.protection) === asProtection(b.protection) &&
   JSON.stringify([...a.gearIds].sort()) === JSON.stringify([...b.gearIds].sort()) &&
   JSON.stringify(a.adhoc.map((p) => p.name)) === JSON.stringify(b.adhoc.map((p) => p.name));
 
@@ -1031,6 +1060,7 @@ export function createInventory(store, { now = () => new Date(), id = newId } = 
         gearIds: [...equipment.gearIds],
         adhoc: equipment.adhoc.map((p) => ({ id: p.id, name: p.name.trim() })),
         kitId: equipment.kitId,
+        protection: asProtection(equipment.protection),
         updatedAt: stamp(),
       };
       await commit([[`dive-equipment/${rec.id}.json`, rec]]);

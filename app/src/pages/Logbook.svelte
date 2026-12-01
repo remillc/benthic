@@ -1415,7 +1415,7 @@
 
 <Page data-bc-scroll class="bc-logbook" onPageInit={keepInSvelteRange}>
   <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
-  <Navbar large={theme.ios && !ipad()} class="{ipad() ? 'bc-band-bar bc-band-tall' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-tall bc-band-titled'} {showPill && !theme.ios ? 'bc-band-pill' : ''}" title={ipad() ? '' : barTitle}>
+  <Navbar large={theme.ios && !ipad()} class="{ipad() ? 'bc-band-bar bc-band-tall' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-tall bc-band-titled'} {showPill && !theme.ios ? 'bc-band-pill' : ''}" title={barTitle}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       <!-- Scrolled, with the month headers in the band (Android, task 2026-11-14-125): the search
