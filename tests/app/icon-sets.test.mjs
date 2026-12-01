@@ -17,13 +17,13 @@ function table(start, end) {
 const paths = table('const paths = {', '\n  };');
 const symbols = table('const symbols = {', '\n  };');
 
-const DRAWINGS = ['account', 'bestMix', 'blank', 'blender', 'computer', 'depthGauge', 'desktop', 'diveComputer', 'folderDownload', 'git', 'logbook', 'notebook', 'plan', 'plusMark', 'simplifyProfile', 'trip', 'tripRemove', 'ungroup', 'wristComputer'];
+const DRAWINGS = ['account', 'bestMix', 'blank', 'blender', 'computer', 'depthGauge', 'desktop', 'diveComputer', 'folderDownload', 'git', 'logbook', 'notebook', 'plan', 'plusMark', 'simplifyProfile', 'trip', 'tripRemove', 'ungroup', 'wristComputer', 'shieldCheck', 'handset', 'keyLine', 'padlock', 'tick', 'chevronLine'];
 
-test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399)', () => {
+test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399; the six drawings of the encrypted-data step by task 466)', () => {
   assert.equal(Object.keys(symbols).length, 96);
-  // `blank` is the empty placeholder, not an icon: the 18 drawings are the 19 minus it.
+  // `blank` is the empty placeholder, not an icon: the 24 drawings are the 25 minus it (task 466 added shieldCheck, handset, keyLine, padlock, tick and chevronLine, drawn as its mock-ups draw them).
   assert.deepEqual(Object.keys(paths).sort(), [...DRAWINGS].sort());
-  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 18);
+  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 24);
   for (const k of Object.keys(symbols)) assert.ok(!(k in paths), `${k} is in both tables`);
   assert.ok(!('blender' in symbols));
   assert.match(paths.blender, /^M13\.5 10a3\.5 3\.5 0 0 1 7 0v9\.5/);

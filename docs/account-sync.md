@@ -166,11 +166,15 @@ flow to one approval. The approval dialog also says to approve only if the diver
 
 **At sign-in** (tasks 348 and 350). Right after the logbook download, `probeSignInKeys` reads the account's keys (it clones the
 working copy of the `benthic` branch; nothing of the data is received or joined). When `keys/account.json` exists and this device
-does not hold the key: a **phone** goes to the step `benthicPlusPair` (« Jumeler cet appareil », the reason, « Vos appareils
-jumelés » with names and last seen, « Demander l’accès », « Saisir la clé de secours », « Plus tard », the note, and « Plus d’appareil
-ni de clé ? » centred) before « Votre carnet est prêt »; a **tablet or a computer** goes to « Votre carnet est prêt » and
-« Déverrouiller vos données chiffrées » opens over it by itself. The step ends when the key arrives (`accountFlow.unlocked`),
-or with « Plus tard ». « Demande expirée » carries « Plus d’appareil ni de clé ? » too (phone: its own line above the other
+does not hold the key, every device (phone, tablet, computer) shows the **encrypted-data step** (inbox task 2026-12-01-466,
+`EncryptedDataStep`): a full-screen layer, not a dialog over the logbook, instead of « Votre carnet est prêt » (the first-launch step
+`benthicPlusPair` only waits under it). Its pages (`accountFlow.page`): `welcome` (« Votre carnet est là. Il reste vos informations
+chiffrées. », what is encrypted, the card « Approuver sur un autre appareil » with « Demander l’accord », « ou », the row « Saisir ma clé
+de secours », « Je n’ai plus aucun de ces appareils » and « Plus tard », which asks first), `waiting` (the code in tiles, the most
+recently seen other device named, the minutes left, « Annuler »), `done` (« Vos informations chiffrées sont arrivées », « Continuer ») and
+`lost` (« Chercher encore », « Effacer et repartir » with `StartOverDialog`). The logbook opens once it closes. The same step opens
+again from the Profil's locked card and from Compte. Words: « chiffré », « donner son accord / approuver » (never « jumeler »),
+« clé de secours ». « Demande expirée » carries « Je n’ai plus aucun de ces appareils » too (phone: its own line above the other
 buttons; tablet and desktop: left of the row). The line « La demande s’affiche sur ces appareils, même si Benthic y est fermé »
 of the mock-up reads « … dès que Benthic y est ouvert » here, because a closed app is not woken.
 
@@ -403,8 +407,8 @@ are in `app/src/lib/account-sync-screens.js`, tested by `tests/app/account-sync-
 
 | Component (`app/src/components/`) | Item | Props | Callbacks |
 |---|---|---|---|
-| `AccountUnlockDialog` | 1 | `names` (the paired devices, for « À approuver sur … ») | `onpair`, `onrecoverykey`, `onlater` (also Back and the scrim), `onlost` (opens `StartOverDialog`) |
-| `PairRequestDialog` | 2, 7 (#183) | `kind` (`'waiting'`: « Demande d’accès envoyée », the names, « En attente d’une réponse… » with the wavy line, « Code de vérification » and the 6 digits large and monospace, the countdown; `'declined'` (`by`), `'expired'`, `'failed'`: what happened), `code`, `names`, `by`, `expiresAt` (ms since 1970), `now` (clock, tests) | `oncancel` (« Annuler » / « Fermer », Back, scrim), `onagain` (« Nouvelle demande », the ended kinds), `onlost` (« Plus d’appareil ni de clé ? », the expired kind) |
+| `EncryptedDataStep` | 1, 2 (task 466) | `page`, `own` (this device: phone, tablet, iphone, ipad, computer), `others` (the other devices' kinds, most recent first), `code`, `expiresAt`, `busy`, `wide` | `onask`, `onrecoverykey`, `onnodevice`, `onlater` (after its confirmation), `oncancel`, `oncontinue`, `onsearch`, `onerase` |
+| `PairRequestDialog` | 7 (#183) | `kind` (`'declined'` (`by`), `'expired'`, `'failed'`: what happened), `by` | `oncancel` (« Fermer », Back, scrim), `onagain` (« Nouvelle demande »), `onlost` (« Je n’ai plus aucun de ces appareils », the expired kind) |
 | `PairConfirmDialog` | 8 (#183) | `deviceName`, `code`, `busy` | `onconfirm` (« Autoriser »: only now is anything committed), `onrefuse` (« Refuser »), `onmismatch` (« Les codes sont différents », a text button on its own line), `onlater` (Back, scrim) |
 | `PairMismatchDialog` | 349.8 | `deviceName` | `onclose` (« OK ») |
 | `OrphanedDataDialog` | — | `busy` | `onerase` (« Effacer »), `onlater` (« Plus tard », Back, scrim) |
@@ -424,15 +428,15 @@ Not components:
   Above the FAB on the phone as for every snackbar.
 - `lib/locked-data.svelte.js`: `accountLock` `{ locked, onpair, onrecoverykey }`, all off by default.
   `locked` turns on the item 5 look: the subtitles of « Fiche d’urgence », « Brevets et documents » and « Informations »
-  read « Verrouillé : jumelez cet appareil » (phone page and the wide left pane), `LockedDataCard` appears under the phone
+  read « Chiffré : à approuver sur un autre appareil » (phone page and the wide left pane), `LockedDataCard` appears under the phone
   list and replaces the Informations pane and the Brevets pane on a wide screen, and the Brevets « + » and the Informations
-  pencil are hidden. `locked` also shows the account sheet's row « Jumeler cet appareil » (lock icon, « Données chiffrées verrouillées sur cet appareil » in the pending colour; Android, iPhone and desktop sheets), which calls `onpair`.
+  pencil are hidden. `locked` also shows the account sheet's row « Ouvrir vos informations chiffrées » (lock icon, « À approuver sur un autre de vos appareils » in the pending colour; Android, iPhone and desktop sheets), which calls `onpair` (the encrypted-data step).
 
 ### Wiring (done on 23 November 2026)
 
 `components/AccountSyncHost.svelte`, mounted once in `App.svelte` (`isRelease` only), picks the screen due from the sync state, one at a
 time and in this order: another account (`AccountDifferentDialog`, new, « Garder séparé » / « Utiliser ce compte » = `forgetLastAccount`),
-the missing key (`AccountUnlockDialog`, once per run of the app), the join (`JoinSummaryDialog`, only when the key is held: a device that
+the missing key (the encrypted-data step, once per run of the app), the join (`JoinSummaryDialog`, only when the key is held: a device that
 must be paired first is paired first), the recovery key offer (`RecoveryKeyOffer`, at the first successful sync, asked again after a week
 when postponed). It also sets the flags of `locked-data.svelte.js` (`locked` from `accountSync.keyMissing`), looks for access requests (`watchRequests`, only when the device holds the key, is
 signed in and is not pull-only) and writes the device's record (`touchDevice`) and shows the « modifié sur deux appareils » notice from `accountSync.conflicts`.

@@ -34,12 +34,21 @@ import {
   syncAccountNow,
 } from './account-sync.svelte.js';
 
-/** @typedef {'unlock'|'requestWait'|'requestEnded'|'approve'|'mismatch'|'paired'|'joined'|'offer'|'show'|'enter'|'startOver'|'join'|'different'|'orphans'} AccountScreen */
+/** @typedef {'requestEnded'|'approve'|'mismatch'|'paired'|'joined'|'offer'|'show'|'enter'|'startOver'|'join'|'different'|'orphans'} AccountScreen */
+
+/**
+ * The full-screen encrypted-data step of a device without the account key (inbox task 2026-12-01-466,
+ * components/EncryptedDataStep.svelte): 'welcome' (the two ways), 'waiting' (the request and its code), 'done' (the key arrived),
+ * 'lost' (no device and no recovery key). The dialogs of `screen` open over it.
+ * @typedef {''|'welcome'|'waiting'|'done'|'lost'} EncryptedPage
+ */
 
 /** The screen open now ('' when none) and what it shows. */
 export const accountFlow = $state({
   /** @type {''|AccountScreen} */
   screen: '',
+  /** @type {EncryptedPage} */
+  page: '',
   /** The 6-digit code of the request in view (the new device's own, or the one the paired device is asked to approve). */
   code: '',
   /** When the new device's request expires, ms since 1970. */
@@ -52,7 +61,7 @@ export const accountFlow = $state({
   endReason: '',
   /** The paired device that refused (empty when unknown). */
   endBy: '',
-  /** The paired devices of the account, for « À approuver sur … » and « Vos appareils jumelés ». @type {{ id: string, name: string, lastSeenAt: number }[]} */
+  /** The paired devices of the account, named by the encrypted-data step (« Sur votre iPad … »). @type {{ id: string, name: string, lastSeenAt: number }[]} */
   devices: [],
   /** The key arrived (pairing, recovery key or start-over) while a first-launch step waits for it. */
   unlocked: false,
@@ -65,7 +74,7 @@ export const accountFlow = $state({
   deviceName: '',
   /** @type {{ recognised: number, added: number, matches: import('./account-sync-screens.js').AmbiguousMatch[] }} */
   join: { recognised: 0, added: 0, matches: [] },
-  /** The two lines of the confirmation after the join (« Appareil jumelé »). @type {string[]} */
+  /** The two lines of the confirmation after the join. @type {string[]} */
   joinedLines: [],
 });
 
@@ -111,6 +120,21 @@ export function closeScreen() {
   accountFlow.endBy = '';
 }
 
+/** The encrypted-data step goes to one of its pages; a dialog over it closes. @param {EncryptedPage} page */
+const openPage = (page) => {
+  stopWatching();
+  accountFlow.busy = false;
+  accountFlow.error = '';
+  accountFlow.screen = '';
+  accountFlow.page = page;
+};
+
+/** The encrypted-data step closes (« Plus tard » confirmed, « Continuer », the start-over done), with any dialog over it. */
+export function closeEncryptedStep() {
+  closeScreen();
+  accountFlow.page = '';
+}
+
 /** @param {AccountScreen} screen */
 const open = (screen) => {
   stopWatching();
@@ -134,13 +158,15 @@ async function adoptAndReseal(account) {
 }
 
 /**
- * After the key arrived: « Appareil jumelé » at once (the key is held, whatever the server does next), then the sealed items
+ * After the key arrived: « Vos informations chiffrées sont arrivées » at once (the step's last page; a recovery key entered from the
+ * locked card, without the step, shows the short confirmation dialog) (the key is held, whatever the server does next), then the sealed items
  * are sent sealed with it and read again in the background. When the sync finds data on both sides the join follows once the
  * confirmation is closed (components/AccountSyncHost.svelte).
  */
 async function afterUnlocked() {
   accountFlow.unlocked = true;
-  open('paired');
+  if (accountFlow.page) openPage('done');
+  else open('paired');
   try {
     await syncAccountNow();
     await loadProfile();
@@ -359,7 +385,7 @@ export const declineMismatch = () => declineNow(true);
  * the answer is awaited. Nothing but key files is committed; the diver's data is not touched before the key is held.
  */
 export async function askForAccess() {
-  open('requestWait');
+  openPage('waiting');
   accountFlow.busy = true;
   accountFlow.code = '';
   try {
@@ -372,7 +398,8 @@ export async function askForAccess() {
     watcher = setInterval(() => void lookForAnswer(), WATCH_MS);
   } catch (e) {
     console.error('Asking for access', e);
-    closeScreen();
+    pairing = null;
+    openPage('welcome');
     say(codeOf(e) === 'UNREACHABLE' ? 'accountSync.pair.offline' : 'accountSync.pair.failed');
   }
 }
@@ -383,11 +410,11 @@ let looking = false;
 /** One look at the server while the request waits. */
 async function lookForAnswer() {
   const mine = pairing;
-  if (!mine || accountFlow.screen !== 'requestWait' || looking) return;
+  if (!mine || accountFlow.page !== 'waiting' || looking) return;
   looking = true;
   try {
     const answer = await checkAnswer(mine, pairingDeps());
-    if (pairing !== mine || accountFlow.screen !== 'requestWait') return;
+    if (pairing !== mine || accountFlow.page !== 'waiting') return;
     if (answer.state === 'waiting') return;
     stopWatching();
     if (answer.state === 'answer') {
@@ -401,6 +428,8 @@ async function lookForAnswer() {
       pairing = null;
       const by = answer.state === 'declined' ? answer.by : '';
       if (answer.state === 'declined') void clearAnswer(mine, pairingDeps());
+      // Back on the step's first page, the dialog saying why over it.
+      accountFlow.page = 'welcome';
       open('requestEnded');
       accountFlow.endReason = answer.state;
       accountFlow.endBy = by;
@@ -412,17 +441,20 @@ async function lookForAnswer() {
     stopWatching();
     pairing = null;
     accountFlow.busy = false;
-    accountFlow.endReason = 'failed';
+    accountFlow.page = 'welcome';
     open('requestEnded');
+    accountFlow.endReason = 'failed';
   } finally {
     looking = false;
   }
 }
 
-/** « Annuler » while waiting: the request is deleted (best effort: it expires anyway). */
+/** « Annuler » while waiting: the request is deleted (best effort: it expires anyway); the step's first page again. */
 export function cancelAccessRequest() {
   const mine = pairing;
-  closeScreen();
+  pairing = null;
+  openPage('welcome');
+  accountFlow.code = '';
   if (mine) cancelRequest(mine, pairingDeps()).catch((e) => console.warn('Deleting the access request', e));
 }
 
@@ -477,7 +509,7 @@ export async function startOverNow() {
     await loadProfile();
     accountSync.keyMissing = false;
     accountFlow.unlocked = true;
-    closeScreen();
+    closeEncryptedStep();
   } catch (e) {
     console.error('Starting over', e);
     accountFlow.busy = false;
@@ -636,11 +668,11 @@ export function setLockFlags({ locked }) {
 }
 
 export function wireLockActions() {
-  accountLock.onpair = () => void askForAccess();
+  accountLock.onpair = () => askUnlock();
   accountLock.onrecoverykey = () => openRecoveryKeyEntry();
 }
 
-/** The unlock dialog is asked once per run; the locked card and the account sheet open the actions directly. */
+/** The encrypted-data step opens by itself once per run; the locked card and the account sheet open it again. */
 export function unlockDue() {
   return !asked.unlock;
 }
@@ -685,13 +717,24 @@ export function modalInTheWay() {
 export const joinDue = () => !asked.join;
 export const differentDue = () => !asked.different;
 
+/** The encrypted-data step, on its first page (sign-in on a new device, the locked card, the account sheet). */
 export function askUnlock() {
   asked.unlock = true;
-  open('unlock');
+  openPage('welcome');
   void refreshDevices();
 }
 
-/** « Plus d’appareil ni de clé ? »: opens « Repartir sans les données chiffrées ». */
+/** « Je n’ai plus aucun de ces appareils »: what it means, then « Chercher encore » or « Effacer et repartir ». */
+export function showNoDevice() {
+  openPage('lost');
+}
+
+/** « Chercher encore »: the step's first page again. */
+export function searchAgain() {
+  openPage('welcome');
+}
+
+/** « Effacer et repartir »: the existing confirmation « Repartir sans les données chiffrées », over the step. */
 export function openStartOver() {
   open('startOver');
 }

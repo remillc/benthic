@@ -1,7 +1,7 @@
 <script>
   // @ts-check
   // « État verrouillé des données chiffrées » (inbox task 2026-11-23-338, item 5; Benthic+ only): the card that stands in for
-  // a sealed pane while this device has no data key. « Jumeler cet appareil » (filled) and « Saisir la clé de secours »
+  // a sealed pane while this device has no data key. « Ouvrir sur cet appareil » (filled; the encrypted-data step) and « Saisir la clé de secours »
   // (outlined). On a phone it sits under the three locked rows of « Mon profil de plongeur »; on a tablet and the desktop it
   // replaces the Informations pane (and the Brevets pane reads the same). The sealed items are neither uploaded nor
   // overwritten while it shows (docs/account-sync.md).
