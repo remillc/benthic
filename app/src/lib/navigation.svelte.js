@@ -3,7 +3,7 @@
 import { f7 } from 'framework7-svelte';
 import { layout, bottomNav, desktopMac } from './layout.svelte.js';
 import { horizontalSwipe, swipeGoesThrough, settle } from './swipe.js';
-import { isBusy } from './router-guard.js';
+import { isBusy, overFullWidthMaster } from './router-guard.js';
 import { trace } from './nav-trace.js';
 import { resetTools } from './desktop-tools.svelte.js';
 import { profileWide } from './profile-frame.js';
@@ -274,9 +274,28 @@ export function openOver(path, options) {
     view = f7.views.get('#view-account');
   }
   const router = view?.router;
+  // A list of a list-and-detail view already in the view (Réglages left with the Back key, which shows the Logbook and
+  // keeps the Account view as it was): it is open. Navigating to it again pushed a second list as a detail of the
+  // first, the router on the subpage the list then opens beside it, the view on the second list: the app found the
+  // view broken and reloaded it (error report of 1 December 2026). A screen that covers a full-width list (desktop
+  // Réglages) closes in one step; otherwise the list and its pane stay as the diver left them.
+  if (router && masterInView(view, path)) {
+    if (overFullWidthMaster(router)) router.back();
+    return;
+  }
   // The desktop layout shows Réglages' list with its detail pane emptied: that is Réglages already open.
   const open = router?.currentRoute?.path;
   if (router && open !== path && !(path === '/settings/' && open === '/pane/empty')) router.navigate(path, options);
+}
+
+/**
+ * Whether a view shows the list of a list-and-detail pair (a master route) beside its detail.
+ * @param {any} view a Framework7 view
+ * @param {string} path the master route
+ */
+function masterInView(view, path) {
+  if (!view?.el?.classList.contains('view-master-detail')) return false;
+  return [...view.el.children].some((el) => el.classList.contains('page-master') && /** @type {any} */ (el).f7Page?.route?.route?.path === path);
 }
 
 /**
