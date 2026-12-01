@@ -14,7 +14,6 @@
   import PairedDialog from './PairedDialog.svelte';
   import RecoveryKeyOffer from './RecoveryKeyOffer.svelte';
   import RecoveryKeyShow from './RecoveryKeyShow.svelte';
-  import RecoveryKeyEnter from './RecoveryKeyEnter.svelte';
   import JoinSummaryDialog from './JoinSummaryDialog.svelte';
   import StartOverDialog from './StartOverDialog.svelte';
   import NotifyAskDialog from './NotifyAskDialog.svelte';
@@ -146,6 +145,9 @@
       wide={!layout.phone || desktopApp}
       onask={() => void flows.askForAccess()}
       onrecoverykey={flows.openRecoveryKeyEntry}
+      keyError={/** @type {'' | 'wrong'} */ (flow.error)}
+      onkey={(key) => void flows.enterRecoveryKey(key)}
+      onkeyback={flows.searchAgain}
       onnodevice={flows.showNoDevice}
       onlater={flows.closeEncryptedStep}
       oncancel={flows.cancelAccessRequest}
@@ -171,8 +173,6 @@
     <RecoveryKeyOffer busy={flow.busy} oncreate={() => void flows.makeRecoveryKey()} onlater={flows.postponeRecoveryKey} />
   {:else if flow.screen === 'show'}
     <RecoveryKeyShow recoveryKey={flow.recoveryKey} oncopy={(text) => void flows.copyRecoveryKey(text)} ondone={flows.doneWithRecoveryKey} />
-  {:else if flow.screen === 'enter'}
-    <RecoveryKeyEnter error={/** @type {'' | 'wrong'} */ (flow.error)} busy={flow.busy} onrecoverykey={(key) => void flows.enterRecoveryKey(key)} oncancel={flows.closeScreen} />
   {:else if flow.screen === 'startOver'}
     <StartOverDialog busy={flow.busy} onstartover={() => void flows.startOverNow()} oncancel={flows.closeScreen} />
   {:else if flow.screen === 'join'}

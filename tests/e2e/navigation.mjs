@@ -32,6 +32,7 @@ import { startFakeDivelogs } from './fake-divelogs.mjs';
 import { regressionFlows } from './navigation-regressions.mjs';
 import { syncLineFlows } from './sync-line.mjs';
 import { syncStateFlows } from './sync-state.mjs';
+import { encryptedDataFlows } from './encrypted-data.mjs';
 import { diveRenumberFlows } from './dive-renumber.mjs';
 import { downloadFlows } from './download-flow.mjs';
 import { diveMediaFlows } from './dive-media.mjs';
@@ -3755,7 +3756,7 @@ const blocks = [];
 // Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
 if (isMain) {
   try {
-    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--rating-stars-only'];
+    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--rating-stars-only'];
     const fixed = !ONLY.some((flag) => args.has(flag));
     const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
     /** One check: every key of `want` has that value in `got`. */
@@ -3828,6 +3829,8 @@ if (isMain) {
       ['sync line', '--sync-line-only', 45, !phoneOnly && !tabletOnly && !welcomeOnly, () => syncLineFlows({ ...harness, shot })],
       ['dive media', '--dive-media-only', 40, !phoneOnly && !tabletOnly && !welcomeOnly, () => diveMediaFlows({ ...harness, openPlusTab, makePlus, shot, mediaFolder })],
       ['sync state', '--sync-state-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => syncStateFlows({ ...harness, shot })],
+      // The encrypted data of a device without the key: the locked Profil, the recovery key page, the approving prompt (task 467).
+      ['encrypted data', '--encrypted-only', 30, !phoneOnly && !tabletOnly && !welcomeOnly, () => encryptedDataFlows({ ...harness, shot })],
       ['dive renumbering', '--dive-renumber-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => diveRenumberFlows({ ...harness, shot })],
       // The download from a dive computer, step by step (tests/e2e/download-flow.mjs).
       ['download', '--download-only', 60, !phoneOnly && !tabletOnly && !welcomeOnly, () => downloadFlows({ ...harness, shot })],
