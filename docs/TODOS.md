@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 283
+Next number: 284
 
 ## List
 
@@ -63,3 +63,4 @@ Next number: 283
 - #280 [design] Réglages du bureau : les maquettes bureau-reglages-affichage et bureau-reglages-ordinateurs montrent « Carte du site derrière l’en-tête du détail » et « Ports USB », que l’app n’a pas. Décider s’ils restent (et alors les spécifier : « Ports USB » dépend du téléchargement par USB au bureau, pas encore fait) ou s’ils sortent des maquettes (Christian, 30 nov. 2026 : à trancher côté design).
 - #281 [design] Maquette bureau-reglages-notifications à redessiner avec le gabarit actuel des Réglages du bureau (bureau-reglages-affichage, -carnet, -outils) : titre 22, titres de groupe 15/600, cartes coins 16 avec 4 px dedans, lignes de 72 px, libellés 15 et aides 13, filet à 16 px des deux côtés, note 13 px 8 px sous chaque carte, « Délai par défaut » en bouton segmenté à contour à droite de sa ligne comme « Thème ». L’ancien gabarit écrase ses cartes et coupe « Rappeler si en retard » ; l’app suit déjà le nouveau (Christian, 30 nov. 2026).
 - #282 [design] Barre latérale de l’iPad (tâche 463) : décider si elle prend les icônes au trait des maquettes (tablette-carnet et les autres écrans iPad) ou garde les icônes actuelles de l’app (Christian, 30 nov. 2026).
+- #283 [question] Réglages › Avancé : ajouter « Réinitialiser l’app » ? Effacerait les données locales, déconnecterait du serveur Benthic+, puis relancerait l’écran de premier lancement. À trancher : ce qui est effacé (carnet local non synchronisé, photos, clés de l’appareil), l’avertissement avant, et l’écart avec « Se déconnecter » (le carnet reste sur l’appareil). Question de Christian, 1 déc. 2026.
