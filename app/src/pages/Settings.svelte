@@ -787,6 +787,15 @@
       title: t('settings.groups.download'),
       rows: [
         {
+          // Task 2026-12-01-473: the first row of « Téléchargement »; its text names the device.
+          kind: 'switch',
+          id: 'syncComputerClock',
+          label: t('settings.computers.syncClock'),
+          text: t(`settings.computers.syncClockText.${desktopApp ? 'desktop' : layout.phone ? 'phone' : 'tablet'}`),
+          checked: settings.syncComputerClock,
+          set: (v) => setAppSetting('syncComputerClock', v),
+        },
+        {
           kind: 'switch',
           id: 'showAllBluetooth',
           label: t('settings.computers.showAll'),

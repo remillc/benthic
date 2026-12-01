@@ -61,7 +61,13 @@ int import_downloaded(struct divelog &log, const std::string &source, fingerprin
 struct DownloadedComputer {
 	std::string devname, vendor, product;
 	uint32_t serial = 0, firmware = 0;
+	// The clock step ("syncTime"): "set", "unsupported", "failed", or empty when it was not asked or did not run.
+	std::string clock;
 };
+// The outcome of Subsurface's clock step, read from the progress lines it gives (dev_info, the texts that
+// do_libdivecomputer_import() writes after "Syncing dive computer time ..."): "set", "unsupported" or "failed" for its
+// three answers, empty for any other line.
+std::string clock_outcome(const std::string &line);
 int finish_download(struct divelog &log, const DownloadedComputer &computer, const std::string &failure,
 		    fingerprint_table &fingerprints_before, std::string &json, std::string &error);
 // Sets the water type `salinity` (kg per 10000 l; 0 does nothing) on the

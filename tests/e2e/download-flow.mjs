@@ -33,9 +33,10 @@ export async function downloadFlows(h) {
         core.getPrefs = async () => logbook.prefs;
         core.cancelDownload = async () => undefined;
         core.downloadPartial = async ({ action }) => (action === 'keep' ? (calls.keep++, { downloaded: 2, undo: '', diveComputerList: [] }) : { dives: 2 });
-        core.downloadDives = () =>
+        core.downloadDives = (options) =>
           new Promise((resolve, reject) => {
             calls.download++;
+            calls.options = options;
             window.__dl.finish = resolve;
             window.__dl.fail = (code) => reject(Object.assign(new Error(code), { code }));
           });
@@ -411,6 +412,89 @@ export async function downloadFlows(h) {
     tab.ws.close();
   };
 
+  /**
+   * The computer's clock after the download (task 2026-12-01-473): set with its difference, under a minute, a model
+   * that cannot (first download from it, then the next), a failed write, the setting off.
+   */
+  const clockWalk = async (name, w, hgt, o) => {
+    console.log('Download clock: ' + name);
+    const slug = 'clock-' + name.replace(/\W+/g, '-');
+    const tabOpts = { theme: o.theme };
+    const tab = await openTab(w, hgt, o.mobile ?? true, false, !!o.desktop, tabOpts);
+    await fake(tab, { remembered: true });
+    await tab.run(async () => {
+      (await import('/src/lib/device-store.js')).deviceStore.removeItem('bc.clockUnsupported');
+      (await import('/src/lib/settings.svelte.js')).setAppSetting('syncComputerClock', true);
+      return 1;
+    });
+    const readClock = () => {
+      const page = document.querySelector('.page.bc-download');
+      const card = page?.querySelector('.bc-download--clock');
+      const heading = [...(page?.querySelectorAll('.bc-download--subheader') ?? [])].find((h) => h.getClientRects().length);
+      const list = page?.querySelector('.bc-download--dives');
+      const flat = (el) => el?.innerText?.replace(/[\s\u00a0\u202f]+/g, ' ').trim() ?? '';
+      return {
+        card: flat(card),
+        green: !!card?.classList.contains('bc-download--clock-set'),
+        heading: flat(heading),
+        before: !!card && !!list && !!(card.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING),
+        dives: page?.querySelectorAll('.bc-download-dives--row').length ?? 0,
+        title: flat(page?.querySelector('.bc-download--title')),
+        syncTime: window.__dl.calls.options?.syncTime,
+      };
+    };
+    /** One download from the Perdix 2, two dives, the core answering `clock`. */
+    const once = async (clock) => {
+      await tab.run(() => {
+        const view = document.querySelector('.views .tab-active.view, .views > .view.tab-active') || document.querySelector('.view-main');
+        const page = document.querySelector('.page.bc-download');
+        if (page) view.f7View.router.back();
+        return 1;
+      });
+      await sleep(900);
+      await open(tab);
+      await sleep(1000);
+      await emit(tab, 'bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } });
+      await sleep(400);
+      await tap(tab, '^Télécharger depuis Perdix 2$');
+      await sleep(400);
+      await emit(tab, 'downloadProgress', { state: 'connected', fraction: 0.5, dives: 1, newDives: [await tab.run(() => window.__dl.dive(1))] });
+      await emit(tab, 'downloadProgress', { state: 'connected', fraction: 0.9, dives: 2, newDives: [await tab.run(() => window.__dl.dive(2))] });
+      await sleep(300);
+      await tab.run((c) => (window.__dl.finish({ downloaded: 2, vendor: 'Shearwater', product: 'Perdix 2', serial: 4242, firmware: 1, undo: '', diveComputerList: [], ...(c ? { clock: c } : {}) }), 1), clock);
+      await sleep(900);
+      return tab.run(readClock);
+    };
+    let c = await once({ status: 'set', offsetSeconds: -240 });
+    expect(name + ': clock set, 4 min behind: the card above « Plongées reçues »', { syncTime: true, card: 'Horloge du Perdix 2 mise à l’heure Elle retardait de 4 min.', green: true, heading: 'Plongées reçues', before: true, dives: 2 }, c);
+    await shots(tab, slug + '-1-set');
+    c = await once({ status: 'set' });
+    expect(name + ': clock set, its time unknown: the card without the difference', { card: 'Horloge du Perdix 2 mise à l’heure' }, c);
+    c = await once({ status: 'set', offsetSeconds: 30 });
+    expect(name + ': under one minute: no card, no heading', { card: '', heading: '', dives: 2 }, c);
+    c = await once({ status: 'unsupported' });
+    expect(name + ': cannot be set, first download from it: the message', { card: 'Le Perdix 2 ne permet pas de régler son horloge depuis l’app Réglez l’heure sur l’ordinateur même. Ce message ne reviendra pas.', green: false, before: true }, c);
+    await shots(tab, slug + '-2-unsupported');
+    c = await once({ status: 'unsupported' });
+    expect(name + ': cannot be set, the next download: no card', { card: '' }, c);
+    c = await once({ status: 'failed' });
+    expect(name + ': a failed write keeps the dives and says so', { card: 'L’horloge du Perdix 2 n’a pas pu être mise à l’heure', title: '2 nouvelles plongées', dives: 2 }, c);
+    await shots(tab, slug + '-3-failed');
+    await tab.run(async () => ((await import('/src/lib/settings.svelte.js')).setAppSetting('syncComputerClock', false), 1));
+    c = await once(null);
+    expect(name + ': setting off: nothing asked, no card', { syncTime: false, card: '' }, c);
+    await tab.run(async () => ((await import('/src/lib/settings.svelte.js')).setAppSetting('syncComputerClock', true), 1));
+    tab.ws.close();
+  };
+
+  if (process.env.BC_CLOCK_ONLY) {
+    await clockWalk('phone md', 390, 844, { theme: 'md', kind: 'phone' });
+    await clockWalk('phone ios', 390, 844, { theme: 'ios', kind: 'iphone' });
+    await clockWalk('tablet md landscape', 1280, 800, { theme: 'md', kind: 'tablet', mobile: false });
+    await clockWalk('desktop', 1400, 900, { theme: 'md', kind: 'desktop', mobile: false, desktop: true });
+    return;
+  }
+
   if (!process.env.BC_STATES_ONLY) {
   await walk('phone md', 390, 844, { theme: 'md', kind: 'phone' });
   await walk('phone ios', 390, 844, { theme: 'ios', kind: 'iphone' });
@@ -423,4 +507,10 @@ export async function downloadFlows(h) {
   await stateWalk('tablet md landscape', 1280, 800, { theme: 'md', kind: 'tablet', mobile: false });
   await stateWalk('tablet md portrait', 800, 1280, { theme: 'md', kind: 'tablet', mobile: false });
   await stateWalk('desktop', 1400, 900, { theme: 'md', kind: 'desktop', mobile: false, desktop: true });
+  if (!process.env.BC_STATES_ONLY) {
+    await clockWalk('phone md', 390, 844, { theme: 'md', kind: 'phone' });
+    await clockWalk('phone ios', 390, 844, { theme: 'ios', kind: 'iphone' });
+    await clockWalk('tablet md landscape', 1280, 800, { theme: 'md', kind: 'tablet', mobile: false });
+    await clockWalk('desktop', 1400, 900, { theme: 'md', kind: 'desktop', mobile: false, desktop: true });
+  }
 }

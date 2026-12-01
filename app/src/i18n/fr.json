@@ -1147,6 +1147,12 @@
       "forgetOne": "Oublier cet ordinateur",
       "forgetOneTitle": "Oublier {name} ?",
       "forgetOneText": "Il ne sera plus proposé au téléchargement. Les plongées déjà téléchargées ne changent pas.",
+      "syncClock": "Mettre l’ordinateur à l’heure",
+      "syncClockText": {
+        "phone": "Après chaque téléchargement, règle son horloge sur celle du téléphone, s’il le permet",
+        "tablet": "Après chaque téléchargement, règle son horloge sur celle de la tablette, s’il le permet",
+        "desktop": "Après chaque téléchargement, règle son horloge sur celle de l’ordinateur, s’il le permet"
+      },
       "showAll": "Montrer tous les appareils Bluetooth",
       "showAllText": "Affiche aussi les appareils non reconnus comme ordinateurs de plongée",
       "hidden": "Appareils masqués ({n})",
@@ -2986,7 +2992,7 @@
       "Plongée : le détail remplace l’écran de modification, chaque champ se modifie sur place ; cylindres dessinés avec leur gaz, recycleur vu de dos avec l’oxygène en premier, une bouteille ouvre son dialogue de modification sur téléphone (les deux d’un recycleur ensemble), lest en lignes avec suggestion sur Android, combinaison ou étanche choisi pour chaque plongée, voyage et plongée invalide dans Informations, ordinateurs de plongée multiples (choix du principal, renommage), visibilité, courant, vagues, ressac et froid notés à la demande (Réglages › Carnet), signatures en cartes, tout type de bouteille avec son volume, bouteilles dans l’ordre voulu, pressions modifiables sur toutes les plongées, lecture d’un manomètre numérique par l’appareil photo (Android), plan de site derrière l’en-tête, axe du temps du profil prolongé jusqu’à la graduation suivante, avec les heures d’entrée et de sortie alignées dessous.",
       "Sites : carte mondiale des sites de plongée à côté des vôtres, « Nettoyer les sites » pour fusionner les doublons et rattacher les plongées sans site ; sur tablette, « Nouveau site » est un bouton flottant sur la carte ; sur ordinateur, la fiche d’un site s’ouvre sur la carte et se modifie sur place, champ par champ ; un site de la carte mondiale touché montre ses coordonnées à copier, « Itinéraire », « Ajouter à mes sites » et « Signaler une erreur » ; le site d’une plongée se choisit dans le carnet ou la carte mondiale, ou se crée depuis la plongée ; « Nouveau site » montre les sites de la carte mondiale autour (un site touché est repris) et, pendant la saisie du nom, propose vos sites et ceux de la carte mondiale, du plus proche au plus loin ; les coordonnées se saisissent en degrés décimaux, minutes ou secondes.",
       "Statistiques : chaque ligne ouvre ses plongées, et la carte de chaleur « Où je plonge le plus » montre où se concentrent vos plongées ; sur tablette, un graphique ou la carte de chaleur s’ouvre en grand à côté de la liste.",
-      "Importer et exporter : le fichier .benthic contient tout le carnet et vos données ; import de plusieurs fichiers, des montres Garmin (.fit) et de l’application Suunto ; envoi vers divelogs.de.",
+      "Importer et exporter : le fichier .benthic contient tout le carnet et vos données ; import de plusieurs fichiers, des montres Garmin (.fit) et de l’application Suunto ; envoi vers divelogs.de ; après un téléchargement, l’ordinateur de plongée est mis à l’heure de l’appareil (Réglages › Ordinateurs et téléchargement).",
       "Premier lancement : se connecter, créer un carnet sur l’appareil, importer un carnet ou essayer le carnet d’exemple ; une copie du carnet de l’alpha est proposée.",
       "Nouveau nom et nouvelle apparence : l’application s’appelle Benthic, avec un logo à trois vagues et un thème bleu océan ; texte et contrastes renforcés si le système le demande ; une icône marque chaque lien ou bouton qui ouvre une autre app ou une page Web.",
       "Défilement : une barre de défilement reste visible quand le contenu d’une page, d’une feuille ou d’un dialogue dépasse l’écran.",
@@ -3584,7 +3590,21 @@
     },
     "doneText": "Téléchargées du {product} et ajoutées au carnet.",
     "doneTextNoName": "Téléchargées de l’ordinateur et ajoutées au carnet.",
-    "seeInLogbook": "Voir dans le carnet"
+    "seeInLogbook": "Voir dans le carnet",
+    "receivedDone": "Plongées reçues",
+    "clock": {
+      "set": "Horloge du {product} mise à l’heure",
+      "setNoName": "Horloge de l’ordinateur mise à l’heure",
+      "behind": "Elle retardait de {gap}.",
+      "ahead": "Elle avançait de {gap}.",
+      "minutes": "{n} min",
+      "hours": "{h} h {m} min",
+      "unsupported": "Le {product} ne permet pas de régler son horloge depuis l’app",
+      "unsupportedNoName": "L’ordinateur ne permet pas de régler son horloge depuis l’app",
+      "unsupportedText": "Réglez l’heure sur l’ordinateur même. Ce message ne reviendra pas.",
+      "failed": "L’horloge du {product} n’a pas pu être mise à l’heure",
+      "failedNoName": "L’horloge de l’ordinateur n’a pas pu être mise à l’heure"
+    }
   },
   "downloadFailed": {
     "title": "Téléchargement",

@@ -8937,7 +8937,7 @@ Mock-ups (Tablette canvas, page « Tablette Android », group « Moins de 840 dp
 - [x] The profile graph fills its card.
 - [x] Phones look as before.
 
-## [ ] 2026-12-01-473 Downloading: set the dive computer's clock to the device's time (to-do #297)
+## [x] 2026-12-01-473 Downloading: set the dive computer's clock to the device's time (to-do #297)
 
 Christian decided this on 1 December 2026. Work in `main`. All platforms.
 
@@ -8966,6 +8966,8 @@ Mock-ups (Téléphone canvas, Android page): `reglages-ordinateurs-telechargemen
 - [ ] With a model that refuses it, the message appears on the first download only.
 - [ ] With the setting off, nothing is written and no card appears.
 - [ ] A failed clock write keeps the downloaded dives.
+
+**Done in `feature/dc-clock-sync` (1 December 2026):** the façade turns Subsurface's own clock step back on (`syncTime` in the download request sets `data->sync_time`; `divecomputer_sync_time` runs in `do_libdivecomputer_import()` after a successful import, the device still open) and reads its answer from the progress lines Subsurface gives (« Time sync complete / not supported by dive computer / failed »), returned as the result's `clock`; no Subsurface file changes, and `tests/download_test.cpp` checks those lines against the pinned commit. Card and memory in `app/src/lib/computer-clock.js` (`bc.clockUnsupported`, per model and serial number), the setting `syncComputerClock` follows the account like the other Réglages. Checked without hardware: `tests/download_test.cpp`, `tests/app/computer-clock.test.mjs`, `--download-only` (clock states on phone, iPhone, tablet, desktop) and `--settings-computers-only`. Not checked on a real dive computer: the four checks above. The difference « Elle retardait de N min » is wired but never shown yet: the pinned libdivecomputer gives the computer's time (DC_EVENT_CLOCK) only for Uwatec and Reefnet models, which cannot set their clock, and as a model-specific tick counter.
 
 ## [ ] 2026-12-01-474 Dive planner: the iPad planner redrawn after the Android tablet, the date and time everywhere, and a note that does not name Subsurface (to-dos #301, #302)
 

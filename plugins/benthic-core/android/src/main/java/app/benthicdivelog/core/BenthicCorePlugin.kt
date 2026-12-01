@@ -2038,7 +2038,8 @@ class BenthicCorePlugin : Plugin() {
      * Downloads the new dives of a dive computer and adds them to the logbook
      * as one undoable step (download_dives in benthic.h): {vendor, product,
      * address ("LE:" + MAC, or the MAC for Bluetooth Classic), name,
-     * forceDownload, defaultSalinity (water type for dives without one, 0 for none)}. Progress comes as "downloadProgress" events ({json}).
+     * forceDownload, defaultSalinity (water type for dives without one, 0 for none), syncTime (set the
+     * computer's clock after the download)}. Progress comes as "downloadProgress" events ({json}).
      * The screen stays on meanwhile. libdivecomputer's log is written to
      * files/libdivecomputer.log; after a failure, its end goes to logcat.
      */
@@ -2061,6 +2062,7 @@ class BenthicCorePlugin : Plugin() {
             .put("name", call.getString("name").orEmpty())
             .put("forceDownload", call.getBoolean("forceDownload", false) == true)
             .put("defaultSalinity", call.getInt("defaultSalinity", 0) ?: 0)
+            .put("syncTime", call.getBoolean("syncTime", false) == true)
         val logFile = File(context.filesDir, LIBDC_LOG)
         request.put("logFile", logFile.absolutePath)
         keepScreenOn(true)
