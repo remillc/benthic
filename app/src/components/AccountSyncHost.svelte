@@ -22,6 +22,7 @@
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { dueScreen, otherDeviceKinds, ownDeviceClass } from '../lib/account-sync-screens.js';
   import { catalogs } from '../lib/language.js';
+  import { t } from '../lib/i18n.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import * as flows from '../lib/account-sync-flows.svelte.js';
 
@@ -168,7 +169,7 @@
   {:else if flow.screen === 'paired'}
     <PairedDialog onclose={flows.closeScreen} />
   {:else if flow.screen === 'joined'}
-    <PairedDialog onclose={flows.closeScreen} lines={flow.joinedLines} />
+    <PairedDialog onclose={flows.closeScreen} lines={flow.joinedLines} title={t('accountSync.join.doneTitle')} />
   {:else if flow.screen === 'offer'}
     <RecoveryKeyOffer busy={flow.busy} oncreate={() => void flows.makeRecoveryKey()} onlater={flows.postponeRecoveryKey} />
   {:else if flow.screen === 'show'}
