@@ -306,8 +306,9 @@ test('every new text exists in French and in English', () => {
     }
   }
   assert.equal(langs.fr.account.manage.perYear, '{price} par an');
-  // To-do #242: the store moved to a second line of its own.
-  assert.equal(langs.fr.account.manage.renews, 'Renouvelé le {date}');
+  // To-do #242 put the store on a second line; Christian's decision of 1 December 2026 brings it back to one line, as the
+  // mock-ups draw it, on every device.
+  assert.equal(langs.fr.account.manage.renewsBought, 'Renouvelé le {date} · acheté sur {store}');
   assert.equal(langs.fr.account.manage.boughtOn, 'Acheté sur {store}');
   assert.equal(langs.fr.account.free.device, 'Carnet sur cet appareil');
 });

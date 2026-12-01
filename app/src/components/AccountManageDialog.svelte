@@ -1,7 +1,7 @@
 <script>
   // @ts-check
   // « Gérer le compte » on a tablet and on the desktop (task 2026-11-18-281; android-tablette-compte-gerer-paysage and
-  // bureau-compte-gerer): a two-column dialog with its ✕ on the right, over the section. A Framework7 popup, so that the
+  // bureau-compte-gerer): a two-column dialog with its ✕ on the right, over the section, as high as its content. A Framework7 popup, so that the
   // Android Back key and Escape close it like the other dialogs. iPad (task 2026-11-30-463, tablette-compte-gerer.dc.html):
   // a centred sheet 760 pt wide and as high as its content, its title centred and « OK » on the right, the columns in
   // grouped lists.
@@ -21,9 +21,10 @@
   });
 
   const ipad = !desktopApp && ios;
-  // iPad: as high as the content (the bar and the columns), at most the window less 32 pt.
+  // As high as the content (the bar and the columns), at most the window less 32 px, then the body scrolls (iPad: task 463;
+  // tablet and desktop: Christian's decision of 1 December 2026, no empty space under the columns).
   let contentHeight = $state(0);
-  const style = $derived(ipad && contentHeight ? `--f7-popup-tablet-height: min(${56 + contentHeight}px, calc(100vh - 32px));` : '');
+  const style = $derived(contentHeight ? `--f7-popup-tablet-height: min(${(ipad ? 56 : 64) + contentHeight}px, calc(100vh - 32px));` : '');
 </script>
 
 <Popup class="bc-account-manage-dialog{ipad ? ' bc-account-manage-dialog--ios' : ''}" {style} opened={navigation.manageOpen} onPopupClosed={() => ((shown = false), close())} closeByBackdropClick aria-label={t('account.manage.title')}>

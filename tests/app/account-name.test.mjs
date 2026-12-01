@@ -59,10 +59,23 @@ test('the card shows the overview\'s name above the e-mail, with the pencil; the
   assert.match(manage, /onAccountChanged\(load\)/);
   const dialog = read('components/AccountNameDialog.svelte');
   assert.match(dialog, /disabled=\{!clean \|\| saving\}/);
-  assert.match(dialog, /input\?\.focus\(\);\s*input\?\.select\(\);/);
   const alert = read('lib/account-name.js');
   assert.match(alert, /bc-account-name-alert--off', !cleanAccountName/);
-  assert.match(alert, /input\?\.focus\(\);\s*input\?\.select\(\);/);
+  // Focused, the caret after the text.
+  for (const source of [dialog, alert]) assert.match(source, /input\?\.focus\(\);[\s\S]{0,200}input\?\.setSelectionRange\(end, end\);/);
+});
+
+// Christian's decisions of 1 December 2026: the caret after the name (nothing selected); the renewal on one line everywhere;
+// the tablet and desktop dialog as high as its content; the classic iOS alert for every iOS alert.
+test('no selection at opening, the renewal on one line, the dialog fits its content, the classic iOS alert', () => {
+  for (const source of [read('components/AccountNameDialog.svelte'), read('lib/account-name.js')]) assert.ok(!source.includes('.select()'));
+  const manage = read('components/AccountManage.svelte');
+  assert.ok(!manage.includes("'account.manage.renews'"));
+  assert.ok(manage.includes("t('account.manage.renewsBought', { date: formatDate(renews), store: storeName })"));
+  assert.ok(read('components/AccountManageDialog.svelte').includes('const style = $derived(contentHeight ? `--f7-popup-tablet-height: min(${(ipad ? 56 : 64) + contentHeight}px, calc(100vh - 32px));` : \'\');'));
+  const theme = read('theme.css');
+  assert.match(theme, /\.ios \.dialog \{\s*--f7-dialog-width: 270px;\s*--f7-dialog-border-radius: 14px;/);
+  assert.match(theme, /\.ios \.dialog \.dialog-buttons \{\s*gap: 0;\s*padding: 0;\s*border-top: 0\.5px solid var\(--bc-ios-alert-line\);/);
 });
 
 test('the desktop bridge sends PATCH and DELETE as themselves (they were GET)', () => {

@@ -1,7 +1,7 @@
 // @ts-check
 // « Modifier le nom » on iPhone and iPad (task 2026-12-01-465; mock-ups compte-ios-nom, tablette-compte-nom): the iOS
 // alert with a text field, Framework7's dialog (so Back and Escape close it like the other alerts, lib/back-button.js).
-// The field is prefilled, focused and its text selected; « Enregistrer » is enabled only while the trimmed name is not
+// The field is prefilled and focused, the caret after the text; « Enregistrer » is enabled only while the trimmed name is not
 // empty, checked as it is typed. Android and the desktop use components/AccountNameDialog.svelte.
 import { f7 } from 'framework7-svelte';
 import { ACCOUNT_NAME_MAX, cleanAccountName } from './server-api.js';
@@ -38,7 +38,7 @@ export function askAccountNameIos({ name, onsave }) {
     cssClass: 'bc-account-name-alert',
     destroyOnClose: true,
     content: '<div class="dialog-input-field input"><input type="text" class="dialog-input" autocomplete="name" autocapitalize="words"></div>',
-    buttons: [{ text: t('dialog.cancel') }, { text: t('account.manage.nameSave'), bold: true, close: false, onClick: () => void save() }],
+    buttons: [{ text: t('dialog.cancel') }, { text: t('account.manage.nameSave'), close: false, onClick: () => void save() }],
     on: {
       open(/** @type {any} */ d) {
         const el = /** @type {HTMLElement} */ (d.el);
@@ -60,7 +60,9 @@ export function askAccountNameIos({ name, onsave }) {
       },
       opened() {
         input?.focus();
-        input?.select();
+        // The caret after the text, nothing selected (Christian's decision of 1 December 2026).
+        const end = input?.value.length ?? 0;
+        input?.setSelectionRange(end, end);
       },
     },
   });

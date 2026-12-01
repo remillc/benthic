@@ -173,14 +173,9 @@
       <span class="bc-account-manage--plan">
         <span class="bc-account-manage--chip"><BenthicPlusChip onSheet /></span>
         <span class="bc-account-manage--price">{t('account.manage.perYear', { price })}</span>
-        {#if grouped}
-          <!-- iPad: one line, « Renouvelé le … · acheté sur l’App Store ». -->
-          <span class="bc-account-manage--line bc-account-manage--bought">{renews ? t('account.manage.renewsBought', { date: formatDate(renews), store: storeName }) : t('account.manage.boughtOn', { store: storeName })}</span>
-        {:else}
-          <!-- Two lines (to-do #242): the renewal date, then where it was bought. -->
-          {#if renews}<span class="bc-account-manage--line">{t('account.manage.renews', { date: formatDate(renews) })}</span>{/if}
-          <span class="bc-account-manage--line bc-account-manage--bought">{t('account.manage.boughtOn', { store: storeName })}</span>
-        {/if}
+        <!-- One line on every device (Christian's decision of 1 December 2026): « Renouvelé le … · acheté sur … », the date
+             in the format of Réglages. -->
+        <span class="bc-account-manage--line bc-account-manage--bought">{renews ? t('account.manage.renewsBought', { date: formatDate(renews), store: storeName }) : t('account.manage.boughtOn', { store: storeName })}</span>
       </span>
       <!-- The store's own page: payment method, receipts and renewal are managed there, not here. A link, opened by the
            system (the browser or the store's app): no billing tool in Benthic. -->
@@ -256,7 +251,8 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       align-items: start;
-      padding-bottom: 8px;
+      /* 24 px under the last card, as the dialog's mock-ups draw it. */
+      padding-bottom: 24px;
     }
 
     .bc-account-manage--card {

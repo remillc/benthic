@@ -2,7 +2,7 @@
   // @ts-check
   // « Modifier le nom » of « Gérer le compte » on Android and on the desktop (task 2026-12-01-465; mock-ups
   // compte-android-nom, android-tablette-compte-nom-paysage, bureau-compte-nom): the Material 3 basic dialog with one
-  // outlined field « Nom », prefilled, focused and its text selected. « Enregistrer » is enabled only while the trimmed
+  // outlined field « Nom », prefilled and focused, the caret after the text. « Enregistrer » is enabled only while the trimmed
   // name is not empty (checked as it is typed). iPhone and iPad use the system alert instead (lib/account-name.js).
   import Md3Dialog from './Md3Dialog.svelte';
   import { ACCOUNT_NAME_MAX, cleanAccountName } from '../lib/server-api.js';
@@ -22,11 +22,13 @@
   /** @type {HTMLInputElement|undefined} */
   let input = $state();
 
-  // After the dialog has taken the focus itself (Md3Dialog), the field takes it, its text selected.
+  // After the dialog has taken the focus itself (Md3Dialog), the field takes it, the caret after the text.
   $effect(() => {
     const timer = setTimeout(() => {
       input?.focus();
-      input?.select();
+      // The caret after the text, nothing selected (Christian's decision of 1 December 2026).
+      const end = input?.value.length ?? 0;
+      input?.setSelectionRange(end, end);
     }, 0);
     return () => clearTimeout(timer);
   });
