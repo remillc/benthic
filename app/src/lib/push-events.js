@@ -60,6 +60,7 @@ export const RESUME_IDLE_MS = 30000;
  * @property {(fn: () => void, ms: number) => unknown} [setTimer]
  * @property {(handle: unknown) => void} [clearTimer]
  * @property {() => number} [random] 0..1, for the jitter
+ * @property {() => void} [onAccount] told when the server says the account changed (`event: account`, its name: task 2026-12-01-465)
  * @property {(live: boolean) => void} [onLive] told when the channel becomes live (the server's `hello` came on the open connection) and when it stops being (closed, dead, stopped): while it is live the pairing requests are not polled
  */
 
@@ -99,7 +100,7 @@ export function createSseParser(onMessage, onRetry) {
 }
 
 /** @param {PushDeps} deps */
-export function createPushEvents({ open, close, onEvent, session, handlers, allowed, now = () => Date.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (h) => clearTimeout(/** @type {any} */ (h)), random = Math.random, onLive = () => {} }) {
+export function createPushEvents({ open, close, onEvent, session, handlers, allowed, now = () => Date.now(), setTimer = (fn, ms) => setTimeout(fn, ms), clearTimer = (h) => clearTimeout(/** @type {any} */ (h)), random = Math.random, onLive = () => {}, onAccount = () => {} }) {
   let wanted = false;
   let id = 0;
   let isOpen = false;
@@ -151,6 +152,12 @@ export function createPushEvents({ open, close, onEvent, session, handlers, allo
       } else if (message.type === 'changed') {
         if (body?.repo !== 'logbook' || (body?.branch !== 'main' && body?.branch !== 'benthic') || typeof body?.head !== 'string') return;
         note(body.branch, body.head, CHANGED_DELAY_MS);
+      } else if (message.type === 'account') {
+        try {
+          onAccount();
+        } catch {
+          // The listener's trouble is not the channel's.
+        }
       }
     },
     (ms) => {

@@ -7,6 +7,9 @@
   // `grouped`: the iPad's sheet (task 2026-11-30-463, tablette-compte-gerer.dc.html), in iOS grouped lists: headings in
   // capitals, the notes under their card, 44 pt rows with a plain icon.
   // What the server cannot tell yet (lib/benthic-plus-account.js) shows a placeholder, never a made-up number.
+  // The account's name (task 2026-12-01-465): from the server's overview, above the e-mail, with a pencil that opens
+  // « Modifier le nom » (components/AccountNameDialog.svelte; on iPhone and iPad the alert of lib/account-name.js). No
+  // name yet, or no answer from the server: the e-mail alone, the pencil still there and the field empty.
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
@@ -15,7 +18,9 @@
   import appleLogoWhite from '../assets/brands/apple-logo-white.svg';
   import { logbook, signOut } from '../lib/logbook.svelte.js';
   import { showSection } from '../lib/navigation.svelte.js';
-  import { deleteServerAccount, downloadMyData, loadOverview } from '../lib/benthic-plus-account.js';
+  import AccountNameDialog from './AccountNameDialog.svelte';
+  import { deleteServerAccount, downloadMyData, loadOverview, onAccountChanged, saveAccountName } from '../lib/benthic-plus-account.js';
+  import { askAccountNameIos } from '../lib/account-name.js';
   import { accountEmail, spaceUse, storeSubscriptionsUrl, subscriptionStore } from '../lib/account-sheet.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { showSnackbar } from '../lib/snackbar.js';
@@ -23,8 +28,7 @@
   import { formatStorageSize } from '../lib/storage-format.js';
   import { desktopApp, ios } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
-  import { diver, loadProfile } from '../lib/profile.svelte.js';
-  import { benthicPlusAccount, benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
+  import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
 
   /**
    * `columns`: the dialog's two columns. `grouped`: the iPad's grouped lists. `onclose`: leaves the page or the dialog
@@ -39,8 +43,14 @@
   let overview = $state(null);
   onMount(() => {
     let alive = true;
-    loadOverview().then((o) => alive && (overview = o));
-    return () => (alive = false);
+    const load = () => loadOverview().then((o) => alive && o && (overview = o));
+    void load();
+    // Renamed on another device: the push channel says so, the overview is read again.
+    const stop = onAccountChanged(load);
+    return () => {
+      alive = false;
+      stop();
+    };
   });
 
   // The overview's e-mail, else the signed-in Benthic+ account's (a server logbook's git username is not an e-mail).
@@ -54,11 +64,28 @@
   const renews = $derived(overview?.subscription?.renewsOn);
   const space = $derived(spaceUse(overview?.storage?.usedBytes, overview?.storage?.limitBytes));
   const limit = $derived(formatStorageSize(space.limit));
-  // The diver's full name from the diver profile (Benthic+ only; the one source of the name, to-do #238): first, with the
-  // e-mail under it in smaller grey text, as the account sheets show them (task 2026-11-19-312).
-  const fullName = $derived(benthicPlusSubscriber() ? (diver.info.fullName ?? '').trim() : '');
+  // The account's name (task 2026-12-01-465): first, with the e-mail under it in smaller grey text.
+  const fullName = $derived(overview?.name ?? '');
   const initial = $derived((fullName || email).trim().charAt(0).toLocaleUpperCase());
-  onMount(() => { if (benthicPlusSubscriber()) loadProfile().catch((e) => console.error('Reading the profile', e)); });
+
+  let editingName = $state(false);
+
+  /** Saves the name; the card shows the server's answer at once. Rejects (after its snackbar) when it could not be saved. @param {string} name */
+  async function saveName(name) {
+    try {
+      const answer = await saveAccountName(name);
+      overview = { ...(overview ?? {}), ...answer, name: answer.name ?? name };
+    } catch (e) {
+      console.error('Saving the account name', e);
+      showSnackbar(t('account.manage.nameFailed'));
+      throw e;
+    }
+  }
+
+  function editName() {
+    if (ios) askAccountNameIos({ name: fullName, onsave: saveName });
+    else editingName = true;
+  }
 
   async function exportData() {
     const answer = await downloadMyData();
@@ -111,6 +138,10 @@
   }
 </script>
 
+{#if editingName}
+  <AccountNameDialog name={fullName} oncancel={() => (editingName = false)} onsave={async (name) => { await saveName(name); editingName = false; }} />
+{/if}
+
 <div class="bc-account-manage" class:bc-account-manage--columns={columns} class:bc-account-manage--grouped={grouped}>
   <div class="bc-account-manage--column">
     <div class="bc-account-manage--card bc-account-manage--identity">
@@ -131,6 +162,9 @@
           </span>
         {/if}
       </span>
+      <button type="button" class="bc-account-manage--edit-name" aria-label={t('account.manage.nameEdit')} onclick={editName}>
+        <svg width={grouped || ios ? 20 : 22} height={grouped || ios ? 20 : 22} viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z M14 6l4 4" /></svg>
+      </button>
     </div>
 
     <h2 class="bc-account-manage--heading">{t('account.manage.subscription')}</h2>
@@ -277,6 +311,55 @@
       line-height: 20px;
       font-weight: 400;
       color: var(--bc-text-2);
+    }
+
+    /* The pencil: a 48 dp touch target on the phone (its icon on the card's padding), 40 on the tablet and the desktop. */
+    .bc-account-manage--edit-name {
+      flex: none;
+      width: 48px;
+      height: 48px;
+      margin-right: -8px;
+      padding: 0;
+      border: none;
+      border-radius: 24px;
+      background: none;
+      color: var(--bc-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      @media (hover: hover) {
+        &:hover {
+          background: var(--bc-release-hover);
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-release-row-main);
+        outline-offset: -2px;
+      }
+    }
+
+    /* iPhone and iPad: « Enregistrer » of the alert (lib/account-name.js) is off while the name is empty. */
+    :global(.dialog.bc-account-name-alert .dialog-button.bc-account-name-alert--off) {
+      opacity: 0.38;
+      pointer-events: none;
+    }
+
+    .bc-account-manage--columns .bc-account-manage--edit-name {
+      width: 40px;
+      height: 40px;
+      margin-right: 0;
+      border-radius: 20px;
     }
 
     .bc-account-manage--method {
@@ -521,9 +604,18 @@
       }
 
       .bc-account-manage--email-under {
-        font-size: 13px;
-        line-height: 18px;
+        font-size: 15px;
+        line-height: 20px;
         font-weight: 400;
+      }
+
+      /* The pencil: 36 pt, its 20 pt icon in the accent colour (tablette-compte-gerer). */
+      .bc-account-manage--edit-name {
+        width: 36px;
+        height: 36px;
+        margin-right: 0;
+        border-radius: 18px;
+        color: var(--bc-secondary);
       }
 
       .bc-account-manage--method {

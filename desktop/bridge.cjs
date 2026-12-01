@@ -848,7 +848,9 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
    */
   async function serverRequest(request) {
     const url = serverAddress(request?.url);
-    const method = request?.method === 'POST' || request?.method === 'PUT' ? request.method : 'GET';
+    // The methods the app's server calls use; anything else is a GET. DELETE (the account's deletion) and PATCH (its name,
+    // task 2026-12-01-465) were sent as GET before, which the server answered as a read.
+    const method = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request?.method) ? request.method : 'GET';
     const headers = { Accept: request?.binary ? 'image/webp,*/*' : 'application/json', 'User-Agent': 'Benthic', ...(request?.headers ?? {}) };
     // `raw`: a body already written as text, sent as it is with the caller's own Content-Type (the divelogs.de upload, whose
     // login is a multipart form); else `body` is JSON.

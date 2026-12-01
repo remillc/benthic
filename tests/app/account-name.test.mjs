@@ -1,0 +1,71 @@
+// The account's name in « Gérer le compte » (task 2026-12-01-465): the client reads `name` from GET /v1/account and saves
+// it with PATCH /v1/account (benthic-server task 466); an empty name is refused before any call; a server without the
+// route (404) fails the save, and the screen shows the e-mail alone.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { cleanAccountName, createServerApi, overviewOf, ServerError } from '../../app/src/lib/server-api.js';
+
+const read = (p) => readFileSync(new URL(`../../app/src/${p}`, import.meta.url), 'utf8');
+
+test('the overview keeps a name, trimmed; no name, a blank one or a wrong type: no name', () => {
+  assert.equal(overviewOf({ email: 'a@b.c', name: '  Valérie   Tremblay ' }).name, 'Valérie Tremblay');
+  for (const name of [undefined, null, '', '   ', 42, {}]) assert.equal('name' in overviewOf({ email: 'a@b.c', name }), false, String(name));
+});
+
+test('cleanAccountName: trims, joins inner white space, keeps 80 characters at most', () => {
+  assert.equal(cleanAccountName('\t Jean  \n Dupont '), 'Jean Dupont');
+  assert.equal(cleanAccountName(''), '');
+  assert.equal(cleanAccountName('   '), '');
+  assert.equal(cleanAccountName(7), '');
+  assert.equal([...cleanAccountName('é'.repeat(90))].length, 80);
+});
+
+test('renameAccount sends PATCH /v1/account with the clean name and answers the server\'s overview', async () => {
+  const calls = [];
+  const api = createServerApi({
+    baseUrl: 'https://server.example',
+    transport: async (req) => (calls.push(req), { status: 200, text: JSON.stringify({ email: 'a@b.c', name: 'Jean Dupont', signInMethod: 'email' }) }),
+  });
+  const overview = await api.renameAccount('tok', '  Jean   Dupont ');
+  assert.deepEqual(calls, [{ method: 'PATCH', url: 'https://server.example/v1/account', body: { name: 'Jean Dupont' }, headers: { Authorization: 'Bearer tok' } }]);
+  assert.equal(overview.name, 'Jean Dupont');
+  assert.equal(overview.email, 'a@b.c');
+});
+
+test('an empty name is refused before any call', async () => {
+  let called = 0;
+  const api = createServerApi({ baseUrl: 'https://server.example', transport: async () => (called++, { status: 200, text: '{}' }) });
+  for (const name of ['', '   ', '\n\t']) await assert.rejects(api.renameAccount('tok', name), RangeError);
+  assert.equal(called, 0);
+});
+
+test('a server without the route (404) or refusing the name (400) fails the save', async () => {
+  for (const status of [404, 400]) {
+    const api = createServerApi({ baseUrl: 'https://server.example', transport: async () => ({ status, text: JSON.stringify({ error: { code: status === 400 ? 'INVALID_REQUEST' : 'NOT_FOUND' } }) }) });
+    await assert.rejects(api.renameAccount('tok', 'Jean'), (e) => e instanceof ServerError);
+  }
+});
+
+test('the card shows the overview\'s name above the e-mail, with the pencil; the dialogs keep Enregistrer off for an empty name', () => {
+  const manage = read('components/AccountManage.svelte');
+  assert.match(manage, /const fullName = \$derived\(overview\?\.name \?\? ''\)/);
+  assert.match(manage, /\{#if fullName\}<span class="bc-account-manage--name">\{fullName\}<\/span>\{\/if\}\s*<span class="bc-account-manage--email"/);
+  assert.match(manage, /class="bc-account-manage--edit-name" aria-label=\{t\('account\.manage\.nameEdit'\)\} onclick=\{editName\}/);
+  assert.match(manage, /if \(ios\) askAccountNameIos\(\{ name: fullName, onsave: saveName \}\);\s*else editingName = true;/);
+  // The card shows the server's answer at once.
+  assert.match(manage, /overview = \{ \.\.\.\(overview \?\? \{\}\), \.\.\.answer, name: answer\.name \?\? name \};/);
+  // Renamed on another device: the push channel's account event reads the overview again.
+  assert.match(manage, /onAccountChanged\(load\)/);
+  const dialog = read('components/AccountNameDialog.svelte');
+  assert.match(dialog, /disabled=\{!clean \|\| saving\}/);
+  assert.match(dialog, /input\?\.focus\(\);\s*input\?\.select\(\);/);
+  const alert = read('lib/account-name.js');
+  assert.match(alert, /bc-account-name-alert--off', !cleanAccountName/);
+  assert.match(alert, /input\?\.focus\(\);\s*input\?\.select\(\);/);
+});
+
+test('the desktop bridge sends PATCH and DELETE as themselves (they were GET)', () => {
+  const bridge = readFileSync(new URL('../../desktop/bridge.cjs', import.meta.url), 'utf8');
+  assert.match(bridge, /\['POST', 'PUT', 'PATCH', 'DELETE'\]\.includes\(request\?\.method\) \? request\.method : 'GET'/);
+});

@@ -63,6 +63,7 @@ export function errorFromResponse(status, body) {
 /**
  * @typedef {{
  *   email?: string,
+ *   name?: string,
  *   signInMethod?: 'google'|'apple'|'email',
  *   subscription?: { subscribed?: boolean, store?: 'google'|'apple', price?: string, renewsOn?: string },
  *   storage?: { usedBytes?: number, limitBytes?: number },
@@ -72,7 +73,21 @@ export function errorFromResponse(status, body) {
  * }} AccountOverview
  * Tasks 2026-11-27-414 and 416: `benthicPlus` is the annual subscription (`endsOn`: the end of the period paid, `endedOn`: the day the last
  * one ended), `benthicDesktop` the one-time web purchase (no end date), `desktopAccess` what the desktop app computes from them.
+ * Task 2026-12-01-465: `name` is the account's name, absent when it has none (benthic-server task 466).
  */
+
+/** The longest account name the server keeps (benthic-server task 466). */
+export const ACCOUNT_NAME_MAX = 80;
+
+/**
+ * An account name as the server keeps it: trimmed, inner runs of white space made one space, at most 80 characters.
+ * @param {unknown} text
+ * @returns {string} '' when nothing is left (the name cannot be saved)
+ */
+export function cleanAccountName(text) {
+  if (typeof text !== 'string') return '';
+  return [...text.trim().replace(/\s+/g, ' ')].slice(0, ACCOUNT_NAME_MAX).join('').trim();
+}
 
 /**
  * The parts of the account overview that are well formed; anything else is dropped (the screen has a placeholder).
@@ -83,6 +98,8 @@ export function overviewOf(r) {
   /** @type {AccountOverview} */
   const out = {};
   if (typeof r?.email === 'string') out.email = r.email;
+  const name = cleanAccountName(r?.name);
+  if (name) out.name = name;
   if (['google', 'apple', 'email'].includes(r?.signInMethod)) out.signInMethod = r.signInMethod;
   const sub = r?.subscription;
   if (sub && typeof sub === 'object') {
@@ -192,6 +209,18 @@ export function createServerApi({ baseUrl, transport }) {
      */
     async accountOverview(sessionToken) {
       return overviewOf(await call('GET', '/v1/account', undefined, { Authorization: `Bearer ${sessionToken}` }));
+    },
+
+    /**
+     * Renames the account (task 2026-12-01-465, `PATCH /v1/account { name }`, benthic-server task 466). The server answers
+     * with the overview, so the name shown is the one it kept. An empty name is refused here, before any call.
+     * @param {string} sessionToken @param {string} name
+     * @returns {Promise<AccountOverview>}
+     */
+    async renameAccount(sessionToken, name) {
+      const clean = cleanAccountName(name);
+      if (!clean) throw new RangeError('An account name cannot be empty');
+      return overviewOf(await call('PATCH', '/v1/account', { name: clean }, { Authorization: `Bearer ${sessionToken}` }));
     },
 
     /**
