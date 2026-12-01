@@ -8966,3 +8966,47 @@ Mock-ups (Téléphone canvas, Android page): `reglages-ordinateurs-telechargemen
 - [ ] With a model that refuses it, the message appears on the first download only.
 - [ ] With the setting off, nothing is written and no card appears.
 - [ ] A failed clock write keeps the downloaded dives.
+
+## [ ] 2026-12-01-474 Dive planner: the iPad planner redrawn after the Android tablet, the date and time everywhere, and a note that does not name Subsurface (to-dos #301, #302)
+
+Christian asked for this on 1 December 2026. Work in `main`. Interface work: open the mock-ups first and compare side by side before merging.
+
+1. **The planner's note does not name Subsurface.**
+   - In `plan.note` and `plan.noteFromDive` (fr, en and the other languages), « Calculé par le planificateur de Subsurface » becomes « Calculé avec le modèle Bühlmann ZH-L16C ».
+   - Wording: « Calculé avec le modèle Bühlmann ZH-L16C. Un plan ne remplace ni la formation ni l’ordinateur de plongée. » and « Calculé avec le modèle Bühlmann ZH-L16C et la consommation mesurée sur la plongée de départ. Un plan ne remplace ni la formation ni l’ordinateur de plongée. »
+   - Same on the desktop if it has its own text.
+2. **iPad planner (to-do #301).** The reference is the planner on the Android tablet, as it is in the app. On the iPad, Outils shows the tools list on the left, under the blue header (task 470):
+   - **Plongée:** « Planificateur de plongée » (selected when open) and « Désaturation ».
+   - **Gaz:** « EAD et MOD », « Meilleur mélange » and « Mélangeur de gaz ».
+   - **The planner on the right:**
+     - a bar with « Planificateur » centred, « Enregistrer » and « ⋯ » at the right;
+     - then one centred column (640 pt at most) in the iPad reading style: blue section titles with icons, rounded white groups, iOS rows.
+   - **Sections in the Android tablet's order:**
+     - Plongée de départ (« Changer »);
+     - Profil prévu, with the decompression ceiling;
+     - Date et heure (point 3);
+     - Niveaux (rows « 100 pi · 15 min », a red ⊖ to remove, « Ajouter un niveau »);
+     - Gaz (O₂ and He per gas, its role, « Ajouter un gaz »);
+     - Consommation (SAC);
+     - Conditions;
+     - Décompression;
+     - Résultat (total time and deco stops tiles, then the segment table with highlighted gas changes);
+     - Volume nécessaire par gaz (bars);
+     - Exposition à l’oxygène (CNS, OTU);
+     - the note.
+   - Values use Apple sizes (17 / 15 / 13 pt).
+   - The old iPad layout (plan settings on the left, computed plan on the right) goes away.
+3. **Date and time on every platform (to-do #302).** For a new dive (no starting dive), the planner shows « Date et heure » with the date and the time, plus the interval line (« 3 h 20 après la plongée de 11 h 10, dont les tissus tiennent compte. »), as on Android.
+   - **iPhone and iPad:** check `Planner.svelte` shows them there too, as iOS rows with the date and time in grey capsules opening the iOS pickers.
+   - **Desktop:** `DesktopPlanner` does not have them yet. Add « Date » and « Heure » fields at the top of the form, the interval line under them. The graph's « Entrée » and « Sortie » follow the chosen time.
+
+Mock-ups:
+- Tablette canvas, iPad page: `tablette-outils` (landscape), `tablette-planificateur-page` (the whole page), `tablette-planificateur-portrait`.
+- Téléphone canvas: `ios-planificateur-nouvelle` (new dive, with date and time) and `ios-planificateur` (note only).
+- Bureau canvas: `bureau-outils`.
+
+**Check (tick each in your report):**
+- [ ] No planner text names Subsurface, in any language.
+- [ ] On the iPad, Outils shows the tools list under the blue header and the planner in the reading style, in the Android tablet's order.
+- [ ] For a new dive, the date, the time and the interval line show on iPhone, iPad and the desktop; from a starting dive they do not.
+- [ ] On the desktop, changing the time moves the graph's « Entrée » and « Sortie ».
