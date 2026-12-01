@@ -30,7 +30,7 @@
   </button>
   <span class="bc-gear-selection-bar--count" role="status">{t('gear.inventory.selected', { n: selection.pieces.length })}</span>
   <button type="button" class="bc-gear-selection-bar--icon bc-gear-selection-bar--more" aria-haspopup="menu" onclick={more}>
-    <Icon name={ios ? 'moreCircle' : 'more'} size={24} weight={ios ? 1.6 : 4} /><span class="bc-sr-only">{t('gear.inventory.more')}</span>
+    <Icon name={ios ? 'ellipsis' : 'more'} size={ios ? 28 : 24} weight={ios ? 1.6 : 4} /><span class="bc-sr-only">{t('gear.inventory.more')}</span>
   </button>
 </div>
 

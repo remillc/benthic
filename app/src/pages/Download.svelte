@@ -548,7 +548,7 @@
       {#snippet right()}
         {#if hasMenu}
           <Link iconOnly onClick={openMore}>
-            <Icon name={theme.ios ? 'moreCircle' : 'more'} weight={theme.ios ? 1.8 : 4} /><span class="bc-sr-only">{t('download.menu')}</span>
+            <Icon name={theme.ios ? 'ellipsis' : 'more'} size={theme.ios ? 28 : 24} weight={theme.ios ? 1.8 : 4} /><span class="bc-sr-only">{t('download.menu')}</span>
           </Link>
         {/if}
       {/snippet}

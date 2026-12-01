@@ -19,8 +19,11 @@ const symbols = table('const symbols = {', '\n  };');
 
 const DRAWINGS = ['account', 'bestMix', 'blank', 'blender', 'computer', 'depthGauge', 'desktop', 'diveComputer', 'folderDownload', 'git', 'logbook', 'notebook', 'plan', 'plusMark', 'simplifyProfile', 'trip', 'tripRemove', 'ungroup', 'wristComputer', 'shieldCheck', 'handset', 'keyLine', 'padlock', 'tick', 'chevronLine'];
 
-test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399; the six drawings of the encrypted-data step by task 466)', () => {
-  assert.equal(Object.keys(symbols).length, 96);
+test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399; the six drawings of the encrypted-data step by task 466; ellipsis by task 468)', () => {
+  // 96 Material Symbols glyphs, plus `ellipsis` (task 468): the iOS « Plus d’options » drawn as SF Symbols draws it, three filled
+  // dots, so it sits on the same filled 960 grid rather than with the stroked drawings.
+  assert.equal(Object.keys(symbols).filter((k) => k !== 'ellipsis').length, 96);
+  assert.ok('ellipsis' in symbols);
   // `blank` is the empty placeholder, not an icon: the 24 drawings are the 25 minus it (task 466 added shieldCheck, handset, keyLine, padlock, tick and chevronLine, drawn as its mock-ups draw them).
   assert.deepEqual(Object.keys(paths).sort(), [...DRAWINGS].sort());
   assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 24);

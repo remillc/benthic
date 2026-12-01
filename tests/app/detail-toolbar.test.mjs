@@ -13,7 +13,8 @@ test('the dive detail has no floating toolbar and no way to the edit screen; its
   assert.doesNotMatch(src, /FloatingToolbar/);
   assert.doesNotMatch(src, /\/dives\/\$\{diveParam\}\/edit|href="\/dives\/\{diveParam\}\/edit"/);
   assert.match(src, /\{#snippet right\(\)\}\s*\{#if !desk\}\s*<Link iconOnly popoverOpen="#\{menuId\}">/);
-  assert.match(src, /<Icon name=\{theme\.ios \? 'moreCircle' : 'more'\} \/>/);
+  // Task 2026-12-01-468: on iOS the three dots without a circle (SF Symbols `ellipsis`), at a 28 px icon.
+  assert.match(src, /<Icon name=\{theme\.ios \? 'ellipsis' : 'more'\} size=\{theme\.ios \? 28 : 24\} \/>/);
 });
 
 test('the ⋮ menu: plan, share, renumber, renumber from here, remove from the trip, a divider, delete', () => {

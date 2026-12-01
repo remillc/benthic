@@ -728,7 +728,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
         <span class="bc-sites--selection-count bc-value" role="status">{t('sites.selected', { n: selection.length })}</span>
         {#if selection.length >= 2}
           <a href="#menu" class="link icon-only bc-sites--popover-open bc-sites--selection-more" data-popover=".bc-sites-menu" role="button">
-            {#if theme.ios}<Icon name="moreCircle" />{:else}<Icon name="more" weight={4} />{/if}
+            {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
             <span class="bc-sr-only">{t('detail.moreOptions')}</span>
           </a>
         {/if}
@@ -790,7 +790,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       {/if}
       {#if !theme.ios}<AccountAvatar />{/if}
       <Link iconOnly popoverOpen=".bc-sites-sort-menu">
-        {#if theme.ios}<Icon name="moreCircle" />{:else}<Icon name="more" weight={4} />{/if}
+        {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
         <span class="bc-sr-only">{t('detail.moreOptions')}</span>
       </Link>
       <!-- iPhone: the account initial after the other buttons (task 2026-11-14-127). -->
