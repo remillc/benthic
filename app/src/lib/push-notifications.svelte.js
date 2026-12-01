@@ -76,7 +76,12 @@ export const pushClient = createPush({
     if (!(await pushAvailable())) throw new Error('PUSH_UNAVAILABLE: this build has no Firebase set up');
     return (await plugins()).push.register();
   },
-  unregister: async () => (await plugins()).push.unregister(),
+  unregister: async () => {
+    // Same guard as register: without Firebase the plugin's unregister throws in native code and the app closes
+    // (signing out on a debug build, 1 December 2026). Nothing was registered then, so there is nothing to forget.
+    if (!(await pushAvailable())) return;
+    await (await plugins()).push.unregister();
+  },
 });
 
 /** @type {Promise<boolean>|null} Whether this build can register for push notifications (BenthicCore.pushAvailable), asked once. */

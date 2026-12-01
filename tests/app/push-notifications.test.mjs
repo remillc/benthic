@@ -241,6 +241,12 @@ test('on the desktop or in a browser no push code runs', async () => {
   assert.match(wiring, /!desktop && \(p === 'android' \|\| p === 'ios'\)/);
 });
 
+test('a build without Firebase neither registers nor unregisters with the push plugin (both throw in native code)', () => {
+  const wiring = read('lib/push-notifications.svelte.js');
+  assert.match(wiring, /register: async \(\) => \{[\s\S]*?if \(!\(await pushAvailable\(\)\)\) throw[\s\S]*?push\.register\(\)/);
+  assert.match(wiring, /unregister: async \(\) => \{[\s\S]*?if \(!\(await pushAvailable\(\)\)\) return;[\s\S]*?push\.unregister\(\)/);
+});
+
 // --- What the screens do ---
 
 test('the account flows register after the device record, remove when unpaired, and sign-out ends the server session', () => {
