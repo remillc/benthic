@@ -7108,6 +7108,7 @@
       "two": "Deux pièces",
       "cancel": "Annuler",
       "join": "Jumeler",
+      "doneTitle": "Appareil jumelé",
       "intro": "Cet appareil avait déjà de l’équipement. Benthic l’a comparé avec celui de votre compte.",
       "doneRecognised": { "one": "{n} pièce reconnue", "other": "{n} pièces reconnues" },
       "doneAdded": { "one": "{n} nouvelle ajoutée", "other": "{n} nouvelles ajoutées" },

@@ -1,15 +1,17 @@
 <script>
   // @ts-check
-  // « Nouvel appareil, jumelé » (inbox task 2026-11-23-338, item 4; Benthic+ only): a green check, « Appareil jumelé », OK.
+  // The confirmation after a device got the account's data (inbox task 2026-11-23-338, item 4; Benthic+ only): a green check, a
+  // title, its lines, OK. `title` defaults to the encrypted information opened; the join of a device's equipment passes its own
+  // (« Appareil jumelé »), never the encrypted one (bug seen on iPad, 1 December 2026).
   import Md3Dialog from './Md3Dialog.svelte';
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
 
-  /** @type {{ onclose: () => void, lines?: string[] }} */
-  let { onclose, lines = [t('accountSync.pair.doneText')] } = $props();
+  /** @type {{ onclose: () => void, lines?: string[], title?: string }} */
+  let { onclose, lines = [t('accountSync.pair.doneText')], title = t('accountSync.pair.doneTitle') } = $props();
 </script>
 
-<Md3Dialog title={t('accountSync.pair.doneTitle')} class="bc-paired" oncancel={onclose}>
+<Md3Dialog {title} class="bc-paired" oncancel={onclose}>
   <div class="bc-paired--body">
     <span class="bc-paired--check" aria-hidden="true"><Icon name="checkCircle" size={56} weight={1.8} /></span>
     {#each lines as line (line)}<p class="bc-paired--text">{line}</p>{/each}

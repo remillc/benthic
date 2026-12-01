@@ -7105,6 +7105,7 @@
       "two": "Two pieces",
       "cancel": "Cancel",
       "join": "Pair",
+      "doneTitle": "Device paired",
       "intro": "This device already had equipment. Benthic compared it with the equipment of your account.",
       "doneRecognised": { "one": "{n} piece recognised", "other": "{n} pieces recognised" },
       "doneAdded": { "one": "{n} new piece added", "other": "{n} new pieces added" },
