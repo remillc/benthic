@@ -8,7 +8,7 @@
   // Every map has the full-screen button (task 2026-11-14-147): the same map,
   // moved over the whole screen, keeps its position, zoom, pins and sources;
   // the system Back, Escape or the button leave it.
-  import { loadMapLibre } from '../lib/maplibre.js';
+  import { loadMapLibre, webglAvailable } from '../lib/maplibre.js';
   import { onMount, onDestroy, tick } from 'svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
   import { mapLabel, SITE_NAMES_FROM_ZOOM } from '../lib/map-label.js';
@@ -554,6 +554,8 @@
   }
 
   let pinsHidden = $state(false);
+  /** No WebGL on this device: the map cannot be drawn, and says so (no full-screen button either). */
+  let unavailable = $state(false);
 
   /** Up close (pinsFromZoom): the heat fades out over the zoom level before, the pins show from it. */
   function zoomLayers() {
@@ -588,21 +590,34 @@
     if (!container) return;
     await whenSized(container);
     if (!container.isConnected) return;
+    if (!webglAvailable()) {
+      unavailable = true;
+      return;
+    }
     const module = await loadMapLibre();
     maplibregl = /** @type {any} */ (module).default ?? module;
     const { style } = await buildMapStyle(maplibregl);
     if (!container?.isConnected) return;
-    const m = new maplibregl.Map({
-      container,
-      style,
-      center: [0, 20],
-      zoom: 1,
-      // The credits are a short line of text at the bottom right (below).
-      attributionControl: false,
-      dragRotate: false,
-      pitchWithRotate: false,
-      interactive: !still,
-    });
+    /** @type {import('maplibre-gl').Map} */
+    let m;
+    try {
+      m = new maplibregl.Map({
+        container,
+        style,
+        center: [0, 20],
+        zoom: 1,
+        // The credits are a short line of text at the bottom right (below).
+        attributionControl: false,
+        dragRotate: false,
+        pitchWithRotate: false,
+        interactive: !still,
+      });
+    } catch (e) {
+      // WebGL answered the test but MapLibre could not start it.
+      console.warn('The map cannot be drawn on this device', e);
+      unavailable = true;
+      return;
+    }
     map = m;
     m.touchZoomRotate.disableRotation();
     // Follow the size of the container (full screen on the edit screen).
@@ -759,6 +774,9 @@
   }}
 >
   <div class="bc-site-map--canvas" bind:this={container}></div>
+  {#if unavailable}
+    <p class="bc-site-map--unavailable"><Icon name="map" size={28} />{t('sites.mapUnavailable')}</p>
+  {/if}
   {#if heat?.length}<canvas class="bc-site-map--heat" bind:this={heatCanvas} aria-hidden="true"></canvas>{/if}
   {#if editable && cross}
     <svg class="bc-site-map--center-cross" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
@@ -774,8 +792,8 @@
   {/if}
   {@render overlay?.(full)}
   <!-- Credits asked by OpenStreetMap's licence and the tile provider. -->
-  {#if credits}<p class="bc-site-map--credits">{#if base && baseCredits}{t('sharedSites.mapCredits')}<br />{/if}{t('sites.mapCredits')}</p>{/if}
-  {#if !still}
+  {#if credits && !unavailable}<p class="bc-site-map--credits">{#if base && baseCredits}{t('sharedSites.mapCredits')}<br />{/if}{t('sites.mapCredits')}</p>{/if}
+  {#if !still && !unavailable}
     <button type="button" class="bc-map-fullscreen-button" bind:this={fullButton} onclick={() => setFull(!full)}>
       <Icon name={full ? 'exitFullscreen' : 'fullscreen'} size={22} weight={2} />
       <span class="bc-sr-only">{full ? t('sites.exitFullscreen') : fullscreenLabel || t('sites.fullscreen')}</span>
@@ -795,6 +813,22 @@
       position: relative;
       width: 100%;
       background: var(--bc-surface-2);
+    }
+
+    .bc-site-map--unavailable {
+      position: absolute;
+      inset: 0;
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--bc-text-2);
     }
 
     .bc-site-map--canvas {

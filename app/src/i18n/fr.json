@@ -2441,6 +2441,7 @@
     "mapPlaceWest": "à l’ouest",
     "mapPlaceNorthWest": "au nord-ouest",
     "mapCredits": "© OpenFreeMap, OpenMapTiles, contributeurs OpenStreetMap",
+    "mapUnavailable": "Carte indisponible sur cet appareil",
     "listLabel": "Liste des sites",
     "unplacedTitle": "Sites sans coordonnées",
     "unplacedIntro": "Un site sans coordonnées n’est pas sur la carte.",
