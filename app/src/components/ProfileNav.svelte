@@ -15,6 +15,7 @@
   import { t } from '../lib/i18n.js';
   import { documentsLine } from '../lib/documents-text.js';
   import { accountLock } from '../lib/locked-data.svelte.js';
+  import LockedLine from './LockedLine.svelte';
 
   /** @type {{ section: keyof typeof PROFILE_SECTIONS }} */
   let { section } = $props();
@@ -38,8 +39,8 @@
   const lines = $derived({
     gear: gear.ready && visibleGear().length ? `${t('gear.inventory.pieces', { n: visibleGear().length })} · ${t('gear.inventory.kitCount', { n: gear.kits.length })}` : t('gear.profile.noPiece'),
     maintenance: '',
-    certs: accountLock.locked ? t('accountSync.locked.line') : documentsLine(diver.certs),
-    info: accountLock.locked ? t('accountSync.locked.line') : t('gear.profile.informationLine'),
+    certs: accountLock.locked ? '' : documentsLine(diver.certs),
+    info: accountLock.locked ? '' : t('gear.profile.informationLine'),
   });
   const entries = /** @type {const} */ ([
     { id: 'gear', icon: 'briefcase', tone: 'blue', label: 'gear.profile.equipment' },
@@ -70,9 +71,10 @@
           <span class="bc-profile-nav--texts">
             <span class="bc-profile-nav--label">{t(e.label)}</span>
             {#if lines[e.id]}<span class="bc-profile-nav--supporting">{lines[e.id]}</span>{/if}
+            {#if accountLock.locked && (e.id === 'certs' || e.id === 'info')}<span class="bc-profile-nav--supporting"><LockedLine /></span>{/if}
             {#if e.id === 'maintenance' && upkeepText.late}<span class="bc-profile-nav--supporting bc-profile-nav--late">{upkeepText.late}</span>{/if}
             {#if e.id === 'maintenance' && upkeepText.soon}<span class="bc-profile-nav--supporting">{upkeepText.soon}</span>{/if}
-            {#if e.id === 'info'}<span class="bc-profile-nav--encrypted"><Icon name="lock" size={14} />{t('gear.profile.encrypted')}</span>{/if}
+            {#if e.id === 'info' && !accountLock.locked}<span class="bc-profile-nav--encrypted"><Icon name="lock" size={14} />{t('gear.profile.encrypted')}</span>{/if}
           </span>
           {#if e.id === 'maintenance' && overdue > 0}<span class="bc-profile-nav--badge" role="status" aria-label={t('maintenance.badge', { n: overdue })}>{overdue}</span>{/if}
         </button>

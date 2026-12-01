@@ -16,6 +16,7 @@
   import { documentsLine } from '../lib/documents-text.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import LockedDataCard from '../components/LockedDataCard.svelte';
+  import LockedLine from '../components/LockedLine.svelte';
   import { accountLock } from '../lib/locked-data.svelte.js';
   import { profileWide } from '../lib/profile-frame.js';
   
@@ -43,6 +44,8 @@
 </script>
 
 {#snippet body()}
+  <!-- While this device has no data key, the amber card comes first (task 2026-12-01-467). -->
+  {#if accountLock.locked}<LockedDataCard />{/if}
 
   <div class="bc-profile--hero">
     <span class="bc-profile--initial" aria-hidden="true">{initial}</span>
@@ -57,7 +60,7 @@
     <span class="bc-profile--emergency-icon"><Icon name="warning" size={22} weight={1.8} /></span>
     <span class="bc-profile--texts">
       <span class="bc-profile--emergency-label">{t('emergency.entry')}</span>
-      <span class="bc-profile--emergency-text">{accountLock.locked ? t('accountSync.locked.line') : t('emergency.entryText')}</span>
+      <span class="bc-profile--emergency-text">{#if accountLock.locked}<LockedLine />{:else}{t('emergency.entryText')}{/if}</span>
     </span>
     <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
   </a>
@@ -88,7 +91,7 @@
       <span class="bc-profile--tile bc-profile--tile-violet"><Icon name="idCard" size={22} weight={1.8} /></span>
       <span class="bc-profile--texts">
         <span class="bc-profile--label">{t('gear.profile.certifications')}</span>
-        <span class="bc-profile--supporting">{accountLock.locked ? t('accountSync.locked.line') : certsLine}</span>
+        <span class="bc-profile--supporting">{#if accountLock.locked}<LockedLine />{:else}{certsLine}{/if}</span>
       </span>
       <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
     </a>
@@ -96,14 +99,16 @@
       <span class="bc-profile--tile bc-profile--tile-red"><Icon name="account" size={22} weight={1.8} /></span>
       <span class="bc-profile--texts">
         <span class="bc-profile--label">{t('gear.profile.information')}</span>
-        <span class="bc-profile--supporting">{accountLock.locked ? t('accountSync.locked.line') : t('gear.profile.informationLine')}</span>
-        <span class="bc-profile--encrypted"><Icon name="lock" size={14} />{t('gear.profile.encrypted')}</span>
+        {#if accountLock.locked}
+          <span class="bc-profile--supporting"><LockedLine /></span>
+        {:else}
+          <span class="bc-profile--supporting">{t('gear.profile.informationLine')}</span>
+          <span class="bc-profile--encrypted"><Icon name="lock" size={14} />{t('gear.profile.encrypted')}</span>
+        {/if}
       </span>
       <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
     </a>
   </div>
-
-  {#if accountLock.locked}<LockedDataCard />{/if}
 {/snippet}
 
 <Page class="bc-profile" onPageBeforeIn={() => (loadInventory(), loadProfile())} onPageAfterIn={showDefaultPane}>
@@ -158,6 +163,11 @@
       font-size: 14px;
       line-height: 20px;
       opacity: 0.95;
+    }
+
+    /* « Chiffré » on the red Fiche d'urgence: the lock in the block's own text colour, the amber does not read on red. */
+    .bc-profile--emergency :global(.bc-locked-line--icon) {
+      color: inherit;
     }
 
     /* Fluid layout: the content keeps a readable width on a tablet. */

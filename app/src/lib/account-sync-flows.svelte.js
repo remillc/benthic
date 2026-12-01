@@ -34,13 +34,13 @@ import {
   syncAccountNow,
 } from './account-sync.svelte.js';
 
-/** @typedef {'requestEnded'|'approve'|'mismatch'|'paired'|'joined'|'offer'|'show'|'enter'|'startOver'|'join'|'different'|'orphans'} AccountScreen */
+/** @typedef {'requestEnded'|'approve'|'mismatch'|'paired'|'joined'|'offer'|'show'|'startOver'|'join'|'different'|'orphans'} AccountScreen */
 
 /**
  * The full-screen encrypted-data step of a device without the account key (inbox task 2026-12-01-466,
  * components/EncryptedDataStep.svelte): 'welcome' (the two ways), 'waiting' (the request and its code), 'done' (the key arrived),
- * 'lost' (no device and no recovery key). The dialogs of `screen` open over it.
- * @typedef {''|'welcome'|'waiting'|'done'|'lost'} EncryptedPage
+ * 'lost' (no device and no recovery key), 'key' (the recovery key, task 2026-12-01-467). The dialogs of `screen` open over it.
+ * @typedef {''|'welcome'|'waiting'|'done'|'lost'|'key'} EncryptedPage
  */
 
 /** The screen open now ('' when none) and what it shows. */
@@ -458,9 +458,9 @@ export function cancelAccessRequest() {
   if (mine) cancelRequest(mine, pairingDeps()).catch((e) => console.warn('Deleting the access request', e));
 }
 
-/** « Saisir la clé de secours ». */
+/** « Saisir ma clé de secours »: the step's key page (task 2026-12-01-467). */
 export function openRecoveryKeyEntry() {
-  open('enter');
+  openPage('key');
 }
 
 /** @param {string} input the 26 characters */
@@ -669,7 +669,6 @@ export function setLockFlags({ locked }) {
 
 export function wireLockActions() {
   accountLock.onpair = () => askUnlock();
-  accountLock.onrecoverykey = () => openRecoveryKeyEntry();
 }
 
 

@@ -2973,7 +2973,7 @@
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
       "Benthic+ : le carnet, le profil, l’équipement, les réglages, les certifications et les documents sont enregistrés sur le serveur Benthic et suivent la plongeuse ou le plongeur sur tous ses appareils. Connexion par courriel et code à 6 chiffres, ou avec Apple sur iPhone et iPad ; le nom du compte se modifie dans « Gérer le compte ».",
-      "Nouvel appareil : une étape plein écran explique vos informations chiffrées et les ouvre avec l’accord d’un de vos autres appareils, qui compare un code, ou avec la clé de secours. Benthic prévient, même fermée, qu’un appareil demande l’accord.",
+      "Nouvel appareil : une étape plein écran explique vos informations chiffrées et les ouvre avec l’accord d’un de vos autres appareils, qui compare un code, ou avec la clé de secours ; tant qu’elles manquent, le Profil le signale. Benthic prévient, même fermée, qu’un appareil demande l’accord.",
       "Synchronisation : automatique, avec l’heure de la dernière vérification, les modifications en attente hors ligne, les échecs expliqués et les conflits résolus dans un dialogue qui montre les différences.",
       "Sauvegarde et restauration : retrouver une plongée supprimée, une version d’une plongée ou tout le carnet à une date, sur une ligne du temps.",
       "Photos et vidéos (Benthic+) : chaque plongée a sa galerie, dans l’ordre de prise de vue avec la profondeur du profil, envoyée au compte (10 Go) et disponible sur tous les appareils.",
@@ -7032,6 +7032,12 @@
       "lostBox": "Benthic efface du compte vos brevets, vos documents et votre fiche d’urgence, sur tous vos appareils. Votre carnet, votre équipement, vos kits et l’entretien restent intacts. Vous pourrez ajouter de nouveau vos brevets et vos documents.",
       "searchAgain": "Chercher encore",
       "erase": "Effacer et repartir",
+      "keyScreenTitle": "Saisir votre clé de secours",
+      "keyScreenText": "Les 26 caractères notés quand vous l’avez créée, sur papier ou dans un gestionnaire de mots de passe.",
+      "keyField": "Clé de secours",
+      "keyHelp": "Les lettres A à Z et les chiffres 2 à 7. Les espaces ne comptent pas. {n} sur 26 caractères.",
+      "keyBack": "Retour",
+      "keyOpen": "Ouvrir mes informations",
       "this": { "phone": "ce téléphone", "tablet": "cette tablette", "iphone": "cet iPhone", "ipad": "cet iPad", "computer": "cet ordinateur" },
       "thisStart": { "phone": "Ce téléphone", "tablet": "Cette tablette", "iphone": "Cet iPhone", "ipad": "Cet iPad", "computer": "Cet ordinateur" },
       "your": { "androidPhone": "votre téléphone Android", "androidTablet": "votre tablette Android", "iphone": "votre iPhone", "ipad": "votre iPad", "windows": "votre ordinateur Windows", "mac": "votre ordinateur Mac", "linux": "votre ordinateur Linux", "unknown": "votre autre appareil" },
@@ -7048,7 +7054,6 @@
       "unknown": "Autre appareil"
     },
     "pair": {
-      "codeLabel": "Code de vérification",
       "close": "Fermer",
       "again": "Nouvelle demande",
       "declinedTitle": "Demande refusée",
@@ -7058,8 +7063,9 @@
       "expiredText": "Aucun de vos appareils n’a donné son accord à temps. Rien n’a été partagé.",
       "endedTitle": "Demande impossible",
       "endedText": "La réponse n’a pas pu être lue. Demandez de nouveau.",
-      "approveTitle": "Donner accès à « {name} » ?",
-      "approveText": "Cet appareil demande à lire votre profil, vos brevets et vos documents chiffrés. Vérifiez qu’il affiche le même code.",
+      "approveTitle": "{Device} demande vos informations chiffrées",
+      "approveTitleNamed": "« {name} » demande vos informations chiffrées",
+      "approveText": "Si c’est bien vous, vérifiez qu’il montre ce code, puis autorisez. Il pourra lire vos brevets, vos documents et votre fiche d’urgence.",
       "mismatch": "Les codes sont différents",
       "refuse": "Refuser",
       "allow": "Autoriser",
@@ -7090,12 +7096,6 @@
       "copy": "Copier",
       "copied": "Copié",
       "done": "Je l’ai notée",
-      "enterTitle": "Saisir la clé de secours",
-      "field": "Clé de secours",
-      "hint": "Espaces et tirets facultatifs.",
-      "unlock": "Déverrouiller",
-      "cancel": "Annuler",
-      "errorLength": "La clé compte 26 caractères.",
       "errorCharacters": "La clé contient les lettres A à Z et les chiffres 2 à 7.",
       "errorWrong": "Cette clé ne déverrouille pas ce compte.",
       "failed": "Opération impossible. Réessayez."
@@ -7121,10 +7121,10 @@
       "failed": "Impossible de joindre cet appareil. Réessayez."
     },
     "locked": {
-      "line": "Chiffré : à approuver sur un autre appareil",
-      "title": "Informations chiffrées",
-      "pair": "Ouvrir sur cet appareil",
-      "recoveryKey": "Saisir la clé de secours"
+      "title": "Vos informations chiffrées ne sont pas encore sur {device}",
+      "text": "Vos brevets, vos documents et votre fiche d’urgence s’ouvrent avec l’accord d’un autre de vos appareils, ou avec votre clé de secours.",
+      "open": "Les ouvrir sur {device}",
+      "encrypted": "Chiffré"
     },
     "startOver": {
       "title": "Repartir sans les données chiffrées",

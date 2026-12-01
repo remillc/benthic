@@ -120,9 +120,9 @@ const screens = [
   'PairedDialog',
   'RecoveryKeyOffer',
   'RecoveryKeyShow',
-  'RecoveryKeyEnter',
   'JoinSummaryDialog',
   'LockedDataCard',
+  'LockedLine',
   'StartOverDialog',
   'AccountDifferentDialog',
   'NotifyAskDialog',
@@ -192,12 +192,19 @@ test('the texts keep the task’s words', () => {
   assert.equal(fr.accountSync.encrypted.lostTitle, 'Sans appareil ni clé de secours, personne ne peut ouvrir ces informations');
   assert.equal(fr.accountSync.encrypted.searchAgain, 'Chercher encore');
   assert.equal(fr.accountSync.encrypted.erase, 'Effacer et repartir');
-  assert.equal(fr.accountSync.pair.codeLabel, 'Code de vérification');
   assert.equal(fr.accountSync.pair.again, 'Nouvelle demande');
-  assert.equal(fr.accountSync.pair.approveText, 'Cet appareil demande à lire votre profil, vos brevets et vos documents chiffrés. Vérifiez qu’il affiche le même code.');
+  // Task 2026-12-01-467 reworded the approving device's prompt, the recovery key screen and the locked Profil.
+  assert.equal(fr.accountSync.pair.approveText, 'Si c’est bien vous, vérifiez qu’il montre ce code, puis autorisez. Il pourra lire vos brevets, vos documents et votre fiche d’urgence.');
   assert.equal(fr.accountSync.pair.mismatch, 'Les codes sont différents');
   assert.equal(fr.accountSync.pair.approved, '« {name} » a maintenant accès aux données chiffrées.');
-  assert.equal(fr.accountSync.pair.approveTitle, 'Donner accès à « {name} » ?');
+  assert.equal(fr.accountSync.pair.approveTitle, '{Device} demande vos informations chiffrées');
+  assert.equal(fr.accountSync.pair.approveTitleNamed, '« {name} » demande vos informations chiffrées');
+  assert.equal(fr.accountSync.encrypted.keyScreenTitle, 'Saisir votre clé de secours');
+  assert.equal(fr.accountSync.encrypted.keyHelp, 'Les lettres A à Z et les chiffres 2 à 7. Les espaces ne comptent pas. {n} sur 26 caractères.');
+  assert.equal(fr.accountSync.encrypted.keyOpen, 'Ouvrir mes informations');
+  assert.equal(fr.accountSync.locked.title, 'Vos informations chiffrées ne sont pas encore sur {device}');
+  assert.equal(fr.accountSync.locked.open, 'Les ouvrir sur {device}');
+  assert.equal(fr.accountSync.locked.encrypted, 'Chiffré');
   assert.equal(fr.accountSync.pair.refuse, 'Refuser');
   assert.equal(fr.accountSync.pair.allow, 'Autoriser');
   assert.equal(fr.accountSync.orphans.erase, 'Effacer');
@@ -250,7 +257,7 @@ test('the screens are reached through one host, mounted in App.svelte for Benthi
   const host = readFileSync(new URL('components/AccountSyncHost.svelte', app), 'utf8');
   for (const [file] of screens) {
     const name = file.split('/').pop();
-    if (name === 'LockedDataCard.svelte') continue;
+    if (name === 'LockedDataCard.svelte' || name === 'LockedLine.svelte') continue;
     assert.ok(host.includes(`./${name}'`), `${name} is not shown by the host`);
   }
   const root = readFileSync(new URL('App.svelte', app), 'utf8');

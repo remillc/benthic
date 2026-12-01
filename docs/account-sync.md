@@ -409,15 +409,15 @@ are in `app/src/lib/account-sync-screens.js`, tested by `tests/app/account-sync-
 |---|---|---|---|
 | `EncryptedDataStep` | 1, 2 (task 466) | `page`, `own` (this device: phone, tablet, iphone, ipad, computer), `others` (the other devices' kinds, most recent first), `code`, `expiresAt`, `busy`, `wide` | `onask`, `onrecoverykey`, `onnodevice`, `onlater` (after its confirmation), `oncancel`, `oncontinue`, `onsearch`, `onerase` |
 | `PairRequestDialog` | 7 (#183) | `kind` (`'declined'` (`by`), `'expired'`, `'failed'`: what happened), `by` | `oncancel` (« Fermer », Back, scrim), `onagain` (« Nouvelle demande »), `onlost` (« Je n’ai plus aucun de ces appareils », the expired kind) |
-| `PairConfirmDialog` | 8 (#183) | `deviceName`, `code`, `busy` | `onconfirm` (« Autoriser »: only now is anything committed), `onrefuse` (« Refuser »), `onmismatch` (« Les codes sont différents », a text button on its own line), `onlater` (Back, scrim) |
+| `PairConfirmDialog` | 8 (#183, reworded by task 467) | `deviceName` (read back as a kind: « Votre iPad demande vos informations chiffrées »; an unknown name in quotes), `code` (in tiles), `busy` | `onconfirm` (« Autoriser »: only now is anything committed), `onrefuse` (« Refuser »), `onmismatch` (« Les codes sont différents », in red), `onlater` (Back, scrim). iOS: an alert with stacked buttons; elsewhere an M3 dialog |
 | `PairMismatchDialog` | 349.8 | `deviceName` | `onclose` (« OK ») |
 | `OrphanedDataDialog` | — | `busy` | `onerase` (« Effacer »), `onlater` (« Plus tard », Back, scrim) |
 | `PairedDialog` | 4 | none | `onclose` |
 | `RecoveryKeyOffer` | 9 | `busy` | `oncreate`, `onlater` |
 | `RecoveryKeyShow` | 10 | `recoveryKey` (the 26 characters, any grouping) | `oncopy(text)` (the key in groups of four), `ondone`; Back and the scrim do nothing: the key is never shown again |
-| `RecoveryKeyEnter` | 3 | `error` (`''` or `'wrong'`, after a refusal), `busy` | `onrecoverykey(key)` (26 upper-case characters, separators removed), `oncancel` |
+| `EncryptedDataStep`, page `key` | 3 (task 467; was the `RecoveryKeyEnter` dialog) | `keyError` (`''` or `'wrong'`, after a refusal), `busy` | `onkey(key)` (26 upper-case characters, separators removed), `onkeyback` (« Retour », the step's first page) |
 | `JoinSummaryDialog` | 11 | `recognised`, `added`, `matches` (`[{ id, thisDevice, account }]`), `defaultChoice` (`'same'`), `busy` | `onjoin([{ id, same }])`, `oncancel` |
-| `LockedDataCard` | 5 | none | `onpair`, `onrecoverykey` (default: the actions in `locked-data.svelte.js`) |
+| `LockedDataCard` | 5 (task 467) | none | `onpair` (« Les ouvrir sur cet iPhone »; default: the action in `locked-data.svelte.js`) |
 | `StartOverDialog` | 6 | `busy` | `onstartover`, `oncancel` |
 
 Not components:
@@ -426,10 +426,10 @@ Not components:
 - `lib/two-device-notice.js`: `showTwoDeviceNotice(name)` (item 12), the app's snackbar with « OK ». It uses two new options of
   `showSnackbar`: `placement: 'center'` (560 dp, centred at the bottom on a tablet and the desktop) and `long` (three lines).
   Above the FAB on the phone as for every snackbar.
-- `lib/locked-data.svelte.js`: `accountLock` `{ locked, onpair, onrecoverykey }`, all off by default.
-  `locked` turns on the item 5 look: the subtitles of « Fiche d’urgence », « Brevets et documents » and « Informations »
-  read « Chiffré : à approuver sur un autre appareil » (phone page and the wide left pane), `LockedDataCard` appears under the phone
-  list and replaces the Informations pane and the Brevets pane on a wide screen, and the Brevets « + » and the Informations
+- `lib/locked-data.svelte.js`: `accountLock` `{ locked, onpair }`, off by default.
+  `locked` turns on the item 5 look (reworded by task 467): the subtitles of « Fiche d’urgence », « Brevets et documents » and
+  « Informations » read a lock and « Chiffré » (`LockedLine`; phone page and the wide left pane), the amber `LockedDataCard` comes
+  first on the phone page and replaces the Informations pane and the Brevets pane on a wide screen, and the Brevets « + » and the Informations
   pencil are hidden. `locked` also shows the account sheet's row « Ouvrir vos informations chiffrées » (lock icon, « À approuver sur un autre de vos appareils » in the pending colour; Android, iPhone and desktop sheets), which calls `onpair` (the encrypted-data step).
 
 ### Wiring (done on 23 November 2026)

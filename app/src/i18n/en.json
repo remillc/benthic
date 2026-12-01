@@ -2973,7 +2973,7 @@
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
       "Benthic+: the logbook, the profile, the equipment, the settings, the certifications and the documents are saved on the Benthic server and follow the diver on every device. Sign in with an e-mail address and a 6-digit code, or with Apple on iPhone and iPad; the account name is edited in Manage the account.",
-      "New device: a full-screen step explains your encrypted information and opens it with the approval of one of your other devices, which compares a code, or with the recovery key. Benthic notifies you, even when closed, that a device asks for approval.",
+      "New device: a full-screen step explains your encrypted information and opens it with the approval of one of your other devices, which compares a code, or with the recovery key; while it is missing, the Profile says so. Benthic notifies you, even when closed, that a device asks for approval.",
       "Sync: automatic, with the time of the last check, changes waiting while offline, failures explained and conflicts resolved in a dialog that shows the differences.",
       "Backup and restore: get back a deleted dive, a version of a dive or the whole logbook at a date, on a timeline.",
       "Photos and videos (Benthic+): each dive has its gallery, in shooting order with the profile depth, sent to the account (10 GB) and available on every device.",
@@ -7029,6 +7029,12 @@
       "lostBox": "Benthic erases your certifications, your documents and your emergency sheet from the account, on all your devices. Your logbook, your equipment, your kits and the maintenance stay intact. You can add your certifications and documents again.",
       "searchAgain": "Keep looking",
       "erase": "Erase and start over",
+      "keyScreenTitle": "Enter your recovery key",
+      "keyScreenText": "The 26 characters you wrote down when you created it, on paper or in a password manager.",
+      "keyField": "Recovery key",
+      "keyHelp": "The letters A to Z and the digits 2 to 7. Spaces do not count. {n} of 26 characters.",
+      "keyBack": "Back",
+      "keyOpen": "Open my information",
       "this": { "phone": "this phone", "tablet": "this tablet", "iphone": "this iPhone", "ipad": "this iPad", "computer": "this computer" },
       "thisStart": { "phone": "This phone", "tablet": "This tablet", "iphone": "This iPhone", "ipad": "This iPad", "computer": "This computer" },
       "your": { "androidPhone": "your Android phone", "androidTablet": "your Android tablet", "iphone": "your iPhone", "ipad": "your iPad", "windows": "your Windows computer", "mac": "your Mac computer", "linux": "your Linux computer", "unknown": "your other device" },
@@ -7045,7 +7051,6 @@
       "unknown": "Other device"
     },
     "pair": {
-      "codeLabel": "Verification code",
       "close": "Close",
       "again": "New request",
       "declinedTitle": "Request declined",
@@ -7055,8 +7060,9 @@
       "expiredText": "None of your devices approved in time. Nothing was shared.",
       "endedTitle": "Request failed",
       "endedText": "The answer could not be read. Ask again.",
-      "approveTitle": "Give access to “{name}”?",
-      "approveText": "This device asks to read your profile, certifications and encrypted documents. Check that it shows the same code.",
+      "approveTitle": "{Device} is asking for your encrypted information",
+      "approveTitleNamed": "“{name}” is asking for your encrypted information",
+      "approveText": "If this is you, check that it shows this code, then approve. It will be able to read your certifications, your documents and your emergency sheet.",
       "mismatch": "The codes are different",
       "refuse": "Decline",
       "allow": "Approve",
@@ -7087,12 +7093,6 @@
       "copy": "Copy",
       "copied": "Copied",
       "done": "I wrote it down",
-      "enterTitle": "Enter the recovery key",
-      "field": "Recovery key",
-      "hint": "Spaces and dashes are optional.",
-      "unlock": "Unlock",
-      "cancel": "Cancel",
-      "errorLength": "The key has 26 characters.",
       "errorCharacters": "The key has the letters A to Z and the digits 2 to 7.",
       "errorWrong": "This key does not unlock this account.",
       "failed": "Could not finish. Try again."
@@ -7118,10 +7118,10 @@
       "failed": "Could not join this device. Try again."
     },
     "locked": {
-      "line": "Encrypted: to approve on another device",
-      "title": "Encrypted information",
-      "pair": "Open on this device",
-      "recoveryKey": "Enter the recovery key"
+      "title": "Your encrypted information is not on {device} yet",
+      "text": "Your certifications, your documents and your emergency sheet open with the approval of another of your devices, or with your recovery key.",
+      "open": "Open it on {device}",
+      "encrypted": "Encrypted"
     },
     "startOver": {
       "title": "Start over without the encrypted data",

@@ -1,96 +1,90 @@
 <script>
   // @ts-check
-  // « État verrouillé des données chiffrées » (inbox task 2026-11-23-338, item 5; Benthic+ only): the card that stands in for
-  // a sealed pane while this device has no data key. « Ouvrir sur cet appareil » (filled; the encrypted-data step) and « Saisir la clé de secours »
-  // (outlined). On a phone it sits under the three locked rows of « Mon profil de plongeur »; on a tablet and the desktop it
-  // replaces the Informations pane (and the Brevets pane reads the same). The sealed items are neither uploaded nor
-  // overwritten while it shows (docs/account-sync.md).
+  // « Vos informations chiffrées ne sont pas encore sur cet iPhone » (inbox tasks 2026-11-23-338 and 2026-12-01-467; Benthic+ only;
+  // mock-ups ios-chiffre-verrouille, android-chiffre-verrouille, android-tablette-chiffre-verrouille-paysage,
+  // tablette-protege-verrouille, bureau-chiffre-verrouille): the amber card shown while this device has no data key. The lock in an
+  // amber circle beside the title, what opens the data, and « Les ouvrir sur cet iPhone » (filled; the encrypted-data step). On a
+  // phone it sits at the top of « Mon profil »; on a tablet and the desktop it stands in for the Informations and Brevets panes.
+  // The sealed items are neither uploaded nor overwritten while it shows (docs/account-sync.md).
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
   import { accountLock } from '../lib/locked-data.svelte.js';
+  import { ownDeviceClass } from '../lib/account-sync-screens.js';
+  import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
 
-  /** onpair and onrecoverykey default to the shared actions the wiring step sets (lib/locked-data.svelte.js). */
-  /** @type {{ onpair?: () => void, onrecoverykey?: () => void }} */
-  let { onpair = () => accountLock.onpair(), onrecoverykey = () => accountLock.onrecoverykey() } = $props();
+  /** onpair defaults to the shared action the sync's wiring sets (lib/locked-data.svelte.js). */
+  /** @type {{ onpair?: () => void }} */
+  let { onpair = () => accountLock.onpair() } = $props();
+
+  const device = $derived(t(`accountSync.encrypted.this.${ownDeviceClass({ phone: layout.phone, ios, desktop: desktopApp })}`));
 </script>
 
 <div class="bc-locked-card" data-locked-card>
-  <span class="bc-locked-card--icon" aria-hidden="true"><Icon name="lock" size={28} weight={1.8} /></span>
-  <h2 class="bc-locked-card--title">{t('accountSync.locked.title')}</h2>
-  <p class="bc-locked-card--line">{t('accountSync.locked.line')}</p>
-  <div class="bc-locked-card--actions">
-    <button type="button" class="bc-locked-card--pair" data-action="pair" onclick={onpair}>{t('accountSync.locked.pair')}</button>
-    <button type="button" class="bc-locked-card--key" data-action="recovery-key" onclick={onrecoverykey}>{t('accountSync.locked.recoveryKey')}</button>
+  <div class="bc-locked-card--head">
+    <span class="bc-locked-card--icon" aria-hidden="true"><Icon name="padlock" size={22} /></span>
+    <h2 class="bc-locked-card--title">{t('accountSync.locked.title', { device })}</h2>
   </div>
+  <p class="bc-locked-card--text">{t('accountSync.locked.text')}</p>
+  <button type="button" class="bc-locked-card--open" data-action="pair" onclick={onpair}>{t('accountSync.locked.open', { device })}</button>
 </div>
 
 <style>
   @layer bc.components {
     .bc-locked-card {
-      margin: 16px;
-      padding: 24px 16px 16px;
-      border-radius: 24px;
+      margin: 12px 16px 0;
+      padding: 18px 18px 18px;
+      border-radius: 20px;
       background: var(--bc-surface);
       display: flex;
       flex-direction: column;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .bc-locked-card--head {
+      display: flex;
       align-items: center;
-      text-align: center;
-      gap: 4px;
+      gap: 12px;
     }
 
     .bc-locked-card--icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 28px;
-      background: var(--bc-surface-container-high);
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 22px;
+      background: var(--bc-encrypted-lost-badge);
+      color: var(--bc-encrypted-lost-icon);
       display: grid;
       place-items: center;
     }
 
     .bc-locked-card--title {
-      margin: 12px 0 0;
+      margin: 0;
       font-size: 18px;
       line-height: 24px;
-      font-weight: 500;
+      font-weight: 700;
     }
 
-    .bc-locked-card--line {
+    .bc-locked-card--text {
       margin: 0;
-      font-size: 14px;
-      line-height: 20px;
-      color: var(--bc-text-2);
+      font-size: 15px;
+      line-height: 21px;
+      color: var(--bc-text);
     }
 
-    .bc-locked-card--actions {
-      width: 100%;
-      max-width: 360px;
-      margin-top: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .bc-locked-card--actions button {
-      width: 100%;
-      min-height: 48px;
-      padding: 0 24px;
-      border-radius: 24px;
+    .bc-locked-card--open {
+      width: auto;
+      min-height: 44px;
+      margin-top: 4px;
+      padding: 0 20px;
+      border: none;
+      border-radius: 22px;
+      background: var(--bc-encrypted-ink);
+      color: var(--bc-on-encrypted-ink);
       font: inherit;
       font-size: 15px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
-    }
-
-    .bc-locked-card--pair {
-      border: none;
-      background: var(--bc-primary-action);
-      color: var(--bc-on-primary-action);
-    }
-
-    .bc-locked-card--key {
-      border: 1px solid var(--bc-outline);
-      background: none;
-      color: var(--bc-action);
     }
   }
 </style>

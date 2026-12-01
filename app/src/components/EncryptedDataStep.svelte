@@ -7,7 +7,9 @@
   //            « Je n’ai plus aucun de ces appareils » and « Plus tard » (asks first: an iOS alert, a Material dialog elsewhere);
   //   waiting  « Ouvrez Benthic sur votre … », the 6-digit code in tiles, the time left, « Annuler »;
   //   done     « Vos informations chiffrées sont arrivées », « Continuer »;
-  //   lost     no device and no recovery key: what it means, « Chercher encore » or « Effacer et repartir » (its confirmation follows).
+  //   lost     no device and no recovery key: what it means, « Chercher encore » or « Effacer et repartir » (its confirmation follows);
+  //   key      « Saisir votre clé de secours » (task 2026-12-01-467): the 26 characters, grouped by four as typed, counted live;
+  //            « Ouvrir mes informations » once all 26 are valid (a good key ends on « done »), « Retour » to the first page.
   // It owns no route: moved under <body> like a dialog, below the dialogs that open over it (the recovery key, the start over, why a
   // request ended). Back answers like the page's own way out (lib/back-button.js sends « bc-cancel » to the topmost modal).
   // Driven by props and callbacks only (components/AccountSyncHost.svelte wires them to lib/account-sync-flows.svelte.js).
@@ -15,13 +17,16 @@
   import { f7 } from 'framework7-svelte';
   import Icon from './Icon.svelte';
   import { t, currentLanguage } from '../lib/i18n.js';
-  import { codeTiles, minutesLeft, namesText, remainingMs } from '../lib/account-sync-screens.js';
+  import { codeTiles, minutesLeft, namesText, remainingMs, normalizeRecoveryKey, recoveryKeyProblem, recoveryKeyText, RECOVERY_KEY_LENGTH } from '../lib/account-sync-screens.js';
 
   /**
    * own: what this device is called (« cet iPhone »); others: the kinds of the account's other devices, the most recently seen first.
    * wide: the tablet and desktop layout (the card's button beside its text, the bottom buttons on one line).
    * @type {{
-   *   page: 'welcome'|'waiting'|'done'|'lost',
+   *   page: 'welcome'|'waiting'|'done'|'lost'|'key',
+   *   keyError?: ''|'wrong',
+   *   onkey?: (key: string) => void,
+   *   onkeyback?: () => void,
    *   own: 'phone'|'tablet'|'iphone'|'ipad'|'computer',
    *   others?: import('../lib/account-sync-screens.js').NamedKind[],
    *   code?: string,
@@ -39,7 +44,34 @@
    *   now?: () => number,
    * }}
    */
-  let { page, own, others = [], code = '', expiresAt = 0, busy = false, wide = false, onask, onrecoverykey, onnodevice, onlater, oncancel, oncontinue, onsearch, onerase, now = Date.now } = $props();
+  let { page, own, others = [], code = '', expiresAt = 0, busy = false, wide = false, keyError = '', onkey = () => {}, onkeyback = () => {}, onask, onrecoverykey, onnodevice, onlater, oncancel, oncontinue, onsearch, onerase, now = Date.now } = $props();
+
+  // The recovery key page: what was typed, shown in groups of four; a refusal shows until the next keystroke.
+  let keyValue = $state('');
+  let keyTyped = $state(false);
+  const keyCount = $derived(normalizeRecoveryKey(keyValue).length);
+  const keyProblem = $derived(recoveryKeyProblem(keyValue));
+  const keyMessage = $derived(keyProblem === 'characters' ? t('accountSync.key.errorCharacters') : keyError === 'wrong' && !keyTyped ? t('accountSync.key.errorWrong') : '');
+
+  /** Regroups the key by four as it is typed, the caret kept after the same character. @param {Event} e */
+  function typeKey(e) {
+    const input = /** @type {HTMLInputElement} */ (e.currentTarget);
+    const caret = input.selectionStart ?? input.value.length;
+    const before = Math.min(RECOVERY_KEY_LENGTH, normalizeRecoveryKey(input.value.slice(0, caret)).length);
+    const text = recoveryKeyText(normalizeRecoveryKey(input.value).slice(0, RECOVERY_KEY_LENGTH));
+    keyValue = text;
+    keyTyped = true;
+    input.value = text;
+    // After the `before`-th character: each full group of four before it adds a space.
+    const at = Math.min(text.length, before + Math.floor(Math.max(0, before - 1) / 4));
+    input.setSelectionRange(at, at);
+  }
+
+  function openKey() {
+    if (keyProblem || busy) return;
+    keyTyped = false;
+    onkey(normalizeRecoveryKey(keyValue));
+  }
 
   const language = $derived(currentLanguage());
   const k = 'accountSync.encrypted';
@@ -85,6 +117,7 @@
       if (page === 'welcome') askLater();
       else if (page === 'waiting') oncancel();
       else if (page === 'done') oncontinue();
+      else if (page === 'key') onkeyback();
       else onsearch();
     };
     node.addEventListener('bc-cancel', cancel);
@@ -149,6 +182,33 @@
       <div class="bc-encrypted-step--single bc-encrypted-step--single-done">
         <button type="button" class="bc-encrypted-step--filled" data-action="continue" onclick={oncontinue}>{t(`${k}.continue`)}</button>
       </div>
+    {:else if page === 'key'}
+      <span class="bc-encrypted-step--badge" aria-hidden="true"><Icon name="key" size={wide ? 36 : 28} /></span>
+      <h1 class="bc-encrypted-step--title">{t(`${k}.keyScreenTitle`)}</h1>
+      <p class="bc-encrypted-step--text">{t(`${k}.keyScreenText`)}</p>
+      <form class="bc-encrypted-step--key-form" onsubmit={(e) => (e.preventDefault(), openKey())}>
+        <label class="bc-encrypted-step--key-label" for="bc-encrypted-step-key">{t(`${k}.keyField`)}</label>
+        <input
+          id="bc-encrypted-step-key"
+          class="bc-encrypted-step--key-input"
+          class:bc-encrypted-step--key-invalid={!!keyMessage}
+          value={keyValue}
+          oninput={typeKey}
+          autocomplete="off"
+          autocapitalize="characters"
+          autocorrect="off"
+          spellcheck="false"
+          aria-invalid={keyMessage ? 'true' : undefined}
+          aria-describedby="bc-encrypted-step-key-help"
+        />
+        <p id="bc-encrypted-step-key-help" class="bc-encrypted-step--key-help" class:bc-encrypted-step--key-error={!!keyMessage} aria-live="polite">
+          {keyMessage || t(`${k}.keyHelp`, { n: keyCount })}
+        </p>
+        <div class="bc-encrypted-step--key-buttons">
+          <button type="button" class="bc-encrypted-step--text-button" data-action="key-back" onclick={onkeyback}>{t(`${k}.keyBack`)}</button>
+          <button type="submit" class="bc-encrypted-step--filled" data-action="key-open" disabled={!!keyProblem || busy}>{t(`${k}.keyOpen`)}</button>
+        </div>
+      </form>
     {:else}
       <span class="bc-encrypted-step--badge bc-encrypted-step--badge-lost" aria-hidden="true"><Icon name="padlock" size={wide ? 36 : 28} /></span>
       <h1 class="bc-encrypted-step--title">{t(`${k}.lostTitle`)}</h1>
@@ -468,6 +528,66 @@
       color: var(--bc-encrypted-erase);
     }
 
+    /* The recovery key page (ios-chiffre-cle, android-chiffre-cle, tablette-protege-cle, bureau-chiffre-cle): a labelled field in
+       a monospaced font, the help with the live count, then « Ouvrir mes informations » over « Retour » (side by side when wide). */
+    .bc-encrypted-step--key-form {
+      align-self: stretch;
+      margin: 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      text-align: start;
+    }
+
+    .bc-encrypted-step--key-label {
+      margin-bottom: 8px;
+      font-size: 14px;
+      line-height: 18px;
+      font-weight: 600;
+    }
+
+    .bc-encrypted-step--key-input {
+      box-sizing: border-box;
+      width: 100%;
+      height: 56px;
+      padding: 0 14px;
+      border: 2px solid var(--bc-encrypted-ink);
+      border-radius: 12px;
+      background: var(--bc-surface);
+      color: var(--bc-text);
+      font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
+      font-size: 19px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      outline: none;
+    }
+
+    .bc-encrypted-step--key-invalid {
+      border-color: var(--bc-encrypted-erase);
+    }
+
+    .bc-encrypted-step--key-help {
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-encrypted-muted);
+    }
+
+    .bc-encrypted-step--key-error {
+      color: var(--bc-encrypted-erase);
+    }
+
+    .bc-encrypted-step--key-buttons {
+      margin-top: 24px;
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 6px;
+
+      & .bc-encrypted-step--filled:disabled {
+        opacity: 0.38;
+        cursor: default;
+      }
+    }
+
     /* Tablet and desktop: a 600 px column, larger type, the card's button beside its text, the bottom buttons on one line. */
     .bc-encrypted-step--wide {
       padding-top: calc(var(--f7-safe-area-top, 0px) + 56px);
@@ -538,6 +658,7 @@
       }
 
       & .bc-encrypted-step--bottom,
+      & .bc-encrypted-step--key-buttons,
       & .bc-encrypted-step--lost-buttons {
         margin-top: 28px;
         flex-direction: row;
