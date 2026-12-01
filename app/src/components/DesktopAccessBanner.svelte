@@ -9,6 +9,7 @@
   // of lib/desktop-access.js decide; this only shows them. The few CSS rules at the end take the editing affordances away from
   // the detail's cards while the logbook is read only (the fields themselves read the state, DesktopEditField.svelte).
   import { onMount } from 'svelte';
+  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { access, accessEnforced, accessScreenShown, checkDesktopAccess, desktopPurchaseUrl, requestExport, showSignIn } from '../lib/desktop-access.svelte.js';
@@ -73,7 +74,7 @@
       <span class="bc-access-banner--text"><strong>{t('desktopAccess.readOnly.title')}</strong> {reasonText} {t('desktopAccess.readOnly.tail')}</span>
       {#if logbook.dives.length}<button type="button" class="bc-access-banner--button" onclick={requestExport}>{t('desktopAccess.readOnly.export')}</button>{/if}
       <button type="button" class="bc-access-banner--button" onclick={showSignIn}>{t('desktopAccess.readOnly.signIn')}</button>
-      <a class="bc-access-banner--button bc-access-banner--primary" href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.renew')}</a>
+      <a class="bc-access-banner--button bc-access-banner--primary" href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.renew')}<ExternalMark size={14} /></a>
     {/if}
   </div>
 {/if}

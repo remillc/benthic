@@ -32,6 +32,7 @@
   import SiteMap from './SiteMap.svelte';
   import DiveSiteChooser from './DiveSiteChooser.svelte';
   import DiveSiteNewDialog from './DiveSiteNewDialog.svelte';
+  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import { logbook, saveDiveChanges, isSubscriber, tripChange } from '../lib/logbook.svelte.js';
   import { settings } from '../lib/settings.svelte.js';
@@ -1126,7 +1127,7 @@
           rel={desktopApp ? 'noopener' : undefined}
           onclick={ios && !desktopApp ? (e) => (e.preventDefault(), openInMapsApp(latUdeg, lonUdeg, dive.site ?? '')) : undefined}
         >
-          <Icon name="openInNew" size={18} />{t(ios ? 'sites.openInPlans' : 'desktopDetail.openInMaps')}<span class="bc-sr-only">, {t('sites.opensElsewhere')}</span>
+          {t(ios ? 'sites.openInPlans' : 'desktopDetail.openInMaps')}<ExternalMark size={18} />
         </a>
       {/if}
     {/snippet}
@@ -1614,6 +1615,11 @@
       font-size: 14px;
       font-weight: 600;
       text-decoration: none;
+
+      /* The icon after the text, 6 px from it (task 2026-12-01-471): the 8 px gap less 2. */
+      :global(.bc-external-mark) {
+        margin-inline-start: -2px;
+      }
     }
 
     /* In the phone and tablet card: 16 px corners, no border (mock-ups detail-onglets-android, android-tablette-detail-onglet-carte-paysage). */

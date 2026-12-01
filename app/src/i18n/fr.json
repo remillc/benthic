@@ -2477,7 +2477,6 @@
     "searchPlaceFailed": "Recherche impossible hors ligne",
     "dragPin": "Déplacez l’épingle sur le site",
     "deleteCount": "Supprimer ({n})",
-    "opensElsewhere": "s’ouvre dans une autre app",
     "deleteSite": "Supprimer le site",
     "editMenu": "Plus d’options",
     "deleteSiteHint": "Les plongées qui l’utilisent restent dans le carnet, sans site. Une confirmation est demandée.",
@@ -2620,7 +2619,8 @@
     "offline": "Pas de connexion. Le rapport est gardé et vous sera proposé de nouveau."
   },
   "common": {
-    "back": "Retour"
+    "back": "Retour",
+    "opensAnotherApp": "Ouvre une autre app"
   },
   "stats": {
     "title": "Statistiques",
@@ -2968,8 +2968,6 @@
     "rate": "Évaluer Benthic",
     "rateTextAndroid": "Donner une note dans Google Play",
     "rateTextIos": "Donner une note dans l’App Store",
-    "rateOpensAndroid": "s’ouvre dans Google Play",
-    "rateOpensIos": "s’ouvre dans l’App Store",
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
@@ -2989,7 +2987,7 @@
       "Statistiques : chaque ligne ouvre ses plongées, et la carte de chaleur « Où je plonge le plus » montre où se concentrent vos plongées ; sur tablette, un graphique ou la carte de chaleur s’ouvre en grand à côté de la liste.",
       "Importer et exporter : le fichier .benthic contient tout le carnet et vos données ; import de plusieurs fichiers, des montres Garmin (.fit) et de l’application Suunto ; envoi vers divelogs.de.",
       "Premier lancement : se connecter, créer un carnet sur l’appareil, importer un carnet ou essayer le carnet d’exemple ; une copie du carnet de l’alpha est proposée.",
-      "Nouveau nom et nouvelle apparence : l’application s’appelle Benthic, avec un logo à trois vagues et un thème bleu océan ; texte et contrastes renforcés si le système le demande.",
+      "Nouveau nom et nouvelle apparence : l’application s’appelle Benthic, avec un logo à trois vagues et un thème bleu océan ; texte et contrastes renforcés si le système le demande ; une icône marque chaque lien ou bouton qui ouvre une autre app ou une page Web.",
       "Défilement : une barre de défilement reste visible quand le contenu d’une page, d’une feuille ou d’un dialogue dépasse l’écran.",
       "Réglages : une page par groupe, « Notifications » juste sous « Affichage », « Profil et décompression » terminé par l’attente avant l’avion, sur ordinateur un menu en trois groupes avec un résumé sous chaque nom, « Contraste élevé » et l’altitude des outils saisie dans l’unité choisie, et des rangées, interrupteurs, boutons segmentés et dialogues redessinés sur téléphone, tablette, iPhone, iPad et ordinateur ; un seul style de boutons segmentés dans toute l’application (une seule taille sur iPhone et iPad) ; sur iPhone, une barre plate où « ‹ » porte le nom de la page précédente.",
       "Langues : français, français (Canada) et anglais ; une langue choisie s’applique tout de suite, sans redémarrer, sur cet appareil et sur vos autres appareils ; les dates suivent le format choisi dans les Réglages et se choisissent avec le sélecteur du système sur iPhone et iPad."
@@ -3032,17 +3030,15 @@
       "git": "Dépôt git",
       "server": "Serveur Benthic"
     },
-    "opensElsewhere": "s'ouvre dans le navigateur",
     "credit": "Le cœur de calcul vient de Subsurface, créé par Linus Torvalds et Dirk Hohndel, et de ses contributeurs.",
     "librariesIntro": "Toucher une bibliothèque ouvre son site dans le navigateur.",
-    "libraryLink": "{name}, {licence} (s’ouvre dans le navigateur)",
     "free": {
       "title": "Libre, et votre carnet aussi",
       "code": "L’offre de base reste toujours gratuite. Les apps et leur code sont sur GitHub : chacun peut toujours y télécharger les apps gratuitement, lire le code, le modifier et le partager.",
       "logbook": "Exportable en tout temps, votre carnet vous appartient.",
       "github": "Voir sur GitHub",
       "website": "Site Web",
-      "websiteLabel": "Site Web de Benthic (s’ouvre dans le navigateur)"
+      "websiteLabel": "Site Web de Benthic"
     }
   },
   "bringLogbook": {

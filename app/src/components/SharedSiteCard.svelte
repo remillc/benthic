@@ -8,6 +8,7 @@
   // « Signaler une erreur » (task 2026-11-25-399) opens the report of a shared site (components/SharedSiteReport.svelte).
   // Back closes it (lib/back-button.js sends bc-cancel to it).
   import { f7, theme } from 'framework7-svelte';
+  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import SharedSiteReport from './SharedSiteReport.svelte';
   import { BenthicCore } from 'benthic-core';
@@ -114,9 +115,9 @@
   </div>
   <div class="bc-shared-site-card--actions">
     {#if desktop}
-      <a class="bc-shared-site-card--directions external" href={webMap} target="_blank" rel="noopener"><Icon name="directions" size={18} />{t('sharedSites.card.directions')}</a>
+      <a class="bc-shared-site-card--directions external" href={webMap} target="_blank" rel="noopener"><Icon name="directions" size={18} />{t('sharedSites.card.directions')}<ExternalMark /></a>
     {:else}
-      <button type="button" class="bc-shared-site-card--directions" onclick={() => openInMapsApp(latUdeg, lonUdeg, site.name)}><Icon name="directions" size={18} />{t('sharedSites.card.directions')}</button>
+      <button type="button" class="bc-shared-site-card--directions" onclick={() => openInMapsApp(latUdeg, lonUdeg, site.name)}><Icon name="directions" size={18} />{t('sharedSites.card.directions')}<ExternalMark /></button>
     {/if}
     {#if mine !== null}
       <button type="button" class="bc-shared-site-card--add bc-shared-site-card--mine" onclick={openMine}><Icon name="check" size={18} weight={2} />{t('sharedSites.card.inYourSites')}</button>
@@ -260,6 +261,11 @@
       white-space: nowrap;
       text-decoration: none;
       cursor: pointer;
+
+      /* « Itinéraire » leaves the app (task 2026-12-01-471): its mark 6 px after the text, the 8 px gap less 2. */
+      :global(.bc-external-mark) {
+        margin-inline-start: -2px;
+      }
     }
 
     .bc-shared-site-card--directions {

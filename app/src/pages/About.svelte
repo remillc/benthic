@@ -9,12 +9,13 @@
   import BackLink from '../components/BackLink.svelte';
   import { Page, Navbar, Link, Popup, View } from 'framework7-svelte';
   import MenuButton from '../components/MenuButton.svelte';
-  import { layout, bottomNav } from '../lib/layout.svelte.js';
+  import { layout, bottomNav, ios } from '../lib/layout.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { App } from '@capacitor/app';
   import { Capacitor } from '@capacitor/core';
   import { logbook } from '../lib/logbook.svelte.js';
   import Icon from '../components/Icon.svelte';
+  import ExternalMark from '../components/ExternalMark.svelte';
   import githubMark from '../assets/brands/github-invertocat.svg?raw';
   import { t } from '../lib/i18n.js';
   import { BenthicCore } from 'benthic-core';
@@ -99,7 +100,7 @@
   }
 
   /**
-   * @type {{ title: string, rows: { key: string, text: string, sub: string, href: string, external?: boolean, opens?: string, mail?: boolean, onclick?: () => void }[] }[]}
+   * @type {{ title: string, rows: { key: string, text: string, sub: string, href: string, external?: boolean, mail?: boolean, onclick?: () => void }[] }[]}
    */
   const groups = $derived([
     {
@@ -113,7 +114,6 @@
               sub: t(platform === 'ios' ? 'about.rateTextIos' : 'about.rateTextAndroid'),
               href: '#rate',
               external: true,
-              opens: t(platform === 'ios' ? 'about.rateOpensIos' : 'about.rateOpensAndroid'),
               onclick: () => BenthicCore.openStorePage().catch((e) => console.error('Store page', e)),
             }
           : { key: 'rate', text: t('about.feedback'), sub: t('about.feedbackText'), href: LINKS.source, external: true },
@@ -180,8 +180,8 @@
       <p>{t('about.free.logbook')}</p>
     {/if}
     <div class="bc-about--free-actions">
-      <a href={LINKS.source} class="external bc-tonal-button" target="_blank" rel="noopener"><span class="bc-about--free-icon bc-about--free-github" aria-hidden="true">{@html githubMark}</span>{t('about.free.github')}</a>
-      <a href={LINKS.website} class="external bc-outlined-button" target="_blank" rel="noopener" aria-label={t('about.free.websiteLabel')}><span class="bc-about--free-icon" aria-hidden="true"><Icon name="globe" size={20} weight={2} /></span>{t('about.free.website')}</a>
+      <a href={LINKS.source} class="external bc-tonal-button" target="_blank" rel="noopener"><span class="bc-about--free-icon bc-about--free-github" aria-hidden="true">{@html githubMark}</span>{t('about.free.github')}<ExternalMark size={ios ? 17 : 16} /></a>
+      <a href={LINKS.website} class="external bc-outlined-button" target="_blank" rel="noopener" aria-label={`${t('about.free.websiteLabel')}, ${t('common.opensAnotherApp')}`}><span class="bc-about--free-icon" aria-hidden="true"><Icon name="globe" size={20} weight={2} /></span>{t('about.free.website')}<ExternalMark size={ios ? 17 : 16} /></a>
     </div>
   </section>
 
@@ -209,7 +209,7 @@
                   {#if row.sub}<div class="item-footer">{row.sub}</div>{/if}
                 </div>
                 {#if row.external}
-                  <div class="item-after"><Icon name="openInNew" size={24} /><span class="bc-sr-only">{row.opens ?? t('about.opensElsewhere')}</span></div>
+                  <div class="item-after"><ExternalMark size={ios ? 16 : dialog ? 18 : 24} row /></div>
                 {:else if row.mail}
                   <div class="item-after"><Icon name="mail" size={24} /><span class="bc-sr-only">{t('about.opensMail')}</span></div>
                 {/if}
@@ -306,6 +306,11 @@
         font-size: 15px;
         font-weight: 600;
         text-decoration: none;
+
+        /* The flex gap already sets the mark apart: 8 px - 2 px = the 6 px of the external-link mark. */
+        :global(.bc-external-mark) {
+          margin-inline-start: -2px;
+        }
 
         :global(.ios) & {
           height: 50px;

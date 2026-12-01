@@ -9,6 +9,7 @@
   // in a new window (desktop/windows.cjs).
   import { onMount } from 'svelte';
   import { fade } from 'svelte/transition';
+  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import ChoiceRow from './ChoiceRow.svelte';
   import { isRelease } from '../lib/edition.js';
@@ -428,7 +429,7 @@
               {:else if connection === 'connected'}
                 <button type="button" class="bc-new-logbook--button" disabled={!cloudReady || busy} onclick={create}>{busy ? t('desktopLogbooks.new.creating') : t('desktopLogbooks.new.create')}</button>
               {:else}
-                <button type="button" class="bc-new-logbook--button bc-new-logbook--button-icon" onclick={() => signIn()}><Icon name="openInNew" size={18} />{t('desktopCloud.connect.signIn', { service: serviceName(provider) })}</button>
+                <button type="button" class="bc-new-logbook--button bc-new-logbook--button-icon" onclick={() => signIn()}>{t('desktopCloud.connect.signIn', { service: serviceName(provider) })}<ExternalMark size={18} /></button>
               {/if}
             </div>
           </div>
@@ -452,7 +453,7 @@
             <input id="bc-new-logbook-token" class="bc-new-logbook--input" type="password" bind:value={token} autocomplete="off" spellcheck="false" />
             <p class="bc-new-logbook--help">
               {t('desktopLogbooks.new.gitTokenHelp')}
-              <a href={tokenPageUrl(url)} target="_blank" rel="noopener">{t('desktopLogbooks.new.gitTokenLink')}</a>
+              <a href={tokenPageUrl(url)} target="_blank" rel="noopener">{t('desktopLogbooks.new.gitTokenLink')}<ExternalMark size={14} /></a>
             </p>
             <p class="bc-new-logbook--note"><Icon name="info" size={18} /><span>{t('desktopLogbooks.new.gitNote')}</span></p>
             {#if error}<p class="bc-new-logbook--error" role="alert">{error}</p>{/if}
@@ -837,11 +838,11 @@
       background: var(--bc-primary-action);
       color: var(--bc-on-primary-action);
     }
+    /* A button that leaves the app: its mark after the text, 6 px from it (task 2026-12-01-471). */
     .bc-new-logbook--button-icon {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 0 24px 0 16px;
+      padding: 0 16px 0 24px;
     }
     .bc-new-logbook--text-button {
       padding: 0 16px;

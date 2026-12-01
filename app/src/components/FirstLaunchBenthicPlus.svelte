@@ -6,6 +6,7 @@
   // subscribed (but one whose subscription ended stays signed in, not subscribed: to-do #239). Each provider button and the purchase call one function of lib/benthic-plus-billing.js: Apple works on
   // iPhone and iPad; Google and the purchase need native parts that are not wired yet and answer « unavailable ».
   import { onMount } from 'svelte';
+  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import FirstLaunchRays from './FirstLaunchRays.svelte';
@@ -291,7 +292,7 @@
   </div>
   {#if flow.desktopAccess}
     <p class="bc-plus--note">
-      {t('desktopAccess.required.noAccount')} <a class="bc-plus--buy" href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.required.buy')}</a> {t('desktopAccess.required.noAccountAfter')}
+      {t('desktopAccess.required.noAccount')} <a class="bc-plus--buy" href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.required.buy')}<ExternalMark size={14} /></a> {t('desktopAccess.required.noAccountAfter')}
     </p>
     <button type="button" class="bc-plus--text bc-plus--text-link" onclick={browseReadOnly}>{t('desktopAccess.required.readOnly')}</button>
   {:else}

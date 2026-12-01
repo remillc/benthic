@@ -10,6 +10,7 @@
   // are filled again from it; what the diver corrected is kept (task 2026-11-15-177).
   import { tick } from 'svelte';
   import { BenthicCore } from 'benthic-core';
+  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import DesktopSiteField from './DesktopSiteField.svelte';
   import DesktopContextMenu from './DesktopContextMenu.svelte';
@@ -365,7 +366,7 @@
           <h2 class="bc-site-card--title">{site.name || t('sites.noName')}</h2>
           {#if line}<p class="bc-site-card--line bc-value">{line}</p>{/if}
           {#if webMap}
-            <a class="bc-site-card--directions external" href={webMap} target="_blank" rel="noopener"><Icon name="directions" size={18} />{t('sharedSites.card.directions')}</a>
+            <a class="bc-site-card--directions external" href={webMap} target="_blank" rel="noopener"><Icon name="directions" size={18} />{t('sharedSites.card.directions')}<ExternalMark /></a>
           {/if}
         </div>
         <button type="button" class="bc-site-card--icon bc-site-card--close" aria-label={t('sites.close')} title={t('sites.close')} onclick={onclose}><Icon name="close" size={22} /></button>
@@ -487,6 +488,11 @@
       text-decoration: none;
       &:hover {
         background: color-mix(in srgb, var(--bc-secondary) 8%, transparent);
+      }
+
+      /* It leaves the app (task 2026-12-01-471): its mark 6 px after the text, the 8 px gap less 2. */
+      :global(.bc-external-mark) {
+        margin-inline-start: -2px;
       }
     }
 

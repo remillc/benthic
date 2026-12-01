@@ -254,7 +254,8 @@ export async function downloadFlows(h) {
   /** The four states that stop a download (task 2026-11-24-378): the flow's layout, each with its disc, title, text and buttons. */
   const readState = () => {
     const page = document.querySelector('.page.bc-download, .page.bc-download-failed');
-    const text = (el) => el?.innerText?.replace(/\s+/g, ' ').trim() ?? '';
+    // The visible text: a button that leaves the app also carries the hidden « , Ouvre une autre app » of its mark (task 471).
+    const text = (el) => el?.innerText?.replace(/\s+/g, ' ').replace(/, (Ouvre une autre app|Opens another app)$/, '').trim() ?? '';
     const box = (el) => {
       const r = el?.getBoundingClientRect();
       return r ? { width: Math.round(r.width), height: Math.round(r.height), left: Math.round(r.left), top: Math.round(r.top), bottom: Math.round(r.bottom) } : null;
@@ -282,7 +283,7 @@ export async function downloadFlows(h) {
     tab.run((p) => {
       const re = new RegExp(p);
       const page = document.querySelector('.page.bc-download, .page.bc-download-failed');
-      const b = [...page.querySelectorAll('button, a.link')].find((x) => x.getClientRects().length && re.test((x.innerText || '').trim()));
+      const b = [...page.querySelectorAll('button, a.link')].find((x) => x.getClientRects().length && re.test((x.innerText || '').replace(/, (Ouvre une autre app|Opens another app)$/, '').trim()));
       if (!b) return false;
       b.click();
       return true;

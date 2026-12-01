@@ -7,6 +7,7 @@
   // answers the surviving site: the stored links follow it. No diver's name anywhere.
   import { Page, Navbar, f7 } from 'framework7-svelte';
   import BackLink from '../components/BackLink.svelte';
+  import ExternalMark from '../components/ExternalMark.svelte';
   import Icon from '../components/Icon.svelte';
   import SiteMap from '../components/SiteMap.svelte';
   import SharedSiteReport from '../components/SharedSiteReport.svelte';
@@ -153,7 +154,7 @@
     {/if}
     <p class="bc-shared-site--note">{t('sharedSites.card.note')}</p>
     {#if site.commonsSources?.length}
-      <p class="bc-shared-site--note">{t('sharedSites.card.commonsCredits')} <a class="external" href="https://github.com/opendiving/opendiving-commons#sources" target="_blank" rel="noopener">OpenDiving Commons</a></p>
+      <p class="bc-shared-site--note">{t('sharedSites.card.commonsCredits')} <a class="external" href="https://github.com/opendiving/opendiving-commons#sources" target="_blank" rel="noopener">OpenDiving Commons<ExternalMark size={14} /></a></p>
     {/if}
 
     <div class="bc-shared-site--actions">

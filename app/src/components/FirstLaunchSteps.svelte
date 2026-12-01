@@ -10,6 +10,7 @@
   import { f7 } from 'framework7-svelte';
   import { Capacitor } from '@capacitor/core';
   import { BenthicCore } from 'benthic-core';
+  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import ReleaseChoiceRow from './ReleaseChoiceRow.svelte';
   import ReleaseField from './ReleaseField.svelte';
@@ -950,19 +951,19 @@
     <div class="bc-first-launch--buttons">
       <button type="button" class="bc-first-launch--outlined" onclick={cancelConnection}>{t('welcomeSteps.cancel')}</button>
       <button type="button" class="bc-first-launch--quiet" onclick={reopenPage}>
-        <Icon name="openInNew" size={18} />{t('welcomeSteps.reopenPage')}
+        {t('welcomeSteps.reopenPage')}<ExternalMark size={18} />
       </button>
     </div>
   {:else if flow.connection === 'refused'}
     <p class="bc-first-launch--status bc-first-launch--status-error" role="alert">{t('welcomeSteps.refusedTitle')}</p>
     <p class="bc-first-launch--status-help">{t('welcomeSteps.refusedHelp')}</p>
     <button type="button" class="bc-first-launch--action" onclick={signIn}>
-      <Icon name="openInNew" size={18} />{t('welcomeSteps.retry')}
+      {t('welcomeSteps.retry')}<ExternalMark size={18} />
     </button>
   {:else}
     <p class="bc-first-launch--status">{t('welcomeSteps.notConnected')}</p>
     <button type="button" class="bc-first-launch--action bc-first-launch--action-centre" onclick={signIn}>
-      <Icon name="openInNew" size={18} />{t('welcomeSteps.connect', { service: serviceName })}
+      {t('welcomeSteps.connect', { service: serviceName })}<ExternalMark size={18} />
     </button>
     <p class="bc-first-launch--hint">{t('welcomeSteps.connectHint')}</p>
   {/if}
@@ -1701,6 +1702,12 @@
     }
 
     /* A text button: « Rouvrir la page ». */
+    /* A button that opens the browser: its mark after the text, 6 px from it, the 8 px gap less 2 (task 2026-12-01-471). */
+    .bc-first-launch--quiet :global(.bc-external-mark),
+    .bc-first-launch--action :global(.bc-external-mark) {
+      margin-inline-start: -2px;
+    }
+
     .bc-first-launch--quiet {
       width: auto;
       display: flex;

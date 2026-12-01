@@ -8883,7 +8883,9 @@ The old `tablette-plongee-haut` and `-informations` mock-ups no longer exist.
 - [ ] Carnet groups each year in a rounded white group; year titles show no count.
 - [ ] Desktop and Android tablets look as before.
 
-## [ ] 2026-12-01-471 All platforms: an icon on every link that leaves the app
+## [x] 2026-12-01-471 All platforms: an icon on every link that leaves the app
+
+Done in Mark every link that leaves the app with the open-in-new icon
 
 Christian asked for this on 1 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
 

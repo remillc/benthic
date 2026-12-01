@@ -19,6 +19,7 @@
   import { confirmAction } from '../lib/dialogs.js';
   import { offerUndo } from '../lib/undo.js';
   import { BenthicCore } from 'benthic-core';
+  import ExternalMark from '../components/ExternalMark.svelte';
   import Icon from '../components/Icon.svelte';
   import SiteMap from '../components/SiteMap.svelte';
   import ProfileThumbnail from '../components/ProfileThumbnail.svelte';
@@ -186,7 +187,7 @@
                 <span class="bc-site-sheet--headline">{t('sites.openInPlans')}</span>
                 <span class="bc-site-sheet--supporting">{t('sites.opensInPlans')}</span>
               </span>
-              <span class="bc-site-sheet--chevron"><Icon name="openInNew" size={18} /></span>
+              <span class="bc-site-sheet--chevron"><ExternalMark size={16} row /></span>
             </a>
           </li>
         </ul>
@@ -194,7 +195,7 @@
         <div class="bc-site-sheet--coords">
           <span class="bc-value">{formatCoordinates(site.latUdeg, site.lonUdeg)}</span>
           <a class="external bc-text-button" href={mapsLink(site.latUdeg, site.lonUdeg, site.name)} onclick={ios ? (e) => (e.preventDefault(), openInMapsApp(site.latUdeg, site.lonUdeg, site.name)) : undefined}>
-            {t(ios ? 'sites.openInPlans' : 'sites.openInMaps')}<Icon name="openInNew" size={18} /><span class="bc-sr-only">, {t('sites.opensElsewhere')}</span>
+            {t(ios ? 'sites.openInPlans' : 'sites.openInMaps')}<ExternalMark size={18} />
           </a>
         </div>
       {/if}
