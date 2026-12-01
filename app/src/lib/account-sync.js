@@ -869,7 +869,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
         received += applied.received;
         if (!applied.deferred.length) {
           // 8. The head this device has applied.
-          await store.write('meta/sync.json', { format: 1, accountKey, head: head ?? '', syncedAt: stamp(), seeded: true });
+          await store.write('meta/sync.json', { format: 1, accountKey, head: head ?? '', syncedAt: stamp(), seeded: true, prefixes: [...SYNCED_PREFIXES] });
           return {
             status: 'synced',
             pullOnly,
@@ -943,6 +943,12 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     // What the server changed, and what this device sent (a file it sent may have been merged or cleaned away since).
     const paths = new Set(changes.map((c) => c.path));
     for (const [path] of acknowledged) paths.add(path);
+    // A folder this device did not sync when it took the head it holds (a version before that folder followed the account,
+    // or `meta/sync.json` written before it named its folders): the files the working copy already holds there never came
+    // through a diff, so they are read once (30 November 2026: the settings of another device stayed in the working copy).
+    const known = Array.isArray(syncState?.prefixes) ? syncState.prefixes : [];
+    const added = lastHead && head ? SYNCED_PREFIXES.filter((prefix) => !known.includes(prefix)) : [];
+    if (added.length) for (const path of (await core.bgitFiles({ dir })).files) if (added.some((prefix) => path.startsWith(prefix))) paths.add(path);
     const interesting = [...paths].filter((p) => isSyncedPath(p) && !lockedPaths.has(p) && !unsealedPaths.has(p));
     if (everything && head) {
       // The last head is unknown: whatever the server no longer has and this device has not changed goes.

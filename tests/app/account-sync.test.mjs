@@ -583,3 +583,30 @@ test('a device that already pushed without its profile and certifications sends 
     cleanup([a], remote);
   }
 });
+
+test('a folder this device did not sync when it took its head is read once from the working copy', async () => {
+  const remote = new FakeRemote();
+  const a = device(remote, 'a');
+  const b = device(remote, 'b');
+  try {
+    await a.inventory.saveGear({ name: 'Mask', type: 'mask' });
+    await a.sync.run();
+    await b.sync.run();
+    // An older version of b took a head that holds a folder it did not sync: its sync state names no folders.
+    await a.store.trackedBatch({ writes: [['settings/settings.json', { format: 1, values: { 'app.theme': 'dark' }, setAt: { 'app.theme': '2026-11-30T21:26:06.135Z' }, updatedAt: '2026-11-30T21:26:06.135Z' }]] });
+    await a.sync.run();
+    await b.sync.run();
+    await b.store.remove('settings/settings.json');
+    const state = await b.store.read('meta/sync.json');
+    delete state.prefixes;
+    await b.store.write('meta/sync.json', state);
+
+    const run = await b.sync.run();
+    assert.equal(run.status, 'synced');
+    assert.equal((await b.store.read('settings/settings.json'))?.values?.['app.theme'], 'dark');
+    assert.deepEqual(await pending(b), [], 'what comes from the server is not pending');
+    assert.ok((await b.store.read('meta/sync.json')).prefixes.includes('settings/'), 'the folders are named from now on');
+  } finally {
+    cleanup([a, b], remote);
+  }
+});
