@@ -15,7 +15,7 @@
   import { planner, requestOfPlan, loadSetup } from '../lib/planner.svelte.js';
   import { formatDepth, formatDuration, formatGasLong, formatDate, formatMixName } from '../lib/format.js';
   import { planRowTitle } from '../lib/plan-title.js';
-  import { tick } from 'svelte';
+  import { tick, untrack } from 'svelte';
   import { confirmAction } from '../lib/dialogs.js';
   import { offerUndo } from '../lib/undo.js';
   import { sharePlanPdf, sharePlanSummary } from '../lib/share.js';
@@ -37,6 +37,19 @@
   let snackbarUp = $state(false);
   /** @type {HTMLElement|undefined} */
   let listEl = $state();
+
+  // A sync that brings a plan saved on another device reloads the logbook (`logbook.dives` is replaced): the list, open or
+  // not, reads the plans again. Before this, it read them only when the page opened (bug seen on 1 December 2026: a plan saved
+  // on the tablet appeared on the phone only after leaving and reopening the list).
+  /** @type {unknown} */
+  let seenDives = null;
+  $effect(() => {
+    const dives = logbook.dives;
+    untrack(() => {
+      if (seenDives !== null && seenDives !== dives && plans !== null) void load();
+      seenDives = dives;
+    });
+  });
 
   async function load() {
     try {
