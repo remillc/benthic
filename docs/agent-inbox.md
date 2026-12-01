@@ -8909,3 +8909,28 @@ Mock-ups: `tablette-plongee-carte`, `ios-apropos`, `apropos-android`, `android-t
 - [ ] Every link that leaves the app shows the icon, on every platform.
 - [ ] Links and rows that stay inside Benthic show no such icon.
 - [ ] A screen reader reads « Ouvre une autre app » on those links.
+
+## [ ] 2026-12-01-472 Android tablets: one pane below 840 dp, and the dive page in one column
+
+Christian asked for this on 1 December 2026. Work in `main`. Android only; iPad, iPhone and the desktop are unchanged. Interface work: open the mock-ups first and compare side by side before merging.
+
+**Why.** Small Android tablets (8 inches, about 600 × 960 dp) and large tablets held upright (800 dp wide) do not have room for the list and the dive side by side. In portrait the tabs and chips are already cut.
+
+1. **Below 840 dp of window width** (Material 3 compact and medium width classes; small tablets in both orientations, large tablets in portrait, split screen): one pane at a time.
+   - The navigation rail stays on the left.
+   - The Carnet list takes the rest of the width. No dive is shown as selected.
+   - Touching a dive opens it in full width, with a back arrow at the top left. The arrow and the system Back gesture return to the list where it was.
+   - « ⋯ » stays at the top right.
+2. **840 dp and wider** (large tablets in landscape): the list and the dive side by side, as today. But the dive page uses **one column**, in the same order as the phone, instead of two columns of cards.
+3. **The dive page's column** is centred and 680 dp wide at most; the header map still fills the whole pane.
+4. **The profile graph** uses the full width of its card. The time axis stretches; text and height stay the same.
+5. **The other tabs** (Équipement, Gaz, Notes, Carte) follow the same rules, even though the mock-ups show only Informations.
+
+Mock-ups (Tablette canvas, page « Tablette Android », group « Moins de 840 dp : un seul panneau »): `android-petite-tablette-carnet-portrait`, `-plongee-portrait`, `-carnet-paysage`, `-plongee-paysage`, `android-tablette-carnet-portrait-seul`, `android-tablette-plongee-paysage-une-colonne`, and the updated `android-tablette-detail-onglets-portrait`.
+
+**Check (tick each in your report):**
+- [ ] On a 600 × 960 dp emulator, portrait and landscape: the list alone, then the dive alone with a working back arrow and Back gesture.
+- [ ] On a 1280 × 800 dp tablet: one pane in portrait, two panes in landscape; rotating keeps the open dive.
+- [ ] The dive page is one centred column (680 dp at most) on every width; no tab or chip is cut.
+- [ ] The profile graph fills its card.
+- [ ] Phones look as before.
