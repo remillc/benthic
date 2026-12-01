@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 290
+Next number: 294
 
 ## List
 
@@ -55,3 +55,7 @@ Next number: 290
 - #287 [design] Maquettes iPhone (compte-ios-* et les autres pages ios-*) : la barre du haut est celle de l’app (barre iOS de Framework7, bouton de retour « ‹ Compte » en pastille, plus haute) ; redessiner la barre des maquettes en conséquence (décision de Christian, 1 déc. 2026, tâche 465).
 - #288 [design] Maquettes de « Gérer le compte » (téléphone, iPhone, tablettes, bureau) : la pastille « Benthic+ » porte l’étoile ✦ de l’app devant le mot, pas un « + » (décision de Christian, 1 déc. 2026, tâche 465).
 - #289 [design] Maquettes ios-sauvegarde-restaurer et ios-premier-lancement-production-importer-fichier-erreur : le fond derrière une alerte iOS est noir à 20 %, comme compte-ios-nom et tablette-compte-nom, pas 32 % (décision de Christian, 1 déc. 2026, tâche 465).
+- #290 [design] Maquettes de l’étape « informations chiffrées » (android-chiffre-*, ios-chiffre-*, android-tablette-chiffre-*, tablette-protege-*, bureau-chiffre-*) : les appareils sont nommés par leur type (« votre téléphone Android », « l’iPad », « votre ordinateur Windows »), pas par leur modèle (« Pixel 8 », « Galaxy Tab S9 ») ; prévoir les titres sur deux lignes (décision de Christian, 1 déc. 2026, tâche 466).
+- #291 [design] Maquettes ios-chiffre-* et tablette-protege-* : fond #F5F4F0 (--bc-background) et texte #1F2124, comme le reste de l’app, au lieu de #F2F2EF et du noir (décision de Christian, 1 déc. 2026, tâche 466).
+- #292 [design] Maquettes *-chiffre-plus-tard et tablette-protege-plus-tard : la confirmation « Plus tard » a la taille standard des fenêtres de l’app (plus large que 400 px sur tablette et bureau, alerte iOS de 270 pt) (décision de Christian, 1 déc. 2026, tâche 466).
+- #293 [design] Maquette tablette-protege-attente : la note « Le code ne correspond pas ? » est centrée, comme dans l’app (décision de Christian, 1 déc. 2026, tâche 466).
