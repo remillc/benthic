@@ -3,7 +3,7 @@
   // Main navigation (spec, section 3). Phone layout: a top bar on each screen
   // and a side menu with the four sections and Settings. Tablet layout: the
   // iPad sidebar or the Android rail and, in the Logbook, the list and the
-  // dive side by side from `splitBreakpoint` (Framework7's master-detail).
+  // dive side by side from `splitBreakpoint` (Framework7's master-detail; on Android, see `androidPanes`).
   import { onMount, untrack } from 'svelte';
   import { diveUrlOfCore } from './lib/dive-id.js';
   import { App, Views, View, f7, f7ready } from 'framework7-svelte';
@@ -67,7 +67,7 @@
   import Welcome from './components/Welcome.svelte';
   import DemoHost from './components/DemoHost.svelte';
   import { accountGuard } from './lib/demo.svelte.js';
-  import { layout, ios, listWidth, splitBreakpoint, bottomNav, desktopApp, desktopMac, settingsWindow, profileWindow, sideWindow } from './lib/layout.svelte.js';
+  import { layout, ios, listWidth, masterDetailWidth, bottomNav, desktopApp, desktopMac, settingsWindow, profileWindow, sideWindow } from './lib/layout.svelte.js';
   import { deviceStore } from './lib/device-store.js';
   import { logbooks, noLogbook, enableLogbookCommands, renameLogbook } from './lib/desktop-logbooks.svelte.js';
   import { displayName } from './lib/desktop-logbooks.js';
@@ -434,6 +434,20 @@
     void import('./lib/push-sync.svelte.js').then((m) => m.startPushSync()).catch((e) => console.error('Push channel', e));
   });
 
+  // Android (task 2026-12-01-472): two panes need a tall enough window too, which Framework7's width-only breakpoint does not
+  // know. When `layout.split` changes, each list and detail view gets its breakpoint again and shows one or two panes; the
+  // pages stay as they are (an open dive stays open, in full width or beside the list).
+  $effect(() => {
+    const width = masterDetailWidth(layout.split);
+    untrack(() => {
+      for (const view of f7?.views ?? []) {
+        if (!(view?.params?.masterDetailBreakpoint > 0) || view.params.masterDetailBreakpoint === width) continue;
+        view.params.masterDetailBreakpoint = width;
+        view.checkMasterDetailBreakpoint?.();
+      }
+    });
+  });
+
   // The bottom bar on screen: the content, the « + » and the snackbar make room for it (theme.css).
   $effect(() => {
     document.documentElement.classList.toggle('bc-bottom-nav-on', bottomNav() && navigation.atRoot);
@@ -571,7 +585,7 @@
   {#if desktopApp && logbooks.dialog}{#await import('./components/DesktopNewLogbook.svelte') then { default: DesktopNewLogbook }}<DesktopNewLogbook onclose={() => (logbooks.dialog = false)} />{/await}{/if}
   {#if desktopApp && logbooks.renameDialog && logbooks.current}{#await import('./components/RenameLogbook.svelte') then { default: RenameLogbook }}<RenameLogbook initialName={displayName(logbooks.current, t)} onsave={renameLogbook} onclose={() => (logbooks.renameDialog = false)} />{/await}{/if}
   <Views tabs class="safe-areas {layout.rail ? 'bc-tablet' : ''}" style="--f7-page-master-width: {listWidth}px; --bc-no-dive: '{t('tablet.noDive')}'">
-    <View id="view-logbook" main tab tabActive url="/" routes={logbookRoutes} masterDetailBreakpoint={splitBreakpoint}>
+    <View id="view-logbook" main tab tabActive url="/" routes={logbookRoutes} masterDetailBreakpoint={masterDetailWidth(layout.split)}>
       <!-- At start, the pane beside the list shows the skeleton of the detail until its first dive opens (navigation.paneOpening). -->
       {#if layout.split && navigation.paneOpening && !logbook.welcome && !(desktopApp && noLogbook)}
         {#if paneSnapshot}
@@ -594,11 +608,11 @@
       tab
       url="/statistics/"
       routes={statisticsRoutes}
-      masterDetailBreakpoint={splitBreakpoint}
+      masterDetailBreakpoint={masterDetailWidth(layout.split)}
       style="--f7-page-master-width: {statisticsListWidth}px; --bc-no-dive: '{t('tablet.noStatistic')}'"
     />
     <View id="view-tools" tab url="/tools/" />
-    <View id="view-account" tab url="/account" routes={accountRoutes} masterDetailBreakpoint={splitBreakpoint} />
+    <View id="view-account" tab url="/account" routes={accountRoutes} masterDetailBreakpoint={masterDetailWidth(layout.split)} />
   </Views>
 </App>
 {/if}

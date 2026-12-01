@@ -72,15 +72,15 @@
   /** The desktop window without a logbook, opened read only (task 2026-11-27-414): nothing here creates or imports a logbook. */
   const readOnlyBrowse = $derived(desktopApp && desktopReadOnly());
   /** « Retour » of the tablet's offer (task 2026-11-18-282), except right after a sign-in where the code is spent. */
-  const tabletOfferBack = $derived(step === 'benthicPlusOffer' && !layout.phone && !desktopApp && offerShowsSignIn(flow.stack));
+  const tabletOfferBack = $derived(step === 'benthicPlusOffer' && !layout.narrow && !desktopApp && offerShowsSignIn(flow.stack));
   /** The first step's rows are 12 dp high on an Android phone (mock-up android-premier-lancement-production). */
-  const denseRows = $derived(layout.phone && !ios);
+  const denseRows = $derived(layout.narrow && !ios);
   /** The iPhone variant of the first launch (task 2026-11-16-261): iCloud Drive first, iOS rows and alert. */
-  const iphone = $derived(iosPhone(ios, layout.phone));
+  const iphone = $derived(iosPhone(ios, layout.narrow));
   /** The device the texts name: this tablet, phone, iPhone or computer (one `deviceKey` for all). */
-  const kind = $derived(deviceKind({ phone: layout.phone, ios, desktop: desktopApp }));
+  const kind = $derived(deviceKind({ phone: layout.narrow, ios, desktop: desktopApp }));
   /** The icon of the device choice: a computer on the desktop, a phone on a phone, a tablet on a tablet. */
-  const deviceIcon = $derived(kind === 'desktop' ? 'desktop' : layout.phone ? 'device' : 'tablet');
+  const deviceIcon = $derived(kind === 'desktop' ? 'desktop' : layout.narrow ? 'device' : 'tablet');
   /** The services of the lists; iCloud Drive first on an iPhone, before WebDAV on macOS (tasks 2026-11-16-228, 261). */
   const services = $derived(cloudServices({ iphone, mac: desktopMac }));
   const service = $derived([ICLOUD_SERVICE, ...CLOUD_SERVICES].find((s) => s.key === flow.service) ?? CLOUD_SERVICES[0]);

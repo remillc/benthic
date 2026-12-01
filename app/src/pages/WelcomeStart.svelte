@@ -25,7 +25,7 @@
   // The tablet's panel plays its profile animation each time the screen is shown (task 2026-11-16-237).
   let playKey = $state(0);
   /** The phone's blue band: never in the desktop app, whose window can be a few pixels under 768 dp (task 2026-11-16-242). */
-  const band = $derived(layout.phone && !desktopApp);
+  const band = $derived(layout.narrow && !desktopApp);
   const panel = $derived(!theme.ios && !band);
   /** This screen is the one on show (a step above it hides it), for the desktop's drop. */
   let shown = $state(false);

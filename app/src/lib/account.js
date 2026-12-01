@@ -113,12 +113,12 @@ function toastText(text) {
  * @param {keyof typeof FIRST_LAUNCH_SNACKBARS} kind
  */
 export function announceFirstLaunch(kind) {
-  const keys = desktopApp ? FIRST_LAUNCH_SNACKBARS_DESKTOP : layout.phone ? FIRST_LAUNCH_SNACKBARS : FIRST_LAUNCH_SNACKBARS_TABLET;
+  const keys = desktopApp ? FIRST_LAUNCH_SNACKBARS_DESKTOP : layout.narrow ? FIRST_LAUNCH_SNACKBARS : FIRST_LAUNCH_SNACKBARS_TABLET;
   // On a tablet it sits at the bottom left, 24 dp from the content's edge (task 2026-11-16-239).
   setTimeout(() => showSnackbar(t(keys[kind]), { placement: 'start' }), 400);
 }
 
 /** Alpha first launch on Android, phone or tablet: the new screens and snackbars. */
 export function phoneFirstLaunch() {
-  return newFirstLaunch({ phone: layout.phone, ios });
+  return newFirstLaunch({ phone: layout.narrow, ios });
 }

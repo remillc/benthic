@@ -121,7 +121,7 @@ test('the Alpha badge: 12 sp, line 16, letter spacing 0.6, padding 2 x 8 dp, out
 });
 
 test('the tablet / phone split: the panel on an Android tablet only, the band on a phone, iOS untouched', () => {
-  assert.match(welcome, /const band = \$derived\(layout\.phone && !desktopApp\);\s*const panel = \$derived\(!theme\.ios && !band\);/);
+  assert.match(welcome, /const band = \$derived\(layout\.narrow && !desktopApp\);\s*const panel = \$derived\(!theme\.ios && !band\);/);
   assert.match(welcome, /\{#if band\}\s*<!--[^>]*-->\s*<FirstLaunchBand variant="welcome" \/>\s*\{:else\}/);
   assert.match(welcome, /\{#if panel\}<h2 class="bc-welcome-start--start">\{t\('firstLaunch\.tabletStart'\)\}<\/h2>\{\/if\}/);
   // The three buttons, their hints, the divider and the git link are shared with the phone.

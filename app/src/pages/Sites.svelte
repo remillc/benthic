@@ -93,7 +93,9 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
    * Android phone (task 2026-11-23-339): the search box is in the band under the summary and folds into a
    * magnifier while the page scrolls; there is no « open search » state, the box is always there.
    */
-  const fold = $derived(!theme.ios && layout.phone && !desktopApp);
+  // The phone's Sites (map above the list) below 768 dp, an Android tablet's rail beside it from 600 dp (task 2026-12-01-472):
+  // the list and the map side by side need the tablet's width.
+  const fold = $derived(!theme.ios && layout.narrow && !desktopApp);
   /** The box itself, on « Mes sites » and on « Carte mondiale » (there it searches the whole world map). */
   const folding = $derived(fold);
   const typed = $derived((folding || searching) && query.trim() !== '');
@@ -465,8 +467,8 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     selectedUuid = null;
     baseSelectedId = b.id;
     // On the phone the card covers the bottom of the map: the site shows in the strip above it.
-    siteMap?.centreOn({ latUdeg: Math.round(b.lat * 1e6), lonUdeg: Math.round(b.lon * 1e6) }, layout.phone ? 96 : 0);
-    if (layout.phone) baseListEl?.closest('.page-content')?.scrollTo({ top: 0, behavior: 'smooth' });
+    siteMap?.centreOn({ latUdeg: Math.round(b.lat * 1e6), lonUdeg: Math.round(b.lon * 1e6) }, layout.narrow ? 96 : 0);
+    if (layout.narrow) baseListEl?.closest('.page-content')?.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   /** What the map draws of the base. */
@@ -690,7 +692,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     </div>
 {/snippet}
 
-<Page class="bc-sites{layout.phone ? '' : ' bc-sites--tablet'}{fold ? ' bc-sites--fold' : ''}" style="--bc-sites-pane: {listWidth + (ios ? 0 : 20)}px" onPageReinit={load}>
+<Page class="bc-sites{layout.narrow ? '' : ' bc-sites--tablet'}{fold ? ' bc-sites--fold' : ''}" style="--bc-sites-pane: {listWidth + (ios ? 0 : 20)}px" onPageReinit={load}>
   {#snippet fixedContent()}
     {#if folding && !selection.length}
       <FoldingSearch bind:value={query} label={t('sites.search')} />
@@ -734,9 +736,9 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
         {/if}
       </div>
     {/if}
-    {#if layout.phone && !selection.length && !common}
+    {#if layout.narrow && !selection.length && !common}
       {@render fab()}
-    {:else if layout.phone}
+    {:else if layout.narrow}
       <!-- Selecting: no FAB. -->
     {:else}
       <!-- Tablet (spec, section 3): the list on the left, the map on the right. -->
@@ -798,7 +800,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     </NavRight>
   </Navbar>
 
-  {#if layout.phone}
+  {#if layout.narrow}
     {@render band(true)}
     {@render mapBlock('calc(100vw * 4 / 5)')}
     {@render panel()}

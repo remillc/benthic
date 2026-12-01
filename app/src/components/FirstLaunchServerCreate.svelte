@@ -41,7 +41,7 @@
   let { step, openInWindow, onfinished, onlater } = $props();
 
   const c = flow.create;
-  const kind = $derived(deviceKind({ phone: layout.phone, ios, desktop: desktopApp }));
+  const kind = $derived(deviceKind({ phone: layout.narrow, ios, desktop: desktopApp }));
   let busy = $state(false);
   /** @type {HTMLInputElement|undefined} */
   let fileInput = $state();
@@ -273,7 +273,7 @@
         <ReleaseChoiceRow icon="upload" title={t('serverCreate.importTitle')} help={t('serverCreate.importHelp')} disabled={busy} onclick={() => fileInput?.click()} />
       {:else if c.deviceLogbook}
         <ReleaseChoiceRow
-          icon={desktopApp ? 'desktop' : layout.phone ? 'phone' : 'tablet'}
+          icon={desktopApp ? 'desktop' : layout.narrow ? 'phone' : 'tablet'}
           title={t(deviceKey('serverCreate.sendTitle', kind))}
           help={t('serverCreate.sendHelp', { name: c.deviceLogbook.name, n: c.deviceLogbook.dives })}
           onclick={sendDevice}
@@ -300,7 +300,7 @@
     {/if}
   </div>
   <p class="bc-server-create--note">
-    <Icon name={desktopApp ? 'desktop' : layout.phone ? 'phone' : 'tablet'} size={20} />
+    <Icon name={desktopApp ? 'desktop' : layout.narrow ? 'phone' : 'tablet'} size={20} />
     <span>{t(deviceKey('serverCreate.safe', kind))}</span>
   </p>
   <button type="button" class="bc-server-create--text" onclick={cancelSend}>{t('serverCreate.cancel')}</button>

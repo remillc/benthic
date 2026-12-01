@@ -24,7 +24,7 @@
   let { create, onconnected, oncoming, onsubmit, onfail } = $props();
 
   /** The device the texts name: this phone, iPhone, tablet or computer. */
-  const kind = $derived(deviceKind({ phone: layout.phone, ios, desktop: desktopApp }));
+  const kind = $derived(deviceKind({ phone: layout.narrow, ios, desktop: desktopApp }));
   const w = flow.webdav;
   let busy = $state(false);
 

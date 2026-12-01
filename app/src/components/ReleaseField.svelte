@@ -43,7 +43,7 @@
   } = $props();
 
   /** On an iPhone the field is a row of a grouped inset list (task 2026-11-16-261; mock-up ios-premier-lancement-production-webdav). */
-  const iphone = $derived(iosPhone(ios, layout.phone));
+  const iphone = $derived(iosPhone(ios, layout.narrow));
 
   const id = `bc-release-field-${Math.random().toString(36).slice(2, 8)}-${uid++}`;
 </script>

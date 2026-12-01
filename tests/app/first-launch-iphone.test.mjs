@@ -108,7 +108,7 @@ test('the plugin: createIcloudLogbook in the contract, in Swift, and a stub on A
 
 test('every first-launch form is a grouped inset list on an iPhone: rows, 12 pt corners, help in #6C6C70', () => {
   const field = src('components/ReleaseField.svelte');
-  assert.match(field, /const iphone = \$derived\(iosPhone\(ios, layout\.phone\)\)/);
+  assert.match(field, /const iphone = \$derived\(iosPhone\(ios, layout\.narrow\)\)/);
   assert.match(field, /class:bc-release-field--ios=\{iphone\}/);
   const rows = field.slice(field.indexOf('.bc-release-field--ios {'));
   assert.match(rows, /border-radius: 12px/);
@@ -123,7 +123,7 @@ test('every first-launch form is a grouped inset list on an iPhone: rows, 12 pt 
     assert.match(src(f), /<ReleaseField/, f);
   }
   // Git: the three fields are rows of one list on an iPhone, not a pair side by side.
-  assert.match(src('components/FirstLaunchGit.svelte'), /\{#if iosPhone\(ios, layout\.phone\)\}[\s\S]+\{@render branchAndToken\(\)\}[\s\S]+\{:else\}[\s\S]+bc-first-launch-git--pair/);
+  assert.match(src('components/FirstLaunchGit.svelte'), /\{#if iosPhone\(ios, layout\.narrow\)\}[\s\S]+\{@render branchAndToken\(\)\}[\s\S]+\{:else\}[\s\S]+bc-first-launch-git--pair/);
 });
 
 test('« Un fichier » opens the system picker: a plain file input, several files, no custom screen', () => {

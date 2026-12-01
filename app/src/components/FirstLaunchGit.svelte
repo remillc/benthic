@@ -133,7 +133,7 @@
 
 <div class="bc-first-launch-git">
   <ReleaseField label={t('welcomeSteps.gitAddress')} bind:value={url} mono error={addressLive.error || problemText} disabled={busy} autocomplete="url" oninput={edited} />
-  {#if iosPhone(ios, layout.phone)}
+  {#if iosPhone(ios, layout.narrow)}
     <!-- iPhone: the three fields are rows of one grouped list (task 2026-11-16-261), not a pair side by side. -->
     {@render branchAndToken()}
   {:else}
@@ -145,8 +145,8 @@
     <!-- The repository does not fit this path (mock-ups …-git-erreur-paysage, …-ouvrir-git-erreur-paysage). -->
     <p class="bc-first-launch-git--hint">{hint[0]}<a href={create ? '/welcome/open' : '/welcome/new'} class="bc-first-launch-git--link" onclick={switchPath}>{switchText}</a>{hint[1]}</p>
   {:else}
-    <div class="bc-first-launch-git--token-help" class:bc-first-launch-git--token-help-ios={iosPhone(ios, layout.phone)}>
-      <span>{t(deviceKey('welcomeSteps.gitTokenHelp', deviceKind({ phone: layout.phone, ios, desktop: desktopApp })))}</span>
+    <div class="bc-first-launch-git--token-help" class:bc-first-launch-git--token-help-ios={iosPhone(ios, layout.narrow)}>
+      <span>{t(deviceKey('welcomeSteps.gitTokenHelp', deviceKind({ phone: layout.narrow, ios, desktop: desktopApp })))}</span>
       <a href="/welcome/git/token" class="bc-first-launch-git--link" onclick={tokenHelp}>{t('welcomeSteps.gitTokenLink')}</a>
     </div>
 

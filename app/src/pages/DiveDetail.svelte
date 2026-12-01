@@ -42,7 +42,7 @@
   import Stars from '../components/Stars.svelte';
   import { logbook, deleteDive, deleteDives, tripChange } from '../lib/logbook.svelte.js';
   import { openDiveVersions } from '../lib/backup-nav.js';
-  import { layout, desktopMac } from '../lib/layout.svelte.js';
+  import { layout, desktopMac, androidPanes } from '../lib/layout.svelte.js';
   import { shownTrip } from '../lib/trip-shown.js';
   import { settings } from '../lib/settings.svelte.js';
   import DiveMediaSection from '../components/DiveMediaSection.svelte';
@@ -790,6 +790,11 @@
   // --- Desktop (task 2026-11-15-169, mock-up bureau-carnet-profil-droite): a compact header with
   // the actions, the profile in a white card read by hovering, a row of key figures, then tabs.
   const desk = $derived(layout.desktop);
+  /**
+   * Android tablets (task 2026-12-01-472): one column in the phone's order, centred and 680 dp wide at most, in one pane or
+   * beside the list; the header's map still fills the pane. iPad and the desktop app keep their layout.
+   */
+  const oneColumn = $derived(androidPanes && !layout.phone && !desk);
   const selectionMenuActive = $derived(layout.split && !desk && !f7route.params.trip && logbook.checkedDiveIds.length > 0);
   /** The last tab chosen is kept for the next dive and the next session (task 2026-11-15-191). */
   let tab = $state(readTab(deviceStore));
@@ -905,7 +910,7 @@
 {/snippet}
 
 <!-- no-swipeback: here a swipe to the right shows the previous dive. -->
-<Page data-bc-scroll onPageInit={watchSwipes} class="bc-dive-detail no-swipeback {desk ? 'bc-dive-detail--desk' : ''} {imageShown && !scrolled ? 'bc-dive-detail--on-image' : ''} {slide ? `bc-slide-${slide}` : ''}">
+<Page data-bc-scroll onPageInit={watchSwipes} class="bc-dive-detail no-swipeback {desk ? 'bc-dive-detail--desk' : ''} {oneColumn ? 'bc-dive-detail--one-column' : ''} {imageShown && !scrolled ? 'bc-dive-detail--on-image' : ''} {slide ? `bc-slide-${slide}` : ''}">
   <Navbar>
     <!-- The site's name, shown once the page's own title has scrolled under the bar. -->
     {#snippet title()}
@@ -1039,6 +1044,8 @@
     </div>
     {/if}
 
+    <!-- The blocks under the header: laid out as if this element were not there, except on an Android tablet's one column. -->
+    <div class="bc-dive-detail--body">
     {#if !desk}<DiveFigures {dive} {prefs} />{/if}
 
     <div class:bc-dive-detail--desk-card={desk} class:bc-dive-detail--desk-big={desk && profileBig}>
@@ -1117,6 +1124,7 @@
     {#if !layout.phone && tab === 'notes'}{@render media()}{/if}
 
     <div class="bc-dive-detail--end" aria-hidden="true"></div>
+    </div>
   {/if}
 
   {#if !preview && layout.split && !layout.desktop}
@@ -1330,6 +1338,26 @@
     }
     .bc-dive-detail--hero {
       position: relative;
+    }
+
+    .bc-dive-detail--body {
+      display: contents;
+    }
+
+    /* Android tablets (task 2026-12-01-472; android-tablette-plongee-paysage-une-colonne, android-petite-tablette-*): one
+       centred column, 680 dp at most, its blocks keeping their own side margins; the map behind the header fills the pane. */
+    :global(.bc-dive-detail--one-column) {
+      .bc-dive-detail--body {
+        display: block;
+        max-width: 680px;
+        margin-inline: auto;
+      }
+
+      .bc-dive-detail--head {
+        box-sizing: border-box;
+        max-width: 680px;
+        margin-inline: auto;
+      }
     }
 
     /* 16 px under the top bar, as in the detail3 mock-ups. */
