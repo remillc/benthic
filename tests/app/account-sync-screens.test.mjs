@@ -275,3 +275,31 @@ test('the encrypted-data step is a full-screen page of the flows, on every devic
   const host = readFileSync(new URL('components/AccountSyncHost.svelte', app), 'utf8');
   assert.match(host, /\{#if flow\.page\}\s*<EncryptedDataStep/);
 });
+
+test('the encrypted-data step opens only at the first launch and when the diver asks; the first launch then goes on to « Votre carnet est prêt »', () => {
+  // Decisions of 1 December 2026 on task 466: no automatic opening on a later run, a resume or a sync.
+  const callers = [];
+  const walk = (/** @type {URL} */ dir) => {
+    for (const name of readdirSync(dir, { withFileTypes: true })) {
+      if (name.isDirectory()) walk(new URL(`${name.name}/`, dir));
+      else if (/\.(svelte|js)$/.test(name.name)) {
+        const source = readFileSync(new URL(name.name, dir), 'utf8');
+        if (/\baskUnlock\(\)/.test(source)) callers.push(new URL(name.name, dir).pathname.split('/app/src/')[1]);
+      }
+    }
+  };
+  walk(app);
+  assert.deepEqual(callers.sort(), ['components/FirstLaunchServer.svelte', 'lib/account-sync-flows.svelte.js']);
+  const flows = readFileSync(new URL('lib/account-sync-flows.svelte.js', app), 'utf8');
+  // In the flows, askUnlock is only defined and handed to the locked card and Compte (`accountLock.onpair`).
+  assert.deepEqual([...flows.matchAll(/askUnlock\(\)/g)].length, 2);
+  assert.match(flows, /accountLock\.onpair = \(\) => askUnlock\(\);/);
+  assert.doesNotMatch(flows, /unlockDue|asked\.unlock/);
+  const host = readFileSync(new URL('components/AccountSyncHost.svelte', app), 'utf8');
+  assert.match(host, /unlock: false,/, 'the host never makes the missing key due');
+  assert.doesNotMatch(host, /askUnlock/);
+  const plus = readFileSync(new URL('components/FirstLaunchBenthicPlus.svelte', app), 'utf8');
+  assert.match(plus, /if \(step === 'benthicPlusPair' && !accountFlow\.page\) go\('ready'\);/, 'the step closed: « Votre carnet est prêt »');
+  const steps = readFileSync(new URL('lib/first-launch-steps.js', app), 'utf8');
+  assert.match(steps, /'benthicPlusPair:ready': 'benthicPlusReady'/);
+});

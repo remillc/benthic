@@ -42,13 +42,10 @@
    */
   let { step, onwithout, onopen } = $props();
 
-  // The encrypted-data step ends with « Continuer » (the key arrived), « Plus tard » or the start over: the logbook opens (inbox task
-  // 2026-12-01-466: « Votre carnet est là » stands for « Votre carnet est prêt » on a new device).
-  let leaving = false;
+  // The encrypted-data step ends with « Continuer » (the key arrived), « Plus tard » or the start over: the first launch goes on to
+  // « Votre carnet est prêt », as before (inbox task 2026-12-01-466, decision of 1 December 2026).
   $effect(() => {
-    if (step !== 'benthicPlusPair' || accountFlow.page || leaving) return;
-    leaving = true;
-    void Promise.resolve(onopen()).finally(() => (leaving = false));
+    if (step === 'benthicPlusPair' && !accountFlow.page) go('ready');
   });
 
   /** The section band's faint dive profile (the same path as SectionBand). */
@@ -398,7 +395,7 @@
   </div>
 {:else if step === 'benthicPlusPair'}
   <!-- A device without the data key, right after sign-in (inbox task 2026-12-01-466): the encrypted-data step covers the screen
-       (components/EncryptedDataStep.svelte, shown by AccountSyncHost); this step only waits for it to close, then opens the logbook. -->
+       (components/EncryptedDataStep.svelte, shown by AccountSyncHost); this step only waits for it to close, then « Votre carnet est prêt ». -->
   <div class="bc-plus--screen" data-step="encrypted"></div>
 {:else if step === 'benthicPlusWelcome'}
   <div class="bc-plus--screen">

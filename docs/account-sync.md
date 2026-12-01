@@ -167,13 +167,13 @@ flow to one approval. The approval dialog also says to approve only if the diver
 **At sign-in** (tasks 348 and 350). Right after the logbook download, `probeSignInKeys` reads the account's keys (it clones the
 working copy of the `benthic` branch; nothing of the data is received or joined). When `keys/account.json` exists and this device
 does not hold the key, every device (phone, tablet, computer) shows the **encrypted-data step** (inbox task 2026-12-01-466,
-`EncryptedDataStep`): a full-screen layer, not a dialog over the logbook, instead of « Votre carnet est prêt » (the first-launch step
+`EncryptedDataStep`): a full-screen layer, not a dialog over the logbook, before « Votre carnet est prêt » (the first-launch step
 `benthicPlusPair` only waits under it). Its pages (`accountFlow.page`): `welcome` (« Votre carnet est là. Il reste vos informations
 chiffrées. », what is encrypted, the card « Approuver sur un autre appareil » with « Demander l’accord », « ou », the row « Saisir ma clé
 de secours », « Je n’ai plus aucun de ces appareils » and « Plus tard », which asks first), `waiting` (the code in tiles, the most
 recently seen other device named, the minutes left, « Annuler »), `done` (« Vos informations chiffrées sont arrivées », « Continuer ») and
-`lost` (« Chercher encore », « Effacer et repartir » with `StartOverDialog`). The logbook opens once it closes. The same step opens
-again from the Profil's locked card and from Compte. Words: « chiffré », « donner son accord / approuver » (never « jumeler »),
+`lost` (« Chercher encore », « Effacer et repartir » with `StartOverDialog`). « Votre carnet est prêt » follows once it closes. The same step opens
+again from the Profil's locked card and from Compte, never by itself. Words: « chiffré », « donner son accord / approuver » (never « jumeler »),
 « clé de secours ». « Demande expirée » carries « Je n’ai plus aucun de ces appareils » too (phone: its own line above the other
 buttons; tablet and desktop: left of the row). The line « La demande s’affiche sur ces appareils, même si Benthic y est fermé »
 of the mock-up reads « … dès que Benthic y est ouvert » here, because a closed app is not woken.
@@ -436,7 +436,7 @@ Not components:
 
 `components/AccountSyncHost.svelte`, mounted once in `App.svelte` (`isRelease` only), picks the screen due from the sync state, one at a
 time and in this order: another account (`AccountDifferentDialog`, new, « Garder séparé » / « Utiliser ce compte » = `forgetLastAccount`),
-the missing key (the encrypted-data step, once per run of the app), the join (`JoinSummaryDialog`, only when the key is held: a device that
+the missing key (nothing: the encrypted-data step opens only at the first launch and from the locked card or Compte), the join (`JoinSummaryDialog`, only when the key is held: a device that
 must be paired first is paired first), the recovery key offer (`RecoveryKeyOffer`, at the first successful sync, asked again after a week
 when postponed). It also sets the flags of `locked-data.svelte.js` (`locked` from `accountSync.keyMissing`), looks for access requests (`watchRequests`, only when the device holds the key, is
 signed in and is not pull-only) and writes the device's record (`touchDevice`) and shows the « modifié sur deux appareils » notice from `accountSync.conflicts`.

@@ -104,7 +104,9 @@
     });
   });
 
-  // Which screen is due, one at a time and in this order: another account, the missing key, the join, the recovery key. A
+  // Which screen is due, one at a time and in this order: another account, the join, the recovery key. The missing key never opens
+  // the encrypted-data step by itself (task 466, decision of 1 December 2026): only the first launch, the Profil's locked card and
+  // Compte open it; while the key is missing nothing else is asked either (dueScreen gives ''). A
   // manual sync runs again after a screen was closed, so a question left open comes back then.
   $effect(() => {
     // `flow.busy`: a request in progress; `flow.page`: the encrypted-data step is open: nothing is asked meanwhile.
@@ -113,14 +115,13 @@
     if (accountSync.status === 'syncing') return flows.resetQuestions();
     const { status, differentAccount, keyMissing, joinNeeded, pullOnly, orphaned } = accountSync;
     untrack(() => {
-      const due = dueScreen({ status, differentAccount, keyMissing, joinNeeded, pullOnly, orphaned }, { different: flows.differentDue(), unlock: flows.unlockDue(), join: flows.joinDue(), orphans: flows.orphansDue(), recovery: flows.recoveryOfferDue() });
+      const due = dueScreen({ status, differentAccount, keyMissing, joinNeeded, pullOnly, orphaned }, { different: flows.differentDue(), unlock: false, join: flows.joinDue(), orphans: flows.orphansDue(), recovery: flows.recoveryOfferDue() });
       if (due && flows.modalInTheWay()) {
         clearTimeout(waiting);
         waiting = /** @type {any} */ (setTimeout(() => recheck++, 1000));
         return;
       }
       if (due === 'different') flows.askDifferentAccount();
-      else if (due === 'unlock') flows.askUnlock();
       else if (due === 'join') void flows.openJoin();
       else if (due === 'orphans') flows.askOrphans();
       else if (due === 'recovery') flows.offerRecoveryKey();

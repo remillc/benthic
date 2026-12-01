@@ -79,7 +79,7 @@ export const accountFlow = $state({
 });
 
 /** Asked once per run of the app; a later manual sync or a button asks again. */
-const asked = { unlock: false, join: false, different: false, orphans: false };
+const asked = { join: false, different: false, orphans: false };
 /** The recovery key's « Plus tard »: asked again after a week. */
 const RECOVERY_LATER_KEY = 'bc.accountRecoveryLater';
 const RECOVERY_PAUSE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -672,10 +672,6 @@ export function wireLockActions() {
   accountLock.onrecoverykey = () => openRecoveryKeyEntry();
 }
 
-/** The encrypted-data step opens by itself once per run; the locked card and the account sheet open it again. */
-export function unlockDue() {
-  return !asked.unlock;
-}
 
 /** A new sync run began: the questions the diver closed (the join, another account) may be asked again by its result. */
 /** Items sealed under a key nobody holds any more (docs/account-sync.md, « Orphaned items »): asked once per run of the app. */
@@ -717,9 +713,8 @@ export function modalInTheWay() {
 export const joinDue = () => !asked.join;
 export const differentDue = () => !asked.different;
 
-/** The encrypted-data step, on its first page (sign-in on a new device, the locked card, the account sheet). */
+/** The encrypted-data step, on its first page: only at the first launch and when the diver asks (the locked card, Compte), never by itself. */
 export function askUnlock() {
-  asked.unlock = true;
   openPage('welcome');
   void refreshDevices();
 }

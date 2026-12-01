@@ -251,8 +251,8 @@
         if (cancelled) return;
       }
             Object.assign(flow.plus.counts, opened.counts);
-      // A device without the account's data key shows the encrypted-data step, full screen, instead of « Votre carnet est prêt »; the
-      // logbook opens once it is closed (inbox task 2026-12-01-466, every device).
+      // A device without the account's data key shows the encrypted-data step, full screen, before « Votre carnet est prêt », which
+      // follows once it is closed (inbox task 2026-12-01-466, every device).
       const probe = isRelease ? await probeSignInKeys() : { pairNeeded: false };
       if (cancelled) return;
       if (probe.pairNeeded) {
