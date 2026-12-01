@@ -11,7 +11,7 @@
   import { entryExitTimes, meanLabelY } from '../lib/profile-times.js';
   import { tissueColor } from '../lib/tissues.js';
   import { t } from '../lib/i18n.js';
-  import { layout, desktopMac, androidPanes } from '../lib/layout.svelte.js';
+  import { layout, desktopMac } from '../lib/layout.svelte.js';
   import { deviceStore } from '../lib/device-store.js';
   import { decimate, changesAt } from '../lib/profile-decimate.js';
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
@@ -66,8 +66,6 @@
     return { destroy: () => observer.disconnect() };
   }
   const HEIGHT = 184;
-  /** « Temp. » for the temperature chip on a phone, and on an Android tablet whose column is too narrow for the five chips with « Température » (task 2026-12-01-472). */
-  const shortTemperature = $derived(layout.phone || (androidPanes && width < 540));
   const MARGIN_LEFT = 30;
   const MARGIN_TOP = 6;
   // Under the plot: the time axis (21), then the row of entry and exit times (16).
@@ -601,7 +599,7 @@
           onclick={() => remember('temperature', !temperatureLayer)}
         >
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!temperatureLayer} class:bc-dive-profile--chip-temperature={temperatureLayer}>
-            {@render face(temperatureLayer, t(shortTemperature ? 'profile.temperatureShort' : 'profile.temperature'))}
+            {@render face(temperatureLayer, t(layout.phone ? 'profile.temperatureShort' : 'profile.temperature'))}
           </span>
         </button>
       {/if}
@@ -924,12 +922,30 @@
       overflow-x: auto;
     }
 
-    /* Android tablets' one column (task 2026-12-01-472): no chip is cut; when the five do not fit (a 600 dp window), the
-       last ones go to a second row instead of scrolling out of the card. */
-    :global(.bc-dive-detail--one-column) .bc-dive-profile--layers {
-      flex-wrap: wrap;
-      row-gap: 0;
-      overflow-x: visible;
+    /* Android tablets' one column (task 2026-12-01-472; android-petite-tablette-plongee-portrait and -paysage): compact
+       outlined filter chips, 32 dp high, 8 dp corners, 12 dp inside (8 dp before the ✓ of a chosen one), the ✓ taking
+       room only on a chosen chip, so that the five fit on one row from 600 dp with « Température » in full. */
+    :global(.bc-dive-detail--one-column) {
+      .bc-dive-profile--chip {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+
+        &:not(.bc-dive-profile--chip-outline) {
+          padding-left: 8px;
+        }
+      }
+
+      .bc-dive-profile--chip-outline {
+        background: transparent;
+        box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
+      }
+
+      .bc-dive-profile--face > span:not(.bc-dive-profile--face-shown) {
+        display: none;
+      }
     }
 
     .bc-dive-profile--chip {

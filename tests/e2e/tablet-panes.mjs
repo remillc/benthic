@@ -89,6 +89,9 @@ export async function tabletPanesFlows(h) {
       const r = c.getBoundingClientRect();
       return r.right > cr.right + 1 || r.width < 20;
     });
+    const tops = new Set(chips.map((c) => Math.round(c.getBoundingClientRect().top)));
+    const temperature = chips.map((c) => c.querySelector('.bc-dive-profile--face-shown')?.textContent?.trim() ?? '').find((x) => /^Temp/.test(x)) ?? '';
+    const chipBox = chips[0]?.getBoundingClientRect();
     const svg = card?.querySelector('svg');
     const sr = svg?.getBoundingClientRect();
     const fields = page.querySelector('.bc-desktop-dive-fields');
@@ -102,6 +105,10 @@ export async function tabletPanesFlows(h) {
       heroFull: !!hero && Math.abs(hero.width - pr.width) <= 1,
       tabsCut,
       chipsCut,
+      chipsOneRow: tops.size === 1,
+      temperature,
+      chipHeight: Math.round(chipBox?.height ?? 0),
+      chipRadius: chips[0] ? getComputedStyle(chips[0]).borderTopLeftRadius : '',
       graphFills: !!sr && !!cr && sr.width >= cr.width - 40,
       graphHeight: Math.round(sr?.height ?? 0),
       twoColumns: !!fields?.classList.contains('bc-desktop-dive-fields--cols') || !!page.querySelector('.bc-desktop-dive-fields--info-columns'),
@@ -157,6 +164,8 @@ export async function tabletPanesFlows(h) {
     expect(`${name}: the dive alone in full width beside the rail, the back arrow top left, « ⋯ » top right`, { two: false, listShown: false, diveShown: true, rail: true, backShown: true, moreRight: true, diveLeft: s.railRight, diveWidth: width - s.railRight }, s);
     const c = await tab.run(column);
     expect(`${name}: one centred column (≤ 680 dp), the map as wide as the pane, no tab or chip cut, the graph as wide as its card`, { oneColumn: true, centred: true, atMost680: true, fillsUpTo680: true, heroFull: true, tabsCut: false, chipsCut: false, graphFills: true, twoColumns: false }, c);
+    // The mock-ups' compact outlined chips: one row, « Température » in full, 32 dp high, 8 dp corners.
+    expect(`${name}: the five chips on one row, « Température » in full, 32 dp chips with 8 dp corners`, { chipsOneRow: true, temperature: 'Température', chipHeight: 32, chipRadius: '8px' }, c);
     await snap(tab, `${name.replace(/\W+/g, '-')}-dive`);
     await checkTabs(tab, name);
     // The back arrow.
@@ -202,18 +211,34 @@ export async function tabletPanesFlows(h) {
   tab.ws.close();
 
   // ================================================================================================================
-  console.log('Android phone, 390x844: as before');
-  const phone = await openTab(390, 844, true, false, false, { theme: 'md' });
-  await prepare(phone);
-  await waitFor(phone, () => !!document.querySelector('#view-logbook a[href^="/dives/"]'));
-  await sleep(800);
-  s = await phone.run(panes);
-  expect('phone: the bottom bar, no rail', { bottomBar: true, rail: false, two: false }, s);
-  await phone.run(() => ([...document.querySelectorAll('#view-logbook a[href^="/dives/"]')].find((a) => a.getBoundingClientRect().top > 60)?.click(), 1));
-  await waitFor(phone, () => !!document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-dive-detail--body'));
-  await sleep(900);
-  c = await phone.run(column);
-  expect('phone: the phone page, not the tablet column', { oneColumn: false }, c);
-  await snap(phone, 'phone-dive');
-  phone.ws.close();
+  // Phones keep what they did before (Christian, 1 December 2026): the tablet rules follow the device's smaller side, so a
+  // phone held sideways is still a phone, with main's layout: from 768 dp the rail, the list and the dive side by side,
+  // and the dive's two columns of cards in landscape.
+  for (const [label, width, height] of [
+    ['phone portrait', 390, 844],
+    ['phone landscape', 844, 390],
+    ['phone landscape', 915, 412],
+  ]) {
+    console.log(`Android ${label}, ${width}x${height}: as before`);
+    const phone = await openTab(width, height, true, false, false, { theme: 'md' });
+    await prepare(phone);
+    await waitFor(phone, () => !!document.querySelector('#view-logbook a[href^="/dives/"]'));
+    await sleep(800);
+    const upright = height > width;
+    s = await phone.run(panes);
+    expect(`${label} ${width}x${height}: ${upright ? 'the bottom bar, no rail' : 'the rail, as before'}`, upright ? { bottomBar: true, rail: false, two: false } : { bottomBar: false, rail: true, two: true }, s);
+    await phone.run(() => ([...document.querySelectorAll('#view-logbook a[href^="/dives/"]')].find((a) => a.getBoundingClientRect().top > 60 && a.getBoundingClientRect().width > 0)?.click(), 1));
+    await waitFor(phone, () => !!document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-dive-detail--body'));
+    await sleep(1200);
+    s = await phone.run(panes);
+    c = await phone.run(column);
+    if (upright) {
+      expect(`${label} ${width}x${height}: the phone page, « Temp. » on its chip, not the tablet column`, { oneColumn: false, temperature: 'Temp.' }, c);
+    } else {
+      expect(`${label} ${width}x${height}: the list and the dive side by side, as before`, { two: true, listShown: true, diveShown: true }, s);
+      expect(`${label} ${width}x${height}: the tablet detail of before (no centred column, two columns of cards)`, { oneColumn: false, twoColumns: true }, c);
+    }
+    await snap(phone, `${label.replace(/\W+/g, '-')}-${width}x${height}-dive`);
+    phone.ws.close();
+  }
 }

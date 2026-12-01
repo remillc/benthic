@@ -52,13 +52,20 @@ if (desktopApp) document.documentElement.classList.add('bc-desktop-app');
 export const listWidth = 340;
 
 /**
- * Android tablets follow Material 3's window classes (task 2026-12-01-472): compact below 600 dp is the phone; from
- * 600 dp the rail and one pane at a time (the list, or the open dive in full width with a back arrow); the list and the
- * dive side by side only from 840 dp wide on a window at least 680 dp tall (a large tablet in landscape: a small
- * tablet held sideways, about 960 x 600, keeps one pane, as its mock-ups show). iPad, iPhone and the desktop app keep
- * the 768 px rule below.
+ * An Android tablet: a device whose smaller screen side is at least 600 dp. Read from the screen, not the window, so
+ * that turning the device or splitting its screen never changes its class (a tablet in split screen stays a tablet; a
+ * phone held sideways stays a phone).
  */
-export const androidPanes = !ios && !desktopApp;
+const tabletScreen = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) >= 600;
+
+/**
+ * Android tablets follow Material 3's window classes (task 2026-12-01-472): the phone layout below 600 dp of window
+ * width (split screen); from 600 dp the rail and one pane at a time (the list, or the open dive in full width with a
+ * back arrow); the list and the dive side by side only from 840 dp wide on a window at least 680 dp tall (a large
+ * tablet in landscape: a small tablet held sideways, about 960 x 600, keeps one pane, as its mock-ups show). Android
+ * phones (held sideways too), iPad, iPhone and the desktop app keep the 768 px rule below.
+ */
+export const androidPanes = !ios && !desktopApp && tabletScreen;
 
 /** Width under which the phone layout shows: 600 dp on Android (Material 3 compact), 768 px elsewhere. */
 export const phoneBreakpoint = androidPanes ? 600 : 768;
