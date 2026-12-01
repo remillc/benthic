@@ -4,7 +4,7 @@
 //  - 600 x 960 and 960 x 600 (a small tablet), 800 x 1280 (a large tablet upright): the rail, the list alone with no dive
 //    selected; a tap opens the dive alone with a back arrow; the arrow and the system Back return to the list where it was;
 //  - 1280 x 800: the list and the dive side by side; turned upright, the open dive stays, alone; turned back, beside the list;
-//  - on every width, the dive page is one centred column of 680 dp at most, the header map as wide as the pane, no tab or
+//  - on every width, the dive page is one column as wide as the pane (no width cap), the header map as wide as the pane, no tab or
 //    chip cut, the profile graph as wide as its card; the other tabs keep the column;
 //  - the phone (390 x 844) keeps its bottom bar and its page.
 // With BC_SHOTS=<folder> each screen is also saved as a screenshot, for the side-by-side check with the mock-ups.
@@ -100,8 +100,8 @@ export async function tabletPanesFlows(h) {
       oneColumn: page.classList.contains('bc-dive-detail--one-column'),
       width: Math.round(br?.width ?? -1),
       centred: !!br && Math.abs(br.left - pr.left - (pr.right - br.right)) <= 2,
-      atMost680: !!br && br.width <= 680.5,
-      fillsUpTo680: !!br && Math.abs(br.width - Math.min(680, pr.width)) <= 1,
+      // Christian's decision of 1 December 2026: the column is as wide as the pane (no 680 dp cap).
+      fillsPane: !!br && Math.abs(br.width - pr.width) <= 1,
       heroFull: !!hero && Math.abs(hero.width - pr.width) <= 1,
       tabsCut,
       chipsCut,
@@ -133,7 +133,7 @@ export async function tabletPanesFlows(h) {
       await tab.run((k) => (document.querySelector(`#view-logbook > .page-current.bc-dive-detail [role="tab"][data-tab="${k}"]`)?.click(), 1), key);
       await sleep(500);
       const c = await tab.run(column);
-      expect(`${name}, tab ${key}: one centred column (≤ 680 dp), the fields inside it, no tab cut`, { oneColumn: true, centred: true, atMost680: true, fillsUpTo680: true, twoColumns: false, fieldsInside: true, tabsCut: false }, c);
+      expect(`${name}, tab ${key}: one column as wide as the pane, the fields inside it, no tab cut`, { oneColumn: true, centred: true, fillsPane: true, twoColumns: false, fieldsInside: true, tabsCut: false }, c);
       if (key !== 'info') await snap(tab, `${name.replace(/\W+/g, '-')}-${key}`);
     }
     await tab.run(() => (document.querySelector('#view-logbook > .page-current.bc-dive-detail [role="tab"][data-tab="info"]')?.click(), 1));
@@ -163,7 +163,7 @@ export async function tabletPanesFlows(h) {
     s = await tab.run(panes);
     expect(`${name}: the dive alone in full width beside the rail, the back arrow top left, « ⋯ » top right`, { two: false, listShown: false, diveShown: true, rail: true, backShown: true, moreRight: true, diveLeft: s.railRight, diveWidth: width - s.railRight }, s);
     const c = await tab.run(column);
-    expect(`${name}: one centred column (≤ 680 dp), the map as wide as the pane, no tab or chip cut, the graph as wide as its card`, { oneColumn: true, centred: true, atMost680: true, fillsUpTo680: true, heroFull: true, tabsCut: false, chipsCut: false, graphFills: true, twoColumns: false }, c);
+    expect(`${name}: one column as wide as the pane, the map as wide as the pane, no tab or chip cut, the graph as wide as its card`, { oneColumn: true, centred: true, fillsPane: true, heroFull: true, tabsCut: false, chipsCut: false, graphFills: true, twoColumns: false }, c);
     // The mock-ups' compact outlined chips: one row, « Température » in full, 32 dp high, 8 dp corners.
     expect(`${name}: the five chips on one row, « Température » in full, 32 dp chips with 8 dp corners`, { chipsOneRow: true, temperature: 'Température', chipHeight: 32, chipRadius: '8px' }, c);
     await snap(tab, `${name.replace(/\W+/g, '-')}-dive`);
@@ -194,7 +194,7 @@ export async function tabletPanesFlows(h) {
   let s = await tab.run(panes);
   expect('1280x800: the list and the dive side by side', { two: true, listShown: true, diveShown: true, route: href, selected: true }, s);
   let c = await tab.run(column);
-  expect('1280x800: the dive in one centred column of 680 dp, the map as wide as the pane, nothing cut, the graph as wide as its card', { oneColumn: true, centred: true, width: 680, heroFull: true, tabsCut: false, chipsCut: false, graphFills: true, twoColumns: false }, c);
+  expect('1280x800: the dive in one column as wide as the pane, the map as wide as the pane, nothing cut, the graph as wide as its card', { oneColumn: true, centred: true, fillsPane: true, heroFull: true, tabsCut: false, chipsCut: false, graphFills: true, twoColumns: false }, c);
   const height = c.graphHeight;
   await snap(tab, 'large-tablet-landscape-dive');
   await checkTabs(tab, '1280x800');
@@ -202,7 +202,7 @@ export async function tabletPanesFlows(h) {
   s = await tab.run(panes);
   expect('turned upright: the same dive, alone, with the back arrow', { two: false, listShown: false, diveShown: true, route: href, backShown: true }, s);
   c = await tab.run(column);
-  expect('turned upright: one centred column, the graph as wide as its card and as high as before', { oneColumn: true, centred: true, atMost680: true, graphFills: true, graphHeight: height }, c);
+  expect('turned upright: one centred column, the graph as wide as its card and as high as before', { oneColumn: true, centred: true, fillsPane: true, graphFills: true, graphHeight: height }, c);
   await snap(tab, 'large-tablet-turned-portrait-dive');
   await resize(tab, 1280, 800);
   s = await tab.run(panes);
