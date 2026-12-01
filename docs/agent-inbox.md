@@ -8823,3 +8823,20 @@ Mock-ups: `ios-detail-onglets`, `ios-detail-onglets-gaz` (the old circled icon i
 
 **Check (tick each in your report):**
 - [ ] On iPhone and iPad, every « Plus d’options » button shows three clearly separate dots, with no circle and nothing that reads as a minus sign.
+
+## [ ] 2026-12-01-469 iPad: the dive page with tabs at Apple's text sizes, landscape and portrait (to-do #294)
+
+Christian asked for this on 1 December 2026. Work in `main`. iPadOS only; the desktop and the Android tablets are unchanged. Interface work: open the mock-ups first and compare side by side before merging.
+
+1. **Text sizes** on the dive page (`/dives/:id`) on iPad: Apple's sizes, not the desktop's. Body text and values 17 pt; secondary text and tab labels 15 pt; field labels and notes 13 pt; captions 12 pt; section titles 17 pt semibold; site name 28 pt bold at the top. Fields at least 44 pt high. The cards keep the Android tablet's content and order, in **one column**.
+2. **Bars.** At the top of the page: « N° · date », the site name, the profile and its layers, the stats, then the tabs (Informations, Équipement, Gaz, Notes, Carte; underline on the chosen one). Once scrolled, the bar shows the site name inline with the « ⋯ » glass capsule at the right (task 468's icon), and the tabs stay under it.
+3. **Portrait.** The sidebar is hidden; a sidebar button (glass circle, top left of the list) opens it over the list. Two columns remain: the list (320 pt) and the dive. Landscape keeps the three columns.
+4. **Sidebar icons** (to-do #282, Christian's decision): the iPad sidebar takes the line icons of the mock-ups (`tablette-carnet` and the other iPad screens).
+
+Mock-ups (Tablette canvas, iPad page, group « Plongée à onglets »): `tablette-plongee-haut`, `tablette-plongee-informations`, `-equipement`, `-gaz`, `-notes`, `-carte` (landscape), `tablette-plongee-informations-portrait`, `-equipement-portrait`, `-gaz-portrait`.
+
+**Check (tick each in your report):**
+- [ ] On iPad, the dive page uses the sizes above on every tab; nothing is cut or cramped in landscape or portrait.
+- [ ] In portrait, the sidebar is hidden and its button opens it; the list and the dive share the width.
+- [ ] Scrolling shows the inline site name and « ⋯ », with the tabs under them.
+- [ ] Desktop and Android tablets look as before.
