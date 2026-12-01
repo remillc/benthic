@@ -8798,3 +8798,17 @@ Mock-ups: iPhone `ios-chiffre-*`, Android phone `android-chiffre-*`, Android tab
 - [ ] « Saisir ma clé de secours » opens key entry; « Plus tard » asks first, then goes to the logbook; the step reopens from the Profil and from Compte.
 - [ ] « Je n’ai plus aucun de ces appareils » shows the explanation, and « Effacer et repartir » keeps its confirmation.
 - [ ] No « jumeler / jumelé » left in the French and English UI for this flow; « chiffré » stays.
+
+## [ ] 2026-12-01-467 Encrypted data, follow-up to task 466: recovery key screen, the approving device, the locked Profil
+
+Christian asked for this on 1 December 2026. Work in `main`. Every device. Same words as task 466 (« chiffré », « donner son accord / approuver », « clé de secours »; no « jumeler / jumelé »).
+
+1. **Saisir votre clé de secours** (`*-chiffre-cle`, iPad `tablette-protege-cle`), opened by « Saisir ma clé de secours » on the step's first screen: key badge, title « Saisir votre clé de secours », text « Les 26 caractères notés quand vous l’avez créée, sur papier ou dans un gestionnaire de mots de passe. », a labelled field « Clé de secours » in a monospaced font, grouped by 4 as typed, help « Les lettres A à Z et les chiffres 2 à 7. Les espaces ne comptent pas. N sur 26 caractères. » (live count; the existing `errorCharacters` check stays), buttons « Retour » and « Ouvrir mes informations » (enabled at 26 valid characters; on success, the « arrivées » screen of task 466).
+2. **The device that approves** (`*-chiffre-approuver`, iPad `tablette-protege-approuver`): the existing approval prompt, reworded. Title « « {requesting device} » demande vos informations chiffrées »; text « Si c’est bien vous, vérifiez qu’il montre ce code, puis autorisez. Il pourra lire vos brevets, vos documents et votre fiche d’urgence. »; the 6-digit code in tiles (3 + 3); actions « Autoriser » (main), « Les codes sont différents » (red), « Refuser ». iOS: alert with stacked buttons; Android and desktop: M3 dialog. The existing mismatch and refusal outcomes stay.
+3. **Locked Profil** (`*-chiffre-verrouille`, iPad `tablette-protege-verrouille`): in « Mon profil », while this device has no key, an amber card at the top: lock in an amber circle, « Vos informations chiffrées ne sont pas encore sur {this device} », « Vos brevets, vos documents et votre fiche d’urgence s’ouvrent avec l’accord d’un autre de vos appareils, ou avec votre clé de secours. », filled button « Les ouvrir sur {this device} » (opens the step of task 466). The Fiche d’urgence and Brevets et documents rows show a lock and « Chiffré » instead of their content. This replaces « Verrouillé : jumelez cet appareil » and the old two-button card.
+4. The step's first screen: « Saisir ma clé de secours » opens item 1.
+
+**Check (tick each in your report):**
+- [ ] On each device, the key screen counts characters, refuses invalid ones, and opens the data with a valid key.
+- [ ] A request from a new device shows the reworded prompt on the others, with the same code; each action behaves as before.
+- [ ] Before approval, Mon profil shows the amber card, and its button opens the step.
