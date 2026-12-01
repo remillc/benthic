@@ -335,7 +335,7 @@ test('the app wires the settings into the account sync and keeps them as account
   const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
   const wrapper = read('app/src/lib/account-sync.svelte.js');
   assert.match(wrapper, /await settingsCopy\(\);\s*return engine\.run\(\);/, 'the copy is current before each run');
-  assert.match(wrapper, /afterRun: async \(\) => \{\s*await Promise\.all\(\[loadInventory\(\), loadProfile\(\), settingsCopy\(\)\]\);/, 'what came in is applied after it');
+  assert.match(wrapper, /afterRun: async \(\) => \{\s*await Promise\.all\(\[loadInventory\(\), loadProfile\(\), settingsCopy\(\), reloadValidations\(\)\]\);/, 'what came in is applied after it');
   const settings = read('app/src/lib/settings.svelte.js');
   assert.match(settings, /noteChanged\(changedKeys\('core', before, storedCore\)\);/, 'a core preference changed here is dated');
   assert.match(settings, /if \(changed\) noteChanged\(\[`app\.\$\{key\}`\]\.filter\(isSyncedSetting\)\);/, 'an app setting changed here is dated');
