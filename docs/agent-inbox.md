@@ -8746,7 +8746,7 @@ Mock-ups (iPad page of the Tablette canvas): `tablette-compte`, `tablette-compte
 - [ ] « Profil » opens Mon profil de plongeur, with its badge when a piece is overdue.
 - [ ] The iPhone's « Compte » sheet is unchanged.
 
-## [ ] 2026-12-01-464 Settings: « Langue et formats » before « Notifications »
+## [x] 2026-12-01-464 Settings: « Langue et formats » before « Notifications »
 
 Christian asked for this on 1 December 2026. Work in `main`. Every device (phone, tablet, desktop; Android, iOS, iPadOS, Windows, Linux, macOS).
 
@@ -8755,4 +8755,6 @@ In the Settings overview and menus, the « Général » group reads: Affichage, 
 Mock-ups: `reglages-apercu-android`, `ios-reglages-apercu`, `android-tablette-reglages-*-paysage`, `tablette-reglages*`, `bureau-reglages*`.
 
 **Check (tick each in your report):**
-- [ ] On every device, « Langue et formats » comes right after « Affichage » and before « Notifications ».
+- [x] On every device, « Langue et formats » comes right after « Affichage » and before « Notifications ».
+
+**Done (1 December 2026):** one overview list serves the phone, the tablet list pane and the iPad list (Settings.svelte), the desktop menu, macOS included, is `lib/desktop-settings.js`, and the search results follow the order of the page's sections, now Affichage, Langue et formats, Notifications, Unités.

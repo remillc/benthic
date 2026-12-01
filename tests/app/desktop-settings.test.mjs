@@ -36,7 +36,7 @@ test('the menu is grouped as the mock-ups draw it (task 2026-11-30-461)', () => 
   assert.deepEqual(
     MENU.map((g) => [g.id, g.categories.map((c) => c.id)]),
     [
-      ['general', ['display', 'notifications', 'language', 'units']],
+      ['general', ['display', 'language', 'notifications', 'units']],
       ['diving', ['logbook', 'equipment', 'decompression', 'gases', 'tools']],
       ['devices', ['devices', 'advanced']],
     ],

@@ -56,7 +56,7 @@ export async function desktopSettingsFlows(h) {
     };
   };
   const MENU = [
-    { heading: 'Général', card: 'rgb(255, 255, 255)', rows: ['display', 'notifications', 'language', 'units'] },
+    { heading: 'Général', card: 'rgb(255, 255, 255)', rows: ['display', 'language', 'notifications', 'units'] },
     { heading: 'Plongée', card: 'rgb(255, 255, 255)', rows: ['logbook', 'equipment', 'decompression', 'gases', 'tools'] },
     { heading: 'Appareils et données', card: 'rgb(255, 255, 255)', rows: ['devices', 'advanced'] },
   ];

@@ -883,20 +883,20 @@
       id: 'general',
       rows: [
         { id: 'display', icon: 'M12 3a9 9 0 1 0 0 18V3z M12 3a9 9 0 0 1 0 18', href: '/settings/display', summary: t('settings.overview.theme', { value: lower(rowOf('theme')?.value ?? '') }), value: rowOf('theme')?.value ?? '' },
-        // Right under Affichage (task 2026-11-30-457); the reminders that are on (reglages-apercu-android).
-        {
-          id: 'notifications',
-          icon: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4z M10 21h4',
-          href: '/settings/notifications',
-          summary: [settings.maintenanceNotify && t('settings.overview.notifyMaintenance'), settings.flightNotify && t('settings.overview.notifyFlight')].filter(Boolean).join(' · ') || t('settings.overview.notifyNone'),
-          value: t(settings.maintenanceNotify || settings.flightNotify || settings.documentNotify ? 'settings.notifications.onIos' : 'settings.notifications.offIos'),
-        },
         {
           id: 'language',
           icon: 'M4 5h9 M8.5 3v2 M6 5c1 4 4 7 7 8 M11 5c-1 4-4 7-7 8 M13 20l4-9 4 9 M14.5 17h5',
           href: '/settings/language',
           summary: [short(rowOf('appLanguage')), short(rowOf('timeFormat')), t('settings.overview.paper', { value: short(rowOf('paperSize')) })].join(' · '),
           value: short(rowOf('appLanguage')),
+        },
+        // After Langue et formats (tasks 2026-11-30-457 and 2026-12-01-464); the reminders that are on (reglages-apercu-android).
+        {
+          id: 'notifications',
+          icon: 'M6 17V11a6 6 0 0 1 12 0v6l2 2H4z M10 21h4',
+          href: '/settings/notifications',
+          summary: [settings.maintenanceNotify && t('settings.overview.notifyMaintenance'), settings.flightNotify && t('settings.overview.notifyFlight')].filter(Boolean).join(' · ') || t('settings.overview.notifyNone'),
+          value: t(settings.maintenanceNotify || settings.flightNotify || settings.documentNotify ? 'settings.notifications.onIos' : 'settings.notifications.offIos'),
         },
         {
           id: 'units',
@@ -1730,27 +1730,6 @@
   {/if}
   {#if inPage('language')}{@render groupView('language', !section)}{/if}
 
-  <!-- Units: the system, the five units, then speeds, duration and coordinates. -->
-  {#if inPage('units') && (unitsShown || group('units').rows.length || group('units2').rows.length)}
-    {#if !section}<h2 class="bc-settings--title">{t('settings.groups.units')}</h2>{/if}
-    {#if unitsShown}
-      <div class="bc-settings--segmented">
-        <ButtonGroup outlined ariaLabel={t('settings.unitSystem.label')} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
-      </div>
-    {/if}
-    {#if group('units').rows.length}
-      <div class="bc-settings--surface bc-settings--spaced" role="list">
-        {#each group('units').rows as row (row.id)}<div role="listitem">{@render rowView(row)}</div>{/each}
-      </div>
-    {/if}
-    {#if unitsShown}<p class="bc-settings--note">{t('settings.unitSystem.note')}</p>{/if}
-    {#if group('units2').rows.length}
-      <div class="bc-settings--surface bc-settings--spaced" role="list">
-        {#each group('units2').rows as row (row.id)}<div role="listitem">{@render rowView(row)}</div>{/each}
-      </div>
-    {/if}
-  {/if}
-
   <!-- Notifications (task 2026-11-19-308): the maintenance reminders, then « Après la plongée ». -->
   {#if inPage('notifications')}
     {#if pushState.view === 'refused' && !query}<NotifyRefusedBanner />{/if}
@@ -1797,6 +1776,27 @@
       {#if !query && group('notifyDocuments')?.rows.length}<p class="bc-settings--note bc-settings--notify-note">{t('settings.notifications.documentsNote')}</p>{/if}
       {@render groupView('notifyDive', true, 'notify')}
       {#if !query}<p class="bc-settings--note bc-settings--notify-note bc-settings--notify-last">{t(desktopApp ? 'settings.notifications.noteDesktop' : desk ? 'settings.notifications.note' : 'settings.notifications.noteAndroid')}</p>{/if}
+    {/if}
+  {/if}
+
+  <!-- Units: the system, the five units, then speeds, duration and coordinates. -->
+  {#if inPage('units') && (unitsShown || group('units').rows.length || group('units2').rows.length)}
+    {#if !section}<h2 class="bc-settings--title">{t('settings.groups.units')}</h2>{/if}
+    {#if unitsShown}
+      <div class="bc-settings--segmented">
+        <ButtonGroup outlined ariaLabel={t('settings.unitSystem.label')} value={p.unitSystem} options={UNIT_SYSTEMS.map((system) => ({ value: system, label: t(`settings.unitSystem.${system}`) }))} onchange={(system) => setUnitSystem(/** @type {any} */ (system))} />
+      </div>
+    {/if}
+    {#if group('units').rows.length}
+      <div class="bc-settings--surface bc-settings--spaced" role="list">
+        {#each group('units').rows as row (row.id)}<div role="listitem">{@render rowView(row)}</div>{/each}
+      </div>
+    {/if}
+    {#if unitsShown}<p class="bc-settings--note">{t('settings.unitSystem.note')}</p>{/if}
+    {#if group('units2').rows.length}
+      <div class="bc-settings--surface bc-settings--spaced" role="list">
+        {#each group('units2').rows as row (row.id)}<div role="listitem">{@render rowView(row)}</div>{/each}
+      </div>
     {/if}
   {/if}
 
