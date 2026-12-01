@@ -791,7 +791,7 @@
   // the actions, the profile in a white card read by hovering, a row of key figures, then tabs.
   const desk = $derived(layout.desktop);
   /**
-   * Android tablets (task 2026-12-01-472): one column in the phone's order, centred and 680 dp wide at most, in one pane or
+   * Android tablets (task 2026-12-01-472): one column in the phone's order, as wide as the pane, in one pane or
    * beside the list; the header's map still fills the pane. iPad and the desktop app keep their layout.
    */
   const oneColumn = $derived(androidPanes && !layout.phone && !desk);
@@ -1345,18 +1345,11 @@
     }
 
     /* Android tablets (task 2026-12-01-472; android-tablette-plongee-paysage-une-colonne, android-petite-tablette-*): one
-       centred column, 680 dp at most, its blocks keeping their own side margins; the map behind the header fills the pane. */
+       column in the phone's order, as wide as the pane (Christian's decision of 1 December 2026: no 680 dp cap, the blocks keep
+       only their own side margins); the map behind the header fills the pane. */
     :global(.bc-dive-detail--one-column) {
       .bc-dive-detail--body {
         display: block;
-        max-width: 680px;
-        margin-inline: auto;
-      }
-
-      .bc-dive-detail--head {
-        box-sizing: border-box;
-        max-width: 680px;
-        margin-inline: auto;
       }
     }
 
