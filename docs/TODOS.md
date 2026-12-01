@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 288
+Next number: 290
 
 ## List
 
@@ -53,3 +53,5 @@ Next number: 288
 - #282 [code] Barre latérale de l’iPad (tâche 463) : décider si elle prend les icônes au trait des maquettes (tablette-carnet et les autres écrans iPad) ou garde les icônes actuelles de l’app (Christian, 30 nov. 2026). Décision de Christian (1 déc. 2026) : les icônes au trait des maquettes. À envoyer à CVC.
 - #283 [question] Réglages › Avancé : ajouter « Réinitialiser l’app » ? Effacerait les données locales, déconnecterait du serveur Benthic+, puis relancerait l’écran de premier lancement. À trancher : ce qui est effacé (carnet local non synchronisé, photos, clés de l’appareil), l’avertissement avant, et l’écart avec « Se déconnecter » (le carnet reste sur l’appareil). Question de Christian, 1 déc. 2026. Note : trouver d’abord les cas d’usage (pourquoi on réinitialiserait plutôt que se déconnecter ou désinstaller).
 - #287 [design] Maquettes iPhone (compte-ios-* et les autres pages ios-*) : la barre du haut est celle de l’app (barre iOS de Framework7, bouton de retour « ‹ Compte » en pastille, plus haute) ; redessiner la barre des maquettes en conséquence (décision de Christian, 1 déc. 2026, tâche 465).
+- #288 [design] Maquettes de « Gérer le compte » (téléphone, iPhone, tablettes, bureau) : la pastille « Benthic+ » porte l’étoile ✦ de l’app devant le mot, pas un « + » (décision de Christian, 1 déc. 2026, tâche 465).
+- #289 [design] Maquettes ios-sauvegarde-restaurer et ios-premier-lancement-production-importer-fichier-erreur : le fond derrière une alerte iOS est noir à 20 %, comme compte-ios-nom et tablette-compte-nom, pas 32 % (décision de Christian, 1 déc. 2026, tâche 465).
