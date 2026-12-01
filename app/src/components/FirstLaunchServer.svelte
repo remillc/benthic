@@ -227,9 +227,15 @@
       listener = await BenthicCore.addListener('syncProgress', (/** @type {{ message: string }} */ { message }) => {
         progress = nextProgress(message, progress);
         d.phase = 'download';
-        d.fraction = progress?.fraction ?? d.fraction;
         const count = transferCount(message);
         if (count) Object.assign(d, { done: count.n, total: count.total });
+        // The bar follows the count shown under it: « 80 sur 80 » is 90 % (the transfer is most of the wait), the reading
+        // of the logbook after it the last 10 %, and the bar is full before « Votre carnet est prêt » (1 December 2026:
+        // « 80 sur 80 » sat at two thirds of the rail).
+        const counted = d.total ? 0.15 + 0.75 * Math.min(1, d.done / d.total) : 0;
+        const f = progress?.fraction ?? 0;
+        const after = f >= 0.68 ? 0.9 + ((f - 0.68) / 0.32) * 0.1 : f <= 0.15 ? f : 0;
+        d.fraction = Math.max(d.fraction, counted, after);
       });
       const opened = await openServerLogbook(BenthicCore, { repositoryUrl: access.repositoryUrl, branch: access.branch, username: access.username, token: access.token }, { download: !windowTakes });
       if (cancelled) return;
@@ -238,7 +244,13 @@
         goCreate();
         return;
       }
-      Object.assign(flow.plus.counts, opened.counts);
+      // The bar reaches the end of its rail before the next screen.
+      if (d.phase === 'download') {
+        d.fraction = 1;
+        await new Promise((resolve) => setTimeout(resolve, 300));
+        if (cancelled) return;
+      }
+            Object.assign(flow.plus.counts, opened.counts);
       // A device without the account's data key is paired before « Votre carnet est prêt »: a phone has its own step, a tablet and a
       // computer open « Déverrouiller vos données chiffrées » by themselves (task 2026-11-23-348).
       const probe = isRelease ? await probeSignInKeys() : { pairNeeded: false };

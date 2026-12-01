@@ -168,3 +168,10 @@ test('« Continuer avec Apple »: a fresh nonce, its SHA-256 to Apple, the token
   assert.ok(call > 0 && offer > call && save > offer, 'the offer is chosen before the session is saved');
   for (const lang of ['fr', 'en']) assert.ok(langs[lang].benthicPlus.providerFailed, `${lang}: providerFailed`);
 });
+
+test('the logbook download bar follows its count and is full before the next screen (1 December 2026)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const source = readFileSync(new URL('../../app/src/components/FirstLaunchServer.svelte', import.meta.url), 'utf8');
+  assert.match(source, /const counted = d\.total \? 0\.15 \+ 0\.75 \* Math\.min\(1, d\.done \/ d\.total\) : 0;/);
+  assert.match(source, /d\.fraction = 1;\s*\n\s*await new Promise\(\(resolve\) => setTimeout\(resolve, 300\)\);[\s\S]*?Object\.assign\(flow\.plus\.counts, opened\.counts\);/);
+});
