@@ -36,7 +36,7 @@
   import { formatDate, formatDateTime, formatDuration, formatGasVolume, formatMixName, formatGasLong, formatNumber, formatPartialPressure, formatSac, formatTimeOfDay, decoSummary, depthUnit, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
   import { t } from '../lib/i18n.js';
-  import { ios } from '../lib/layout.svelte.js';
+  import { ios, androidPanes } from '../lib/layout.svelte.js';
   import { WATER_TYPES, altitudeToPressureMbar, formatHoursMinutes, pressureToAltitudeMm, waterTypeName, waterTypeOfSalinity } from '../lib/tools.js';
   import { sharePlanPdf, sharePlanSummary } from '../lib/share.js';
   import { planShareRows, sharePlanFile, sharePlanTableImage } from '../lib/slate-share.js';
@@ -468,6 +468,22 @@
 
   const errorText = $derived(result?.error ? t(`plan.errors.${result.error}`) : '');
 
+  /**
+   * Android tablets (Christian's request of 1 December 2026): the profile is at least 40 % as high as the visible part of the
+   * scrolling column in landscape, 30 % in portrait. The height of that container (the page content that scrolls, not the
+   * column's own height) is measured into --bc-planner-scroll-h; the CSS below does the rest.
+   * @param {HTMLElement} node
+   */
+  function scrollHeight(node) {
+    const box = /** @type {HTMLElement|null} */ (node.closest('.page-content'));
+    if (!box) return;
+    const set = () => node.style.setProperty('--bc-planner-scroll-h', `${box.clientHeight}px`);
+    set();
+    const watch = new ResizeObserver(set);
+    watch.observe(box);
+    return { destroy: () => watch.disconnect() };
+  }
+
   /** Profile of the plan, on the same water scale as the logbook. */
   const W = 358;
   const H = 120;
@@ -747,7 +763,7 @@
       </button>
     </div>
 
-    <div class="bc-planner--chart">
+    <div class="bc-planner--chart" class:bc-planner--chart-tall={androidPanes} use:scrollHeight>
       <h2 class="bc-planner--section-title">{t(planner.source && !planner.simplified ? 'plan.profileOfDive' : 'plan.profilePlanned')}</h2>
       {#if shape}
         <div class="bc-planner--profile-box">
@@ -1255,6 +1271,17 @@
       display: block;
       width: 100%;
       height: 120px;
+
+      /* Android tablets: a share of the scrolling column's visible height (scrollHeight above). */
+      .bc-planner--chart-tall & {
+        height: max(120px, calc(var(--bc-planner-scroll-h, 300px) * 0.4));
+      }
+
+      @media (orientation: portrait) {
+        .bc-planner--chart-tall & {
+          height: max(120px, calc(var(--bc-planner-scroll-h, 300px) * 0.3));
+        }
+      }
 
       .bc-planner--line {
         fill: none;
