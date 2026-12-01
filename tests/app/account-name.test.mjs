@@ -69,3 +69,13 @@ test('the desktop bridge sends PATCH and DELETE as themselves (they were GET)', 
   const bridge = readFileSync(new URL('../../desktop/bridge.cjs', import.meta.url), 'utf8');
   assert.match(bridge, /\['POST', 'PUT', 'PATCH', 'DELETE'\]\.includes\(request\?\.method\) \? request\.method : 'GET'/);
 });
+
+// Christian's decision of 1 December 2026: the iPhone's « Gérer le compte » is in iOS grouped lists (compte-ios-connecte).
+test('the iPhone page uses the grouped lists, with « Le carnet reste sur cet iPhone » and no icon on the deletion row', () => {
+  assert.match(read('pages/AccountManage.svelte'), /<AccountManage grouped=\{ios\} onclose=\{leave\} \/>/);
+  const manage = read('components/AccountManage.svelte');
+  assert.match(manage, /grouped && !columns \? 'account\.manage\.signOutTextIphone' : 'account\.manage\.signOutText'/);
+  assert.match(manage, /\{#if !grouped \|\| columns\}<span class="bc-account-manage--tile bc-account-manage--tile-late">/);
+  const fr = JSON.parse(readFileSync(new URL('../../app/src/i18n/fr.json', import.meta.url), 'utf8'));
+  assert.equal(fr.account.manage.signOutTextIphone, 'Le carnet reste sur cet iPhone');
+});

@@ -1709,6 +1709,7 @@
       "exportUnavailable": "Downloading your data is not available yet.",
       "signOut": "Sign out",
       "signOutText": "The logbook stays on this device",
+      "signOutTextIphone": "The logbook stays on this iPhone",
       "delete": "Delete the account",
       "deleteSupporting": "Deletes the account and the data kept on the server",
       "deleteTitle": "Delete the account?",

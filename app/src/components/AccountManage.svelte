@@ -4,8 +4,9 @@
   // compte-android-connecte, android-tablette-compte-gerer-paysage, bureau-compte-gerer): the account and its sign-in
   // method, the subscription (managed in the store, never here), the photo and video space, the diver's data, and the
   // deletion of the account. One body for the phone's page and for the dialog of a tablet and of the desktop (`columns`).
-  // `grouped`: the iPad's sheet (task 2026-11-30-463, tablette-compte-gerer.dc.html), in iOS grouped lists: headings in
-  // capitals, the notes under their card, 44 pt rows with a plain icon.
+  // `grouped`: iOS grouped lists, on the iPad's sheet (task 2026-11-30-463, tablette-compte-gerer.dc.html) and on the
+  // iPhone's page (compte-ios-connecte.dc.html, Christian's decision of 1 December 2026): headings in capitals, the notes
+  // under their card, 44 pt rows with a plain icon; on the iPhone the deletion row has no icon.
   // What the server cannot tell yet (lib/benthic-plus-account.js) shows a placeholder, never a made-up number.
   // The account's name (task 2026-12-01-465): from the server's overview, above the e-mail, with a pencil that opens
   // « Modifier le nom » (components/AccountNameDialog.svelte; on iPhone and iPad the alert of lib/account-name.js). No
@@ -31,7 +32,7 @@
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
 
   /**
-   * `columns`: the dialog's two columns. `grouped`: the iPad's grouped lists. `onclose`: leaves the page or the dialog
+   * `columns`: the dialog's two columns. `grouped`: iOS grouped lists (iPhone and iPad). `onclose`: leaves the page or the dialog
    * (after signing out or deleting).
    * @type {{ columns?: boolean, grouped?: boolean, onclose: () => void }}
    */
@@ -219,21 +220,21 @@
           <span class="bc-account-manage--label">{t('account.manage.export')}</span>
           <span class="bc-account-manage--supporting">{t('account.manage.exportText')}</span>
         </span>
-        <Icon name="chevron" size={20} />
+        <span class="bc-account-manage--chevron"><Icon name="chevron" size={grouped && !columns ? 16 : 20} /></span>
       </button>
       <div class="bc-account-manage--divider"></div>
       <button type="button" class="bc-account-manage--row bc-account-manage--sign-out" onclick={askSignOut}>
         <span class="bc-account-manage--tile"><Icon name="logout" size={22} weight={1.8} /></span>
         <span class="bc-account-manage--texts">
           <span class="bc-account-manage--label">{t('account.manage.signOut')}</span>
-          <span class="bc-account-manage--supporting">{t('account.manage.signOutText')}</span>
+          <span class="bc-account-manage--supporting">{t(grouped && !columns ? 'account.manage.signOutTextIphone' : 'account.manage.signOutText')}</span>
         </span>
       </button>
     </div>
 
     <div class="bc-account-manage--card bc-account-manage--danger">
       <button type="button" class="bc-account-manage--row bc-account-manage--delete" onclick={askDelete}>
-        <span class="bc-account-manage--tile bc-account-manage--tile-late"><Icon name="delete" size={22} weight={1.8} /></span>
+        {#if !grouped || columns}<span class="bc-account-manage--tile bc-account-manage--tile-late"><Icon name="delete" size={22} weight={1.8} /></span>{/if}
         <span class="bc-account-manage--texts">
           <span class="bc-account-manage--label">{t('account.manage.delete')}</span>
           <span class="bc-account-manage--supporting">{t('account.manage.deleteSupporting')}</span>
@@ -575,8 +576,46 @@
       padding: 16px 8px 24px;
       font-size: 17px;
 
-      .bc-account-manage--column + .bc-account-manage--column {
+      &.bc-account-manage--columns .bc-account-manage--column + .bc-account-manage--column {
         margin-top: -20px;
+      }
+
+      /* The iPhone's page (compte-ios-connecte): cards 16 pt from the edges, headings and notes 32 pt. */
+      &:not(.bc-account-manage--columns) {
+        padding: 16px 0 calc(24px + var(--bc-safe-bottom));
+
+        .bc-account-manage--heading {
+          margin: 22px 32px 6px;
+        }
+
+        .bc-account-manage--note-under {
+          margin: 6px 32px 0;
+        }
+
+        .bc-account-manage--danger {
+          margin-top: 24px;
+        }
+
+        .bc-account-manage--price {
+          font-size: 17px;
+          line-height: 22px;
+          font-weight: 600;
+        }
+
+        .bc-account-manage--figures {
+          font-weight: 400;
+          color: var(--bc-text-2);
+        }
+
+        /* « Gérer dans l’App Store »: its icon at the end of the row. */
+        .bc-account-manage--store {
+          justify-content: space-between;
+        }
+
+        .bc-account-manage--chevron {
+          display: flex;
+          color: var(--bc-ios-chevron);
+        }
       }
 
       .bc-account-manage--card {

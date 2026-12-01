@@ -1709,6 +1709,7 @@
       "exportUnavailable": "Le téléchargement des données n’est pas encore disponible.",
       "signOut": "Se déconnecter",
       "signOutText": "Le carnet reste sur cet appareil",
+      "signOutTextIphone": "Le carnet reste sur cet iPhone",
       "delete": "Supprimer le compte",
       "deleteSupporting": "Supprime le compte et les données gardées sur le serveur",
       "deleteTitle": "Supprimer le compte ?",
