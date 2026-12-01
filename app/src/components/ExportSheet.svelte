@@ -12,6 +12,7 @@
   import DivelogsUploadDialog from './DivelogsUploadDialog.svelte';
   import ExportFormats from './ExportFormats.svelte';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
+  import { diverName } from '../lib/diver-name.svelte.js';
   import { t } from '../lib/i18n.js';
   import { layout } from '../lib/layout.svelte.js';
   import { exportFormats, isUpload, rememberable, usableFormat } from '../lib/desktop-export.js';
@@ -41,7 +42,7 @@
   let withMedia = $state(true);
   // « Mon nom dans l’en-tête » (task 2026-11-19-312): for the PDF only, on by default, offered when the profile has a name.
   let showName = $state(true);
-  const fullName = $derived(diver.info.fullName);
+  const fullName = $derived(diverName());
   const phone = $derived(layout.phone);
   onMount(() => {
     if (!diver.ready) loadProfile().catch((e) => console.error('Reading the profile', e));

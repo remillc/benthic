@@ -23,12 +23,14 @@
   import { openManageAccount } from '../lib/navigation.svelte.js';
   import { openBenthicPlus } from '../lib/open-offer.svelte.js';
   import { openBackup } from '../lib/navigation.svelte.js';
-  import { diver, loadProfile } from '../lib/profile.svelte.js';
+  import { loadProfile } from '../lib/profile.svelte.js';
+  import { diverName } from '../lib/diver-name.svelte.js';
   import { accountEmail as emailOfAccount, sheetVariant } from '../lib/account-sheet.js';
 
   const email = $derived(emailOfAccount(benthicPlusAccount, logbook));
-  // A Benthic+ account shows the diver's full name first and the e-mail under it, in smaller grey text (task 2026-11-19-312).
-  const fullName = $derived(benthicPlusSubscriber() ? diver.info.fullName : '');
+  // An account shows the diver's one name first (the account's, lib/diver-name.svelte.js) and the e-mail under it, in smaller
+  // grey text (tasks 2026-11-19-312 and 1 December 2026); no name: the e-mail alone.
+  const fullName = $derived(benthicPlusAccount.signedIn ? diverName() : '');
   const initial = $derived((fullName || email) ? (fullName || email).trim().charAt(0).toLocaleUpperCase() : '');
   const accountName = $derived(fullName || email || t('menu.noAccount'));
   const accountEmail = $derived(fullName ? email : '');

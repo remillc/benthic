@@ -5,6 +5,8 @@
   // phone with its country code) and « Santé » (blood group, « Vous seul »). The pencil edits in place (todo #119): the
   // sections turn into fields and the bar offers « Enregistrer »; the system Back leaves the editing without saving
   // (lib/back-button.js sends bc-cancel). `?edit=1` opens the page already editing (the emergency sheet uses it).
+  // The name is the diver's one name (lib/diver-name.svelte.js, 1 December 2026): with an account it is the account's, saved
+  // on the server and not sealed, so it still shows while the data key is missing; without one, the profile's, on this device.
   import BackLink from '../components/BackLink.svelte';
   import { onMount } from 'svelte';
   import { Page, Navbar } from 'framework7-svelte';
@@ -19,7 +21,8 @@
   import { accountLock } from '../lib/locked-data.svelte.js';
   import { diver, loadProfile, changeProfile } from '../lib/profile.svelte.js';
   import { gear, loadInventory } from '../lib/inventory.svelte.js';
-  import { BLOOD_GROUPS, UNKNOWN_BLOOD, infoProblems } from '../lib/profile.js';
+  import { BLOOD_GROUPS, UNKNOWN_BLOOD, cleanFullName, infoProblems } from '../lib/profile.js';
+  import { accountName, diverName, nameIsAccounts, saveDiverName } from '../lib/diver-name.svelte.js';
   import { COUNTRIES, countryLabel, formatNational, formatInternational } from '../lib/phone-format.js';
   import { formatDate } from '../lib/profile-format.js';
   import { liveError } from '../lib/live-validation.svelte.js';
@@ -47,7 +50,7 @@
 
   function startEdit() {
     const i = diver.info;
-    fullName = i.fullName;
+    fullName = diverName();
     dateOfBirth = i.dateOfBirth;
     contactName = i.emergency.name;
     relation = i.emergency.relation;
@@ -89,13 +92,28 @@
     () => number,
     () => (problems.phone ? t('diverProfile.info.phoneIncomplete') : ''),
   );
-  const canSave = $derived(!Object.keys(problems).length && !saving && !gear.readOnly);
+  // With an account the name can be changed, not removed (the server keeps a name once it has one): « Enregistrer » stays off,
+  // as for any required field (lib/live-validation.svelte.js).
+  const nameEmptied = $derived(nameIsAccounts() && !cleanFullName(fullName) && !!diverName());
+  const canSave = $derived(!Object.keys(problems).length && !nameEmptied && !saving && !gear.readOnly);
 
   async function save() {
     if (!canSave) return;
     saving = true;
+    if (nameIsAccounts()) {
+      // The name goes to the account (every place updates); the profile keeps none of its own.
+      const name = cleanFullName(fullName);
+      try {
+        if (name && name !== accountName()) await saveDiverName(name);
+      } catch (e) {
+        console.error('Saving the account name', e);
+        showSnackbar(t('account.manage.nameFailed'));
+        saving = false;
+        return;
+      }
+    }
     try {
-      await changeProfile((p) => p.saveInfo(draft));
+      await changeProfile((p) => p.saveInfo(nameIsAccounts() ? { ...draft, fullName: '' } : draft));
       showSnackbar(t('diverProfile.info.saved'));
       editing = false;
     } catch {
@@ -106,10 +124,38 @@
   }
 
   const info = $derived(diver.info);
+  const name = $derived(diverName());
+  // With an account the note says that the name, the account's, is not encrypted.
+  const lockNote = $derived(
+    nameIsAccounts()
+      ? diver.legacyBirthDate ? 'diverProfile.info.lockNoteAccountLegacyBirthDate' : 'diverProfile.info.lockNoteAccountNoDate'
+      : diver.legacyBirthDate ? 'diverProfile.info.lockNoteLegacyBirthDate' : 'diverProfile.info.lockNoteNoDate',
+  );
   const contact = $derived([info.emergency.name, info.emergency.relation].filter(Boolean).join(' · '));
   const phone = $derived(formatInternational(info.emergency.phone));
   const bloodLabel = $derived(info.bloodGroup === UNKNOWN_BLOOD ? t('diverProfile.info.unknown') : info.bloodGroup);
 </script>
+
+{#snippet nameRow()}
+  <div class="bc-profile-info--row bc-profile-info--row-icon">
+    <span class="bc-profile-info--tile" aria-hidden="true"><Icon name="account" size={22} weight={1.8} /></span>
+    <span class="bc-profile-info--texts">
+      <span class="bc-profile-info--label">{t('diverProfile.info.fullName')}</span>
+      {#if name}<span class="bc-profile-info--value">{name}</span>{/if}
+    </span>
+  </div>
+{/snippet}
+
+<!-- The data key is missing (task 2026-12-01-467): the amber card, then the name, which is the account's and not sealed. -->
+{#snippet locked(/** @type {boolean} */ wide)}
+  <LockedDataCard />
+  {#if name}
+    <div class="bc-profile-info--locked-name" class:bc-profile-info--wide={wide}>
+      <h2 class="bc-profile-info--section">{t('diverProfile.info.you')}</h2>
+      <div class="bc-profile-info--card">{@render nameRow()}</div>
+    </div>
+  {/if}
+{/snippet}
 
 {#snippet body()}
   {#if editing}
@@ -118,7 +164,7 @@
 
       <h2 class="bc-profile-info--section">{t('diverProfile.info.you')}</h2>
       <div class="bc-profile-info--fields">
-        <TextField label={t('diverProfile.info.fullNameLabel')} bind:value={fullName} supporting={t('diverProfile.info.fullNameHint')} autocomplete="name" />
+        <TextField label={t(nameIsAccounts() ? 'diverProfile.info.fullName' : 'diverProfile.info.fullNameLabel')} bind:value={fullName} supporting={t(nameIsAccounts() ? 'diverProfile.info.fullNameHintAccount' : 'diverProfile.info.fullNameHint')} autocomplete="name" />
         <div class="bc-profile-info--birth"><DateField label={t('diverProfile.info.dob')} bind:value={dateOfBirth} supporting={dobLive.error} /></div>
       </div>
 
@@ -143,13 +189,7 @@
   {:else}
     <h2 class="bc-profile-info--section">{t('diverProfile.info.you')}</h2>
     <div class="bc-profile-info--card">
-      <div class="bc-profile-info--row bc-profile-info--row-icon">
-        <span class="bc-profile-info--tile" aria-hidden="true"><Icon name="account" size={22} weight={1.8} /></span>
-        <span class="bc-profile-info--texts">
-          <span class="bc-profile-info--label">{t('diverProfile.info.fullName')}</span>
-          {#if info.fullName}<span class="bc-profile-info--value">{info.fullName}</span>{/if}
-        </span>
-      </div>
+      {@render nameRow()}
       <div class="bc-profile-info--row">
         <span class="bc-profile-info--label">{t('diverProfile.info.dob')}</span>
         {#if info.dateOfBirth}<span class="bc-profile-info--value">{formatDate(info.dateOfBirth)}</span>{/if}
@@ -184,7 +224,7 @@
     {#if diver.ready}
       <p class="bc-profile-info--note">
         <Icon name="lock" size={18} />
-        <span>{t(diver.legacyBirthDate ? 'diverProfile.info.lockNoteLegacyBirthDate' : 'diverProfile.info.lockNoteNoDate')}</span>
+        <span>{t(lockNote)}</span>
       </p>
     {/if}
   {/if}
@@ -210,9 +250,9 @@
     {/snippet}
   </Navbar>
   {#if profileWide()}
-    <ProfileFrame section="info">{#if accountLock.locked}<LockedDataCard />{:else}<div class="bc-profile-info--wide">{@render body()}</div>{/if}</ProfileFrame>
+    <ProfileFrame section="info">{#if accountLock.locked}{@render locked(true)}{:else}<div class="bc-profile-info--wide">{@render body()}</div>{/if}</ProfileFrame>
   {:else if accountLock.locked}
-    <LockedDataCard />
+    {@render locked(false)}
   {:else}
     {@render body()}
   {/if}

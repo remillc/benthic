@@ -12,6 +12,8 @@
   import SyncStatus from './SyncStatus.svelte';
   import SyncFailureRow from './SyncFailureRow.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
+  import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
+  import { diverName } from '../lib/diver-name.svelte.js';
   import { navigation, sections, chooseSection, closeMenu, restoreFocus, openSettings, openAbout } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
   import { BAND_PROFILE } from '../lib/band-profile.js';
@@ -58,7 +60,8 @@
 
   /** The row of the screen shown: Settings or About over a section, else the section. */
   const current = $derived(navigation.page || navigation.section);
-  const accountName = $derived(logbook.email || t('menu.noAccount'));
+  // The diver's one name with an account (lib/diver-name.svelte.js), else the logbook's address.
+  const accountName = $derived((benthicPlusAccount.signedIn ? diverName() : '') || logbook.email || t('menu.noAccount'));
   const accountLine = $derived(t(logbook.email ? (logbook.mode === 'git' ? (logbook.benthicPlus ? 'menu.serverDives' : 'menu.gitDives') : 'menu.cloudDives') : 'menu.localDives',{ n: logbook.dives.length }));
 </script>
 

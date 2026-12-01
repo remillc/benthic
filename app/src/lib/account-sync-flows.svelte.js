@@ -19,6 +19,8 @@ import { ensurePushRegistered, pushClient, removePushToken, wirePush } from './p
 import { currentDeviceKind, platformOf } from './device-name.js';
 import { showTwoDeviceNotice } from './two-device-notice.js';
 import { accountLock } from './locked-data.svelte.js';
+import { benthicPlusAccount } from './benthic-plus-state.svelte.js';
+import { JOIN_ASKED_KEY, joinAskedFor, withJoinAsked } from './account-sync-screens.js';
 import {
   accountSync,
   analyseJoin,
@@ -78,7 +80,10 @@ export const accountFlow = $state({
   joinedLines: [],
 });
 
-/** Asked once per run of the app; a later manual sync or a button asks again. */
+/**
+ * Asked once per run of the app; a later manual sync or a button asks again. The join is also remembered on the device, per
+ * account (JOIN_ASKED_KEY): it opens by itself only once, then the account sheet's sync line opens it (joinWaiting).
+ */
 const asked = { join: false, different: false, orphans: false };
 /** The recovery key's « Plus tard »: asked again after a week. */
 const RECOVERY_LATER_KEY = 'bc.accountRecoveryLater';
@@ -601,6 +606,7 @@ export async function openJoin() {
       matches: (analysis.ambiguous ?? []).map((m) => ({ id: m.key, thisDevice: itemLabel(m.kind, m.local), account: itemLabel(m.kind, m.remote) })),
     };
     open('join');
+    deviceStore.setItem(JOIN_ASKED_KEY, withJoinAsked(deviceStore.getItem(JOIN_ASKED_KEY), benthicPlusAccount.email));
   } else if (analysis.state === 'nothing') {
     await forgetLastAccount();
   } else if (analysis.state !== 'DIFFERENT_ACCOUNT') {
@@ -709,7 +715,13 @@ export function modalInTheWay() {
   return !!document.querySelector('.sheet-modal.modal-in, .popup.modal-in, .actions-modal.modal-in, .dialog.modal-in, .bc-md3-dialog');
 }
 
-export const joinDue = () => !asked.join;
+export const joinDue = () => !asked.join && !joinAskedFor(deviceStore.getItem(JOIN_ASKED_KEY), benthicPlusAccount.email);
+
+/**
+ * The join waits for the diver (the dialog was closed): the account sheets' sync line says so and opens it again on a touch.
+ * Not while the key is missing (the pairing comes first) nor while another account is asked about.
+ */
+export const joinWaiting = () => benthicPlusAccount.signedIn && accountSync.joinNeeded && !accountSync.keyMissing && !accountSync.differentAccount;
 export const differentDue = () => !asked.different;
 
 /** The encrypted-data step, on its first page: only at the first launch and when the diver asks (the locked card, Compte), never by itself. */

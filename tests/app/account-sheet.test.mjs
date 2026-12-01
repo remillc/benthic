@@ -41,7 +41,8 @@ test('the profile uses the account identity on narrow and wide layouts, includin
   const nav = read('components/ProfileNav.svelte');
   const frame = read('lib/profile-frame.js');
   const app = read('App.svelte');
-  assert.match(profile, /diver\.info\.fullName \|\| accountEmail\(benthicPlusAccount, logbook\)/);
+  // The diver's one name (1 December 2026): the account's with an account, else the e-mail.
+  assert.match(profile, /diverName\(\) \|\| accountEmail\(benthicPlusAccount, logbook\)/);
   assert.match(frame, /name: accountEmail\(account, book\)/);
   assert.match(nav, /profileWindow \? readHero\(\) : heroOf\(logbook, benthicPlusAccount\)/);
   assert.match(app, /rememberHero\(heroOf\(logbook, benthicPlusAccount\)\)/);
@@ -459,7 +460,7 @@ test('a signed-in account whose subscription ended can still open « Gérer le c
 // the server's overview and edited with the pencil (tests/app/account-name.test.mjs). No first and last name fields.
 test('Gérer le compte shows the account name above the e-mail', () => {
   const manage = read('components/AccountManage.svelte');
-  assert.match(manage, /const fullName = \$derived\(overview\?\.name \?\? ''\)/);
+  assert.match(manage, /const fullName = \$derived\(diverName\(\)\)/);
   assert.match(manage, /\{#if fullName\}<span class="bc-account-manage--name">\{fullName\}<\/span>\{\/if\}\s*<span class="bc-account-manage--email"/);
   assert.ok(!/firstName|lastName|prenom/i.test(manage));
 });

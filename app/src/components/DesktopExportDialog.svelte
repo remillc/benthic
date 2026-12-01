@@ -10,6 +10,7 @@
   import ChoiceRow from './ChoiceRow.svelte';
   import ExportFormats from './ExportFormats.svelte';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
+  import { diverName } from '../lib/diver-name.svelte.js';
   import { exportFile } from '../lib/share.js';
   import { deviceStore } from '../lib/device-store.js';
   import { defaultScope, exportFileName, exportFormats, isUpload, rememberable, usableFormat } from '../lib/desktop-export.js';
@@ -44,7 +45,7 @@
   const format = $derived(usableFormat(chosenFormat, wholeLogbook));
   let anonymize = $state(false);
   let showName = $state(true);
-  const fullName = $derived(diver.info.fullName);
+  const fullName = $derived(diverName());
   onMount(() => {
     if (!diver.ready) loadProfile().catch((e) => console.error('Reading the profile', e));
   });

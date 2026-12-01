@@ -78,6 +78,8 @@ const enc = new TextEncoder();
  * @typedef {Object} ExportDeps
  * @property {import('./file-store.js').FileStore} store the Benthic data (gear, kits, maintenance...)
  * @property {import('./profile.js').Profile} profile the diver profile and the certifications, with their key
+ * @property {() => string} [diverName] the diver's one name (lib/diver-name.svelte.js: the account's with an account); the
+ *   profile's own when missing
  * @property {string} appVersion
  * @property {() => Date} [now]
  * @property {{ diveCount: () => Promise<number>, siteCount?: () => Promise<number>, read?: () => Promise<Uint8Array|null>, open?: () => Promise<LogbookFile|null> }} logbook
@@ -148,6 +150,7 @@ export async function collectData(deps) {
 
   // The diver profile, opened.
   const info = await profile.readInfo();
+  const fullName = deps.diverName?.() || info.fullName;
   const consent = await profile.readConsent();
   const diverFile = await store.read('profile/diver.json');
   if (diverFile) {
@@ -158,7 +161,7 @@ export async function collectData(deps) {
         {
           format: 1,
           updatedAt: diverFile.updatedAt ?? '',
-          ...(info.fullName ? { fullName: info.fullName } : {}),
+          ...(fullName ? { fullName } : {}),
           ...(info.dateOfBirth ? { dateOfBirth: info.dateOfBirth } : {}),
           emergencyContact: info.emergency,
           ...(info.bloodGroup ? { bloodGroup: info.bloodGroup } : {}),
@@ -500,11 +503,12 @@ export function desktopSink(bridge) {
  * @returns {Promise<ExportDeps>}
  */
 export async function defaultDeps(overrides = {}) {
-  const [{ services }, { BenthicCore }, { deviceSettingsSnapshot }, { logbook: shown }] = await Promise.all([
+  const [{ services }, { BenthicCore }, { deviceSettingsSnapshot }, { logbook: shown }, { diverName }] = await Promise.all([
     import('./profile.svelte.js'),
     import('benthic-core'),
     import('./device-store.js'),
     import('./logbook.svelte.js'),
+    import('./diver-name.svelte.js'),
   ]);
   // The dives of the logbook the app shows, as the core holds them now. Never `listDives`: it reads the logbook kept
   // on the device without an account, so a cloud or Benthic+ logbook was exported with no dive (30 November 2026),
@@ -522,6 +526,7 @@ export async function defaultDeps(overrides = {}) {
   return {
     store,
     profile,
+    diverName,
     appVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '',
     logbook: {
       async diveCount() {

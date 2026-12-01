@@ -49,14 +49,17 @@ test('a server without the route (404) or refusing the name (400) fails the save
 
 test('the card shows the overview\'s name above the e-mail, with the pencil; the dialogs keep Enregistrer off for an empty name', () => {
   const manage = read('components/AccountManage.svelte');
-  assert.match(manage, /const fullName = \$derived\(overview\?\.name \?\? ''\)/);
+  // The diver's one name (lib/diver-name.svelte.js, 1 December 2026).
+  assert.match(manage, /const fullName = \$derived\(diverName\(\)\)/);
   assert.match(manage, /\{#if fullName\}<span class="bc-account-manage--name">\{fullName\}<\/span>\{\/if\}\s*<span class="bc-account-manage--email"/);
   assert.match(manage, /class="bc-account-manage--edit-name" aria-label=\{t\('account\.manage\.nameEdit'\)\} onclick=\{editName\}/);
   assert.match(manage, /if \(ios\) askAccountNameIos\(\{ name: fullName, onsave: saveName \}\);\s*else editingName = true;/);
-  // The card shows the server's answer at once.
-  assert.match(manage, /overview = \{ \.\.\.\(overview \?\? \{\}\), \.\.\.answer, name: answer\.name \?\? name \};/);
+  // Every place shows the server's answer at once: the name is saved through the shared module, which keeps the answer.
+  assert.match(manage, /await saveDiverName\(name\);/);
+  const shared = read('lib/diver-name.svelte.js');
+  assert.match(shared, /keep\(email, \{ \.\.\.\(accountOverview\(\) \?\? \{\}\), \.\.\.answer, name: answer\.name \?\? clean \}\);/);
   // Renamed on another device: the push channel's account event reads the overview again.
-  assert.match(manage, /onAccountChanged\(load\)/);
+  assert.match(shared, /onAccountChanged\(\(\) => void refreshAccountName\(\)\)/);
   const dialog = read('components/AccountNameDialog.svelte');
   assert.match(dialog, /disabled=\{!clean \|\| saving\}/);
   const alert = read('lib/account-name.js');

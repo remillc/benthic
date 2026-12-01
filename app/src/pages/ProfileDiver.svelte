@@ -12,6 +12,7 @@
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { accountEmail } from '../lib/account-sheet.js';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
+  import { diverName } from '../lib/diver-name.svelte.js';
   import { t } from '../lib/i18n.js';
   import { documentsLine } from '../lib/documents-text.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
@@ -23,7 +24,7 @@
   /** @type {{ f7router?: any }} */
   let { f7router } = $props();
 
-  const name = $derived(diver.info.fullName || accountEmail(benthicPlusAccount, logbook) || t('gear.profile.defaultName'));
+  const name = $derived(diverName() || accountEmail(benthicPlusAccount, logbook) || t('gear.profile.defaultName'));
   const initial = $derived(name.trim().charAt(0).toLocaleUpperCase());
   const total = $derived(logbook.dives.length);
   const since = $derived(logbook.dives.reduce((year, d) => Math.min(year, Number(d.date.slice(0, 4)) || year), 9999));

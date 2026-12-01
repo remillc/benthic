@@ -10,6 +10,7 @@
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { onMount } from 'svelte';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
+  import { diverName } from '../lib/diver-name.svelte.js';
   import { PROFILE_SECTIONS, showProfilePath, heroOf, readHero } from '../lib/profile-frame.js';
   import { profileWindow } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
@@ -28,7 +29,7 @@
 
   // The Mac's profile window does not load the logbook: the main window left the diver's line.
   const hero = $derived(profileWindow ? readHero() : heroOf(logbook, benthicPlusAccount));
-  const name = $derived(diver.info.fullName || hero.name || t('gear.profile.defaultName'));
+  const name = $derived(diverName() || hero.name || t('gear.profile.defaultName'));
   const initial = $derived(name.trim().charAt(0).toLocaleUpperCase());
   const total = $derived(hero.total);
   const since = $derived(hero.since);

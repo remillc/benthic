@@ -12,6 +12,7 @@
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
+  import { diverName } from '../lib/diver-name.svelte.js';
   import { buildSheet, sheetText, readInclude } from '../lib/emergency.js';
   import { shareEmergency } from '../lib/emergency-share.js';
   import { deviceStore } from '../lib/device-store.js';
@@ -29,7 +30,7 @@
 
   const text = $derived(
     sheetText(
-      buildSheet({ info: diver.info, docs: diver.certs, include: readInclude(deviceStore), today: todayIso() }),
+      buildSheet({ info: { ...diver.info, fullName: diverName() }, docs: diver.certs, include: readInclude(deviceStore), today: todayIso() }),
       { t, date: formatDate, otherAgency: t('diverProfile.cert.agencyOther'), unknownBlood: t('emergency.unknownBlood') },
     ),
   );

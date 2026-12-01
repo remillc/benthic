@@ -107,7 +107,8 @@
   // Which screen is due, one at a time and in this order: another account, the join, the recovery key. The missing key never opens
   // the encrypted-data step by itself (task 466, decision of 1 December 2026): only the first launch, the Profil's locked card and
   // Compte open it; while the key is missing nothing else is asked either (dueScreen gives ''). A
-  // manual sync runs again after a screen was closed, so a question left open comes back then.
+  // manual sync runs again after a screen was closed, so a question left open comes back then, except the join: it opens by
+  // itself once per device and account (flows.joinDue), then the account sheets' sync line opens it (1 December 2026).
   $effect(() => {
     // `flow.busy`: a request in progress; `flow.page`: the encrypted-data step is open: nothing is asked meanwhile.
     if (!benthicPlusAccount.signedIn || flow.screen || flow.page || flow.busy) return;

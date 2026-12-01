@@ -122,6 +122,39 @@ export function dueScreen(state, due) {
   return '';
 }
 
+/**
+ * « Jumeler cet appareil » opens by itself once per device and account (Christian's decision of 1 December 2026): the device
+ * store keeps, under JOIN_ASKED_KEY, the e-mails of the accounts it was shown for. After that only the account sheet's sync
+ * line (« En attente : jumeler cet appareil ») opens it.
+ */
+export const JOIN_ASKED_KEY = 'bc.joinAsked';
+
+/** Whether the join was already shown for this account on this device. @param {string|null|undefined} raw @param {string} email */
+export function joinAskedFor(raw, email) {
+  const id = email.trim().toLowerCase();
+  if (!raw || !id) return false;
+  try {
+    const list = JSON.parse(raw);
+    return Array.isArray(list) && list.includes(id);
+  } catch {
+    return false;
+  }
+}
+
+/** The stored list with this account added. @param {string|null|undefined} raw @param {string} email */
+export function withJoinAsked(raw, email) {
+  const id = email.trim().toLowerCase();
+  /** @type {string[]} */
+  let list = [];
+  try {
+    const parsed = JSON.parse(raw ?? '[]');
+    if (Array.isArray(parsed)) list = parsed.filter((x) => typeof x === 'string');
+  } catch {
+    // An unreadable value starts again.
+  }
+  return JSON.stringify(id && !list.includes(id) ? [...list, id] : list);
+}
+
 /** The 6-digit verification code as the diver compares it: `042 913` (a non-breaking space in the middle). @param {string} code */
 export const groupedCode = (code) => (code.length === 6 ? `${code.slice(0, 3)}${NBSP}${code.slice(3)}` : code);
 

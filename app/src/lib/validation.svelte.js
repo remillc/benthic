@@ -6,7 +6,8 @@ import { BenthicCore } from 'benthic-core';
 import { inventoryApi } from './inventory.svelte.js';
 import { diveKeyOf, newId } from './inventory.js';
 import { deviceStore } from './device-store.js';
-import { diver, loadProfile, changeProfile } from './profile.svelte.js';
+import { diver, loadProfile } from './profile.svelte.js';
+import { diverName, saveDiverName } from './diver-name.svelte.js';
 import { instructorNumber, cleanFullName } from './profile.js';
 import { createServerApi, ServerError } from './server-api.js';
 import { serverTransport } from './server-transport.js';
@@ -138,7 +139,7 @@ const QUEUE_KEY = 'bc.validationQueue';
  */
 export function signerIdentity() {
   const own = instructorNumber(diver.certs)?.number ?? '';
-  return { name: diver.info.fullName ?? '', role: own ? 'instructor' : 'buddy', instructorNumber: own };
+  return { name: diverName(), role: own ? 'instructor' : 'buddy', instructorNumber: own };
 }
 
 /** What the scan decoded, when it is a validation code. @param {string} text */
@@ -252,9 +253,10 @@ export async function submitConfirmation() {
  */
 export async function keepNameInProfile(typed) {
   const name = cleanFullName(typed);
-  if (!name || diver.info.fullName) return false;
+  if (!name || diverName()) return false;
   try {
-    await changeProfile((p) => p.saveInfo({ ...diver.info, fullName: name }));
+    // The diver's one name: the account's with an account (lib/diver-name.svelte.js).
+    await saveDiverName(name);
     confirmation.savedToProfile = true;
     return true;
   } catch (e) {

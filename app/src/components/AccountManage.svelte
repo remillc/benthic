@@ -8,9 +8,9 @@
   // iPhone's page (compte-ios-connecte.dc.html, Christian's decision of 1 December 2026): headings in capitals, the notes
   // under their card, 44 pt rows with a plain icon; on the iPhone the deletion row has no icon.
   // What the server cannot tell yet (lib/benthic-plus-account.js) shows a placeholder, never a made-up number.
-  // The account's name (task 2026-12-01-465): from the server's overview, above the e-mail, with a pencil that opens
-  // « Modifier le nom » (components/AccountNameDialog.svelte; on iPhone and iPad the alert of lib/account-name.js). No
-  // name yet, or no answer from the server: the e-mail alone, the pencil still there and the field empty.
+  // The account's name (task 2026-12-01-465), which is the diver's one name (lib/diver-name.svelte.js, 1 December 2026): above
+  // the e-mail, with a pencil that opens « Modifier le nom » (components/AccountNameDialog.svelte; on iPhone and iPad the alert
+  // of lib/account-name.js). No name yet: the e-mail alone, the pencil still there and the field empty.
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
@@ -20,7 +20,8 @@
   import { logbook, signOut } from '../lib/logbook.svelte.js';
   import { showSection } from '../lib/navigation.svelte.js';
   import AccountNameDialog from './AccountNameDialog.svelte';
-  import { deleteServerAccount, downloadMyData, loadOverview, onAccountChanged, saveAccountName } from '../lib/benthic-plus-account.js';
+  import { deleteServerAccount, downloadMyData } from '../lib/benthic-plus-account.js';
+  import { accountOverview, diverName, refreshAccountName, saveDiverName } from '../lib/diver-name.svelte.js';
   import { askAccountNameIos } from '../lib/account-name.js';
   import { accountEmail, spaceUse, storeSubscriptionsUrl, subscriptionStore } from '../lib/account-sheet.js';
   import { confirmAction } from '../lib/dialogs.js';
@@ -40,19 +41,10 @@
 
   const APP_ID = 'app.benthicdivelog';
 
-  /** @type {import('../lib/server-api.js').AccountOverview|null} */
-  let overview = $state(null);
-  onMount(() => {
-    let alive = true;
-    const load = () => loadOverview().then((o) => alive && o && (overview = o));
-    void load();
-    // Renamed on another device: the push channel says so, the overview is read again.
-    const stop = onAccountChanged(load);
-    return () => {
-      alive = false;
-      stop();
-    };
-  });
+  // The server's answer, shared with every place that shows the name (lib/diver-name.svelte.js): read again when the page
+  // opens; renamed on another device, the push channel has it read again there.
+  const overview = $derived(accountOverview());
+  onMount(() => void refreshAccountName());
 
   // The overview's e-mail, else the signed-in Benthic+ account's (a server logbook's git username is not an e-mail).
   const email = $derived(overview?.email || accountEmail(benthicPlusAccount, logbook));
@@ -65,8 +57,8 @@
   const renews = $derived(overview?.subscription?.renewsOn);
   const space = $derived(spaceUse(overview?.storage?.usedBytes, overview?.storage?.limitBytes));
   const limit = $derived(formatStorageSize(space.limit));
-  // The account's name (task 2026-12-01-465): first, with the e-mail under it in smaller grey text.
-  const fullName = $derived(overview?.name ?? '');
+  // The diver's name: first, with the e-mail under it in smaller grey text.
+  const fullName = $derived(diverName());
   const initial = $derived((fullName || email).trim().charAt(0).toLocaleUpperCase());
 
   let editingName = $state(false);
@@ -96,11 +88,10 @@
   // « 2,3 Go sur 10 Go »: the used space in 600 on Android, tablet and desktop (compte-android-connecte); the text around it.
   const spaceParts = $derived(t('account.manage.spaceOf', { used: '{used}', limit }).split('{used}'));
 
-  /** Saves the name; the card shows the server's answer at once. Rejects (after its snackbar) when it could not be saved. @param {string} name */
+  /** Saves the name; every place shows the server's answer at once. Rejects (after its snackbar) when it could not be saved. @param {string} name */
   async function saveName(name) {
     try {
-      const answer = await saveAccountName(name);
-      overview = { ...(overview ?? {}), ...answer, name: answer.name ?? name };
+      await saveDiverName(name);
     } catch (e) {
       console.error('Saving the account name', e);
       showSnackbar(t('account.manage.nameFailed'));

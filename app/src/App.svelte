@@ -97,6 +97,7 @@
   import { schedulePreparingSiteMaps } from './lib/site-image.js';
   import { logbook, isSubscriber } from './lib/logbook.svelte.js';
   import { loadBenthicPlusAccount } from './lib/benthic-plus-state.svelte.js';
+  import { refreshAccountName } from './lib/diver-name.svelte.js';
   import { rememberHero, heroOf, profileWide } from './lib/profile-frame.js';
   import { resumePendingImport } from './lib/desktop-pending-import.js';
   import { t } from './lib/i18n.js';
@@ -487,6 +488,13 @@
     untrack(() => {
       if (signedIn !== access.signedIn) void accountChanged();
     });
+  });
+
+  // The diver's one name (1 December 2026): read from the server as soon as the account is known, and again for another account.
+  $effect(() => {
+    if (!benthicPlusAccount.signedIn) return;
+    void benthicPlusAccount.email;
+    untrack(() => void refreshAccountName());
   });
 
   onMount(() => {
