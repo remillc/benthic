@@ -191,7 +191,7 @@ logbook page title and is kept on the device; it does not rename the file or acc
 While the wait before flying is running, the logbook shows its flight banner on phones, tablets
 and desktop. On desktop it sits between the logbook header and the dive table.
 
-**Touch targets:** at least 44 × 44 pt on iOS, 48 × 48 dp on Android; 56 px for list rows used on the boat (site choice, buddies).
+**Touch targets:** at least 44 × 44 pt on iOS, 48 × 48 dp on Android; 56 px for list rows used on the boat (site choice, buddies). Exception (decided on 1 December 2026): the rating stars of the dive page (`DesktopStarsRow`) keep 44 px targets on Android too, as the Android mock-ups draw them; at 48 dp « Note » and « Non notée » no longer fit on their line.
 
 **Profile on tablets:** the wide profile panes and their dialogs fit between the system bars, including when their insets change.
 

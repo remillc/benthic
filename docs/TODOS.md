@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 295
+Next number: 296
 
 ## List
 
@@ -59,4 +59,5 @@ Next number: 295
 - #291 [design] Maquettes ios-chiffre-* et tablette-protege-* : fond #F5F4F0 (--bc-background) et texte #1F2124, comme le reste de l’app, au lieu de #F2F2EF et du noir (décision de Christian, 1 déc. 2026, tâche 466).
 - #292 [design] Maquettes *-chiffre-plus-tard et tablette-protege-plus-tard : la confirmation « Plus tard » a la taille standard des fenêtres de l’app (plus large que 400 px sur tablette et bureau, alerte iOS de 270 pt) (décision de Christian, 1 déc. 2026, tâche 466).
 - #293 [design] Maquette tablette-protege-attente : la note « Le code ne correspond pas ? » est centrée, comme dans l’app (décision de Christian, 1 déc. 2026, tâche 466).
-- #294 [code] iPad, page de plongée (/dives/:id) : passer aux tailles de texte iOS d’Apple, comme la maquette tablette-carnet (texte courant et valeurs 17 pt, texte secondaire 15 pt, notes et étiquettes 13 pt, légendes 12 pt), avec les espacements de la maquette. Aujourd’hui la page reprend les tailles du bureau (13 à 15 px, réglage de macOS), d’où un écran serré (remarque de Christian, 1 déc. 2026). Bureau et tablettes Android inchangés. Travail d’interface : maquette ouverte d’abord, comparaison côte à côte avant fusion.
+- #294 [code] iPad, page de plongée (/dives/:id) : passer aux tailles de texte iOS d’Apple, comme la maquette tablette-carnet (texte courant et valeurs 17 pt, texte secondaire 15 pt, notes et étiquettes 13 pt, légendes 12 pt), avec les espacements de la maquette. Aujourd’hui la page reprend les tailles du bureau (13 à 15 px, réglage de macOS), d’où un écran serré (remarque de Christian, 1 déc. 2026). Bureau et tablettes Android inchangés. Travail d’interface : maquette ouverte d’abord, comparaison côte à côte avant fusion. Attend les maquettes de la tâche #295. Inclut la disposition de l’iPad en portrait : la barre latérale masquée (ouverte par un bouton) pour ne garder que la liste et la plongée, comme le fait iPadOS (décision de Christian, 1 déc. 2026 ; à trois colonnes, la plongée n’a qu’environ 260 px).
+- #295 [design] Maquettes iPad de la page de plongée à onglets (Informations, Équipement, Gaz, Notes, Carte), en paysage ET en portrait (aucune maquette iPad en portrait n’existe ; tablette-carnet montre encore l’ancienne page avec « Modifier » et les onglets du profil). Tailles de texte d’Apple : 17 pt pour le texte courant et les valeurs, 15 pt pour le secondaire, 13 pt pour les étiquettes. En portrait, barre latérale masquée (ouverte par un bouton), deux colonnes : liste et plongée (décision de Christian, 1 déc. 2026). La tâche #294 (app) attend ces maquettes.
