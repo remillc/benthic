@@ -251,16 +251,16 @@
         if (cancelled) return;
       }
             Object.assign(flow.plus.counts, opened.counts);
-      // A device without the account's data key is paired before « Votre carnet est prêt »: a phone has its own step, a tablet and a
-      // computer open « Déverrouiller vos données chiffrées » by themselves (task 2026-11-23-348).
+      // A device without the account's data key shows the encrypted-data step, full screen, before « Votre carnet est prêt », which
+      // follows once it is closed (inbox task 2026-12-01-466, every device).
       const probe = isRelease ? await probeSignInKeys() : { pairNeeded: false };
       if (cancelled) return;
-      if (probe.pairNeeded && layout.phone && !desktopApp) {
+      if (probe.pairNeeded) {
+        askUnlock();
         go('pair');
         return;
       }
       go('ready');
-      if (probe.pairNeeded) askUnlock();
     } catch (e) {
       if (cancelled) return;
       if (e instanceof ServerLogbookError && e.code === 'REFUSED') {

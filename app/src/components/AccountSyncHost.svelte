@@ -5,7 +5,7 @@
   // flags of the locked look (`accountLock`) and hands each screen's buttons to lib/account-sync-flows.svelte.js. The screens are
   // dialogs: they own no route, so nothing here touches the router.
   import { onMount, untrack } from 'svelte';
-  import AccountUnlockDialog from './AccountUnlockDialog.svelte';
+  import EncryptedDataStep from './EncryptedDataStep.svelte';
   import AccountDifferentDialog from './AccountDifferentDialog.svelte';
   import PairRequestDialog from './PairRequestDialog.svelte';
   import OrphanedDataDialog from './OrphanedDataDialog.svelte';
@@ -21,10 +21,16 @@
   import { answerPushExplanation, pushExplanationDue, pushState, showPushExplanation, startPush } from '../lib/push-notifications.svelte.js';
   import { accountSync } from '../lib/account-sync.svelte.js';
   import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
-  import { dueScreen } from '../lib/account-sync-screens.js';
+  import { dueScreen, otherDeviceKinds, ownDeviceClass } from '../lib/account-sync-screens.js';
+  import { catalogs } from '../lib/language.js';
+  import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import * as flows from '../lib/account-sync-flows.svelte.js';
 
   const flow = flows.accountFlow;
+
+  // The encrypted-data step names this device and the account's other ones (their names read back as kinds, in any loaded language).
+  const own = $derived(ownDeviceClass({ phone: layout.phone, ios, desktop: desktopApp }));
+  const others = $derived(otherDeviceKinds(flow.devices, Object.values(catalogs).map((c) => c?.accountSync?.device ?? {})));
 
   onMount(() => {
     flows.wireLockActions();
@@ -36,7 +42,7 @@
   let recheck = $state(0);
   let waiting = 0;
 
-  // The locked look of the profile and the account sheet's « Jumeler un nouvel appareil » row.
+  // The locked look of the profile and the account sheet's « Ouvrir vos informations chiffrées » row.
   $effect(() => {
     const on = benthicPlusAccount.signedIn;
     flows.setLockFlags({ locked: on && accountSync.keyMissing });
@@ -67,7 +73,7 @@
   // A request is put in front of the diver by itself when nothing else is open; the account sheet's row asks again after a « Plus tard ».
   $effect(() => {
     void recheck;
-    if (!canApprove || flow.screen || flow.busy || !flow.requests.length) return;
+    if (!canApprove || flow.screen || flow.page || flow.busy || !flow.requests.length) return;
     untrack(() => {
       const next = flows.requestDue();
       if (!next) return;
@@ -84,10 +90,10 @@
   // holds the key and is settled (nothing else open). « Plus tard » and a refusal never ask again on their own.
   $effect(() => {
     void recheck;
-    if (!canApprove || accountSync.status !== 'synced' || flow.screen || flow.busy || pushState.asking) return;
+    if (!canApprove || accountSync.status !== 'synced' || flow.screen || flow.page || flow.busy || pushState.asking) return;
     untrack(() => {
       void pushExplanationDue().then((due) => {
-        if (!due || flow.screen || flow.busy || pushState.asking) return;
+        if (!due || flow.screen || flow.page || flow.busy || pushState.asking) return;
         if (flows.modalInTheWay()) {
           clearTimeout(waiting);
           waiting = /** @type {any} */ (setTimeout(() => recheck++, 1000));
@@ -98,23 +104,24 @@
     });
   });
 
-  // Which screen is due, one at a time and in this order: another account, the missing key, the join, the recovery key. A
+  // Which screen is due, one at a time and in this order: another account, the join, the recovery key. The missing key never opens
+  // the encrypted-data step by itself (task 466, decision of 1 December 2026): only the first launch, the Profil's locked card and
+  // Compte open it; while the key is missing nothing else is asked either (dueScreen gives ''). A
   // manual sync runs again after a screen was closed, so a question left open comes back then.
   $effect(() => {
-    // `flow.busy`: a pairing in progress (no screen is open between the scan and « Appareil jumelé »): nothing is asked meanwhile.
-    if (!benthicPlusAccount.signedIn || flow.screen || flow.busy) return;
+    // `flow.busy`: a request in progress; `flow.page`: the encrypted-data step is open: nothing is asked meanwhile.
+    if (!benthicPlusAccount.signedIn || flow.screen || flow.page || flow.busy) return;
     void recheck;
     if (accountSync.status === 'syncing') return flows.resetQuestions();
     const { status, differentAccount, keyMissing, joinNeeded, pullOnly, orphaned } = accountSync;
     untrack(() => {
-      const due = dueScreen({ status, differentAccount, keyMissing, joinNeeded, pullOnly, orphaned }, { different: flows.differentDue(), unlock: flows.unlockDue(), join: flows.joinDue(), orphans: flows.orphansDue(), recovery: flows.recoveryOfferDue() });
+      const due = dueScreen({ status, differentAccount, keyMissing, joinNeeded, pullOnly, orphaned }, { different: flows.differentDue(), unlock: false, join: flows.joinDue(), orphans: flows.orphansDue(), recovery: flows.recoveryOfferDue() });
       if (due && flows.modalInTheWay()) {
         clearTimeout(waiting);
         waiting = /** @type {any} */ (setTimeout(() => recheck++, 1000));
         return;
       }
       if (due === 'different') flows.askDifferentAccount();
-      else if (due === 'unlock') flows.askUnlock();
       else if (due === 'join') void flows.openJoin();
       else if (due === 'orphans') flows.askOrphans();
       else if (due === 'recovery') flows.offerRecoveryKey();
@@ -128,15 +135,30 @@
 </script>
 
 {#if benthicPlusAccount.signedIn}
-  {#if pushState.asking && !flow.screen}
+  {#if flow.page}
+    <EncryptedDataStep
+      page={flow.page}
+      {own}
+      {others}
+      code={flow.code}
+      expiresAt={flow.expiresAt}
+      busy={flow.busy}
+      wide={!layout.phone || desktopApp}
+      onask={() => void flows.askForAccess()}
+      onrecoverykey={flows.openRecoveryKeyEntry}
+      onnodevice={flows.showNoDevice}
+      onlater={flows.closeEncryptedStep}
+      oncancel={flows.cancelAccessRequest}
+      oncontinue={flows.closeEncryptedStep}
+      onsearch={flows.searchAgain}
+      onerase={flows.openStartOver}
+    />
+  {/if}
+  {#if pushState.asking && !flow.screen && !flow.page}
     <NotifyAskDialog oncontinue={() => void answerPushExplanation(true)} onlater={() => void answerPushExplanation(false)} />
   {/if}
-  {#if flow.screen === 'unlock'}
-    <AccountUnlockDialog names={flow.devices.map((d) => d.name)} onpair={() => void flows.askForAccess()} onrecoverykey={flows.openRecoveryKeyEntry} onlater={flows.closeScreen} onlost={() => (flow.screen = 'startOver')} />
-  {:else if flow.screen === 'requestWait'}
-    <PairRequestDialog kind="waiting" code={flow.code} names={flow.devices.map((d) => d.name)} expiresAt={flow.expiresAt} oncancel={flows.cancelAccessRequest} />
-  {:else if flow.screen === 'requestEnded'}
-    <PairRequestDialog kind={/** @type {'declined'|'expired'|'failed'} */ (flow.endReason || 'failed')} by={flow.endBy} oncancel={flows.closeScreen} onagain={() => void flows.askForAccess()} onlost={flows.openStartOver} />
+  {#if flow.screen === 'requestEnded'}
+    <PairRequestDialog kind={/** @type {'declined'|'expired'|'failed'} */ (flow.endReason || 'failed')} by={flow.endBy} oncancel={flows.closeScreen} onagain={() => void flows.askForAccess()} onlost={flows.showNoDevice} />
   {:else if flow.screen === 'approve'}
     <PairConfirmDialog deviceName={flow.deviceName} code={flow.code} busy={flow.busy} onconfirm={() => void flows.approveNow()} onrefuse={() => void flows.declineNow()} onmismatch={() => void flows.declineMismatch()} onlater={flows.putAsideRequest} />
   {:else if flow.screen === 'mismatch'}

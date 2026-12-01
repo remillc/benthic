@@ -196,6 +196,19 @@
     --bc-access-read-only: #EBEAE5;
     --bc-access-action: #1F5C99;
     --bc-first-done: #1E6B3A;
+    /* The encrypted-data step of a new device (task 2026-12-01-466; *-chiffre-* and tablette-protege-* mock-ups): the badges
+       (pale blue shield and phone, pale green check, pale amber padlock), the texts in the system greys, « Effacer et repartir » red. */
+    --bc-encrypted-badge: var(--bc-secondary-container);
+    --bc-encrypted-ink: var(--bc-secondary);
+    --bc-on-encrypted-ink: var(--bc-on-secondary);
+    --bc-encrypted-done-badge: #D7EBDD;
+    --bc-encrypted-done-icon: #1E6B3A;
+    --bc-encrypted-lost-badge: #F3E3C7;
+    --bc-encrypted-lost-icon: #8A5A00;
+    --bc-encrypted-erase: #A1372B;
+    --bc-encrypted-text-2: #3C3C43;
+    --bc-encrypted-muted: #6C6C70;
+    --bc-encrypted-key-icon: #4B4A47;
     --bc-on-first-done: #FFFFFF;
     --bc-first-pending-ring: #C9CCD0;
     /* Tertiary: rust and sand, for data series other than the water (temperature, statistics charts). */
@@ -751,6 +764,14 @@
     --bc-access-read-only: #2A2C2F;
     --bc-access-action: #9CC3EE;
     --bc-first-done: #4FA874;
+    --bc-encrypted-done-badge: #1D3A2A;
+    --bc-encrypted-done-icon: #7FCB9C;
+    --bc-encrypted-lost-badge: #43361F;
+    --bc-encrypted-lost-icon: #E5B04A;
+    --bc-encrypted-erase: #FF8A80;
+    --bc-encrypted-text-2: #C7C7CC;
+    --bc-encrypted-muted: #98989D;
+    --bc-encrypted-key-icon: #B5B8BC;
     --bc-on-first-done: #0B2418;
     --bc-first-pending-ring: #4A4D52;
     --bc-tertiary: #F0A66B;

@@ -2973,7 +2973,7 @@
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
       "Benthic+ : le carnet, le profil, l’équipement, les réglages, les certifications et les documents sont enregistrés sur le serveur Benthic et suivent la plongeuse ou le plongeur sur tous ses appareils. Connexion par courriel et code à 6 chiffres, ou avec Apple sur iPhone et iPad ; le nom du compte se modifie dans « Gérer le compte ».",
-      "Nouvel appareil : un appareil déjà associé montre la demande avec un code à comparer avant d’accepter ; une clé de récupération sert en secours. Benthic prévient, même fermée, qu’un appareil demande l’accès.",
+      "Nouvel appareil : une étape plein écran explique vos informations chiffrées et les ouvre avec l’accord d’un de vos autres appareils, qui compare un code, ou avec la clé de secours. Benthic prévient, même fermée, qu’un appareil demande l’accord.",
       "Synchronisation : automatique, avec l’heure de la dernière vérification, les modifications en attente hors ligne, les échecs expliqués et les conflits résolus dans un dialogue qui montre les différences.",
       "Sauvegarde et restauration : retrouver une plongée supprimée, une version d’une plongée ou tout le carnet à une date, sur une ligne du temps.",
       "Photos et vidéos (Benthic+) : chaque plongée a sa galerie, dans l’ordre de prise de vue avec la profondeur du profil, envoyée au compte (10 Go) et disponible sur tous les appareils.",
@@ -7002,15 +7002,40 @@
       "openAndroid": "Ouvrir les réglages d’Android",
       "openIos": "Ouvrir les Réglages de l’iPhone"
     },
-    "unlock": {
-      "title": "Déverrouiller vos données chiffrées",
-      "pair": "Demander l’accès à un appareil jumelé",
-      "pairLine": "À approuver sur {names}",
-      "pairLineNone": "À approuver sur un de vos appareils jumelés",
-      "recoveryKey": "Saisir la clé de secours",
-      "meanwhile": "La demande s’affiche sur vos appareils jumelés. En attendant, le reste du compte se synchronise ; vous pourrez jumeler plus tard depuis Compte.",
+    "encrypted": {
+      "welcomeTitle": "Votre carnet est là. Il reste vos informations chiffrées.",
+      "welcomeText": "Vos brevets, vos documents (assurance, certificat médical) et votre fiche d’urgence (nom, date de naissance, contact d’urgence, groupe sanguin) sont chiffrés : seuls vos appareils en ont la clé, même Benthic ne peut pas les lire. Pour les ouvrir sur {device} :",
+      "approveTitle": "Approuver sur un autre appareil",
+      "approveLine": "Sur {devices} : le plus simple.",
+      "ask": "Demander l’accord",
+      "or": "ou",
+      "keyTitle": "Saisir ma clé de secours",
+      "keyLine": "Les 26 caractères notés quand vous l’avez créée",
+      "noDevice": "Je n’ai plus aucun de ces appareils",
       "later": "Plus tard",
-      "lost": "Plus d’appareil ni de clé ?"
+      "laterTitle": "Continuer sans vos informations chiffrées ?",
+      "laterText": "Votre carnet, vos sites et votre équipement marchent déjà. Vous retrouverez cette étape dans le Profil et dans Compte.",
+      "laterBack": "Retour",
+      "laterConfirm": "Plus tard",
+      "waitTitle": "Ouvrez Benthic sur {device}",
+      "waitText": "Une demande vient d’y apparaître. Vérifiez que {theDevice} montre ce code, puis touchez « Autoriser ».",
+      "codeLabel": "Code de vérification : {code}",
+      "waitStatus": "En attente de {device}… La demande expire dans {n} min.",
+      "waitNote": "Le code ne correspond pas ? Touchez « Les codes sont différents » sur {theDevice} : rien ne sera partagé.",
+      "cancel": "Annuler",
+      "doneTitle": "Vos informations chiffrées sont arrivées",
+      "doneText": "Vos brevets, vos documents et votre fiche d’urgence s’affichent maintenant sur {device}. {Device} peut à son tour donner son accord à vos prochains appareils.",
+      "continue": "Continuer",
+      "lostTitle": "Sans appareil ni clé de secours, personne ne peut ouvrir ces informations",
+      "lostText": "Pas même Benthic : c’est le principe du chiffrement. Vérifiez d’abord un vieux téléphone, une tablette ou un ordinateur où vous avez déjà ouvert Benthic, et l’endroit où vous avez noté la clé de secours.",
+      "lostLead": "Si vous repartez sans elles :",
+      "lostBox": "Benthic efface du compte vos brevets, vos documents et votre fiche d’urgence, sur tous vos appareils. Votre carnet, votre équipement, vos kits et l’entretien restent intacts. Vous pourrez ajouter de nouveau vos brevets et vos documents.",
+      "searchAgain": "Chercher encore",
+      "erase": "Effacer et repartir",
+      "this": { "phone": "ce téléphone", "tablet": "cette tablette", "iphone": "cet iPhone", "ipad": "cet iPad", "computer": "cet ordinateur" },
+      "thisStart": { "phone": "Ce téléphone", "tablet": "Cette tablette", "iphone": "Cet iPhone", "ipad": "Cet iPad", "computer": "Cet ordinateur" },
+      "your": { "androidPhone": "votre téléphone Android", "androidTablet": "votre tablette Android", "iphone": "votre iPhone", "ipad": "votre iPad", "windows": "votre ordinateur Windows", "mac": "votre ordinateur Mac", "linux": "votre ordinateur Linux", "unknown": "votre autre appareil" },
+      "the": { "androidPhone": "le téléphone Android", "androidTablet": "la tablette Android", "iphone": "l’iPhone", "ipad": "l’iPad", "windows": "l’ordinateur Windows", "mac": "l’ordinateur Mac", "linux": "l’ordinateur Linux", "unknown": "l’autre appareil" }
     },
     "device": {
       "androidPhone": "Téléphone Android",
@@ -7023,21 +7048,15 @@
       "unknown": "Autre appareil"
     },
     "pair": {
-      "askTitle": "Demande d’accès envoyée",
-      "askNames": "À approuver sur {names}",
-      "askHint": "Ouvrez Benthic sur un appareil déjà jumelé et autorisez cet appareil.",
-      "waiting": "En attente d’une réponse…",
       "codeLabel": "Code de vérification",
-      "expires": "La demande expire dans {time}",
-      "cancel": "Annuler",
       "close": "Fermer",
       "again": "Nouvelle demande",
       "declinedTitle": "Demande refusée",
       "declinedText": "L’accès a été refusé sur « {name} ». Rien n’a été partagé.",
       "declinedTextAnon": "L’accès a été refusé. Rien n’a été partagé.",
       "expiredTitle": "Demande expirée",
-      "expiredText": "Aucun appareil jumelé n’a répondu à temps. Rien n’a été partagé.",
-      "endedTitle": "Jumelage impossible",
+      "expiredText": "Aucun de vos appareils n’a donné son accord à temps. Rien n’a été partagé.",
+      "endedTitle": "Demande impossible",
       "endedText": "La réponse n’a pas pu être lue. Demandez de nouveau.",
       "approveTitle": "Donner accès à « {name} » ?",
       "approveText": "Cet appareil demande à lire votre profil, vos brevets et vos documents chiffrés. Vérifiez qu’il affiche le même code.",
@@ -7047,37 +7066,22 @@
       "mismatchTitle": "Demande refusée",
       "mismatchText": "Les codes ne correspondaient pas : la demande ne venait peut-être pas de votre appareil. « {name} » n’a pas eu accès, et rien n’a été partagé.",
       "mismatchAdvice": "Si vous n’avez rien demandé, vérifiez qui peut lire vos courriels : la connexion à Benthic se fait par un code envoyé par courriel.",
-      "doneTitle": "Appareil jumelé",
-      "doneText": "Les données chiffrées sont déverrouillées sur cet appareil.",
-      "lockedEntry": "Jumeler cet appareil",
-      "lockedLine": "Données chiffrées verrouillées sur cet appareil",
+      "doneTitle": "Informations chiffrées ouvertes",
+      "doneText": "Vos brevets, vos documents et votre fiche d’urgence s’affichent maintenant sur cet appareil.",
+      "lockedEntry": "Ouvrir vos informations chiffrées",
+      "lockedLine": "À approuver sur un autre de vos appareils",
       "approved": "« {name} » a maintenant accès aux données chiffrées.",
       "requestGone": "La demande a expiré ou a été retirée.",
       "offline": "Aucune connexion. Réessayez.",
-      "failed": "Jumelage impossible. Réessayez."
+      "failed": "Demande impossible. Réessayez."
     },
     "notify": {
       "title": "Donner accès à « {name} » ?",
       "body": "Code de vérification {code}. Touchez pour répondre."
     },
-    "devices": {
-      "title": "Vos appareils jumelés",
-      "seenToday": "vu aujourd’hui",
-      "seenYesterday": "vu hier",
-      "seenDays": { "one": "vu il y a {n} jour", "other": "vu il y a {n} jours" },
-      "line": "La demande s’affiche sur ces appareils dès que Benthic y est ouvert. Il suffit de l’approuver sur l’un d’eux.",
-      "none": "Aucun appareil jumelé n’est connu. Utilisez la clé de secours, ou repartez sans les données chiffrées."
-    },
-    "pairStep": {
-      "title": "Jumeler cet appareil",
-      "reason": "Votre compte a des données chiffrées : profil, brevets et documents. Cet appareil n’a pas encore la clé pour les lire.",
-      "ask": "Demander l’accès",
-      "later": "Plus tard",
-      "note": "Le reste du compte se synchronise déjà. Vous pourrez jumeler plus tard depuis Compte."
-    },
     "key": {
       "offerTitle": "Créer une clé de secours",
-      "offerText": "Elle déverrouille les données chiffrées si vous n’avez plus aucun appareil jumelé. Sans elle, elles sont perdues.",
+      "offerText": "Elle ouvre vos informations chiffrées si vous n’avez plus aucun de vos appareils. Sans elle, elles sont perdues.",
       "later": "Plus tard",
       "create": "Créer la clé",
       "showTitle": "Votre clé de secours",
@@ -7117,9 +7121,9 @@
       "failed": "Impossible de joindre cet appareil. Réessayez."
     },
     "locked": {
-      "line": "Verrouillé : jumelez cet appareil",
-      "title": "Données chiffrées verrouillées",
-      "pair": "Jumeler cet appareil",
+      "line": "Chiffré : à approuver sur un autre appareil",
+      "title": "Informations chiffrées",
+      "pair": "Ouvrir sur cet appareil",
       "recoveryKey": "Saisir la clé de secours"
     },
     "startOver": {

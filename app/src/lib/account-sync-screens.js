@@ -147,3 +147,64 @@ export function seenParts(lastSeenAt, now = Date.now()) {
   const n = Math.max(0, Math.round((day(now) - day(lastSeenAt)) / 86400000));
   return n === 0 ? { key: 'seenToday', n } : n === 1 ? { key: 'seenYesterday', n } : { key: 'seenDays', n };
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// The encrypted-data step of a new device (inbox task 2026-12-01-466, components/EncryptedDataStep.svelte)
+
+/** The kinds a device names itself by (lib/device-name.js), in the order of `accountSync.device`. */
+export const DEVICE_KINDS = /** @type {const} */ (['androidPhone', 'androidTablet', 'iphone', 'ipad', 'windows', 'mac', 'linux', 'unknown']);
+
+/** @typedef {typeof DEVICE_KINDS[number]} NamedKind */
+
+/**
+ * The kind of another device, read back from the name it wrote (« Téléphone Android », « iPad »): the name is compared with
+ * each catalog's `accountSync.device` texts (case and spaces aside). A name no catalog knows is `unknown`.
+ * @param {string} name
+ * @param {Record<string, string>[]} tables the `accountSync.device` objects of the loaded catalogs
+ * @returns {NamedKind}
+ */
+export function deviceKindOf(name, tables) {
+  const plain = (/** @type {unknown} */ s) => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+  const wanted = plain(name);
+  if (!wanted) return 'unknown';
+  for (const table of tables) {
+    const kind = DEVICE_KINDS.find((k) => table && plain(table[k]) === wanted);
+    if (kind) return kind;
+  }
+  return 'unknown';
+}
+
+/**
+ * The account's other devices as the step names them: their kinds, the most recently seen first, each kind once. The first
+ * one is the device the waiting page names (« Ouvrez Benthic sur votre iPad »); any of them can approve.
+ * @param {{ name: string, lastSeenAt?: number }[]} devices
+ * @param {Record<string, string>[]} tables
+ * @returns {NamedKind[]}
+ */
+export function otherDeviceKinds(devices, tables) {
+  const sorted = [...devices].sort((a, b) => (b.lastSeenAt ?? 0) - (a.lastSeenAt ?? 0));
+  /** @type {NamedKind[]} */
+  const kinds = [];
+  for (const d of sorted) {
+    const kind = deviceKindOf(d.name, tables);
+    if (!kinds.includes(kind)) kinds.push(kind);
+  }
+  return kinds;
+}
+
+/**
+ * What this device is called in the step's sentences (« cet iPhone », « cette tablette », « cet ordinateur »).
+ * @param {{ phone: boolean, ios?: boolean, desktop?: boolean }} where
+ * @returns {'phone'|'tablet'|'iphone'|'ipad'|'computer'}
+ */
+export function ownDeviceClass({ phone, ios = false, desktop = false }) {
+  if (desktop) return 'computer';
+  if (ios) return phone ? 'iphone' : 'ipad';
+  return phone ? 'phone' : 'tablet';
+}
+
+/** The whole minutes left on a request, rounded up (« expire dans 9 min »); 0 once it expired. @param {number} remainingMs */
+export const minutesLeft = (remainingMs) => (remainingMs > 0 ? Math.ceil(remainingMs / 60000) : 0);
+
+/** The 6-digit code as the two groups of three tiles. @param {string} code @returns {[string[], string[]]} */
+export const codeTiles = (code) => [code.slice(0, 3).split(''), code.slice(3, 6).split('')];

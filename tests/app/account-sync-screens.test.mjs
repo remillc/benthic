@@ -7,6 +7,11 @@ import { test } from 'node:test';
 import fr from '../../app/src/i18n/fr.json' with { type: 'json' };
 import en from '../../app/src/i18n/en.json' with { type: 'json' };
 import {
+  codeTiles,
+  deviceKindOf,
+  minutesLeft,
+  otherDeviceKinds,
+  ownDeviceClass,
   joinCounters,
   joinResolutions,
   normalizeRecoveryKey,
@@ -72,9 +77,42 @@ test('the join answers follow the segmented choices', () => {
   ]);
 });
 
+test('the encrypted-data step names the devices: kinds read back from their names, the most recent first', () => {
+  const tables = [fr.accountSync.device, en.accountSync.device];
+  assert.equal(deviceKindOf('Téléphone Android', tables), 'androidPhone');
+  assert.equal(deviceKindOf('  windows   computer ', tables), 'windows');
+  assert.equal(deviceKindOf('iPad', tables), 'ipad');
+  assert.equal(deviceKindOf('Pixel 8', tables), 'unknown');
+  assert.equal(deviceKindOf('', tables), 'unknown');
+  const devices = [
+    { name: 'Ordinateur Windows', lastSeenAt: 100 },
+    { name: 'iPad', lastSeenAt: 300 },
+    { name: 'Android tablet', lastSeenAt: 200 },
+    { name: 'iPad', lastSeenAt: 50 },
+  ];
+  assert.deepEqual(otherDeviceKinds(devices, tables), ['ipad', 'androidTablet', 'windows']);
+  assert.deepEqual(otherDeviceKinds([], tables), []);
+});
+
+test('the encrypted-data step: this device, the minutes left and the code tiles', () => {
+  assert.equal(ownDeviceClass({ phone: true }), 'phone');
+  assert.equal(ownDeviceClass({ phone: false }), 'tablet');
+  assert.equal(ownDeviceClass({ phone: true, ios: true }), 'iphone');
+  assert.equal(ownDeviceClass({ phone: false, ios: true }), 'ipad');
+  assert.equal(ownDeviceClass({ phone: false, desktop: true }), 'computer');
+  assert.equal(minutesLeft(PAIRING_LIFETIME_MS), 10);
+  assert.equal(minutesLeft(9 * 60000 + 1), 10);
+  assert.equal(minutesLeft(9 * 60000), 9);
+  assert.equal(minutesLeft(1), 1);
+  assert.equal(minutesLeft(0), 0);
+  assert.equal(minutesLeft(-5), 0);
+  assert.deepEqual(codeTiles('482913'), [['4', '8', '2'], ['9', '1', '3']]);
+  assert.deepEqual(codeTiles(''), [[], []]);
+});
+
 const app = new URL('../../app/src/', import.meta.url);
 const screens = [
-  'AccountUnlockDialog',
+  'EncryptedDataStep',
   'PairRequestDialog',
   'PairMismatchDialog',
   'OrphanedDataDialog',
@@ -103,13 +141,19 @@ test('every accountSync text a screen uses is in fr and en, and every text is us
     // `t('accountSync.x.y')` and the two conditional forms `t(cond ? 'accountSync.a' : 'accountSync.b')`.
     for (const [, key] of source.matchAll(/'(accountSync\.[A-Za-z.]+)'/g)) used.add(key);
     if (source.includes('`accountSync.device.${currentDeviceKind()}`')) for (const id of ['androidPhone', 'androidTablet', 'iphone', 'ipad', 'windows', 'mac', 'linux', 'unknown']) used.add(`accountSync.device.${id}`);
+    // The encrypted-data step: `${k}.x` with k = 'accountSync.encrypted', and the device phrases by kind and by class.
+    if (source.includes("const k = 'accountSync.encrypted'")) {
+      used.delete('accountSync.encrypted');
+      for (const [, key] of source.matchAll(/`\$\{k\}\.([A-Za-z]+)`/g)) used.add(`accountSync.encrypted.${key}`);
+      for (const id of ['androidPhone', 'androidTablet', 'iphone', 'ipad', 'windows', 'mac', 'linux', 'unknown']) for (const g of ['your', 'the']) used.add(`accountSync.encrypted.${g}.${id}`);
+      for (const id of ['phone', 'tablet', 'iphone', 'ipad', 'computer']) for (const g of ['this', 'thisStart']) used.add(`accountSync.encrypted.${g}.${id}`);
+    }
     for (const [, key] of source.matchAll(/`(accountSync\.join)\.\$\{counter\.id\}`/g)) for (const id of ['recognised', 'added', 'toConfirm']) used.add(`${key}.${id}`);
     assert.ok(source.length, file);
   }
   for (const file of ['components/AccountSheet.svelte', 'components/DesktopAccountSheet.svelte', 'components/FirstLaunchBenthicPlus.svelte', 'pages/Settings.svelte', 'components/NotifyRefusedBanner.svelte']) {
     const extra = readFileSync(new URL(file, app), 'utf8');
     for (const [, key] of extra.matchAll(/'(accountSync\.[A-Za-z.]+)'/g)) used.add(key);
-    if (extra.includes('`accountSync.devices.${seen.key}`')) for (const id of ['seenToday', 'seenYesterday', 'seenDays']) used.add(`accountSync.devices.${id}`);
   }
   /** A text, or its plural forms. @param {any} v */
   const isText = (v) => typeof v === 'string' || (typeof v === 'object' && v !== null && typeof v.other === 'string');
@@ -127,34 +171,54 @@ test('every accountSync text a screen uses is in fr and en, and every text is us
 });
 
 test('the texts keep the task’s words', () => {
-  assert.equal(fr.accountSync.pair.doneTitle, 'Appareil jumelé');
+  // Inbox task 2026-12-01-466 replaced « jumeler / appareil jumelé » by « donner son accord / approuver » and the unlock dialog by the
+  // full-screen encrypted-data step; the join keeps its own words.
   assert.equal(fr.accountSync.join.title, 'Jumeler cet appareil');
   assert.equal(fr.accountSync.join.join, 'Jumeler');
   assert.equal(fr.accountSync.join.intro, 'Cet appareil avait déjà de l’équipement. Benthic l’a comparé avec celui de votre compte.');
   assert.equal(fr.accountSync.join.doneSync, 'Elles se synchronisent maintenant avec vos autres appareils.');
   assert.equal(fr.accountSync.startOver.confirm, 'Effacer et repartir');
-  assert.equal(fr.accountSync.unlock.title, 'Déverrouiller vos données chiffrées');
-  assert.equal(fr.accountSync.unlock.pair, 'Demander l’accès à un appareil jumelé');
-  assert.equal(fr.accountSync.unlock.pairLine, 'À approuver sur {names}');
-  assert.equal(fr.accountSync.unlock.meanwhile, 'La demande s’affiche sur vos appareils jumelés. En attendant, le reste du compte se synchronise ; vous pourrez jumeler plus tard depuis Compte.');
-  assert.equal(fr.accountSync.pair.askTitle, 'Demande d’accès envoyée');
-  assert.equal(fr.accountSync.pair.waiting, 'En attente d’une réponse…');
+  assert.equal(fr.accountSync.encrypted.welcomeTitle, 'Votre carnet est là. Il reste vos informations chiffrées.');
+  assert.equal(fr.accountSync.encrypted.approveTitle, 'Approuver sur un autre appareil');
+  assert.equal(fr.accountSync.encrypted.approveLine, 'Sur {devices} : le plus simple.');
+  assert.equal(fr.accountSync.encrypted.ask, 'Demander l’accord');
+  assert.equal(fr.accountSync.encrypted.keyTitle, 'Saisir ma clé de secours');
+  assert.equal(fr.accountSync.encrypted.keyLine, 'Les 26 caractères notés quand vous l’avez créée');
+  assert.equal(fr.accountSync.encrypted.noDevice, 'Je n’ai plus aucun de ces appareils');
+  assert.equal(fr.accountSync.encrypted.laterTitle, 'Continuer sans vos informations chiffrées ?');
+  assert.equal(fr.accountSync.encrypted.laterText, 'Votre carnet, vos sites et votre équipement marchent déjà. Vous retrouverez cette étape dans le Profil et dans Compte.');
+  assert.equal(fr.accountSync.encrypted.waitTitle, 'Ouvrez Benthic sur {device}');
+  assert.equal(fr.accountSync.encrypted.doneTitle, 'Vos informations chiffrées sont arrivées');
+  assert.equal(fr.accountSync.encrypted.lostTitle, 'Sans appareil ni clé de secours, personne ne peut ouvrir ces informations');
+  assert.equal(fr.accountSync.encrypted.searchAgain, 'Chercher encore');
+  assert.equal(fr.accountSync.encrypted.erase, 'Effacer et repartir');
   assert.equal(fr.accountSync.pair.codeLabel, 'Code de vérification');
   assert.equal(fr.accountSync.pair.again, 'Nouvelle demande');
   assert.equal(fr.accountSync.pair.approveText, 'Cet appareil demande à lire votre profil, vos brevets et vos documents chiffrés. Vérifiez qu’il affiche le même code.');
   assert.equal(fr.accountSync.pair.mismatch, 'Les codes sont différents');
   assert.equal(fr.accountSync.pair.approved, '« {name} » a maintenant accès aux données chiffrées.');
-  assert.equal(fr.accountSync.pair.lockedEntry, 'Jumeler cet appareil');
-  assert.equal(fr.accountSync.pair.lockedLine, 'Données chiffrées verrouillées sur cet appareil');
-  assert.equal(fr.accountSync.devices.title, 'Vos appareils jumelés');
-  assert.equal(fr.accountSync.unlock.lost, 'Plus d’appareil ni de clé ?');
   assert.equal(fr.accountSync.pair.approveTitle, 'Donner accès à « {name} » ?');
   assert.equal(fr.accountSync.pair.refuse, 'Refuser');
   assert.equal(fr.accountSync.pair.allow, 'Autoriser');
   assert.equal(fr.accountSync.orphans.erase, 'Effacer');
-  assert.equal(fr.accountSync.locked.line, 'Verrouillé : jumelez cet appareil');
-  assert.equal(fr.accountSync.pair.expires, 'La demande expire dans {time}');
   assert.equal(fr.accountSync.key.done, 'Je l’ai notée');
+});
+
+test('no « jumeler / jumelé » nor « clé de récupération » in the new device’s texts (the join aside)', () => {
+  /** @param {any} node @param {string} path @param {string[]} out */
+  const texts = (node, path, out = []) => {
+    for (const [key, value] of Object.entries(node)) {
+      if (typeof value === 'string') out.push(`${path}.${key}: ${value}`);
+      else texts(value, `${path}.${key}`, out);
+    }
+    return out;
+  };
+  const { join, ...rest } = fr.accountSync;
+  for (const line of texts(rest, 'accountSync')) assert.doesNotMatch(line, /jumel|clé de récupération/i, line);
+  const { join: joinEn, ...restEn } = en.accountSync;
+  for (const line of texts(restEn, 'accountSync')) assert.doesNotMatch(line, /pair(ed|ing)?/i, line);
+  void join;
+  void joinEn;
 });
 
 test('the screens are driven by props: no engine, key or core import', () => {
@@ -193,4 +257,49 @@ test('the screens are reached through one host, mounted in App.svelte for Benthi
   assert.match(root, /\{#if isRelease\}<AccountSyncHost \/>\{\/if\}/);
   // Dialogs own no route: the host never calls a router.
   assert.doesNotMatch(host + readFileSync(new URL('lib/account-sync-flows.svelte.js', app), 'utf8'), /\.navigate\(|routeTo|f7\.views/);
+});
+
+test('the encrypted-data step is a full-screen page of the flows, on every device, right after sign-in (task 2026-12-01-466)', () => {
+  const flows = readFileSync(new URL('lib/account-sync-flows.svelte.js', app), 'utf8');
+  const body = (/** @type {string} */ name) => flows.slice(flows.indexOf(`function ${name}(`), flows.indexOf('\n}\n', flows.indexOf(`function ${name}(`)));
+  assert.match(body('askUnlock'), /openPage\('welcome'\)/);
+  assert.match(body('askForAccess'), /openPage\('waiting'\)/);
+  assert.match(body('afterUnlocked'), /if \(accountFlow\.page\) openPage\('done'\)/);
+  assert.match(body('showNoDevice'), /openPage\('lost'\)/);
+  assert.match(body('searchAgain'), /openPage\('welcome'\)/);
+  assert.match(body('cancelAccessRequest'), /openPage\('welcome'\)/);
+  assert.match(body('openStartOver'), /open\('startOver'\)/, '« Effacer et repartir » keeps its confirmation');
+  assert.match(body('wireLockActions'), /onpair = \(\) => askUnlock\(\)/, 'the locked card and Compte open the step again');
+  const server = readFileSync(new URL('components/FirstLaunchServer.svelte', app), 'utf8');
+  assert.match(server, /if \(probe\.pairNeeded\) \{\n\s*askUnlock\(\);\n\s*go\('pair'\);/);
+  const host = readFileSync(new URL('components/AccountSyncHost.svelte', app), 'utf8');
+  assert.match(host, /\{#if flow\.page\}\s*<EncryptedDataStep/);
+});
+
+test('the encrypted-data step opens only at the first launch and when the diver asks; the first launch then goes on to « Votre carnet est prêt »', () => {
+  // Decisions of 1 December 2026 on task 466: no automatic opening on a later run, a resume or a sync.
+  const callers = [];
+  const walk = (/** @type {URL} */ dir) => {
+    for (const name of readdirSync(dir, { withFileTypes: true })) {
+      if (name.isDirectory()) walk(new URL(`${name.name}/`, dir));
+      else if (/\.(svelte|js)$/.test(name.name)) {
+        const source = readFileSync(new URL(name.name, dir), 'utf8');
+        if (/\baskUnlock\(\)/.test(source)) callers.push(new URL(name.name, dir).pathname.split('/app/src/')[1]);
+      }
+    }
+  };
+  walk(app);
+  assert.deepEqual(callers.sort(), ['components/FirstLaunchServer.svelte', 'lib/account-sync-flows.svelte.js']);
+  const flows = readFileSync(new URL('lib/account-sync-flows.svelte.js', app), 'utf8');
+  // In the flows, askUnlock is only defined and handed to the locked card and Compte (`accountLock.onpair`).
+  assert.deepEqual([...flows.matchAll(/askUnlock\(\)/g)].length, 2);
+  assert.match(flows, /accountLock\.onpair = \(\) => askUnlock\(\);/);
+  assert.doesNotMatch(flows, /unlockDue|asked\.unlock/);
+  const host = readFileSync(new URL('components/AccountSyncHost.svelte', app), 'utf8');
+  assert.match(host, /unlock: false,/, 'the host never makes the missing key due');
+  assert.doesNotMatch(host, /askUnlock/);
+  const plus = readFileSync(new URL('components/FirstLaunchBenthicPlus.svelte', app), 'utf8');
+  assert.match(plus, /if \(step === 'benthicPlusPair' && !accountFlow\.page\) go\('ready'\);/, 'the step closed: « Votre carnet est prêt »');
+  const steps = readFileSync(new URL('lib/first-launch-steps.js', app), 'utf8');
+  assert.match(steps, /'benthicPlusPair:ready': 'benthicPlusReady'/);
 });

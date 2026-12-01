@@ -2973,7 +2973,7 @@
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
       "Benthic+: the logbook, the profile, the equipment, the settings, the certifications and the documents are saved on the Benthic server and follow the diver on every device. Sign in with an e-mail address and a 6-digit code, or with Apple on iPhone and iPad; the account name is edited in Manage the account.",
-      "New device: a device that is already paired shows the request with a code to compare before approving; a recovery key is the fallback. Benthic notifies you, even when closed, that a device asks for access.",
+      "New device: a full-screen step explains your encrypted information and opens it with the approval of one of your other devices, which compares a code, or with the recovery key. Benthic notifies you, even when closed, that a device asks for approval.",
       "Sync: automatic, with the time of the last check, changes waiting while offline, failures explained and conflicts resolved in a dialog that shows the differences.",
       "Backup and restore: get back a deleted dive, a version of a dive or the whole logbook at a date, on a timeline.",
       "Photos and videos (Benthic+): each dive has its gallery, in shooting order with the profile depth, sent to the account (10 GB) and available on every device.",
@@ -6999,15 +6999,40 @@
       "openAndroid": "Open Android settings",
       "openIos": "Open iPhone Settings"
     },
-    "unlock": {
-      "title": "Unlock your encrypted data",
-      "pair": "Ask a paired device for access",
-      "pairLine": "To approve on {names}",
-      "pairLineNone": "To approve on one of your paired devices",
-      "recoveryKey": "Enter the recovery key",
-      "meanwhile": "The request shows on your paired devices. Meanwhile, the rest of the account syncs; you can pair later from Account.",
+    "encrypted": {
+      "welcomeTitle": "Your logbook is here. Your encrypted information is still to open.",
+      "welcomeText": "Your certifications, your documents (insurance, medical certificate) and your emergency sheet (name, date of birth, emergency contact, blood type) are encrypted: only your devices hold the key, not even Benthic can read them. To open them on {device}:",
+      "approveTitle": "Approve on another device",
+      "approveLine": "On {devices}: the simplest way.",
+      "ask": "Ask for approval",
+      "or": "or",
+      "keyTitle": "Enter my recovery key",
+      "keyLine": "The 26 characters you wrote down when you created it",
+      "noDevice": "I no longer have any of these devices",
       "later": "Later",
-      "lost": "No device or key left?"
+      "laterTitle": "Continue without your encrypted information?",
+      "laterText": "Your logbook, your sites and your equipment already work. You will find this step again in Profile and in Account.",
+      "laterBack": "Back",
+      "laterConfirm": "Later",
+      "waitTitle": "Open Benthic on {device}",
+      "waitText": "A request just appeared there. Check that {theDevice} shows this code, then tap “Approve”.",
+      "codeLabel": "Verification code: {code}",
+      "waitStatus": "Waiting for {device}… The request expires in {n} min.",
+      "waitNote": "The code does not match? Tap “The codes are different” on {theDevice}: nothing will be shared.",
+      "cancel": "Cancel",
+      "doneTitle": "Your encrypted information has arrived",
+      "doneText": "Your certifications, your documents and your emergency sheet now show on {device}. {Device} can in turn approve your next devices.",
+      "continue": "Continue",
+      "lostTitle": "Without a device or the recovery key, nobody can open this information",
+      "lostText": "Not even Benthic: that is how encryption works. First check an old phone, a tablet or a computer where you have opened Benthic, and the place where you wrote down the recovery key.",
+      "lostLead": "If you start over without them:",
+      "lostBox": "Benthic erases your certifications, your documents and your emergency sheet from the account, on all your devices. Your logbook, your equipment, your kits and the maintenance stay intact. You can add your certifications and documents again.",
+      "searchAgain": "Keep looking",
+      "erase": "Erase and start over",
+      "this": { "phone": "this phone", "tablet": "this tablet", "iphone": "this iPhone", "ipad": "this iPad", "computer": "this computer" },
+      "thisStart": { "phone": "This phone", "tablet": "This tablet", "iphone": "This iPhone", "ipad": "This iPad", "computer": "This computer" },
+      "your": { "androidPhone": "your Android phone", "androidTablet": "your Android tablet", "iphone": "your iPhone", "ipad": "your iPad", "windows": "your Windows computer", "mac": "your Mac computer", "linux": "your Linux computer", "unknown": "your other device" },
+      "the": { "androidPhone": "the Android phone", "androidTablet": "the Android tablet", "iphone": "the iPhone", "ipad": "the iPad", "windows": "the Windows computer", "mac": "the Mac computer", "linux": "the Linux computer", "unknown": "the other device" }
     },
     "device": {
       "androidPhone": "Android phone",
@@ -7020,21 +7045,15 @@
       "unknown": "Other device"
     },
     "pair": {
-      "askTitle": "Access request sent",
-      "askNames": "To approve on {names}",
-      "askHint": "Open Benthic on a device that is already paired and approve this device.",
-      "waiting": "Waiting for an answer…",
       "codeLabel": "Verification code",
-      "expires": "The request expires in {time}",
-      "cancel": "Cancel",
       "close": "Close",
       "again": "New request",
       "declinedTitle": "Request declined",
       "declinedText": "Access was declined on “{name}”. Nothing was shared.",
       "declinedTextAnon": "Access was declined. Nothing was shared.",
       "expiredTitle": "Request expired",
-      "expiredText": "No paired device answered in time. Nothing was shared.",
-      "endedTitle": "Pairing failed",
+      "expiredText": "None of your devices approved in time. Nothing was shared.",
+      "endedTitle": "Request failed",
       "endedText": "The answer could not be read. Ask again.",
       "approveTitle": "Give access to “{name}”?",
       "approveText": "This device asks to read your profile, certifications and encrypted documents. Check that it shows the same code.",
@@ -7044,37 +7063,22 @@
       "mismatchTitle": "Request declined",
       "mismatchText": "The codes did not match: the request may not have come from your device. “{name}” did not get access, and nothing was shared.",
       "mismatchAdvice": "If you did not ask for anything, check who can read your e-mail: signing in to Benthic uses a code sent by e-mail.",
-      "doneTitle": "Device paired",
-      "doneText": "The encrypted data is unlocked on this device.",
-      "lockedEntry": "Pair this device",
-      "lockedLine": "Encrypted data locked on this device",
+      "doneTitle": "Encrypted information opened",
+      "doneText": "Your certifications, your documents and your emergency sheet now show on this device.",
+      "lockedEntry": "Open your encrypted information",
+      "lockedLine": "To approve on another of your devices",
       "approved": "“{name}” now has access to the encrypted data.",
       "requestGone": "The request has expired or was withdrawn.",
       "offline": "No connection. Try again.",
-      "failed": "Pairing failed. Try again."
+      "failed": "Request failed. Try again."
     },
     "notify": {
       "title": "Give access to “{name}”?",
       "body": "Verification code {code}. Tap to answer."
     },
-    "devices": {
-      "title": "Your paired devices",
-      "seenToday": "seen today",
-      "seenYesterday": "seen yesterday",
-      "seenDays": { "one": "seen {n} day ago", "other": "seen {n} days ago" },
-      "line": "The request shows on these devices as soon as Benthic is open on them. Approving it on one of them is enough.",
-      "none": "No paired device is known. Use the recovery key, or start over without the encrypted data."
-    },
-    "pairStep": {
-      "title": "Pair this device",
-      "reason": "Your account has encrypted data: profile, certifications and documents. This device does not have the key to read them yet.",
-      "ask": "Request access",
-      "later": "Later",
-      "note": "The rest of the account is already syncing. You can pair later from Account."
-    },
     "key": {
       "offerTitle": "Create a recovery key",
-      "offerText": "It unlocks the encrypted data if you have no paired device left. Without it, the data is lost.",
+      "offerText": "It opens your encrypted information if you have none of your devices left. Without it, the information is lost.",
       "later": "Later",
       "create": "Create the key",
       "showTitle": "Your recovery key",
@@ -7114,9 +7118,9 @@
       "failed": "Could not join this device. Try again."
     },
     "locked": {
-      "line": "Locked: pair this device",
-      "title": "Encrypted data locked",
-      "pair": "Pair this device",
+      "line": "Encrypted: to approve on another device",
+      "title": "Encrypted information",
+      "pair": "Open on this device",
       "recoveryKey": "Enter the recovery key"
     },
     "startOver": {
