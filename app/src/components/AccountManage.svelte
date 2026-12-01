@@ -71,6 +71,31 @@
 
   let editingName = $state(false);
 
+  // The line icons of these screens, copied from their mock-ups (Christian's decision of 1 December 2026): Android, tablet
+  // and desktop (compte-android-connecte, android-tablette-compte-gerer-paysage, bureau-compte-gerer), iPhone
+  // (compte-ios-connecte) and iPad (tablette-compte-gerer). Not the app's icon set.
+  const look = $derived(grouped ? (columns ? 'ipad' : 'iphone') : 'md');
+  const ICONS = {
+    md: {
+      download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
+      signOut: 'M10 17l5-5-5-5 M15 12H3 M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4',
+      delete: 'M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13',
+    },
+    iphone: { download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14', signOut: 'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10', delete: '' },
+    ipad: {
+      download: 'M12 4v11 M7 10l5 5 5-5 M5 20h14',
+      signOut: 'M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4 M14 8l4 4-4 4 M18 12H9',
+      delete: 'M5 7h14 M10 11v6 M14 11v6 M6 7l1 13h10l1-13 M9 7V4h6v3',
+    },
+  };
+  const OPEN_IN_NEW = 'M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5';
+  const CHEVRON = 'M9 5l7 7-7 7';
+  const icons = $derived(ICONS[look]);
+  // The row icons: 1.8 on Android, tablet and desktop, 2 on iPhone and iPad.
+  const rowStroke = $derived(look === 'md' ? 1.8 : 2);
+  // « 2,3 Go sur 10 Go »: the used space in 600 on Android, tablet and desktop (compte-android-connecte); the text around it.
+  const spaceParts = $derived(t('account.manage.spaceOf', { used: '{used}', limit }).split('{used}'));
+
   /** Saves the name; the card shows the server's answer at once. Rejects (after its snackbar) when it could not be saved. @param {string} name */
   async function saveName(name) {
     try {
@@ -117,6 +142,7 @@
       title: t('account.manage.deleteTitle'),
       text: t('account.manage.deleteText', { store: storeName }),
       action: t('account.manage.deleteConfirm'),
+      danger: true,
       onConfirm: async () => {
         try {
           await deleteServerAccount();
@@ -180,7 +206,7 @@
       <!-- The store's own page: payment method, receipts and renewal are managed there, not here. A link, opened by the
            system (the browser or the store's app): no billing tool in Benthic. -->
       <a class="bc-account-manage--store" href={storeSubscriptionsUrl(store, APP_ID)} target="_blank" rel="noopener noreferrer">
-        {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<Icon name="openInNew" size={grouped ? 16 : 18} />
+        {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<svg class="bc-account-manage--line-icon" width={look === 'ipad' ? 16 : 18} height={look === 'ipad' ? 16 : 18} viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d={OPEN_IN_NEW} /></svg>
       </a>
       {#if !grouped}<span class="bc-account-manage--note">{t(storeNoteKey)}</span>{/if}
     </div>
@@ -193,7 +219,11 @@
       <span class="bc-account-manage--space-head">
         <span>{t('account.manage.photosVideos')}</span>
         {#if space.known}
-          <span class="bc-account-manage--figures">{t('account.manage.spaceOf', { used: formatStorageSize(space.used), limit })}</span>
+          {#if look === 'md' && spaceParts.length === 2}
+            <span class="bc-account-manage--figures">{spaceParts[0]}<b class="bc-account-manage--used">{formatStorageSize(space.used)}</b>{spaceParts[1]}</span>
+          {:else}
+            <span class="bc-account-manage--figures">{t('account.manage.spaceOf', { used: formatStorageSize(space.used), limit })}</span>
+          {/if}
         {:else}
           <span class="bc-account-manage--figures bc-account-manage--unknown">{t('account.manage.spaceUnknown', { limit })}</span>
         {/if}
@@ -210,16 +240,16 @@
     <h2 class="bc-account-manage--heading">{t('account.manage.data')}</h2>
     <div class="bc-account-manage--card bc-account-manage--rows">
       <button type="button" class="bc-account-manage--row bc-account-manage--export" onclick={exportData}>
-        <span class="bc-account-manage--tile"><Icon name="download" size={22} weight={1.8} /></span>
+        <span class="bc-account-manage--tile"><svg class="bc-account-manage--line-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width={rowStroke} aria-hidden="true"><path d={icons.download} /></svg></span>
         <span class="bc-account-manage--texts">
           <span class="bc-account-manage--label">{t('account.manage.export')}</span>
           <span class="bc-account-manage--supporting">{t('account.manage.exportText')}</span>
         </span>
-        <span class="bc-account-manage--chevron"><Icon name="chevron" size={grouped && !columns ? 16 : 20} /></span>
+        <span class="bc-account-manage--chevron"><svg class="bc-account-manage--line-icon" width={grouped ? 12 : 20} height={grouped ? 12 : 20} viewBox="0 0 24 24" stroke-width={grouped ? 2.5 : 2} aria-hidden="true"><path d={CHEVRON} /></svg></span>
       </button>
       <div class="bc-account-manage--divider"></div>
       <button type="button" class="bc-account-manage--row bc-account-manage--sign-out" onclick={askSignOut}>
-        <span class="bc-account-manage--tile"><Icon name="logout" size={22} weight={1.8} /></span>
+        <span class="bc-account-manage--tile"><svg class="bc-account-manage--line-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width={rowStroke} aria-hidden="true"><path d={icons.signOut} /></svg></span>
         <span class="bc-account-manage--texts">
           <span class="bc-account-manage--label">{t('account.manage.signOut')}</span>
           <span class="bc-account-manage--supporting">{t(grouped && !columns ? 'account.manage.signOutTextIphone' : 'account.manage.signOutText')}</span>
@@ -229,7 +259,7 @@
 
     <div class="bc-account-manage--card bc-account-manage--danger">
       <button type="button" class="bc-account-manage--row bc-account-manage--delete" onclick={askDelete}>
-        {#if !grouped || columns}<span class="bc-account-manage--tile bc-account-manage--tile-late"><Icon name="delete" size={22} weight={1.8} /></span>{/if}
+        {#if icons.delete}<span class="bc-account-manage--tile bc-account-manage--tile-late"><svg class="bc-account-manage--line-icon" width="22" height="22" viewBox="0 0 24 24" stroke-width={rowStroke} aria-hidden="true"><path d={icons.delete} /></svg></span>{/if}
         <span class="bc-account-manage--texts">
           <span class="bc-account-manage--label">{t('account.manage.delete')}</span>
           <span class="bc-account-manage--supporting">{t('account.manage.deleteSupporting')}</span>
@@ -475,6 +505,29 @@
       gap: 12px;
     }
 
+    .bc-account-manage--line-icon {
+      flex: none;
+      display: block;
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Android, tablet and desktop: the chevron and the store link's icon in the secondary text colour (compte-android-connecte). */
+    .bc-account-manage--chevron {
+      display: flex;
+      color: var(--bc-text-2);
+    }
+
+    .bc-account-manage--store .bc-account-manage--line-icon {
+      color: var(--bc-text-2);
+    }
+
+    .bc-account-manage--used {
+      font-weight: 600;
+    }
+
     .bc-account-manage--figures {
       font-variant-numeric: tabular-nums;
     }
@@ -608,9 +661,20 @@
           justify-content: space-between;
         }
 
-        .bc-account-manage--chevron {
-          display: flex;
-          color: var(--bc-ios-chevron);
+        /* The hairline above « Gérer dans l’App Store » starts 16 pt in, as compte-ios-connecte draws it. */
+        .bc-account-manage--store {
+          position: relative;
+          border-top: none;
+
+          &::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 16px;
+            right: 0;
+            height: 0.5px;
+            background: var(--bc-separator);
+          }
         }
       }
 
@@ -723,6 +787,14 @@
 
       .bc-account-manage--note-under {
         margin: 6px 16px 0;
+      }
+
+      .bc-account-manage--chevron {
+        color: var(--bc-ios-chevron);
+      }
+
+      .bc-account-manage--store .bc-account-manage--line-icon {
+        color: currentColor;
       }
 
       .bc-account-manage--space {

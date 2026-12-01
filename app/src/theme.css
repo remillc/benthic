@@ -2104,6 +2104,11 @@ html.md {
     box-shadow: none;
   }
 
+  /* The dim behind an iOS alert: 0.2 black, as compte-ios-nom and tablette-compte-nom draw it (not the sheets' or popovers'). */
+  .ios .dialog-backdrop {
+    background: rgb(0 0 0 / 0.2);
+  }
+
   .ios .dialog .dialog-inner {
     padding: 19px 16px 16px;
   }

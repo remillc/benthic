@@ -88,7 +88,21 @@ test('the iPhone page uses the grouped lists, with « Le carnet reste sur cet iP
   assert.match(read('pages/AccountManage.svelte'), /<AccountManage grouped=\{ios\} onclose=\{leave\} \/>/);
   const manage = read('components/AccountManage.svelte');
   assert.match(manage, /grouped && !columns \? 'account\.manage\.signOutTextIphone' : 'account\.manage\.signOutText'/);
-  assert.match(manage, /\{#if !grouped \|\| columns\}<span class="bc-account-manage--tile bc-account-manage--tile-late">/);
+  assert.ok(manage.includes('{#if icons.delete}<span class="bc-account-manage--tile bc-account-manage--tile-late">'));
+  assert.match(manage, /iphone: \{[^}]*delete: '' \}/);
   const fr = JSON.parse(readFileSync(new URL('../../app/src/i18n/fr.json', import.meta.url), 'utf8'));
   assert.equal(fr.account.manage.signOutTextIphone, 'Le carnet reste sur cet iPhone');
+});
+
+// Christian's decisions of 1 December 2026 (second round): the mock-ups' line icons on these screens, the used space in 600 on
+// Android, tablet and desktop, the inset hairline on iPhone, the 0.2 dim behind iOS alerts, the red deletion action.
+test('the mock-ups\' icons, the used space in 600, the iOS alert dim and the red deletion', () => {
+  const manage = read('components/AccountManage.svelte');
+  assert.ok(manage.includes("signOut: 'M10 17l5-5-5-5 M15 12H3 M14 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4'"), 'Android, tablet, desktop');
+  assert.ok(manage.includes("signOut: 'M14 4h5v16h-5 M10 8l-4 4 4 4 M6 12h10'"), 'iPhone');
+  assert.ok(manage.includes("signOut: 'M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4 M14 8l4 4-4 4 M18 12H9'"), 'iPad');
+  assert.ok(!/<Icon name="(download|logout|delete|chevron|openInNew)"/.test(manage));
+  assert.match(manage, /<b class="bc-account-manage--used">\{formatStorageSize\(space\.used\)\}<\/b>/);
+  assert.match(manage, /action: t\('account\.manage\.deleteConfirm'\),\s*danger: true,/);
+  assert.match(read('theme.css'), /\.ios \.dialog-backdrop \{\s*background: rgb\(0 0 0 \/ 0\.2\);/);
 });
