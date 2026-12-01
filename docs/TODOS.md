@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 294
+Next number: 295
 
 ## List
 
@@ -59,3 +59,4 @@ Next number: 294
 - #291 [design] Maquettes ios-chiffre-* et tablette-protege-* : fond #F5F4F0 (--bc-background) et texte #1F2124, comme le reste de l’app, au lieu de #F2F2EF et du noir (décision de Christian, 1 déc. 2026, tâche 466).
 - #292 [design] Maquettes *-chiffre-plus-tard et tablette-protege-plus-tard : la confirmation « Plus tard » a la taille standard des fenêtres de l’app (plus large que 400 px sur tablette et bureau, alerte iOS de 270 pt) (décision de Christian, 1 déc. 2026, tâche 466).
 - #293 [design] Maquette tablette-protege-attente : la note « Le code ne correspond pas ? » est centrée, comme dans l’app (décision de Christian, 1 déc. 2026, tâche 466).
+- #294 [code] iPad, page de plongée (/dives/:id) : passer aux tailles de texte iOS d’Apple, comme la maquette tablette-carnet (texte courant et valeurs 17 pt, texte secondaire 15 pt, notes et étiquettes 13 pt, légendes 12 pt), avec les espacements de la maquette. Aujourd’hui la page reprend les tailles du bureau (13 à 15 px, réglage de macOS), d’où un écran serré (remarque de Christian, 1 déc. 2026). Bureau et tablettes Android inchangés. Travail d’interface : maquette ouverte d’abord, comparaison côte à côte avant fusion.
