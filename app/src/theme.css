@@ -1113,6 +1113,12 @@ html.ios {
   }
 }
 
+/* iOS bars (task 2026-12-01-468, Christian's decision of 1 December 2026): the icon buttons at the right of a bar (« ⋯ », « + »)
+   take the bar's tint, the ocean-night blue, as the mock-ups draw them. A bar over a blue band keeps its white. */
+html.ios .navbar:not(.bc-band-bar) .right .link.icon-only {
+  color: var(--bc-secondary);
+}
+
 /*
  * Fonts (spec, section 1, "Fonts"): Source Sans 3 (SIL Open Font License,
  * fonts/OFL.txt) for the body text; the system font (Roboto, SF Pro) for
