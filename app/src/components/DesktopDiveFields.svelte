@@ -932,7 +932,7 @@
         <!-- The five conditions (task 2026-11-27-420): every one with the Settings switch, else only those already filled in
              (for example by Subsurface desktop); under CNS and OTU (task 2026-11-27-422). -->
         {#each starConditions as key (key)}
-          <DesktopStarsRow inline={!layout.desktop} name={key} label={t(`detail.conditionNames.${key}`)} value={fieldValue(dive, key, prefs)} onsave={(v) => save(key, v)} />
+          <DesktopStarsRow inline={!layout.desktop} wideLabel name={key} label={t(`detail.conditionNames.${key}`)} value={fieldValue(dive, key, prefs)} onsave={(v) => save(key, v)} />
         {/each}
       </DesktopEquipmentCard>
     {/snippet}
@@ -1326,10 +1326,6 @@
 
     /* The Informations tab uses the same cards; the people's rows and the ratings sit in the card's body. */
     .bc-desktop-dive-fields--info {
-      /* « Vagues de surface » is the longest of the conditions' names. */
-      & :global([data-card='conditions']) {
-        --bc-stars-label-width: 140px;
-      }
       & :global([data-card='rating'] .bc-desktop-equipment-card--body) {
         flex-direction: row;
         flex-wrap: wrap;
