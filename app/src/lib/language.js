@@ -82,7 +82,14 @@ export async function loadCatalogs(lang) {
  */
 export function formatLocale(lang, deviceTag) {
   if (lang === 'fr-CA') return 'fr-CA';
-  return deviceTag || lang;
+  if (!deviceTag) return lang;
+  // The device's region keeps its conventions (date order, separators), but the words Intl writes (months, weekdays,
+  // « il y a 6 jours ») follow the interface language: English chosen on a French device is en-<region>, not fr-<region>.
+  const [deviceBase, ...rest] = deviceTag.split('-');
+  const base = lang.split('-')[0];
+  if (deviceBase.toLowerCase() === base) return deviceTag;
+  const region = rest.find((part) => /^([A-Za-z]{2}|d{3})$/.test(part));
+  return region ? `${base}-${region.toUpperCase()}` : base;
 }
 
 // The catalogs of the start language are read before any module that uses t() runs (top-level await: the modules

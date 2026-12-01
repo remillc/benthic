@@ -8,7 +8,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { flushSync } from 'svelte';
-import { currentLanguage, currentLocale, onLanguageChange, setLanguage, t } from '../../app/src/lib/i18n.js';
+import { currentLanguage, currentLocale, formatLocale, onLanguageChange, setLanguage, t } from '../../app/src/lib/i18n.js';
 import { formatDate, formatNumber, formatFullDate, dateFormatOf } from '../../app/src/lib/format.js';
 import { settings } from '../../app/src/lib/settings.svelte.js';
 
@@ -36,8 +36,8 @@ test('the formats follow the locale: dates and numbers made again for the new on
     assert.equal(dateFormatOf({ month: 'long', timeZone: 'UTC' }).resolvedOptions().locale, 'fr-CA');
     assert.equal(formatNumber(1234.5, 1), new Intl.NumberFormat('fr-CA', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(1234.5));
     await setLanguage('en');
-    // English: the formats are the device's region (navigator.language), as at start.
-    assert.equal(currentLocale(), globalThis.navigator?.language || 'en');
+    // English: the device's region (navigator.language) with English words (formatLocale: en-CA on a fr-CA device).
+    assert.equal(currentLocale(), formatLocale('en', globalThis.navigator?.language));
     assert.equal(formatFullDate('2026-04-26T10:30:00').split(' ')[0], new Intl.DateTimeFormat(currentLocale(), { weekday: 'long', timeZone: 'UTC' }).format(new Date('2026-04-26T00:00:00Z')));
     assert.equal(formatDate('2026-04-26'), new Intl.DateTimeFormat(currentLocale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date('2026-04-26T00:00:00Z')));
   } finally {

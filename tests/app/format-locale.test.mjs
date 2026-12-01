@@ -13,6 +13,14 @@ test('the interface fr-CA forces the fr-CA locale, else the device tag is kept',
   assert.equal(formatLocale('en', undefined), 'en');
 });
 
+test('a language other than the device one keeps the region, with the words of the interface language', () => {
+  assert.equal(formatLocale('en', 'fr-CA'), 'en-CA');
+  assert.equal(formatLocale('en', 'fr-FR'), 'en-FR');
+  assert.equal(formatLocale('fr', 'en-US'), 'fr-US');
+  assert.equal(formatLocale('en', 'fr'), 'en');
+  assert.equal(new Intl.RelativeTimeFormat(formatLocale('en', 'fr-CA'), { numeric: 'auto' }).format(-6, 'day'), '6 days ago');
+});
+
 test('a fr-CA time reads "10 h 44", fr-FR "10:44"', () => {
   assert.equal(at(formatLocale('fr-CA', 'fr-FR')).replace(/\s/g, ' '), '10 h 44');
   assert.equal(at('fr-FR'), '10:44');
