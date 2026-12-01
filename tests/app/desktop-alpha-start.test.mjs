@@ -177,7 +177,7 @@ test('the desktop says « cet ordinateur »: a Desktop twin of every Tablet text
   assert.equal(get(fr, FIRST_LAUNCH_SNACKBARS_DESKTOP.created), 'Compte créé. Votre carnet est prêt.');
   // The snackbar sits bottom-left after the rail, as on a tablet; the icon of « Sur cet ordinateur seulement » is a computer screen.
   const account = read('lib/account.js');
-  assert.match(account, /desktopApp \? FIRST_LAUNCH_SNACKBARS_DESKTOP : layout\.phone \? FIRST_LAUNCH_SNACKBARS : FIRST_LAUNCH_SNACKBARS_TABLET/);
+  assert.match(account, /desktopApp \? FIRST_LAUNCH_SNACKBARS_DESKTOP : layout\.narrow \? FIRST_LAUNCH_SNACKBARS : FIRST_LAUNCH_SNACKBARS_TABLET/);
   assert.match(account, /\{ placement: 'start' \}/);
   assert.match(read('pages/WithoutAccount.svelte'), /desktop: 'desktop'/);
   assert.match(read('components/Icon.svelte'), /desktop: 'M4 5h16v10H4zM2 19h20'/);

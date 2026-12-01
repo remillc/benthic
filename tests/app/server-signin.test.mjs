@@ -154,7 +154,7 @@ test('the six boxes spread on the phone and stay together, 12 dp apart, on wide 
   const server = read('components/FirstLaunchServer.svelte');
   assert.match(server, /gap=\{wide \? 12 : 8\}/);
   assert.match(server, /spread=\{!wide\}/);
-  assert.match(server, /const wide = \$derived\(!layout\.phone\)/);
+  assert.match(server, /const wide = \$derived\(!layout\.narrow\)/);
   const field = read('components/CodeField.svelte');
   assert.match(field, /space-between/);
   assert.match(field, /gap = 8, spread = false/);

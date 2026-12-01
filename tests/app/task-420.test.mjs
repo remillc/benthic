@@ -12,7 +12,9 @@ test('Informations on a tablet in landscape: Date et heure, Site, Appréciation,
   const columns = fields.slice(fields.indexOf('bc-desktop-dive-fields--info-columns">'), fields.indexOf('{:else}', fields.indexOf('bc-desktop-dive-fields--info-columns">')));
   const renders = [...columns.matchAll(/\{@render (\w+)\(\)\}/g)].map((m) => m[1]);
   assert.deepEqual(renders, ['datetimeCard', 'siteCard', 'ratingCard', 'tagsCard', 'invalidCard', 'peopleCard', 'signaturesCard', 'conditionsCard']);
-  assert.match(fields, /\{#if layout\.split && !layout\.desktop && !layout\.portrait\}\s*<div class="bc-desktop-dive-fields--info bc-desktop-dive-fields--info-columns">/);
+  // iPad and the desktop app's tablet layout; an Android tablet keeps one column (task 2026-12-01-472).
+  assert.match(fields, /const columns = \$derived\(layout\.split && !layout\.desktop && !layout\.portrait && !oneColumn\);/);
+  assert.match(fields, /\{#if columns\}\s*<div class="bc-desktop-dive-fields--info bc-desktop-dive-fields--info-columns">/);
 });
 
 test('elsewhere one column in the phone\'s order', () => {

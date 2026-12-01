@@ -64,10 +64,10 @@
   });
 
   /** On a tablet and the desktop, the blue panel carries the ready header; only a phone draws it here. */
-  const panelless = $derived(layout.phone && !desktopApp);
+  const panelless = $derived(layout.narrow && !desktopApp);
   /** A tablet (task 2026-11-23-335): the ready step follows its mock-up, the desktop and the phone keep theirs. */
-  const tablet = $derived(!layout.phone && !desktopApp);
-  const kind = $derived(deviceKind({ phone: layout.phone, ios, desktop: desktopApp }));
+  const tablet = $derived(!layout.narrow && !desktopApp);
+  const kind = $derived(deviceKind({ phone: layout.narrow, ios, desktop: desktopApp }));
 
   let continuing = $state(false);
   async function continueWelcome() {
@@ -302,7 +302,7 @@
 {:else if step === 'benthicPlusOffer'}
   <div class="bc-plus--screen bc-plus--screen-offer" class:bc-plus--screen-ios={ios}>
     <!-- A tablet's blue panel (pages/WelcomeStartRelease.svelte) carries the chip, the title and the lead: the hero is the phone's. -->
-    {#if layout.phone || desktopApp}{@render hero('offer')}{/if}
+    {#if layout.narrow || desktopApp}{@render hero('offer')}{/if}
     <div class="bc-plus--cards">
       {#each BENEFITS as b (b.key)}
         <div class="bc-plus--card bc-plus--card-{b.tone}">
@@ -335,7 +335,7 @@
     {#if offerShowsSignIn(flow.stack)}
       <!-- « Déjà abonné ? Se connecter » (task 2026-11-18-281): hidden right after a sign-in, where the diver is already in.
            On a tablet it sits at the top right, on the row of « Retour » (task 2026-11-19-295). -->
-      <p class="bc-plus--already" class:bc-plus--already-top={!layout.phone && !desktopApp}>{t('benthicPlus.offer.already')} <button type="button" class="bc-plus--link" onclick={() => go('signIn')}>{t('benthicPlus.offer.signIn')}</button></p>
+      <p class="bc-plus--already" class:bc-plus--already-top={!layout.narrow && !desktopApp}>{t('benthicPlus.offer.already')} <button type="button" class="bc-plus--link" onclick={() => go('signIn')}>{t('benthicPlus.offer.signIn')}</button></p>
     {/if}
   </div>
 {:else if step === 'benthicPlusAll'}

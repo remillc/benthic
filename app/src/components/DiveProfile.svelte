@@ -922,6 +922,32 @@
       overflow-x: auto;
     }
 
+    /* Android tablets' one column (task 2026-12-01-472; android-petite-tablette-plongee-portrait and -paysage): compact
+       outlined filter chips, 32 dp high, 8 dp corners, 12 dp inside (8 dp before the ✓ of a chosen one), the ✓ taking
+       room only on a chosen chip, so that the five fit on one row from 600 dp with « Température » in full. */
+    :global(.bc-dive-detail--one-column) {
+      .bc-dive-profile--chip {
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 500;
+
+        &:not(.bc-dive-profile--chip-outline) {
+          padding-left: 8px;
+        }
+      }
+
+      .bc-dive-profile--chip-outline {
+        background: transparent;
+        box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
+      }
+
+      .bc-dive-profile--face > span:not(.bc-dive-profile--face-shown) {
+        display: none;
+      }
+    }
+
     .bc-dive-profile--chip {
       --bc-curve: var(--bc-trace);
 

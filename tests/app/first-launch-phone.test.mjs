@@ -20,8 +20,8 @@ const components = [
   'components/ReleaseProfile.svelte',
 ];
 
-test('the phone layout is chosen by the width, the same one as layout.phone', () => {
-  assert.match(read('lib/layout.svelte.js'), /matchMedia\('\(max-width: 767\.98px\)'\)/);
+test('the phone layout is chosen by the width, the same one as layout.narrow', () => {
+  assert.match(read('lib/layout.svelte.js'), /const NARROW_QUERY = '\(max-width: 767\.98px\)';[\s\S]+matchMedia\(NARROW_QUERY\)/);
   assert.equal(PHONE_QUERY, '(max-width: 767.98px)');
   for (const file of components) {
     const queries = [...read(file).matchAll(/@media \(max-width: ([\d.]+)px\)/g)].map((m) => m[1]);
@@ -154,16 +154,16 @@ test('texts that name the device: « ce téléphone » on a phone, « cette tabl
   assert.equal(langs.fr.welcomeSteps.localTitleIphone, 'Commencer un carnet sur cet iPhone');
   assert.equal(langs.fr.welcomeSteps.localTitle, 'Commencer un carnet sur cette tablette');
   assert.equal(langs.fr.welcomeSteps.localTitleDesktop, 'Commencer un carnet sur cet ordinateur');
-  assert.match(read('components/FirstLaunchGit.svelte'), /deviceKey\('welcomeSteps\.gitTokenHelp', deviceKind\(\{ phone: layout\.phone, ios, desktop: desktopApp \}\)\)/);
+  assert.match(read('components/FirstLaunchGit.svelte'), /deviceKey\('welcomeSteps\.gitTokenHelp', deviceKind\(\{ phone: layout\.narrow, ios, desktop: desktopApp \}\)\)/);
   assert.match(read('components/FirstLaunchWebdav.svelte'), /deviceKey\('welcomeSteps\.webdavHelp', kind\)/);
   // One kind for every device: the desktop app first, then the iPhone, then the phone, else the tablet.
-  assert.match(steps, /const kind = \$derived\(deviceKind\(\{ phone: layout\.phone, ios, desktop: desktopApp \}\)\)/);
+  assert.match(steps, /const kind = \$derived\(deviceKind\(\{ phone: layout\.narrow, ios, desktop: desktopApp \}\)\)/);
 });
 
 test('the release edition shows its own screen on a phone, not the beta screen', () => {
   const entry = read('pages/WelcomeEntry.svelte');
   assert.match(entry, /<WelcomeStartRelease \{f7router\} \/>/);
-  assert.doesNotMatch(entry, /layout\.phone|<WelcomeStart /);
+  assert.doesNotMatch(entry, /layout\.narrow|<WelcomeStart /);
   assert.match(read('App.svelte'), /component: isRelease \? WelcomeEntry : WelcomeStart/);
 });
 

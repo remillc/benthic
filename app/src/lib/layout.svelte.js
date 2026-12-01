@@ -1,6 +1,6 @@
 // @ts-check
 // Width decides the layout, not the type of device (spec, section 3): below
-// 768 px, phone layout. A foldable therefore changes layout without restarting.
+// 768 px (Android: 600 dp), phone layout. A foldable therefore changes layout without restarting.
 
 /** Debug override of the platform look: `?theme=ios` or `?theme=md`. */
 const forced = typeof location !== 'undefined' ? new URLSearchParams(location.search).get('theme') : null;
@@ -52,28 +52,67 @@ if (desktopApp) document.documentElement.classList.add('bc-desktop-app');
 export const listWidth = 340;
 
 /**
+ * An Android tablet: a device whose smaller screen side is at least 600 dp. Read from the screen, not the window, so
+ * that turning the device or splitting its screen never changes its class (a tablet in split screen stays a tablet; a
+ * phone held sideways stays a phone).
+ */
+const tabletScreen = typeof screen !== 'undefined' && Math.min(screen.width, screen.height) >= 600;
+
+/**
+ * Android tablets follow Material 3's window classes (task 2026-12-01-472): the phone layout below 600 dp of window
+ * width (split screen); from 600 dp the rail and one pane at a time (the list, or the open dive in full width with a
+ * back arrow); the list and the dive side by side only from 840 dp wide on a window at least 680 dp tall (a large
+ * tablet in landscape: a small tablet held sideways, about 960 x 600, keeps one pane, as its mock-ups show). Android
+ * phones (held sideways too), iPad, iPhone and the desktop app keep the 768 px rule below.
+ */
+export const androidPanes = !ios && !desktopApp && tabletScreen;
+
+/** Width under which the phone layout shows: 600 dp on Android (Material 3 compact), 768 px elsewhere. */
+export const phoneBreakpoint = androidPanes ? 600 : 768;
+
+/**
  * Both panes of a list and detail pair show from 768 px, as soon as the
  * tablet layout starts (Christian's choice, 7 November 2026): iPad in
  * portrait included, the detail then narrower beside the navigation and the
- * list. Below, the phone layout: the detail replaces the list.
+ * list. Below, the phone layout: the detail replaces the list. Android: from 840 dp (see `androidPanes`).
  */
-export const splitBreakpoint = 768;
+export const splitBreakpoint = androidPanes ? 840 : 768;
+
+/** Android: the height under which a window wide enough for two panes still shows one (see `androidPanes`). */
+export const splitMinHeight = 680;
 
 /**
- * The navigation rail (Android) and the sidebar (iPad) show with the tablet layout, from 768 dp,
+ * The navigation rail (Android) and the sidebar (iPad) show with the tablet layout, from 768 dp (Android: 600 dp),
  * in portrait too (task 2026-11-14-126, replacing the « no rail in portrait » rule of 10
  * November 2026).
  */
-export const railBreakpoint = splitBreakpoint;
+export const railBreakpoint = phoneBreakpoint;
 
-const query = typeof matchMedia === 'function' ? matchMedia('(max-width: 767.98px)') : null;
+/**
+ * Framework7's `masterDetailBreakpoint` for the views with a list and a detail: it only reads the width, so on Android
+ * a window too short for two panes gets a width no window reaches (App.svelte sets it again when `layout.split` changes).
+ * @param {boolean} split `layout.split`
+ * @returns {number}
+ */
+export const masterDetailWidth = (split) => (androidPanes && !split ? 100000 : splitBreakpoint);
+
+/** The width query of the old phone layout (768 px on every platform), which the first launch's CSS still uses (lib/first-launch-phone.js). */
+const NARROW_QUERY = '(max-width: 767.98px)';
+
+const query = typeof matchMedia === 'function' ? matchMedia(`(max-width: ${phoneBreakpoint - 0.02}px)`) : null;
+const narrowQuery = typeof matchMedia === 'function' ? matchMedia(NARROW_QUERY) : null;
 const railQuery = typeof matchMedia === 'function' ? matchMedia(`(min-width: ${railBreakpoint}px)`) : null;
-const splitQuery = typeof matchMedia === 'function' ? matchMedia(`(min-width: ${splitBreakpoint}px)`) : null;
+const splitQuery = typeof matchMedia === 'function' ? matchMedia(androidPanes ? `(min-width: ${splitBreakpoint}px) and (min-height: ${splitMinHeight}px)` : `(min-width: ${splitBreakpoint}px)`) : null;
 const portraitQuery = typeof matchMedia === 'function' ? matchMedia('(orientation: portrait)') : null;
 const desktopQuery = desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${desktopBreakpoint}px)`) : null;
 
 export const layout = $state({
   phone: query ? query.matches : true,
+  /**
+   * Below 768 px on every platform: the phone look of the first launch, whose CSS uses that width (PHONE_QUERY of
+   * lib/first-launch-phone.js). Equal to `phone` except on an Android window from 600 to 767 dp.
+   */
+  narrow: narrowQuery ? narrowQuery.matches : true,
   /** Rail (Android) or sidebar (iPad) on screen; otherwise the ☰ button and the side menu. */
   rail: railQuery ? railQuery.matches : false,
   /** Tablet layout with room for the list and the detail side by side. */
@@ -86,6 +125,9 @@ export const layout = $state({
 
 query?.addEventListener('change', (e) => {
   layout.phone = e.matches;
+});
+narrowQuery?.addEventListener('change', (e) => {
+  layout.narrow = e.matches;
 });
 
 /**

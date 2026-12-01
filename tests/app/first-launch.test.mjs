@@ -108,7 +108,7 @@ test('task 239: the tablet logbook opens with the snackbar at the bottom left an
   assert.equal(get(langs.fr, FIRST_LAUNCH_SNACKBARS_TABLET.created), 'Compte créé. Votre carnet est prêt.');
   assert.equal(get(langs.fr, FIRST_LAUNCH_SNACKBARS_TABLET.local), 'Carnet créé sur cette tablette.');
   for (const key of Object.values(FIRST_LAUNCH_SNACKBARS_TABLET)) assert.ok(get(langs.en, key), key);
-  assert.match(read('lib/account.js'), /desktopApp \? FIRST_LAUNCH_SNACKBARS_DESKTOP : layout\.phone \? FIRST_LAUNCH_SNACKBARS : FIRST_LAUNCH_SNACKBARS_TABLET/);
+  assert.match(read('lib/account.js'), /desktopApp \? FIRST_LAUNCH_SNACKBARS_DESKTOP : layout\.narrow \? FIRST_LAUNCH_SNACKBARS : FIRST_LAUNCH_SNACKBARS_TABLET/);
   assert.match(read('lib/account.js'), /\{ placement: 'start' \}/);
   assert.match(read('lib/snackbar-logic.js'), /placement === 'start' \? 'bc-snackbar-start'/);
   assert.match(read('theme.css'), /&\.bc-snackbar-start \{\s*left: calc\(var\(--bc-nav-width, 96px\) \+ 24px\);\s*right: auto;\s*bottom: calc\(24px \+ var\(--f7-safe-area-bottom\)\);/);

@@ -326,8 +326,8 @@ test('the tablet offer: the blue panel carries the chip, title and lead; the pho
   const release = read('pages/WelcomeStartRelease.svelte');
   const steps = read('components/FirstLaunchSteps.svelte');
   assert.match(release, /offerPanel\b[\s\S]*<BenthicPlusChip label=\{t\('benthicPlus\.offer\.pill'\)\} \/>[\s\S]*t\('benthicPlus\.offer\.title'\)[\s\S]*t\('benthicPlus\.offer\.lead'\)/);
-  assert.match(offer, /\{#if layout\.phone \|\| desktopApp\}\{@render hero\('offer'\)\}\{\/if\}/);
-  assert.match(steps, /tabletOfferBack = \$derived\(step === 'benthicPlusOffer' && !layout\.phone && !desktopApp && offerShowsSignIn\(flow\.stack\)\)/);
+  assert.match(offer, /\{#if layout\.narrow \|\| desktopApp\}\{@render hero\('offer'\)\}\{\/if\}/);
+  assert.match(steps, /tabletOfferBack = \$derived\(step === 'benthicPlusOffer' && !layout\.narrow && !desktopApp && offerShowsSignIn\(flow\.stack\)\)/);
   assert.equal(hasBack('benthicPlusOffer', true), false, 'the phone offer keeps no Retour');
   assert.deepEqual(menuEntry('offer'), ['start', 'benthicPlusOffer']);
   assert.equal(offerShowsSignIn(menuEntry('offer')), true);

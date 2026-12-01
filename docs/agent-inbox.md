@@ -8912,7 +8912,7 @@ Mock-ups: `tablette-plongee-carte`, `ios-apropos`, `apropos-android`, `android-t
 - [ ] Links and rows that stay inside Benthic show no such icon.
 - [ ] A screen reader reads « Ouvre une autre app » on those links.
 
-## [ ] 2026-12-01-472 Android tablets: one pane below 840 dp, and the dive page in one column
+## [x] 2026-12-01-472 Android tablets: one pane below 840 dp, and the dive page in one column
 
 Christian asked for this on 1 December 2026. Work in `main`. Android only; iPad, iPhone and the desktop are unchanged. Interface work: open the mock-ups first and compare side by side before merging.
 
@@ -8931,8 +8931,8 @@ Christian asked for this on 1 December 2026. Work in `main`. Android only; iPad,
 Mock-ups (Tablette canvas, page « Tablette Android », group « Moins de 840 dp : un seul panneau »): `android-petite-tablette-carnet-portrait`, `-plongee-portrait`, `-carnet-paysage`, `-plongee-paysage`, `android-tablette-carnet-portrait-seul`, `android-tablette-plongee-paysage-une-colonne`, and the updated `android-tablette-detail-onglets-portrait`.
 
 **Check (tick each in your report):**
-- [ ] On a 600 × 960 dp emulator, portrait and landscape: the list alone, then the dive alone with a working back arrow and Back gesture.
-- [ ] On a 1280 × 800 dp tablet: one pane in portrait, two panes in landscape; rotating keeps the open dive.
-- [ ] The dive page is one centred column (680 dp at most) on every width; no tab or chip is cut.
-- [ ] The profile graph fills its card.
-- [ ] Phones look as before.
+- [x] On a 600 × 960 dp emulator, portrait and landscape: the list alone, then the dive alone with a working back arrow and Back gesture.
+- [x] On a 1280 × 800 dp tablet: one pane in portrait, two panes in landscape; rotating keeps the open dive.
+- [x] The dive page is one centred column (680 dp at most) on every width; no tab or chip is cut.
+- [x] The profile graph fills its card.
+- [x] Phones look as before.

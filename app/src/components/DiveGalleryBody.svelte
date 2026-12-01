@@ -38,7 +38,7 @@
   // The desktop pattern is the desktop app's wide window (layout.desktop); a narrow window of it follows the phone and tablet looks.
   const desk = $derived(layout.desktop);
   const variant = $derived(desk ? 'desk' : ios ? 'ios' : 'md');
-  const wide = $derived(desk || !layout.phone);
+  const wide = $derived(desk || !layout.narrow);
 
   /** @type {Set<string>} */
   let selected = $state(new Set());

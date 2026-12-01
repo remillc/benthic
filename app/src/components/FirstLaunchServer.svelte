@@ -36,12 +36,12 @@
 
   const s = flow.server;
   const api = createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
-  const kind = $derived(deviceKind({ phone: layout.phone, ios, desktop: desktopApp }));
+  const kind = $derived(deviceKind({ phone: layout.narrow, ios, desktop: desktopApp }));
 
   let busy = $state(false);
   let now = $state(Date.now());
   /** Wide screens (tablet, desktop) keep the six boxes together at the start of the line, 12 dp apart. */
-  const wide = $derived(!layout.phone);
+  const wide = $derived(!layout.narrow);
 
   // A timer repaints the countdown while the code step is shown; the time itself is computed (server-signin.js).
   const timer = setInterval(() => (now = Date.now()), 1000);

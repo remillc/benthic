@@ -36,7 +36,7 @@
   import Icon from './Icon.svelte';
   import { logbook, saveDiveChanges, isSubscriber, tripChange } from '../lib/logbook.svelte.js';
   import { settings } from '../lib/settings.svelte.js';
-  import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
+  import { desktopApp, ios, layout, androidPanes } from '../lib/layout.svelte.js';
   import { webMapUrl } from '../lib/maps-link.js';
   import CylinderEditDialog from './CylinderEditDialog.svelte';
   import CylinderDeleteDialog from './CylinderDeleteDialog.svelte';
@@ -614,9 +614,12 @@
   const rebreather = $derived(mode === 'CCR' || mode === 'PSCR');
   // The short labels (Ouvert, CCR, pSCR, Apnée) on a portrait tablet and on a phone.
   // Also when the card is too narrow for the long ones (the second column of a landscape tablet).
+  // An Android tablet shows one column, in the phone's order (task 2026-12-01-472), with the phone's short labels, as its
+  // cards had before in both orientations; the two columns of a landscape tablet stay on iPad and in the desktop app.
   let paneWidth = $state(1000);
-  const columns = $derived(layout.split && !layout.desktop && !layout.portrait);
-  const shortTypes = $derived(layout.phone || (layout.split && !layout.desktop && layout.portrait) || (!layout.desktop && paneWidth < (columns ? 1000 : 560)));
+  const oneColumn = $derived(androidPanes && !layout.phone && !layout.desktop);
+  const columns = $derived(layout.split && !layout.desktop && !layout.portrait && !oneColumn);
+  const shortTypes = $derived(layout.phone || oneColumn || (layout.split && !layout.desktop && layout.portrait) || (!layout.desktop && paneWidth < (columns ? 1000 : 560)));
   const modeOptions = $derived(diveTypeOptions(shortTypes));
   /** Writes the dive's mode (the core keeps every cylinder). @param {string} value */
   async function saveMode(value) {
@@ -853,7 +856,7 @@
   });
 </script>
 
-<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={layout.split && !layout.desktop && !layout.portrait} bind:this={root}>
+<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={columns} bind:this={root}>
   <!-- « Les champs gris se modifient… »: on the desktop only, and not in read-only mode (tasks 414; Christian, 27 November 2026). -->
   {#if hint && layout.desktop && !desktopReadOnly()}<p class="bc-desktop-dive-fields--hint">{t('desktopDetail.fieldsHint')}</p>{/if}
 
@@ -952,7 +955,7 @@
         {/snippet}
       </DesktopEquipmentCard>
     {/snippet}
-    {#if layout.split && !layout.desktop && !layout.portrait}
+    {#if columns}
       <div class="bc-desktop-dive-fields--info bc-desktop-dive-fields--info-columns">
         <div class="bc-desktop-dive-fields--info-column">
           {@render datetimeCard()}
