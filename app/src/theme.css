@@ -57,6 +57,24 @@
     --f7-safe-area-bottom: var(--bc-safe-bottom);
   }
 
+  /* The interface's text is not selectable, as in a native app: a tap or a long press on a button, a title or a row
+     never selects its words (1 December 2026, docs/system-design.md « Text selection »). Fields stay selectable, and
+     so does text the diver may want to copy: mark it .bc-selectable. */
+  html {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea,
+  [contenteditable]:not([contenteditable='false']),
+  .bc-selectable,
+  .bc-selectable * {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+
   .ios-left-edge,
   .ios-edges,
   .safe-area-left,

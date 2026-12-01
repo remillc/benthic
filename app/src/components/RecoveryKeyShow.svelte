@@ -59,6 +59,7 @@
       font-weight: 500;
       letter-spacing: 1px;
       text-align: center;
+      -webkit-user-select: all;
       user-select: all;
     }
 

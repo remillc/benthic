@@ -30,7 +30,7 @@
     <div class="bc-error-report--handle" aria-hidden="true"></div>
     <h2 id="bc-error-report-title" class="bc-error-report--title">{t(shown?.kind === 'native' ? 'errorReport.titleCrash' : 'errorReport.title')}</h2>
     <p id="bc-error-report-text" class="bc-error-report--text">{t('errorReport.text')}</p>
-    <pre class="bc-error-report--contents" tabindex="0" aria-label={t('errorReport.contents')}>{body}</pre>
+    <pre class="bc-error-report--contents bc-selectable" tabindex="0" aria-label={t('errorReport.contents')}>{body}</pre>
     {#if offline}<p class="bc-error-report--offline" role="status">{t('errorReport.offline')}</p>{/if}
     <div class="bc-error-report--actions">
       <button type="button" class="bc-error-report--secondary" onclick={declineCurrent}>{t(offline ? 'errorReport.later' : 'errorReport.decline')}</button>
