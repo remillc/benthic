@@ -8758,3 +8758,17 @@ Mock-ups: `reglages-apercu-android`, `ios-reglages-apercu`, `android-tablette-re
 - [x] On every device, « Langue et formats » comes right after « Affichage » and before « Notifications ».
 
 **Done (1 December 2026):** one overview list serves the phone, the tablet list pane and the iPad list (Settings.svelte), the desktop menu, macOS included, is `lib/desktop-settings.js`, and the search results follow the order of the page's sections, now Affichage, Langue et formats, Notifications, Unités.
+
+## [ ] 2026-12-01-465 « Gérer le compte »: show and edit the account name
+
+Christian asked for this on 1 December 2026. Work in `main`. Every device (Android phone and tablet, iPhone, iPad, Windows, Linux, macOS).
+
+1. In « Gérer le compte », the account card shows the **name** (« Valérie Tremblay », 18 px / 17 px on iOS) above the e-mail (now on its own line, secondary text), then the sign-in provider. A pencil icon button « Modifier le nom » (48 × 48 touch target; 40 on desktop) sits at the right of the card.
+2. The pencil opens « Modifier le nom »: on Android and desktop an M3 dialog (title, outlined field « Nom » prefilled and focused, « Annuler » / « Enregistrer »); on iPhone and iPad an iOS alert with a text field (« Annuler » / « Enregistrer »). « Enregistrer » is enabled only when the trimmed name is not empty; it saves the name to the account (server side, it syncs to the other devices) and closes the dialog. If the account has no name yet, the card shows the e-mail alone with the pencil, and the field starts empty.
+3. If the server's account API has no editable name yet, add it (in `benthic-server`: write the server part as a task in its own `docs/agent-inbox.md`).
+
+Mock-ups: `compte-android-connecte` + `compte-android-nom` (phone), `compte-ios-connecte` + `compte-ios-nom` (iPhone), `android-tablette-compte-gerer-paysage` + `android-tablette-compte-nom-paysage`, `tablette-compte-gerer` + `tablette-compte-nom` (iPad), `bureau-compte-gerer` + `bureau-compte-nom`.
+
+**Check (tick each in your report):**
+- [ ] On every device, « Gérer le compte » shows the name above the e-mail, and the pencil opens the dialog with the name selected.
+- [ ] Saving changes the name in the card at once and on another signed-in device after sync; « Annuler » changes nothing; an empty name cannot be saved.
