@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 300
+Next number: 301
 
 ## List
 
@@ -57,3 +57,4 @@ Next number: 300
 - #296 [code] dans le carnet, lorsqu'on clique sur Tissus, une bande apparaît au bas du graphique. Animer cette apparition.
 - #298 [design] maquettes : ajouter le choix « Combinaison | Étanche » (protection thermique de la plongée, tâche 470) dans la section Équipement de la plongée sur iPhone, téléphone Android, tablette Android et bureau ; le code le montre déjà sur ces appareils, à côté des rangées de combinaison.
 - #299 [design] maquette tablette-outils (iPad) : la refaire selon l'app telle qu'elle est (décision du 1er déc. 2026, tâche 470) : la liste des outils à gauche sous le bandeau bleu, le planificateur complet à droite, en accord avec la tablette Android ; et décider, sur iPad en portrait où le volet est étroit, si « Plans enregistrés », « Imprimer l'ardoise » et « Enregistrer le plan » restent empilés ou passent dans le menu « ⋮ ».
+- #300 [design] pour un équipement qui a été retiré de l'inventaire, on connaît possiblement sa date d'achat et la date de remisage, alors on peut dans ce cas afficher le nombre d'années de service de l'équipement.
