@@ -8812,3 +8812,14 @@ Christian asked for this on 1 December 2026. Work in `main`. Every device. Same 
 - [ ] On each device, the key screen counts characters, refuses invalid ones, and opens the data with a valid key.
 - [ ] A request from a new device shows the reworded prompt on the others, with the same code; each action behaves as before.
 - [ ] Before approval, Mon profil shows the amber card, and its button opens the step.
+
+## [ ] 2026-12-01-468 iOS and iPadOS: the « ⋯ » button reads as « ⊖ »
+
+Christian asked for this on 1 December 2026. Work in `main`. iOS and iPadOS only.
+
+In the bar buttons (the Carnet's « ⋯ + » glass capsule, the dive detail's « ⋯ » on iPad, and every other « Plus d’options » button), the three dots are so small and close together that the icon reads as a minus in a circle (« ⊖ », i.e. « remove »). Draw it like SF Symbols `ellipsis`: three round dots, each about 4.4 px across at a 28 px icon, centres 7.5 px apart, horizontally centred, in the bar's tint (#114477). No circle around it: the glass capsule is the button's shape. Keep the order « ⋯ » then « + » (the main action nearest the edge) and the accessible name « Plus d’options ».
+
+Mock-ups: `ios-detail-onglets`, `ios-detail-onglets-gaz` (the old circled icon is gone there).
+
+**Check (tick each in your report):**
+- [ ] On iPhone and iPad, every « Plus d’options » button shows three clearly separate dots, with no circle and nothing that reads as a minus sign.
