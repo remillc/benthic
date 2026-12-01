@@ -924,8 +924,9 @@
 
     /* Android tablets' one column (task 2026-12-01-472; android-petite-tablette-plongee-portrait and -paysage): compact
        outlined filter chips, 32 dp high, 8 dp corners, 12 dp inside (8 dp before the ✓ of a chosen one), the ✓ taking
-       room only on a chosen chip, so that the five fit on one row from 600 dp with « Température » in full. */
-    :global(.bc-dive-detail--one-column) {
+       room only on a chosen chip, so that the five fit on one row from 600 dp with « Température » in full. The iPad's reading
+       style draws the same chips (task 2026-12-01-470, tablette-plongee-lecture). */
+    :global(:is(.bc-dive-detail--one-column, .bc-dive-detail--reading)) {
       .bc-dive-profile--chip {
         height: 32px;
         padding: 0 12px;

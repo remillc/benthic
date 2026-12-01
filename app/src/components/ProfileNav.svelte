@@ -16,6 +16,7 @@
   import { documentsLine } from '../lib/documents-text.js';
   import { accountLock } from '../lib/locked-data.svelte.js';
   import LockedLine from './LockedLine.svelte';
+  import MenuButton from './MenuButton.svelte';
 
   /** @type {{ section: keyof typeof PROFILE_SECTIONS }} */
   let { section } = $props();
@@ -52,6 +53,8 @@
 
 <nav class="bc-profile-nav" aria-label={t('gear.profile.title')}>
   <div class="bc-profile-nav--head">
+    <!-- iPad (task 2026-12-01-470): the button of the folded sidebar, before the title. -->
+    <MenuButton />
     <h1 class="bc-profile-nav--title">{t('gear.profile.home')}</h1>
   </div>
   <div class="bc-profile-nav--hero">
@@ -104,6 +107,17 @@
       gap: 8px;
       height: 64px;
       padding: 0 12px;
+    }
+    /* iPad: the sidebar button as a glass circle, as in the bars. */
+    .bc-profile-nav--head :global(.bc-sidebar-button) {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--bc-surface);
+      box-shadow: 0 1px 6px rgb(0 0 0 / 0.12);
     }
     .bc-profile-nav--title {
       margin: 0;

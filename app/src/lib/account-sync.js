@@ -370,7 +370,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     for (const [path, item] of byPath) {
       if (path.startsWith('maintenance/') && item.gearId && !gearIds.has(item.gearId)) changes.set(path, null);
     }
-    // At most one dive-equipment file per dive: the newest wins, the pieces of the others are added to it.
+    // At most one dive-equipment file per dive: the newest wins, the pieces of the others are added to it, and the thermal
+    // protection when the newest has none.
     /** @type {Map<string, string[]>} */
     const byDive = new Map();
     for (const [path, rec] of byPath) {
@@ -391,6 +392,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
         changes.set(other, null);
       }
       winner.gearIds = [...union];
+      // The thermal protection (task 2026-12-01-470): the newest file's, else the newest one chosen in the others.
+      if (!winner.protection) winner.protection = ranked.slice(1).map((p) => byPath.get(p)?.protection).find((v) => v === 'wet' || v === 'dry') ?? winner.protection;
       byPath.set(ranked[0], winner);
       changes.set(ranked[0], touched(winner));
     }

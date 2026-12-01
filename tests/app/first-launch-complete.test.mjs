@@ -323,8 +323,9 @@ test('the empty logbook menu: rename says « coming », open and new enter the f
 
 test('the empty logbook profile is 724 dp wide in landscape and 624 dp in portrait, inside the pane', () => {
   const empty = read('components/ReleaseEmptyLogbook.svelte');
-  assert.match(empty, /width: min\(724px, calc\(100vw - var\(--bc-nav-width, 96px\) - var\(--f7-page-master-width, 340px\) - 96px\)\)/);
-  assert.match(empty, /width: min\(624px, calc\(100vw - var\(--bc-nav-width, 96px\) - 80px\)\)/);
+  // --bc-rail-room: the rail's width beside the views, none on iPad, whose sidebar is folded (task 2026-12-01-470).
+  assert.match(empty, /width: min\(724px, calc\(100vw - var\(--bc-rail-room, 96px\) - var\(--f7-page-master-width, 340px\) - 96px\)\)/);
+  assert.match(empty, /width: min\(624px, calc\(100vw - var\(--bc-rail-room, 96px\) - 80px\)\)/);
   assert.match(empty, /@media \(orientation: portrait\)/);
   // Landscape on 1 280 dp: 1 280 - 96 - 360 = 824 dp of pane, 50 dp on each side of 724. Portrait on 800 dp: 704, 40 each side.
   assert.ok((1280 - 96 - 360 - 724) / 2 >= 48 && (800 - 96 - 624) / 2 >= 40);

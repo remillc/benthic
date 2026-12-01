@@ -17,7 +17,7 @@
   import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
   import StarsInput from './StarsInput.svelte';
   import DetailSheet from './DetailSheet.svelte';
-  import { layout } from '../lib/layout.svelte.js';
+  import { layout, ipad } from '../lib/layout.svelte.js';
   import { editKeyAction, listSuggestions, withItem, withoutItem } from '../lib/desktop-edit.js';
   import { t } from '../lib/i18n.js';
 
@@ -310,11 +310,14 @@
 
   /** What a screen reader says for the field at rest: its label, then its value or its invitation. */
   const restText = $derived(empty && !display ? invitation : Array.isArray(value) ? value.join(', ') : typeof value === 'number' ? t('desktopDetail.starsLabel', { label, n: value }) : shownText);
+  // iPad (task 2026-12-01-470): the dive page in reading style draws every field as an iOS row, its label at the left, its
+  // value at the right and a chevron when a tap opens it; the site's card field is such a row too.
+  const asCard = $derived(card && !ipad());
   const hint = $derived(t(multiline ? 'desktopDetail.hintNotes' : 'desktopDetail.hint'));
 </script>
 
-<div class="bc-desktop-edit-field" class:bc-desktop-edit-field--multiline={multiline} class:bc-desktop-edit-field--stacked={stacked} class:bc-desktop-edit-field--card-root={card} class:bc-desktop-edit-field--tall={tall} data-field={name || undefined}>
-  <span class="bc-desktop-edit-field--label" class:bc-sr-only={card} id="bc-df-{uid}">{label}</span>
+<div class="bc-desktop-edit-field" class:bc-desktop-edit-field--multiline={multiline} class:bc-desktop-edit-field--stacked={stacked} class:bc-desktop-edit-field--card-root={asCard} class:bc-desktop-edit-field--tall={tall} data-field={name || undefined}>
+  <span class="bc-desktop-edit-field--label" class:bc-sr-only={asCard} id="bc-df-{uid}">{label}</span>
 
   {#if ro}
     <span class="bc-desktop-edit-field--value bc-value" class:bc-desktop-edit-field--boxed={boxed} class:bc-desktop-edit-field--outlined={outlined} aria-labelledby="bc-df-{uid}">{#if leading}{@render leading()}{/if}<span class="bc-desktop-edit-field--value-text">{shownText || (Array.isArray(value) ? value.join(', ') : '') || (locked ? '—' : '')}</span>{#if trailing}{@render trailing()}{/if}</span>
@@ -329,7 +332,7 @@
       class="bc-desktop-edit-field--rest"
       class:bc-desktop-edit-field--empty={empty && !display}
       class:bc-desktop-edit-field--hover={hovered}
-      class:bc-desktop-edit-field--card={card}
+      class:bc-desktop-edit-field--card={asCard}
       role="button"
       tabindex="0"
       aria-label="{label}, {restText}"
@@ -340,9 +343,9 @@
       onmouseenter={() => (hovered = true)}
       onmouseleave={() => (hovered = false)}
     >
-      {#if card && !noLead}<span class="bc-desktop-edit-field--lead" aria-hidden="true"><Icon name="place" size={20} /></span>{/if}
+      {#if asCard && !noLead}<span class="bc-desktop-edit-field--lead" aria-hidden="true"><Icon name="place" size={20} /></span>{/if}
       <span class="bc-desktop-edit-field--content bc-value">
-        {#if card}
+        {#if asCard}
           <span class="bc-desktop-edit-field--main">{shownText || invitation}</span>
           {#if note}<span class="bc-desktop-edit-field--note-line">{note}</span>{/if}
         {:else if kind === 'stars'}
@@ -362,8 +365,8 @@
           {shownText}{#if unit && shownText}&nbsp;{unit}{/if}
         {/if}
       </span>
-      {#if note && !card && kind !== 'stars'}<span class="bc-desktop-edit-field--note">{note}</span>{/if}
-      {#if onopen}<button type="button" class="bc-desktop-edit-field--open" aria-label={openLabel} title={openLabel} onfocus={(e) => e.stopPropagation()} onclick={(e) => { e.stopPropagation(); onopen(); }}><Icon name="chevron" size={22} /></button>{:else if chevron}<span class="bc-desktop-edit-field--chevron" aria-hidden="true"><Icon name="chevron" size={22} /></span>{:else if tall && kind === 'text'}<!-- A tall text field (Conditions, task 2026-11-27-422): no arrow, it is no menu. -->{:else if tall}<span class="bc-desktop-edit-field--chevron" aria-hidden="true"><Icon name="expand" size={24} /></span>{:else}<span class="bc-desktop-edit-field--pencil" aria-hidden="true"><Icon name="edit" size={18} /></span>{/if}
+      {#if note && !asCard && kind !== 'stars' && !ipad()}<span class="bc-desktop-edit-field--note">{note}</span>{/if}
+      {#if onopen}<button type="button" class="bc-desktop-edit-field--open" aria-label={openLabel} title={openLabel} onfocus={(e) => e.stopPropagation()} onclick={(e) => { e.stopPropagation(); onopen(); }}><Icon name="chevron" size={22} /></button>{:else if ipad() && !multiline}<span class="bc-desktop-edit-field--chevron" aria-hidden="true"><Icon name="chevron" size={20} /></span>{:else if chevron}<span class="bc-desktop-edit-field--chevron" aria-hidden="true"><Icon name="chevron" size={22} /></span>{:else if tall && kind === 'text'}<!-- A tall text field (Conditions, task 2026-11-27-422): no arrow, it is no menu. -->{:else if tall}<span class="bc-desktop-edit-field--chevron" aria-hidden="true"><Icon name="expand" size={24} /></span>{:else}<span class="bc-desktop-edit-field--pencil" aria-hidden="true"><Icon name="edit" size={18} /></span>{/if}
     </div>
   {:else}
     <div class="bc-desktop-edit-field--edit-wrap">

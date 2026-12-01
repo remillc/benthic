@@ -53,7 +53,7 @@
   import { shownTrip } from '../lib/trip-shown.js';
   import { filter, loadOptions, applyFilter, isEmpty } from '../lib/filter.svelte.js';
   import ValidationDialog from '../components/ValidationDialog.svelte';
-  import { layout, deviceKind, desktopApp } from '../lib/layout.svelte.js';
+  import { layout, deviceKind, desktopApp, ipad } from '../lib/layout.svelte.js';
   import FoldingSearch from '../components/FoldingSearch.svelte';
   import { deviceKey } from '../lib/first-launch.js';
   import { navigation, onSectionReset } from '../lib/navigation.svelte.js';
@@ -997,13 +997,14 @@
   const isOpen = (id) => expanded[id] ?? openByDefault;
 
   /** Rows shown: the search results, or the dives and trips with the expanded trips' dives, under their year on a phone. */
-  const rows = $derived(/** @type {Row[]} */ (buildRows(monthGroups, isOpen, cards)));
+  // iPad (task 2026-12-01-470): a trip is one row of its year's group, not a card of its own.
+  const rows = $derived(/** @type {Row[]} */ (buildRows(monthGroups, isOpen, cards, { tripsInYear: ipad() })));
 
   /** The start snapshot (the top of the list at the last load) in the same cards, every trip folded. */
   const previewRows = $derived.by(() => {
     const preview = logbook.preview;
     if (!cards || !preview) return [];
-    return /** @type {Row[]} */ (buildRows(groupByMonth(preview.entries.flatMap((entry) => (entry.type === 'trip' ? entry.dives : [entry.dive]))), {}, true));
+    return /** @type {Row[]} */ (buildRows(groupByMonth(preview.entries.flatMap((entry) => (entry.type === 'trip' ? entry.dives : [entry.dive]))), {}, true, { tripsInYear: ipad() }));
   });
 
   /**
@@ -1050,6 +1051,9 @@
    * (the snapshot), else one of a usual length, drawn as grey blocks and replaced by the real line, so nothing below moves.
    */
   const summaryLoading = $derived(logbook.loading && !logbook.error && logbook.dives.length === 0 && !releaseEmpty);
+  /** The title of the bar, or of the blue header on iPad: the logbook's name, or « Carnet ». */
+  const barTitle = $derived(!desktopApp && logbookName ? logbookName : t('logbook.title'));
+
   /** "9 plongées · 4 sites · dernière plongée il y a 9 mois" (the band). */
   const bandSummary = $derived(
     releaseEmpty
@@ -1410,7 +1414,8 @@
 </script>
 
 <Page data-bc-scroll class="bc-logbook" onPageInit={keepInSvelteRange}>
-  <Navbar large={theme.ios} class="{theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-tall bc-band-titled'} {showPill && !theme.ios ? 'bc-band-pill' : ''}" title={!desktopApp && logbookName ? logbookName : t('logbook.title')}>
+  <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
+  <Navbar large={theme.ios && !ipad()} class="{ipad() ? 'bc-band-bar bc-band-tall' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-tall bc-band-titled'} {showPill && !theme.ios ? 'bc-band-pill' : ''}" title={barTitle}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       <!-- Scrolled, with the month headers in the band (Android, task 2026-11-14-125): the search
@@ -1448,7 +1453,7 @@
   </Navbar>
 
   {#if !theme.ios}<BandBackdrop pill={showPill} group={stickyGroup} syncLine />{/if}
-  <SectionBand tall pill={showPill} bare={!theme.ios} syncLine={theme.ios} summary={bandSummary} placeholder={summaryLoading}>
+  <SectionBand tall pill={showPill} bare={!theme.ios} syncLine={theme.ios} summary={bandSummary} placeholder={summaryLoading} title={barTitle}>
     {#if showPill}
       {#if conflictWaits}
         <SyncPill icon="sync" text={stoppedText} onclick={reopenConflict} />
@@ -1468,7 +1473,7 @@
         inline
         customSearch
         backdrop={false}
-        class={theme.ios ? 'bc-ios-search' : 'bc-band-search'}
+        class={theme.ios && !ipad() ? 'bc-ios-search' : 'bc-band-search'}
         placeholder={t('logbook.search')}
         onSearchbarSearch={(/** @type {any} */ _sb, /** @type {string} */ q) => (query = q)}
         onSearchbarClear={() => (query = '')}
@@ -1511,7 +1516,7 @@
             {#if cards}
               {#each previewRows as row (row.key)}
                 {#if row.kind === 'year'}
-                  <li class="bc-logbook--year"><h2 class="bc-logbook--year-title">{theme.ios ? t('logbook.yearHeader', { year: row.year, n: row.count }) : row.year}</h2></li>
+                  <li class="bc-logbook--year"><h2 class="bc-logbook--year-title">{theme.ios && layout.phone ? t('logbook.yearHeader', { year: row.year, n: row.count }) : row.year}</h2></li>
                 {:else if row.kind === 'trip'}
                   <TripRow dives={row.dives} location={row.location} prefs={logbook.preview.prefs} expanded={false} ontoggle={() => {}} card cardFirst={row.cardFirst} cardLast={row.cardLast} gapBefore={row.gapBefore} />
                 {:else}
@@ -1741,7 +1746,7 @@
         {#each visible.items as row (row.key)}
           {#if row.kind === 'year'}
             <li class="bc-logbook--year" data-virtual-list-index={row.index} style:top="{visible.topPosition}px">
-              <h2 class="bc-logbook--year-title">{theme.ios ? t('logbook.yearHeader', { year: row.year, n: row.count }) : row.year}</h2>
+              <h2 class="bc-logbook--year-title">{theme.ios && layout.phone ? t('logbook.yearHeader', { year: row.year, n: row.count }) : row.year}</h2>
             </li>
           {:else if row.kind === 'trip'}
             <TripRow

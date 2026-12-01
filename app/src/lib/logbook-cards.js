@@ -16,14 +16,18 @@
  * closes it (`cardLast`), and `gapBefore` when another card ends right above it, so that the list draws the
  * corners and the space between cards.
  *
+ * With `tripsInYear` (iPad, task 2026-12-01-470): a trip is no card of its own; its row, and its dives when it is expanded,
+ * stay in the year's one card with the dives around them.
+ *
  * Without `cards`: the flat list, the dives of an expanded trip after its row.
  * @template {{ id: number, trip?: {id: number}|null }} D
  * @param {{ key: string, year: number, entries: ({ type: 'dive', key: string, dive: D } | { type: 'trip', key: string, location: string, dives: D[] })[] }[]} groups
  * @param {Record<number, boolean>|((id: number) => boolean)} expanded expanded trips, by trip identifier, or a function that says it
  * @param {boolean} cards
+ * @param {{ tripsInYear?: boolean }} [options]
  * @returns {any[]}
  */
-export function buildRows(groups, expanded, cards) {
+export function buildRows(groups, expanded, cards, { tripsInYear = false } = {}) {
   /** @type {any[]} */
   const list = [];
   const isOpen = typeof expanded === 'function' ? expanded : (/** @type {number} */ id) => !!expanded[id];
@@ -47,14 +51,15 @@ export function buildRows(groups, expanded, cards) {
         continue;
       }
       const id = entry.dives[0].trip?.id ?? 0;
-      list.push({ kind: 'trip', key: entry.key, index: list.length, month, id, location: entry.location, dives: entry.dives, card: `t${id}` });
+      const card = tripsInYear ? `r${run}` : `t${id}`;
+      list.push({ kind: 'trip', key: entry.key, index: list.length, month, id, location: entry.location, dives: entry.dives, card });
       if (isOpen(id)) {
         entry.dives.forEach((dive, i) =>
-          list.push({ kind: 'inTrip', key: `d${dive.id}`, index: list.length, month, dive, tripFirst: i === 0, tripLast: i === entry.dives.length - 1, card: `t${id}` }),
+          list.push({ kind: 'inTrip', key: `d${dive.id}`, index: list.length, month, dive, tripFirst: i === 0, tripLast: i === entry.dives.length - 1, card }),
         );
       }
-      // The dives that follow a trip are another card.
-      run += 1;
+      // The dives that follow a trip are another card (iPad: the same one).
+      if (!tripsInYear) run += 1;
     }
   }
   if (cards) {

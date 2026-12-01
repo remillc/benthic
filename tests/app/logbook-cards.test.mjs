@@ -129,7 +129,7 @@ test('the phone and the tablet logbook draw the cards, the desktop keeps its tab
   const logbook = src('pages/Logbook.svelte');
   assert.match(logbook, /const cards = true/);
   assert.ok(!/const cards = \$derived\(!layout\.split\)/.test(logbook), 'the cards are not limited to the phone any more');
-  assert.match(logbook, /buildRows\(monthGroups, isOpen, cards\)/);
+  assert.match(logbook, /buildRows\(monthGroups, isOpen, cards, \{ tripsInYear: ipad\(\) \}\)/);
   // Tablet: trips open in portrait and folded in landscape until the diver chooses.
   assert.match(logbook, /openByDefault = \$derived\(layout\.split && layout\.portrait\)/);
   assert.match(logbook, /expanded\[id\] \?\? openByDefault/);
@@ -189,4 +189,12 @@ test('buildRows takes a function that says which trips are open (the tablet open
   assert.deepEqual(closed.map((r) => r.kind), ['year', 'trip']);
   assert.deepEqual(open.map((r) => r.kind), ['year', 'trip', 'inTrip', 'inTrip']);
   assert.equal(open[3].cardLast, true);
+});
+
+test('iPad: a trip is one row of its year group, with the dives around it (task 2026-12-01-470)', () => {
+  const dives = [dive(6, '2013-04-01T10:00:00'), dive(5, '2013-03-04T10:00:00', 7), dive(4, '2013-03-03T10:00:00', 7), dive(2, '2013-02-02T10:00:00'), dive(1, '2012-02-01T10:00:00')];
+  const folded = buildRows(groupByMonth(dives), {}, true, { tripsInYear: true });
+  assert.deepEqual(shape(folded), ['Y2013', 'd6^', 't7', 'd2$', 'Y2012', 'd1^$']);
+  const open = buildRows(groupByMonth(dives), { 7: true }, true, { tripsInYear: true });
+  assert.deepEqual(shape(open), ['Y2013', 'd6^', 't7', 'd5', 'd4', 'd2$', 'Y2012', 'd1^$']);
 });

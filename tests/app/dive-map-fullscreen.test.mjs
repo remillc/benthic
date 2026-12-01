@@ -30,7 +30,8 @@ test('« Ouvrir dans Maps » is an accent text link with the open-externally ico
   // The link is a snippet drawn after Coordonnées in both layouts (desktop rows; phone and tablet card).
   const last = (s) => fields.lastIndexOf(s);
   assert.ok(last("label={t('desktopDetail.label.coordinates')}") < last('{@render mapLink()}'));
-  assert.equal(fields.match(/\{@render mapLink\(\)\}/g)?.length, 2);
+  // A third layout since task 2026-12-01-470: the iPad's « Emplacement » group.
+  assert.equal(fields.match(/\{@render mapLink\(\)\}/g)?.length, 3);
   // Android and the desktop read « Ouvrir dans Maps » as drawn (task 2026-11-27-416); iOS keeps « Ouvrir dans Plans ».
   // The open-externally icon follows the text since task 2026-12-01-471 (tablette-plongee-carte), with its spoken « Ouvre une autre app ».
   assert.match(fields, /\{t\(ios \? 'sites\.openInPlans' : 'desktopDetail\.openInMaps'\)\}<ExternalMark size=\{18\} \/>/);
@@ -66,7 +67,7 @@ test('phone and tablet: the Carte tab is one card with its header, Site and Coor
 test('Carte: the Site field has a right chevron and opens « Site de la plongée », in both layouts (task 2026-11-27-417)', () => {
   const site = fields.match(/<DesktopEditField [^>]*name="site" kind="site"[^>]*\/>/g) ?? [];
   const inMap = site.filter((s) => / chevron /.test(s) && !/ card /.test(s));
-  assert.equal(inMap.length, 2, 'the desktop row and the phone and tablet card');
+  assert.equal(inMap.length, 3, 'the desktop row, the phone and tablet card, the iPad row (task 2026-12-01-470)');
   for (const s of inMap) assert.match(s, /onpick=\{openSiteChooser\}/);
   const edit = read('app/src/components/DesktopEditField.svelte');
   assert.match(edit, /\{:else if chevron\}<span class="bc-desktop-edit-field--chevron" aria-hidden="true"><Icon name="chevron" size=\{22\} \/><\/span>/);
@@ -77,7 +78,7 @@ test('Carte: « Copier les coordonnées » copies them as shown and confirms, wi
   assert.equal(fr.desktopDetail.copyCoordinates, 'Copier les coordonnées');
   assert.equal(fr.desktopDetail.coordinatesCopied, 'Coordonnées copiées');
   assert.match(fields, /<button type="button" class="bc-desktop-dive-fields--copy" aria-label=\{t\('desktopDetail\.copyCoordinates'\)\} title=\{t\('desktopDetail\.copyCoordinates'\)\} onclick=\{copyCoordinates\}><Icon name="copy" size=\{20\} \/><\/button>/);
-  assert.equal(fields.match(/trailing=\{copyButton\}/g)?.length, 2, 'desktop row and card');
+  assert.equal(fields.match(/trailing=\{copyButton\}/g)?.length, 3, 'desktop row, card and the iPad row (task 2026-12-01-470)');
   assert.match(fields, /navigator\.clipboard\.writeText\(formatCoordinates\(c\.latUdeg, c\.lonUdeg\)\);\s*showSnackbar\(t\('desktopDetail\.coordinatesCopied'\)\)/);
   assert.match(fields, /\.bc-desktop-dive-fields--copy \{[^}]*width: 40px;\s*height: 40px;/);
   // Read-only: the value never becomes an editor.

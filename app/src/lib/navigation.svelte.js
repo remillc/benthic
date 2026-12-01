@@ -23,6 +23,8 @@ export const navigation = $state({
   /** The diver has Benthic+: the Profil section exists (the entry, its view and its pages). Set from App.svelte. */
   profile: false,
   menuOpen: false,
+  /** iPad: the sidebar is open over the list (task 2026-12-01-470). */
+  sidebarOpen: false,
   /** Settings or About when shown over a section, else empty: the row lit in the menu. */
   page: /** @type {''|'settings'|'about'} */ (''),
   /** Identifier of the dive shown beside the list (tablet), or null. */
@@ -389,6 +391,21 @@ export function openMenu(from) {
 
 export function closeMenu() {
   f7.panel.close('#bc-menu');
+}
+
+/**
+ * iPad (task 2026-12-01-470): the sidebar is folded behind a button at the top left of the list pane and opens over the
+ * list (NavRail.svelte, a Framework7 panel: Back and Escape close it through lib/back-button.js).
+ * @param {HTMLElement|null} [from] the button that opened it, which gets the focus back
+ */
+export function openSidebar(from = null) {
+  opener = from;
+  f7.panel.open('#bc-sidebar');
+}
+
+/** Folds the iPad sidebar, when it is open. */
+export function closeSidebar() {
+  if (document.querySelector('#bc-sidebar.panel-in')) f7.panel.close('#bc-sidebar');
 }
 
 /** Focus back on the ☰ button, or the one of the screen now shown. */

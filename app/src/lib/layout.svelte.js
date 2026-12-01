@@ -144,6 +144,14 @@ export const deviceKind = () => (desktopApp ? 'desktop' : layout.phone ? 'phone'
  * @returns {boolean}
  */
 export const bottomNav = () => layout.phone;
+
+/**
+ * iPad (task 2026-12-01-470): the iOS look with the tablet layout. Its sidebar is folded behind a button, its list panes open
+ * with the blue header and its dive page is in reading style (html.bc-ipad, set by App.svelte). iPhone, the Android tablets
+ * and the desktop app are not concerned.
+ * @returns {boolean}
+ */
+export const ipad = () => ios && !desktopApp && !layout.phone;
 railQuery?.addEventListener('change', (e) => {
   layout.rail = e.matches;
 });

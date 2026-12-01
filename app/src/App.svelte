@@ -67,7 +67,7 @@
   import Welcome from './components/Welcome.svelte';
   import DemoHost from './components/DemoHost.svelte';
   import { accountGuard } from './lib/demo.svelte.js';
-  import { layout, ios, listWidth, masterDetailWidth, bottomNav, desktopApp, desktopMac, settingsWindow, profileWindow, sideWindow } from './lib/layout.svelte.js';
+  import { layout, ios, listWidth, masterDetailWidth, bottomNav, ipad, desktopApp, desktopMac, settingsWindow, profileWindow, sideWindow } from './lib/layout.svelte.js';
   import { deviceStore } from './lib/device-store.js';
   import { logbooks, noLogbook, enableLogbookCommands, renameLogbook } from './lib/desktop-logbooks.svelte.js';
   import { displayName } from './lib/desktop-logbooks.js';
@@ -453,6 +453,10 @@
     document.documentElement.classList.toggle('bc-bottom-nav-on', bottomNav() && navigation.atRoot);
     document.documentElement.classList.toggle('bc-bottom-nav', bottomNav());
   });
+  // iPad (task 2026-12-01-470): the folded sidebar, the blue list headers and the dive page in reading style (theme.css).
+  $effect(() => {
+    document.documentElement.classList.toggle('bc-ipad', ipad());
+  });
 
   // The Profil section exists for a Benthic+ account only; when the subscription ends while it is shown, the logbook comes back.
   $effect(() => {
@@ -626,6 +630,21 @@
       --f7-safe-area-left: 0px;
       margin-left: calc(var(--bc-nav-width) + var(--bc-safe-left));
       width: calc(100% - var(--bc-nav-width) - var(--bc-safe-left));
+    }
+    /* iPad (task 2026-12-01-470): the sidebar is folded behind a button and opens over the list; the views take the width. */
+    :global(html.bc-ipad .views.bc-tablet) {
+      --f7-safe-area-left: var(--bc-safe-left);
+      margin-left: 0;
+      width: 100%;
+    }
+    /* iPad: the Carnet's list 340 pt wide in landscape, 320 in portrait (tablette-carnet, tablette-plongee-lecture-portrait). */
+    :global(html.bc-ipad .views.bc-tablet #view-logbook) {
+      --f7-page-master-width: 340px;
+    }
+    @media (orientation: portrait) {
+      :global(html.bc-ipad .views.bc-tablet #view-logbook) {
+        --f7-page-master-width: 320px;
+      }
     }
 
     @media (orientation: landscape) {

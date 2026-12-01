@@ -42,7 +42,7 @@
   import Stars from '../components/Stars.svelte';
   import { logbook, deleteDive, deleteDives, tripChange } from '../lib/logbook.svelte.js';
   import { openDiveVersions } from '../lib/backup-nav.js';
-  import { layout, desktopMac, androidPanes } from '../lib/layout.svelte.js';
+  import { layout, desktopMac, androidPanes, ipad } from '../lib/layout.svelte.js';
   import { shownTrip } from '../lib/trip-shown.js';
   import { settings } from '../lib/settings.svelte.js';
   import DiveMediaSection from '../components/DiveMediaSection.svelte';
@@ -795,6 +795,11 @@
    * beside the list; the header's map still fills the pane. iPad and the desktop app keep their layout.
    */
   const oneColumn = $derived(androidPanes && !layout.phone && !desk);
+  /**
+   * iPad (task 2026-12-01-470): the reading style. The header keeps the pane's width; the tabs and the sections under them are
+   * one centred column of 640 pt at most, iOS grouped rows (components/dive-reading.css).
+   */
+  const reading = $derived(ipad() && !desk);
   const selectionMenuActive = $derived(layout.split && !desk && !f7route.params.trip && logbook.checkedDiveIds.length > 0);
   /** The last tab chosen is kept for the next dive and the next session (task 2026-11-15-191). */
   let tab = $state(readTab(deviceStore));
@@ -910,7 +915,7 @@
 {/snippet}
 
 <!-- no-swipeback: here a swipe to the right shows the previous dive. -->
-<Page data-bc-scroll onPageInit={watchSwipes} class="bc-dive-detail no-swipeback {desk ? 'bc-dive-detail--desk' : ''} {oneColumn ? 'bc-dive-detail--one-column' : ''} {imageShown && !scrolled ? 'bc-dive-detail--on-image' : ''} {slide ? `bc-slide-${slide}` : ''}">
+<Page data-bc-scroll onPageInit={watchSwipes} class="bc-dive-detail no-swipeback {desk ? 'bc-dive-detail--desk' : ''} {oneColumn ? 'bc-dive-detail--one-column' : ''} {reading ? 'bc-dive-detail--reading' : ''} {reading && titleInBar ? 'bc-dive-detail--bar-solid' : ''} {imageShown && !scrolled ? 'bc-dive-detail--on-image' : ''} {slide ? `bc-slide-${slide}` : ''}">
   <Navbar>
     <!-- The site's name, shown once the page's own title has scrolled under the bar. -->
     {#snippet title()}
@@ -1264,7 +1269,7 @@
     /* « Agrandir le profil »: the card covers the pane. */
     .bc-dive-detail--desk-big {
       position: fixed;
-      inset: 16px 16px 16px calc(var(--f7-page-master-width, 50%) + var(--bc-nav-width) + 16px);
+      inset: 16px 16px 16px calc(var(--f7-page-master-width, 50%) + var(--bc-rail-room) + 16px);
       z-index: 50;
       margin: 0;
       display: flex;
@@ -1350,6 +1355,39 @@
     :global(.bc-dive-detail--one-column) {
       .bc-dive-detail--body {
         display: block;
+      }
+    }
+
+    /* iPad, reading style (task 2026-12-01-470): the tabs centred in the 640 pt column, 15 pt labels, the line under them as
+       wide as the column; the bar's title, once the header has scrolled away, 17 pt semibold in the middle of the bar. */
+    :global(.bc-dive-detail--reading) {
+      .bc-dive-detail--tabs {
+        max-width: 640px;
+        margin: 0 auto;
+        box-sizing: border-box;
+        justify-content: center;
+        border-bottom: 0.5px solid var(--bc-separator);
+
+        & button {
+          height: 44px;
+          font-size: 15px;
+        }
+      }
+
+      .bc-dive-detail--tabs-wrap {
+        margin-bottom: 20px;
+      }
+
+      .bc-dive-detail--bar-title {
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      :global(.bc-dive-media) {
+        max-width: 640px;
+        margin-inline: auto;
+        padding-inline: 16px;
+        box-sizing: border-box;
       }
     }
 

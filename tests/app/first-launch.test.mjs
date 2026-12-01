@@ -111,7 +111,7 @@ test('task 239: the tablet logbook opens with the snackbar at the bottom left an
   assert.match(read('lib/account.js'), /desktopApp \? FIRST_LAUNCH_SNACKBARS_DESKTOP : layout\.narrow \? FIRST_LAUNCH_SNACKBARS : FIRST_LAUNCH_SNACKBARS_TABLET/);
   assert.match(read('lib/account.js'), /\{ placement: 'start' \}/);
   assert.match(read('lib/snackbar-logic.js'), /placement === 'start' \? 'bc-snackbar-start'/);
-  assert.match(read('theme.css'), /&\.bc-snackbar-start \{\s*left: calc\(var\(--bc-nav-width, 96px\) \+ 24px\);\s*right: auto;\s*bottom: calc\(24px \+ var\(--f7-safe-area-bottom\)\);/);
+  assert.match(read('theme.css'), /&\.bc-snackbar-start \{\s*left: calc\(var\(--bc-rail-room, 96px\) \+ 24px\);\s*right: auto;\s*bottom: calc\(24px \+ var\(--f7-safe-area-bottom\)\);/);
   assert.equal(langs.fr.logbook.emptyLocalTablet, 'Sur cette tablette · aucune plongée');
   assert.ok(langs.en.logbook.emptyLocalTablet);
   assert.equal(langs.fr.logbook.emptyLocalDesktop, 'Sur cet ordinateur · aucune plongée');

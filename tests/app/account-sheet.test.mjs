@@ -181,7 +181,7 @@ test('Android phone: the ✕ of the sheet is on the right at the logo’s height
 });
 
 test('« Gérer le compte » opens the new screen for a Benthic+ account: a page on the phone, a dialog elsewhere', () => {
-  assert.match(sheet, /function manage\(\) \{\s*navigation\.accountOpen = false;\s*if \(subscriber\) openManageAccount\(\);\s*else openOver\('\/account'\);/);
+  assert.match(sheet, /function manage\(\) \{\s*navigation\.accountOpen = false;\s*closeSidebar\(\);\s*if \(subscriber\) openManageAccount\(\);\s*else openOver\('\/account'\);/);
   const nav = read('lib/navigation.svelte.js');
   assert.match(nav, /export function openManageAccount\(\) \{\s*if \(layout\.phone\) openOver\('\/account\/manage'\);\s*else navigation\.manageOpen = true;/);
   assert.match(read('App.svelte'), /path: '\/account\/manage'/);

@@ -8824,7 +8824,7 @@ Mock-ups: `ios-detail-onglets`, `ios-detail-onglets-gaz` (the old circled icon i
 **Check (tick each in your report):**
 - [ ] On iPhone and iPad, every « Plus d’options » button shows three clearly separate dots, with no circle and nothing that reads as a minus sign.
 
-## [ ] 2026-12-01-469 iPad: the dive page with tabs at Apple's text sizes, landscape and portrait (to-do #294)
+## [x] 2026-12-01-469 iPad: the dive page with tabs at Apple's text sizes, landscape and portrait (to-do #294)
 
 Christian asked for this on 1 December 2026. Work in `main`. iPadOS only; the desktop and the Android tablets are unchanged. Interface work: open the mock-ups first and compare side by side before merging.
 
@@ -8836,12 +8836,12 @@ Christian asked for this on 1 December 2026. Work in `main`. iPadOS only; the de
 Mock-ups (Tablette canvas, iPad page, group « Plongée à onglets »): `tablette-plongee-haut`, `tablette-plongee-informations`, `-equipement`, `-gaz`, `-notes`, `-carte` (landscape), `tablette-plongee-informations-portrait`, `-equipement-portrait`, `-gaz-portrait`.
 
 **Check (tick each in your report):**
-- [ ] On iPad, the dive page uses the sizes above on every tab; nothing is cut or cramped in landscape or portrait.
-- [ ] In portrait, the sidebar is hidden and its button opens it; the list and the dive share the width.
-- [ ] Scrolling shows the inline site name and « ⋯ », with the tabs under them.
-- [ ] Desktop and Android tablets look as before.
+- [x] On iPad, the dive page uses the sizes above on every tab; nothing is cut or cramped in landscape or portrait.
+- [x] In portrait, the sidebar is hidden and its button opens it; the list and the dive share the width.
+- [x] Scrolling shows the inline site name and « ⋯ », with the tabs under them.
+- [x] Desktop and Android tablets look as before.
 
-## [ ] 2026-12-01-470 iPad: the dive page in reading style, a folded sidebar and blue list headers (supersedes task 469, points 1, 2 and its mock-up list)
+## [x] 2026-12-01-470 iPad: the dive page in reading style, a folded sidebar and blue list headers (supersedes task 469, points 1, 2 and its mock-up list)
 
 Christian asked for this on 1 December 2026. Work in `main`. iPadOS only; the desktop and the Android tablets are unchanged. Interface work: open the mock-ups first and compare side by side before merging. If task 469 is not done yet, do this task in its place for points 1 and 2; points 3 and 4 of task 469 still apply.
 
@@ -8875,13 +8875,13 @@ Mock-ups (Tablette canvas, iPad page):
 The old `tablette-plongee-haut` and `-informations` mock-ups no longer exist.
 
 **Check (tick each in your report):**
-- [ ] The dive page has no cards: blue section titles with icons, rounded white groups, the Android header at the top.
-- [ ] Gaz shows the drawn tanks as on Android; Carte is centred on the site.
-- [ ] Scrolled, the bar shows the centred site name with the tabs pinned under it.
-- [ ] Every iPad screen opens with the sidebar folded; its button never covers a title.
-- [ ] Carnet, Sites, Statistiques and Outils have the blue header; Réglages does not.
-- [ ] Carnet groups each year in a rounded white group; year titles show no count.
-- [ ] Desktop and Android tablets look as before.
+- [x] The dive page has no cards: blue section titles with icons, rounded white groups, the Android header at the top.
+- [x] Gaz shows the drawn tanks as on Android; Carte is centred on the site.
+- [x] Scrolled, the bar shows the centred site name with the tabs pinned under it.
+- [x] Every iPad screen opens with the sidebar folded; its button never covers a title.
+- [x] Carnet, Sites, Statistiques and Outils have the blue header; Réglages does not.
+- [x] Carnet groups each year in a rounded white group; year titles show no count.
+- [x] Desktop and Android tablets look as before.
 
 ## [x] 2026-12-01-471 All platforms: an icon on every link that leaves the app
 

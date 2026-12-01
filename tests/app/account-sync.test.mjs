@@ -325,6 +325,36 @@ test('two dive-equipment files for the same dive become one after a merge, with 
   }
 });
 
+test('two devices choose a dive’s thermal protection: one file, the newest choice, a choice not lost to an empty one (task 2026-12-01-470)', async () => {
+  const remote = new FakeRemote();
+  const a = device(remote, 'a');
+  const b = device(remote, 'b');
+  try {
+    const x = await a.inventory.saveGear({ name: 'Reel', type: 'other' });
+    await a.sync.run();
+    await b.sync.run();
+    const key = '2026-11-02T10:00:00';
+    await a.inventory.saveDiveEquipment(key, { ...emptyEquipment(), protection: 'dry' });
+    await b.inventory.saveDiveEquipment(key, { ...emptyEquipment(), gearIds: [x.id] });
+    await a.sync.run();
+    await b.sync.run();
+    await a.sync.run();
+    for (const d of [a, b]) {
+      const records = (await d.inventory.listDiveEquipment()).filter((r) => (r.diveKey.start ?? r.diveKey.benthicId) === key);
+      assert.equal(records.length, 1, 'one file per dive');
+      assert.equal(records[0].protection, 'dry', 'the newer file had none: the choice of the other stays');
+      assert.deepEqual(records[0].gearIds, [x.id]);
+    }
+    await b.inventory.saveDiveEquipment(key, { ...emptyEquipment(), gearIds: [x.id], protection: 'wet' });
+    await b.sync.run();
+    await a.sync.run();
+    assert.equal((await a.inventory.listDiveEquipment()).find((r) => (r.diveKey.start ?? r.diveKey.benthicId) === key)?.protection, 'wet', 'a later choice wins');
+    assert.deepEqual(await a.files(), await b.files());
+  } finally {
+    cleanup([a, b], remote);
+  }
+});
+
 test('a piece deleted on one device takes the kit link, the dive link and the reminder another device added meanwhile', async () => {
   const remote = new FakeRemote();
   const a = device(remote, 'a');

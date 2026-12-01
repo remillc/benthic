@@ -10,12 +10,14 @@
   // own title row and buttons are the children.
   // The page title is not here: it sits on the ☰ row of the top bar (task 2026-11-14-117).
 
-  /** @type {{ summary?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, syncLine?: boolean, desktop?: boolean, class?: string, children?: import('svelte').Snippet }} */
-  import { ios } from '../lib/layout.svelte.js';
+  // iPad (task 2026-12-01-470): the list panes of Carnet, Sites, Statistiques and Outils open with the band too, its `title`
+  // white and 34 pt above the summary; the top bar above it only holds the sidebar button and the « ⋯ + » capsule.
+  /** @type {{ summary?: string, title?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, syncLine?: boolean, desktop?: boolean, class?: string, children?: import('svelte').Snippet }} */
+  import { ios, ipad } from '../lib/layout.svelte.js';
   import { BAND_PROFILE } from '../lib/band-profile.js';
   import { overlayScrollbar } from '../lib/overlay-scrollbar.js';
   import SyncProfileLine from './SyncProfileLine.svelte';
-  let { summary = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, syncLine = false, desktop = false, class: extra = '', children } = $props();
+  let { summary = '', title = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, syncLine = false, desktop = false, class: extra = '', children } = $props();
 
   /** @type {HTMLElement|undefined} */
   let band = $state();
@@ -29,6 +31,48 @@
   });
 
   const PROFILE = BAND_PROFILE;
+
+  /**
+   * iPad (task 2026-12-01-470): once the header's title has scrolled under the bar, the bar shows the title small and centred,
+   * as an iOS large title collapses (theme.css, data-bc-band-title on the bar). Attributes, not classes: Svelte owns the
+   * bar's class.
+   */
+  $effect(() => {
+    if (!ipad() || !band) return;
+    const title = band.querySelector('.bc-section-band--title');
+    const scroller = /** @type {HTMLElement|null} */ (band.closest('.page-content, [data-bc-scroll]'));
+    const page = /** @type {any} */ (band.closest('.page'));
+    if (!title || !scroller || !page) return;
+    // The page's bar: Framework7's iOS theme keeps the bars of a view together, outside the pages.
+    const barOf = () => /** @type {HTMLElement|null} */ (page.f7Page?.navbarEl ?? page.querySelector(':scope > .navbar'));
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const bar = barOf();
+      const r = title.getBoundingClientRect();
+      // A section not on screen (a hidden tab) has no layout: it is measured again once shown (the observer below).
+      if (!bar || !r.height) return;
+      const shown = r.bottom <= bar.getBoundingClientRect().bottom;
+      if (shown) bar.setAttribute('data-bc-band-title', 'shown');
+      else bar.removeAttribute('data-bc-band-title');
+      bar.querySelector('.title')?.setAttribute('aria-hidden', String(!shown));
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    scroller.addEventListener('scroll', schedule, { passive: true });
+    const sizes = new ResizeObserver(schedule);
+    sizes.observe(title);
+    schedule();
+    return () => {
+      scroller.removeEventListener('scroll', schedule);
+      sizes.disconnect();
+      cancelAnimationFrame(frame);
+      const bar = barOf();
+      bar?.removeAttribute('data-bc-band-title');
+      bar?.querySelector('.title')?.removeAttribute('aria-hidden');
+    };
+  });
 
   /**
    * A summary's parts (« 1 358 plongées », « 236 sites », « dernière plongée il y a 3 jours »), joined by « · ». When a
@@ -68,7 +112,7 @@
   </p>
 {/snippet}
 
-{#if ios && !overMap && !desktop}
+{#if ios && !overMap && !desktop && !ipad()}
   <!-- iPhone (task 289, ios-carnet.dc.html): no band; the summary under the large title, then what the page puts there
        (the search field). -->
   <div class="bc-section-band bc-section-band--ios">
@@ -80,7 +124,7 @@
     {#if syncLine}<SyncProfileLine edge />{/if}
   </div>
 {:else}
-<div bind:this={band} class="bc-section-band bc-section-band--band {extra}" class:bc-section-band--desktop={desktop} class:bc-section-band--tall={tall} class:bc-section-band--over-map={overMap} class:bc-section-band--pill={pill} class:bc-section-band--with-chip={chip} class:bc-section-band--bare={bare}>
+<div bind:this={band} class="bc-section-band bc-section-band--band {extra}" class:bc-section-band--desktop={desktop} class:bc-section-band--tall={tall} class:bc-section-band--over-map={overMap} class:bc-section-band--pill={pill} class:bc-section-band--with-chip={chip} class:bc-section-band--bare={bare} class:bc-section-band--ipad={ipad() && !desktop}>
   {#if !bare}
     <svg class="bc-section-band--profile" width="300" height="34" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
       <path d="{PROFILE} V140 H0 Z" class="bc-section-band--area" />
@@ -92,6 +136,7 @@
   {:else if !overMap && !bare}
     <svg class="bc-section-band--wave" width="300" height="18" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q37.5 2 75 11 T150 11 T225 11 T300 11 V18 H0 Z" /></svg>
   {/if}
+  {#if title && ipad()}<h1 class="bc-section-band--title">{title}</h1>{/if}
   <!-- A new summaryKey cross-fades to the new summary (Sites: the search count). -->
   {#key summaryKey}
     {#if summary}{@render summaryText()}{/if}
@@ -194,6 +239,37 @@
       background: var(--bc-background);
       --bc-wave-tile: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20400%2018%27%20preserveAspectRatio%3D%27none%27%3E%3Cpath%20d%3D%27M0%2011%20Q50%202%20100%2011%20T200%2011%20T300%2011%20T400%2011%20V18%20H0%20Z%27/%3E%3C/svg%3E");
       mask: var(--bc-wave-tile) 0 0 / 400px 18px repeat-x;
+    }
+
+    /* iPad (task 2026-12-01-470, tablette-carnet and the other iPad mock-ups): under the bar, the title white 34 pt bold, the
+       summary 15 pt in #D4E2F2 (--bc-on-band-2), 40 pt of blue under the search field. The gradient has one fixed height on the
+       bar and the band (--bc-band-h, theme.css), so the two join with no seam. */
+    .bc-section-band--band.bc-section-band--ipad {
+      --bc-band-h: calc(var(--f7-safe-area-top) + 200px);
+      padding: 4px 16px 40px;
+      background-size: 256px 256px, 100% var(--bc-band-h);
+
+      &.bc-section-band--tall {
+        --bc-band-h: calc(var(--f7-safe-area-top) + 290px);
+        padding-bottom: 40px;
+      }
+
+      .bc-section-band--summary {
+        font-size: 15px;
+        line-height: 20px;
+        letter-spacing: normal;
+      }
+    }
+
+    .bc-section-band--title {
+      position: relative;
+      margin: 0 0 4px;
+      font-family: var(--bc-title-font);
+      font-size: 34px;
+      line-height: 41px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--bc-on-band);
     }
 
     @keyframes bc-summary-in {

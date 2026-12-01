@@ -9,7 +9,7 @@
   import BackLink from '../components/BackLink.svelte';
   import { Page, Navbar, Link, Popup, View } from 'framework7-svelte';
   import MenuButton from '../components/MenuButton.svelte';
-  import { layout, bottomNav, ios } from '../lib/layout.svelte.js';
+  import { layout, bottomNav, ios, ipad } from '../lib/layout.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { App } from '@capacitor/app';
   import { Capacitor } from '@capacitor/core';
@@ -149,7 +149,8 @@
           <Icon name="close" />
           <span class="bc-sr-only">{t('nav.close')}</span>
         </Link>
-      {:else if !layout.rail && !bottomNav()}
+      {:else if (!layout.rail && !bottomNav()) || ipad()}
+        <!-- iPad (task 2026-12-01-470): a section like Réglages, the button of the folded sidebar and no back arrow. -->
         <MenuButton />
       {:else}
         <BackLink label={t('account.title')} name={t('detail.back')} />

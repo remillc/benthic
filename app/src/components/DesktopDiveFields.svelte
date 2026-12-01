@@ -36,7 +36,8 @@
   import Icon from './Icon.svelte';
   import { logbook, saveDiveChanges, isSubscriber, tripChange } from '../lib/logbook.svelte.js';
   import { settings } from '../lib/settings.svelte.js';
-  import { desktopApp, ios, layout, androidPanes } from '../lib/layout.svelte.js';
+  import { desktopApp, ios, ipad, layout, androidPanes } from '../lib/layout.svelte.js';
+  import './dive-reading.css';
   import { webMapUrl } from '../lib/maps-link.js';
   import CylinderEditDialog from './CylinderEditDialog.svelte';
   import CylinderDeleteDialog from './CylinderDeleteDialog.svelte';
@@ -64,7 +65,7 @@
   import { t } from '../lib/i18n.js';
   import { computerRole, consumption, cylinderSpan, diveTypeOptions, gasCards, gasText, gasTiles, knownMode, parseGas, parsePressurePair, setpointsOf, weightChips } from '../lib/desktop-detail.js';
   import { KIT_MANAGE, KIT_PREVIOUS, kitMenuOptions } from '../lib/detail-pick.js';
-  import { copyEquipment } from '../lib/inventory.js';
+  import { copyEquipment, protectionOf, PROTECTIONS } from '../lib/inventory.js';
   import { formatDiveDay, formatTimeOfDay } from '../lib/format.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
   import { formatCoordinates, mapsLink, openInMapsApp } from '../lib/sites.svelte.js';
@@ -242,6 +243,17 @@
     });
   }
   let addingGear = $state(false);
+  /**
+   * « Combinaison | Étanche » (task 2026-12-01-470, every device): the dive's thermal protection, kept in Benthic's own record of what the
+   * dive used (never in the Subsurface log); until chosen, the type of the suit worn when the app knows the piece.
+   */
+  const protection = $derived(equipment ? protectionOf(equipment, gear.pieces.find((g) => g.id === equipment.suitGearId)) : '');
+  const protectionOptions = $derived(PROTECTIONS.map((value) => ({ value, label: t(`desktopDetail.reading.protection.${value}`) })));
+  /** @param {string} value '' when the chosen segment is tapped again */
+  function saveProtection(value) {
+    if (!equipment) return;
+    saveEquipment({ ...equipment, protection: value === 'wet' || value === 'dry' ? value : '' });
+  }
   /** @param {import('../lib/inventory.js').DiveEquipment} next */
   async function saveEquipment(next) {
     if (!equipment || sameEquipment(next, equipment)) return;
@@ -618,8 +630,15 @@
   // cards had before in both orientations; the two columns of a landscape tablet stay on iPad and in the desktop app.
   let paneWidth = $state(1000);
   const oneColumn = $derived(androidPanes && !layout.phone && !layout.desktop);
+  /**
+   * iPad (task 2026-12-01-470): the reading style, one centred column of iOS grouped rows under small blue section titles
+   * (dive-reading.css); the choices are iOS segmented controls.
+   */
+  const reading = $derived(ipad());
   const columns = $derived(layout.split && !layout.desktop && !layout.portrait && !oneColumn);
-  const shortTypes = $derived(layout.phone || oneColumn || (layout.split && !layout.desktop && layout.portrait) || (!layout.desktop && paneWidth < (columns ? 1000 : 560)));
+  /** The two columns drawn: never in the reading style. */
+  const twoColumns = $derived(columns && !reading);
+  const shortTypes = $derived(layout.phone || oneColumn || (layout.split && !layout.desktop && layout.portrait && !reading) || (!layout.desktop && paneWidth < (twoColumns ? 1000 : 560)));
   const modeOptions = $derived(diveTypeOptions(shortTypes));
   /** Writes the dive's mode (the core keeps every cylinder). @param {string} value */
   async function saveMode(value) {
@@ -856,7 +875,7 @@
   });
 </script>
 
-<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={columns} bind:this={root}>
+<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={twoColumns} class:bc-desktop-dive-fields--reading={reading} bind:this={root}>
   <!-- « Les champs gris se modifient… »: on the desktop only, and not in read-only mode (tasks 414; Christian, 27 November 2026). -->
   {#if hint && layout.desktop && !desktopReadOnly()}<p class="bc-desktop-dive-fields--hint">{t('desktopDetail.fieldsHint')}</p>{/if}
 
@@ -874,8 +893,10 @@
           <DesktopPickField name="date" label={t('desktopDetail.label.date')} value={formatDiveDay(dive.date)} icon="calendar" disabled={preview} onclick={() => (picking = 'date')} />
           <DesktopPickField name="time" label={t('desktopDetail.label.entryTime')} value={formatTimeOfDay(dive.date)} icon="clock" disabled={preview} onclick={() => (picking = 'time')} />
         </div>
-        <p class="bc-desktop-dive-fields--kit-note">{t(layout.desktop ? 'desktopDetail.dateNoteDesktop' : 'desktopDetail.dateNote')}</p>
+        {#if !reading}<p class="bc-desktop-dive-fields--kit-note">{t(layout.desktop ? 'desktopDetail.dateNoteDesktop' : 'desktopDetail.dateNote')}</p>{/if}
       </DesktopEquipmentCard>
+      <!-- iPad: the note under the group, as iOS writes a group's footer. -->
+      {#if reading}<p class="bc-desktop-dive-fields--kit-note bc-desktop-dive-fields--footer">{t('desktopDetail.dateNote')}</p>{/if}
     {/snippet}
     {#snippet siteCard()}
       <DesktopEquipmentCard name="site" title={t('desktopDetail.card.site')}>
@@ -890,7 +911,7 @@
           <div class="bc-desktop-dive-fields--trip-row">
             <button type="button" class="bc-desktop-dive-fields--trip-field" aria-haspopup="dialog" aria-label="{t('desktopDetail.label.trip')} : {tripName || tripEmpty}" disabled={preview} onclick={() => (tripSheet = true)}>
               <span class="bc-desktop-dive-fields--trip-name" class:bc-desktop-dive-fields--trip-empty={!tripName} class:bc-desktop-dive-fields--trip-has={!!tripName}>{tripName || tripEmpty}</span>
-              <Icon name="expand" size={24} />
+              <Icon name={reading ? 'chevron' : 'expand'} size={reading ? 20 : 24} />
             </button>
             {#if tripName}<button type="button" class="bc-desktop-dive-fields--trip-clear" aria-label={t('edit.tripClear')} onclick={() => saveTrip('')}><Icon name="close" size={20} /></button>{/if}
           </div>
@@ -930,7 +951,7 @@
             <DesktopEditField stacked tall name="maxDepth" kind="text" label={t('desktopDetail.label.maxDepth')} value={fieldValue(dive, 'maxDepth', prefs)} unit={depthUnitText} invitation={t('desktopDetail.invitation.maxDepth')} valid={checker('maxDepth')} onsave={(v) => save('maxDepth', v)} />
             <DesktopEditField stacked tall name="duration" kind="text" label={t('desktopDetail.label.duration')} value={fieldValue(dive, 'duration', prefs)} unit={t('units.minutes')} invitation={t('desktopDetail.invitation.duration')} valid={checker('duration')} onsave={(v) => save('duration', v)} />
           {/if}
-          <DesktopEditField stacked boxed outlined kind="text" readonly label={t('desktopDetail.label.cns')} value={dive.cns > 0 ? `${formatNumber(dive.cns, 0)} %` : '—'} />
+          <DesktopEditField stacked boxed outlined kind="text" readonly label={t('desktopDetail.label.cns')} value={dive.cns > 0 ? `${formatNumber(dive.cns, 0)} %` : '—'} leading={reading && dive.cns > 0 ? cnsBar : undefined} />
           <DesktopEditField stacked boxed outlined kind="text" readonly label={t('desktopDetail.label.otu')} value={dive.otu > 0 ? formatNumber(dive.otu, 0) : '—'} />
         </div>
         <!-- The five conditions (task 2026-11-27-420): every one with the Settings switch, else only those already filled in
@@ -940,10 +961,30 @@
         {/each}
       </DesktopEquipmentCard>
     {/snippet}
+    <!-- iPad: the CNS as a bar before its value (tablette-plongee-lecture-page). -->
+    {#snippet cnsBar()}<span class="bc-desktop-dive-fields--cns-bar" aria-hidden="true"><span style:width="{Math.min(100, dive.cns)}%"></span></span>{/snippet}
     {#snippet tagsCard()}
       <DesktopEquipmentCard name="tags" title={t('desktopDetail.card.tags')}>
         {#snippet icon()}<Icon name="tag" size={22} />{/snippet}
         <DesktopChipsField name="tags" variant="tag" showLabel={false} label={t('desktopDetail.label.tags')} value={/** @type {string[]} */ (fieldValue(dive, 'tags', prefs))} known={known.tag} newLabel={t('desktopDetail.newTag')} onsave={(v) => save('tags', v)} />
+      </DesktopEquipmentCard>
+    {/snippet}
+    <!-- iPad (tablette-plongee-lecture-page): the rating and the tags in one section, « Plongée invalide » as a row under « Statistiques ». -->
+    {#snippet readingRatingTagsCard()}
+      <DesktopEquipmentCard name="rating-tags" title={t('desktopDetail.reading.ratingTags')}>
+        {#snippet icon()}<Icon name="star" size={22} />{/snippet}
+        <DesktopStarsRow inline name="rating" label={t('desktopDetail.label.note')} value={dive.rating} onsave={(v) => save('rating', v)} />
+        <DesktopChipsField name="tag-list" variant="tag" showLabel={false} label={t('desktopDetail.label.tags')} value={/** @type {string[]} */ (fieldValue(dive, 'tags', prefs))} known={known.tag} newLabel={t('desktopDetail.newTag')} onsave={(v) => save('tags', v)} />
+      </DesktopEquipmentCard>
+    {/snippet}
+    {#snippet readingInvalidCard()}
+      <!-- iPad: under a « Statistiques » title, one row with its switch (tablette-plongee-lecture-page). -->
+      <DesktopEquipmentCard name="invalid-row" title={t('desktopDetail.reading.statistics')}>
+        {#snippet icon()}<svg class="bc-desktop-dive-fields--invalid-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8" /></svg>{/snippet}
+        <label class="bc-desktop-dive-fields--switch-row">
+          <span class="bc-desktop-dive-fields--switch-texts"><span>{t('edit.invalid')}</span><span class="bc-desktop-dive-fields--switch-line">{t('edit.invalidText')}</span></span>
+          <span class="toggle"><input type="checkbox" role="switch" aria-label={t('edit.invalid')} checked={dive.invalid} disabled={preview} onchange={(e) => saveInvalid(e.currentTarget.checked)} /><span class="toggle-icon"></span></span>
+        </label>
       </DesktopEquipmentCard>
     {/snippet}
     {#snippet invalidCard()}
@@ -955,6 +996,19 @@
         {/snippet}
       </DesktopEquipmentCard>
     {/snippet}
+    {#if reading}
+      <!-- iPad (tablette-plongee-lecture-page): Date et heure, Site, Personnes, Conditions, the rating and the tags in one
+           section, Signatures, then Statistiques. -->
+      <div class="bc-desktop-dive-fields--info bc-desktop-dive-fields--equipment">
+        {@render datetimeCard()}
+        {@render siteCard()}
+        {@render peopleCard()}
+        {@render conditionsCard()}
+        {@render readingRatingTagsCard()}
+        {@render signaturesCard()}
+        {@render readingInvalidCard()}
+      </div>
+    {:else}
     {#if columns}
       <div class="bc-desktop-dive-fields--info bc-desktop-dive-fields--info-columns">
         <div class="bc-desktop-dive-fields--info-column">
@@ -981,6 +1035,7 @@
         {@render conditionsCard()}
         {@render invalidCard()}
       </div>
+    {/if}
     {/if}
   {:else if tab === 'equipment'}
     <!-- Équipement (task 2026-11-23-366): one card per section. -->
@@ -1022,6 +1077,13 @@
 
       <DesktopEquipmentCard name="protection" title={t('desktopDetail.section.protection')}>
         {#snippet icon()}<GearIcon type="suit" size={22} />{/snippet}
+        <!-- « Combinaison | Étanche » first in the card, on every device (Christian, 1 December 2026), each with its own segmented
+             control: iOS's on iPhone and iPad, Material's outlined one on Android, the desktop's on the desktop. -->
+        {#if equipment}
+          <div class="bc-desktop-dive-fields--protection" data-field="protection">
+            <ButtonGroup options={protectionOptions} value={protection} onchange={saveProtection} clearable outlined={!ios} look={desktopApp ? 'desktop' : ''} ariaLabel={t('desktopDetail.section.protection')} />
+          </div>
+        {/if}
         <div class="bc-desktop-dive-fields--two-columns">
           {#if plus && equipment}
             <DesktopEditField stacked tall name="suit" kind="site" label={t('desktopDetail.label.suit')} value={dive.suit ?? ''} invitation={t('desktopDetail.invitation.suit')} known={suitKnown} newLabel={t('desktopDetail.newSuit')} manage={{ label: t('desktopDetail.manageGear'), onclick: () => openOver('/profile/gear/') }} showHint={false} onsave={(v) => saveSuit(v)} />
@@ -1037,20 +1099,20 @@
       <DesktopEquipmentCard name="weights" title={t('desktopDetail.label.weights')}>
         {#snippet icon()}<GearIcon type="weights" size={22} />{/snippet}
         {#snippet action()}
-          {#if weightsShown.total}<span class="bc-desktop-dive-fields--total">{t('desktopDetail.weightTotal')}<strong>{weightsShown.total}</strong></span>{/if}
+          {#if weightsShown.total && !reading}<span class="bc-desktop-dive-fields--total">{t('desktopDetail.weightTotal')}<strong>{weightsShown.total}</strong></span>{/if}
         {/snippet}
         <div data-field="weights">
           {#if rowsLayout}
             <DiveWeightRows weights={dive.weights ?? []} previous={previousWeights} {prefs} suggestion={suggestionShown} onuse={useSuggestion} ondismiss={() => (dismissedFor = ruleKey)} onsave={(rows) => saveWeights(rows)} />
           {:else}
-            <DesktopWeights weights={dive.weights ?? []} previous={previousWeights} {prefs} label={t('desktopDetail.label.weights')} onsave={(rows) => saveWeights(rows)} />
+            <DesktopWeights rows={reading} weights={dive.weights ?? []} previous={previousWeights} {prefs} label={t('desktopDetail.label.weights')} onsave={(rows) => saveWeights(rows)} />
           {/if}
         </div>
         {#if plus}
           <div class="bc-desktop-dive-fields--feedback">
             <span class="bc-desktop-dive-fields--feedback-label" id="bc-df-feedback">{t('weightFeedback.title')}</span>
             <div class="bc-desktop-dive-fields--feedback-group">
-              <ButtonGroup options={feedbackOptions} value={feedback} onchange={(v) => saveFeedback(v)} ariaLabelledby="bc-df-feedback" clearable look="rail" />
+              <ButtonGroup options={feedbackOptions} value={feedback} onchange={(v) => saveFeedback(v)} ariaLabelledby="bc-df-feedback" clearable look={reading ? '' : 'rail'} />
             </div>
           </div>
         {/if}
@@ -1073,9 +1135,9 @@
       <!-- The dive type and the cylinders; the rest beside them on a tablet in landscape (a wider first column, 27 November 2026). -->
       <div class="bc-desktop-dive-fields--gas-main">
       <section class="bc-desktop-dive-fields--card bc-desktop-dive-fields--type" aria-label={t('desktopDetail.diveType.title')}>
-        <h3 class="bc-desktop-dive-fields--card-title">{t('desktopDetail.diveType.title')}</h3>
+        <h3 class="bc-desktop-dive-fields--card-title">{#if reading}<Icon name="sync" size={14} />{/if}{t('desktopDetail.diveType.title')}</h3>
         <div data-field="divemode">
-          <DesktopSegments block options={modeOptions} value={mode} onchange={saveMode} ariaLabel={t('desktopDetail.diveType.title')} />
+          <DesktopSegments block segmented={reading} options={modeOptions} value={mode} onchange={saveMode} ariaLabel={t('desktopDetail.diveType.title')} />
         </div>
       </section>
 
@@ -1085,6 +1147,7 @@
           <p class="bc-desktop-dive-fields--no-gas-text">{t('desktopDetail.noGas.text')}</p>
         </section>
       {:else}
+        {#if reading}<h3 class="bc-desktop-dive-fields--card-title bc-desktop-dive-fields--reading-title"><GearIcon type="cylinder" size={14} />{t('desktopDetail.reading.cylinders')}</h3>{/if}
         <div class="bc-desktop-dive-fields--card">
           <DesktopGasCards {tiles} selected={activeKey} onselect={(key) => (selectedKey = key)} onadd={addCylinderAndSelect} editable={dialogs} chevron onedit={editTile} />
         </div>
@@ -1110,7 +1173,18 @@
     </div>
   {:else if tab === 'notes'}
     <!-- Notes (task 2026-11-23-376): the notes; the rating and the tags are in the Informations tab's cards. -->
+    {#if reading}
+      <!-- iPad: the notes under their section title (tablette-plongee-notes). -->
+      <div class="bc-desktop-dive-fields--equipment">
+        <DesktopEquipmentCard name="notes" title={t('desktopDetail.label.notes')}>
+          {#snippet icon()}<Icon name="document" size={22} />{/snippet}
+          <DesktopEditField name="notes" kind="multiline" label={t('desktopDetail.label.notes')} value={dive.notes} invitation={t('desktopDetail.invitation.notes')} onsave={(v) => save('notes', v)} />
+        </DesktopEquipmentCard>
+        <p class="bc-desktop-dive-fields--kit-note bc-desktop-dive-fields--notes-help">{t('desktopDetail.reading.notesHelp')}</p>
+      </div>
+    {:else}
     <DesktopEditField name="notes" kind="multiline" label={t('desktopDetail.label.notes')} value={dive.notes} invitation={t('desktopDetail.invitation.notes')} onsave={(v) => save('notes', v)} />
+    {/if}
   {:else if tab === 'map'}
     <!-- Carte (mock-ups bureau-carnet-onglet-carte, android-tablette-detail-onglet-carte-paysage, detail-onglets-android; tasks 2026-11-27-415
          and 416). Phone and tablet: one white card with its « Carte » header, the map (220 px on a phone, 5:3 on a tablet), Site and
@@ -1147,6 +1221,29 @@
         <DesktopEditField kind="text" readonly label={t('desktopDetail.label.coordinates')} value={formatCoordinates(dive.siteCoordinates.latUdeg, dive.siteCoordinates.lonUdeg)} trailing={copyButton} />
       {/if}
       {@render mapLink()}
+    {:else if reading}
+      <div class="bc-desktop-dive-fields--equipment">
+      <!-- iPad (task 2026-12-01-470, tablette-plongee-carte): the map alone in its rounded group, centred on the site's pin, then
+           « Emplacement »: Site, Coordonnées and « Ouvrir dans Plans » as rows. -->
+      <DesktopEquipmentCard name="map" title={t('desktopDetail.card.map')}>
+        {#snippet icon()}<Icon name="place" size={22} />{/snippet}
+        {#if dive.siteCoordinates}
+          <div class="bc-desktop-dive-fields--map bc-desktop-dive-fields--map-card bc-desktop-dive-fields--map-tablet">
+            <SiteMap pin={dive.siteCoordinates} height="300px" ratio={5 / 3} roundButton />
+          </div>
+        {:else}
+          <p class="bc-desktop-dive-fields--no-map">{t('desktop.noMap')}</p>
+        {/if}
+      </DesktopEquipmentCard>
+      <DesktopEquipmentCard name="location" title={t('desktopDetail.reading.location')}>
+        {#snippet icon()}<Icon name="place" size={22} />{/snippet}
+        <DesktopEditField chevron name="site" kind="site" label={t('desktopDetail.label.site')} value={dive.site} invitation={t('desktopDetail.invitation.site')} onpick={openSiteChooser} picking={siteChooser || !!siteDialog} />
+        {#if dive.siteCoordinates}
+          <DesktopEditField kind="text" readonly label={t('desktopDetail.label.coordinates')} value={formatCoordinates(dive.siteCoordinates.latUdeg, dive.siteCoordinates.lonUdeg)} trailing={copyButton} />
+        {/if}
+        {@render mapLink()}
+      </DesktopEquipmentCard>
+      </div>
     {:else}
       <DesktopEquipmentCard name="map" title={t('desktopDetail.card.map')}>
         {#snippet icon()}<Icon name="map" size={22} />{/snippet}

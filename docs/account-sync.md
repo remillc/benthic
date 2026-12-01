@@ -15,7 +15,7 @@ section 11 (11.3 the `benthic` branch and its merge rules, 11.5 encryption) stay
 | Kits | `kits/<id>.json` | branch |
 | Cylinder types the diver added (task 2026-11-23-373) | `cylinder-types/<id>.json` = `{ format: 1, id, name, ml, mbar, createdAt, updatedAt }` | branch, same path; one file per type, so that two devices adding different types merge cleanly. The clean-up pass merges two files with the same normalised name (earliest id stays, the size with the later `updatedAt` wins, the other file is removed). Never written to the Subsurface log (`main` branch): a dive still copies the name, volume and pressure into its own cylinder. In memory, the app gives the list to the core at start and after each sync (`cylinderTypes` action `added`) so that the dive editor, the planner and the tools offer the types. Free and local mode keep the same files in the device store, unsynced; joining an account matches them by normalised name, like kits |
 | Maintenance (reminders and history) | `maintenance/<id>.json` | branch; `history` entries are combined by `id` |
-| What a dive used | `dive-equipment/<id>.json` (keyed by `diveKey.benthicId`, the dive's Benthic id; `diveKey.start` until moved, « Dive ids ») | branch, plus a clean-up pass: at most one file per `diveKey` |
+| What a dive used (its pieces, its kit, its thermal protection `protection`: `wet`, `dry` or empty, task 2026-12-01-470; never written to the Subsurface log) | `dive-equipment/<id>.json` (keyed by `diveKey.benthicId`, the dive's Benthic id; `diveKey.start` until moved, « Dive ids ») | branch, plus a clean-up pass: at most one file per `diveKey` |
 | Dive validations | `dive-validations/<id>.json` | branch |
 | Certifications and documents (data) | `certifications/<id>.json` (sealed) | branch |
 | Card photos, scans, PDFs | `documents/<hash>.json` (sealed base64) | branch (v1), encrypted; photos re-encoded at 1024 px, PDFs capped at about 10 MB; object storage with signed URLs later |
@@ -47,7 +47,7 @@ No screen code; receives `core`, `store` and `box` (tested with fakes, as `serve
 8. Write `meta/sync.json` `{ accountKey, head }`, then reload inventory and profile and reschedule notifications.
 
 **Clean-up pass** after a merge: drop kit `gearIds` and `dive-equipment` links to missing pieces; merge `dive-equipment`
-files that share a `diveKey` (newest `updatedAt` wins, `gearIds` combined); remove maintenance whose piece is gone. The move of the dive references to the dives' ids (« Dive ids ») runs just before it, at every run. Cylinder types: merge `cylinder-types` files
+files that share a `diveKey` (newest `updatedAt` wins, `gearIds` combined, `protection` taken from the newest other file that has one when the winner has none); remove maintenance whose piece is gone. The move of the dive references to the dives' ids (« Dive ids ») runs just before it, at every run. Cylinder types: merge `cylinder-types` files
 that share a normalised name (earliest id stays, the size with the later `updatedAt` wins, the other file is removed).
 
 **When it runs:** at start once the logbook is open; about 3 s after a change (`inventory.svelte.js` `change()`,
