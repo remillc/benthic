@@ -7,13 +7,13 @@
   // 2026-11-14-126): the sections drawn as in the phone's bottom bar, and at the bottom only the
   // account avatar, which opens the account sheet. The phones have their own navigation
   // (NavigationBar.svelte on Android, NavMenu.svelte on iPhone).
-  import Icon from './Icon.svelte';
+  import { Panel } from 'framework7-svelte';
   import NavIcon from './NavIcon.svelte';
   import NavBadge from './NavBadge.svelte';
   import AccountAvatar from './AccountAvatar.svelte';
   import NavRailAccount from './NavRailAccount.svelte';
   import { ios } from '../lib/layout.svelte.js';
-  import { navigation, sections, chooseSection, openSettings, openAbout } from '../lib/navigation.svelte.js';
+  import { navigation, sections, chooseSection, openSettings, openAbout, closeSidebar, restoreFocus } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
   import { tolerantTaps } from '../lib/tap.js';
 
@@ -26,10 +26,20 @@
    */
   function choose(e, go) {
     e.preventDefault();
+    // iPad: the sidebar folds once a row is chosen (task 2026-12-01-470).
+    if (ios) closeSidebar();
     go();
+  }
+
+  /** iPad: while the sidebar is open over the list, the screens behind cannot be reached, by touch or by a screen reader. */
+  function sidebarShown(/** @type {boolean} */ open) {
+    navigation.sidebarOpen = open;
+    document.querySelector('.views')?.toggleAttribute('inert', open);
+    if (!open) navigation.accountOpen = false;
   }
 </script>
 
+{#snippet rail()}
 <nav class="bc-nav-rail bc-nav-rail--rail" class:ios aria-label={t('menu.sections')} use:tolerantTaps>
   {#if ios}
     <p class="bc-nav-rail--title">{t('menu.title')}</p>
@@ -42,7 +52,7 @@
       onclick={(e) => choose(e, () => chooseSection(section))}
     >
       <span class="bc-nav-rail--icon">
-        {#if ios}<Icon name={section} size={22} />{:else}<NavIcon {section} active={navigation.section === section} />{/if}
+        <NavIcon {section} thin={ios} active={navigation.section === section} />
         {#if section === 'profile' && !ios}<NavBadge />{/if}
       </span>
       <span class="bc-nav-rail--label">{t(`tabs.${section}`)}</span>
@@ -55,15 +65,25 @@
   <AccountAvatar rail />{:else}
   <NavRailAccount />
   <a href="#settings" class="bc-nav-rail--item" aria-current={current === 'settings' ? 'page' : undefined} onclick={(e) => choose(e, openSettings)}>
-    <span class="bc-nav-rail--icon"><Icon name="settings" size={22} /></span>
+    <span class="bc-nav-rail--icon"><NavIcon section="settings" thin /></span>
     <span class="bc-nav-rail--label">{t('settings.title')}</span>
   </a>
   <a href="#about" class="bc-nav-rail--item" aria-current={current === 'about' ? 'page' : undefined} onclick={(e) => choose(e, openAbout)}>
-    <span class="bc-nav-rail--icon"><Icon name="info" size={22} /></span>
+    <span class="bc-nav-rail--icon"><NavIcon section="about" thin /></span>
     <span class="bc-nav-rail--label">{t('about.title')}</span>
   </a>
   {/if}
 </nav>
+{/snippet}
+
+{#if ios}
+  <!-- iPad (task 2026-12-01-470): folded behind the sidebar button of the list pane (MenuButton.svelte), it opens over the list. -->
+  <Panel id="bc-sidebar" class="bc-nav-rail--panel" left cover swipe swipeOnlyClose aria-label={t('menu.title')} onPanelOpen={() => sidebarShown(true)} onPanelClose={() => sidebarShown(false)} onPanelClosed={restoreFocus}>
+    {@render rail()}
+  </Panel>
+{:else}
+  {@render rail()}
+{/if}
 
 <style>
   @layer bc.components {
@@ -180,6 +200,18 @@
       display: none;
     }
 
+    /* iPad: the sidebar is a panel over the list (task 2026-12-01-470), 220 pt and the left safe area. */
+    :global(.panel.bc-nav-rail--panel) {
+      --f7-panel-width: calc(var(--bc-nav-width) + var(--bc-safe-left));
+      --f7-panel-bg-color: var(--bc-background);
+      box-shadow: 0 0 24px rgb(0 0 0 / 0.18);
+
+      .bc-nav-rail--rail {
+        position: absolute;
+        width: 100%;
+      }
+    }
+
     /* iPad: sidebar with 44 pt rows and a rounded highlight. */
     .bc-nav-rail--rail.ios {
       align-items: stretch;
@@ -212,6 +244,8 @@
           height: 22px;
           border-radius: 0;
           background: none;
+          /* The mock-ups' line icons are ink, the chosen row's too (to-do #282). */
+          color: var(--bc-text);
         }
 
         &[aria-current='page'] {

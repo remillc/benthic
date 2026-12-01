@@ -13,7 +13,7 @@
   import SyncFailureRow from './SyncFailureRow.svelte';
   import { benthicPlusAccount, benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
   import { logbook } from '../lib/logbook.svelte.js';
-  import { navigation, openOver, openSettings, openAbout } from '../lib/navigation.svelte.js';
+  import { navigation, openOver, openSettings, openAbout, closeSidebar } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
   import { accountLock } from '../lib/locked-data.svelte.js';
   import { layout, ios, desktopApp } from '../lib/layout.svelte.js';
@@ -57,6 +57,7 @@
   /** « Gérer le compte »: the new screen for a Benthic+ account, the account page for the others. */
   function manage() {
     navigation.accountOpen = false;
+    closeSidebar();
     if (subscriber) openManageAccount();
     else openOver('/account');
   }
@@ -64,6 +65,7 @@
   /** The free sheet's doors into the Benthic+ screens. @param {'offer'|'signIn'} screen */
   function plus(screen) {
     navigation.accountOpen = false;
+    closeSidebar();
     openBenthicPlus(screen, 'account');
   }
 
@@ -73,6 +75,8 @@
    */
   function go(open) {
     navigation.accountOpen = false;
+    // iPad: the popover opened from the open sidebar, which folds with it (task 2026-12-01-470).
+    closeSidebar();
     open();
   }
 

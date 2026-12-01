@@ -62,6 +62,7 @@
 {#if card}
   <li
     class="bc-trip-row bc-trip-row--card"
+    class:bc-trip-row--card-first={cardFirst}
     class:bc-trip-row--card-last={cardLast}
     class:bc-trip-row--gap-before={gapBefore}
     data-trip={dives[0].trip?.id}
@@ -214,6 +215,41 @@
 
     .bc-trip-row--card .bc-trip-row--expand {
       margin-right: 0;
+    }
+
+    /* iPad (task 2026-12-01-470, tablette-carnet): a trip is one white row of its year's group, a suitcase line icon, its
+       name in 17 pt and « 3 plongées, de 58 à 104 pi » in 13 pt, the chevron that unfolds it; the group's corners are 12 pt. */
+    :global(html.bc-ipad) {
+      .bc-trip-row--surface {
+        min-height: 68px;
+        gap: 12px;
+        padding: 8px 4px 8px 16px;
+        border-radius: 0;
+        background: var(--bc-surface);
+      }
+
+      .bc-trip-row--card-first .bc-trip-row--surface {
+        border-top-left-radius: 12px;
+        border-top-right-radius: 12px;
+      }
+
+      .bc-trip-row--card-last .bc-trip-row--surface {
+        border-bottom-left-radius: 12px;
+        border-bottom-right-radius: 12px;
+      }
+
+      .bc-trip-row--badge {
+        width: 40px;
+        height: auto;
+        border-radius: 0;
+        background: none;
+        color: var(--bc-secondary);
+      }
+
+      .bc-trip-row--title {
+        font-size: 17px;
+        font-weight: 400;
+      }
     }
 
     .bc-trip-row--grid {

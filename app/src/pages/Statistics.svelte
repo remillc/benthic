@@ -34,7 +34,7 @@
   import { formatTotalTime } from '../lib/format.js';
   import { chartHref, HEATMAP_HREF, yearBars as yearBarsOf, durationBars as durationBarsOf, durationRange as durationRangeOf } from '../lib/statistics-charts.js';
   import { t } from '../lib/i18n.js';
-  import { layout } from '../lib/layout.svelte.js';
+  import { layout, ipad } from '../lib/layout.svelte.js';
   import { chooseStatistic, statSelection } from '../lib/statistics-selection.svelte.js';
   import { onSectionReset } from '../lib/navigation.svelte.js';
   import { keepInSvelteRange } from '../lib/master-detail.js';
@@ -154,7 +154,8 @@
 </script>
 
 <Page data-bc-scroll class="bc-statistics" onPageInit={keepInSvelteRange}>
-  <Navbar large={theme.ios} class={theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-titled'} title={t('stats.title')}>
+  <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
+  <Navbar large={theme.ios && !ipad()} class={ipad() ? 'bc-band-bar' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-titled'} title={ipad() ? '' : t('stats.title')}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       {#if theme.ios}
@@ -167,7 +168,7 @@
   </Navbar>
 
   {#if !theme.ios}<BandBackdrop short />{/if}
-  <SectionBand bare={!theme.ios} summary={bandSummary} />
+  <SectionBand bare={!theme.ios} title={t('stats.title')} summary={bandSummary} />
 
   {#if !logbook.loading && !logbook.dives.length}
     <div class="bc-statistics--empty">

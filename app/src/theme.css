@@ -53,6 +53,8 @@
     --bc-safe-right: env(safe-area-inset-right, 0px);
     --bc-safe-bottom: env(safe-area-inset-bottom, 0px);
     --bc-safe-left: env(safe-area-inset-left, 0px);
+    /* The width the tablet's navigation takes beside the views: the rail; none on iPad, whose sidebar is folded (task 2026-12-01-470). */
+    --bc-rail-room: var(--bc-nav-width, 96px);
     --f7-safe-area-top: var(--bc-safe-top);
     --f7-safe-area-bottom: var(--bc-safe-bottom);
   }
@@ -1117,6 +1119,40 @@ html.ios {
    take the bar's tint, the ocean-night blue, as the mock-ups draw them. A bar over a blue band keeps its white. */
 html.ios .navbar:not(.bc-band-bar) .right .link.icon-only {
   color: var(--bc-secondary);
+}
+
+html.bc-ipad {
+  --bc-rail-room: 0px;
+}
+
+/* iPad (task 2026-12-01-470, tablette-carnet and the other iPad mock-ups): the bar over the blue header of a list pane. Its
+   gradient has the band's fixed height (SectionBand.svelte), so the two join; the sidebar button and the « ⋯ + » capsule keep
+   their light glass and the bars' tint, as drawn. */
+html.bc-ipad .navbar.bc-band-bar {
+  --bc-band-h: calc(var(--f7-safe-area-top) + 200px);
+
+  &.bc-band-tall {
+    --bc-band-h: calc(var(--f7-safe-area-top) + 290px);
+  }
+
+  & :is(.left, .right) .link {
+    color: var(--bc-secondary);
+  }
+
+  /* No empty glass bubble where a page has no button for that side (Outils). */
+  & .right:not(:has(a, button)) {
+    display: none;
+  }
+}
+
+/* iPad: the search field of the blue header, white, 40 pt high, 12 pt corners. */
+html.bc-ipad .bc-band-search.searchbar {
+  --f7-searchbar-height: 40px;
+  --f7-searchbar-input-height: 40px;
+  --f7-searchbar-inline-input-height: 40px;
+  --f7-searchbar-input-border-radius: 12px;
+  --f7-searchbar-input-font-size: 17px;
+  margin-top: 12px;
 }
 
 /*
@@ -2445,7 +2481,7 @@ html.md {
     /* The first launch's snackbar on a tablet (task 2026-11-16-239): bottom left, 24 dp from the rail's edge. */
     @media (min-width: 768px) {
       &.bc-snackbar-start {
-        left: calc(var(--bc-nav-width, 96px) + 24px);
+        left: calc(var(--bc-rail-room, 96px) + 24px);
         right: auto;
         bottom: calc(24px + var(--f7-safe-area-bottom));
         width: max-content;

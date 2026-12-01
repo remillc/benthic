@@ -389,6 +389,21 @@
       border-bottom-right-radius: 20px;
     }
 
+    /* iPad (task 2026-12-01-470, tablette-carnet): the year's group with 12 pt corners, 12 pt from the pane's sides. */
+    :global(html.bc-ipad) .bc-dive-row--card {
+      padding: 0 12px;
+    }
+
+    :global(html.bc-ipad) .bc-dive-row--card-first .bc-dive-row--surface {
+      border-top-left-radius: 12px;
+      border-top-right-radius: 12px;
+    }
+
+    :global(html.bc-ipad) .bc-dive-row--card-last .bc-dive-row--surface {
+      border-bottom-left-radius: 12px;
+      border-bottom-right-radius: 12px;
+    }
+
     :global(.ios) .bc-dive-row--date {
       width: 40px;
       min-width: 40px;

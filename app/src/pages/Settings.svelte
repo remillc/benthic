@@ -28,7 +28,7 @@
   import LogbookComputersList from '../components/LogbookComputersList.svelte';
   import ButtonGroup from '../components/ButtonGroup.svelte';
   import MenuButton from '../components/MenuButton.svelte';
-  import { layout, ios, bottomNav, desktopApp, desktopMac } from '../lib/layout.svelte.js';
+  import { layout, ios, ipad, bottomNav, desktopApp, desktopMac } from '../lib/layout.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import WheelDialog from '../components/WheelDialog.svelte';
   import { t, tIfExists, deviceLanguage, currentLocale } from '../lib/i18n.js';
@@ -1665,11 +1665,12 @@
 {:else}
 <Page data-bc-scroll class="bc-settings" onPageAfterIn={openFirstSubpage} onPageBeforeIn={() => (navigation.page = 'settings')} onPageBeforeOut={() => (navigation.page = '')}>
   <!-- A subpage on iPhone: the flat bar of the ios-reglages-* mock-ups (decided on 30 November 2026), « ‹ Réglages ». -->
-  <Navbar class={section ? 'bc-flat-bar' : ''} large={ios && !section && !layout.split} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
+  <Navbar class={section ? 'bc-flat-bar' : ''} large={ios && !section && (!layout.split || ipad())} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
     {#snippet left()}
       {#if section && layout.split}
         <!-- Beside the overview on a tablet: nothing to go back to. -->
-      {:else if !section && !layout.rail && !bottomNav()}
+      {:else if !section && ((!layout.rail && !bottomNav()) || ipad())}
+        <!-- iPad (task 2026-12-01-470, tablette-reglages): the button of the folded sidebar, which leads to the other sections. -->
         <MenuButton />
       {:else if section}
         <!-- ios-reglages-langue and ios-reglages-profil-deco (a long title) draw the chevron alone; every other subpage « ‹ Réglages ». -->

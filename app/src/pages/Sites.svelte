@@ -26,7 +26,7 @@
   import { offerUndo } from '../lib/undo.js';
   import { formatDepth, formatDate, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
-  import { layout, ios, listWidth, desktopApp } from '../lib/layout.svelte.js';
+  import { layout, ios, ipad, listWidth, desktopApp } from '../lib/layout.svelte.js';
   import { onSectionReset } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
 import { connection } from '../lib/online.svelte.js';
@@ -581,10 +581,15 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
   <SectionBand
     {overMap}
     summaryKey={finding}
-    tall={folding}
+    tall={folding || ipad()}
+    title={t('sites.title')}
     summary={common ? '' : searchCount || (used.length ? [t('band.sites', { n: used.length }), t('band.dives', { n: diveCount })].join(' · ') : '')}
   >
     {#if folding}<div class="bc-folding-search--slot"></div>{/if}
+    <!-- iPad (task 2026-12-01-470, tablette-sites): the search field in the blue header; it opens the search. -->
+    {#if ipad() && !overMap}
+      <button type="button" class="bc-sites--band-search" onclick={openSearch}><Icon name="search" size={18} />{t('sites.search')}</button>
+    {/if}
   </SectionBand>
 {/snippet}
 
@@ -782,12 +787,12 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     />
   {/if}
 
-  <Navbar class="bc-band-bar bc-sites--bar{searching ? ' bc-sites--searching' : ''}{folding ? ' bc-band-tall' : ''}" title={t('sites.title')}>
+  <Navbar class="bc-band-bar bc-sites--bar{searching ? ' bc-sites--searching' : ''}{folding || ipad() ? ' bc-band-tall' : ''}" title={ipad() ? '' : t('sites.title')}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       {#if fold}
         {#if folding}<span class="bc-folding-search--target" aria-hidden="true"></span>{/if}
-      {:else}
+      {:else if !ipad()}
         <Link iconOnly onClick={openSearch}><Icon name="search" /><span class="bc-sr-only">{t('sites.search')}</span></Link>
       {/if}
       {#if !theme.ios}<AccountAvatar />{/if}
@@ -836,6 +841,27 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     :global(.bc-sites--tablet .bc-sites--selection) {
       right: auto;
       width: var(--bc-sites-pane);
+    }
+
+    /* iPad: the header's search field, white, 40 pt high, 12 pt corners (tablette-sites). */
+    .bc-sites--band-search {
+      position: relative;
+      box-sizing: border-box;
+      width: 100%;
+      height: 40px;
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--bc-band-control);
+      color: var(--bc-on-band-control-2);
+      font: inherit;
+      font-size: 17px;
+      text-align: start;
+      cursor: pointer;
     }
 
     .bc-sites--list-pane {
