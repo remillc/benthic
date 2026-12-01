@@ -8936,3 +8936,33 @@ Mock-ups (Tablette canvas, page « Tablette Android », group « Moins de 840 dp
 - [x] The dive page is one centred column (680 dp at most) on every width; no tab or chip is cut.
 - [x] The profile graph fills its card.
 - [x] Phones look as before.
+
+## [ ] 2026-12-01-473 Downloading: set the dive computer's clock to the device's time (to-do #297)
+
+Christian decided this on 1 December 2026. Work in `main`. All platforms.
+
+**What exists.** Subsurface's core can already set the dive computer's clock after a successful download (`sync_time`), on models that accept it (Shearwater, Suunto, Mares Icon HD, OSTC, Ratio…). Benthic's front end forces it off (`core/libbenthic/download.cpp`).
+
+1. **The setting.**
+   - Place: Réglages › Ordinateurs et téléchargement, first row of the « Téléchargement » group, above « Montrer tous les appareils Bluetooth ».
+   - Label: « Mettre l’ordinateur à l’heure ».
+   - Description: « Après chaque téléchargement, règle son horloge sur celle du téléphone, s’il le permet ». Say « de la tablette » on tablets and « de l’ordinateur » on the desktop.
+   - **On by default.** It is one setting for every dive computer, and nothing is added to the download screen.
+2. **After a successful download, setting on, the model can set its clock:**
+   - Benthic sets the clock. The « Téléchargement terminé » screen shows a card above « Plongées reçues », with a clock icon: « Horloge du Petrel 3 mise à l’heure ».
+   - When the computer reported its own time during the download, the card adds the difference: « Elle retardait de 4 min. » or « Elle avançait de 4 min. »
+   - If the difference is under one minute, no card is shown.
+3. **The model cannot set its clock:**
+   - **First download from that computer:** the result card reads « Le Perdix 2 ne permet pas de régler son horloge depuis l’app » / « Réglez l’heure sur l’ordinateur même. Ce message ne reviendra pas. »
+   - **Afterwards:** that computer never shows the card again. Remember this per computer (model and serial number).
+4. **A failed clock write** never fails the download: the dives are kept, and the card reads « L’horloge du Petrel 3 n’a pas pu être mise à l’heure ».
+5. **Setting off:** nothing is written to the computer, and no card is shown.
+6. **Other platforms:** adapt the Android mock-ups to each platform's conventions (iOS switch and inset grouped list; desktop checkbox in Réglages › Ordinateurs). There are no mock-ups for them yet; ask the design agent if something is unclear.
+
+Mock-ups (Téléphone canvas, Android page): `reglages-ordinateurs-telechargement-android` (the new row), `android-telechargement-fin-heure`, `android-telechargement-fin-heure-impossible`.
+
+**Check (tick each in your report):**
+- [ ] With a model that accepts it, the clock is set after the download and the card shows the difference when known.
+- [ ] With a model that refuses it, the message appears on the first download only.
+- [ ] With the setting off, nothing is written and no card appears.
+- [ ] A failed clock write keeps the downloaded dives.
