@@ -234,7 +234,7 @@
           <span class="bc-media-viewer--ios-count">{positionText}</span>
           <span class="bc-media-viewer--ios-date bc-value">{takenLine}</span>
         </span>
-        {#if hasMenu}<button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaMore')} bind:this={more} onclick={() => (menu = true)}><Icon name="moreCircle" size={26} weight={1.8} /></button>{:else}<span class="bc-media-viewer--icon"></span>{/if}
+        {#if hasMenu}<button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaMore')} bind:this={more} onclick={() => (menu = true)}><Icon name={variant === 'ios' ? 'ellipsis' : 'moreCircle'} size={variant === 'ios' ? 28 : 26} weight={1.8} /></button>{:else}<span class="bc-media-viewer--icon"></span>{/if}
       {:else if variant === 'desk'}
         <button type="button" class="bc-media-viewer--icon" aria-label={t('detail.mediaCloseEsc')} title={t('detail.mediaCloseEsc')} onclick={onclose}><Icon name="close" size={22} weight={2} /></button>
         <span class="bc-media-viewer--desk-title bc-value">{[positionText, takenLine, item?.camera].filter(Boolean).join(' · ')}</span>

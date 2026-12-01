@@ -8813,7 +8813,7 @@ Christian asked for this on 1 December 2026. Work in `main`. Every device. Same 
 - [ ] A request from a new device shows the reworded prompt on the others, with the same code; each action behaves as before.
 - [ ] Before approval, Mon profil shows the amber card, and its button opens the step.
 
-## [ ] 2026-12-01-468 iOS and iPadOS: the « ⋯ » button reads as « ⊖ »
+## [x] 2026-12-01-468 iOS and iPadOS: the « ⋯ » button reads as « ⊖ »
 
 Christian asked for this on 1 December 2026. Work in `main`. iOS and iPadOS only.
 

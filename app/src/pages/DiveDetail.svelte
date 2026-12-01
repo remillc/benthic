@@ -932,7 +932,7 @@
     {#snippet right()}
       {#if !desk}
         <Link iconOnly popoverOpen="#{menuId}">
-          <Icon name={theme.ios ? 'moreCircle' : 'more'} /><span class="bc-sr-only">{selectionMenuActive ? t('logbook.selectionActions') : t('detail.moreOptions')}</span>
+          <Icon name={theme.ios ? 'ellipsis' : 'more'} size={theme.ios ? 28 : 24} /><span class="bc-sr-only">{selectionMenuActive ? t('logbook.selectionActions') : t('detail.moreOptions')}</span>
         </Link>
       {/if}
     {/snippet}

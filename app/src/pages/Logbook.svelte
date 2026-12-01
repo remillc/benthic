@@ -1435,7 +1435,7 @@
         </Link>
       {:else if !desktopApp || logbook.dives.length || logbook.preview}
         <Link iconOnly popoverOpen=".bc-logbook-menu" class={desktopApp && !logbook.dives.length ? 'disabled' : ''}>
-          {#if theme.ios}<Icon name="moreCircle" />{:else}<Icon name="more" weight={4} />{/if}
+          {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
           <span class="bc-sr-only">{t('detail.moreOptions')}</span>
         </Link>
       {/if}
@@ -1829,7 +1829,7 @@
         <span class="bc-logbook--selection-count bc-value" role="status">{t('logbook.selected', { n: checkedCount })}</span>
         {#if theme.ios}
           <a href="#" class="link icon-only bc-logbook--popover-open bc-logbook--selection-more" data-popover=".bc-logbook-menu" role="button">
-            <Icon name="moreCircle" />
+            <Icon name="ellipsis" size={28} />
             <span class="bc-sr-only">{t('detail.moreOptions')}</span>
           </a>
         {/if}
