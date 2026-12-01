@@ -88,10 +88,11 @@
   /** Tablet: a tool chosen in the list, shown in the right pane; the planner is a page of its own. */
   /**
    * iPad (task 2026-12-01-470, tablette-outils): the list and a tool side by side from the start, as the desktop: until a tool is
-   * chosen, the pane shows Désaturation, the first tool of the list that opens there (the planner is a page of its own).
+   * chosen, the pane shows the planner (Christian, 1 December 2026), the desktop's (components/DesktopPlanner.svelte), on the same
+   * route. Android tablets keep the planner as a page of its own (task 2026-11-29-428).
    */
-  const paneTool = $derived(ipad() && desktopTools.tool === 'planner' ? 'desaturation' : desktopTools.tool);
-  const open = $derived(layout.split && (desktopTools.chosen || ipad()) && paneTool !== 'planner');
+  const paneTool = $derived(desktopTools.tool);
+  const open = $derived(layout.split && (desktopTools.chosen || ipad()) && (paneTool !== 'planner' || ipad()));
   const current = $derived(DESKTOP_TOOLS.find((tool) => tool.id === paneTool) ?? DESKTOP_TOOLS[0]);
   const groups = /** @type {const} */ ([
     { id: 'dive', heading: 'desktopTools.groupDive' },
@@ -120,6 +121,11 @@
   $effect(() => {
     if (open && paneTool === 'blender' && !Blender) import('../components/DesktopBlender.svelte').then((m) => (Blender = m.default));
   });
+  // iPad: the planner in the pane, read when first shown, once the first screen is up (lib/startup.svelte.js).
+  let PanePlanner = $state.raw(/** @type {any} */ (null));
+  $effect(() => {
+    if (open && paneTool === 'planner' && startup.ready && !PanePlanner) import('../components/DesktopPlanner.svelte').then((m) => (PanePlanner = m.default));
+  });
 
   /** @type {{ id: 'eadMod'|'bestMix'|'blender', href: string, icon: 'depthGauge'|'bestMix'|'blender', shape: string, name: string, text: string }[]} */
   const gases = $derived([
@@ -147,7 +153,7 @@
         <div class="bc-tools--gases" role="list">
           {#each DESKTOP_TOOLS.filter((tool) => tool.group === group.id) as tool (tool.id)}
             <div role="listitem">
-              {#if tool.id === 'planner'}
+              {#if tool.id === 'planner' && !ipad()}
                 <a class="bc-tools--gas" href={PLANNER_PAGE}>
                   <span class="bc-tools--gas-icon bc-tools--plain"><Icon name={tool.icon} /></span>
                   <span class="bc-tools--texts">
@@ -261,9 +267,11 @@
     <!-- The chosen tool, as the desktop's pane (pages/DesktopTools.svelte): its title, then the tool on its own layout. The
          container is the pane itself, so that a tool lays out by the pane's width (@container bc-tool). -->
     <main class="bc-tools--pane" data-bc-scroll aria-label={t(current.name)} use:closable>
-      <div class="bc-tools--pane-body">
-        <h2 class="bc-tools--pane-title">{t(current.name)}</h2>
-        {#if paneTool === 'desaturation'}
+      <div class="bc-tools--pane-body" class:bc-tools--pane-planner={paneTool === 'planner'}>
+        {#if paneTool !== 'planner'}<h2 class="bc-tools--pane-title">{t(current.name)}</h2>{/if}
+        {#if paneTool === 'planner'}
+          {#if PanePlanner}<PanePlanner />{/if}
+        {:else if paneTool === 'desaturation'}
           <DesaturationPanel tablet />
         {:else if paneTool === 'eadMod'}
           <DesktopEadMod />
@@ -515,6 +523,11 @@
     .bc-tools--pane :global(.bc-desktop-result-card--value) {
       font-size: 24px;
     }
+    /* iPad: the desktop's planner in the pane; its buttons go to a second line when the pane is narrow (portrait). */
+    .bc-tools--pane-planner :global(:is(.bc-desktop-planner--head, .bc-desktop-planner--actions)) {
+      flex-wrap: wrap;
+    }
+
     .bc-tools--pane-body {
       padding: calc(var(--f7-safe-area-top) + 12px) 16px 32px;
     }

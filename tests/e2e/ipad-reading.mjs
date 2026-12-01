@@ -410,10 +410,14 @@ export async function ipadReadingFlows(h) {
             split: !!page?.classList.contains('bc-tools--split'),
             sideBySide: !!list && !!pane && pane.left >= list.right - 1 && pane.width > 300,
             selected: page?.querySelector('.bc-tools--selected')?.getAttribute('data-tool') ?? '',
-            title: page?.querySelector('.bc-tools--pane-title')?.textContent.trim() ?? '',
+            planner: !!page?.querySelector('.bc-tools--pane .bc-desktop-planner'),
+            route: (document.querySelector('#view-tools')?.f7View?.router?.currentRoute?.url ?? '').replace(/\?.*$/, ''),
           };
         });
-        expect(`${name}, Outils: the tools list and the tool side by side from the start, Désaturation chosen`, { split: true, sideBySide: true, selected: 'desaturation', title: 'Désaturation' }, tools);
+        // Christian, 1 December 2026 (tablette-outils): the planner in the pane until another tool is chosen, on the same route.
+        await waitFor(tab, () => !!document.querySelector('#view-tools > .page-current .bc-tools--pane .bc-desktop-planner'));
+        expect(`${name}, Outils: the tools list and the planner side by side from the start, on the Outils route`, { split: true, sideBySide: true, selected: 'planner', planner: true, route: '/tools/' }, { ...tools, planner: await tab.run(() => !!document.querySelector('#view-tools > .page-current .bc-tools--pane .bc-desktop-planner')) });
+        await snap(tab, `${name}-tools-planner`);
         await tab.run(() => (/** @type {HTMLElement|null} */ (document.querySelector('#view-tools > .page-current [data-tool="eadMod"]'))?.click(), 1));
         await sleep(800);
         expect(`${name}, Outils: another tool opens in the pane, the list stays`, { split: true, sideBySide: true, selected: 'eadMod' }, await tab.run(() => {

@@ -244,7 +244,7 @@
   }
   let addingGear = $state(false);
   /**
-   * iPad (task 2026-12-01-470): « Combinaison | Étanche », the dive's thermal protection, kept in Benthic's own record of what the
+   * « Combinaison | Étanche » (task 2026-12-01-470, every device): the dive's thermal protection, kept in Benthic's own record of what the
    * dive used (never in the Subsurface log); until chosen, the type of the suit worn when the app knows the piece.
    */
   const protection = $derived(equipment ? protectionOf(equipment, gear.pieces.find((g) => g.id === equipment.suitGearId)) : '');
@@ -1077,9 +1077,11 @@
 
       <DesktopEquipmentCard name="protection" title={t('desktopDetail.section.protection')}>
         {#snippet icon()}<GearIcon type="suit" size={22} />{/snippet}
-        {#if reading && equipment}
+        <!-- « Combinaison | Étanche » first in the card, on every device (Christian, 1 December 2026), each with its own segmented
+             control: iOS's on iPhone and iPad, Material's outlined one on Android, the desktop's on the desktop. -->
+        {#if equipment}
           <div class="bc-desktop-dive-fields--protection" data-field="protection">
-            <ButtonGroup options={protectionOptions} value={protection} onchange={saveProtection} clearable ariaLabel={t('desktopDetail.section.protection')} />
+            <ButtonGroup options={protectionOptions} value={protection} onchange={saveProtection} clearable outlined={!ios} look={desktopApp ? 'desktop' : ''} ariaLabel={t('desktopDetail.section.protection')} />
           </div>
         {/if}
         <div class="bc-desktop-dive-fields--two-columns">
