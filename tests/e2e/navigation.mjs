@@ -3685,6 +3685,64 @@ async function accountBackFlows(expect) {
 }
 
 /**
+ * Error report of 1 December 2026 (Samsung SM-P613): on a tablet, from a dive, the account sheet, then Réglages. The
+ * overview opens in the Account view and shows its first subpage beside it; the app then found the view's current page
+ * (/settings/) and its router (/settings/display) in disagreement and reloaded the view. Each variant ends with one
+ * list and its detail, the router on the detail, and nothing broken or repaired.
+ */
+async function accountSettingsFlows(expect) {
+  const events = (tab) => tab.run(async () => (await import('/src/lib/nav-trace.js')).traceEvents().filter((e) => e.type === 'broken' || e.type === 'repair').map((e) => `${e.type} ${e.detail}`).join(' | '));
+  const stack = (tab) =>
+    tab.run(() => {
+      const view = document.querySelector('#view-account');
+      const router = view.f7View.router;
+      const pages = [...view.querySelectorAll(':scope > .page')];
+      const current = pages.filter((p) => p.classList.contains('page-current'));
+      const path = (u) => String(u ?? '').replace(/\?.*$/, '');
+      return {
+        shown: document.querySelector('.views > .view.tab-active')?.id,
+        masters: pages.filter((p) => p.classList.contains('page-master')).length,
+        route: path(router.currentRoute?.url),
+        top: path(current[current.length - 1]?.f7Page?.route?.url),
+        history: router.history.map(path).join(' '),
+      };
+    });
+  for (const [label, width, height, leave] of [
+    ['Android tablet 1280x800', 1280, 800, ''],
+    ['Samsung SM-P613 1340x800', 1340, 800, ''],
+    // Réglages left for the Logbook from the rail: Réglages closes, the Account view is back on its first screen.
+    ['Android tablet 1280x800, Réglages left from the rail', 1280, 800, 'rail'],
+    // The report: Réglages left with the Android Back key, which shows the Logbook and keeps Réglages open in the Account
+    // view; Réglages chosen again in the sheet pushed a second Réglages list over the first.
+    ['Android tablet 1280x800, Réglages left with the Back key', 1280, 800, 'back'],
+    ['Samsung SM-P613 1340x800, Réglages left with the Back key', 1340, 800, 'back'],
+  ]) {
+    console.log(`Account sheet > Réglages from a dive, ${label}`);
+    const tab = await openTab(width, height, false, false, false, { theme: 'md' });
+    await sleep(1500);
+    for (let i = 0; i < 3 && (await tab.run(() => !!document.querySelector('.modal-in'))); i++) await hardwareBack(tab), await sleep(500);
+    for (let round = 1; round <= (leave ? 2 : 1); round++) {
+      if (round === 1 || leave === 'rail') await tab.run(() => document.querySelector('.bc-nav-rail--item[href="#logbook"]')?.click());
+      else await hardwareBack(tab);
+      await sleep(900);
+      if (round === 2) expect(`${label}: the Logbook is shown again`, { shown: 'view-logbook', history: leave === 'back' ? '/account /settings/ /settings/display' : '/account' }, { ...(await stack(tab)), shown: await tab.run(() => document.querySelector('.views > .view.tab-active')?.id) });
+      await tapDive(tab);
+      await sleep(1200);
+      expect(`${label}, round ${round}: a dive is shown`, { dive: true }, { dive: await tab.run(() => /^\/dives\//.test(document.querySelector('#view-logbook').f7View.router.currentRoute?.url ?? '')) });
+      // The account sheet from the rail's account row, then Réglages in it.
+      await tab.run(() => document.querySelector('.bc-nav-rail-account, .bc-account-avatar')?.click());
+      await sleep(700);
+      await tab.run(() => [...document.querySelectorAll('.bc-account-sheet a, .bc-account-sheet button')].find((el) => el.getAttribute('href') === '#settings' || el.getAttribute('data-row') === 'settings')?.click());
+      await sleep(2500);
+      expect(`${label}, round ${round}: one Réglages list and its first subpage in the Account view`, { shown: 'view-account', masters: 1, route: '/settings/display', top: '/settings/display', history: '/account /settings/ /settings/display' }, await stack(tab));
+      expect(`${label}, round ${round}: the app found nothing broken and repaired nothing`, { events: '' }, { events: await events(tab) });
+    }
+    await settled(tab, `${label}: the Account view is sound`, { split: true, route: '/settings/display' });
+    tab.ws.close();
+  }
+}
+
+/**
  * The harness for another script (tests/visual/compare.mjs): the same development server, core host, sample logbook and
  * Chrome as the flows. `cleanup` stops them.
  */
@@ -3696,7 +3754,7 @@ const blocks = [];
 // Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
 if (isMain) {
   try {
-    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only'];
+    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only'];
     const fixed = !ONLY.some((flag) => args.has(flag));
     const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
     /** One check: every key of `want` has that value in `got`. */
@@ -3740,6 +3798,8 @@ if (isMain) {
       ['profile section', '--profile-section-only', 40, true, () => profileSectionFlows(expect)],
       ['cold profile', '--cold-profile-only', 15, !phoneOnly && !welcomeOnly, () => coldProfileFlows(expect)],
       ['account back', '--account-back-only', 25, !phoneOnly && !welcomeOnly, () => accountBackFlows(expect)],
+      // Réglages from the account sheet over a dive, on a tablet (error report of 1 December 2026).
+      ['account settings', '--account-settings-only', 30, !phoneOnly && !welcomeOnly, () => accountSettingsFlows(expect)],
       ['profile insets', '--profile-insets-only', 19, !phoneOnly && !welcomeOnly, () => profileInsetsFlows(expect)],
       ['profile info', '--profile-info-widths-only', 20, true, () => profileInfoWidthsFlows(expect)],
       ['maintenance entry', '--maintenance-entry-only', 15, true, () => maintenanceEntryFlows(expect)],
