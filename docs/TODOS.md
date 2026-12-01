@@ -57,5 +57,3 @@ Next number: 303
 - #296 [code] dans le carnet, lorsqu'on clique sur Tissus, une bande apparaît au bas du graphique. Animer cette apparition.
 - #298 [design] maquettes : ajouter le choix « Combinaison | Étanche » (protection thermique de la plongée, tâche 470) dans la section Équipement de la plongée sur iPhone, téléphone Android, tablette Android et bureau ; le code le montre déjà sur ces appareils, à côté des rangées de combinaison.
 - #300 [design] pour un équipement qui a été retiré de l'inventaire, on connaît possiblement sa date d'achat et la date de remisage, alors on peut dans ce cas afficher le nombre d'années de service de l'équipement.
-- #301 [design] redessiner l'outil planificateur de plongée de l'iPad. Le point de référence est celui sur tablette Android (l'appareil).
-- #302 [design] planificateur de plongée : il y a la date et l'heure sur mobile Android et tablette Android. S'assurer qu'il y ait celles-ci sur les autres appareils.
