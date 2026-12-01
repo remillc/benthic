@@ -7,7 +7,7 @@ on:
       system:
         description: Which system to build
         type: choice
-        options: [all, linux, windows, mac]
+        options: [all, linux, windows, mac, mac-app]
         default: all
 
 jobs:
@@ -90,3 +90,44 @@ jobs:
           path: |
             build/desktop/screenshots/*.png
             build/desktop/screenshots/menu.json
+
+  # The desktop app for macOS as an unsigned .dmg, for testing only (1 December 2026): Intel for the macOS VM, Apple
+  # silicon for a real Mac. Not signed nor notarised (that needs the Apple Developer account): macOS asks once, right
+  # click > Open. Run by hand with system mac-app; never part of « all ».
+  mac-app:
+    if: inputs.system == 'mac-app'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: macos-15-intel
+          - arch: arm64
+            runner: macos-15
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Tools
+        run: brew install ninja autoconf automake libtool pkg-config
+      - name: Core
+        run: native/desktop/build.sh mac-${{ matrix.arch }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: App dependencies
+        run: |
+          npm ci --prefix app
+          npm ci --prefix desktop
+      - name: Stage the app
+        run: node desktop/scripts/prepare.cjs mac-${{ matrix.arch }}
+      - name: Package an unsigned .dmg
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npx electron-builder --mac dmg --${{ matrix.arch }} --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benthic-desktop-mac-${{ matrix.arch }}
+          path: build/desktop/dist/*.dmg
