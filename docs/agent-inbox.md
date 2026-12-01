@@ -8840,3 +8840,72 @@ Mock-ups (Tablette canvas, iPad page, group « Plongée à onglets »): `tablett
 - [ ] In portrait, the sidebar is hidden and its button opens it; the list and the dive share the width.
 - [ ] Scrolling shows the inline site name and « ⋯ », with the tabs under them.
 - [ ] Desktop and Android tablets look as before.
+
+## [ ] 2026-12-01-470 iPad: the dive page in reading style, a folded sidebar and blue list headers (supersedes task 469, points 1, 2 and its mock-up list)
+
+Christian asked for this on 1 December 2026. Work in `main`. iPadOS only; the desktop and the Android tablets are unchanged. Interface work: open the mock-ups first and compare side by side before merging. If task 469 is not done yet, do this task in its place for points 1 and 2; points 3 and 4 of task 469 still apply.
+
+1. **Dive page in reading style.** No cards. The dive page is one centred column (640 pt at most).
+   - At the top: the Android header, at Apple's sizes: the map in the background, « N° · date », the site name 34 pt bold, the country and the trip, the stars, the three stats, the profile with its layer chips, then the summary (air, water, pressure, mode, CNS, OTU). Then the tabs.
+   - Under the tabs, each section is a small blue title in capitals with a line icon, then a white group with rounded corners (12 pt) holding iOS rows: label on the left, value on the right, chevron where the row opens something.
+   - Kept ornaments, and only these: guide and buddy avatars, gold stars, coloured tag chips, the CNS bar, the signature preview.
+   - Sizes stay as in task 469 (17 / 15 / 13 pt; rows at least 44 pt).
+2. **The other tabs** take the same style.
+   - Choices are iOS segmented controls (Ce lest était; Combinaison / Étanche; Type de plongée).
+   - **Gaz:** the tanks stay drawn as on Android (the recycler card with Oxygène and Diluant, the Secours card, the dashed « Ajouter une bouteille » card, the « Au départ / À la sortie » legend), inside the white group.
+   - **Carte:** the map is centred on the site's pin.
+3. **Scrolled.** Once the header has scrolled away, the bar shows the site name centred and « ⋯ » at the right. The tabs stay pinned under it.
+4. **Sidebar folded everywhere.** On every iPad screen (Carnet, Sites, Statistiques, Outils, Réglages, the account sheets), the sidebar is folded behind a glass sidebar button at the top left of the list pane. The button opens it over the list. The list pane leaves room so the button never covers the title. Exception: the account popover opens from the open sidebar.
+5. **Blue header on list panes.**
+   - The Carnet, Sites, Statistiques and Outils list panes open with the Android tablet's blue header: the same radial gradient, paper grain, faint profile wave, and wavy bottom edge in the background colour.
+   - On it: the title, white, 34 pt bold; a summary line in #D4E2F2; for Carnet and Sites, a white search field (40 pt high, 12 pt radius).
+   - The sidebar button and the « ⋯ + » capsule sit on the blue.
+   - Réglages has no blue header, as on Android.
+6. **Carnet list.**
+   - Each year is a small grey title in capitals, the year only (no count), then a white group with rounded corners. Thin separators between the dives inside it.
+   - A trip is one row in its year's group, with a suitcase icon, its name, « N plongées, de X à Y pi » and a chevron to unfold it.
+   - The selected dive is #D4E2F2.
+
+Mock-ups (Tablette canvas, iPad page):
+- `tablette-carnet`;
+- `tablette-plongee-lecture`, `-lecture-page`, `-lecture-portrait`;
+- `tablette-plongee-equipement`, `-gaz`, `-notes`, `-carte`, `-equipement-portrait`, `-gaz-portrait`;
+- `tablette-sites`, `ipad-sites-*`, `tablette-stats`, `tablette-outils`, `tablette-reglages*`, `tablette-compte-gerer`, `tablette-compte-nom`.
+
+The old `tablette-plongee-haut` and `-informations` mock-ups no longer exist.
+
+**Check (tick each in your report):**
+- [ ] The dive page has no cards: blue section titles with icons, rounded white groups, the Android header at the top.
+- [ ] Gaz shows the drawn tanks as on Android; Carte is centred on the site.
+- [ ] Scrolled, the bar shows the centred site name with the tabs pinned under it.
+- [ ] Every iPad screen opens with the sidebar folded; its button never covers a title.
+- [ ] Carnet, Sites, Statistiques and Outils have the blue header; Réglages does not.
+- [ ] Carnet groups each year in a rounded white group; year titles show no count.
+- [ ] Desktop and Android tablets look as before.
+
+## [ ] 2026-12-01-471 All platforms: an icon on every link that leaves the app
+
+Christian asked for this on 1 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**What changes.** Every link or button that opens another app or a web page shows the « open in new » icon: a box with an arrow going out of its top right corner, the icon already on « Ouvrir dans Maps » on Android.
+- **In a button or a text link,** the icon goes after the text, 6 pt apart, in the text's colour, about the text's size.
+- **In a list row,** the icon replaces the chevron at the right.
+- **Every element that has the icon** gets the accessible name « Ouvre une autre app ».
+
+Links that need it, if they do not have it yet:
+- « Ouvrir dans Plans » and « Ouvrir dans Maps »;
+- « Voir sur GitHub » and « Site Web » (À propos, all platforms);
+- the « Code source », « Cartes » and « Confidentialité » rows (À propos on the desktop);
+- « Ouvrir les réglages » and « Ouvrir les réglages d’Android » (permission screens);
+- the GitHub, GitLab and Codeberg pages;
+- « Gérer dans Google Play » and « Gérer dans l’App Store »;
+- divelogs.de.
+
+Rows that open a page inside Benthic (Licence, Bibliothèques libres, Nouveautés) keep their chevron. So does « Question / signaler un problème ».
+
+Mock-ups: `tablette-plongee-carte`, `ios-apropos`, `apropos-android`, `android-tablette-apropos-paysage`, `bureau-apropos`, `android-telechargement-refusee`, `android-tablette-telechargement-refusee-paysage`, `reglages-notifications-refusees-android`.
+
+**Check (tick each in your report):**
+- [ ] Every link that leaves the app shows the icon, on every platform.
+- [ ] Links and rows that stay inside Benthic show no such icon.
+- [ ] A screen reader reads « Ouvre une autre app » on those links.
