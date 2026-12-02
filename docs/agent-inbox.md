@@ -9021,3 +9021,32 @@ Mock-ups (Tablette canvas, iPad page): `tablette-outils`, `tablette-planificateu
 
 **Check (tick in your report):**
 - [ ] The planned profile has no white card behind it on the iPad, in landscape and portrait.
+
+## [ ] 2026-12-02-476 Dive equipment: one optional suit, any number of undergarments, no « Combinaison | Étanche » choice (to-do #303)
+
+Christian decided this on 2 December 2026. Work in `main`. All platforms. Interface work: open the mock-ups first and compare before merging.
+
+In the dive's Équipement section, the « Protection thermique » card changes.
+
+1. **Combinaison.**
+   - At most one suit per dive, and the suit is optional.
+   - It is a named piece of equipment (« Santi E.Lite, étanche »), shown as one row with its icon and a ✕ to remove it.
+   - With no suit, the label shows « + Ajouter » at its right. With a suit, there is no « + Ajouter ».
+2. **Sous-vêtements** (plural, still Benthic+).
+   - Any number of undergarments, each one a row with its icon and a ✕.
+   - « + Ajouter » stays at the label's right; it opens the same picker as today.
+   - The dive file keeps them all, in order.
+3. **Remove the « Combinaison | Étanche » choice** (the segmented control, or the chips, from task 470) on every platform. The suit's own name says whether it is dry or wet.
+4. **Look of the rows.** Same as the « Autre équipement » rows (Android and desktop). On iPad and iPhone, use iOS rows: a red ⊖ to remove, and « Ajouter un sous-vêtement » as the last row.
+5. **Read-only summaries** (the collapsed Équipement summary) say « Sous-vêtements » and list every one.
+
+Mock-ups:
+- Tablette canvas: `android-tablette-detail-onglet-equipement-paysage` (the reference), `tablette-plongee-equipement`, `-portrait`.
+- Téléphone canvas: `detail3-android`, `detail3-ios`, `ios-detail-onglets`, `detail-onglets-android`, `detail-onglets-equipement-android`, `edition-equipement-plus-android`, `detail-equipement-plus-android` and the other `detail*` boards.
+- Bureau canvas: `bureau-carnet-onglet-equipement`.
+
+**Check (tick each in your report):**
+- [ ] A dive can have no suit, or one suit; « + Ajouter » appears only when there is none.
+- [ ] A dive can have several undergarments; each can be removed; they survive a save and a reopen.
+- [ ] No « Combinaison | Étanche » choice is left anywhere.
+- [ ] Older dives with one undergarment show it as one row.
