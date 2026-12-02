@@ -9077,3 +9077,30 @@ Mock-ups:
 - [ ] The banner shows on iPhone, iPad, Android tablet and desktop when the Android phone would show it, with the same weight.
 - [ ] « Utiliser » fills the weights; ✕ hides it for that dive.
 - [ ] The Android phone is unchanged.
+
+## [ ] 2026-12-02-478 Dive Équipement tab in two columns on a wide desktop window and on a large iPad
+
+Christian asked for this on 2 December 2026. Work in `main`. Desktop and iPad only. Interface work: open the mock-ups first and compare before merging.
+
+**Why.** The Android tablet already shows the Équipement tab in two columns. In a wide desktop window the table stays at 760 px at most (`tableWidthFor`), so the dive pane gets 900 to 1300 px. On Christian's screen the tab then shows one very wide column.
+
+1. **Desktop.** When the dive pane is at least 900 px wide, the Équipement tab shows two columns, 14 px apart and aligned at the top:
+   - left: Kit, Ordinateurs de plongée, Lest;
+   - right: Protection thermique, Autre équipement.
+
+   Below 900 px it keeps one column, as today. The switch follows the pane's width, including when the diver drags the handle.
+2. **iPad.** The same two columns when the dive pane has room for them: about 1000 pt or more, as on a 13-inch iPad Pro in landscape.
+   - The content is 1040 pt wide at most, with 24 pt between the columns.
+   - An 11-inch iPad and portrait keep one column (640 pt).
+3. No other tab changes.
+
+**Note.** The mock-ups' logbook list now matches the app: a rounded white card with separators. There is nothing to change in the code for that.
+
+Mock-ups:
+- Bureau canvas: `bureau-carnet-onglet-equipement-large` (1920 px window); `bureau-carnet-onglet-equipement-lest` stays the narrow case.
+- Tablette canvas: `tablette-plongee-equipement-large` (iPad Pro 13 in, landscape).
+
+**Check (tick each in your report):**
+- [ ] On a desktop window of 1920 px, Équipement shows two columns; at 1440 px, one.
+- [ ] Dragging the table's handle switches between one and two columns at 900 px of dive pane.
+- [ ] A 13-inch iPad in landscape shows two columns; an 11-inch iPad and portrait show one.
