@@ -736,7 +736,9 @@
   <!-- Tablet (wide pane): the data on the left, the profile and the result on the right. -->
   <div class="bc-planner">
     <div class="bc-planner--start">
-      <button type="button" class="bc-planner--source" onclick={() => (choosing = true)}>
+      <!-- The plan's start (Christian's request of 2 December 2026): no box around it, only « Changer » opens the choice, and a
+           saved plan that does not start from a dive of the logbook shows its own name instead of « Nouvelle plongée ». -->
+      <div class="bc-planner--source">
         {#if planner.source}
           <ProfileThumbnail profile={planner.source.profile} maxDepthMm={planner.source.maxDepthMm} {prefs} />
           <span class="bc-planner--text">
@@ -756,11 +758,11 @@
             ><svg width="44" height="24" viewBox="0 0 44 24"><path d="M2 3 L8 18 L30 18 L36 9 L42 3" /></svg></span
           >
           <span class="bc-planner--text">
-            <span class="bc-planner--title">{t('plan.newDive')}</span>
+            <span class="bc-planner--title">{planner.planId && planner.title ? planner.title : t('plan.newDive')}</span>
           </span>
         {/if}
-        <span class="bc-planner--change">{t('plan.change')}</span>
-      </button>
+        <button type="button" class="bc-planner--change" onclick={() => (choosing = true)}>{t('plan.change')}</button>
+      </div>
     </div>
 
     <div class="bc-planner--chart" class:bc-planner--chart-tall={androidPanes} use:scrollHeight>
@@ -1175,11 +1177,8 @@
       width: calc(100% - 32px);
       margin: 0 16px;
       min-height: 72px;
-      padding: 8px 16px;
+      padding: 8px 0;
       box-sizing: border-box;
-      border: none;
-      border-radius: 12px;
-      background: var(--bc-surface-2);
       color: var(--bc-text);
       font: inherit;
       text-align: start;
@@ -1227,9 +1226,18 @@
         color: var(--bc-text-2);
       }
 
+      /* The only control of the block: a text button in the main buttons' black. */
       .bc-planner--change {
+        flex: none;
+        min-height: 48px;
+        padding: 0 4px;
+        border: none;
+        background: none;
+        color: var(--bc-action);
+        font: inherit;
         font-size: 14px;
-        font-weight: 500;
+        font-weight: 600;
+        cursor: pointer;
       }
     }
 
