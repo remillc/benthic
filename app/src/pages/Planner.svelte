@@ -798,7 +798,7 @@
           {:else}
             <span class="bc-planner-reading--label bc-planner-reading--grow">{planner.planId && planner.title ? planner.title : t('plan.newDive')}</span>
           {/if}
-          <button type="button" class="bc-planner-reading--link" onclick={() => (choosing = true)}>{t('plan.change')}</button>
+          <button type="button" class="bc-planner-reading--link" onclick={openChooser}>{t('plan.change')}</button>
         </div>
       </div>
 

@@ -552,6 +552,22 @@
   }
   /** Logbook dives to start from, newest first. */
   const choices = $derived(choosing ? [...logbook.dives].sort((a, b) => (a.date < b.date ? 1 : -1)) : []);
+  /**
+   * How many rows of the choice are built, as on the phones (pages/Planner.svelte, 2 December 2026): the sheet opens with the
+   * latest dives built on the tap, the rest follows in small batches once it is open.
+   */
+  let chooserRows = $state(0);
+  const CHOOSER_FIRST = 30;
+  const CHOOSER_BATCH = 120;
+  function openChooser() {
+    chooserRows = CHOOSER_FIRST;
+    choosing = true;
+  }
+  function growChooser() {
+    if (!choosing || chooserRows >= choices.length) return;
+    chooserRows = Math.min(choices.length, chooserRows + CHOOSER_BATCH);
+    requestAnimationFrame(growChooser);
+  }
 
   /** « Modifier le profil »: the measured profile of the starting dive becomes a few levels; « Annuler » brings it back. */
   async function simplify() {
@@ -708,7 +724,7 @@
           {:else}
             <span class="bc-planner-reading--label bc-planner-reading--grow">{planner.planId && planner.title ? planner.title : t('plan.newDive')}</span>
           {/if}
-          <button type="button" class="bc-planner-reading--link" onclick={() => (choosing = true)}>{t('plan.change')}</button>
+          <button type="button" class="bc-planner-reading--link" onclick={openChooser}>{t('plan.change')}</button>
         </div>
       </div>
 
@@ -1032,7 +1048,7 @@
     </div>
   </div>
 
-  <Popup opened={choosing} onPopupClosed={() => (choosing = false)}>
+  <Popup opened={choosing} onPopupOpened={() => requestAnimationFrame(growChooser)} onPopupClosed={() => ((choosing = false), (chooserRows = 0))}>
     <Page>
       <Navbar title={t('plan.chooseTitle')}>
         {#snippet left()}
@@ -1043,8 +1059,9 @@
       </Navbar>
       <List strongIos insetIos dividersIos noChevron>
         <ListItem link="#" title={t('plan.newDive')} onClick={() => choose(null)} />
-        <!-- Built only while the choice is open (as on the phones: a logbook of 1 358 dives). -->
-        {#each choices as dive (dive.id)}
+        <!-- Built only while the choice is open (as on the phones: a logbook of 1 358 dives): the first rows with the tap, the rest
+             once the sheet is open (growChooser). -->
+        {#each choosing ? choices.slice(0, chooserRows) : [] as dive (dive.id)}
           <ListItem
             link="#"
             title={dive.site || t('dive.siteNotSet')}
