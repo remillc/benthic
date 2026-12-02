@@ -8969,7 +8969,7 @@ Mock-ups (Téléphone canvas, Android page): `reglages-ordinateurs-telechargemen
 
 **Done in `feature/dc-clock-sync` (1 December 2026):** the façade turns Subsurface's own clock step back on (`syncTime` in the download request sets `data->sync_time`; `divecomputer_sync_time` runs in `do_libdivecomputer_import()` after a successful import, the device still open) and reads its answer from the progress lines Subsurface gives (« Time sync complete / not supported by dive computer / failed »), returned as the result's `clock`; no Subsurface file changes, and `tests/download_test.cpp` checks those lines against the pinned commit. Card and memory in `app/src/lib/computer-clock.js` (`bc.clockUnsupported`, per model and serial number), the setting `syncComputerClock` follows the account like the other Réglages. Checked without hardware: `tests/download_test.cpp`, `tests/app/computer-clock.test.mjs`, `--download-only` (clock states on phone, iPhone, tablet, desktop) and `--settings-computers-only`. Not checked on a real dive computer: the four checks above. The difference « Elle retardait de N min » is wired but never shown yet: the pinned libdivecomputer gives the computer's time (DC_EVENT_CLOCK) only for Uwatec and Reefnet models, which cannot set their clock, and as a model-specific tick counter.
 
-## [ ] 2026-12-01-474 Dive planner: the iPad planner redrawn after the Android tablet, the date and time everywhere, and a note that does not name Subsurface (to-dos #301, #302)
+## [x] 2026-12-01-474 Dive planner: the iPad planner redrawn after the Android tablet, the date and time everywhere, and a note that does not name Subsurface (to-dos #301, #302)
 
 Christian asked for this on 1 December 2026. Work in `main`. Interface work: open the mock-ups first and compare side by side before merging.
 
@@ -9008,12 +9008,12 @@ Mock-ups:
 - Bureau canvas: `bureau-outils`.
 
 **Check (tick each in your report):**
-- [ ] No planner text names Subsurface, in any language.
-- [ ] On the iPad, Outils shows the tools list under the blue header and the planner in the reading style, in the Android tablet's order.
-- [ ] For a new dive, the date, the time and the interval line show on iPhone, iPad and the desktop; from a starting dive they do not.
-- [ ] On the desktop, changing the time moves the graph's « Entrée » and « Sortie ».
+- [x] No planner text names Subsurface, in any language.
+- [x] On the iPad, Outils shows the tools list under the blue header and the planner in the reading style, in the Android tablet's order.
+- [x] For a new dive, the date, the time and the interval line show on iPhone, iPad and the desktop; from a starting dive they do not.
+- [x] On the desktop, changing the time moves the graph's « Entrée » and « Sortie ».
 
-## [ ] 2026-12-02-475 iPad planner: the planned profile sits on the page, without a white card (adds to task 474)
+## [x] 2026-12-02-475 iPad planner: the planned profile sits on the page, without a white card (adds to task 474)
 
 Christian asked for this on 2 December 2026. Work in `main`. iPad only.
 
@@ -9022,7 +9022,7 @@ In the iPad planner (task 474), the « Profil prévu » section shows its small 
 Mock-ups (Tablette canvas, iPad page): `tablette-outils`, `tablette-planificateur-page`, `tablette-planificateur-portrait`.
 
 **Check (tick in your report):**
-- [ ] The planned profile has no white card behind it on the iPad, in landscape and portrait.
+- [x] The planned profile has no white card behind it on the iPad, in landscape and portrait.
 
 ## [x] 2026-12-02-476 Dive equipment: one optional suit, any number of undergarments, no « Combinaison | Étanche » choice (to-do #303)
 

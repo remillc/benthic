@@ -5,6 +5,9 @@
   // stops on the right, in the right pane of the Outils section. It is the phone's planner
   // (pages/Planner.svelte) with a new layout: the same state (lib/planner.svelte.js), the same
   // plan request to the core, the same rows (lib/plan-rows.js), the same saving and sharing.
+  // On the iPad (tasks 2026-12-01-474 and 2026-12-02-475) the same state is drawn in reading style instead: a bar, then one
+  // centred column of iOS groups in the Android tablet's order (planner-reading.css), the profile on the page.
+  // A new dive has its date and time (task 474, point 3): two fields under « Partir de » on the desktop, two rows on the iPad.
   import { untrack } from 'svelte';
   import { BenthicCore } from 'benthic-core';
   import DesktopField from './DesktopField.svelte';
@@ -15,19 +18,28 @@
   import DesktopPlansPanel from './DesktopPlansPanel.svelte';
   import QrShare from './QrShare.svelte';
   import Icon from './Icon.svelte';
+  import ProfileThumbnail from './ProfileThumbnail.svelte';
+  import PlannerDecoSheet from './PlannerDecoSheet.svelte';
+  import DiveDateTimeDialogs from './DiveDateTimeDialogs.svelte';
+  import { Page, Navbar, Link, List, ListItem, Popup } from 'framework7-svelte';
+  import './planner-reading.css';
   import { showSnackbar } from '../lib/snackbar.js';
   import { cleanPlanTitle } from '../lib/plan-title.js';
   import { logbook, savePlan } from '../lib/logbook.svelte.js';
-  import { planner, loadSetup, adoptUnitDefaults, planRequest, startFromDive, startNewDive, requestOfPlan, applyRequest, nextGas, planSettings } from '../lib/planner.svelte.js';
+  import { planner, loadSetup, adoptUnitDefaults, planRequest, startFromDive, startNewDive, requestOfPlan, applyRequest, nextGas, planSettings, canSimplify, simplifyPlan, restorePlan } from '../lib/planner.svelte.js';
+  import { simplifyProfile } from '../lib/profile-levels.js';
+  import { planProfileShape } from '../lib/plan-profile.js';
+  import { ipad } from '../lib/layout.svelte.js';
+  import { bottomVolumeKey, reserveLegendKey } from '../lib/reserve-factor.js';
   import { desktopTools } from '../lib/desktop-tools.svelte.js';
   import { GAS_PRESETS, gasChoiceValue, gasRuns, parseGradientFactors } from '../lib/desktop-tools.js';
   import { openOver } from '../lib/navigation.svelte.js';
   import { planRows } from '../lib/plan-rows.js';
   import { waterBottomColor } from '../lib/water-column.js';
-  import { formatDateTime, formatDuration, formatGasVolume, formatGasLong, formatMixName, formatNumber, formatPartialPressure, depthUnit, currentLocale } from '../lib/format.js';
+  import { formatDate, formatDateTime, formatDuration, formatGasVolume, formatGasLong, formatMixName, formatNumber, formatPartialPressure, formatTimeOfDay, decoSummary, depthUnit, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
   import { t } from '../lib/i18n.js';
-  import { WATER_TYPES, formatHoursMinutes, pressureToAltitudeMm, waterTypeName, waterTypeOfSalinity } from '../lib/tools.js';
+  import { WATER_TYPES, altitudeToPressureMbar, formatHoursMinutes, pressureToAltitudeMm, waterTypeName, waterTypeOfSalinity } from '../lib/tools.js';
   import { sharePlanPdf, sharePlanSummary } from '../lib/share.js';
   import { planShareRows, sharePlanFile, sharePlanTableImage } from '../lib/slate-share.js';
   import { qrSummary } from '../lib/qr-send.js';
@@ -35,6 +47,8 @@
   import { settings } from '../lib/settings.svelte.js';
   import { MM_PER_FT, ML_PER_CUFT, depthToMm, gasTotalMl, gasValid, modAlarm, mmToDepth, roundSacMl } from '../lib/planner-rules.js';
 
+  /** The iPad draws the planner as one column of iOS groups (planner-reading.css); the desktop keeps its two columns. */
+  const reading = ipad();
   const prefs = $derived(logbook.prefs);
   const feet = $derived(prefs.length === 'ft');
   const cuft = $derived(prefs.volume === 'cuft');
@@ -481,18 +495,588 @@
     const r = /** @type {HTMLElement} */ (e.currentTarget).getBoundingClientRect();
     moreAt = { x: r.right - 280, y: r.bottom + 4 };
   }
-  const moreEntries = [
+  // The iPad's « ⋯ » also holds « Plans enregistrés », a button of the desktop's header.
+  const moreEntries = $derived([
+    ...(reading ? [{ key: 'saved', label: 'desktopTools.savedPlans', icon: 'book' }] : []),
     { key: 'share', label: 'desktopTools.sharePlan', icon: 'share' },
     { key: 'settings', label: 'plannerSettings.open', icon: 'tune' },
-  ];
+  ]);
   /** @param {string} key */
   function moreChoose(key) {
     moreAt = null;
-    if (key === 'share') sharing = true;
+    if (key === 'saved') openSaved();
+    else if (key === 'share') sharing = true;
     else if (key === 'settings') openOver('/settings/planner');
   }
+
+  // --- The date and the time of a new dive (task 2026-12-01-474, point 3): the desktop's two fields, the iPad's two rows. ---
+
+  /** The plan's start as `YYYY-MM-DDTHH:MM:SS` (planner.when is the local time counted as UTC, as the core reads it). */
+  const whenIso = $derived(planner.when ? new Date(planner.when * 1000).toISOString().slice(0, 19) : '');
+  const dateText = $derived(whenIso ? formatDate(whenIso) : '');
+  const timeText = $derived(whenIso ? formatTimeOfDay(whenIso) : '');
+  /** The picker open: the MD3 date or time picker on the desktop, the wheels on the iPad (components/DiveDateTimeDialogs.svelte). */
+  let picking = $state(/** @type {'date'|'time'|null} */ (null));
+  /** @param {string} iso */
+  function setWhen(iso) {
+    planner.when = Date.parse(`${iso.slice(0, 19)}Z`) / 1000;
+    planner.version++;
+  }
+  /** "3 h 20 après la plongée de 11 h 10, dont les tissus tiennent compte", as on the phones (pages/Planner.svelte). */
+  const intervalHelper = $derived.by(() => {
+    if (!result || !planner.when) return '';
+    const interval = result.surfaceIntervalSeconds;
+    if (interval < 0) return t('plan.intervalOverlap');
+    if (interval >= 48 * 3600) return t('plan.intervalNone');
+    const end = new Date((planner.when - interval) * 1000).toISOString().slice(0, 19);
+    return t('plan.interval', { interval: formatHoursMinutes(interval), time: formatTimeOfDay(end) });
+  });
+  /** The graph's « Entrée » and « Sortie »: the plan's start and its end, from the chosen time. */
+  const entryExit = $derived.by(() => {
+    if (!result?.when) return null;
+    const at = (/** @type {number} */ s) => formatTimeOfDay(new Date(s * 1000).toISOString().slice(0, 19));
+    return { entry: at(result.when), exit: at(result.when + result.runtimeSeconds) };
+  });
+
+  // --- iPad (tasks 2026-12-01-474 and 2026-12-02-475): the planner in reading style, after the Android tablet's planner. ---
+
+  /** The choice of the starting dive, as on the phones: a sheet, its rows built only while it is open. */
+  let choosing = $state(false);
+  /** The sheet of the decompression model and its factors (components/PlannerDecoSheet.svelte). */
+  let decoOpen = $state(false);
+  /** @param {number|null} id */
+  async function choose(id) {
+    choosing = false;
+    if (id === null) startNewDive(prefs);
+    else await startFrom(id);
+  }
+  /** Logbook dives to start from, newest first. */
+  const choices = $derived(choosing ? [...logbook.dives].sort((a, b) => (a.date < b.date ? 1 : -1)) : []);
+  /**
+   * How many rows of the choice are built, as on the phones (pages/Planner.svelte, 2 December 2026): the sheet opens with the
+   * latest dives built on the tap, the rest follows in small batches once it is open.
+   */
+  let chooserRows = $state(0);
+  const CHOOSER_FIRST = 10;
+  const CHOOSER_BATCH = 120;
+  function openChooser() {
+    chooserRows = CHOOSER_FIRST;
+    choosing = true;
+  }
+  function growChooser() {
+    if (!choosing || chooserRows >= choices.length) return;
+    chooserRows = Math.min(choices.length, chooserRows + CHOOSER_BATCH);
+    requestAnimationFrame(growChooser);
+  }
+
+  /** « Modifier le profil »: the measured profile of the starting dive becomes a few levels; « Annuler » brings it back. */
+  async function simplify() {
+    const source = planner.source;
+    if (!source || planner.simplified) return;
+    try {
+      const dive = await BenthicCore.getDive({ id: source.id });
+      let levels = simplifyProfile(dive.samples);
+      if (!levels.length) levels = [{ depthMm: source.maxDepthMm, durationSeconds: Math.max(60, Math.round(source.durationSeconds / 60) * 60) }];
+      if (planner.source?.id !== source.id) return;
+      const before = simplifyPlan(levels);
+      showSnackbar(t('plan.simplified'), {
+        action: t('edit.undo'),
+        onAction: () => {
+          if (planner.simplified && planner.source?.id === source.id) restorePlan(before);
+        },
+      });
+    } catch (e) {
+      console.error('Simplifying the profile', e);
+      showSnackbar(t('plan.simplifyFailed'));
+    }
+  }
+
+  /** The planned profile, drawn on the page as on the phones and the Android tablets. */
+  const PW = 640;
+  const PH = 200;
+  const pageShape = $derived(
+    reading ? planProfileShape(result, { width: PW, height: PH, levels: !planner.source || planner.simplified, levelText: (mm, seconds) => `${depthText(mm)} · ${minutes(seconds)}` }) : null,
+  );
+  const pageProfileLabel = $derived(profileLabel + (pageShape?.deepest ? `, ${t('plan.ceilingLabel', { depth: depthText(pageShape.deepest) })}` : ''));
+
+  /** A gas's role, under its name: bottom gas, the depth it is switched to, or taken from the dive. @param {number} i */
+  function gasRole(i) {
+    const gas = planner.gases[i];
+    if (!gas) return '';
+    if (planner.source && gas.sourceCylinder !== undefined) return t('plan.roleFromDive');
+    if (i === 0) return t('plan.roleBottom');
+    const switchMm = result?.cylinders[i]?.switchDepthMm;
+    return switchMm ? t('plan.roleSwitch', { depth: depthText(switchMm) }) : t('plan.roleDeco');
+  }
+
+  // The conditions, editable on the iPad as on the phones (the desktop reads them from Réglages); the model in its sheet.
+  let water = $state('');
+  $effect(() => {
+    water = waterTypeOfSalinity(planner.salinity);
+  });
+  /** @param {string} id */
+  function waterChosen(id) {
+    const salinity = WATER_TYPES.find((w) => w.id === id)?.salinity;
+    if (!salinity || salinity === planner.salinity) return;
+    planner.salinity = salinity;
+    planner.version++;
+  }
+  let altitudeField = $state('');
+  // Filled when a plan is loaded only, never while typing (the altitude read back from the pressure could differ by a foot).
+  $effect(() => {
+    planner.loaded;
+    ready;
+    untrack(() => (altitudeField = show(altitude)));
+  });
+  function altitudeTyped() {
+    const v = parse(altitudeField);
+    invalid.altitude = !(v >= 0 && v <= (feet ? 15000 : 4500));
+    if (invalid.altitude) return;
+    planner.surfacePressureMbar = altitudeToPressureMbar(depthToMm(Math.round(v), feet));
+    planner.version++;
+  }
+
+  /** The plan's segments, as the phones' table: a glyph per kind, the start, the duration and the end in minutes. */
+  const ROW_KINDS = {
+    descent: { glyph: '↓', label: 'plan.rowDescent' },
+    level: { glyph: '→', label: 'plan.rowLevel' },
+    ascent: { glyph: '↑', label: 'plan.rowAscent' },
+    stop: { glyph: '–', label: 'plan.rowStop' },
+  };
+  const pageRows = $derived(
+    reading
+      ? rows.map((r) => ({
+          glyph: ROW_KINDS[r.kind].glyph,
+          kindLabel: t(ROW_KINDS[r.kind].label),
+          depth: r.surface ? t('plan.surface') : depthText(r.depthMm),
+          start: formatNumber(r.startMinutes, 0),
+          duration: minutes(r.durationMinutes * 60),
+          end: formatNumber(r.endMinutes, 0),
+          gas: r.breathed ? gasName(r.breathed.o2Permille, r.breathed.hePermille) : '',
+          gasChange: !!r.gas,
+        }))
+      : [],
+  );
+  /** The « Paliers de déco » tile: their number, with their total time when there are some (« 3 (8 min) »). */
+  const decoFigure = $derived.by(() => {
+    const stops = result?.stops ?? [];
+    if (!stops.length) return { n: '0', time: '' };
+    return { n: formatNumber(stops.length, 0), time: `(${minutes(stopsTotal)})` };
+  });
+  /** « Volume nécessaire par gaz »: the total, the bar of what is breathed and the reserve, their legend. */
+  const volumeRows = $derived.by(() => {
+    if (!result || !reading) return [];
+    const bottomIndex = result.minimumGas?.cylinder ?? 0;
+    const divers = formatNumber(settings.reserveDivers, 0);
+    return result.cylinders.map((c, i) => {
+      const whole = c.gasUsedMl + c.reserveMl;
+      const used = formatGasVolume(c.gasUsedMl, prefs);
+      const reserve = formatGasVolume(c.reserveMl, prefs);
+      return {
+        key: i,
+        label: gasName(c.o2Permille, c.hePermille),
+        value: formatGasVolume(gasTotalMl(c), prefs),
+        name: `${gasName(c.o2Permille, c.hePermille)}, ${formatGasVolume(gasTotalMl(c), prefs)}. ${t(i === bottomIndex ? bottomVolumeKey(settings.reserveDivers) : 'plan.volumeDeco', { used, reserve, divers })}`,
+        used,
+        reserve,
+        reserveLegend: t(reserveLegendKey(settings.reserveDivers, i === bottomIndex), { divers }),
+        usedPercent: whole > 0 ? (c.gasUsedMl / whole) * 100 : null,
+        hasReserve: c.reserveMl > 0,
+      };
+    });
+  });
 </script>
 
+{#snippet heading(/** @type {any} */ icon, /** @type {string} */ text)}
+  <h3 class="bc-planner-reading--title"><Icon name={icon} size={14} weight={2} />{text}</h3>
+{/snippet}
+
+{#if reading}
+  <!-- iPad (tasks 2026-12-01-474 and 2026-12-02-475; tablette-outils, tablette-planificateur-page, -portrait): the Android tablet's
+       planner in the iPad reading style. A bar, then one centred column of iOS groups in the Android tablet's order. -->
+  <div class="bc-desktop-planner bc-planner-reading">
+    <header class="bc-planner-reading--bar">
+      <h2 class="bc-planner-reading--bar-title">{t('plan.title')}</h2>
+      <button type="button" class="bc-planner-reading--save" disabled={!canSave} onclick={save}>{t('plan.save')}</button>
+      <button type="button" class="bc-planner-reading--more" aria-label={t('desktopTools.moreOptions')} aria-haspopup="menu" onclick={openMore}>
+        <Icon name="ellipsis" size={22} />
+      </button>
+    </header>
+
+    <div class="bc-planner-reading--column">
+      {@render heading('place', t('plan.startSection'))}
+      <div class="bc-planner-reading--group" role="list">
+        <div class="bc-planner-reading--row bc-planner-reading--start" role="listitem">
+          {#if planner.source}
+            <ProfileThumbnail profile={planner.source.profile} maxDepthMm={planner.source.maxDepthMm} {prefs} />
+            <span class="bc-planner-reading--texts">
+              <span class="bc-planner-reading--label">{planner.source.site || t('dive.siteNotSet')}</span>
+              <span class="bc-planner-reading--sub"
+                >{[
+                  planner.source.number ? t('detail.number', { number: String(planner.source.number) }) : '',
+                  formatDateTime(planner.source.date),
+                  planner.source.durationSeconds ? formatDuration(planner.source.durationSeconds) : '',
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}</span
+              >
+            </span>
+          {:else}
+            <span class="bc-planner-reading--label bc-planner-reading--grow">{planner.planId && planner.title ? planner.title : t('plan.newDive')}</span>
+          {/if}
+          <button type="button" class="bc-planner-reading--link" onclick={openChooser}>{t('plan.change')}</button>
+        </div>
+      </div>
+
+      {@render heading('plan', t(planner.source && !planner.simplified ? 'plan.profileOfDive' : 'plan.profilePlanned'))}
+      <!-- Task 2026-12-02-475: the profile on the page, no white group around it, the column's full width. -->
+      <div class="bc-planner-reading--chart">
+        {#if pageShape}
+          <div class="bc-planner-reading--profile-box">
+            <svg class="bc-planner-reading--profile" viewBox="0 0 {PW} {PH}" preserveAspectRatio="none" role="img" aria-label={pageProfileLabel}>
+              <defs>
+                <linearGradient id="bc-planner-reading-water" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" style="stop-color: var(--bc-water-top)" />
+                  <stop offset="1" style="stop-color: {pageShape.bottom}" />
+                </linearGradient>
+              </defs>
+              <path d={pageShape.water} fill="url(#bc-planner-reading-water)" />
+              <path d={pageShape.line} class="bc-planner-reading--line" vector-effect="non-scaling-stroke" />
+              {#if pageShape.ceilingArea}
+                <path d={pageShape.ceilingArea} class="bc-planner-reading--ceiling-area" />
+                <path d={pageShape.ceilingLine} class="bc-planner-reading--ceiling-line" vector-effect="non-scaling-stroke" />
+              {/if}
+            </svg>
+            {#each pageShape.labels as label, i (i)}
+              <span class="bc-planner-reading--level-label" class:bc-planner-reading--above={label.top > 70} style="left: {label.left}%; top: {label.top}%" aria-hidden="true">{label.text}</span>
+            {/each}
+          </div>
+          {#if pageShape.ceilingArea}
+            <p class="bc-planner-reading--legend"><span class="bc-planner-reading--swatch" aria-hidden="true"></span>{t('plan.ceilingLegend')}</p>
+          {/if}
+        {:else if !failed}
+          <div class="bc-planner-reading--loading" aria-busy="true" aria-label={t('plan.computing')}></div>
+        {/if}
+      </div>
+      {#if planner.source && !planner.simplified}
+        <p class="bc-planner-reading--note">{t('plan.fromDiveHelper')}</p>
+        {#if canSimplify()}
+          <div class="bc-planner-reading--group bc-planner-reading--spaced" role="list">
+            <div role="listitem"><button type="button" class="bc-planner-reading--row bc-planner-reading--action" onclick={simplify}>{t('plan.editProfile')}</button></div>
+          </div>
+        {/if}
+      {:else if planner.simplified}
+        <p class="bc-planner-reading--note">{t('plan.simplifiedHelper')}</p>
+      {/if}
+
+      {#if !planner.source}
+        {@render heading('calendar', t('plan.dateTime'))}
+        <div class="bc-planner-reading--group bc-planner-reading--when" role="list">
+          <div class="bc-planner-reading--row" role="listitem">
+            <span class="bc-planner-reading--label bc-planner-reading--grow">{t('edit.date')}</span>
+            <button type="button" class="bc-planner-reading--capsule bc-value" aria-label="{t('edit.date')} : {dateText}" onclick={() => (picking = 'date')}>{dateText}</button>
+          </div>
+          <div class="bc-planner-reading--row" role="listitem">
+            <span class="bc-planner-reading--label bc-planner-reading--grow">{t('edit.time')}</span>
+            <button type="button" class="bc-planner-reading--capsule bc-value" aria-label="{t('edit.time')} : {timeText}" onclick={() => (picking = 'time')}>{timeText}</button>
+          </div>
+        </div>
+        {#if intervalHelper}<p class="bc-planner-reading--note bc-planner-reading--interval">{intervalHelper}</p>{/if}
+      {/if}
+
+      {#if !planner.source || planner.simplified}
+        {@render heading('simplifyProfile', t('plan.levels'))}
+        <div class="bc-planner-reading--group bc-planner-reading--levels" role="list">
+          {#each levelFields as level, i (level.key)}
+            <div class="bc-planner-reading--row" role="listitem">
+              <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.level')}</span>
+              <span class="bc-planner-reading--entry">
+                <input
+                  class="bc-planner-reading--input bc-value"
+                  class:bc-planner-reading--invalid={invalid[`depth-${level.key}`]}
+                  style:width="{Math.max(2, level.depth.length) + 0.5}ch"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  aria-label={`${t('plan.level')} ${i + 1}, ${t('plan.depth')} (${depthUnit(prefs)})`}
+                  aria-invalid={invalid[`depth-${level.key}`]}
+                  bind:value={level.depth}
+                  oninput={() => levelDepth(i)}
+                /><span class="bc-planner-reading--unit">{depthUnit(prefs)}</span>
+              </span>
+              <span class="bc-planner-reading--dot" aria-hidden="true">·</span>
+              <span class="bc-planner-reading--entry">
+                <input
+                  class="bc-planner-reading--input bc-value"
+                  class:bc-planner-reading--invalid={invalid[`time-${level.key}`]}
+                  style:width="{Math.max(2, level.time.length) + 0.5}ch"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  aria-label={`${t('plan.level')} ${i + 1}, ${t('plan.duration')} (${t('units.minutes')})`}
+                  aria-invalid={invalid[`time-${level.key}`]}
+                  bind:value={level.time}
+                  oninput={() => levelTime(i)}
+                /><span class="bc-planner-reading--unit">{t('units.minutes')}</span>
+              </span>
+              {#if i > 0}
+                <button type="button" class="bc-planner-reading--remove" aria-label={t('plan.removeLevel')} onclick={() => removeLevel(i)}><span aria-hidden="true">−</span></button>
+              {/if}
+            </div>
+          {/each}
+          {#if levelFields.length < 20}
+            <div role="listitem"><button type="button" class="bc-planner-reading--row bc-planner-reading--action" onclick={addLevel}>{t('plan.addLevel')}</button></div>
+          {/if}
+        </div>
+        <p class="bc-planner-reading--note">{t('plan.levelsHelper')}</p>
+      {/if}
+
+      {@render heading('blender', t('plan.gas'))}
+      <div class="bc-planner-reading--group bc-planner-reading--gases" role="list">
+        {#each gasFields as gas, i (gas.key)}
+          <div class="bc-planner-reading--row bc-planner-reading--gas" role="listitem">
+            <span class="bc-planner-reading--texts">
+              <span class="bc-planner-reading--label">{gasName(planner.gases[i]?.o2Permille ?? 0, planner.gases[i]?.hePermille ?? 0)}</span>
+              <span class="bc-planner-reading--sub">{gasRole(i)}</span>
+            </span>
+            <span class="bc-planner-reading--value bc-value">{t('plan.gasValues', { o2: formatNumber((planner.gases[i]?.o2Permille ?? 0) / 10), he: formatNumber((planner.gases[i]?.hePermille ?? 0) / 10) })}</span>
+            {#if i > 0}
+              <button type="button" class="bc-planner-reading--remove" aria-label={t('plan.removeGas')} onclick={() => removeGas(i)}><span aria-hidden="true">−</span></button>
+            {/if}
+            <span class="bc-planner-reading--chevron" aria-hidden="true"><Icon name="chevron" size={18} /></span>
+            <!-- The whole row opens the system's list of the usual mixes; « Autre mélange… » shows the two percentages. -->
+            <select
+              class="bc-planner-reading--picker"
+              aria-label={`${t('plan.gas')} ${i + 1} : ${gasName(planner.gases[i]?.o2Permille ?? 0, planner.gases[i]?.hePermille ?? 0)}`}
+              bind:value={gas.choice}
+              onchange={() => gasChosen(i, gas.choice)}
+            >
+              {#each gasOptions(i) as option (option.value)}<option value={option.value}>{option.label}</option>{/each}
+            </select>
+          </div>
+          {#if gas.choice === 'custom'}
+            <div class="bc-planner-reading--row" role="listitem">
+              <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.gasMix')}</span>
+              <span class="bc-planner-reading--entry">
+                <span class="bc-planner-reading--unit">O₂</span><input
+                  class="bc-planner-reading--input bc-value"
+                  class:bc-planner-reading--invalid={invalid[`gas-${gas.key}`]}
+                  style:width="{Math.max(2, gas.o2.length) + 0.5}ch"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  aria-label={t('plan.gasOxygenLong', { n: String(i + 1), value: `${gas.o2} %` })}
+                  aria-invalid={invalid[`gas-${gas.key}`]}
+                  bind:value={gas.o2}
+                  oninput={() => gasTyped(i)}
+                /><span class="bc-planner-reading--unit">%</span>
+              </span>
+              <span class="bc-planner-reading--dot" aria-hidden="true">·</span>
+              <span class="bc-planner-reading--entry">
+                <span class="bc-planner-reading--unit">He</span><input
+                  class="bc-planner-reading--input bc-value"
+                  class:bc-planner-reading--invalid={invalid[`gas-${gas.key}`]}
+                  style:width="{Math.max(2, gas.he.length) + 0.5}ch"
+                  inputmode="decimal"
+                  autocomplete="off"
+                  aria-label={t('plan.gasHeliumLong', { n: String(i + 1), value: `${gas.he} %` })}
+                  aria-invalid={invalid[`gas-${gas.key}`]}
+                  bind:value={gas.he}
+                  oninput={() => gasTyped(i)}
+                /><span class="bc-planner-reading--unit">%</span>
+              </span>
+            </div>
+          {/if}
+        {/each}
+        <div role="listitem"><button type="button" class="bc-planner-reading--row bc-planner-reading--action" onclick={addGas}>{t('plan.addGas')}</button></div>
+      </div>
+      {#if gasFields.some((g) => invalid[`gas-${g.key}`])}<p class="bc-planner-reading--note bc-planner-reading--error">{t('tools.gasInvalid')}</p>{/if}
+
+      {@render heading('tune', t('plan.sac'))}
+      <div class="bc-planner-reading--group" role="list">
+        <label class="bc-planner-reading--row" role="listitem">
+          <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.sacBottom')}</span>
+          <span class="bc-planner-reading--entry">
+            <input
+              class="bc-planner-reading--input bc-planner-reading--quiet bc-value"
+              class:bc-planner-reading--invalid={invalid['sac']}
+              style:width="{Math.max(2, sacField.length) + 0.5}ch"
+              inputmode="decimal"
+              autocomplete="off"
+              aria-invalid={invalid['sac']}
+              bind:value={sacField}
+              oninput={() => sacTyped(sacField, (ml) => (planner.bottomSacMlMin = ml), 'sac')}
+            /><span class="bc-planner-reading--unit">{sacUnit}</span>
+          </span>
+        </label>
+        <label class="bc-planner-reading--row" role="listitem">
+          <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.sacDeco')}</span>
+          <span class="bc-planner-reading--entry">
+            <input
+              class="bc-planner-reading--input bc-planner-reading--quiet bc-value"
+              class:bc-planner-reading--invalid={invalid['decoSac']}
+              style:width="{Math.max(2, decoSacField.length) + 0.5}ch"
+              inputmode="decimal"
+              autocomplete="off"
+              aria-invalid={invalid['decoSac']}
+              bind:value={decoSacField}
+              oninput={() => sacTyped(decoSacField, (ml) => (planner.decoSacMlMin = ml), 'decoSac')}
+            /><span class="bc-planner-reading--unit">{sacUnit}</span>
+          </span>
+        </label>
+      </div>
+      <p class="bc-planner-reading--note">{t(planner.source ? 'plan.sacFromDive' : 'plan.sacFromSettings')}</p>
+
+      {@render heading('waves', t('plan.conditions'))}
+      <div class="bc-planner-reading--group" role="list">
+        <div class="bc-planner-reading--row" role="listitem">
+          <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.waterType')}</span>
+          <span class="bc-planner-reading--value">{waterTypeName(water)}</span>
+          <span class="bc-planner-reading--chevron" aria-hidden="true"><Icon name="chevron" size={18} /></span>
+          <select class="bc-planner-reading--picker" aria-label={t('plan.waterType')} bind:value={water} onchange={() => waterChosen(water)}>
+            {#each WATER_TYPES as w (w.id)}<option value={w.id}>{waterTypeName(w.id)}</option>{/each}
+          </select>
+        </div>
+        <label class="bc-planner-reading--row" role="listitem">
+          <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.altitude')}</span>
+          <span class="bc-planner-reading--entry">
+            <input
+              class="bc-planner-reading--input bc-planner-reading--quiet bc-value"
+              class:bc-planner-reading--invalid={invalid.altitude}
+              style:width="{Math.max(2, altitudeField.length) + 0.5}ch"
+              inputmode="numeric"
+              autocomplete="off"
+              aria-invalid={invalid.altitude}
+              bind:value={altitudeField}
+              oninput={altitudeTyped}
+            /><span class="bc-planner-reading--unit">{depthUnit(prefs)}</span>
+          </span>
+        </label>
+      </div>
+      <p class="bc-planner-reading--note">{t(planner.source ? 'plan.conditionsFromDive' : 'plan.conditionsDefault')}</p>
+
+      {@render heading('desaturation', t('plan.deco'))}
+      <!-- One row, as the mock-up (Christian's answer of 2 December 2026): it opens the sheet of the model and its factors. -->
+      <div class="bc-planner-reading--group" role="list">
+        <div role="listitem">
+          <button type="button" class="bc-planner-reading--row bc-planner-reading--deco" aria-haspopup="dialog" onclick={() => (decoOpen = true)}>
+            <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.decoModel')}</span>
+            <span class="bc-planner-reading--value">{decoSummary(planner.deco)}</span>
+            <span class="bc-planner-reading--chevron" aria-hidden="true"><Icon name="chevron" size={18} /></span>
+          </button>
+        </div>
+      </div>
+
+      {#if failed}
+        <p class="bc-planner-reading--note bc-planner-reading--error">{t('plan.failed')}</p>
+      {:else if result}
+        {@render heading('clock', t('plan.resultTitle'))}
+        <section class="bc-planner-reading--group bc-planner-reading--result" aria-label={t('plan.resultName', { time: minutes(result.runtimeSeconds) })}>
+          {#if errorText}<p class="bc-planner-reading--alarm" role="alert">{errorText}</p>{/if}
+          {#if modRow}<p class="bc-planner-reading--alarm" role="alert">{modRow}</p>{/if}
+          <div class="bc-planner-reading--tiles">
+            <div class="bc-planner-reading--tile">
+              <span class="bc-planner-reading--tile-label">{t('plan.totalTime')}</span>
+              <span class="bc-planner-reading--tile-value bc-value">{formatNumber(Math.round(result.runtimeSeconds / 60), 0)}<small>&nbsp;{t('units.minutes')}</small></span>
+            </div>
+            <div class="bc-planner-reading--tile">
+              <span class="bc-planner-reading--tile-label">{t('plan.decoStops')}</span>
+              <span class="bc-planner-reading--tile-value bc-value">{decoFigure.n}{#if decoFigure.time}<small>&nbsp;{decoFigure.time}</small>{/if}</span>
+            </div>
+          </div>
+          {#if pageRows.length}
+            <div class="bc-planner-reading--table-box">
+              <table class="bc-planner-reading--table bc-value">
+                <thead>
+                  <tr>
+                    <th scope="col">{t('plan.rowType')}</th>
+                    <th scope="col">{t('plan.stop')}</th>
+                    <th scope="col" class="bc-planner-reading--num">{t('plan.start')}</th>
+                    <th scope="col" class="bc-planner-reading--num">{t('plan.duration')}</th>
+                    <th scope="col" class="bc-planner-reading--num">{t('plan.end')}</th>
+                    <th scope="col" class="bc-planner-reading--gas-cell">{t('plan.gasColumn')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {#each pageRows as row, i (i)}
+                    <tr>
+                      <td><span role="img" aria-label={row.kindLabel}>{row.glyph}</span></td>
+                      <td>{row.depth}</td>
+                      <td class="bc-planner-reading--num">{row.start}</td>
+                      <td class="bc-planner-reading--num">{row.duration}</td>
+                      <td class="bc-planner-reading--num">{row.end}</td>
+                      <!-- The starting gas and each gas change highlighted, as on the phones. -->
+                      <td class="bc-planner-reading--gas-cell">{#if row.gasChange || i === 0}<span class="bc-planner-reading--gas-chip">{row.gas}</span>{:else}{row.gas}{/if}</td>
+                    </tr>
+                  {/each}
+                </tbody>
+              </table>
+            </div>
+          {:else}
+            <p class="bc-planner-reading--no-stop"><Icon name="check" size={20} />{t('plan.noStopShort')}</p>
+          {/if}
+        </section>
+        {#if pageRows.length}<p class="bc-planner-reading--note">{t('plan.rowsNote')}</p>{/if}
+
+        {@render heading('blender', t('plan.volumes'))}
+        <div class="bc-planner-reading--group" role="list">
+          {#each volumeRows as row (row.key)}
+            <div class="bc-planner-reading--row bc-planner-reading--volume" role="listitem" aria-label={row.name}>
+              <span class="bc-planner-reading--volume-head" aria-hidden="true"><span>{row.label}</span><b class="bc-value">{row.value}</b></span>
+              {#if row.usedPercent !== null}
+                <span class="bc-planner-reading--meter" aria-hidden="true"><span class="bc-planner-reading--fill" style:width="{row.usedPercent}%"></span></span>
+              {/if}
+              <span class="bc-planner-reading--sub" aria-hidden="true"
+                >{t('plan.legendUsed')} <span class="bc-value">{row.used}</span>{#if row.hasReserve}{' · '}{row.reserveLegend} <span class="bc-value">{row.reserve}</span>{/if}</span
+              >
+            </div>
+          {/each}
+        </div>
+
+        {@render heading('info', t('plan.oxygen'))}
+        <div class="bc-planner-reading--group" role="list" aria-label={t('plan.oxygenName', { cns: result.cns, otu: result.otu })}>
+          <div class="bc-planner-reading--row" role="listitem">
+            <span class="bc-planner-reading--label bc-planner-reading--grow">{t('desktopTools.cns')}</span>
+            <b class="bc-planner-reading--value bc-planner-reading--strong bc-value">{formatNumber(result.cns, 0)} %</b>
+          </div>
+          <div class="bc-planner-reading--row" role="listitem">
+            <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.otuLabel')}</span>
+            <span class="bc-planner-reading--value bc-value">{formatNumber(result.otu, 0)}</span>
+          </div>
+        </div>
+        <p class="bc-planner-reading--note bc-planner-reading--disclaimer">{t(planner.source ? 'plan.noteFromDive' : 'plan.note')}</p>
+      {:else}
+        <div class="bc-planner-reading--loading" aria-busy="true" aria-label={t('plan.computing')}></div>
+      {/if}
+    </div>
+  </div>
+
+  <Popup opened={choosing} onPopupOpened={() => requestAnimationFrame(growChooser)} onPopupClosed={() => ((choosing = false), (chooserRows = 0))}>
+    <Page>
+      <Navbar title={t('plan.chooseTitle')}>
+        {#snippet left()}
+          <Link popupClose iconOnly>
+            <Icon name="close" /><span class="bc-sr-only">{t('plan.chooseClose')}</span>
+          </Link>
+        {/snippet}
+      </Navbar>
+      <List strongIos insetIos dividersIos noChevron>
+        <ListItem link="#" title={t('plan.newDive')} onClick={() => choose(null)} />
+        <!-- Built only while the choice is open (as on the phones: a logbook of 1 358 dives): the first rows with the tap, the rest
+             once the sheet is open (growChooser). -->
+        {#each choosing ? choices.slice(0, chooserRows) : [] as dive (dive.id)}
+          <ListItem
+            link="#"
+            title={dive.site || t('dive.siteNotSet')}
+            footer={[dive.number ? t('detail.number', { number: String(dive.number) }) : '', formatDateTime(dive.date), dive.durationSeconds ? formatDuration(dive.durationSeconds) : '']
+              .filter(Boolean)
+              .join(' · ')}
+            onClick={() => choose(dive.id)}
+          >
+            {#snippet media()}<ProfileThumbnail profile={dive.profile} maxDepthMm={dive.maxDepthMm} {prefs} />{/snippet}
+          </ListItem>
+        {/each}
+      </List>
+    </Page>
+  </Popup>
+{:else}
 <div class="bc-desktop-planner">
   <header class="bc-desktop-planner--head">
     <h2 class="bc-desktop-planner--title">{title}</h2>
@@ -514,6 +1098,22 @@
     <section class="bc-desktop-planner--params" aria-label={t('plan.title')}>
       <div class="bc-desktop-planner--pair">
         <div class="bc-desktop-planner--wide"><DesktopField label={t('desktopTools.startFrom')} bind:value={startChoice} options={startOptions} onchange={startChanged} /></div>
+        {#if !planner.source}
+          <!-- A new dive (task 2026-12-01-474, bureau-outils): its date and its time under « Partir de », the interval line under them. -->
+          <div class="bc-desktop-planner--when">
+            <span class="bc-desktop-planner--when-label" id="bc-desktop-planner-date">{t('edit.date')}</span>
+            <button type="button" class="bc-desktop-planner--when-box" aria-labelledby="bc-desktop-planner-date bc-desktop-planner-date-value" onclick={() => (picking = 'date')}>
+              <span id="bc-desktop-planner-date-value" class="bc-value">{dateText}</span><Icon name="calendar" size={20} />
+            </button>
+          </div>
+          <div class="bc-desktop-planner--when">
+            <span class="bc-desktop-planner--when-label" id="bc-desktop-planner-time">{t('edit.time')}</span>
+            <button type="button" class="bc-desktop-planner--when-box" aria-labelledby="bc-desktop-planner-time bc-desktop-planner-time-value" onclick={() => (picking = 'time')}>
+              <span id="bc-desktop-planner-time-value" class="bc-value">{timeText}</span><Icon name="clock" size={20} />
+            </button>
+          </div>
+          {#if intervalHelper}<p class="bc-desktop-planner--interval bc-desktop-planner--wide">{intervalHelper}</p>{/if}
+        {/if}
         {#each levelFields as level, i (level.key)}
           <DesktopField label={t('plan.depth')} bind:value={level.depth} unit={depthUnit(prefs)} invalid={invalid[`depth-${level.key}`]} oninput={() => levelDepth(i)} />
           <div class="bc-desktop-planner--with-remove">
@@ -612,6 +1212,13 @@
                 <rect class={gasClass(run.gas)} x={run.x} y={H - BOTTOM - 4} width={run.w} height="6" rx="3" />
               {/each}
             </svg>
+            {#if entryExit}
+              <!-- The plan's start and end, from its date and time (task 2026-12-01-474, bureau-outils). -->
+              <p class="bc-desktop-planner--times bc-value" style:padding-left="{(LEFT / W) * 100}%" style:padding-right="{(RIGHT / W) * 100}%">
+                <span class="bc-desktop-planner--entry">{t('desktopTools.entry', { time: entryExit.entry })}</span>
+                <span class="bc-desktop-planner--exit">{t('desktopTools.exit', { time: entryExit.exit })}</span>
+              </p>
+            {/if}
             <ul class="bc-desktop-planner--legend">
               {#each planner.gases as gas, i (i)}
                 <li><i class="bc-desktop-planner--swatch {gasClass(i)}"></i>{gasName(gas.o2Permille, gas.hePermille)}</li>
@@ -644,12 +1251,21 @@
             <p class="bc-desktop-planner--no-stop"><Icon name="check" size={20} />{t('plan.noStopShort')}</p>
           {/if}
         </div>
+        <p class="bc-desktop-planner--note">{t(planner.source ? 'plan.noteFromDive' : 'plan.note')}</p>
       {:else}
         <p class="bc-desktop-planner--note" aria-busy="true">{t('plan.computing')}</p>
       {/if}
     </section>
   </div>
 </div>
+{/if}
+
+{#if decoOpen}
+  <PlannerDecoSheet onclose={() => (decoOpen = false)} />
+{/if}
+{#if picking}
+  <DiveDateTimeDialogs date={whenIso} kind={picking} onconfirm={setWhen} onclose={() => (picking = null)} />
+{/if}
 
 {#if moreAt}
   <DesktopContextMenu x={moreAt.x} y={moreAt.y} heading="" entries={moreEntries} onchoose={moreChoose} onclose={() => (moreAt = null)} />
@@ -801,6 +1417,55 @@
       font-size: 14px;
       color: var(--bc-desktop-selected-ink);
       cursor: pointer;
+    }
+    /* « Date » and « Heure »: drawn as the grey fields beside them (components/DesktopField.svelte), a button that opens the picker. */
+    .bc-desktop-planner--when {
+      min-width: 0;
+    }
+    .bc-desktop-planner--when-label {
+      display: block;
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: var(--bc-text-2);
+    }
+    .bc-desktop-planner--when-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      height: 44px;
+      padding: 0 12px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--bc-desktop-field);
+      color: var(--bc-text);
+      font: inherit;
+      font-size: 15px;
+      text-align: left;
+      cursor: pointer;
+
+      & :global(.bc-icon) {
+        flex: none;
+        color: var(--bc-text-2);
+      }
+      &:focus-visible {
+        outline: none;
+        box-shadow: inset 0 -2px 0 var(--bc-text);
+      }
+    }
+    .bc-desktop-planner--interval {
+      margin: -6px 0 0;
+      font-size: 13px;
+      color: var(--bc-text-2);
+    }
+    /* « Entrée 14 h 30 » under the start of the time axis, « Sortie 15 h 24 » under its end. */
+    .bc-desktop-planner--times {
+      display: flex;
+      justify-content: space-between;
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--bc-text-2);
     }
     .bc-desktop-planner--conditions {
       margin: 14px 0 0;
