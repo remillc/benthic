@@ -473,3 +473,24 @@
   height: 100%;
   background: var(--bc-tertiary);
 }
+
+/* A whole row that opens something (the decompression's sheet). */
+.bc-planner-reading--deco {
+  width: 100%;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: var(--bc-text);
+  cursor: pointer;
+}
+
+/* The planner as a page on iPhone (pages/Planner.svelte): the column inset by 16 pt, a lower profile on a phone. */
+.bc-planner-reading--page .bc-planner-reading--column {
+  padding: 0 16px 32px;
+}
+@media (max-width: 600px) {
+  .bc-planner-reading--page .bc-planner-reading--profile {
+    height: 160px;
+  }
+}

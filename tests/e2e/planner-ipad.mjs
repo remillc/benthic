@@ -8,7 +8,9 @@
 //    profile on the page without a white group, the column's full width, its ceiling legend under it (task 475);
 //  - a new dive shows « Date et heure » with the date, the time and the interval line on the iPad, the iPhone and the desktop;
 //    from a starting dive they do not;
-//  - on the desktop, the graph's « Entrée » and « Sortie » follow the chosen time.
+//  - on the desktop, « Date » and « Heure » just below « Partir de »; the graph's « Entrée » and « Sortie » follow the chosen time;
+//  - (Christian's answers of 2 December 2026) the iPad's and the iPhone's decompression in one row opening a sheet; the iPad's
+//    tools list titles in small grey capitals; the iPhone planner in iOS grouped rows like the iPad.
 // With BC_SHOTS=<folder> each screen is also saved, for the side-by-side check with the mock-ups.
 
 import { readFileSync } from 'node:fs';
@@ -148,6 +150,43 @@ export async function plannerIpadFlows(h) {
     expect(`${name}: a new dive shows « Date et heure », the date and the time in capsules, the interval line`, { date: true, dateCapsules: 'true,true', interval: true }, { date: s.date, dateCapsules: s.dateCapsules, interval: s.interval });
     expect(`${name}: the note names the Bühlmann ZH-L16C model, last in the column; nothing names Subsurface`, { note: NOTE_FR, noteLast: true, subsurface: false }, { note: s.note, noteLast: s.noteLast, subsurface: s.subsurface });
     await snap(tab, `ipad-${name}`);
+
+    // The tools list's group titles in small grey capitals (Christian's answer of 2 December 2026, tablette-outils).
+    const titles = await tab.run(() => {
+      const all = [...document.querySelectorAll('#view-tools > .page-current .bc-tools--list .bc-tools--title')];
+      const cs = all[0] ? getComputedStyle(all[0]) : null;
+      return { texts: all.map((x) => x.textContent.trim()).join('|'), style: cs ? `${cs.fontSize} ${cs.fontWeight} ${cs.textTransform} ${cs.color}` : '' };
+    });
+    expect(`${name}: the tools list's titles « Plongée » and « Gaz » in small grey capitals`, { texts: 'Plongée|Gaz', style: '13px 600 uppercase rgb(108, 108, 112)' }, titles);
+
+    // Décompression: one row « Bühlmann ZH-L16, GF 30/75 » with a chevron, opening the sheet of the model and its factors.
+    const decoRow = () => {
+      const rows = [...document.querySelectorAll('#view-tools .bc-planner-reading--deco')];
+      return { rows: rows.length, text: rows[0]?.querySelector('.bc-planner-reading--value')?.textContent.trim() ?? '', chevron: !!rows[0]?.querySelector('.bc-planner-reading--chevron svg') };
+    };
+    expect(`${name}: Décompression is one row « Bühlmann ZH-L16, GF 30/75 » with a chevron`, { rows: 1, text: 'Bühlmann ZH-L16, GF 30/75', chevron: true }, await tab.run(decoRow));
+    if (name === 'landscape') {
+      await tab.run(() => (document.querySelector('#view-tools .bc-planner-reading--deco')?.click(), 1));
+      await waitFor(tab, () => !!document.querySelector('.bc-planner-deco-sheet .bc-planner-deco-sheet--input'));
+      await sleep(500);
+      const sheet = await tab.run(() => ({
+        title: document.querySelector('.bc-planner-deco-sheet .bc-md3-dialog--title, .bc-planner-deco-sheet h2')?.textContent.trim() ?? '',
+        segments: document.querySelectorAll('.bc-planner-deco-sheet .bc-desktop-segments button, .bc-planner-deco-sheet .bc-desktop-segments [role="radio"]').length,
+        inputs: [...document.querySelectorAll('.bc-planner-deco-sheet--input')].map((x) => x.value).join('/'),
+      }));
+      expect(`${name}: the sheet shows the model (Bühlmann | VPM-B) and the two gradient factors`, { title: 'Décompression', segments: 2, inputs: '30/75' }, sheet);
+      await snap(tab, `ipad-${name}-deco-sheet`);
+      await tab.run(() => {
+        const high = document.querySelectorAll('.bc-planner-deco-sheet--input')[1];
+        high.value = '85';
+        high.dispatchEvent(new Event('input', { bubbles: true }));
+        return 1;
+      });
+      await sleep(200);
+      await tab.run(() => ([...document.querySelectorAll('.bc-planner-deco-sheet button')].find((b) => /^\s*OK\s*$/.test(b.textContent))?.click(), 1));
+      await waitFor(tab, () => document.querySelector('#view-tools .bc-planner-reading--deco .bc-planner-reading--value')?.textContent.includes('30/85'));
+      expect(`${name}: OK applies the factors to the plan's row`, 'Bühlmann ZH-L16, GF 30/85', (await tab.run(decoRow)).text);
+    }
     // The whole column, for the side-by-side with tablette-planificateur-page.
     if (process.env.BC_SHOTS) {
       const full = await tab.run(() => Math.ceil(document.querySelector('#view-tools .bc-tools--pane').scrollHeight));
@@ -182,7 +221,8 @@ export async function plannerIpadFlows(h) {
     tab.ws.close();
   }
 
-  // --- iPhone: the date and the time of a new dive in iOS rows with capsules, the interval line; the note.
+  // --- iPhone (Christian's answer of 2 December 2026): every section in iOS grouped rows, as the iPad; the date and the time of a
+  // new dive in capsules, the interval line; the decompression in one row; the note.
   console.log('iPhone, 390x844: a new plan');
   const phone = await openTab(390, 844, true, false, false, { theme: 'ios' });
   await closeOtherTabs?.(phone.targetId);
@@ -191,26 +231,53 @@ export async function plannerIpadFlows(h) {
   await tapText(phone, '^\\s*Outils\\s*$', '.toolbar, .tabbar, body');
   await waitFor(phone, () => !!document.querySelector('#view-tools.tab-active'));
   await phone.run(() => (document.querySelector('#view-tools').f7View.router.navigate('/plan/new'), 1));
-  await waitFor(phone, () => !!document.querySelector('#view-tools .page-current .bc-planner--note:not([aria-busy])') && !!document.querySelector('#view-tools .page-current .bc-planner--when-helper'));
+  await waitFor(phone, () => !!document.querySelector('#view-tools .page-current .bc-planner-reading--disclaimer') && !!document.querySelector('#view-tools .page-current .bc-planner-reading--interval'));
   await sleep(800);
   const iphone = await phone.run(() => {
     const page = document.querySelector('#view-tools .page-current');
-    const notes = [...page.querySelectorAll('.bc-planner--note')];
+    const groups = [...page.querySelectorAll('.bc-planner-reading--group')];
+    const titles = [...page.querySelectorAll('.bc-planner-reading--title')];
+    const label = page.querySelector('.bc-planner-reading--group .bc-planner-reading--label');
     return {
-      rows: [...page.querySelectorAll('.bc-planner--when .bc-planner--when-label')].map((x) => x.textContent.trim()).join('|'),
-      capsules: [...page.querySelectorAll('.bc-planner--when .bc-planner--capsule')].filter((x) => x.textContent.trim()).length,
-      interval: !!page.querySelector('.bc-planner--when-helper')?.textContent.trim(),
-      note: notes[notes.length - 1]?.textContent.trim() ?? '',
+      titles: titles.map((x) => x.textContent.trim()).join('|'),
+      titleStyle: titles[0] ? `${getComputedStyle(titles[0]).fontSize} ${getComputedStyle(titles[0]).color} ${getComputedStyle(titles[0]).textTransform}` : '',
+      groupsWhite: groups.length > 5 && groups.every((g) => getComputedStyle(g).backgroundColor === 'rgb(255, 255, 255)' && getComputedStyle(g).borderTopLeftRadius === '12px'),
+      rowSize: label ? getComputedStyle(label).fontSize : '',
+      oldFields: !!page.querySelector('.bc-planner--fields, .bc-planner--pair, .bc-text-field'),
+      rows: [...page.querySelectorAll('.bc-planner-reading--when .bc-planner-reading--label')].map((x) => x.textContent.trim()).join('|'),
+      capsules: [...page.querySelectorAll('.bc-planner-reading--when .bc-planner-reading--capsule')].filter((x) => x.textContent.trim()).length,
+      interval: !!page.querySelector('.bc-planner-reading--interval')?.textContent.trim(),
+      deco: page.querySelector('.bc-planner-reading--deco .bc-planner-reading--value')?.textContent.trim() ?? '',
+      note: page.querySelector('.bc-planner-reading--disclaimer')?.textContent.trim() ?? '',
       subsurface: /subsurface/i.test(page.textContent),
     };
   });
-  expect('iPhone: a new dive shows Date and Heure as iOS rows with their capsules, the interval line, the note', { rows: 'Date|Heure', capsules: 2, interval: true, note: NOTE_FR, subsurface: false }, iphone);
-  await snap(phone, 'iphone-new');
-  await phone.run(() => (document.querySelectorAll('#view-tools .page-current .bc-planner--capsule')[0]?.click(), 1));
+  expect("iPhone: every section in iOS grouped rows in the Android tablet's order (blue capital titles, white groups, 17 pt rows, no filled fields)", { titles: ORDER, titleStyle: '13px rgb(17, 68, 119) uppercase', groupsWhite: true, rowSize: '17px', oldFields: false }, { titles: iphone.titles, titleStyle: iphone.titleStyle, groupsWhite: iphone.groupsWhite, rowSize: iphone.rowSize, oldFields: iphone.oldFields });
+  expect('iPhone: a new dive shows Date and Heure as iOS rows with their capsules, the interval line; the decompression in one row; the note', { rows: 'Date|Heure', capsules: 2, interval: true, deco: 'Bühlmann ZH-L16, GF 30/75', note: NOTE_FR, subsurface: false }, { rows: iphone.rows, capsules: iphone.capsules, interval: iphone.interval, deco: iphone.deco, note: iphone.note, subsurface: iphone.subsurface });
+  // Several scrolls, for the side-by-side.
+  if (process.env.BC_SHOTS) {
+    for (const [i, part] of ['top', 'middle', 'result', 'end'].entries()) {
+      await phone.run((k) => {
+        const box = document.querySelector('#view-tools .page-current .page-content');
+        box.scrollTop = k === 3 ? box.scrollHeight : k * 700;
+        return 1;
+      }, i);
+      await sleep(500);
+      await shot(phone, `planner-iphone-${part}`);
+    }
+    await phone.run(() => ((document.querySelector('#view-tools .page-current .page-content').scrollTop = 0), 1));
+    await sleep(300);
+  }
+  await phone.run(() => (document.querySelector('#view-tools .page-current .bc-planner-reading--deco')?.click(), 1));
+  expect('iPhone: the decompression row opens its sheet', true, await waitFor(phone, () => !!document.querySelector('.bc-planner-deco-sheet .bc-planner-deco-sheet--input')));
+  await snap(phone, 'iphone-deco-sheet');
+  await phone.run(() => ([...document.querySelectorAll('.bc-planner-deco-sheet button')].find((b) => /Annuler|Cancel/.test(b.textContent))?.click(), 1));
+  await sleep(500);
+  await phone.run(() => (document.querySelectorAll('#view-tools .page-current .bc-planner-reading--capsule')[0]?.click(), 1));
   expect('iPhone: the date capsule opens the iOS wheels', true, await waitFor(phone, () => !!document.querySelector('.bc-wheel-dialog, .bc-wheel')));
   phone.ws.close();
 
-  // --- Desktop: « Date » and « Heure » at the top of the form, the interval line, « Entrée » and « Sortie » following the time.
+  // --- Desktop: « Date » and « Heure » just below « Partir de », the interval line, « Entrée » and « Sortie » following the time.
   console.log('Desktop, 1400x900: the planner');
   const desk = await openTab(1400, 900, false, false, true, { theme: 'md' });
   await closeOtherTabs?.(desk.targetId);
@@ -223,11 +290,11 @@ export async function plannerIpadFlows(h) {
   await sleep(800);
   const readDesk = () => {
     const form = document.querySelector('.bc-desktop-planner--pair');
-    const first = form?.firstElementChild;
+    const kids = [...(form?.children ?? [])];
     const labels = [...(form?.querySelectorAll('.bc-desktop-planner--when-label') ?? [])].map((x) => x.textContent.trim());
     const notes = [...document.querySelectorAll('.bc-desktop-planner--note')];
     return {
-      first: first?.querySelector('.bc-desktop-planner--when-label')?.textContent.trim() ?? '',
+      order: kids.slice(0, 3).map((k) => (k.querySelector('.bc-desktop-field--label, .bc-desktop-planner--when-label')?.textContent ?? '').trim()).join('|'),
       labels: labels.join('|'),
       values: [...(form?.querySelectorAll('.bc-desktop-planner--when-box') ?? [])].map((x) => x.textContent.trim()),
       interval: document.querySelector('.bc-desktop-planner--interval')?.textContent.trim() ?? '',
@@ -238,7 +305,7 @@ export async function plannerIpadFlows(h) {
     };
   };
   const before = await desk.run(readDesk);
-  expect('desktop: « Date » and « Heure » first in the form, the interval line under them, the note', { first: 'Date', labels: 'Date|Heure', interval: true, note: NOTE_FR, subsurface: false }, { first: before.first, labels: before.labels, interval: !!before.interval, note: before.note, subsurface: before.subsurface });
+  expect('desktop: « Partir de », then « Date » and « Heure », the interval line under them, the note', { order: 'Partir de|Date|Heure', labels: 'Date|Heure', interval: true, note: NOTE_FR, subsurface: false }, { order: before.order, labels: before.labels, interval: !!before.interval, note: before.note, subsurface: before.subsurface });
   const timeOf = (text) => text.replace(/^\D+/, '');
   expect('desktop: « Entrée » is the chosen time', before.values[1], timeOf(before.entry));
   await snap(desk, 'desktop-before');

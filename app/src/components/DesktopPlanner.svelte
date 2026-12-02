@@ -7,7 +7,7 @@
   // plan request to the core, the same rows (lib/plan-rows.js), the same saving and sharing.
   // On the iPad (tasks 2026-12-01-474 and 2026-12-02-475) the same state is drawn in reading style instead: a bar, then one
   // centred column of iOS groups in the Android tablet's order (planner-reading.css), the profile on the page.
-  // A new dive has its date and time (task 474, point 3): two fields at the top of the desktop's form, two rows on the iPad.
+  // A new dive has its date and time (task 474, point 3): two fields under « Partir de » on the desktop, two rows on the iPad.
   import { untrack } from 'svelte';
   import { BenthicCore } from 'benthic-core';
   import DesktopField from './DesktopField.svelte';
@@ -19,6 +19,7 @@
   import QrShare from './QrShare.svelte';
   import Icon from './Icon.svelte';
   import ProfileThumbnail from './ProfileThumbnail.svelte';
+  import PlannerDecoSheet from './PlannerDecoSheet.svelte';
   import DiveDateTimeDialogs from './DiveDateTimeDialogs.svelte';
   import { Page, Navbar, Link, List, ListItem, Popup } from 'framework7-svelte';
   import './planner-reading.css';
@@ -541,6 +542,8 @@
 
   /** The choice of the starting dive, as on the phones: a sheet, its rows built only while it is open. */
   let choosing = $state(false);
+  /** The sheet of the decompression model and its factors (components/PlannerDecoSheet.svelte). */
+  let decoOpen = $state(false);
   /** @param {number|null} id */
   async function choose(id) {
     choosing = false;
@@ -590,7 +593,7 @@
     return switchMm ? t('plan.roleSwitch', { depth: depthText(switchMm) }) : t('plan.roleDeco');
   }
 
-  // The conditions and the model, editable on the iPad as on the phones (the desktop reads them from Réglages).
+  // The conditions, editable on the iPad as on the phones (the desktop reads them from Réglages); the model in its sheet.
   let water = $state('');
   $effect(() => {
     water = waterTypeOfSalinity(planner.salinity);
@@ -614,17 +617,6 @@
     invalid.altitude = !(v >= 0 && v <= (feet ? 15000 : 4500));
     if (invalid.altitude) return;
     planner.surfacePressureMbar = altitudeToPressureMbar(depthToMm(Math.round(v), feet));
-    planner.version++;
-  }
-  /** @param {string} model */
-  function modelChosen(model) {
-    if (model !== 'buehlmann' && model !== 'vpmb') return;
-    planner.deco.decoModel = model;
-    planner.version++;
-  }
-  /** @param {string} value */
-  function conservatismChosen(value) {
-    planner.deco.vpmbConservatism = Number(value);
     planner.version++;
   }
 
@@ -945,44 +937,16 @@
       <p class="bc-planner-reading--note">{t(planner.source ? 'plan.conditionsFromDive' : 'plan.conditionsDefault')}</p>
 
       {@render heading('desaturation', t('plan.deco'))}
+      <!-- One row, as the mock-up (Christian's answer of 2 December 2026): it opens the sheet of the model and its factors. -->
       <div class="bc-planner-reading--group" role="list">
-        <div class="bc-planner-reading--row" role="listitem">
-          <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.decoModel')}</span>
-          <span class="bc-planner-reading--value">{planner.deco.decoModel === 'vpmb' ? t('settings.deco.vpmb') : t('desktopTools.modelBuehlmann')}</span>
-          <span class="bc-planner-reading--chevron" aria-hidden="true"><Icon name="chevron" size={18} /></span>
-          <select class="bc-planner-reading--picker" aria-label={`${t('plan.decoModel')} : ${decoSummary(planner.deco)}`} value={planner.deco.decoModel} onchange={(e) => modelChosen(e.currentTarget.value)}>
-            <option value="buehlmann">{t('settings.deco.buehlmann')}</option>
-            <option value="vpmb">{t('settings.deco.vpmb')}</option>
-          </select>
-        </div>
-        {#if planner.deco.decoModel === 'vpmb'}
-          <div class="bc-planner-reading--row" role="listitem">
-            <span class="bc-planner-reading--label bc-planner-reading--grow">{t('settings.deco.vpmbConservatism')}</span>
-            <span class="bc-planner-reading--value bc-value">+{planner.deco.vpmbConservatism}</span>
+        <div role="listitem">
+          <button type="button" class="bc-planner-reading--row bc-planner-reading--deco" aria-haspopup="dialog" onclick={() => (decoOpen = true)}>
+            <span class="bc-planner-reading--label bc-planner-reading--grow">{t('plan.decoModel')}</span>
+            <span class="bc-planner-reading--value">{decoSummary(planner.deco)}</span>
             <span class="bc-planner-reading--chevron" aria-hidden="true"><Icon name="chevron" size={18} /></span>
-            <select class="bc-planner-reading--picker" aria-label={t('settings.deco.vpmbConservatism')} value={String(planner.deco.vpmbConservatism)} onchange={(e) => conservatismChosen(e.currentTarget.value)}>
-              {#each [0, 1, 2, 3, 4] as n (n)}<option value={String(n)}>+{n}</option>{/each}
-            </select>
-          </div>
-        {:else}
-          <label class="bc-planner-reading--row" role="listitem">
-            <span class="bc-planner-reading--label bc-planner-reading--grow">{t('desktopTools.gradientFactors')}</span>
-            <span class="bc-planner-reading--entry">
-              <input
-                class="bc-planner-reading--input bc-planner-reading--quiet bc-value"
-                class:bc-planner-reading--invalid={gfInvalid}
-                style:width="{Math.max(2, gfField.length) + 0.5}ch"
-                inputmode="text"
-                autocomplete="off"
-                aria-invalid={gfInvalid}
-                bind:value={gfField}
-                oninput={gfTyped}
-              />
-            </span>
-          </label>
-        {/if}
+          </button>
+        </div>
       </div>
-      {#if gfInvalid}<p class="bc-planner-reading--note bc-planner-reading--error">{t('desktopTools.gradientInvalid')}</p>{/if}
 
       {#if failed}
         <p class="bc-planner-reading--note bc-planner-reading--error">{t('plan.failed')}</p>
@@ -1116,8 +1080,9 @@
   <div class="bc-desktop-planner--body">
     <section class="bc-desktop-planner--params" aria-label={t('plan.title')}>
       <div class="bc-desktop-planner--pair">
+        <div class="bc-desktop-planner--wide"><DesktopField label={t('desktopTools.startFrom')} bind:value={startChoice} options={startOptions} onchange={startChanged} /></div>
         {#if !planner.source}
-          <!-- A new dive (task 2026-12-01-474, bureau-outils): its date and its time at the top, the interval line under them. -->
+          <!-- A new dive (task 2026-12-01-474, bureau-outils): its date and its time under « Partir de », the interval line under them. -->
           <div class="bc-desktop-planner--when">
             <span class="bc-desktop-planner--when-label" id="bc-desktop-planner-date">{t('edit.date')}</span>
             <button type="button" class="bc-desktop-planner--when-box" aria-labelledby="bc-desktop-planner-date bc-desktop-planner-date-value" onclick={() => (picking = 'date')}>
@@ -1132,7 +1097,6 @@
           </div>
           {#if intervalHelper}<p class="bc-desktop-planner--interval bc-desktop-planner--wide">{intervalHelper}</p>{/if}
         {/if}
-        <div class="bc-desktop-planner--wide"><DesktopField label={t('desktopTools.startFrom')} bind:value={startChoice} options={startOptions} onchange={startChanged} /></div>
         {#each levelFields as level, i (level.key)}
           <DesktopField label={t('plan.depth')} bind:value={level.depth} unit={depthUnit(prefs)} invalid={invalid[`depth-${level.key}`]} oninput={() => levelDepth(i)} />
           <div class="bc-desktop-planner--with-remove">
@@ -1279,6 +1243,9 @@
 </div>
 {/if}
 
+{#if decoOpen}
+  <PlannerDecoSheet onclose={() => (decoOpen = false)} />
+{/if}
 {#if picking}
   <DiveDateTimeDialogs date={whenIso} kind={picking} onconfirm={setWhen} onclose={() => (picking = null)} />
 {/if}

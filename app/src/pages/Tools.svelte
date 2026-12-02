@@ -399,6 +399,17 @@
       line-height: 24px;
       font-weight: 700;
       color: var(--bc-text);
+
+      /* iPad (tablette-outils; Christian's answer of 2 December 2026): the list's group titles in small grey capitals. */
+      :global(html.bc-ipad) .bc-tools--list & {
+        margin: 16px 16px 6px 32px;
+        font-size: 13px;
+        line-height: 18px;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+        text-transform: uppercase;
+        color: var(--bc-ios-secondary-label);
+      }
     }
 
     .bc-tools--gases {
