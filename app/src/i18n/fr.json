@@ -3168,7 +3168,8 @@
     "cnsValue": "CNS {cns} %",
     "otuLabel": "OTU",
     "oxygenName": "Exposition à l’oxygène : CNS {cns} % de la limite, {otu} OTU",
-    "note": "Calculé par le planificateur de Subsurface. Un plan ne remplace ni la formation ni l'ordinateur de plongée.",
+    "note": "Calculé avec le modèle Bühlmann ZH-L16C. Un plan ne remplace ni la formation ni l’ordinateur de plongée.",
+    "noteFromDive": "Calculé avec le modèle Bühlmann ZH-L16C et la consommation mesurée sur la plongée de départ. Un plan ne remplace ni la formation ni l’ordinateur de plongée.",
     "computing": "Calcul du plan",
     "failed": "Le plan n'a pas pu être calculé. Vérifiez la profondeur, le temps de fond et le gaz.",
     "errors": {

@@ -644,6 +644,7 @@
             <p class="bc-desktop-planner--no-stop"><Icon name="check" size={20} />{t('plan.noStopShort')}</p>
           {/if}
         </div>
+        <p class="bc-desktop-planner--note">{t(planner.source ? 'plan.noteFromDive' : 'plan.note')}</p>
       {:else}
         <p class="bc-desktop-planner--note" aria-busy="true">{t('plan.computing')}</p>
       {/if}

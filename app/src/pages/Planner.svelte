@@ -1038,6 +1038,7 @@
             </div>
           </div>
         </section>
+        <p class="bc-planner--note">{t(planner.source ? 'plan.noteFromDive' : 'plan.note')}</p>
       {:else}
         <div class="skeleton-block bc-planner--loading" aria-busy="true" aria-label={t('plan.computing')}></div>
       {/if}
