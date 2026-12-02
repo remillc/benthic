@@ -86,10 +86,12 @@
    *   preview?: boolean,
    *   onsign?: () => void,
    *   hint?: boolean,
+   *   readingWide?: boolean,
    * }}
    * `onsign`: « Faire signer » of the Signatures card. `hint`: the line above the fields (the phone's page shows it once).
+   * `readingWide` (bindable, read only): iPad's Équipement in two columns, so the page widens its tab row with it.
    */
-  let { dive, tab, prefs, trip = '', sac = '', gasChanges = '', preview = false, onsign = () => {}, hint = true } = $props();
+  let { dive, tab, prefs, trip = '', sac = '', gasChanges = '', preview = false, onsign = () => {}, hint = true, readingWide = $bindable(false) } = $props();
 
   // « Autre équipement »: in the release edition the pieces of the device's inventory used by this dive
   // (the same record as the phone's editor); in the alpha the list stays inert.
@@ -906,9 +908,32 @@
     window.addEventListener('bc-detail-focus-first', focusFirst);
     return () => window.removeEventListener('bc-detail-focus-first', focusFirst);
   });
+  /**
+   * The Équipement tab in two columns (task 2026-12-02-478; mock-ups bureau-carnet-onglet-equipement-large and
+   * tablette-plongee-equipement-large): Kit, Ordinateurs de plongée and Lest at the left, Protection thermique and Autre
+   * équipement at the right. On the desktop from a dive pane of 900 px, on iPad from about 1000 pt (a 13-inch iPad in
+   * landscape); the width is the pane's (the fields' first laid-out parent: the detail's body is display: contents), followed
+   * live, so dragging the table's handle switches it.
+   */
+  let hostWidth = $state(0);
+  $effect(() => {
+    let host = root?.parentElement;
+    while (host && getComputedStyle(host).display === 'contents') host = host.parentElement;
+    if (!host) return;
+    const observer = new ResizeObserver(() => (hostWidth = host.getBoundingClientRect().width));
+    observer.observe(host);
+    return () => observer.disconnect();
+  });
+  const gearColumns = $derived(twoColumns || (layout.desktop && !reading && hostWidth >= 900) || (reading && hostWidth >= 1000));
+  /** Lest in the first column: with the two columns, and in the iPad's one column (its mock-ups' order). */
+  const weightsFirst = $derived(gearColumns || reading);
+  const wideReading = $derived(reading && gearColumns && tab === 'equipment');
+  $effect(() => {
+    readingWide = wideReading;
+  });
 </script>
 
-<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={twoColumns} class:bc-desktop-dive-fields--reading={reading} bind:this={root}>
+<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={twoColumns} class:bc-desktop-dive-fields--reading={reading} class:bc-desktop-dive-fields--reading-wide={wideReading} bind:this={root}>
   <!-- « Les champs gris se modifient… »: on the desktop only, and not in read-only mode (tasks 414; Christian, 27 November 2026). -->
   {#if hint && layout.desktop && !desktopReadOnly()}<p class="bc-desktop-dive-fields--hint">{t('desktopDetail.fieldsHint')}</p>{/if}
 
@@ -1071,8 +1096,10 @@
     {/if}
     {/if}
   {:else if tab === 'equipment'}
-    <!-- Équipement (task 2026-11-23-366): one card per section. -->
-    <div class="bc-desktop-dive-fields--equipment">
+    <!-- Équipement (task 2026-11-23-366): one card per section. Two columns on a wide pane (task 2026-12-02-478): the first
+         group at the left, the other two at the right; in one column the groups only hold their cards (display: contents). -->
+    <div class="bc-desktop-dive-fields--equipment bc-desktop-dive-fields--gear" class:bc-desktop-dive-fields--gear-columns={gearColumns}>
+      <div class="bc-desktop-dive-fields--gear-start">
       {#if plus && equipment}
         <!-- Kit (Benthic+, task 2026-11-24-382): a grey field that opens the kit menu; the fields below stay editable. -->
         <DesktopEquipmentCard name="kit" title={t('desktopDetail.label.kit')}>
@@ -1107,6 +1134,10 @@
         <!-- Computers join a dive when it is downloaded: nothing to type here. -->
         <button type="button" class="bc-desktop-dive-fields--text-button bc-desktop-dive-fields--add-computer" data-field="computer-add" disabled title={t('desktopDetail.addComputer')}>{t(computers.length ? 'desktopDetail.addSecondComputer' : 'desktopDetail.addFirstComputer')}</button>
       </DesktopEquipmentCard>
+      {#if weightsFirst}{@render weightsCard()}{/if}
+      </div>
+
+      <div class="bc-desktop-dive-fields--gear-end">
 
       <DesktopEquipmentCard name="protection" title={t('desktopDetail.section.protection')}>
         {#snippet icon()}<GearIcon type="suit" size={22} />{/snippet}
@@ -1137,7 +1168,11 @@
           {/if}
         </div>
       </DesktopEquipmentCard>
+      {#if !weightsFirst}{@render weightsCard()}{/if}
+      </div>
 
+      <!-- Lest: at the left in two columns and on iPad, after Protection thermique in the desktop's one column. -->
+      {#snippet weightsCard()}
       <DesktopEquipmentCard name="weights" title={t('desktopDetail.label.weights')}>
         {#snippet icon()}<GearIcon type="weights" size={22} />{/snippet}
         {#snippet action()}
@@ -1159,7 +1194,9 @@
           </div>
         {/if}
       </DesktopEquipmentCard>
+      {/snippet}
 
+      <div class="bc-desktop-dive-fields--gear-end">
       {#if plus && equipment}
         <DesktopEquipmentCard name="other-gear" title={t('desktopDetail.section.otherGear')}>
           {#snippet icon()}<GearIcon type="bcd" size={22} />{/snippet}
@@ -1170,6 +1207,7 @@
         </DesktopEquipmentCard>
         <AddEquipmentSheet opened={addingGear} {equipment} onclose={() => (addingGear = false)} onadd={(next) => saveEquipment(next)} />
       {/if}
+      </div>
     </div>
   {:else if tab === 'gas'}
     <!-- Gaz (task 2026-11-24-382; mock-ups bureau-carnet-onglet-gaz and its CCR, pSCR and apnée variants): the dive type, then the cards of that type. -->
@@ -1425,8 +1463,44 @@
       padding-bottom: 64px;
     }
 
+    /* Équipement in one column: its groups only hold the cards, which stack 14 px apart. */
+    .bc-desktop-dive-fields--gear-start,
+    .bc-desktop-dive-fields--gear-end {
+      display: contents;
+    }
+
+    /* Équipement in two columns (task 2026-12-02-478), 14 px apart and aligned at the top: the first group at the left over
+       both rows, Protection thermique then Autre équipement at the right. The second row is the flexible one, so the left
+       group's height never opens a gap between the two cards at the right. */
+    .bc-desktop-dive-fields--gear-columns {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: 14px;
+      align-items: start;
+
+      & > .bc-desktop-dive-fields--gear-start,
+      & > .bc-desktop-dive-fields--gear-end {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        min-width: 0;
+      }
+      & > .bc-desktop-dive-fields--gear-start {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+      }
+      & > .bc-desktop-dive-fields--gear-end {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      & > .bc-desktop-dive-fields--gear-end ~ .bc-desktop-dive-fields--gear-end {
+        grid-row: 2;
+      }
+    }
+
     /* A tablet in landscape lays the cards out in two columns (task 2026-11-24-382); a card never splits across them. */
-    .bc-desktop-dive-fields--cols .bc-desktop-dive-fields--equipment {
+    .bc-desktop-dive-fields--cols .bc-desktop-dive-fields--equipment:not(.bc-desktop-dive-fields--gear) {
       display: block;
       column-count: 2;
       column-gap: 14px;

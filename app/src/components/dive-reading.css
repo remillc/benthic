@@ -576,25 +576,20 @@
   }
 }
 
-/* Équipement in the mock-up's order: Kit, Ordinateurs de plongée, Lest, Protection thermique, then the other pieces. */
-.bc-desktop-dive-fields--reading .bc-desktop-dive-fields--equipment {
-  & > [data-card='kit'] {
-    order: 1;
-  }
+/* Équipement in the mock-up's order: Kit, Ordinateurs de plongée, Lest, Protection thermique, then the other pieces (the
+   markup puts Lest in the first group on iPad). From a pane of about 1000 pt (task 2026-12-02-478, tablette-plongee-equipement-
+   large): two columns 24 pt apart, the content 1040 pt wide at most. */
+.bc-desktop-dive-fields--reading-wide {
+  max-width: 1088px;
+  padding: 0 24px;
+}
 
-  & > [data-card='computers'] {
-    order: 2;
-  }
+.bc-desktop-dive-fields--reading .bc-desktop-dive-fields--gear-columns {
+  display: grid;
+  gap: 24px;
 
-  & > [data-card='weights'] {
-    order: 3;
-  }
-
-  & > [data-card='protection'] {
-    order: 4;
-  }
-
-  & > :not([data-card='kit'], [data-card='computers'], [data-card='weights'], [data-card='protection']) {
-    order: 5;
+  & > .bc-desktop-dive-fields--gear-start,
+  & > .bc-desktop-dive-fields--gear-end {
+    gap: 24px;
   }
 }

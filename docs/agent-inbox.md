@@ -9080,7 +9080,7 @@ Mock-ups:
 - [ ] « Utiliser » fills the weights; ✕ hides it for that dive.
 - [ ] The Android phone is unchanged.
 
-## [ ] 2026-12-02-478 Dive Équipement tab in two columns on a wide desktop window and on a large iPad
+## [x] 2026-12-02-478 Dive Équipement tab in two columns on a wide desktop window and on a large iPad
 
 Christian asked for this on 2 December 2026. Work in `main`. Desktop and iPad only. Interface work: open the mock-ups first and compare before merging.
 
