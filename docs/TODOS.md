@@ -54,7 +54,6 @@ Next number: 304
 - #287 [design] Maquettes iPhone (compte-ios-* et les autres pages ios-*) : la barre du haut est celle de l’app (barre iOS de Framework7, bouton de retour « ‹ Compte » en pastille, plus haute) ; redessiner la barre des maquettes en conséquence (décision de Christian, 1 déc. 2026, tâche 465).
 - #288 [design] Maquettes de « Gérer le compte » (téléphone, iPhone, tablettes, bureau) : la pastille « Benthic+ » porte l’étoile ✦ de l’app devant le mot, pas un « + » (décision de Christian, 1 déc. 2026, tâche 465).
 - #289 [design] Maquettes ios-sauvegarde-restaurer et ios-premier-lancement-production-importer-fichier-erreur : le fond derrière une alerte iOS est noir à 20 %, comme compte-ios-nom et tablette-compte-nom, pas 32 % (décision de Christian, 1 déc. 2026, tâche 465).
-- #296 [code] dans le carnet, lorsqu'on clique sur Tissus, une bande apparaît au bas du graphique. Animer cette apparition.
 - #298 [design] maquettes : ajouter le choix « Combinaison | Étanche » (protection thermique de la plongée, tâche 470) dans la section Équipement de la plongée sur iPhone, téléphone Android, tablette Android et bureau ; le code le montre déjà sur ces appareils, à côté des rangées de combinaison.
 - #300 [design] pour un équipement qui a été retiré de l'inventaire, on connaît possiblement sa date d'achat et la date de remisage, alors on peut dans ce cas afficher le nombre d'années de service de l'équipement.
 - #303 [design] carnet > plongée > Équipement : permettre d'ajouter un nombre arbitraire de sous-vêtements.
