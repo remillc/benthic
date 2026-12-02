@@ -1037,7 +1037,9 @@
       <!-- Choosing the starting dive goes back to the planner: no chevron. -->
       <List strongIos insetIos dividersIos noChevron>
         <ListItem link="#" title={t('plan.newDive')} onClick={() => choose(null)} />
-        {#each choices as dive (dive.id)}
+        <!-- Built only while the choice is open (2 December 2026): with a logbook of 1 358 dives, building its rows (each with
+             its profile) when the planner opened took about 420 ms of the 900 ms before a saved plan showed on a phone. -->
+        {#each choosing ? choices : [] as dive (dive.id)}
           <ListItem
             link="#"
             title={dive.site || t('dive.siteNotSet')}
