@@ -1591,14 +1591,15 @@
       text-align: start;
       color: var(--bc-text-2);
     }
-    /* The sticky year line (task 2026-11-18-279): under the header, on the list's background; the rows pass under both. */
+    /* The sticky year line (task 2026-11-18-279): under the header, on grey (Christian's decision of 2 December 2026); the
+       rows pass under both. */
     .bc-desktop-logbook--year {
       position: sticky;
       top: 36px;
       z-index: 1;
       height: 30px;
       padding: 0 10px;
-      background: var(--bc-surface);
+      background: var(--bc-surface-container-high);
       box-shadow: inset 0 -1px 0 var(--bc-table-divider);
       font-size: 13px;
       font-weight: 600;
