@@ -1177,8 +1177,11 @@
       width: calc(100% - 32px);
       margin: 0 16px;
       min-height: 72px;
-      padding: 8px 0;
+      padding: 8px 16px;
       box-sizing: border-box;
+      border-radius: 12px;
+      /* On white, as the other cards of the page (Christian, 2 December 2026). */
+      background: var(--bc-surface);
       color: var(--bc-text);
       font: inherit;
       text-align: start;
@@ -1226,7 +1229,7 @@
         color: var(--bc-text-2);
       }
 
-      /* The only control of the block: a text button in the main buttons' black. */
+      /* The only control of the block: a text button in the theme's blue (Christian, 2 December 2026). */
       .bc-planner--change {
         /* Framework7 stretches buttons: this one keeps its own width. */
         width: auto;
@@ -1235,7 +1238,7 @@
         padding: 0 4px;
         border: none;
         background: none;
-        color: var(--bc-action);
+        color: var(--bc-secondary);
         font: inherit;
         font-size: 14px;
         font-weight: 600;
