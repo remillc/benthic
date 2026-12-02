@@ -88,8 +88,8 @@
   /** Tablet: a tool chosen in the list, shown in the right pane; the planner is a page of its own. */
   /**
    * iPad (task 2026-12-01-470, tablette-outils): the list and a tool side by side from the start, as the desktop: until a tool is
-   * chosen, the pane shows the planner (Christian, 1 December 2026), the desktop's (components/DesktopPlanner.svelte), on the same
-   * route. Android tablets keep the planner as a page of its own (task 2026-11-29-428).
+   * chosen, the pane shows the planner (Christian, 1 December 2026), components/DesktopPlanner.svelte in its iPad reading style
+   * (tasks 2026-12-01-474 and 475), on the same route. Android tablets keep the planner as a page of its own (task 2026-11-29-428).
    */
   const paneTool = $derived(desktopTools.tool);
   const open = $derived(layout.split && (desktopTools.chosen || ipad()) && (paneTool !== 'planner' || ipad()));
@@ -523,13 +523,13 @@
     .bc-tools--pane :global(.bc-desktop-result-card--value) {
       font-size: 24px;
     }
-    /* iPad: the desktop's planner in the pane; its buttons go to a second line when the pane is narrow (portrait). */
-    .bc-tools--pane-planner :global(:is(.bc-desktop-planner--head, .bc-desktop-planner--actions)) {
-      flex-wrap: wrap;
-    }
 
     .bc-tools--pane-body {
       padding: calc(var(--f7-safe-area-top) + 12px) 16px 32px;
+    }
+    /* iPad (tasks 2026-12-01-474 and 475): the planner in reading style brings its own bar, pinned at the top of the pane. */
+    .bc-tools--pane-body.bc-tools--pane-planner {
+      padding: 0;
     }
     .bc-tools--pane-title {
       margin: 0 0 12px 4px;

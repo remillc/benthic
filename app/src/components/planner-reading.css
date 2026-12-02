@@ -1,0 +1,475 @@
+/*
+ * iPad: the planner of the Outils pane in reading style (tasks 2026-12-01-474 and 2026-12-02-475; mock-ups tablette-outils,
+ * tablette-planificateur-page, tablette-planificateur-portrait). The Android tablet's planner, section by section, drawn as the iPad's
+ * dive page (dive-reading.css): a bar with « Planificateur » centred, « Enregistrer » and « ⋯ » at the right; then one centred
+ * column of 640 pt at most; each section a small blue title in capitals with its line icon, then a white group with 12 pt corners
+ * holding iOS rows. Sizes: 17 pt for labels and values, 15 pt secondary, 13 pt for titles and notes. The planned profile alone
+ * sits on the page, without a group (task 475). Only DesktopPlanner.svelte on an iPad sets .bc-planner-reading.
+ */
+/* Outside the layers: these rules win over the desktop planner's own (its root keeps .bc-desktop-planner). */
+.bc-planner-reading {
+  display: block;
+  font-size: 17px;
+  color: var(--bc-text);
+}
+
+/* The bar, pinned at the top of the tools pane. */
+.bc-planner-reading--bar {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  height: calc(56px + var(--f7-safe-area-top, 0px));
+  padding: var(--f7-safe-area-top, 0px) 16px 0;
+  box-sizing: border-box;
+  background: var(--bc-background);
+  border-bottom: 0.5px solid var(--bc-separator);
+}
+.bc-planner-reading--bar-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 56px;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--bc-text);
+  pointer-events: none;
+}
+.bc-planner-reading--save {
+  position: relative;
+  width: auto;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  color: var(--bc-secondary);
+  cursor: pointer;
+
+  &:disabled {
+    color: var(--bc-text-2);
+    opacity: 0.6;
+    cursor: default;
+  }
+}
+.bc-planner-reading--more {
+  position: relative;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--bc-surface) 80%, transparent);
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.12);
+  color: var(--bc-secondary);
+  cursor: pointer;
+}
+
+/* The column. */
+.bc-planner-reading--column {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 24px 32px;
+  box-sizing: border-box;
+}
+.bc-planner-reading--title {
+  margin: 28px 16px 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  color: var(--bc-secondary);
+}
+.bc-planner-reading--group {
+  background: var(--bc-surface);
+  border-radius: 12px;
+  overflow: hidden;
+
+  /* A hairline between two rows, from the text's start. */
+  & > * + * {
+    border-top: 0.5px solid var(--bc-separator);
+  }
+  & > [role='listitem'] > .bc-planner-reading--row {
+    width: 100%;
+  }
+}
+.bc-planner-reading--spaced {
+  margin-top: 12px;
+}
+.bc-planner-reading--row {
+  position: relative;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+  box-sizing: border-box;
+  font-size: 17px;
+  line-height: 22px;
+}
+.bc-planner-reading--levels .bc-planner-reading--row {
+  min-height: 44px;
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+.bc-planner-reading--gas {
+  min-height: 56px;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.bc-planner-reading--texts {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bc-planner-reading--grow {
+  flex: 1;
+  min-width: 0;
+}
+.bc-planner-reading--label {
+  font-size: 17px;
+  color: var(--bc-text);
+}
+.bc-planner-reading--sub {
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--bc-text-2);
+}
+.bc-planner-reading--value {
+  flex: none;
+  font-size: 17px;
+  color: var(--bc-text-2);
+}
+.bc-planner-reading--strong {
+  font-weight: 600;
+  color: var(--bc-text);
+}
+.bc-planner-reading--chevron {
+  flex: none;
+  display: flex;
+  color: var(--bc-ios-chevron);
+}
+/* A row that opens the system's list: a native select over the whole row, invisible. */
+.bc-planner-reading--picker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  font-size: 17px;
+  cursor: pointer;
+  appearance: none;
+}
+.bc-planner-reading--gas .bc-planner-reading--remove {
+  position: relative;
+  z-index: 1;
+}
+.bc-planner-reading--link,
+.bc-planner-reading--action {
+  width: auto;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  color: var(--bc-secondary);
+  cursor: pointer;
+}
+.bc-planner-reading--action {
+  width: 100%;
+  text-align: left;
+  padding: 10px 16px;
+}
+.bc-planner-reading--start {
+  & .bc-planner-reading--texts .bc-planner-reading--label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* A value typed in place: blue for the levels, the theme's text elsewhere; its unit after it. */
+.bc-planner-reading--entry {
+  flex: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--bc-secondary);
+}
+.bc-planner-reading--input {
+  min-width: 2ch;
+  padding: 2px 0;
+  border: 0;
+  border-bottom: 1px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  text-align: right;
+  color: var(--bc-secondary);
+  outline: none;
+
+  &:focus {
+    border-bottom-color: var(--bc-secondary);
+  }
+  &.bc-planner-reading--quiet {
+    color: var(--bc-text-2);
+  }
+  &.bc-planner-reading--invalid {
+    color: var(--bc-alarm);
+    border-bottom-color: var(--bc-alarm);
+  }
+}
+.bc-planner-reading--unit {
+  font-size: 17px;
+}
+.bc-planner-reading--entry:has(.bc-planner-reading--quiet) {
+  color: var(--bc-text-2);
+}
+.bc-planner-reading--dot {
+  color: var(--bc-text-2);
+}
+.bc-planner-reading--remove {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 11px;
+  background: var(--bc-alarm);
+  color: var(--bc-surface);
+  font: inherit;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+
+  /* The touch target: 44 pt around the disc. */
+  &::before {
+    content: '';
+    position: absolute;
+    width: 44px;
+    height: 44px;
+  }
+}
+.bc-planner-reading--capsule {
+  width: auto;
+  flex: none;
+  padding: 4px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: var(--bc-surface-2);
+  color: var(--bc-text);
+  font: inherit;
+  font-size: 17px;
+  line-height: 22px;
+  cursor: pointer;
+}
+
+/* Notes under a group. */
+.bc-planner-reading--note {
+  margin: 8px 16px 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--bc-text-2);
+}
+.bc-planner-reading--error,
+.bc-planner-reading--alarm {
+  color: var(--bc-alarm);
+}
+.bc-planner-reading--alarm {
+  margin: 12px 16px 0;
+  font-size: 15px;
+}
+.bc-planner-reading--disclaimer {
+  margin-top: 12px;
+}
+
+/* Task 2026-12-02-475: the planned profile straight on the page, the column's full width; its legend under it. */
+.bc-planner-reading--chart {
+  padding: 4px 0;
+}
+.bc-planner-reading--profile-box {
+  position: relative;
+  overflow: hidden;
+}
+.bc-planner-reading--profile {
+  display: block;
+  width: 100%;
+  height: 200px;
+
+  & .bc-planner-reading--line {
+    fill: none;
+    stroke: var(--bc-trace);
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+  & .bc-planner-reading--ceiling-area {
+    fill: var(--bc-alarm);
+    opacity: 0.25;
+  }
+  & .bc-planner-reading--ceiling-line {
+    fill: none;
+    stroke: var(--bc-alarm);
+    stroke-width: 2;
+  }
+}
+.bc-planner-reading--level-label {
+  position: absolute;
+  transform: translate(-50%, 4px);
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--bc-text);
+
+  &.bc-planner-reading--above {
+    transform: translate(-50%, calc(-100% - 4px));
+  }
+}
+.bc-planner-reading--legend {
+  margin: 0;
+  padding: 6px 16px 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--bc-text-2);
+}
+.bc-planner-reading--swatch {
+  width: 16px;
+  height: 10px;
+  box-sizing: border-box;
+  border: 1.5px solid var(--bc-alarm);
+  background: color-mix(in srgb, var(--bc-alarm) 35%, transparent);
+}
+.bc-planner-reading--loading {
+  height: 200px;
+  border-radius: 12px;
+  background: var(--bc-surface-2);
+}
+
+/* Résultat: two tiles, then the segments. */
+.bc-planner-reading--result > * + * {
+  border-top: 0;
+}
+.bc-planner-reading--tiles {
+  display: flex;
+  gap: 12px;
+  padding: 12px 16px;
+}
+.bc-planner-reading--tile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bc-background);
+}
+.bc-planner-reading--tile-label {
+  font-size: 13px;
+  color: var(--bc-text-2);
+}
+.bc-planner-reading--tile-value {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 700;
+  color: var(--bc-text);
+
+  & small {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--bc-text-2);
+  }
+}
+.bc-planner-reading--table-box {
+  padding: 4px 16px 10px;
+  border-top: 0.5px solid var(--bc-separator);
+}
+.bc-planner-reading--table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+
+  & th {
+    padding: 8px 0;
+    font-size: 13px;
+    font-weight: 400;
+    text-align: left;
+    color: var(--bc-text-2);
+  }
+  & td {
+    padding: 7px 0;
+    color: var(--bc-text);
+  }
+  & tbody tr {
+    border-top: 0.5px solid var(--bc-separator);
+  }
+  & .bc-planner-reading--num {
+    text-align: right;
+  }
+  & .bc-planner-reading--gas-cell {
+    padding-left: 16px;
+    text-align: left;
+  }
+}
+.bc-planner-reading--gas-chip {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bc-secondary-container);
+  color: var(--bc-secondary);
+}
+.bc-planner-reading--no-stop {
+  margin: 0;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  border-top: 0.5px solid var(--bc-separator);
+}
+
+/* Volume nécessaire par gaz: the name and the total, the bar, the legend. */
+.bc-planner-reading--volume {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+.bc-planner-reading--volume-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 17px;
+}
+.bc-planner-reading--meter {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  background: var(--bc-tertiary-container);
+}
+.bc-planner-reading--fill {
+  display: block;
+  height: 100%;
+  background: var(--bc-tertiary);
+}

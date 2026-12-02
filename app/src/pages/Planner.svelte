@@ -7,7 +7,6 @@
   // of the logbook, listed by "Plongées planifiées" only.
   import { untrack } from 'svelte';
   import { coreIdOfParam } from '../lib/dive-id.js';
-  import { placeLevelLabels } from '../lib/chart-labels.js';
   import { Page, Navbar, Link, List, ListItem, Popup, Popover, f7, theme } from 'framework7-svelte';
   import { showSnackbar } from '../lib/snackbar.js';
   import { BenthicCore } from 'benthic-core';
@@ -32,7 +31,7 @@
   import { planner, loadSetup, adoptUnitDefaults, planRequest, startFromDive, startNewDive, requestOfPlan, applyRequest, nextGas, planSettings, canSimplify, simplifyPlan, restorePlan } from '../lib/planner.svelte.js';
   import { simplifyProfile } from '../lib/profile-levels.js';
   import { planRows } from '../lib/plan-rows.js';
-  import { waterBottomColor } from '../lib/water-column.js';
+  import { planProfileShape } from '../lib/plan-profile.js';
   import { formatDate, formatDateTime, formatDuration, formatGasVolume, formatMixName, formatGasLong, formatNumber, formatPartialPressure, formatSac, formatTimeOfDay, decoSummary, depthUnit, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
   import { t } from '../lib/i18n.js';
@@ -487,40 +486,7 @@
   /** Profile of the plan, on the same water scale as the logbook. */
   const W = 358;
   const H = 120;
-  const shape = $derived.by(() => {
-    const points = result?.points ?? [];
-    if (points.length < 2 || !result) return null;
-    const tMax = points[points.length - 1][0] || 1;
-    const dMax = result.maxDepthMm || 1;
-    /** @param {number} s @param {number} mm */
-    const xy = (s, mm) => `${((s / tMax) * W).toFixed(1)} ${(4 + (mm / dMax) * (H - 8)).toFixed(1)}`;
-    const line = 'M' + points.map(([s, mm]) => xy(s, mm)).join(' L');
-    // The decompression ceiling: from the surface down to the ceiling, on the
-    // same scales; none when the plan has no stop.
-    const ceiling = result.stops?.length ? (result.ceiling ?? []).filter(([s]) => s <= tMax) : [];
-    const deepest = Math.max(0, ...ceiling.map(([, mm]) => mm));
-    const ceilingLine = deepest > 0 ? 'M' + ceiling.map(([s, mm]) => xy(s, mm)).join(' L') : '';
-    const ceilingArea = ceilingLine ? `${ceilingLine} L${xy(ceiling[ceiling.length - 1][0], 0)} L${xy(ceiling[0][0], 0)} Z` : '';
-    // A label on each held level ("100 ft · 15 min"), a new dive only.
-    /** @type {{ left: number, top: number, text: string, span: number }[]} */
-    const levelMarks = [];
-    if (!planner.source || planner.simplified) {
-      const entered = (result.segments ?? []).filter((s) => s.entered);
-      for (let i = 1; i < entered.length; i++) {
-        const a = entered[i - 1];
-        const b = entered[i];
-        if (a.depthMm <= 0 || a.depthMm !== b.depthMm) continue;
-        levelMarks.push({
-          span: ((b.timeSeconds - a.timeSeconds) / tMax) * 100,
-          left: (((a.timeSeconds + b.timeSeconds) / 2 / tMax) * 100),
-          top: ((4 + (a.depthMm / dMax) * (H - 8)) / H) * 100,
-          text: `${depthText(a.depthMm)} · ${minutes(b.timeSeconds - a.timeSeconds)}`,
-        });
-      }
-    }
-    const labels = placeLevelLabels(levelMarks);
-    return { line, water: `${line} L${W} 0 L0 0 Z`, bottom: waterBottomColor(result.maxDepthMm), ceilingLine, ceilingArea, deepest, labels };
-  });
+  const shape = $derived(planProfileShape(result, { width: W, height: H, levels: !planner.source || planner.simplified, levelText: (mm, seconds) => `${depthText(mm)} · ${minutes(seconds)}` }));
 
   /** The glyph of each kind of row and the name read for it (task 73). */
   const ROW_KINDS = {
@@ -830,14 +796,30 @@
 
     <div class="bc-planner--data">
       {#if !planner.source}
-        <h2 class="bc-planner--section-title">{t('plan.date')}</h2>
-        <div class="bc-planner--fields">
-          <div class="bc-planner--pair">
-            <div class="bc-planner--grow"><ButtonField label={t('edit.date')} value={dateText} icon="calendar" onclick={() => (dialog = 'date')} /></div>
-            <div class="bc-planner--grow"><ButtonField label={t('edit.time')} value={timeText} icon="clock" onclick={() => (dialog = 'time')} /></div>
+        <h2 class="bc-planner--section-title">{t(ios ? 'plan.dateTime' : 'plan.date')}</h2>
+        {#if ios}
+          <!-- iPhone (task 2026-12-01-474, ios-planificateur-nouvelle): two iOS rows, the date and the time in grey capsules that
+               open the wheels. -->
+          <div class="bc-planner--when" role="list">
+            <div class="bc-planner--when-row" role="listitem">
+              <span class="bc-planner--when-label">{t('edit.date')}</span>
+              <button type="button" class="bc-planner--capsule bc-value" aria-label="{t('edit.date')} : {dateText}" onclick={() => (dialog = 'date')}>{dateText}</button>
+            </div>
+            <div class="bc-planner--when-row" role="listitem">
+              <span class="bc-planner--when-label">{t('edit.time')}</span>
+              <button type="button" class="bc-planner--capsule bc-value" aria-label="{t('edit.time')} : {timeText}" onclick={() => (dialog = 'time')}>{timeText}</button>
+            </div>
           </div>
-          {#if intervalHelper}<p class="bc-planner--helper bc-planner--inner">{intervalHelper}</p>{/if}
-        </div>
+          {#if intervalHelper}<p class="bc-planner--helper bc-planner--when-helper">{intervalHelper}</p>{/if}
+        {:else}
+          <div class="bc-planner--fields">
+            <div class="bc-planner--pair">
+              <div class="bc-planner--grow"><ButtonField label={t('edit.date')} value={dateText} icon="calendar" onclick={() => (dialog = 'date')} /></div>
+              <div class="bc-planner--grow"><ButtonField label={t('edit.time')} value={timeText} icon="clock" onclick={() => (dialog = 'time')} /></div>
+            </div>
+            {#if intervalHelper}<p class="bc-planner--helper bc-planner--inner">{intervalHelper}</p>{/if}
+          </div>
+        {/if}
       {/if}
 
       {#if !planner.source || planner.simplified}
@@ -1430,6 +1412,49 @@
       .bc-planner--add + &.bc-planner--inner {
         margin-top: -16px;
       }
+    }
+
+    /* iPhone: « Date et heure » as an iOS group of two rows, the values in grey capsules (ios-planificateur-nouvelle). */
+    .bc-planner--when {
+      margin: 0 16px;
+      border-radius: 12px;
+      background: var(--bc-surface);
+      overflow: hidden;
+    }
+    .bc-planner--when-row {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 16px;
+      box-sizing: border-box;
+
+      & + & {
+        border-top: 0.5px solid var(--bc-separator);
+      }
+    }
+    .bc-planner--when-label {
+      flex: 1;
+      font-size: 17px;
+      color: var(--bc-text);
+    }
+    .bc-planner--capsule {
+      width: auto;
+      flex: none;
+      padding: 4px 10px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--bc-primary-container);
+      color: var(--bc-text);
+      font: inherit;
+      font-size: 17px;
+      line-height: 22px;
+      cursor: pointer;
+    }
+    .bc-planner--helper.bc-planner--when-helper {
+      margin: 8px 32px 0;
+      font-size: 13px;
+      line-height: 18px;
     }
 
     .bc-planner--fields {
