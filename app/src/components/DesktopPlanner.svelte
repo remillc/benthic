@@ -557,7 +557,7 @@
    * latest dives built on the tap, the rest follows in small batches once it is open.
    */
   let chooserRows = $state(0);
-  const CHOOSER_FIRST = 30;
+  const CHOOSER_FIRST = 10;
   const CHOOSER_BATCH = 120;
   function openChooser() {
     chooserRows = CHOOSER_FIRST;
