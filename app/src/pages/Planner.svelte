@@ -47,6 +47,7 @@
   import { qrSummary } from '../lib/qr-send.js';
   import { settings } from '../lib/settings.svelte.js';
   import { liveDiveId } from '../lib/dive-ids.js';
+  import { overlayScrollbar } from '../lib/overlay-scrollbar.js';
   import { bottomVolumeKey, reserveLegendKey } from '../lib/reserve-factor.js';
   import { MM_PER_FT, ML_PER_CUFT, O2_CHOICES, HE_CHOICES, depthToMm, gasTotalMl, gasValid, modAlarm, mmToDepth, roundSacMl } from '../lib/planner-rules.js';
 
@@ -593,6 +594,28 @@
   function openChooser() {
     chooserRows = CHOOSER_FIRST;
     choosing = true;
+  }
+
+  /** Undoes the drawn scrollbar of the open choice. @type {(() => void)|null} */
+  let chooserBar = null;
+
+  /**
+   * The choice opened: its scrollbar is the app's drawn thumb (lib/overlay-scrollbar.js), because the WebView's own
+   * thumb shrinks to a few pixels over a whole logbook and ignores a minimum height (Christian, 2 December 2026).
+   * @param {any} popup
+   */
+  function chooserOpened(popup) {
+    const el = popup?.el ?? popup?.$el?.[0];
+    const scroller = el?.querySelector('.page-content');
+    if (scroller) chooserBar = overlayScrollbar(scroller);
+    requestAnimationFrame(growChooser);
+  }
+
+  function chooserClosed() {
+    chooserBar?.();
+    chooserBar = null;
+    choosing = false;
+    chooserRows = 0;
   }
 
   function growChooser() {
@@ -1396,7 +1419,7 @@
   {/if}
   <div class="bc-planner--end" aria-hidden="true"></div>
 
-  <Popup class="bc-planner-chooser" opened={choosing} onPopupOpened={() => requestAnimationFrame(growChooser)} onPopupClosed={() => ((choosing = false), (chooserRows = 0))}>
+  <Popup class="bc-planner-chooser" opened={choosing} onPopupOpened={chooserOpened} onPopupClosed={chooserClosed}>
     <Page>
       <Navbar title={t('plan.chooseTitle')}>
         {#snippet left()}
@@ -2259,28 +2282,14 @@
       height: 32px;
     }
 
-    /* « Plongée de départ » (Christian, 2 December 2026): a scrollbar always shown at the right, as in the site chooser,
-       and room under the last dive. */
+    /* « Plongée de départ » (Christian, 2 December 2026): the list scrolls under the sheet's title bar, not behind it,
+       so the drawn scrollbar (chooserOpened) is seen from the first row; it ends 20 px above the sheet's rounded bottom,
+       which leaves room under the last dive and keeps the thumb clear of the corner. */
     :global(.popup.bc-planner-chooser .page-content) {
-      padding-bottom: 16px;
-      scrollbar-gutter: stable;
-
-      &::-webkit-scrollbar {
-        width: 8px;
-      }
-
-      /* The track starts under the sheet's title bar, which lies over the scrolling area. */
-      &::-webkit-scrollbar-track {
-        margin-top: var(--f7-navbar-height);
-        margin-bottom: 8px;
-      }
-
-      /* With the whole logbook loaded the thumb would be a few pixels high: 40 px at least. */
-      &::-webkit-scrollbar-thumb {
-        min-height: 40px;
-        border-radius: 4px;
-        background: color-mix(in srgb, var(--bc-text) 35%, transparent);
-      }
+      height: calc(100% - var(--f7-navbar-height) - 20px);
+      margin-top: var(--f7-navbar-height);
+      padding-top: 0;
+      padding-bottom: 0;
     }
   }
 </style>
