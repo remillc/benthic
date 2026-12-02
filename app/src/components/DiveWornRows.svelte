@@ -4,9 +4,9 @@
   // android-tablette-detail-onglet-equipement-paysage, tablette-plongee-equipement, detail-onglets-equipement-android,
   // ios-detail-onglets, bureau-carnet-onglet-equipement): a small label (« Combinaison », « Sous-vêtements »), then one row
   // per piece worn.
-  // - Android, desktop and iPhone: the label with « + Ajouter » at its right (`onadd`; the suit's only while there is none),
+  // - Android and desktop: the label with « + Ajouter » at its right (`onadd`; the suit's only while there is none),
   //   then the rows of « Autre équipement » (DesktopOtherGear): the piece's icon in a white round tile, its name, a ✕.
-  // - iPad (`ios`, the reading style): iOS rows, a red ⊖ before the name removes it, and « Ajouter un sous-vêtement » as the
+  // - iPhone and iPad (`ios`; Christian, 2 December 2026): iOS rows, a red ⊖ before the name removes it, and « Ajouter un sous-vêtement » as the
   //   last row (`addLabel`).
   // Read only (`onremove` and `onadd` left out): the names alone; an empty list shows « — ».
   //
@@ -119,7 +119,7 @@
       color: var(--bc-text-2);
     }
 
-    /* iPad: the label is a small line inside the group, the rows are iOS rows (tablette-plongee-equipement). */
+    /* iPhone and iPad: the label is a small line inside the group, the rows are iOS rows (tablette-plongee-equipement). */
     .bc-dive-worn-rows--ios {
       & .bc-dive-worn-rows--head {
         min-height: 0;

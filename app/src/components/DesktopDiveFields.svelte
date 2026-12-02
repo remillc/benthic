@@ -1112,13 +1112,14 @@
         {#snippet icon()}<GearIcon type="suit" size={22} />{/snippet}
         <!-- Task 2026-12-02-476: at most one suit, the dive's Subsurface `suit` text, as one row with a ✕, « + Ajouter » only while
              there is none; any number of undergarments for a subscriber (Benthic's own record of what the dive used), each a row
-             with a ✕, « + Ajouter » always. iPad: iOS rows with a red ⊖ and « Ajouter … » as the last row. -->
+             with a ✕, « + Ajouter » always. iPhone and iPad (Christian, 2 December 2026): iOS rows with a red ⊖ and « Ajouter … » as
+             the last row. -->
         <div class="bc-desktop-dive-fields--worn">
           <DiveWornRows
             name="suit"
             label={t('desktopDetail.label.suit')}
             items={suitItems}
-            ios={reading}
+            ios={reading || ios}
             addLabel={t('desktopDetail.addSuitRow')}
             onadd={editable && !suitItems.length ? openSuitSheet : undefined}
             onremove={editable ? () => saveSuit('') : undefined}
@@ -1128,7 +1129,7 @@
               name="undersuits"
               label={t('desktopDetail.label.undersuits')}
               items={undersuitItems}
-              ios={reading}
+              ios={reading || ios}
               addLabel={t('desktopDetail.addUndersuitRow')}
               onadd={editable && !gear.readOnly ? () => (undersuitSheet = true) : undefined}
               onremove={editable && !gear.readOnly ? (id) => saveEquipment(removeUndersuit(equipment, id)) : undefined}

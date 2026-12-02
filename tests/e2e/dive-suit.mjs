@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 // One optional suit and any number of undergarments per dive (task 2026-12-02-476), run by tests/e2e/navigation.mjs
 // (`--dive-suit-only`), on the five looks: iPhone, Android phone, Android tablet, iPad and the desktop. In the dive's
-// Équipement, « Protection thermique » has no « Combinaison | Étanche » choice; the suit is one row with a ✕ (iPad: a red ⊖),
+// Équipement, « Protection thermique » has no « Combinaison | Étanche » choice; the suit is one row with a ✕ (iPhone and iPad: a red ⊖),
 // « + Ajouter » only while there is none; with Benthic+, the undergarments are rows, several can be added and removed, they
 // stay after the page is read again, and a record written before the list (one undergarment) shows one row. With
 // BC_SHOTS=<folder> each look is saved as a screenshot.
@@ -111,7 +111,7 @@ export async function diveSuitFlows(h) {
     await tab.send('Page.bringToFront');
     const tag = name.replace(/\W+/g, '-').toLowerCase();
     const { ids, names } = await open(tab, mobile, phone, tag);
-    const ios = name === 'iPad';
+    const ios = name === 'iPad' || name === 'iPhone';
 
     let r = await tab.run(read);
     expect(`${name}: no « Combinaison | Étanche » choice; « Combinaison » and « Sous-vêtements » parts${ios ? ' as iOS rows' : ''}`, { protection: false, suitLabel: 'Combinaison', undersuitsLabel: 'Sous-vêtements', ios }, { protection: r.protection, suitLabel: r.suit?.label, undersuitsLabel: r.undersuits?.label, ios: !!r.suit?.ios && !!r.undersuits?.ios });
@@ -123,6 +123,7 @@ export async function diveSuitFlows(h) {
       r = await tab.run(read);
     }
     expect(`${name}: no suit, « Ajouter » shows`, { rows: 0, add: true, ...(ios ? { addText: 'Ajouter une combinaison' } : {}) }, { rows: r.suit?.count, add: r.suit?.add, ...(ios ? { addText: r.suit?.addText } : {}) });
+    if (process.env.BC_SHOTS) await shot(tab, `suit-${tag}-none`);
     const suitName = `Santi ${tag}`;
     await tab.run(add, 'suit');
     await waitFor(tab, sheetOpen);

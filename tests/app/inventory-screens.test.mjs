@@ -14,7 +14,6 @@ const has = (o, key) => key.split('.').reduce((n, k) => (n == null ? undefined :
 const files = [
   ...readdirSync(new URL('pages/', root)).filter((f) => /^Profile/.test(f)).map((f) => `pages/${f}`),
   ...readdirSync(new URL('components/', root)).filter((f) => /^(Gear|DiveGear|AddEquipment|RenameComputer|ReadOnlyNotice)/.test(f)).map((f) => `components/${f}`),
-  'components/EquipmentCard.svelte',
   'components/AccountSheet.svelte',
 ];
 

@@ -21,8 +21,8 @@ test('the undergarments write the dive equipment record only, never the Subsurfa
   // The suit: one row from the dive's `suit` text, its ✕ clears that text, « + Ajouter » only while there is none.
   assert.match(fields, /onadd=\{editable && !suitItems\.length \? openSuitSheet : undefined\}/);
   assert.match(fields, /onremove=\{editable \? \(\) => saveSuit\(''\) : undefined\}/);
-  // iPad: iOS rows (a red ⊖, « Ajouter … » as the last row).
-  assert.match(fields, /ios=\{reading\}\s*addLabel=\{t\('desktopDetail\.addUndersuitRow'\)\}/);
+  // iPhone and iPad (Christian, 2 December 2026): iOS rows (a red ⊖, « Ajouter … » as the last row).
+  assert.match(fields, /ios=\{reading \|\| ios\}\s*addLabel=\{t\('desktopDetail\.addUndersuitRow'\)\}/);
   const rows = read('components/DiveWornRows.svelte');
   assert.match(rows, /class="bc-dive-worn-rows--minus"/);
   assert.match(rows, /<button type="button" class="bc-dive-worn-rows--row bc-dive-worn-rows--add-row" onclick=\{onadd\}>\{addLabel\}<\/button>/);
