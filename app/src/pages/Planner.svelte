@@ -469,7 +469,7 @@
   const errorText = $derived(result?.error ? t(`plan.errors.${result.error}`) : '');
 
   /**
-   * Android tablets (Christian's request of 1 December 2026): the profile is at least 40 % as high as the visible part of the
+   * Android tablets (Christian's request of 1 December 2026): the profile is at least 33 % as high as the visible part of the
    * scrolling column in landscape, 30 % in portrait. The height of that container (the page content that scrolls, not the
    * column's own height) is measured into --bc-planner-scroll-h; the CSS below does the rest.
    * @param {HTMLElement} node
@@ -1288,7 +1288,7 @@
 
       /* Android tablets: a share of the scrolling column's visible height (scrollHeight above). */
       .bc-planner--chart-tall & {
-        height: max(120px, calc(var(--bc-planner-scroll-h, 300px) * 0.4));
+        height: max(120px, calc(var(--bc-planner-scroll-h, 300px) * 0.33));
       }
 
       @media (orientation: portrait) {
