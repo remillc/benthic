@@ -12,7 +12,7 @@
 import { sortedJson } from './file-store.js';
 import { repositoryKey } from './server-logbook.js';
 import { sameComputer } from './dc-model.js';
-import { recordKey } from './inventory.js';
+import { recordKey, undersuitFields, undersuitIdsOf } from './inventory.js';
 import { fromBase64 } from './secret-box.js';
 import { BRANCH, SYNCED_PREFIXES, codeOf, isSyncedPath, workingCopyName } from './account-sync.js';
 import { SETTINGS_PATH, mergeSettingsFile } from './settings-sync.js';
@@ -368,7 +368,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     const remapEquipment = (/** @type {Record<string, any>} */ rec) => ({
       ...rec,
       suitGearId: mapGear(rec.suitGearId ?? ''),
-      undersuitGearId: mapGear(rec.undersuitGearId ?? ''),
+      ...undersuitFields(undersuitIdsOf(rec).map(mapGear)),
       gearIds: (rec.gearIds ?? []).map(mapGear),
       kitId: mapKit(rec.kitId ?? ''),
     });
@@ -379,8 +379,10 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       if (r) {
         count('diveEquipment').recognised++;
         const localNewer = String(rec.updatedAt ?? '') > String(r.updatedAt ?? '');
-        const merged = fillMerge(r, mapped, localNewer, new Set(['id', 'createdAt', 'updatedAt', 'format', 'diveKey', 'gearIds', 'adhoc']));
+        const merged = fillMerge(r, mapped, localNewer, new Set(['id', 'createdAt', 'updatedAt', 'format', 'diveKey', 'gearIds', 'adhoc', 'undersuitGearIds', 'undersuitGearId']));
         merged.gearIds = [...new Set([...(r.gearIds ?? []), ...mapped.gearIds])];
+        // The undergarments of both (task 2026-12-02-476): the account's first, then this device's.
+        Object.assign(merged, undersuitFields([...new Set([...undersuitIdsOf(r), ...mapped.undersuitGearIds])]));
         const adhoc = [...(r.adhoc ?? [])];
         for (const p of mapped.adhoc ?? []) if (!adhoc.some((q) => norm(q.name) === norm(p.name))) adhoc.push(p);
         merged.adhoc = adhoc;

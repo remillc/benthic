@@ -274,30 +274,20 @@ export async function ipadReadingFlows(h) {
 
     await goTab(tab, 'equipment');
     expect(`${name}, Équipement: the same reading style`, { noCards: true, titlesBlue: true, groups: true, column: true }, await tab.run(dive));
-    // « Combinaison | Étanche »: an iOS segmented control; the choice is kept in the dive's equipment record.
+    // Protection thermique (task 2026-12-02-476): no « Combinaison | Étanche » choice; the suit in iOS rows, a red ⊖ on its row
+    // or « Ajouter une combinaison » as the last row (the adding and removing are tests/e2e/dive-suit.mjs).
     const protection = () => {
-      const group = document.querySelector('#view-logbook > .page-current.bc-dive-detail [data-field="protection"] .bc-button-group');
-      const buttons = [...(group?.querySelectorAll('[role="radio"]') ?? [])];
+      const card = document.querySelector('#view-logbook > .page-current.bc-dive-detail [data-card="protection"]');
+      const suit = card?.querySelector('.bc-dive-worn-rows[data-field="suit"]');
+      const rows = [...(suit?.querySelectorAll('.bc-dive-worn-rows--row:not(.bc-dive-worn-rows--add-row)') ?? [])];
+      const add = suit?.querySelector('.bc-dive-worn-rows--add-row');
       return {
-        control: !!group && !group.classList.contains('bc-button-group--outlined'),
-        labels: buttons.map((x) => x.textContent.trim()).join(','),
-        chosen: buttons.find((x) => x.getAttribute('aria-checked') === 'true')?.textContent.trim() ?? '',
+        choice: !!card?.querySelector('[data-field="protection"], .bc-button-group'),
+        iosRows: !!suit?.classList.contains('bc-dive-worn-rows--ios'),
+        suitRow: rows.length ? rows.every((r) => !!r.querySelector('.bc-dive-worn-rows--minus')) : add?.textContent?.trim() === 'Ajouter une combinaison',
       };
     };
-    expect(`${name}, Équipement: « Combinaison | Étanche » as an iOS segmented control`, { control: true, labels: 'Combinaison,Étanche' }, await tab.run(protection));
-    // The other choice than the one shown (a run before may have chosen one): a tap on the chosen one clears it.
-    const want = (await tab.run(protection)).chosen === 'Étanche' ? 'Combinaison' : 'Étanche';
-    await tab.run((w) => ([...document.querySelectorAll('#view-logbook > .page-current.bc-dive-detail [data-field="protection"] [role="radio"]')].find((x) => x.textContent.trim() === w)?.click(), 1), want);
-    await sleep(900);
-    await goTab(tab, 'gas');
-    await goTab(tab, 'equipment');
-    expect(`${name}, Équipement: « ${want} » chosen and kept`, { chosen: want }, await tab.run(protection));
-    const record = await tab.run(async (w) => {
-      const { inventoryApi } = await import('/src/lib/inventory.svelte.js');
-      const list = await inventoryApi().listDiveEquipment();
-      return { stored: list.some((r) => r.protection === (w === 'Étanche' ? 'dry' : 'wet')) };
-    }, want);
-    expect(`${name}, Équipement: the choice is stored in the dive's equipment record`, { stored: true }, record);
+    expect(`${name}, Équipement: no « Combinaison | Étanche » choice; the suit as an iOS row`, { choice: false, iosRows: true, suitRow: true }, await tab.run(protection));
     // The weights as rows: one weight added, then « Lest total » and its row.
     await tab.run(() => (/** @type {HTMLElement} */ (document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-desktop-weights--add-row'))?.click(), 1));
     await sleep(500);

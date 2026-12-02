@@ -69,7 +69,7 @@ import { multiDiveFlows, desktopSkeletonFlows } from './multi-dive.mjs';
 import { diveDetailTabsFlows } from './dive-detail-tabs.mjs';
 import { tabletPanesFlows } from './tablet-panes.mjs';
 import { ipadReadingFlows } from './ipad-reading.mjs';
-import { diveProtectionFlows } from './dive-protection.mjs';
+import { diveSuitFlows } from './dive-suit.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const PORT = Number(process.env.BC_E2E_PORT || 5541);
@@ -3775,7 +3775,7 @@ const blocks = [];
 // Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
 if (isMain) {
   try {
-    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-protection-only'];
+    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-suit-only'];
     const fixed = !ONLY.some((flag) => args.has(flag));
     const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
     /** One check: every key of `want` has that value in `got`. */
@@ -3886,8 +3886,8 @@ if (isMain) {
       ['tablet panes', '--tablet-panes-only', 60, !welcomeOnly, () => tabletPanesFlows({ ...harness, shot })],
       // iPad: the dive page in reading style, the folded sidebar, the blue list headers (tests/e2e/ipad-reading.mjs).
       ['ipad reading', '--ipad-reading-only', 60, !phoneOnly && !welcomeOnly, () => ipadReadingFlows({ ...harness, shot })],
-      // « Combinaison | Étanche » in the dive's Équipement on iPhone, Android phone and tablet, and the desktop (tests/e2e/dive-protection.mjs).
-      ['dive protection', '--dive-protection-only', 30, !welcomeOnly, () => diveProtectionFlows({ ...harness, shot })],
+      // One suit and several undergarments in the dive's Équipement on the five looks (tests/e2e/dive-suit.mjs, task 2026-12-02-476).
+      ['dive suit', '--dive-suit-only', 40, !welcomeOnly, () => diveSuitFlows({ ...harness, shot })],
       // The five stars of the Informations tab inside their card at every tablet and desktop width (tests/e2e/rating-stars.mjs).
       ['rating stars', '--rating-stars-only', 60, !phoneOnly && !welcomeOnly, () => ratingStarsFlows({ ...harness, shot })],
       // The right to the desktop app: the sign-in screen, the band from day 25, the read-only logbook (tests/e2e/desktop-access.mjs).

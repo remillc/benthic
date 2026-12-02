@@ -15,6 +15,7 @@
   import DiveWeightRows from './DiveWeightRows.svelte';
   import DetailSheet from './DetailSheet.svelte';
   import DesktopOtherGear from './DesktopOtherGear.svelte';
+  import DiveWornRows from './DiveWornRows.svelte';
   import DesktopEquipmentCard from './DesktopEquipmentCard.svelte';
   import DesktopChipsField from './DesktopChipsField.svelte';
   import DesktopStarsRow from './DesktopStarsRow.svelte';
@@ -65,7 +66,7 @@
   import { t } from '../lib/i18n.js';
   import { computerRole, consumption, cylinderSpan, diveTypeOptions, gasCards, gasText, gasTiles, knownMode, parseGas, parsePressurePair, setpointsOf, weightChips } from '../lib/desktop-detail.js';
   import { KIT_MANAGE, KIT_PREVIOUS, kitMenuOptions } from '../lib/detail-pick.js';
-  import { copyEquipment, protectionOf, PROTECTIONS } from '../lib/inventory.js';
+  import { addUndersuit, copyEquipment, removeUndersuit } from '../lib/inventory.js';
   import { formatDiveDay, formatTimeOfDay } from '../lib/format.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
   import { formatCoordinates, mapsLink, openInMapsApp } from '../lib/sites.svelte.js';
@@ -110,9 +111,23 @@
   const CONDITION_KEYS = ['visibility', 'current', 'wavesize', 'surge', 'chill'];
   const plus = $derived(isSubscriber());
   const undersuits = $derived(visibleGear().filter((g) => isUndersuitType(g.type)));
-  /** The menu's last entry: a new undersuit in the inventory (the field shows to a subscriber even with none yet). */
+  /** The picker's last entry: a new undersuit in the inventory (« + Ajouter » shows to a subscriber even with none yet). */
   const ADD_UNDERSUIT = ':add-undersuit';
-  const undersuitOptions = $derived([...undersuits.map((g) => ({ value: g.id, label: g.name })), { value: ADD_UNDERSUIT, label: t('desktopDetail.addUndersuit') }]);
+  /** The undergarments the picker offers: those of the inventory this dive does not have yet (task 2026-12-02-476). */
+  const undersuitOptions = $derived([
+    ...undersuits.filter((g) => !equipment?.undersuitGearIds.includes(g.id)).map((g) => ({ value: g.id, label: g.name })),
+    { value: ADD_UNDERSUIT, label: t('desktopDetail.addUndersuit'), divider: undersuits.length > 0 },
+  ]);
+  /** The dive's undergarments, in order, as rows: a piece no longer in the inventory is left out. */
+  const undersuitItems = $derived(
+    (equipment?.undersuitGearIds ?? []).flatMap((id) => {
+      const g = gearMap().get(id);
+      return g ? [{ id, name: g.name, type: g.type }] : [];
+    }),
+  );
+  let undersuitSheet = $state(false);
+  /** Changes can be made here: not a preview, not the read-only desktop app. */
+  const editable = $derived(!preview && !desktopReadOnly());
   // Combinaison, for a subscriber: the diver's suit pieces (every suit text of the logbook is one, task 2026-11-26-406).
   /** The five-star conditions of the Conditions card (task 2026-11-27-420): all five with the Settings switch, else the filled ones. */
   const starConditions = $derived(CONDITION_KEYS.filter((key) => settings.extraConditions || Number(fieldValue(dive, key, prefs)) > 0));
@@ -131,6 +146,34 @@
       .sort((a, b) => a.key.localeCompare(b.key, undefined, { sensitivity: 'base' })),
   );
 
+  let suitSheet = $state(false);
+  /** The suit's picker: the last entry opens the inventory. */
+  const MANAGE_SUITS = ':manage-suits';
+  /** Without Benthic+, the suits already written in the logbook. */
+  let logbookSuits = $state(/** @type {{ key: string, dives: number }[]} */ ([]));
+  function openSuitSheet() {
+    suitSheet = true;
+    if (!plus || !equipment)
+      cachedValues('suit')
+        .then((/** @type {{ key: string, dives: number }[]} */ values) => (logbookSuits = values.filter((v) => v.key)))
+        .catch((/** @type {unknown} */ e) => console.error('Logbook suits', e));
+  }
+  const suitOptions = $derived([
+    ...(plus && equipment ? suitKnown : logbookSuits).map((k) => ({ value: k.key, label: k.key, example: t('desktopDetail.diveCount', { n: k.dives }) })),
+    ...(plus && equipment ? [{ value: MANAGE_SUITS, label: t('desktopDetail.manageGear'), divider: true }] : []),
+  ]);
+  /** @param {string} value */
+  function pickSuit(value) {
+    suitSheet = false;
+    if (value === MANAGE_SUITS) openOver('/profile/gear/');
+    else saveSuit(value);
+  }
+  /** The suit as one row (task 2026-12-02-476): the dive's Subsurface `suit` text, with the suit icon. */
+  const suitItems = $derived(
+    dive.suit?.trim()
+      ? [{ id: 'suit', name: dive.suit.trim(), type: /** @type {import('../lib/inventory.js').GearType} */ ('suit') }]
+      : [],
+  );
   /** A choice or a new name in Combinaison: the dive's text is the piece's name (Subsurface reads it) and the dive's equipment names the piece. @param {string|string[]|number} value */
   async function saveSuit(value) {
     const name = String(value).trim();
@@ -178,14 +221,15 @@
   );
   const appliedKit = $derived(equipment ? gear.kits.find((kit) => kit.id === equipment.kitId) : undefined);
 
-  /** The undersuit of this dive. @param {string|string[]|number} id */
-  async function saveUndersuit(id) {
-    if (String(id) === ADD_UNDERSUIT) {
+  /** An undergarment added to this dive, at the end of its list (task 2026-12-02-476). @param {string} id */
+  async function pickUndersuit(id) {
+    undersuitSheet = false;
+    if (id === ADD_UNDERSUIT) {
       openOver('/profile/gear/new');
       return;
     }
-    if (!equipment) return;
-    await saveEquipment({ ...equipment, undersuitGearId: String(id) });
+    if (!equipment || !id) return;
+    await saveEquipment(addUndersuit(equipment, id));
   }
 
   /**
@@ -243,17 +287,6 @@
     });
   }
   let addingGear = $state(false);
-  /**
-   * « Combinaison | Étanche » (task 2026-12-01-470, every device): the dive's thermal protection, kept in Benthic's own record of what the
-   * dive used (never in the Subsurface log); until chosen, the type of the suit worn when the app knows the piece.
-   */
-  const protection = $derived(equipment ? protectionOf(equipment, gear.pieces.find((g) => g.id === equipment.suitGearId)) : '');
-  const protectionOptions = $derived(PROTECTIONS.map((value) => ({ value, label: t(`desktopDetail.reading.protection.${value}`) })));
-  /** @param {string} value '' when the chosen segment is tapped again */
-  function saveProtection(value) {
-    if (!equipment) return;
-    saveEquipment({ ...equipment, protection: value === 'wet' || value === 'dry' ? value : '' });
-  }
   /** @param {import('../lib/inventory.js').DiveEquipment} next */
   async function saveEquipment(next) {
     if (!equipment || sameEquipment(next, equipment)) return;
@@ -1077,21 +1110,29 @@
 
       <DesktopEquipmentCard name="protection" title={t('desktopDetail.section.protection')}>
         {#snippet icon()}<GearIcon type="suit" size={22} />{/snippet}
-        <!-- « Combinaison | Étanche » first in the card, on every device (Christian, 1 December 2026), each with its own segmented
-             control: iOS's on iPhone and iPad, Material's outlined one on Android, the desktop's on the desktop. -->
-        {#if equipment}
-          <div class="bc-desktop-dive-fields--protection" data-field="protection">
-            <ButtonGroup options={protectionOptions} value={protection} onchange={saveProtection} clearable outlined={!ios} look={desktopApp ? 'desktop' : ''} ariaLabel={t('desktopDetail.section.protection')} />
-          </div>
-        {/if}
-        <div class="bc-desktop-dive-fields--two-columns">
+        <!-- Task 2026-12-02-476: at most one suit, the dive's Subsurface `suit` text, as one row with a ✕, « + Ajouter » only while
+             there is none; any number of undergarments for a subscriber (Benthic's own record of what the dive used), each a row
+             with a ✕, « + Ajouter » always. iPad: iOS rows with a red ⊖ and « Ajouter … » as the last row. -->
+        <div class="bc-desktop-dive-fields--worn">
+          <DiveWornRows
+            name="suit"
+            label={t('desktopDetail.label.suit')}
+            items={suitItems}
+            ios={reading}
+            addLabel={t('desktopDetail.addSuitRow')}
+            onadd={editable && !suitItems.length ? openSuitSheet : undefined}
+            onremove={editable ? () => saveSuit('') : undefined}
+          />
           {#if plus && equipment}
-            <DesktopEditField stacked tall name="suit" kind="site" label={t('desktopDetail.label.suit')} value={dive.suit ?? ''} invitation={t('desktopDetail.invitation.suit')} known={suitKnown} newLabel={t('desktopDetail.newSuit')} manage={{ label: t('desktopDetail.manageGear'), onclick: () => openOver('/profile/gear/') }} showHint={false} onsave={(v) => saveSuit(v)} />
-          {:else}
-            <DesktopEditField stacked tall name="suit" kind="text" label={t('desktopDetail.label.suit')} value={dive.suit ?? ''} invitation={t('desktopDetail.invitation.suit')} onsave={(v) => save('suit', v)} />
-          {/if}
-          {#if plus && equipment}
-            <DesktopEditField stacked tall name="undersuit" kind="choice" openChoiceOnClick label={t('desktopDetail.label.undersuit')} value={equipment.undersuitGearId} options={undersuitOptions} invitation={t('desktopDetail.invitation.undersuit')} showHint={false} onsave={(v) => saveUndersuit(v)} />
+            <DiveWornRows
+              name="undersuits"
+              label={t('desktopDetail.label.undersuits')}
+              items={undersuitItems}
+              ios={reading}
+              addLabel={t('desktopDetail.addUndersuitRow')}
+              onadd={editable && !gear.readOnly ? () => (undersuitSheet = true) : undefined}
+              onremove={editable && !gear.readOnly ? (id) => saveEquipment(removeUndersuit(equipment, id)) : undefined}
+            />
           {/if}
         </div>
       </DesktopEquipmentCard>
@@ -1300,6 +1341,13 @@
     oncancel={() => (removing = -1)}
     onconfirm={removeConfirmed}
   />
+{/if}
+
+{#if suitSheet}
+  <DetailSheet title={t('desktopDetail.label.suit')} options={suitOptions} value={dive.suit ?? ''} search newLabel={t('desktopDetail.newSuit')} onselect={pickSuit} onclose={() => (suitSheet = false)} />
+{/if}
+{#if undersuitSheet}
+  <DetailSheet title={t('desktopDetail.label.undersuit')} options={undersuitOptions} value="" onselect={pickUndersuit} onclose={() => (undersuitSheet = false)} />
 {/if}
 
 {#if tripSheet}
@@ -1529,7 +1577,14 @@
       color: var(--bc-text-2);
     }
 
-    /* The suit and the undersuit: two equal columns. */
+    /* « Protection thermique » (task 2026-12-02-476): the suit, then the undergarments, 16 px apart. */
+    .bc-desktop-dive-fields--worn {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Two fields side by side, two equal columns. */
     .bc-desktop-dive-fields--two-columns {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));

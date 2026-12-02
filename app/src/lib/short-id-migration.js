@@ -60,6 +60,7 @@ function mapIds(folder, json, m) {
   } else if (folder === 'dive-equipment/') {
     set('suitGearId', m);
     set('undersuitGearId', m);
+    set('undersuitGearIds', list);
     set('gearIds', list);
     set('kitId', m);
     set('adhoc', (a) => (Array.isArray(a) ? a.map((p) => (p && typeof p === 'object' ? { ...p, id: m(p.id) } : p)) : a));

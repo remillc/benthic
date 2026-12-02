@@ -196,7 +196,7 @@ test('the span a cylinder was breathed', () => {
 
 test('Autre équipement: a seam of two props, no storage of its own, absent without Benthic+', () => {
   const gear = read('app/src/components/DesktopOtherGear.svelte');
-  assert.match(gear, /let \{ items = \[\], onremove \} = \$props\(\)/);
+  assert.match(gear, /let \{ items = \[\], onremove, label = '' \} = \$props\(\)/);
   assert.doesNotMatch(gear, /bc-desktop-other-gear--add/, 'adding is the button of the card header (task 366)');
   assert.doesNotMatch(gear, /deviceStore|BenthicCore|localStorage|saveDiveChanges/);
   const fields = read('app/src/components/DesktopDiveFields.svelte');
@@ -229,11 +229,14 @@ test('the weight types of the detail are the logbook ones (the descriptions of i
   assert.match(weights, /return \{ value, label: weightPlaceName\(value\), example:/);
 });
 
-test('Benthic+: the undersuit field shows even with no undersuit in the inventory, and its menu can add one', () => {
+test('Benthic+: « + Ajouter » of the undergarments shows even with no undersuit in the inventory, and its picker can add one', () => {
   const fields = read('app/src/components/DesktopDiveFields.svelte');
-  assert.doesNotMatch(fields, /undersuits\.length \|\| equipment\.undersuitGearId/);
-  assert.match(fields, /\{ value: ADD_UNDERSUIT, label: t\('desktopDetail\.addUndersuit'\) \}/);
-  assert.match(fields, /if \(String\(id\) === ADD_UNDERSUIT\) \{\s*openOver\('\/profile\/gear\/new'\)/);
+  assert.doesNotMatch(fields, /undersuits\.length \|\| equipment\.undersuit/);
+  assert.match(fields, /\{ value: ADD_UNDERSUIT, label: t\('desktopDetail\.addUndersuit'\), divider: undersuits\.length > 0 \}/);
+  assert.match(fields, /if \(id === ADD_UNDERSUIT\) \{\s*openOver\('\/profile\/gear\/new'\)/);
+  // Task 2026-12-02-476: the picker leaves out the undergarments the dive already has; a choice goes at the end of the list.
+  assert.match(fields, /undersuits\.filter\(\(g\) => !equipment\?\.undersuitGearIds\.includes\(g\.id\)\)/);
+  assert.match(fields, /await saveEquipment\(addUndersuit\(equipment, id\)\)/);
 });
 
 test('the Informations tab edits the four conditions ratings, the Équipement tab the main computer and the names', () => {

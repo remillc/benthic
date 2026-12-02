@@ -126,9 +126,13 @@ test('the screens: the detail field follows the inventory, the folder is synced,
   const root = new URL('../../app/src/', import.meta.url);
   const read = (p) => readFileSync(new URL(p, root), 'utf8');
   const fields = read('components/DesktopDiveFields.svelte');
-  assert.match(fields, /name="suit" kind="site"[^>]*known=\{suitKnown\}[^>]*manage=\{\{[^}]*openOver\('\/profile\/gear\/'\)/);
+  // The suit's picker (task 2026-12-02-476): a subscriber's suit pieces, then « Gérer l’équipement »; without Benthic+, the
+  // logbook's suits; a name typed is a new suit.
+  assert.match(fields, /\.\.\.\(plus && equipment \? suitKnown : logbookSuits\)\.map/);
+  assert.match(fields, /if \(value === MANAGE_SUITS\) openOver\('\/profile\/gear\/'\);\s*else saveSuit\(value\);/);
+  assert.match(fields, /search newLabel=\{t\('desktopDetail\.newSuit'\)\} onselect=\{pickSuit\}/);
   assert.match(fields, /suitPieceFor\(name\)/);
-  assert.match(fields, /name="suit" kind="text"/);
+  assert.match(fields, /if \(!equipment \|\| !plus\) return save\('suit', name\);/);
   assert.match(read('lib/account-sync.js'), /'dismissed-suits\/'/);
   assert.match(read('lib/inventory.svelte.js'), /syncSuitPieces\(\)\.catch/);
   assert.match(read('components/PairLogbookDialog.svelte'), /moveSuitNames/);
