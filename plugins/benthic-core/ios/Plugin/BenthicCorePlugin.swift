@@ -1827,7 +1827,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// Downloads the new dives of a dive computer and adds them to the logbook as one
     /// undoable step: {vendor, product, address ("LE:" + MAC), name, forceDownload,
-    /// defaultSalinity}. Progress comes as "downloadProgress" events ({json}). There is
+    /// defaultSalinity, syncTime (set the computer's clock after the download)}. Progress comes as "downloadProgress" events ({json}). There is
     /// no Bluetooth Classic on iOS: `classicAddress` is never passed on.
     @objc func downloadDives(_ call: CAPPluginCall) {
         let request: [String: Any] = [
@@ -1837,6 +1837,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
             "name": call.getString("name") ?? "",
             "forceDownload": call.getBool("forceDownload", false),
             "defaultSalinity": call.getInt("defaultSalinity") ?? 0,
+            "syncTime": call.getBool("syncTime", false),
             "logFile": home.appendingPathComponent("libdivecomputer.log").path,
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: request),

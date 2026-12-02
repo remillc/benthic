@@ -574,9 +574,12 @@ export function withWaterType(result) {
 /**
  * End of a download: `downloaded` new dives added to the logbook as one
  * undoable step (`list`, `undo`), the computer as it identified itself, and
- * the remembered computers to keep (setPrefs diveComputerList).
+ * the remembered computers to keep (setPrefs diveComputerList). `clock`, only when the download asked `syncTime`
+ * and the computer answered: its clock was set, it cannot be set by an app, or the write failed (the dives are
+ * kept all the same).
+ * @typedef {{status: 'set'|'unsupported'|'failed'}} DownloadClock
  * @typedef {{downloaded: number, vendor: string, product: string, serial: number, firmware: number,
- *   list?: {listChange: true, dives: number, id: number}, undo: string, diveComputerList: string[]}} DownloadResult
+ *   list?: {listChange: true, dives: number, id: number}, undo: string, diveComputerList: string[], clock?: DownloadClock}} DownloadResult
  */
 
 /**
@@ -936,7 +939,7 @@ export function withWaterType(result) {
  * @property {() => Promise<void>} stopBluetoothScan
  * @property {() => Promise<BluetoothVendor[]>} bluetoothModels
  *   The models that download over Bluetooth, for a device whose name says nothing.
- * @property {(options: {vendor: string, product: string, address: string, name: string, classicAddress?: string, forceDownload?: boolean, defaultSalinity?: number}) => Promise<DownloadResult>} downloadDives
+ * @property {(options: {vendor: string, product: string, address: string, name: string, classicAddress?: string, forceDownload?: boolean, defaultSalinity?: number, syncTime?: boolean}) => Promise<DownloadResult>} downloadDives
  *   Downloads the new dives and adds them as one undoable step (download_dives in
  *   benthic.h); "downloadProgress" events meanwhile. `address`: "LE:" + MAC for
  *   Bluetooth Low Energy, the MAC for Classic. Rejects with the core's code first in
@@ -946,6 +949,8 @@ export function withWaterType(result) {
  *   BLE link fails (progress state "retrying").
  *   `defaultSalinity`: 10000, 10200 or 10300 (0 or absent: none); written as the water type of the
  *   received dives that have none, from the computer or their own.
+ *   `syncTime`: once the dives are read, the computer's clock is set to the device's local time (Subsurface's own
+ *   step); the answer comes as the result's `clock`. Desktop: no download yet (rejects NO_BLUETOOTH).
  * @property {(options: {action: 'count'|'keep'|'discard'}) => Promise<any>} downloadPartial
  *   The dives received before a download failed or was cancelled: count ({dives}), keep (one
  *   undoable step, a DownloadResult) or discard. Rejects with NO_PARTIAL.

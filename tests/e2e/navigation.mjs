@@ -1263,6 +1263,20 @@ async function settingsComputersFlows(expect) {
         row.click();
       });
       await sleep(1000);
+      // Task 2026-12-01-473: « Mettre l’ordinateur à l’heure » is the first row of « Téléchargement », on, its text naming the device.
+      const clockRow = await tab.run(() => {
+        const rows = [...document.querySelectorAll('.page-current .bc-settings--row')].filter((el) => el.getClientRects().length);
+        const labels = rows.map((el) => el.querySelector('.bc-settings--label')?.textContent?.trim());
+        const at = labels.indexOf('Mettre l’ordinateur à l’heure');
+        const row = rows[at];
+        return {
+          first: at >= 0 && labels[at + 1] === 'Montrer tous les appareils Bluetooth',
+          on: !!row?.querySelector('input[type="checkbox"]')?.checked,
+          text: row?.innerText?.replace(/[\s  ]+/g, ' ').includes(`règle son horloge sur celle ${window.innerWidth < 600 ? 'du téléphone' : 'de la tablette'}, s’il le permet`) ?? false,
+        };
+      });
+      expect(`${label}: « Mettre l’ordinateur à l’heure », on, above « Montrer tous les appareils Bluetooth »`, { first: true, on: true, text: true }, clockRow);
+      if (process.env.BC_SHOTS) await shot(tab, `settings-download-${label.replace(/\W+/g, '-')}`);
       await tab.run(async () => {
         const { t } = await import('/src/lib/i18n.js');
         const row = [...document.querySelectorAll('.bc-settings--row')].find((el) => el.querySelector('.bc-settings--label')?.textContent === t('settings.logbookComputers.title'));

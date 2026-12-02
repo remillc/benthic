@@ -50,6 +50,8 @@ const UNIT_KEYS = /** @type {const} */ (['length', 'temperature', 'pressure', 'v
  * @property {'bar'|'ata'} ppUnit label of every partial pressure; the number never changes (1 bar = 1 ATA).
  *   Per device, never in the logbook. Métrique implies bar, Impérial ATA (pp-unit.js).
  * @property {boolean} showAllBluetooth the Bluetooth scan shows every device, not only dive computers
+ * @property {boolean} syncComputerClock « Mettre l’ordinateur à l’heure » (task 2026-12-01-473): after each download, the
+ *   dive computer's clock is set to the device's, on the models that accept it (lib/computer-clock.js). On by default
  * @property {'system'|'letter'|'a4'} paperSize the PDF sheet of a dive: "system" follows the
  *   device's region (US Letter where it is used, A4 elsewhere). Used by every printable PDF:
  *   the dive sheet, the plan sheet, the water slate (task 2026-11-12-76)
@@ -95,6 +97,7 @@ const APP_DEFAULTS = {
   coordinatesFormat: 'decimal',
   ppUnit: 'bar',
   showAllBluetooth: false,
+  syncComputerClock: true,
   paperSize: 'system',
   slateSize: 'standard',
   slateFile: 'pdf',

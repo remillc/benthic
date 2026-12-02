@@ -422,9 +422,15 @@ void on_state(const char *state)
 	send_progress(true);
 }
 
+// The answer of the computer to Subsurface's clock step, for the attempt running.
+std::string clock_answer;
+
 void on_dev_info(const std::string &text)
 {
 	benthic_compat::bt_log("dev_info: %s", text.c_str());
+	std::string outcome = internal::clock_outcome(text);
+	if (!outcome.empty())
+		clock_answer = outcome;
 }
 
 fingerprint_table copy_fingerprints(const fingerprint_table &table)
@@ -507,7 +513,7 @@ int download_dives(const std::string &request_json, download_progress progress_c
 		return -1;
 	}
 	std::string vendor, product, address, btname, log_file, classic_address;
-	bool force = false;
+	bool force = false, sync_time = false;
 	int default_salinity = 0;
 	for (const auto &[key, v]: fields) {
 		if (key == "defaultSalinity") {
@@ -533,6 +539,8 @@ int download_dives(const std::string &request_json, download_progress progress_c
 			log_file = v.text;
 		else if (key == "forceDownload")
 			force = v.number != 0;
+		else if (key == "syncTime")
+			sync_time = v.number != 0; // Benthic addition: Subsurface's own clock step, off in Subsurface-mobile
 		else {
 			error = "BAD_REQUEST: " + key;
 			return -1;
@@ -611,7 +619,8 @@ int download_dives(const std::string &request_json, download_progress progress_c
 		data->force_download = force;
 		data->libdc_dump = false;
 		data->libdc_log = !log_file.empty();
-		data->sync_time = false;
+		// Off in Subsurface-mobile; Benthic sets the clock when the diver's setting asks it (task 2026-12-01-473).
+		data->sync_time = sync_time;
 		data->vendor = vendor;
 		data->product = product;
 		data->devname = addresses[attempt];
@@ -635,6 +644,7 @@ int download_dives(const std::string &request_json, download_progress progress_c
 		benthic_compat::bt_state_hook = on_state;
 		benthic_compat::bt_transport_error = false;
 		progress_callback = on_dev_info;
+		clock_answer.clear();
 
 		import_thread_cancelled = false;
 		errorText = do_libdivecomputer_import(data.get());
@@ -676,7 +686,7 @@ int download_dives(const std::string &request_json, download_progress progress_c
 	// Before the dives are added or kept aside, so a kept partial download has it too.
 	internal::apply_default_salinity(*log, default_salinity);
 	internal::DownloadedComputer computer { data->devname, data->vendor, data->product, data->devinfo.serial,
-						data->devinfo.firmware };
+						data->devinfo.firmware, sync_time ? clock_answer : std::string() };
 	return internal::finish_download(*log, computer, failure, fingerprints_before, json, error);
 }
 
@@ -702,6 +712,11 @@ std::string result_json(size_t n, const std::string &list_json, const internal::
 	append_json_string(json, c.product);
 	json += ",\"serial\":" + std::to_string(c.serial);
 	json += ",\"firmware\":" + std::to_string(c.firmware);
+	if (!c.clock.empty()) {
+		json += ",\"clock\":{\"status\":";
+		append_json_string(json, c.clock);
+		json += '}';
+	}
 	if (!list_json.empty())
 		json += ",\"list\":" + list_json;
 	json += ",\"undo\":";
@@ -717,6 +732,20 @@ std::string result_json(size_t n, const std::string &list_json, const internal::
 }
 
 } // namespace
+
+std::string internal::clock_outcome(const std::string &line)
+{
+	// do_libdivecomputer_import(), after divecomputer_sync_time(): DC_STATUS_SUCCESS, DC_STATUS_UNSUPPORTED, any
+	// other status. These lines are not translated; tests/download_test.cpp checks them against the pinned
+	// Subsurface, so a new pin that rewords them fails there.
+	if (line == "Time sync complete")
+		return "set";
+	if (line == "Time sync not supported by dive computer")
+		return "unsupported";
+	if (line == "Time sync failed")
+		return "failed";
+	return std::string();
+}
 
 void internal::apply_default_salinity(struct divelog &log, int salinity)
 {

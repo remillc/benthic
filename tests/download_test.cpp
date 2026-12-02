@@ -29,7 +29,9 @@
 #include <cstdio>
 #include <cstring>
 #include <deque>
+#include <fstream>
 #include <functional>
+#include <sstream>
 #include <string>
 #include <thread>
 
@@ -779,6 +781,81 @@ static void test_partial(const char *file)
 	}
 }
 
+// The dive computer's clock (task 2026-12-01-473): Subsurface's own step (do_libdivecomputer_import(), sync_time)
+// gives its answer as a progress line; the façade reads it from there and returns it with the result.
+static void test_clock()
+{
+	check("clock line: set", benthic::internal::clock_outcome("Time sync complete") == "set");
+	check("clock line: unsupported", benthic::internal::clock_outcome("Time sync not supported by dive computer") == "unsupported");
+	check("clock line: failed", benthic::internal::clock_outcome("Time sync failed") == "failed");
+	check("clock line: the step's start is no answer", benthic::internal::clock_outcome("Syncing dive computer time ...").empty());
+	check("clock line: another line is no answer", benthic::internal::clock_outcome("Import complete").empty());
+
+	// The texts are Subsurface's: a new pin that rewords them must fail here, not silently lose the card.
+	const char *source = "third_party/subsurface/core/libdivecomputer.cpp";
+	std::ifstream in(source);
+	if (in) {
+		std::stringstream text;
+		text << in.rdbuf();
+		std::string s = text.str();
+		for (const char *line: { "\"Syncing dive computer time ...\"", "\"Time sync complete\"",
+					 "\"Time sync not supported by dive computer\"", "\"Time sync failed\"" })
+			check((std::string("pinned Subsurface says ") + line).c_str(), s.find(line) != std::string::npos);
+		check("pinned Subsurface syncs the clock after a successful import only",
+		      s.find("if (err.empty() && data->sync_time)") != std::string::npos);
+	} else {
+		printf("note: %s not found (run from the repository root): Subsurface's clock lines not checked\n", source);
+	}
+
+	// The request accepts "syncTime"; a download that fails has no clock answer.
+	std::string json, error;
+	FakeTransport t = shearwater_like();
+	t.connect_ok = false;
+	set_bt_transport(&t);
+	int rc = benthic::download_dives("{\"vendor\":\"Shearwater\",\"product\":\"Petrel 3\",\"address\":\"LE:C8:5C:A2:11:22:33\","
+					 "\"name\":\"Petrel 3 6F2A\",\"syncTime\":true}",
+					 on_progress, nullptr, json, error);
+	check("syncTime is a known request field", rc == -1 && error.rfind("NOT_FOUND", 0) == 0, error);
+
+	// The result: "clock" only when the step answered.
+	struct divelog none;
+	// finish_download() puts `before` back as the core's table when nothing is added: a copy of the table as it is.
+	auto table_now = [] {
+		fingerprint_table copy;
+		for (const fingerprint_record &fp: fingerprints) {
+			fingerprint_record r;
+			r.model = fp.model;
+			r.serial = fp.serial;
+			r.fsize = fp.fsize;
+			r.fdeviceid = fp.fdeviceid;
+			r.fdiveid = fp.fdiveid;
+			r.raw_data = std::make_unique<unsigned char[]>(fp.fsize);
+			memcpy(r.raw_data.get(), fp.raw_data.get(), fp.fsize);
+			copy.push_back(std::move(r));
+		}
+		return copy;
+	};
+	fingerprint_table before = table_now();
+	benthic::internal::DownloadedComputer computer { "LE:C8:5C:A2:11:22:33", "Shearwater", "Petrel 3", 42, 99, "unsupported" };
+	rc = benthic::internal::finish_download(none, computer, "", before, json, error);
+	check("result has the clock answer", rc == 0 && json.find("\"clock\":{\"status\":\"unsupported\"}") != std::string::npos,
+	      rc ? error : json);
+	computer.clock = "set";
+	before = table_now();
+	rc = benthic::internal::finish_download(none, computer, "", before, json, error);
+	check("result has the clock set", rc == 0 && json.find("\"clock\":{\"status\":\"set\"}") != std::string::npos, json);
+	computer.clock.clear();
+	before = table_now();
+	rc = benthic::internal::finish_download(none, computer, "", before, json, error);
+	check("no clock step: no clock in the result", rc == 0 && json.find("\"clock\"") == std::string::npos, json);
+	// A failed write is no failure of the download.
+	computer.clock = "failed";
+	before = table_now();
+	rc = benthic::internal::finish_download(none, computer, "", before, json, error);
+	check("a failed clock write keeps the download a success", rc == 0 && json.find("\"clock\":{\"status\":\"failed\"}") != std::string::npos,
+	      rc ? error : json);
+}
+
 int main(int argc, char **argv)
 {
 	if (argc < 3) {
@@ -805,6 +882,7 @@ int main(int argc, char **argv)
 	test_numbering();
 	test_merged_computers();
 	test_partial(argv[2]);
+	test_clock();
 	printf("%s\n", failed ? "FAILED" : "all passed");
 	return failed ? 1 : 0;
 }

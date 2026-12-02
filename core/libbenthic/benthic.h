@@ -757,12 +757,16 @@ using download_progress = void (*)(const std::string &json, void *userdata);
 // Benthic addition: 10000, 10100, 10200 or 10300, the water type written
 // as the dive's user salinity, like EditWaterTypeUser, on the received dives
 // that have no salinity from the computer and none of their own; 0 or
-// absent leaves them as they are), "logFile" (path of
+// absent leaves them as they are), "syncTime" (true: once the dives are
+// read, the computer's clock is set to the device's local time, Subsurface's
+// own sync_time step (divecomputer_sync_time); default false), "logFile" (path of
 // libdivecomputer's log, optional)}. The computer is remembered (Settings,
 // dive computers) as Subsurface does after each attempt. Writes
 // {"downloaded":n, "vendor", "product" (as the computer told), "serial",
 // "firmware", "list":{…} (the dive list step, as import_dives; absent when
-// n is 0), "undo", "diveComputerList" (get_prefs')}. Errors: NO_LOG,
+// n is 0), "undo", "diveComputerList" (get_prefs'), "clock":{"status":
+// "set"|"unsupported"|"failed"} (only with "syncTime": what the computer
+// answered; a failed clock write never fails the download)}. Errors: NO_LOG,
 // FORMAT_NEWER, BAD_REQUEST, UNKNOWN_COMPUTER, NO_TRANSPORT, CANCELLED,
 // NOT_FOUND (the connection could not be opened), FAILED (it was, then the
 // download failed), each followed by ": " and Subsurface's message.

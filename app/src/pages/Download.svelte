@@ -38,6 +38,7 @@
   import { settings, setAppSetting } from '../lib/settings.svelte.js';
   import { layout, desktopApp } from '../lib/layout.svelte.js';
   import { downloadSalinity } from '../lib/tools.js';
+  import { takeClockCard, clockTexts } from '../lib/computer-clock.js';
   import { errorCode } from '../lib/account.js';
   import { askReviewAfterDownload } from '../lib/review-prompt.js';
   import { addressFor, announceDownload, diveIdsNow, keepReceived, startQuickEntry, lastAttempt, macOf } from '../lib/download.js';
@@ -239,11 +240,14 @@
     }
     phase = 'downloading';
     scanning = false;
+    clockCard = null;
     console.info('Download from', c.vendor, c.product, c.address);
     try {
-      const result = await BenthicCore.downloadDives({ ...c, forceDownload, defaultSalinity: downloadSalinity(settings.downloadWater) });
+      const syncTime = settings.syncComputerClock;
+      const result = await BenthicCore.downloadDives({ ...c, forceDownload, defaultSalinity: downloadSalinity(settings.downloadWater), syncTime });
       await afterDownload(result);
       if (leaving) return;
+      clockCard = takeClockCard(result, syncTime);
       recordDownload(c.address, received.map((d) => d.date));
       // The result stays on the screen: « Terminer » leaves (the quick entry and the message follow), « Voir dans le
       // carnet » shows the new dives. A computer that is not in the equipment yet (Benthic+) is offered on this
@@ -339,6 +343,8 @@
 
   /** The download that ended (new dives, or none). @type {import('benthic-core').DownloadResult|null} */
   let finished = $state(null);
+  /** What the computer's clock did, shown above the dives (task 2026-12-01-473). @type {ReturnType<typeof takeClockCard>} */
+  let clockCard = $state(null);
   /** Dives of earlier attempts of this download, kept in the logbook after a lost connection. */
   let earlier = $state(0);
   /** Every new dive of this download, those kept before a lost connection included. */
@@ -600,9 +606,23 @@
     </div>
   {/snippet}
 
-  {#snippet diveList(/** @type {boolean} */ chip, /** @type {boolean} */ heading = true)}
+  <!-- The computer's clock after the download (task 2026-12-01-473): one card above the dives. -->
+  {#snippet clock()}
+    {#if clockCard}
+      {@const texts = clockTexts(clockCard, product)}
+      <div class="bc-download--clock" class:bc-download--clock-set={clockCard.kind === 'set'} role="status">
+        <span class="bc-download--clock-icon" aria-hidden="true"><Icon name="clock" size={24} /></span>
+        <span class="bc-download--texts">
+          <span class="bc-download--clock-title">{texts.title}</span>
+          {#if texts.text}<span class="bc-download--supporting">{texts.text}</span>{/if}
+        </span>
+      </div>
+    {/if}
+  {/snippet}
+
+  {#snippet diveList(/** @type {boolean} */ chip, /** @type {boolean} */ heading = true, /** @type {string} */ title = t('download.received'))}
     {#if received.length}
-      {#if heading}<h2 class="bc-download--subheader">{t('download.received')}</h2>{/if}
+      {#if heading}<h2 class="bc-download--subheader">{title}</h2>{/if}
       <div class="bc-download--dives"><DownloadDives dives={diveRows} prefs={logbook.prefs} {chip} /></div>
     {/if}
   {/snippet}
@@ -750,12 +770,14 @@
           <p class="bc-download--text">{product ? t('download.nothing.text', { product }) : t('download.nothing.textNoName')}</p>
           {#if lastDiveText}<p class="bc-download--text">{lastDiveText}</p>{/if}
         </div>
+        {@render clock()}
       {:else if phase === 'finished'}
         <div class="bc-download--center">
           <span class="bc-download--disc bc-download--disc-ok" aria-hidden="true"><Icon name="check" size={40} weight={2.4} /></span>
           <h1 class="bc-download--title">{t('download.doneTitle', { n: doneCount })}</h1>
           <p class="bc-download--text">{product ? t('download.doneText', { product }) : t('download.doneTextNoName')}</p>
         </div>
+        {@render clock()}
 
         {#if computerOffer.computer}
           <div class="bc-download--offer" role="group" aria-label={t('gear.computerOffer.title', { name: product })}>
@@ -772,7 +794,7 @@
             </div>
           </div>
         {/if}
-        {@render diveList(false, false)}
+        {@render diveList(false, !!clockCard, t('download.receivedDone'))}
       {/if}
     </div>
 
@@ -1360,6 +1382,42 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+    }
+
+    /* The computer's clock (android-telechargement-fin-heure): a card, the clock in green once set, grey else. */
+    .bc-download--clock {
+      margin: 16px 16px 0;
+      padding: 14px 16px;
+      border-radius: 20px;
+      background: var(--bc-surface);
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      text-align: start;
+
+      :global(.ios) & {
+        border-radius: 10px;
+      }
+    }
+
+    .bc-download--clock-icon {
+      flex: none;
+      display: flex;
+      color: var(--bc-text-2);
+    }
+
+    .bc-download--clock-set .bc-download--clock-icon {
+      color: var(--bc-status-ok);
+    }
+
+    .bc-download--clock-title {
+      font-size: 16px;
+      line-height: 22px;
+      color: var(--bc-text);
+
+      :global(.ios) & {
+        font-size: 17px;
+      }
     }
 
     .bc-download--offer-head {

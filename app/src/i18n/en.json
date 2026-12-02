@@ -1147,6 +1147,12 @@
       "forgetOne": "Forget this computer",
       "forgetOneTitle": "Forget {name}?",
       "forgetOneText": "It will no longer be offered for download. Dives already downloaded do not change.",
+      "syncClock": "Set the computer’s clock",
+      "syncClockText": {
+        "phone": "After each download, sets its clock to the phone’s, if it allows it",
+        "tablet": "After each download, sets its clock to the tablet’s, if it allows it",
+        "desktop": "After each download, sets its clock to the computer’s, if it allows it"
+      },
       "showAll": "Show all Bluetooth devices",
       "showAllText": "Also shows devices not recognised as dive computers",
       "hidden": "Hidden devices ({n})",
@@ -2986,7 +2992,7 @@
       "Dive: the detail replaces the edit screen, each field is edited in place; cylinders drawn with their gas, the rebreather seen from the back with the oxygen first, a cylinder opens its edit dialog on phones (a rebreather’s two together), weights as rows with a suggestion on Android, wetsuit or drysuit chosen for each dive, trip and invalid dive in Information, several dive computers (choose the main one, rename), visibility, current, waves, surge and chill ratings on request (Settings › Logbook), signatures as cards, any cylinder type with its own size, cylinders in the order you want, pressures editable on every dive, reading a digital gauge with the camera (Android), a map of the site behind the header, the profile’s time axis running on to the next mark, with the entry and exit times lined up under it.",
       "Sites: a world map of dive sites next to your own, and “Clean up the sites” to merge duplicates and give a site to the dives that have none; on tablets, “New site” is a floating button on the map; on computers, a site’s card opens on the map and is edited in place, field by field; a shared site you tap shows its coordinates to copy, “Directions”, “Add to my sites” and “Report an error”; a dive’s site is chosen from the logbook or the world map, or created from the dive; “New site” shows the world map's sites around (a site tapped is reused) and, while the name is typed, suggests your sites and the world map's, nearest first; coordinates are typed in decimal degrees, minutes or seconds.",
       "Statistics: each row opens its dives, and the “Where I dive most” heat map shows where your dives concentrate; on a tablet, a chart or the heat map opens larger beside the list.",
-      "Import and export: the .benthic file holds the whole logbook and your data; import of several files, Garmin watches (.fit) and the Suunto app; sending to divelogs.de.",
+      "Import and export: the .benthic file holds the whole logbook and your data; import of several files, Garmin watches (.fit) and the Suunto app; sending to divelogs.de; after a download, the dive computer’s clock is set to the device’s (Settings › Computers and download).",
       "First launch: sign in, start a logbook on the device, import a logbook or try the sample logbook; a copy of the alpha’s logbook is offered.",
       "New name and new look: the app is now called Benthic, with a three-wave logo and an ocean-blue theme; stronger text and contrast when the system asks for it; an icon marks every link or button that opens another app or a web page.",
       "Scrolling: a scrollbar stays visible when the content of a page, a sheet or a dialog is taller than the screen.",
@@ -3584,7 +3590,17 @@
     },
     "doneText": "Downloaded from the {product} and added to the logbook.",
     "doneTextNoName": "Downloaded from the dive computer and added to the logbook.",
-    "seeInLogbook": "See in the logbook"
+    "seeInLogbook": "See in the logbook",
+    "receivedDone": "Dives received",
+    "clock": {
+      "set": "{product} clock set",
+      "setNoName": "Dive computer clock set",
+      "unsupported": "The {product} does not let an app set its clock",
+      "unsupportedNoName": "This dive computer does not let an app set its clock",
+      "unsupportedText": "Set the time on the dive computer itself. This message will not appear again.",
+      "failed": "The {product} clock could not be set",
+      "failedNoName": "The dive computer’s clock could not be set"
+    }
   },
   "downloadFailed": {
     "title": "Download",
