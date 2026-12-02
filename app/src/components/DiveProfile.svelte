@@ -10,6 +10,8 @@
   import { depthUnit, depthValue, formatDepth, formatDuration, formatMinSec, formatNumber, formatPartialPressure, formatTemperature, formatTimeOfDay } from '../lib/format.js';
   import { entryExitTimes, meanLabelY } from '../lib/profile-times.js';
   import { tissueColor } from '../lib/tissues.js';
+  import { slide } from 'svelte/transition';
+  import { reducedMotion } from '../lib/reduced-motion.js';
   import { t } from '../lib/i18n.js';
   import { layout, desktopMac } from '../lib/layout.svelte.js';
   import { deviceStore } from '../lib/device-store.js';
@@ -562,7 +564,10 @@
   </div>
 
   {#if tissuesLayer && tissuesAvailable}
-    <!-- Tissues: a separate drawing under the chart, so that the PDF sheet keeps the chart alone. -->
+    <!-- Tissues: a separate drawing under the chart, so that the PDF sheet keeps the chart alone. Its appearance is animated
+         (to-do #296): the band slides open and its 16 bars grow from their base, fast compartments first; none of it when the
+         system asks for reduced motion. -->
+    <div class="bc-dive-profile--tissues-box" transition:slide={{ duration: reducedMotion() ? 0 : 260 }}>
     <svg
       class="bc-dive-profile--tissues"
       width={tissuesWidth}
@@ -573,11 +578,12 @@
       <path class="bc-dive-profile--tissue-limit" d="M0 {T_TOP} H{tissuesWidth}" />
       {#each tissueValues as percent, c (c)}
         {@const h = tissueHeight(percent)}
-        <rect x={c * (tissueBar + T_GAP)} y={T_BOTTOM - h} width={tissueBar} height={h} rx="2" style:fill={tissueColor(percent)} />
+        <rect class="bc-dive-profile--tissue-bar" x={c * (tissueBar + T_GAP)} y={T_BOTTOM - h} width={tissueBar} height={h} rx="2" style:fill={tissueColor(percent)} style:animation-delay="{c * 18}ms" />
       {/each}
       <text class="bc-dive-profile--tick bc-value" x="0" y={T_HEIGHT - 4}>{t('desaturation.fast')}</text>
       <text class="bc-dive-profile--tick bc-value" x={tissuesWidth} y={T_HEIGHT - 4} text-anchor="end">{t('desaturation.slow')}</text>
     </svg>
+    </div>
   {/if}
 
   <!-- A curve chip's face: the selected version (✓ and the label) and the plain one in the same cell, only one shown, so
@@ -770,6 +776,25 @@
       display: block;
       margin: 6px 12px 0;
       touch-action: pan-y;
+    }
+
+    /* to-do #296: each bar grows from its base when the band appears (the delays step from fast to slow compartments). */
+    .bc-dive-profile--tissue-bar {
+      transform-box: fill-box;
+      transform-origin: 50% 100%;
+      animation: bc-tissue-grow 360ms cubic-bezier(0.2, 0, 0, 1) both;
+    }
+
+    @keyframes bc-tissue-grow {
+      from {
+        transform: scaleY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bc-dive-profile--tissue-bar {
+        animation: none;
+      }
     }
 
     .bc-dive-profile--temperature-label {
