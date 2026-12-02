@@ -2269,7 +2269,15 @@
         width: 8px;
       }
 
+      /* The track starts under the sheet's title bar, which lies over the scrolling area. */
+      &::-webkit-scrollbar-track {
+        margin-top: var(--f7-navbar-height);
+        margin-bottom: 8px;
+      }
+
+      /* With the whole logbook loaded the thumb would be a few pixels high: 40 px at least. */
       &::-webkit-scrollbar-thumb {
+        min-height: 40px;
         border-radius: 4px;
         background: color-mix(in srgb, var(--bc-text) 35%, transparent);
       }
