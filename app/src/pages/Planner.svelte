@@ -1396,7 +1396,7 @@
   {/if}
   <div class="bc-planner--end" aria-hidden="true"></div>
 
-  <Popup opened={choosing} onPopupOpened={() => requestAnimationFrame(growChooser)} onPopupClosed={() => ((choosing = false), (chooserRows = 0))}>
+  <Popup class="bc-planner-chooser" opened={choosing} onPopupOpened={() => requestAnimationFrame(growChooser)} onPopupClosed={() => ((choosing = false), (chooserRows = 0))}>
     <Page>
       <Navbar title={t('plan.chooseTitle')}>
         {#snippet left()}
@@ -2257,6 +2257,22 @@
 
     .bc-planner--end {
       height: 32px;
+    }
+
+    /* « Plongée de départ » (Christian, 2 December 2026): a scrollbar always shown at the right, as in the site chooser,
+       and room under the last dive. */
+    :global(.popup.bc-planner-chooser .page-content) {
+      padding-bottom: 16px;
+      scrollbar-gutter: stable;
+
+      &::-webkit-scrollbar {
+        width: 8px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--bc-text) 35%, transparent);
+      }
     }
   }
 </style>
