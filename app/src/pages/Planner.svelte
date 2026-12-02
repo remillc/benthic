@@ -1228,6 +1228,8 @@
 
       /* The only control of the block: a text button in the main buttons' black. */
       .bc-planner--change {
+        /* Framework7 stretches buttons: this one keeps its own width. */
+        width: auto;
         flex: none;
         min-height: 48px;
         padding: 0 4px;
