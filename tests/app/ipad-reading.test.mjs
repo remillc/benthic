@@ -7,15 +7,28 @@ import { readFileSync } from 'node:fs';
 const read = (p) => readFileSync(new URL(`../../app/src/${p}`, import.meta.url), 'utf8');
 const fields = read('components/DesktopDiveFields.svelte');
 
-test('« Combinaison | Étanche » writes the dive equipment record only, never the Subsurface log', () => {
-  const body = fields.slice(fields.indexOf('function saveProtection('), fields.indexOf('}', fields.indexOf('function saveProtection(')) + 1);
-  assert.match(body, /saveEquipment\(\{ \.\.\.equipment, protection:/);
-  assert.doesNotMatch(body, /\b(save|write|saveWeights)\(/, 'no field of the dive (the log) is written');
-  assert.match(fields, /<ButtonGroup options=\{protectionOptions\} value=\{protection\} onchange=\{saveProtection\} clearable/);
-  const fr = JSON.parse(read('i18n/fr.json'));
-  const en = JSON.parse(read('i18n/en.json'));
-  assert.deepEqual(fr.desktopDetail.reading.protection, { wet: 'Combinaison', dry: 'Étanche' });
-  assert.deepEqual(en.desktopDetail.reading.protection, { wet: 'Wetsuit', dry: 'Drysuit' });
+test('no « Combinaison | Étanche » choice is left (dropped by task 2026-12-02-476): the suit\'s own name says it', () => {
+  assert.doesNotMatch(fields, /protection(Options|Of)\b|saveProtection|PROTECTIONS/);
+  assert.doesNotMatch(read('lib/inventory.js'), /protectionOf|PROTECTIONS|asProtection/);
+  for (const lang of ['fr', 'en']) assert.equal(JSON.parse(read(`i18n/${lang}.json`)).desktopDetail.reading.protection, undefined, lang);
+});
+
+test('the undergarments write the dive equipment record only, never the Subsurface log; the suit stays the log\'s one text', () => {
+  const pick = fields.slice(fields.indexOf('async function pickUndersuit('), fields.indexOf('\n  }', fields.indexOf('async function pickUndersuit(')));
+  assert.match(pick, /saveEquipment\(addUndersuit\(equipment, id\)\)/);
+  assert.doesNotMatch(pick, /\b(save|write|saveWeights)\(/, 'no field of the dive (the log) is written');
+  assert.match(fields, /onremove=\{editable && !gear\.readOnly \? \(id\) => saveEquipment\(removeUndersuit\(equipment, id\)\) : undefined\}/);
+  // The suit: one row from the dive's `suit` text, its ✕ clears that text, « + Ajouter » only while there is none.
+  assert.match(fields, /onadd=\{editable && !suitItems\.length \? openSuitSheet : undefined\}/);
+  assert.match(fields, /onremove=\{editable \? \(\) => saveSuit\(''\) : undefined\}/);
+  // iPhone and iPad (Christian, 2 December 2026): iOS rows (a red ⊖, « Ajouter … » as the last row).
+  assert.match(fields, /ios=\{reading \|\| ios\}\s*addLabel=\{t\('desktopDetail\.addUndersuitRow'\)\}/);
+  const rows = read('components/DiveWornRows.svelte');
+  assert.match(rows, /class="bc-dive-worn-rows--minus"/);
+  assert.match(rows, /<button type="button" class="bc-dive-worn-rows--row bc-dive-worn-rows--add-row" onclick=\{onadd\}>\{addLabel\}<\/button>/);
+  const fr = JSON.parse(read('i18n/fr.json')).desktopDetail;
+  assert.equal(fr.label.undersuits, 'Sous-vêtements');
+  assert.equal(fr.addUndersuitRow, 'Ajouter un sous-vêtement');
 });
 
 test('the weights as rows read and write the same weight systems as the chips', () => {

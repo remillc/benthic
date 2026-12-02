@@ -315,12 +315,12 @@ export const overdueCount = (evaluations) => evaluations.filter((e) => e.status 
 /**
  * The reminders to warn about in the edit of a dive: overdue, with « Avertir dans une plongée » on, and the piece in
  * the dive's equipment.
- * @param {{ suitGearId: string, undersuitGearId: string, gearIds: string[] }} equipment
+ * @param {{ suitGearId: string, undersuitGearIds: string[], gearIds: string[] }} equipment
  * @param {Evaluation[]} evaluations
  * @returns {Evaluation[]}
  */
 export function diveWarnings(equipment, evaluations) {
-  const used = new Set([equipment.suitGearId, equipment.undersuitGearId, ...equipment.gearIds].filter(Boolean))
+  const used = new Set([equipment.suitGearId, ...equipment.undersuitGearIds, ...equipment.gearIds].filter(Boolean))
   return evaluations.filter((e) => e.status === 'overdue' && e.item.warnInDive && used.has(e.item.gearId))
 }
 

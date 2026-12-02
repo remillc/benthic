@@ -25,9 +25,11 @@ import {
   gearProblems,
   readOnlyInfo,
   ReadOnlyError,
-  protectionOf,
-  PROTECTIONS,
   equipmentIsEmpty,
+  undersuitIdsOf,
+  mergeIdLists,
+  addUndersuit,
+  removeUndersuit,
 } from '../../app/src/lib/inventory.js';
 import { isShortId } from '../../app/src/lib/short-id.js';
 
@@ -199,7 +201,7 @@ test('a kit of five pieces applied to a dive fills its equipment, and undo resto
   const before = { ...emptyEquipment(), gearIds: [lamp.id], adhoc: [{ id: newId(), name: 'Bouée' }] };
   const after = applyKit(before, kit, gearById);
   assert.equal(after.suitGearId, suit.id);
-  assert.equal(after.undersuitGearId, under.id);
+  assert.deepEqual(after.undersuitGearIds, [under.id]);
   assert.deepEqual(after.gearIds.sort(), [lamp.id, reg.id].sort(), 'the lamp already there is not doubled; the computer is left to the dive');
   assert.deepEqual(after.adhoc, before.adhoc, 'a piece outside the inventory stays');
   assert.equal(after.kitId, kit.id);
@@ -233,7 +235,7 @@ test('a heated undersuit takes the undersuit slot of a kit, like an undersuit (2
   assert.equal(isUndersuitType('suit'), false);
   const g = { id: 'h', type: 'heatedUndersuit', name: 'Heated' };
   const out = applyKit(emptyEquipment(), { id: 'k', gearIds: ['h'] }, new Map([['h', g]]));
-  assert.equal(out.undersuitGearId, 'h');
+  assert.deepEqual(out.undersuitGearIds, ['h']);
   assert.deepEqual(out.gearIds, []);
 });
 
@@ -437,37 +439,73 @@ test('the photos kept in media/ move to gear-photos/ once; dive media and a file
   assert.equal(await inventory.migrateGearPhotos(), 0);
 });
 
-test('the thermal protection of a dive is kept in its equipment record, never anywhere else (task 2026-12-01-470)', async () => {
-  const { inventory, backend } = setup();
-  assert.deepEqual([...PROTECTIONS], ['wet', 'dry']);
+test('a dive keeps any number of undergarments in order, in its equipment record only (task 2026-12-02-476)', async () => {
+  const { inventory } = setup();
   const key = '2014-04-02T10:00:00';
-  const only = { ...emptyEquipment(), protection: /** @type {'dry'} */ ('dry') };
-  assert.equal(equipmentIsEmpty(only), false, 'a protection alone is something to keep');
-  assert.equal(sameEquipment(only, emptyEquipment()), false);
-  await inventory.saveDiveEquipment(key, only);
-  const [rec] = await inventory.listDiveEquipment();
-  assert.equal(rec.protection, 'dry');
-  await inventory.saveDiveEquipment(key, { ...only, protection: 'wet' });
-  assert.equal((await inventory.listDiveEquipment())[0].protection, 'wet');
-  // Cleared, with nothing else on the dive: the record goes.
-  await inventory.saveDiveEquipment(key, { ...only, protection: '' });
+  const arctic = await inventory.saveGear(piece('undersuit', 'Fourth Element Arctic'));
+  const xero = await inventory.saveGear(piece('undersuit', 'Xerotherm, haut'));
+  const heated = await inventory.saveGear(piece('heatedUndersuit', 'Chauffant'));
+  let e = addUndersuit(addUndersuit(addUndersuit(emptyEquipment(), arctic.id), xero.id), arctic.id);
+  assert.deepEqual(e.undersuitGearIds, [arctic.id, xero.id], 'added at the end, each once');
+  assert.equal(equipmentIsEmpty({ ...emptyEquipment(), undersuitGearIds: [arctic.id] }), false);
+  e = addUndersuit(e, heated.id);
+  await inventory.saveDiveEquipment(key, e);
+  let [rec] = await inventory.listDiveEquipment();
+  assert.deepEqual(rec.undersuitGearIds, [arctic.id, xero.id, heated.id], 'the file keeps them all, in order');
+  assert.equal(rec.undersuitGearId, arctic.id, 'the first again in the field older versions read');
+  assert.equal('protection' in rec, false);
+  assert.equal(sameEquipment(e, { ...e, undersuitGearIds: [xero.id, arctic.id, heated.id] }), false, 'the order counts');
+  // Removing one keeps the others in order; removing them all with nothing else removes the record.
+  await inventory.saveDiveEquipment(key, removeUndersuit(e, xero.id));
+  [rec] = await inventory.listDiveEquipment();
+  assert.deepEqual(undersuitIdsOf(rec), [arctic.id, heated.id]);
+  await inventory.saveDiveEquipment(key, emptyEquipment());
   assert.deepEqual(await inventory.listDiveEquipment(), []);
-  // An unknown value reads as not chosen.
-  await inventory.saveDiveEquipment(key, { ...emptyEquipment(), gearIds: ['x'], protection: /** @type {any} */ ('semi') });
-  assert.equal((await inventory.listDiveEquipment())[0].protection, '');
 });
 
-test('until chosen, the protection follows the type of the suit worn (task 2026-12-01-470)', () => {
-  const dry = { type: 'suit', details: { suitType: 'dry' } };
-  const wet = { type: 'suit', details: { suitType: 'wet' } };
-  const semi = { type: 'suit', details: { suitType: 'semi' } };
-  const e = { ...emptyEquipment(), suitGearId: 's' };
-  assert.equal(protectionOf(e, dry), 'dry');
-  assert.equal(protectionOf(e, wet), 'wet');
-  assert.equal(protectionOf(e, semi), 'wet', 'a semi-dry suit is a wetsuit here');
-  assert.equal(protectionOf(e, { type: 'suit', details: {} }), '', 'a suit of unknown type: nothing chosen');
-  assert.equal(protectionOf(e, undefined), '', 'no piece known: nothing chosen');
-  assert.equal(protectionOf(e, { type: 'undersuit', details: { suitType: 'dry' } }), '', 'only a suit counts');
-  assert.equal(protectionOf({ ...e, protection: 'wet' }, dry), 'wet', 'the choice wins over the suit');
-  assert.equal(protectionOf(null, dry), 'dry');
+test('an older equipment file with one undergarment reads as one row; a list an older version changed follows its field (task 2026-12-02-476)', async () => {
+  assert.deepEqual(undersuitIdsOf({ undersuitGearId: 'a' }), ['a'], 'a file written before the list');
+  assert.deepEqual(undersuitIdsOf({ undersuitGearId: '' }), []);
+  assert.deepEqual(undersuitIdsOf({}), []);
+  assert.deepEqual(undersuitIdsOf({ undersuitGearIds: ['a', 'b'], undersuitGearId: 'a' }), ['a', 'b']);
+  assert.deepEqual(undersuitIdsOf({ undersuitGearIds: ['a', 'b'] }), ['a', 'b'], 'an edited value holds the list alone');
+  assert.deepEqual(undersuitIdsOf({ undersuitGearIds: ['a', 'b'], undersuitGearId: 'c' }), ['c', 'b'], 'an older version replaced the first');
+  assert.deepEqual(undersuitIdsOf({ undersuitGearIds: ['a', 'b'], undersuitGearId: '' }), ['b'], 'an older version removed the first');
+  assert.deepEqual(undersuitIdsOf({ undersuitGearIds: ['a', 'a', 7, ''] }), ['a']);
+  // The record on disk: the old file is read, then saved in the new shape.
+  const { inventory, store } = setup();
+  await store.write('dive-equipment/old.json', { format: 1, id: 'old', diveKey: { start: '2013-02-02T10:00:00' }, suitGearId: '', undersuitGearId: 'u1', gearIds: [], adhoc: [], kitId: '', protection: 'dry' });
+  const [old] = await inventory.listDiveEquipment();
+  assert.deepEqual(undersuitIdsOf(old), ['u1']);
+  await inventory.saveDiveEquipment('2013-02-02T10:00:00', addUndersuit({ ...emptyEquipment(), undersuitGearIds: undersuitIdsOf(old) }, 'u2'));
+  const [now] = await inventory.listDiveEquipment();
+  assert.deepEqual([now.id, now.undersuitGearIds, now.undersuitGearId], ['old', ['u1', 'u2'], 'u1']);
+  assert.equal('protection' in now, false, 'the dropped « Combinaison | Étanche » value goes at the next save');
+});
+
+test('a kit replaces the undergarments when it has some; deleting or merging a piece follows the list (task 2026-12-02-476)', async () => {
+  const a = { id: 'a', type: 'undersuit', name: 'A' };
+  const b = { id: 'b', type: 'heatedUndersuit', name: 'B' };
+  const map = new Map([['a', a], ['b', b]]);
+  const start = { ...emptyEquipment(), undersuitGearIds: ['x'] };
+  assert.deepEqual(applyKit(start, { id: 'k', gearIds: ['a', 'b'] }, map).undersuitGearIds, ['a', 'b']);
+  assert.deepEqual(applyKit(start, { id: 'k', gearIds: [] }, map).undersuitGearIds, ['x'], 'a kit without undergarments keeps the dive’s');
+  const { inventory } = setup();
+  const u1 = await inventory.saveGear(piece('undersuit', 'Un'));
+  const u2 = await inventory.saveGear(piece('undersuit', 'Deux'));
+  const u3 = await inventory.saveGear(piece('undersuit', 'Trois'));
+  await inventory.saveDiveEquipment('2026-06-01T10:00:00', { ...emptyEquipment(), undersuitGearIds: [u1.id, u2.id, u3.id] });
+  await inventory.deleteGear(u1.id);
+  let [rec] = await inventory.listDiveEquipment();
+  assert.deepEqual([rec.undersuitGearIds, rec.undersuitGearId], [[u2.id, u3.id], u2.id]);
+  await inventory.mergeGear(u2.id, [u3.id]);
+  [rec] = await inventory.listDiveEquipment();
+  assert.deepEqual(undersuitIdsOf(rec), [u2.id], 'two undergarments merged into one piece: one row');
+});
+
+test('the undergarments edited on two devices merge as a list (task 2026-12-02-476)', () => {
+  assert.deepEqual(mergeIdLists(['a'], ['a', 'b'], ['a', 'c']), ['a', 'b', 'c'], 'each device added one');
+  assert.deepEqual(mergeIdLists(['a', 'b'], ['b'], ['a', 'b', 'c']), ['b', 'c'], 'a removal on one side stands');
+  assert.deepEqual(mergeIdLists(['a', 'b'], ['b', 'a'], ['a', 'b']), ['b', 'a'], 'the order of the first list');
+  assert.deepEqual(mergeIdLists([], [], ['c']), ['c']);
 });

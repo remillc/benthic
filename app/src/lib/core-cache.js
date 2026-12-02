@@ -59,7 +59,7 @@ export function cachedSites() {
   return cached('sites', () => BenthicCore.siteQuery({ kind: 'list' }));
 }
 
-/** The values of a field with their dive counts. @param {'buddy'|'guide'|'tag'} field */
+/** The values of a field with their dive counts. @param {'buddy'|'guide'|'tag'|'suit'} field */
 export function cachedValues(field) {
   return cached('values:' + field, () => BenthicCore.statsQuery({ kind: 'values', field }));
 }

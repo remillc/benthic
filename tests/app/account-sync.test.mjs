@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFileStore, memoryBackend, sortedJson } from '../../app/src/lib/file-store.js';
 import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
-import { createInventory, emptyEquipment } from '../../app/src/lib/inventory.js';
+import { createInventory, emptyEquipment, undersuitIdsOf } from '../../app/src/lib/inventory.js';
 import { createProfile, emptyInfo } from '../../app/src/lib/profile.js';
 import { createAccountSync, isSyncedPath, workingCopyName } from '../../app/src/lib/account-sync.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
@@ -325,34 +325,59 @@ test('two dive-equipment files for the same dive become one after a merge, with 
   }
 });
 
-test('two devices choose a dive’s thermal protection: one file, the newest choice, a choice not lost to an empty one (task 2026-12-01-470)', async () => {
+test('two devices add undergarments to a dive: one file, every undergarment, a removal kept (task 2026-12-02-476)', async () => {
   const remote = new FakeRemote();
   const a = device(remote, 'a');
   const b = device(remote, 'b');
   try {
-    const x = await a.inventory.saveGear({ name: 'Reel', type: 'other' });
+    const u1 = await a.inventory.saveGear({ name: 'Arctic', type: 'undersuit' });
+    const u2 = await a.inventory.saveGear({ name: 'Xerotherm', type: 'undersuit' });
+    const u3 = await a.inventory.saveGear({ name: 'Chauffant', type: 'heatedUndersuit' });
     await a.sync.run();
     await b.sync.run();
     const key = '2026-11-02T10:00:00';
-    await a.inventory.saveDiveEquipment(key, { ...emptyEquipment(), protection: 'dry' });
-    await b.inventory.saveDiveEquipment(key, { ...emptyEquipment(), gearIds: [x.id] });
+    const ofKey = async (d) => (await d.inventory.listDiveEquipment()).filter((r) => (r.diveKey.start ?? r.diveKey.benthicId) === key);
+    // Two new files for the same dive (each device made its own): the clean-up keeps one with both lists.
+    await a.inventory.saveDiveEquipment(key, { ...emptyEquipment(), undersuitGearIds: [u1.id] });
+    await b.inventory.saveDiveEquipment(key, { ...emptyEquipment(), undersuitGearIds: [u2.id] });
     await a.sync.run();
     await b.sync.run();
     await a.sync.run();
     for (const d of [a, b]) {
-      const records = (await d.inventory.listDiveEquipment()).filter((r) => (r.diveKey.start ?? r.diveKey.benthicId) === key);
+      const records = await ofKey(d);
       assert.equal(records.length, 1, 'one file per dive');
-      assert.equal(records[0].protection, 'dry', 'the newer file had none: the choice of the other stays');
-      assert.deepEqual(records[0].gearIds, [x.id]);
+      assert.deepEqual([...undersuitIdsOf(records[0])].sort(), [u1.id, u2.id].sort());
+      assert.equal(records[0].undersuitGearId, records[0].undersuitGearIds[0]);
     }
-    await b.inventory.saveDiveEquipment(key, { ...emptyEquipment(), gearIds: [x.id], protection: 'wet' });
+    // The same file edited on both devices: one adds, the other removes; both changes stand.
+    const [shared] = await ofKey(a);
+    const both = undersuitIdsOf(shared);
+    await a.inventory.saveDiveEquipment(key, { ...emptyEquipment(), undersuitGearIds: [...both, u3.id] });
+    await b.inventory.saveDiveEquipment(key, { ...emptyEquipment(), undersuitGearIds: both.filter((id) => id !== u1.id) });
+    await a.sync.run();
     await b.sync.run();
     await a.sync.run();
-    assert.equal((await a.inventory.listDiveEquipment()).find((r) => (r.diveKey.start ?? r.diveKey.benthicId) === key)?.protection, 'wet', 'a later choice wins');
+    for (const d of [a, b]) {
+      const records = await ofKey(d);
+      assert.equal(records.length, 1);
+      assert.deepEqual([...undersuitIdsOf(records[0])].sort(), [u2.id, u3.id].sort(), `${d === a ? 'a' : 'b'}: u3 added on a, u1 removed on b`);
+    }
     assert.deepEqual(await a.files(), await b.files());
+    // A piece deleted on one device leaves the lists of the others.
+    await a.inventory.deleteGear(u2.id);
+    await a.sync.run();
+    await b.sync.run();
+    assert.deepEqual(undersuitIdsOf((await ofKey(b))[0]), [u3.id]);
   } finally {
     cleanup([a, b], remote);
   }
+});
+
+test('an older device that still writes one undergarment: its file reads as one row, its change of the first wins (task 2026-12-02-476)', () => {
+  const base = { undersuitGearIds: ['a', 'b'], undersuitGearId: 'a' };
+  // The older version spread the file and changed only the field it knows.
+  assert.deepEqual(undersuitIdsOf({ ...base, undersuitGearId: 'c' }), ['c', 'b']);
+  assert.deepEqual(undersuitIdsOf({ undersuitGearId: 'a' }), ['a']);
 });
 
 test('a piece deleted on one device takes the kit link, the dive link and the reminder another device added meanwhile', async () => {

@@ -15,12 +15,15 @@
    * @type {{
    *   items?: { id: string, name: string, type?: import('../lib/inventory.js').GearType, line?: string }[],
    *   onremove?: (id: string) => void,
+   *   label?: string,
    * }}
+   * `label`: the list's accessible name (the suit and the undergarments of « Protection thermique » use these rows too, task
+   * 2026-12-02-476).
    */
-  let { items = [], onremove } = $props();
+  let { items = [], onremove, label = '' } = $props();
 </script>
 
-<div class="bc-desktop-other-gear" role="list" aria-label={t('desktopDetail.otherGearList')}>
+<div class="bc-desktop-other-gear" role="list" aria-label={label || t('desktopDetail.otherGearList')}>
   {#each items as item (item.id)}
     <div class="bc-desktop-other-gear--tile" role="listitem">
       <span class="bc-desktop-other-gear--icon" aria-hidden="true"><GearIcon type={item.type ?? 'other'} name={item.name} size={20} /></span>

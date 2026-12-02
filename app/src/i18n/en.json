@@ -2989,7 +2989,7 @@
       "Android: bottom navigation (Logbook, Sites, Statistics, Tools), account avatar and Material 3 Expressive components; on tablets, the list and the dive side by side only on large tablets in landscape, otherwise one at a time with a back arrow, and the dive in one centred column.",
       "Logbook: dives grouped by year, trips you can select, merge, edit together and shift the date and time of several dives, the wait before flying above the list; the lists of dives and sites sit on white paper, rows separated by a line and shaded under the pointer, on the keyboard focus and when selected.",
       "Planner: rebuilt, with planned dives saved in the logbook, several levels and gases, the volume per gas with the reserve, and sharing (water slate to print, PDF, image, .ssrf file, QR codes).",
-      "Dive: the detail replaces the edit screen, each field is edited in place; cylinders drawn with their gas, the rebreather seen from the back with the oxygen first, a cylinder opens its edit dialog on phones (a rebreather’s two together), weights as rows with a suggestion on Android, wetsuit or drysuit chosen for each dive, trip and invalid dive in Information, several dive computers (choose the main one, rename), visibility, current, waves, surge and chill ratings on request (Settings › Logbook), signatures as cards, any cylinder type with its own size, cylinders in the order you want, pressures editable on every dive, reading a digital gauge with the camera (Android), a map of the site behind the header, the profile’s time axis running on to the next mark, with the entry and exit times lined up under it.",
+      "Dive: the detail replaces the edit screen, each field is edited in place; cylinders drawn with their gas, the rebreather seen from the back with the oxygen first, a cylinder opens its edit dialog on phones (a rebreather’s two together), weights as rows with a suggestion on Android, one suit and, with Benthic+, several undersuits per dive, trip and invalid dive in Information, several dive computers (choose the main one, rename), visibility, current, waves, surge and chill ratings on request (Settings › Logbook), signatures as cards, any cylinder type with its own size, cylinders in the order you want, pressures editable on every dive, reading a digital gauge with the camera (Android), a map of the site behind the header, the profile’s time axis running on to the next mark, with the entry and exit times lined up under it.",
       "Sites: a world map of dive sites next to your own, and “Clean up the sites” to merge duplicates and give a site to the dives that have none; on tablets, “New site” is a floating button on the map; on computers, a site’s card opens on the map and is edited in place, field by field; a shared site you tap shows its coordinates to copy, “Directions”, “Add to my sites” and “Report an error”; a dive’s site is chosen from the logbook or the world map, or created from the dive; “New site” shows the world map's sites around (a site tapped is reused) and, while the name is typed, suggests your sites and the world map's, nearest first; coordinates are typed in decimal degrees, minutes or seconds.",
       "Statistics: each row opens its dives, and the “Where I dive most” heat map shows where your dives concentrate; on a tablet, a chart or the heat map opens larger beside the list.",
       "Import and export: the .benthic file holds the whole logbook and your data; import of several files, Garmin watches (.fit) and the Suunto app; sending to divelogs.de; after a download, the dive computer’s clock is set to the device’s (Settings › Computers and download).",
@@ -4644,10 +4644,6 @@
     "reading": {
       "cylinders": "Cylinders",
       "notesHelp": "Tap the text to edit it; tap elsewhere to save it.",
-      "protection": {
-        "wet": "Wetsuit",
-        "dry": "Drysuit"
-      },
       "weightTotal": "Total weight",
       "ratingTags": "Rating and tags",
       "location": "Location",
@@ -4671,6 +4667,8 @@
     "rebreatherTile": "Rebreather",
     "manageWeightTypes": "Manage the weight types",
     "addUndersuit": "Add an undersuit…",
+    "addSuitRow": "Add a suit",
+    "addUndersuitRow": "Add an undersuit",
     "newSuit": "Add “{name}” as a new suit",
     "manageGear": "Manage the equipment",
     "ccrTileLabel": "Rebreather: {oxygen}; {diluent}",
@@ -4751,6 +4749,7 @@
       "rating": "Rating",
       "suit": "Suit",
       "undersuit": "Undersuit",
+      "undersuits": "Undersuits",
       "kit": "Kit",
       "surfacePressure": "Surface pressure",
       "maxDepth": "Max depth",
@@ -4777,14 +4776,13 @@
       "guideOfDive": "Dive guide",
       "note": "Rating"
     },
-    "kitNote": "Fills the suit, the undersuit, the weights and the other gear. Each field can still be changed.",
+    "kitNote": "Fills the suit, the undersuits, the weights and the other gear. Each field can still be changed.",
     "kitPieces": {
       "one": "{n} piece",
       "other": "{n} pieces"
     },
     "invitation": {
       "kit": "Apply a kit",
-      "undersuit": "Choose…",
       "site": "Site not set",
       "buddies": "Add buddies",
       "guides": "Add a guide",

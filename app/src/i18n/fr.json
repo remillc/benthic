@@ -2989,7 +2989,7 @@
       "Android : navigation en bas (Carnet, Sites, Statistiques, Outils), avatar du compte et composants Material 3 Expressive ; sur tablette, la liste et la plongée côte à côte en paysage sur les grandes tablettes seulement, sinon une à la fois avec une flèche de retour, et la plongée en une colonne centrée.",
       "Carnet : plongées groupées par année, voyages sélectionnables, fusion, modification groupée et décalage de la date et de l’heure de plusieurs plongées, délai avant de voler au-dessus de la liste ; les listes de plongées et de sites sont sur un papier blanc, rangées séparées par un trait et teintées au survol, au focus du clavier et à la sélection.",
       "Planificateur : refait, avec des plongées planifiées enregistrées dans le carnet, plusieurs paliers et gaz, le volume par gaz avec la réserve, et le partage (ardoise à imprimer, PDF, image, fichier .ssrf, codes QR).",
-      "Plongée : le détail remplace l’écran de modification, chaque champ se modifie sur place ; cylindres dessinés avec leur gaz, recycleur vu de dos avec l’oxygène en premier, une bouteille ouvre son dialogue de modification sur téléphone (les deux d’un recycleur ensemble), lest en lignes avec suggestion sur Android, combinaison ou étanche choisi pour chaque plongée, voyage et plongée invalide dans Informations, ordinateurs de plongée multiples (choix du principal, renommage), visibilité, courant, vagues, ressac et froid notés à la demande (Réglages › Carnet), signatures en cartes, tout type de bouteille avec son volume, bouteilles dans l’ordre voulu, pressions modifiables sur toutes les plongées, lecture d’un manomètre numérique par l’appareil photo (Android), plan de site derrière l’en-tête, axe du temps du profil prolongé jusqu’à la graduation suivante, avec les heures d’entrée et de sortie alignées dessous.",
+      "Plongée : le détail remplace l’écran de modification, chaque champ se modifie sur place ; cylindres dessinés avec leur gaz, recycleur vu de dos avec l’oxygène en premier, une bouteille ouvre son dialogue de modification sur téléphone (les deux d’un recycleur ensemble), lest en lignes avec suggestion sur Android, une combinaison et, avec Benthic+, plusieurs sous-vêtements par plongée, voyage et plongée invalide dans Informations, ordinateurs de plongée multiples (choix du principal, renommage), visibilité, courant, vagues, ressac et froid notés à la demande (Réglages › Carnet), signatures en cartes, tout type de bouteille avec son volume, bouteilles dans l’ordre voulu, pressions modifiables sur toutes les plongées, lecture d’un manomètre numérique par l’appareil photo (Android), plan de site derrière l’en-tête, axe du temps du profil prolongé jusqu’à la graduation suivante, avec les heures d’entrée et de sortie alignées dessous.",
       "Sites : carte mondiale des sites de plongée à côté des vôtres, « Nettoyer les sites » pour fusionner les doublons et rattacher les plongées sans site ; sur tablette, « Nouveau site » est un bouton flottant sur la carte ; sur ordinateur, la fiche d’un site s’ouvre sur la carte et se modifie sur place, champ par champ ; un site de la carte mondiale touché montre ses coordonnées à copier, « Itinéraire », « Ajouter à mes sites » et « Signaler une erreur » ; le site d’une plongée se choisit dans le carnet ou la carte mondiale, ou se crée depuis la plongée ; « Nouveau site » montre les sites de la carte mondiale autour (un site touché est repris) et, pendant la saisie du nom, propose vos sites et ceux de la carte mondiale, du plus proche au plus loin ; les coordonnées se saisissent en degrés décimaux, minutes ou secondes.",
       "Statistiques : chaque ligne ouvre ses plongées, et la carte de chaleur « Où je plonge le plus » montre où se concentrent vos plongées ; sur tablette, un graphique ou la carte de chaleur s’ouvre en grand à côté de la liste.",
       "Importer et exporter : le fichier .benthic contient tout le carnet et vos données ; import de plusieurs fichiers, des montres Garmin (.fit) et de l’application Suunto ; envoi vers divelogs.de ; après un téléchargement, l’ordinateur de plongée est mis à l’heure de l’appareil (Réglages › Ordinateurs et téléchargement).",
@@ -4644,10 +4644,6 @@
     "reading": {
       "cylinders": "Bouteilles",
       "notesHelp": "Touchez le texte pour le modifier ; touchez ailleurs pour l’enregistrer.",
-      "protection": {
-        "wet": "Combinaison",
-        "dry": "Étanche"
-      },
       "weightTotal": "Lest total",
       "ratingTags": "Appréciation et étiquettes",
       "location": "Emplacement",
@@ -4671,6 +4667,8 @@
     "rebreatherTile": "Recycleur",
     "manageWeightTypes": "Gérer les types de lest",
     "addUndersuit": "Ajouter un sous-vêtement…",
+    "addSuitRow": "Ajouter une combinaison",
+    "addUndersuitRow": "Ajouter un sous-vêtement",
     "newSuit": "Ajouter « {name} » comme nouvelle combinaison",
     "manageGear": "Gérer l’équipement",
     "ccrTileLabel": "Recycleur : {oxygen} ; {diluent}",
@@ -4751,6 +4749,7 @@
       "rating": "Évaluation",
       "suit": "Combinaison",
       "undersuit": "Sous-vêtement",
+      "undersuits": "Sous-vêtements",
       "kit": "Kit",
       "surfacePressure": "Pression en surface",
       "maxDepth": "Profondeur max.",
@@ -4777,14 +4776,13 @@
       "guideOfDive": "Guide de palanquée",
       "note": "Note"
     },
-    "kitNote": "Remplit la combinaison, le sous-vêtement, le lest et l’autre équipement. Chaque champ reste modifiable.",
+    "kitNote": "Remplit la combinaison, les sous-vêtements, le lest et l’autre équipement. Chaque champ reste modifiable.",
     "kitPieces": {
       "one": "{n} pièce",
       "other": "{n} pièces"
     },
     "invitation": {
       "kit": "Appliquer un kit",
-      "undersuit": "Choisir…",
       "site": "Site à préciser",
       "buddies": "Ajouter des compagnons",
       "guides": "Ajouter un guide",

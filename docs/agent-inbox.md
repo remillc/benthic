@@ -9024,7 +9024,7 @@ Mock-ups (Tablette canvas, iPad page): `tablette-outils`, `tablette-planificateu
 **Check (tick in your report):**
 - [ ] The planned profile has no white card behind it on the iPad, in landscape and portrait.
 
-## [ ] 2026-12-02-476 Dive equipment: one optional suit, any number of undergarments, no « Combinaison | Étanche » choice (to-do #303)
+## [x] 2026-12-02-476 Dive equipment: one optional suit, any number of undergarments, no « Combinaison | Étanche » choice (to-do #303)
 
 Christian decided this on 2 December 2026. Work in `main`. All platforms. Interface work: open the mock-ups first and compare before merging.
 

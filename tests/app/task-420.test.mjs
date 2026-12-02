@@ -86,9 +86,9 @@ test('task 422: Conditions, Type d\'eau | Pression, Air | Eau edited in place on
   void fieldChanges;
 });
 
-test('task 423: the empty undersuit reads « Choisir… »', () => {
-  assert.equal(fr.desktopDetail.invitation.undersuit, 'Choisir…');
-  assert.equal(JSON.parse(read('app/src/i18n/en.json')).desktopDetail.invitation.undersuit, 'Choose…');
+test('task 423, then 476: the undergarments are rows with « + Ajouter », no empty field reading « Choisir… »', () => {
+  assert.equal(fr.desktopDetail.invitation.undersuit, undefined);
+  assert.equal(JSON.parse(read('app/src/i18n/en.json')).desktopDetail.invitation.undersuit, undefined);
 });
 
 test('task 422: the tall text fields of Conditions have no arrow (they are no menu) and an empty one reads « Ajouter »', () => {

@@ -77,8 +77,10 @@ export async function desktopEquipmentFlows(h) {
         selector: box(selector ?? null),
         weightsCard: cardBox,
         computerRows: [...(root?.querySelectorAll('.bc-desktop-dive-fields--computer') ?? [])].map((r) => Math.round(r.getBoundingClientRect().height)),
-        suitFieldHeight: Math.round(root?.querySelector('[data-field="suit"] .bc-desktop-edit-field--rest')?.getBoundingClientRect().height ?? 0),
-        gearRows: [...(root?.querySelectorAll('.bc-desktop-other-gear--tile') ?? [])].map((r) => ({ height: Math.round(r.getBoundingClientRect().height), text: r.textContent?.trim() ?? '' })),
+        // The suit (task 2026-12-02-476): one 56 px row of « Autre équipement » when the dive has one, else « + Ajouter ».
+        suitRow: Math.round(root?.querySelector('[data-field="suit"] .bc-desktop-other-gear--tile')?.getBoundingClientRect().height ?? 0),
+        suitAdd: !!root?.querySelector('[data-field="suit"] .bc-dive-worn-rows--add'),
+        gearRows: [...(root?.querySelectorAll('[data-card="other-gear"] .bc-desktop-other-gear--tile') ?? [])].map((r) => ({ height: Math.round(r.getBoundingClientRect().height), text: r.textContent?.trim() ?? '' })),
         knifeIcon: !!root?.querySelector('.bc-desktop-other-gear--icon svg path[d^="M10.9 15.8"]'),
       };
     });
@@ -109,7 +111,7 @@ export async function desktopEquipmentFlows(h) {
     if (process.env.BC_SHOTS) await shot(tab, 'equipment-debug');
   }
   expect('Benthic+: five cards in order, 16 px corners, 16 px padding, 14 px apart, 40 px round icons', { names: 'kit,computers,protection,weights,other-gear', radius: '16px', padding: '16px', gaps: '14,14,14,14', headerIcon: '40,40,40,40,40', kit: true, undersuit: state.undersuit }, { ...state, names: state.names.join(','), gaps: state.gaps.join(','), headerIcon: state.headerIcon.join(',') });
-  expect('the suit field is 48 px tall; the computers are 64 px rows (at least one)', { suitFieldHeight: 48, rows: true }, { suitFieldHeight: state.suitFieldHeight, rows: state.computerRows.length > 0 && state.computerRows.every((x) => x === 64) });
+  expect('the suit is a 56 px row, or « + Ajouter » when there is none; the computers are 64 px rows (at least one)', { suitPart: true, rows: true }, { suitPart: (state.suitRow === 56 && !state.suitAdd) || (state.suitRow === 0 && state.suitAdd), rows: state.computerRows.length > 0 && state.computerRows.every((x) => x === 64) });
 
   // A weight: « + Ajouter », 5, Entrée.
   await tab.run(() => {
@@ -161,7 +163,7 @@ export async function desktopEquipmentFlows(h) {
     /** @type {HTMLElement|null} */ (window.__live('.bc-add-equipment--main'))?.click();
     return 1;
   });
-  await waitFor(() => !!window.__live('.bc-desktop-other-gear--tile'));
+  await waitFor(() => !!window.__live('[data-card="other-gear"] .bc-desktop-other-gear--tile'));
   state = await read();
   expect('an item added to the dive: a 56 px grey row with the dive knife drawing', { rows: 1, height: 56, knifeIcon: true }, { rows: state.gearRows.length, height: state.gearRows[0]?.height, knifeIcon: state.knifeIcon });
 

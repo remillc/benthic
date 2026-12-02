@@ -2,8 +2,9 @@
   // @ts-check
   // The top of « Équipement » in « Modifier une plongée » (task 2026-11-17-267,
   // docs/mockups-release/edition-equipement-plus-android.dc.html and edition-kit-menu-android.dc.html): the
-  // tonal buttons « Appliquer un kit » and « Comme la précédente », then Combinaison and Sous-vêtement as menus
-  // that pick from the inventory. Applying a kit or copying the previous dive fills the equipment, and a message
+  // tonal buttons « Appliquer un kit » and « Comme la précédente », then Combinaison and the undergarments as menus
+  // that pick from the inventory: one menu per undergarment (« Aucun » removes it), then an empty one that adds another
+  // (task 2026-12-02-476). Applying a kit or copying the previous dive fills the equipment, and a message
   // offers « Annuler », which puts the previous equipment back. Without any suit in the inventory, Combinaison
   // stays the free text it is elsewhere.
   import SelectField from './SelectField.svelte';
@@ -48,7 +49,8 @@
     ...(suitText.trim() && !equipment.suitGearId && !suits.some((g) => g.name === suitText) ? [{ value: TEXT, label: suitText }] : []),
   ]);
   const suitValue = $derived(equipment.suitGearId || (suitText.trim() ? (suits.some((g) => g.name === suitText) ? suits.find((g) => g.name === suitText)?.id ?? TEXT : TEXT) : NONE));
-  const undersuitChoices = $derived([{ value: NONE, label: t('gear.diveGear.none') }, ...undersuits.map((g) => ({ value: g.id, label: g.name }))]);
+  /** The choices of one undergarment's menu: none, and each undergarment the dive does not have in another menu. @param {string} own */
+  const undersuitChoices = (own) => [{ value: NONE, label: t('gear.diveGear.none') }, ...undersuits.filter((g) => g.id === own || !equipment.undersuitGearIds.includes(g.id)).map((g) => ({ value: g.id, label: g.name }))];
 
   /** @param {string} v */
   function chooseSuit(v) {
@@ -57,9 +59,15 @@
     suitText = v ? (gearMap().get(v)?.name ?? '') : '';
   }
 
-  /** @param {string} v */
-  function chooseUndersuit(v) {
-    equipment = { ...equipment, undersuitGearId: v };
+  /** The menu of the undergarment at `index` (the list's length: the empty menu that adds one). @param {number} index @param {string} v */
+  function chooseUndersuit(index, v) {
+    const next = cloneEquipment(equipment);
+    const ids = next.undersuitGearIds;
+    if (!v) ids.splice(index, 1);
+    else if (index < ids.length) ids[index] = v;
+    else ids.push(v);
+    next.undersuitGearIds = [...new Set(ids)];
+    equipment = next;
   }
 
   /** « Annuler »: the equipment and the suit text as they were. @param {string} message @param {import('../lib/inventory.js').DiveEquipment} before @param {string} beforeSuit */
@@ -148,8 +156,11 @@
 {:else}
   <ComboField label={t('gear.diveGear.suit')} bind:value={suitText} options={suitOptions} />
 {/if}
-{#if undersuits.length || equipment.undersuitGearId}
-  <SelectField label={t('gear.diveGear.undersuit')} value={equipment.undersuitGearId} options={undersuitChoices} onchange={chooseUndersuit} disabled={gear.readOnly} />
+{#each equipment.undersuitGearIds as id, i (id)}
+  <SelectField label={t('gear.diveGear.undersuit')} value={id} options={undersuitChoices(id)} onchange={(v) => chooseUndersuit(i, v)} disabled={gear.readOnly} />
+{/each}
+{#if undersuits.some((g) => !equipment.undersuitGearIds.includes(g.id))}
+  <SelectField label={t('gear.diveGear.undersuit')} value={NONE} options={undersuitChoices(NONE)} onchange={(v) => chooseUndersuit(equipment.undersuitGearIds.length, v)} disabled={gear.readOnly} />
 {/if}
 {#if warnings.length}
   <ul class="bc-dive-gear--warnings" aria-label={t('maintenance.diveWarningTitle')}>

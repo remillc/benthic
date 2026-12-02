@@ -31,7 +31,8 @@ test('Combinaison lists every suit when it opens and filters only once the text 
   assert.match(field, /typed \|\| \(kind === 'site' && typeof draft === 'string' && editing && siteTyped \? draft : ''\)/);
   assert.match(field, /draft = Array\.isArray\(value\) \? \[\.\.\.value\] : value;\s*typed = '';\s*siteTyped = false;/);
   assert.match(field, /oninput=\{\(\) => \(\(highlighted = -1\), \(siteTyped = true\)\)\}/);
-  assert.match(read('app/src/components/DesktopDiveFields.svelte'), /name="undersuit" kind="choice" openChoiceOnClick /);
+  // Task 2026-12-02-476: the undergarments are rows; their « + Ajouter » opens the picker at once.
+  assert.match(read('app/src/components/DesktopDiveFields.svelte'), /onadd=\{editable && !gear\.readOnly \? \(\) => \(undersuitSheet = true\) : undefined\}/);
 });
 
 test('a menu that opens on the first tap waits for the finger\'s lift (Chrome\'s user gesture) and never throws', () => {

@@ -17,7 +17,7 @@ import { SETTINGS_FOLDER, mergeSettingsFile } from './settings-sync.js';
 import { repositoryKey } from './server-logbook.js';
 import { ALIASES_PATH, ensureShortIds, isOldIdPath, newestWins, planShortIds, splitPath } from './short-id-migration.js';
 import { setIdAliases } from './short-id.js';
-import { recordKey } from './inventory.js';
+import { mergeIdLists, recordKey, undersuitFields, undersuitIdsOf } from './inventory.js';
 import { DIVE_REFERENCE_FOLDERS, planDiveIds } from './dive-id-migration.js';
 import { ACCOUNT_KEY_PATH, DEVICES_DIR, PAIRING_DIR, REQUESTS_DIR, RECOVERY_PATH, accountKeyFile, isPairingExpired, newAccountKey, parseAccountKeyFile, resealFiles } from './account-keys.js';
 
@@ -236,6 +236,23 @@ function mergeMaintenance(base, ours, theirs) {
 }
 
 /**
+ * A dive's equipment file edited on two devices: the fields merge key by key, the undergarments as a list (task
+ * 2026-12-02-476: one added on either device stays, one removed on either device goes, in the order of the newer file).
+ * @param {Record<string, any>|null} base @param {Record<string, any>|null} ours @param {Record<string, any>|null} theirs
+ */
+function mergeDiveEquipment(base, ours, theirs) {
+  const merged = mergeGeneric(base, ours, theirs);
+  if (ours === null || theirs === null || !merged.value) return merged;
+  const oursFirst = String(ours.updatedAt ?? '') >= String(theirs.updatedAt ?? '');
+  const [first, second] = oursFirst ? [ours, theirs] : [theirs, ours];
+  const list = mergeIdLists(undersuitIdsOf(base), undersuitIdsOf(first), undersuitIdsOf(second));
+  return {
+    value: { ...merged.value, ...undersuitFields(list) },
+    conflicts: merged.conflicts.filter((c) => c.key !== 'undersuitGearIds' && c.key !== 'undersuitGearId'),
+  };
+}
+
+/**
  * What the working copy holds of the keys.
  * @typedef {Object} KeyState
  * @property {string|null} kid the account key's id (`keys/account.json`), null when the account has none yet
@@ -297,6 +314,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       }
     } else if (path.startsWith('maintenance/')) result = mergeMaintenance(base, ours, theirs);
     else if (path.startsWith('gear/')) result = mergeGearFile(base, ours, theirs);
+    else if (path.startsWith('dive-equipment/')) result = mergeDiveEquipment(base, ours, theirs);
     else if (path.startsWith(SETTINGS_FOLDER)) result = mergeSettingsFile(base, ours, theirs);
     else if (path.startsWith('media/')) result = { value: mergeMediaFile(/** @type {any} */ (base), /** @type {any} */ (ours), /** @type {any} */ (theirs)), conflicts: [] };
     else result = mergeGeneric(base, ours, theirs);
@@ -370,8 +388,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     for (const [path, item] of byPath) {
       if (path.startsWith('maintenance/') && item.gearId && !gearIds.has(item.gearId)) changes.set(path, null);
     }
-    // At most one dive-equipment file per dive: the newest wins, the pieces of the others are added to it, and the thermal
-    // protection when the newest has none.
+    // At most one dive-equipment file per dive: the newest wins, the pieces and the undergarments of the others are added to it.
     /** @type {Map<string, string[]>} */
     const byDive = new Map();
     for (const [path, rec] of byPath) {
@@ -387,13 +404,14 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       });
       const winner = /** @type {Record<string, any>} */ ({ ...byPath.get(ranked[0]) });
       const union = new Set(Array.isArray(winner.gearIds) ? winner.gearIds : []);
+      const undersuits = new Set(undersuitIdsOf(winner));
       for (const other of ranked.slice(1)) {
         for (const id of byPath.get(other)?.gearIds ?? []) union.add(id);
+        for (const id of undersuitIdsOf(byPath.get(other))) undersuits.add(id);
         changes.set(other, null);
       }
       winner.gearIds = [...union];
-      // The thermal protection (task 2026-12-01-470): the newest file's, else the newest one chosen in the others.
-      if (!winner.protection) winner.protection = ranked.slice(1).map((p) => byPath.get(p)?.protection).find((v) => v === 'wet' || v === 'dry') ?? winner.protection;
+      if (undersuits.size) Object.assign(winner, undersuitFields([...undersuits]));
       byPath.set(ranked[0], winner);
       changes.set(ranked[0], touched(winner));
     }
@@ -404,7 +422,9 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       /** @type {Record<string, any>} */
       const next = { ...current };
       if (Array.isArray(next.gearIds)) next.gearIds = next.gearIds.filter((/** @type {string} */ id) => gearIds.has(id));
-      for (const key of ['suitGearId', 'undersuitGearId']) if (next[key] && !gearIds.has(next[key])) next[key] = '';
+      if (next.suitGearId && !gearIds.has(next.suitGearId)) next.suitGearId = '';
+      const undersuits = undersuitIdsOf(next);
+      if (undersuits.some((id) => !gearIds.has(id))) Object.assign(next, undersuitFields(undersuits.filter((id) => gearIds.has(id))));
       if (next.kitId && !kitIds.has(next.kitId)) next.kitId = '';
       if (sortedJson(next) !== sortedJson(current)) changes.set(path, changes.has(path) ? next : touched(next));
     }

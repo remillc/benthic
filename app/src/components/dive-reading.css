@@ -494,11 +494,18 @@
   border-bottom: 0.5px solid var(--bc-separator);
 }
 
-/* Équipement (task 2026-12-01-470, tablette-plongee-equipement): « Combinaison | Étanche » as a segmented control on its own row,
-   then the weights as rows: « Lest total » in bold, one row per weight with a chevron, « Ajouter » in the tint. */
+/* Équipement (task 2026-12-01-470, tablette-plongee-equipement): the weights as rows: « Lest total » in bold, one row per
+   weight with a chevron, « Ajouter » in the tint. The suit and the undergarments (task 2026-12-02-476) one under the other, each
+   part's rows ending at the group's end. */
 .bc-desktop-dive-fields--reading {
-  & .bc-desktop-dive-fields--protection {
-    padding: 8px var(--bc-reading-inset) 8px 0;
+  & .bc-desktop-dive-fields--worn {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+
+    & > :not(:last-child) {
+      border-bottom: 0.5px solid var(--bc-separator);
+    }
   }
 
   & .bc-desktop-weights--rows {
