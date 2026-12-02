@@ -95,7 +95,7 @@ async function adoptProfileName(email) {
 
 /**
  * Saves the diver's name where it lives: the account's (PATCH /v1/account; every place updates at once) or, without an
- * account, the profile's. Throws when it could not be saved; with an account an empty name is refused (server-api.js).
+ * account, the profile's. Throws when it could not be saved. An empty name clears it (2 December 2026): the e-mail shows instead.
  * @param {string} name
  */
 export async function saveDiverName(name) {
@@ -103,7 +103,7 @@ export async function saveDiverName(name) {
   if (nameIsAccounts()) {
     const email = benthicPlusAccount.email;
     const answer = await saveAccountName(clean);
-    keep(email, { ...(accountOverview() ?? {}), ...answer, name: answer.name ?? clean });
+    keep(email, { ...(accountOverview() ?? {}), ...answer, name: answer.name ?? '' });
     return;
   }
   await changeProfile((p) => p.saveInfo({ ...diver.info, fullName: clean }));

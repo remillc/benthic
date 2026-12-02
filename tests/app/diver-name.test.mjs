@@ -128,7 +128,8 @@ test('every place shows and edits the one name', () => {
   }
   const info = read('pages/ProfileInfo.svelte');
   assert.match(info, /fullName = diverName\(\);/);
-  assert.match(info, /if \(name && name !== accountName\(\)\) await saveDiverName\(name\);/);
+  // An empty name is saved too (2 December 2026): it clears the account's name.
+  assert.match(info, /if \(name !== accountName\(\)\) await saveDiverName\(name\);/);
   assert.match(info, /p\.saveInfo\(nameIsAccounts\(\) \? \{ \.\.\.draft, fullName: '' \} : draft\)/);
   // The data key missing: the name still shows under the amber card.
   assert.match(info, /\{#snippet locked\([\s\S]*?<LockedDataCard \/>[\s\S]*?\{@render nameRow\(\)\}/);

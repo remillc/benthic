@@ -92,10 +92,8 @@
     () => number,
     () => (problems.phone ? t('diverProfile.info.phoneIncomplete') : ''),
   );
-  // With an account the name can be changed, not removed (the server keeps a name once it has one): « Enregistrer » stays off,
-  // as for any required field (lib/live-validation.svelte.js).
-  const nameEmptied = $derived(nameIsAccounts() && !cleanFullName(fullName) && !!diverName());
-  const canSave = $derived(!Object.keys(problems).length && !nameEmptied && !saving && !gear.readOnly);
+  // The name may be left empty (2 December 2026): with an account it clears the account's name and the e-mail shows instead.
+  const canSave = $derived(!Object.keys(problems).length && !saving && !gear.readOnly);
 
   async function save() {
     if (!canSave) return;
@@ -104,7 +102,7 @@
       // The name goes to the account (every place updates); the profile keeps none of its own.
       const name = cleanFullName(fullName);
       try {
-        if (name && name !== accountName()) await saveDiverName(name);
+        if (name !== accountName()) await saveDiverName(name);
       } catch (e) {
         console.error('Saving the account name', e);
         showSnackbar(t('account.manage.nameFailed'));

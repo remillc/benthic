@@ -213,13 +213,13 @@ export function createServerApi({ baseUrl, transport }) {
 
     /**
      * Renames the account (task 2026-12-01-465, `PATCH /v1/account { name }`, benthic-server task 466). The server answers
-     * with the overview, so the name shown is the one it kept. An empty name is refused here, before any call.
+     * with the overview, so the name shown is the one it kept. An empty name clears it (2 December 2026: the apps then show
+     * the e-mail; benthic-server 549b7b5).
      * @param {string} sessionToken @param {string} name
      * @returns {Promise<AccountOverview>}
      */
     async renameAccount(sessionToken, name) {
       const clean = cleanAccountName(name);
-      if (!clean) throw new RangeError('An account name cannot be empty');
       return overviewOf(await call('PATCH', '/v1/account', { name: clean }, { Authorization: `Bearer ${sessionToken}` }));
     },
 

@@ -139,7 +139,8 @@ export async function oneNameFlows(h) {
       });
       await sleep(300);
       const emptied = await tab.run(() => !/** @type {HTMLButtonElement} */ (document.querySelector('.bc-profile-info--save')).disabled);
-      expect(`${name}: an emptied name cannot be saved (« Enregistrer » off)`, false, emptied);
+      // 2 December 2026: an empty name may be saved (it clears the account's name; the e-mail shows instead).
+      expect(`${name}: an emptied name can be saved (« Enregistrer » on)`, true, emptied);
       await tab.run(() => {
         const input = /** @type {HTMLInputElement} */ (document.querySelector('.page-current .bc-profile-info--editing input'));
         input.value = 'Valérie T.';

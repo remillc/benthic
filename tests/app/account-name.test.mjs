@@ -33,11 +33,14 @@ test('renameAccount sends PATCH /v1/account with the clean name and answers the 
   assert.equal(overview.email, 'a@b.c');
 });
 
-test('an empty name is refused before any call', async () => {
-  let called = 0;
-  const api = createServerApi({ baseUrl: 'https://server.example', transport: async () => (called++, { status: 200, text: '{}' }) });
-  for (const name of ['', '   ', '\n\t']) await assert.rejects(api.renameAccount('tok', name), RangeError);
-  assert.equal(called, 0);
+// 2 December 2026 (Christian's decision): an empty name is sent and clears the account's name on the server (benthic-server
+// 549b7b5); it used to be refused before any call.
+test('an empty name is sent as empty: it clears the account name', async () => {
+  /** @type {any[]} */
+  const calls = [];
+  const api = createServerApi({ baseUrl: 'https://server.example', transport: async (req) => (calls.push(req), { status: 200, text: JSON.stringify({ email: 'a@b.c' }) }) });
+  for (const name of ['', '   ', '\n\t']) await api.renameAccount('tok', name);
+  assert.deepEqual(calls.map((c) => c.body), [{ name: '' }, { name: '' }, { name: '' }]);
 });
 
 test('a server without the route (404) or refusing the name (400) fails the save', async () => {
@@ -47,7 +50,7 @@ test('a server without the route (404) or refusing the name (400) fails the save
   }
 });
 
-test('the card shows the overview\'s name above the e-mail, with the pencil; the dialogs keep Enregistrer off for an empty name', () => {
+test('the card shows the overview\'s name above the e-mail, with the pencil; the dialogs accept an empty name (2 December 2026)', () => {
   const manage = read('components/AccountManage.svelte');
   // The diver's one name (lib/diver-name.svelte.js, 1 December 2026).
   assert.match(manage, /const fullName = \$derived\(diverName\(\)\)/);
@@ -57,13 +60,13 @@ test('the card shows the overview\'s name above the e-mail, with the pencil; the
   // Every place shows the server's answer at once: the name is saved through the shared module, which keeps the answer.
   assert.match(manage, /await saveDiverName\(name\);/);
   const shared = read('lib/diver-name.svelte.js');
-  assert.match(shared, /keep\(email, \{ \.\.\.\(accountOverview\(\) \?\? \{\}\), \.\.\.answer, name: answer\.name \?\? clean \}\);/);
+  assert.match(shared, /keep\(email, \{ \.\.\.\(accountOverview\(\) \?\? \{\}\), \.\.\.answer, name: answer\.name \?\? '' \}\);/);
   // Renamed on another device: the push channel's account event reads the overview again.
   assert.match(shared, /onAccountChanged\(\(\) => void refreshAccountName\(\)\)/);
   const dialog = read('components/AccountNameDialog.svelte');
-  assert.match(dialog, /disabled=\{!clean \|\| saving\}/);
+  assert.match(dialog, /disabled=\{saving\}/);
   const alert = read('lib/account-name.js');
-  assert.match(alert, /bc-account-name-alert--off', !cleanAccountName/);
+  assert.match(alert, /bc-account-name-alert--off', saving\)/);
   // Focused, the caret after the text.
   for (const source of [dialog, alert]) assert.match(source, /input\?\.focus\(\);[\s\S]{0,200}input\?\.setSelectionRange\(end, end\);/);
 });

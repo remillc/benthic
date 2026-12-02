@@ -34,7 +34,7 @@
   });
 
   async function save() {
-    if (!clean || saving) return;
+    if (saving) return;
     saving = true;
     try {
       await onsave(clean);
@@ -69,7 +69,7 @@
   </label>
   {#snippet actions()}
     <button type="button" onclick={oncancel}>{t('dialog.cancel')}</button>
-    <button type="button" class="bc-account-name-dialog--save" disabled={!clean || saving} onclick={save}>{t('account.manage.nameSave')}</button>
+    <button type="button" class="bc-account-name-dialog--save" disabled={saving} onclick={save}>{t('account.manage.nameSave')}</button>
   {/snippet}
 </Md3Dialog>
 
