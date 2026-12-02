@@ -85,10 +85,12 @@
    *   preview?: boolean,
    *   onsign?: () => void,
    *   hint?: boolean,
+   *   readingWide?: boolean,
    * }}
    * `onsign`: « Faire signer » of the Signatures card. `hint`: the line above the fields (the phone's page shows it once).
+   * `readingWide` (bindable, read only): iPad's Équipement in two columns, so the page widens its tab row with it.
    */
-  let { dive, tab, prefs, trip = '', sac = '', gasChanges = '', preview = false, onsign = () => {}, hint = true } = $props();
+  let { dive, tab, prefs, trip = '', sac = '', gasChanges = '', preview = false, onsign = () => {}, hint = true, readingWide = $bindable(false) } = $props();
 
   // « Autre équipement »: in the release edition the pieces of the device's inventory used by this dive
   // (the same record as the phone's editor); in the alpha the list stays inert.
@@ -892,9 +894,13 @@
   const gearColumns = $derived(twoColumns || (layout.desktop && !reading && hostWidth >= 900) || (reading && hostWidth >= 1000));
   /** Lest in the first column: with the two columns, and in the iPad's one column (its mock-ups' order). */
   const weightsFirst = $derived(gearColumns || reading);
+  const wideReading = $derived(reading && gearColumns && tab === 'equipment');
+  $effect(() => {
+    readingWide = wideReading;
+  });
 </script>
 
-<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={twoColumns} class:bc-desktop-dive-fields--reading={reading} class:bc-desktop-dive-fields--reading-wide={reading && gearColumns && tab === 'equipment'} bind:this={root}>
+<div class="bc-desktop-dive-fields" bind:clientWidth={paneWidth} class:bc-desktop-dive-fields--compact={!layout.desktop} class:bc-desktop-dive-fields--cols={twoColumns} class:bc-desktop-dive-fields--reading={reading} class:bc-desktop-dive-fields--reading-wide={wideReading} bind:this={root}>
   <!-- « Les champs gris se modifient… »: on the desktop only, and not in read-only mode (tasks 414; Christian, 27 November 2026). -->
   {#if hint && layout.desktop && !desktopReadOnly()}<p class="bc-desktop-dive-fields--hint">{t('desktopDetail.fieldsHint')}</p>{/if}
 

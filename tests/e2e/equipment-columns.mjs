@@ -6,7 +6,8 @@
 //    Autre équipement at the right, 14 px apart and aligned at the top; a 1440 px window shows one column in the old order;
 //  - dragging the table's handle (its arrow keys) switches between one and two columns at 900 px of dive pane;
 //  - iPad: a 13-inch iPad in landscape shows two columns 24 pt apart, 1040 pt wide at most; an 11-inch iPad in landscape and
-//    the portraits show one.
+//    the portraits show one; with the two columns the tab row widens with the content and starts at its left edge (Christian,
+//    2 December 2026), and goes back to its centred 640 pt column on the other tabs.
 // With BC_SHOTS=<folder> each case is also saved as a screenshot, for the side-by-side check with the mock-ups.
 
 /**
@@ -54,6 +55,9 @@ export async function equipmentColumnsFlows(h) {
       content: Math.round((rightCol.length ? rightCol[0].r.right : leftCol[0].r.right) - leftCol[0].r.left),
       fields: Math.round(fields?.getBoundingClientRect().width ?? 0),
       pane: Math.round(page?.getBoundingClientRect().width ?? 0),
+      contentLeft: Math.round(leftCol[0].r.left),
+      tabsLeft: Math.round(page?.querySelector('.bc-dive-detail--tabs')?.getBoundingClientRect().left ?? -1),
+      tabsWidth: Math.round(page?.querySelector('.bc-dive-detail--tabs')?.getBoundingClientRect().width ?? 0),
     };
   };
 
@@ -155,10 +159,21 @@ export async function equipmentColumnsFlows(h) {
     const s = await tab.run(read);
     if (want === 2) {
       expect(`iPad ${name}: two columns, Kit, Ordinateurs and Lest at the left, Protection and Autre équipement at the right, 24 pt apart, aligned at the top, 1040 pt at most`, { columns: 2, left: 'kit,computers,weights', right: 'protection,other-gear', gap: 24, topsAligned: true, equalWidths: true, max: true }, { ...s, max: s.content <= 1040 });
+      expect(`iPad ${name}: the tab row as wide as the two columns and at their left edge`, { tabsWide: true, tabsAligned: true }, { ...s, tabsWide: Math.abs(s.tabsWidth - s.content) <= 1, tabsAligned: Math.abs(s.tabsLeft - s.contentLeft) <= 1 });
+      await snap(tab, `ipad-${name}`);
+      await tab.run(() => (document.querySelector('#view-logbook > .page-current.bc-dive-detail [role="tab"][data-tab="info"]')?.click(), 1));
+      await sleep(800);
+      const info = await tab.run(() => {
+        const page = document.querySelector('#view-logbook > .page-current.bc-dive-detail');
+        const pr = page?.getBoundingClientRect();
+        const r = page?.querySelector('.bc-dive-detail--tabs')?.getBoundingClientRect();
+        return { width: Math.round(r?.width ?? 0), centred: !!r && !!pr && Math.abs(r.left - pr.left - (pr.right - r.right)) <= 2 };
+      });
+      expect(`iPad ${name}: back on Informations, the tab row in its centred 640 pt column`, { narrow: true, centred: true }, { ...info, narrow: info.width <= 640 });
     } else {
-      expect(`iPad ${name}: one column of 640 pt at most, Kit, Ordinateurs, Lest, Protection, Autre équipement`, { columns: 1, order: 'kit,computers,weights,protection,other-gear', column: true }, { ...s, column: s.fields <= 640 });
+      expect(`iPad ${name}: one column of 640 pt at most, the tab row too, Kit, Ordinateurs, Lest, Protection, Autre équipement`, { columns: 1, order: 'kit,computers,weights,protection,other-gear', column: true, tabs: true }, { ...s, column: s.fields <= 640, tabs: s.tabsWidth <= 640 });
+      await snap(tab, `ipad-${name}`);
     }
-    await snap(tab, `ipad-${name}`);
     await tab.run(() => window.__benthicPlusAccount({ signedIn: false, subscribed: false }));
     tab.ws.close();
   }

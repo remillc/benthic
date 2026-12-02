@@ -806,6 +806,8 @@
   const deskTabs = DETAIL_TABS;
   /** iPhone (task 2026-11-24-387): a segmented control « Infos, Équipement, Gaz, Notes, Carte » instead of the Material tabs. */
   const iosPhone = $derived(theme.ios && layout.phone);
+  /** iPad: the Équipement tab is in two columns, the tab row widens with it (task 2026-12-02-478). */
+  let tabsWide = $state(false);
   /** @param {import('../lib/detail-tab.js').DetailTab} key */
   function chooseTab(key) {
     tab = key;
@@ -1101,7 +1103,7 @@
       {@const fieldProps = { dive, prefs, preview: !!preview, trip: tripText, sac, gasChanges: gasChangesLine, onsign: startValidation }}
       <div class="bc-dive-detail--tabs-gap"></div>
       <div class="bc-dive-detail--tabs-wrap" use:watchTabs>
-        <div class="bc-dive-detail--desk-tabs bc-dive-detail--tabs" class:bc-dive-detail--segmented={iosPhone} role="tablist" aria-label={t('detail.tabs')} tabindex="-1" onkeydown={tabKey}>
+        <div class="bc-dive-detail--desk-tabs bc-dive-detail--tabs" class:bc-dive-detail--segmented={iosPhone} class:bc-dive-detail--tabs-wide={tabsWide} role="tablist" aria-label={t('detail.tabs')} tabindex="-1" onkeydown={tabKey}>
           {#each deskTabs as key (key)}
             <button type="button" role="tab" data-tab={key} aria-selected={(layout.phone ? phoneTab : tab) === key} tabindex={(layout.phone ? phoneTab : tab) === key ? 0 : -1} aria-label={iosPhone && key === 'info' ? t('desktop.tab.info') : undefined} onclick={() => (layout.phone ? scrollToGroup(key) : chooseTab(key))}>{iosPhone && key === 'info' ? t('desktop.tab.infoShort') : t(`desktop.tab.${key}`)}</button>
           {/each}
@@ -1116,7 +1118,7 @@
           </section>
         {/each}
       {:else}
-        <DesktopDiveFields {...fieldProps} {tab} />
+        <DesktopDiveFields {...fieldProps} {tab} bind:readingWide={tabsWide} />
       {/if}
     {/if}
 
@@ -1376,6 +1378,14 @@
 
       .bc-dive-detail--tabs-wrap {
         margin-bottom: 20px;
+      }
+
+      /* Équipement in two columns (task 2026-12-02-478, Christian's choice on 2 December 2026; tablette-plongee-equipement-
+         large): the tabs widen with the content to 1040 pt and start at its left edge (DesktopDiveFields tells, readingWide). */
+      .bc-dive-detail--tabs.bc-dive-detail--tabs-wide {
+        width: calc(100% - 48px);
+        max-width: 1040px;
+        justify-content: flex-start;
       }
 
       .bc-dive-detail--bar-title {
