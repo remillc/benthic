@@ -9010,3 +9010,14 @@ Mock-ups:
 - [ ] On the iPad, Outils shows the tools list under the blue header and the planner in the reading style, in the Android tablet's order.
 - [ ] For a new dive, the date, the time and the interval line show on iPhone, iPad and the desktop; from a starting dive they do not.
 - [ ] On the desktop, changing the time moves the graph's « Entrée » and « Sortie ».
+
+## [ ] 2026-12-02-475 iPad planner: the planned profile sits on the page, without a white card (adds to task 474)
+
+Christian asked for this on 2 December 2026. Work in `main`. iPad only.
+
+In the iPad planner (task 474), the « Profil prévu » section shows its small blue title, then the profile drawn straight on the page background. Unlike the other sections, it has no rounded white group around it. The graph spans the column's full width; its « Plafond de décompression » legend stays under it.
+
+Mock-ups (Tablette canvas, iPad page): `tablette-outils`, `tablette-planificateur-page`, `tablette-planificateur-portrait`.
+
+**Check (tick in your report):**
+- [ ] The planned profile has no white card behind it on the iPad, in landscape and portrait.
