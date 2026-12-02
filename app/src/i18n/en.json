@@ -3163,7 +3163,6 @@
     "otuLabel": "OTU",
     "oxygenName": "Oxygen exposure: CNS {cns} % of the limit, {otu} OTU",
     "note": "Calculated by the Subsurface planner. A plan replaces neither training nor the dive computer.",
-    "noteFromDive": "Calculated by the Subsurface planner, with the consumption measured on the starting dive. A plan replaces neither training nor the dive computer.",
     "computing": "Calculating the plan",
     "failed": "The plan could not be calculated. Check the depth, the bottom time and the gas.",
     "errors": {
