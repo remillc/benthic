@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 306
+Next number: 307
 
 ## List
 
@@ -55,3 +55,4 @@ Next number: 306
 - #289 [design] Maquettes ios-sauvegarde-restaurer et ios-premier-lancement-production-importer-fichier-erreur : le fond derrière une alerte iOS est noir à 20 %, comme compte-ios-nom et tablette-compte-nom, pas 32 % (décision de Christian, 1 déc. 2026, tâche 465).
 - #300 [design] pour un équipement qui a été retiré de l'inventaire, on connaît possiblement sa date d'achat et la date de remisage, alors on peut dans ce cas afficher le nombre d'années de service de l'équipement.
 - #304 [design] ajout d'une plongée à la main › « Noter une plongée » : le champ Site devrait être un menu déroulant avec autocomplétion, contenant « Nouveau site » et les sites des dernières plongées. La liste ne devrait pas être affichée telle quelle sous le champ, mais dans ce menu.
+- #306 [design] Tâche 473 (horloge de l'ordinateur) : retirer la ligne « Elle retardait / avançait de … » de la spécification et de la maquette android-telechargement-fin-heure ; la carte n'affiche que son titre (décision de Christian, 2 déc. 2026).
