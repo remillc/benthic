@@ -8,6 +8,8 @@ import { newId } from './inventory.js';
 import { readWeightTypes, changeWeightTypes } from './inventory.svelte.js';
 import { weightPlaceName } from './desktop-detail.js';
 import { renameWeightType } from './logbook.svelte.js';
+import { showSnackbar } from './snackbar.js';
+import { t } from './i18n.js';
 import { BUILTIN_WEIGHT_TYPES, newWeightTypeFile, unionWeightTypes, weightTypeKey } from './weight-type-files.js';
 
 const stamp = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
@@ -49,10 +51,19 @@ export async function saveWeightType(row, { name, grams }) {
   const finalName = name.trim().replace(/\s+/g, ' ');
   const renamed = finalName !== row.name;
   if (renamed && nameTaken(finalName, await readWeightTypeRows(), row.name)) throw new Error('NAME_IN_USE');
-  if (renamed) await renameWeightType(row.name, finalName).catch((/** @type {unknown} */ e) => {
-    // A type only its file knows is not in the core: nothing to rename there.
-    if (!String(/** @type {any} */ (e)?.message ?? e).includes('NOT_FOUND')) throw e;
-  });
+  // The screen closes as soon as the core renamed the weights (Christian's decision of 2 December 2026, to-do #267): the
+  // logbook is written in the background, and a failure is said in a snackbar.
+  if (renamed) {
+    const done = await renameWeightType(row.name, finalName, { background: true }).catch((/** @type {unknown} */ e) => {
+      // A type only its file knows is not in the core: nothing to rename there.
+      if (!String(/** @type {any} */ (e)?.message ?? e).includes('NOT_FOUND')) throw e;
+      return null;
+    });
+    done?.saved.catch((/** @type {unknown} */ e) => {
+      console.error('Writing the logbook after renaming a weight type', e);
+      showSnackbar(t('gear.inventory.saveFailed'));
+    });
+  }
   const files = await readWeightTypes();
   const own = files.find((f) => f.id === row.fileId);
   const now = stamp();

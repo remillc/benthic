@@ -240,13 +240,17 @@ export async function renameCylinderType(name, newName) {
  * @param {string} name
  * @param {string} newName
  */
-export async function renameWeightType(name, newName) {
+export async function renameWeightType(name, newName, { background = false } = {}) {
   const result = await BenthicCore.weightTypes({ action: 'rename', name, value: newName });
   invalidateCoreCache();
   logbook.undoText = result.undo;
   logbook.redoText = result.redo ?? '';
-  await persistChanges();
-  return result;
+  // The rename itself takes a few ms; writing the logbook (every dive of that type) takes 0.5 to 2 s on a phone with a large
+  // logbook (to-do #267, measured on 2 December 2026). With `background`, the caller does not wait for the write: `saved`
+  // settles when it is done.
+  const saved = persistChanges();
+  if (!background) await saved;
+  return { ...result, saved };
 }
 
 /**
