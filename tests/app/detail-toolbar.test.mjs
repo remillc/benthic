@@ -36,7 +36,8 @@ test('checked dives on a tablet keep their actions in the top menu and add bulk 
 });
 
 test('the tablet and the phone show the desktop’s tabs: the chosen one on a tablet, the five groups on a phone with a sticky row', () => {
-  assert.match(src, /<DesktopDiveFields \{\.\.\.fieldProps\} \{tab\} \/>/);
+  // Task 478: the Équipement tab tells the page when it is in two columns (the iPad tab row widens with it).
+  assert.ok(src.includes('<DesktopDiveFields {...fieldProps} {tab} bind:readingWide={tabsWide} />'));
   assert.match(src, /<DesktopDiveFields \{\.\.\.fieldProps\} tab=\{key\} hint=\{false\} \/>/);
   assert.match(src, /data-group=\{key\}/);
   assert.match(src, /\.bc-dive-detail--tabs-wrap \{\s*position: sticky;\s*top: 0;/);
