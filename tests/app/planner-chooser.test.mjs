@@ -1,14 +1,13 @@
-// The planner's « Changer » sheet opens at once (2 December 2026): it is built with the latest dives on the tap, the rest of
-// the logbook follows in batches once the sheet is open, and nothing is built while it is closed.
+// The planner's « Changer » sheet (2 December 2026): « Nouvelle plongée » and the 10 latest dives only (Christian's
+// decision), built only while the sheet is open.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const planner = readFileSync(new URL('../../app/src/pages/Planner.svelte', import.meta.url), 'utf8');
 
-test('the chooser opens with the first rows and grows once open', () => {
-  assert.match(planner, /onclick=\{openChooser\}>\{t\('plan\.change'\)\}/);
-  assert.match(planner, /function openChooser\(\) \{\s*chooserRows = CHOOSER_FIRST;\s*choosing = true;\s*\}/);
-  assert.match(planner, /<Popup opened=\{choosing\} onPopupOpened=\{\(\) => requestAnimationFrame\(growChooser\)\}/);
-  assert.match(planner, /\{#each choosing \? choices\.slice\(0, chooserRows\) : \[\] as dive \(dive\.id\)\}/);
+test('the chooser lists the 10 latest dives, built only while open', () => {
+  assert.ok(planner.includes('const CHOOSER_DIVES = 10;'));
+  assert.ok(planner.includes('const choices = $derived([...logbook.dives].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, CHOOSER_DIVES));'));
+  assert.ok(planner.includes('{#each choosing ? choices : [] as dive (dive.id)}'));
 });
