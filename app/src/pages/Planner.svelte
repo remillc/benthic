@@ -612,12 +612,25 @@
   });
 
   /** Logbook dives to start from, newest first. */
+  const choices = $derived([...logbook.dives].sort((a, b) => (a.date < b.date ? 1 : -1)));
   /**
-   * The choice offers the 10 latest dives only (Christian's decision of 2 December 2026): a plan starts from a recent
-   * dive, and building every dive of a 1 358-dive logbook (each row with its profile) delayed the sheet.
+   * How many rows of the choice are built (2 December 2026): building all of a 1 358-dive logbook (each row with its
+   * profile) on the tap delayed the sheet; it opens with the 10 latest dives (Christian, 2 December 2026), the rest follows in small batches once open.
    */
-  const CHOOSER_DIVES = 10;
-  const choices = $derived([...logbook.dives].sort((a, b) => (a.date < b.date ? 1 : -1)).slice(0, CHOOSER_DIVES));
+  let chooserRows = $state(0);
+  const CHOOSER_FIRST = 10;
+  const CHOOSER_BATCH = 120;
+
+  function openChooser() {
+    chooserRows = CHOOSER_FIRST;
+    choosing = true;
+  }
+
+  function growChooser() {
+    if (!choosing || chooserRows >= choices.length) return;
+    chooserRows = Math.min(choices.length, chooserRows + CHOOSER_BATCH);
+    requestAnimationFrame(growChooser);
+  }
 
   /** @param {number|null} id */
   async function choose(id) {
@@ -769,7 +782,7 @@
             <span class="bc-planner--title">{planner.planId && planner.title ? planner.title : t('plan.newDive')}</span>
           </span>
         {/if}
-        <button type="button" class="bc-planner--change" onclick={() => (choosing = true)}>{t('plan.change')}</button>
+        <button type="button" class="bc-planner--change" onclick={openChooser}>{t('plan.change')}</button>
       </div>
     </div>
 
@@ -1032,7 +1045,7 @@
   </div>
   <div class="bc-planner--end" aria-hidden="true"></div>
 
-  <Popup opened={choosing} onPopupClosed={() => (choosing = false)}>
+  <Popup opened={choosing} onPopupOpened={() => requestAnimationFrame(growChooser)} onPopupClosed={() => ((choosing = false), (chooserRows = 0))}>
     <Page>
       <Navbar title={t('plan.chooseTitle')}>
         {#snippet left()}
@@ -1045,8 +1058,9 @@
       <List strongIos insetIos dividersIos noChevron>
         <ListItem link="#" title={t('plan.newDive')} onClick={() => choose(null)} />
         <!-- Built only while the choice is open (2 December 2026): with a logbook of 1 358 dives, building its rows (each with
-             its profile) when the planner opened took about 420 ms of the 900 ms before a saved plan showed on a phone. -->
-        {#each choosing ? choices : [] as dive (dive.id)}
+             its profile) when the planner opened took about 420 ms of the 900 ms before a saved plan showed on a phone. The
+             first rows come with the tap, the rest once the sheet is open (growChooser). -->
+        {#each choosing ? choices.slice(0, chooserRows) : [] as dive (dive.id)}
           <ListItem
             link="#"
             title={dive.site || t('dive.siteNotSet')}
