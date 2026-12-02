@@ -7,6 +7,8 @@
   import { t } from '../lib/i18n.js';
   import { formatShortAgo, formatTimeOfDay } from '../lib/format.js';
   import { useClock } from '../lib/clock.svelte.js';
+  import { joinWaiting, openJoin } from '../lib/account-sync-flows.svelte.js';
+  import { navigation, closeSidebar } from '../lib/navigation.svelte.js';
 
   /**
    * @type {{
@@ -26,6 +28,8 @@
    * `detail`: the account sheets (task 2026-11-23-356, part 2): there is no « Synchroniser » button, sync is automatic, so a
    * second line says so (« Automatique, dès qu’une modification est faite », or what happens to the waiting changes);
    * `'inline'` puts it on one line (« Synchronisé il y a 2 min, automatiquement », the tablet sheet's third line).
+   * While « Jumeler cet appareil » waits for the diver (Christian's decision of 1 December 2026), the account sheets' line says
+   * so (« En attente : jumeler cet appareil ») and a touch opens the join again; the dialog opens by itself only once.
    */
   let { sync, live = true, pending = 0, progress = null, steady = false, detail = false } = $props();
 
@@ -62,21 +66,37 @@
     }
     return base;
   });
+  // The account's data waits for the join: on the account sheets only, never while a sync runs.
+  const join = $derived(!!detail && sync !== 'syncing' && joinWaiting());
+  /** The sheet closes, the join's dialog opens in its place. */
+  function pair() {
+    navigation.accountOpen = false;
+    closeSidebar();
+    void openJoin();
+  }
   /** The second line of the account sheets: the changes that wait, else the time of the last check of the server. */
   const second = $derived.by(() => {
-    if (!detail || sync === 'syncing') return '';
+    if (!detail || sync === 'syncing' || join) return '';
     if (waiting) return detail === true ? t('sync.autoWaiting') : '';
     return sync === 'cloud' && logbook.lastCheck ? t('sync.lastCheck', { time: formatTimeOfDay(logbook.lastCheck) }) : '';
   });
 </script>
 
-<div class="bc-sync-status" class:bc-sync-status--pending={state.pending} class:bc-sync-status--steady={steady} role={live ? 'status' : undefined}>
+<div class="bc-sync-status" class:bc-sync-status--pending={state.pending || join} class:bc-sync-status--steady={steady} role={live ? 'status' : undefined}>
+  {#if join}
+    <button type="button" class="bc-sync-status--line bc-sync-status--join" onclick={pair}>
+      <Icon name="link" size={18} />
+      <span>{t('accountSync.join.waiting')}</span>
+      <Icon name="chevron" size={18} />
+    </button>
+  {:else}
   <div class="bc-sync-status--line">
     <Icon name={state.icon} size={18} />
     <!-- The stage is announced, not each percent: the bar carries the value. -->
     <span>{showProgress && progress ? t(`sync.stages.${progress.stage}${progress.stage === 'connect' ? syncFlavour() : ''}`) : state.text}</span>
     {#if showProgress}<span class="bc-sync-status--percent bc-value" aria-hidden="true">{percent}&nbsp;%</span>{/if}
   </div>
+  {/if}
   {#if second}<div class="bc-sync-status--second">{second}</div>{/if}
   {#if showProgress}
     <!-- MD3 linear progress indicator, determinate: 4 dp, rounded. -->
@@ -122,6 +142,29 @@
       font-size: 13px;
       line-height: 18px;
       color: var(--f7-list-item-text-text-color, var(--f7-md-on-surface-variant));
+    }
+
+    /* « En attente : jumeler cet appareil »: the whole line is the button, the chevron at its end. */
+    .bc-sync-status--join {
+      width: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+
+      & > span {
+        flex: 1;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-secondary);
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
     }
 
     .bc-sync-status--percent {

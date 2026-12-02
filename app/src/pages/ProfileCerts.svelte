@@ -13,6 +13,7 @@
   import DocumentThumb from '../components/DocumentThumb.svelte';
   import DocumentChoiceSheet from '../components/DocumentChoiceSheet.svelte';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
+  import { diverName } from '../lib/diver-name.svelte.js';
   import { gear, loadInventory } from '../lib/inventory.svelte.js';
   import { groupDocuments, expiryState, cardTone } from '../lib/documents.js';
   import { badgeText, documentTitle, documentLine, kindLabel } from '../lib/documents-text.js';
@@ -115,7 +116,7 @@
       <span class="bc-docs--card-type">{t('docs.card.type')}</span>
     </span>
     <span class="bc-docs--card-level">{doc.level}</span>
-    {#if diver.info.fullName}<span class="bc-docs--card-name">{diver.info.fullName}</span>{/if}
+    {#if diverName()}<span class="bc-docs--card-name">{diverName()}</span>{/if}
     <span class="bc-docs--card-bottom">
       <span>{doc.number.trim() ? t('docs.card.number', { number: doc.number }) : ''}</span>
       <span>{doc.issuedOn ? formatDate(doc.issuedOn) : ''}</span>

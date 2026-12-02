@@ -151,7 +151,7 @@ test('every accountSync text a screen uses is in fr and en, and every text is us
     for (const [, key] of source.matchAll(/`(accountSync\.join)\.\$\{counter\.id\}`/g)) for (const id of ['recognised', 'added', 'toConfirm']) used.add(`${key}.${id}`);
     assert.ok(source.length, file);
   }
-  for (const file of ['components/AccountSheet.svelte', 'components/DesktopAccountSheet.svelte', 'components/FirstLaunchBenthicPlus.svelte', 'pages/Settings.svelte', 'components/NotifyRefusedBanner.svelte']) {
+  for (const file of ['components/AccountSheet.svelte', 'components/DesktopAccountSheet.svelte', 'components/FirstLaunchBenthicPlus.svelte', 'pages/Settings.svelte', 'components/NotifyRefusedBanner.svelte', 'components/SyncStatus.svelte', 'components/NavRailAccount.svelte']) {
     const extra = readFileSync(new URL(file, app), 'utf8');
     for (const [, key] of extra.matchAll(/'(accountSync\.[A-Za-z.]+)'/g)) used.add(key);
   }

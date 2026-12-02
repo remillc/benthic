@@ -16,9 +16,12 @@
   import { t } from '../lib/i18n.js';
   import { isRelease } from '../lib/edition.js';
   import { accountEmail, sheetVariant } from '../lib/account-sheet.js';
+  import { diverName } from '../lib/diver-name.svelte.js';
 
   const email = $derived(accountEmail(benthicPlusAccount, logbook));
-  const initial = $derived(email.trim().charAt(0).toLocaleUpperCase());
+  // The diver's one name (lib/diver-name.svelte.js), else the e-mail: its initial in the circle, as in the account sheet.
+  const who = $derived((benthicPlusAccount.signedIn ? diverName() : '') || email);
+  const initial = $derived(who.trim().charAt(0).toLocaleUpperCase());
   /** '' when nothing waits; else the badge's role. */
   const badge = $derived(
     logbook.syncFailure || (logbook.conflict && logbook.conflictLater) ? 'alarm' : logbook.pending > 0 ? 'waiting' : '',
@@ -28,7 +31,7 @@
   // Free version (task 2026-11-18-281): the silhouette in the same disc, named by what the sheet holds.
   const free = $derived(sheetVariant({ release: isRelease, subscriber: benthicPlusSubscriber(), email: logbook.email }) === 'free');
   const label = $derived(
-    free ? t('nav.accountLabelFree') + (waiting ? `. ${waiting}` : '') : t('nav.accountLabel', { name: email || t('menu.noAccount') }) + (waiting ? `. ${waiting}` : ''),
+    free ? t('nav.accountLabelFree') + (waiting ? `. ${waiting}` : '') : t('nav.accountLabel', { name: who || t('menu.noAccount') }) + (waiting ? `. ${waiting}` : ''),
   );
 </script>
 

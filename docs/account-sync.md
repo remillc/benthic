@@ -10,7 +10,7 @@ section 11 (11.3 the `benthic` branch and its merge rules, 11.5 encryption) stay
 
 | Kind | Local today | On the server |
 |---|---|---|
-| Diver profile (name, date of birth, emergency contact, blood group…) | `profile/diver.json` | `benthic` branch, same path; every sensitive field in the sealed `enc` block (#136) |
+| Diver profile (date of birth, emergency contact, blood group…; the name only without an account, see « The diver's name ») | `profile/diver.json` | `benthic` branch, same path; every sensitive field in the sealed `enc` block (#136) |
 | Equipment pieces | `gear/<id>.json` | branch, same path |
 | Kits | `kits/<id>.json` | branch |
 | Cylinder types the diver added (task 2026-11-23-373) | `cylinder-types/<id>.json` = `{ format: 1, id, name, ml, mbar, createdAt, updatedAt }` | branch, same path; one file per type, so that two devices adding different types merge cleanly. The clean-up pass merges two files with the same normalised name (earliest id stays, the size with the later `updatedAt` wins, the other file is removed). Never written to the Subsurface log (`main` branch): a dive still copies the name, volume and pressure into its own cylinder. In memory, the app gives the list to the core at start and after each sync (`cylinderTypes` action `added`) so that the dive editor, the planner and the tools offer the types. Free and local mode keep the same files in the device store, unsynced; joining an account matches them by normalised name, like kits |
@@ -220,6 +220,28 @@ device already holds the account key, and no other device or recovery key has th
   on the server. It does nothing unless the device holds the account key and every certification opens (an unreadable card could
   reference any document), and it never removes a document still waiting to be sent. It is what deletes the card photos of the
   erased certifications.
+
+## The diver's name (1 December 2026)
+
+There is one name. With an account (signed in to the Benthic server, subscribed or not) it is **the account's name** (`users.name`,
+`GET /v1/account` → `name`, `PATCH /v1/account { name }`, task 2026-12-01-465), stored in clear on the server like the e-mail. « Gérer
+le compte », Mon profil (hero, Informations), the emergency sheet, the certification cards, the PDF header, the dive confirmations, the
+account sheets, the Android avatar, the iPad sidebar's account row and the desktop sheet all read `diverName()` and every place that edits
+the name calls `saveDiverName()` (`lib/diver-name.svelte.js`, rules in `lib/diver-name.js`).
+
+- Loaded when the account is known (App.svelte, on sign-in and at start), when « Gérer le compte » opens, and when the push channel
+  brings an `account` event (a rename on another device). The last answer is remembered in the device store (`bc.accountName`,
+  `{ email, name }`) so that the name shows at start and offline. No name: the e-mail is shown (the sheets show the e-mail as a
+  smaller second line only when there is a name).
+- **Migration, once:** at the first answer of the server, an account without a name takes the profile's `fullName`; then (and whenever
+  the account already has a name) `fullName` is removed from the sealed block of `profile/diver.json`, so the profile no longer keeps a
+  name of its own. Nothing while the data key is missing; a failure is tried again at the next answer. Until it ran (offline at the first
+  start), the profile's name is shown.
+- **Without an account** (free or local mode) the name stays where it was: `fullName` in the sealed block of `profile/diver.json` on
+  this device, edited in Mon profil › Informations. The storage format of the profile is unchanged (`profile.js` still reads and
+  writes `fullName`); only the app stops writing it with an account.
+- The name is not sealed any more with an account: it shows while the data key is missing (Profil, Informations) and the texts
+  no longer say it is encrypted.
 
 ## Dive ids (23 November 2026)
 
@@ -437,7 +459,11 @@ Not components:
 `components/AccountSyncHost.svelte`, mounted once in `App.svelte` (`isRelease` only), picks the screen due from the sync state, one at a
 time and in this order: another account (`AccountDifferentDialog`, new, « Garder séparé » / « Utiliser ce compte » = `forgetLastAccount`),
 the missing key (nothing: the encrypted-data step opens only at the first launch and from the locked card or Compte), the join (`JoinSummaryDialog`, only when the key is held: a device that
-must be paired first is paired first), the recovery key offer (`RecoveryKeyOffer`, at the first successful sync, asked again after a week
+must be paired first is paired first; it opens by itself **once per device and account**, decided on 1 December 2026: the device store's
+`bc.joinAsked` lists the e-mails of the accounts it was shown for, so « Annuler » survives restarts and syncs; while the join waits, the sync
+line of every account sheet (phone, tablet, iPad popover, desktop; `SyncStatus` with `detail`) reads « En attente : jumeler cet appareil »
+and a touch closes the sheet and opens the join again (`joinWaiting`, `openJoin`); the iPad sidebar's account row shows the same words;
+after a successful join, « Appareil jumelé »), the recovery key offer (`RecoveryKeyOffer`, at the first successful sync, asked again after a week
 when postponed). It also sets the flags of `locked-data.svelte.js` (`locked` from `accountSync.keyMissing`), looks for access requests (`watchRequests`, only when the device holds the key, is
 signed in and is not pull-only) and writes the device's record (`touchDevice`) and shows the « modifié sur deux appareils » notice from `accountSync.conflicts`.
 `lib/account-sync-flows.svelte.js` is what each button does: the pairing codes and files, adopting the key (`adoptAccountKey`, then

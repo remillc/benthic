@@ -17,11 +17,11 @@ export function askAccountNameIos({ name, onsave }) {
   let input = null;
   /** @type {HTMLElement|null} */
   let saveButton = null;
-  const sync = () => saveButton?.classList.toggle('bc-account-name-alert--off', !cleanAccountName(input?.value ?? '') || saving);
+  const sync = () => saveButton?.classList.toggle('bc-account-name-alert--off', saving);
 
   async function save() {
     const clean = cleanAccountName(input?.value ?? '');
-    if (!clean || saving) return;
+    if (saving) return;
     saving = true;
     sync();
     try {

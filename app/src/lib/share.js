@@ -407,7 +407,7 @@ async function validationItems(dive) {
 }
 
 /**
- * The diver's full name for the header of a PDF sheet: his profile's (Benthic+ data; '' without one), left out when
+ * The diver's full name for the header of a PDF sheet: the one name (the account's, else the profile's; '' without one), left out when
  * the export is anonymized or the switch « Mon nom dans l’en-tête » is off (task 2026-11-19-312).
  * @param {boolean} anonymize @param {boolean} show
  */
@@ -416,7 +416,8 @@ export async function diverNameFor(anonymize, show) {
   try {
     const p = await import('./profile.svelte.js');
     if (!p.diver.ready) await p.loadProfile();
-    return p.diver.info.fullName ?? '';
+    // The diver's one name: the account's with an account (lib/diver-name.svelte.js).
+    return (await import('./diver-name.svelte.js')).diverName();
   } catch (e) {
     console.error('The name for the sheet', e);
     return '';
