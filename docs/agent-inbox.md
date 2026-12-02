@@ -9106,3 +9106,32 @@ Mock-ups:
 - [ ] On a desktop window of 1920 px, Équipement shows two columns; at 1440 px, one.
 - [ ] Dragging the table's handle switches between one and two columns at 900 px of dive pane.
 - [ ] A 13-inch iPad in landscape shows two columns; an 11-inch iPad and portrait show one.
+
+## [ ] 2026-12-02-479 iOS back bar as in the app on every iOS screen; Benthic+ star; years of service on a retired piece (to-dos #287, #288, #289, #300)
+
+Christian decided this on 2 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging. Most of points 1 to 3 are mock-ups catching up with the app; check that the app matches and fix where it does not.
+
+1. **iOS bar (#287).** The iPhone pages with a back button are drawn with the app's iOS bar:
+   - the bar is taller and has no background or bottom line;
+   - the back button is a white capsule with a soft shadow, holding a black chevron and the previous page's name (« ‹ Compte », « ‹ Réglages »);
+   - the page title follows it, bold 17 pt, aligned left.
+
+   Check every iOS page with a back button (account, settings, backup, about, diver profile, site card, equipment) uses this same bar.
+   Mock-ups (Téléphone canvas): `compte-ios-connecte`, `compte-ios-nom`, `ios-reglages-*`, `ios-sauvegarde*`, `ios-apropos`, `ios-profil-*`, `ios-sites-fiche`, `ios-ent-liste`.
+2. **Benthic+ pill (#288).** Everywhere the « Benthic+ » pill appears (Gérer le compte, Modifier le nom, diver profile), it starts with the ✦ star, never a « + ».
+   Mock-ups: `compte-ios-connecte`, `compte-ios-nom`, `ios-profil-plongeur`, `tablette-compte-gerer`, `tablette-compte-nom`.
+3. **iOS alert backdrop (#289).** Behind an iOS alert, the page is dimmed with black at 20 %, everywhere.
+   Mock-ups: `ios-sauvegarde-restaurer`, `ios-premier-lancement-production-importer-fichier-erreur`.
+4. **Years of service (#300).** On a retired piece of equipment, when its purchase date is known, the « Retiré le … » box adds a line between the title and the reason: « **7 ans et 9 mois de service**, depuis l’achat le 2016-06-04 ».
+   - The years and months are counted from the purchase date to the retirement date.
+   - Under a year, show months only: « 8 mois de service ». Under a month, leave the line out.
+   - With no purchase date, there is no line.
+   - All platforms.
+
+   Mock-ups: `profil-piece-retiree-android` (Téléphone), `android-tablette-profil-piece-retiree-paysage` (Tablette), `bureau-profil-piece-retiree` (Bureau).
+
+**Check (tick each in your report):**
+- [ ] Every iOS page with a back button shows the capsule back button and the left-aligned bold title.
+- [ ] No « + Benthic+ » is left; the pill always has the ✦ star.
+- [ ] iOS alerts dim the page at 20 %.
+- [ ] A retired piece with a purchase date shows its years of service; one without does not.
