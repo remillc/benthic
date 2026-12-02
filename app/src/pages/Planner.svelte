@@ -1180,8 +1180,8 @@
       padding: 8px 16px;
       box-sizing: border-box;
       border-radius: 12px;
-      /* On white, as the other cards of the page (Christian, 2 December 2026). */
-      background: var(--bc-surface);
+      /* #EBEAE5 in light, like the profile below (Christian, 2 December 2026). */
+      background: var(--bc-primary-container);
       color: var(--bc-text);
       font: inherit;
       text-align: start;
@@ -1276,7 +1276,8 @@
       position: relative;
       margin: 0 16px;
       border-radius: 12px;
-      background: var(--bc-surface);
+      /* #EBEAE5 in light, like the plan's start above (Christian, 2 December 2026). */
+      background: var(--bc-primary-container);
       overflow: hidden;
     }
 
