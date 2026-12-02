@@ -3595,10 +3595,6 @@
     "clock": {
       "set": "Horloge du {product} mise à l’heure",
       "setNoName": "Horloge de l’ordinateur mise à l’heure",
-      "behind": "Elle retardait de {gap}.",
-      "ahead": "Elle avançait de {gap}.",
-      "minutes": "{n} min",
-      "hours": "{h} h {m} min",
       "unsupported": "Le {product} ne permet pas de régler son horloge depuis l’app",
       "unsupportedNoName": "L’ordinateur ne permet pas de régler son horloge depuis l’app",
       "unsupportedText": "Réglez l’heure sur l’ordinateur même. Ce message ne reviendra pas.",

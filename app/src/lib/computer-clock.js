@@ -34,19 +34,13 @@ export function unsupportedComputers(store = deviceStore) {
  * The card to show for a download's result, or null. Pure: what to remember is returned, not stored.
  * @param {{ vendor?: string, product?: string, serial?: number, clock?: import('benthic-core').DownloadClock }|null|undefined} result
  * @param {{ enabled: boolean, unsupported: string[] }} where `enabled`: the setting; `unsupported`: the computers already told
- * @returns {{ kind: 'set', minutes: number, ahead: boolean }|{ kind: 'unsupported', remember: string }|{ kind: 'failed' }|null}
- *   `minutes`: 0 when the computer did not give its time before (no line about the difference)
+ * @returns {{ kind: 'set' }|{ kind: 'unsupported', remember: string }|{ kind: 'failed' }|null}
+ *   A set clock says only that it was set: how far it was is not shown (Christian's decision of 2 December 2026).
  */
 export function clockCard(result, { enabled, unsupported }) {
   const clock = result?.clock;
   if (!enabled || !clock) return null;
-  if (clock.status === 'set') {
-    const offset = clock.offsetSeconds;
-    if (typeof offset !== 'number' || !Number.isFinite(offset)) return { kind: 'set', minutes: 0, ahead: false };
-    // Under one minute the clock was right: nothing to say.
-    if (Math.abs(offset) < 60) return null;
-    return { kind: 'set', minutes: Math.round(Math.abs(offset) / 60), ahead: offset > 0 };
-  }
+  if (clock.status === 'set') return { kind: 'set' };
   if (clock.status === 'unsupported') {
     const key = clockComputerKey(/** @type {any} */ (result));
     return unsupported.includes(key) ? null : { kind: 'unsupported', remember: key };
@@ -68,11 +62,6 @@ export function takeClockCard(result, enabled, store = deviceStore) {
   return card;
 }
 
-/** « 4 min », « 1 h 15 min »: how far the clock was. @param {number} minutes */
-function gapText(minutes) {
-  return minutes < 60 ? t('download.clock.minutes', { n: minutes }) : t('download.clock.hours', { h: Math.floor(minutes / 60), m: minutes % 60 });
-}
-
 /**
  * The card's texts. `product`: the computer's model as the screen names it ('' when unknown).
  * @param {NonNullable<ReturnType<typeof clockCard>>} card
@@ -82,7 +71,7 @@ function gapText(minutes) {
 export function clockTexts(card, product) {
   const named = (/** @type {string} */ key) => (product ? t(key, { product }) : t(`${key}NoName`));
   if (card.kind === 'set')
-    return { title: named('download.clock.set'), text: card.minutes ? t(card.ahead ? 'download.clock.ahead' : 'download.clock.behind', { gap: gapText(card.minutes) }) : '' };
+    return { title: named('download.clock.set'), text: '' };
   if (card.kind === 'unsupported') return { title: named('download.clock.unsupported'), text: t('download.clock.unsupportedText') };
   return { title: named('download.clock.failed'), text: '' };
 }

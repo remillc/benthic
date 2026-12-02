@@ -465,13 +465,10 @@ export async function downloadFlows(h) {
       await sleep(900);
       return tab.run(readClock);
     };
-    let c = await once({ status: 'set', offsetSeconds: -240 });
-    expect(name + ': clock set, 4 min behind: the card above « Plongées reçues »', { syncTime: true, card: 'Horloge du Perdix 2 mise à l’heure Elle retardait de 4 min.', green: true, heading: 'Plongées reçues', before: true, dives: 2 }, c);
+    // Christian's decision of 2 December 2026: the card no longer says how far the clock was.
+    let c = await once({ status: 'set' });
+    expect(name + ': clock set: the card above « Plongées reçues », its title alone', { syncTime: true, card: 'Horloge du Perdix 2 mise à l’heure', green: true, heading: 'Plongées reçues', before: true, dives: 2 }, c);
     await shots(tab, slug + '-1-set');
-    c = await once({ status: 'set' });
-    expect(name + ': clock set, its time unknown: the card without the difference', { card: 'Horloge du Perdix 2 mise à l’heure' }, c);
-    c = await once({ status: 'set', offsetSeconds: 30 });
-    expect(name + ': under one minute: no card, no heading', { card: '', heading: '', dives: 2 }, c);
     c = await once({ status: 'unsupported' });
     expect(name + ': cannot be set, first download from it: the message', { card: 'Le Perdix 2 ne permet pas de régler son horloge depuis l’app Réglez l’heure sur l’ordinateur même. Ce message ne reviendra pas.', green: false, before: true }, c);
     await shots(tab, slug + '-2-unsupported');

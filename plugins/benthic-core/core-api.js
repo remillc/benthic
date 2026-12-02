@@ -576,10 +576,8 @@ export function withWaterType(result) {
  * undoable step (`list`, `undo`), the computer as it identified itself, and
  * the remembered computers to keep (setPrefs diveComputerList). `clock`, only when the download asked `syncTime`
  * and the computer answered: its clock was set, it cannot be set by an app, or the write failed (the dives are
- * kept all the same). `offsetSeconds`, when known, is how far the computer's clock was from the device's before
- * (positive: ahead); the pinned libdivecomputer gives no such reading for a model that accepts the setting, so the
- * core never sends it yet.
- * @typedef {{status: 'set'|'unsupported'|'failed', offsetSeconds?: number}} DownloadClock
+ * kept all the same).
+ * @typedef {{status: 'set'|'unsupported'|'failed'}} DownloadClock
  * @typedef {{downloaded: number, vendor: string, product: string, serial: number, firmware: number,
  *   list?: {listChange: true, dives: number, id: number}, undo: string, diveComputerList: string[], clock?: DownloadClock}} DownloadResult
  */

@@ -3595,10 +3595,6 @@
     "clock": {
       "set": "{product} clock set",
       "setNoName": "Dive computer clock set",
-      "behind": "It was {gap} slow.",
-      "ahead": "It was {gap} fast.",
-      "minutes": "{n} min",
-      "hours": "{h} h {m} min",
       "unsupported": "The {product} does not let an app set its clock",
       "unsupportedNoName": "This dive computer does not let an app set its clock",
       "unsupportedText": "Set the time on the dive computer itself. This message will not appear again.",

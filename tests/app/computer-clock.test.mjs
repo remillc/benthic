@@ -38,26 +38,14 @@ test('no clock answer (not asked, or the step did not run): no card', () => {
   assert.equal(clockCard(null, { enabled: true, unsupported: [] }), null);
 });
 
-test('clock set, its time unknown: the card without the difference', () => {
+// Christian's decision of 2 December 2026: the card no longer says how far the clock was (« Elle retardait de 4 min. »
+// is gone); a set clock gives the title alone, whatever the core may send.
+test('clock set: the title alone, no line about the difference', () => {
   const card = clockCard({ ...petrel, clock: { status: 'set' } }, { enabled: true, unsupported: [] });
-  assert.deepEqual(card, { kind: 'set', minutes: 0, ahead: false });
+  assert.deepEqual(card, { kind: 'set' });
   assert.deepEqual(texts(card, 'Petrel 3'), { title: 'Horloge du Petrel 3 mise à l’heure', text: '' });
-});
-
-test('clock set, behind or ahead: the difference in minutes, then in hours and minutes', () => {
-  const behind = clockCard({ ...petrel, clock: { status: 'set', offsetSeconds: -240 } }, { enabled: true, unsupported: [] });
-  assert.deepEqual(behind, { kind: 'set', minutes: 4, ahead: false });
-  assert.equal(texts(behind, 'Petrel 3').text, 'Elle retardait de 4 min.');
-  const ahead = clockCard({ ...petrel, clock: { status: 'set', offsetSeconds: 4 * 60 + 20 } }, { enabled: true, unsupported: [] });
-  assert.equal(texts(ahead, 'Petrel 3').text, 'Elle avançait de 4 min.');
-  const far = clockCard({ ...petrel, clock: { status: 'set', offsetSeconds: -(75 * 60) } }, { enabled: true, unsupported: [] });
-  assert.equal(texts(far, 'Petrel 3').text, 'Elle retardait de 1 h 15 min.');
-});
-
-test('under one minute: no card', () => {
-  for (const offsetSeconds of [0, 59, -59, 59.9])
-    assert.equal(clockCard({ ...petrel, clock: { status: 'set', offsetSeconds } }, { enabled: true, unsupported: [] }), null, String(offsetSeconds));
-  assert.notEqual(clockCard({ ...petrel, clock: { status: 'set', offsetSeconds: 60 } }, { enabled: true, unsupported: [] }), null);
+  const fr = JSON.parse(readFileSync(new URL('../../app/src/i18n/fr.json', import.meta.url), 'utf8'));
+  for (const key of ['behind', 'ahead', 'minutes', 'hours']) assert.equal(key in fr.download.clock, false, key);
 });
 
 test('unsupported: the message on the first download from that computer only (model and serial number)', () => {
