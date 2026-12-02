@@ -9050,3 +9050,30 @@ Mock-ups:
 - [ ] A dive can have several undergarments; each can be removed; they survive a save and a reopen.
 - [ ] No « Combinaison | Étanche » choice is left anywhere.
 - [ ] Older dives with one undergarment show it as one row.
+
+## [ ] 2026-12-02-477 The suggested weight on every device (to-do #305)
+
+Christian decided this on 2 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**Already in the code.** The suggested weight (tasks 99 and 403, `lib/weight-suggestion.js`) is shown only on an Android phone, as the amber banner « Suggestion : 18 lb » / « Comme le 2013-02-02 », with « Utiliser » and ✕. The rule is: the latest other dive with the same suit, the same cylinders and the same water type, with ±2 lb (1 kg) for « trop léger » or « trop lourd ».
+
+**What changes.**
+1. Show the same amber banner, with the same rule, on the iPhone, both tablets (Android and iPad) and the desktop.
+2. It goes at the top of the « Lest » card or group, under its title and total, above the weights. The look and the wording stay the phone's.
+3. On iPad and iPhone, it is the first row of the Lest group:
+   - iOS sizes (17 / 13 pt);
+   - « Utiliser » as an amber capsule;
+   - × to close.
+4. The desktop and the Android tablet use the phone's markup as it is.
+5. « Utiliser » fills the weights with the earlier dive's set, the difference applied to the largest piece, as the phone does. ✕ hides the banner for that dive.
+6. If the rule needs updating now that a dive has at most one suit (task 476), compare the suit by its name, as today.
+
+Mock-ups:
+- Tablette canvas: `android-tablette-detail-onglet-equipement-lest-paysage`, `tablette-plongee-equipement-lest` and `-lest-portrait`.
+- Téléphone canvas: `ios-detail-onglets-lest`; the Android phone stays `detail-onglets-equipement-android`.
+- Bureau canvas: `bureau-carnet-onglet-equipement-lest`.
+
+**Check (tick each in your report):**
+- [ ] The banner shows on iPhone, iPad, Android tablet and desktop when the Android phone would show it, with the same weight.
+- [ ] « Utiliser » fills the weights; ✕ hides it for that dive.
+- [ ] The Android phone is unchanged.
