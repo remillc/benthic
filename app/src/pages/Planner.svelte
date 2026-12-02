@@ -663,8 +663,11 @@
     saving = true;
     try {
       planner.title = cleanPlanTitle(wanted);
-      planner.justSaved = await savePlan({ ...planRequest(), ...planSettings(), when: result.when }, planner.planId, planner.title);
-      toList();
+      // The planner stays open and a snackbar says so (Christian's request of 2 December 2026; it used to go to the plans list).
+      // The saved plan's id is kept: a second « Enregistrer » replaces this plan instead of adding another one.
+      const id = await savePlan({ ...planRequest(), ...planSettings(), when: result.when }, planner.planId, planner.title);
+      if (id) planner.planId = id;
+      showSnackbar(t('plan.saved'));
     } catch (e) {
       console.error('Saving the plan', e);
       showSnackbar(t('plan.saveFailed'));

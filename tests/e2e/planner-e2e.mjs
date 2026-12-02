@@ -512,6 +512,10 @@ async function run() {
   await click('.page-current .navbar .right a, .navbar .right a', T('plan.save'));
   // "Save" asks for a title first (task 2026-11-12-38): keep the proposed one.
   await click('.bc-plan-title-dialog button', T('plan.save'));
+  // Saving stays on the planner and says so (2 December 2026); the list is then opened to check the plan.
+  await p.waitFor(`[...document.querySelectorAll('.toast')].some((e) => e.textContent.includes(${JSON.stringify(T('plan.saved'))}))`, 'the « plan saved » snackbar');
+  yes('12 saving stays on the planner', await p.eval(`!!document.querySelector('.page-current.bc-planner')`));
+  await p.eval(`document.querySelector('.view-main').f7View.router.navigate('/plans/')`);
   await p.waitFor(`document.querySelectorAll('.list .bc-plans--row').length >= 1`, 'the list of plans');
   let plans = await core('listPlans');
   created = plans.map((x) => x.id).filter((id) => !startPlans.includes(id));
