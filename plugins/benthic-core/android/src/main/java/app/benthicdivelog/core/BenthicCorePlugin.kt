@@ -614,7 +614,7 @@ class BenthicCorePlugin : Plugin() {
         }
     }
 
-    private fun PluginCall.paths(): Array<String> = getArray("paths")?.toList<String>()?.toTypedArray() ?: emptyArray()
+    private fun PluginCall.paths(name: String = "paths"): Array<String> = getArray(name)?.toList<String>()?.toTypedArray() ?: emptyArray()
 
     /** Makes the working copy from a branch of the repository (options: url, dir, branch, username, token). */
     @PluginMethod
@@ -707,6 +707,14 @@ class BenthicCorePlugin : Plugin() {
         val from = call.getString("fromCommit").orEmpty()
         val to = call.getString("toCommit").orEmpty()
         bgit(call) { dir, _ -> NativeCore.bgitDiff(dir, from, to) }
+    }
+
+    /** The paths the branch's history deleted (options: dir, branch, prefixes). */
+    @PluginMethod
+    fun bgitDeletedPaths(call: PluginCall) {
+        val branch = call.getString("branch").orEmpty()
+        val prefixes = call.paths("prefixes")
+        bgit(call) { dir, _ -> NativeCore.bgitDeletedPaths(dir, branch, prefixes) }
     }
 
     /** The paths of every file at HEAD (options: dir). */

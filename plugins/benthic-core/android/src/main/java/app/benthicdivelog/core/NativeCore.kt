@@ -89,6 +89,7 @@ internal object NativeCore {
     external fun bgitWrite(dir: String, paths: Array<String>, texts: Array<String?>): String
     external fun bgitRead(dir: String, paths: Array<String>): String
     external fun bgitDiff(dir: String, from: String, to: String): String
+    external fun bgitDeletedPaths(dir: String, branch: String, prefixes: Array<String>): String
     external fun bgitFiles(dir: String): String
     external fun history(action: String, args: Array<String>): String
     external fun bgitRemove(dir: String)

@@ -1191,6 +1191,16 @@ Java_app_benthicdivelog_core_NativeCore_bgitDiff(JNIEnv *env, jobject, jstring d
 }
 
 JNIEXPORT jstring JNICALL
+Java_app_benthicdivelog_core_NativeCore_bgitDeletedPaths(JNIEnv *env, jobject, jstring dir, jstring branch,
+							 jobjectArray prefixes)
+{
+	std::string json, error;
+	int ret = benthic::bgit_deleted_paths(to_string(env, dir), to_string(env, branch), string_array(env, prefixes), json,
+					      error);
+	return json_or_throw(env, ret, json, error);
+}
+
+JNIEXPORT jstring JNICALL
 Java_app_benthicdivelog_core_NativeCore_bgitFiles(JNIEnv *env, jobject, jstring dir)
 {
 	std::string json, error;

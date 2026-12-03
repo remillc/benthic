@@ -55,6 +55,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "bgitWrite", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bgitRead", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bgitDiff", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "bgitDeletedPaths", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bgitFiles", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bgitRemove", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "bgitCancel", returnType: CAPPluginReturnPromise),
@@ -1085,7 +1086,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         for key in ["url", "branch", "username", "token", "message", "mergeParent", "prefix", "authorName", "authorEmail", "fromCommit", "toCommit"] {
             if let value = call.getString(key) { args[key] = value }
         }
-        args["paths"] = (call.getArray("paths") ?? []).compactMap { $0 as? String }
+        args["paths"] = (call.getArray("paths") ?? call.getArray("prefixes") ?? []).compactMap { $0 as? String }
         // bgitWrite: [{path, text|null}] as parallel arrays; "" in `removed` marks a deleted file (text null).
         var writePaths: [String] = []
         var writeTexts: [String] = []
@@ -1134,6 +1135,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func bgitWrite(_ call: CAPPluginCall) { bgit(call, "write") }
     @objc func bgitRead(_ call: CAPPluginCall) { bgit(call, "read") }
     @objc func bgitDiff(_ call: CAPPluginCall) { bgit(call, "diff") }
+    @objc func bgitDeletedPaths(_ call: CAPPluginCall) { bgit(call, "deletedPaths") }
     @objc func bgitFiles(_ call: CAPPluginCall) { bgit(call, "files") }
     @objc func bgitRemove(_ call: CAPPluginCall) { bgit(call, "remove") }
     @objc func bgitCancel(_ call: CAPPluginCall) { bgit(call, "cancel") }
