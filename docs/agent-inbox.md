@@ -9135,3 +9135,18 @@ Christian decided this on 2 December 2026. Work in `main`. Interface work: open 
 - [ ] No « + Benthic+ » is left; the pill always has the ✦ star.
 - [ ] iOS alerts dim the page at 20 %.
 - [ ] A retired piece with a purchase date shows its years of service; one without does not.
+
+## [ ] 2026-12-03-480 Ordinateurs et téléchargement: no « Oublier » button, no « Renommer »
+
+Christian asked for this on 3 December 2026. Work in `main`. All platforms.
+
+1. In Réglages › Ordinateurs et téléchargement, under « Ordinateur mémorisé pour le téléchargement Bluetooth », remove the « Oublier l’ordinateur mémorisé » button. Forgetting stays in the computer's ⋮ menu (« Oublier cet ordinateur »).
+2. Remove « Renommer » from that ⋮ menu; the menu keeps only « Oublier cet ordinateur ».
+3. The « Ordinateurs du carnet » row's subtitle becomes « Retirer les doublons » (no more « Renommer »).
+4. Apply the same on iOS, the tablets and the desktop wherever these screens exist.
+
+Mock-ups (Téléphone canvas): `reglages-ordinateurs-telechargement-android`, `reglages2-ordinateurs-menu-android`.
+
+**Check (tick each in your report):**
+- [ ] No « Oublier l’ordinateur mémorisé » button; the ⋮ menu still forgets the computer.
+- [ ] No « Renommer » in the menu or in the « Ordinateurs du carnet » subtitle, on any platform.
