@@ -9278,3 +9278,58 @@ Christian decided this on 3 December 2026. Task 484 (Benthic Bureau on benthic-s
 
 **Check (tick in your report):**
 - [x] Nothing was changed for task 484.
+
+## [ ] 2026-12-03-486 Public site: Benthic Bureau purchase, comparison and new home page (benthicdivelog.app)
+
+Christian decided this on 3 December 2026. Work in `main`, in `site/` (`site/build.mjs`, `site/site.css`). French and English, like the existing pages. Server side (purchase webhook, purchase e-mail): task 487 in benthic-server's inbox.
+
+**Payment provider: Paddle** (chosen on 3 December 2026). Checkout is Paddle's overlay (Paddle.js, client-side token only; no secret key in this repository). Paddle is the merchant of record: it sends the official receipt with taxes.
+
+Mock-ups: canvas « Benthic — Site public », copied in `docs/mockups/site-*.dc.html`. The copy is in the mock-ups; translate it for the English pages. Every page must also work at phone width (one column, the buttons wrap).
+
+1. **Home page** (`/fr/`, `/en/`; `site-accueil`): replaces today's short page.
+   - Header on every page: logo and « Benthic » (link to the home page), « Benthic Bureau », « Benthic+ » (to the comparison), « Aide », and the other language.
+   - Blue hero: « Votre carnet de plongée, sur tous vos appareils. », the sub-line, buttons « Sur Google Play », « Sur l'App Store » and « Benthic Bureau pour ordinateur », and a picture of the app.
+   - « Choisissez votre Benthic »: three cards. Benthic (« Gratuit »), Benthic+ (« 14,99 $ par an (1,25 $ par mois) », « S'abonne dans l'app, sur Google Play ou l'App Store. », mark « Le plus complet »), Benthic Bureau (« 29,99 $ une fois », button « Découvrir Benthic Bureau »). The link « Comparer Benthic et Benthic+ » under the section's sub-line.
+   - Footer on every page: « Politique de confidentialité », « Conditions d'utilisation de Benthic+ », « Code source », « Nous écrire ».
+2. **Benthic Bureau** (`/fr/bureau`, `/en/desktop`; `site-bureau`):
+   - Hero, then the price card « 29,99 $ une fois, sans abonnement » with its four included items and « Acheter Benthic Bureau », which opens Paddle's checkout. Beside it: « Paiement sécurisé par Paddle. Votre compte est créé avec l'achat. »
+   - Side cards: « Vous avez déjà Benthic+ ? » and « Envie d'essayer d'abord ? », both linking to the download (the installers are free; what is sold is the activation, task 483), and « Systèmes ».
+   - « Questions »: the three questions of the mock-up.
+3. **Thank you and download** (`/fr/bureau/merci`, `/en/desktop/thanks`; `site-bureau-merci`): where Paddle's `checkout.completed` sends the buyer, with the e-mail used at checkout.
+   - « Merci ! Benthic Bureau est à vous. », « Votre reçu et ces liens sont aussi dans votre courriel, à <email>. »
+   - Three steps: download (macOS, Windows, Linux; the visitor's system first and filled), install, « Touchez « Se connecter » avec cette adresse » with the e-mail.
+   - Without an e-mail (page opened directly), the same page without the address lines.
+4. **Comparison** (`/fr/comparer`, `/en/compare`; `site-comparer`): the table « Benthic ou Benthic+ ? », its groups and rows exactly as in the mock-up (the app's « Tout ce qui est inclus » uses the same names, task 488), then the Benthic Bureau box.
+5. **Download links.** The installers of the current desktop release. Where they are hosted is not decided: use the release's links if there are any, else ask Christian; keep them in one place in `build.mjs`.
+6. **Prices** stay as written (14,99 $, 1,25 $, 29,99 $, US dollars). The Paddle price id and client-side token come from build-time settings, not from the code.
+
+Out of scope: the payment page (Paddle's), the purchase e-mail (sent by the server, task 487), the store badges' official artwork (plain buttons for now).
+
+**Check (tick each in your report):**
+- [ ] The four pages exist in French and English, and look like the mock-ups at desktop and phone width.
+- [ ] « Acheter Benthic Bureau » opens Paddle's checkout (sandbox), and a completed sandbox purchase lands on the thank-you page with the e-mail.
+- [ ] The download buttons point to the current installers, the visitor's system first.
+- [ ] The home page links to the comparison and to Benthic Bureau; the header and footer are the same on every page.
+
+## [ ] 2026-12-03-488 Benthic+ « Tout ce qui est inclus »: names aligned with the website
+
+Christian decided this on 3 December 2026. Work in `main`. App, all platforms; French and English. The website's comparison page (task 486) uses the same names.
+
+In the « Tout ce qui est inclus » screen of the Benthic+ offer:
+1. **New row** in « Votre carnet », after « Photos et vidéos »:
+   - iPhone and iPad: « Importation d'Apple Santé et de Garmin Connect », « Les plongées de votre montre, ajoutées à votre carnet. »
+   - Android (phone and tablet) and desktop: « Importation de Garmin Connect », same line.
+2. **Renamed:**
+   - « Informations personnelles » → « Profil du plongeur »;
+   - « Équipement et kits » → « Inventaire de l'équipement et entretiens »;
+   - « Pression lue par photo » → « Lecture du manomètre par photo »;
+   - « Sites des plongeurs » → « Carte mondiale des sites de plongée », line « Y compris les sites notés par les autres plongeurs. »;
+   - « Plongée validée » → « Validation d'une plongée par un compagnon ».
+3. **Removed:** the row « Compagnons ». The section « Avec vos compagnons » keeps the validation and « Profil public ».
+4. No « Cartes hors ligne » row (already gone from the mock-ups; remove it if the code still has it).
+
+Mock-ups: Téléphone canvas `android-btplus-complet`, `ios-btplus-complet`; Tablette canvas `android-tablette-btplus-complet-paysage`.
+
+**Check (tick in your report):**
+- [ ] « Tout ce qui est inclus » shows the new names, the Apple Santé row on iPhone only (Garmin Connect only on Android), no « Compagnons », no « Cartes hors ligne », in French and English.
