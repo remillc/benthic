@@ -9184,7 +9184,7 @@ The iPad profile follows the iPhone's.
 - [ ] A logbook with a serial-less duplicate shows the banner and the chip in Profil › Équipement; « Fusionner » merges and can be undone.
 - [ ] Without a profile, « Ordinateurs du carnet » is unchanged.
 
-## [ ] 2026-12-03-482 Dive computer clock card: the title only (supersedes the difference line of task 473, to-do #306)
+## [x] 2026-12-03-482 Dive computer clock card: the title only (supersedes the difference line of task 473, to-do #306)
 
 Christian decided this on 2 December 2026. Work in `main`. All platforms.
 
@@ -9198,3 +9198,5 @@ Mock-up (Téléphone canvas): `android-telechargement-fin-heure`.
 
 **Check (tick in your report):**
 - [ ] After a download that sets the clock, the card shows only its title, on every platform.
+
+**Done (3 December 2026):** already in main since 733b8b11 (task 473 follow-up, Christian's answer of 2 December): `clockCard` returns `{ kind: 'set' }` whenever the clock was set, `clockTexts` gives the title alone, the under-a-minute rule and the « retardait / avançait » texts are gone; tests/app/computer-clock.test.mjs and tests/e2e/download-flow.mjs check the title alone.
