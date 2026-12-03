@@ -9333,3 +9333,22 @@ Mock-ups: Téléphone canvas `android-btplus-complet`, `ios-btplus-complet`; Tab
 
 **Check (tick in your report):**
 - [ ] « Tout ce qui est inclus » shows the new names, the Apple Santé row on iPhone only (Garmin Connect only on Android), no « Compagnons », no « Cartes hors ligne », in French and English.
+
+## [ ] 2026-12-03-489 Public site: download page and support address (adds to task 486)
+
+Christian decided this on 3 December 2026. Work in `main`, in `site/`. It adds to task 486; the rest of 486 is unchanged.
+
+1. **Download page** (`/fr/telecharger`, `/en/download`; mock-up `docs/mockups/site-telecharger.dc.html`, canvas « Benthic — Site public »):
+   - « Télécharger Benthic Bureau », then « Version <x.y> · L'app est la même pour Benthic Bureau et pour Benthic+. »;
+   - a blue-bordered card for the visitor's system (detected from the browser): « Pour votre ordinateur », « Benthic Bureau pour <système> », its requirement and size, and « Télécharger »;
+   - « Autres systèmes »: the two others, as smaller cards;
+   - « Après l'installation »: « Ouvrez Benthic et touchez « Se connecter » avec l'adresse de votre achat ou de votre abonnement Benthic+. Vous recevrez un code par courriel. »;
+   - « Pas encore de forfait ? Découvrez Benthic Bureau, ou ouvrez l'app et essayez-la avec un carnet d'exemple. Une question ? support@benthicdivelog.app ».
+   When the system can't be told (a phone, say), show the three systems as equal cards.
+2. **Links to it.** The purchase e-mail (task 490) and « Retéléchargez l'app » point here. The links « Télécharger l'app de bureau » of the Benthic Bureau page lead here too. The thank-you page keeps its own buttons.
+3. **Support address.** « Nous écrire » in the footer of every page is `mailto:support@benthicdivelog.app`.
+4. **Versions and sizes** in the mock-ups are examples: take them from the release.
+
+**Check (tick each in your report):**
+- [ ] The download page exists in French and English; the visitor's system comes first; on a phone the three systems are equal.
+- [ ] « Nous écrire » opens a message to support@benthicdivelog.app on every page.
