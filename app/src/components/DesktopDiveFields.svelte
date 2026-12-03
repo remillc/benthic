@@ -528,9 +528,10 @@
   }
   const weightsShown = $derived(weightChips(dive.weights, prefs));
 
-  // The weights as rows with the amber suggestion on an Android phone (task 2026-11-26-403, mock-ups detail-onglets-equipement-android
-  // and detail3-android); the other devices keep the chips their mock-ups draw. The suggestion is the weight of the latest dive of
-  // the logbook with the same suit, cylinders and water, as the old editor offered it, and only on the logbook's most recent dive.
+  // The weights as rows on an Android phone (task 2026-11-26-403, mock-ups detail-onglets-equipement-android and detail3-android);
+  // the other devices keep the chips (the iPad: iOS rows) their mock-ups draw. Every device shows the amber suggestion at the top
+  // of the Lest card (task 2026-12-02-477): the weight of the latest dive of the logbook with the same suit (by its name), cylinders
+  // and water, as the old editor offered it, and only on the logbook's most recent dive.
   const rowsLayout = $derived(layout.phone && !ios);
   /** The dive's map keeps a 5:3 ratio on a tablet (task 2026-11-27-416). */
   const tabletMap = $derived(!layout.phone && !desktopApp);
@@ -541,7 +542,7 @@
   let dismissedFor = $state('');
   const ruleDive = $derived({ id: dive.id, suit: dive.suit ?? '', waterType: dive.waterType ?? '', cylinders: dive.cylinders.map((c) => ({ sizeMl: c.sizeMl })) });
   const ruleKey = $derived(`${dive.id}|${ruleDive.suit}|${ruleDive.waterType}|${cylinderKey(ruleDive.cylinders)}`);
-  const suggestionAllowed = $derived(rowsLayout && !preview && isMostRecent(dive.id, logbook.dives));
+  const suggestionAllowed = $derived(editable && isMostRecent(dive.id, logbook.dives));
   $effect(() => {
     if (!suggestionAllowed || tab !== 'equipment') return;
     const key = ruleKey;
@@ -1182,7 +1183,7 @@
           {#if rowsLayout}
             <DiveWeightRows weights={dive.weights ?? []} previous={previousWeights} {prefs} suggestion={suggestionShown} onuse={useSuggestion} ondismiss={() => (dismissedFor = ruleKey)} onsave={(rows) => saveWeights(rows)} />
           {:else}
-            <DesktopWeights rows={reading} weights={dive.weights ?? []} previous={previousWeights} {prefs} label={t('desktopDetail.label.weights')} onsave={(rows) => saveWeights(rows)} />
+            <DesktopWeights rows={reading} weights={dive.weights ?? []} previous={previousWeights} {prefs} label={t('desktopDetail.label.weights')} suggestion={suggestionShown} onuse={useSuggestion} ondismiss={() => (dismissedFor = ruleKey)} onsave={(rows) => saveWeights(rows)} />
           {/if}
         </div>
         {#if plus}

@@ -553,6 +553,12 @@
     color: var(--bc-text-2);
   }
 
+  /* The suggested weight (task 2026-12-02-477, tablette-plongee-equipement-lest): the group's first row, its amber across the whole width. */
+  & .bc-weight-suggestion--ios {
+    margin-inline-start: calc(-1 * var(--bc-reading-inset));
+    border-bottom: 0.5px solid var(--bc-separator);
+  }
+
   & .bc-desktop-weights--total-row {
     cursor: default;
 

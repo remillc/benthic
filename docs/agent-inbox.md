@@ -9053,7 +9053,7 @@ Mock-ups:
 - [ ] No « Combinaison | Étanche » choice is left anywhere.
 - [ ] Older dives with one undergarment show it as one row.
 
-## [ ] 2026-12-02-477 The suggested weight on every device (to-do #305)
+## [x] 2026-12-02-477 The suggested weight on every device (to-do #305)
 
 Christian decided this on 2 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
 
@@ -9079,6 +9079,8 @@ Mock-ups:
 - [ ] The banner shows on iPhone, iPad, Android tablet and desktop when the Android phone would show it, with the same weight.
 - [ ] « Utiliser » fills the weights; ✕ hides it for that dive.
 - [ ] The Android phone is unchanged.
+
+Done in feature/suggested-weight-everywhere: the banner is one component (`WeightSuggestion.svelte`), used by the Android phone's weight rows as before and by `DesktopWeights` on the iPhone, the Android tablet and the desktop (the phone's banner, as their mock-ups draw it) and on the iPad (`ios`: the Lest group's first row, 17/13 pt, a 32 pt amber capsule, ×). Same rule and same dive (the logbook's most recent, not in the read-only desktop app); the suit is still compared by its name (task 476 keeps it as the dive's suit text). Checked by `node tests/e2e/navigation.mjs --weight-suggestion-only` on the five looks (same weight as the Android phone, « Utiliser » fills, ✕ hides).
 
 ## [x] 2026-12-02-478 Dive Équipement tab in two columns on a wide desktop window and on a large iPad
 

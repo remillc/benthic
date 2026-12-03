@@ -32,7 +32,7 @@ test('the undergarments write the dive equipment record only, never the Subsurfa
 });
 
 test('the weights as rows read and write the same weight systems as the chips', () => {
-  assert.match(fields, /<DesktopWeights rows=\{reading\} weights=\{dive\.weights \?\? \[\]\} previous=\{previousWeights\} \{prefs\} label=\{t\('desktopDetail\.label\.weights'\)\} onsave=\{\(rows\) => saveWeights\(rows\)\} \/>/);
+  assert.match(fields, /<DesktopWeights rows=\{reading\} weights=\{dive\.weights \?\? \[\]\} previous=\{previousWeights\} \{prefs\} label=\{t\('desktopDetail\.label\.weights'\)\} suggestion=\{suggestionShown\} .*onsave=\{\(rows\) => saveWeights\(rows\)\} \/>/);
   const weights = read('components/DesktopWeights.svelte');
   // One row per weight of the dive, labelled by its type, its edit is the chips' own (edit(index), then onsave).
   assert.match(weights, /\{#each others as chip \(chip\.index\)\}\s*<button type="button" class="bc-desktop-weights--row" data-weight=\{chip\.description\} onclick=\{\(\) => edit\(chip\.index\)\}>/);

@@ -1,8 +1,8 @@
 <script>
   // @ts-check
   // The « Lest » card's content on an Android phone (task 2026-11-26-403; mock-ups detail-onglets-equipement-android,
-  // detail3-android and detail2-android-menu): the amber suggestion (« Suggestion : 18 lb — Comme le … », « Utiliser », a
-  // cross that dismisses it), then one row per weight with its Type (a grey field that opens the sheet of the diver's weight
+  // detail3-android and detail2-android-menu): the amber suggestion (WeightSuggestion.svelte: « Suggestion : 18 lb — Comme le … »,
+  // « Utiliser », a cross that dismisses it), then one row per weight with its Type (a grey field that opens the sheet of the diver's weight
   // types, « Gérer les types de lest » last), its Poids with the unit and a cross that removes the row; the labels are above
   // the first row only; an outlined « Ajouter un lest » and the note under it. Every change is kept at once, as in the
   // detail's other grey fields: the weight when the field is left or Entrée is pressed (Échap restores it), the type and the
@@ -10,6 +10,7 @@
   // not be saved. The other devices keep the chips (components/DesktopWeights.svelte), as their mock-ups draw them.
   import DetailSheet from './DetailSheet.svelte';
   import Icon from './Icon.svelte';
+  import WeightSuggestion from './WeightSuggestion.svelte';
   import { readWeightTypeRows } from '../lib/weight-types.svelte.js';
   import { openOver } from '../lib/navigation.svelte.js';
   import { formatWeight } from '../lib/format.js';
@@ -154,15 +155,7 @@
 
 <div class="bc-dive-weight-rows" role="group" aria-label={t('desktopDetail.label.weights')}>
   {#if suggestion}
-    <div class="bc-dive-weight-rows--suggestion" role="group" aria-label={t('edit.weightSuggestionLabel', suggestion)}>
-      <span class="bc-dive-weight-rows--suggestion-icon"><Icon name="lightbulb" size={24} /></span>
-      <span class="bc-dive-weight-rows--suggestion-texts">
-        <span class="bc-dive-weight-rows--suggestion-title">{t('edit.weightSuggestion', suggestion)}</span>
-        <span class="bc-dive-weight-rows--suggestion-from">{t('edit.weightSuggestionFrom', suggestion)}</span>
-      </span>
-      <button type="button" class="bc-dive-weight-rows--suggestion-use" onclick={onuse}>{t('edit.weightUse')}</button>
-      <button type="button" class="bc-dive-weight-rows--suggestion-close" aria-label={t('desktopDetail.weightSuggestionClose')} onclick={ondismiss}><Icon name="close" size={20} /></button>
-    </div>
+    <WeightSuggestion {suggestion} {onuse} {ondismiss} />
   {/if}
   {#each rows as row, n (row.i)}
     <div class="bc-dive-weight-rows--row" data-weight-row={row.i}>
@@ -208,70 +201,6 @@
       flex-direction: column;
     }
 
-    /* The suggestion: amber, 12 dp corners, the light bulb, two lines, « Utiliser » and a close button (mock-up detail-onglets-equipement-android). */
-    .bc-dive-weight-rows--suggestion {
-      padding: 12px 8px 12px 16px;
-      border-radius: 12px;
-      background: var(--bc-tertiary-container);
-      color: var(--bc-on-tertiary-container);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .bc-dive-weight-rows--suggestion-icon {
-      flex: none;
-      display: flex;
-      color: var(--bc-tertiary);
-    }
-
-    .bc-dive-weight-rows--suggestion-texts {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .bc-dive-weight-rows--suggestion-title {
-      display: block;
-      font-size: 16px;
-      font-weight: 600;
-    }
-
-    .bc-dive-weight-rows--suggestion-from {
-      display: block;
-      font-size: 13px;
-      line-height: 18px;
-    }
-
-    /* Framework7 stretches buttons to the full width (an unlayered rule): the sizes are set here. */
-    .bc-dive-weight-rows--suggestion-use {
-      width: auto;
-      flex: none;
-      height: 40px;
-      padding: 0 16px;
-      border: none;
-      border-radius: 20px;
-      background: var(--bc-tertiary);
-      color: var(--bc-on-tertiary);
-      font: inherit;
-      font-size: 14px;
-      font-weight: 500;
-    }
-
-    .bc-dive-weight-rows--suggestion-close {
-      width: 40px;
-      flex: none;
-      height: 40px;
-      margin-inline-end: -4px;
-      padding: 0;
-      border: none;
-      border-radius: 20px;
-      background: transparent;
-      color: var(--bc-on-tertiary-container);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
     .bc-dive-weight-rows--row {
       margin-top: 12px;
       display: flex;
@@ -283,9 +212,6 @@
       margin-top: 8px;
     }
 
-    .bc-dive-weight-rows--suggestion + .bc-dive-weight-rows--row {
-      margin-top: 12px;
-    }
 
     .bc-dive-weight-rows--type {
       flex: 1;
