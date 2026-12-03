@@ -9150,3 +9150,34 @@ Mock-ups (Téléphone canvas): `reglages-ordinateurs-telechargement-android`, `r
 **Check (tick each in your report):**
 - [ ] No « Oublier l’ordinateur mémorisé » button; the ⋮ menu still forgets the computer.
 - [ ] No « Renommer » in the menu or in the « Ordinateurs du carnet » subtitle, on any platform.
+
+## [ ] 2026-12-03-481 Benthic+: duplicate dive computers are settled in the profile, not in Réglages
+
+Christian decided this on 3 December 2026. Work in `main`. All platforms. Interface work: open the mock-ups first and compare before merging.
+
+**Why.** « Ordinateurs du carnet » (Réglages, and the Carnet's ⋮ menu) is the logbook's own device list, kept as in Subsurface. For a Benthic+ diver, each computer is already a piece of the profile's equipment, tied to the logbook by model and serial (`lib/computer-pieces.js`). Showing both confused Christian. Its only remaining use is merging duplicates (task 2026-11-09-18), and that moves into the profile.
+
+1. **Benthic+ (signed in with a profile).**
+   - « Ordinateurs du carnet » disappears from Réglages › Ordinateurs et téléchargement and from the Carnet's ⋮ menu (phone, tablets, desktop list ⋮).
+   - In Profil › Équipement, when the logbook has a possible duplicate (the same rule as the « Doublon possible » chip: same model as another computer, no serial), the « Ordinateurs de plongée » group starts with an amber banner:
+     - title « Doublon possible »;
+     - text « « Perdix 2 » semble être votre Shearwater Perdix 2, sans n° de série. »;
+     - button « Fusionner ».
+   - « Fusionner » runs the existing merge (same confirmation, same undo snackbar) with the profile's computer as the one kept.
+   - The duplicate's row carries the « Doublon possible » chip.
+   - With several candidates, « Fusionner » opens the existing choice.
+   - After the merge, the duplicate's piece goes away and its dives count for the kept computer.
+2. **Without a profile (free).** Nothing changes. « Ordinateurs du carnet » stays in Réglages and in the Carnet's ⋮ menu (without « Renommer », task 480).
+3. The merge still writes the logbook as Subsurface reads it (task 2026-11-09-18).
+
+Mock-ups:
+- Téléphone canvas: `profil-equipement-doublon-android`, `ios-profil-equipement-doublon`.
+- Tablette canvas: `android-tablette-profil-equipement-doublon-paysage`.
+- Bureau canvas: `bureau-profil-equipement-doublon`.
+
+The iPad profile follows the iPhone's.
+
+**Check (tick each in your report):**
+- [ ] Signed in with Benthic+: no « Ordinateurs du carnet » in Réglages or in the Carnet's ⋮ menu.
+- [ ] A logbook with a serial-less duplicate shows the banner and the chip in Profil › Équipement; « Fusionner » merges and can be undone.
+- [ ] Without a profile, « Ordinateurs du carnet » is unchanged.
