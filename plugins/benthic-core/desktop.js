@@ -480,6 +480,7 @@ export class BenthicCoreDesktop extends WebPlugin {
   bgitWrite(/** @type {any} */ o) { return this.bgit('bgitWrite', o); }
   bgitRead(/** @type {any} */ o) { return this.bgit('bgitRead', o); }
   bgitDiff(/** @type {any} */ o) { return this.bgit('bgitDiff', o); }
+  bgitDeletedPaths(/** @type {any} */ o) { return this.bgit('bgitDeletedPaths', o); }
   bgitFiles(/** @type {any} */ o) { return this.bgit('bgitFiles', o); }
   async bgitRemove(/** @type {any} */ o) { await this.bgit('bgitRemove', o); }
   async bgitCancel() { await this.bridge.core('bgitCancel', {}); }

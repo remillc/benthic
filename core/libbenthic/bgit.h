@@ -167,6 +167,12 @@ int bgit_read(const std::string &dir, const std::vector<std::string> &paths, std
 int bgit_diff(const std::string &dir, const std::string &from, const std::string &to, std::string &json,
 	       std::string &error);
 
+// The paths that existed in some commit reachable from `branch`'s head but are absent from that head (deleted along
+// its history; a path deleted then re-added is not listed), limited to those starting with one of `prefixes` when
+// any is given: {"paths":[…]} (empty when the branch does not exist). No network.
+int bgit_deleted_paths(const std::string &dir, const std::string &branch, const std::vector<std::string> &prefixes,
+		       std::string &json, std::string &error);
+
 // The paths of every file as of HEAD: {"files":[…]} (empty with no commit yet). No network.
 int bgit_files(const std::string &dir, std::string &json, std::string &error);
 

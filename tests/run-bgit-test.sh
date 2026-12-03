@@ -208,4 +208,20 @@ has "$(T commit "$W/e2" "Resolve" "$theirs" benthic.json)" '"commit":"'; ok $? "
 has "$(T push "$W/e2" benthic u tok)" '"result":"pushed"'; ok $? "benthic: the resolution is pushed"
 [ -f "$W/e2/logs/new.json" ] && [ "$(git -C "$W/srv/owner/empty.git" rev-parse main)" = "$MAIN0" ]; ok $? "benthic: the other files merged, main still untouched"
 
+# paths deleted along the history of a branch (the join must not bring them back)
+r=$(T deleted "$W/e1" benthic); has "$r" '"inventory/gear.json"' && ! has "$r" '"benthic.json"' && ! has "$r" '"gone/'; ok $? "deleted paths: a file an earlier step deleted is listed, the files still there are not"
+T write "$W/e1" 'gone/one.json={"x":1}' >/dev/null
+T commit "$W/e1" "Add one" - gone/one.json >/dev/null
+T write "$W/e1" 'gone/one.json' 'notes/é.json' >/dev/null
+T commit "$W/e1" "Delete" - gone/one.json notes/é.json >/dev/null
+r=$(T deleted "$W/e1" benthic)
+has "$r" '"inventory/gear.json"' && has "$r" '"gone/one.json"' && has "$r" 'notes/' && ! has "$r" '"benthic.json"'; ok $? "deleted paths: what the history held and the head lacks, not what is still there"
+r=$(T deleted "$W/e1" benthic gone/)
+has "$r" '"gone/one.json"' && ! has "$r" 'inventory/gear.json' && ! has "$r" 'notes/'; ok $? "deleted paths: limited to the given prefixes"
+T write "$W/e1" 'gone/one.json={"x":2}' >/dev/null
+T commit "$W/e1" "Back" - gone/one.json >/dev/null
+r=$(T deleted "$W/e1" benthic)
+! has "$r" 'gone/one.json'; ok $? "deleted paths: a path added back is not listed"
+has "$(T deleted "$W/e1" nobranch)" '"paths":[]'; ok $? "deleted paths: an unknown branch gives none"
+
 echo "$pass passed, $fail failed"; [ "$fail" = 0 ]

@@ -82,6 +82,15 @@ desktop only the `main` logbook window syncs account data.
   certifications: `kind` + `agency/level/number` (or `title`/`insurer`); `dive-equipment`: `diveKey` (id or start); profile: one file,
   merged by field. Exact matches merge automatically; ambiguous ones are listed on a summary screen
   (« 12 pièces reconnues, 3 nouvelles, 2 à confirmer »). One commit, « Joindre cet appareil ».
+- **What the account deleted stays deleted.** A local synced file whose path existed at some point in the history of the
+  account's `benthic` branch (as cloned by `freshRemote`) but is absent from its head was deleted by the account (a merge of
+  two pieces in Profil › Équipement, a deleted kit…): the join does not add it back. `bgitDeletedPaths` (`bgit.cpp`: walks
+  every commit reachable from the head, against its first parent, keeps the added paths the head lacks; optional prefix list)
+  gives those paths; the join drops them locally and does not count them as « nouvelles ». Paths never in the account's history
+  are added as before. References are cleaned so none dangles: a reference to a dropped piece is remapped to the account's piece
+  when exactly one of them is the same piece (`comparePieces`: the merged survivor), else removed (`kits.gearIds`,
+  `dive-equipment` `suitGearId`/`undersuitGearIds`/`gearIds`/`kitId`); a maintenance task of a dropped piece is dropped with it;
+  the dropped piece's `gear-photos/` file is dropped. A core without `bgitDeletedPaths` joins as before (nothing counts as deleted).
 - Before the first push: `media/` → `gear-photos/`; clear `dateOfBirth`/`fullName` move into `enc` (#136); every existing
   file is added to `meta/pending.json`.
 - Signing in to a different account on a device that synced (`meta/sync.json accountKey` differs): ask; never upload silently.

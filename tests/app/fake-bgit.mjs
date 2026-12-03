@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 
+const NL = String.fromCharCode(10);
 const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 
 /** A bare repository playing the server. */
@@ -271,6 +272,16 @@ export class FakeBgit {
         return { path, state: status === 'A' ? 'new' : status === 'D' ? 'deleted' : 'modified' };
       }),
     };
+  }
+
+  /** @param {{ dir: string, branch?: string, prefixes?: string[] }} o */
+  async bgitDeletedPaths({ dir, prefixes = [] }) {
+    await this.hook('bgitDeletedPaths');
+    this.requireCopy(dir);
+    if (!this.head(dir)) return { paths: [] };
+    const ever = new Set(this.git(dir, ['log', '--diff-filter=A', '--name-only', '--format=', '--no-renames', 'HEAD']).split(NL).filter(Boolean));
+    const now = new Set(this.git(dir, ['ls-tree', '-r', '--name-only', 'HEAD']).split(NL).filter(Boolean));
+    return { paths: [...ever].filter((p) => !now.has(p) && (!prefixes.length || prefixes.some((x) => p.startsWith(x)))) };
   }
 
   /** @param {{ dir: string }} o */

@@ -11,6 +11,7 @@
 #include <cstring>
 #include <filesystem>
 #include <memory>
+#include <set>
 
 namespace benthic {
 
@@ -1860,6 +1861,123 @@ int bgit_diff(const std::string &dir, const std::string &from, const std::string
 		target = head_sha(repo.get());
 	}
 	return bgit_history_diff(dir, from, target, json, error);
+}
+
+namespace {
+
+struct EverOut {
+	const std::vector<std::string> *prefixes;
+	std::set<std::string> *paths;
+};
+
+int ever_cb(const git_diff_delta *delta, float, void *payload)
+{
+	EverOut *out = static_cast<EverOut *>(payload);
+	if (delta->status != GIT_DELTA_ADDED && delta->status != GIT_DELTA_RENAMED && delta->status != GIT_DELTA_COPIED)
+		return 0;
+	std::string path = delta->new_file.path;
+	if (!out->prefixes->empty()) {
+		bool match = false;
+		for (const std::string &prefix : *out->prefixes)
+			if (path.compare(0, prefix.size(), prefix) == 0) {
+				match = true;
+				break;
+			}
+		if (!match)
+			return 0;
+	}
+	out->paths->insert(path);
+	return 0;
+}
+
+} // namespace
+
+int bgit_deleted_paths(const std::string &dir, const std::string &branch, const std::vector<std::string> &prefixes,
+		       std::string &json, std::string &error)
+{
+	cancel_flag = false;
+	Library lib;
+	Repo repo;
+	if (open_repo(dir, repo, error))
+		return -1;
+	git_oid head;
+	if (!branch_head(repo.get(), branch, head)) {
+		json = "{\"paths\":[]}";
+		return 0;
+	}
+	Tree head_tree;
+	if (tree_of(repo.get(), oid_string(head), head_tree, error))
+		return -1;
+	git_revwalk *rawwalk = nullptr;
+	if (git_revwalk_new(&rawwalk, repo.get()) || git_revwalk_push(rawwalk, &head)) {
+		git_revwalk_free(rawwalk);
+		error = local_error(-1);
+		return -1;
+	}
+	std::unique_ptr<git_revwalk, Free<git_revwalk, git_revwalk_free>> walk(rawwalk);
+	std::set<std::string> ever;
+	EverOut out{&prefixes, &ever};
+	git_oid oid;
+	while (git_revwalk_next(&oid, walk.get()) == 0) {
+		if (cancel_flag) {
+			error = "CANCELLED";
+			return -1;
+		}
+		Tree tree;
+		if (tree_of(repo.get(), oid_string(oid), tree, error))
+			return -1;
+		// Against the first parent (the empty tree for a root): a path a merge brings from another line shows up as
+		// added there too, so every path any commit holds is seen at the commit that first introduced it.
+		git_commit *rawcommit = nullptr;
+		if (git_commit_lookup(&rawcommit, repo.get(), &oid)) {
+			error = local_error(-1);
+			return -1;
+		}
+		Commit commit(rawcommit);
+		Tree parent_tree;
+		if (git_commit_parentcount(commit.get()) > 0) {
+			git_commit *rawparent = nullptr;
+			if (git_commit_parent(&rawparent, commit.get(), 0)) {
+				error = local_error(-1);
+				return -1;
+			}
+			Commit parent(rawparent);
+			git_tree *rawtree = nullptr;
+			if (git_commit_tree(&rawtree, parent.get())) {
+				error = local_error(-1);
+				return -1;
+			}
+			parent_tree.reset(rawtree);
+		}
+		git_diff_options opts = GIT_DIFF_OPTIONS_INIT;
+		git_diff *rawdiff = nullptr;
+		int rc = git_diff_tree_to_tree(&rawdiff, repo.get(), parent_tree.get(), tree.get(), &opts);
+		if (rc) {
+			error = local_error(rc);
+			return -1;
+		}
+		std::unique_ptr<git_diff, Free<git_diff, git_diff_free>> diff(rawdiff);
+		rc = git_diff_foreach(diff.get(), ever_cb, nullptr, nullptr, nullptr, &out);
+		if (rc) {
+			error = local_error(rc);
+			return -1;
+		}
+	}
+	json = "{\"paths\":[";
+	bool first = true;
+	for (const std::string &path : ever) {
+		git_tree_entry *rawentry = nullptr;
+		if (git_tree_entry_bypath(&rawentry, head_tree.get(), path.c_str()) == 0) {
+			git_tree_entry_free(rawentry);
+			continue;
+		}
+		if (!first)
+			json += ',';
+		first = false;
+		append_json_string(json, path);
+	}
+	json += "]}";
+	return 0;
 }
 
 int bgit_files(const std::string &dir, std::string &json, std::string &error)

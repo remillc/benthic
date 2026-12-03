@@ -493,6 +493,8 @@ static void send_sync_progress(const char *message)
 		ret = benthic::bgit_read(text(@"dir"), paths, json, message);
 	else if (op == "diff")
 		ret = benthic::bgit_diff(text(@"dir"), text(@"fromCommit"), text(@"toCommit"), json, message);
+	else if (op == "deletedPaths")
+		ret = benthic::bgit_deleted_paths(text(@"dir"), text(@"branch"), paths, json, message);
 	else if (op == "files")
 		ret = benthic::bgit_files(text(@"dir"), json, message);
 	else if (op == "remove") {

@@ -438,6 +438,11 @@ void register_methods()
 		return json_or_fail(benthic::bgit_diff(a.str("dir"), a.str("fromCommit"), a.str("toCommit"), json, error),
 				    json, error);
 	});
+	add("bgitDeletedPaths", Lane::Git, [](const Args &a) {
+		std::string json, error;
+		return json_or_fail(benthic::bgit_deleted_paths(a.str("dir"), a.str("branch"), a.strs("prefixes"), json, error),
+				    json, error);
+	});
 	add("bgitFiles", Lane::Git, [](const Args &a) {
 		std::string json, error;
 		return json_or_fail(benthic::bgit_files(a.str("dir"), json, error), json, error);

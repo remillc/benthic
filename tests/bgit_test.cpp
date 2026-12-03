@@ -105,7 +105,12 @@ int main(int argc, char **argv)
 		rc = bgit_read(arg(0), paths, json, error);
 	} else if (cmd == "diff")
 		rc = bgit_diff(arg(0), arg(1) == "-" ? "" : arg(1), arg(2) == "-" ? "" : arg(2), json, error);
-	else if (cmd == "files")
+	else if (cmd == "deleted") {
+		std::vector<std::string> prefixes;
+		for (int i = 2; a + i < argc; i++)
+			prefixes.push_back(argv[a + i]);
+		rc = bgit_deleted_paths(arg(0), arg(1), prefixes, json, error);
+	} else if (cmd == "files")
 		rc = bgit_files(arg(0), json, error);
 	if (rc) {
 		printf("ERROR %s\n", error.c_str());

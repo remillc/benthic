@@ -376,3 +376,48 @@ test('a push the server refused is planned again from its new state', async () =
     done([seed.a, b], remote);
   }
 });
+
+test('a piece the account deleted is not brought back by a joining device; what pointed to it is cleaned, a new piece still goes up', async () => {
+  const remote = new FakeRemote();
+  const a = device(remote, 'seed', boxOf(7));
+  const reg = await a.inventory.saveGear({ name: 'Reg', type: 'regulator', brand: 'Apeks', model: 'XTX200', serial: 'AP-100' });
+  const old = await a.inventory.saveGear({ name: 'Old mask', type: 'mask', brand: 'Scubapro', model: 'Crystal' });
+  assert.equal((await a.sync.run()).status, 'synced');
+  const oldFile = await a.store.read(`gear/${old.id}.json`);
+  // The account deletes the piece (as a merge into another does), and sends it.
+  await a.inventory.deleteGear(old.id);
+  assert.equal((await a.sync.run()).status, 'synced');
+  assert.equal(remote.files()[`gear/${old.id}.json`], undefined, 'gone from the account\'s head');
+
+  // A device that synced this account earlier still holds the piece at the same path.
+  const b = device(remote, 'joiner', keyring(7, 9));
+  try {
+    await b.store.write(`gear/${old.id}.json`, oldFile);
+    const fins = await b.inventory.saveGear({ name: 'Fins', type: 'fins' });
+    const kit = await b.inventory.saveKit({ name: 'Mine', gearIds: [old.id, fins.id] });
+    const task = await b.inventory.saveMaintenance({ gearId: old.id, task: 'service', intervalMonths: 12, intervalDives: null });
+    await b.inventory.saveDiveEquipment('2026-10-10T10:00:00', { ...emptyEquipment(), gearIds: [old.id, fins.id], suitGearId: old.id });
+
+    const analysis = await b.join.analyse();
+    assert.equal(analysis.state, 'ready');
+    assert.equal(analysis.byKind.gear.added, 1, 'only the fins: the deleted piece is not counted');
+    assert.equal(analysis.byKind.maintenance?.added ?? 0, 0, 'the task of the deleted piece is not counted');
+
+    const result = await b.join.apply([]);
+    assert.equal(result.state, 'joined');
+    const files = remote.files();
+    assert.equal(files[`gear/${old.id}.json`], undefined, 'not added back');
+    assert.ok(files[`gear/${fins.id}.json`], 'the new piece goes up');
+    assert.ok(files[`gear/${reg.id}.json`]);
+    assert.equal(files[`maintenance/${task.id}.json`], undefined, 'its reminder does not come back either');
+    assert.deepEqual(JSON.parse(files[`kits/${kit.id}.json`]).gearIds, [fins.id], 'the kit no longer points to it');
+    const equipment = Object.entries(files).filter(([p]) => p.startsWith('dive-equipment/')).map(([, t]) => JSON.parse(t));
+    assert.equal(equipment.length, 1);
+    assert.deepEqual(equipment[0].gearIds, [fins.id]);
+    assert.equal(equipment[0].suitGearId, '');
+    assert.equal(await b.store.read(`gear/${old.id}.json`), null, 'dropped on the device too');
+    assert.deepEqual((await b.inventory.listGear()).map((g) => g.id).sort(), [reg.id, fins.id].sort());
+  } finally {
+    done([a, b], remote);
+  }
+});

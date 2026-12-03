@@ -258,6 +258,8 @@ describe('benthic-host', { skip }, () => {
     await host.call('bgitWrite', { dir: copy, files: [{ path: 'inventory/gear.json', text: null }, { path: 'a.json', text: '1' }] });
     const second = JSON.parse(await host.call('bgitCommit', { dir: copy, paths: ['inventory/gear.json', 'a.json'], message: 'two' })).commit;
     assert.deepEqual(JSON.parse(await host.call('bgitFiles', { dir: copy })).files.sort(), ['a.json', 'benthic.json']);
+    assert.deepEqual(JSON.parse(await host.call('bgitDeletedPaths', { dir: copy, branch: 'benthic', prefixes: [] })), { paths: ['inventory/gear.json'] });
+    assert.deepEqual(JSON.parse(await host.call('bgitDeletedPaths', { dir: copy, branch: 'benthic', prefixes: ['a.json'] })), { paths: [] });
     const all = JSON.parse(await host.call('bgitDiff', { dir: copy, fromCommit: '', toCommit: first })).changes;
     assert.deepEqual(all.map((c) => [c.path, c.state]).sort(), [['benthic.json', 'new'], ['inventory/gear.json', 'new']]);
     const between = JSON.parse(await host.call('bgitDiff', { dir: copy, fromCommit: first, toCommit: second })).changes;

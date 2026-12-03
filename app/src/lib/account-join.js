@@ -147,7 +147,7 @@ function matchLists(locals, remotes, compare) {
 
 /**
  * @typedef {Object} JoinDeps
- * @property {Pick<import('benthic-core').BenthicCorePlugin, 'bgitClone'|'bgitCommit'|'bgitPush'|'bgitHead'|'bgitWrite'|'bgitRead'|'bgitFiles'|'bgitRemove'> & { serverSessionAccess: () => Promise<{repositoryUrl: string, username: string, token: string}> }} core
+ * @property {Pick<import('benthic-core').BenthicCorePlugin, 'bgitClone'|'bgitCommit'|'bgitPush'|'bgitHead'|'bgitWrite'|'bgitRead'|'bgitFiles'|'bgitDeletedPaths'|'bgitRemove'> & { serverSessionAccess: () => Promise<{repositoryUrl: string, username: string, token: string}> }} core
  * @property {import('./file-store.js').FileStore} store
  * @property {import('./secret-box.js').SecretBox} box
  * @property {() => Date} [now]
@@ -177,7 +177,12 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     return { access, accountKey, dir: workingCopyName(access.repositoryUrl) };
   }
 
-  /** A fresh working copy of the server's branch, and its synced files. @param {any} access @param {string} dir */
+  /**
+   * A fresh working copy of the server's branch: its synced files, and the synced paths the account deleted (present in
+   * some commit of the branch's history, absent from its head): a device must not bring those back.
+   * @param {any} access @param {string} dir
+   * @returns {Promise<{ files: Map<string, Record<string, any>>, deleted: Set<string> }>}
+   */
   async function freshRemote(access, dir) {
     try {
       await core.bgitRemove({ dir });
@@ -196,7 +201,10 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
         // An unreadable file of the server is left as it is.
       }
     });
-    return files;
+    // An older native core without the call cannot tell: nothing counts as deleted (the former behaviour).
+    const deleted = new Set(typeof core.bgitDeletedPaths === 'function' ? (await core.bgitDeletedPaths({ dir, branch: BRANCH, prefixes: SYNCED_PREFIXES })).paths.filter(isSyncedPath) : []);
+    for (const path of files.keys()) deleted.delete(path);
+    return { files, deleted };
   }
 
   /** The device's synced files. @returns {Promise<Map<string, Record<string, any>>>} */
@@ -233,10 +241,22 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
   const certKey = (p) => [p.kind ?? 'certification', p.agency, p.level, p.number, p.title, p.insurer].map(norm).join('|');
 
   /**
-   * @param {Map<string, Record<string, any>>} local @param {Map<string, Record<string, any>>} remote @param {Map<string, string>} answers key → 'same'|'two'
+   * @param {Map<string, Record<string, any>>} allLocal @param {Map<string, Record<string, any>>} remote @param {Map<string, string>} answers key → 'same'|'two'
    * @param {{ reseal: boolean }} options
+   * @param {Set<string>} [deleted] the paths the account deleted along its history: a local file at one of them is dropped, not added back
    */
-  async function buildPlan(local, remote, answers, { reseal }) {
+  async function buildPlan(allLocal, remote, answers, { reseal }, deleted = new Set()) {
+    // What the account deleted stays deleted (docs/account-sync.md, « Joining »): those local files are dropped here, and
+    // whatever pointed to them is cleaned below.
+    /** @type {Map<string, Record<string, any>>} */
+    const local = new Map();
+    /** @type {Map<string, Record<string, any>>} */
+    const deletedByAccount = new Map();
+    for (const [path, file] of allLocal) (deleted.has(path) && !remote.has(path) ? deletedByAccount : local).set(path, file);
+    const goneIds = (/** @type {string} */ folder) => new Set([...deletedByAccount].filter(([p]) => p.startsWith(`${folder}/`)).map(([p]) => p.slice(folder.length + 1, -'.json'.length)));
+    const goneGear = goneIds('gear');
+    const goneKits = goneIds('kits');
+
     /** @type {Map<string, Record<string, any>>} */
     const finalFiles = new Map(remote);
     /** @type {Set<string>} */ const dropLocal = new Set();
@@ -290,7 +310,18 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       dropLocal.add(pathOf('gear', l));
       handled.add(pathOf('gear', l));
     }
+    // A piece the account deleted (merged into another, say) is not added back; what pointed to it goes to the account's
+    // piece when exactly one of them is the same piece, else the reference is dropped.
+    for (const [path, g] of deletedByAccount) {
+      if (!path.startsWith('gear/')) continue;
+      const same = remoteGear.filter((r) => comparePieces(g, r) === 'exact');
+      if (same.length === 1) gearMap.set(g.id, same[0].id);
+      if (g.photoId) dropLocal.add(`gear-photos/${g.photoId}.json`);
+    }
     const mapGear = (/** @type {any} */ id) => (typeof id === 'string' && gearMap.has(id) ? /** @type {string} */ (gearMap.get(id)) : id);
+    /** A gear id kept in a reference, or '' when the piece is gone. */
+    const liveGear = (/** @type {any} */ id) => (typeof id === 'string' && goneGear.has(id) && !gearMap.has(id) ? '' : mapGear(id));
+    const liveGearList = (/** @type {any} */ ids) => [...new Set((ids ?? []).map(liveGear).filter(Boolean))];
 
     // --- Kits: the name.
     /** @type {Map<string, string>} */
@@ -300,17 +331,17 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     const kitPairs = pair('kit', 'kits', localKits, remoteKits, (l, r) => (l.id === r.id || (norm(l.name) && norm(l.name) === norm(r.name)) ? 'exact' : 'no'));
     for (const [l, r] of kitPairs) {
       kitMap.set(l.id, r.id);
-      const merged = { ...r, gearIds: [...new Set([...(r.gearIds ?? []), ...(l.gearIds ?? []).map(mapGear)])] };
+      const merged = { ...r, gearIds: [...new Set([...(r.gearIds ?? []), ...liveGearList(l.gearIds)])] };
       if (!equal(merged.gearIds, r.gearIds ?? [])) merged.updatedAt = stamp();
       finalFiles.set(pathOf('kits', r), merged);
       dropLocal.add(pathOf('kits', l));
       handled.add(pathOf('kits', l));
     }
-    const mapKit = (/** @type {any} */ id) => (typeof id === 'string' && kitMap.has(id) ? /** @type {string} */ (kitMap.get(id)) : id);
+    const mapKit = (/** @type {any} */ id) => (typeof id === 'string' && kitMap.has(id) ? /** @type {string} */ (kitMap.get(id)) : typeof id === 'string' && goneKits.has(id) ? '' : id);
     const matchedKitLocals = new Set(kitPairs.map(([l]) => l.id));
     for (const kit of localKits) {
       if (matchedKitLocals.has(kit.id)) continue;
-      const next = { ...kit, gearIds: (kit.gearIds ?? []).map(mapGear) };
+      const next = { ...kit, gearIds: liveGearList(kit.gearIds) };
       if (!equal(next, kit)) next.updatedAt = stamp();
       finalFiles.set(pathOf('kits', kit), next);
       handled.add(pathOf('kits', kit));
@@ -336,7 +367,9 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     }
 
     // --- Maintenance: the piece and the task.
-    const localMaint = values('maintenance/', local).map((m) => ({ ...m, gearId: mapGear(m.gearId), $original: m }));
+    // A task of a piece the account deleted goes with it.
+    for (const m of values('maintenance/', local)) if (m.gearId && !liveGear(m.gearId)) dropLocal.add(pathOf('maintenance', m));
+    const localMaint = values('maintenance/', local).filter((m) => liveGear(m.gearId) || !m.gearId).map((m) => ({ ...m, gearId: liveGear(m.gearId), $original: m }));
     const remoteMaint = values('maintenance/', remote);
     const sameTask = (/** @type {any} */ l, /** @type {any} */ r) =>
       l.id === r.id || (l.gearId === r.gearId && l.task === r.task && (l.task !== 'custom' || norm(l.label) === norm(r.label))) ? 'exact' : 'no';
@@ -367,9 +400,9 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     const remoteByDive = new Map(values('dive-equipment/', remote).map((r) => [recordKey(r.diveKey), r]));
     const remapEquipment = (/** @type {Record<string, any>} */ rec) => ({
       ...rec,
-      suitGearId: mapGear(rec.suitGearId ?? ''),
-      ...undersuitFields(undersuitIdsOf(rec).map(mapGear)),
-      gearIds: (rec.gearIds ?? []).map(mapGear),
+      suitGearId: liveGear(rec.suitGearId ?? ''),
+      ...undersuitFields(undersuitIdsOf(rec).map(liveGear).filter(Boolean)),
+      gearIds: liveGearList(rec.gearIds),
       kitId: mapKit(rec.kitId ?? ''),
     });
     for (const rec of values('dive-equipment/', local)) {
@@ -534,7 +567,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       added += c.added;
       doubtful += c.ambiguous;
     }
-    return { finalFiles, dropLocal, lockedPaths, ambiguous, byKind, recognised, added, doubtful };
+    return { finalFiles, dropLocal, lockedPaths, ambiguous, byKind, recognised, added, doubtful, deletedByAccount: [...deletedByAccount.keys()] };
   }
 
   /** @param {JoinResolution[]} resolutions */
@@ -549,10 +582,10 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       const s = await session();
       if ('state' in s) return s;
       try {
-        const remote = await freshRemote(s.access, s.dir);
+        const { files: remote, deleted } = await freshRemote(s.access, s.dir);
         const local = await localFiles();
         if (!local.size || !remote.size) return { state: 'nothing' };
-        const plan = await buildPlan(local, remote, new Map(), { reseal: false });
+        const plan = await buildPlan(local, remote, new Map(), { reseal: false }, deleted);
         return {
           state: 'ready',
           recognised: plan.recognised,
@@ -577,13 +610,13 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       const answers = answersOf(resolutions);
       try {
         for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-          const remote = await freshRemote(s.access, s.dir);
+          const { files: remote, deleted } = await freshRemote(s.access, s.dir);
           const local = await localFiles();
           if (!local.size || !remote.size) return { state: 'nothing' };
           // Before the first push every existing file is pending: whatever happens next, nothing is forgotten.
           await store.trackedBatch({ writes: [...local].map(([p, v]) => [p, v]) });
           const snapshot = await store.snapshotPending();
-          const plan = await buildPlan(local, remote, answers, { reseal: true });
+          const plan = await buildPlan(local, remote, answers, { reseal: true }, deleted);
 
           const remoteText = (/** @type {string} */ path) => (remote.has(path) ? sortedJson(remote.get(path)) : null);
           const writes = [...plan.finalFiles].filter(([path, v]) => remoteText(path) !== sortedJson(v)).map(([path, v]) => ({ path, text: sortedJson(v) }));

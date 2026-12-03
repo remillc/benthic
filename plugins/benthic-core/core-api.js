@@ -639,6 +639,9 @@ export function withWaterType(result) {
  *   The text of each path as of HEAD, in order (null: absent or not UTF-8 text). BAD_PATH. No network.
  * @property {(options: {dir: string, fromCommit: string, toCommit?: string}) => Promise<{changes: {path: string, state: 'new'|'modified'|'deleted'}[]}>} bgitDiff
  *   Between two commits; an empty `fromCommit` lists everything at `toCommit` (empty or 'HEAD': HEAD). UNKNOWN_COMMIT.
+ * @property {(options: {dir: string, branch: string, prefixes?: string[]}) => Promise<{paths: string[]}>} bgitDeletedPaths
+ *   The paths some commit reachable from the branch's head held and that head no longer has (deleted along the history;
+ *   a path deleted then added back is not listed), limited to those starting with one of `prefixes` when given.
  * @property {(options: {dir: string}) => Promise<{files: string[]}>} bgitFiles
  *   The paths of every file as of HEAD (the committed tree, unlike bgitListFiles' index).
  * @property {(options: {dir: string}) => Promise<void>} bgitRemove
@@ -1083,6 +1086,9 @@ export const BenthicCore = {
   },
   async bgitDiff(options) {
     return JSON.parse((await native.bgitDiff({ toCommit: '', ...options })).json);
+  },
+  async bgitDeletedPaths(options) {
+    return JSON.parse((await native.bgitDeletedPaths({ prefixes: [], ...options })).json);
   },
   async bgitFiles(options) {
     return JSON.parse((await native.bgitFiles(options)).json);
