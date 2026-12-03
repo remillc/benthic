@@ -9257,7 +9257,7 @@ Mock-ups (Bureau canvas):
 - [ ] Offline first launch: notice, dimmed actions, sample available.
 - [ ] Past 30 days without a check: read-only banner with the new buttons.
 
-## [ ] 2026-12-03-484 Benthic Bureau: purchase account, installer email and plan details (benthic-server)
+## [x] 2026-12-03-484 Benthic Bureau: purchase account, installer email and plan details (benthic-server)
 
 Christian decided this on 3 December 2026. Work in benthic-server. It builds on tasks 414, 416 and 417 (rights `benthicPlus` and `benthicDesktop`, web purchase, console « Comptes »); only what is new is listed. The desktop app (task 483) needs it.
 
@@ -9269,8 +9269,8 @@ Christian decided this on 3 December 2026. Work in benthic-server. It builds on 
 6. **Name.** The product is « Benthic Bureau » in every text shown to people (console « Comptes », rights log, emails); the API field can keep its name.
 
 **Check:**
-- [ ] A web purchase creates the account, sends the installer email, and the account API returns the Benthic Bureau right.
-- [ ] A Benthic+ subscriber gets the store and date; an ended one gets the deletion date.
+- [x] A web purchase creates the account, sends the installer email, and the account API returns the Benthic Bureau right.
+- [x] A Benthic+ subscriber gets the store and date; an ended one gets the deletion date.
 
 ## [x] 2026-12-03-485 Do not do task 484 (it is not for this agent)
 
