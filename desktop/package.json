@@ -24,20 +24,7 @@
       "buildResources": "resources"
     },
     "files": [
-      "main.cjs",
-      "menu.cjs",
-      "window-state.cjs",
-      "bridge.cjs",
-      "cloud.cjs",
-      "logbooks.cjs",
-      "windows.cjs",
-      "preload.cjs",
-      "process-errors.cjs",
-      "network.cjs",
-      "notifications.cjs",
-      "crash-reports.cjs",
-      "legacy-migration.cjs",
-      "legacy-origin-preload.cjs",
+      "*.cjs",
       "package.json",
       "resources/icon-round.png"
     ],
