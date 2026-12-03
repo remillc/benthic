@@ -9,7 +9,8 @@
   // `rows` (the iPad's dive page in reading style, task 2026-12-01-470, tablette-plongee-equipement): « Lest total » first, then one
   // iOS row per weight of the dive, labelled by its type (« Ceinture », « Intégré à la veste », or any other type), its weight
   // and a chevron that edits it in place, then « Ajouter ». The weights are the dive's weight systems, read and written as before.
-  // `suggestion` (task 2026-12-02-477): the amber suggested weight above the chips, the phone's banner; on the iPad, the first row.
+  // `suggestion` (task 2026-12-02-477): the amber suggested weight above the chips, the phone's banner; on iOS the iOS row
+  // (the iPhone's Lest card, the first row of the iPad's Lest group).
   import { tick } from 'svelte';
   import DetailSheet from './DetailSheet.svelte';
   import { readWeightTypeRows } from '../lib/weight-types.svelte.js';
@@ -17,6 +18,7 @@
   import { formatWeight } from '../lib/format.js';
   import Icon from './Icon.svelte';
   import WeightSuggestion from './WeightSuggestion.svelte';
+  import { ios } from '../lib/layout.svelte.js';
   import { weightChips, weightPlaceName } from '../lib/desktop-detail.js';
   import { parseTyped, weightText } from '../lib/desktop-edit.js';
   import { t } from '../lib/i18n.js';
@@ -169,7 +171,7 @@
 </script>
 
 <div class="bc-desktop-weights" class:bc-desktop-weights--rows={rows} role="group" aria-label={label}>
-  {#if suggestion}<WeightSuggestion {suggestion} ios={rows} {onuse} {ondismiss} />{/if}
+  {#if suggestion}<WeightSuggestion {suggestion} ios={rows || ios} {onuse} {ondismiss} />{/if}
   {#if rows}
     {#if shown.total}
       <div class="bc-desktop-weights--row bc-desktop-weights--total-row"><span>{t('desktopDetail.reading.weightTotal')}</span><strong class="bc-value">{shown.total}</strong></div>

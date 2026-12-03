@@ -79,7 +79,8 @@ test('sources: the Lest card as rows on an Android phone, the chips elsewhere; t
   assert.match(fields, /\{#if rowsLayout\}\s*<DiveWeightRows[^>]*suggestion=\{suggestionShown\}[^>]*ondismiss=/);
   assert.match(fields, /\{:else\}\s*<DesktopWeights[^>]*suggestion=\{suggestionShown\}[^>]*ondismiss=/, 'the other devices show it too (task 2026-12-02-477)');
   assert.match(fields, /const suggestionAllowed = \$derived\(editable && isMostRecent/);
-  assert.match(source('components/DesktopWeights.svelte'), /<WeightSuggestion \{suggestion\} ios=\{rows\}/, 'the iPad draws it as the first row of the Lest group');
+  assert.match(source('components/DesktopWeights.svelte'), /<WeightSuggestion \{suggestion\} ios=\{rows \|\| ios\}/, 'the iOS row on the iPhone and as the first row of the iPad\'s Lest group');
+  assert.match(source('components/WeightSuggestion.svelte'), /\.bc-weight-suggestion--title \{[^}]*white-space: nowrap/, '« Suggestion : … » stays on one line');
   const banner = source('components/WeightSuggestion.svelte');
   assert.match(banner, /bc-weight-suggestion--close/);
   assert.doesNotMatch(banner, /#[0-9A-Fa-f]{3,6}\b/, 'colours are --bc-* variables');

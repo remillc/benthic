@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0
 // The suggested weight on every device (task 2026-12-02-477), run by tests/e2e/navigation.mjs (`--weight-suggestion-only`), on
-// the five looks: Android phone (the reference, unchanged), iPhone, Android tablet, iPad and the desktop. The logbook's most
-// recent dive and an earlier dive with the same cylinders and water get the same suit; the earlier one gets a weight, the recent
-// one none. Its Équipement then shows the amber banner at the top of the « Lest » card (the iPad: the Lest group's first row, iOS
-// sizes), with the same weight on every look; « Utiliser » fills the weights with the earlier dive's; ✕ hides it for that dive.
+// the five looks: Android phone (the reference, unchanged; also at 360 px), iPhone, Android tablet, iPad and the desktop. The
+// logbook's most recent dive and an earlier dive with the same cylinders and water get the same suit; the earlier one gets a
+// weight, the recent one none. Its Équipement then shows the amber banner at the top of the « Lest » card (iPhone and iPad: the
+// iOS row, 17/13 pt; Christian, 3 December 2026), « Suggestion : … » on one line, with the same weight on every look; « Utiliser » fills the weights with the earlier dive's; ✕ hides it for that dive.
 // With BC_SHOTS=<folder> each look is saved as a screenshot.
 
 const SUIT = 'Suggestion e2e 7 mm';
@@ -94,6 +94,8 @@ export async function weightSuggestionFlows(h) {
       titleSize: getComputedStyle(/** @type {Element} */ (banner.querySelector('.bc-weight-suggestion--title'))).fontSize,
       fromSize: getComputedStyle(/** @type {Element} */ (banner.querySelector('.bc-weight-suggestion--from'))).fontSize,
       useHeight: Math.round(use.getBoundingClientRect().height),
+      oneLine: (/** @type {HTMLElement} */ (banner.querySelector('.bc-weight-suggestion--title'))).getClientRects().length === 1 && (/** @type {HTMLElement} */ (banner.querySelector('.bc-weight-suggestion--title'))).offsetHeight < 30,
+      fits: banner.scrollWidth <= banner.clientWidth + 1 && b.right <= card.getBoundingClientRect().right,
       close: !!banner.querySelector('.bc-weight-suggestion--close'),
       amber: style.backgroundColor,
       underTitle: !title || title.getBoundingClientRect().bottom <= b.top + 1,
@@ -110,6 +112,7 @@ export async function weightSuggestionFlows(h) {
   let reference = null;
   for (const [name, width, height, mobile, desktop, theme, phone] of [
     ['Android phone', 390, 844, true, false, 'md', true],
+    ['Android phone 360', 360, 780, true, false, 'md', true],
     ['iPhone', 390, 844, true, false, 'ios', true],
     ['Android tablet', 1280, 800, true, false, 'md', false],
     ['iPad', 1180, 820, true, false, 'ios', false],
@@ -139,12 +142,13 @@ export async function weightSuggestionFlows(h) {
     await tab.run(() => ([...document.querySelectorAll('[data-card="weights"]')].find((x) => x.getBoundingClientRect().width > 0)?.scrollIntoView({ block: 'center' }), 1));
     await sleep(500);
     let r = await tab.run(read);
-    const ios = name === 'iPad';
+    const ios = name === 'iPad' || name === 'iPhone';
     reference ??= r.shown ? `${r.title} · ${r.from}` : null;
     expect(`${name}: the amber banner shows at the top of « Lest », under its title, above the weights`, { shown: true, underTitle: true, aboveWeights: true }, { shown: appeared && r.shown, underTitle: r.underTitle, aboveWeights: r.aboveWeights });
     expect(`${name}: the same suggestion as the Android phone`, { text: reference }, { text: r.shown ? `${r.title} · ${r.from}` : null });
-    if (name === 'Android phone') expect(`${name}: unchanged, inside the weight rows, 16/13 px, a 40 px « Utiliser »`, { phoneRows: true, ios: false, titleSize: '16px', fromSize: '13px', useHeight: 40, close: true }, { phoneRows: r.phoneRows, ios: r.ios, titleSize: r.titleSize, fromSize: r.fromSize, useHeight: r.useHeight, close: r.close });
-    else if (ios) expect(`${name}: the first row of the Lest group, iOS sizes 17/13, a 32 pt « Utiliser » capsule, a ×`, { ios: true, titleSize: '17px', fromSize: '13px', useHeight: 32, close: true }, { ios: r.ios, titleSize: r.titleSize, fromSize: r.fromSize, useHeight: r.useHeight, close: r.close });
+    expect(`${name}: « Suggestion : … » on one line, the banner inside the card`, { oneLine: true, fits: true }, { oneLine: r.oneLine, fits: r.fits });
+    if (name.startsWith('Android phone')) expect(`${name}: unchanged, inside the weight rows, 16/13 px, a 40 px « Utiliser »`, { phoneRows: true, ios: false, titleSize: '16px', fromSize: '13px', useHeight: 40, close: true }, { phoneRows: r.phoneRows, ios: r.ios, titleSize: r.titleSize, fromSize: r.fromSize, useHeight: r.useHeight, close: r.close });
+    else if (ios) expect(`${name}: the iOS row, sizes 17/13, a 32 pt « Utiliser » capsule, a ×`, { ios: true, titleSize: '17px', fromSize: '13px', useHeight: 32, close: true }, { ios: r.ios, titleSize: r.titleSize, fromSize: r.fromSize, useHeight: r.useHeight, close: r.close });
     else expect(`${name}: the phone's banner, 16/13 px, a 40 px « Utiliser »`, { ios: false, titleSize: '16px', fromSize: '13px', useHeight: 40, close: true }, { ios: r.ios, titleSize: r.titleSize, fromSize: r.fromSize, useHeight: r.useHeight, close: r.close });
     if (process.env.BC_SHOTS) await shot(tab, `weight-suggestion-${tag}`);
 

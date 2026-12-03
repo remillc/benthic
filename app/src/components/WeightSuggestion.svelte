@@ -2,10 +2,11 @@
   // @ts-check
   // The suggested weight (tasks 2026-11-13-99, 2026-11-26-403 and 2026-12-02-477, lib/weight-suggestion.js holds the rule): an amber
   // banner at the top of the « Lest » card, « Suggestion : 18 lb » over « Comme le 2013-02-02 », « Utiliser » and a close button.
-  // The Android phone, the Android tablet, the iPhone and the desktop draw the phone's banner (mock-ups detail-onglets-equipement-android,
-  // android-tablette-detail-onglet-equipement-lest-paysage, ios-detail-onglets-lest, bureau-carnet-onglet-equipement-lest); `ios`
-  // draws it as the first row of the iPad's Lest group (tablette-plongee-equipement-lest): iOS sizes (17 / 13 pt), « Utiliser » as an
-  // amber capsule and a ×.
+  // The Android phone, the Android tablet and the desktop draw the phone's banner (mock-ups detail-onglets-equipement-android,
+  // android-tablette-detail-onglet-equipement-lest-paysage, bureau-carnet-onglet-equipement-lest); `ios` draws the iOS row, in the
+  // iPhone's Lest card and as the first row of the iPad's Lest group (tablette-plongee-equipement-lest; Christian, 3 December 2026):
+  // iOS sizes (17 / 13 pt), « Utiliser » as an amber capsule and a ×. « Suggestion : 5,4 kg » stays on one line: the texts
+  // keep their width and the button gives up its padding first.
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
 
@@ -44,10 +45,9 @@
       align-items: center;
       gap: 8px;
 
-      /* The iPad's first row of the Lest group: no corners of its own (the group clips them), iOS sizes. */
+      /* iOS sizes; in the iPad's group the corners are the group's (dive-reading.css). */
       &.bc-weight-suggestion--ios {
         padding: 10px 12px 10px 16px;
-        border-radius: 0;
         gap: 10px;
       }
     }
@@ -63,8 +63,7 @@
     }
 
     .bc-weight-suggestion--texts {
-      flex: 1;
-      min-width: 0;
+      flex: 1 0 auto;
 
       .bc-weight-suggestion--ios & {
         display: flex;
@@ -75,6 +74,7 @@
 
     .bc-weight-suggestion--title {
       display: block;
+      white-space: nowrap;
       font-size: 16px;
       font-weight: 600;
 
@@ -90,12 +90,15 @@
       line-height: 18px;
     }
 
-    /* Framework7 stretches buttons to the full width (an unlayered rule): the sizes are set here. */
+    /* Framework7 stretches buttons to the full width (an unlayered rule): the sizes are set here. The button is 84 px (its text and
+       16 px each side) and narrows down to its text and 6 px each side when the line is short: the title never wraps. */
     .bc-weight-suggestion--use {
+      box-sizing: border-box;
       width: auto;
-      flex: none;
+      flex: 0 1 84px;
+      min-width: max-content;
       height: 40px;
-      padding: 0 16px;
+      padding: 0 6px;
       border: none;
       border-radius: 20px;
       background: var(--bc-tertiary);
@@ -105,17 +108,19 @@
       font-weight: 500;
 
       .bc-weight-suggestion--ios & {
+        flex-basis: 84px;
         height: 32px;
-        padding: 0 14px;
         border-radius: 16px;
         font-size: 15px;
         font-weight: 600;
       }
     }
 
+    /* 40 px, down to 32 px on a short line. */
     .bc-weight-suggestion--close {
-      width: 40px;
-      flex: none;
+      width: auto;
+      flex: 0 1 40px;
+      min-width: 32px;
       height: 40px;
       margin-inline-end: -4px;
       padding: 0;
@@ -128,7 +133,8 @@
       justify-content: center;
 
       .bc-weight-suggestion--ios & {
-        width: 28px;
+        flex-basis: 28px;
+        min-width: 28px;
         height: 28px;
         margin-inline-end: 0;
         border-radius: 14px;
