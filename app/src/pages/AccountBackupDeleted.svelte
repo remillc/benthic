@@ -10,7 +10,7 @@
 <Page class="bc-account-backup-page">
   <Navbar title={t('backup.deleted.title')}>
     {#snippet left()}
-      <BackLink label={t('backup.title')} name={t('detail.back')} />
+      <BackLink label={t('backup.titleShort')} name={t('detail.back')} />
     {/snippet}
   </Navbar>
   <BackupDeleted heading={false} />

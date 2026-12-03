@@ -2645,86 +2645,12 @@ html.ios.bc-bottom-nav-on {
   --bc-bottom-nav-height: 49px;
 }
 
-/* iPhone, the edit pages of Réglages (decided on 30 November 2026; ios-reglages2-*-modifier, ios-reglages-ordinateur-modifier
-   mock-ups): a flat 44 pt bar instead of Framework7's glass buttons. A solid background with a 0.5 pt line under it, the back button as
-   text (« ‹ Réglages », components/BackLink.svelte), the other buttons as plain text in the secondary colour, the
-   title 17 pt semibold and centred. Only these pages: the rest of the iPhone app keeps Framework7's round buttons.
-   The page's offset follows the bar's height (Framework7 reads --f7-navbar-height on the navbar's siblings). */
-html.ios.bc-bottom-nav .page:has(> .navbar.bc-flat-bar),
-html.ios.bc-bottom-nav .navbar.bc-flat-bar {
-  --f7-navbar-height: 44px;
-}
-
-html.ios.bc-bottom-nav .navbar.bc-flat-bar {
-  & .navbar-bg {
-    background: var(--bc-ios-bar);
-    border-bottom: 0.5px solid var(--bc-separator);
-
-    &::before,
-    &::after {
-      content: none;
-    }
-  }
-
-  & .navbar-inner {
-    padding: var(--f7-safe-area-top) 8px 0;
-  }
-
-  & .left,
-  & .right {
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    border-radius: 0;
-  }
-
-  & .title {
-    font-size: 17px;
-    font-weight: 600;
-  }
-
-  & :is(.left, .right) a.link {
-    padding: 0 8px;
-    font-size: 17px;
-    color: var(--bc-secondary);
-  }
-
-  & .right a.link:not(.icon-only) {
-    font-weight: 600;
-  }
-
-  /* The back button: the chevron 2 pt from its label, flush with the bar's 8 pt margin; the chevron alone keeps no
-     44 pt centred box (ios-reglages-langue). */
-  & .left a.link.back {
-    width: auto;
-    justify-content: flex-start;
-    gap: 2px;
-    padding: 0;
-
-    & span {
-      margin: 0;
-    }
-
-    /* The mock-ups' chevron (22 pt, stroke 2.6) instead of Framework7's 20 pt glyph. */
-    & .icon-back {
-      width: 22px;
-      height: 22px;
-      background-color: currentColor;
-      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M15 5l-7 7 7 7' fill='none' stroke='%23000' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 22px 22px no-repeat;
-
-      &::after {
-        content: none;
-      }
-    }
-  }
-}
-
 /* iPhone, every page with a back button (task 2026-12-02-479, to-do #287; compte-ios-*, ios-reglages-*, ios-sauvegarde*,
    ios-apropos, ios-profil-*, ios-sites-fiche, ios-ent-liste): the app's iOS bar, no background and no line, the back button
    Framework7's white glass capsule (« ‹ Compte »), then the title, bold 17 pt, on the left rather than centred. Framework7
-   centres a title with an inline `left`, hence the !important. The edit pages keep their flat bar (bc-flat-bar). */
-html.ios.bc-bottom-nav .navbar:not(.bc-flat-bar):not(.navbar-large) .navbar-inner:has(> .left a.link.back) {
+   centres a title with an inline `left`, hence the !important. The edit pages of Réglages too (to-do #309): their back
+   button goes through the leave guard (BackLink's `onback`, class bc-back-link--guarded). */
+html.ios.bc-bottom-nav .navbar:not(.navbar-large) .navbar-inner:has(> .left :is(a.link.back, a.bc-back-link--guarded)) {
   justify-content: flex-start;
 
   & > .title {
@@ -2736,6 +2662,12 @@ html.ios.bc-bottom-nav .navbar:not(.bc-flat-bar):not(.navbar-large) .navbar-inne
   & > .right {
     margin-left: auto;
   }
+}
+
+/* The edit pages of Réglages on iPhone (to-do #309): « OK » in the bars' tint and 600, as « OK » of « Modifier l'ordinateur ». */
+html.ios .page:is(.bc-cylinder-type, .bc-weight-type) > .navbar .right a.link {
+  color: var(--bc-secondary);
+  font-weight: 600;
 }
 
 /* iPhone (tab bar): no ☰, and no empty glass button where it was. */

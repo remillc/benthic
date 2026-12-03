@@ -11,7 +11,7 @@
   import BackupPanes from '../components/BackupPanes.svelte';
   import BackupNotOnServer from '../components/BackupNotOnServer.svelte';
   import { logbook } from '../lib/logbook.svelte.js';
-  import { layout } from '../lib/layout.svelte.js';
+  import { layout, ios, ipad } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /** @type {{ f7router: any }} */
@@ -19,7 +19,8 @@
 </script>
 
 <Page class="bc-account-backup-page">
-  <Navbar title={t('backup.title')}>
+  <!-- iPhone (ios-sauvegarde, task 479): the short title « Sauvegarde ». -->
+  <Navbar title={ios && !ipad() ? t('backup.titleShort') : t('backup.title')}>
     {#snippet left()}
       <BackLink label={t('account.title')} name={t('detail.back')} />
     {/snippet}

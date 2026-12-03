@@ -23,7 +23,7 @@
       {#if layout.desktop}
         <Link iconOnly onclick={leave}><i class="icon icon-back"></i><span class="bc-sr-only">{t('detail.back')}</span></Link>
       {:else}
-        <BackLink label={t('backup.title')} name={t('detail.back')} />
+        <BackLink label={t('backup.titleShort')} name={t('detail.back')} />
       {/if}
     {/snippet}
   </Navbar>

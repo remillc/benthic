@@ -40,7 +40,7 @@ export async function iosBarFlows(h) {
       const bar = page?.querySelector(':scope > .navbar') ?? [...document.querySelectorAll('.view.tab-active .navbar')].filter(shown).pop();
       const bg = bar?.querySelector('.navbar-bg');
       const bgCss = bg ? getComputedStyle(bg) : null;
-      const link = bar?.querySelector('.left a.link.back');
+      const link = bar?.querySelector('.left a.link.back, .left a.bc-back-link--guarded');
       const capsule = link?.closest('.left');
       // The capsule is the back link itself or the glass block around it, whichever is drawn.
       const drawn = [link, capsule].filter(Boolean).map((e) => ({ e, css: getComputedStyle(e) })).find(({ css }) => css.backgroundColor !== 'rgba(0, 0, 0, 0)' && css.backgroundColor !== 'transparent');
@@ -88,11 +88,16 @@ export async function iosBarFlows(h) {
       return s ? `/sites/${s.uuid}` : '';
     }));
 
+    // A computer of the logbook, for its edit page.
+    await open(tab, '/settings/computers/');
+    const computerHref = await tab.run(() => [...document.querySelectorAll('a[href^="/settings/computers/edit"]')].map((a) => a.getAttribute('href')).pop() ?? '');
+    await back(tab);
+
     /** [route, the back button's visible name ('': the chevron alone; null: not checked), title ('': none), mock-up] */
     const pages = [
-      ['/account/backup', 'Compte', 'Sauvegarde et restauration', 'ios-sauvegarde'],
-      ['/account/backup/dive/', 'Sauvegarde et restauration', 'Une version d’une plongée', 'ios-sauvegarde-plongee'],
-      ['/about', null, 'À propos', 'ios-apropos'],
+      ['/account/backup', 'Compte', 'Sauvegarde', 'ios-sauvegarde'],
+      ['/account/backup/dive/', 'Sauvegarde', 'Une version d’une plongée', 'ios-sauvegarde-plongee'],
+      ['/about', 'Réglages', 'À propos', 'ios-apropos'],
       ['/settings/display', 'Réglages', 'Affichage', 'ios-reglages-affichage'],
       ['/settings/language', '', 'Langue et formats', 'ios-reglages-langue'],
       ['/settings/units', 'Réglages', 'Unités', 'ios-reglages-unites'],
@@ -103,13 +108,17 @@ export async function iosBarFlows(h) {
       ['/settings/tools', 'Réglages', 'Outils', 'ios-reglages-outils'],
       ['/settings/cylinders/', 'Retour', 'Types de bouteilles', 'ios-reglages2-bouteilles'],
       ['/settings/weights/', null, 'Types de lest', 'ios-reglages2-lest'],
-      ['/profile/gear/', 'Mon profil de plongeur', 'Équipement', 'ios-profil-equipement'],
+      ['/profile/gear/', 'Mon profil', 'Équipement', 'ios-profil-equipement'],
       ['/profile/maintenance/', 'Équipement', 'Entretien', 'ios-ent-liste'],
       ...(siteHref ? [[siteHref, 'Sites', '', 'ios-sites-fiche']] : []),
+      // The edit pages of Réglages (to-do #309): the capsule leads back through the leave guard.
+      ['/settings/cylinders/new', 'Types de bouteilles', 'Nouveau type', 'ios-reglages2-bouteille-vos-modifier'],
+      ['/settings/weights/new', 'Types de lest', 'Nouveau type de lest', 'ios-reglages2-lest-modifier'],
+      ...(computerHref ? [[computerHref, 'Ordinateurs du carnet', '', 'ios-reglages-ordinateur-modifier']] : []),
     ];
     for (const [route, label, title, mock] of pages) {
       await open(tab, route);
-      await wait(tab, () => !!document.querySelector('.view.tab-active .page-current .navbar .left a.link.back, .view.tab-active .navbar .left a.link.back'));
+      await wait(tab, () => !!document.querySelector('.view.tab-active .page-current .navbar .left :is(a.link.back, a.bc-back-link--guarded), .view.tab-active .navbar .left :is(a.link.back, a.bc-back-link--guarded)'));
       await sleep(300);
       const bar = await readBar(tab);
       if (process.env.BC_SHOTS) await shot(tab, `ios-bar-${mock}`);
@@ -119,6 +128,31 @@ export async function iosBarFlows(h) {
       expect(`iPhone ${route}: the iOS bar (capsule back button, bold 17 pt title on the left, no bar background or line)`, pick(want), pick(bar));
       if (label !== null) expect(`iPhone ${route}: the back button shows ${label ? `« ${label} »` : 'the chevron alone'}`, { label }, { label: bar.label });
       expect(`iPhone ${route}: the title`, { title }, { title: bar.title });
+      if (route === siteHref) {
+        // ios-sites-fiche: « Modifier » as text in the bar, no share or pencil icon; the map edge to edge right under the bar, then the name.
+        const card = await tab.run(() => {
+          const page = [...document.querySelectorAll('.view.tab-active .page-current')].pop();
+          const map = page?.querySelector('.bc-site-sheet--map');
+          const h1 = page?.querySelector('.bc-site-sheet--head h1');
+          const r = map?.getBoundingClientRect();
+          const right = page?.querySelector('.navbar .right');
+          return {
+            edit: right?.querySelector('a.bc-site-sheet--edit')?.textContent.trim() ?? '',
+            icons: right?.querySelectorAll('a.icon-only').length ?? -1,
+            mapFirst: !!map && !!h1 && r.bottom <= h1.getBoundingClientRect().top,
+            edgeToEdge: !!r && Math.round(r.left) === 0 && Math.round(r.width) === innerWidth,
+          };
+        });
+        expect(`iPhone ${route}: the site card follows ios-sites-fiche`, { edit: 'Modifier', icons: 0, mapFirst: true, edgeToEdge: true }, card);
+      }
+      if (route.includes('/new') || route.includes('/computers/edit')) {
+        // The guarded capsule, touched with nothing changed, leaves the edit page.
+        await tab.run(() => ([...document.querySelectorAll('.view.tab-active .page-current .navbar .left a.bc-back-link--guarded')].pop()?.click(), 1));
+        await sleep(900);
+        const left = await tab.run((r) => !(document.querySelector('.view.tab-active')?.f7View?.router?.currentRoute?.url ?? '').startsWith(r.split('?')[0]), route);
+        expect(`iPhone ${route}: the back capsule leaves the unchanged edit page`, { left: true }, { left });
+        continue;
+      }
       await back(tab);
     }
 

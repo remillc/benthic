@@ -8,6 +8,7 @@
   // data (lib/cylinder-type-library.svelte.js).
 
   import { onMount } from 'svelte';
+  import BackLink from '../components/BackLink.svelte';
   import { Page, Navbar, Link } from 'framework7-svelte';
   import { showSnackbar } from '../lib/snackbar.js';
   import Icon from '../components/Icon.svelte';
@@ -202,10 +203,11 @@
 </script>
 
 <Page class="bc-cylinder-type">
-  <Navbar class="bc-flat-bar" title={editing ? t('settings.cylinders.editTitle') : t('settings.cylinders.newTitle')}>
+  <!-- iPhone (task 479, to-do #309): the app's iOS bar, « ‹ Types de bouteilles » through the leave guard, « OK » on the right. -->
+  <Navbar title={editing ? t('settings.cylinders.editTitle') : t('settings.cylinders.newTitle')}>
     {#snippet left()}
       {#if ios}
-        <Link onClick={() => guard?.attempt()}>{t('dialog.cancel')}</Link>
+        <BackLink label={t('settings.cylinders.title')} name={t('detail.back')} onback={() => guard?.attempt()} />
       {:else}
         <Link iconOnly onClick={() => guard?.attempt()}>
           <Icon name="close" />

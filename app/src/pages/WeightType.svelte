@@ -4,6 +4,7 @@
   // type is added to a dive. Every type is renamed (the weights of that type are renamed in every dive) and deleted here.
   // The diver's types and weights are files of the account data (lib/weight-types.svelte.js), synced.
   import { onMount } from 'svelte';
+  import BackLink from '../components/BackLink.svelte';
   import { Page, Navbar, Link } from 'framework7-svelte';
   import { showSnackbar } from '../lib/snackbar.js';
   import Icon from '../components/Icon.svelte';
@@ -142,10 +143,11 @@
 </script>
 
 <Page class="bc-weight-type">
-  <Navbar class="bc-flat-bar" title={editing ? t(ios ? 'settings.weights.editTitleIos' : 'settings.weights.editTitle') : t('settings.weights.newTitle')}>
+  <!-- iPhone (task 479, to-do #309): the app's iOS bar, « ‹ Types de lest » through the leave guard, « OK » on the right. -->
+  <Navbar title={editing ? t(ios ? 'settings.weights.editTitleIos' : 'settings.weights.editTitle') : t('settings.weights.newTitle')}>
     {#snippet left()}
       {#if ios}
-        <Link onClick={() => guard?.attempt()}>{t('dialog.cancel')}</Link>
+        <BackLink label={t('settings.weights.title')} name={t('detail.back')} onback={() => guard?.attempt()} />
       {:else}
         <Link iconOnly onClick={() => guard?.attempt()}>
           <Icon name="close" />

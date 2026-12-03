@@ -153,7 +153,8 @@
         <!-- iPad (task 2026-12-01-470): a section like Réglages, the button of the folded sidebar and no back arrow. -->
         <MenuButton />
       {:else}
-        <BackLink label={t('account.title')} name={t('detail.back')} />
+        <!-- iPhone (ios-apropos, task 479): « ‹ Réglages ». -->
+        <BackLink label={t('settings.title')} name={t('detail.back')} />
       {/if}
     {/snippet}
   </Navbar>

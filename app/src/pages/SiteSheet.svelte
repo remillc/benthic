@@ -4,7 +4,7 @@
   // map, coordinates with "Open in Maps", description, notes, region and city
   // found from the position, then the dives at this site.
   import { diveUrl } from '../lib/dive-id.js';
-  import { ios } from '../lib/layout.svelte.js';
+  import { ios, ipad } from '../lib/layout.svelte.js';
   import BackLink from '../components/BackLink.svelte';
   import { Page, Navbar, Link, List, Popover, f7, theme } from 'framework7-svelte';
   import FloatingToolbar from '../components/FloatingToolbar.svelte';
@@ -120,6 +120,8 @@
     });
   }
 
+  /** iPhone (ios-sites-fiche, task 479): the map edge to edge under the bar, then the name; « Modifier » in the bar. */
+  const iphone = ios && !ipad();
   const place = $derived(site ? [site.city.value, site.region.value].filter(Boolean).join(', ') : '');
   /** The latest dive first, as in the logbook. */
   const latestFirst = $derived(site ? [...site.diveList].sort((a, b) => b.date.localeCompare(a.date)) : []);
@@ -136,8 +138,13 @@
     <!-- Android: the actions are in the floating toolbar; the top bar keeps only ←. -->
     {#snippet right()}
       {#if theme.ios}
-        <Link iconOnly onClick={() => (sharing = true)}><Icon name="share" weight={2.2} /><span class="bc-sr-only">{t('share.title')}</span></Link>
-        <Link iconOnly href="/sites/{uuid}/edit"><Icon name="edit" weight={2.2} /><span class="bc-sr-only">{t('sites.edit')}</span></Link>
+        {#if iphone}
+          <!-- ios-sites-fiche: « Modifier » as text; the mock-up has no share button. -->
+          <Link href="/sites/{uuid}/edit" class="bc-site-sheet--edit" aria-label={t('sites.edit')}>{t('detail.edit')}</Link>
+        {:else}
+          <Link iconOnly onClick={() => (sharing = true)}><Icon name="share" weight={2.2} /><span class="bc-sr-only">{t('share.title')}</span></Link>
+          <Link iconOnly href="/sites/{uuid}/edit"><Icon name="edit" weight={2.2} /><span class="bc-sr-only">{t('sites.edit')}</span></Link>
+        {/if}
       {/if}
     {/snippet}
   </Navbar>
@@ -164,16 +171,23 @@
   {/if}
 
   {#if site && site.uuid}
-    <header class="bc-site-sheet--head">
+    {#if iphone && site.hasLocation}
+      <div class="bc-site-sheet--map bc-site-sheet--map-flat">
+        <SiteMap pin={{ latUdeg: site.latUdeg, lonUdeg: site.lonUdeg }} ratio={1.95} />
+      </div>
+    {/if}
+    <header class="bc-site-sheet--head" class:bc-site-sheet--head-ios={iphone}>
       <h1>{site.name || t('sites.noName')}</h1>
       {#if site.country}<p class="bc-site-sheet--sub">{site.country}</p>{/if}
     </header>
 
     {#if site.hasLocation}
       <!-- Inside the margins, 16 dp corners, aspect ratio 2.1 : 1 (tasks 2026-11-07-24, 2026-11-19-314). -->
-      <div class="bc-site-sheet--map">
-        <SiteMap pin={{ latUdeg: site.latUdeg, lonUdeg: site.lonUdeg }} ratio={2.1} />
-      </div>
+      {#if !iphone}
+        <div class="bc-site-sheet--map">
+          <SiteMap pin={{ latUdeg: site.latUdeg, lonUdeg: site.lonUdeg }} ratio={2.1} />
+        </div>
+      {/if}
       {#if ios}
         <!-- iPhone (docs/mockups/ios-sites-fiche): the coordinates and « Ouvrir dans Plans » in one grouped card. -->
         <ul class="bc-site-sheet--surface bc-site-sheet--ios-coords">
@@ -291,6 +305,31 @@
       /* The credits stay inside the rounded corners (task 2026-11-14-147). */
       --bc-map-credits-right: 12px;
       --bc-map-credits-bottom: 8px;
+    }
+
+    /* « Modifier » in the iPhone bar, in the bars' tint (ios-sites-fiche). */
+    :global(.navbar .right a.bc-site-sheet--edit) {
+      color: var(--bc-secondary);
+      font-size: 17px;
+    }
+
+    /* iPhone (ios-sites-fiche): edge to edge, square corners, right under the bar. */
+    .bc-site-sheet--map-flat {
+      margin: 0;
+      border-radius: 0;
+      --bc-map-credits-right: 8px;
+      --bc-map-credits-bottom: 6px;
+    }
+
+    .bc-site-sheet--head-ios {
+      padding: 14px 16px 0;
+
+      h1 {
+        font-size: 28px;
+        line-height: 34px;
+        font-weight: 700;
+        letter-spacing: 0;
+      }
     }
 
     .bc-site-sheet--coords {

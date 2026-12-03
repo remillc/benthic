@@ -27,6 +27,9 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import { t } from '../lib/i18n.js';
   import { serviceTime, serviceText } from '../lib/service-time.js';
+  import { historyRows, exportHistory } from '../lib/maintenance-export.js';
+  import { letterPaper } from '../lib/share.js';
+  import { desktopApp } from '../lib/layout.svelte.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
 
@@ -135,6 +138,26 @@
     }
   }
 
+  let exporting = $state(false);
+
+  /** « Exporter l’historique » of a retired piece: the PDF of its maintenance history, as PieceHistory exports it (task 479). */
+  async function exportPieceHistory() {
+    if (exporting || !piece) return;
+    exporting = true;
+    try {
+      const items = gear.maintenance.filter((m) => m.gearId === piece.id);
+      await exportHistory(
+        { name: piece.name, typeLabel: t(`gear.inventory.type.${piece.type}`), note: piece.note, serial: piece.serial, purchasedOn: piece.purchasedOn, dives: figures.dives, next: '', rows: historyRows(items) },
+        { letter: letterPaper(), readPhoto, desktop: desktopApp },
+      );
+    } catch (e) {
+      console.error('Export the maintenance history', e);
+      showSnackbar(t('maintenance.export.failed'));
+    } finally {
+      exporting = false;
+    }
+  }
+
   /** Deletes the piece and its inventory associations; the dives stay in the logbook. */
   async function removeForGood() {
     confirmForever = false;
@@ -195,12 +218,22 @@
     <p class="bc-piece-page--type">{t(`gear.inventory.type.${piece.type}`)}</p>
     <h2 class="bc-piece-page--name">{piece.name}</h2>
     {#if piece.retired}
-      <!-- A retired piece (profil-piece-retiree-android): when and why, put back in service, no pencil. -->
-      <p class="bc-piece-page--retired">{piece.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(piece.retiredOn) }) : t('gear.retire.retired')}</p>
-      {#if serviceLine}<p class="bc-piece-page--service"><b>{serviceLine}</b>, {t('gear.retire.serviceSince', { date: formatDate(piece.purchasedOn) })}</p>{/if}
-      <p class="bc-piece-page--retired-line">{[piece.retiredReason ? t(`gear.retire.reason.${piece.retiredReason}`) : '', t('gear.retire.noReminders')].filter(Boolean).join('. ')}</p>
-      <div class="bc-piece-page--retired-buttons">
-        <button type="button" class="bc-piece-page--filled" disabled={gear.readOnly} onclick={restore}><Icon name="undo" size={20} />{t('gear.retire.restore')}</button>
+      <!-- A retired piece (profil-piece-retiree-android, android-tablette-profil-piece-retiree-paysage, bureau-profil-piece-retiree;
+           task 479): a grey card with the archive icon, when, the years of service and why, then « Remettre en service » and
+           « Exporter l’historique » side by side; no pencil. -->
+      <div class="bc-piece-page--retired-card">
+        <div class="bc-piece-page--retired-head">
+          <svg class="bc-piece-page--retired-icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"></rect><path d="M5 9v9a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"></path><path d="M10 13h4"></path></svg>
+          <span class="bc-piece-page--retired-texts">
+            <span class="bc-piece-page--retired">{piece.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(piece.retiredOn) }) : t('gear.retire.retired')}</span>
+            {#if serviceLine}<span class="bc-piece-page--service"><b>{serviceLine}</b>, {t('gear.retire.serviceSince', { date: formatDate(piece.purchasedOn) })}</span>{/if}
+            <span class="bc-piece-page--retired-line">{[piece.retiredReason ? t(`gear.retire.reasonLine.${piece.retiredReason}`) : '', t('gear.retire.noReminders')].filter(Boolean).join('. ')}</span>
+          </span>
+        </div>
+        <div class="bc-piece-page--retired-buttons">
+          <button type="button" class="bc-piece-page--filled" disabled={gear.readOnly} onclick={restore}>{t('gear.retire.restore')}</button>
+          <button type="button" class="bc-piece-page--outlined" disabled={exporting} onclick={exportPieceHistory}>{t('maintenance.export.button')}</button>
+        </div>
       </div>
     {/if}
 
@@ -380,45 +413,90 @@
       color: var(--bc-text-2);
     }
 
+    /* The retired piece's card (profil-piece-retiree-android and its tablet and desktop versions). */
+    .bc-piece-page--retired-card {
+      margin: 12px 16px 0;
+      padding: 16px;
+      border-radius: 20px;
+      background: var(--bc-chip-fill);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .bc-piece-page--retired-head {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .bc-piece-page--retired-icon {
+      flex: none;
+      fill: none;
+      stroke: var(--bc-text-2);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bc-piece-page--retired-texts {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
     .bc-piece-page--retired {
-      margin: 4px 20px 0;
       font-size: 16px;
       line-height: 22px;
-      font-weight: 500;
+      font-weight: 600;
     }
 
     .bc-piece-page--service {
-      margin: 2px 20px 0;
+      margin-top: 2px;
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text);
     }
 
     .bc-piece-page--retired-line {
-      margin: 2px 20px 0;
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text-2);
     }
 
+    /* The two buttons share the card's width. */
     .bc-piece-page--retired-buttons {
-      margin: 16px 16px 0;
       display: flex;
-      flex-wrap: wrap;
       gap: 8px;
+
+      & button {
+        flex: 1;
+        min-width: 0;
+        justify-content: center;
+        padding: 0 12px;
+      }
     }
 
-    .bc-piece-page--filled {
+    .bc-piece-page--filled,
+    .bc-piece-page--outlined {
       width: auto;
       height: 40px;
-      padding: 0 20px 0 16px;
       border-radius: 20px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
       font: inherit;
       font-size: 14px;
       font-weight: 500;
+    }
+
+    .bc-piece-page--outlined {
+      border: 1px solid var(--bc-outline);
+      background: transparent;
+      color: var(--bc-text);
+      &:disabled {
+        opacity: 0.38;
+      }
     }
 
     .bc-piece-page--filled {

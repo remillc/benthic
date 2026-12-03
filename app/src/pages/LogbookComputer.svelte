@@ -4,6 +4,7 @@
   // reglages-ordinateur-fusion-android.dc.html; spec, "Settings, logbook dive
   // computers"). Only the name can be changed here; a computer's data stays.
   import { onMount } from 'svelte';
+  import BackLink from '../components/BackLink.svelte';
   import { Page, Navbar, Link } from 'framework7-svelte';
   import { showSnackbar } from '../lib/snackbar.js';
   import { BenthicCore } from 'benthic-core';
@@ -354,10 +355,11 @@
 <!-- The desktop: the page is see-through, Réglages and its « Ordinateurs du carnet » page stay under the scrim (task 2026-11-30-461,
      bureau-reglages-ordinateur-modifier). -->
 <Page class="bc-logbook-computer{ios ? ' bc-logbook-computer--ios' : ''}{layout.split ? ' bc-logbook-computer--wide' : ''}{layout.desktop ? ' bc-logbook-computer--over' : ''}">
-  <Navbar class="bc-flat-bar" title={ios ? '' : undefined}>
+  <!-- iPhone (task 479, to-do #309): the app's iOS bar, « ‹ Ordinateurs du carnet » through the leave guard, « OK » on the right. -->
+  <Navbar title={ios ? '' : undefined}>
     {#snippet left()}
       {#if ios}
-        <a href="#close" class="link external" role="button" onclick={(e) => (e.preventDefault(), guard?.attempt())}>{t('dialog.cancel')}</a>
+        <BackLink label={t('settings.logbookComputers.title')} name={t('detail.back')} onback={() => guard?.attempt()} />
       {:else}
         <Link iconOnly onClick={() => guard?.attempt()}><Icon name="close" /><span class="bc-sr-only">{t('dialog.cancel')}</span></Link>
       {/if}

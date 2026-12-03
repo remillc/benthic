@@ -213,7 +213,7 @@
 <Page class="bc-gear-page">
   <Navbar>
     {#snippet left()}
-      <BackLink label={t('gear.profile.title')} name={t('gear.piece.back')} />
+      <BackLink label={t('gear.profile.short')} name={t('gear.piece.back')} />
     {/snippet}
     {#snippet right()}
       {#if !searching}

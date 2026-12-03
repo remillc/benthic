@@ -193,6 +193,7 @@ export async function pieceMockupsFlows(h) {
         const { formatDate } = await import('/src/lib/format.js');
         const page = [...document.querySelectorAll('.bc-piece-page--retired')].find((e) => !e.closest('.bc-pane-opening'))?.parentElement;
         const service = page?.querySelector('.bc-piece-page--service');
+        const card = page?.closest('.bc-piece-page--retired-card');
         const next = page?.querySelector('.bc-piece-page--retired')?.nextElementSibling;
         return {
           service: service?.textContent.replace(/[\u00a0\u202f]/g, ' ').trim() ?? '',
@@ -200,18 +201,24 @@ export async function pieceMockupsFlows(h) {
           afterTitle: !service || next === service,
           beforeReason: !service || service.nextElementSibling?.classList.contains('bc-piece-page--retired-line'),
           date: formatDate('2016-06-04'),
+          card: !!card && getComputedStyle(card).backgroundColor !== 'rgba(0, 0, 0, 0)' && parseFloat(getComputedStyle(card).borderTopLeftRadius) === 20,
+          icon: !!card?.querySelector('.bc-piece-page--retired-icon'),
+          buttons: [...(card?.querySelectorAll('.bc-piece-page--retired-buttons button') ?? [])].map((b) => b.textContent.trim()).join(' | '),
+          reason: card?.querySelector('.bc-piece-page--retired-line')?.textContent.trim() ?? '',
         };
       });
     const bought = (await retiredBox(tab)).date;
+    // The grey card of the mock-ups, its archive icon and its two buttons (task 479).
+    const box = { card: true, icon: true, buttons: 'Remettre en service | Exporter l’historique' };
     for (const [key, want] of /** @type {const} */ ([
-      ['retiredOld', { service: `7 ans et 9 mois de service, depuis l’achat le ${bought}`, bold: '7 ans et 9 mois de service', afterTitle: true, beforeReason: true, date: bought }],
-      ['retiredUndated', { service: '', bold: '', afterTitle: true, beforeReason: true, date: bought }],
-      ['retiredRecent', { service: '', bold: '', afterTitle: true, beforeReason: true, date: bought }],
+      ['retiredOld', { service: `7 ans et 9 mois de service, depuis l’achat le ${bought}`, bold: '7 ans et 9 mois de service', afterTitle: true, beforeReason: true, date: bought, ...box, reason: 'Vendu. Plus de rappels pour cette pièce.' }],
+      ['retiredUndated', { service: '', bold: '', afterTitle: true, beforeReason: true, date: bought, ...box, reason: 'Plus de rappels pour cette pièce.' }],
+      ['retiredRecent', { service: '', bold: '', afterTitle: true, beforeReason: true, date: bought, ...box, reason: 'Plus de rappels pour cette pièce.' }],
     ])) {
       await open(tab, `/profile/gear/${ids[key]}`);
       await wait(tab, () => !!document.querySelector('.bc-piece-page--retired'));
       await sleep(300);
-      expect(`${label}: a retired piece (${key}) shows its years of service between the title and the reason, only with a purchase date and a month of service`, want, await retiredBox(tab));
+      expect(`${label}: a retired piece (${key}) shows the grey card (archive icon, two buttons) and its years of service between the title and the reason, only with a purchase date and a month of service`, want, await retiredBox(tab));
       if (process.env.BC_SHOTS && key === 'retiredOld') await shot(tab, `piece-retired-${label}`);
       await back(tab);
     }

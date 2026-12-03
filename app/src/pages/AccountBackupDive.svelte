@@ -27,7 +27,7 @@
 <Page class="bc-account-backup-page">
   <Navbar title={startKey ? t('backup.dive.title') : t('backup.dive.pickTitle')}>
     {#snippet left()}
-      <BackLink label={startKey ? (fromPick ? t('backup.dive.pickTitle') : '') : t('backup.title')} name={t('detail.back')} />
+      <BackLink label={startKey ? (fromPick ? t('backup.dive.pickTitle') : '') : t('backup.titleShort')} name={t('detail.back')} />
     {/snippet}
   </Navbar>
   {#if startKey}
