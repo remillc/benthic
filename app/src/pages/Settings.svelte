@@ -21,6 +21,7 @@
   import { Page, Navbar, Link, f7 } from 'framework7-svelte';
   import BackLink from '../components/BackLink.svelte';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { alignUnderButton } from '../lib/popup-menu.js';
   import { BenthicCore } from 'benthic-core';
   import RowMenu from '../components/RowMenu.svelte';
   import SearchClear from '../components/SearchClear.svelte';
@@ -1034,8 +1035,11 @@
       f7.theme === 'ios'
         ? `<li><a href="#" class="item-link item-content popover-close destructive" data-action="${action}"><div class="item-inner"><div class="item-title">${label}</div><div class="item-after">${icon}</div></div></a></li>`
         : `<li><a href="#" class="item-link item-content popover-close" data-action="${action}"><div class="item-media">${icon}</div><div class="item-inner"><div class="item-title">${label}</div></div></a></li>`;
+    const target = /** @type {HTMLElement} */ (e.currentTarget);
     const popover = f7.popover.create({
-      targetEl: /** @type {HTMLElement} */ (e.currentTarget),
+      targetEl: target,
+      // Under the ⋮, its right edge on the button's (Christian, 3 December 2026).
+      verticalPosition: 'bottom',
       content: `<div class="popover bc-menu bc-computer-menu"><div class="popover-inner"><div class="list no-chevron"><ul>${item('forget', t('settings.computers.forgetOne'))}</ul></div></div></div>`,
       on: {
         opened(/** @type {any} */ p) {
@@ -1056,6 +1060,7 @@
         closed: () => popover.destroy(),
       },
     });
+    alignUnderButton(popover, target);
     popover.open();
   }
 

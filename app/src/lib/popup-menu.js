@@ -48,3 +48,27 @@ export function openPopupMenu(target, items, name = '') {
   });
   popover.open();
 }
+
+/**
+ * Keeps a ⋮ menu under its button, its right edge on the button's right edge (left edge in a right-to-left page), as
+ * Material menus do; Framework7 alone opens it above the button when there is room, centred on it. Call before
+ * opening; Framework7 places the popover again on resize, so this follows it.
+ * @param {any} popover a Framework7 popover created with `verticalPosition: 'bottom'`
+ * @param {HTMLElement} target
+ */
+export function alignUnderButton(popover, target) {
+  const align = () => {
+    const el = popover.el;
+    if (!el) return;
+    const r = target.getBoundingClientRect();
+    const width = el.offsetWidth;
+    const rtl = document.documentElement.dir === 'rtl';
+    const left = rtl ? r.left : r.right - width;
+    el.style.left = `${Math.max(8, Math.min(left, window.innerWidth - width - 8))}px`;
+  };
+  const resize = popover.resize.bind(popover);
+  popover.resize = () => {
+    resize();
+    align();
+  };
+}
