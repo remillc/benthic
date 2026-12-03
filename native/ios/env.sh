@@ -6,7 +6,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/../env.sh"
 
 OUT=$ROOT/build/ios
 JOBS=$(sysctl -n hw.ncpu)
-IOS_MIN=14.0            # Capacitor 7's minimum
+IOS_MIN=15.0            # App Store Connect's minimum from April 2027 (ITMS-90068); Capacitor 7 needs 14.0
 ALL_SLICES="device-arm64 sim-arm64 sim-x86_64"
 
 # Homebrew's libtool installs its tools under a "g" prefix.

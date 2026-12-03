@@ -37,8 +37,9 @@ open app/ios/App/App.xcworkspace
 
 It runs on `main` when the native side changes, and by hand (Actions → iOS →
 Run workflow) on any branch. The `Benthic-simulator` artifact is the app for
-the simulator, to upload to Appetize. The minimum iOS version, `IOS_MIN` in
-`native/ios/env.sh`, follows Capacitor's.
+the simulator, to upload to Appetize. The minimum iOS version is 15.0 (App Store Connect's
+minimum from April 2027, ITMS-90068): `IOS_MIN` in `native/ios/env.sh`, the
+Xcode project, the Podfile and the plugin's podspec move together.
 
 ## Simulator against the local dev stack
 
