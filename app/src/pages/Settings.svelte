@@ -861,7 +861,7 @@
   const computersShown = $derived(
     computers.length > 0 &&
       (!query ||
-        matches({ label: t('settings.computers.forgetAll', { n: computers.length }), text: t('settings.computers.overline', { n: computers.length }) }, t('settings.groups.download')) ||
+        matches({ label: t('settings.computers.overline', { n: computers.length }) }, t('settings.groups.download')) ||
         computers.some((c) => matches({ label: `${c.vendor} ${c.product}` }, t('settings.groups.download')))),
   );
   const advancedShown = $derived(!query || matches({ label: t('settings.advanced.reset'), text: t('settings.advanced.resetText') }, t('settings.groups.advanced')));
@@ -1073,15 +1073,6 @@
     }
   }
 
-  function confirmForgetAll() {
-    confirmAction({
-      title: t('settings.computers.forgetAllTitle', { n: computers.length }),
-      text: t('settings.computers.forgetAllText', { n: computers.length }),
-      action: t('settings.computers.forget'),
-      onConfirm: () => forget(0),
-    });
-  }
-
   function confirmReset() {
     confirmAction({
       title: t('settings.advanced.resetTitle'),
@@ -1183,7 +1174,6 @@
               rows: [
                 ...(group?.rows ?? []),
                 ...computers.map((c) => ({ kind: 'computer', id: `computer${c.slot}`, label: t('desktopSettings.forget.label'), text: computerName(c), computer: c })),
-                ...(computers.length > 1 ? [{ kind: 'forgetAll', id: 'forgetAll', label: t('settings.computers.forgetAll', { n: computers.length }) }] : []),
               ],
             }
           : null;
@@ -1466,7 +1456,7 @@
 {/snippet}
 
 {#snippet deskRow(/** @type {any} */ row, /** @type {string} */ lead)}
-  {@const whole = row.kind === 'link' || row.kind === 'forgetAll' || UNIT_MENU_ROWS.includes(row.id)}
+  {@const whole = row.kind === 'link' || UNIT_MENU_ROWS.includes(row.id)}
   {@const small = row.kind === 'choice' ? smallChoice(row) : null}
   {@const menu = row.kind === 'choice' && UNIT_MENU_ROWS.includes(row.id)}
   {@const sample = small && (row.id === 'dateFormat' || row.id === 'timeFormat')}
@@ -1552,7 +1542,7 @@
         aria-label={menu ? `${row.label} : ${row.value}` : row.label}
         aria-haspopup={menu ? 'listbox' : undefined}
         disabled={row.kind === 'link' && row.disabled}
-        onclick={(e) => (row.kind === 'forgetAll' ? confirmForgetAll() : row.id === 'logbookComputers' ? ((search = ''), (deskState.sub = 'computers')) : open(row, e.currentTarget))}
+        onclick={(e) => (row.id === 'logbookComputers' ? ((search = ''), (deskState.sub = 'computers')) : open(row, e.currentTarget))}
       ></button>
       {#if row.kind === 'link' && row.href}<svg class="bc-desktop-settings--chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>{/if}
     {/if}
@@ -1892,9 +1882,6 @@
             </button>
           </div>
         {/each}
-        <div class="bc-settings--action">
-          <button type="button" class="bc-outlined-button" onclick={confirmForgetAll}>{t('settings.computers.forgetAll', { n: computers.length })}</button>
-        </div>
       </div>
     {/if}
   {/if}

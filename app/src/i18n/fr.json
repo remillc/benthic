@@ -1088,7 +1088,7 @@
     },
     "logbookComputers": {
       "title": "Ordinateurs du carnet",
-      "rowText": "Renommer, retirer les doublons",
+      "rowText": "Retirer les doublons",
       "intro": "Le nom choisi s’affiche dans le carnet et le détail des plongées.",
       "empty": "Aucun ordinateur dans ce carnet.",
       "duplicate": "Doublon possible",
@@ -1158,18 +1158,6 @@
       "hidden": "Appareils masqués ({n})",
       "hiddenText": "Absents de la liste à proximité de l’écran de téléchargement",
       "showHidden": "Afficher de nouveau",
-      "forgetAll": {
-        "one": "Oublier l’ordinateur mémorisé",
-        "other": "Oublier les ordinateurs mémorisés"
-      },
-      "forgetAllTitle": {
-        "one": "Oublier l’ordinateur mémorisé ?",
-        "other": "Oublier les ordinateurs mémorisés ?"
-      },
-      "forgetAllText": {
-        "one": "Il ne sera plus proposé au téléchargement. Les plongées déjà téléchargées ne changent pas.",
-        "other": "Ils ne seront plus proposés au téléchargement. Les plongées déjà téléchargées ne changent pas."
-      },
       "forget": "Oublier",
       "overline": {
         "one": "Ordinateur mémorisé pour le téléchargement Bluetooth",

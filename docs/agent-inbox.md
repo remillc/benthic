@@ -9136,7 +9136,7 @@ Christian decided this on 2 December 2026. Work in `main`. Interface work: open 
 - [ ] iOS alerts dim the page at 20 %.
 - [ ] A retired piece with a purchase date shows its years of service; one without does not.
 
-## [ ] 2026-12-03-480 Ordinateurs et téléchargement: no « Oublier » button, no « Renommer »
+## [x] 2026-12-03-480 Ordinateurs et téléchargement: no « Oublier » button, no « Renommer »
 
 Christian asked for this on 3 December 2026. Work in `main`. All platforms.
 
