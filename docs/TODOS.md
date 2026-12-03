@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 309
+Next number: 310
 
 ## List
 
@@ -54,3 +54,4 @@ Next number: 309
 - #306 [design] Tâche 473 (horloge de l'ordinateur) : retirer la ligne « Elle retardait / avançait de … » de la spécification et de la maquette android-telechargement-fin-heure ; la carte n'affiche que son titre (décision de Christian, 2 déc. 2026).
 - #307 [design] Tâche 476, iPhone : dans l'onglet Équipement d'une plongée, la combinaison et les sous-vêtements sont des rangées iOS avec un ⊖ rouge, comme sur l'iPad, et non des rangées-cartes ; adapter la maquette ios-detail-onglets (décision de Christian, 2 déc. 2026).
 - #308 [design] Tâche 477, iPhone : le lest suggéré est une rangée iOS (texte 17/13 pt, capsule ambre « Utiliser », ×), comme sur l'iPad, et non le bandeau du téléphone Android ; adapter la maquette ios-detail-onglets-lest (décision de Christian, 3 déc. 2026).
+- #309 [design] Tâche 479, iPhone : les pages de modification ouvertes depuis Réglages (type de bouteille, type de lest, ordinateur du carnet) prennent la barre iOS de l'app, bouton retour en capsule et titre en gras aligné à gauche, au lieu de la barre plate ; adapter leurs maquettes (*-modifier, ordinateur-modifier) (décision de Christian, 3 déc. 2026).
