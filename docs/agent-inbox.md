@@ -9183,3 +9183,18 @@ The iPad profile follows the iPhone's.
 - [ ] Signed in with Benthic+: no « Ordinateurs du carnet » in Réglages or in the Carnet's ⋮ menu.
 - [ ] A logbook with a serial-less duplicate shows the banner and the chip in Profil › Équipement; « Fusionner » merges and can be undone.
 - [ ] Without a profile, « Ordinateurs du carnet » is unchanged.
+
+## [ ] 2026-12-03-482 Dive computer clock card: the title only (supersedes the difference line of task 473, to-do #306)
+
+Christian decided this on 2 December 2026. Work in `main`. All platforms.
+
+This task replaces point 2, second bullet, of task 473: after the clock is set, the « Téléchargement terminé » card shows its title only, « Horloge du Petrel 3 mise à l’heure ».
+
+1. **No difference line.** There is no « Elle retardait de … » or « Elle avançait de … » line, even when the computer reported its own time.
+2. **Drop the under-a-minute rule.** The card no longer depends on the difference. It shows whenever the clock was set.
+3. **Unchanged:** the other cards of task 473: « ne permet pas de régler son horloge » (once per computer), and the failed-write card.
+
+Mock-up (Téléphone canvas): `android-telechargement-fin-heure`.
+
+**Check (tick in your report):**
+- [ ] After a download that sets the clock, the card shows only its title, on every platform.
