@@ -9272,9 +9272,9 @@ Christian decided this on 3 December 2026. Work in benthic-server. It builds on 
 - [ ] A web purchase creates the account, sends the installer email, and the account API returns the Benthic Bureau right.
 - [ ] A Benthic+ subscriber gets the store and date; an ended one gets the deletion date.
 
-## [ ] 2026-12-03-485 Do not do task 484 (it is not for this agent)
+## [x] 2026-12-03-485 Do not do task 484 (it is not for this agent)
 
 Christian decided this on 3 December 2026. Task 484 (Benthic Bureau on benthic-server) was put in this inbox by mistake: another agent does it. Do not work on it, and leave its box unticked. Task 483 is unchanged; for the server answers it needs, keep using what tasks 414 and 416 already return until 484 is done elsewhere.
 
 **Check (tick in your report):**
-- [ ] Nothing was changed for task 484.
+- [x] Nothing was changed for task 484.
