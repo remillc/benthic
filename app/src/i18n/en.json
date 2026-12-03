@@ -2973,7 +2973,7 @@
       "Sync: automatic, with the time of the last check, changes waiting while offline, failures explained and conflicts resolved in a dialog that shows the differences.",
       "Backup and restore: get back a deleted dive, a version of a dive or the whole logbook at a date, on a timeline.",
       "Photos and videos (Benthic+): each dive has its gallery, in shooting order with the profile depth, sent to the account (10 GB) and available on every device.",
-      "Profile and equipment (Benthic+): diver profile, certifications drawn like the cards, scanned documents, an emergency sheet, 27 types of equipment with kits, and maintenance reminders by time or by number of dives, with a record of each service, inspection or adjustment, whose history is on the piece’s sheet. A dive’s Equipment tab fills the gear with a kit or the previous dive’s, and lists the other gear. A piece can be paired with the computers already in the logbook, and suits written in several ways merge into one piece. Every suit written in your dives and every dive computer of the logbook is a piece, and a dive’s Suit field picks from the suits. “Get the dive signed” asks a buddy or an instructor to sign. Settings › Weight types (on the desktop too): your weight types and their weight; a weight chosen starts from the previous dive’s. A long press selects several pieces to merge, retire or delete them; suggested regulator brands, gloves, hoods, heated pieces and ankle weights, a regulator’s type and connection, three-line notes, overdue maintenance under “Maintenance”, editing a piece in its pane on tablet and desktop, and, for a retired piece, its years of service since its purchase and the export of its history.",
+      "Profile and equipment (Benthic+): diver profile, certifications drawn like the cards, scanned documents, an emergency sheet, 27 types of equipment with kits, and maintenance reminders by time or by number of dives, with a record of each service, inspection or adjustment, whose history is on the piece’s sheet. A dive’s Equipment tab fills the gear with a kit or the previous dive’s, and lists the other gear. A piece can be paired with the computers already in the logbook, and suits written in several ways merge into one piece. Every suit written in your dives and every dive computer of the logbook is a piece, and a dive’s Suit field picks from the suits. A duplicate dive computer is flagged in Equipment and merged there, its dives included. “Get the dive signed” asks a buddy or an instructor to sign. Settings › Weight types (on the desktop too): your weight types and their weight; a weight chosen starts from the previous dive’s. A long press selects several pieces to merge, retire or delete them; suggested regulator brands, gloves, hoods, heated pieces and ankle weights, a regulator’s type and connection, three-line notes, overdue maintenance under “Maintenance”, editing a piece in its pane on tablet and desktop, and, for a retired piece, its years of service since its purchase and the export of its history.",
       "Computer (Windows, macOS, Linux): Benthic in three panes, with a logbook table that stays fast with thousands of dives, a dive in tabs (the Equipment tab in two columns in a wide window), right-click menus, a read-only logbook without Benthic+ or Benthic Desktop and windows for several logbooks.",
       "iPhone and iPad: Benthic follows the iOS look, with the tab bar on iPhone, on iPad a sidebar folded behind a button and ending with the account, Settings and About (the account opens in a popover), the blue header of the Logbook, Sites, Statistics and Tools, a dive that reads like an iOS page (groups of rows under small blue titles, the Equipment tab in two columns on a 13-inch iPad Pro in landscape), Tools with the list and the tool side by side, dive computer download over Bluetooth, “Continue with Apple” and the import of an Apple Watch Ultra’s dives from Health.",
       "Android: bottom navigation (Logbook, Sites, Statistics, Tools), account avatar and Material 3 Expressive components; on tablets, the list and the dive side by side only on large tablets in landscape, otherwise one at a time with a back arrow, and the dive in one centred column.",
@@ -5969,6 +5969,7 @@
         "other": "{n} dives"
       },
       "serialLine": "Serial no. {serial}",
+      "noSerialLine": "No serial number",
       "search": "Search the equipment",
       "searchClose": "Close the search",
       "noResults": "No piece matches",
@@ -5992,7 +5993,10 @@
       },
       "mergeMenu": "Merge {type}",
       "mergeKeepTitle": "Which piece to keep?",
-      "mergeKeepNote": "The kits, dives, reminders and photo of the other pieces move to this one, which takes what it lacks. The other pieces disappear. This cannot be undone.",
+      "duplicateNoSerial": "“{name}” seems to be your {target}, without a serial number.",
+      "duplicateSame": "“{name}” seems to be your {target}.",
+      "duplicateMany": "“{name}” seems to be one of your other computers.",
+      "mergeKeepNote": "The kits, dives, reminders and photo of the other pieces move to this one, which takes what it lacks. The other pieces disappear.",
       "merged": {
         "one": "{n} piece merged",
         "other": "{n} pieces merged"

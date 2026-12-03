@@ -9,7 +9,9 @@ import { sameComputer } from './dc-model.js';
 import { suitCountKey, computerItems, suitItems, linkFields } from './logbook-pairing.js';
 import { deviceStore } from './device-store.js';
 import { createInventory, diveKeyOf, recordKey, startKeyOf, readOnlyInfo, pieceFigures, emptyEquipment, cloneEquipment, undersuitIdsOf } from './inventory.js';
-import { logbook, isSubscriber } from './logbook.svelte.js';
+import { logbook, isSubscriber, undoLastChange } from './logbook.svelte.js';
+import { computerChange } from './dive-computers.js';
+import { mergeWithLogbook } from './computer-duplicates.js';
 import { planSuitPieces, planIsEmpty } from './suit-pieces.js';
 import { planComputerPieces } from './computer-pieces.js';
 import { evaluateAll, todayIso, notificationPlan, applyNotificationPlan, sections, overdueCount } from './maintenance.js';
@@ -235,6 +237,41 @@ export async function change(work) {
   }
 }
 
+/**
+ * « Fusionner »: pieces of one type become the piece `keepId` (`mergeGear`, to-do 227). For computers, each other piece's
+ * logbook computer is merged into the kept one's first (the core's `merge`, as « Ordinateurs du carnet » does: the dives
+ * move, written as Subsurface reads them), so the dives count for the kept computer (task 2026-12-03-481). Gives back what
+ * `undoPieceMerge` and `offerUndo` need. `ReadOnlyError` and the core's errors go back to the caller, nothing changed.
+ * @param {string} keepId @param {string[]} otherIds
+ */
+export async function mergePieces(keepId, otherIds) {
+  const keep = gear.pieces.find((g) => g.id === keepId);
+  /** @type {Gear[]} */
+  const others = [];
+  for (const id of otherIds) {
+    const g = gear.pieces.find((p) => p.id === id);
+    if (g) others.push(g);
+  }
+  if (!keep) return { steps: 0, before: [] };
+  /** @type {import('benthic-core').LogbookComputer[]} */
+  let computers = [];
+  if (keep.type === 'computer') computers = await BenthicCore.diveComputers().catch(() => []);
+  return mergeWithLogbook({
+    keep,
+    others,
+    computers,
+    mergeLogbook: (merge) => computerChange({ action: 'merge', ...merge }),
+    undoLogbook: () => undoLastChange(),
+    mergePieces: () => change((inv) => inv.mergeGear(keepId, otherIds)),
+  });
+}
+
+/**
+ * « Annuler » after `mergePieces`: the pieces' files as they were (the logbook steps are undone by lib/undo.js `offerUndo`).
+ * @param {[string, unknown][]} before
+ */
+export const undoPieceMerge = (before) => change((inv) => inv.restoreFiles(before));
+
 /** The cylinder types the diver added, read from the store. */
 export const readCylinderTypes = () => open().listCylinderTypes();
 
@@ -325,6 +362,9 @@ export function figuresOf(g, computerDives) {
   return figures;
 }
 
+/** « Ordinateurs du carnet » as last read by `computerDiveCounts`: Profil › Équipement shows its possible duplicates. */
+export const logbookComputers = $state({ /** @type {import('benthic-core').LogbookComputer[]} */ list: [] });
+
 /**
  * The dives each dive computer of the logbook recorded, by `model|serial`: « Ordinateurs du carnet ». The dives of each suit
  * text are counted in the same map under `suitCountKey(text)`, for the suits tied to a piece.
@@ -336,6 +376,7 @@ export async function computerDiveCounts() {
   try {
     const list = await BenthicCore.diveComputers();
     for (const c of list) counts.set(`${c.model}|${c.serial}`, c.dives);
+    logbookComputers.list = list;
   } catch {
     // no computer figures
   }

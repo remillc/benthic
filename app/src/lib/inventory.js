@@ -752,13 +752,16 @@ export function createInventory(store, { now = () => new Date(), id = newId } = 
      * photo, the logbook texts of a suit, the tie of a computer to the logbook); the kits, the dives and the reminders of the
      * others point to it, a reminder it already has for the same task taking the history of the other's; the others are
      * deleted. A computer's tie that the kept piece cannot hold goes to the dismissed ones, so the logbook does not make the
-     * piece again. @param {string} keepId @param {string[]} otherIds
+     * piece again: the app also merges that computer into the kept one in the logbook (lib/computer-duplicates.js), but
+     * another device can read these files before its logbook has that merge, and would make the piece again. Gives back the
+     * files as they were, for `restoreFiles`. @param {string} keepId @param {string[]} otherIds
+     * @returns {Promise<[string, unknown][]>}
      */
     async mergeGear(keepId, otherIds) {
       const all = await store.readAll('gear/');
       const keep = all.find((g) => g.id === keepId);
       const others = [...new Set(otherIds)].filter((x) => x !== keepId).map((x) => all.find((g) => g.id === x)).filter(Boolean);
-      if (!keep || !others.length) return;
+      if (!keep || !others.length) return [];
       const gone = new Set(others.map((g) => g.id));
       /** @type {[string, unknown][]} */
       const writes = [];
@@ -835,7 +838,29 @@ export function createInventory(store, { now = () => new Date(), id = newId } = 
           items[items.indexOf(m)] = moved; // a later reminder of the same task of another piece joins this one
         }
       }
-      await commit(writes, [...removes, ...(await undismissPaths([...names.values()]))]);
+      const removed = [...removes, ...(await undismissPaths([...names.values()]))];
+      // The files as they were, for « Annuler » (task 2026-12-03-481): null for a file the merge creates.
+      /** @type {[string, unknown][]} */
+      const before = [];
+      for (const path of new Set([...writes.map(([p]) => p), ...removed])) before.push([path, await store.read(path)]);
+      await commit(writes, removed);
+      return before;
+    },
+
+    /**
+     * Puts files back as they were before a change (`mergeGear` gives them): a file that did not exist is removed, the
+     * others are written again, newer than the change so that a sync keeps them. @param {[string, unknown][]} before
+     */
+    async restoreFiles(before) {
+      /** @type {[string, unknown][]} */
+      const writes = [];
+      /** @type {string[]} */
+      const removes = [];
+      for (const [path, value] of before) {
+        if (value == null) removes.push(path);
+        else writes.push([path, value && typeof value === 'object' && 'updatedAt' in value ? { ...value, updatedAt: stamp() } : value]);
+      }
+      if (writes.length || removes.length) await commit(writes, removes);
     },
 
     /**
