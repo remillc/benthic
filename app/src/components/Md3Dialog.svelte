@@ -291,6 +291,11 @@
       }
     }
 
+    /* iOS: the dim of an iOS alert, black at 20 % (task 2026-12-02-479), not Material's 32 % scrim. */
+    :global(.ios) .bc-md3-dialog--scrim {
+      background: var(--bc-ios-alert-scrim);
+    }
+
     :global(.ios) .bc-md3-dialog--surface {
       width: min(400px, calc(100% - 48px));
       border-radius: 14px;

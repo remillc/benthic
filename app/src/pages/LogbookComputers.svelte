@@ -9,7 +9,7 @@
 </script>
 
 <Page class="bc-logbook-computers">
-  <Navbar class="bc-flat-bar" title={t('settings.logbookComputers.title')}>
+  <Navbar title={t('settings.logbookComputers.title')}>
     {#snippet left()}
       <BackLink label={t('settings.sections.download')} name={t('detail.back')} />
     {/snippet}

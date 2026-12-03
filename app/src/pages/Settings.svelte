@@ -1668,8 +1668,8 @@
   {@render deskView()}
 {:else}
 <Page data-bc-scroll class="bc-settings" onPageAfterIn={openFirstSubpage} onPageBeforeIn={() => (navigation.page = 'settings')} onPageBeforeOut={() => (navigation.page = '')}>
-  <!-- A subpage on iPhone: the flat bar of the ios-reglages-* mock-ups (decided on 30 November 2026), « ‹ Réglages ». -->
-  <Navbar class={section ? 'bc-flat-bar' : ''} large={ios && !section && (!layout.split || ipad())} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
+  <!-- A subpage on iPhone: the app's iOS bar, the « ‹ Réglages » capsule and the title on the left (ios-reglages-*, task 2026-12-02-479). -->
+  <Navbar class={section ? 'bc-settings-subbar' : ''} large={ios && !section && (!layout.split || ipad())} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
     {#snippet left()}
       {#if section && layout.split}
         <!-- Beside the overview on a tablet: nothing to go back to. -->
@@ -1986,13 +1986,13 @@
       }
     }
 
-    /* iPhone subpage under the flat bar (ios-reglages-*): what opens the page starts 16 pt under the bar, the warning
+    /* iPhone subpage under its bar (ios-reglages-*): what opens the page starts 16 pt under the bar, the warning
        of Décompression 6 pt; a group title keeps its own margin. */
-    :global(html.ios.bc-bottom-nav .bc-settings:has(> .navbar.bc-flat-bar) > .page-content > :is(.bc-settings--surface, .bc-settings--segmented):first-child) {
+    :global(html.ios.bc-bottom-nav .bc-settings:has(> .navbar.bc-settings-subbar) > .page-content > :is(.bc-settings--surface, .bc-settings--segmented):first-child) {
       margin-top: 16px;
     }
 
-    :global(html.ios.bc-bottom-nav .bc-settings:has(> .navbar.bc-flat-bar) > .page-content > .bc-settings--warning:first-child) {
+    :global(html.ios.bc-bottom-nav .bc-settings:has(> .navbar.bc-settings-subbar) > .page-content > .bc-settings--warning:first-child) {
       margin-top: 6px;
     }
 

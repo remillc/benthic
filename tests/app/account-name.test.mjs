@@ -110,5 +110,7 @@ test('the mock-ups\' icons, the used space in 600, the iOS alert dim and the red
   assert.ok(!/<Icon name="(download|logout|delete|chevron|openInNew)"/.test(manage));
   assert.match(manage, /<b class="bc-account-manage--used">\{formatStorageSize\(space\.used\)\}<\/b>/);
   assert.match(manage, /action: t\('account\.manage\.deleteConfirm'\),\s*danger: true,/);
-  assert.match(read('theme.css'), /\.ios \.dialog-backdrop \{\s*background: rgb\(0 0 0 \/ 0\.2\);/);
+  // The dim is the --bc-ios-alert-scrim variable (task 2026-12-02-479), black at 20 %.
+  assert.match(read('theme.css'), /\.ios \.dialog-backdrop \{\s*background: var\(--bc-ios-alert-scrim\);/);
+  assert.match(read('theme.css'), /--bc-ios-alert-scrim: rgb\(0 0 0 \/ 0\.2\);/);
 });

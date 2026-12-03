@@ -1,0 +1,189 @@
+// SPDX-License-Identifier: GPL-2.0
+// The iPhone's bar, the Benthic+ pill and the iOS alert dim (task 2026-12-02-479, to-dos #287, #288, #289), run by
+// tests/e2e/navigation.mjs (`--ios-bar-only`) on the iPhone (390x844, iOS look):
+//  - every page with a back button that the task lists (account, settings, backup, about, diver profile, site card,
+//    equipment) draws the app's iOS bar: no bar background and no line under it, the back button a white capsule with a
+//    soft shadow holding a dark chevron and the previous page's name, the title bold 17 pt and aligned left, after it;
+//  - the « Benthic+ » pill (Gérer le compte, diver profile) starts with the ✦ star, never a « + »;
+//  - an iOS alert (Framework7's dialog and the app's own dialogs) dims the page with black at 20 %.
+// With BC_SHOTS=<folder>: a screenshot of each page.
+
+/**
+ * @param {object} h the harness of navigation.mjs, with openPlusTab and shot
+ */
+export async function iosBarFlows(h) {
+  const { openPlusTab, sleep, expect, shot } = h;
+  const wait = async (tab, check, arg, tries = 60) => {
+    for (let i = 0; i < tries; i++) {
+      if (await tab.run(check, arg).catch(() => false)) return true;
+      await sleep(150);
+    }
+    return false;
+  };
+  const open = async (tab, path) => {
+    await tab.run(async (p) => (await import('/src/lib/navigation.svelte.js')).openOver(p), path);
+    await sleep(1200);
+  };
+  const back = async (tab) => {
+    await tab.run(() => window.dispatchEvent(new Event('bc:back')));
+    await sleep(600);
+  };
+
+  /** The bar of the page shown: its background, the back button and the title. */
+  const readBar = (tab) =>
+    tab.run(() => {
+      const shown = (e) => {
+        const r = e.getBoundingClientRect();
+        return r.width > 0 && r.height > 0 && r.right > 0 && r.left < innerWidth;
+      };
+      const page = [...document.querySelectorAll('.view.tab-active .page-current')].filter(shown).pop();
+      const bar = page?.querySelector(':scope > .navbar') ?? [...document.querySelectorAll('.view.tab-active .navbar')].filter(shown).pop();
+      const bg = bar?.querySelector('.navbar-bg');
+      const bgCss = bg ? getComputedStyle(bg) : null;
+      const link = bar?.querySelector('.left a.link.back');
+      const capsule = link?.closest('.left');
+      // The capsule is the back link itself or the glass block around it, whichever is drawn.
+      const drawn = [link, capsule].filter(Boolean).map((e) => ({ e, css: getComputedStyle(e) })).find(({ css }) => css.backgroundColor !== 'rgba(0, 0, 0, 0)' && css.backgroundColor !== 'transparent');
+      const chevron = link?.querySelector('.icon-back');
+      const title = bar?.querySelector('.title');
+      const titleCss = title ? getComputedStyle(title) : null;
+      const rgb = (c) => (c ?? '').match(/[\d.]+/g)?.map(Number) ?? [];
+      const bgColor = rgb(bgCss?.backgroundColor);
+      const capsuleColor = rgb(drawn?.css.backgroundColor);
+      const chevronColor = rgb(chevron ? getComputedStyle(chevron).backgroundColor !== 'rgba(0, 0, 0, 0)' ? getComputedStyle(chevron).backgroundColor : getComputedStyle(chevron).color : '');
+      const linkBox = (drawn?.e ?? link)?.getBoundingClientRect();
+      const titleBox = title?.getBoundingClientRect();
+      const titleText = title?.querySelector('.bc-ios-bar--text') ?? title;
+      const textRange = document.createRange();
+      if (titleText) textRange.selectNodeContents(titleText);
+      const textBox = titleText ? textRange.getBoundingClientRect() : null;
+      return {
+        found: !!bar && !!link,
+        label: [...(link?.querySelectorAll('span:not(.bc-sr-only)') ?? [])].map((e) => e.textContent).join('').trim(),
+        noBackground: !bgCss || bgCss.display === 'none' || bgCss.visibility === 'hidden' || bgColor.length === 0 || bgColor[3] === 0 || Number(bgCss.opacity) === 0,
+        noLine: !bgCss || bgCss.display === 'none' || (parseFloat(bgCss.borderBottomWidth) || 0) === 0 || bgCss.borderBottomStyle === 'none',
+        whiteCapsule: capsuleColor.length >= 3 && capsuleColor.slice(0, 3).every((v) => v >= 240) && (capsuleColor[3] ?? 1) >= 0.7,
+        shadow: !!drawn && drawn.css.boxShadow !== 'none',
+        round: !!drawn && parseFloat(drawn.css.borderTopLeftRadius) >= (linkBox?.height ?? 0) / 2 - 1,
+        darkChevron: chevronColor.length >= 3 && chevronColor.slice(0, 3).every((v) => v <= 60),
+        titleSize: titleCss?.fontSize ?? '',
+        titleBold: Number(titleCss?.fontWeight ?? 0) >= 700,
+        titleLeft: !!textBox && !!linkBox && textBox.left >= linkBox.right && textBox.left - linkBox.right <= 24,
+        title: (title?.textContent ?? '').trim(),
+        page: page?.getAttribute('data-name') ?? '',
+      };
+    });
+
+  const want = { found: true, noBackground: true, noLine: true, whiteCapsule: true, shadow: true, round: true, darkChevron: true, titleSize: '17px', titleBold: true, titleLeft: true };
+
+  console.log('iPhone, 390x844: the iOS bar on every page with a back button, the Benthic+ star, the alert dim');
+  const tab = await openPlusTab(390, 844, true, false, false, { theme: 'ios' });
+  try {
+    await wait(tab, () => !!document.querySelector('a[href^="/dives/"]'));
+    await sleep(800);
+    const site = await tab.run(() => [...document.querySelectorAll('a[href^="/sites/"]')].map((a) => a.getAttribute('href')).find((h) => /^\/sites\/[0-9a-f-]{6,}$/.test(h ?? '')) ?? '');
+    const siteHref = site || (await tab.run(async () => {
+      const { logbook } = await import('/src/lib/logbook.svelte.js');
+      const s = (logbook.sites ?? []).find((x) => x.uuid);
+      return s ? `/sites/${s.uuid}` : '';
+    }));
+
+    /** [route, the back button's visible name ('': the chevron alone; null: not checked), title ('': none), mock-up] */
+    const pages = [
+      ['/account/backup', 'Compte', 'Sauvegarde et restauration', 'ios-sauvegarde'],
+      ['/account/backup/dive/', 'Sauvegarde et restauration', 'Une version d’une plongée', 'ios-sauvegarde-plongee'],
+      ['/about', null, 'À propos', 'ios-apropos'],
+      ['/settings/display', 'Réglages', 'Affichage', 'ios-reglages-affichage'],
+      ['/settings/language', '', 'Langue et formats', 'ios-reglages-langue'],
+      ['/settings/units', 'Réglages', 'Unités', 'ios-reglages-unites'],
+      ['/settings/notifications', 'Réglages', 'Notifications', 'ios-reglages-notifications'],
+      ['/settings/equipment', 'Réglages', 'Équipement', 'ios-reglages-equipement'],
+      ['/settings/decompression', '', 'Profil et décompression', 'ios-reglages-profil-deco'],
+      ['/settings/gases', 'Réglages', 'Gaz et recycleur', 'ios-reglages-gaz'],
+      ['/settings/tools', 'Réglages', 'Outils', 'ios-reglages-outils'],
+      ['/settings/cylinders/', 'Retour', 'Types de bouteilles', 'ios-reglages2-bouteilles'],
+      ['/settings/weights/', null, 'Types de lest', 'ios-reglages2-lest'],
+      ['/profile/gear/', 'Mon profil de plongeur', 'Équipement', 'ios-profil-equipement'],
+      ['/profile/maintenance/', 'Équipement', 'Entretien', 'ios-ent-liste'],
+      ...(siteHref ? [[siteHref, 'Sites', '', 'ios-sites-fiche']] : []),
+    ];
+    for (const [route, label, title, mock] of pages) {
+      await open(tab, route);
+      await wait(tab, () => !!document.querySelector('.view.tab-active .page-current .navbar .left a.link.back, .view.tab-active .navbar .left a.link.back'));
+      await sleep(300);
+      const bar = await readBar(tab);
+      if (process.env.BC_SHOTS) await shot(tab, `ios-bar-${mock}`);
+      // A page without a title in its bar (the site card) has only the back button to check.
+      const keys = Object.keys(want).filter((k) => title || !['titleSize', 'titleBold', 'titleLeft'].includes(k));
+      const pick = (o) => Object.fromEntries(keys.map((k) => [k, o[k]]));
+      expect(`iPhone ${route}: the iOS bar (capsule back button, bold 17 pt title on the left, no bar background or line)`, pick(want), pick(bar));
+      if (label !== null) expect(`iPhone ${route}: the back button shows ${label ? `« ${label} »` : 'the chevron alone'}`, { label }, { label: bar.label });
+      expect(`iPhone ${route}: the title`, { title }, { title: bar.title });
+      await back(tab);
+    }
+
+    // The Benthic+ pill: the ✦ star, never a « + ».
+    const pills = (tab) =>
+      tab.run(() =>
+        [...document.querySelectorAll('.bc-plus-chip')]
+          .filter((e) => e.getBoundingClientRect().width > 0)
+          .map((e) => ({ star: !!e.querySelector('svg path[d^="M12 3l1.8 5.2"]'), text: e.textContent.trim() })),
+      );
+    await open(tab, '/profile');
+    await sleep(300);
+    const profilePills = await pills(tab);
+    if (process.env.BC_SHOTS) await shot(tab, 'ios-bar-ios-profil-plongeur');
+    expect('iPhone, diver profile: every Benthic+ pill starts with the ✦ star', { pills: true, star: true }, { pills: profilePills.length > 0, star: profilePills.every((p) => p.star && !p.text.startsWith('+')) });
+    await back(tab);
+    await tab.run(async () => (await import('/src/lib/navigation.svelte.js')).openManageAccount());
+    await wait(tab, () => !!document.querySelector('.bc-account-manage'));
+    await sleep(700);
+    const managePills = await pills(tab);
+    if (process.env.BC_SHOTS) await shot(tab, 'ios-bar-compte-ios-connecte');
+    expect('iPhone, Gérer le compte: every Benthic+ pill starts with the ✦ star', { pills: true, star: true }, { pills: managePills.length > 0, star: managePills.every((p) => p.star && !p.text.startsWith('+')) });
+    await tab.run(async () => ((await import('/src/lib/navigation.svelte.js')).navigation.manageOpen = false, 1));
+    await sleep(600);
+    expect('iPhone: no « + Benthic+ » text anywhere in the app', { found: false }, { found: await tab.run(() => /\+\s*Benthic\+/.test(document.body.innerText)) });
+
+    // The iOS alerts: Framework7's dialog and the app's own (Md3Dialog) dim the page at 20 %.
+    await tab.run(async () => {
+      const f7 = document.querySelector('.view.tab-active').f7View.app;
+      f7.dialog.alert('Probe', 'Probe');
+      return 1;
+    });
+    await sleep(600);
+    const f7Dim = await tab.run(() => getComputedStyle(document.querySelector('.dialog-backdrop.backdrop-in') ?? document.body).backgroundColor);
+    if (process.env.BC_SHOTS) await shot(tab, 'ios-bar-alert');
+    expect('iPhone: an iOS alert dims the page with black at 20 %', { dim: 'rgba(0, 0, 0, 0.2)' }, { dim: f7Dim });
+    await tab.run(async () => (document.querySelector('.view.tab-active').f7View.app.dialog.close(), 1));
+    await sleep(500);
+    // Md3Dialog: its scrim rule for the iOS look (the class is scoped, so the rule is read from the style sheets once the
+    // component is loaded).
+    const md3Dim = await tab.run(async () => {
+      await import('/src/components/Md3Dialog.svelte');
+      await new Promise((r) => setTimeout(r, 300));
+      const rules = [];
+      const walk = (list) => {
+        for (const r of list) {
+          if (r.cssRules) walk(r.cssRules);
+          if (r.selectorText && /\.ios\b/.test(r.selectorText) && r.selectorText.includes('bc-md3-dialog--scrim')) rules.push(r);
+        }
+      };
+      for (const sheet of document.styleSheets) {
+        try {
+          walk(sheet.cssRules);
+        } catch {}
+      }
+      const value = rules.map((r) => /background(?:-color)?:\s*([^;]+)/.exec(r.style.cssText)?.[1] ?? '').filter(Boolean).pop() ?? '';
+      const probe = document.createElement('div');
+      probe.style.background = value;
+      document.documentElement.appendChild(probe);
+      const color = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return color;
+    });
+    expect('iPhone: the app\'s own dialogs dim the page with black at 20 % too', 'rgba(0, 0, 0, 0.2)', md3Dim);
+  } finally {
+    tab.ws.close();
+  }
+}

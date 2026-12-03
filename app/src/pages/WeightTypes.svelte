@@ -42,7 +42,7 @@
 </script>
 
 <Page class="bc-weight-types" onPageBeforeIn={refresh}>
-  <Navbar class="bc-flat-bar" title={t('settings.weights.title')}>
+  <Navbar title={t('settings.weights.title')}>
     {#snippet left()}
       <!-- « ‹ Équipement » from Réglages (ios-reglages2-lest); « ‹ Retour » from a dive's weight menu. -->
       <BackLink label={fromSettings ? t('settings.sections.equipment') : t('common.back')} name={t('common.back')} />

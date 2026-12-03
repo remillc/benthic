@@ -26,6 +26,7 @@
   import { openPopupMenu } from '../lib/popup-menu.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { t } from '../lib/i18n.js';
+  import { serviceTime, serviceText } from '../lib/service-time.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
 
@@ -72,6 +73,8 @@
   }
   const figures = $derived(piece ? (tiedStats ?? figuresOf(piece)) : { dives: 0, seconds: 0, deepestMm: 0, last: '' });
   const lastDive = $derived(figures.last ? logbook.dives.find((d) => d.date === figures.last) : undefined);
+  // Years of service on a retired piece, from its purchase to its retirement (task 479).
+  const serviceLine = $derived(piece?.retired ? serviceText(serviceTime(piece.purchasedOn, piece.retiredOn), t) : '');
   /** A dive computer has its own edit screen (task 2026-11-19-303). */
   const editPath = $derived(`/profile/gear/${id}/${piece?.type === 'computer' ? 'edit-computer' : 'edit'}`);
   const kitNames = $derived(piece ? kitsOf(piece.id).map((k) => k.name).join(', ') : '');
@@ -194,6 +197,7 @@
     {#if piece.retired}
       <!-- A retired piece (profil-piece-retiree-android): when and why, put back in service, no pencil. -->
       <p class="bc-piece-page--retired">{piece.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(piece.retiredOn) }) : t('gear.retire.retired')}</p>
+      {#if serviceLine}<p class="bc-piece-page--service"><b>{serviceLine}</b>, {t('gear.retire.serviceSince', { date: formatDate(piece.purchasedOn) })}</p>{/if}
       <p class="bc-piece-page--retired-line">{[piece.retiredReason ? t(`gear.retire.reason.${piece.retiredReason}`) : '', t('gear.retire.noReminders')].filter(Boolean).join('. ')}</p>
       <div class="bc-piece-page--retired-buttons">
         <button type="button" class="bc-piece-page--filled" disabled={gear.readOnly} onclick={restore}><Icon name="undo" size={20} />{t('gear.retire.restore')}</button>
@@ -381,6 +385,13 @@
       font-size: 16px;
       line-height: 22px;
       font-weight: 500;
+    }
+
+    .bc-piece-page--service {
+      margin: 2px 20px 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text);
     }
 
     .bc-piece-page--retired-line {

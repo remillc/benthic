@@ -157,6 +157,8 @@
     --bc-ios-alert: rgb(242 242 239 / 0.98);
     --bc-ios-alert-line: #C7C7CC;
     --bc-ios-alert-pressed: rgb(0 0 0 / 0.08);
+    /* The dim behind every iOS alert (task 2026-12-02-479): black at 20 %, in both themes. */
+    --bc-ios-alert-scrim: rgb(0 0 0 / 0.2);
     /* The flat navigation bar of the iPhone Réglages subpages (ios-reglages-*): its background; the line under it is --bc-separator. */
     --bc-ios-bar: #F9F9F7;
     --bc-on-secondary-container: #0B2440;
@@ -2225,7 +2227,7 @@ html.md {
 
   /* The dim behind an iOS alert: 0.2 black, as compte-ios-nom and tablette-compte-nom draw it (not the sheets' or popovers'). */
   .ios .dialog-backdrop {
-    background: rgb(0 0 0 / 0.2);
+    background: var(--bc-ios-alert-scrim);
   }
 
   .ios .dialog .dialog-inner {
@@ -2643,8 +2645,8 @@ html.ios.bc-bottom-nav-on {
   --bc-bottom-nav-height: 49px;
 }
 
-/* iPhone, the Réglages subpages (decided on 30 November 2026; ios-reglages-*, ios-reglages2-* mock-ups): a flat
-   44 pt bar instead of Framework7's glass buttons. A solid background with a 0.5 pt line under it, the back button as
+/* iPhone, the edit pages of Réglages (decided on 30 November 2026; ios-reglages2-*-modifier, ios-reglages-ordinateur-modifier
+   mock-ups): a flat 44 pt bar instead of Framework7's glass buttons. A solid background with a 0.5 pt line under it, the back button as
    text (« ‹ Réglages », components/BackLink.svelte), the other buttons as plain text in the secondary colour, the
    title 17 pt semibold and centred. Only these pages: the rest of the iPhone app keeps Framework7's round buttons.
    The page's offset follows the bar's height (Framework7 reads --f7-navbar-height on the navbar's siblings). */
@@ -2715,6 +2717,24 @@ html.ios.bc-bottom-nav .navbar.bc-flat-bar {
         content: none;
       }
     }
+  }
+}
+
+/* iPhone, every page with a back button (task 2026-12-02-479, to-do #287; compte-ios-*, ios-reglages-*, ios-sauvegarde*,
+   ios-apropos, ios-profil-*, ios-sites-fiche, ios-ent-liste): the app's iOS bar, no background and no line, the back button
+   Framework7's white glass capsule (« ‹ Compte »), then the title, bold 17 pt, on the left rather than centred. Framework7
+   centres a title with an inline `left`, hence the !important. The edit pages keep their flat bar (bc-flat-bar). */
+html.ios.bc-bottom-nav .navbar:not(.bc-flat-bar):not(.navbar-large) .navbar-inner:has(> .left a.link.back) {
+  justify-content: flex-start;
+
+  & > .title {
+    left: 0 !important;
+    text-align: left;
+    font-weight: 700;
+  }
+
+  & > .right {
+    margin-left: auto;
   }
 }
 

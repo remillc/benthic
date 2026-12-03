@@ -42,7 +42,7 @@
 </script>
 
 <Page class="bc-settings-bailout">
-  <Navbar class="bc-flat-bar" title={t('settings.defaultCylinder.bailout')}>
+  <Navbar title={t('settings.defaultCylinder.bailout')}>
     {#snippet left()}
       <BackLink label={t('settings.sections.equipment')} name={t('detail.back')} />
     {/snippet}

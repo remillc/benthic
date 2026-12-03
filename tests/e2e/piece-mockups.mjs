@@ -52,6 +52,10 @@ export async function pieceMockupsFlows(h) {
       await make('mask', { type: 'mask', name: 'Mask probe' });
       await make('fins', { type: 'fins', name: 'Fins probe' });
       await make('light', { type: 'light', name: 'Light probe' });
+      // Retired pieces (task 2026-12-02-479): bought 7 years and 9 months before, without a purchase date, and within a month.
+      await make('retiredOld', { type: 'mask', name: 'Retired old probe', purchasedOn: '2016-06-04', retired: true, retiredOn: '2024-03-04', retiredReason: 'sold' });
+      await make('retiredUndated', { type: 'mask', name: 'Retired undated probe', retired: true, retiredOn: '2024-03-04' });
+      await make('retiredRecent', { type: 'mask', name: 'Retired recent probe', purchasedOn: '2024-02-20', retired: true, retiredOn: '2024-03-04' });
       // Two entries on the regulator: a service by a shop, with a cost and a note, then an adjustment by the diver.
       const g = out.regulator;
       await change((inv) => inv.noteMaintenance({ gearId: g, task: 'service' }, { kind: 'service', doneOn: '2025-04-05', doneBy: 'Plongée Laurentides', cost: 160, notes: 'Révision complète.' }));
@@ -181,6 +185,36 @@ export async function pieceMockupsFlows(h) {
     await sleep(500);
     expect(`${label}: the « Type de pièce » select shows the white cylinder icon (24 high)`, { found: true, white: true, height: 24 }, await icon(tab, '.bc-piece-edit .bc-select-field--lead'));
     await back(tab);
+
+    // 4. Years of service on a retired piece (task 2026-12-02-479): between the « Retiré le » title and the reason,
+    // only with a purchase date and at least a month of service.
+    const retiredBox = (tab) =>
+      tab.run(async () => {
+        const { formatDate } = await import('/src/lib/format.js');
+        const page = [...document.querySelectorAll('.bc-piece-page--retired')].find((e) => !e.closest('.bc-pane-opening'))?.parentElement;
+        const service = page?.querySelector('.bc-piece-page--service');
+        const next = page?.querySelector('.bc-piece-page--retired')?.nextElementSibling;
+        return {
+          service: service?.textContent.replace(/[\u00a0\u202f]/g, ' ').trim() ?? '',
+          bold: service?.querySelector('b')?.textContent.replace(/[\u00a0\u202f]/g, ' ') ?? '',
+          afterTitle: !service || next === service,
+          beforeReason: !service || service.nextElementSibling?.classList.contains('bc-piece-page--retired-line'),
+          date: formatDate('2016-06-04'),
+        };
+      });
+    const bought = (await retiredBox(tab)).date;
+    for (const [key, want] of /** @type {const} */ ([
+      ['retiredOld', { service: `7 ans et 9 mois de service, depuis l’achat le ${bought}`, bold: '7 ans et 9 mois de service', afterTitle: true, beforeReason: true, date: bought }],
+      ['retiredUndated', { service: '', bold: '', afterTitle: true, beforeReason: true, date: bought }],
+      ['retiredRecent', { service: '', bold: '', afterTitle: true, beforeReason: true, date: bought }],
+    ])) {
+      await open(tab, `/profile/gear/${ids[key]}`);
+      await wait(tab, () => !!document.querySelector('.bc-piece-page--retired'));
+      await sleep(300);
+      expect(`${label}: a retired piece (${key}) shows its years of service between the title and the reason, only with a purchase date and a month of service`, want, await retiredBox(tab));
+      if (process.env.BC_SHOTS && key === 'retiredOld') await shot(tab, `piece-retired-${label}`);
+      await back(tab);
+    }
     tab.ws.close();
   }
 }

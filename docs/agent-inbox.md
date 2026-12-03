@@ -9109,7 +9109,7 @@ Mock-ups:
 - [ ] Dragging the table's handle switches between one and two columns at 900 px of dive pane.
 - [ ] A 13-inch iPad in landscape shows two columns; an 11-inch iPad and portrait show one.
 
-## [ ] 2026-12-02-479 iOS back bar as in the app on every iOS screen; Benthic+ star; years of service on a retired piece (to-dos #287, #288, #289, #300)
+## [x] 2026-12-02-479 iOS back bar as in the app on every iOS screen; Benthic+ star; years of service on a retired piece (to-dos #287, #288, #289, #300)
 
 Christian decided this on 2 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging. Most of points 1 to 3 are mock-ups catching up with the app; check that the app matches and fix where it does not.
 
