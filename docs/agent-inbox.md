@@ -9200,3 +9200,74 @@ Mock-up (Téléphone canvas): `android-telechargement-fin-heure`.
 - [ ] After a download that sets the clock, the card shows only its title, on every platform.
 
 **Done (3 December 2026):** already in main since 733b8b11 (task 473 follow-up, Christian's answer of 2 December): `clockCard` returns `{ kind: 'set' }` whenever the clock was set, `clockTexts` gives the title alone, the under-a-minute rule and the « retardait / avançait » texts are gone; tests/app/computer-clock.test.mjs and tests/e2e/download-flow.mjs check the title alone.
+
+## [ ] 2026-12-03-483 Desktop app: activation, Benthic Bureau and plans (Windows, macOS, Linux)
+
+Christian decided this on 3 December 2026. Work in `main`. Desktop app only. It builds on tasks 414 and 416 (rights `benthicPlus` and `benthicDesktop`, grace period, read-only mode) and replaces their first-launch screen and texts. The product sold on the web is now called **Benthic Bureau** in the app (was « Benthic Desktop »). Server changes are in task 484.
+
+**Why.** The installer can be shared freely (the GPL allows it). What is sold is the activation: the desktop app only opens the diver's own logbook on an account that has a plan.
+
+**Plans.**
+- **Benthic Bureau**: a one-time purchase (29,99 $) made on benthicdivelog.app. The account keeps only the email and the purchase. The logbook stays on this computer: no server, no git, no personal cloud. It moves between computers by a file (export, then « Importer un carnet »).
+- **Benthic+**: the subscription bought in Google Play or the App Store. It includes the desktop app; the logbook is synced by the Benthic server.
+- No limit on the number of activated computers.
+
+1. **First launch (not signed in): the activation screen.** Same left panel as today. Right side, « Pour commencer »:
+   - « Se connecter » (blue): « Avec votre achat de Benthic Bureau ou votre abonnement Benthic+. » It opens the existing email-and-code sign-in.
+   - « Acheter Benthic Bureau »: « 29,99 $, une fois, sur benthicdivelog.app. Aussi inclus dans Benthic+. » It opens the site's purchase page in the browser, with the « Ouvre une autre app » icon. After buying, the diver comes back and signs in.
+   - « Essayer avec un carnet d'exemple »: « Sans compte. Votre propre carnet demande l'achat. »
+   - Link « Découvrir Benthic+ ». No drop-a-file hint on this screen.
+2. **Sign-in texts.** « Vous avez Benthic Bureau ou Benthic+ ? Connectez-vous en un geste, sans mot de passe à retenir. » / « Pas encore client ? On vous présentera Benthic Bureau et Benthic+. Aucun compte n'est créé avant l'achat. » / the last link becomes « Essayer avec un carnet d'exemple ». Under the email field: « Sans compte à cette adresse, on vous présentera nos forfaits. »
+3. **After sign-in, account with no logbook yet** (Benthic Bureau, or Benthic+ with no logbook on the server): « Pour commencer » with a plan line under the title, no card around it, a thin divider below:
+   - the plan pill (« Benthic Bureau », desktop icon, light blue; or « Benthic+ », star, blue), then « Achat unique » or « Abonnement annuel · Jusqu'au <date> »;
+   - one line: « Votre carnet est gardé sur cet ordinateur. » or « Votre carnet, synchronisé et sauvegardé sur tous vos appareils. »;
+   - link « Ce qui est inclus » (opens « Votre forfait », point 5);
+   - « Votre compte n'a pas encore de carnet. », then « Commencer un carnet sur cet ordinateur » (Benthic+: subtitle « Synchronisé avec vos autres appareils. ») and « Importer un carnet » (the existing flows);
+   - Benthic Bureau only: « Découvrir Benthic+ ».
+   Benthic+ with a logbook on the server: download it directly (existing screens), no choice screen.
+4. **Account with no active plan** (expired Benthic+, no Benthic Bureau), first launch: « Aucun forfait actif », « <email> · Votre abonnement Benthic+ a pris fin le <date>. », then:
+   - « Renouveler Benthic+ », « 14,99 $ (1,25 $ par mois) dans l'App Store » (or « dans Google Play »): opens that store's subscriptions page (`https://apps.apple.com/account/subscriptions` or `https://play.google.com/store/account/subscriptions`), with the « Ouvre une autre app » icon. On Windows and Linux with an App Store subscription: « 14,99 $ (1,25 $ par mois), sur votre téléphone ou votre tablette », no link. The server says which store.
+   - « Acheter Benthic Bureau » (site, as in point 1);
+   - « Essayer avec un carnet d'exemple », « Votre propre carnet demande un forfait. »;
+   - link « Utiliser un autre compte »;
+   - « Vos données Benthic+ (équipement, brevets) restent en lecture seule jusqu'au <date>, puis sont supprimées. Renouvelez pour les garder. »
+5. **« Votre forfait » sheet** (from « Ce qui est inclus » and from the account sheet): title, pill and type, a checked list, then « OK ».
+   - Benthic Bureau: « L'app Benthic sur cet ordinateur », « Votre carnet, gardé sur cet ordinateur », « Exportation et importation de carnets »; under a divider « Benthic+ ajoute la synchro entre appareils, la sauvegarde automatique, l'équipement et les brevets. » and « Découvrir Benthic+ ».
+   - Benthic+: « Benthic sur tous vos appareils, ordinateurs compris » (macOS: « Mac compris »), « Synchro entre appareils et sauvegarde automatique », « Équipement, entretiens et brevets », « Notifications d'entretien »; under a divider « Renouvellement le <date> » and « Gérer l'abonnement ».
+6. **Account sheet.** Under « Gérer le compte », a row « Votre forfait » with the pill and « Achat unique » or « Jusqu'au <date> », opening point 5. Benthic Bureau: no « + » marks, the sync line reads « Carnet gardé sur cet ordinateur » / « Forfait vérifié à <heure> », and « Sauvegarde et restauration » is hidden.
+7. **Sample logbook.** It opens without an account, with a light-blue banner under the title bar: « **Carnet d'exemple.** Explorez librement : rien n'est gardé. Votre propre carnet demande Benthic Bureau ou Benthic+. », « Acheter Benthic Bureau » (site) and « Se connecter ». No account avatar. After sign-in the sample closes and point 3 shows; the sample never mixes with the diver's logbook.
+8. **Offline first launch.** The activation screen with an amber notice under the title: « Pas de connexion à Internet », « Benthic a besoin d'une connexion à Internet pour fonctionner. », « Réessayer ». « Se connecter » and « Acheter Benthic Bureau » are dimmed and inactive; only the sample logbook works.
+9. **Periodic check.** The app checks the plan with the server at least every 30 days. The existing warning at 25 days stays. Past 30 days, or when the plan has ended: the existing read-only banner, with « Exporter le carnet » and « Acheter Benthic Bureau » (site); « Se connecter » and « Renouveler » are gone; the text adds « Renouvelez Benthic+ sur votre téléphone ou votre tablette. » (macOS keeps a « Renouveler Benthic+ » button to the App Store subscriptions page when the subscription is Apple's). Dates read « 20 nov. 2026 », not ISO.
+10. **macOS.** Use « ce Mac » instead of « cet ordinateur » and ⌘ shortcuts.
+
+The old « connexion requise au premier lancement » screen is removed. The divelogs.de progress line becomes « Rien n'est ajouté avant la fin. ». The start graph's label is « Nitrox 32 % » (no « Durée · »).
+
+A rebuilt app without the check is an accepted limit.
+
+Mock-ups (Bureau canvas):
+- Page « Pour commencer (macOS) »: `bureau-activation-macos`, `bureau-premier-lancement-macos`, `bureau-premier-lancement-macos-btplus`, `bureau-forfait-macos`, `bureau-forfait-macos-btplus`, the sign-in row (`bureau-btplus-connexion-macos`, `bureau-serveur-*-macos`), `bureau-compte-sans-forfait-macos`, `bureau-serveur-telechargement-macos`, `bureau-btplus-pret-macos`, `bureau-carnet-exemple-macos`, `bureau-activation-hors-ligne-macos`, the create and import row, `bureau-acces-lecture-seule-macos`, `bureau-acces-avertissement-macos`, `bureau-compte-btplus-macos`, `bureau-compte-bureau-macos`.
+- Page « Pour commencer » (Windows): `bureau-premier-lancement-production` (now the activation screen), the row « Activation et forfaits » (`bureau-apres-connexion`, `bureau-apres-connexion-btplus`, `bureau-forfait`, `bureau-forfait-btplus`, `bureau-compte-sans-forfait`, `bureau-carnet-exemple`, `bureau-activation-hors-ligne`, `bureau-compte-forfait-btplus`, `bureau-compte-forfait-bureau`), `bureau-btplus-connexion`, `bureau-serveur-courriel`, `bureau-acces-lecture-seule`.
+
+**Check (tick each in your report):**
+- [ ] Not signed in: only the sample logbook opens; a shared installer can't open the diver's own logbook.
+- [ ] Benthic Bureau sign-in, no logbook: the plan line, then create or import; the logbook stays local.
+- [ ] Benthic+ sign-in: logbook on the server downloads directly; without one, the plan line and the two choices.
+- [ ] Expired Benthic+, no purchase: « Aucun forfait actif » with the store-specific renewal.
+- [ ] « Ce qui est inclus » and the account row open « Votre forfait » with the right plan.
+- [ ] Offline first launch: notice, dimmed actions, sample available.
+- [ ] Past 30 days without a check: read-only banner with the new buttons.
+
+## [ ] 2026-12-03-484 Benthic Bureau: purchase account, installer email and plan details (benthic-server)
+
+Christian decided this on 3 December 2026. Work in benthic-server. It builds on tasks 414, 416 and 417 (rights `benthicPlus` and `benthicDesktop`, web purchase, console « Comptes »); only what is new is listed. The desktop app (task 483) needs it.
+
+1. **Purchase account.** A Benthic Bureau buyer gets an account that keeps only the email and the purchase (date, amount, receipt reference). No logbook, no Benthic+ data. This is the only exception to « no account without a subscription ».
+2. **Purchase on benthicdivelog.app.** The site sells Benthic Bureau (29,99 $, one time) with a web payment. The account is created with the purchase, by the buyer's email. After payment, an email gives the installer link and says « Connectez-vous avec cette adresse ». The site does not sell Benthic+ (it stays in Google Play and the App Store).
+3. **Account API.** Beside the existing rights, return for Benthic+ the store (`apple` or `google`) and, for an ended Benthic+, the date its data is deleted (end + 30 days).
+4. **No limit on activated computers.** No device counting.
+5. **Periodic check.** The app calls the endpoint at least every 30 days; nothing to store per computer beyond what sign-in already keeps.
+6. **Name.** The product is « Benthic Bureau » in every text shown to people (console « Comptes », rights log, emails); the API field can keep its name.
+
+**Check:**
+- [ ] A web purchase creates the account, sends the installer email, and the account API returns the Benthic Bureau right.
+- [ ] A Benthic+ subscriber gets the store and date; an ended one gets the deletion date.
