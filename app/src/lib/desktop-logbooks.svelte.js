@@ -6,6 +6,7 @@ import { t } from './i18n.js';
 import { showSnackbar } from './snackbar.js';
 import { desktopApp, desktopMac } from './layout.svelte.js';
 import { logbookShortcut, isLogbookFileName } from './desktop-logbooks.js';
+import { SAMPLE_LOGBOOK, desktopSample } from './desktop-sample.js';
 
 /** @typedef {import('./desktop-logbooks.js').LogbookEntry} LogbookEntry */
 
@@ -13,7 +14,8 @@ import { logbookShortcut, isLogbookFileName } from './desktop-logbooks.js';
 const bridge = () => /** @type {any} */ (globalThis).benthicDesktop;
 
 /** @type {LogbookEntry|null|undefined} */
-const initialLogbook = bridge()?.logbook;
+// The sample logbook (task 2026-12-03-483) is shown in a window with no logbook of its own.
+const initialLogbook = desktopSample ? /** @type {any} */ (SAMPLE_LOGBOOK) : bridge()?.logbook;
 
 /** What this window holds: undefined outside the desktop app, null on the start screen. @returns {LogbookEntry|null|undefined} */
 export function windowLogbook() {

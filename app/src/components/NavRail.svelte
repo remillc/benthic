@@ -11,6 +11,7 @@
   import NavIcon from './NavIcon.svelte';
   import NavBadge from './NavBadge.svelte';
   import AccountAvatar from './AccountAvatar.svelte';
+  import { desktopSample } from '../lib/desktop-sample.js';
   import NavRailAccount from './NavRailAccount.svelte';
   import { ios } from '../lib/layout.svelte.js';
   import { navigation, sections, chooseSection, openSettings, openAbout, closeSidebar, restoreFocus } from '../lib/navigation.svelte.js';
@@ -62,7 +63,8 @@
   {/each}
   <div class="bc-nav-rail--spacer"></div>
   {#if !ios}
-  <AccountAvatar rail />{:else}
+  <!-- The sample logbook has no account (task 2026-12-03-483, bureau-carnet-exemple): no avatar. -->
+  {#if !desktopSample}<AccountAvatar rail />{/if}{:else}
   <NavRailAccount />
   <a href="#settings" class="bc-nav-rail--item" aria-current={current === 'settings' ? 'page' : undefined} onclick={(e) => choose(e, openSettings)}>
     <span class="bc-nav-rail--icon"><NavIcon section="settings" thin /></span>

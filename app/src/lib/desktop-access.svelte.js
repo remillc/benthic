@@ -1,5 +1,6 @@
 // @ts-check
-// The right to the desktop app, reactive (task 2026-11-27-414; the rules are in lib/desktop-access.js). Loaded at start; the
+// The right to the desktop app, reactive (tasks 2026-11-27-414 and 2026-12-03-483; the rules are in lib/desktop-access.js and
+// lib/desktop-plan.js). Loaded at start; the
 // right is checked with the server at start, when the network returns, when the diver signs in and on « Réessayer », and the
 // state is worked out again every ten minutes (the grace period runs while the app stays open). Nothing here applies outside
 // the release edition's desktop window: phones, tablets, the alpha and the Mac's side windows are never read only.
@@ -13,6 +14,8 @@ import { reportDevice } from './device-session.js';
 import { desktopApp, sideWindow } from './layout.svelte.js';
 import { connection } from './online.svelte.js';
 import { KEYS, accessState, checkResult, purchaseUrl, remembered, rightFromOverview, trustedNow } from './desktop-access.js';
+import { activationView } from './desktop-plan.js';
+import { desktopSample } from './desktop-sample.js';
 
 /**
  * Whether this window applies the right. `VITE_DESKTOP_ACCESS=off` builds a desktop app without it (development and the
@@ -22,7 +25,7 @@ import { KEYS, accessState, checkResult, purchaseUrl, remembered, rightFromOverv
 const switchedOff = !!import.meta.env && import.meta.env.VITE_DESKTOP_ACCESS === 'off';
 export const accessEnforced = desktopApp && isRelease && !sideWindow && !switchedOff;
 
-/** Where « Acheter la version Desktop » and « Renouveler » go (configuration: the payment provider is not chosen yet). */
+/** Where « Acheter Benthic Bureau » goes (configuration: `VITE_DESKTOP_PURCHASE_URL`, else the site's page). */
 // @ts-ignore import.meta.env is added by Vite; absent under node:test.
 export const desktopPurchaseUrl = purchaseUrl(import.meta.env ? import.meta.env.VITE_DESKTOP_PURCHASE_URL : '');
 
@@ -31,6 +34,19 @@ export const access = $state({
   ready: false,
   /** An account is signed in on this device. */
   signedIn: false,
+  /** Its address (« Aucun forfait actif », the account sheet). */
+  email: '',
+  /** The answer of the last check: the account holds a plan (null: none yet). */
+  granted: /** @type {boolean|null} */ (null),
+  /** The plan of the last check that found one, its last day paid, its store, and when the data of an ended Benthic+ goes (lib/desktop-plan.js). */
+  plan: /** @type {import('./desktop-plan.js').Plan} */ (''),
+  planEndsOn: '',
+  store: /** @type {import('./desktop-plan.js').Store} */ (''),
+  dataDeletedOn: '',
+  /** When the plan was last checked with the server (ms; 0: never): « Forfait vérifié à 10 h 29 ». */
+  checkedAt: 0,
+  /** An address just signed in to that holds no plan and whose session is not kept (no account before the purchase): « Aucun forfait actif » names it. */
+  noPlanEmail: '',
   /** @type {import('./desktop-access.js').AccessStatus} */
   status: 'ok',
   /** @type {import('./desktop-access.js').ReadOnlyReason|null} */
@@ -39,36 +55,34 @@ export const access = $state({
   endedOn: '',
   /** « Réessayer » is running. */
   checking: false,
-  /** The diver chose « Ouvrir un carnet en lecture seule » on the sign-in screen of a window with no logbook. */
-  browsing: false,
-  /** The diver pressed « Se connecter » on the banner of an open read-only logbook: the sign-in screen is over it. */
-  signInRequested: false,
   /** Counts the presses of « Exporter le carnet » of the read-only banner: the logbook page opens its export dialog on each. */
   exportRequests: 0,
 });
 
-/** Whether the logbook is read only now (always false where the right is not applied). */
-export const desktopReadOnly = () => accessEnforced && access.ready && access.status === 'readOnly';
+/** Whether the logbook is read only now (always false where the right is not applied, and in the sample logbook, which keeps nothing). */
+export const desktopReadOnly = () => accessEnforced && access.ready && !desktopSample && access.status === 'readOnly';
+
+/** Which activation view the account's state calls for (lib/desktop-plan.js `activationView`). */
+export const accountView = () => activationView({ signedIn: access.signedIn, granted: access.granted, noPlanEmail: access.noPlanEmail });
 
 /**
- * The sign-in screen (« Benthic sur ordinateur demande un compte Benthic+ »): in a window with no logbook while there is no valid
- * right and the diver has not asked to look; over an open read-only logbook when the diver asked to sign in.
+ * The activation screen the window shows (task 2026-12-03-483), '' for none:
+ *   - a window with no logbook: « Pour commencer » (nobody signed in), « Aucun forfait actif » (an account with no plan), or
+ *     « Pour commencer » with the plan line (an account with a plan, before its first logbook; after it, the recent logbooks);
+ *   - a window that holds a logbook while nobody is signed in: the activation screen covers it. Without an account the desktop
+ *     app opens only the sample logbook, so a shared installer never opens the diver's own logbook.
+ * Never in the sample logbook, nor where the right is not applied.
  * @param {boolean} noLogbook the window has no logbook open
+ * @param {boolean} [recents] the window lists recent logbooks
+ * @returns {''|'activation'|'noPlan'|'plan'}
  */
-export const accessScreenShown = (noLogbook) =>
-  accessEnforced && access.ready && access.status === 'readOnly' && (noLogbook ? !access.browsing : access.signInRequested);
-
-/** « Ouvrir un carnet en lecture seule ». */
-export function browseReadOnly() {
-  access.browsing = true;
-  access.signInRequested = false;
+export function activationScreen(noLogbook, recents = false) {
+  if (!accessEnforced || !access.ready || desktopSample) return '';
+  const view = accountView();
+  if (!noLogbook) return view === 'activation' ? view : '';
+  return view === 'plan' && recents ? '' : view;
 }
 
-/** « Se connecter » of the banner, and of the start screen of a read-only window. */
-export function showSignIn() {
-  access.browsing = false;
-  access.signInRequested = true;
-}
 
 /** Works the state out again from what the device remembers, and locks or unlocks the core's writes. */
 export function refreshAccessState() {
@@ -78,13 +92,21 @@ export function refreshAccessState() {
   // The clock only moves forward for the grace period: the latest time seen is kept.
   if (mem.seenAt === null || now > mem.seenAt) deviceStore.setItem(KEYS.seenAt, String(now));
   const state = accessState({ signedIn: access.signedIn, granted: mem.granted, endedOn: mem.endedOn, checkedAt: mem.checkedAt, now });
+  access.granted = access.signedIn ? mem.granted : null;
+  access.plan = access.signedIn ? mem.plan : '';
+  access.planEndsOn = mem.planEndsOn;
+  access.store = mem.store;
+  access.dataDeletedOn = mem.dataDeletedOn;
+  access.checkedAt = mem.checkedAt ?? 0;
   access.status = state.status;
   access.reason = state.reason;
   access.daysLeft = Math.max(1, state.daysLeft ?? 0);
-  access.endedOn = state.endedOn;
-  setCoreReadOnly(state.status === 'readOnly');
+  access.endedOn = state.endedOn || mem.endedOn;
+  // The sample logbook is explored freely: nothing of it is kept anyway.
+  const readOnly = state.status === 'readOnly' && !desktopSample;
+  setCoreReadOnly(readOnly);
   // The screens that are not given the state read it from the page (a few CSS rules in DesktopAccessBanner.svelte).
-  document.documentElement.classList.toggle('bc-access-read-only', state.status === 'readOnly');
+  document.documentElement.classList.toggle('bc-access-read-only', readOnly);
 }
 
 /** « Exporter le carnet » of the read-only banner. */
@@ -95,10 +117,14 @@ export function requestExport() {
 /** Reads the session of the device (whether anyone is signed in). */
 async function readSession() {
   try {
-    access.signedIn = !!(await BenthicCore.serverSessionInfo())?.signedIn;
+    const info = await BenthicCore.serverSessionInfo();
+    access.signedIn = !!info?.signedIn;
+    access.email = access.signedIn ? String(info?.email ?? '') : '';
   } catch {
     access.signedIn = false;
+    access.email = '';
   }
+  if (access.signedIn) access.noPlanEmail = '';
 }
 
 /**
@@ -138,6 +164,15 @@ export async function accountChanged() {
   await checkDesktopAccess();
 }
 
+/**
+ * Right after a sign-in to an address that holds no plan and whose session is not kept: « Aucun forfait actif » names it. ''
+ * forgets it (« Utiliser un autre compte »).
+ * @param {string} email
+ */
+export function noPlanSignedIn(email) {
+  access.noPlanEmail = email;
+}
+
 let started = false;
 
 /** Starts the right: once, from App.svelte. */
@@ -157,9 +192,12 @@ export async function startDesktopAccess() {
 if (import.meta.env?.DEV && typeof window !== 'undefined') {
   /** @type {any} */ (window).__desktopAccess = {
     access,
-    /** @param {{ signedIn?: boolean, granted?: boolean|null, daysAgo?: number, endedOn?: string }} s */
+    /** @param {{ signedIn?: boolean, email?: string, granted?: boolean|null, daysAgo?: number, endedOn?: string, plan?: string, planEndsOn?: string, store?: string, dataDeletedOn?: string }} s */
     set(s) {
       if (s.signedIn !== undefined) access.signedIn = s.signedIn;
+      if (s.email !== undefined) access.email = s.email;
+      for (const key of /** @type {const} */ (['plan', 'planEndsOn', 'dataDeletedOn'])) if (s[key] !== undefined) deviceStore.setItem(KEYS[key], String(s[key]));
+      if (s.store !== undefined) deviceStore.setItem(KEYS.planStore, s.store);
       if (s.granted !== undefined) deviceStore.setItem(KEYS.granted, s.granted === null ? '' : s.granted ? '1' : '0');
       if (s.daysAgo !== undefined) {
         deviceStore.setItem(KEYS.checkedAt, String(Date.now() - s.daysAgo * 24 * 3600 * 1000));
@@ -167,8 +205,6 @@ if (import.meta.env?.DEV && typeof window !== 'undefined') {
       }
       if (s.endedOn !== undefined) deviceStore.setItem(KEYS.endedOn, s.endedOn);
       access.ready = true;
-      access.browsing = false;
-      access.signInRequested = false;
       refreshAccessState();
     },
   };

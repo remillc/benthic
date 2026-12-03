@@ -25,6 +25,12 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import { t } from '../lib/i18n.js';
   import { accountLock } from '../lib/locked-data.svelte.js';
+  import DesktopPlanPill from './DesktopPlanPill.svelte';
+  import DesktopPlanSheet from './DesktopPlanSheet.svelte';
+  import { access, accessEnforced } from '../lib/desktop-access.svelte.js';
+  import { desktopMac } from '../lib/layout.svelte.js';
+  import { formatDateChoice, formatTimeOfDay } from '../lib/format.js';
+  import { openBenthicPlus as discoverPlus } from '../lib/open-offer.svelte.js';
 
   const email = $derived(emailOfAccount(benthicPlusAccount, logbook));
   // An account shows the diver's one name first (the account's, lib/diver-name.svelte.js) and the e-mail under it, in smaller
@@ -43,6 +49,15 @@
   const free = $derived(variant === 'free');
   const subscriber = $derived(variant === 'subscriber');
   const gitSheet = $derived(variant === 'git');
+  // Task 2026-12-03-483: the desktop app's plan. « Votre forfait » under « Gérer le compte » (bureau-compte-forfait-btplus,
+  // bureau-compte-forfait-bureau); a Benthic Bureau account has its own sheet: the Benthic+ layout without the « + » marks,
+  // the logbook kept on this computer and when the plan was last checked, no backup (bureau-compte-bureau-macos).
+  const planRow = $derived(accessEnforced && (access.plan === 'bureau' || access.plan === 'plus'));
+  const bureau = $derived(accessEnforced && access.plan === 'bureau' && !subscriber && !gitSheet);
+  const bureauEmail = $derived(email || access.email);
+  const bureauInitial = $derived((fullName || bureauEmail).trim().charAt(0).toLocaleUpperCase());
+  const planDay = (/** @type {string} */ iso) => formatDateChoice(new Date(`${iso}T00:00:00Z`), 'medium');
+  let planSheet = $state(false);
   $effect(() => {
     if (navigation.accountOpen && subscriber) loadProfile().catch((e) => console.error('Reading the profile', e));
   });
@@ -120,7 +135,65 @@
   }
 </script>
 
-{#if navigation.accountOpen && subscriber}
+{#snippet planEntry()}
+  <div class="bc-desktop-account--divider-line"></div>
+  <button type="button" class="bc-desktop-account--plan" onclick={() => (planSheet = true)}>
+    <span class="bc-desktop-account--plan-texts">
+      <span class="bc-desktop-account--plan-label">{t('desktopPlan.account.row')}</span>
+      <span class="bc-desktop-account--plan-line">
+        <DesktopPlanPill plan={access.plan === 'bureau' ? 'bureau' : 'plus'} small />
+        <span>{access.plan === 'bureau' ? t('desktopPlan.plan.oneTime') : access.planEndsOn ? t('desktopPlan.plan.until', { date: planDay(access.planEndsOn) }) : t('desktopPlan.plan.annual')}</span>
+      </span>
+    </span>
+    <Icon name="chevron" size={18} />
+  </button>
+{/snippet}
+
+{#if navigation.accountOpen && bureau}
+  <!-- Benthic Bureau (task 2026-12-03-483, docs/mockups/bureau-compte-forfait-bureau.dc.html, bureau-compte-bureau-macos.dc.html). -->
+  <div class="bc-desktop-account bc-desktop-account--plus bc-desktop-account--bureau" role="dialog" aria-label={t('desktopSettings.account.sheet')} bind:this={sheet}>
+    <div class="bc-desktop-account--brand">
+      <img class="bc-desktop-account--logo bc-desktop-account--light" src="/logo-light.svg" alt="" width="24" height="24" />
+      <img class="bc-desktop-account--logo bc-desktop-account--dark" src="/logo-dark.svg" alt="" width="24" height="24" />
+      <span class="bc-desktop-account--brand-name">{t('menu.title')}</span>
+    </div>
+
+    <div class="bc-desktop-account--group">
+      <div class="bc-desktop-account--identity">
+        <span class="bc-desktop-account--avatar" aria-hidden="true">{bureauInitial}</span>
+        <span class="bc-desktop-account--texts">
+          <span class="bc-desktop-account--name">{fullName || bureauEmail}</span>
+          {#if fullName && bureauEmail}<span class="bc-desktop-account--email">{bureauEmail}</span>{/if}
+          <span class="bc-desktop-account--status">{t('desktopPlan.account.bureauDives', { n: logbook.dives.length })}</span>
+          <button type="button" class="bc-outlined-button bc-desktop-account--manage" onclick={() => leaveTo(openManageAccount)}>{t('nav.manageAccount')}</button>
+        </span>
+      </div>
+      {@render planEntry()}
+      <div class="bc-desktop-account--divider-line"></div>
+      <div class="bc-desktop-account--syncline bc-desktop-account--kept">
+        <span class="bc-desktop-account--kept-icon"><Icon name="check" size={18} weight={2.4} /></span>
+        <span class="bc-desktop-account--plan-texts">
+          <span class="bc-desktop-account--kept-title">{t(desktopMac ? 'desktopPlan.account.keptMac' : 'desktopPlan.account.kept')}</span>
+          {#if access.checkedAt}<span class="bc-desktop-account--kept-line">{t('desktopPlan.account.checkedAt', { time: formatTimeOfDay(new Date(access.checkedAt).toISOString()) })}</span>{/if}
+        </span>
+      </div>
+    </div>
+    {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
+
+    <div class="bc-desktop-account--group">
+      <button type="button" class="bc-desktop-account--entry" onclick={() => leaveTo(openSettings)}>
+        <span class="bc-desktop-account--tile"><Icon name="settings" size={22} /></span>
+        <span class="bc-desktop-account--row-texts"><span class="bc-desktop-account--entry-title">{t('settings.title')}</span></span>
+        <Icon name="chevron" size={20} />
+      </button>
+      <button type="button" class="bc-desktop-account--entry" onclick={() => leaveTo(openAbout)}>
+        <span class="bc-desktop-account--tile"><Icon name="info" size={22} /></span>
+        <span class="bc-desktop-account--row-texts"><span class="bc-desktop-account--entry-title">{t('about.title')}</span></span>
+        <Icon name="chevron" size={20} />
+      </button>
+    </div>
+  </div>
+{:else if navigation.accountOpen && subscriber}
   <!-- A Benthic+ account (task 2026-11-19-292, docs/mockups/bureau-profil-compte.dc.html): the logo, the account group
        (the buttons beside what they act on), « Mon profil de plongeur » and the backup, then Réglages and À propos, each
        entry with its icon in a small blue tile. No close button: a click outside or Esc closes it. -->
@@ -141,6 +214,7 @@
           <button type="button" class="bc-outlined-button bc-desktop-account--manage" onclick={manage}>{t('nav.manageAccount')}</button>
         </span>
       </div>
+      {#if planRow}{@render planEntry()}{/if}
       {#if !logbook.loading && !logbook.error}
         <div class="bc-desktop-account--divider-line"></div>
         <div class="bc-desktop-account--syncline">
@@ -332,8 +406,87 @@
   </div>
 {/if}
 
+{#if planSheet}
+  <DesktopPlanSheet onclose={() => (planSheet = false)} ondiscover={() => ((planSheet = false), close(), discoverPlus('offer'))} />
+{/if}
+
 <style>
   @layer bc.components {
+    /* « Votre forfait » (bureau-compte-forfait-*): a 12 sp label, the small pill and its kind, a chevron. */
+    .bc-desktop-account--plan {
+      width: 100%;
+      min-height: 56px;
+      margin: 0;
+      padding: 8px 12px 8px 16px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 0;
+      background: none;
+      font: inherit;
+      color: var(--bc-text);
+      text-align: left;
+      cursor: pointer;
+
+      & > :global(svg) {
+        flex: none;
+        color: var(--bc-text-2);
+      }
+    }
+
+    .bc-desktop-account--plan-texts {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bc-desktop-account--plan-label {
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 600;
+      color: var(--bc-text-2);
+    }
+
+    .bc-desktop-account--plan-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-desktop-account--kept {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 56px;
+      box-sizing: border-box;
+
+      & .bc-desktop-account--plan-texts {
+        gap: 2px;
+      }
+    }
+
+    .bc-desktop-account--kept-icon {
+      flex: none;
+      display: flex;
+      color: var(--bc-plan-kept);
+    }
+
+    .bc-desktop-account--kept-title {
+      font-size: 14px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-desktop-account--kept-line {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--bc-text-2);
+    }
+
     .bc-desktop-account {
       position: fixed;
       z-index: 13000;

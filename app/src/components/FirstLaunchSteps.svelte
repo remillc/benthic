@@ -60,7 +60,8 @@
   import { t, currentLocale } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
   import { formatInstantDate } from '../lib/format.js';
-  import { desktopReadOnly, showSignIn } from '../lib/desktop-access.svelte.js';
+  import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
+  import DesktopActivation from './DesktopActivation.svelte';
 
   /**
    * `recents`: the desktop window without a logbook, after first use (task 2026-11-16-241): the first step shows the
@@ -876,7 +877,7 @@
 </script>
 
 {#snippet backButton()}
-  {#if (hasBack(step, flow.origin === 'menu') && step !== 'benthicPlusAll' && !(flow.desktopAccess && step === 'benthicPlusConnect' && flow.stack.length <= 2)) || tabletOfferBack}
+  {#if (hasBack(step, flow.origin === 'menu') && step !== 'benthicPlusAll') || tabletOfferBack}
     <button type="button" class="bc-first-launch--back" onclick={step === 'start' ? leave : back}>
       <span class="bc-first-launch--back-icon"><Icon name="chevron" size={20} weight={2.2} /></span>{t('welcomeSteps.back')}
     </button>
@@ -1002,7 +1003,7 @@
           {@render logbookTitle()}
         {:else if step === 'start' && recents}
           <RecentLogbooks />
-        {:else if !OWN_HEADING.includes(step)}
+        {:else if !OWN_HEADING.includes(step) && !(step === 'start' && flow.desktopAccess)}
           <h2 class="bc-first-launch--title">{t(titles[step])}</h2>
         {/if}
 
@@ -1015,12 +1016,10 @@
             {/if}
             <ReleaseChoiceRow compact icon="logbook" title={t('welcomeSteps.openTitle')} help={t('welcomeSteps.openHelp')} onclick={() => go('open')} />
           </nav>
-          {#if readOnlyBrowse}
-            <button type="button" class="bc-first-launch--text-button" onclick={showSignIn}>{t('desktopAccess.required.back')}</button>
-          {:else}{@render dropLine()}{/if}
-        {:else if step === 'start' && readOnlyBrowse}
-          <p class="bc-first-launch--lead">{t('desktopAccess.required.browseEmpty')}</p>
-          <button type="button" class="bc-first-launch--action" onclick={showSignIn}>{t('desktopAccess.required.back')}</button>
+          {#if !readOnlyBrowse}{@render dropLine()}{/if}
+        {:else if step === 'start' && flow.desktopAccess}
+          <!-- The desktop app's activation (task 2026-12-03-483): « Pour commencer », the plan line, or « Aucun forfait actif ». -->
+          <DesktopActivation />
         {:else if step === 'start'}
           <nav class="bc-first-launch--rows bc-first-launch--rows-start" aria-label={t('welcomeSteps.startTitle')}>
             <!-- Task 2026-11-17-263: sign in (the Benthic+ chip above its title), then a logbook on the device, then the import. -->

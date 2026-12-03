@@ -23,7 +23,8 @@
   import { logbooks, refreshRecent, checkRecent } from '../lib/desktop-logbooks.svelte.js';
   import { startMode } from '../lib/desktop-recents.js';
   import { flow } from '../lib/first-launch.svelte.js';
-  import { accessScreenShown } from '../lib/desktop-access.svelte.js';
+  import { activationScreen } from '../lib/desktop-access.svelte.js';
+  import { signInAsked } from '../lib/desktop-sample.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { t } from '../lib/i18n.js';
 
@@ -33,16 +34,20 @@
   /** The screen: the first launch, or the recent logbooks; null until the list is read. */
   const plusPanel = $derived(currentStep() === 'benthicPlusReady');
   const mode = $derived(startMode(logbooks.recentLoaded ? logbooks.recent : null));
-  // Task 2026-11-27-414: without the right to the desktop app the right column asks for a Benthic+ account (the Benthic+ connect
-  // step with its own texts); « Ouvrir un carnet en lecture seule » gives the start screen back, in read-only form.
-  const accessMode = $derived(accessScreenShown(noLogbook));
+  // Task 2026-12-03-483: the activation. Nobody signed in, an account with no plan, or an account with a plan and no logbook yet:
+  // the first step is components/DesktopActivation.svelte (« Pour commencer », « Aucun forfait actif », or the plan line). An
+  // account with a plan and recent logbooks keeps the recent logbooks. The steps a sign-in started are never cut: only the
+  // first step is set when the screen comes, and nothing is reset when it goes.
+  const accessMode = $derived(activationScreen(noLogbook, mode === 'recents'));
+  /** The sample's « Se connecter » loaded the window again to sign in: the sign-in step opens once. */
+  let signInPending = signInAsked;
   $effect(() => {
     if (accessMode && !flow.desktopAccess) {
       flow.desktopAccess = true;
-      flow.stack = ['start', 'benthicPlusConnect'];
+      if (flow.stack.length <= 1) flow.stack = signInPending ? ['start', 'benthicPlusConnect'] : ['start'];
+      signInPending = false;
     } else if (!accessMode && flow.desktopAccess) {
       flow.desktopAccess = false;
-      flow.stack = ['start'];
     }
   });
 
@@ -92,7 +97,7 @@
   </section>
 
   <div class="bc-desktop-first-launch--steps">
-    {#if mode || accessMode}<FirstLaunchSteps f7router={router} recents={mode === 'recents'} />{/if}
+    {#if mode || accessMode}<FirstLaunchSteps f7router={router} recents={mode === 'recents' && !accessMode} />{/if}
   </div>
 </main>
 

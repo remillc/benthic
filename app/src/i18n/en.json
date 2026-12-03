@@ -1737,7 +1737,8 @@
     "maxDepthValue": "32.4 m",
     "maxDepthLabel": "Max. depth",
     "durationValue": "54 min",
-    "durationLabel": "Duration · Nitrox 32 %"
+    "durationLabel": "Duration · Nitrox 32 %",
+    "durationLabelDesktop": "Nitrox 32 %"
   },
   "importFormats": {
     "link": "See the accepted formats",
@@ -1756,6 +1757,7 @@
     "accountHelp": "Enter your e-mail address: a code is sent to it. No password to remember.",
     "emailLabel": "E-mail address",
     "emailHelp": "If there is no account at this address, it is created with the code.",
+    "emailHelpDesktop": "If there is no account at this address, our plans will be presented to you.",
     "invalidAddress": "Invalid address. Check the part after the @.",
     "getCode": "Get a code",
     "codeTitle": "Check your e-mail",
@@ -1877,6 +1879,7 @@
     "progressCount": "{done} of {total}",
     "progressRead": "Reading sites and gear",
     "progressHelp": "Keep the app open until it is done. Nothing is added yet: you will choose where to keep the logbook next.",
+    "progressHelpDesktop": "Keep the app open until it is done. Nothing is added before the end.",
     "cancel": "Cancel",
     "summaryDives": {
       "one": "{n} dive",
@@ -2974,7 +2977,7 @@
       "Backup and restore: get back a deleted dive, a version of a dive or the whole logbook at a date, on a timeline.",
       "Photos and videos (Benthic+): each dive has its gallery, in shooting order with the profile depth, sent to the account (10 GB) and available on every device.",
       "Profile and equipment (Benthic+): diver profile, certifications drawn like the cards, scanned documents, an emergency sheet, 27 types of equipment with kits, and maintenance reminders by time or by number of dives, with a record of each service, inspection or adjustment, whose history is on the piece’s sheet. A dive’s Equipment tab fills the gear with a kit or the previous dive’s, and lists the other gear. A piece can be paired with the computers already in the logbook, and suits written in several ways merge into one piece. Every suit written in your dives and every dive computer of the logbook is a piece, and a dive’s Suit field picks from the suits. A duplicate dive computer is flagged in Equipment and merged there, its dives included. “Get the dive signed” asks a buddy or an instructor to sign. Settings › Weight types (on the desktop too): your weight types and their weight; a weight chosen starts from the previous dive’s. A long press selects several pieces to merge, retire or delete them; suggested regulator brands, gloves, hoods, heated pieces and ankle weights, a regulator’s type and connection, three-line notes, overdue maintenance under “Maintenance”, editing a piece in its pane on tablet and desktop, and, for a retired piece, its years of service since its purchase and the export of its history.",
-      "Computer (Windows, macOS, Linux): Benthic in three panes, with a logbook table that stays fast with thousands of dives, a dive in tabs (the Equipment tab in two columns in a wide window), right-click menus, a read-only logbook without Benthic+ or Benthic Desktop and windows for several logbooks.",
+      "Computer (Windows, macOS, Linux): Benthic in three panes, with a logbook table that stays fast with thousands of dives, a dive in tabs (the Equipment tab in two columns in a wide window), right-click menus and windows for several logbooks; the app is activated with Benthic Bureau (a one-time purchase on benthicdivelog.app, the logbook kept on the computer) or Benthic+, shows the plan in « Your plan », can be tried without an account with a sample logbook, and turns the logbook read only when the plan has ended.",
       "iPhone and iPad: Benthic follows the iOS look, with the tab bar on iPhone, on iPad a sidebar folded behind a button and ending with the account, Settings and About (the account opens in a popover), the blue header of the Logbook, Sites, Statistics and Tools, a dive that reads like an iOS page (groups of rows under small blue titles, the Equipment tab in two columns on a 13-inch iPad Pro in landscape), Tools with the list and the tool side by side, dive computer download over Bluetooth, “Continue with Apple” and the import of an Apple Watch Ultra’s dives from Health.",
       "Android: bottom navigation (Logbook, Sites, Statistics, Tools), account avatar and Material 3 Expressive components; on tablets, the list and the dive side by side only on large tablets in landscape, otherwise one at a time with a back arrow, and the dive in one centred column.",
       "Logbook: dives grouped by year, trips you can select, merge, edit together and shift the date and time of several dives, the wait before flying above the list; the lists of dives and sites sit on white paper, rows separated by a line and shaded under the pointer, on the keyboard focus and when selected.",
@@ -5476,17 +5479,87 @@
       "s6": "Choose [kbd]HTTPS[/kbd] above the repository address, then copy it, for example [code]https://codeberg.org/you/carnet-plongee.git[/code]."
     }
   },
-  "desktopAccess": {
-    "required": {
-      "title": "Benthic on a computer needs Benthic+ or Benthic Desktop",
-      "lead": "Sign in with the account of your Benthic+ subscription or your Benthic Desktop purchase. Benthic+ also opens the app on phone and tablet.",
-      "noAccount": "No account yet?",
-      "buy": "Buy Benthic Desktop",
-      "noAccountAfter": "(a Benthic account is created when you buy, with no end date)",
-      "readOnly": "Open a logbook read only",
-      "browseEmpty": "There is no logbook on this computer. Sign in to create one.",
-      "back": "Sign in"
+  "desktopPlan": {
+    "activation": {
+      "title": "Get started",
+      "signIn": "Sign in",
+      "signInHelp": "With your Benthic Bureau purchase or your Benthic+ subscription.",
+      "buy": "Buy Benthic Bureau",
+      "buyHelp": "$29.99, once, on benthicdivelog.app. Also included in Benthic+.",
+      "sample": "Try with a sample logbook",
+      "sampleHelp": "No account. Your own logbook needs the purchase.",
+      "discover": "Discover Benthic+",
+      "offlineTitle": "No Internet connection",
+      "offlineText": "Benthic needs an Internet connection to work.",
+      "retry": "Try again"
     },
+    "pill": {
+      "bureau": "Benthic Bureau",
+      "plus": "Benthic+"
+    },
+    "plan": {
+      "oneTime": "One-time purchase",
+      "annual": "Annual subscription",
+      "annualUntil": "Annual subscription · Until {date}",
+      "until": "Until {date}",
+      "bureauLine": "Your logbook is kept on this computer.",
+      "bureauLineMac": "Your logbook is kept on this Mac.",
+      "plusLine": "Your logbook, synced and backed up on all your devices.",
+      "included": "What is included",
+      "noLogbook": "Your account has no logbook yet.",
+      "create": "Start a logbook on this computer",
+      "createMac": "Start a logbook on this Mac",
+      "createBureauHelp": "Kept here, even offline.",
+      "createPlusHelp": "Synced with your other devices.",
+      "import": "Import a logbook",
+      "importHelp": "A file from Benthic or another app, or divelogs.de."
+    },
+    "noPlan": {
+      "title": "No active plan",
+      "ended": "{email} · Your Benthic+ subscription ended on {date}.",
+      "renew": "Renew Benthic+",
+      "renewAppStore": "$14.99 ($1.25 a month) in the App Store",
+      "renewGooglePlay": "$14.99 ($1.25 a month) in Google Play",
+      "renewDevice": "$14.99 ($1.25 a month), on your phone or tablet",
+      "sampleHelp": "Your own logbook needs a plan.",
+      "otherAccount": "Use another account",
+      "dataKept": "Your Benthic+ data (gear, certifications) stays read only until {date}, then it is deleted. Renew to keep it."
+    },
+    "sheet": {
+      "title": "Your plan",
+      "bureauApp": "The Benthic app on this computer",
+      "bureauAppMac": "The Benthic app on this Mac",
+      "bureauLogbook": "Your logbook, kept on this computer",
+      "bureauLogbookMac": "Your logbook, kept on this Mac",
+      "bureauFiles": "Export and import of logbooks",
+      "bureauMore": "Benthic+ adds sync between devices, automatic backup, gear and certifications.",
+      "plusDevices": "Benthic on all your devices, computers included",
+      "plusDevicesMac": "Benthic on all your devices, Mac included",
+      "plusSync": "Sync between devices and automatic backup",
+      "plusGear": "Gear, maintenance and certifications",
+      "plusNotifications": "Maintenance notifications",
+      "renewsOn": "Renews on {date}",
+      "manage": "Manage the subscription",
+      "ok": "OK"
+    },
+    "account": {
+      "row": "Your plan",
+      "bureauDives": {
+        "one": "Benthic Bureau · {n} dive",
+        "other": "Benthic Bureau · {n} dives"
+      },
+      "kept": "Logbook kept on this computer",
+      "keptMac": "Logbook kept on this Mac",
+      "checkedAt": "Plan checked at {time}"
+    },
+    "sample": {
+      "title": "Sample logbook.",
+      "text": "Explore freely: nothing is kept. Your own logbook needs Benthic Bureau or Benthic+.",
+      "buy": "Buy Benthic Bureau",
+      "signIn": "Sign in"
+    }
+  },
+  "desktopAccess": {
     "warning": {
       "text": "Benthic has not been able to check your account for {days} days.",
       "action": {
@@ -5498,14 +5571,15 @@
     },
     "readOnly": {
       "title": "Read only.",
-      "ended": "Your Benthic+ subscription ended on {date}.",
+      "ended": "Your Benthic+ access ended on {date}.",
       "never": "No Benthic account is signed in.",
-      "none": "This account has neither Benthic+ nor Benthic Desktop.",
+      "none": "This account has neither Benthic+ nor Benthic Bureau.",
       "graceOver": "Benthic has not been able to check your access for more than 30 days.",
       "tail": "You can view and export the logbook; nothing is added, changed or synced.",
       "export": "Export the logbook",
-      "signIn": "Sign in",
-      "renew": "Renew",
+      "renewOnDevice": "Renew Benthic+ on your phone or tablet.",
+      "buy": "Buy Benthic Bureau",
+      "renew": "Renew Benthic+",
       "snackbar": "Read only: sign in with a Benthic+ account to change the logbook."
     }
   },
@@ -5522,7 +5596,10 @@
       "apple": "Continue with Apple",
       "email": "Continue with my e-mail",
       "note": "Not subscribed yet? Benthic+ will be presented to you. No account is created until you subscribe.",
-      "without": "Continue without an account"
+      "without": "Continue without an account",
+    "leadDesktop": "Have Benthic Bureau or Benthic+? Sign in in one step, with no password to remember.",
+    "noteDesktop": "Not a customer yet? Benthic Bureau and Benthic+ will be presented to you. No account is created before the purchase.",
+    "sampleDesktop": "Try with a sample logbook"
     },
     "offer": {
       "title": "Your logbook, everywhere and safe",

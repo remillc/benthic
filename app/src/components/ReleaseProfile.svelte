@@ -9,6 +9,7 @@
   // for its label.
   import { scaledProfile } from '../lib/release-welcome.js';
   import { t } from '../lib/i18n.js';
+  import { desktopApp } from '../lib/layout.svelte.js';
 
   /** @type {{ still?: boolean }} still: no opening animation (the screens that come back to it, task 2026-11-16-241) */
   let { still = false } = $props();
@@ -41,7 +42,7 @@
   </div>
   <div class="bc-release-profile--chip bc-release-profile--chip-duration">
     <span class="bc-release-profile--value">{t('welcomeRelease.durationValue')}</span>
-    <span class="bc-release-profile--caption">{t('welcomeRelease.durationLabel')}</span>
+    <span class="bc-release-profile--caption">{t(desktopApp ? 'welcomeRelease.durationLabelDesktop' : 'welcomeRelease.durationLabel')}</span>
   </div>
 </div>
 

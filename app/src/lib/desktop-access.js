@@ -1,12 +1,13 @@
 // @ts-check
-// Who may use the desktop app (tasks 2026-11-27-414 and 416). The desktop app has no licence key: signing in to a Benthic account that
-// holds the right unlocks it (Benthic+, the annual subscription, or Benthic Desktop, the one-time web purchase with no end date;
+// Who may use the desktop app (tasks 2026-11-27-414, 416 and 2026-12-03-483). The desktop app has no licence key: signing in to a Benthic
+// account that holds the right unlocks it (Benthic+, the annual subscription, or Benthic Bureau, the one-time web purchase with no end date;
 // the server returns the two apart, lib/server-api.js `benthicPlus` and `benthicDesktop`, and the desktop access computed from them). The app checks the right in the background each time it is online and keeps
 // the time of the last check that worked. Offline, the right stands for a grace period of 30 days from that check (the count
 // restarts at each success); from day 25 a banner asks to connect. With no valid right the whole logbook opens read only:
 // viewed and exported, never changed. A diver is never locked out of their own logbook.
 //
 // Pure, with the clock given, so that node:test can check every rule. The reactive copy is lib/desktop-access.svelte.js.
+import { planFromOverview } from './desktop-plan.js';
 
 /** Days the right stands from the last successful check. */
 export const GRACE_DAYS = 30;
@@ -25,6 +26,14 @@ export const KEYS = Object.freeze({
   endedOn: 'bc.desktopAccessEndedOn',
   /** The latest time the clock has shown: a clock set back does not give back days of grace. */
   seenAt: 'bc.desktopAccessSeenAt',
+  /** Task 2026-12-03-483: the plan of the last check, `bureau` or `plus` ('' none; lib/desktop-plan.js). */
+  plan: 'bc.desktopPlan',
+  /** The last day paid of Benthic+ (`YYYY-MM-DD`), for « Jusqu'au … ». */
+  planEndsOn: 'bc.desktopPlanEndsOn',
+  /** Where Benthic+ was bought (`apple`, `google`): kept after the subscription ends, when the server no longer says it. */
+  planStore: 'bc.desktopPlanStore',
+  /** The day the Benthic+ data of an ended subscription is deleted. */
+  dataDeletedOn: 'bc.desktopDataDeletedOn',
 });
 
 /**
@@ -78,17 +87,19 @@ export const trustedNow = (clock, seenAt) => (seenAt !== null && Number.isFinite
  * read-only logbook names. A Benthic Desktop purchase has no end date, so only a refund (or no purchase) leaves the app without it.
  * Null when the answer does not say.
  * @param {import('./server-api.js').AccountOverview} overview
- * @returns {{ granted: boolean, endedOn?: string }|null}
+ * @returns {({ granted: boolean, endedOn?: string } & Partial<import('./desktop-plan.js').PlanInfo>)|null}
  */
 export function rightFromOverview(overview) {
   const access = overview.desktopAccess;
   if (!access) return null;
-  return { granted: access.granted, ...(overview.benthicPlus?.endedOn ? { endedOn: overview.benthicPlus.endedOn } : {}) };
+  return { granted: access.granted, ...(overview.benthicPlus?.endedOn ? { endedOn: overview.benthicPlus.endedOn } : {}), ...planFromOverview(overview) };
 }
 
 /**
- * What a check that worked leaves on the device.
- * @param {{ granted: boolean, endedOn?: string }} right the server's `desktopAccess.granted` and the day `benthicPlus` ended
+ * What a check that worked leaves on the device. The store is kept only when the answer names one: the server stops naming it
+ * once the subscription ended, and « Renouveler Benthic+ » still needs it.
+ * @param {{ granted: boolean, endedOn?: string } & Partial<import('./desktop-plan.js').PlanInfo>} right the server's
+ *   `desktopAccess.granted`, the day `benthicPlus` ended and the plan (lib/desktop-plan.js `planFromOverview`)
  * @param {number} now
  * @returns {Record<string, string>} the values to store, by key
  */
@@ -98,22 +109,32 @@ export function checkResult(right, now) {
     [KEYS.granted]: right.granted ? '1' : '0',
     [KEYS.endedOn]: right.granted ? '' : right.endedOn ?? '',
     [KEYS.seenAt]: String(now),
+    [KEYS.plan]: right.granted ? right.plan || 'plus' : '',
+    [KEYS.planEndsOn]: right.granted ? right.endsOn ?? '' : '',
+    [KEYS.dataDeletedOn]: right.granted ? '' : right.dataDeletedOn ?? '',
+    ...(right.store ? { [KEYS.planStore]: right.store } : {}),
   };
 }
 
 /**
  * What the device remembers, read from a store with `getItem`.
  * @param {{ getItem: (key: string) => string|null }} store
- * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null }}
+ * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, store: import('./desktop-plan.js').Store, dataDeletedOn: string }}
  */
 export function remembered(store) {
   const granted = store.getItem(KEYS.granted);
+  const plan = store.getItem(KEYS.plan);
+  const planStore = store.getItem(KEYS.planStore);
   const num = (/** @type {string|null} */ v) => (v !== null && v !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
   return {
     granted: granted === '1' ? true : granted === '0' ? false : null,
     endedOn: store.getItem(KEYS.endedOn) ?? '',
     checkedAt: num(store.getItem(KEYS.checkedAt)),
     seenAt: num(store.getItem(KEYS.seenAt)),
+    plan: plan === 'bureau' || plan === 'plus' ? plan : '',
+    planEndsOn: store.getItem(KEYS.planEndsOn) ?? '',
+    store: planStore === 'apple' || planStore === 'google' ? planStore : '',
+    dataDeletedOn: store.getItem(KEYS.dataDeletedOn) ?? '',
   };
 }
 

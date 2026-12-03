@@ -6,7 +6,6 @@
   // subscribed (but one whose subscription ended stays signed in, not subscribed: to-do #239). Each provider button and the purchase call one function of lib/benthic-plus-billing.js: Apple works on
   // iPhone and iPad; Google and the purchase need native parts that are not wired yet and answer « unavailable ».
   import { onMount } from 'svelte';
-  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import FirstLaunchRays from './FirstLaunchRays.svelte';
@@ -24,7 +23,8 @@
   import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
   import { purchaseSubscription, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { browseReadOnly, desktopPurchaseUrl } from '../lib/desktop-access.svelte.js';
+  import { openSample } from '../lib/desktop-sample.js';
+  import { activationSignIn } from '../lib/desktop-activation.js';
   import { BenthicCore } from 'benthic-core';
   import { keepFreeSession } from '../lib/benthic-plus-state.svelte.js';
   import { createServerApi } from '../lib/server-api.js';
@@ -112,6 +112,12 @@
         idToken: answer.idToken, nonce: answer.nonce ?? '', authorizationCode: answer.authorizationCode, name: answer.name, device: await currentDevice(),
       });
       flow.plus.email = session.user.email;
+      // The desktop app's activation screen (task 2026-12-03-483): the plan decides what follows.
+      const activation = await activationSignIn(session, (x) => BenthicCore.serverSessionSave({
+        email: x.user.email, sessionToken: x.sessionToken, repositoryUrl: x.repository.url, branch: x.repository.branch || 'main', gitUsername: x.git.username, gitToken: x.git.token,
+      }));
+      if (activation === 'download') goDownload();
+      if (activation !== 'continue') return;
       // As the e-mail sign-in: an account without a subscription goes to the offer, and nothing of it is kept on this device,
       // except for an account whose subscription ended: it stays signed in, not subscribed (to-do #239).
       if (afterSignIn(session.user, desktopApp) === 'offer') {
@@ -151,6 +157,13 @@
       const dev = await import('../lib/dev-accounts.js');
       const session = await dev.createDevApi().signIn(email, name);
       devOpen = false;
+      // The desktop app's activation screen (task 2026-12-03-483).
+      const activation = await activationSignIn(session, dev.saveSession);
+      if (activation !== 'continue') {
+        flow.plus.email = session.user.email;
+        if (activation === 'download') goDownload();
+        return;
+      }
       if (afterSignIn(session.user, desktopApp) === 'offer') {
         dev.rememberPending(session);
         flow.plus.email = session.user.email;
@@ -263,14 +276,9 @@
 {/if}
 
 {#if step === 'benthicPlusConnect'}
-  {#if flow.desktopAccess}
-    <!-- The desktop app without the right to it (task 2026-11-27-414; bureau-acces-connexion-requise.dc.html). -->
-    <h2 class="bc-plus--title bc-plus--title-access">{t('desktopAccess.required.title')}</h2>
-    <p class="bc-plus--lead bc-plus--lead-access">{t('desktopAccess.required.lead')}</p>
-  {:else}
-    <h2 class="bc-plus--title">{t('benthicPlus.connect.title')}</h2>
-    <p class="bc-plus--lead">{t('benthicPlus.connect.lead')}</p>
-  {/if}
+  <!-- The desktop app's activation (task 2026-12-03-483; bureau-btplus-connexion*.dc.html): its own lead, note and last link. -->
+  <h2 class="bc-plus--title">{t('benthicPlus.connect.title')}</h2>
+  <p class="bc-plus--lead">{t(flow.desktopAccess ? 'benthicPlus.connect.leadDesktop' : 'benthicPlus.connect.lead')}</p>
   <div class="bc-plus--buttons" class:bc-plus--buttons-access={flow.desktopAccess}>
     <!-- The official logos and rules of each provider (assets/brands/README.md): the logos are never altered. -->
     <!-- « Continuer avec Apple » first on iOS (task 2026-11-19-289, ios-odplus-connexion.dc.html). -->
@@ -291,10 +299,8 @@
     {/each}
   </div>
   {#if flow.desktopAccess}
-    <p class="bc-plus--note">
-      {t('desktopAccess.required.noAccount')} <a class="bc-plus--buy" href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.required.buy')}<ExternalMark size={14} /></a> {t('desktopAccess.required.noAccountAfter')}
-    </p>
-    <button type="button" class="bc-plus--text bc-plus--text-link" onclick={browseReadOnly}>{t('desktopAccess.required.readOnly')}</button>
+    <p class="bc-plus--note">{t('benthicPlus.connect.noteDesktop')}</p>
+    <button type="button" class="bc-plus--text bc-plus--text-link" onclick={openSample}>{t('benthicPlus.connect.sampleDesktop')}</button>
   {:else}
     <p class="bc-plus--note">{t('benthicPlus.connect.note')}</p>
     <button type="button" class="bc-plus--text bc-plus--text-link" onclick={onwithout}>{t('benthicPlus.connect.without')}</button>
@@ -481,7 +487,7 @@
 
     /* Google: white (light) or #131314 (dark) with a thin stroke. The supplied "G" is a 24 x 24 picture with a 1 px margin,
        shown at 22 x 22: the letter itself is about 20 px, the size the guidelines fix (custom button). */
-    /* The desktop sign-in screen draws the e-mail choice outlined like the two others (bureau-acces-connexion-requise.dc.html). */
+    /* The desktop activation's sign-in draws the e-mail choice outlined like the two others (bureau-btplus-connexion.dc.html). */
     .bc-plus--buttons-access .bc-plus--provider-main {
       border: 1px solid var(--bc-brand-google-border);
       background: var(--bc-brand-google-bg);
