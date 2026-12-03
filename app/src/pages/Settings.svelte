@@ -37,7 +37,7 @@
   import { MENU, CATEGORIES, categoryOf, searchBlocks, highlightParts, categoriesOf, TEXT_SIZES, textSizeOf } from '../lib/desktop-settings.js';
   import { textSize, setTextSize } from '../lib/text-size.svelte.js';
   import { STARTUP_MODES } from '../lib/desktop-logbooks.js';
-  import { logbook } from '../lib/logbook.svelte.js';
+  import { logbook, isSubscriber } from '../lib/logbook.svelte.js';
   import { diveMediaEnabled } from '../lib/dive-media.svelte.js';
   import { policyOf, DEFAULT_POLICY } from '../lib/dive-media.js';
   import {
@@ -777,9 +777,10 @@
     {
       id: 'computers',
       title: t('settings.groups.computers'),
-      rows: [
-        { kind: 'link', id: 'logbookComputers', label: t('settings.logbookComputers.title'), text: t('settings.logbookComputers.rowText'), href: '/settings/computers/' },
-      ],
+      // Benthic+: each computer is a piece of Profil › Équipement, where its duplicates are merged (task 2026-12-03-481).
+      rows: isSubscriber()
+        ? []
+        : [{ kind: 'link', id: 'logbookComputers', label: t('settings.logbookComputers.title'), text: t('settings.logbookComputers.rowText'), href: '/settings/computers/' }],
     },
     {
       // The settings used when downloading (task 2026-11-12-51); the remembered

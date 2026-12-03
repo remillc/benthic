@@ -4,8 +4,9 @@
 //     on a white card; every row has its summary under its name, both on one line; 340 px wide, rows 56 px high, no scroll
 //     bar at 1440x864 (the default window, its title bar taken) and 1400x900; a summary follows the settings (Unités to
 //     Impérial); each row opens its page (Outils: Type d’eau and Altitude only; Profil et décompression ends with
-//     « Attente avant l’avion »; Gaz et recycleur: Pressions partielles then Recycleur); « Ordinateurs du carnet » opens its
-//     page in the pane, a computer opens « Modifier l’ordinateur »; the search finds the flight wait under its new section;
+//     « Attente avant l’avion »; Gaz et recycleur: Pressions partielles then Recycleur); with Benthic+ there is no
+//     « Ordinateurs du carnet » (task 2026-12-03-481), without it the row opens its page in the pane, a computer opens
+//     « Modifier l’ordinateur »; the search finds the flight wait under its new section;
 //     « Contraste élevé » is a segmented button, « Système » first;
 //   - the Mac's settings window (bureau-reglages-macos): its compact sidebar, rows 40 px, 11 px summaries;
 //   - the altitude of Outils (Christian, 30 November 2026): no list, no unit menu; its unit follows Unités (m, then ft);
@@ -240,21 +241,33 @@ export async function desktopSettingsFlows(h) {
         return rows.find((r) => r[0] === 'Durée de l’attente');
       });
       expect('desktop: the search finds « Durée de l’attente » under Profil et décompression', ['Durée de l’attente', 'Profil et décompression'], found);
-      // Ordinateurs du carnet: its page in the pane, then a computer opens Modifier l’ordinateur.
-      await category(tab, 'devices');
-      await sleep(300);
-      await tab.run(() => { /** @type {HTMLElement|null} */ (document.querySelector('.page-current .bc-desktop-settings--row-button[aria-label="Ordinateurs du carnet"]'))?.click(); return 1; });
-      await until(tab, () => !!document.querySelector('.page-current .bc-logbook-computers--desk .bc-logbook-computers--row'));
-      const sub = await tab.run(() => ({
-        back: document.querySelector('.page-current .bc-desktop-settings--back')?.textContent.trim(),
-        title: document.querySelector('.page-current .bc-desktop-settings--pane-title')?.textContent.trim(),
-        menu: !!document.querySelector('.page-current .bc-desktop-settings--category[data-category="devices"][aria-current="page"]'),
-        rows: document.querySelectorAll('.page-current .bc-logbook-computers--desk .bc-logbook-computers--row').length > 0,
-      }));
-      expect('desktop: « Ordinateurs du carnet » opens its page in the pane, the menu beside it', { back: 'Ordinateurs et téléchargement', title: 'Ordinateurs du carnet', menu: true, rows: true }, sub);
-      await tab.run(() => { /** @type {HTMLElement|null} */ (document.querySelector('.page-current .bc-logbook-computers--desk .bc-logbook-computers--row'))?.click(); return 1; });
-      const edit = await until(tab, () => !!document.querySelector('.page-current .bc-logbook-computer--sheet[role="dialog"]'));
-      expect('desktop: a computer of that page opens « Modifier l’ordinateur »', true, edit);
+      // Benthic+ (task 2026-12-03-481): no « Ordinateurs du carnet » in Ordinateurs et téléchargement; the duplicates are
+      // settled in Profil › Équipement.
+      expect('desktop Benthic+: no « Ordinateurs du carnet » in Ordinateurs et téléchargement', false, pages.devices.rows.includes('Ordinateurs du carnet'));
+      // Without Benthic+: Ordinateurs du carnet opens its page in the pane, then a computer opens Modifier l’ordinateur.
+      const free = await openTab(w, hgt, false, false, true, { theme: 'md', scale: 1 });
+      try {
+        await go(free, '/settings/');
+        await until(free, () => !!document.querySelector('.page-current .bc-desktop-settings--category'));
+        await sleep(600);
+        await category(free, 'devices');
+        await sleep(300);
+        await free.run(() => { /** @type {HTMLElement|null} */ (document.querySelector('.page-current .bc-desktop-settings--row-button[aria-label="Ordinateurs du carnet"]'))?.click(); return 1; });
+        await until(free, () => !!document.querySelector('.page-current .bc-logbook-computers--desk .bc-logbook-computers--row'));
+        const sub = await free.run(() => ({
+          back: document.querySelector('.page-current .bc-desktop-settings--back')?.textContent.trim(),
+          title: document.querySelector('.page-current .bc-desktop-settings--pane-title')?.textContent.trim(),
+          menu: !!document.querySelector('.page-current .bc-desktop-settings--category[data-category="devices"][aria-current="page"]'),
+          rows: document.querySelectorAll('.page-current .bc-logbook-computers--desk .bc-logbook-computers--row').length > 0,
+        }));
+        expect('desktop: « Ordinateurs du carnet » opens its page in the pane, the menu beside it', { back: 'Ordinateurs et téléchargement', title: 'Ordinateurs du carnet', menu: true, rows: true }, sub);
+        await free.run(() => { /** @type {HTMLElement|null} */ (document.querySelector('.page-current .bc-logbook-computers--desk .bc-logbook-computers--row'))?.click(); return 1; });
+        const edit = await until(free, () => !!document.querySelector('.page-current .bc-logbook-computer--sheet[role="dialog"]'));
+        expect('desktop: a computer of that page opens « Modifier l’ordinateur »', true, edit);
+      } finally {
+        await free.send('Page.close').catch(() => {});
+        free.ws.close();
+      }
     } finally {
       await tab.send('Page.close').catch(() => {});
       tab.ws.close();

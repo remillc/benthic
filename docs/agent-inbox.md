@@ -9151,7 +9151,7 @@ Mock-ups (Téléphone canvas): `reglages-ordinateurs-telechargement-android`, `r
 - [ ] No « Oublier l’ordinateur mémorisé » button; the ⋮ menu still forgets the computer.
 - [ ] No « Renommer » in the menu or in the « Ordinateurs du carnet » subtitle, on any platform.
 
-## [ ] 2026-12-03-481 Benthic+: duplicate dive computers are settled in the profile, not in Réglages
+## [x] 2026-12-03-481 Benthic+: duplicate dive computers are settled in the profile, not in Réglages
 
 Christian decided this on 3 December 2026. Work in `main`. All platforms. Interface work: open the mock-ups first and compare before merging.
 

@@ -32,7 +32,7 @@
   import { offerUndo } from '../lib/undo.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { importErrorKey } from '../lib/deep-link.js';
-  import { logbook, loadLogbook, importFile, importData, undoLastChange, deleteDives, tripChange, mergeDives } from '../lib/logbook.svelte.js';
+  import { logbook, loadLogbook, importFile, importData, undoLastChange, deleteDives, tripChange, mergeDives, isSubscriber } from '../lib/logbook.svelte.js';
   import { benthicProblemDialog, startBenthicReplace } from '../lib/replace-logbook-ui.js';
   import { isBenthicFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
@@ -605,7 +605,8 @@
       { key: 'separator' },
       { key: 'filter', label: '', text: t(filter.ids ? 'desktop.filterOn' : 'desktop.filter'), icon: 'filter', shortcut: desktopMac ? '⇧⌘F' : 'Ctrl+Maj+F' },
       { key: 'renumber', label: 'desktop.renumberDives', icon: 'renumber' },
-      { key: 'computers', label: 'settings.logbookComputers.title', icon: 'computer' },
+      // Benthic+: the computers are pieces of Profil › Équipement, which settles their duplicates (task 2026-12-03-481).
+      ...(isSubscriber() ? [] : [{ key: 'computers', label: 'settings.logbookComputers.title', icon: 'computer' }]),
       // Only when the selection touches a trip on that side (task 2026-11-15-194).
       ...(nearTrips.previous || nearTrips.next ? [{ key: 'separator' }] : []),
       ...(nearTrips.previous ? [{ key: 'mergePrevious', label: 'desktop.mergePreviousTrip', icon: 'merge' }] : []),

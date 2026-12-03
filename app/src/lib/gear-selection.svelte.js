@@ -1,7 +1,8 @@
 // @ts-check
 // The selection state and actions of an equipment list (to-do 227): one object per list, shared by the phone's page and the
 // wide screen's list. The pieces checked, the dialogs that confirm what the ⋮ menu offers, and the three actions.
-import { gear, change } from './inventory.svelte.js';
+import { gear, change, mergePieces, undoPieceMerge } from './inventory.svelte.js';
+import { offerUndo } from './undo.js';
 import { mergeGroups } from './gear-selection.js';
 import { showSnackbar } from './snackbar.js';
 import { t } from './i18n.js';
@@ -9,6 +10,25 @@ import { t } from './i18n.js';
 /**
  * @typedef {'retire'|'delete'|{ merge: import('./inventory.js').GearType }|null} SelectionDialog
  */
+
+/**
+ * Merges pieces (computers: their logbook computers too, lib/inventory.svelte.js `mergePieces`), then offers « Annuler »,
+ * which undoes the logbook's merges and puts the pieces back (task 2026-12-03-481). Shared by the selection's « Fusionner »
+ * and the « Doublon possible » banner of Profil › Équipement. False when nothing was merged (the error was shown).
+ * @param {string} keepId @param {string[]} otherIds @param {string} done the message
+ */
+export async function mergeAndOfferUndo(keepId, otherIds, done) {
+  try {
+    const { steps, before } = await mergePieces(keepId, otherIds);
+    offerUndo(done, () => undoPieceMerge(before), 6000, steps);
+    return true;
+  } catch (e) {
+    const err = /** @type {any} */ (e);
+    console.error('Merging pieces', err?.message ?? err);
+    showSnackbar(t(err?.name === 'ReadOnlyError' ? 'gear.inventory.readOnlyRefused' : String(err?.message ?? '').startsWith('WRITE_LOCKED') ? 'edit.writeLocked' : 'gear.inventory.saveFailed'));
+    return false;
+  }
+}
 
 export function createGearSelection() {
   /** The pieces checked, by id. @type {Record<string, boolean>} */
@@ -84,7 +104,8 @@ export function createGearSelection() {
     async merge(keepId, type) {
       dialog = null;
       const others = pieces.filter((g) => g.type === type && g.id !== keepId).map((g) => g.id);
-      await run(() => change((inv) => inv.mergeGear(keepId, others)), t('gear.inventory.merged', { n: others.length + 1 }));
+      await mergeAndOfferUndo(keepId, others, t('gear.inventory.merged', { n: others.length + 1 }));
+      checked = {};
     },
     /** « Retirer de l'équipement » for every checked piece. @param {'sold'|'lost'|'worn'|'other'|undefined} reason */
     async retire(reason) {

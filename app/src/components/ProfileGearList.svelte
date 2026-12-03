@@ -4,7 +4,7 @@
   // the title with a search and ⋮, « Entretien », the kits as chips, the inventory grouped by type, and « Ajouter une
   // pièce ». The chosen piece is lit; it opens in the pane to the right. The phone's page (pages/ProfileGear.svelte) has
   // the same content in one column.
-  import { onMount } from 'svelte';
+  import { onMount, untrack } from 'svelte';
   import { f7 } from 'framework7-svelte';
   import Icon from './Icon.svelte';
   import SearchClear from './SearchClear.svelte';
@@ -13,9 +13,11 @@
   import GearExportSheet from './GearExportSheet.svelte';
   import GearSelectionBar from './GearSelectionBar.svelte';
   import GearSelectionDialogs from './GearSelectionDialogs.svelte';
+  import ComputerDuplicateBanner from './ComputerDuplicateBanner.svelte';
+  import { pieceDuplicates } from '../lib/computer-duplicates.js';
   import { createGearSelection } from '../lib/gear-selection.svelte.js';
   import { rowSelection } from '../lib/row-selection.js';
-  import { gear, loadInventory, visibleGear, retiredGear, figuresOf, computerDiveCounts, setReadOnly, maintenanceSections, hasActiveMaintenance } from '../lib/inventory.svelte.js';
+  import { gear, loadInventory, visibleGear, retiredGear, figuresOf, computerDiveCounts, logbookComputers, setReadOnly, maintenanceSections, hasActiveMaintenance } from '../lib/inventory.svelte.js';
   import { groupGear, searchGear, GEAR_TONES } from '../lib/inventory.js';
   import { showProfilePath } from '../lib/profile-frame.js';
   import { openPopupMenu } from '../lib/popup-menu.js';
@@ -62,15 +64,21 @@
   /** A retired piece's line: the day and the reason, as on the phone's page. @param {import('../lib/inventory.js').Gear} g */
   const retiredLine = (g) => [g.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(g.retiredOn) }) : t('gear.retire.retired'), g.retiredReason ? t(`gear.retire.reason.${g.retiredReason}`) : ''].filter(Boolean).join(' · ');
 
-  onMount(async () => {
-    await loadInventory();
-    computerDives = await computerDiveCounts();
+  onMount(loadInventory);
+  // The dives of each computer, read again whenever the pieces change: a merge moves dives in the logbook too (task
+  // 2026-12-03-481).
+  $effect(() => {
+    void gear.pieces;
+    untrack(() => computerDiveCounts().then((counts) => (computerDives = counts)));
   });
+  /** The pieces that may be a duplicate of another computer: the « Doublon possible » chip. */
+  const duplicateIds = $derived(new Set(pieceDuplicates(gear.pieces, logbookComputers.list).map((d) => d.piece?.id ?? '')));
 
   /** @param {import('../lib/inventory.js').Gear} g */
   function subLine(g) {
     const n = figuresOf(g, computerDives).dives;
-    const first = g.type === 'computer' ? (g.serial ? t('gear.inventory.serialLine', { serial: g.serial }) : '') : (g.note ?? '');
+    // A computer of the logbook without a serial number says so (profil-equipement-doublon-android, task 2026-12-03-481).
+    const first = g.type === 'computer' ? (g.serial ? t('gear.inventory.serialLine', { serial: g.serial }) : g.computerModel && !g.computerSerial ? t('gear.inventory.noSerialLine') : '') : (g.note ?? '');
     return [first, n ? t('gear.inventory.dives', { n }) : ''].filter(Boolean).join(' · ');
   }
 
@@ -156,6 +164,7 @@
     {/if}
     {#each groups as { group, items } (group)}
       <h2 class="bc-gear-list--group">{t(`gear.inventory.group.${group}`)}</h2>
+      {#if group === 'computer' && !searching}<ComputerDuplicateBanner wide />{/if}
       {#each items as g (g.id)}
         <button type="button" class="bc-gear-list--row" data-gear={g.id} class:bc-gear-list--on={selected === g.id && !selection.active} aria-current={selected === g.id ? 'true' : undefined} aria-pressed={selection.active ? selection.isChecked(g.id) : undefined} aria-label={selection.active ? t('gear.inventory.selectPiece', { name: g.name }) : undefined} onclick={() => showProfilePath(`/profile/gear/${g.id}`)}>
           {#if selection.active}<span class="bc-gear-list--check" class:bc-gear-list--check-on={selection.isChecked(g.id)} aria-hidden="true">{#if selection.isChecked(g.id)}<Icon name="check" size={16} weight={3} />{/if}</span>{/if}
@@ -163,6 +172,7 @@
           <span class="bc-gear-list--texts">
             <span class="bc-gear-list--name">{g.name}</span>
             {#if subLine(g)}<span class="bc-gear-list--supporting">{subLine(g)}</span>{/if}
+            {#if duplicateIds.has(g.id)}<span class="bc-gear-list--duplicate">{t('settings.logbookComputers.duplicate')}</span>{/if}
           </span>
         </button>
       {/each}
@@ -407,6 +417,18 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    /* « Doublon possible » under the duplicate's lines (bureau-profil-equipement-doublon): a small amber chip. */
+    .bc-gear-list--duplicate {
+      align-self: flex-start;
+      margin-top: 4px;
+      padding: 2px 8px;
+      border-radius: 8px;
+      background: var(--bc-tertiary-container);
+      color: var(--bc-on-tertiary-container);
+      font-size: 12px;
+      font-weight: 600;
     }
     .bc-gear-list--retired {
       margin-top: 16px;
