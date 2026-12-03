@@ -73,16 +73,22 @@ test('sources: the camera on Début and Fin, the confirmation to remove, the mir
   assert.equal(JSON.parse(source('i18n/fr.json')).desktopDetail.cylinderDialog.footnote, 'Un recycleur a toujours un oxygène et un diluant.');
 });
 
-test('sources: the Lest card as rows with the amber suggestion on an Android phone, the chips elsewhere', () => {
+test('sources: the Lest card as rows on an Android phone, the chips elsewhere; the amber suggestion on every device', () => {
   const fields = source('components/DesktopDiveFields.svelte');
   assert.match(fields, /const rowsLayout = \$derived\(layout\.phone && !ios\)/);
   assert.match(fields, /\{#if rowsLayout\}\s*<DiveWeightRows[^>]*suggestion=\{suggestionShown\}[^>]*ondismiss=/);
-  assert.match(fields, /\{:else\}\s*<DesktopWeights/);
+  assert.match(fields, /\{:else\}\s*<DesktopWeights[^>]*suggestion=\{suggestionShown\}[^>]*ondismiss=/, 'the other devices show it too (task 2026-12-02-477)');
+  assert.match(fields, /const suggestionAllowed = \$derived\(editable && isMostRecent/);
+  assert.match(source('components/DesktopWeights.svelte'), /<WeightSuggestion \{suggestion\} ios=\{rows \|\| ios\}/, 'the iOS row on the iPhone and as the first row of the iPad\'s Lest group');
+  assert.match(source('components/WeightSuggestion.svelte'), /\.bc-weight-suggestion--title \{[^}]*white-space: nowrap/, '« Suggestion : … » stays on one line');
+  const banner = source('components/WeightSuggestion.svelte');
+  assert.match(banner, /bc-weight-suggestion--close/);
+  assert.doesNotMatch(banner, /#[0-9A-Fa-f]{3,6}\b/, 'colours are --bc-* variables');
   assert.match(fields, /isMostRecent\(dive\.id, logbook\.dives\)/, 'the suggestion is only offered on the most recent dive, as the old editor did');
   const rows = source('components/DiveWeightRows.svelte');
   assert.match(rows, /\{#if n === 0\}<span class="bc-dive-weight-rows--label">\{t\('desktopDetail\.weightType'\)\}/, 'labels above the first row only');
   assert.match(rows, /\{#if n === 0\}<span class="bc-dive-weight-rows--label">\{t\('edit\.weight'\)\}/);
-  assert.match(rows, /bc-dive-weight-rows--suggestion-close/);
+  assert.match(rows, /<WeightSuggestion \{suggestion\} \{onuse\} \{ondismiss\} \/>/);
   assert.match(rows, /desktopDetail\.manageWeightTypes/);
   assert.match(rows, /desktopDetail\.weightRowsNote/);
   assert.match(rows, /flex: 0 0 96px/);
