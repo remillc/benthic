@@ -70,11 +70,13 @@ export async function iosBarFlows(h) {
         titleBold: Number(titleCss?.fontWeight ?? 0) >= 700,
         titleLeft: !!textBox && !!linkBox && textBox.left >= linkBox.right && textBox.left - linkBox.right <= 24,
         title: (title?.textContent ?? '').trim(),
+        titleWhole: !title || title.scrollWidth <= title.clientWidth + 0.5,
+        compact: !!link?.classList.contains('bc-back-link--compact'),
         page: page?.getAttribute('data-name') ?? '',
       };
     });
 
-  const want = { found: true, noBackground: true, noLine: true, whiteCapsule: true, shadow: true, round: true, darkChevron: true, titleSize: '17px', titleBold: true, titleLeft: true };
+  const want = { found: true, noBackground: true, noLine: true, whiteCapsule: true, shadow: true, round: true, darkChevron: true, titleSize: '17px', titleBold: true, titleLeft: true, titleWhole: true };
 
   console.log('iPhone, 390x844: the iOS bar on every page with a back button, the Benthic+ star, the alert dim');
   const tab = await openPlusTab(390, 844, true, false, false, { theme: 'ios' });
@@ -113,6 +115,8 @@ export async function iosBarFlows(h) {
       ...(siteHref ? [[siteHref, 'Sites', '', 'ios-sites-fiche']] : []),
       // The edit pages of Réglages (to-do #309): the capsule leads back through the leave guard.
       ['/settings/cylinders/new', 'Types de bouteilles', 'Nouveau type', 'ios-reglages2-bouteille-vos-modifier'],
+      // A long title beside « ‹ Types de bouteilles »: the capsule shows the chevron alone, the title is whole (task 479).
+      ['/settings/cylinders/type?name=AL80', 'Types de bouteilles', 'Modifier le type', 'ios-reglages2-bouteille-vos-modifier-long'],
       ['/settings/weights/new', 'Types de lest', 'Nouveau type de lest', 'ios-reglages2-lest-modifier'],
       ...(computerHref ? [[computerHref, 'Ordinateurs du carnet', '', 'ios-reglages-ordinateur-modifier']] : []),
     ];
@@ -123,9 +127,13 @@ export async function iosBarFlows(h) {
       const bar = await readBar(tab);
       if (process.env.BC_SHOTS) await shot(tab, `ios-bar-${mock}`);
       // A page without a title in its bar (the site card) has only the back button to check.
-      const keys = Object.keys(want).filter((k) => title || !['titleSize', 'titleBold', 'titleLeft'].includes(k));
+      const keys = Object.keys(want).filter((k) => title || !['titleSize', 'titleBold', 'titleLeft', 'titleWhole'].includes(k));
       const pick = (o) => Object.fromEntries(keys.map((k) => [k, o[k]]));
       expect(`iPhone ${route}: the iOS bar (capsule back button, bold 17 pt title on the left, no bar background or line)`, pick(want), pick(bar));
+      // Short of room for the label and the whole title, the chevron alone: Modifier le type, Nouveau type de lest, and
+      // Équipement (its « + », search and « ⋯ » capsule leave no room for « Mon profil »).
+      if (route.includes('?name=') || route === '/settings/weights/new' || route === '/profile/gear/') expect(`iPhone ${route}: short of room, the capsule shows the chevron alone`, { compact: true }, { compact: bar.compact });
+      else if (title) expect(`iPhone ${route}: with room, the capsule shows its label`, { compact: false }, { compact: bar.compact });
       if (label !== null) expect(`iPhone ${route}: the back button shows ${label ? `« ${label} »` : 'the chevron alone'}`, { label }, { label: bar.label });
       expect(`iPhone ${route}: the title`, { title }, { title: bar.title });
       if (route === siteHref) {
@@ -144,8 +152,35 @@ export async function iosBarFlows(h) {
           };
         });
         expect(`iPhone ${route}: the site card follows ios-sites-fiche`, { edit: 'Modifier', icons: 0, mapFirst: true, edgeToEdge: true }, card);
+        const rows = () =>
+          tab.run(() => {
+            const page = [...document.querySelectorAll('.view.tab-active .page-current')].pop();
+            return [...(page?.querySelectorAll('.bc-site-sheet--ios-row') ?? [])].map((r) => {
+              const v = r.querySelector('.bc-site-sheet--ios-value');
+              return `${r.querySelector('.bc-site-sheet--ios-label')?.textContent.trim()}=${v?.textContent.trim()}|${Math.round(r.getBoundingClientRect().height)}|${v && v.scrollHeight <= 23 ? 'one' : 'more'}|${!!r.querySelector('svg')}`;
+            }).join(' ');
+          });
+        expect(`iPhone ${route}: Description and Notes as one-line iOS rows, « Aucune › » when empty`, { rows: 'Description=Aucune|44|one|true Notes=Aucune|44|one|true' }, { rows: await rows() });
+        // A filled description: its text on the one line, cut short when long.
+        const uuid = route.split('/').pop();
+        await tab.run(async (uuid) => {
+          const { siteChange } = await import('/src/lib/sites.svelte.js');
+          await siteChange({ action: 'edit', uuid, field: 'description', value: 'Arche sous-marine couverte d’anémones, courant fort à marée montante, mise à l’eau par le quai.' });
+          return 1;
+        }, uuid);
+        await sleep(800);
+        await sleep(200);
+        const filled = await rows();
+        if (process.env.BC_SHOTS) await shot(tab, 'ios-bar-ios-sites-fiche-description');
+        const first = filled.split(' Notes=')[0];
+        expect(`iPhone ${route}: a filled description shows its text on the one line`, { starts: true, oneLine: true }, { starts: first.startsWith('Description=Arche sous-marine'), oneLine: first.endsWith('|44|one|true') });
+        await tab.run(async (uuid) => {
+          const { siteChange } = await import('/src/lib/sites.svelte.js');
+          await siteChange({ action: 'edit', uuid, field: 'description', value: '' });
+          return 1;
+        }, uuid);
       }
-      if (route.includes('/new') || route.includes('/computers/edit')) {
+      if (route.includes('/new') || route.includes('/computers/edit') || route.includes('/cylinders/type')) {
         // The guarded capsule, touched with nothing changed, leaves the edit page.
         await tab.run(() => ([...document.querySelectorAll('.view.tab-active .page-current .navbar .left a.bc-back-link--guarded')].pop()?.click(), 1));
         await sleep(900);

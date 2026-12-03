@@ -2313,6 +2313,7 @@
     "description": "Description",
     "notes": "Notes",
     "noDescription": "No description",
+    "noneShort": "None",
     "noNotes": "No notes",
     "regionCity": "Region and city",
     "foundAutomatically": "Found automatically from the position",

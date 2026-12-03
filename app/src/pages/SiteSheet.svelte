@@ -217,14 +217,27 @@
 
     <h2 class="bc-site-sheet--title">{t('sites.about')}</h2>
     <ul class="bc-site-sheet--surface">
-      <li class="bc-site-sheet--row">
-        <span class="bc-site-sheet--headline">{t('sites.description')}</span>
-        <span class="bc-site-sheet--supporting bc-site-sheet--text">{site.description || t('sites.noDescription')}</span>
-      </li>
-      <li class="bc-site-sheet--row">
-        <span class="bc-site-sheet--headline">{t('sites.notes')}</span>
-        <span class="bc-site-sheet--supporting bc-site-sheet--text">{site.notes || t('sites.noNotes')}</span>
-      </li>
+      {#if iphone}
+        <!-- ios-sites-fiche: one-line iOS rows, the label left, the text (one line) or « Aucune » right, a chevron to « Modifier ». -->
+        {#each [['description', site.description], ['notes', site.notes]] as [key, value] (key)}
+          <li>
+            <a class="bc-site-sheet--ios-row" href="/sites/{uuid}/edit">
+              <span class="bc-site-sheet--ios-label">{t(`sites.${key}`)}</span>
+              <span class="bc-site-sheet--ios-value">{value || t('sites.noneShort')}</span>
+              <span class="bc-site-sheet--ios-chevron"><Icon name="chevron" size={14} /></span>
+            </a>
+          </li>
+        {/each}
+      {:else}
+        <li class="bc-site-sheet--row">
+          <span class="bc-site-sheet--headline">{t('sites.description')}</span>
+          <span class="bc-site-sheet--supporting bc-site-sheet--text">{site.description || t('sites.noDescription')}</span>
+        </li>
+        <li class="bc-site-sheet--row">
+          <span class="bc-site-sheet--headline">{t('sites.notes')}</span>
+          <span class="bc-site-sheet--supporting bc-site-sheet--text">{site.notes || t('sites.noNotes')}</span>
+        </li>
+      {/if}
       {#if place}
         <li class="bc-site-sheet--row">
           <span class="bc-site-sheet--headline">{t('sites.regionCity')}</span>
@@ -330,6 +343,41 @@
         font-weight: 700;
         letter-spacing: 0;
       }
+    }
+
+    /* iPhone (ios-sites-fiche): Description and Notes as one-line rows. */
+    .bc-site-sheet--ios-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 0 16px;
+      color: var(--bc-text);
+      text-decoration: none;
+    }
+
+    .bc-site-sheet--ios-label {
+      flex: none;
+      font-size: 17px;
+      line-height: 22px;
+    }
+
+    .bc-site-sheet--ios-value {
+      flex: 1;
+      min-width: 0;
+      text-align: right;
+      font-size: 17px;
+      line-height: 22px;
+      color: var(--bc-ios-secondary-label);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bc-site-sheet--ios-chevron {
+      flex: none;
+      display: flex;
+      color: var(--bc-ios-chevron);
     }
 
     .bc-site-sheet--coords {

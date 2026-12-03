@@ -2664,6 +2664,17 @@ html.ios.bc-bottom-nav .navbar:not(.navbar-large) .navbar-inner:has(> .left :is(
   }
 }
 
+/* iPhone: the back capsule shows the chevron alone when the bar is too narrow for its label and the whole title (task 479,
+   lib/back-label-fit.js); the label stays its accessible name. */
+html.ios .navbar a.bc-back-link--compact > .bc-back-link--label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
 /* The edit pages of Réglages on iPhone (to-do #309): « OK » in the bars' tint and 600, as « OK » of « Modifier l'ordinateur ». */
 html.ios .page:is(.bc-cylinder-type, .bc-weight-type) > .navbar .right a.link {
   color: var(--bc-secondary);
