@@ -1088,7 +1088,7 @@
     },
     "logbookComputers": {
       "title": "Logbook dive computers",
-      "rowText": "Rename, remove duplicates",
+      "rowText": "Remove duplicates",
       "intro": "The name you choose shows in the logbook and the dive detail.",
       "empty": "No dive computer in this logbook.",
       "duplicate": "Possible duplicate",
@@ -1158,18 +1158,6 @@
       "hidden": "Hidden devices ({n})",
       "hiddenText": "Left out of the nearby list on the download screen",
       "showHidden": "Show again",
-      "forgetAll": {
-        "one": "Forget the remembered computer",
-        "other": "Forget the remembered computers"
-      },
-      "forgetAllTitle": {
-        "one": "Forget the remembered computer?",
-        "other": "Forget the remembered computers?"
-      },
-      "forgetAllText": {
-        "one": "It will no longer be offered for download. Dives already downloaded do not change.",
-        "other": "They will no longer be offered for download. Dives already downloaded do not change."
-      },
       "forget": "Forget",
       "overline": {
         "one": "Computer remembered for Bluetooth download",
