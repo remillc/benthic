@@ -9334,7 +9334,9 @@ Mock-ups: Téléphone canvas `android-btplus-complet`, `ios-btplus-complet`; Tab
 **Check (tick in your report):**
 - [ ] « Tout ce qui est inclus » shows the new names, the Apple Santé row on iPhone only (Garmin Connect only on Android), no « Compagnons », no « Cartes hors ligne », in French and English.
 
-## [ ] 2026-12-03-489 Public site: download page and support address (adds to task 486)
+## [x] 2026-12-03-489 Public site: download page and support address (adds to task 486)
+
+Done in Public site: download page, shared header and footer, support address (task 489)
 
 Christian decided this on 3 December 2026. Work in `main`, in `site/`. It adds to task 486; the rest of 486 is unchanged.
 

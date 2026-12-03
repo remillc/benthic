@@ -1,6 +1,6 @@
 # Public web pages
 
-The pages of benthicdivelog.app, one folder per language: a home page, the privacy policy and the Benthic+ terms of use.
+The pages of benthicdivelog.app, one folder per language: a home page, the privacy policy, the Benthic+ terms of use and the download page of Benthic Bureau. Every page has the same header (Benthic, Benthic Bureau, Benthic+, Help, the other language) and footer (privacy policy, terms, source code, « Write to us » = `mailto:support@benthicdivelog.app`). The header already points to pages that task 486 will build: `/fr/bureau` `/en/desktop`, `/fr/comparer` `/en/compare`, `/fr/aide` `/en/help`.
 
 - **Sources:** `app/public/privacy/en.html` and `fr.html` (the privacy policy; the app shows them in About → Privacy policy), `app/public/terms/en.html` and `fr.html` (the Benthic+ terms of use; the app shows them from « Avant de commencer »). The app and the web pages never differ: edit only these files.
 - **Build:** `node site/build.mjs` writes `build/site/` (not in git): the pages, the app's body font and logo, `site.css`, and `_redirects`.
@@ -12,8 +12,13 @@ The pages of benthicdivelog.app, one folder per language: a home page, the priva
 | `build/site/en/index.html`, `fr/index.html` | `https://benthicdivelog.app/en/`, `https://benthicdivelog.app/fr/` |
 | `build/site/en/privacy.html`, `fr/privacy.html` | `https://benthicdivelog.app/en/privacy`, `https://benthicdivelog.app/fr/privacy` |
 | `build/site/en/terms.html`, `fr/terms.html` | `https://benthicdivelog.app/en/terms`, `https://benthicdivelog.app/fr/terms` |
+| `build/site/en/download.html`, `fr/telecharger.html` | `https://benthicdivelog.app/en/download`, `https://benthicdivelog.app/fr/telecharger` |
 
 The former addresses `/privacy` and `/privacy/fr` are redirected to these (`_redirects`, 301).
+
+## Download page
+
+The version, the three installer URLs (macOS, Windows, Linux) and their sizes are in one place: `DESKTOP_RELEASE` in `build.mjs`. No release carries desktop installers yet, so it holds placeholders (the app's version, the releases page, no size) and the build prints a warning; set `placeholder: false` once they are filled. The visitor's system is found by a small inline script (`navigator.userAgentData.platform`, else the user agent): its card comes first, the two others below. Without JavaScript, or on a phone or tablet, the three systems are equal cards.
 
 ## Links that open the app
 

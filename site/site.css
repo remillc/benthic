@@ -21,6 +21,9 @@
   --bc-text: #1F2124;
   --bc-text-2: #4A4D52;
   --bc-separator: #DADAD6;
+  --bc-accent: #1F5C99;
+  --bc-on-accent: #FFFFFF;
+  --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
 
@@ -33,14 +36,22 @@ body {
   line-height: 24px;
 }
 
-header,
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: var(--bc-accent);
+}
+
+.bc-site-plain-header,
 main {
   max-width: 720px;
   margin: 0 auto;
   padding: 0 20px;
 }
 
-header {
+.bc-site-plain-header {
   padding-top: 24px;
   display: flex;
   align-items: center;
@@ -119,4 +130,276 @@ section + section {
   margin-top: 32px;
   padding-top: 8px;
   border-top: 1px solid var(--bc-separator);
+}
+
+/* --- Header and footer of every page (task 489, mock-ups docs/mockups/site-*.dc.html) --- */
+
+.bc-site-header {
+  min-height: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  padding: 0 80px;
+  background: var(--bc-surface);
+  border-bottom: 1px solid var(--bc-separator);
+}
+
+.bc-site-header--home {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bc-text);
+  text-decoration: none;
+  font-family: var(--bc-title-font);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.bc-site-header--nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+}
+
+.bc-site-header--link {
+  color: var(--bc-text);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.bc-site-header--link[aria-current] {
+  font-weight: 700;
+  border-bottom: 2px solid var(--bc-accent);
+  padding-bottom: 4px;
+}
+
+.bc-site-header--language {
+  color: var(--bc-text-2);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.bc-site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 32px 80px 48px;
+  border-top: 1px solid var(--bc-separator);
+  font-size: 14px;
+  color: var(--bc-text-2);
+}
+
+.bc-site-footer a {
+  color: var(--bc-text-2);
+}
+
+.bc-site-footer--copyright {
+  flex: 1;
+}
+
+@media (max-width: 720px) {
+  .bc-site-header {
+    padding: 14px 20px;
+  }
+
+  .bc-site-header--nav {
+    gap: 8px 20px;
+  }
+
+  .bc-site-footer {
+    padding: 24px 20px 40px;
+  }
+
+  .bc-site-footer--copyright {
+    flex-basis: 100%;
+  }
+}
+
+/* A page that brings its own layout: no white sheet around it. */
+main.bc-site-wide {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 56px 0 72px;
+  border-radius: 0;
+  background: none;
+}
+
+main.bc-site-wide > h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+}
+
+/* --- Download page (task 489, docs/mockups/site-telecharger.dc.html) --- */
+
+.bc-download {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bc-download--intro {
+  margin-top: 8px;
+}
+
+.bc-download--sub {
+  margin: 0;
+  font-size: 18px;
+  color: var(--bc-text-2);
+}
+
+.bc-download-featured {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 28px;
+  border-radius: 20px;
+  background: var(--bc-surface);
+  border: 2px solid var(--bc-accent);
+}
+
+.bc-download-featured--text {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bc-download-featured--label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bc-accent);
+}
+
+.bc-download-featured--name {
+  font-family: var(--bc-title-font);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+}
+
+.bc-download-featured--line,
+.bc-download-card--line {
+  color: var(--bc-text-2);
+}
+
+.bc-download-featured--button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+  background: var(--bc-accent);
+  color: var(--bc-on-accent);
+  font-family: var(--bc-title-font);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bc-download--systems {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bc-download--others {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bc-text-2);
+}
+
+.bc-download--cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.bc-download-card {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-separator);
+  color: var(--bc-text);
+  text-decoration: none;
+}
+
+.bc-download-card--text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bc-download-card--name {
+  font-family: var(--bc-title-font);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.bc-download-card--line {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bc-download-card--icon {
+  display: flex;
+  color: var(--bc-accent);
+}
+
+.bc-download--after {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 28px;
+  border-radius: 20px;
+  background: var(--bc-surface);
+}
+
+.bc-download--after h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.bc-download--after p,
+.bc-download--more {
+  margin: 0;
+  color: var(--bc-text-2);
+}
+
+.bc-download--more {
+  font-size: 15px;
+}
+
+@media (max-width: 920px) {
+  main.bc-site-wide {
+    padding: 32px 20px 48px;
+  }
+
+  main.bc-site-wide > h1 {
+    font-size: 32px;
+    line-height: 38px;
+  }
+}
+
+@media (max-width: 600px) {
+  .bc-download-featured {
+    padding: 20px;
+  }
+
+  .bc-download-card {
+    flex-basis: 100%;
+  }
 }
