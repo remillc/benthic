@@ -92,3 +92,5 @@ npx wrangler pages deploy build/site --project-name opendives
 ```
 
 `wrangler` asks to sign in to Cloudflare the first time.
+
+Until the launch, `robots.txt` forbids indexing (decided on 4 December 2026: the site is published to be tried, not found). Build with `SITE_INDEX=1` to let search engines in. The Paddle settings of the sandbox build are kept with the other keys, outside the repository.
