@@ -1002,12 +1002,13 @@ main.bc-site-wide:has(.bc-thanks) {
   font-weight: 800;
 }
 
+/* The text of a step sits tight under its title, as the mock-up draws it; only the system buttons of step 1 keep
+   12 px above them (Christian, 4 December 2026). */
 .bc-thanks-step--body {
   flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
 }
 
 .bc-thanks-step--body h3 {
@@ -1026,6 +1027,7 @@ main.bc-site-wide:has(.bc-thanks) {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
+  margin-top: 12px;
 }
 
 .bc-thanks-system {
