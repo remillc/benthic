@@ -45,6 +45,20 @@ test('the code request posts the address and reads the delays the server gives',
   assert.deepEqual(calls[0].body, { email: 'diver@example.org' });
 });
 
+test('the code request sends the interface language as locale, fr or en', async () => {
+  const languages = ['fr', 'fr-CA', 'en', 'de'];
+  const { api, calls } = apiWith(...languages.map(() => json(200, { ok: true, expiresInSeconds: 600, resendAfterSeconds: 30 })));
+  for (const language of languages) await api.requestCode('diver@example.org', language);
+  assert.deepEqual(calls.map((c) => c.body.locale), ['fr', 'fr', 'en', 'en']);
+});
+
+test('the sign-in screen asks for the code in the current interface language', () => {
+  const source = readFileSync(new URL('../../app/src/components/FirstLaunchServer.svelte', import.meta.url), 'utf8');
+  const asks = source.match(/api\.requestCode\([^)]*\)\)?/g) ?? [];
+  assert.ok(asks.length >= 2);
+  assert.ok(asks.every((a) => a === 'api.requestCode(s.email, currentLanguage())'), asks.join(', '));
+});
+
 test('the verification returns the session of the contract', async () => {
   const session = { sessionToken: 'a'.repeat(64), user: { id: '1', email: 'diver@example.org', isNew: true }, repository: { url: 'https://git.example/diver/logbook.git', branch: 'main' }, git: { username: 'diver', token: 'x' } };
   const { api, calls } = apiWith(json(200, session));
