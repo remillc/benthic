@@ -49,7 +49,10 @@ for S in $SLICES; do
 
   # libgit2 looks for the Apple frameworks only when CMAKE_SYSTEM_NAME is Darwin; it is iOS here, so the
   # results of its find_package calls are given (the frameworks are in the SDK).
-  cm libgit2 -DCOREFOUNDATION_FOUND=TRUE "-DCOREFOUNDATION_LDFLAGS=-framework CoreFoundation"     -DSECURITY_FOUND=TRUE "-DSECURITY_LDFLAGS=-framework Security" -DSECURITY_HAS_SSLCREATECONTEXT=TRUE     "-DSECURITY_INCLUDE_DIR=$SYSROOT/System/Library/Frameworks/Security.framework/Headers" \n    -DUSE_HTTPS=SecureTransport -DUSE_SHA1=CollisionDetection -DUSE_SHA256=CommonCrypto \
+  cm libgit2 -DCOREFOUNDATION_FOUND=TRUE "-DCOREFOUNDATION_LDFLAGS=-framework CoreFoundation" \
+    -DSECURITY_FOUND=TRUE "-DSECURITY_LDFLAGS=-framework Security" -DSECURITY_HAS_SSLCREATECONTEXT=TRUE \
+    "-DSECURITY_INCLUDE_DIR=$SYSROOT/System/Library/Frameworks/Security.framework/Headers" \
+    -DUSE_HTTPS=SecureTransport -DUSE_SHA1=CollisionDetection -DUSE_SHA256=CommonCrypto \
     -DUSE_SSH=OFF -DBUILD_TESTS=OFF -DBUILD_CLI=OFF -DBUILD_EXAMPLES=OFF \
     -DUSE_BUNDLED_ZLIB=OFF -DREGEX_BACKEND=builtin -DUSE_HTTP_PARSER=builtin -DUSE_NTLMCLIENT=OFF -DUSE_GSSAPI=OFF
   cm libxml2 -DLIBXML2_WITH_PYTHON=OFF -DLIBXML2_WITH_ICONV=OFF -DLIBXML2_WITH_ICU=OFF -DLIBXML2_WITH_LZMA=OFF \
