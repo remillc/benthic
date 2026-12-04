@@ -19,7 +19,8 @@ export const APPLE_PLUS_PRODUCT_ID = 'app.benthicdivelog.plus.yearly';
  *   | { status: 'signedIn', idToken: string, nonce?: string, authorizationCode?: string, name?: string }} ProviderSignIn
  * @typedef {{ status: 'unavailable' } | { status: 'cancelled' } | { status: 'pending' } | { status: 'needsAccount' }
  *   | { status: 'otherAccount' } | { status: 'nothing' } | { status: 'failed' }
- *   | { status: 'purchased', endsOn: string|null }} Purchase
+ *   | { status: 'purchased', endsOn: string|null, session?: import('./server-api.js').ServerSession }} Purchase
+ *   `session`: a fresh session the server made with the account's logbook, to keep instead of the one the purchase was made with.
  *   `pending`: waiting for an approval (Ask to Buy); `needsAccount`: no Benthic session to buy for; `otherAccount`: the
  *   store's subscription was bought for another Benthic account; `nothing`: a restore found no subscription.
  */
@@ -35,7 +36,7 @@ export const APPLE_PLUS_PRODUCT_ID = 'app.benthicdivelog.plus.yearly';
  * }} StoreBridge
  * @typedef {{
  *   appleAccountToken: (sessionToken: string) => Promise<string>,
- *   applePurchase: (sessionToken: string, signedTransaction: string) => Promise<{ subscribed: boolean, endsOn: string|null }>,
+ *   applePurchase: (sessionToken: string, signedTransaction: string) => Promise<{ subscribed: boolean, endsOn: string|null, session?: import('./server-api.js').ServerSession }>,
  * }} PurchaseApi
  * @typedef {{ store?: StoreBridge, api?: PurchaseApi, sessionToken?: string|null }} Billing
  *   `sessionToken`: the Benthic session the purchase is for (null: none).
@@ -103,11 +104,12 @@ export async function storePrice(store) {
 }
 
 /**
- * Sends one transaction to the server and finishes it once accepted. A refused or failed one stays unfinished, so the store
+ * Sends one transaction to the server and finishes it once accepted. One bought for another Benthic account is finished too
+ * (the server answered: it must not come back at every launch); a refused or failed one stays unfinished, so the store
  * offers it again at the next launch.
  * @param {Billing} billing
  * @param {import('benthic-core').StoreTransaction} transaction
- * @returns {Promise<{ result: 'accepted', subscribed: boolean, endsOn: string|null } | { result: 'otherAccount' } | { result: 'failed' }>}
+ * @returns {Promise<{ result: 'accepted', subscribed: boolean, endsOn: string|null, session?: import('./server-api.js').ServerSession } | { result: 'otherAccount' } | { result: 'failed' }>}
  */
 export async function deliverTransaction(billing, transaction) {
   const { store, api, sessionToken } = billing;
@@ -116,14 +118,21 @@ export async function deliverTransaction(billing, transaction) {
   try {
     answer = await api.applePurchase(sessionToken, transaction.jws);
   } catch (e) {
-    return /** @type {any} */ (e)?.code === 'PURCHASE_OTHER_ACCOUNT' ? { result: 'otherAccount' } : { result: 'failed' };
+    if (/** @type {any} */ (e)?.code !== 'PURCHASE_OTHER_ACCOUNT') return { result: 'failed' };
+    await finish(store, transaction);
+    return { result: 'otherAccount' };
   }
+  await finish(store, transaction);
+  return { result: 'accepted', subscribed: answer.subscribed, endsOn: answer.endsOn, ...(answer.session ? { session: answer.session } : {}) };
+}
+
+/** @param {StoreBridge} store @param {import('benthic-core').StoreTransaction} transaction */
+async function finish(store, transaction) {
   try {
     await store.storeFinish({ transactionId: String(transaction.transactionId) });
   } catch {
-    // The server has it: the store offers it again later, and the server answers the same.
+    // The server has answered: the store may offer it again later, and the server answers the same.
   }
-  return { result: 'accepted', subscribed: answer.subscribed, endsOn: answer.endsOn };
 }
 
 /** The transactions of the Benthic+ product. @param {any} list @returns {import('benthic-core').StoreTransaction[]} */
@@ -182,15 +191,18 @@ export async function restorePurchases(billing = {}) {
   /** @type {string|null} */
   let endsOn = null;
   let subscribed = false;
+  /** @type {import('./server-api.js').ServerSession|undefined} */
+  let session;
   for (const t of list) {
     const r = await deliverTransaction(billing, t);
     if (r.result === 'accepted') {
       if (r.subscribed) subscribed = true;
+      if (r.session) session = r.session;
       if (r.endsOn && (!endsOn || r.endsOn > endsOn)) endsOn = r.endsOn;
     } else if (r.result === 'otherAccount') other = true;
     else failed = true;
   }
-  if (subscribed) return { status: 'purchased', endsOn };
+  if (subscribed) return { status: 'purchased', endsOn, ...(session ? { session } : {}) };
   if (other) return { status: 'otherAccount' };
   return failed ? { status: 'failed' } : { status: 'nothing' };
 }
@@ -223,7 +235,7 @@ export async function purchaseSubscription(billing = {}) {
   const r = await deliverTransaction(billing, answer);
   if (r.result === 'otherAccount') return { status: 'otherAccount' };
   if (r.result !== 'accepted' || !r.subscribed) return { status: 'failed' };
-  return { status: 'purchased', endsOn: r.endsOn };
+  return { status: 'purchased', endsOn: r.endsOn, ...(r.session ? { session: r.session } : {}) };
 }
 
 // The session of an account that signed in and was sent to the offer (not subscribed): kept in memory only, so that

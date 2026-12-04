@@ -24,15 +24,15 @@ function fakeStore(answers = {}) {
 }
 
 /** A fake server: `refuse` maps a JWS to an error code; `notSubscribed` makes it answer subscribed: false. */
-function fakeApi({ refuse = {}, tokenFails = false, notSubscribed = false } = {}) {
+function fakeApi({ refuse = {}, tokenFails = false, notSubscribed = false, session = null } = {}) {
   const calls = { token: [], purchases: [] };
   return {
     calls,
     async appleAccountToken(session) { calls.token.push(session); if (tokenFails) throw Object.assign(new Error('UNREACHABLE'), { code: 'UNREACHABLE' }); return TOKEN; },
-    async applePurchase(session, jws) {
-      calls.purchases.push({ session, jws });
+    async applePurchase(sessionToken, jws) {
+      calls.purchases.push({ session: sessionToken, jws });
       if (refuse[jws]) throw Object.assign(new Error(refuse[jws]), { code: refuse[jws] });
-      return { subscribed: !notSubscribed, endsOn: '2027-12-04' };
+      return { subscribed: !notSubscribed, endsOn: '2027-12-04', ...(session ? { session } : {}) };
     },
   };
 }
@@ -62,12 +62,26 @@ test('a purchase: the account token from the server in the purchase, the JWS to 
 });
 
 test('the transaction is not finished when the server did not accept it', async () => {
-  for (const [code, status] of [['PURCHASE_INVALID', 'failed'], ['UNREACHABLE', 'failed'], ['PURCHASE_OTHER_ACCOUNT', 'otherAccount']]) {
+  for (const [code, status] of [['PURCHASE_INVALID', 'failed'], ['UNREACHABLE', 'failed']]) {
     const store = fakeStore();
     const r = await purchaseSubscription({ store, api: fakeApi({ refuse: { 'jws-2001': code } }), sessionToken: 's' });
     assert.deepEqual(r, { status }, code);
     assert.deepEqual(store.calls.finish, [], `${code}: not finished`);
   }
+});
+
+test('a transaction bought for another Benthic account is finished once the server answered (it must not come back at every launch)', async () => {
+  const store = fakeStore();
+  assert.deepEqual(await purchaseSubscription({ store, api: fakeApi({ refuse: { 'jws-2001': 'PURCHASE_OTHER_ACCOUNT' } }), sessionToken: 's' }), { status: 'otherAccount' });
+  assert.deepEqual(store.calls.finish, ['2001']);
+});
+
+test('the fresh session of a purchase that made the logbook is handed to the screen', async () => {
+  const session = /** @type {any} */ ({ sessionToken: 'fresh', user: { email: 'a@b.c' }, repository: { url: 'u', branch: 'main' }, git: { username: 'g', token: 't' } });
+  assert.deepEqual(await purchaseSubscription({ store: fakeStore(), api: fakeApi({ session }), sessionToken: 's' }), { status: 'purchased', endsOn: '2027-12-04', session });
+  assert.deepEqual(await restorePurchases({ store: fakeStore(), api: fakeApi({ session }), sessionToken: 's' }), { status: 'purchased', endsOn: '2027-12-04', session });
+  const screen = readFileSync(new URL('../../app/src/components/FirstLaunchBenthicPlus.svelte', import.meta.url), 'utf8');
+  assert.ok(screen.includes('const session = answer.session ?? offerSessionOf();'), 'the screen keeps the fresh session first');
 });
 
 test('cancelled, pending, a store error and no session: nothing sent, nothing finished', async () => {
@@ -101,7 +115,7 @@ test('restore: each Benthic+ subscription to the server, finished once accepted'
   assert.deepEqual(await restorePurchases({ store, api: fakeApi(), sessionToken: 's' }), { status: 'cancelled' });
   store = fakeStore();
   assert.deepEqual(await restorePurchases({ store, api: fakeApi({ refuse: { 'jws-2001': 'PURCHASE_OTHER_ACCOUNT' } }), sessionToken: 's' }), { status: 'otherAccount' });
-  assert.deepEqual(store.calls.finish, []);
+  assert.deepEqual(store.calls.finish, ['2001'], 'finished: the server answered for another account');
   store = fakeStore();
   assert.deepEqual(await restorePurchases({ store, api: fakeApi({ notSubscribed: true }), sessionToken: 's' }), { status: 'nothing' }, 'an expired subscription restores nothing');
   assert.deepEqual(await restorePurchases({ store: fakeStore(), api: fakeApi(), sessionToken: '' }), { status: 'needsAccount' });

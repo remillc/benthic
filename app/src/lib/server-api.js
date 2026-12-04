@@ -260,13 +260,15 @@ export function createServerApi({ baseUrl, transport }) {
 
     /**
      * Sends an App Store transaction (its JWS) to the server, which verifies it and grants Benthic+ (`POST /v1/purchases/apple`).
-     * Rejects with PURCHASE_INVALID or PURCHASE_OTHER_ACCOUNT.
+     * Rejects with PURCHASE_INVALID or PURCHASE_OTHER_ACCOUNT. `session`: a fresh sign-in answer, when the purchase made the
+     * account's logbook (an account that had none): the app keeps it instead of the session it bought with.
      * @param {string} sessionToken @param {string} signedTransaction
-     * @returns {Promise<{ subscribed: boolean, endsOn: string|null }>}
+     * @returns {Promise<{ subscribed: boolean, endsOn: string|null, session?: ServerSession }>}
      */
     async applePurchase(sessionToken, signedTransaction) {
       const r = await call('POST', '/v1/purchases/apple', { signedTransaction }, { Authorization: `Bearer ${sessionToken}` });
-      return { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null };
+      const out = { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null };
+      return r?.session ? { ...out, session: sessionOf(r.session) } : out;
     },
 
     /**

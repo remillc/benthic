@@ -259,7 +259,8 @@
     // No Benthic account yet: sign in or create one first, then the offer comes back.
     else if (answer.status === 'needsAccount') go('signIn');
     else if (answer.status === 'purchased') {
-      const session = offerSessionOf();
+      // The server's fresh session when the purchase made the account's logbook, else the one the sign-in left.
+      const session = answer.session ?? offerSessionOf();
       try {
         if (session?.repository && session.git) {
           await BenthicCore.serverSessionSave({
