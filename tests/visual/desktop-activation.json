@@ -37,6 +37,9 @@
    {
     "click": ".bc-desktop-activation--rows .bc-release-row",
     "text": "Se connecter"
+   },
+   {
+    "wait": 2000
    }
   ]
  },
@@ -237,6 +240,9 @@
    {
     "click": ".bc-desktop-activation--rows .bc-release-row",
     "text": "Se connecter"
+   },
+   {
+    "wait": 2000
    }
   ],
   "chrome": 60
