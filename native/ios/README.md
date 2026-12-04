@@ -5,6 +5,19 @@ GitHub macOS runner (`.github/workflows/ios.yml`). It uses the same web layer
 (`app/`), the same Subsurface core and the same dependency versions
 (`native/env.sh`) as Android.
 
+## Encryption: the operating system's only
+
+The iOS app links no encryption library of its own, so that its Info.plist can
+declare `ITSAppUsesNonExemptEncryption = NO` (export compliance, option A).
+libgit2 is built with `USE_HTTPS=SecureTransport` and `USE_SHA256=CommonCrypto`
+(its SHA-1 stays `CollisionDetection`, libgit2's own hash code, not an
+encryption library); the core's own HTTPS calls (`core/compat/https_apple.mm`)
+go through NSURLSession. There is no Mbed TLS in the iOS build and no bundled
+list of authorities (`cacert.pem` is empty). The macOS desktop helper is built
+the same way (`native/desktop/build-deps.sh`, targets `mac-*`); Android, Windows
+and Linux keep Mbed TLS (`core/compat/https_mbedtls.cpp`). Check:
+`nm`/`otool -L` on the built library show no `mbedtls_` or `EVP_` symbols.
+
 ## What is where
 
 - `native/ios/build-ios.sh` builds Subsurface's core, the compatibility layer,
@@ -61,9 +74,10 @@ The development build (by hand, from the workflow) carries
 `VITE_SERVER_URL`, `VITE_DEV_ACCOUNTS=1` and `VITE_SHOW_ROUTE=1`, an App
 Transport Security exception (`NSAllowsLocalNetworking`, added to Info.plist in
 the workflow only) and the stack's certificate authority appended to the
-plugin's `cacert.pem` (the git code uses mbedTLS with that file, not the
-simulator's keychain: `simctl keychain add-root-cert` is not needed). The
-authority is public; its key (`ca.key`) never leaves the server folder. If the
+plugin's `cacert.pem`. Only the core's own HTTPS calls read that file (extra
+trusted authority); the git code (libgit2) uses the system's trust store, so
+the authority must also be in the simulator's keychain:
+`xcrun simctl keychain booted add-root-cert ca.pem`. The authority is public; its key (`ca.key`) never leaves the server folder. If the
 stack is reset and makes a new authority, build again.
 
 On Windows (Git Bash), with the stack and the VM running:

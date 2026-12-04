@@ -114,7 +114,7 @@ jobs:
         run: bash native/ios/prepare-app.sh
 
       # Development build only: plain http to the development stack (App Transport Security), and its certificate
-      # authority for the git code (libgit2 and mbedTLS read the plugin's cacert.pem, not the simulator's keychain).
+      # authority for the core's own HTTPS calls (they read the plugin's cacert.pem; libgit2 uses the system's trust store, so the authority also goes in the simulator's keychain).
       # The committed Info.plist and cacert.pem are not changed in git.
       - name: Make it a development build
         if: inputs.dev_server != ''

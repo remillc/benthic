@@ -2,7 +2,7 @@
 
 Builds Subsurface's core (unmodified) + `core/compat` + the façade `core/libbenthic` as a
 static library `benthic_core`, with the test programs `roundtrip` and `facade` (and
-`benthic-host` when `desktop/host/` exists). Mbed TLS is the TLS library on every target.
+`benthic-host` when `desktop/host/` exists). Mbed TLS is the TLS library on every target except macOS, which uses the system's Secure Transport (libgit2) and NSURLSession (`core/compat/https_apple.mm`), with no encryption library of its own.
 
 Targets: `linux-x64`, `win-x64` (cross-compiled from Linux or WSL with llvm-mingw, UCRT,
 C++ runtime linked statically), `mac-arm64` and `mac-x64` (native clang on macOS).
