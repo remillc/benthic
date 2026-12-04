@@ -9378,7 +9378,7 @@ Mock-ups: canvas « Benthic — Site public », `site-accueil` and `site-compare
 **Check (tick in your report):**
 - [x] The badge files are in `site/badges/` with their README; French pages show the French badges, English pages the English ones, at the same visible height, linking to the stores.
 
-## [ ] 2026-12-04-492 Public site: a real tablet screenshot on the home page
+## [x] 2026-12-04-492 Public site: a real tablet screenshot on the home page
 
 Christian decided this on 4 December 2026. Work in `main`, in `site/`. It changes the home page of task 486 only.
 
@@ -9392,5 +9392,7 @@ Christian decided this on 4 December 2026. Work in `main`, in `site/`. It change
 Mock-ups: canvas « Benthic — Site public », `site-accueil` (Desktop page) and `site-m-accueil` (Mobile page).
 
 **Check (tick in your report):**
-- [ ] The home page shows the cropped screenshot in its frame, in French and English, on a computer and on a phone; no status bar or Android buttons visible.
-- [ ] The picture file is under 150 KB; the Benthic Bureau page is unchanged.
+- [x] The home page shows the cropped screenshot in its frame, in French and English, on a computer and on a phone; no status bar or Android buttons visible.
+- [x] The picture file is under 150 KB; the Benthic Bureau page is unchanged.
+
+Done on 4 December 2026: the pictures are made from the app by `site/screenshots/capture.mjs`, one per language (`site/images/tablet-<language>-{1400,700}.webp`, about 50 KB and 18 KB), at Christian's request instead of the one screenshot.
