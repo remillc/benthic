@@ -516,7 +516,7 @@ async function run() {
   await p.waitFor(`[...document.querySelectorAll('.toast')].some((e) => e.textContent.includes(${JSON.stringify(T('plan.saved'))}))`, 'the « plan saved » snackbar');
   yes('12 saving stays on the planner', await p.eval(`!!document.querySelector('.page-current.bc-planner')`));
   await p.eval(`(document.querySelector('.view-main').f7View.router.navigate('/plans/'), 0)`);
-  await p.waitFor(`document.querySelectorAll('.list .bc-plans--row').length >= 1`, 'the list of plans');
+  await p.waitFor(`__od.visible('.list .bc-plans--row').length >= 1`, 'the list of plans');
   let plans = await core('listPlans');
   created = plans.map((x) => x.id).filter((id) => !startPlans.includes(id));
   same('12 saved: one new plan in the list', created.length, 1);
