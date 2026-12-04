@@ -9397,7 +9397,7 @@ Mock-ups: canvas « Benthic — Site public », `site-accueil` (Desktop page) an
 
 Done on 4 December 2026: the pictures are made from the app by `site/screenshots/capture.mjs`, one per language (`site/images/tablet-<language>-{1400,700}.webp`, about 50 KB and 18 KB), at Christian's request instead of the one screenshot.
 
-## [ ] 2026-12-04-493 Desktop app: the « Découvrir Benthic+ » screen
+## [x] 2026-12-04-493 Desktop app: the « Découvrir Benthic+ » screen
 
 Christian decided this on 4 December 2026. Work in `main`. Desktop app only (Windows, Linux, macOS). Interface work: open the mock-ups first and compare before merging.
 
@@ -9418,13 +9418,19 @@ Mock-ups (canvas « Benthic — Bureau »): `bureau-decouvrir-btplus` (Windows, 
 Not in this task: the phone and tablet « Tout ce qui est inclus » list. It gets the same changes later (to-do #314: no « Profil public », « Signature par un buddy de plongée », « Brevets et documents », and the new items), with its own task once the mock-ups are updated.
 
 **Check (tick in your report):**
-- [ ] Each « Découvrir Benthic+ » link listed above opens the screen, and « Retour » comes back.
-- [ ] Windows and Linux show the phone/tablet sentence and « Déjà abonné ? Se connecter »; macOS shows « S’abonner dans l’App Store ».
-- [ ] The title stays on one line in French and English at 1440 × 900.
+- [x] Each « Découvrir Benthic+ » link listed above opens the screen, and « Retour » comes back.
+- [x] Windows and Linux show the phone/tablet sentence and « Déjà abonné ? Se connecter »; macOS shows « S’abonner dans l’App Store ».
+- [x] The title stays on one line in French and English at 1440 × 900.
 
-## [ ] 2026-12-04-494 Correction to task 493: the English name is « Benthic Bureau »
+Done on 4 December 2026: `components/DesktopDiscoverPlus.svelte` is the `benthicPlusOffer` step of the desktop app (`FirstLaunchSteps.svelte`, with « Retour »), so every « Découvrir Benthic+ » of `DesktopActivation.svelte` and `DesktopPlanSheet.svelte` opens it; texts under `desktopPlan.discover`; the App Store address is a placeholder (`BENTHIC_PLUS_APP_STORE`, as on the site) and the price is the translations' until the computer can read a store price. Captures: `tests/visual/desktop-discover.json`; tests: `tests/app/desktop-discover.test.mjs`.
+
+Changes decided on 5 December 2026 after the side-by-side comparison: the pill's star is the mock-up's filled star; on macOS the button column is wider (262 dp, 10 dp padding, 8 dp between the text and the mark); the price reads « 14,99 $ US » (« US $14.99 »); « Retour » and Escape show « Votre forfait » again when the page was opened from it (`flow.fromPlanSheet`, `flow.reopenPlanSheet`); « Déjà abonné ? Se connecter » is hidden when a Benthic Bureau account is signed in.
+
+## [x] 2026-12-04-494 Correction to task 493: the English name is « Benthic Bureau »
 
 Point 4 of task 493 is wrong: the product keeps the name « Benthic Bureau » in English too, as on the English website. Never write « Benthic Desktop » on the « Découvrir Benthic+ » screen. The rest of task 493 is unchanged.
+
+Done on 4 December 2026 with task 493: the English texts say « Benthic Bureau » (« Benthic Bureau included, worth $29.99 »); `tests/app/desktop-discover.test.mjs` checks that no text of the screen says « Benthic Desktop ».
 
 ## [x] 2026-12-04-495 Public site, thank-you page: the visitor's system first
 

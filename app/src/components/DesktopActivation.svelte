@@ -32,7 +32,10 @@
   const plan = $derived(access.plan === 'bureau' ? 'bureau' : 'plus');
   const renewal = $derived(renewalOf({ store: access.store, mac: desktopMac }));
   const email = $derived(access.email || access.noPlanEmail);
-  let sheet = $state(false);
+  // « Retour » of « Découvrir Benthic+ », opened from this sheet, shows the sheet again.
+  let sheet = $state(flow.reopenPlanSheet);
+  flow.reopenPlanSheet = false;
+  flow.fromPlanSheet = false;
   let retrying = $state(false);
 
   /** « Réessayer » of the offline notice: the system is asked again (the notice also goes by itself when the network returns). */
@@ -128,7 +131,7 @@
 {/if}
 
 {#if sheet}
-  <DesktopPlanSheet onclose={() => (sheet = false)} ondiscover={() => ((sheet = false), go('discover'))} />
+  <DesktopPlanSheet onclose={() => (sheet = false)} ondiscover={() => ((sheet = false), go('discover'), (flow.fromPlanSheet = true))} />
 {/if}
 
 <style>

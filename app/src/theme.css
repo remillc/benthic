@@ -211,6 +211,31 @@
     --bc-plan-on-plus: #FFFFFF;
     /* The check of « Carnet gardé sur cet ordinateur » in the Benthic Bureau account sheet (bureau-compte-forfait-bureau). */
     --bc-plan-kept: #2E6B3A;
+    /* « Découvrir Benthic+ » of the desktop app (task 2026-12-04-493; bureau-decouvrir-btplus*.dc.html): the gradient pill, the dark
+       blue title, the white tiles and their coloured icon squares, the « Et aussi » pills, and the price card with its white button. */
+    --bc-discover-pill: linear-gradient(90deg, #1F5C99, #2F7FC4);
+    --bc-discover-on-pill: #FFFFFF;
+    --bc-discover-title: #0C2A4A;
+    --bc-discover-tile: #FFFFFF;
+    --bc-discover-tile-shadow: 0 1px 2px rgb(31 33 36 / 0.06), 0 8px 24px rgb(12 56 102 / 0.08);
+    --bc-discover-on-icon: #FFFFFF;
+    --bc-discover-icon-shadow: 0 6px 14px rgb(12 56 102 / 0.22);
+    --bc-discover-icon-blue: linear-gradient(135deg, #3E8EDB, #1F5C99);
+    --bc-discover-icon-teal: linear-gradient(135deg, #2BB3A3, #0E6E6A);
+    --bc-discover-icon-amber: linear-gradient(135deg, #E0902E, #7A4A12);
+    --bc-discover-icon-violet: linear-gradient(135deg, #9A6BD6, #5B3A8C);
+    --bc-discover-more: #E6EEF7;
+    --bc-discover-on-more: #12406E;
+    --bc-discover-more-check: #1F5C99;
+    --bc-discover-card: linear-gradient(120deg, #0C3866 0%, #1F5C99 60%, #2F7FC4 100%);
+    --bc-discover-card-shadow: 0 16px 36px rgb(12 56 102 / 0.32);
+    --bc-discover-card-light: rgb(255 255 255 / 0.07);
+    --bc-discover-card-pill: rgb(255 255 255 / 0.16);
+    --bc-discover-on-card: #FFFFFF;
+    --bc-discover-on-card-soft: rgb(255 255 255 / 0.85);
+    --bc-discover-button: #FFFFFF;
+    --bc-discover-on-button: #12406E;
+    --bc-discover-button-shadow: 0 8px 20px rgb(0 0 0 / 0.22);
     /* The offline notice of the activation screen (bureau-activation-hors-ligne.dc.html). */
     --bc-activation-offline: #FCEFD6;
     --bc-activation-offline-line: #F0D49A;
@@ -792,6 +817,13 @@
     --bc-plan-plus: #9CC3EE;
     --bc-plan-on-plus: #0B2440;
     --bc-plan-kept: #8CCB98;
+    /* « Découvrir Benthic+ »: the card, the pill and the icon squares keep their blues; the tiles and pills follow dark mode. */
+    --bc-discover-title: #DCE8F5;
+    --bc-discover-tile: #1C1D1F;
+    --bc-discover-tile-shadow: 0 1px 2px rgb(0 0 0 / 0.3);
+    --bc-discover-more: #1E3552;
+    --bc-discover-on-more: #BFD6F0;
+    --bc-discover-more-check: #8FB6E6;
     --bc-activation-offline: #3A2E12;
     --bc-activation-offline-line: #5A4520;
     --bc-activation-offline-icon: #E5B04A;
