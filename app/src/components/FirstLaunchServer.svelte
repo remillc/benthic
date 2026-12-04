@@ -28,7 +28,7 @@
   import { keepFreeSession } from '../lib/benthic-plus-state.svelte.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { deviceKind, deviceKey } from '../lib/first-launch-phone.js';
-  import { t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
   import { isRelease } from '../lib/edition.js';
   import { askUnlock, probeSignInKeys } from '../lib/account-sync-flows.svelte.js';
 
@@ -75,7 +75,7 @@
     }
     busy = true;
     try {
-      const sent = await api.requestCode(s.email);
+      const sent = await api.requestCode(s.email, currentLanguage());
       s.resendAt = Date.now() + sent.resendAfterSeconds * 1000;
       s.code = '';
       s.error = '';
@@ -182,7 +182,7 @@
     if (busy) return;
     busy = true;
     try {
-      const sent = await api.requestCode(s.email);
+      const sent = await api.requestCode(s.email, currentLanguage());
       s.resendAt = Date.now() + sent.resendAfterSeconds * 1000;
       s.code = '';
       s.error = '';

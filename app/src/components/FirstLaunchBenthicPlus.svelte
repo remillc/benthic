@@ -20,7 +20,7 @@
   import { flow, go, goBack, goDownload, goOffer } from '../lib/first-launch.svelte.js';
   import { offerShowsSignIn } from '../lib/first-launch-steps.js';
   import { devAccounts } from '../lib/dev-switch.js';
-  import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
+  import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
   import { purchaseSubscription, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { openSample } from '../lib/desktop-sample.js';
@@ -367,7 +367,7 @@
             <li class="bc-plus-all--row">
               <span class="bc-plus-all--tile bc-plus-all--tile-{row.tone}"><Icon name={row.icon} size={22} weight={2} /></span>
               <span class="bc-plus-all--texts">
-                <span class="bc-plus-all--row-title">{t(`benthicPlus.all.${row.key}`)}</span>
+                <span class="bc-plus-all--row-title">{t(`benthicPlus.all.${includedTitleKey(row.key, ios)}`)}</span>
                 <span class="bc-plus-all--row-text">{t(row.key === 'sync' ? deviceKey('benthicPlus.all.syncText', kind) : `benthicPlus.all.${row.key}Text`)}</span>
               </span>
             </li>

@@ -188,12 +188,13 @@ export function createServerApi({ baseUrl, transport }) {
 
   return {
     /**
-     * Sends a code to the address.
+     * Sends a code to the address, in the app's language (the server writes the e-mail in it).
      * @param {string} email
+     * @param {string} [language] the interface language (currentLanguage(): 'fr', 'fr-CA', 'en'); sent as `locale`, 'fr' or 'en'
      * @returns {Promise<{ expiresInSeconds: number, resendAfterSeconds: number }>}
      */
-    async requestCode(email) {
-      const r = await call('POST', '/v1/auth/code', { email: email.trim() });
+    async requestCode(email, language) {
+      const r = await call('POST', '/v1/auth/code', { email: email.trim(), ...(language ? { locale: /^fr/i.test(language) ? 'fr' : 'en' } : {}) });
       return { expiresInSeconds: Number(r.expiresInSeconds) || 600, resendAfterSeconds: Number(r.resendAfterSeconds) || 30 };
     },
 

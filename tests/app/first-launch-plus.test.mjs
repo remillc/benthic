@@ -121,6 +121,25 @@ test('the list shows only the features that are built, in the four groups of the
     for (const key of ['title', 'subtitle', 'syncTextPhone', 'syncTextIphone', 'syncTextDesktop']) assert.ok(all[key], `${lang}: ${key}`);
   }
   assert.equal(langs.fr.benthicPlus.all.subtitle, 'Tout ce qui est inclus dans l’offre Benthic+.');
+  // The names of the website's comparison page (task 2026-12-03-488): the watch import after « Photos et vidéos », with
+  // Apple Santé on iPhone and iPad only; no « Compagnons » and no « Cartes hors ligne ».
+  const { includedTitleKey } = await import('../../app/src/lib/benthic-plus.js');
+  const carnet = INCLUDED.find((g) => g.key === 'carnet').rows.map((r) => r.key);
+  assert.equal(carnet.indexOf('watchImport'), carnet.indexOf('media') + 1);
+  const fr = langs.fr.benthicPlus.all;
+  assert.equal(fr[includedTitleKey('watchImport', true)], 'Importation d’Apple Santé et de Garmin Connect');
+  assert.equal(fr[includedTitleKey('watchImport', false)], 'Importation de Garmin Connect');
+  assert.equal(fr.watchImportText, 'Les plongées de votre montre, ajoutées à votre carnet.');
+  assert.equal(fr.info, 'Profil du plongeur');
+  assert.equal(fr.gear, 'Inventaire de l’équipement et entretiens');
+  assert.equal(fr.gaugePhoto, 'Lecture du manomètre par photo');
+  assert.equal(fr.divers, 'Carte mondiale des sites de plongée');
+  assert.equal(fr.diversText, 'Y compris les sites notés par les autres plongeurs.');
+  assert.equal(fr.verified, 'Validation d’une plongée par un compagnon');
+  assert.equal(includedTitleKey('gear', true), 'gear');
+  const keys = INCLUDED.flatMap((g) => g.rows.map((r) => r.key));
+  assert.ok(!keys.includes('buddies') && !keys.some((k) => /offline/i.test(k)));
+  assert.deepEqual(INCLUDED.find((g) => g.key === 'friends').rows.map((r) => r.key), ['verified', 'publicProfile']);
   assert.equal(langs.fr.benthicPlus.offer.pill, 'L’offre Benthic+');
   assert.equal(langs.fr.benthicPlus.offer.lead, 'Votre carnet à l’abri, sur tous vos appareils.');
   assert.equal(langs.fr.benthicPlus.offer.seeAll, 'Voir tout ce qui est inclus');

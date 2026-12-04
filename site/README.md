@@ -1,9 +1,9 @@
 # Public web pages
 
-The pages of benthicdivelog.app, one folder per language: a home page, the privacy policy and the Benthic+ terms of use.
+The pages of benthicdivelog.app, one folder per language: the home page, Benthic Bureau (with Paddle's checkout), its thank-you page, the comparison of Benthic, Benthic Bureau and Benthic+, the download page of Benthic Bureau, Help, the privacy policy and the Benthic+ terms of use (tasks 486, 489, 491, 492). The mock-ups are the canvas « Benthic — Site public », copied in `docs/mockups/site-*.dc.html` (computer, 1440 px) and `site-m-*.dc.html` (phone, 390 px), with their sizes in `docs/mockups/site-canvas.json`; the canvas is drawn with this folder's `site.css` and `build.mjs`'s markup, so a page and its mock-up differ only where the canvas was changed. Every page has the same header (Benthic, Benthic Bureau, Benthic+, Help, the other language) and footer (privacy policy, terms, source code, « Write to us » = `mailto:support@benthicdivelog.app`). Up to 720 px wide the header's links wrap under the name and the pages are one column, as the phone mock-ups draw them.
 
 - **Sources:** `app/public/privacy/en.html` and `fr.html` (the privacy policy; the app shows them in About → Privacy policy), `app/public/terms/en.html` and `fr.html` (the Benthic+ terms of use; the app shows them from « Avant de commencer »). The app and the web pages never differ: edit only these files.
-- **Build:** `node site/build.mjs` writes `build/site/` (not in git): the pages, the app's body font and logo, `site.css`, and `_redirects`.
+- **Build:** `node site/build.mjs` writes `build/site/` (not in git): the pages, the body font (the app's Source Sans 3, `app/src/fonts`) and the app's logo, `site.css`, the store badges (`site/badges/`, see its README), the home page's tablet pictures (`site/images/`, below) and `_redirects`. It prints a warning for each placeholder still in `build.mjs`.
 - **Adding a language:** add it to `languages` in `site/build.mjs`; the app must have its policy and translation files.
 
 | Page | Address once published |
@@ -12,8 +12,71 @@ The pages of benthicdivelog.app, one folder per language: a home page, the priva
 | `build/site/en/index.html`, `fr/index.html` | `https://benthicdivelog.app/en/`, `https://benthicdivelog.app/fr/` |
 | `build/site/en/privacy.html`, `fr/privacy.html` | `https://benthicdivelog.app/en/privacy`, `https://benthicdivelog.app/fr/privacy` |
 | `build/site/en/terms.html`, `fr/terms.html` | `https://benthicdivelog.app/en/terms`, `https://benthicdivelog.app/fr/terms` |
+| `build/site/en/desktop.html`, `fr/bureau.html` | `https://benthicdivelog.app/en/desktop`, `https://benthicdivelog.app/fr/bureau` |
+| `build/site/en/desktop/thanks.html`, `fr/bureau/merci.html` | `https://benthicdivelog.app/en/desktop/thanks`, `https://benthicdivelog.app/fr/bureau/merci` (not indexed) |
+| `build/site/en/compare.html`, `fr/comparer.html` | `https://benthicdivelog.app/en/compare`, `https://benthicdivelog.app/fr/comparer` |
+| `build/site/en/help.html`, `fr/aide.html` | `https://benthicdivelog.app/en/help`, `https://benthicdivelog.app/fr/aide` |
+| `build/site/en/download.html`, `fr/telecharger.html` | `https://benthicdivelog.app/en/download`, `https://benthicdivelog.app/fr/telecharger` |
+
+`desktop.html` sits beside the folder `desktop/` (and `bureau.html` beside `bureau/`): after the first deployment, check that `/en/desktop` and `/fr/bureau` answer 200 without a redirect to a trailing slash.
 
 The former addresses `/privacy` and `/privacy/fr` are redirected to these (`_redirects`, 301).
+
+## The home page's tablet picture
+
+The hero of the home page shows Benthic on an Android tablet, in a dark frame (task 492). The pictures are made from the app, one per site language, by `site/screenshots/capture.mjs`:
+
+```sh
+tools/dev/worktree-setup.sh          # in a worktree: the core host of the desktop build
+(cd app && npm ci)
+node site/screenshots/capture.mjs    # --lang fr,en by default
+```
+
+It runs the app's development build in headless Chrome as `tests/e2e/navigation.mjs` does (it needs `CHROME` and `BENTHIC_HOST`, see that file; `BC_E2E_PORT` if 5541 is taken) with the core's sample logbook, at the size of a 2000 × 1200 tablet (1500 × 900 CSS pixels at 4/3, Material look), without the development switches (route badge, performance overlay, development accounts). For each language it sets the app's language, selects the dive « Lock 23 » in the logbook (the list beside the dive's details) and keeps the box below Android's status bar and above its buttons (2000 × 968). It writes `site/images/tablet-<language>-1400.webp` and `-700.webp` (`srcset`; each under 150 KB, printed) with ImageMagick 7 (`magick`). Commit the pictures; `build.mjs` copies them. A new site language: run the script with `--lang <code>` once the app speaks it.
+
+## Download page
+
+The version and the sizes of the installers are in one place: `DESKTOP_RELEASE` in `build.mjs`; the addresses are built from that version by `installerUrl()` (see below). No release carries desktop installers yet, so it holds placeholders (the app's version, no size) and the build prints a warning; set `placeholder: false` once they are filled. The visitor's system is found by a small inline script (`navigator.userAgentData.platform`, else the user agent): its card comes first, the two others below. Without JavaScript, or on a phone or tablet, the three systems are equal cards. The thank-you page uses the same addresses and puts the visitor's system first, filled.
+
+## Publishing the installers (Cloudflare R2)
+
+Decided on 4 December 2026: the installers are served from a public Cloudflare R2 bucket on `https://downloads.benthicdivelog.app`. **The bucket and the domain are not created yet.** Once, in the Cloudflare dashboard: **R2** → **Create bucket** (for example `benthic-downloads`), then the bucket's **Settings** → **Public access** → **Custom Domains** → **Connect domain** → `downloads.benthicdivelog.app`.
+
+Each address is `https://downloads.benthicdivelog.app/desktop/<version>/Benthic-<version>-<platform>.<ext>`:
+
+| System | File | From `desktop/package.json` |
+| --- | --- | --- |
+| macOS | `Benthic-<version>-mac.dmg` | `build.mac.target` `dmg` |
+| Windows | `Benthic-<version>-windows.exe` | `build.win.target` `nsis` (the `appx` goes to the Microsoft Store) |
+| Linux | `Benthic-<version>-linux.AppImage` | `build.linux.target` `AppImage` (the Flatpak goes to Flathub) |
+
+`electron-builder` names its files after `productName` (« Benthic Log … »), and `desktop/package.json` sets no `artifactName`: rename the three files to these names when uploading. For a release:
+
+1. Build the installers (`npm run dist` in `desktop/`, on each system).
+2. Upload them, renamed, under `desktop/<version>/`, for example `npx wrangler r2 object put benthic-downloads/desktop/1.0.0/Benthic-1.0.0-mac.dmg --file <the .dmg> --remote`.
+3. In `build.mjs`, set `DESKTOP_RELEASE.version` to the release's version, the three sizes in megabytes, and `placeholder: false`; rebuild and deploy the site.
+
+Former versions stay in the bucket; the pages only link to the version in `DESKTOP_RELEASE`.
+
+## Store badges
+
+The badges are the official artwork of Apple and Google, in `site/badges/` (see its README). The addresses they link to are in one place, `STORES` in `build.mjs`: placeholders until the apps are published (Google Play's is the address the package will have; the App Store's needs the app's id). Set `placeholder: false` once both are real.
+
+## Paddle checkout (Benthic Bureau)
+
+« Acheter Benthic Bureau » (Benthic Bureau's page and the comparison) opens Paddle's overlay checkout (Paddle.js v2). The build reads its settings from the environment, never from the code:
+
+| Variable | Value |
+| --- | --- |
+| `PADDLE_CLIENT_TOKEN` | the client-side token (Paddle → **Developer tools** → **Authentication**); a sandbox token starts with `test_` |
+| `PADDLE_PRICE_ID` | the price of Benthic Bureau (`pri_…`, Paddle → **Catalog** → **Products**) |
+| `PADDLE_ENVIRONMENT` | `sandbox` (the default) or `production` |
+
+```sh
+PADDLE_CLIENT_TOKEN=test_… PADDLE_PRICE_ID=pri_… node site/build.mjs
+```
+
+Without them the button leads to the download page and the build warns. When the purchase completes (`checkout.completed`), the page sends the buyer to the thank-you page with `?email=` (the address given at checkout) and `?order=` (Paddle's transaction id). Opened without them, the thank-you page leaves out the address lines. Paddle must allow the site's domain: Paddle → **Checkout** → **Checkout settings** → default payment link / approved domains.
 
 ## Links that open the app
 
@@ -32,13 +95,15 @@ Addresses follow the rule of the project: a resource (a page) has no trailing sl
 
 ## Publishing on Cloudflare Pages
 
-Once, in the Cloudflare dashboard: **Workers & Pages** → **Create** → **Pages** → **Upload assets**, project name `opendives`, then **Custom domains** → `benthicdivelog.app`.
+Once, in the Cloudflare dashboard: **Workers & Pages** → **Create** → **Pages** → **Upload assets**, project name `benthic`, then **Custom domains** → `benthicdivelog.app`.
 
 Then, after each change of the policy:
 
 ```sh
 node site/build.mjs
-npx wrangler pages deploy build/site --project-name opendives
+npx wrangler pages deploy build/site --project-name benthic --branch main
 ```
 
 `wrangler` asks to sign in to Cloudflare the first time.
+
+Until the launch, `robots.txt` forbids indexing (decided on 4 December 2026: the site is published to be tried, not found). Build with `SITE_INDEX=1` to let search engines in. The Paddle settings of the sandbox build are kept with the other keys, outside the repository.

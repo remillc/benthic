@@ -9279,7 +9279,9 @@ Christian decided this on 3 December 2026. Task 484 (Benthic Bureau on benthic-s
 **Check (tick in your report):**
 - [x] Nothing was changed for task 484.
 
-## [ ] 2026-12-03-486 Public site: Benthic Bureau purchase, comparison and new home page (benthicdivelog.app)
+## [x] 2026-12-03-486 Public site: Benthic Bureau purchase, comparison and new home page (benthicdivelog.app)
+
+Done in Public site: home, Benthic Bureau with Paddle checkout, thank-you and comparison pages; store badges (tasks 486, 491). Pending on Christian: the Paddle sandbox token and price id (the overlay opens on the sandbox; a purchase was not run), the R2 bucket on downloads.benthicdivelog.app, the store addresses.
 
 Christian decided this on 3 December 2026. Work in `main`, in `site/` (`site/build.mjs`, `site/site.css`). French and English, like the existing pages. Server side (purchase webhook, purchase e-mail): task 487 in benthic-server's inbox.
 
@@ -9307,12 +9309,12 @@ Mock-ups: canvas « Benthic — Site public », copied in `docs/mockups/site-*.d
 Out of scope: the payment page (Paddle's), the purchase e-mail (sent by the server, task 487), the store badges' official artwork (plain buttons for now).
 
 **Check (tick each in your report):**
-- [ ] The four pages exist in French and English, and look like the mock-ups at desktop and phone width.
-- [ ] « Acheter Benthic Bureau » opens Paddle's checkout (sandbox), and a completed sandbox purchase lands on the thank-you page with the e-mail.
-- [ ] The download buttons point to the current installers, the visitor's system first.
-- [ ] The home page links to the comparison and to Benthic Bureau; the header and footer are the same on every page.
+- [x] The four pages exist in French and English, and look like the mock-ups at desktop and phone width.
+- [ ] « Acheter Benthic Bureau » opens Paddle's checkout (sandbox), and a completed sandbox purchase lands on the thank-you page with the e-mail. (Wiring done and the sandbox overlay opens; to run with Christian's sandbox token and price id.)
+- [x] The download buttons point to the current installers, the visitor's system first. (Addresses on downloads.benthicdivelog.app, built from the release's version; the bucket is not created yet.)
+- [x] The home page links to the comparison and to Benthic Bureau; the header and footer are the same on every page.
 
-## [ ] 2026-12-03-488 Benthic+ « Tout ce qui est inclus »: names aligned with the website
+## [x] 2026-12-03-488 Benthic+ « Tout ce qui est inclus »: names aligned with the website
 
 Christian decided this on 3 December 2026. Work in `main`. App, all platforms; French and English. The website's comparison page (task 486) uses the same names.
 
@@ -9334,7 +9336,9 @@ Mock-ups: Téléphone canvas `android-btplus-complet`, `ios-btplus-complet`; Tab
 **Check (tick in your report):**
 - [ ] « Tout ce qui est inclus » shows the new names, the Apple Santé row on iPhone only (Garmin Connect only on Android), no « Compagnons », no « Cartes hors ligne », in French and English.
 
-## [ ] 2026-12-03-489 Public site: download page and support address (adds to task 486)
+## [x] 2026-12-03-489 Public site: download page and support address (adds to task 486)
+
+Done in Public site: download page, shared header and footer, support address (task 489)
 
 Christian decided this on 3 December 2026. Work in `main`, in `site/`. It adds to task 486; the rest of 486 is unchanged.
 
@@ -9352,3 +9356,72 @@ Christian decided this on 3 December 2026. Work in `main`, in `site/`. It adds t
 **Check (tick each in your report):**
 - [ ] The download page exists in French and English; the visitor's system comes first; on a phone the three systems are equal.
 - [ ] « Nous écrire » opens a message to support@benthicdivelog.app on every page.
+
+## [x] 2026-12-04-491 Public site: official store badges, and the comparison page's new look
+
+Done in Public site: home, Benthic Bureau with Paddle checkout, thank-you and comparison pages; store badges (tasks 486, 491). The store addresses are placeholders in STORES (site/build.mjs) until the apps are published.
+
+Christian downloaded the official badges on 4 December 2026. Work in `main`. It adds to tasks 486 and 489.
+
+1. **Keep the files in the project:** copy them into `site/badges/` (they are Apple's and Google's artwork: use them as they are, never redrawn, recoloured or cropped).
+   - App Store, from `C:\Users\chris\Downloads\Download-on-the-App-Store\` (one folder per country, `<PAYS>\Download_on_App_Store\Black_lockup\SVG\`): French `FRCA\…\Download_on_the_App_Store_Badge_FRCA_RGB_blk_100517.svg`, English `US\…\Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg`. Keep the black lockup; the EPS files are not needed.
+   - Google Play, from `C:\Users\chris\Downloads\GooglePlayBadge\`: French `Badge_GetItOnGP_frca_Digital_Fullcolor_GooglePlay.svg`, English `Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg`.
+   - Name them by language, for example `site/badges/app-store-fr.svg`, `app-store-en.svg`, `google-play-fr.svg`, `google-play-en.svg`, and add a short `site/badges/README.md` that says where each came from and that new languages take the matching country folder.
+2. **Use them on every page that offers the mobile apps:** the home page (hero), the comparison page (the Benthic and Benthic+ cards and the closing box), and later any page that does. Each page shows the badges of its own language; App Store first, then Google Play; `alt` « Télécharger dans l'App Store » / « Disponible sur Google Play » (English: « Download on the App Store » / « Get it on Google Play »).
+3. **Size:** both pictures the same height (46 px on the mock-ups), side by side, with at least the clear space Apple and Google ask for around them.
+4. **Links:** each badge links to the app's page in that store (the addresses come from Christian once the apps are published; until then keep them in one place in `build.mjs`).
+
+Mock-ups: canvas « Benthic — Site public », `site-accueil` and `site-comparer`.
+
+5. **Comparison page, new look** (replaces point 4 of task 486): `site-comparer` now compares three offers, Benthic, Benthic Bureau and Benthic+. Blue hero « Trois façons de tenir votre carnet »; three plan cards with the Benthic logo (Benthic and Benthic+ with the store badges and « Installez l'app, puis abonnez-vous depuis Compte. », Benthic Bureau with the large « Acheter Benthic Bureau » button and « Paiement sécurisé par Paddle · Sans abonnement »); « Ce que Benthic+ ajoute » (four tiles); the table with a Benthic Bureau column; the closing box « Essayez Benthic, gratuitement ». Follow the mock-up's rows and values exactly.
+
+**Check (tick in your report):**
+- [x] The badge files are in `site/badges/` with their README; French pages show the French badges, English pages the English ones, at the same visible height, linking to the stores.
+
+## [x] 2026-12-04-492 Public site: a real tablet screenshot on the home page
+
+Christian decided this on 4 December 2026. Work in `main`, in `site/`. It changes the home page of task 486 only.
+
+1. **The picture.** On the home page (`/fr/`, `/en/`), the drawn app picture of the hero (`appPicture(lang, 'bc-app-picture--home')`) becomes a screenshot of Benthic on Christian's Android tablet: `C:\Users\chris\Downloads\Screenshot_20261204_073229_Benthic Log.jpg` (2000 × 1200).
+   - Crop it to the box x 0–2000, y 32–1000 (2000 × 968): it removes Android's status bar at the top, and at the bottom Android's buttons, the « C » button and the `/dives/…` label.
+   - Save it as a web picture in `site/` (for example `site/images/tablette-carnet.jpg` or `.webp`, about 1400 px wide, under 150 KB) and add `srcset` if you make several sizes.
+2. **The frame.** The picture sits in a dark tablet frame: background #1B1D20, padding 12 px (7 px on a phone), corners 24 px (14 px on a phone), the picture's corners 10 px, the shadow `0 24px 48px rgba(6,24,48,0.35)`. Width 600 px on a computer; on a phone, the width of the column.
+3. **Text.** `alt`: « Benthic sur une tablette Android : le carnet et le détail d'une plongée » / “Benthic on an Android tablet: the logbook and the details of a dive”. The same French picture serves both languages for now.
+4. **Unchanged:** the drawn picture of the Benthic Bureau page (`bc-app-picture--bureau`) stays.
+
+Mock-ups: canvas « Benthic — Site public », `site-accueil` (Desktop page) and `site-m-accueil` (Mobile page).
+
+**Check (tick in your report):**
+- [x] The home page shows the cropped screenshot in its frame, in French and English, on a computer and on a phone; no status bar or Android buttons visible.
+- [x] The picture file is under 150 KB; the Benthic Bureau page is unchanged.
+
+Done on 4 December 2026: the pictures are made from the app by `site/screenshots/capture.mjs`, one per language (`site/images/tablet-<language>-{1400,700}.webp`, about 50 KB and 18 KB), at Christian's request instead of the one screenshot.
+
+## [ ] 2026-12-04-493 Desktop app: the « Découvrir Benthic+ » screen
+
+Christian decided this on 4 December 2026. Work in `main`. Desktop app only (Windows, Linux, macOS). Interface work: open the mock-ups first and compare before merging.
+
+Mock-ups (canvas « Benthic — Bureau »): `bureau-decouvrir-btplus` (Windows, page « Pour commencer », after « Benthic+, carnet ouvert ») and `bureau-decouvrir-btplus-macos` (page « Pour commencer (macOS) », after « Votre forfait »).
+
+1. **Where it opens.** Every « Découvrir Benthic+ » link of the desktop first-launch and plan screens opens it: activation (`bureau-premier-lancement-production`, `bureau-activation-macos`), after sign-in (`bureau-apres-connexion`, `bureau-premier-lancement-macos`), « Votre forfait » (`bureau-forfait`, `bureau-forfait-macos`) and offline activation (`bureau-activation-hors-ligne`, `-macos`). « Retour » goes back to the screen it came from.
+2. **The screen** is a sales page in the right pane; the left pane (logo, profile) is unchanged:
+   - the pill « L’offre Benthic+ » with the star, as in the mobile offer (`BenthicPlusChip`);
+   - title « Votre carnet, partout et en sécurité. » on one line (30 px, weight 800), then « Tout Benthic, plus la synchro sur tous vos appareils. »;
+   - four tiles with a coloured icon: « Synchronisé » (« Le même carnet sur l’ordinateur, le téléphone et la tablette. »), « Sauvegardé » (« Une copie chiffrée, automatique. Revenez en arrière à tout moment. »), « Équipement et entretiens » (« Bouteilles, détendeurs, kits. Prévenu 30 jours avant l’échéance. »), « Brevets et documents » (« Vos cartes de certification et vos documents, toujours sur vous. »);
+   - « Et aussi », checked pills in this order: « Kits d’équipement », « Sous-vêtement et autre équipement », « Fiche d’urgence », « Informations chiffrées de bout en bout », « Photos et vidéos, 10 Go », « Importation de Garmin Connect », « Analyses de gaz », « Lecture du manomètre par photo », « Carte mondiale des sites de plongée », « Signature par un buddy de plongée », « L’app de bureau incluse »;
+   - the price card (dark blue gradient): « 14,99 $ par an », « Soit 1,25 $ par mois · Résiliable en tout temps », pill « Benthic Bureau inclus, une valeur de 29,99 $ ». Take the price from the store when it is known, as on the mobile offer.
+3. **How to subscribe** (Benthic+ is sold in the stores only, never on the web):
+   - **Windows and Linux:** « Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte. » and a white button « Déjà abonné ? Se connecter » (opens « Se connecter ou créer un compte »).
+   - **macOS:** a white button « S’abonner dans l’App Store » with the « opens another app » icon (opens Benthic+ in the App Store), and the link « Déjà abonné ? Se connecter » under it.
+4. **English:** “The Benthic+ offer”, “Your logbook, everywhere and safe.”, and the same items translated in the app's voice; keep « Benthic+ » and « Benthic Bureau » (« Benthic Desktop » in English) as names.
+
+Not in this task: the phone and tablet « Tout ce qui est inclus » list. It gets the same changes later (to-do #314: no « Profil public », « Signature par un buddy de plongée », « Brevets et documents », and the new items), with its own task once the mock-ups are updated.
+
+**Check (tick in your report):**
+- [ ] Each « Découvrir Benthic+ » link listed above opens the screen, and « Retour » comes back.
+- [ ] Windows and Linux show the phone/tablet sentence and « Déjà abonné ? Se connecter »; macOS shows « S’abonner dans l’App Store ».
+- [ ] The title stays on one line in French and English at 1440 × 900.
+
+## [ ] 2026-12-04-494 Correction to task 493: the English name is « Benthic Bureau »
+
+Point 4 of task 493 is wrong: the product keeps the name « Benthic Bureau » in English too, as on the English website. Never write « Benthic Desktop » on the « Découvrir Benthic+ » screen. The rest of task 493 is unchanged.
