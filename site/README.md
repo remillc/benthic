@@ -82,13 +82,13 @@ Addresses follow the rule of the project: a resource (a page) has no trailing sl
 
 ## Publishing on Cloudflare Pages
 
-Once, in the Cloudflare dashboard: **Workers & Pages** → **Create** → **Pages** → **Upload assets**, project name `opendives`, then **Custom domains** → `benthicdivelog.app`.
+Once, in the Cloudflare dashboard: **Workers & Pages** → **Create** → **Pages** → **Upload assets**, project name `benthic`, then **Custom domains** → `benthicdivelog.app`.
 
 Then, after each change of the policy:
 
 ```sh
 node site/build.mjs
-npx wrangler pages deploy build/site --project-name opendives
+npx wrangler pages deploy build/site --project-name benthic --branch main
 ```
 
 `wrangler` asks to sign in to Cloudflare the first time.
