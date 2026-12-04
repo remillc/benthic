@@ -45,12 +45,15 @@ test('the release edition shows « Pour commencer » in the window without a log
   assert.doesNotMatch(read('pages/WelcomeEntry.svelte'), /Desktop/);
 });
 
-test('« Pour commencer »: the 700 dp blue panel on the left over the window’s height, the steps on the right', () => {
+test('« Pour commencer »: the blue panel on the left half of the window, over its height, the steps on the right half', () => {
   const screen = read('components/DesktopFirstLaunch.svelte');
   assert.match(screen, /import FirstLaunchSteps from '\.\/FirstLaunchSteps\.svelte'/);
   assert.match(screen, /inset: 0;/);
-  assert.match(screen, /max-width: 700px;/);
-  assert.match(screen, /width: 48\.6%;/);
+  // Christian's decision of 4 December 2026 (task 483): the panel is half of the window at any width (was 700 dp, 48.6 %),
+  // and the steps' content keeps the mock-ups' 612 dp, centred in the other half.
+  assert.match(screen, /\.bc-desktop-first-launch--panel \{[^}]*width: 50%;/);
+  assert.doesNotMatch(screen, /max-width: 700px;|width: 48\.6%;|width: 40%;/);
+  assert.match(screen, /calc\(\(100% - 612px\) \/ 2\)/);
   // Above the navigation rail (z-index 6000), which the mock-ups do not show.
   const rail = Number(read('components/NavRail.svelte').match(/z-index: (\d+)/)[1]);
   assert.ok(Number(screen.match(/z-index: (\d+)/)[1]) > rail);

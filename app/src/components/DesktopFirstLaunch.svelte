@@ -119,15 +119,13 @@
       display: none;
     }
 
-    /* The panel is 700 dp wide in a 1440 dp window and shares the width otherwise, so that the steps keep room in
-       the smallest window (760 dp). */
+    /* The panel takes half of the window, whatever its width (Christian, 4 December 2026); the steps take the other
+       half, their content kept at the mock-ups' 612 dp and centred in it (`--bc-first-launch-side` below). */
     .bc-desktop-first-launch--panel {
       position: relative;
       box-sizing: border-box;
       flex: none;
-      width: 48.6%;
-      min-width: 300px;
-      max-width: 700px;
+      width: 50%;
       overflow: hidden;
       padding: 80px 56px 0;
       display: flex;
@@ -194,8 +192,11 @@
       display: flex;
       flex-direction: column;
 
+      /* The side padding centres a 612 dp column in a wide half, and never goes under the narrow windows' 32 dp
+         (a percentage padding reads the half's width). */
       :global(.bc-first-launch) {
-        padding: 54px 64px 76px;
+        --bc-first-launch-side: max(var(--bc-first-launch-side-min, 32px), calc((100% - 612px) / 2));
+        padding: 54px var(--bc-first-launch-side) 76px;
         overflow: hidden;
       }
 
@@ -257,14 +258,7 @@
       }
 
       .bc-desktop-first-launch--steps :global(.bc-first-launch) {
-        padding: 24px 32px 76px;
-      }
-    }
-
-    /* A narrow window: the panel gives the steps room, down to 300 dp at the smallest window (760 dp). */
-    @media (max-width: 1100px) {
-      .bc-desktop-first-launch--panel {
-        width: 40%;
+        padding: 24px var(--bc-first-launch-side) 76px;
       }
     }
 
@@ -301,7 +295,7 @@
        over the choices. */
     @media (max-height: 700px) {
       .bc-desktop-first-launch--steps :global(.bc-first-launch) {
-        padding: 16px 32px 4px;
+        padding: 16px var(--bc-first-launch-side) 4px;
       }
 
       .bc-desktop-first-launch--steps :global(.bc-welcome-help-link) {
