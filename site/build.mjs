@@ -1,21 +1,25 @@
 // Builds the public web pages of Benthic from the app's own files, into
 // build/site/ (not in git), ready to be published on Cloudflare Pages. One
 // folder per language, the same pages in each:
-//   build/site/index.html          /           sends the visitor to their language
-//   build/site/en/index.html       /en/        home page
-//   build/site/en/privacy.html     /en/privacy privacy policy
-//   build/site/en/terms.html       /en/terms   Benthic+ terms of use
-//   build/site/fr/...              /fr/, /fr/privacy, /fr/terms
-//   build/site/_redirects          the former addresses of the policy; the app's links to open.html
-//   build/site/_headers            application/json for the two .well-known files
-//   build/site/open.html           the page of an app link opened without the app (fr and en)
-//   build/site/.well-known/        assetlinks.json (Android App Links), apple-app-site-association (iOS)
-//   build/site/assets/             the app's body font and logo
+//   build/site/index.html               /              sends the visitor to their language
+//   build/site/en/index.html            /en/           home page
+//   build/site/en/desktop.html          /en/desktop    Benthic Bureau, with Paddle's checkout (fr: /fr/bureau)
+//   build/site/en/desktop/thanks.html   /en/desktop/thanks  after the purchase (fr: /fr/bureau/merci)
+//   build/site/en/compare.html          /en/compare    Benthic, Benthic Bureau and Benthic+ compared (fr: /fr/comparer)
+//   build/site/en/download.html         /en/download   the installers of Benthic Bureau (fr: /fr/telecharger)
+//   build/site/en/privacy.html          /en/privacy    privacy policy
+//   build/site/en/terms.html            /en/terms      Benthic+ terms of use
+//   build/site/fr/...                   the same pages in French
+//   build/site/_redirects               the former addresses of the policy; the app's links to open.html
+//   build/site/_headers                 application/json for the two .well-known files
+//   build/site/open.html                the page of an app link opened without the app (fr and en)
+//   build/site/.well-known/             assetlinks.json (Android App Links), apple-app-site-association (iOS)
+//   build/site/assets/                  the app's body font and logo, site.css, the store badges
 // Cloudflare Pages serves page.html at /page and folder/index.html at
 // /folder/: a page (a resource) has no trailing slash, a collection has one.
-// The policy is app/public/privacy/<language>.html, the terms app/public/terms/<language>.html, and the tagline comes from
-// the app's translations: one source for the app and the site.
-// Run from anywhere: node site/build.mjs
+// The policy is app/public/privacy/<language>.html, the terms app/public/terms/<language>.html:
+// one source for the app and the site.
+// Run from anywhere: node site/build.mjs (Paddle's settings: see PADDLE below)
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -23,6 +27,69 @@ import { fileURLToPath } from 'node:url';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'build', 'site');
 const SOURCE = 'https://github.com/remillc/benthic';
+/** The address of « Nous écrire » / « Write to us » in the footer of every page (task 489). */
+const SUPPORT = 'support@benthicdivelog.app';
+const appVersion = JSON.parse(await readFile(join(root, 'app', 'package.json'), 'utf8')).version;
+
+// --- The installers of Benthic Bureau (tasks 486 and 489): the one place for them -------
+/**
+ * Where the installers are published: a public Cloudflare R2 bucket served on this domain
+ * (decided on 4 December 2026; the bucket and the domain are not created yet). See
+ * site/README.md, « Publishing the installers ».
+ */
+const DOWNLOADS = 'https://downloads.benthicdivelog.app';
+/**
+ * The file of each system: the targets of desktop/package.json (`build.mac.target` dmg,
+ * `build.win.target` nsis = the .exe installer, `build.linux.target` AppImage), uploaded as
+ * Benthic-<version>-<platform>.<ext>. The Microsoft Store (appx), the Mac App Store (mas) and
+ * Flatpak packages go through their stores, not through these pages.
+ */
+const INSTALLERS = { mac: { platform: 'mac', ext: 'dmg' }, windows: { platform: 'windows', ext: 'exe' }, linux: { platform: 'linux', ext: 'AppImage' } };
+/**
+ * The desktop release the pages offer (download page, thank-you page). No release carries
+ * desktop installers yet (v0.4.0 has only the APK): until then the version is the app's
+ * (app/package.json) and the sizes are null (not shown). When a release's installers are
+ * uploaded, put its version here and the three sizes in megabytes, then set placeholder: false.
+ * @type {{ version: string, placeholder: boolean, sizeMB: Record<'mac'|'windows'|'linux', number|null> }}
+ */
+const DESKTOP_RELEASE = {
+  version: appVersion, // PLACEHOLDER: the app's version until a desktop release exists
+  placeholder: true,
+  sizeMB: { mac: null, windows: null, linux: null },
+};
+/** @param {'mac'|'windows'|'linux'} s @returns {string} the download address of a system's installer */
+function installerUrl(s) {
+  const v = DESKTOP_RELEASE.version;
+  return `${DOWNLOADS}/desktop/${v}/Benthic-${v}-${INSTALLERS[s].platform}.${INSTALLERS[s].ext}`;
+}
+
+// --- The store pages of the mobile app (task 491): the one place for them -------------
+/**
+ * The addresses of the app in the stores, linked from the official badges. PLACEHOLDERS
+ * until the apps are published: Google Play's is the address the package will have; the
+ * App Store's needs the app's id (apps.apple.com/app/id<number>).
+ */
+const STORES = {
+  placeholder: true,
+  appStore: 'https://apps.apple.com/app/id0000000000', // PLACEHOLDER
+  googlePlay: 'https://play.google.com/store/apps/details?id=app.benthicdivelog', // PLACEHOLDER until published
+};
+
+// --- Paddle checkout (task 486) ---------------------------------------------------------
+/**
+ * Benthic Bureau is sold through Paddle's overlay checkout (Paddle.js). The client-side token
+ * and the price id come from the build's environment, never from this file:
+ *   PADDLE_CLIENT_TOKEN  the client-side token (Paddle > Developer tools > Authentication)
+ *   PADDLE_PRICE_ID      the price of Benthic Bureau (pri_…)
+ *   PADDLE_ENVIRONMENT   sandbox (the default) or production
+ * Without them, « Acheter Benthic Bureau » leads to the download page and the build warns.
+ */
+const PADDLE = {
+  token: process.env.PADDLE_CLIENT_TOKEN || '',
+  priceId: process.env.PADDLE_PRICE_ID || '',
+  environment: process.env.PADDLE_ENVIRONMENT === 'production' ? 'production' : 'sandbox',
+};
+const paddleReady = Boolean(PADDLE.token && PADDLE.priceId);
 
 // --- Links that open the app (decided on 13 November 2026) -----------------------
 /** The Android package and the iOS bundle identifier of the app. */
@@ -46,64 +113,495 @@ const APPLE_TEAM_ID = 'TEAMID';
 /** The paths of the app's https links: the app's intent filters and Associated Domains cover them. */
 const APP_PATHS = ['/dives/at/*', '/sites/*', '/plan/*', '/plans/*', '/tools/*', '/statistics/*'];
 
+/** A non-breaking space (docs/ui-writing.md, section 8: never between a number and its unit). */
+const NB = ' ';
+
+/**
+ * Typography of every text of a language, applied once to its texts: a « · » separator never
+ * starts a line, a number keeps its unit; in French, a non-breaking space before « : ? ! ; » and
+ * « $ % », and inside « ». Functions are wrapped so that what they return is treated too.
+ * @template T @param {T} texts @param {boolean} french @returns {T}
+ */
+function typeset(texts, french) {
+  /** @param {string} s */
+  const fix = (s) => {
+    let t = s.replace(/ · /g, `${NB}· `).replace(/(\d) (m|min|Mo|Go|MB|GB|jours|days)\b/g, `$1${NB}$2`);
+    if (french) t = t.replace(/ ([:?!;»$%])/g, `${NB}$1`).replace(/« /g, `«${NB}`).replace(/N° /g, `N°${NB}`).replace(/n° /g, `n°${NB}`);
+    return t;
+  };
+  /** @param {any} v @returns {any} */
+  const walk = (v) => {
+    if (typeof v === 'string') return fix(v);
+    if (typeof v === 'function') return (/** @type {any[]} */ ...a) => walk(v(...a));
+    if (Array.isArray(v)) return v.map(walk);
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]));
+    return v;
+  };
+  return walk(texts);
+}
+
+/**
+ * The rows of the comparison table (task 491, docs/mockups/site-comparer.dc.html), exactly as
+ * the mock-up draws them; the names are the app's « Tout ce qui est inclus » (task 488). A
+ * cell is true (included), false (not included) or the key of a short text.
+ * Columns: Benthic, Benthic Bureau, Benthic+.
+ */
+const COMPARE_GROUPS = [
+  {
+    key: 'logbook',
+    icon: 'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11 M9 8h6',
+    rows: [
+      ['logbook', true, true, true],
+      ['download', true, true, true],
+      ['import', true, true, true],
+      ['health', false, false, true],
+      ['export', true, true, true],
+      ['gauge', false, false, true],
+    ],
+  },
+  {
+    key: 'plan',
+    icon: 'M4 19V5 M4 19h16 M8 15l3-4 3 2 5-6',
+    rows: [
+      ['planner', true, true, true],
+      ['gasTools', true, true, true],
+      ['statistics', true, true, true],
+    ],
+  },
+  {
+    key: 'sites',
+    icon: 'M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z M12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+    rows: [
+      ['siteMap', true, true, true],
+      ['worldMap', false, false, true],
+    ],
+  },
+  {
+    key: 'devices',
+    icon: 'M3 6h12v9H3z M7 18h4 M17 8h4v11h-4z',
+    rows: [
+      ['onDevice', true, 'onComputer', true],
+      ['sync', false, false, true],
+      ['history', false, false, true],
+      ['desktopApp', 'withBureau', true, true],
+      ['media', false, false, 'tenGB'],
+    ],
+  },
+  {
+    key: 'gear',
+    icon: 'M8 3h8 M9 3v3a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8.4A5 5 0 0 0 15 6V3 M10 13h4',
+    rows: [
+      ['inventory', false, false, true],
+      ['reminders', false, false, true],
+      ['certifications', false, false, true],
+      ['profile', false, false, true],
+      ['gasAnalyses', false, false, true],
+    ],
+  },
+  {
+    key: 'buddies',
+    icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20a6 6 0 0 1 12 0 M16 11a3 3 0 1 0 0-6 M18 20a5 5 0 0 0-3-4.6',
+    rows: [
+      ['validation', 'qr', 'qr', 'online'],
+      ['publicProfile', false, false, true],
+    ],
+  },
+];
+
+/** The dives drawn in the picture of the app (home page, Benthic Bureau): sample data, never translated. */
+const SAMPLE_DIVES = [
+  [11, 'Les Escoumins', 18.4],
+  [10, 'Cap-de-Bon-Désir', 24.1],
+  [9, null, 27.7],
+  [8, 'Northern Arch', 60.4],
+  [7, 'Hálsfjörður', 79.6],
+  [6, 'Lake Coleridge', 39.0],
+  [5, 'Les Escoumins', 21.7],
+];
+
 /** The languages of the site. To add one: its texts here, and its files in the app. */
 const languages = {
-  en: {
-    other: 'Version française',
-    privacy: {
-      title: 'Benthic privacy policy',
-      heading: 'Privacy policy',
-      description: 'Which data the Benthic dive log uses, where it goes and how to erase it.',
+  en: typeset(
+    {
+      locale: 'en-US',
+      other: 'Version française',
+      otherShort: 'Français',
+      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Help' },
+      footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', source: 'Source code', write: 'Write to us' },
+      badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
+      price: { plus: '$14.99', plusPer: 'a year ($1.25 a month)', bureau: '$29.99', once: 'once' },
+      picture: { site: 'Site to be named', detail: 'No. 6 · Lake Coleridge', line: '39.0 m · 78 min · Nitrox 32%' },
+      home: {
+        title: 'Benthic: your dive log, on all your devices',
+        description: 'A dive log for phones, tablets and computers: downloads from your dive computer, profiles, statistics and a map of your sites.',
+        heading: 'Your dive log, on all your devices.',
+        sub: 'Your dives go from your dive computer to your logbook in one move. Profiles, statistics and a map of your sites, even offline.',
+        desktopButton: 'Benthic Bureau for computers',
+        choose: 'Choose your Benthic',
+        chooseSub: 'The app is free on phones and tablets. Pay only for what you want on top.',
+        compareLink: 'Compare Benthic and Benthic+',
+        free: 'Free',
+        freeItems: ['Phone and tablet, Android and iPhone', 'Downloads from your dive computer', 'Planner, gas tools and statistics', 'Your logbook, kept on the device'],
+        getApp: 'Get the app',
+        mostComplete: 'The most complete',
+        plusItems: ['All of Benthic, plus the desktop app', 'Sync between devices and automatic backup', 'Equipment, services and certifications', 'Service notifications'],
+        plusNote: 'Subscribe in the app, on Google Play or the App Store.',
+        bureauItems: ['The desktop app: Windows, macOS and Linux', 'Your logbook, kept on your computer', 'Logbook export and import', 'No subscription'],
+        discover: 'Discover Benthic Bureau',
+      },
+      desktop: {
+        title: 'Benthic Bureau: your dive log on your computer',
+        description: 'Benthic Bureau, the dive log for Windows, macOS and Linux: $29.99 once, no subscription.',
+        badge: 'Benthic Bureau',
+        heading: 'Your dive log, full size, on your computer.',
+        sub: 'Download your dives, compare your profiles and plan on a big screen. Your logbook stays on your computer, with no subscription.',
+        priceLine: 'once, no subscription',
+        items: ['The Benthic app on your computers: Windows, macOS and Linux', 'Your logbook, kept on your computer', 'Downloads from your dive computer, planner, statistics', 'Logbook export and import (Subsurface, UDDF, CSV)'],
+        buy: 'Buy Benthic Bureau',
+        secure: ['Secure payment by Paddle.', 'Your account is created with the purchase.'],
+        havePlus: 'Already have Benthic+?',
+        havePlusText: 'The desktop app is included. Download it and sign in with the email of your subscription.',
+        tryFirst: 'Want to try it first?',
+        tryFirstText: 'Download the app and explore it with a sample logbook, no account needed.',
+        downloadLink: 'Download the desktop app',
+        systems: 'Systems',
+        systemItems: ['Windows 10 or later', 'macOS 12 or later', 'Linux (AppImage)'],
+        questions: 'Questions',
+        faq: [
+          ['Benthic Bureau or Benthic+?', 'Benthic Bureau is a one-time purchase for the computer; your logbook stays on that computer. Benthic+ is a subscription that syncs your logbook between your devices, phone and computer included.'],
+          ['How do I move my logbook from one computer to another?', 'Export it, then open “Import a logbook” on the other computer.'],
+          ['Do I need the Internet?', 'To activate the app, then at least once every 30 days.'],
+        ],
+      },
+      thanks: {
+        title: 'Thank you: Benthic Bureau is yours',
+        description: 'Download Benthic Bureau and sign in with the email of your purchase.',
+        heading: 'Thank you! Benthic Bureau is yours.',
+        receipt: (email) => `Your receipt and these links are also in your email, at ${email}.`,
+        step1: 'Download the app',
+        step2: 'Install it and open Benthic',
+        install: { mac: 'On macOS, drag Benthic to Applications.', windows: 'On Windows, open the downloaded file and follow the installer.', linux: 'On Linux, make the downloaded file executable, then open it.' },
+        step3: 'Tap “Sign in” with this address',
+        step3NoEmail: 'Tap “Sign in” with the email of your purchase',
+        code: 'You will get a code by email. No password to remember.',
+        problem: (write) => `A problem? ${write}.`,
+        order: (n) => ` Order no. ${n}.`,
+      },
+      compare: {
+        title: 'Benthic, Benthic Bureau or Benthic+: compare',
+        description: 'The free Benthic app, Benthic Bureau for computers and the Benthic+ subscription, feature by feature.',
+        heading: 'Three ways to keep your logbook',
+        sub: 'The mobile app is free, and stays free for good. Benthic Bureau puts it on your computer, with no subscription. Benthic+ adds everything that needs our servers: sync, backup, your equipment and sharing.',
+        free: 'Free',
+        freeText: 'The full logbook, the planner and the tools, on phone and tablet.',
+        bureauText: 'The desktop app, with no subscription. Windows, macOS and Linux; your logbook stays on your computer.',
+        buy: 'Buy Benthic Bureau',
+        buyNote: 'Secure payment by Paddle · No subscription',
+        mostComplete: 'The most complete',
+        plusText: 'All of Benthic, plus sync on all your devices, backup, your equipment and the desktop app.',
+        plusNote: 'Install the app, then subscribe from Account.',
+        adds: 'What Benthic+ adds',
+        tiles: [
+          ['Sync everywhere', 'The same logbook on your phone, your tablet and your computer.'],
+          ['Automatic backup', 'An encrypted copy, and a way back to an earlier version.'],
+          ['Equipment and reminders', 'Notified 30 days before each service.'],
+          ['World map', 'The dive sites rated by all divers.'],
+        ],
+        all: 'All features',
+        included: 'Included',
+        notIncluded: 'Not included',
+        groups: { logbook: 'The logbook', plan: 'Plan and analyze', sites: 'Sites and maps', devices: 'Your devices', gear: 'Equipment and diver', buddies: 'Buddies' },
+        rows: {
+          logbook: 'Logbook, trips, search and filter',
+          download: 'Downloads from your dive computer (Bluetooth, USB)',
+          import: 'Logbook import (.ssrf, .xml, FIT, UDDF, CSV)',
+          health: 'Import from Apple Health and Garmin Connect',
+          export: 'Export, PDF sheet and QR code',
+          gauge: 'Pressure gauge reading by photo',
+          planner: 'Full dive planner: decompression, multiple gases, rebreather',
+          gasTools: 'Gas tools: EAD, MOD, best mix, blender',
+          statistics: 'Statistics and heat map',
+          siteMap: 'Your sites on a map',
+          worldMap: 'World map of dive sites',
+          onDevice: 'Logbook kept on the device',
+          sync: 'Sync between devices and automatic backup',
+          history: 'Version history and restore',
+          desktopApp: 'Desktop app: Windows, macOS and Linux',
+          media: 'Photos and videos kept online',
+          inventory: 'Equipment inventory and services',
+          reminders: 'Service reminders',
+          certifications: 'Certifications and documents',
+          profile: 'Diver profile',
+          gasAnalyses: 'Gas analyses',
+          validation: 'Dive validation by a buddy',
+          publicProfile: 'Optional public profile',
+        },
+        cells: { onComputer: 'On the computer', withBureau: 'With Benthic Bureau', tenGB: '10 GB', qr: 'QR code', online: 'Verifiable online' },
+        tryTitle: 'Try Benthic, for free',
+        tryText: 'Start with the free app. Move to Benthic+ from the app, whenever you like.',
+      },
+      download: {
+        title: 'Download Benthic Bureau',
+        description: 'The installers of Benthic Bureau for macOS, Windows and Linux.',
+        heading: 'Download Benthic Bureau',
+        sub: (v) => `Version ${v} · The app is the same for Benthic Bureau and for Benthic+.`,
+        forYou: 'For your computer',
+        for: (s) => `Benthic Bureau for ${s}`,
+        button: 'Download',
+        others: 'Other systems',
+        mb: 'MB',
+        requirement: { mac: 'macOS 12 or later', windows: 'Windows 10 or later', linux: 'AppImage' },
+        afterTitle: 'After installing',
+        after: 'Open Benthic and tap “Sign in” with the email of your purchase or of your Benthic+ subscription. You will get a code by email.',
+        noPlan: (desktop, mail) => `No plan yet? ${desktop}, or open the app and try it with a sample logbook. A question? ${mail}`,
+        discover: 'Discover Benthic Bureau',
+      },
+      privacy: {
+        title: 'Benthic privacy policy',
+        heading: 'Privacy policy',
+        description: 'Which data the Benthic dive log uses, where it goes and how to erase it.',
+      },
+      terms: {
+        title: 'Benthic+ terms of use',
+        heading: 'Benthic+ terms of use',
+        description: 'The terms of the Benthic+ subscription: your logbook, your encrypted data and the world map of dive sites.',
+      },
+      sourceLink: 'Source code',
+      open: {
+        title: 'Open in Benthic',
+        heading: 'This link opens in the Benthic app',
+        text: 'It leads to a dive, a site or a tool of a Benthic dive log. If Benthic is installed on this phone or tablet, open the link from there.',
+        button: 'Open in the app',
+        install: 'Benthic is not installed yet? It is a free dive log for phones and tablets; the source code is open.',
+      },
     },
-    terms: {
-      title: 'Benthic+ terms of use',
-      heading: 'Benthic+ terms of use',
-      description: 'The terms of the Benthic+ subscription: your logbook, your encrypted data and the world map of dive sites.',
+    false,
+  ),
+  fr: typeset(
+    {
+      locale: 'fr-CA',
+      other: 'English version',
+      otherShort: 'English',
+      nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Aide' },
+      footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', source: 'Code source', write: 'Nous écrire' },
+      badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
+      price: { plus: '14,99 $', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $', once: 'une fois' },
+      picture: { site: 'Site à préciser', detail: 'N° 6 · Lake Coleridge', line: '39,0 m · 78 min · Nitrox 32 %' },
+      home: {
+        title: 'Benthic : votre carnet de plongée, sur tous vos appareils',
+        description: 'Un carnet de plongée pour téléphone, tablette et ordinateur : téléchargement depuis votre ordinateur de plongée, profils, statistiques et carte de vos sites.',
+        heading: 'Votre carnet de plongée, sur tous vos appareils.',
+        sub: 'Vos plongées passent de votre ordinateur de plongée à votre carnet en un geste. Profils, statistiques et carte de vos sites, même sans réseau.',
+        desktopButton: 'Benthic Bureau pour ordinateur',
+        choose: 'Choisissez votre Benthic',
+        chooseSub: 'L’app est gratuite sur téléphone et tablette. Payez seulement pour ce que vous voulez de plus.',
+        compareLink: 'Comparer Benthic et Benthic+',
+        free: 'Gratuit',
+        freeItems: ['Téléphone et tablette, Android et iPhone', 'Téléchargement depuis votre ordinateur de plongée', 'Planificateur, outils de gaz et statistiques', 'Votre carnet, gardé sur l’appareil'],
+        getApp: 'Télécharger l’app',
+        mostComplete: 'Le plus complet',
+        plusItems: ['Tout Benthic, plus l’app de bureau', 'Synchro entre appareils et sauvegarde automatique', 'Équipement, entretiens et brevets', 'Notifications d’entretien'],
+        plusNote: 'S’abonne dans l’app, sur Google Play ou l’App Store.',
+        bureauItems: ['L’app de bureau : Windows, macOS et Linux', 'Votre carnet, gardé sur votre ordinateur', 'Exportation et importation de carnets', 'Aucun abonnement'],
+        discover: 'Découvrir Benthic Bureau',
+      },
+      desktop: {
+        title: 'Benthic Bureau : votre carnet de plongée sur votre ordinateur',
+        description: 'Benthic Bureau, le carnet de plongée pour Windows, macOS et Linux : 29,99 $ une fois, sans abonnement.',
+        badge: 'Benthic Bureau',
+        heading: 'Votre carnet de plongée, en grand, sur votre ordinateur.',
+        sub: 'Téléchargez vos plongées, comparez vos profils et planifiez sur un grand écran. Votre carnet reste sur votre ordinateur, sans abonnement.',
+        priceLine: 'une fois, sans abonnement',
+        items: ['L’app Benthic sur vos ordinateurs : Windows, macOS et Linux', 'Votre carnet, gardé sur votre ordinateur', 'Téléchargement depuis votre ordinateur de plongée, planificateur, statistiques', 'Exportation et importation de carnets (Subsurface, UDDF, CSV)'],
+        buy: 'Acheter Benthic Bureau',
+        secure: ['Paiement sécurisé par Paddle.', 'Votre compte est créé avec l’achat.'],
+        havePlus: 'Vous avez déjà Benthic+ ?',
+        havePlusText: 'L’app de bureau est incluse. Téléchargez-la et connectez-vous avec le courriel de votre abonnement.',
+        tryFirst: 'Envie d’essayer d’abord ?',
+        tryFirstText: 'Téléchargez l’app et explorez-la avec un carnet d’exemple, sans compte.',
+        downloadLink: 'Télécharger l’app de bureau',
+        systems: 'Systèmes',
+        systemItems: ['Windows 10 ou plus récent', 'macOS 12 ou plus récent', 'Linux (AppImage)'],
+        questions: 'Questions',
+        faq: [
+          ['Benthic Bureau ou Benthic+ ?', 'Benthic Bureau est un achat unique pour l’ordinateur ; votre carnet reste sur cet ordinateur. Benthic+ est un abonnement qui synchronise votre carnet entre vos appareils, téléphone et ordinateur compris.'],
+          ['Comment passer mon carnet d’un ordinateur à l’autre ?', 'Exportez-le, puis ouvrez « Importer un carnet » sur l’autre ordinateur.'],
+          ['Ai-je besoin d’Internet ?', 'Pour activer l’app, puis au moins une fois tous les 30 jours.'],
+        ],
+      },
+      thanks: {
+        title: 'Merci : Benthic Bureau est à vous',
+        description: 'Téléchargez Benthic Bureau et connectez-vous avec le courriel de votre achat.',
+        heading: 'Merci ! Benthic Bureau est à vous.',
+        receipt: (email) => `Votre reçu et ces liens sont aussi dans votre courriel, à ${email}.`,
+        step1: 'Téléchargez l’app',
+        step2: 'Installez-la et ouvrez Benthic',
+        install: { mac: 'Sur macOS, glissez Benthic dans Applications.', windows: 'Sur Windows, ouvrez le fichier téléchargé et suivez l’installation.', linux: 'Sur Linux, rendez le fichier téléchargé exécutable, puis ouvrez-le.' },
+        step3: 'Touchez « Se connecter » avec cette adresse',
+        step3NoEmail: 'Touchez « Se connecter » avec le courriel de votre achat',
+        code: 'Vous recevrez un code par courriel. Aucun mot de passe à retenir.',
+        problem: (write) => `Un problème ? ${write}.`,
+        order: (n) => ` Commande n° ${n}.`,
+      },
+      compare: {
+        title: 'Benthic, Benthic Bureau ou Benthic+ : comparer',
+        description: 'L’app Benthic gratuite, Benthic Bureau pour ordinateur et l’abonnement Benthic+, fonction par fonction.',
+        heading: 'Trois façons de tenir votre carnet',
+        sub: 'L’app mobile est gratuite, et le reste pour toujours. Benthic Bureau la met sur votre ordinateur, sans abonnement. Benthic+ ajoute tout ce qui demande nos serveurs : la synchro, la sauvegarde, votre équipement et le partage.',
+        free: 'Gratuit',
+        freeText: 'Le carnet complet, le planificateur et les outils, sur téléphone et tablette.',
+        bureauText: 'L’app de bureau, sans abonnement. Windows, macOS et Linux ; votre carnet reste sur votre ordinateur.',
+        buy: 'Acheter Benthic Bureau',
+        buyNote: 'Paiement sécurisé par Paddle · Sans abonnement',
+        mostComplete: 'Le plus complet',
+        plusText: 'Tout Benthic, plus la synchro sur tous vos appareils, la sauvegarde, votre équipement et l’app de bureau.',
+        plusNote: 'Installez l’app, puis abonnez-vous depuis Compte.',
+        adds: 'Ce que Benthic+ ajoute',
+        tiles: [
+          ['Synchro partout', 'Le même carnet sur votre téléphone, votre tablette et votre ordinateur.'],
+          ['Sauvegarde automatique', 'Une copie chiffrée, et le retour à une version d’avant.'],
+          ['Équipement et rappels', 'Prévenu 30 jours avant chaque entretien.'],
+          ['Carte mondiale', 'Les sites de plongée notés par tous les plongeurs.'],
+        ],
+        all: 'Toutes les fonctions',
+        included: 'Inclus',
+        notIncluded: 'Non inclus',
+        groups: { logbook: 'Le carnet', plan: 'Planifier et analyser', sites: 'Sites et cartes', devices: 'Vos appareils', gear: 'Équipement et plongeur', buddies: 'Compagnons' },
+        rows: {
+          logbook: 'Carnet, voyages, recherche et filtre',
+          download: 'Téléchargement depuis votre ordinateur de plongée (Bluetooth, USB)',
+          import: 'Importation de carnets (.ssrf, .xml, FIT, UDDF, CSV)',
+          health: 'Importation d’Apple Santé et de Garmin Connect',
+          export: 'Exportation, fiche PDF et code QR',
+          gauge: 'Lecture du manomètre par photo',
+          planner: 'Planificateur de plongée complet : décompression, plusieurs gaz, recycleur',
+          gasTools: 'Outils de gaz : EAD, MOD, meilleur mélange, mélangeur',
+          statistics: 'Statistiques et carte de chaleur',
+          siteMap: 'Vos sites sur une carte',
+          worldMap: 'Carte mondiale des sites de plongée',
+          onDevice: 'Carnet gardé sur l’appareil',
+          sync: 'Synchro entre appareils et sauvegarde automatique',
+          history: 'Historique des versions et restauration',
+          desktopApp: 'App de bureau : Windows, macOS et Linux',
+          media: 'Photos et vidéos gardées en ligne',
+          inventory: 'Inventaire de l’équipement et entretiens',
+          reminders: 'Rappels d’entretien',
+          certifications: 'Brevets et documents',
+          profile: 'Profil du plongeur',
+          gasAnalyses: 'Analyses de gaz',
+          validation: 'Validation d’une plongée par un compagnon',
+          publicProfile: 'Profil public facultatif',
+        },
+        cells: { onComputer: 'Sur l’ordinateur', withBureau: 'Avec Benthic Bureau', tenGB: '10 Go', qr: 'Code QR', online: 'Vérifiable en ligne' },
+        tryTitle: 'Essayez Benthic, gratuitement',
+        tryText: 'Commencez avec l’app gratuite. Passez à Benthic+ depuis l’app, quand vous voulez.',
+      },
+      download: {
+        title: 'Télécharger Benthic Bureau',
+        description: 'Les installateurs de Benthic Bureau pour macOS, Windows et Linux.',
+        heading: 'Télécharger Benthic Bureau',
+        sub: (v) => `Version ${v} · L’app est la même pour Benthic Bureau et pour Benthic+.`,
+        forYou: 'Pour votre ordinateur',
+        for: (s) => `Benthic Bureau pour ${s}`,
+        button: 'Télécharger',
+        others: 'Autres systèmes',
+        mb: 'Mo',
+        requirement: { mac: 'macOS 12 ou plus récent', windows: 'Windows 10 ou plus récent', linux: 'AppImage' },
+        afterTitle: 'Après l’installation',
+        after: 'Ouvrez Benthic et touchez « Se connecter » avec l’adresse de votre achat ou de votre abonnement Benthic+. Vous recevrez un code par courriel.',
+        noPlan: (desktop, mail) => `Pas encore de forfait ? ${desktop}, ou ouvrez l’app et essayez-la avec un carnet d’exemple. Une question ? ${mail}`,
+        discover: 'Découvrez Benthic Bureau',
+      },
+      privacy: {
+        title: 'Politique de confidentialité de Benthic',
+        heading: 'Politique de confidentialité',
+        description: 'Les données qu’utilise le carnet de plongée Benthic, où elles vont et comment les effacer.',
+      },
+      terms: {
+        title: 'Conditions d’utilisation de Benthic+',
+        heading: 'Conditions d’utilisation de Benthic+',
+        description: 'Les conditions de l’abonnement Benthic+ : votre carnet, vos données chiffrées et la carte mondiale des sites de plongée.',
+      },
+      sourceLink: 'Code source',
+      open: {
+        title: 'Ouvrir dans Benthic',
+        heading: 'Ce lien s’ouvre dans l’application Benthic',
+        text: 'Il mène à une plongée, à un site ou à un outil d’un carnet Benthic. Si Benthic est installé sur ce téléphone ou cette tablette, ouvrez le lien depuis l’appareil.',
+        button: 'Ouvrir dans l’application',
+        install: 'Benthic n’est pas encore installé ? C’est un carnet de plongée libre pour téléphones et tablettes ; le code source est ouvert.',
+      },
     },
-    home: { title: 'Benthic, a free dive log', privacyLink: 'Privacy policy', termsLink: 'Benthic+ terms of use', sourceLink: 'Source code' },
-    open: {
-      title: 'Open in Benthic',
-      heading: 'This link opens in the Benthic app',
-      text: 'It leads to a dive, a site or a tool of a Benthic dive log. If Benthic is installed on this phone or tablet, open the link from there.',
-      button: 'Open in the app',
-      install: 'Benthic is not installed yet? It is a free dive log for phones and tablets; the source code is open.',
-    },
-  },
-  fr: {
-    other: 'English version',
-    privacy: {
-      title: 'Politique de confidentialité de Benthic',
-      heading: 'Politique de confidentialité',
-      description: 'Les données qu’utilise le carnet de plongée Benthic, où elles vont et comment les effacer.',
-    },
-    terms: {
-      title: 'Conditions d’utilisation de Benthic+',
-      heading: 'Conditions d’utilisation de Benthic+',
-      description: 'Les conditions de l’abonnement Benthic+ : votre carnet, vos données chiffrées et la carte mondiale des sites de plongée.',
-    },
-    home: { title: 'Benthic, un carnet de plongée libre', privacyLink: 'Politique de confidentialité', termsLink: 'Conditions d’utilisation de Benthic+', sourceLink: 'Code source' },
-    open: {
-      title: 'Ouvrir dans Benthic',
-      heading: 'Ce lien s’ouvre dans l’application Benthic',
-      text: 'Il mène à une plongée, à un site ou à un outil d’un carnet Benthic. Si Benthic est installé sur ce téléphone ou cette tablette, ouvrez le lien depuis l’appareil.',
-      button: 'Ouvrir dans l’application',
-      install: 'Benthic n’est pas encore installé ? C’est un carnet de plongée libre pour téléphones et tablettes ; le code source est ouvert.',
-    },
-  },
+    true,
+  ),
 };
-const codes = Object.keys(languages);
+const codes = /** @type {('en'|'fr')[]} */ (Object.keys(languages));
 
 /** Removes the source's leading comment: it is for the people who edit the file. */
-const content = (html) => html.replace(/^\s*<!--[\s\S]*?-->\s*/, '').trim();
+const content = (/** @type {string} */ html) => html.replace(/^\s*<!--[\s\S]*?-->\s*/, '').trim();
+/** Escapes a text for HTML. @param {string} s */
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+/**
+ * The pages of the site, by language: the address after /<language>/. Help (« Aide ») is in the
+ * header as the mock-ups draw it; its page will be drawn in a later design session (not built).
+ * @type {Record<string, Record<string, string>>}
+ */
+const PATHS = {
+  home: { en: '', fr: '' },
+  desktop: { en: 'desktop', fr: 'bureau' },
+  thanks: { en: 'desktop/thanks', fr: 'bureau/merci' },
+  compare: { en: 'compare', fr: 'comparer' },
+  help: { en: 'help', fr: 'aide' },
+  download: { en: 'download', fr: 'telecharger' },
+  privacy: { en: 'privacy', fr: 'privacy' },
+  terms: { en: 'terms', fr: 'terms' },
+};
+/** @param {string} lang @param {keyof typeof PATHS} key */
+const href = (lang, key) => `/${lang}/${PATHS[key][lang]}`;
+
+/**
+ * The header of every page: the logo and « Benthic » (home), Benthic Bureau, Benthic+ (the
+ * comparison), Help, and the other language. The current section is underlined.
+ * @param {string} lang @param {keyof typeof PATHS} key the page @param {string} [current] the nav entry to mark
+ */
+function siteHeader(lang, key, current) {
+  const l = languages[lang];
+  const other = codes.find((c) => c !== lang);
+  const nav = (/** @type {string} */ k, /** @type {string} */ text) =>
+    `<a class="bc-site-header--link"${current === k ? ' aria-current="page"' : ''} href="${href(lang, /** @type {any} */ (k))}">${text}</a>`;
+  return `<header class="bc-site-header">
+  <a class="bc-site-header--home" href="${href(lang, 'home')}"><img src="/assets/logo-light.svg" alt="" width="32" height="32"><span>Benthic</span></a>
+  <nav class="bc-site-header--nav">
+    ${nav('desktop', l.nav.desktop)}
+    ${nav('compare', l.nav.plus)}
+    ${nav('help', l.nav.help)}
+    <a class="bc-site-header--language" href="/${other}/${PATHS[key][other]}" hreflang="${other}" lang="${other}">${languages[other].otherShort}</a>
+  </nav>
+</header>`;
+}
+
+/** The footer of every page; « Write to us » opens a message to the support address. @param {string} lang */
+function siteFooter(lang) {
+  const f = languages[lang].footer;
+  return `<footer class="bc-site-footer">
+  <span class="bc-site-footer--copyright">© ${new Date().getFullYear()} Benthic</span>
+  <a href="${href(lang, 'privacy')}">${f.privacy}</a>
+  <a href="${href(lang, 'terms')}">${f.terms}</a>
+  <a href="${SOURCE}">${f.source}</a>
+  <a href="mailto:${SUPPORT}">${f.write}</a>
+</footer>`;
+}
 
 /**
  * @param {string} lang
- * @param {string} tail the page's address after the language: '', 'privacy' or 'terms'
+ * @param {keyof typeof PATHS} key the page
  * @param {{ title: string, description: string, heading?: string }} p
  * @param {string} body
+ * @param {{ current?: string, layout?: 'wide'|'full', head?: string, noindex?: boolean }} [o] the nav entry to mark;
+ *   layout: wide = a centred column without the white sheet, full = the body brings its whole layout
  */
-function page(lang, tail, p, body) {
-  const other = codes.find((c) => c !== lang);
+function page(lang, key, p, body, o = {}) {
+  const cls = o.layout ? ` class="bc-site-${o.layout}"` : '';
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -111,22 +609,426 @@ function page(lang, tail, p, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${p.title}</title>
 <meta name="description" content="${p.description}">
-${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="/${c}/${tail}">`).join('\n')}
+${o.noindex ? '<meta name="robots" content="noindex">\n' : ''}${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="/${c}/${PATHS[key][c]}">`).join('\n')}
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
-</head>
+${o.head ?? ''}</head>
 <body>
-<header>
-  <a href="/${lang}/"><img src="/assets/logo-light.svg" alt="" width="56" height="56"></a>
-  <p class="name">Benthic</p>
-  <a class="other" href="/${other}/${tail}" hreflang="${other}" lang="${other}">${languages[lang].other}</a>
-</header>
-<main>
+${siteHeader(lang, key, o.current)}
+<main${cls}>
 ${p.heading ? `<h1>${p.heading}</h1>\n` : ''}${body}
 </main>
+${siteFooter(lang)}
 </body>
 </html>
 `;
+}
+
+// --- Shared pieces --------------------------------------------------------------------
+
+const DOWNLOAD_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CHECK_ICON = '<svg class="bc-site-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/** The Benthic mark drawn on the comparison's plan cards. @param {boolean} [outlined] white ring (on blue) */
+const MARK_ICON = (outlined) =>
+  `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#1F5C99"${outlined ? ' stroke="#FFFFFF" stroke-width="1.5"' : ''}/><path d="M5 14.1q3.5-3 7 0t7 0" fill="none" stroke="#072A4D" stroke-opacity="0.35" stroke-width="2.2" stroke-linecap="round"/><path d="M5 13q3.5-3 7 0t7 0" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const SYSTEM_NAMES = { mac: 'macOS', windows: 'Windows', linux: 'Linux' };
+const SYSTEMS = /** @type {('mac'|'windows'|'linux')[]} */ (['mac', 'windows', 'linux']);
+
+/**
+ * The visitor's computer, as an inline script expression: 'mac', 'windows', 'linux', or ''
+ * for a phone, a tablet (iPadOS says Macintosh but has touch points) or an unknown system.
+ */
+const DETECT_SYSTEM = `(function () {
+  var uad = navigator.userAgentData, ua = navigator.userAgent || '', p = uad && uad.platform ? uad.platform : (navigator.platform || '') + ' ' + ua;
+  if ((uad && uad.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(ua) || (/Mac/i.test(p) && navigator.maxTouchPoints > 1)) return '';
+  return /Mac/i.test(p) ? 'mac' : /Win/i.test(p) ? 'windows' : /Linux|X11/i.test(p) && !/CrOS/i.test(p) ? 'linux' : '';
+})()`;
+
+/**
+ * The official store badges (task 491, site/badges/): App Store first, then Google Play, the
+ * language's own artwork, both 46 px high.
+ * @param {string} lang @param {string} [cls] an extra class for the row
+ */
+function storeBadges(lang, cls = '') {
+  const b = languages[lang].badges;
+  return `<div class="bc-store-badges${cls ? ` ${cls}` : ''}">
+  <a class="bc-store-badges--link" href="${STORES.appStore}"><img src="/assets/badges/app-store-${lang}.svg" alt="${b.appStore}" height="46"></a>
+  <a class="bc-store-badges--link" href="${STORES.googlePlay}"><img src="/assets/badges/google-play-${lang}.svg" alt="${b.googlePlay}" height="46"></a>
+</div>`;
+}
+
+/** A list with check marks. @param {string[]} items @param {string} [cls] */
+const checkList = (items, cls = '') => `<ul class="bc-site-checklist${cls ? ` ${cls}` : ''}">
+${items.map((i) => `  <li>${CHECK_ICON}<span>${i}</span></li>`).join('\n')}
+</ul>`;
+
+/**
+ * The picture of the app on the home page and Benthic Bureau's page, drawn as the mock-ups draw
+ * it: a desktop window with the logbook list and a dive's profile.
+ * @param {string} lang @param {string} [cls]
+ */
+function appPicture(lang, cls = '') {
+  const pic = languages[lang].picture;
+  const number = new Intl.NumberFormat(languages[lang].locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  const rows = SAMPLE_DIVES.map(
+    ([n, site, depth]) =>
+      `<div class="bc-app-picture--row"><span class="bc-app-picture--number">${n}</span><span class="bc-app-picture--site">${site ?? pic.site}</span><span>${number.format(/** @type {number} */ (depth))}${NB}m</span></div>`,
+  ).join('');
+  return `<div class="bc-app-picture${cls ? ` ${cls}` : ''}" aria-hidden="true">
+  <div class="bc-app-picture--bar"><span></span><span></span><span></span></div>
+  <div class="bc-app-picture--body">
+    <div class="bc-app-picture--list">${rows}</div>
+    <div class="bc-app-picture--detail">
+      <span class="bc-app-picture--title">${pic.detail}</span>
+      <svg viewBox="0 0 200 110"><path d="M0 4 L30 60 L70 78 L120 80 L150 64 L170 40 L200 4" fill="rgba(31,92,153,0.12)" stroke="#1F5C99" stroke-width="2"/></svg>
+      <span class="bc-app-picture--line">${pic.line}</span>
+    </div>
+  </div>
+</div>`;
+}
+
+/**
+ * Paddle's overlay checkout (task 486): every link marked data-paddle-buy opens it; when the
+ * purchase completes, the buyer lands on the thank-you page with the e-mail used at checkout
+ * and the transaction id. Nothing is added when the build has no Paddle settings: the links
+ * then keep their address (the download page).
+ * @param {string} lang
+ */
+function paddleHead(lang) {
+  if (!paddleReady) return '';
+  const settings = JSON.stringify({ token: PADDLE.token, priceId: PADDLE.priceId, sandbox: PADDLE.environment === 'sandbox', locale: lang, thanks: href(lang, 'thanks') });
+  return `<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var cfg = ${settings};
+  if (!window.Paddle) return;
+  if (cfg.sandbox) Paddle.Environment.set('sandbox');
+  Paddle.Initialize({
+    token: cfg.token,
+    eventCallback: function (e) {
+      if (e.name !== 'checkout.completed') return;
+      var d = e.data || {}, q = new URLSearchParams();
+      if (d.customer && d.customer.email) q.set('email', d.customer.email);
+      if (d.transaction_id) q.set('order', d.transaction_id);
+      Paddle.Checkout.close();
+      location.href = cfg.thanks + (q.toString() ? '?' + q : '');
+    },
+  });
+  document.querySelectorAll('[data-paddle-buy]').forEach(function (a) {
+    a.addEventListener('click', function (ev) {
+      ev.preventDefault();
+      Paddle.Checkout.open({ items: [{ priceId: cfg.priceId, quantity: 1 }], settings: { displayMode: 'overlay', locale: cfg.locale, theme: 'light' } });
+    });
+  });
+});
+</script>
+`;
+}
+/** The attributes of a « Buy Benthic Bureau » link. @param {string} lang */
+const buyLink = (lang) => `href="${href(lang, 'download')}" data-paddle-buy`;
+
+// --- The pages --------------------------------------------------------------------------
+
+/** The home page (task 486, docs/mockups/site-accueil.dc.html). @param {string} lang */
+function homeBody(lang) {
+  const l = languages[lang];
+  const h = l.home;
+  return `<section class="bc-home-hero">
+  <div class="bc-home-hero--text">
+    <h1>${h.heading}</h1>
+    <p class="bc-home-hero--sub">${h.sub}</p>
+    <div class="bc-home-hero--actions" id="apps">
+      ${storeBadges(lang, 'bc-store-badges--inline')}
+      <a class="bc-site-button bc-site-button--dark" href="${href(lang, 'desktop')}">${h.desktopButton}</a>
+    </div>
+  </div>
+  ${appPicture(lang, 'bc-app-picture--home')}
+</section>
+<section class="bc-home-plans">
+  <h2>${h.choose}</h2>
+  <p class="bc-home-plans--sub">${h.chooseSub} <a href="${href(lang, 'compare')}">${h.compareLink}</a></p>
+  <div class="bc-home-plans--cards">
+    <div class="bc-plan-card">
+      <h3>Benthic</h3>
+      <p class="bc-plan-card--price"><strong>${h.free}</strong></p>
+      ${checkList(h.freeItems)}
+      <div class="bc-plan-card--action"><a class="bc-site-button bc-site-button--outlined" href="#apps">${h.getApp}</a></div>
+    </div>
+    <div class="bc-plan-card bc-plan-card--featured">
+      <span class="bc-plan-card--mark">${h.mostComplete}</span>
+      <h3>Benthic+</h3>
+      <p class="bc-plan-card--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></p>
+      ${checkList(h.plusItems)}
+      <div class="bc-plan-card--action"><span class="bc-plan-card--note">${h.plusNote}</span></div>
+    </div>
+    <div class="bc-plan-card">
+      <h3>Benthic Bureau</h3>
+      <p class="bc-plan-card--price"><strong>${l.price.bureau}</strong> <span>${l.price.once}</span></p>
+      ${checkList(h.bureauItems)}
+      <div class="bc-plan-card--action"><a class="bc-site-button" href="${href(lang, 'desktop')}">${h.discover}</a></div>
+    </div>
+  </div>
+</section>`;
+}
+
+/** Benthic Bureau's page (task 486, docs/mockups/site-bureau.dc.html). @param {string} lang */
+function desktopBody(lang) {
+  const l = languages[lang];
+  const d = l.desktop;
+  const download = href(lang, 'download');
+  return `<section class="bc-bureau-hero">
+  <div class="bc-bureau-hero--text">
+    <span class="bc-bureau-hero--badge"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8 M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${d.badge}</span>
+    <h1>${d.heading}</h1>
+    <p class="bc-bureau-hero--sub">${d.sub}</p>
+  </div>
+  ${appPicture(lang, 'bc-app-picture--bureau')}
+</section>
+<section class="bc-bureau-offer">
+  <div class="bc-bureau-price">
+    <p class="bc-bureau-price--price"><strong>${l.price.bureau}</strong> <span>${d.priceLine}</span></p>
+    ${checkList(d.items, 'bc-site-checklist--large')}
+    <div class="bc-bureau-price--buy">
+      <a class="bc-site-button" ${buyLink(lang)}>${d.buy}</a>
+      <span class="bc-bureau-price--secure">${d.secure[0]}<br>${d.secure[1]}</span>
+    </div>
+  </div>
+  <div class="bc-bureau-side">
+    <div class="bc-bureau-side--card">
+      <h3>${d.havePlus}</h3>
+      <p>${d.havePlusText}</p>
+      <a class="bc-bureau-side--link" href="${download}">${d.downloadLink}</a>
+    </div>
+    <div class="bc-bureau-side--card">
+      <h3>${d.tryFirst}</h3>
+      <p>${d.tryFirstText}</p>
+      <a class="bc-bureau-side--link" href="${download}">${d.downloadLink}</a>
+    </div>
+    <div class="bc-bureau-side--card bc-bureau-side--systems">
+      <h3>${d.systems}</h3>
+      ${checkList(d.systemItems, 'bc-site-checklist--small')}
+    </div>
+  </div>
+</section>
+<section class="bc-bureau-faq">
+  <h2>${d.questions}</h2>
+  <div class="bc-bureau-faq--list">
+${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${a}</p></div>`).join('\n')}
+  </div>
+</section>`;
+}
+
+/** @param {'mac'|'windows'|'linux'} s @param {string} lang the line under a system: requirement and size */
+function systemLine(s, lang) {
+  const d = languages[lang].download;
+  const size = DESKTOP_RELEASE.sizeMB[s];
+  return d.requirement[s] + (size ? `${NB}· ${size}${NB}${d.mb}` : '');
+}
+
+/**
+ * The thank-you page (task 486, docs/mockups/site-bureau-merci.dc.html): Paddle's
+ * checkout.completed sends the buyer here with ?email= and ?order=. Opened directly (no
+ * e-mail), the address lines are left out. The visitor's system comes first and filled.
+ * @param {string} lang
+ */
+function thanksBody(lang) {
+  const l = languages[lang];
+  const t = l.thanks;
+  const write = `<a href="mailto:${SUPPORT}">${l.footer.write}</a>`;
+  const buttons = SYSTEMS.map(
+    (s) => `<a class="bc-thanks-system" data-system="${s}" href="${installerUrl(s)}">
+          <span class="bc-thanks-system--name">${DOWNLOAD_ICON}${SYSTEM_NAMES[s]}</span>
+          <span class="bc-thanks-system--line">${systemLine(s, lang)}</span>
+        </a>`,
+  ).join('\n        ');
+  const step = (/** @type {number} */ n, /** @type {string} */ inner) => `<div class="bc-thanks-step">
+      <span class="bc-thanks-step--number">${n}</span>
+      <div class="bc-thanks-step--body">
+        ${inner}
+      </div>
+    </div>`;
+  return `<div class="bc-thanks">
+  <div class="bc-thanks--intro">
+    <span class="bc-thanks--done"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+    <h1>${t.heading}</h1>
+    <p class="bc-thanks--receipt" data-with-email hidden>${t.receipt('<strong data-email></strong>')}</p>
+  </div>
+  <div class="bc-thanks--steps">
+    ${step(1, `<h3>${t.step1}</h3>
+        <div class="bc-thanks--systems">
+        ${buttons}
+        </div>`)}
+    ${step(2, `<h3>${t.step2}</h3>
+        ${SYSTEMS.map((s) => `<p class="bc-thanks--install" data-system="${s}">${t.install[s]}</p>`).join('\n        ')}`)}
+    ${step(3, `<h3 data-with-email hidden>${t.step3}</h3>
+        <h3 data-without-email>${t.step3NoEmail}</h3>
+        <div class="bc-thanks--address" data-with-email hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><strong data-email></strong></div>
+        <p class="bc-thanks--code">${t.code}</p>`)}
+  </div>
+  <p class="bc-thanks--problem">${t.problem(write)}<span data-order hidden></span></p>
+</div>
+<script>
+(function () {
+  var q = new URLSearchParams(location.search), email = (q.get('email') || '').trim(), order = (q.get('order') || '').trim();
+  var all = function (sel, fn) { document.querySelectorAll(sel).forEach(fn); };
+  if (email) {
+    all('[data-email]', function (el) { el.textContent = email; });
+    all('[data-with-email]', function (el) { el.hidden = false; });
+    all('[data-without-email]', function (el) { el.hidden = true; });
+  }
+  if (order) {
+    var o = document.querySelector('[data-order]');
+    o.textContent = ${JSON.stringify(t.order('ORDER'))}.replace('ORDER', order);
+    o.hidden = false;
+  }
+  var s = ${DETECT_SYSTEM};
+  if (!s) return;
+  var mine = document.querySelector('.bc-thanks-system[data-system="' + s + '"]');
+  mine.classList.add('bc-thanks-system--mine');
+  mine.parentNode.insertBefore(mine, mine.parentNode.firstChild);
+  all('.bc-thanks--install', function (el) { el.hidden = el.getAttribute('data-system') !== s; });
+})();
+</script>`;
+}
+
+/** The comparison page (task 491 point 5, docs/mockups/site-comparer.dc.html). @param {string} lang */
+function compareBody(lang) {
+  const l = languages[lang];
+  const c = l.compare;
+  const TILE_ICONS = [
+    'M3 6h12v9H3z M7 18h4 M17 8h4v11h-4z',
+    'M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M5 17a3 3 0 0 1 3-3h11 M9 8h6',
+    'M8 3h8 M9 3v3a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8.4A5 5 0 0 0 15 6V3 M10 13h4',
+    'M12 21s-6-5.6-6-10a6 6 0 0 1 12 0c0 4.4-6 10-6 10z M12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+  ];
+  const icon = (/** @type {string} */ d, /** @type {number} */ size) =>
+    `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const check = '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const cell = (/** @type {boolean|string} */ v, /** @type {number} */ col) => {
+    const plus = col === 2 ? ' bc-compare-table--plus' : '';
+    if (v === true) return `<td class="bc-compare-table--cell${plus}"><span class="bc-compare-table--yes" role="img" aria-label="${c.included}">${check}</span></td>`;
+    if (v === false) return `<td class="bc-compare-table--cell${plus}"><span class="bc-compare-table--no" role="img" aria-label="${c.notIncluded}"></span></td>`;
+    return `<td class="bc-compare-table--cell${plus}"><span class="bc-compare-table--text">${c.cells[/** @type {keyof typeof c.cells} */ (v)]}</span></td>`;
+  };
+  const columns = ['Benthic', 'Benthic Bureau'];
+  const groups = COMPARE_GROUPS.map(
+    (g) => `<tr class="bc-compare-table--group"><th colspan="4" scope="colgroup"><span class="bc-compare-table--group-name"><span class="bc-compare-table--group-icon">${icon(g.icon, 19)}</span>${c.groups[/** @type {keyof typeof c.groups} */ (g.key)]}</span></th></tr>
+${g.rows
+  .map(
+    ([key, ...cells], i) =>
+      `<tr class="bc-compare-table--row${i % 2 ? ' bc-compare-table--alt' : ''}"><th scope="row">${c.rows[/** @type {keyof typeof c.rows} */ (key)]}</th>${cells
+        .map((v, i) => cell(/** @type {boolean|string} */ (v), i))
+        .join('')}</tr>`,
+  )
+  .join('\n')}`,
+  ).join('\n');
+  return `<section class="bc-compare-hero">
+  <h1>${c.heading}</h1>
+  <p>${c.sub}</p>
+</section>
+<section class="bc-compare-plans">
+  <div class="bc-compare-plan">
+    <span class="bc-compare-plan--name">${MARK_ICON()}Benthic</span>
+    <span class="bc-compare-plan--price"><strong>${c.free}</strong></span>
+    <span class="bc-compare-plan--text">${c.freeText}</span>
+    <div class="bc-compare-plan--action">${storeBadges(lang)}</div>
+  </div>
+  <div class="bc-compare-plan">
+    <span class="bc-compare-plan--name">${MARK_ICON()}Benthic Bureau</span>
+    <span class="bc-compare-plan--price"><strong>${l.price.bureau}</strong> <span>${l.price.once}</span></span>
+    <span class="bc-compare-plan--text">${c.bureauText}</span>
+    <div class="bc-compare-plan--action bc-compare-plan--buy">
+      <a class="bc-compare-plan--button" ${buyLink(lang)}><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 10.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.1L20.5 8H6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19.5" r="1.4" fill="currentColor"/><circle cx="17" cy="19.5" r="1.4" fill="currentColor"/></svg>${c.buy}</a>
+      <span class="bc-compare-plan--note">${c.buyNote}</span>
+    </div>
+  </div>
+  <div class="bc-compare-plan bc-compare-plan--featured">
+    <span class="bc-compare-plan--mark">${c.mostComplete}</span>
+    <span class="bc-compare-plan--name">${MARK_ICON(true)}Benthic+</span>
+    <span class="bc-compare-plan--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></span>
+    <span class="bc-compare-plan--text">${c.plusText}</span>
+    <div class="bc-compare-plan--action">${storeBadges(lang)}<span class="bc-compare-plan--note">${c.plusNote}</span></div>
+  </div>
+</section>
+<section class="bc-compare-adds">
+  <h2>${c.adds}</h2>
+  <div class="bc-compare-adds--tiles">
+${c.tiles.map(([t, s], i) => `    <div class="bc-compare-tile"><span class="bc-compare-tile--icon">${icon(TILE_ICONS[i], 22)}</span><span class="bc-compare-tile--title">${t}</span><span class="bc-compare-tile--text">${s}</span></div>`).join('\n')}
+  </div>
+</section>
+<section class="bc-compare-all">
+  <h2>${c.all}</h2>
+  <div class="bc-compare-all--sheet">
+    <table class="bc-compare-table">
+      <thead><tr><td></td>${columns.map((n) => `<th scope="col">${n}</th>`).join('')}<th scope="col" class="bc-compare-table--plus-head"><span><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="currentColor"/></svg>Benthic+</span></th></tr></thead>
+      <tbody>
+${groups}
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="bc-compare-try">
+  <div class="bc-compare-try--text">
+    <h2>${c.tryTitle}</h2>
+    <p>${c.tryText}</p>
+  </div>
+  ${storeBadges(lang)}
+</section>`;
+}
+
+/**
+ * The download page (task 489). Without JavaScript the three systems are equal cards; the
+ * inline script finds the visitor's computer and shows its big card first, the two others
+ * under « Other systems ». A phone, a tablet or an unknown system keeps the three equal cards.
+ * @param {string} lang
+ */
+function downloadBody(lang) {
+  const d = languages[lang].download;
+  const v = DESKTOP_RELEASE.version.split('.').slice(0, 2).join('.');
+  const featured = SYSTEMS.map(
+    (s) => `<div class="bc-download-featured" data-system="${s}" hidden>
+  <div class="bc-download-featured--text">
+    <span class="bc-download-featured--label">${d.forYou}</span>
+    <span class="bc-download-featured--name">${d.for(SYSTEM_NAMES[s])}</span>
+    <span class="bc-download-featured--line">${systemLine(s, lang)}</span>
+  </div>
+  <a class="bc-download-featured--button" href="${installerUrl(s)}">${DOWNLOAD_ICON}${d.button}</a>
+</div>`,
+  ).join('\n');
+  const cards = SYSTEMS.map(
+    (s) => `<a class="bc-download-card" data-system="${s}" href="${installerUrl(s)}" aria-label="${d.button} ${d.for(SYSTEM_NAMES[s])}">
+    <span class="bc-download-card--text"><span class="bc-download-card--name">${SYSTEM_NAMES[s]}</span><span class="bc-download-card--line">${systemLine(s, lang)}</span></span>
+    <span class="bc-download-card--icon">${DOWNLOAD_ICON}</span>
+  </a>`,
+  ).join('\n  ');
+  const discover = `<a href="${href(lang, 'desktop')}">${d.discover}</a>`;
+  const mail = `<a href="mailto:${SUPPORT}">${SUPPORT}</a>`;
+  return `<div class="bc-download">
+<div class="bc-download--intro"><p class="bc-download--sub">${d.sub(v)}</p></div>
+${featured}
+<div class="bc-download--systems">
+  <span class="bc-download--others" hidden>${d.others}</span>
+  <div class="bc-download--cards">
+  ${cards}
+  </div>
+</div>
+<section class="bc-download--after">
+  <h2>${d.afterTitle}</h2>
+  <p>${d.after}</p>
+</section>
+<p class="bc-download--more">${d.noPlan(discover, mail)}</p>
+</div>
+<script>
+(function () {
+  var s = ${DETECT_SYSTEM};
+  if (!s) return;
+  var root = document.querySelector('.bc-download');
+  root.querySelector('.bc-download-featured[data-system="' + s + '"]').hidden = false;
+  root.querySelector('.bc-download-card[data-system="' + s + '"]').hidden = true;
+  root.querySelector('.bc-download--others').hidden = false;
+  root.classList.add('bc-download--detected');
+})();
+</script>`;
 }
 
 /** The address /: the visitor's language, or the choice without JavaScript. */
@@ -143,8 +1045,9 @@ ${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="/${c}/">`).join(
 <script>location.replace(/^fr\\b/i.test(navigator.language) ? '/fr/' : '/en/');</script>
 </head>
 <body>
-<header><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
+<header class="bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
 <main><p><a href="/en/" lang="en">English</a> · <a href="/fr/" lang="fr">Français</a></p></main>
+FOOTER
 </body>
 </html>
 `;
@@ -159,25 +1062,27 @@ async function write(path, text) {
 // Empty the folder, not remove it: a local server may be serving it.
 await mkdir(out, { recursive: true });
 for (const entry of await readdir(out)) await rm(join(out, entry), { recursive: true, force: true });
-await mkdir(join(out, 'assets'), { recursive: true });
+await mkdir(join(out, 'assets', 'badges'), { recursive: true });
 
-for (const [lang, l] of Object.entries(languages)) {
-  const policy = await readFile(join(root, 'app', 'public', 'privacy', `${lang}.html`), 'utf8');
-  await write(`${lang}/privacy.html`, page(lang, 'privacy', l.privacy, content(policy)));
-  const terms = await readFile(join(root, 'app', 'public', 'terms', `${lang}.html`), 'utf8');
-  await write(`${lang}/terms.html`, page(lang, 'terms', l.terms, content(terms)));
-  const app = JSON.parse(await readFile(join(root, 'app', 'src', 'i18n', `${lang}.json`), 'utf8'));
-  const tagline = app.about.tagline;
-  const home = `<h1>Benthic</h1>
-<p>${tagline}</p>
-<ul>
-  <li><a href="/${lang}/privacy">${l.home.privacyLink}</a></li>
-  <li><a href="/${lang}/terms">${l.home.termsLink}</a></li>
-  <li><a href="${SOURCE}">${l.home.sourceLink}</a></li>
-</ul>`;
-  await write(`${lang}/index.html`, page(lang, '', { title: l.home.title, description: tagline }, home));
+let pages = 0;
+/** @param {string} lang @param {keyof typeof PATHS} key @param {string} html */
+async function writePage(lang, key, html) {
+  await write(`${lang}/${PATHS[key][lang] || 'index'}.html`, html);
+  pages++;
 }
-await write('index.html', chooser);
+for (const lang of codes) {
+  const l = languages[lang];
+  const policy = await readFile(join(root, 'app', 'public', 'privacy', `${lang}.html`), 'utf8');
+  await writePage(lang, 'privacy', page(lang, 'privacy', l.privacy, content(policy)));
+  const terms = await readFile(join(root, 'app', 'public', 'terms', `${lang}.html`), 'utf8');
+  await writePage(lang, 'terms', page(lang, 'terms', l.terms, content(terms)));
+  await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { layout: 'full' }));
+  await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', layout: 'full', head: paddleHead(lang) }));
+  await writePage(lang, 'thanks', page(lang, 'thanks', { title: l.thanks.title, description: l.thanks.description }, thanksBody(lang), { current: 'desktop', layout: 'wide', noindex: true }));
+  await writePage(lang, 'compare', page(lang, 'compare', { title: l.compare.title, description: l.compare.description }, compareBody(lang), { current: 'compare', layout: 'full', head: paddleHead(lang) }));
+  await writePage(lang, 'download', page(lang, 'download', l.download, downloadBody(lang), { current: 'desktop', layout: 'wide' }));
+}
+await write('index.html', chooser.replace('FOOTER', siteFooter('en')));
 
 // An app link opened in a browser (the app is not installed, or does not handle it): one page,
 // both languages (the visitor's is first), and a button that tries the benthic:// form.
@@ -188,7 +1093,7 @@ const openSection = (/** @type {string} */ lang) => {
 <p>${o.text}</p>
 <p><a class="button" id="open-app-${lang}" href="benthic://">${o.button}</a></p>
 <p>${o.install}</p>
-<p><a href="${SOURCE}">${languages[lang].home.sourceLink}</a> · <a href="/${lang}/">Benthic</a></p>
+<p><a href="${SOURCE}">${languages[lang].sourceLink}</a> · <a href="/${lang}/">Benthic</a></p>
 </section>`;
 };
 await write(
@@ -204,10 +1109,11 @@ await write(
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<header><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
+<header class="bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
 <main>
 ${codes.map(openSection).join('\n')}
 </main>
+${siteFooter('en')}
 <script>
   // The address stays the one the visitor followed: the button gives it to the custom scheme.
   var path = location.pathname.replace(/^\\//, '') + location.search;
@@ -247,12 +1153,17 @@ await write(
   JSON.stringify({ applinks: { details: [{ appIDs: [`${APPLE_TEAM_ID}.${IOS_BUNDLE_ID}`], components: APP_PATHS.map((p) => ({ '/': p })) }] } }, null, 2) + '\n',
 );
 // Without a 404 page, Cloudflare Pages answers any unknown address with the home page.
-await write('404.html', chooser.replace(/<script>.*<\/script>\n/, '').replace('<title>Benthic</title>', '<title>Benthic: page not found / page introuvable</title>').replace('<main><p>', '<main><p>Page not found. Page introuvable.</p><p>'));
+await write('404.html', chooser.replace('FOOTER', siteFooter('en')).replace(/<script>.*<\/script>\n/, '').replace('<title>Benthic</title>', '<title>Benthic: page not found / page introuvable</title>').replace('<main><p>', '<main><p>Page not found. Page introuvable.</p><p>'));
 
 await copyFile(join(root, 'app', 'src', 'fonts', 'SourceSans3VF-Upright.ttf.woff2'), join(out, 'assets', 'SourceSans3VF-Upright.ttf.woff2'));
 await copyFile(join(root, 'app', 'src', 'fonts', 'OFL.txt'), join(out, 'assets', 'OFL.txt'));
 await copyFile(join(root, 'app', 'public', 'logo-light.svg'), join(out, 'assets', 'logo-light.svg'));
 await copyFile(join(root, 'site', 'site.css'), join(out, 'assets', 'site.css'));
-console.log(`Built ${codes.length * 2 + 2} pages in ${out}`);
+for (const lang of codes) for (const store of ['app-store', 'google-play']) await copyFile(join(root, 'site', 'badges', `${store}-${lang}.svg`), join(out, 'assets', 'badges', `${store}-${lang}.svg`));
+console.log(`Built ${pages + 2} pages in ${out}`);
+if (DESKTOP_RELEASE.placeholder) console.log(`Warning: DESKTOP_RELEASE holds placeholders: the installers are linked under ${DOWNLOADS}/desktop/${DESKTOP_RELEASE.version}/, without sizes.`);
+if (STORES.placeholder) console.log('Warning: STORES holds placeholders: the store badges do not lead to the published apps yet.');
+if (!paddleReady) console.log('Warning: PADDLE_CLIENT_TOKEN or PADDLE_PRICE_ID is not set: « Acheter Benthic Bureau » leads to the download page.');
+else console.log(`Paddle: ${PADDLE.environment}.`);
 if (APPLE_TEAM_ID === 'TEAMID') console.log('Warning: APPLE_TEAM_ID is still the placeholder TEAMID: iOS Universal Links will not work.');
 if (!RELEASE_FINGERPRINTS.length) console.log('Warning: no release fingerprint in RELEASE_FINGERPRINTS: only debug builds verify the Android App Links.');

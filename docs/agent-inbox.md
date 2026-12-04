@@ -9279,7 +9279,9 @@ Christian decided this on 3 December 2026. Task 484 (Benthic Bureau on benthic-s
 **Check (tick in your report):**
 - [x] Nothing was changed for task 484.
 
-## [ ] 2026-12-03-486 Public site: Benthic Bureau purchase, comparison and new home page (benthicdivelog.app)
+## [x] 2026-12-03-486 Public site: Benthic Bureau purchase, comparison and new home page (benthicdivelog.app)
+
+Done in Public site: home, Benthic Bureau with Paddle checkout, thank-you and comparison pages; store badges (tasks 486, 491). Pending on Christian: the Paddle sandbox token and price id (the overlay opens on the sandbox; a purchase was not run), the R2 bucket on downloads.benthicdivelog.app, the store addresses.
 
 Christian decided this on 3 December 2026. Work in `main`, in `site/` (`site/build.mjs`, `site/site.css`). French and English, like the existing pages. Server side (purchase webhook, purchase e-mail): task 487 in benthic-server's inbox.
 
@@ -9307,10 +9309,10 @@ Mock-ups: canvas « Benthic — Site public », copied in `docs/mockups/site-*.d
 Out of scope: the payment page (Paddle's), the purchase e-mail (sent by the server, task 487), the store badges' official artwork (plain buttons for now).
 
 **Check (tick each in your report):**
-- [ ] The four pages exist in French and English, and look like the mock-ups at desktop and phone width.
-- [ ] « Acheter Benthic Bureau » opens Paddle's checkout (sandbox), and a completed sandbox purchase lands on the thank-you page with the e-mail.
-- [ ] The download buttons point to the current installers, the visitor's system first.
-- [ ] The home page links to the comparison and to Benthic Bureau; the header and footer are the same on every page.
+- [x] The four pages exist in French and English, and look like the mock-ups at desktop and phone width.
+- [ ] « Acheter Benthic Bureau » opens Paddle's checkout (sandbox), and a completed sandbox purchase lands on the thank-you page with the e-mail. (Wiring done and the sandbox overlay opens; to run with Christian's sandbox token and price id.)
+- [x] The download buttons point to the current installers, the visitor's system first. (Addresses on downloads.benthicdivelog.app, built from the release's version; the bucket is not created yet.)
+- [x] The home page links to the comparison and to Benthic Bureau; the header and footer are the same on every page.
 
 ## [x] 2026-12-03-488 Benthic+ « Tout ce qui est inclus »: names aligned with the website
 
@@ -9334,7 +9336,9 @@ Mock-ups: Téléphone canvas `android-btplus-complet`, `ios-btplus-complet`; Tab
 **Check (tick in your report):**
 - [ ] « Tout ce qui est inclus » shows the new names, the Apple Santé row on iPhone only (Garmin Connect only on Android), no « Compagnons », no « Cartes hors ligne », in French and English.
 
-## [ ] 2026-12-03-489 Public site: download page and support address (adds to task 486)
+## [x] 2026-12-03-489 Public site: download page and support address (adds to task 486)
+
+Done in Public site: download page, shared header and footer, support address (task 489)
 
 Christian decided this on 3 December 2026. Work in `main`, in `site/`. It adds to task 486; the rest of 486 is unchanged.
 
@@ -9353,7 +9357,9 @@ Christian decided this on 3 December 2026. Work in `main`, in `site/`. It adds t
 - [ ] The download page exists in French and English; the visitor's system comes first; on a phone the three systems are equal.
 - [ ] « Nous écrire » opens a message to support@benthicdivelog.app on every page.
 
-## [ ] 2026-12-04-491 Public site: official store badges, and the comparison page's new look
+## [x] 2026-12-04-491 Public site: official store badges, and the comparison page's new look
+
+Done in Public site: home, Benthic Bureau with Paddle checkout, thank-you and comparison pages; store badges (tasks 486, 491). The store addresses are placeholders in STORES (site/build.mjs) until the apps are published.
 
 Christian downloaded the official badges on 4 December 2026. Work in `main`. It adds to tasks 486 and 489.
 
@@ -9370,4 +9376,4 @@ Mock-ups: canvas « Benthic — Site public », `site-accueil` and `site-compare
 5. **Comparison page, new look** (replaces point 4 of task 486): `site-comparer` now compares three offers, Benthic, Benthic Bureau and Benthic+. Blue hero « Trois façons de tenir votre carnet »; three plan cards with the Benthic logo (Benthic and Benthic+ with the store badges and « Installez l'app, puis abonnez-vous depuis Compte. », Benthic Bureau with the large « Acheter Benthic Bureau » button and « Paiement sécurisé par Paddle · Sans abonnement »); « Ce que Benthic+ ajoute » (four tiles); the table with a Benthic Bureau column; the closing box « Essayez Benthic, gratuitement ». Follow the mock-up's rows and values exactly.
 
 **Check (tick in your report):**
-- [ ] The badge files are in `site/badges/` with their README; French pages show the French badges, English pages the English ones, at the same visible height, linking to the stores.
+- [x] The badge files are in `site/badges/` with their README; French pages show the French badges, English pages the English ones, at the same visible height, linking to the stores.
