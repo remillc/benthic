@@ -9426,7 +9426,7 @@ Not in this task: the phone and tablet « Tout ce qui est inclus » list. It get
 
 Point 4 of task 493 is wrong: the product keeps the name « Benthic Bureau » in English too, as on the English website. Never write « Benthic Desktop » on the « Découvrir Benthic+ » screen. The rest of task 493 is unchanged.
 
-## [ ] 2026-12-04-495 Public site, thank-you page: the visitor's system first
+## [x] 2026-12-04-495 Public site, thank-you page: the visitor's system first
 
 Christian decided this on 4 December 2026. Work in `main`, in `site/`. It changes step 1 and step 2 of the thank-you page (tasks 486 and 489), in every language.
 

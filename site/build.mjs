@@ -287,6 +287,7 @@ const languages = {
         step3NoEmail: 'Tap “Sign in” with the email of your purchase',
         code: 'You will get a code by email. No password to remember.',
         problem: (write) => `A problem? ${write}.`,
+        others: (a, b) => `Download for ${a} or ${b}`,
         order: (n) => ` Order no. ${n}.`,
       },
       compare: {
@@ -474,6 +475,7 @@ const languages = {
         step3NoEmail: 'Touchez « Se connecter » avec le courriel de votre achat',
         code: 'Vous recevrez un code par courriel. Aucun mot de passe à retenir.',
         problem: (write) => `Un problème ? ${write}.`,
+        others: (a, b) => `Télécharger pour ${a} ou ${b}`,
         order: (n) => ` Commande n° ${n}.`,
       },
       compare: {
@@ -943,6 +945,20 @@ function thanksBody(lang) {
   const l = languages[lang];
   const t = l.thanks;
   const write = `<a href="mailto:${SUPPORT}">${l.footer.write}</a>`;
+  const d = l.download;
+  const featured = SYSTEMS.map(
+    (s) => `<div class="bc-download-featured" data-system="${s}" hidden>
+          <div class="bc-download-featured--text">
+            <span class="bc-download-featured--label">${d.forYou}</span>
+            <span class="bc-download-featured--name">${d.for(SYSTEM_NAMES[s])}</span>
+            <span class="bc-download-featured--line">${systemLine(s, lang)}</span>
+          </div>
+          <a class="bc-download-featured--button" href="${installerUrl(s)}">${DOWNLOAD_ICON}${d.button}</a>
+        </div>
+        <p class="bc-thanks--others" data-system="${s}" hidden>${t.others(
+          ...SYSTEMS.filter((o) => o !== s).map((o) => `<a data-other="${o}" href="${installerUrl(o)}">${SYSTEM_NAMES[o]}</a>`),
+        )}</p>`,
+  ).join('\n        ');
   const buttons = SYSTEMS.map(
     (s) => `<a class="bc-thanks-system" data-system="${s}" href="${installerUrl(s)}">
           <span class="bc-thanks-system--name">${DOWNLOAD_ICON}${SYSTEM_NAMES[s]}</span>
@@ -963,6 +979,9 @@ function thanksBody(lang) {
   </div>
   <div class="bc-thanks--steps">
     ${step(1, `<h3>${t.step1}</h3>
+        <div class="bc-thanks--featured">
+        ${featured}
+        </div>
         <div class="bc-thanks--systems">
         ${buttons}
         </div>`)}
@@ -991,10 +1010,11 @@ function thanksBody(lang) {
   }
   var s = ${DETECT_SYSTEM};
   if (!s) return;
-  var mine = document.querySelector('.bc-thanks-system[data-system="' + s + '"]');
-  mine.classList.add('bc-thanks-system--mine');
-  mine.parentNode.insertBefore(mine, mine.parentNode.firstChild);
-  all('.bc-thanks--install', function (el) { el.hidden = el.getAttribute('data-system') !== s; });
+  var show = function (sys) { all('.bc-thanks--install', function (el) { el.hidden = el.getAttribute('data-system') !== sys; }); };
+  all('.bc-thanks--systems', function (el) { el.hidden = true; });
+  all('.bc-download-featured[data-system="' + s + '"], .bc-thanks--others[data-system="' + s + '"]', function (el) { el.hidden = false; });
+  all('.bc-thanks--others a', function (a) { a.addEventListener('click', function () { show(a.getAttribute('data-other')); }); });
+  show(s);
 })();
 </script>`;
 }

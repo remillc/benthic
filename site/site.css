@@ -1023,6 +1023,29 @@ main.bc-site-wide:has(.bc-thanks) {
   color: var(--bc-text-2);
 }
 
+.bc-thanks--featured {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.bc-thanks-step--body .bc-download-featured {
+  margin-top: 8px;
+}
+
+.bc-thanks-step--body .bc-thanks--others {
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--bc-text-2);
+  text-align: center;
+}
+
+.bc-thanks--others a {
+  color: var(--bc-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .bc-thanks--systems {
   display: flex;
   flex-wrap: wrap;
