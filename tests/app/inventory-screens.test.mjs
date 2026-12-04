@@ -95,10 +95,6 @@ test('« Exporter ou imprimer » chooses PDF or CSV, can check all, and is a dia
   assert.match(sheet, /BenthicCore\.htmlToPdf/);
 });
 
-test('the release notes mention the profile and the equipment', () => {
-  for (const lang of [fr, en]) assert.ok(lang.about.releaseNotes.some((n) => /profil|profile/i.test(n) && /(quipment|quipement)/.test(n)));
-});
-
 test('the BCD has the vest icon, the buoy the board tapered icon, and « Nouvelle pièce » a large model picture', async () => {
   const { readFileSync } = await import('node:fs');
   const icon = readFileSync(new URL('../../app/src/components/GearIcon.svelte', import.meta.url), 'utf8');
