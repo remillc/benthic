@@ -9312,7 +9312,7 @@ Out of scope: the payment page (Paddle's), the purchase e-mail (sent by the serv
 - [ ] The download buttons point to the current installers, the visitor's system first.
 - [ ] The home page links to the comparison and to Benthic Bureau; the header and footer are the same on every page.
 
-## [ ] 2026-12-03-488 Benthic+ « Tout ce qui est inclus »: names aligned with the website
+## [x] 2026-12-03-488 Benthic+ « Tout ce qui est inclus »: names aligned with the website
 
 Christian decided this on 3 December 2026. Work in `main`. App, all platforms; French and English. The website's comparison page (task 486) uses the same names.
 
