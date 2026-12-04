@@ -24,14 +24,19 @@ enum CrashReporter {
     }
 
     private static func write(_ exception: NSException) {
+        write(message: "\(exception.name.rawValue): \(exception.reason ?? "")",
+              stack: String(exception.callStackSymbols.joined(separator: "\n").prefix(maxStack)))
+    }
+
+    /// A failure that is not an exception (the web view's content process ended): the report file gets this message and stack.
+    static func write(message: String, stack: String) {
         let formatter = ISO8601DateFormatter()
         formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let stack = String(exception.callStackSymbols.joined(separator: "\n").prefix(maxStack))
         let report: [String: String] = [
             "occurredAt": formatter.string(from: Date()),
             "osVersion": "iOS \(UIDevice.current.systemVersion)",
             "device": UIDevice.current.model,
-            "message": "\(exception.name.rawValue): \(exception.reason ?? "")",
+            "message": message,
             "stack": stack,
         ]
         guard let data = try? JSONSerialization.data(withJSONObject: report) else { return }
