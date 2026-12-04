@@ -9394,3 +9394,28 @@ Mock-ups: canvas « Benthic — Site public », `site-accueil` (Desktop page) an
 **Check (tick in your report):**
 - [ ] The home page shows the cropped screenshot in its frame, in French and English, on a computer and on a phone; no status bar or Android buttons visible.
 - [ ] The picture file is under 150 KB; the Benthic Bureau page is unchanged.
+
+## [ ] 2026-12-04-493 Desktop app: the « Découvrir Benthic+ » screen
+
+Christian decided this on 4 December 2026. Work in `main`. Desktop app only (Windows, Linux, macOS). Interface work: open the mock-ups first and compare before merging.
+
+Mock-ups (canvas « Benthic — Bureau »): `bureau-decouvrir-btplus` (Windows, page « Pour commencer », after « Benthic+, carnet ouvert ») and `bureau-decouvrir-btplus-macos` (page « Pour commencer (macOS) », after « Votre forfait »).
+
+1. **Where it opens.** Every « Découvrir Benthic+ » link of the desktop first-launch and plan screens opens it: activation (`bureau-premier-lancement-production`, `bureau-activation-macos`), after sign-in (`bureau-apres-connexion`, `bureau-premier-lancement-macos`), « Votre forfait » (`bureau-forfait`, `bureau-forfait-macos`) and offline activation (`bureau-activation-hors-ligne`, `-macos`). « Retour » goes back to the screen it came from.
+2. **The screen** is a sales page in the right pane; the left pane (logo, profile) is unchanged:
+   - the pill « L’offre Benthic+ » with the star, as in the mobile offer (`BenthicPlusChip`);
+   - title « Votre carnet, partout et en sécurité. » on one line (30 px, weight 800), then « Tout Benthic, plus la synchro sur tous vos appareils. »;
+   - four tiles with a coloured icon: « Synchronisé » (« Le même carnet sur l’ordinateur, le téléphone et la tablette. »), « Sauvegardé » (« Une copie chiffrée, automatique. Revenez en arrière à tout moment. »), « Équipement et entretiens » (« Bouteilles, détendeurs, kits. Prévenu 30 jours avant l’échéance. »), « Brevets et documents » (« Vos cartes de certification et vos documents, toujours sur vous. »);
+   - « Et aussi », checked pills in this order: « Kits d’équipement », « Sous-vêtement et autre équipement », « Fiche d’urgence », « Informations chiffrées de bout en bout », « Photos et vidéos, 10 Go », « Importation de Garmin Connect », « Analyses de gaz », « Lecture du manomètre par photo », « Carte mondiale des sites de plongée », « Signature par un buddy de plongée », « L’app de bureau incluse »;
+   - the price card (dark blue gradient): « 14,99 $ par an », « Soit 1,25 $ par mois · Résiliable en tout temps », pill « Benthic Bureau inclus, une valeur de 29,99 $ ». Take the price from the store when it is known, as on the mobile offer.
+3. **How to subscribe** (Benthic+ is sold in the stores only, never on the web):
+   - **Windows and Linux:** « Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte. » and a white button « Déjà abonné ? Se connecter » (opens « Se connecter ou créer un compte »).
+   - **macOS:** a white button « S’abonner dans l’App Store » with the « opens another app » icon (opens Benthic+ in the App Store), and the link « Déjà abonné ? Se connecter » under it.
+4. **English:** “The Benthic+ offer”, “Your logbook, everywhere and safe.”, and the same items translated in the app's voice; keep « Benthic+ » and « Benthic Bureau » (« Benthic Desktop » in English) as names.
+
+Not in this task: the phone and tablet « Tout ce qui est inclus » list. It gets the same changes later (to-do #314: no « Profil public », « Signature par un buddy de plongée », « Brevets et documents », and the new items), with its own task once the mock-ups are updated.
+
+**Check (tick in your report):**
+- [ ] Each « Découvrir Benthic+ » link listed above opens the screen, and « Retour » comes back.
+- [ ] Windows and Linux show the phone/tablet sentence and « Déjà abonné ? Se connecter »; macOS shows « S’abonner dans l’App Store ».
+- [ ] The title stays on one line in French and English at 1440 × 900.
