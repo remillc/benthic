@@ -122,18 +122,6 @@
     if (s.error === 'WRONG_CODE') s.error = '';
   }
 
-  /** Keeps a session on this device (a Benthic Bureau session has no repository: its fields are empty). @param {import('../lib/server-api.js').ServerSession} session */
-  async function saveSession(session) {
-    await BenthicCore.serverSessionSave({
-      email: session.user.email,
-      sessionToken: session.sessionToken,
-      repositoryUrl: session.repository.url,
-      branch: session.repository.branch || 'main',
-      gitUsername: session.git.username,
-      gitToken: session.git.token,
-    });
-  }
-
   /** « Se connecter »: the code is checked, the session kept, then the download. */
   async function signIn() {
     if (busy || view.primaryDisabled || view.primary !== 'signIn') return;
@@ -141,7 +129,7 @@
     try {
       const session = await api.verifyCode(s.email, s.code, await currentDevice());
       // The desktop app's activation screen (task 2026-12-03-483): the plan decides what follows.
-      const activation = await activationSignIn(session, saveSession);
+      const activation = await activationSignIn(session);
       if (activation !== 'continue') {
         flow.plus.email = session.user.email;
         s.code = '';

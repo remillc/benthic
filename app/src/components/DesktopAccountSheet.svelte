@@ -53,11 +53,15 @@
   // bureau-compte-forfait-bureau); a Benthic Bureau account has its own sheet: the Benthic+ layout without the « + » marks,
   // the logbook kept on this computer and when the plan was last checked, no backup (bureau-compte-bureau-macos).
   const planRow = $derived(accessEnforced && (access.plan === 'bureau' || access.plan === 'plus'));
-  const bureau = $derived(accessEnforced && access.plan === 'bureau' && !subscriber && !gitSheet);
+  // The desktop plan is the server's word on what the account holds: Benthic Bureau means no Benthic+ (Benthic+ would win), even
+  // while the Benthic+ state has not been read from the server yet.
+  const bureau = $derived(accessEnforced && access.plan === 'bureau' && !gitSheet);
   const bureauEmail = $derived(email || access.email);
   const bureauInitial = $derived((fullName || bureauEmail).trim().charAt(0).toLocaleUpperCase());
   const planDay = (/** @type {string} */ iso) => formatDateChoice(new Date(`${iso}T00:00:00Z`), 'medium');
   let planSheet = $state(false);
+  /** « 10 h 29 »: the time of the last check, as the dives' own times are written (local wall clock, read in UTC). @param {number} ms */
+  const checkedTime = (ms) => formatTimeOfDay(new Date(ms - new Date(ms).getTimezoneOffset() * 60000).toISOString().slice(0, 19));
   $effect(() => {
     if (navigation.accountOpen && subscriber) loadProfile().catch((e) => console.error('Reading the profile', e));
   });
@@ -174,7 +178,7 @@
         <span class="bc-desktop-account--kept-icon"><Icon name="check" size={18} weight={2.4} /></span>
         <span class="bc-desktop-account--plan-texts">
           <span class="bc-desktop-account--kept-title">{t(desktopMac ? 'desktopPlan.account.keptMac' : 'desktopPlan.account.kept')}</span>
-          {#if access.checkedAt}<span class="bc-desktop-account--kept-line">{t('desktopPlan.account.checkedAt', { time: formatTimeOfDay(new Date(access.checkedAt).toISOString()) })}</span>{/if}
+          {#if access.checkedAt}<span class="bc-desktop-account--kept-line">{t('desktopPlan.account.checkedAt', { time: checkedTime(access.checkedAt) })}</span>{/if}
         </span>
       </div>
     </div>

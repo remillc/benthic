@@ -207,12 +207,13 @@ test('first step spacing: the mock-up vertical distances (title, choices, text b
   const steps = read('components/FirstLaunchSteps.svelte');
   // 20 dp under the band, the title 6 + the choices 14 = 20 dp apart, the choices 12 dp apart.
   assert.match(steps, /\.bc-first-launch--first \{\s*padding-top: 20px;/);
-  assert.match(steps, /\.bc-first-launch--rows \{\s*display: flex;\s*flex-direction: column;\s*gap: 12px;/);
-  assert.match(steps, /\.bc-first-launch--title \{\s*margin: 0 0 6px;/);
-  assert.match(steps, /\.bc-first-launch--rows-start \{\s*margin-top: 14px;/);
+  // Since task 483 these rules are global (components/DesktopActivation.svelte uses them): either form is read.
+  assert.match(steps, /(?::global\(\.bc-first-launch--rows\)|\.bc-first-launch--rows) \{\s*display: flex;\s*flex-direction: column;\s*gap: 12px;/);
+  assert.match(steps, /(?::global\(\.bc-first-launch--title\)|\.bc-first-launch--title) \{\s*margin: 0 0 6px;/);
+  assert.match(steps, /(?::global\(\.bc-first-launch--rows-start\)|\.bc-first-launch--rows-start) \{\s*margin-top: 14px;/);
   // Text buttons: 40 dp high, 12 dp side padding, 8 dp apart, 16 dp above and below the group.
-  assert.match(steps, /\.bc-first-launch--text-buttons \{[^}]*gap: 8px;\s*margin: 16px 0;/);
-  assert.match(steps, /\.bc-first-launch--text-button \{[^}]*height: 40px;\s*padding: 0 12px;/);
+  assert.match(steps, /(?::global\(\.bc-first-launch--text-buttons\)|\.bc-first-launch--text-buttons) \{[^}]*gap: 8px;\s*margin: 16px 0;/);
+  assert.match(steps, /(?::global\(\.bc-first-launch--text-button\)|\.bc-first-launch--text-button) \{[^}]*height: 40px;\s*padding: 0 12px;/);
   // The help link takes the spare height above it (auto margin) and ends 20 dp above the system bar on Android.
   assert.match(steps, /margin: auto auto calc\(var\(--f7-safe-area-bottom\) \+ 28px\);\s*padding-top: 24px;/);
   assert.match(steps, /:global\(\.md\) \.bc-first-launch :global\(\.bc-welcome-help-link\) \{\s*margin-bottom: calc\(var\(--f7-safe-area-bottom\) \+ 20px\);/);

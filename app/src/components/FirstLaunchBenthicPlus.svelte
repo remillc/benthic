@@ -113,9 +113,7 @@
       });
       flow.plus.email = session.user.email;
       // The desktop app's activation screen (task 2026-12-03-483): the plan decides what follows.
-      const activation = await activationSignIn(session, (x) => BenthicCore.serverSessionSave({
-        email: x.user.email, sessionToken: x.sessionToken, repositoryUrl: x.repository.url, branch: x.repository.branch || 'main', gitUsername: x.git.username, gitToken: x.git.token,
-      }));
+      const activation = await activationSignIn(session);
       if (activation === 'download') goDownload();
       if (activation !== 'continue') return;
       // As the e-mail sign-in: an account without a subscription goes to the offer, and nothing of it is kept on this device,

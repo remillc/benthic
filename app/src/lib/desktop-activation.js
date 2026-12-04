@@ -5,10 +5,26 @@
 //     plan line, Benthic+ goes on to the existing download (its logbook opens directly, or the plan line when it has none);
 //   - an account with no plan shows « Aucun forfait actif »: an ended Benthic+ keeps its session (to-do #239), any other
 //     address keeps nothing (no account before the purchase) and the screen only names it.
+import { BenthicCore } from 'benthic-core';
 import { flow } from './first-launch.svelte.js';
 import { accountChanged, noPlanSignedIn } from './desktop-access.svelte.js';
 import { keepsFreeSession } from './benthic-plus.js';
 import { keepFreeSession } from './benthic-plus-state.svelte.js';
+
+/**
+ * Keeps a session on this device. A Benthic Bureau session has no logbook on the server: its repository and git fields are empty.
+ * @param {import('./server-api.js').ServerSession} session
+ */
+export async function saveServerSession(session) {
+  await BenthicCore.serverSessionSave({
+    email: session.user.email,
+    sessionToken: session.sessionToken,
+    repositoryUrl: session.repository.url,
+    branch: session.repository.branch || 'main',
+    gitUsername: session.git.username,
+    gitToken: session.git.token,
+  });
+}
 
 /**
  * @param {import('./server-api.js').ServerSession} session the server's answer
@@ -16,7 +32,7 @@ import { keepFreeSession } from './benthic-plus-state.svelte.js';
  * @returns {Promise<'continue'|'download'|'done'>} `continue`: not the activation screen, the caller goes on as before;
  *   `download`: the session is kept, the caller opens the download; `done`: the activation screen shows the account
  */
-export async function activationSignIn(session, save) {
+export async function activationSignIn(session, save = saveServerSession) {
   if (!flow.desktopAccess) return 'continue';
   const user = session.user;
   if (user?.desktopAccess === true) {

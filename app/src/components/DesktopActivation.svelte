@@ -119,7 +119,7 @@
       </span>
     </div>
   {/if}
-  <nav class="bc-first-launch--rows bc-desktop-activation--rows" aria-label={t('desktopPlan.activation.title')}>
+  <nav class="bc-first-launch--rows bc-desktop-activation--rows" class:bc-first-launch--rows-start={!offline} aria-label={t('desktopPlan.activation.title')}>
     <ReleaseChoiceRow main prominent icon="login" title={t('desktopPlan.activation.signIn')} help={t('desktopPlan.activation.signInHelp')} dimmed={offline} onclick={() => go('signIn')} />
     <ReleaseChoiceRow icon="cart" title={t('desktopPlan.activation.buy')} help={t('desktopPlan.activation.buyHelp')} href={desktopPurchaseUrl} dimmed={offline} />
     <ReleaseChoiceRow icon="sampleBook" title={t('desktopPlan.activation.sample')} help={t('desktopPlan.activation.sampleHelp')} onclick={openSample} />
@@ -138,7 +138,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      margin: -8px 0 20px;
+      margin: 4px 0 20px;
       padding-bottom: 20px;
       border-bottom: 1px solid var(--bc-table-divider);
       font-size: 14px;
@@ -193,7 +193,7 @@
       display: flex;
       align-items: flex-start;
       gap: 12px;
-      margin: -4px 0 20px;
+      margin: 10px 0 20px;
       padding: 14px 16px;
       border-radius: 16px;
       background: var(--bc-activation-offline);

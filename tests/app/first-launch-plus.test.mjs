@@ -27,9 +27,9 @@ test('the three choices come in the order of the mock-up, « Se connecter » fir
 });
 
 test('the two text buttons are centred, 40 dp high, 12 dp padding, 8 dp apart, 16 dp above and below', () => {
-  const css = steps.slice(steps.indexOf('.bc-first-launch--text-buttons {'));
-  assert.match(css, /\.bc-first-launch--text-buttons \{[^}]*align-self: center;[^}]*gap: 8px;[^}]*margin: 16px 0;/);
-  assert.match(css, /\.bc-first-launch--text-button \{[^}]*height: 40px;[^}]*padding: 0 12px;/);
+  const css = steps.slice(steps.indexOf(':global(.bc-first-launch--text-buttons) {'));
+  assert.match(css, /(?::global\(\.bc-first-launch--text-buttons\)|\.bc-first-launch--text-buttons) \{[^}]*align-self: center;[^}]*gap: 8px;[^}]*margin: 16px 0;/);
+  assert.match(css, /(?::global\(\.bc-first-launch--text-button\)|\.bc-first-launch--text-button) \{[^}]*height: 40px;[^}]*padding: 0 12px;/);
   assert.match(css, /cursor: pointer/);
   assert.match(css, /&:hover:not\(:disabled\)/);
   assert.match(steps, /onclick=\{\(\) => go\('discover'\)\}/);

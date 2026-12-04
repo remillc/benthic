@@ -1290,7 +1290,9 @@
       transform: rotate(180deg);
     }
 
-    .bc-first-launch--title {
+    /* Global: components/DesktopActivation.svelte draws the first step of the desktop app with the same title, rows, text
+       buttons and drop line (task 2026-12-03-483). */
+    :global(.bc-first-launch--title) {
       margin: 0 0 6px;
       font-size: 28px;
       line-height: 36px;
@@ -1353,13 +1355,13 @@
       margin-bottom: 14px;
     }
 
-    .bc-first-launch--rows {
+    :global(.bc-first-launch--rows) {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .bc-first-launch--rows-start {
+    :global(.bc-first-launch--rows-start) {
       margin-top: 14px;
     }
 
@@ -1805,7 +1807,7 @@
     /* The two text buttons under the three choices of the first step (task 2026-11-17-263): « Essayer avec un carnet
        d’exemple » and « Découvrir Benthic+ », centred, Material 3 text buttons: 40 dp high, 12 dp side padding, 8 dp
        apart, 16 dp above and below the group. */
-    .bc-first-launch--text-buttons {
+    :global(.bc-first-launch--text-buttons) {
       align-self: center;
       display: flex;
       flex-direction: column;
@@ -1814,7 +1816,7 @@
       margin: 16px 0;
     }
 
-    .bc-first-launch--text-button {
+    :global(.bc-first-launch--text-button) {
       width: auto;
       box-sizing: border-box;
       display: flex;
@@ -1857,14 +1859,14 @@
 
     /* Desktop app (task 2026-11-16-228): the line under the choices of « Pour commencer » and « Importer un carnet »;
        it lights up while a file is dragged over the window. */
-    .bc-first-launch--drop {
+    :global(.bc-first-launch--drop) {
       margin: 12px 0 0;
       font-size: 14px;
       line-height: 19px;
       color: var(--bc-text-2);
     }
 
-    .bc-first-launch--dragging .bc-first-launch--drop {
+    .bc-first-launch--dragging :global(.bc-first-launch--drop) {
       color: var(--bc-release-link);
       font-weight: 600;
       outline: 2px dashed var(--bc-release-link);

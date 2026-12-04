@@ -37,7 +37,7 @@ function memoryStorage() {
 
 test('the release edition shows « Pour commencer » in the window without a logbook; the beta keeps its start screen', () => {
   const app = read('App.svelte');
-  assert.match(app, /\{#if desktopApp && \(noLogbook \|\| accessScreenShown\(false\)\)\}\{#if isRelease\}<DesktopFirstLaunch \/>\{:else\}<DesktopLogbookStart \/>\{\/if\}\{\/if\}/);
+  assert.match(app, /\{#if desktopApp && \(noLogbook \|\| activationScreen\(false\) !== ''\)\}\{#if isRelease\}<DesktopFirstLaunch \/>\{:else\}<DesktopLogbookStart \/>\{\/if\}\{\/if\}/);
   // The beta's screen is the one it always was: its own file, still the start screen of task 2026-11-15-173.
   const start = read('components/DesktopLogbookStart.svelte');
   assert.match(start, /desktopLogbooks\.start\.empty/);
@@ -138,7 +138,8 @@ test('dropping a file starts the import with it, as « Un fichier » does; from 
   // Only on the steps that take it; a drop anywhere is kept from opening the file in the window.
   assert.match(steps, /const takes = \(\) => DROP_STEPS\.includes\(currentStep\(\)\) && !busy;/);
   assert.match(steps, /const drop = \(e\) => \{[\s\S]*?e\.preventDefault\(\);[\s\S]*?if \(!files\.length \|\| !takes\(\)\) return;/);
-  assert.match(steps, /\.bc-first-launch--dragging \.bc-first-launch--drop/);
+  // The drop line is a global rule since task 483 (components/DesktopActivation.svelte draws it too).
+  assert.match(steps, /\.bc-first-launch--dragging :global\(\.bc-first-launch--drop\)/);
 });
 
 test('a drop carries files or it is not ours: text and links are left alone', () => {

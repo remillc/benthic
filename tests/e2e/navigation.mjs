@@ -397,12 +397,17 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
       // The right to the desktop app (opts.access, task 2026-11-27-414): what the device remembers of its last check, and its session.
       if (access) {
         const keep = (name, value) => (value === undefined ? undefined : localStorage.setItem(`CapacitorStorage.bc.${name}`, String(value)));
-        for (const k of ['desktopAccessCheckedAt', 'desktopAccessGranted', 'desktopAccessEndedOn', 'desktopAccessSeenAt']) localStorage.removeItem(`CapacitorStorage.bc.${k}`);
+        for (const k of ['desktopAccessCheckedAt', 'desktopAccessGranted', 'desktopAccessEndedOn', 'desktopAccessSeenAt', 'desktopPlan', 'desktopPlanEndsOn', 'desktopPlanStore', 'desktopDataDeletedOn']) localStorage.removeItem(`CapacitorStorage.bc.${k}`);
         if (access.signedIn) localStorage.setItem('__bcTestCredential.server', JSON.stringify({ email: 'diver@benthic.test', repositoryUrl: '', branch: '' }));
         else localStorage.removeItem('__bcTestCredential.server');
         if (access.granted !== undefined) keep('desktopAccessGranted', access.granted ? '1' : '0');
         if (access.daysAgo !== undefined) keep('desktopAccessCheckedAt', Date.now() - access.daysAgo * 86400000);
         keep('desktopAccessEndedOn', access.endedOn);
+        // The plan the last check named (task 2026-12-03-483): Benthic Bureau or Benthic+, its end day, its store, when ended data goes.
+        keep('desktopPlan', access.plan);
+        keep('desktopPlanEndsOn', access.planEndsOn);
+        keep('desktopPlanStore', access.store);
+        keep('desktopDataDeletedOn', access.dataDeletedOn);
       }
       const answers = new Map();
       let n = 0;

@@ -9201,7 +9201,7 @@ Mock-up (Téléphone canvas): `android-telechargement-fin-heure`.
 
 **Done (3 December 2026):** already in main since 733b8b11 (task 473 follow-up, Christian's answer of 2 December): `clockCard` returns `{ kind: 'set' }` whenever the clock was set, `clockTexts` gives the title alone, the under-a-minute rule and the « retardait / avançait » texts are gone; tests/app/computer-clock.test.mjs and tests/e2e/download-flow.mjs check the title alone.
 
-## [ ] 2026-12-03-483 Desktop app: activation, Benthic Bureau and plans (Windows, macOS, Linux)
+## [x] 2026-12-03-483 Desktop app: activation, Benthic Bureau and plans (Windows, macOS, Linux)
 
 Christian decided this on 3 December 2026. Work in `main`. Desktop app only. It builds on tasks 414 and 416 (rights `benthicPlus` and `benthicDesktop`, grace period, read-only mode) and replaces their first-launch screen and texts. The product sold on the web is now called **Benthic Bureau** in the app (was « Benthic Desktop »). Server changes are in task 484.
 
