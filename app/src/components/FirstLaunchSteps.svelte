@@ -240,6 +240,7 @@
   /** « Retour »: one step back; a sign-in still waiting in the browser is given up. */
   function back() {
     abandonSignIn();
+    if (desktopOffer && flow.fromPlanSheet && flow.stack.length === 2) flow.reopenPlanSheet = true;
     if (leavesFirstLaunch(flow.stack, flow.origin === 'menu')) leave();
     else goBack();
   }
@@ -846,7 +847,7 @@
     if (action.kind === 'minimize') return false;
     if (action.kind === 'leave') leave();
     else if (action.kind === 'back') back();
-    else if (action.kind === 'without') withoutAccount();
+    else if (action.kind === 'without') desktopOffer ? back() : withoutAccount(); // the desktop's « Découvrir Benthic+ »: the system Back is its « Retour »
     else if (action.kind === 'cancel') document.querySelector(/** @type {string} */ (action.selector))?.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     return true;
   }
@@ -869,9 +870,17 @@
       if (!begun || !touch) return;
       if (document.querySelector('.bc-welcome.modal-in') && touch.clientX - begun.x > 60 && Math.abs(touch.clientY - begun.y) < 60) welcomeBack();
     };
+    // Escape on the desktop's « Découvrir Benthic+ » is its « Retour » (the desktop first launch is a page, not a modal: lib/back-button.js does not see it).
+    /** @param {KeyboardEvent} e */
+    const escape = (e) => {
+      if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented || !desktopOffer || document.querySelector('.modal-in:not(.toast)')) return;
+      back();
+    };
+    window.addEventListener('keydown', escape);
     window.addEventListener('touchstart', start, { passive: true });
     window.addEventListener('touchend', end, { passive: true });
     return () => {
+      window.removeEventListener('keydown', escape);
       window.removeEventListener('touchstart', start);
       window.removeEventListener('touchend', end);
       setWelcomeBack(null);

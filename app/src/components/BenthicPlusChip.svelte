@@ -12,7 +12,11 @@
 </script>
 
 <span class="bc-plus-chip" class:bc-plus-chip--on-light={onLight} class:bc-plus-chip--on-sheet={onSheet} class:bc-plus-chip--large={large} class:bc-plus-chip--strong={strong}>
-  <Icon name="plusMark" size={large ? 14 : strong ? 13 : 12} weight={2.2} />{label || t('benthicPlus.chip')}
+  {#if strong}
+    <svg class="bc-plus-chip--star" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" fill="currentColor" /></svg>
+  {:else}
+    <Icon name="plusMark" size={large ? 14 : 12} weight={2.2} />
+  {/if}{label || t('benthicPlus.chip')}
 </span>
 
 <style>
@@ -58,6 +62,10 @@
       font-size: 13px;
       font-weight: 700;
       letter-spacing: 0.3px;
+    }
+
+    .bc-plus-chip--star {
+      flex: none;
     }
 
     .bc-plus-chip--on-light {

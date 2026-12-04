@@ -35,6 +35,10 @@ export const flow = $state({
   desktopAccess: false,
   /** The screen to show again when the first launch is left from its first step: the account sheet that opened it. */
   returnTo: /** @type {''|'account'} */ (''),
+  /** « Découvrir Benthic+ » was opened from « Votre forfait » (desktop app): « Retour » and Escape show that sheet again. */
+  fromPlanSheet: false,
+  /** Set by « Retour » of « Découvrir Benthic+ » when it came from « Votre forfait »: the plan line opens the sheet when it is shown again. */
+  reopenPlanSheet: false,
   /** The way the last move went, for the transition: the column slides the other way on « Retour ». */
   direction: /** @type {'forward'|'back'} */ ('forward'),
   /** The logbook's name (the field of « Nouveau carnet »). */
@@ -191,6 +195,8 @@ export function enterFromMenu(first) {
 export function resetFlow() {
   flow.origin = '';
   flow.returnTo = '';
+  flow.fromPlanSheet = false;
+  flow.reopenPlanSheet = false;
   flow.desktopAccess = false;
   flow.stack = ['start'];
   flow.direction = 'forward';

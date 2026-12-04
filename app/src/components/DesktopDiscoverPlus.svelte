@@ -15,6 +15,7 @@
   import { go } from '../lib/first-launch.svelte.js';
   import { BENTHIC_PLUS_APP_STORE } from '../lib/desktop-plan.js';
   import { desktopMac } from '../lib/layout.svelte.js';
+  import { access } from '../lib/desktop-access.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /** The four tiles: icon, colour of its square, title and text keys (`desktopPlan.discover`). */
@@ -27,6 +28,9 @@
 
   /** « Et aussi », in the order of the task. */
   const MORE = ['kits', 'otherGear', 'emergency', 'encrypted', 'media', 'garmin', 'gasAnalysis', 'gaugePhoto', 'sitesMap', 'buddySignature', 'desktopApp'];
+
+  /** « Déjà abonné ? Se connecter » is hidden when a Benthic Bureau account is already signed in (decision of 4 December 2026). */
+  const signedIn = $derived(access.signedIn);
 
   const k = (/** @type {string} */ key) => `desktopPlan.discover.${key}`;
 </script>
@@ -68,12 +72,12 @@
     {#if desktopMac}
       <div class="bc-desktop-discover--subscribe">
         <a class="bc-desktop-discover--button bc-desktop-discover--button-store" href={BENTHIC_PLUS_APP_STORE} target="_blank" rel="noopener noreferrer">{t(k('appStore'))}<ExternalMark size={18} /></a>
-        <button type="button" class="bc-desktop-discover--sign-in-link" onclick={() => go('signIn')}>{t(k('signIn'))}</button>
+        {#if !signedIn}<button type="button" class="bc-desktop-discover--sign-in-link" onclick={() => go('signIn')}>{t(k('signIn'))}</button>{/if}
       </div>
     {:else}
       <div class="bc-desktop-discover--subscribe">
         <span class="bc-desktop-discover--on-device">{t(k('onDevice'))}</span>
-        <button type="button" class="bc-desktop-discover--button" onclick={() => go('signIn')}>{t(k('signIn'))}</button>
+        {#if !signedIn}<button type="button" class="bc-desktop-discover--button" onclick={() => go('signIn')}>{t(k('signIn'))}</button>{/if}
       </div>
     {/if}
   </div>
@@ -304,7 +308,7 @@
     }
 
     .bc-desktop-discover--mac .bc-desktop-discover--subscribe {
-      width: 250px;
+      width: 262px;
       gap: 6px;
     }
 
@@ -342,9 +346,9 @@
     /* macOS: the App Store button is the main one, 56 dp high, with the « opens another app » mark. */
     .bc-desktop-discover--button-store {
       height: 56px;
-      padding: 0 4px;
+      padding: 0 10px;
       border-radius: 28px;
-      gap: 2px;
+      gap: 8px;
       font-size: 17px;
       white-space: nowrap;
     }

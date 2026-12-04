@@ -16,7 +16,7 @@ test('every « Découvrir Benthic+ » of the activation, the plan line, « Votre
   const activation = read('components/DesktopActivation.svelte');
   // The plan line of a Benthic Bureau account, the activation (online and offline: one button) and « Votre forfait ».
   assert.equal(activation.match(/onclick=\{\(\) => go\('discover'\)\}>\{t\('desktopPlan\.activation\.discover'\)\}/g)?.length, 2);
-  assert.match(activation, /<DesktopPlanSheet onclose=\{\(\) => \(sheet = false\)\} ondiscover=\{\(\) => \(\(sheet = false\), go\('discover'\)\)\} \/>/);
+  assert.match(activation, /<DesktopPlanSheet onclose=\{\(\) => \(sheet = false\)\} ondiscover=\{\(\) => \(\(sheet = false\), go\('discover'\), \(flow\.fromPlanSheet = true\)\)\} \/>/);
   // The step it opens, and « Retour » to the screen it came from.
   const stack = forward(['start'], 'discover');
   assert.deepEqual(stack, ['start', 'benthicPlusOffer']);
@@ -48,7 +48,9 @@ test('the texts, French and English: « Benthic Bureau » in both, never « Bent
   assert.equal(fr.title, 'Votre carnet, partout et en sécurité.');
   assert.equal(fr.lead, 'Tout Benthic, plus la synchro sur tous vos appareils.');
   assert.deepEqual([fr.sync, fr.backup, fr.gear, fr.certifications], ['Synchronisé', 'Sauvegardé', 'Équipement et entretiens', 'Brevets et documents']);
-  assert.equal(fr.price, '14,99 $');
+  // 5 December 2026 (Christian's decision on the comparison): « US » stays after the amount, as on the mobile offer.
+  assert.equal(fr.price, '14,99 $ US');
+  assert.equal(en.price, 'US $14.99');
   assert.equal(fr.bureauIncluded, 'Benthic Bureau inclus, une valeur de 29,99 $');
   assert.equal(fr.onDevice, 'Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte.');
   assert.equal(fr.signIn, 'Déjà abonné ? Se connecter');
@@ -58,4 +60,19 @@ test('the texts, French and English: « Benthic Bureau » in both, never « Bent
   assert.match(en.bureauIncluded, /Benthic Bureau/);
   assert.deepEqual(Object.keys(en), Object.keys(fr));
   for (const text of [...Object.values(fr), ...Object.values(en)]) assert.doesNotMatch(text, /Benthic Desktop/);
+});
+
+test('« Retour » and Escape show « Votre forfait » again when the page came from it; the sign-in is hidden for a signed-in account', () => {
+  const steps = read('components/FirstLaunchSteps.svelte');
+  const activation = read('components/DesktopActivation.svelte');
+  const page = read('components/DesktopDiscoverPlus.svelte');
+  // The sheet sets the flag, « Retour » turns it into « reopen », the plan line opens the sheet when it is shown again.
+  assert.match(steps, /if \(desktopOffer && flow\.fromPlanSheet && flow\.stack\.length === 2\) flow\.reopenPlanSheet = true;/);
+  assert.match(activation, /let sheet = \$state\(flow\.reopenPlanSheet\);\s*flow\.reopenPlanSheet = false;\s*flow\.fromPlanSheet = false;/);
+  // The system Back and Escape do what « Retour » does on this page.
+  assert.match(steps, /action\.kind === 'without'\) desktopOffer \? back\(\) : withoutAccount\(\);/);
+  assert.match(steps, /e\.key !== 'Escape'[^\n]*!desktopOffer[^\n]*\n\s*back\(\);/);
+  // « Déjà abonné ? Se connecter » is hidden for an account already signed in, on both platforms.
+  assert.equal(page.match(/\{#if !signedIn\}/g)?.length, 2);
+  assert.match(page, /const signedIn = \$derived\(access\.signedIn\);/);
 });

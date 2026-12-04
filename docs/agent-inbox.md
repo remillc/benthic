@@ -9424,6 +9424,8 @@ Not in this task: the phone and tablet « Tout ce qui est inclus » list. It get
 
 Done on 4 December 2026: `components/DesktopDiscoverPlus.svelte` is the `benthicPlusOffer` step of the desktop app (`FirstLaunchSteps.svelte`, with « Retour »), so every « Découvrir Benthic+ » of `DesktopActivation.svelte` and `DesktopPlanSheet.svelte` opens it; texts under `desktopPlan.discover`; the App Store address is a placeholder (`BENTHIC_PLUS_APP_STORE`, as on the site) and the price is the translations' until the computer can read a store price. Captures: `tests/visual/desktop-discover.json`; tests: `tests/app/desktop-discover.test.mjs`.
 
+Changes decided on 5 December 2026 after the side-by-side comparison: the pill's star is the mock-up's filled star; on macOS the button column is wider (262 dp, 10 dp padding, 8 dp between the text and the mark); the price reads � 14,99 $ US � (� US $14.99 �); � Retour � and Escape show � Votre forfait � again when the page was opened from it (`flow.fromPlanSheet`, `flow.reopenPlanSheet`); � D�j� abonn� ? Se connecter � is hidden when a Benthic Bureau account is signed in.
+
 ## [x] 2026-12-04-494 Correction to task 493: the English name is « Benthic Bureau »
 
 Point 4 of task 493 is wrong: the product keeps the name « Benthic Bureau » in English too, as on the English website. Never write « Benthic Desktop » on the « Découvrir Benthic+ » screen. The rest of task 493 is unchanged.

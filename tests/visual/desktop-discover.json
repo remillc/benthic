@@ -5,8 +5,19 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "access": { "noLogbook": true, "signedIn": false },
-  "setup": [{ "click": ".bc-first-launch--text-button", "text": "Découvrir" }, { "wait": 600 }]
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
+  ]
  },
  {
   "name": "bureau-decouvrir-btplus-en",
@@ -14,12 +25,24 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "access": { "noLogbook": true, "signedIn": false },
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
   "setup": [
-   { "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)" },
-   { "wait": 400 },
-   { "click": ".bc-first-launch--text-button", "text": "Discover" },
-   { "wait": 600 }
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Discover"
+   },
+   {
+    "wait": 600
+   }
   ]
  },
  {
@@ -28,10 +51,21 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "access": { "noLogbook": true, "signedIn": false },
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
   "platform": "darwin",
   "chrome": 60,
-  "setup": [{ "click": ".bc-first-launch--text-button", "text": "Découvrir" }, { "wait": 600 }]
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
+  ]
  },
  {
   "name": "bureau-decouvrir-btplus-macos-en",
@@ -39,14 +73,26 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "access": { "noLogbook": true, "signedIn": false },
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
   "platform": "darwin",
   "chrome": 60,
   "setup": [
-   { "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)" },
-   { "wait": 400 },
-   { "click": ".bc-first-launch--text-button", "text": "Discover" },
-   { "wait": 600 }
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Discover"
+   },
+   {
+    "wait": 600
+   }
   ]
  },
  {
@@ -56,8 +102,22 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "access": { "noLogbook": true, "signedIn": true, "granted": true, "daysAgo": 0, "plan": "bureau" },
-  "setup": [{ "click": ".bc-first-launch--text-button", "text": "Découvrir" }, { "wait": 600 }]
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
+  ]
  },
  {
   "name": "bureau-decouvrir-btplus-from-forfait",
@@ -66,12 +126,27 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "access": { "noLogbook": true, "signedIn": true, "granted": true, "daysAgo": 0, "plan": "bureau" },
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
   "setup": [
-   { "click": ".bc-desktop-activation--plan .bc-desktop-activation--link" },
-   { "wait": 500 },
-   { "click": ".bc-desktop-plan-sheet--link", "text": "Découvrir" },
-   { "wait": 600 }
+   {
+    "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": ".bc-desktop-plan-sheet--link",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
   ]
  },
  {
@@ -81,12 +156,24 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "access": { "noLogbook": true, "signedIn": false },
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
   "setup": [
-   { "eval": "import('/src/lib/online.svelte.js').then((m) => { m.connection.online = false; return 1; })" },
-   { "wait": 300 },
-   { "click": ".bc-first-launch--text-button", "text": "Découvrir" },
-   { "wait": 600 }
+   {
+    "eval": "import('/src/lib/online.svelte.js').then((m) => { m.connection.online = false; return 1; })"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
   ]
  },
  {
@@ -96,12 +183,24 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "access": { "noLogbook": true, "signedIn": false },
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
   "setup": [
-   { "click": ".bc-first-launch--text-button", "text": "Découvrir" },
-   { "wait": 600 },
-   { "click": ".bc-first-launch--back" },
-   { "wait": 600 }
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "click": ".bc-first-launch--back"
+   },
+   {
+    "wait": 600
+   }
   ]
  },
  {
@@ -111,12 +210,210 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "access": { "noLogbook": true, "signedIn": false },
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
   "setup": [
-   { "click": ".bc-first-launch--text-button", "text": "Découvrir" },
-   { "wait": 600 },
-   { "click": ".bc-desktop-discover--button" },
-   { "wait": 600 }
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "click": ".bc-desktop-discover--button"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-dark",
+  "note": "Dark mode (no mock-up in dark: the light one is on the left).",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-macos-dark",
+  "note": "Dark mode, macOS (no mock-up in dark).",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "platform": "darwin",
+  "chrome": 60,
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-macos-from-plan",
+  "note": "macOS, from « Pour commencer » of a signed-in Benthic Bureau account: « Déjà abonné ? Se connecter » is hidden.",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "platform": "darwin",
+  "chrome": 60,
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-macos-from-forfait",
+  "note": "macOS, from « Votre forfait ».",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "platform": "darwin",
+  "chrome": 60,
+  "setup": [
+   {
+    "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": ".bc-desktop-plan-sheet--link",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-back-to-forfait",
+  "note": "« Retour » of « Découvrir Benthic+ » opened from « Votre forfait »: the sheet is shown again.",
+  "mockup": "docs/mockups/bureau-forfait.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "setup": [
+   {
+    "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": ".bc-desktop-plan-sheet--link",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "click": ".bc-first-launch--back"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-escape-to-forfait",
+  "note": "Escape on « Découvrir Benthic+ » opened from « Votre forfait »: the sheet is shown again.",
+  "mockup": "docs/mockups/bureau-forfait.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "setup": [
+   {
+    "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": ".bc-desktop-plan-sheet--link",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   },
+   {
+    "eval": "(window.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true})), 1)"
+   },
+   {
+    "wait": 700
+   }
   ]
  }
 ]
