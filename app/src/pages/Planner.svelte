@@ -1705,7 +1705,7 @@
     .bc-planner--profile {
       display: block;
       width: 100%;
-      height: 120px;
+      height: 104px;
 
       /* Android tablets: a share of the scrolling column's visible height (scrollHeight above). */
       .bc-planner--chart-tall & {

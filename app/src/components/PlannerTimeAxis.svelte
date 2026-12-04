@@ -30,11 +30,11 @@
   }
   .bc-planner-axis--tick {
     position: absolute;
-    top: 0;
+    top: -1px;
     width: 1px;
     height: 4px;
     margin-left: -0.5px;
-    background: var(--bc-axis-line, #c9c7c1);
+    background: var(--bc-axis-tick, #75787c);
   }
   .bc-planner-axis--label {
     position: absolute;
@@ -45,9 +45,10 @@
   }
   .bc-planner-axis--start {
     transform: none;
-    margin-left: 2px;
+    margin-left: 3px;
   }
   .bc-planner-axis--end {
     transform: translateX(-100%);
+    margin-left: -1px;
   }
 </style>
