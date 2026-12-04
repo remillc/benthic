@@ -2,6 +2,7 @@
 # Builds the core dependencies as static libraries for a desktop target:
 # zlib, Mbed TLS, libgit2 (HTTPS through Mbed TLS, no SSH), libxml2, libxslt,
 # sqlite3, libzip, libdivecomputer. Same options as native/build-deps.sh (Android).
+# On macOS there is no Mbed TLS: libgit2 uses the system's Secure Transport and CommonCrypto.
 # Output: build/desktop/<target>/deps/{include,lib}
 # usage: [TARGET=linux-x64|win-x64|mac-arm64|mac-x64] native/desktop/build-deps.sh
 set -euo pipefail
@@ -15,13 +16,14 @@ clone() { # name url tag
   [ -d "$SRC/$1/.git" ] || git clone -q --depth 1 --branch "$3" "$2" "$SRC/$1"
 }
 clone zlib https://github.com/madler/zlib.git "$ZLIB_TAG"
-[ -d "$SRC/mbedtls/.git" ] || git clone -q --depth 1 --recurse-submodules --shallow-submodules --branch "$MBEDTLS_TAG" https://github.com/Mbed-TLS/mbedtls.git "$SRC/mbedtls"
+case $TARGET in mac-*) APPLE_TLS=1 ;; *) APPLE_TLS= ;; esac
+[ -n "$APPLE_TLS" ] || [ -d "$SRC/mbedtls/.git" ] || git clone -q --depth 1 --recurse-submodules --shallow-submodules --branch "$MBEDTLS_TAG" https://github.com/Mbed-TLS/mbedtls.git "$SRC/mbedtls"
 # The core and libgit2 reach the network from two threads; libgit2's client
 # speaks up to TLS 1.2. In the source's configuration, so that the installed
 # headers, read by libgit2 and the core, say the same as the library.
 # Done once (the sources are shared by the targets, which may build in parallel).
 MBEDTLS_CONFIG=$SRC/mbedtls/include/mbedtls/mbedtls_config.h
-if grep -q '^//#define MBEDTLS_THREADING_PTHREAD' "$MBEDTLS_CONFIG"; then
+if [ -z "$APPLE_TLS" ] && grep -q '^//#define MBEDTLS_THREADING_PTHREAD' "$MBEDTLS_CONFIG"; then
   sed -i.bak -E 's|^//(#define MBEDTLS_THREADING_(C\|PTHREAD))|\1|; s|^(#define MBEDTLS_SSL_(PROTO_TLS1_3\|TLS1_3_[A-Z0-9_]+))|//\1|' "$MBEDTLS_CONFIG"
   rm -f "$MBEDTLS_CONFIG.bak"
 fi
@@ -53,9 +55,14 @@ cm zlib
 rm -f "$P"/lib/libz.so* "$P"/lib/libz.dylib "$P"/lib/libzlib.dll.a "$P"/lib/libz.dll.a "$P"/bin/zlib1.dll "$P"/bin/libzlib.dll
 [ -f "$P/lib/libz.a" ] || cp "$P/lib/libzlibstatic.a" "$P/lib/libz.a"
 
-cm mbedtls -DENABLE_PROGRAMS=OFF -DENABLE_TESTING=OFF -DMBEDTLS_FATAL_WARNINGS=OFF -DGEN_FILES=OFF -DUSE_SHARED_MBEDTLS_LIBRARY=OFF
+if [ -n "$APPLE_TLS" ]; then
+  LIBGIT2_TLS=(-DUSE_HTTPS=SecureTransport -DUSE_SHA256=CommonCrypto)
+else
+  cm mbedtls -DENABLE_PROGRAMS=OFF -DENABLE_TESTING=OFF -DMBEDTLS_FATAL_WARNINGS=OFF -DGEN_FILES=OFF -DUSE_SHARED_MBEDTLS_LIBRARY=OFF
+  LIBGIT2_TLS=(-DUSE_HTTPS=mbedTLS -DUSE_SHA256=Builtin)
+fi
 
-cm libgit2 -DUSE_HTTPS=mbedTLS -DUSE_SHA1=CollisionDetection -DUSE_SHA256=Builtin -DUSE_WINHTTP=OFF \
+cm libgit2 "${LIBGIT2_TLS[@]}" -DUSE_SHA1=CollisionDetection -DUSE_WINHTTP=OFF \
   -DUSE_SSH=OFF -DBUILD_TESTS=OFF -DBUILD_CLI=OFF -DBUILD_EXAMPLES=OFF \
   -DUSE_BUNDLED_ZLIB=OFF -DREGEX_BACKEND=builtin -DUSE_HTTP_PARSER=builtin -DUSE_NTLMCLIENT=OFF -DUSE_GSSAPI=OFF
 cm libxml2 -DLIBXML2_WITH_PYTHON=OFF -DLIBXML2_WITH_ICONV=OFF -DLIBXML2_WITH_ICU=OFF -DLIBXML2_WITH_LZMA=OFF \

@@ -741,7 +741,12 @@ int list_dives(const std::string &log, std::string &json, std::string &error)
 int set_ca_file(const std::string &path)
 {
 	benthic_https_set_ca_file(path);
+#ifdef __APPLE__
+	// libgit2 uses the system's Secure Transport there: it has no certificate file to set.
+	return 0;
+#else
 	return git_libgit2_opts(GIT_OPT_SET_SSL_CERT_LOCATIONS, path.c_str(), nullptr) < 0 ? -1 : 0;
+#endif
 }
 
 // Own git repository (git_configure): the log address, without credentials,

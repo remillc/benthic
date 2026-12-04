@@ -1,8 +1,9 @@
 #!/bin/bash
 # SPDX-License-Identifier: GPL-2.0
 # Builds the core dependencies as static libraries for iOS, with the options of
-# Benthic's native/build-deps.sh (Android): Mbed TLS, libgit2 (HTTPS through
-# Mbed TLS, no SSH), libxml2, libxslt, sqlite3, libzip, libdivecomputer.
+# Benthic's native/build-deps.sh (Android), except TLS: no Mbed TLS here, libgit2
+# uses the system's Secure Transport and CommonCrypto (the app links no encryption
+# library of its own: ITSAppUsesNonExemptEncryption = NO). libxml2, libxslt, sqlite3, libzip, libdivecomputer.
 # zlib and iconv come from the iOS SDK. Output: build/ios/deps/<slice>/{include,lib}
 # usage: native/ios/build-deps.sh [slice...]
 set -euo pipefail
@@ -14,10 +15,6 @@ mkdir -p "$SRC"
 clone() { # name url tag
   [ -d "$SRC/$1/.git" ] || git clone -q --depth 1 --branch "$3" "$2" "$SRC/$1"
 }
-[ -d "$SRC/mbedtls/.git" ] || git clone -q --depth 1 --recurse-submodules --shallow-submodules --branch "$MBEDTLS_TAG" https://github.com/Mbed-TLS/mbedtls.git "$SRC/mbedtls"
-# Same configuration as Android: threading on, TLS up to 1.2 (see Benthic'
-# native/build-deps.sh). perl, because BSD sed has neither -i alone nor \b.
-perl -pi -e 's{^//(#define MBEDTLS_THREADING_(C|PTHREAD))\b}{$1}; s{^(#define MBEDTLS_SSL_(PROTO_TLS1_3|TLS1_3_[A-Z0-9_]+))\b}{//$1}' "$SRC/mbedtls/include/mbedtls/mbedtls_config.h"
 clone libgit2 https://github.com/libgit2/libgit2.git "$LIBGIT2_TAG"
 clone libxml2 https://github.com/GNOME/libxml2.git "$LIBXML2_TAG"
 clone libxslt https://github.com/GNOME/libxslt.git "$LIBXSLT_TAG"
@@ -50,8 +47,12 @@ for S in $SLICES; do
     rm -rf "$W/$name"
   }
 
-  cm mbedtls -DENABLE_PROGRAMS=OFF -DENABLE_TESTING=OFF -DMBEDTLS_FATAL_WARNINGS=OFF -DGEN_FILES=OFF -DUSE_SHARED_MBEDTLS_LIBRARY=OFF
-  cm libgit2 -DUSE_HTTPS=mbedTLS -DUSE_SHA1=CollisionDetection -DUSE_SHA256=Builtin \
+  # libgit2 looks for the Apple frameworks only when CMAKE_SYSTEM_NAME is Darwin; it is iOS here, so the
+  # results of its find_package calls are given (the frameworks are in the SDK).
+  cm libgit2 -DCOREFOUNDATION_FOUND=TRUE "-DCOREFOUNDATION_LDFLAGS=-framework CoreFoundation" \
+    -DSECURITY_FOUND=TRUE "-DSECURITY_LDFLAGS=-framework Security" -DSECURITY_HAS_SSLCREATECONTEXT=TRUE \
+    "-DSECURITY_INCLUDE_DIR=$SYSROOT/System/Library/Frameworks/Security.framework/Headers" \
+    -DUSE_HTTPS=SecureTransport -DUSE_SHA1=CollisionDetection -DUSE_SHA256=CommonCrypto \
     -DUSE_SSH=OFF -DBUILD_TESTS=OFF -DBUILD_CLI=OFF -DBUILD_EXAMPLES=OFF \
     -DUSE_BUNDLED_ZLIB=OFF -DREGEX_BACKEND=builtin -DUSE_HTTP_PARSER=builtin -DUSE_NTLMCLIENT=OFF -DUSE_GSSAPI=OFF
   cm libxml2 -DLIBXML2_WITH_PYTHON=OFF -DLIBXML2_WITH_ICONV=OFF -DLIBXML2_WITH_ICU=OFF -DLIBXML2_WITH_LZMA=OFF \

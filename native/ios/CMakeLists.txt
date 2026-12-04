@@ -3,7 +3,7 @@
 # iOS. Same sources and flags as Benthic's native/CMakeLists.txt, without the
 # JNI bridge. Run by native/ios/build-ios.sh.
 cmake_minimum_required(VERSION 3.22)
-project(benthic_ios LANGUAGES C CXX)
+project(benthic_ios LANGUAGES C CXX OBJCXX)
 
 option(BENTHIC_TESTS "Also build the test programs" OFF)
 
@@ -20,7 +20,7 @@ list(APPEND SOURCES
   "${COMPAT}/qthelper_compat.cpp"
   "${COMPAT}/notifier_compat.cpp"
   "${COMPAT}/cloud_compat.cpp"
-  "${COMPAT}/https_mbedtls.cpp"
+  "${COMPAT}/https_apple.mm"
   "${COMPAT}/bluetooth_compat.cpp"
   "${ROOT}/core/libbenthic/benthic.cpp"
   "${ROOT}/core/libbenthic/edit.cpp"
@@ -53,6 +53,7 @@ function(benthic_setup target)
   target_include_directories(${target} PRIVATE ${COMMON_INCLUDES})
 endfunction()
 
+set_source_files_properties("${COMPAT}/https_apple.mm" PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
 add_library(core_objs OBJECT ${SOURCES})
 benthic_setup(core_objs)
 
@@ -66,6 +67,6 @@ if(BENTHIC_TESTS)
     # A plain executable: on iOS, CMake would otherwise make an .app of it.
     set_target_properties(${test} PROPERTIES MACOSX_BUNDLE OFF)
     target_link_directories(${test} PRIVATE "${DEPS}/lib")
-    target_link_libraries(${test} PRIVATE divecomputer git2 mbedtls mbedx509 mbedcrypto zip xslt xml2 sqlite3 z iconv m)
+    target_link_libraries(${test} PRIVATE divecomputer git2 zip xslt xml2 sqlite3 z iconv m "-framework Foundation" "-framework Security" "-framework CoreFoundation")
   endforeach()
 endif()
