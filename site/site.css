@@ -39,6 +39,8 @@
   --bc-picture: #F5F4F0;
   --bc-hero: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%);
   --bc-shadow-picture: 0 24px 60px rgba(7, 42, 77, 0.35);
+  --bc-tablet-frame: #1B1D20;
+  --bc-shadow-tablet: 0 24px 48px rgba(6, 24, 48, 0.35);
   --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
@@ -657,6 +659,24 @@ main.bc-site-full {
 
 .bc-store-badges--inline {
   display: contents;
+}
+
+/* The app on an Android tablet (task 492): a screenshot in a dark tablet frame. */
+.bc-home-shot {
+  flex: none;
+  align-self: center;
+  width: 600px;
+  padding: 12px;
+  border-radius: 24px;
+  background: var(--bc-tablet-frame);
+  box-shadow: var(--bc-shadow-tablet);
+}
+
+.bc-home-shot--picture {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
 }
 
 .bc-home-plans {
@@ -1419,6 +1439,101 @@ main.bc-site-wide:has(.bc-thanks) {
   color: var(--bc-on-deep-2);
 }
 
+/* --- Help (docs/mockups/site-aide.dc.html) --- */
+
+.bc-help-intro {
+  padding: 48px 80px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bc-help-intro h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 800;
+}
+
+.bc-help-intro--sub {
+  margin: 0;
+  font-size: 18px;
+  color: var(--bc-text-2);
+}
+
+.bc-help-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.bc-help-topic {
+  flex: 1 1 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 20px;
+  border-radius: 20px;
+  background: var(--bc-surface);
+  text-decoration: none;
+  color: var(--bc-text);
+}
+
+.bc-help-topic--title {
+  font-family: var(--bc-title-font);
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.bc-help-topic--text {
+  font-size: 15px;
+  color: var(--bc-text-2);
+}
+
+.bc-help-contact {
+  padding: 0 80px 64px;
+}
+
+.bc-help-contact--card {
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--bc-deep);
+  color: var(--bc-on-accent);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: center;
+}
+
+.bc-help-contact--text {
+  flex: 1 1 320px;
+}
+
+.bc-help-contact--text h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--bc-on-accent);
+}
+
+.bc-help-contact--text p {
+  margin: 0;
+  color: var(--bc-on-deep-2);
+}
+
+.bc-help-contact--button {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+  color: var(--bc-accent-strong);
+  font-weight: 700;
+  text-decoration: none;
+}
+
 /* --- Narrower windows and phones: one column, the buttons wrap --- */
 
 @media (max-width: 1240px) {
@@ -1469,6 +1584,24 @@ main.bc-site-wide:has(.bc-thanks) {
   .bc-home-hero {
     gap: 40px;
     padding: 48px 20px 56px;
+  }
+
+  .bc-home-shot {
+    width: 100%;
+    padding: 7px;
+    border-radius: 14px;
+  }
+
+  .bc-home-shot--picture {
+    border-radius: 5px;
+  }
+
+  .bc-help-intro {
+    padding: 48px 20px 24px;
+  }
+
+  .bc-help-contact {
+    padding: 0 20px 64px;
   }
 
   .bc-home-hero h1 {

@@ -1,9 +1,9 @@
 # Public web pages
 
-The pages of benthicdivelog.app, one folder per language: the home page, Benthic Bureau (with Paddle's checkout), its thank-you page, the comparison of Benthic, Benthic Bureau and Benthic+, the download page of Benthic Bureau, the privacy policy and the Benthic+ terms of use (tasks 486, 489, 491; mock-ups `docs/mockups/site-*.dc.html`). Every page has the same header (Benthic, Benthic Bureau, Benthic+, Help, the other language) and footer (privacy policy, terms, source code, « Write to us » = `mailto:support@benthicdivelog.app`). **Help** (`/fr/aide`, `/en/help`) is in the header as the mock-ups draw it, but its page is not built: it will be drawn in a later design session.
+The pages of benthicdivelog.app, one folder per language: the home page, Benthic Bureau (with Paddle's checkout), its thank-you page, the comparison of Benthic, Benthic Bureau and Benthic+, the download page of Benthic Bureau, Help, the privacy policy and the Benthic+ terms of use (tasks 486, 489, 491, 492). The mock-ups are the canvas « Benthic — Site public », copied in `docs/mockups/site-*.dc.html` (computer, 1440 px) and `site-m-*.dc.html` (phone, 390 px), with their sizes in `docs/mockups/site-canvas.json`; the canvas is drawn with this folder's `site.css` and `build.mjs`'s markup, so a page and its mock-up differ only where the canvas was changed. Every page has the same header (Benthic, Benthic Bureau, Benthic+, Help, the other language) and footer (privacy policy, terms, source code, « Write to us » = `mailto:support@benthicdivelog.app`). Up to 720 px wide the header's links wrap under the name and the pages are one column, as the phone mock-ups draw them.
 
 - **Sources:** `app/public/privacy/en.html` and `fr.html` (the privacy policy; the app shows them in About → Privacy policy), `app/public/terms/en.html` and `fr.html` (the Benthic+ terms of use; the app shows them from « Avant de commencer »). The app and the web pages never differ: edit only these files.
-- **Build:** `node site/build.mjs` writes `build/site/` (not in git): the pages, the app's body font and logo, `site.css`, the store badges (`site/badges/`, see its README) and `_redirects`. It prints a warning for each placeholder still in `build.mjs`.
+- **Build:** `node site/build.mjs` writes `build/site/` (not in git): the pages, the body font (the app's Source Sans 3, `app/src/fonts`) and the app's logo, `site.css`, the store badges (`site/badges/`, see its README), the home page's tablet pictures (`site/images/`, below) and `_redirects`. It prints a warning for each placeholder still in `build.mjs`.
 - **Adding a language:** add it to `languages` in `site/build.mjs`; the app must have its policy and translation files.
 
 | Page | Address once published |
@@ -15,11 +15,24 @@ The pages of benthicdivelog.app, one folder per language: the home page, Benthic
 | `build/site/en/desktop.html`, `fr/bureau.html` | `https://benthicdivelog.app/en/desktop`, `https://benthicdivelog.app/fr/bureau` |
 | `build/site/en/desktop/thanks.html`, `fr/bureau/merci.html` | `https://benthicdivelog.app/en/desktop/thanks`, `https://benthicdivelog.app/fr/bureau/merci` (not indexed) |
 | `build/site/en/compare.html`, `fr/comparer.html` | `https://benthicdivelog.app/en/compare`, `https://benthicdivelog.app/fr/comparer` |
+| `build/site/en/help.html`, `fr/aide.html` | `https://benthicdivelog.app/en/help`, `https://benthicdivelog.app/fr/aide` |
 | `build/site/en/download.html`, `fr/telecharger.html` | `https://benthicdivelog.app/en/download`, `https://benthicdivelog.app/fr/telecharger` |
 
 `desktop.html` sits beside the folder `desktop/` (and `bureau.html` beside `bureau/`): after the first deployment, check that `/en/desktop` and `/fr/bureau` answer 200 without a redirect to a trailing slash.
 
 The former addresses `/privacy` and `/privacy/fr` are redirected to these (`_redirects`, 301).
+
+## The home page's tablet picture
+
+The hero of the home page shows Benthic on an Android tablet, in a dark frame (task 492). The pictures are made from the app, one per site language, by `site/screenshots/capture.mjs`:
+
+```sh
+tools/dev/worktree-setup.sh          # in a worktree: the core host of the desktop build
+(cd app && npm ci)
+node site/screenshots/capture.mjs    # --lang fr,en by default
+```
+
+It runs the app's development build in headless Chrome as `tests/e2e/navigation.mjs` does (it needs `CHROME` and `BENTHIC_HOST`, see that file; `BC_E2E_PORT` if 5541 is taken) with the core's sample logbook, at the size of a 2000 × 1200 tablet (1500 × 900 CSS pixels at 4/3, Material look), without the development switches (route badge, performance overlay, development accounts). For each language it sets the app's language, selects the dive « Lock 23 » in the logbook (the list beside the dive's details) and keeps the box below Android's status bar and above its buttons (2000 × 968). It writes `site/images/tablet-<language>-1400.webp` and `-700.webp` (`srcset`; each under 150 KB, printed) with ImageMagick 7 (`magick`). Commit the pictures; `build.mjs` copies them. A new site language: run the script with `--lang <code>` once the app speaks it.
 
 ## Download page
 
