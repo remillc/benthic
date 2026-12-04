@@ -1024,17 +1024,21 @@ main.bc-site-wide:has(.bc-thanks) {
 }
 
 .bc-thanks-step--body .bc-download-featured {
-  margin-top: 12px;
+  margin-top: 8px;
 }
 
-.bc-thanks--others {
+.bc-thanks-step--body .bc-thanks--others {
   margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--bc-text-2);
   text-align: center;
 }
 
 .bc-thanks--others a {
   color: var(--bc-accent);
-  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .bc-thanks--systems {
