@@ -9377,3 +9377,20 @@ Mock-ups: canvas « Benthic — Site public », `site-accueil` and `site-compare
 
 **Check (tick in your report):**
 - [x] The badge files are in `site/badges/` with their README; French pages show the French badges, English pages the English ones, at the same visible height, linking to the stores.
+
+## [ ] 2026-12-04-492 Public site: a real tablet screenshot on the home page
+
+Christian decided this on 4 December 2026. Work in `main`, in `site/`. It changes the home page of task 486 only.
+
+1. **The picture.** On the home page (`/fr/`, `/en/`), the drawn app picture of the hero (`appPicture(lang, 'bc-app-picture--home')`) becomes a screenshot of Benthic on Christian's Android tablet: `C:\Users\chris\Downloads\Screenshot_20261204_073229_Benthic Log.jpg` (2000 × 1200).
+   - Crop it to the box x 0–2000, y 32–1000 (2000 × 968): it removes Android's status bar at the top, and at the bottom Android's buttons, the « C » button and the `/dives/…` label.
+   - Save it as a web picture in `site/` (for example `site/images/tablette-carnet.jpg` or `.webp`, about 1400 px wide, under 150 KB) and add `srcset` if you make several sizes.
+2. **The frame.** The picture sits in a dark tablet frame: background #1B1D20, padding 12 px (7 px on a phone), corners 24 px (14 px on a phone), the picture's corners 10 px, the shadow `0 24px 48px rgba(6,24,48,0.35)`. Width 600 px on a computer; on a phone, the width of the column.
+3. **Text.** `alt`: « Benthic sur une tablette Android : le carnet et le détail d'une plongée » / “Benthic on an Android tablet: the logbook and the details of a dive”. The same French picture serves both languages for now.
+4. **Unchanged:** the drawn picture of the Benthic Bureau page (`bc-app-picture--bureau`) stays.
+
+Mock-ups: canvas « Benthic — Site public », `site-accueil` (Desktop page) and `site-m-accueil` (Mobile page).
+
+**Check (tick in your report):**
+- [ ] The home page shows the cropped screenshot in its frame, in French and English, on a computer and on a phone; no status bar or Android buttons visible.
+- [ ] The picture file is under 150 KB; the Benthic Bureau page is unchanged.
