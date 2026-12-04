@@ -9443,3 +9443,17 @@ Mock-ups (canvas « Benthic — Site public »): `site-bureau-merci` (Desktop pa
 - [ ] On Windows, macOS and Linux, the card shows that system and the line names the two others; each link downloads the right file.
 - [ ] Step 2 shows only the detected system's sentence, and follows a click on another system.
 - [ ] On a phone, the three systems and the three sentences appear.
+
+## [ ] 2026-12-04-496 Dive planner: a time scale under the profile, no « Limite CNS 100 % », OTU on the right
+
+Christian decided this on 4 December 2026. Work in `main`. Every device (phone, tablet, desktop; Android, iOS, iPadOS, Windows, Linux, macOS). Interface work: open the mock-ups first and compare before merging.
+
+Mock-ups: on the phone canvas, `android-planificateur`, `-menu`, `-nouveau`, `-titre`, `-partage`, `-quitter`, `-simplifie`, `-simplifie-menu`, `ios-planificateur`, `ios-planificateur-nouvelle`; on the tablet canvas, `android-tablette-planificateur-paysage` and `tablette-planificateur-portrait`.
+
+1. **Time scale.** Under the planner's profile chart (« Profil de la plongée » / « Profil prévu »), add a time axis: a thin base line (#C9C7C1), a short tick every 10 minutes, and the minutes under each tick (11 px, tabular figures, `on-surface-variant`). The first label is « 0 », the last one carries the unit, for example « 60 min ». The scale follows the plan's total time (61 min on the dive-based mock-ups, 48 or 38 min on the new-plan ones); keep the labels from overlapping on a narrow phone (drop every other label if needed). The chart grows by the height of the axis (about 20 px).
+2. **Remove « Limite CNS 100 % »** under the oxygen-exposure bar (`Planner.svelte` and its string in `fr.json` / `en.json` if nothing else uses it).
+3. **OTU on the right.** With that text gone, « OTU 41 » stays on the same line as before, aligned to the right edge under the bar. The compact form « CNS 18 %, 41 OTU » (menu-open mock-ups) is unchanged.
+
+**Check (tick in your report):**
+- [ ] The profile shows the time axis, with labels matching the plan's total time, on phone, tablet and desktop.
+- [ ] « Limite CNS 100 % » no longer appears; « OTU » is right-aligned under the oxygen-exposure bar.
