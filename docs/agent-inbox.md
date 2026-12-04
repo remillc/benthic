@@ -9458,7 +9458,7 @@ Mock-ups: on the phone canvas, `android-planificateur`, `-menu`, `-nouveau`, `-t
 - [ ] The profile shows the time axis, with labels matching the plan's total time, on phone, tablet and desktop.
 - [ ] « Limite CNS 100 % » no longer appears; « OTU » is right-aligned under the oxygen-exposure bar.
 
-## [ ] 2026-12-04-497 Phone: the account button at the top right is 50 % larger
+## [x] 2026-12-04-497 Phone: the account button at the top right is 50 % larger
 
 Christian decided this on 4 December 2026. Work in `main`. Phones only (Android and iPhone); tablets and desktop are unchanged. Interface work: open the mock-ups first and compare before merging.
 
