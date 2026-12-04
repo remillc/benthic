@@ -82,6 +82,8 @@ export const INCLUDED = /** @type {{ key: string, rows: IncludedRow[] }[]} */ ([
       { key: 'backup', icon: 'cloudDownload', tone: 'green', built: true },
       { key: 'restore', icon: 'history', tone: 'blue', built: true },
       { key: 'media', icon: 'image', tone: 'violet', built: false },
+      // Apple Santé and Garmin Connect on iPhone and iPad, Garmin Connect alone elsewhere (`includedTitleKey`, task 2026-12-03-488).
+      { key: 'watchImport', icon: 'wristComputer', tone: 'violet', built: true },
       { key: 'desktop', icon: 'desktop', tone: 'blue', built: true },
     ],
   },
@@ -105,12 +107,21 @@ export const INCLUDED = /** @type {{ key: string, rows: IncludedRow[] }[]} */ ([
   {
     key: 'friends',
     rows: [
-      { key: 'buddies', icon: 'personAdd', tone: 'violet', built: false },
       { key: 'verified', icon: 'checkCircle', tone: 'green', built: false },
       { key: 'publicProfile', icon: 'qr', tone: 'blue', built: false },
     ],
   },
 ]);
+
+/**
+ * The translation key of a row's title: the watch import names Apple Santé too on iPhone and iPad, the only devices that
+ * read it (task 2026-12-03-488).
+ * @param {string} key
+ * @param {boolean} ios
+ */
+export function includedTitleKey(key, ios) {
+  return key === 'watchImport' && ios ? 'watchImportIos' : key;
+}
 
 /** The groups of « Tout ce qui est inclus » with only their built rows; a group left empty is dropped. */
 export function includedGroups() {
