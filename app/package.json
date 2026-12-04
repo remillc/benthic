@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "vite build",
     "android:sync": "vite build && cap sync android",
+    "android:release": "node scripts/android-release.cjs",
     "ios:sync": "vite build && cap sync ios"
   },
   "dependencies": {
