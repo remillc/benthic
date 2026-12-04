@@ -9471,3 +9471,20 @@ Mock-ups: every phone board with the account initial at the top right (canvas «
 **Check (tick in your report):**
 - [ ] On an Android phone and an iPhone, the avatar is 48 px and sits at least 16 px from the right edge on Carnet, Sites, Statistiques and Outils.
 - [ ] Tablets and desktop are unchanged.
+
+## [ ] 2026-12-04-498 Phone: a back button on the Benthic+ offer
+
+Christian decided this on 4 December 2026. Work in `main`. Android phone and iPhone; the tablet already has « Retour » and the desktop has its own screen (task 493). Interface work: open the mock-ups first and compare before merging.
+
+Mock-ups (canvas « Benthic — Téléphone »): `android-btplus-offre` and `ios-btplus-offre`.
+
+1. **Back button** at the top left of the blue header, on the same line as the Benthic logo, white on the header:
+   - Android: the Material back arrow, 24 px icon in a 48 × 48 target, 4 px from the left edge;
+   - iPhone: the iOS back chevron, in a 44 × 44 target.
+   It goes back to the previous screen, whatever it was (first launch, account sheet, Compte, a locked feature…). Accessible name « Retour » / “Back”.
+2. **The logo and the pill « L’offre Benthic+ »** move right so they line up just after the button (logo at 56 px on Android, 52 px on iPhone; the pill aligned with the logo). The title and the sentence under it keep the 16 px left margin.
+3. Android's system back gesture keeps working as before.
+
+**Check (tick in your report):**
+- [ ] On an Android phone and an iPhone, the offer shows the back button, and it returns to the screen that opened the offer.
+- [ ] The logo and the pill line up after the button; nothing else in the header moves.
