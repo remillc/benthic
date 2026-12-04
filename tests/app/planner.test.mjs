@@ -244,3 +244,13 @@ test('SAC: rounded to its step before it is shown or used, two decimals in cuft/
   assert.equal(rules.sacStepMl(false), 10);
 });
 
+
+test('saving a plan resets the leave guard baseline (no « leave without saving » right after « Enregistrer »)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL(root + 'pages/Planner.svelte', import.meta.url), 'utf8');
+  const body = src.slice(src.indexOf('async function saveWith'));
+  const saved = body.indexOf('await savePlan(');
+  const reset = body.indexOf('opened = planRequest()');
+  const snack = body.indexOf("showSnackbar(t('plan.saved'))");
+  assert.ok(saved > 0 && reset > saved && reset < snack, 'opened is set to the saved request after savePlan, before the snackbar');
+});

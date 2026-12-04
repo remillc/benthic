@@ -677,6 +677,8 @@
       // The saved plan's id is kept: a second « Enregistrer » replaces this plan instead of adding another one.
       const id = await savePlan({ ...planRequest(), ...planSettings(), when: result.when }, planner.planId, planner.title);
       if (id) planner.planId = id;
+      // What is saved is what the leave guard compares against: leaving now has nothing to lose.
+      opened = planRequest();
       showSnackbar(t('plan.saved'));
     } catch (e) {
       console.error('Saving the plan', e);

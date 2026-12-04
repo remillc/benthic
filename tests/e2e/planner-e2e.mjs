@@ -515,6 +515,8 @@ async function run() {
   // Saving stays on the planner and says so (2 December 2026); the list is then opened to check the plan.
   await p.waitFor(`[...document.querySelectorAll('.toast')].some((e) => e.textContent.includes(${JSON.stringify(T('plan.saved'))}))`, 'the « plan saved » snackbar');
   yes('12 saving stays on the planner', await p.eval(`!!document.querySelector('.page-current.bc-planner')`));
+  // The leave guard marks a page with unsaved changes `no-swipeback`: right after saving, there is nothing to lose.
+  yes('12 saved: the planner has no unsaved changes', await p.eval(`!document.querySelector('.page-current.bc-planner').classList.contains('no-swipeback')`));
   await p.eval(`(document.querySelector('.view-main').f7View.router.navigate('/plans/'), 0)`);
   await p.waitFor(`__od.visible('.list .bc-plans--row').length >= 1`, 'the list of plans');
   let plans = await core('listPlans');
