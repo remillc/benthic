@@ -31,6 +31,19 @@ const IMPORT_PREFIX = 'import-';
 /** The most an export may be to come back as text. */
 const MAX_TEXT = 8 * 1024 * 1024;
 const SAMPLE = 'SampleDivesV2.ssrf';
+
+/**
+ * The sample logbook of the desktop app (task 2026-12-03-483): a window with no logbook opened with `?sample` in its address shows
+ * the bundled sample, in a folder of its own that is new at each opening (<userData>/sample/<run>; the main process empties
+ * <userData>/sample when the app starts). Nothing of it is kept, and it never holds an account.
+ */
+export const SAMPLE_LOGBOOK = Object.freeze({ id: 'sample', kind: 'sample', name: '', location: '' });
+const SAMPLE_RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+/** Whether this window shows the sample logbook. */
+export function sampleWindow() {
+  const g = /** @type {any} */ (globalThis);
+  return g.benthicDesktop?.logbook === null && new URLSearchParams(g.location?.search ?? '').has('sample');
+}
 const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY']);
 
 /** The separator a path uses (Windows paths come with backslashes). @param {string} p */
@@ -144,12 +157,14 @@ export class BenthicCoreDesktop extends WebPlugin {
    * logbook (a git copy the bridge writes back to the .ssrf file).
    */
   get repoDir() {
+    if (sampleWindow()) return joinPath(this.bridge.paths.userData, 'sample', SAMPLE_RUN);
     const logbook = this.bridge.logbook;
     if (logbook && logbook.kind !== 'main') return joinPath(this.bridge.paths.userData, 'logbooks', logbook.id, 'repo');
     return joinPath(this.bridge.paths.userData, 'carnet');
   }
   /** The logbook this window holds; null on the start screen (no logbook open), undefined outside the desktop app. */
   get windowLogbook() {
+    if (sampleWindow()) return SAMPLE_LOGBOOK;
     return /** @type {any} */ (globalThis).benthicDesktop?.logbook;
   }
   get importDir() {
@@ -262,8 +277,8 @@ export class BenthicCoreDesktop extends WebPlugin {
    * user name for a repository.
    */
   async configureCloud() {
-    // The start screen has no logbook, so no account.
-    if (this.windowLogbook === null) return { available: false, email: '' };
+    // The start screen has no logbook, so no account; nor has the sample logbook.
+    if (this.windowLogbook === null || sampleWindow()) return { available: false, email: '' };
     const remote = await this.bridge.credentials.get('git');
     if (remote) {
       try {
@@ -291,7 +306,7 @@ export class BenthicCoreDesktop extends WebPlugin {
 
   /** @param {{cached?: boolean}} [options] */
   async listCloudDives(options) {
-    if (this.windowLogbook === null) return { available: false };
+    if (this.windowLogbook === null || sampleWindow()) return { available: false };
     const cached = options?.cached === true;
     let json;
     if (cached) {

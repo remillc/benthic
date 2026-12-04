@@ -29,7 +29,7 @@
   import DesktopLogbookStart from './components/DesktopLogbookStart.svelte';
   import DesktopFirstLaunch from './components/DesktopFirstLaunch.svelte';
   import DesktopAccessBanner from './components/DesktopAccessBanner.svelte';
-  import { access, accessEnforced, accessScreenShown, accountChanged, checkDesktopAccess, startDesktopAccess } from './lib/desktop-access.svelte.js';
+  import { access, accessEnforced, activationScreen, accountChanged, checkDesktopAccess, startDesktopAccess } from './lib/desktop-access.svelte.js';
   import AdaptivePage from './components/AdaptivePage.svelte';
   import { logbookToNarrow, settingsToNarrow, settingsToWide, statisticsToNarrow, statisticsToWide, toolsToNarrow, toolsToWide } from './lib/adaptive-handoff.js';
   import DesktopSites from './pages/DesktopSites.svelte';
@@ -592,7 +592,7 @@
   <Welcome />
   <DemoHost />
   <!-- Desktop: a window with no logbook shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228); the new-logbook dialog opens from the selector and the menu bar (task 2026-11-15-173). -->
-  {#if desktopApp && (noLogbook || accessScreenShown(false))}{#if isRelease}<DesktopFirstLaunch />{:else}<DesktopLogbookStart />{/if}{/if}
+  {#if desktopApp && (noLogbook || activationScreen(false) !== '')}{#if isRelease}<DesktopFirstLaunch />{:else}<DesktopLogbookStart />{/if}{/if}
   {#if desktopApp && !sideWindow}<DesktopAccessBanner />{/if}
   {#if desktopApp && logbooks.dialog}{#await import('./components/DesktopNewLogbook.svelte') then { default: DesktopNewLogbook }}<DesktopNewLogbook onclose={() => (logbooks.dialog = false)} />{/await}{/if}
   {#if desktopApp && logbooks.renameDialog && logbooks.current}{#await import('./components/RenameLogbook.svelte') then { default: RenameLogbook }}<RenameLogbook initialName={displayName(logbooks.current, t)} onsave={renameLogbook} onclose={() => (logbooks.renameDialog = false)} />{/await}{/if}

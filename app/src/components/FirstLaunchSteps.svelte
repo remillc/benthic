@@ -60,7 +60,8 @@
   import { t, currentLocale } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
   import { formatInstantDate } from '../lib/format.js';
-  import { desktopReadOnly, showSignIn } from '../lib/desktop-access.svelte.js';
+  import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
+  import DesktopActivation from './DesktopActivation.svelte';
 
   /**
    * `recents`: the desktop window without a logbook, after first use (task 2026-11-16-241): the first step shows the
@@ -876,7 +877,7 @@
 </script>
 
 {#snippet backButton()}
-  {#if (hasBack(step, flow.origin === 'menu') && step !== 'benthicPlusAll' && !(flow.desktopAccess && step === 'benthicPlusConnect' && flow.stack.length <= 2)) || tabletOfferBack}
+  {#if (hasBack(step, flow.origin === 'menu') && step !== 'benthicPlusAll') || tabletOfferBack}
     <button type="button" class="bc-first-launch--back" onclick={step === 'start' ? leave : back}>
       <span class="bc-first-launch--back-icon"><Icon name="chevron" size={20} weight={2.2} /></span>{t('welcomeSteps.back')}
     </button>
@@ -1002,7 +1003,7 @@
           {@render logbookTitle()}
         {:else if step === 'start' && recents}
           <RecentLogbooks />
-        {:else if !OWN_HEADING.includes(step)}
+        {:else if !OWN_HEADING.includes(step) && !(step === 'start' && flow.desktopAccess)}
           <h2 class="bc-first-launch--title">{t(titles[step])}</h2>
         {/if}
 
@@ -1015,12 +1016,10 @@
             {/if}
             <ReleaseChoiceRow compact icon="logbook" title={t('welcomeSteps.openTitle')} help={t('welcomeSteps.openHelp')} onclick={() => go('open')} />
           </nav>
-          {#if readOnlyBrowse}
-            <button type="button" class="bc-first-launch--text-button" onclick={showSignIn}>{t('desktopAccess.required.back')}</button>
-          {:else}{@render dropLine()}{/if}
-        {:else if step === 'start' && readOnlyBrowse}
-          <p class="bc-first-launch--lead">{t('desktopAccess.required.browseEmpty')}</p>
-          <button type="button" class="bc-first-launch--action" onclick={showSignIn}>{t('desktopAccess.required.back')}</button>
+          {#if !readOnlyBrowse}{@render dropLine()}{/if}
+        {:else if step === 'start' && flow.desktopAccess}
+          <!-- The desktop app's activation (task 2026-12-03-483): « Pour commencer », the plan line, or « Aucun forfait actif ». -->
+          <DesktopActivation />
         {:else if step === 'start'}
           <nav class="bc-first-launch--rows bc-first-launch--rows-start" aria-label={t('welcomeSteps.startTitle')}>
             <!-- Task 2026-11-17-263: sign in (the Benthic+ chip above its title), then a logbook on the device, then the import. -->
@@ -1291,7 +1290,9 @@
       transform: rotate(180deg);
     }
 
-    .bc-first-launch--title {
+    /* Global: components/DesktopActivation.svelte draws the first step of the desktop app with the same title, rows, text
+       buttons and drop line (task 2026-12-03-483). */
+    :global(.bc-first-launch--title) {
       margin: 0 0 6px;
       font-size: 28px;
       line-height: 36px;
@@ -1354,13 +1355,13 @@
       margin-bottom: 14px;
     }
 
-    .bc-first-launch--rows {
+    :global(.bc-first-launch--rows) {
       display: flex;
       flex-direction: column;
       gap: 12px;
     }
 
-    .bc-first-launch--rows-start {
+    :global(.bc-first-launch--rows-start) {
       margin-top: 14px;
     }
 
@@ -1806,7 +1807,7 @@
     /* The two text buttons under the three choices of the first step (task 2026-11-17-263): « Essayer avec un carnet
        d’exemple » and « Découvrir Benthic+ », centred, Material 3 text buttons: 40 dp high, 12 dp side padding, 8 dp
        apart, 16 dp above and below the group. */
-    .bc-first-launch--text-buttons {
+    :global(.bc-first-launch--text-buttons) {
       align-self: center;
       display: flex;
       flex-direction: column;
@@ -1815,7 +1816,7 @@
       margin: 16px 0;
     }
 
-    .bc-first-launch--text-button {
+    :global(.bc-first-launch--text-button) {
       width: auto;
       box-sizing: border-box;
       display: flex;
@@ -1858,14 +1859,14 @@
 
     /* Desktop app (task 2026-11-16-228): the line under the choices of « Pour commencer » and « Importer un carnet »;
        it lights up while a file is dragged over the window. */
-    .bc-first-launch--drop {
+    :global(.bc-first-launch--drop) {
       margin: 12px 0 0;
       font-size: 14px;
       line-height: 19px;
       color: var(--bc-text-2);
     }
 
-    .bc-first-launch--dragging .bc-first-launch--drop {
+    .bc-first-launch--dragging :global(.bc-first-launch--drop) {
       color: var(--bc-release-link);
       font-weight: 600;
       outline: 2px dashed var(--bc-release-link);

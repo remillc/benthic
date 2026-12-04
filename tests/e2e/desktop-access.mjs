@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0
-// The right to the desktop app (task 2026-11-27-414), run by tests/e2e/navigation.mjs (`--access-only`): the sign-in screen of a
-// window with no logbook (bureau-acces-connexion-requise), the yellow band from day 25 (bureau-acces-avertissement), and the
-// read-only logbook (bureau-acces-lecture-seule): grey band with its three actions, no + button, no editable field, « — » for an
-// empty one, the core refusing a write. The tabs are opened with `&access=1` (app/vite.e2e.config.js): the other flows keep a
+// The right to the desktop app (tasks 2026-11-27-414 and 2026-12-03-483), run by tests/e2e/navigation.mjs (`--access-only`): the
+// activation screen of a window with no logbook or no account (bureau-premier-lancement-production, offline, the sign-in), the
+// plan line and « Votre forfait » (Benthic Bureau, Benthic+, the Mac's texts), « Aucun forfait actif », the sample logbook, the
+// yellow band from day 25 (bureau-acces-avertissement), the read-only logbook (bureau-acces-lecture-seule, its macOS version):
+// grey band with its actions, no + button, no editable field, « — » for an empty one, the core refusing a write; and the
+// account sheet's plan row. The tabs are opened with `&access=1` (app/vite.e2e.config.js): the other flows keep a
 // desktop that is not read only. With BC_SHOTS=<folder> a screenshot of each state is saved, for a visual check.
 
 /**
@@ -26,43 +28,167 @@ export async function desktopAccessFlows(h) {
     }
     return false;
   };
+  /** Text as read on screen, with the no-break spaces of the dates as plain spaces. */
+  const plain = (v) => (typeof v === 'string' ? v.replace(/[  ]/g, ' ') : v);
   const text = (tab, selector) => tab.run((s) => document.querySelector(s)?.textContent?.replace(/\s+/g, ' ').trim() ?? '', selector);
 
-  console.log('Desktop access, no logbook and no account: « Benthic sur ordinateur demande Benthic+ ou Benthic Desktop »');
+  /** The rows of the activation screen: title, dimmed, link. */
+  const rows = (tab) => tab.run(() => [...document.querySelectorAll('.bc-desktop-first-launch .bc-desktop-activation--rows .bc-release-row')].map((e) => ({
+    title: e.querySelector('.bc-release-row--title')?.textContent?.trim(),
+    dimmed: e.classList.contains('bc-release-row--dimmed'),
+    href: e.getAttribute('href') ?? '',
+  })));
+  const title = (tab) => tab.run(() => document.querySelector('.bc-desktop-first-launch .bc-first-launch--title')?.textContent?.trim() ?? '');
+
+  console.log('Desktop activation, no logbook and no account: « Pour commencer » (bureau-premier-lancement-production)');
   let tab = await open({ noLogbook: true, signedIn: false });
-  await waitFor(tab, () => !!document.querySelector('.bc-desktop-first-launch .bc-plus--title'));
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-activation--rows'));
   await sleep(600);
   let r = await tab.run(() => ({
-    title: document.querySelector('.bc-desktop-first-launch .bc-plus--title')?.textContent?.trim(),
-    providers: [...document.querySelectorAll('.bc-desktop-first-launch .bc-plus--provider')].map((b) => b.textContent.trim()),
-    buy: document.querySelector('.bc-plus--buy')?.textContent?.replace(/, (Ouvre une autre app|Opens another app)$/, '').trim(),
-    buyHref: document.querySelector('.bc-plus--buy')?.getAttribute('href'),
-    readOnly: [...document.querySelectorAll('.bc-plus--text-link')].map((b) => b.textContent.trim()),
+    discover: [...document.querySelectorAll('.bc-desktop-first-launch .bc-first-launch--text-button')].map((b) => b.textContent.trim()).join('|'),
     banner: !!document.querySelector('.bc-access-banner'),
     back: !!document.querySelector('.bc-first-launch--back'),
+    offline: !!document.querySelector('.bc-desktop-activation--offline'),
   }));
-  expect('access: the sign-in screen asks for a Benthic+ account', { title: 'Benthic sur ordinateur demande Benthic+ ou Benthic Desktop' }, r);
-  expect('access: the three ways to sign in', { providers: r.providers.join('|').replace(/\|/g, ' | ') }, { providers: ['Continuer avec Google', 'Continuer avec Apple', 'Continuer avec mon courriel'].join(' | ') });
-  expect('access: Acheter Benthic Desktop opens the purchase address, and the read-only door is there', { buy: 'Acheter Benthic Desktop', readOnly: 'Ouvrir un carnet en lecture seule', banner: false, back: false },
-    { buy: r.buy, readOnly: r.readOnly[0], banner: r.banner, back: r.back });
-  expect('access: the purchase address is https', { https: /^https:\/\//.test(r.buyHref ?? '') }, { https: /^https:\/\//.test(r.buyHref ?? '') });
-  if (process.env.BC_SHOTS) await shot(tab, 'access-1-connexion-requise');
+  let list = await rows(tab);
+  expect('activation: the title, three rows and « Découvrir Benthic+ », no band, no back', {
+    title: 'Pour commencer', rows: 'Se connecter|Acheter Benthic Bureau|Essayer avec un carnet d’exemple', discover: 'Découvrir Benthic+', banner: false, back: false, offline: false,
+  }, { title: await title(tab), rows: list.map((x) => x.title).join('|'), ...r });
+  expect('activation: « Acheter Benthic Bureau » opens the site (https)', { https: true }, { https: /^https:\/\//.test(list[1]?.href ?? '') });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-1-activation');
 
-  // « Ouvrir un carnet en lecture seule »: the start screen, in read-only form (nothing to create or import), under the band.
-  await tab.run(() => [...document.querySelectorAll('.bc-plus--text-link')].find((b) => /lecture seule/.test(b.textContent))?.click());
-  await waitFor(tab, () => !!document.querySelector('.bc-access-banner--readOnly'));
-  await sleep(600);
+  // Offline (bureau-activation-hors-ligne): the notice, « Se connecter » and « Acheter » dimmed, the sample not.
+  await tab.run(async () => { (await import('/src/lib/online.svelte.js')).connection.online = false; });
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-activation--offline'));
+  await sleep(300);
+  list = await rows(tab);
+  expect('activation offline: the notice, the first two rows dimmed, the sample open', {
+    notice: 'Pas de connexion à Internet', dimmed: 'true|true|false', link: false,
+  }, {
+    notice: await tab.run(() => document.querySelector('.bc-desktop-activation--offline-title')?.textContent?.trim()),
+    dimmed: list.map((x) => String(x.dimmed)).join('|'),
+    link: !!list[1]?.href,
+  });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-1b-activation-hors-ligne');
+  await tab.run(async () => { (await import('/src/lib/online.svelte.js')).connection.online = true; });
+  await sleep(300);
+
+  // « Se connecter »: the sign-in step, with the sample as the last way out (bureau-btplus-connexion).
+  await tab.run(() => document.querySelector('.bc-desktop-activation--rows .bc-release-row')?.click());
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-first-launch .bc-plus--provider'));
+  await sleep(500);
   r = await tab.run(() => ({
-    band: document.querySelector('.bc-access-banner--readOnly')?.textContent?.replace(/\s+/g, ' ').trim(),
-    createRow: !!document.querySelector('.bc-first-launch--rows'),
-    empty: document.querySelector('.bc-first-launch--lead')?.textContent?.trim(),
-    top: Math.round(document.querySelector('.bc-desktop-first-launch').getBoundingClientRect().top),
-    bandH: Math.round(document.querySelector('.bc-access-banner').getBoundingClientRect().height),
+    links: [...document.querySelectorAll('.bc-desktop-first-launch .bc-plus--text-link')].map((b) => b.textContent.trim()),
+    back: !!document.querySelector('.bc-first-launch--back'),
   }));
-  expect('access: read only without a logbook: the band says so, nothing creates or imports, the screen starts under the band', { createRow: false, empty: 'Aucun carnet sur cet ordinateur. Connectez-vous pour en créer un.', top: r.bandH },
-    { createRow: r.createRow, empty: r.empty, top: r.top });
-  expect('access: the band of a signed-out window says no account is signed in', { ok: /^Lecture seule\. Aucun compte Benthic n’est connecté\./.test(r.band) }, { ok: /^Lecture seule\. Aucun compte Benthic n’est connecté\./.test(r.band) });
-  if (process.env.BC_SHOTS) await shot(tab, 'access-2-sans-carnet-lecture-seule');
+  expect('activation: « Se connecter » opens the sign-in, with a way back and the sample', { sample: true, back: true }, { sample: r.links.includes('Essayer avec un carnet d’exemple'), back: r.back });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-1c-connexion');
+  tab.ws.close();
+
+  console.log('Desktop activation, nobody signed in and a logbook in the window: the activation screen covers it');
+  tab = await open({ signedIn: false });
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-activation--rows'));
+  expect('activation: a shared installer does not open the diver’s own logbook', { screen: true, title: 'Pour commencer' },
+    { screen: await tab.run(() => !!document.querySelector('.bc-desktop-first-launch')), title: await title(tab) });
+  tab.ws.close();
+
+  console.log('Desktop activation, Benthic Bureau with no logbook yet (bureau-apres-connexion)');
+  tab = await open({ noLogbook: true, signedIn: true, granted: true, daysAgo: 0, plan: 'bureau' });
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-activation--plan'));
+  await sleep(500);
+  list = await rows(tab);
+  r = await tab.run(() => ({
+    pill: document.querySelector('.bc-desktop-activation--plan .bc-plan-pill')?.textContent?.trim(),
+    kind: document.querySelector('.bc-desktop-activation--plan-kind > span:last-child')?.textContent?.trim(),
+    line: document.querySelector('.bc-desktop-activation--plan-line')?.textContent?.trim(),
+  }));
+  expect('plan Bureau: the plan line, then create or import', {
+    title: 'Pour commencer', pill: 'Benthic Bureau', kind: 'Achat unique', line: 'Votre carnet est gardé sur cet ordinateur.', rows: 'Commencer un carnet sur cet ordinateur|Importer un carnet',
+  }, { title: await title(tab), ...r, rows: list.map((x) => x.title).join('|') });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-7-forfait-bureau');
+  await tab.run(() => document.querySelector('.bc-desktop-activation--plan .bc-desktop-activation--link')?.click());
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-plan-sheet li'));
+  await sleep(400);
+  r = await tab.run(() => ({
+    sheetTitle: document.querySelector('.bc-desktop-plan-sheet h2')?.textContent?.trim(),
+    items: [...document.querySelectorAll('.bc-desktop-plan-sheet li')].map((e) => e.textContent.trim()).join('|'),
+  }));
+  expect('plan Bureau: « Ce qui est inclus » opens « Votre forfait »', {
+    sheetTitle: 'Votre forfait', items: 'L’app Benthic sur cet ordinateur|Votre carnet, gardé sur cet ordinateur|Exportation et importation de carnets',
+  }, r);
+  if (process.env.BC_SHOTS) await shot(tab, 'access-8-votre-forfait-bureau');
+  tab.ws.close();
+
+  console.log('Desktop activation, Benthic Bureau on a Mac: « ce Mac »');
+  tab = await openTab(1440, 900, false, false, true, { theme: 'md', platform: 'darwin', access: { noLogbook: true, signedIn: true, granted: true, daysAgo: 0, plan: 'bureau' } });
+  await closeOtherTabs?.(tab.targetId);
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-activation--plan'));
+  await sleep(500);
+  list = await rows(tab);
+  expect('plan Bureau on a Mac: the texts say « ce Mac »', { line: 'Votre carnet est gardé sur ce Mac.', create: 'Commencer un carnet sur ce Mac' },
+    { line: await tab.run(() => document.querySelector('.bc-desktop-activation--plan-line')?.textContent?.trim()), create: list[0]?.title });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-7m-forfait-bureau-mac');
+  tab.ws.close();
+
+  console.log('Desktop activation, Benthic+ with no logbook yet (bureau-apres-connexion-btplus)');
+  tab = await open({ noLogbook: true, signedIn: true, granted: true, daysAgo: 0, plan: 'plus', planEndsOn: '2027-12-03', store: 'google' });
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-activation--plan'));
+  await sleep(500);
+  r = await tab.run(() => ({
+    pill: document.querySelector('.bc-desktop-activation--plan .bc-plan-pill')?.textContent?.trim(),
+    kind: document.querySelector('.bc-desktop-activation--plan-kind > span:last-child')?.textContent?.trim(),
+    discover: document.querySelectorAll('.bc-desktop-first-launch .bc-first-launch--text-button').length,
+  }));
+  expect('plan Benthic+: the pill, the end day as « 3 déc. 2027 », no « Découvrir Benthic+ »', { pill: 'Benthic+', kind: 'Abonnement annuel · Jusqu’au 3 déc. 2027', discover: 0 }, { ...r, kind: plain(r.kind) });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-9-forfait-btplus');
+  await tab.run(() => document.querySelector('.bc-desktop-activation--plan .bc-desktop-activation--link')?.click());
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-plan-sheet li'));
+  await sleep(400);
+  r = await tab.run(() => ({
+    items: document.querySelectorAll('.bc-desktop-plan-sheet li').length,
+    manage: document.querySelector('.bc-desktop-plan-sheet a.bc-desktop-plan-sheet--link')?.getAttribute('href'),
+  }));
+  expect('plan Benthic+: four rows and « Gérer l’abonnement » to Google Play', { items: 4, manage: 'https://play.google.com/store/account/subscriptions' }, r);
+  if (process.env.BC_SHOTS) await shot(tab, 'access-10-votre-forfait-btplus');
+  tab.ws.close();
+
+  console.log('Desktop activation, Benthic+ ended and no purchase: « Aucun forfait actif » (bureau-compte-sans-forfait)');
+  tab = await open({ noLogbook: true, signedIn: true, granted: false, daysAgo: 0, endedOn: '2026-11-20', store: 'google', dataDeletedOn: '2027-02-18' });
+  await waitFor(tab, () => /Aucun forfait/.test(document.querySelector('.bc-desktop-first-launch .bc-first-launch--title')?.textContent ?? ''));
+  await sleep(500);
+  list = await rows(tab);
+  r = await tab.run(() => ({
+    who: document.querySelector('.bc-desktop-activation--who')?.textContent?.trim(),
+    note: document.querySelector('.bc-desktop-activation--note')?.textContent?.trim(),
+    other: [...document.querySelectorAll('.bc-desktop-first-launch .bc-first-launch--text-button')].map((b) => b.textContent.trim()).join('|'),
+  }));
+  expect('no plan: the account, the store’s renewal, the purchase, the sample, another account, when the data goes', {
+    who: 'diver@benthic.test · Votre abonnement Benthic+ a pris fin le 20 nov. 2026.',
+    rows: 'Renouveler Benthic+|Acheter Benthic Bureau|Essayer avec un carnet d’exemple',
+    renew: 'https://play.google.com/store/account/subscriptions',
+    other: 'Utiliser un autre compte',
+    note: true,
+  }, { who: plain(r.who), rows: list.map((x) => x.title).join('|'), renew: list[0]?.href, other: r.other, note: /18 févr\. 2027/.test(plain(r.note) ?? '') });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-11-sans-forfait');
+  tab.ws.close();
+
+  console.log('Desktop sample logbook (bureau-carnet-exemple)');
+  tab = await openTab(1440, 900, false, false, true, { theme: 'md', query: 'sample=1', access: { noLogbook: true, signedIn: false } });
+  await closeOtherTabs?.(tab.targetId);
+  await waitFor(tab, () => !!document.querySelector('.bc-access-banner--sample'));
+  await sleep(800);
+  r = await tab.run(() => ({
+    band: document.querySelector('.bc-access-banner--sample .bc-access-banner--text')?.textContent?.replace(/\s+/g, ' ').trim(),
+    actions: [...document.querySelectorAll('.bc-access-banner--sample .bc-access-banner--button')].map((b) => b.textContent.replace(/, (Ouvre une autre app|Opens another app)$/, '').trim()).join('|'),
+    avatar: !!document.querySelector('.bc-account-avatar'),
+    screen: !!document.querySelector('.bc-desktop-first-launch'),
+    readOnly: document.documentElement.classList.contains('bc-access-read-only'),
+  }));
+  expect('sample: the light-blue band, no account avatar, no activation screen, not read only', {
+    band: 'Carnet d’exemple. Explorez librement : rien n’est gardé. Votre propre carnet demande Benthic Bureau ou Benthic+.',
+    actions: 'Acheter Benthic Bureau|Se connecter', avatar: false, screen: false, readOnly: false,
+  }, r);
+  if (process.env.BC_SHOTS) await shot(tab, 'access-12-carnet-exemple');
   tab.ws.close();
 
   console.log('Desktop access, day 26 without a check: the yellow band');
@@ -97,14 +223,17 @@ export async function desktopAccessFlows(h) {
   await waitFor(tab, () => !!document.querySelector('.bc-desktop-logbook--row'));
   await sleep(600);
   r = await tab.run(() => ({
-    band: document.querySelector('.bc-access-banner--readOnly')?.textContent?.replace(/\s+/g, ' ').trim(),
+    band: document.querySelector('.bc-access-banner--readOnly .bc-access-banner--text')?.textContent?.replace(/\s+/g, ' ').trim(),
     actions: [...document.querySelectorAll('.bc-access-banner--button')].map((b) => b.textContent.replace(/, (Ouvre une autre app|Opens another app)$/, '').trim()),
     readOnlyClass: document.documentElement.classList.contains('bc-access-read-only'),
     fab: [...document.querySelectorAll('[class*="bc-fab"]')].some((e) => e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().height > 0),
   }));
-  expect('access: the grey band says when the right ended and offers three actions', { actions: 'Exporter le carnet|Se connecter|Renouveler', readOnlyClass: true, fab: false },
+  // Task 483 (bureau-acces-lecture-seule): « Exporter le carnet » and « Acheter Benthic Bureau »; « Se connecter » and « Renouveler » are gone.
+  expect('access: the grey band says when the right ended and offers export and the purchase', { actions: 'Exporter le carnet|Acheter Benthic Bureau', readOnlyClass: true, fab: false },
     { actions: r.actions.join('|'), readOnlyClass: r.readOnlyClass, fab: r.fab });
-  expect('access: the band text', { ok: /^Lecture seule\. Votre abonnement Benthic\+ a pris fin le .*2026.*Vous pouvez consulter et exporter le carnet ; rien ne s’ajoute, ne se modifie ni ne se synchronise\./.test(r.band) }, { ok: /^Lecture seule\. Votre abonnement Benthic\+ a pris fin le .*2026.*Vous pouvez consulter et exporter le carnet ; rien ne s’ajoute, ne se modifie ni ne se synchronise\./.test(r.band) });
+  expect('access: the band text, the date as « 20 nov. 2026 », renewing on the phone or tablet', {
+    band: 'Lecture seule. Votre accès Benthic+ a pris fin le 20 nov. 2026. Vous pouvez consulter et exporter le carnet ; rien ne s’ajoute, ne se modifie ni ne se synchronise. Renouvelez Benthic+ sur votre téléphone ou votre tablette.',
+  }, { band: plain(r.band) });
   if (process.env.BC_SHOTS) await shot(tab, 'access-4-lecture-seule');
 
   // A dive opens and reads; its fields are plain text, an empty one shows a dash; nothing edits.
@@ -139,15 +268,22 @@ export async function desktopAccessFlows(h) {
   });
   expect('access: the core refuses a write while read only, and still reads', { edit: 'READ_ONLY', reads: true }, { edit: r.edit, reads: r.dives > 0 });
 
-  // « Se connecter » opens the sign-in screen over the logbook; « Ouvrir un carnet en lecture seule » gives the logbook back.
-  await tab.run(() => [...document.querySelectorAll('.bc-access-banner--button')].find((b) => b.textContent.trim() === 'Se connecter')?.click());
-  await waitFor(tab, () => !!document.querySelector('.bc-desktop-first-launch .bc-plus--title-access'));
-  await sleep(500);
-  r = await tab.run(() => ({ title: document.querySelector('.bc-plus--title-access')?.textContent?.trim(), band: !!document.querySelector('.bc-access-banner') }));
-  expect('access: « Se connecter » shows the sign-in screen, without the band', { title: 'Benthic sur ordinateur demande Benthic+ ou Benthic Desktop', band: false }, r);
-  await tab.run(() => [...document.querySelectorAll('.bc-plus--text-link')].find((b) => /lecture seule/.test(b.textContent))?.click());
+  tab.ws.close();
+
+  console.log('Desktop access, Benthic+ of the App Store ended, on a Mac: « Renouveler Benthic+ » (bureau-acces-lecture-seule-macos)');
+  tab = await openTab(1440, 900, false, false, true, { theme: 'md', platform: 'darwin', access: { signedIn: true, granted: false, daysAgo: 3, endedOn: '2026-11-20', store: 'apple' } });
+  await closeOtherTabs?.(tab.targetId);
+  await waitFor(tab, () => !!document.querySelector('.bc-access-banner--readOnly'));
   await sleep(600);
-  expect('access: « Ouvrir un carnet en lecture seule » closes it', { screen: false }, await tab.run(() => ({ screen: !!document.querySelector('.bc-desktop-first-launch') })));
+  r = await tab.run(() => ({
+    band: document.querySelector('.bc-access-banner--readOnly .bc-access-banner--text')?.textContent?.replace(/\s+/g, ' ').trim(),
+    actions: [...document.querySelectorAll('.bc-access-banner--button')].map((b) => b.textContent.replace(/, (Ouvre une autre app|Opens another app)$/, '').trim()).join('|'),
+    renew: [...document.querySelectorAll('.bc-access-banner--button')].pop()?.getAttribute('href'),
+  }));
+  expect('access on a Mac: export, buy and renew in the App Store; no « sur votre téléphone »', {
+    actions: 'Exporter le carnet|Acheter Benthic Bureau|Renouveler Benthic+', renew: 'https://apps.apple.com/account/subscriptions', phone: false,
+  }, { actions: r.actions, renew: r.renew, phone: /téléphone/.test(r.band ?? '') });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-4m-lecture-seule-mac');
   tab.ws.close();
 
   console.log('Desktop access, the grace period is over');
@@ -169,6 +305,47 @@ export async function desktopAccessFlows(h) {
     band: !!document.querySelector('.bc-access-banner'),
     readOnlyClass: document.documentElement.classList.contains('bc-access-read-only'),
   })));
+  tab.ws.close();
+
+  console.log('Desktop account sheet, Benthic Bureau (bureau-compte-forfait-bureau)');
+  tab = await open({ signedIn: true, granted: true, daysAgo: 0, plan: 'bureau' });
+  await waitFor(tab, () => !!document.querySelector('.bc-account-avatar'));
+  await sleep(500);
+  await tab.run(() => document.querySelector('.bc-account-avatar')?.click());
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-account--bureau'));
+  await sleep(400);
+  r = await tab.run(() => ({
+    status: document.querySelector('.bc-desktop-account--bureau .bc-desktop-account--status')?.textContent?.trim(),
+    row: document.querySelector('.bc-desktop-account--plan-label')?.textContent?.trim(),
+    pill: document.querySelector('.bc-desktop-account--plan .bc-plan-pill')?.textContent?.trim(),
+    kind: document.querySelector('.bc-desktop-account--plan-line > span:last-child')?.textContent?.trim(),
+    kept: document.querySelector('.bc-desktop-account--kept-title')?.textContent?.trim(),
+    checked: /^Forfait vérifié à /.test(document.querySelector('.bc-desktop-account--kept-line')?.textContent?.trim() ?? ''),
+    backup: [...document.querySelectorAll('.bc-desktop-account--entry-title')].map((e) => e.textContent.trim()).join('|'),
+  }));
+  expect('account Bureau: the plan, the logbook kept here, when the plan was checked, no backup', {
+    status: true, row: 'Votre forfait', pill: 'Benthic Bureau', kind: 'Achat unique', kept: 'Carnet gardé sur cet ordinateur', checked: true, backup: 'Réglages|À propos',
+  }, { ...r, status: /^Benthic Bureau · \d+ plongées?$/.test(plain(r.status) ?? '') });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-13-compte-bureau');
+  await tab.run(() => document.querySelector('.bc-desktop-account--plan')?.click());
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-plan-sheet li'));
+  expect('account Bureau: « Votre forfait » opens the plan', { items: 3 }, { items: await tab.run(() => document.querySelectorAll('.bc-desktop-plan-sheet li').length) });
+  tab.ws.close();
+
+  console.log('Desktop account sheet, Benthic+ (bureau-compte-forfait-btplus)');
+  tab = await openTab(1440, 900, false, false, true, { theme: 'md', plus: true, access: { signedIn: true, granted: true, daysAgo: 0, plan: 'plus', planEndsOn: '2027-12-03', store: 'google' } });
+  await closeOtherTabs?.(tab.targetId);
+  await waitFor(tab, () => !!document.querySelector('.bc-account-avatar'));
+  await sleep(500);
+  await tab.run(() => document.querySelector('.bc-account-avatar')?.click());
+  await waitFor(tab, () => !!document.querySelector('.bc-desktop-account--plan'));
+  await sleep(400);
+  r = await tab.run(() => ({
+    pill: document.querySelector('.bc-desktop-account--plan .bc-plan-pill')?.textContent?.trim(),
+    kind: document.querySelector('.bc-desktop-account--plan-line > span:last-child')?.textContent?.trim(),
+  }));
+  expect('account Benthic+: « Votre forfait » with the end day', { pill: 'Benthic+', kind: 'Jusqu’au 3 déc. 2027' }, { ...r, kind: plain(r.kind) });
+  if (process.env.BC_SHOTS) await shot(tab, 'access-14-compte-btplus');
   tab.ws.close();
   void text;
 }

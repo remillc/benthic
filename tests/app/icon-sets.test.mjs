@@ -17,16 +17,17 @@ function table(start, end) {
 const paths = table('const paths = {', '\n  };');
 const symbols = table('const symbols = {', '\n  };');
 
-const DRAWINGS = ['account', 'bestMix', 'blank', 'blender', 'computer', 'depthGauge', 'desktop', 'diveComputer', 'folderDownload', 'git', 'logbook', 'notebook', 'plan', 'plusMark', 'simplifyProfile', 'trip', 'tripRemove', 'ungroup', 'wristComputer', 'shieldCheck', 'handset', 'keyLine', 'padlock', 'tick', 'chevronLine'];
+const DRAWINGS = ['account', 'bestMix', 'blank', 'blender', 'computer', 'depthGauge', 'desktop', 'diveComputer', 'folderDownload', 'git', 'logbook', 'notebook', 'plan', 'plusMark', 'simplifyProfile', 'trip', 'tripRemove', 'ungroup', 'wristComputer', 'shieldCheck', 'handset', 'keyLine', 'padlock', 'tick', 'chevronLine', 'cart', 'sampleBook', 'wifiOff', 'monitor', 'monitorPlus', 'renew'];
 
-test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399; the six drawings of the encrypted-data step by task 466; ellipsis by task 468)', () => {
+test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399; the six drawings of the encrypted-data step by task 466; ellipsis by task 468; cart, sampleBook, wifiOff, monitor, monitorPlus and renew by task 483)', () => {
   // 96 Material Symbols glyphs, plus `ellipsis` (task 468): the iOS « Plus d’options » drawn as SF Symbols draws it, three filled
   // dots, so it sits on the same filled 960 grid rather than with the stroked drawings.
   assert.equal(Object.keys(symbols).filter((k) => k !== 'ellipsis').length, 96);
   assert.ok('ellipsis' in symbols);
   // `blank` is the empty placeholder, not an icon: the 24 drawings are the 25 minus it (task 466 added shieldCheck, handset, keyLine, padlock, tick and chevronLine, drawn as its mock-ups draw them).
   assert.deepEqual(Object.keys(paths).sort(), [...DRAWINGS].sort());
-  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 24);
+  // Task 483 added the six drawings of the desktop activation (cart, sampleBook, wifiOff, monitor, monitorPlus, renew), as its mock-ups draw them.
+  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 30);
   for (const k of Object.keys(symbols)) assert.ok(!(k in paths), `${k} is in both tables`);
   assert.ok(!('blender' in symbols));
   assert.match(paths.blender, /^M13\.5 10a3\.5 3\.5 0 0 1 7 0v9\.5/);

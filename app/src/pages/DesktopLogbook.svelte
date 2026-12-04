@@ -21,6 +21,7 @@
   import DesktopEditTogetherDialog from '../components/DesktopEditTogetherDialog.svelte';
   import ShiftTimeDialog from '../components/ShiftTimeDialog.svelte';
   import DesktopLogbookSelector from '../components/DesktopLogbookSelector.svelte';
+  import { desktopSample } from '../lib/desktop-sample.js';
   import DesktopLogbookReady from '../components/DesktopLogbookReady.svelte';
   import FlightBanner from '../components/FlightBanner.svelte';
   import { ownLogbookWindow } from '../lib/window-logbook.js';
@@ -1106,7 +1107,8 @@
     <DesktopHeader class="bc-desktop-logbook--bar{narrow ? ' bc-desktop-logbook--narrow' : ''}{fieldOpen ? ' bc-desktop-logbook--searching' : ''}" bind:el={barEl} sync>
       <!-- The list column's own header (task 2026-11-15-192): the title, the count on one line under it. -->
       <div class="bc-desktop-logbook--titles">
-        {#if desktopMac}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>{:else}<DesktopLogbookSelector onexport={() => ((exportWhole = true), (exporting = true))} />{/if}
+        <!-- The sample logbook (task 2026-12-03-483) has no logbook selector: it is not one of the diver's logbooks. -->
+        {#if desktopMac || desktopSample}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>{:else}<DesktopLogbookSelector onexport={() => ((exportWhole = true), (exporting = true))} />{/if}
         {#each summaryLines as line, i (i)}<p class="bc-desktop-logbook--summary bc-desktop-header--summary bc-value" title={line}>{line}</p>{/each}
       </div>
       {#if !narrow || fieldOpen}

@@ -5,6 +5,7 @@
   // a help line and a chevron. `main` is the filled row (the first choice of a list). No radio button.
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
+  import ExternalMark from './ExternalMark.svelte';
 
   /**
    * @type {{
@@ -17,22 +18,38 @@
    *   dense?: boolean,
    *   plus?: boolean,
    *   disabled?: boolean,
+   *   dimmed?: boolean,
+   *   href?: string,
+   *   trailing?: 'chevron'|'none',
    *   class?: string,
-   *   onclick: () => void,
+   *   onclick?: () => void,
    * }}
+   * `href`: a page outside Benthic (task 2026-12-03-483, « Acheter Benthic Bureau »): the row is a link, with the « Ouvre une autre
+   * app » mark in place of the chevron. `dimmed`: shown but inactive (the activation screen offline); `trailing: 'none'`: no chevron
+   * (a row that only tells, « Renouveler Benthic+ » on the phone or tablet).
    */
-  let { icon, title, help = '', main = false, compact = false, prominent = false, dense = false, plus = false, disabled = false, class: extra = '', onclick } = $props();
+  let { icon, title, help = '', main = false, compact = false, prominent = false, dense = false, plus = false, disabled = false, dimmed = false, href = '', trailing = 'chevron', class: extra = '', onclick } = $props();
 </script>
 
-<button type="button" class="bc-release-row {extra}" class:bc-release-row--main={main} class:bc-release-row--compact={compact} class:bc-release-row--prominent={prominent} class:bc-release-row--dense={dense} {disabled} {onclick}>
+{#snippet content()}
   <span class="bc-release-row--tile"><Icon name={/** @type {any} */ (icon)} size={24} /></span>
   <span class="bc-release-row--text">
     {#if plus}<span class="bc-release-row--plus"><BenthicPlusChip /></span>{/if}
     <span class="bc-release-row--title">{title}</span>
     {#if help}<span class="bc-release-row--help">{help}</span>{/if}
   </span>
-  <span class="bc-release-row--chevron"><Icon name="chevron" size={20} weight={2} /></span>
-</button>
+  {#if href}
+    <span class="bc-release-row--chevron"><ExternalMark size={20} row /></span>
+  {:else if trailing === 'chevron'}
+    <span class="bc-release-row--chevron"><Icon name="chevron" size={20} weight={2} /></span>
+  {/if}
+{/snippet}
+
+{#if href && !dimmed && !disabled}
+  <a class="bc-release-row {extra}" class:bc-release-row--main={main} class:bc-release-row--compact={compact} class:bc-release-row--prominent={prominent} class:bc-release-row--dense={dense} {href} target="_blank" rel="noopener noreferrer" {onclick}>{@render content()}</a>
+{:else}
+  <button type="button" class="bc-release-row {extra}" class:bc-release-row--main={main} class:bc-release-row--compact={compact} class:bc-release-row--prominent={prominent} class:bc-release-row--dense={dense} class:bc-release-row--dimmed={dimmed} class:bc-release-row--static={trailing === 'none' && !href} disabled={disabled || dimmed} aria-disabled={dimmed || undefined} {onclick}>{@render content()}</button>
+{/if}
 
 <style>
   @layer bc.components {
@@ -67,6 +84,9 @@
         opacity: 0.6;
       }
 
+      /* A link row (« Acheter Benthic Bureau »): the row's look, not a link's. */
+      text-decoration: none;
+
       @media (hover: hover) {
         &:hover:not(:disabled) {
           transform: translateY(-1px);
@@ -74,6 +94,17 @@
           background: var(--bc-surface-2);
         }
       }
+    }
+
+    /* Shown but inactive (bureau-activation-hors-ligne.dc.html: 45 %). */
+    .bc-release-row--dimmed:disabled {
+      opacity: 0.45;
+    }
+
+    /* A row that only tells (no chevron, nothing to open): no hover lift. */
+    .bc-release-row--static {
+      cursor: default;
+      pointer-events: none;
     }
 
     .bc-release-row--main {

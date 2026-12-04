@@ -15,6 +15,7 @@
   import { canResume, checkDivelogs, discardParts, downloadDivelogs, downloadDivelogsResumable, failureKind } from '../lib/first-launch-import.js';
   import { errorCode } from '../lib/account.js';
   import { t } from '../lib/i18n.js';
+  import { desktopApp } from '../lib/layout.svelte.js';
 
   /** @type {{ step: 'importDivelogs'|'importProgress', onread: (read: { path: string, dives: number }) => void }} */
   let { step, onread } = $props();
@@ -172,7 +173,7 @@
       <button type="button" class="bc-first-launch-divelogs--action bc-first-launch-divelogs--resume" onclick={resume}>{t('welcomeSteps.resume')}</button>
     </div>
   {:else}
-    <p class="bc-first-launch-divelogs--help">{t('welcomeSteps.progressHelp')}</p>
+    <p class="bc-first-launch-divelogs--help">{t(desktopApp ? 'welcomeSteps.progressHelpDesktop' : 'welcomeSteps.progressHelp')}</p>
     <button type="button" class="bc-first-launch-divelogs--cancel" onclick={cancel}>{t('welcomeSteps.cancel')}</button>
   {/if}
 {/if}

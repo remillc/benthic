@@ -1,0 +1,424 @@
+[
+ {
+  "mockup": "docs/mockups/bureau-premier-lancement-production.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  }
+ },
+ {
+  "mockup": "docs/mockups/bureau-activation-hors-ligne.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "eval": "import('/src/lib/online.svelte.js').then((m) => { m.connection.online = false; return 1; })"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-btplus-connexion.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "click": ".bc-desktop-activation--rows .bc-release-row",
+    "text": "Se connecter"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-apres-connexion.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  }
+ },
+ {
+  "mockup": "docs/mockups/bureau-apres-connexion-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "plus",
+   "planEndsOn": "2027-12-03",
+   "store": "google"
+  }
+ },
+ {
+  "mockup": "docs/mockups/bureau-forfait.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "setup": [
+   {
+    "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-forfait-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "plus",
+   "planEndsOn": "2027-12-03",
+   "store": "google"
+  },
+  "setup": [
+   {
+    "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-compte-sans-forfait.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": false,
+   "daysAgo": 0,
+   "endedOn": "2026-11-20",
+   "store": "google",
+   "dataDeletedOn": "2027-02-18"
+  }
+ },
+ {
+  "mockup": "docs/mockups/bureau-carnet-exemple.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "query": "sample=1"
+ },
+ {
+  "mockup": "docs/mockups/bureau-acces-lecture-seule.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "signedIn": true,
+   "granted": false,
+   "daysAgo": 3,
+   "endedOn": "2026-11-20",
+   "store": "google"
+  }
+ },
+ {
+  "mockup": "docs/mockups/bureau-acces-avertissement.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 26,
+   "plan": "plus"
+  }
+ },
+ {
+  "mockup": "docs/mockups/bureau-compte-forfait-bureau.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "setup": [
+   {
+    "click": ".bc-account-avatar"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-compte-forfait-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "plus",
+   "planEndsOn": "2027-12-03",
+   "store": "google"
+  },
+  "plus": true,
+  "setup": [
+   {
+    "click": ".bc-account-avatar"
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/bureau-activation-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "platform": "darwin",
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-activation-hors-ligne-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "platform": "darwin",
+  "setup": [
+   {
+    "eval": "import('/src/lib/online.svelte.js').then((m) => { m.connection.online = false; return 1; })"
+   }
+  ],
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-btplus-connexion-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "platform": "darwin",
+  "setup": [
+   {
+    "click": ".bc-desktop-activation--rows .bc-release-row",
+    "text": "Se connecter"
+   },
+   {
+    "wait": 2000
+   }
+  ],
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-premier-lancement-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "platform": "darwin",
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-premier-lancement-macos-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "plus",
+   "planEndsOn": "2027-12-03",
+   "store": "apple"
+  },
+  "platform": "darwin",
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-forfait-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "platform": "darwin",
+  "setup": [
+   {
+    "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
+   }
+  ],
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-forfait-macos-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "plus",
+   "planEndsOn": "2027-12-03",
+   "store": "apple"
+  },
+  "platform": "darwin",
+  "setup": [
+   {
+    "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
+   }
+  ],
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-compte-sans-forfait-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": true,
+   "granted": false,
+   "daysAgo": 0,
+   "endedOn": "2026-11-20",
+   "store": "apple",
+   "dataDeletedOn": "2027-02-18"
+  },
+  "platform": "darwin",
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-carnet-exemple-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "platform": "darwin",
+  "query": "sample=1",
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-acces-lecture-seule-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "signedIn": true,
+   "granted": false,
+   "daysAgo": 3,
+   "endedOn": "2026-11-20",
+   "store": "apple"
+  },
+  "platform": "darwin",
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-acces-avertissement-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 26,
+   "plan": "plus"
+  },
+  "platform": "darwin",
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-compte-bureau-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau"
+  },
+  "platform": "darwin",
+  "setup": [
+   {
+    "click": ".bc-account-avatar"
+   }
+  ],
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-compte-btplus-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "plus",
+   "planEndsOn": "2027-12-03",
+   "store": "apple"
+  },
+  "platform": "darwin",
+  "plus": true,
+  "setup": [
+   {
+    "click": ".bc-account-avatar"
+   }
+  ],
+  "chrome": 60
+ }
+]

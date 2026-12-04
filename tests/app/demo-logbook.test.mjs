@@ -165,7 +165,7 @@ test('the logbook\'s « + » goes through the demo guard, and the first step has
   const steps = src('components/FirstLaunchSteps.svelte');
   assert.match(steps, /\{#if demoOffered\}/);
   assert.match(steps, /t\('demoLogbook\.link'\)/);
-  const css = steps.slice(steps.indexOf('.bc-first-launch--text-button {'));
+  const css = steps.slice(steps.indexOf('.bc-first-launch--text-button) {'));
   assert.match(css, /cursor: pointer/);
   assert.match(css, /&:hover:not\(:disabled\)/);
   assert.match(css, /var\(--bc-release-link\)/);

@@ -36,7 +36,10 @@ const links = [
   ['components/DesktopSiteCard.svelte', /\{t\('sharedSites\.card\.directions'\)\}<ExternalMark \/>/, '« Itinéraire » (desktop site card)'],
   ['pages/SharedSiteSheet.svelte', /OpenDiving Commons<ExternalMark /, 'the OpenDiving Commons credit'],
   ['components/DesktopAccessBanner.svelte', /\{t\('desktopAccess\.readOnly\.renew'\)\}<ExternalMark /, 'renew Benthic+ (desktop)'],
-  ['components/FirstLaunchBenthicPlus.svelte', /\{t\('desktopAccess\.required\.buy'\)\}<ExternalMark /, 'buy Benthic+ (desktop)'],
+  // Task 483: « Acheter Benthic Bureau » left the old sign-in screen for the read-only band, the sample's band and the activation rows.
+  ['components/DesktopAccessBanner.svelte', /\{t\('desktopAccess\.readOnly\.buy'\)\}<ExternalMark /, 'buy Benthic Bureau (desktop, read only)'],
+  ['components/DesktopAccessBanner.svelte', /\{t\('desktopPlan\.sample\.buy'\)\}<ExternalMark /, 'buy Benthic Bureau (desktop, sample)'],
+  ['components/ReleaseChoiceRow.svelte', /\{#if href\}\s*<span class="bc-release-row--chevron"><ExternalMark /, 'an activation row that opens the site or a store (desktop)'],
   ['components/DesktopNewLogbook.svelte', /service: serviceName\(provider\) \}\)\}<ExternalMark /, 'the cloud sign-in (desktop)'],
   ['components/DesktopNewLogbook.svelte', /\{t\('desktopLogbooks\.new\.gitTokenLink'\)\}<ExternalMark /, 'the git token page (desktop)'],
   ['components/FirstLaunchSteps.svelte', /\{t\('welcomeSteps\.reopenPage'\)\}<ExternalMark /, 'reopen the sign-in page'],
@@ -46,6 +49,10 @@ const links = [
 
 test('every link that leaves the app ends with the mark', () => {
   for (const [file, pattern, what] of links) assert.match(read(file), pattern, `${what} (${file})`);
+  // Christian's decision of 4 December 2026: « Gérer l’abonnement » in the desktop « Votre forfait » sheet has no mark,
+  // as in its mock-ups (bureau-forfait*-btplus.dc.html).
+  assert.match(read('components/DesktopPlanSheet.svelte'), /\{t\('desktopPlan\.sheet\.manage'\)\}<\/a>/);
+  assert.doesNotMatch(read('components/DesktopPlanSheet.svelte'), /ExternalMark/);
   // « Gérer dans Google Play / l’App Store » keeps the stroke icon of its own mock-ups, and says « Ouvre une autre app ».
   assert.match(read('components/AccountManage.svelte'), /<path d=\{OPEN_IN_NEW\} \/><\/svg><span class="bc-sr-only">, \{t\('common\.opensAnotherApp'\)\}<\/span>/);
 });

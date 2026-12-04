@@ -27,7 +27,7 @@
 // A list file is a JSON array of entries:
 //   { "name"?: "…", "mockup": "docs/…dc.html", "frame"?: 0, "route": "/settings/units", "device": "phone",
 //     "theme"?: "md"|"ios", "plus"?: true, "setup"?: [step…], "skip"?: "why", "note"?: "…", "category"?: "units",
-//     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "settings-window", "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 } }
+//     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "settings-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 } }
 // Steps, run in order after the route is open (each waits a little after itself):
 //   { "click": "<selector>", "text"?: "<regex>" }   clicks the first visible match (whose text matches);
 //   { "eval": "<expression>" }                      runs in the page (awaited);
@@ -37,6 +37,7 @@
 //   { "wait": 500 }.
 // With "direct": true only the steps run. Without setup: phone and iPhone open the route over the current section; tablet and iPad open Réglages and put the
 // route in its detail pane; the desktop opens Réglages and clicks the category `category` (an entry field).
+// `access` puts the desktop app in a state of its right and plan (the options of tests/e2e/navigation.mjs openTab, task 483).
 
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -54,7 +55,7 @@ const opt = (name) => {
 const out = path.resolve(opt('out') ?? path.join(tmpdir(), 'bc-visual'));
 const only = opt('only');
 
-/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, crop?: { selector: string, text?: string, top?: number }, direct?: boolean }} Entry */
+/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean }} Entry */
 /** @type {Entry[]} */
 let entries;
 if (opt('list')) entries = JSON.parse(readFileSync(path.resolve(opt('list')), 'utf8'));
@@ -246,7 +247,7 @@ for (const e of entries) {
     const chrome = e.chrome ?? d.chrome ?? 0;
     const height = e.crop ? Math.max(d.height, frame.height) : frame.height - chrome;
     const open = e.plus ? openPlusTab : openTab;
-    const tab = await open(width, height, d.mobile, false, d.desktop, { theme: e.theme ?? d.theme, scale: d.scale, platform: e.platform, query: e.query });
+    const tab = await open(width, height, d.mobile, false, d.desktop, { theme: e.theme ?? d.theme, scale: d.scale, platform: e.platform, query: e.query, access: e.access });
     try {
       // The system bars a mock-up draws (status bar): the same room at the top of the app.
       if (d.inset) await tab.run((px) => { document.documentElement.style.setProperty('--f7-safe-area-top', `${px}px`); return 1; }, d.inset);

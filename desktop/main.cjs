@@ -57,6 +57,9 @@ if (!process.env.BC_USER_DATA || process.env.BC_LEGACY_USER_DATA) {
 legacy.migrateGitFolder(app.getPath('userData'));
 
 if (!app.requestSingleInstanceLock()) app.quit();
+// The sample logbook keeps nothing (task 2026-12-03-483): what the windows explored last time is removed before any window opens
+// (plugins/benthic-core/desktop.js, SAMPLE_LOGBOOK).
+else fs.rmSync(path.join(app.getPath('userData'), 'sample'), { recursive: true, force: true });
 
 // Error reports (task #102): exceptions of this process and renderer or helper processes that died are saved to a file;
 // the interface offers the report at the next launch (crash-reports.cjs). Nothing is sent from here.

@@ -67,7 +67,7 @@ export function errorFromResponse(status, body) {
  *   signInMethod?: 'google'|'apple'|'email',
  *   subscription?: { subscribed?: boolean, store?: 'google'|'apple', price?: string, renewsOn?: string },
  *   storage?: { usedBytes?: number, limitBytes?: number },
- *   benthicPlus?: { active: boolean, endsOn?: string, endedOn?: string },
+ *   benthicPlus?: { active: boolean, endsOn?: string, endedOn?: string, storeName?: 'apple'|'google', dataDeletedOn?: string },
  *   benthicDesktop?: { purchased: boolean, purchasedOn?: string },
  *   desktopAccess?: { granted: boolean, source?: 'benthic_plus'|'benthic_desktop' },
  * }} AccountOverview
@@ -75,6 +75,24 @@ export function errorFromResponse(status, body) {
  * one ended), `benthicDesktop` the one-time web purchase (no end date), `desktopAccess` what the desktop app computes from them.
  * Task 2026-12-01-465: `name` is the account's name, absent when it has none (benthic-server task 466).
  */
+
+/**
+ * A sign-in answer as the app keeps it. A Benthic Bureau buyer has no logbook on the server (benthic-server task 484): the answer
+ * then has no repository and no git token, given here as empty strings; any other answer without a session is refused.
+ * @param {any} r
+ * @returns {ServerSession}
+ */
+export function sessionOf(r) {
+  if (typeof r?.sessionToken !== 'string' || !r.sessionToken) throw new ServerError('UNREACHABLE');
+  const hasLogbook = !!r.repository?.url;
+  if (hasLogbook && !r.git?.token) throw new ServerError('UNREACHABLE');
+  if (!hasLogbook && r.user?.desktopAccess !== true && r.user?.subscribed === true) throw new ServerError('UNREACHABLE');
+  return {
+    ...r,
+    repository: hasLogbook ? r.repository : { url: '', branch: '' },
+    git: hasLogbook ? r.git : { username: '', token: '' },
+  };
+}
 
 /** The longest account name the server keeps (benthic-server task 466). */
 export const ACCOUNT_NAME_MAX = 80;
@@ -116,6 +134,9 @@ export function overviewOf(r) {
     out.benthicPlus = { active: plus.active };
     if (day(plus.endsOn)) out.benthicPlus.endsOn = day(plus.endsOn);
     if (day(plus.endedOn)) out.benthicPlus.endedOn = day(plus.endedOn);
+    // Task 2026-12-03-483: the store of a running store subscription, and the day an ended one's data is deleted.
+    if (plus.storeName === 'apple' || plus.storeName === 'google') out.benthicPlus.storeName = plus.storeName;
+    if (day(plus.dataDeletedOn)) out.benthicPlus.dataDeletedOn = day(plus.dataDeletedOn);
   }
   const desktop = r?.benthicDesktop;
   if (desktop && typeof desktop === 'object' && typeof desktop.purchased === 'boolean') {
@@ -185,8 +206,7 @@ export function createServerApi({ baseUrl, transport }) {
      */
     async verifyCode(email, code, device) {
       const r = await call('POST', '/v1/auth/verify', { email: email.trim(), code, ...(device ? { device } : {}) });
-      if (typeof r.sessionToken !== 'string' || !r.repository?.url || !r.git?.token) throw new ServerError('UNREACHABLE');
-      return r;
+      return sessionOf(r);
     },
 
     /**
@@ -196,8 +216,7 @@ export function createServerApi({ baseUrl, transport }) {
      */
     async signInApple({ idToken, nonce, authorizationCode, name, device }) {
       const r = await call('POST', '/v1/auth/apple', { identityToken: idToken, nonce, ...(authorizationCode ? { authorizationCode } : {}), ...(name ? { name } : {}), ...(device ? { device } : {}) });
-      if (typeof r.sessionToken !== 'string' || !r.repository?.url || !r.git?.token) throw new ServerError('UNREACHABLE');
-      return r;
+      return sessionOf(r);
     },
 
     /**

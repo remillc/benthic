@@ -37,7 +37,7 @@ function memoryStorage() {
 
 test('the release edition shows « Pour commencer » in the window without a logbook; the beta keeps its start screen', () => {
   const app = read('App.svelte');
-  assert.match(app, /\{#if desktopApp && \(noLogbook \|\| accessScreenShown\(false\)\)\}\{#if isRelease\}<DesktopFirstLaunch \/>\{:else\}<DesktopLogbookStart \/>\{\/if\}\{\/if\}/);
+  assert.match(app, /\{#if desktopApp && \(noLogbook \|\| activationScreen\(false\) !== ''\)\}\{#if isRelease\}<DesktopFirstLaunch \/>\{:else\}<DesktopLogbookStart \/>\{\/if\}\{\/if\}/);
   // The beta's screen is the one it always was: its own file, still the start screen of task 2026-11-15-173.
   const start = read('components/DesktopLogbookStart.svelte');
   assert.match(start, /desktopLogbooks\.start\.empty/);
@@ -45,12 +45,17 @@ test('the release edition shows « Pour commencer » in the window without a log
   assert.doesNotMatch(read('pages/WelcomeEntry.svelte'), /Desktop/);
 });
 
-test('« Pour commencer »: the 700 dp blue panel on the left over the window’s height, the steps on the right', () => {
+test('« Pour commencer »: the blue panel on the left half of the window, over its height, the steps on the right half', () => {
   const screen = read('components/DesktopFirstLaunch.svelte');
   assert.match(screen, /import FirstLaunchSteps from '\.\/FirstLaunchSteps\.svelte'/);
   assert.match(screen, /inset: 0;/);
-  assert.match(screen, /max-width: 700px;/);
-  assert.match(screen, /width: 48\.6%;/);
+  // Christian's decision of 4 December 2026 (task 483): the panel is half of the window at any width (was 700 dp, 48.6 %),
+  // and the steps' content keeps the mock-ups' 612 dp, centred in the other half.
+  assert.match(screen, /\.bc-desktop-first-launch--panel \{[^}]*width: 50%;/);
+  assert.doesNotMatch(screen, /max-width: 700px;|width: 48\.6%;|width: 40%;/);
+  assert.match(screen, /calc\(\(100% - 612px\) \/ 2\)/);
+  // The profile is the mock-ups' 588 x 300 dp box, 42 dp under the intro, and gives way first on a short window.
+  assert.match(screen, /\.bc-desktop-first-launch--profile \{[^}]*flex: 0 1 300px;[^}]*max-width: 588px;[^}]*margin: 42px 0 96px;/);
   // Above the navigation rail (z-index 6000), which the mock-ups do not show.
   const rail = Number(read('components/NavRail.svelte').match(/z-index: (\d+)/)[1]);
   assert.ok(Number(screen.match(/z-index: (\d+)/)[1]) > rail);
@@ -138,7 +143,8 @@ test('dropping a file starts the import with it, as « Un fichier » does; from 
   // Only on the steps that take it; a drop anywhere is kept from opening the file in the window.
   assert.match(steps, /const takes = \(\) => DROP_STEPS\.includes\(currentStep\(\)\) && !busy;/);
   assert.match(steps, /const drop = \(e\) => \{[\s\S]*?e\.preventDefault\(\);[\s\S]*?if \(!files\.length \|\| !takes\(\)\) return;/);
-  assert.match(steps, /\.bc-first-launch--dragging \.bc-first-launch--drop/);
+  // The drop line is a global rule since task 483 (components/DesktopActivation.svelte draws it too).
+  assert.match(steps, /\.bc-first-launch--dragging :global\(\.bc-first-launch--drop\)/);
 });
 
 test('a drop carries files or it is not ours: text and links are left alone', () => {

@@ -23,7 +23,8 @@
   import { logbooks, refreshRecent, checkRecent } from '../lib/desktop-logbooks.svelte.js';
   import { startMode } from '../lib/desktop-recents.js';
   import { flow } from '../lib/first-launch.svelte.js';
-  import { accessScreenShown } from '../lib/desktop-access.svelte.js';
+  import { activationScreen } from '../lib/desktop-access.svelte.js';
+  import { signInAsked } from '../lib/desktop-sample.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { t } from '../lib/i18n.js';
 
@@ -33,16 +34,20 @@
   /** The screen: the first launch, or the recent logbooks; null until the list is read. */
   const plusPanel = $derived(currentStep() === 'benthicPlusReady');
   const mode = $derived(startMode(logbooks.recentLoaded ? logbooks.recent : null));
-  // Task 2026-11-27-414: without the right to the desktop app the right column asks for a Benthic+ account (the Benthic+ connect
-  // step with its own texts); « Ouvrir un carnet en lecture seule » gives the start screen back, in read-only form.
-  const accessMode = $derived(accessScreenShown(noLogbook));
+  // Task 2026-12-03-483: the activation. Nobody signed in, an account with no plan, or an account with a plan and no logbook yet:
+  // the first step is components/DesktopActivation.svelte (« Pour commencer », « Aucun forfait actif », or the plan line). An
+  // account with a plan and recent logbooks keeps the recent logbooks. The steps a sign-in started are never cut: only the
+  // first step is set when the screen comes, and nothing is reset when it goes.
+  const accessMode = $derived(activationScreen(noLogbook, mode === 'recents'));
+  /** The sample's « Se connecter » loaded the window again to sign in: the sign-in step opens once. */
+  let signInPending = signInAsked;
   $effect(() => {
     if (accessMode && !flow.desktopAccess) {
       flow.desktopAccess = true;
-      flow.stack = ['start', 'benthicPlusConnect'];
+      if (flow.stack.length <= 1) flow.stack = signInPending ? ['start', 'benthicPlusConnect'] : ['start'];
+      signInPending = false;
     } else if (!accessMode && flow.desktopAccess) {
       flow.desktopAccess = false;
-      flow.stack = ['start'];
     }
   });
 
@@ -87,12 +92,12 @@
     {:else}
       <h1 class="bc-desktop-first-launch--headline">{t('welcomeRelease.headline')}</h1>
       <p class="bc-desktop-first-launch--intro">{t('welcomeRelease.intro')}</p>
-      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={mode === 'recents'} /></div>
+      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={mode === 'recents'} chips={currentStep() === 'benthicPlusConnect'} /></div>
     {/if}
   </section>
 
   <div class="bc-desktop-first-launch--steps">
-    {#if mode || accessMode}<FirstLaunchSteps f7router={router} recents={mode === 'recents'} />{/if}
+    {#if mode || accessMode}<FirstLaunchSteps f7router={router} recents={mode === 'recents' && !accessMode} />{/if}
   </div>
 </main>
 
@@ -114,15 +119,13 @@
       display: none;
     }
 
-    /* The panel is 700 dp wide in a 1440 dp window and shares the width otherwise, so that the steps keep room in
-       the smallest window (760 dp). */
+    /* The panel takes half of the window, whatever its width (Christian, 4 December 2026); the steps take the other
+       half, their content kept at the mock-ups' 612 dp and centred in it (`--bc-first-launch-side` below). */
     .bc-desktop-first-launch--panel {
       position: relative;
       box-sizing: border-box;
       flex: none;
-      width: 48.6%;
-      min-width: 300px;
-      max-width: 700px;
+      width: 50%;
       overflow: hidden;
       padding: 80px 56px 0;
       display: flex;
@@ -155,8 +158,9 @@
 
     .bc-desktop-first-launch--headline {
       position: relative;
+      /* 48 dp under the 84 dp lockup: the mock-ups put it at 212 dp from the panel's top. */
       max-width: 540px;
-      margin: 36px 0 0;
+      margin: 48px 0 0;
       font-size: 40px;
       line-height: 48px;
       font-weight: 400;
@@ -173,9 +177,12 @@
       color: var(--bc-release-on-panel-soft);
     }
 
+    /* The mock-ups' profile box: 588 x 300 dp, 42 dp under the intro (docs/mockups/bureau-premier-lancement-production
+       .dc.html); a short window shrinks it first. */
     .bc-desktop-first-launch--profile {
       position: relative;
-      flex: 1;
+      flex: 0 1 300px;
+      max-width: 588px;
       min-height: 120px;
       margin: 42px 0 96px;
     }
@@ -189,8 +196,11 @@
       display: flex;
       flex-direction: column;
 
+      /* The side padding centres a 612 dp column in a wide half, and never goes under the narrow windows' 32 dp
+         (a percentage padding reads the half's width). */
       :global(.bc-first-launch) {
-        padding: 54px 64px 76px;
+        --bc-first-launch-side: max(var(--bc-first-launch-side-min, 32px), calc((100% - 612px) / 2));
+        padding: 54px var(--bc-first-launch-side) 76px;
         overflow: hidden;
       }
 
@@ -252,14 +262,7 @@
       }
 
       .bc-desktop-first-launch--steps :global(.bc-first-launch) {
-        padding: 24px 32px 76px;
-      }
-    }
-
-    /* A narrow window: the panel gives the steps room, down to 300 dp at the smallest window (760 dp). */
-    @media (max-width: 1100px) {
-      .bc-desktop-first-launch--panel {
-        width: 40%;
+        padding: 24px var(--bc-first-launch-side) 76px;
       }
     }
 
@@ -296,7 +299,7 @@
        over the choices. */
     @media (max-height: 700px) {
       .bc-desktop-first-launch--steps :global(.bc-first-launch) {
-        padding: 16px 32px 4px;
+        padding: 16px var(--bc-first-launch-side) 4px;
       }
 
       .bc-desktop-first-launch--steps :global(.bc-welcome-help-link) {

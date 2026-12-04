@@ -199,6 +199,22 @@
     --bc-access-warning-icon: #8A5A00;
     --bc-access-read-only: #EBEAE5;
     --bc-access-action: #1F5C99;
+    /* The band of the desktop sample logbook (task 2026-12-03-483; bureau-carnet-exemple.dc.html): light blue, its outlined button. */
+    --bc-access-sample: #E6EEF7;
+    --bc-access-sample-line: #C9D8EA;
+    --bc-access-sample-outline: #A9C1DC;
+    --bc-access-sample-button: #FFFFFF;
+    /* The plan pill (bureau-apres-connexion*.dc.html): Benthic Bureau light blue, Benthic+ blue. */
+    --bc-plan-bureau: #E6EEF7;
+    --bc-plan-on-bureau: #1F5C99;
+    --bc-plan-plus: #1F5C99;
+    --bc-plan-on-plus: #FFFFFF;
+    /* The check of « Carnet gardé sur cet ordinateur » in the Benthic Bureau account sheet (bureau-compte-forfait-bureau). */
+    --bc-plan-kept: #2E6B3A;
+    /* The offline notice of the activation screen (bureau-activation-hors-ligne.dc.html). */
+    --bc-activation-offline: #FCEFD6;
+    --bc-activation-offline-line: #F0D49A;
+    --bc-activation-offline-icon: #7A4F01;
     --bc-first-done: #1E6B3A;
     /* The encrypted-data step of a new device (task 2026-12-01-466; *-chiffre-* and tablette-protege-* mock-ups): the badges
        (pale blue shield and phone, pale green check, pale amber padlock), the texts in the system greys, « Effacer et repartir » red. */
@@ -767,6 +783,18 @@
     --bc-access-warning-icon: #E5B04A;
     --bc-access-read-only: #2A2C2F;
     --bc-access-action: #9CC3EE;
+    --bc-access-sample: #1E3552;
+    --bc-access-sample-line: #2C4A70;
+    --bc-access-sample-outline: #4C6E96;
+    --bc-access-sample-button: #16283F;
+    --bc-plan-bureau: #1E3552;
+    --bc-plan-on-bureau: #9CC3EE;
+    --bc-plan-plus: #9CC3EE;
+    --bc-plan-on-plus: #0B2440;
+    --bc-plan-kept: #8CCB98;
+    --bc-activation-offline: #3A2E12;
+    --bc-activation-offline-line: #5A4520;
+    --bc-activation-offline-icon: #E5B04A;
     --bc-first-done: #4FA874;
     --bc-encrypted-done-badge: #1D3A2A;
     --bc-encrypted-done-icon: #7FCB9C;

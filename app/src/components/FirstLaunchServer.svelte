@@ -24,6 +24,7 @@
   import { transferCount } from '../lib/first-launch.js';
   import { codeScreen, formatCountdown, lockMinutes } from '../lib/server-signin.js';
   import { afterSignIn, keepsFreeSession } from '../lib/benthic-plus.js';
+  import { activationNoLogbook, activationSignIn } from '../lib/desktop-activation.js';
   import { keepFreeSession } from '../lib/benthic-plus-state.svelte.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { deviceKind, deviceKey } from '../lib/first-launch-phone.js';
@@ -127,6 +128,15 @@
     busy = true;
     try {
       const session = await api.verifyCode(s.email, s.code, await currentDevice());
+      // The desktop app's activation screen (task 2026-12-03-483): the plan decides what follows.
+      const activation = await activationSignIn(session);
+      if (activation !== 'continue') {
+        flow.plus.email = session.user.email;
+        s.code = '';
+        s.error = '';
+        if (activation === 'download') go('session');
+        return;
+      }
       // An account without a subscription goes to the offer, and nothing of it is kept on this device (task 2026-11-17-265),
       // except for an account whose subscription ended: it stays signed in, not subscribed (to-do #239).
       if (afterSignIn(session.user, desktopApp) === 'offer') {
@@ -240,8 +250,9 @@
       const opened = await openServerLogbook(BenthicCore, { repositoryUrl: access.repositoryUrl, branch: access.branch, username: access.username, token: access.token }, { download: !windowTakes });
       if (cancelled) return;
       if (opened.state === 'none') {
-        // No logbook on the account: the choices that create one (task 2026-11-17-266).
-        goCreate();
+        // No logbook on the account: the choices that create one (task 2026-11-17-266); on the desktop app's activation screen, its
+        // plan line and the two choices (task 2026-12-03-483).
+        if (!activationNoLogbook()) goCreate();
         return;
       }
       // The bar reaches the end of its rail before the next screen.
@@ -291,7 +302,7 @@
   <h2 class="bc-first-launch-server--heading">{t('serverSteps.accountTitle')}</h2>
   <p class="bc-first-launch-server--lead">{t('serverSteps.accountHelp')}</p>
   <div class="bc-first-launch-server--field">
-    <ReleaseField label={t('serverSteps.emailLabel')} type="email" autocomplete="email" bind:value={s.email} error={emailError} help={t('serverSteps.emailHelp')} oninput={() => (s.emailError = false)} onenter={requestCode} />
+    <ReleaseField label={t('serverSteps.emailLabel')} type="email" autocomplete="email" bind:value={s.email} error={emailError} help={t(desktopApp && flow.desktopAccess ? 'serverSteps.emailHelpDesktop' : 'serverSteps.emailHelp')} oninput={() => (s.emailError = false)} onenter={requestCode} />
   </div>
   <button type="button" class="bc-first-launch-server--action" disabled={busy || !s.email.trim()} aria-busy={busy} onclick={requestCode}>{t('serverSteps.getCode')}</button>
 {:else if step === 'serverCode'}

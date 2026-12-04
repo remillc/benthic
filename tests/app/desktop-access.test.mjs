@@ -112,7 +112,8 @@ test('Benthic+ only, Benthic Desktop only, both, neither, Benthic+ ended with Be
   [now] = states(answer(false, false, '2026-11-20'));
   assert.deepEqual([now.status, now.reason, now.endedOn], ['readOnly', 'ended', '2026-11-20'], 'Benthic+ ended alone: read only, naming the subscription');
   // A Benthic Desktop purchase has no end date: it never leads to the read-only reason "ended".
-  assert.deepEqual(answer(false, true), { granted: true });
+  // Task 483: the answer also names the plan, Benthic Bureau, with no end day, no store and no deletion day.
+  assert.deepEqual(answer(false, true), { granted: true, plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '' });
   assert.equal(rightFromOverview(overviewOf({})), null, 'an answer that does not say gives no right');
 });
 
@@ -129,7 +130,8 @@ test('a check that says the right ended keeps the day it ended', () => {
 
 test('nothing remembered gives no right; garbage in the store is not trusted', () => {
   const empty = remembered({ getItem: () => null });
-  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null });
+  // Task 483 adds the plan, its end day, its store and the day an ended Benthic+'s data goes: all empty.
+  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null, plan: '', planEndsOn: '', store: '', dataDeletedOn: '' });
   const junk = remembered({ getItem: (k) => (k === KEYS.checkedAt ? 'soon' : k === KEYS.granted ? 'yes' : null) });
   assert.deepEqual([junk.granted, junk.checkedAt], [null, null]);
   // Granted with no check time: the grace is over, never an open door.
@@ -243,7 +245,8 @@ test('the desktop screens are gated by the right, and phones and tablets are not
   const store = read('lib/desktop-access.svelte.js');
   assert.match(store, /export const accessEnforced = desktopApp && isRelease && !sideWindow/, 'desktop, release edition, main window only');
   assert.match(store, /document\.documentElement\.classList\.toggle\('bc-access-read-only'/);
-  assert.match(store, /setCoreReadOnly\(state\.status === 'readOnly'\)/);
+  // Task 483: the sample logbook is never read only (nothing of it is kept).
+  assert.match(store, /const readOnly = state\.status === 'readOnly' && !desktopSample;\n\s+setCoreReadOnly\(readOnly\)/);
   // The logbook page: no + button, no editing menu entries, shortcuts and drops do nothing.
   const logbook = read('pages/DesktopLogbook.svelte');
   assert.match(logbook, /!navigation\.over && !readOnly\}<FabMenu/);
@@ -265,22 +268,33 @@ test('the desktop screens are gated by the right, and phones and tablets are not
 test('the banner offers what the mock-ups show', () => {
   const banner = read('components/DesktopAccessBanner.svelte');
   assert.match(banner, /desktopAccess\.warning\.retry/);
-  for (const key of ['export', 'signIn', 'renew']) assert.match(banner, new RegExp(`desktopAccess\\.readOnly\\.${key}`));
+  // Task 2026-12-03-483 (bureau-acces-lecture-seule*): « Exporter le carnet », « Acheter Benthic Bureau », and « Renouveler
+  // Benthic+ » only on a Mac with an App Store subscription; « Se connecter » is gone.
+  for (const key of ['export', 'buy', 'renew', 'renewOnDevice']) assert.match(banner, new RegExp(`desktopAccess\\.readOnly\\.${key}`));
+  assert.doesNotMatch(banner, /readOnly\.signIn|showSignIn/);
+  assert.match(banner, /readOnlyActions\(/);
+  assert.match(banner, /formatDateChoice\(/, 'dates read « 20 nov. 2026 »');
   assert.match(banner, /role="status"/);
+  // The sample logbook's band (bureau-carnet-exemple).
+  assert.match(banner, /desktopPlan\.sample\.title/);
+  assert.match(banner, /leaveSample\(\{ signIn: true \}\)/);
+  // The old « connexion requise » screen is gone; the sign-in offers the sample.
   const first = read('components/FirstLaunchBenthicPlus.svelte');
-  assert.match(first, /desktopAccess\.required\.buy/);
-  assert.match(first, /desktopAccess\.required\.readOnly/);
+  assert.doesNotMatch(first, /desktopAccess\.required/);
+  assert.match(first, /benthicPlus\.connect\.sampleDesktop/);
 });
 
 test('every text of the access screens is in French and in English', () => {
-  const keys = ['required.title', 'required.lead', 'required.noAccount', 'required.buy', 'required.noAccountAfter', 'required.readOnly', 'required.browseEmpty', 'required.back',
-    'warning.text', 'warning.action.one', 'warning.action.other', 'warning.retry', 'warning.stillOffline', 'readOnly.title', 'readOnly.ended', 'readOnly.never', 'readOnly.graceOver',
-    'readOnly.none', 'readOnly.tail', 'readOnly.export', 'readOnly.signIn', 'readOnly.renew', 'readOnly.snackbar'];
+  const keys = ['warning.text', 'warning.action.one', 'warning.action.other', 'warning.retry', 'warning.stillOffline', 'readOnly.title', 'readOnly.ended', 'readOnly.never',
+    'readOnly.graceOver', 'readOnly.none', 'readOnly.tail', 'readOnly.export', 'readOnly.buy', 'readOnly.renew', 'readOnly.renewOnDevice', 'readOnly.snackbar'];
   const at = (o, path) => path.split('.').reduce((v, k) => v?.[k], o);
   for (const lang of ['fr', 'en']) for (const key of keys) assert.equal(typeof at(langs[lang].desktopAccess, key), 'string', `${lang} ${key}`);
-  assert.equal(langs.fr.desktopAccess.required.title, 'Benthic sur ordinateur demande Benthic+ ou Benthic Desktop');
-  assert.equal(langs.fr.desktopAccess.required.buy, 'Acheter Benthic Desktop');
-  assert.match(langs.fr.desktopAccess.readOnly.ended, /^Votre abonnement Benthic\+ a pris fin le \{date\}\.$/);
+  // Task 2026-12-03-483 replaced the « connexion requise » screen (desktopAccess.required) by the activation (desktopPlan).
+  for (const lang of ['fr', 'en']) assert.equal(langs[lang].desktopAccess.required, undefined, lang);
+  assert.equal(langs.fr.desktopAccess.readOnly.buy, 'Acheter Benthic Bureau');
+  assert.equal(langs.fr.desktopAccess.readOnly.renew, 'Renouveler Benthic+');
+  assert.equal(langs.fr.desktopAccess.readOnly.renewOnDevice, 'Renouvelez Benthic+ sur votre téléphone ou votre tablette.');
+  assert.match(langs.fr.desktopAccess.readOnly.ended, /^Votre accès Benthic\+ a pris fin le \{date\}\.$/);
   assert.match(langs.fr.desktopAccess.warning.action.other, /Connectez-vous à Internet d’ici \{n\} jours pour garder l’accès/);
   assert.equal(langs.fr.desktopAccess.readOnly.export, 'Exporter le carnet');
 });

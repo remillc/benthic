@@ -1,31 +1,46 @@
 <script>
   // @ts-check
-  // The band at the top of the desktop window about the right to the app (task 2026-11-27-414; mock-ups
-  // docs/mockups/bureau-acces-avertissement.dc.html and bureau-acces-lecture-seule.dc.html):
+  // The band at the top of the desktop window about the right to the app (tasks 2026-11-27-414 and 2026-12-03-483; mock-ups
+  // docs/mockups/bureau-acces-avertissement*.dc.html, bureau-acces-lecture-seule*.dc.html and bureau-carnet-exemple*.dc.html):
   //   - yellow, from day 25 without a successful check: « Connectez-vous à Internet d'ici N jours pour garder l'accès » and « Réessayer »;
   //   - grey, when the right is not valid (never bought, ended, grace over): « Lecture seule. … » with « Exporter le carnet »,
-  //     « Se connecter » and « Renouveler ».
+  //     « Acheter Benthic Bureau » (the site) and, on a Mac whose Benthic+ was the App Store's, « Renouveler Benthic+ »; elsewhere
+  //     the text sends the diver to their phone or tablet to renew (lib/desktop-plan.js `readOnlyActions`);
+  //   - light blue, in the sample logbook: « Carnet d'exemple. … », « Acheter Benthic Bureau » and « Se connecter » (the window
+  //     loads again on the sign-in step: the sample never mixes with the diver's logbook).
   // It sits above the rail and the pages and pushes them down by its height (`--bc-access-banner-h`, set on the page). The rules
   // of lib/desktop-access.js decide; this only shows them. The few CSS rules at the end take the editing affordances away from
   // the detail's cards while the logbook is read only (the fields themselves read the state, DesktopEditField.svelte).
   import { onMount } from 'svelte';
   import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
-  import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
-  import { access, accessEnforced, accessScreenShown, checkDesktopAccess, desktopPurchaseUrl, requestExport, showSignIn } from '../lib/desktop-access.svelte.js';
+  import { logbooks, noLogbook } from '../lib/desktop-logbooks.svelte.js';
+  import { startMode } from '../lib/desktop-recents.js';
+  import { access, accessEnforced, activationScreen, checkDesktopAccess, desktopPurchaseUrl, requestExport } from '../lib/desktop-access.svelte.js';
+  import { readOnlyActions, renewalOf } from '../lib/desktop-plan.js';
+  import { desktopSample, leaveSample } from '../lib/desktop-sample.js';
+  import { desktopMac } from '../lib/layout.svelte.js';
   import { logbook } from '../lib/logbook.svelte.js';
-  import { formatDate } from '../lib/format.js';
+  import { formatDateChoice } from '../lib/format.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { t } from '../lib/i18n.js';
 
   /** The kind of band shown, '' for none. */
-  // The sign-in screen has no band (bureau-acces-connexion-requise.dc.html).
-  const mode = $derived(!accessEnforced || !access.ready || accessScreenShown(noLogbook) ? '' : access.status === 'readOnly' ? 'readOnly' : access.status === 'warning' ? 'warning' : '');
+  // The activation screen has no band (bureau-premier-lancement-production.dc.html); the recent logbooks keep it.
+  const recents = $derived(startMode(logbooks.recentLoaded ? logbooks.recent : null) === 'recents');
+  const mode = $derived(
+    desktopSample ? 'sample'
+    : !accessEnforced || !access.ready || activationScreen(noLogbook, recents) !== '' ? ''
+    : access.status === 'readOnly' ? 'readOnly' : access.status === 'warning' ? 'warning' : '',
+  );
+  const actions = $derived(readOnlyActions({ hasDives: logbook.dives.length > 0, store: access.store, mac: desktopMac }));
+  const renewUrl = $derived(renewalOf({ store: access.store, mac: desktopMac }).url);
+  const day = (/** @type {string} */ iso) => formatDateChoice(new Date(`${iso.slice(0, 10)}T00:00:00Z`), 'medium');
   /** The days since the last check that worked: the band says 25 on day 25. */
   const days = $derived(30 - access.daysLeft);
 
   const reasonText = $derived.by(() => {
-    if (access.reason === 'ended') return t('desktopAccess.readOnly.ended', { date: formatDate(access.endedOn) });
+    if (access.reason === 'ended') return t('desktopAccess.readOnly.ended', { date: day(access.endedOn) });
     if (access.reason === 'none') return t('desktopAccess.readOnly.none');
     if (access.reason === 'graceOver') return t('desktopAccess.readOnly.graceOver');
     return t('desktopAccess.readOnly.never');
@@ -63,18 +78,22 @@
 
 {#if mode}
   <div class="bc-access-banner bc-access-banner--{mode}" role="status" bind:this={band}>
-    <span class="bc-access-banner--icon"><Icon name="info" size={20} weight={2} /></span>
-    {#if mode === 'warning'}
+    <span class="bc-access-banner--icon"><Icon name={mode === 'sample' ? 'sampleBook' : 'info'} size={20} weight={mode === 'sample' ? 1.8 : 2} /></span>
+    {#if mode === 'sample'}
+      <span class="bc-access-banner--text"><strong>{t('desktopPlan.sample.title')}</strong> {t('desktopPlan.sample.text')}</span>
+      <a class="bc-access-banner--button bc-access-banner--outlined" href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sample.buy')}<ExternalMark size={16} /></a>
+      <button type="button" class="bc-access-banner--button bc-access-banner--filled" onclick={() => leaveSample({ signIn: true })}>{t('desktopPlan.sample.signIn')}</button>
+    {:else if mode === 'warning'}
       <span class="bc-access-banner--text">
         {t('desktopAccess.warning.text', { days })}
         <strong>{t('desktopAccess.warning.action', { n: access.daysLeft })}</strong>
       </span>
       <button type="button" class="bc-access-banner--button" disabled={access.checking} onclick={retry}>{t('desktopAccess.warning.retry')}</button>
     {:else}
-      <span class="bc-access-banner--text"><strong>{t('desktopAccess.readOnly.title')}</strong> {reasonText} {t('desktopAccess.readOnly.tail')}</span>
-      {#if logbook.dives.length}<button type="button" class="bc-access-banner--button" onclick={requestExport}>{t('desktopAccess.readOnly.export')}</button>{/if}
-      <button type="button" class="bc-access-banner--button" onclick={showSignIn}>{t('desktopAccess.readOnly.signIn')}</button>
-      <a class="bc-access-banner--button bc-access-banner--primary" href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.renew')}<ExternalMark size={14} /></a>
+      <span class="bc-access-banner--text"><strong>{t('desktopAccess.readOnly.title')}</strong> {reasonText} {t('desktopAccess.readOnly.tail')}{#if actions.renewOnDevice}{' '}{t('desktopAccess.readOnly.renewOnDevice')}{/if}</span>
+      {#if actions.buttons.includes('export')}<button type="button" class="bc-access-banner--button" onclick={requestExport}>{t('desktopAccess.readOnly.export')}</button>{/if}
+      <a class="bc-access-banner--button" class:bc-access-banner--primary={!actions.buttons.includes('renew')} href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.buy')}<ExternalMark size={16} /></a>
+      {#if actions.buttons.includes('renew')}<a class="bc-access-banner--button bc-access-banner--primary" href={renewUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.renew')}<ExternalMark size={16} /></a>{/if}
     {/if}
   </div>
 {/if}
@@ -150,9 +169,47 @@
       }
     }
 
+    .bc-access-banner--button:has(:global(svg)) {
+      gap: 6px;
+    }
+
     .bc-access-banner--primary {
       background: var(--bc-secondary);
       color: var(--bc-on-secondary);
+    }
+
+    /* The sample logbook (bureau-carnet-exemple): light blue, the whole width under the title bar, 32 dp buttons. */
+    .bc-access-banner--sample {
+      min-height: 48px;
+      padding: 0 16px 0 20px;
+      background: var(--bc-access-sample);
+      border-bottom-color: var(--bc-access-sample-line);
+      line-height: 19px;
+
+      & .bc-access-banner--icon {
+        color: var(--bc-access-action);
+      }
+
+      & strong {
+        font-weight: 600;
+      }
+
+      & .bc-access-banner--button {
+        height: 32px;
+        padding: 0 14px;
+        border-radius: 16px;
+      }
+    }
+
+    .bc-access-banner--outlined {
+      border: 1px solid var(--bc-access-sample-outline);
+      background: var(--bc-access-sample-button);
+      box-sizing: border-box;
+    }
+
+    .bc-access-banner--filled {
+      background: var(--bc-access-action);
+      color: var(--bc-access-sample-button);
     }
   }
 
