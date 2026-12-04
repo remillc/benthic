@@ -6,6 +6,7 @@
   // by FirstLaunchSteps.svelte. Sign-in is an e-mail code, no password (docs/architecture.md, section 11.2); the
   // session is kept in the platform's secure storage, never in the device store. The rules are in lib/server-signin.js.
   import { onDestroy } from 'svelte';
+  import { rememberOfferSession } from '../lib/benthic-plus-billing.js';
   import { BenthicCore } from 'benthic-core';
   import Icon from './Icon.svelte';
   import ReleaseField from './ReleaseField.svelte';
@@ -144,6 +145,8 @@
           flow.plus.email = session.user.email;
           await keepFreeSession(session);
         }
+        // « S’abonner » buys for this account (lib/benthic-plus-billing.js); nothing more is kept on the device.
+        rememberOfferSession(session);
         s.code = '';
         s.error = '';
         goOffer();

@@ -9447,3 +9447,31 @@ Mock-ups (canvas « Benthic — Site public »): `site-bureau-merci` (Desktop pa
 - [ ] On Windows, macOS and Linux, the card shows that system and the line names the two others; each link downloads the right file.
 - [ ] Step 2 shows only the detected system's sentence, and follows a click on another system.
 - [ ] On a phone, the three systems and the three sentences appear.
+
+## [ ] 2026-12-04-496 Dive planner: a time scale under the profile, no « Limite CNS 100 % », OTU on the right
+
+Christian decided this on 4 December 2026. Work in `main`. Every device (phone, tablet, desktop; Android, iOS, iPadOS, Windows, Linux, macOS). Interface work: open the mock-ups first and compare before merging.
+
+Mock-ups: on the phone canvas, `android-planificateur`, `-menu`, `-nouveau`, `-titre`, `-partage`, `-quitter`, `-simplifie`, `-simplifie-menu`, `ios-planificateur`, `ios-planificateur-nouvelle`; on the tablet canvas, `android-tablette-planificateur-paysage` and `tablette-planificateur-portrait`.
+
+1. **Time scale.** Under the planner's profile chart (« Profil de la plongée » / « Profil prévu »), add a time axis: a thin base line (#C9C7C1), a short tick every 10 minutes, and the minutes under each tick (11 px, tabular figures, `on-surface-variant`). The first label is « 0 », the last one carries the unit, for example « 60 min ». The scale follows the plan's total time (61 min on the dive-based mock-ups, 48 or 38 min on the new-plan ones); keep the labels from overlapping on a narrow phone (drop every other label if needed). The chart grows by the height of the axis (about 20 px).
+2. **Remove « Limite CNS 100 % »** under the oxygen-exposure bar (`Planner.svelte` and its string in `fr.json` / `en.json` if nothing else uses it).
+3. **OTU on the right.** With that text gone, « OTU 41 » stays on the same line as before, aligned to the right edge under the bar. The compact form « CNS 18 %, 41 OTU » (menu-open mock-ups) is unchanged.
+
+**Check (tick in your report):**
+- [ ] The profile shows the time axis, with labels matching the plan's total time, on phone, tablet and desktop.
+- [ ] « Limite CNS 100 % » no longer appears; « OTU » is right-aligned under the oxygen-exposure bar.
+
+## [ ] 2026-12-04-497 Phone: the account button at the top right is 50 % larger
+
+Christian decided this on 4 December 2026. Work in `main`. Phones only (Android and iPhone); tablets and desktop are unchanged. Interface work: open the mock-ups first and compare before merging.
+
+Mock-ups: every phone board with the account initial at the top right (canvas « Benthic — Téléphone »), for example `android-carnet`, `android-sites`, `android-stats`, `android-outils`, `ios-carnet`, `ios-sites`, `ios-outils`, `ios-stats-tableau`.
+
+1. **Size.** The account avatar (`AccountAvatar.svelte`, the top-bar variant, not the rail) goes from 32 to **48 px** in diameter; the initial from 14 to about 21 px (the account icon from 20 to 30 px when there is no initial). The touch target stays 48 × 48 on Android and becomes 48 × 48 on iPhone (was 44).
+2. **Edge clearance.** Keep at least **16 px** between the avatar and the right edge of the screen (Material 3 compact margin; same on iOS). Where the avatar is the last item of the top bar, add the space this needs; where an overflow button (⋮) follows it, the avatar keeps its place beside it.
+3. **Unchanged:** the account sheet, the nav rail avatar, tablet and desktop. A badge on the avatar (dot on the initial) follows the larger circle's edge.
+
+**Check (tick in your report):**
+- [ ] On an Android phone and an iPhone, the avatar is 48 px and sits at least 16 px from the right edge on Carnet, Sites, Statistiques and Outils.
+- [ ] Tablets and desktop are unchanged.

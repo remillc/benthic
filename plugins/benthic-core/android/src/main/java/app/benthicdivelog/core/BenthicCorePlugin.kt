@@ -15,6 +15,7 @@ import android.util.Base64
 import android.util.Log
 import android.view.WindowManager
 import androidx.activity.result.ActivityResult
+import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.PermissionState
 import com.getcapacitor.Plugin
@@ -1885,6 +1886,32 @@ class BenthicCorePlugin : Plugin() {
     @PluginMethod
     fun appleSignIn(call: PluginCall) {
         call.resolve(JSObject().put("action", "unavailable"))
+    }
+
+    /** The store's subscription: Google Play Billing is not wired yet, so Android answers like a device without a store. */
+    @PluginMethod
+    fun storeProducts(call: PluginCall) {
+        call.resolve(JSObject().put("available", false).put("products", JSArray()))
+    }
+
+    @PluginMethod
+    fun storePurchase(call: PluginCall) {
+        call.resolve(JSObject().put("action", "unavailable"))
+    }
+
+    @PluginMethod
+    fun storeFinish(call: PluginCall) {
+        call.resolve(JSObject().put("finished", false))
+    }
+
+    @PluginMethod
+    fun storeSync(call: PluginCall) {
+        call.resolve(JSObject().put("action", "unavailable"))
+    }
+
+    @PluginMethod
+    fun storeUnfinished(call: PluginCall) {
+        call.resolve(JSObject().put("transactions", JSArray()))
     }
 
     /**

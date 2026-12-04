@@ -1187,6 +1187,27 @@ export class BenthicCoreDesktop extends WebPlugin {
     return { action: 'unavailable' };
   }
 
+  /** The store's subscription (StoreKit) exists on iPhone and iPad only: the desktop sells Benthic Bureau on the web. */
+  async storeProducts() {
+    return { available: false, products: [] };
+  }
+
+  async storePurchase() {
+    return { action: 'unavailable' };
+  }
+
+  async storeFinish() {
+    return { finished: false };
+  }
+
+  async storeSync() {
+    return { action: 'unavailable' };
+  }
+
+  async storeUnfinished() {
+    return { transactions: [] };
+  }
+
   async scanDocument() {
     throw unavailable('The document scanner');
   }

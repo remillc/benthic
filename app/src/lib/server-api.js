@@ -12,7 +12,10 @@ export const VALIDATION_ERRORS = /** @type {const} */ (['TOKEN_UNKNOWN', 'TOKEN_
 /** The codes of the photo and video routes (lib/media-sync.js). */
 export const MEDIA_ERRORS = /** @type {const} */ (['QUOTA_EXCEEDED']);
 
-/** @typedef {typeof SERVER_ERRORS[number]|typeof VALIDATION_ERRORS[number]|typeof MEDIA_ERRORS[number]|'NOT_FOUND'} ServerErrorCode */
+/** The codes of the store purchase route (lib/benthic-plus-billing.js): the transaction does not verify, or it belongs to another account. */
+export const PURCHASE_ERRORS = /** @type {const} */ (['PURCHASE_INVALID', 'PURCHASE_OTHER_ACCOUNT']);
+
+/** @typedef {typeof SERVER_ERRORS[number]|typeof VALIDATION_ERRORS[number]|typeof MEDIA_ERRORS[number]|typeof PURCHASE_ERRORS[number]|'NOT_FOUND'} ServerErrorCode */
 
 export class ServerError extends Error {
   /**
@@ -37,7 +40,7 @@ export class ServerError extends Error {
 export function errorFromResponse(status, body) {
   const code = body?.error?.code;
   const retry = Number.isFinite(body?.error?.retryAfterSeconds) ? Number(body.error.retryAfterSeconds) : undefined;
-  if (typeof code === 'string' && (/** @type {readonly string[]} */ (SERVER_ERRORS).includes(code) || /** @type {readonly string[]} */ (VALIDATION_ERRORS).includes(code) || /** @type {readonly string[]} */ (MEDIA_ERRORS).includes(code)) && code !== 'UNREACHABLE') {
+  if (typeof code === 'string' && (/** @type {readonly string[]} */ (SERVER_ERRORS).includes(code) || /** @type {readonly string[]} */ (VALIDATION_ERRORS).includes(code) || /** @type {readonly string[]} */ (MEDIA_ERRORS).includes(code) || /** @type {readonly string[]} */ (PURCHASE_ERRORS).includes(code)) && code !== 'UNREACHABLE') {
     return new ServerError(/** @type {ServerErrorCode} */ (code), retry);
   }
   const unreachable = new ServerError('UNREACHABLE');
@@ -241,6 +244,31 @@ export function createServerApi({ baseUrl, transport }) {
     async renameAccount(sessionToken, name) {
       const clean = cleanAccountName(name);
       return overviewOf(await call('PATCH', '/v1/account', { name: clean }, { Authorization: `Bearer ${sessionToken}` }));
+    },
+
+    /**
+     * The account's appAccountToken (`GET /v1/purchases/apple/token`): the UUID put in an App Store purchase, so that the
+     * server knows which Benthic account bought it.
+     * @param {string} sessionToken
+     * @returns {Promise<string>}
+     */
+    async appleAccountToken(sessionToken) {
+      const r = await call('GET', '/v1/purchases/apple/token', undefined, { Authorization: `Bearer ${sessionToken}` });
+      if (typeof r?.appAccountToken !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.appAccountToken)) throw new ServerError('UNREACHABLE');
+      return r.appAccountToken;
+    },
+
+    /**
+     * Sends an App Store transaction (its JWS) to the server, which verifies it and grants Benthic+ (`POST /v1/purchases/apple`).
+     * Rejects with PURCHASE_INVALID or PURCHASE_OTHER_ACCOUNT. `session`: a fresh sign-in answer, when the purchase made the
+     * account's logbook (an account that had none): the app keeps it instead of the session it bought with.
+     * @param {string} sessionToken @param {string} signedTransaction
+     * @returns {Promise<{ subscribed: boolean, endsOn: string|null, session?: ServerSession }>}
+     */
+    async applePurchase(sessionToken, signedTransaction) {
+      const r = await call('POST', '/v1/purchases/apple', { signedTransaction }, { Authorization: `Bearer ${sessionToken}` });
+      const out = { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null };
+      return r?.session ? { ...out, session: sessionOf(r.session) } : out;
     },
 
     /**

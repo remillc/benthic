@@ -24,7 +24,7 @@ for S in $SLICES; do
   D=$OUT/deps/$S/lib
   mkdir -p "$OUT/merged/$S"
   xcrun libtool -static -no_warning_for_no_symbols -o "$OUT/merged/$S/libBenthicCore.a" "$B/libbenthic.a" \
-    "$D/libdivecomputer.a" "$D/libgit2.a" "$D/libmbedtls.a" "$D/libmbedx509.a" "$D/libmbedcrypto.a" \
+    "$D/libdivecomputer.a" "$D/libgit2.a" \
     "$D/libzip.a" "$D/libxslt.a" "$D/libxml2.a" "$D/libsqlite3.a"
 done
 
@@ -32,8 +32,9 @@ rm -rf "$OUT/headers"
 mkdir -p "$OUT/assets/xslt" "$OUT/headers/core/libbenthic" "$OUT/headers/core/compat"
 cp "$(dirname "$0")/../../core/sample/SampleLogbook.ssrf" "$OUT/assets/SampleDivesV2.ssrf"
 cp "$SS"/xslt/*.xsl* "$OUT/assets/xslt/"
-# iOS cannot export its trust store for Mbed TLS: Mozilla's list ships with the app.
-curl -fsSL --retry 3 -o "$OUT/assets/cacert.pem" https://curl.se/ca/cacert.pem
+# TLS is the system's (Secure Transport): no list of authorities ships with the app. The file stays,
+# empty, for the extra authority of a development build (see the workflow).
+: > "$OUT/assets/cacert.pem"
 cp "$ROOT"/core/libbenthic/*.h "$OUT/headers/core/libbenthic/"
 cp "$ROOT/core/compat/bt_transport.h" "$OUT/headers/core/compat/"
 

@@ -26,11 +26,19 @@ foreach(f ${CORE_FILES})
   endif()
   list(APPEND SOURCES "${SS}/core/${f}.cpp")
 endforeach()
+# HTTPS: the system's on macOS (no encryption library of Benthic's own), Mbed TLS elsewhere.
+if(APPLE)
+  enable_language(OBJCXX)
+  set(HTTPS_SOURCE "${COMPAT}/https_apple.mm")
+  set_source_files_properties("${HTTPS_SOURCE}" PROPERTIES COMPILE_OPTIONS "-fobjc-arc")
+else()
+  set(HTTPS_SOURCE "${COMPAT}/https_mbedtls.cpp")
+endif()
 list(APPEND SOURCES
   "${COMPAT}/qthelper_compat.cpp"
   "${COMPAT}/notifier_compat.cpp"
   "${COMPAT}/cloud_compat.cpp"
-  "${COMPAT}/https_mbedtls.cpp"
+  "${HTTPS_SOURCE}"
   "${COMPAT}/bluetooth_compat.cpp"
   "${ROOT}/core/libbenthic/benthic.cpp"
   "${ROOT}/core/libbenthic/edit.cpp"
@@ -70,15 +78,17 @@ target_compile_definitions(benthic_core PUBLIC ${BC_DEFINITIONS})
 target_include_directories(benthic_core PUBLIC ${BC_INCLUDES})
 
 # Link libraries, in dependency order. Static runtime on Windows.
-set(BC_LIBS "${DEPS}/lib/libdivecomputer.a" "${DEPS}/lib/libgit2.a"
-  "${DEPS}/lib/libmbedtls.a" "${DEPS}/lib/libmbedx509.a" "${DEPS}/lib/libmbedcrypto.a"
-  "${DEPS}/lib/libzip.a" "${DEPS}/lib/libxslt.a" "${DEPS}/lib/libxml2.a"
+set(BC_LIBS "${DEPS}/lib/libdivecomputer.a" "${DEPS}/lib/libgit2.a")
+if(NOT APPLE)
+  list(APPEND BC_LIBS "${DEPS}/lib/libmbedtls.a" "${DEPS}/lib/libmbedx509.a" "${DEPS}/lib/libmbedcrypto.a")
+endif()
+list(APPEND BC_LIBS "${DEPS}/lib/libzip.a" "${DEPS}/lib/libxslt.a" "${DEPS}/lib/libxml2.a"
   "${DEPS}/lib/libsqlite3.a" "${DEPS}/lib/libz.a")
 if(WIN32)
   list(APPEND BC_LIBS pthread ws2_32 rpcrt4 crypt32 secur32 bcrypt advapi32 shell32 ole32 user32 shlwapi)
   target_link_options(benthic_core PUBLIC -static)
 elseif(APPLE)
-  list(APPEND BC_LIBS m iconv bz2 "-framework CoreFoundation" "-framework Security")
+  list(APPEND BC_LIBS m iconv bz2 "-framework Foundation" "-framework CoreFoundation" "-framework Security")
 else()
   list(APPEND BC_LIBS pthread dl m)
 endif()

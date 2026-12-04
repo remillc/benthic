@@ -515,8 +515,10 @@ async function run() {
   // Saving stays on the planner and says so (2 December 2026); the list is then opened to check the plan.
   await p.waitFor(`[...document.querySelectorAll('.toast')].some((e) => e.textContent.includes(${JSON.stringify(T('plan.saved'))}))`, 'the « plan saved » snackbar');
   yes('12 saving stays on the planner', await p.eval(`!!document.querySelector('.page-current.bc-planner')`));
-  await p.eval(`document.querySelector('.view-main').f7View.router.navigate('/plans/')`);
-  await p.waitFor(`document.querySelectorAll('.list .bc-plans--row').length >= 1`, 'the list of plans');
+  // The leave guard marks a page with unsaved changes `no-swipeback`: right after saving, there is nothing to lose.
+  yes('12 saved: the planner has no unsaved changes', await p.eval(`!document.querySelector('.page-current.bc-planner').classList.contains('no-swipeback')`));
+  await p.eval(`(document.querySelector('.view-main').f7View.router.navigate('/plans/'), 0)`);
+  await p.waitFor(`__od.visible('.list .bc-plans--row').length >= 1`, 'the list of plans');
   let plans = await core('listPlans');
   created = plans.map((x) => x.id).filter((id) => !startPlans.includes(id));
   same('12 saved: one new plan in the list', created.length, 1);
@@ -550,6 +552,26 @@ async function run() {
   same('12 reopened after a reload: the same result', [number(reopened.title), reopened.stops.length, reopened.oxygen], [minutes(saved.ref.runtimeSeconds), saved.ref.stops.length, saved.ui.oxygen]);
   same('12 reopened: the alarm is the same', reopened.rows.map((x) => x.alarm), saved.ui.rows.map((x) => x.alarm));
   await core('setPrefs', { changes: { descentMmMin: setupBeforeReopen.descentMmMin, reserveMbar: setupBeforeReopen.reserveMbar } });
+
+  // « Enregistrer » of the leave dialog saves, then leaves the planner (the toolbar's stays on it: step 12 above).
+  const leaveSaving = async (depth) => {
+    await type(T('plan.depth'), 0, depth);
+    await settle();
+    await click('.page-current .navbar .left a');
+    await click('.bc-leave-guard--dialog button', T('leave.save'));
+    await p.waitFor(`!document.querySelector('.page-current.bc-planner')`, 'the planner left after « Enregistrer » of the leave dialog');
+  };
+  await leaveSaving('46');
+  // Replacing a plan gives it a new id: the one plan there is, not the id of before.
+  const afterDialog = await core('listPlans');
+  same('12 leave dialog: saved, the same plan replaced', [afterDialog[0]?.maxDepthMm, afterDialog.length], [46000, plans.length]);
+  await go('/plans/');
+  await p.waitFor(`__od.visible('.list .bc-plans--row').length >= 1`, 'the plans');
+  await click('.list .bc-plans--row a.bc-plans--open');
+  await p.waitFor(`!!__od.root()?.querySelector('.bc-planner--outcome .bc-planner--card')`, 'the plan reopened');
+  await settle();
+  await leaveSaving('45');
+  same('12 leave dialog: back to 45 m', (await core('listPlans'))[0]?.maxDepthMm, 45000);
 
   // duplicate, share, delete from the list
   await go('/plans/');
