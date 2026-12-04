@@ -9421,3 +9421,7 @@ Not in this task: the phone and tablet « Tout ce qui est inclus » list. It get
 - [ ] Each « Découvrir Benthic+ » link listed above opens the screen, and « Retour » comes back.
 - [ ] Windows and Linux show the phone/tablet sentence and « Déjà abonné ? Se connecter »; macOS shows « S’abonner dans l’App Store ».
 - [ ] The title stays on one line in French and English at 1440 × 900.
+
+## [ ] 2026-12-04-494 Correction to task 493: the English name is « Benthic Bureau »
+
+Point 4 of task 493 is wrong: the product keeps the name « Benthic Bureau » in English too, as on the English website. Never write « Benthic Desktop » on the « Découvrir Benthic+ » screen. The rest of task 493 is unchanged.
