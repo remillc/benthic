@@ -553,6 +553,25 @@ async function run() {
   same('12 reopened: the alarm is the same', reopened.rows.map((x) => x.alarm), saved.ui.rows.map((x) => x.alarm));
   await core('setPrefs', { changes: { descentMmMin: setupBeforeReopen.descentMmMin, reserveMbar: setupBeforeReopen.reserveMbar } });
 
+  // « Enregistrer » of the leave dialog saves, then leaves the planner (the toolbar's stays on it: step 12 above).
+  const leaveSaving = async (depth) => {
+    await type(T('plan.depth'), 0, depth);
+    await settle();
+    await click('.page-current .navbar .left a');
+    await click('.bc-leave-guard--dialog button', T('leave.save'));
+    await p.waitFor(`!document.querySelector('.page-current.bc-planner')`, 'the planner left after « Enregistrer » of the leave dialog');
+  };
+  await leaveSaving('46');
+  const viaDialog = (await core('listPlans')).find((x) => x.id === created[0]);
+  same('12 leave dialog: saved, the same plan replaced', [viaDialog?.maxDepthMm, (await core('listPlans')).length], [46000, plans.length]);
+  await go('/plans/');
+  await p.waitFor(`__od.visible('.list .bc-plans--row').length >= 1`, 'the plans');
+  await click('.list .bc-plans--row a.bc-plans--open');
+  await p.waitFor(`!!__od.root()?.querySelector('.bc-planner--outcome .bc-planner--card')`, 'the plan reopened');
+  await settle();
+  await leaveSaving('45');
+  same('12 leave dialog: back to 45 m', (await core('listPlans')).find((x) => x.id === created[0])?.maxDepthMm, 45000);
+
   // duplicate, share, delete from the list
   await go('/plans/');
   await p.waitFor(`__od.visible('.list .bc-plans--row').length >= 1`, 'the plans');

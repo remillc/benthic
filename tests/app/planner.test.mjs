@@ -254,3 +254,13 @@ test('saving a plan resets the leave guard baseline (no « leave without saving 
   const snack = body.indexOf("showSnackbar(t('plan.saved'))");
   assert.ok(saved > 0 && reset > saved && reset < snack, 'opened is set to the saved request after savePlan, before the snackbar');
 });
+
+test('« Enregistrer » of the leave dialog saves then leaves; the toolbar one stays', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL(root + 'pages/Planner.svelte', import.meta.url), 'utf8');
+  assert.match(src, /<LeaveGuard[^>]*save=\{saveThenLeave\}[^>]*leave=\{goBack\}/);
+  assert.match(src, /<Link class=\{canSave \? '' : 'disabled'\} onClick=\{save\}>/);
+  const body = src.slice(src.indexOf('async function saveWith'));
+  assert.ok(body.indexOf("showSnackbar(t('plan.saved'))") < body.indexOf('if (leaveAfterSave) goBack()'), 'leaves after a successful save only');
+  assert.match(src.slice(src.indexOf('function saveThenLeave')), /^function saveThenLeave\(\) \{\s*if \(!canSave\) return;\s*leaveAfterSave = true;/);
+});

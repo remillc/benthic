@@ -659,9 +659,19 @@
   });
   const dirty = () => opened !== null && isDirty(opened, planRequest());
 
+  /** « Enregistrer » of the leave dialog: saves, then completes the leaving that was asked for (the toolbar's stays on the planner). */
+  let leaveAfterSave = false;
+  function saveThenLeave() {
+    if (!canSave) return;
+    leaveAfterSave = true;
+    if (planner.planId) saveWith(planner.title);
+    else titling = true;
+  }
+
   /** "Enregistrer": a new plan asks for its title first, a reopened one keeps its own. */
   function save() {
     if (!canSave) return;
+    leaveAfterSave = false;
     if (planner.planId) saveWith(planner.title);
     else titling = true;
   }
@@ -680,10 +690,12 @@
       // What is saved is what the leave guard compares against: leaving now has nothing to lose.
       opened = planRequest();
       showSnackbar(t('plan.saved'));
+      if (leaveAfterSave) goBack();
     } catch (e) {
       console.error('Saving the plan', e);
       showSnackbar(t('plan.saveFailed'));
     } finally {
+      leaveAfterSave = false;
       saving = false;
     }
   }
@@ -779,7 +791,7 @@
       </Link>
     {/snippet}
   </Navbar>
-  <LeaveGuard bind:this={guard} noun="plan" {dirty} {save} leave={goBack} canSave={() => canSave} />
+  <LeaveGuard bind:this={guard} noun="plan" {dirty} save={saveThenLeave} leave={goBack} canSave={() => canSave} />
 
   <Popover id={menuId} class="bc-menu" backdrop={false}>
     <List noChevron>
@@ -1454,7 +1466,7 @@
 </Page>
 
 {#if titling}
-  <PlanTitleDialog title={planner.title} oncancel={() => (titling = false)} onsave={saveWith} />
+  <PlanTitleDialog title={planner.title} oncancel={() => ((titling = false), (leaveAfterSave = false))} onsave={saveWith} />
 {/if}
 
 {#if sharing}
