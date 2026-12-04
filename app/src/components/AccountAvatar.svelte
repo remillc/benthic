@@ -125,7 +125,7 @@
       .bc-account-avatar--circle {
         background: var(--bc-secondary);
         color: var(--bc-on-secondary);
-        font-size: 21px;
+        font-size: 22px;
       }
 
       .bc-account-avatar--badge {
