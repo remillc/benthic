@@ -9354,3 +9354,22 @@ Christian decided this on 3 December 2026. Work in `main`, in `site/`. It adds t
 **Check (tick each in your report):**
 - [ ] The download page exists in French and English; the visitor's system comes first; on a phone the three systems are equal.
 - [ ] « Nous écrire » opens a message to support@benthicdivelog.app on every page.
+
+## [ ] 2026-12-04-491 Public site: official store badges, and the comparison page's new look
+
+Christian downloaded the official badges on 4 December 2026. Work in `main`. It adds to tasks 486 and 489.
+
+1. **Keep the files in the project:** copy them into `site/badges/` (they are Apple's and Google's artwork: use them as they are, never redrawn, recoloured or cropped).
+   - App Store, from `C:\Users\chris\Downloads\Download-on-the-App-Store\` (one folder per country, `<PAYS>\Download_on_App_Store\Black_lockup\SVG\`): French `FRCA\…\Download_on_the_App_Store_Badge_FRCA_RGB_blk_100517.svg`, English `US\…\Download_on_the_App_Store_Badge_US-UK_RGB_blk_092917.svg`. Keep the black lockup; the EPS files are not needed.
+   - Google Play, from `C:\Users\chris\Downloads\GooglePlayBadge\`: French `Badge_GetItOnGP_frca_Digital_Fullcolor_GooglePlay.svg`, English `Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg`.
+   - Name them by language, for example `site/badges/app-store-fr.svg`, `app-store-en.svg`, `google-play-fr.svg`, `google-play-en.svg`, and add a short `site/badges/README.md` that says where each came from and that new languages take the matching country folder.
+2. **Use them on every page that offers the mobile apps:** the home page (hero), the comparison page (the Benthic and Benthic+ cards and the closing box), and later any page that does. Each page shows the badges of its own language; App Store first, then Google Play; `alt` « Télécharger dans l'App Store » / « Disponible sur Google Play » (English: « Download on the App Store » / « Get it on Google Play »).
+3. **Size:** both pictures the same height (46 px on the mock-ups), side by side, with at least the clear space Apple and Google ask for around them.
+4. **Links:** each badge links to the app's page in that store (the addresses come from Christian once the apps are published; until then keep them in one place in `build.mjs`).
+
+Mock-ups: canvas « Benthic — Site public », `site-accueil` and `site-comparer`.
+
+5. **Comparison page, new look** (replaces point 4 of task 486): `site-comparer` now compares three offers, Benthic, Benthic Bureau and Benthic+. Blue hero « Trois façons de tenir votre carnet »; three plan cards with the Benthic logo (Benthic and Benthic+ with the store badges and « Installez l'app, puis abonnez-vous depuis Compte. », Benthic Bureau with the large « Acheter Benthic Bureau » button and « Paiement sécurisé par Paddle · Sans abonnement »); « Ce que Benthic+ ajoute » (four tiles); the table with a Benthic Bureau column; the closing box « Essayez Benthic, gratuitement ». Follow the mock-up's rows and values exactly.
+
+**Check (tick in your report):**
+- [ ] The badge files are in `site/badges/` with their README; French pages show the French badges, English pages the English ones, at the same visible height, linking to the stores.
