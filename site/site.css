@@ -72,6 +72,13 @@
   --bc-success: #2E6B3A;
   --bc-picture: #F5F4F0;
   --bc-hero: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%);
+  --bc-hero-phone: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 35%, #0C3866 100%);
+  --bc-hero-compare-phone: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 40%, #0C3866 100%);
+  --bc-button-raised: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 100%);
+  --bc-shadow-button: 0 8px 20px rgba(31, 92, 153, 0.35);
+  --bc-shadow-card-phone: 0 8px 22px rgba(7, 42, 77, 0.12);
+  --bc-shadow-card-featured-phone: 0 12px 28px rgba(7, 42, 77, 0.3);
+  --bc-note-border: #B9CFE6;
   --bc-shadow-picture: 0 24px 60px rgba(7, 42, 77, 0.35);
   --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
@@ -251,24 +258,6 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   flex: 1;
 }
 
-@media (max-width: 720px) {
-  .bc-site-header {
-    padding: 14px 20px;
-  }
-
-  .bc-site-header--nav {
-    gap: 8px 20px;
-  }
-
-  .bc-site-footer {
-    padding: 24px 20px 40px;
-  }
-
-  .bc-site-footer--copyright {
-    flex-basis: 100%;
-  }
-}
-
 /* A page that brings its own layout: no white sheet around it. */
 main.bc-site-wide {
   max-width: 880px;
@@ -445,16 +434,6 @@ main.bc-site-wide > h1 {
   }
 }
 
-@media (max-width: 600px) {
-  .bc-download-featured {
-    padding: 20px;
-  }
-
-  .bc-download-card {
-    flex-basis: 100%;
-  }
-}
-
 /* --- Shared pieces of the pages of task 486 (docs/mockups/site-*.dc.html) --- */
 
 /* A page that brings its whole layout: full-width sections. */
@@ -554,7 +533,6 @@ main.bc-site-full {
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  color: var(--bc-text);
 }
 
 .bc-app-picture--bureau {
@@ -639,7 +617,6 @@ main.bc-site-full {
 .bc-app-picture--title {
   font-size: 12px;
   font-weight: 700;
-  color: inherit;
 }
 
 .bc-app-picture--line {
@@ -1492,159 +1469,805 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 }
 
+/* --- Text variants and the menu button: one text up from 721 px, another below --- */
+
+.bc-site-only-narrow,
+.bc-site-header--menu {
+  display: none;
+}
+
+/* The cart of « Acheter Benthic Bureau » is drawn only on the phone (site-m-bureau). */
+.bc-bureau-price--button svg {
+  display: none;
+}
+
+/* --- Phone (docs/mockups/site-m-*.dc.html, drawn at 390 px) --- */
+
 @media (max-width: 720px) {
+  .bc-site-only-wide {
+    display: none !important;
+  }
+
+  span.bc-site-only-narrow {
+    display: inline;
+  }
+
+  p.bc-site-only-narrow,
+  div.bc-site-only-narrow {
+    display: block;
+  }
+
+  .bc-store-badges.bc-site-only-narrow {
+    display: flex;
+  }
+
+  .bc-compare-table--yes.bc-site-only-narrow {
+    display: inline-flex;
+  }
+
+  body {
+    line-height: 23px;
+  }
+
+  /* The phone's body line height (23 px) where the wide layout keeps the font's own. */
+  .bc-download-card--line,
+  .bc-download--after h2,
+  .bc-download-featured--name,
+  .bc-bureau-price--price strong,
+  .bc-bureau-price--secure,
+  .bc-bureau-side--card h3,
+  .bc-bureau-faq h2,
+  .bc-bureau-faq--item h3,
+  .bc-thanks-step--body h3,
+  .bc-thanks-system--line,
+  .bc-compare-plan--name,
+  .bc-compare-plan--price strong,
+  .bc-compare-plan--note,
+  .bc-compare-adds h2,
+  .bc-compare-all h2,
+  .bc-compare-tile--title,
+  .bc-compare-table thead th,
+  .bc-compare-table--group-name,
+  .bc-compare-table--text,
+  .bc-compare-try h2,
+  .bc-home-plans h2 {
+    line-height: 23px;
+  }
+
+  .bc-bureau-hero--badge svg {
+    display: none;
+  }
+
+  .bc-plan-card--note,
+  .bc-bureau-price--secure {
+    display: block;
+  }
+
+  /* Header: the name and the menu button; the links open under it. */
+  .bc-site-header {
+    position: relative;
+    min-height: 0;
+    height: 60px;
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 0 8px 0 16px;
+  }
+
+  .bc-site-header--home {
+    gap: 8px;
+    font-size: 19px;
+  }
+
+  .bc-site-header--home img {
+    width: 28px;
+    height: 28px;
+  }
+
+  .bc-site-header--menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bc-text);
+    cursor: pointer;
+  }
+
+  .bc-site-header--nav {
+    display: none;
+    position: absolute;
+    z-index: 2;
+    top: 60px;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding: 8px 0;
+    background: var(--bc-surface);
+    border-bottom: 1px solid var(--bc-separator);
+  }
+
+  .bc-site-header--open .bc-site-header--nav {
+    display: flex;
+  }
+
+  .bc-site-header--link,
+  .bc-site-header--language {
+    display: flex;
+    align-items: center;
+    min-height: 48px;
+    padding: 0 16px;
+  }
+
+  .bc-site-header--link[aria-current] {
+    padding-bottom: 0;
+    border-bottom: 0;
+    color: var(--bc-accent);
+  }
+
+  /* Footer: one link a line, the copyright and the other language last. */
+  .bc-site-footer {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    gap: 10px;
+    padding: 24px 20px 36px;
+  }
+
+  .bc-site-footer--copyright {
+    flex: none;
+    order: 1;
+    margin-top: 6px;
+  }
+
+  .bc-site-footer--language {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .bc-store-badges {
+    gap: 8px;
+  }
+
+  .bc-store-badges--link img {
+    height: 44px;
+  }
+
+  .bc-site-checklist li {
+    font-size: 15px;
+  }
+
+  .bc-app-picture,
+  .bc-app-picture--bureau {
+    width: 350px;
+    max-width: 100%;
+    height: 220px;
+    align-self: flex-start;
+  }
+
+  /* Home page (site-m-accueil) */
   .bc-home-hero {
-    gap: 40px;
-    padding: 48px 20px 56px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    padding: 36px 20px 40px;
+    background: var(--bc-hero-phone);
+  }
+
+  .bc-home-hero--text {
+    gap: 16px;
   }
 
   .bc-home-hero h1 {
-    font-size: 36px;
-    line-height: 42px;
-  }
-
-  .bc-home-hero--sub,
-  .bc-compare-hero p {
-    font-size: 18px;
-    line-height: 26px;
-  }
-
-  .bc-app-picture {
-    zoom: 0.6;
-  }
-
-  .bc-app-picture--bureau {
-    zoom: 0.56;
-  }
-
-  .bc-home-plans {
-    padding: 48px 20px;
-  }
-
-  .bc-home-plans h2 {
-    font-size: 28px;
-    line-height: 34px;
-  }
-
-  .bc-plan-card,
-  .bc-bureau-price,
-  .bc-compare-plan {
-    padding: 24px;
-  }
-
-  .bc-bureau-hero {
-    gap: 40px;
-    padding: 40px 20px;
-  }
-
-  .bc-bureau-hero h1 {
-    font-size: 34px;
-    line-height: 40px;
-  }
-
-  .bc-bureau-offer {
-    padding: 0 20px 48px;
-  }
-
-  .bc-bureau-price--price strong,
-  .bc-compare-plan--price strong {
-    font-size: 34px;
-    line-height: 40px;
-  }
-
-  .bc-bureau-faq {
-    padding: 0 20px 48px;
-  }
-
-  .bc-bureau-faq--item {
-    padding: 18px 20px;
-  }
-
-  main.bc-site-wide:has(.bc-thanks) {
-    padding-top: 40px;
-  }
-
-  .bc-thanks h1 {
     font-size: 32px;
     line-height: 38px;
   }
 
+  .bc-home-hero--sub {
+    font-size: 17px;
+    line-height: 25px;
+  }
+
+  .bc-home-hero--actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+    margin-top: 0;
+  }
+
+  .bc-home-hero--actions .bc-store-badges--inline {
+    display: flex;
+  }
+
+  .bc-home-hero--actions .bc-site-button--dark {
+    padding: 0 20px;
+    background: var(--bc-surface);
+    color: var(--bc-text);
+    border: 1px solid var(--bc-outline);
+  }
+
+  .bc-app-picture--home {
+    margin-top: 8px;
+  }
+
+  .bc-home-plans {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 32px 16px;
+  }
+
+  .bc-home-plans h2 {
+    margin: 0;
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .bc-home-plans--sub {
+    margin: 0;
+    font-size: 16px;
+  }
+
+  .bc-home-plans--cards {
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .bc-plan-card {
+    gap: 12px;
+    padding: 22px 20px;
+    border-radius: 20px;
+  }
+
+  .bc-plan-card h3 {
+    font-size: 22px;
+  }
+
+  .bc-plan-card--price strong {
+    font-size: 26px;
+  }
+
+  .bc-plan-card--action {
+    margin-top: 0;
+    padding-top: 0;
+  }
+
+  .bc-plan-card--action .bc-site-button {
+    display: flex;
+    padding: 0 20px;
+  }
+
+  .bc-plan-card--note {
+    font-size: 14px;
+  }
+
+  /* Benthic Bureau (site-m-bureau) */
+  .bc-bureau-hero {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding: 28px 20px 8px;
+  }
+
+  .bc-bureau-hero--text {
+    gap: 14px;
+  }
+
+  .bc-bureau-hero h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .bc-bureau-hero--sub {
+    font-size: 17px;
+    line-height: 25px;
+  }
+
+  .bc-bureau-offer {
+    flex-direction: column;
+    gap: 14px;
+    padding: 20px 16px 14px;
+  }
+
+  .bc-bureau-price,
+  .bc-bureau-side--card {
+    gap: 12px;
+    padding: 22px 20px;
+    border-radius: 20px;
+  }
+
+  .bc-bureau-side {
+    gap: 14px;
+  }
+
+  .bc-bureau-price--price strong {
+    font-size: 34px;
+  }
+
+  .bc-bureau-price--price span {
+    font-size: 16px;
+  }
+
+  .bc-bureau-price--buy {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: 0;
+  }
+
+  .bc-bureau-price--button svg {
+    display: block;
+  }
+
+  .bc-bureau-price--button {
+    height: 54px;
+    gap: 10px;
+    border-radius: 27px;
+    background: var(--bc-button-raised);
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: var(--bc-shadow-button);
+  }
+
+  .bc-bureau-price--secure {
+    text-align: center;
+    font-size: 13px;
+    line-height: 23px;
+  }
+
+  .bc-bureau-side--card h3 {
+    font-size: 18px;
+  }
+
+  .bc-bureau-side--systems h3 {
+    margin: 0;
+  }
+
+  .bc-bureau-faq {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0 16px 20px;
+  }
+
+  .bc-bureau-faq h2 {
+    margin: 0;
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .bc-bureau-faq--list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 22px 20px;
+    border-radius: 20px;
+  }
+
+  .bc-bureau-faq--item {
+    padding: 0;
+  }
+
+  .bc-bureau-faq--item + .bc-bureau-faq--item {
+    padding-top: 12px;
+  }
+
+  .bc-bureau-faq--item h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+  }
+
+  .bc-bureau-faq--item p {
+    font-size: 15px;
+  }
+
+  /* Pages in one column: thank-you page (site-m-bureau-merci), download page (site-m-telecharger) */
+  main.bc-site-wide {
+    padding: 32px 16px 40px;
+  }
+
+  main.bc-site-wide > h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  main.bc-site-wide:has(.bc-thanks) {
+    padding-top: 32px;
+  }
+
+  .bc-thanks,
+  .bc-thanks--intro {
+    gap: 20px;
+  }
+
+  .bc-thanks--done {
+    width: 52px;
+    height: 52px;
+  }
+
+  .bc-thanks h1 {
+    margin: 0;
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .bc-thanks--receipt {
+    font-size: 16px;
+  }
+
   .bc-thanks--steps {
-    padding: 24px 20px;
+    gap: 22px;
+    padding: 22px 20px;
+    border-radius: 20px;
   }
 
   .bc-thanks-step {
     gap: 14px;
   }
 
-  .bc-thanks-system {
-    flex-basis: 100%;
+  .bc-thanks-step--number {
+    width: 32px;
+    height: 32px;
+    border-radius: 16px;
   }
 
+  .bc-thanks-step--body {
+    gap: 10px;
+  }
+
+  .bc-thanks-step--body h3 {
+    margin: 4px 0 0;
+    font-size: 18px;
+  }
+
+  .bc-thanks-step--body p {
+    font-size: 15px;
+  }
+
+  .bc-thanks--systems {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .bc-thanks-system,
+  .bc-download-card {
+    flex: none;
+    padding: 14px 18px;
+    border-radius: 14px;
+  }
+
+  .bc-thanks--address {
+    padding: 12px 14px;
+    border-radius: 12px;
+  }
+
+  .bc-thanks--address svg {
+    display: none;
+  }
+
+  .bc-thanks--problem {
+    font-size: 14px;
+  }
+
+  .bc-download {
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .bc-download--intro {
+    margin-top: 0;
+  }
+
+  .bc-download--sub {
+    font-size: 16px;
+  }
+
+  .bc-download--computer {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background: var(--bc-accent-soft);
+    border: 1px solid var(--bc-note-border);
+    font-size: 15px;
+    line-height: 21px;
+  }
+
+  .bc-download--cards {
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* A system as the thank-you page draws it: the icon before the name, the line under both. */
+  .bc-download-card {
+    flex: none;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 8px;
+    row-gap: 2px;
+    align-items: center;
+    border-color: var(--bc-outline);
+  }
+
+  .bc-download-card--text {
+    display: contents;
+  }
+
+  .bc-download-card--icon {
+    grid-row: 1;
+    grid-column: 1;
+    color: inherit;
+  }
+
+  .bc-download-card--name {
+    grid-row: 1;
+    grid-column: 2;
+  }
+
+  .bc-download-card--line {
+    grid-column: 1 / -1;
+    font-size: 14px;
+    line-height: 23px;
+    color: inherit;
+    opacity: 0.85;
+  }
+
+  .bc-download--after {
+    gap: 12px;
+    padding: 22px 20px;
+  }
+
+  .bc-download--after h2 {
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .bc-download--after p,
+  .bc-download--more {
+    font-size: 15px;
+  }
+
+  /* Comparison (site-m-comparer) */
   .bc-compare-hero {
-    padding: 48px 20px 130px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 32px 20px 36px;
+    background: var(--bc-hero-compare-phone);
+    text-align: left;
   }
 
   .bc-compare-hero h1 {
-    font-size: 36px;
-    line-height: 42px;
+    margin: 0;
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .bc-compare-hero p {
+    margin: 0;
+    font-size: 16px;
+    line-height: 23px;
+  }
+
+  .bc-compare-plans,
+  .bc-compare-adds,
+  .bc-compare-all,
+  .bc-compare-try {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .bc-compare-plans {
+    flex-direction: column;
+    gap: 14px;
+    margin-top: -8px;
+    padding: 20px 16px;
+  }
+
+  .bc-compare-plan {
+    flex: none;
+    gap: 10px;
+    padding: 22px 20px;
+    border-radius: 22px;
+    box-shadow: var(--bc-shadow-card-phone);
+  }
+
+  .bc-compare-plan--featured {
+    order: -1;
+    box-shadow: var(--bc-shadow-card-featured-phone);
+  }
+
+  .bc-compare-plan:first-child {
+    order: -2;
+  }
+
+  .bc-compare-plan--mark {
+    position: static;
+    align-self: flex-start;
+    height: 24px;
+    padding: 0 10px;
+    border-radius: 12px;
+    font-size: 12px;
+  }
+
+  .bc-compare-plan--name {
+    font-size: 22px;
+  }
+
+  .bc-compare-plan--price strong {
+    font-size: 32px;
+  }
+
+  .bc-compare-plan--price span,
+  .bc-compare-plan--text {
+    font-size: 15px;
+  }
+
+  .bc-compare-plan--action {
+    margin-top: 0;
+    padding-top: 0;
+    gap: 8px;
+  }
+
+  .bc-compare-plan--button {
+    height: 54px;
+    gap: 10px;
+    border-radius: 27px;
+    background: var(--bc-button-raised);
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: var(--bc-shadow-button);
+  }
+
+  .bc-compare-plan--note {
+    font-size: 13px;
+    line-height: 23px;
+  }
+
+  .bc-compare-adds,
+  .bc-compare-all {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .bc-compare-adds {
+    gap: 12px;
+    padding: 12px 16px;
+  }
+
+  .bc-compare-adds h2,
+  .bc-compare-all h2,
+  .bc-compare-try h2 {
+    margin: 0;
+    font-size: 22px;
+    line-height: 28px;
+  }
+
+  .bc-compare-adds--tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .bc-compare-tile {
-    flex-basis: 100%;
+    gap: 6px;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .bc-compare-tile--icon,
+  .bc-compare-table--group-icon {
+    display: none;
+  }
+
+  .bc-compare-tile--title {
+    font-size: 16px;
+    line-height: 23px;
+  }
+
+  .bc-compare-tile--text {
+    font-size: 14px;
+    line-height: 19px;
+  }
+
+  .bc-compare-all {
+    gap: 12px;
+    padding: 20px 16px;
   }
 
   .bc-compare-all--sheet {
-    padding: 4px 12px 20px;
-  }
-
-  /* The table becomes a grid: each feature on its own line, the three offers under it. */
-  .bc-compare-table,
-  .bc-compare-table thead,
-  .bc-compare-table tbody {
-    display: block;
-  }
-
-  .bc-compare-table tr {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  .bc-compare-table thead {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    background: var(--bc-surface);
-  }
-
-  .bc-compare-table thead td {
-    display: none;
+    padding: 4px 8px 12px;
+    border-radius: 18px;
   }
 
   .bc-compare-table thead th {
     width: auto;
-    padding: 12px 4px;
-    font-size: 15px;
-    line-height: 20px;
+    padding: 10px 2px;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 13px;
+  }
+
+  .bc-compare-table thead .bc-compare-table--plus-head {
+    border-radius: 10px 10px 0 0;
+  }
+
+  .bc-compare-table--plus-head svg {
+    display: none;
+  }
+
+  .bc-compare-table--plus-head span {
+    gap: 0;
   }
 
   .bc-compare-table--group th {
-    grid-column: 1 / -1;
-    padding: 24px 8px 10px;
+    padding: 20px 8px 8px;
+    font-family: var(--bc-title-font);
+    font-size: 16px;
+    font-weight: 800;
+  }
+
+  .bc-compare-table--group-name {
+    display: inline;
+    gap: 0;
+    font-size: 16px;
+    line-height: 23px;
+  }
+
+  .bc-compare-table--row,
+  .bc-compare-table--alt {
+    background: none;
+    border-top: 1px solid var(--bc-rule);
   }
 
   .bc-compare-table--row th {
-    grid-column: 1 / -1;
-    padding: 12px 12px 2px;
+    padding: 10px 8px;
+    font-size: 14px;
+    line-height: 19px;
     border-radius: 0;
   }
 
   .bc-compare-table--cell {
-    width: auto;
-    padding: 6px 4px 12px;
+    width: 52px;
+    padding: 1px;
+  }
+
+  .bc-compare-table--cell.bc-compare-table--plus {
+    width: 56px;
+  }
+
+  .bc-compare-table--yes {
+    width: 22px;
+    height: 22px;
+    border-radius: 11px;
+  }
+
+  .bc-compare-table--no {
+    width: 12px;
+    border-radius: 0;
+  }
+
+  .bc-compare-table--text {
+    font-size: 12px;
+    font-weight: 700;
   }
 
   .bc-compare-try {
-    padding: 28px 24px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    margin: 8px 16px 32px;
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  .bc-compare-try--text {
+    gap: 12px;
+  }
+
+  .bc-compare-try p {
+    margin: 0;
+    font-size: 15px;
   }
 }
