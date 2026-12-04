@@ -9450,7 +9450,7 @@ Mock-ups (canvas « Benthic — Site public »): `site-bureau-merci` (Desktop pa
 - [ ] Step 2 shows only the detected system's sentence, and follows a click on another system.
 - [ ] On a phone, the three systems and the three sentences appear.
 
-## [ ] 2026-12-04-496 Dive planner: a time scale under the profile, no « Limite CNS 100 % », OTU on the right
+## [x] 2026-12-04-496 Dive planner: a time scale under the profile, no « Limite CNS 100 % », OTU on the right
 
 Christian decided this on 4 December 2026. Work in `main`. Every device (phone, tablet, desktop; Android, iOS, iPadOS, Windows, Linux, macOS). Interface work: open the mock-ups first and compare before merging.
 
