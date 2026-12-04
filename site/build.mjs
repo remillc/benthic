@@ -14,7 +14,7 @@
 //   build/site/_headers                 application/json for the two .well-known files
 //   build/site/open.html                the page of an app link opened without the app (fr and en)
 //   build/site/.well-known/             assetlinks.json (Android App Links), apple-app-site-association (iOS)
-//   build/site/assets/                  the app's body font and logo, site.css, the store badges
+//   build/site/assets/                  the body font (docs/brand/fonts), the app's logo, site.css, the store badges
 // Cloudflare Pages serves page.html at /page and folder/index.html at
 // /folder/: a page (a resource) has no trailing slash, a collection has one.
 // The policy is app/public/privacy/<language>.html, the terms app/public/terms/<language>.html:
@@ -575,7 +575,7 @@ function siteHeader(lang, key, current) {
     ${nav('desktop', l.nav.desktop)}
     ${nav('compare', l.nav.plus)}
     ${nav('help', l.nav.help)}
-    <a class="bc-site-header--language" href="/${other}/${PATHS[key][other]}" hreflang="${other}" lang="${other}">${languages[other].otherShort}</a>
+    <a class="bc-site-header--language" href="/${other}/${PATHS[key][other]}" hreflang="${other}" lang="${other}">${l.otherShort}</a>
   </nav>
 </header>`;
 }
@@ -1160,7 +1160,7 @@ await write(
 // Without a 404 page, Cloudflare Pages answers any unknown address with the home page.
 await write('404.html', chooser.replace('FOOTER', siteFooter('en')).replace(/<script>.*<\/script>\n/, '').replace('<title>Benthic</title>', '<title>Benthic: page not found / page introuvable</title>').replace('<main><p>', '<main><p>Page not found. Page introuvable.</p><p>'));
 
-await copyFile(join(root, 'app', 'src', 'fonts', 'SourceSans3VF-Upright.ttf.woff2'), join(out, 'assets', 'SourceSans3VF-Upright.ttf.woff2'));
+for (const w of [400, 500, 600, 700, 800]) await copyFile(join(root, 'docs', 'brand', 'fonts', `source-sans-3-latin-${w}-normal.woff2`), join(out, 'assets', `source-sans-3-latin-${w}-normal.woff2`));
 await copyFile(join(root, 'app', 'src', 'fonts', 'OFL.txt'), join(out, 'assets', 'OFL.txt'));
 await copyFile(join(root, 'app', 'public', 'logo-light.svg'), join(out, 'assets', 'logo-light.svg'));
 await copyFile(join(root, 'site', 'site.css'), join(out, 'assets', 'site.css'));

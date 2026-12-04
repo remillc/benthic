@@ -1,18 +1,52 @@
 /*
  * Style of the public web pages (site/build.mjs): the app's light theme
- * (docs/ui-specification.md, section 1), body text in Source Sans 3 with the
- * app's metrics, titles in the system font.
+ * (docs/ui-specification.md, section 1), body text in Source Sans 3 (the latin
+ * files of docs/brand/fonts, which the mock-ups use), titles in the system font.
  */
 @font-face {
   font-family: 'Source Sans 3';
   font-style: normal;
-  font-weight: 400 900;
+  font-weight: 400;
   font-display: swap;
-  size-adjust: 108%;
-  ascent-override: 85.9%;
-  descent-override: 22.6%;
-  line-gap-override: 0%;
-  src: url('SourceSans3VF-Upright.ttf.woff2') format('woff2');
+  src: url('source-sans-3-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('source-sans-3-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('source-sans-3-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('source-sans-3-latin-700-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('source-sans-3-latin-800-normal.woff2') format('woff2');
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 :root {
@@ -49,7 +83,6 @@ body {
   color: var(--bc-text);
   font-family: 'Source Sans 3', system-ui, sans-serif;
   font-size: 16px;
-  line-height: 24px;
 }
 
 [hidden] {
@@ -296,13 +329,14 @@ main.bc-site-wide > h1 {
 .bc-download-featured--name {
   font-family: var(--bc-title-font);
   font-size: 26px;
-  line-height: 32px;
+  line-height: normal;
   font-weight: 800;
 }
 
 .bc-download-featured--line,
 .bc-download-card--line {
   color: var(--bc-text-2);
+  line-height: normal;
 }
 
 .bc-download-featured--button {
@@ -387,7 +421,7 @@ main.bc-site-wide > h1 {
 .bc-download--after h2 {
   margin: 0;
   font-size: 20px;
-  line-height: 26px;
+  line-height: normal;
 }
 
 .bc-download--after p,
@@ -575,7 +609,6 @@ main.bc-site-full {
   padding: 0 10px;
   border-bottom: 1px solid var(--bc-rule);
   font-size: 11px;
-  line-height: 14px;
   color: var(--bc-text-2);
 }
 
@@ -605,13 +638,12 @@ main.bc-site-full {
 
 .bc-app-picture--title {
   font-size: 12px;
-  line-height: 16px;
   font-weight: 700;
+  color: inherit;
 }
 
 .bc-app-picture--line {
   font-size: 11px;
-  line-height: 14px;
   color: var(--bc-text-2);
 }
 
@@ -666,8 +698,8 @@ main.bc-site-full {
 .bc-home-plans h2 {
   margin: 0 0 8px;
   font-size: 34px;
-  line-height: 40px;
   font-weight: 800;
+  line-height: normal;
 }
 
 .bc-home-plans--sub {
@@ -708,14 +740,12 @@ main.bc-site-full {
   background: var(--bc-accent-soft);
   color: var(--bc-accent);
   font-size: 13px;
-  line-height: 18px;
   font-weight: 700;
 }
 
 .bc-plan-card h3 {
   margin: 0;
   font-size: 24px;
-  line-height: 30px;
   font-weight: 700;
 }
 
@@ -726,7 +756,6 @@ main.bc-site-full {
 .bc-plan-card--price strong {
   font-family: var(--bc-title-font);
   font-size: 28px;
-  line-height: 34px;
 }
 
 .bc-plan-card--price span {
@@ -812,7 +841,7 @@ main.bc-site-full {
 .bc-bureau-price--price strong {
   font-family: var(--bc-title-font);
   font-size: 40px;
-  line-height: 46px;
+  line-height: normal;
 }
 
 .bc-bureau-price--price span {
@@ -830,7 +859,7 @@ main.bc-site-full {
 
 .bc-bureau-price--secure {
   font-size: 14px;
-  line-height: 20px;
+  line-height: normal;
   color: var(--bc-text-2);
 }
 
@@ -853,7 +882,7 @@ main.bc-site-full {
 .bc-bureau-side--card h3 {
   margin: 0;
   font-size: 19px;
-  line-height: 24px;
+  line-height: normal;
   font-weight: 700;
 }
 
@@ -863,7 +892,6 @@ main.bc-site-full {
 }
 
 .bc-bureau-side--link {
-  align-self: flex-start;
   font-weight: 600;
 }
 
@@ -878,7 +906,7 @@ main.bc-site-full {
 .bc-bureau-faq h2 {
   margin: 0 0 16px;
   font-size: 28px;
-  line-height: 34px;
+  line-height: normal;
   font-weight: 800;
 }
 
@@ -899,7 +927,7 @@ main.bc-site-full {
 .bc-bureau-faq--item h3 {
   margin: 0 0 6px;
   font-size: 18px;
-  line-height: 24px;
+  line-height: normal;
   font-weight: 700;
 }
 
@@ -993,7 +1021,7 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-thanks-step--body h3 {
   margin: 6px 0 0;
   font-size: 20px;
-  line-height: 26px;
+  line-height: normal;
   font-weight: 700;
 }
 
@@ -1023,8 +1051,8 @@ main.bc-site-wide:has(.bc-thanks) {
 
 .bc-thanks-system--mine {
   background: var(--bc-accent);
-  border-color: var(--bc-accent);
   color: var(--bc-on-accent);
+  border: 0;
 }
 
 .bc-thanks-system--name {
@@ -1038,7 +1066,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
 .bc-thanks-system--line {
   font-size: 14px;
-  line-height: 20px;
+  line-height: normal;
   opacity: 0.85;
 }
 
@@ -1142,14 +1170,14 @@ main.bc-site-wide:has(.bc-thanks) {
   gap: 8px;
   font-family: var(--bc-title-font);
   font-size: 24px;
-  line-height: 30px;
+  line-height: normal;
   font-weight: 800;
 }
 
 .bc-compare-plan--price strong {
   font-family: var(--bc-title-font);
   font-size: 40px;
-  line-height: 46px;
+  line-height: normal;
 }
 
 .bc-compare-plan--price span,
@@ -1198,7 +1226,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
 .bc-compare-plan--note {
   font-size: 14px;
-  line-height: 20px;
+  line-height: normal;
 }
 
 .bc-compare-plan--buy .bc-compare-plan--note {
@@ -1215,7 +1243,7 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-compare-all h2 {
   margin: 0 0 20px;
   font-size: 28px;
-  line-height: 34px;
+  line-height: normal;
   font-weight: 800;
 }
 
@@ -1252,7 +1280,7 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-compare-tile--title {
   font-family: var(--bc-title-font);
   font-size: 18px;
-  line-height: 24px;
+  line-height: normal;
   font-weight: 700;
 }
 
@@ -1282,7 +1310,7 @@ main.bc-site-wide:has(.bc-thanks) {
   padding: 18px 12px;
   font-family: var(--bc-title-font);
   font-size: 18px;
-  line-height: 24px;
+  line-height: normal;
   font-weight: 800;
 }
 
@@ -1313,7 +1341,7 @@ main.bc-site-wide:has(.bc-thanks) {
   gap: 10px;
   font-family: var(--bc-title-font);
   font-size: 19px;
-  line-height: 24px;
+  line-height: normal;
   font-weight: 800;
 }
 
@@ -1359,7 +1387,6 @@ main.bc-site-wide:has(.bc-thanks) {
   color: var(--bc-text-2);
   align-items: center;
   justify-content: center;
-  vertical-align: middle;
 }
 
 .bc-compare-table--plus .bc-compare-table--yes {
@@ -1378,7 +1405,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
 .bc-compare-table--text {
   font-size: 14px;
-  line-height: 20px;
+  line-height: normal;
   font-weight: 600;
   color: var(--bc-text-2);
 }
@@ -1410,7 +1437,7 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-compare-try h2 {
   margin: 0;
   font-size: 28px;
-  line-height: 34px;
+  line-height: normal;
   font-weight: 800;
 }
 
