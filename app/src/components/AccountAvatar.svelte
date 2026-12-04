@@ -1,8 +1,8 @@
 <script>
   // @ts-check
   // Android phone: the account avatar at the right of a section's top bar, before the page's ⋮
-  // (task 2026-11-14-120). A 32 dp circle with the account's initial (the generic account icon
-  // without an account) in a 48 dp target; it opens the account sheet. A small badge says that
+  // (task 2026-11-14-120). A 48 dp circle (task 2026-12-04-497) with the account's initial (the generic account icon
+  // without an account), which is also its 48 dp target; it opens the account sheet. A small badge says that
   // something waits: changes not sent or a map update (tertiary), a sync error (alarm).
   import Icon from './Icon.svelte';
   import { benthicPlusAccount, benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
@@ -38,7 +38,7 @@
 {#if shown}
   <button type="button" class="bc-account-avatar" class:bc-account-avatar--rail={rail} class:bc-account-avatar--tablet={rail && !desktopApp} class:bc-account-avatar--ios={ios} aria-label={label} aria-haspopup="dialog" onclick={() => (navigation.accountOpen = true)}>
     <span class="bc-account-avatar--circle">
-      {#if initial}{initial}{:else}<Icon name="account" size={rail ? (desktopApp ? 38 : 44) : 20} weight={2} />{/if}
+      {#if initial}{initial}{:else}<Icon name="account" size={rail ? (desktopApp ? 38 : 44) : 30} weight={2} />{/if}
     </span>
     {#if badge}<span class="bc-account-avatar--badge bc-account-avatar--{badge}" aria-hidden="true"></span>{/if}
   </button>
@@ -61,16 +61,22 @@
       cursor: pointer;
     }
 
+    /* Android phone, the last item of the bar (Statistiques, Outils): the bar leaves 4 dp, Material 3's compact margin is 16 dp
+       from the circle to the screen's edge (task 2026-12-04-497). Before a ⋮ the avatar keeps its place beside it. */
+    .bc-account-avatar:last-child:not(.bc-account-avatar--rail, .bc-account-avatar--ios) {
+      margin-right: 12px;
+    }
+
     .bc-account-avatar--circle {
-      width: 32px;
-      height: 32px;
-      border-radius: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 24px;
       background: var(--bc-band-avatar);
       color: var(--bc-nav-avatar-ink);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 14px;
+      font-size: 21px;
       line-height: 1;
       font-weight: 600;
     }
@@ -111,15 +117,15 @@
       }
     }
 
-    /* iPhone (task 2026-11-14-127): a 32 pt circle in the secondary colour, white initial. */
+    /* iPhone (task 2026-11-14-127): a circle in the secondary colour, white initial; 48 pt since task 2026-12-04-497. */
     .bc-account-avatar--ios {
-      width: 44px;
-      height: 44px;
+      width: 48px;
+      height: 48px;
 
       .bc-account-avatar--circle {
         background: var(--bc-secondary);
         color: var(--bc-on-secondary);
-        font-size: 15px;
+        font-size: 22px;
       }
 
       .bc-account-avatar--badge {
@@ -156,8 +162,8 @@
     /* A small dot at the top right of the circle; its meaning is also in the sheet, in words. */
     .bc-account-avatar--badge {
       position: absolute;
-      top: 8px;
-      right: 8px;
+      top: 4px;
+      right: 4px;
       width: 10px;
       height: 10px;
       border-radius: 5px;
