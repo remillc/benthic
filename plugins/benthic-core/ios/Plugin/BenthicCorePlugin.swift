@@ -197,6 +197,8 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     private var pdfRenderers: [HtmlPdfRenderer] = []
 
     private let importPrefix = "import-"
+    /// In front of Capacitor's navigation delegate: records the end of the web view's content process (WebContentWatch).
+    private var webContentWatch: WebContentWatch?
 
     override public func load() {
         CrashReporter.install()
@@ -212,6 +214,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         // The regions of the removed offline maps: their files go.
         DispatchQueue.global(qos: .utility).async { LegacyOfflineMaps.remove() }
         DispatchQueue.main.async { [weak self] in
+            self?.webContentWatch = WebContentWatch.install(on: self?.webView)
             LaunchCover.show(over: self?.bridge?.viewController?.view, webView: self?.webView,
                              viewProvider: { [weak self] in self?.bridge?.viewController?.view })
         }
