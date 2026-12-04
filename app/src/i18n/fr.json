@@ -1737,7 +1737,8 @@
     "maxDepthValue": "32,4 m",
     "maxDepthLabel": "Profondeur max.",
     "durationValue": "54 min",
-    "durationLabel": "Durée · Nitrox 32 %"
+    "durationLabel": "Durée · Nitrox 32 %",
+    "durationLabelDesktop": "Nitrox 32 %"
   },
   "importFormats": {
     "link": "Voir les formats acceptés",

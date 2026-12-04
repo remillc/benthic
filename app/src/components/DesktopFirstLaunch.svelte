@@ -92,7 +92,7 @@
     {:else}
       <h1 class="bc-desktop-first-launch--headline">{t('welcomeRelease.headline')}</h1>
       <p class="bc-desktop-first-launch--intro">{t('welcomeRelease.intro')}</p>
-      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={mode === 'recents'} /></div>
+      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={mode === 'recents'} chips={currentStep() === 'benthicPlusConnect'} /></div>
     {/if}
   </section>
 

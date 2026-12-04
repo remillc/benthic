@@ -135,7 +135,10 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   assert.equal(langs.fr.desktopPlan.noPlan.title, 'Aucun forfait actif');
   // The line of bureau-premier-lancement-production-importer-divelogs-progres: the old « vous choisirez ensuite » is gone.
   assert.equal(langs.fr.welcomeSteps.progressHelpDesktop, 'Gardez l’app ouverte jusqu’à la fin. Rien n’est ajouté avant la fin.');
-  // Christian's decision of 4 December 2026: the desktop graph has no chips (the « Nitrox 32 % » label went with them).
-  assert.match(read('components/ReleaseProfile.svelte'), /\{#if !desktopApp\}\s*<div class="bc-release-profile--chip bc-release-profile--chip-depth">/);
-  for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, undefined, lang);
+  // Christian's decisions of 4 December 2026: « Pour commencer » shows the graph alone, the sign-in screen
+  // (bureau-btplus-connexion) shows the two chips as its mock-up draws them, with « Nitrox 32 % » under « 54 min ».
+  assert.match(read('components/ReleaseProfile.svelte'), /chips = !desktopApp/);
+  assert.match(read('components/ReleaseProfile.svelte'), /\{#if chips\}\s*<div class="bc-release-profile--chip bc-release-profile--chip-depth">/);
+  assert.match(read('components/DesktopFirstLaunch.svelte'), /chips=\{currentStep\(\) === 'benthicPlusConnect'\}/);
+  for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, "Nitrox 32 %", lang);
 });
