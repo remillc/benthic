@@ -86,7 +86,8 @@ test('the queue keeps a fault once, at most MAX_PENDING, and drops what was answ
 test('sending: sent, offline (kept) and refused (dropped)', async () => {
   const report = buildReport({ kind: 'js', message: 'boom', info });
   const calls = [];
-  const answer = (status) => async (request) => (calls.push(request), { status, text: '{}' });
+  const apiError = '{"error":{"code":"INVALID_REQUEST","message":"x"}}';
+  const answer = (status, text = status >= 400 ? apiError : '{}') => async (request) => (calls.push(request), { status, text });
   assert.equal(await sendReport(report, { baseUrl: 'http://s', transport: answer(200) }), 'sent');
   assert.equal(calls[0].url, 'http://s/v1/error-reports');
   assert.equal(calls[0].method, 'POST');
@@ -96,6 +97,11 @@ test('sending: sent, offline (kept) and refused (dropped)', async () => {
   assert.equal(await sendReport(report, { baseUrl: 'http://s', transport: answer(503) }), 'offline');
   assert.equal(await sendReport(report, { baseUrl: 'http://s', transport: answer(400) }), 'refused');
   assert.equal(await sendReport(report, { baseUrl: 'http://s', transport: answer(413) }), 'refused');
+  // Not the API judging the report: kept, never dropped as if refused.
+  for (const status of [301, 401, 403, 404, 405, 0, undefined]) {
+    assert.equal(await sendReport(report, { baseUrl: 'http://s', transport: answer(status, '<html>blocked</html>') }), 'offline', `status ${status}`);
+  }
+  assert.equal(await sendReport(report, { baseUrl: 'http://s', transport: answer(400, '<html>Bad Request</html>') }), 'offline');
   assert.equal(await sendReport(report, { baseUrl: 'http://s', transport: async () => { throw new Error('network'); } }), 'offline');
   assert.equal(await sendReport(report, { baseUrl: '', transport: answer(200) }), 'offline');
 });
