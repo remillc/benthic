@@ -203,12 +203,21 @@ export function dropReport(store, report) {
   savePending(store, pendingReports(store).filter((r) => reportKey(r) !== reportKey(report)));
 }
 
+/** Whether a response body is the API's own error: { error: { code } }. @param {string|undefined} text */
+function isApiError(text) {
+  try {
+    return typeof JSON.parse(text ?? '')?.error?.code === 'string';
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Sends one report to the server (POST /v1/error-reports). No account, no header but the content type.
  * @param {ErrorReport} report
  * @param {{ baseUrl: string, transport: import('./server-api.js').ServerTransport }} options
- * @returns {Promise<'sent'|'offline'|'refused'>} offline: the network or the server did not answer, keep the report;
- *   refused: the server will not take this report (invalid, too big), drop it
+ * @returns {Promise<'sent'|'offline'|'refused'>} offline: the network or the server did not answer, or something else than the API
+ *   answered (a proxy, a redirect): keep the report; refused: the API will not take this report (invalid, too big), drop it
  */
 export async function sendReport(report, { baseUrl, transport }) {
   if (!baseUrl) return 'offline';
@@ -219,6 +228,7 @@ export async function sendReport(report, { baseUrl, transport }) {
     return 'offline';
   }
   if (response.status >= 200 && response.status < 300) return 'sent';
-  // 429 (rate limit) and 5xx: try again later; any other 4xx: the report itself is the problem.
-  return response.status === 429 || response.status >= 500 ? 'offline' : 'refused';
+  // Only the server's own answer about the report (400 invalid, 413 too big, 422) drops it, and only when it carries the API's
+  // error code. Anything else (a proxy's 403 or 404, a redirect, a missing status, 429, 5xx) did not judge the report: keep it.
+  return [400, 413, 422].includes(response.status) && isApiError(response.text) ? 'refused' : 'offline';
 }
