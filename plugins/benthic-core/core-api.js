@@ -115,6 +115,18 @@ export function withWaterType(result) {
  */
 
 /**
+ * A transaction of the store, as the Benthic server checks it: `jws` is StoreKit 2's `jwsRepresentation` (signed by Apple).
+ * @typedef {{transactionId: string, originalTransactionId: string, productId: string, jws: string}} StoreTransaction
+ */
+
+/**
+ * What the store's purchase sheet answered. `purchased`: the transaction is NOT finished yet; the app finishes it
+ * (storeFinish) once the Benthic server accepted it. `pending`: waiting for an approval (Ask to Buy, a bank check).
+ * @typedef {{action: 'cancelled'|'pending'|'unavailable'} | {action: 'failed', message: string}
+ *   | ({action: 'purchased'} & StoreTransaction)} StorePurchaseResult
+ */
+
+/**
  * A piece of text found in a picture; the box is in fractions (0 to 1) of the analysed picture.
  * @typedef {{text: string, left: number, top: number, right: number, bottom: number, confidence: number}} GaugeTextBlock
  */
@@ -912,6 +924,24 @@ export function withWaterType(result) {
  *   Sign in with Apple: Apple's sheet, with `nonceHash` (SHA-256 of the app's nonce, hexadecimal) in the request. iOS:
  *   AuthenticationServices; Android and the desktop answer {action: 'unavailable'}. Nothing is kept on the device: the app
  *   sends the identity token and the raw nonce to the Benthic server. Rejects with BAD_ARGUMENT without `nonceHash`.
+ * @property {(options: {productIds: string[]}) => Promise<{available: boolean, products: {id: string, displayPrice: string, displayName: string}[]}>} storeProducts
+ *   The store's products (iOS: StoreKit 2 `Product.products(for:)`), with the price in the store's currency and language
+ *   (`displayPrice`). Android and the desktop answer {available: false, products: []} (Google Play Billing is not wired yet).
+ * @property {(options: {productId: string, appAccountToken: string}) => Promise<StorePurchaseResult>} storePurchase
+ *   Buys a subscription: the store's sheet, with `appAccountToken` (a UUID the Benthic server gives the account) in the
+ *   purchase. iOS: `product.purchase(options: [.appAccountToken(uuid)])`. Android and the desktop answer {action: 'unavailable'}.
+ *   Rejects with BAD_ARGUMENT without a product id or with a token that is not a UUID.
+ * @property {(options: {transactionId: string}) => Promise<{finished: boolean}>} storeFinish
+ *   Finishes a transaction once the Benthic server accepted it (iOS: `transaction.finish()`); false when it is not
+ *   unfinished any more. Android and the desktop answer {finished: false}.
+ * @property {() => Promise<{action: 'done', transactions: StoreTransaction[]} | {action: 'cancelled'|'unavailable'} | {action: 'failed', message: string}>} storeSync
+ *   « Restaurer les achats »: iOS `AppStore.sync()` (may ask for the Apple account's password), then the subscriptions
+ *   the person holds now (`Transaction.currentEntitlements`). Android and the desktop answer {action: 'unavailable'}.
+ * @property {() => Promise<{transactions: StoreTransaction[]}>} storeUnfinished
+ *   The transactions not finished yet (iOS: `Transaction.unfinished`, and those `Transaction.updates` delivered since the
+ *   launch): a purchase the server had not accepted, a renewal, an approved Ask to Buy. The app sends them to the server at
+ *   launch. A transaction that arrives while the app runs is also sent as the event `storeTransaction` (a StoreTransaction).
+ *   Android and the desktop answer {transactions: []}.
  * @property {() => Promise<{action: 'cancelled'|'unavailable'|'done', image?: string, text?: string}>} scanDocument
  *   The system document scanner for a certification card, then text recognition on the device. Android: ML Kit
  *   Document Scanner + ML Kit Text Recognition; iOS: VisionKit + Vision. `image` is a base64 JPEG, `text` the
@@ -962,7 +992,7 @@ export function withWaterType(result) {
  *   is set up, i.e. the build had google-services.json; without it the push plugin's register crashes the app). iOS: always true.
  * @property {() => Promise<void>} openNotificationSettings opens the system's notification settings for Benthic (Android: the app's
  *   notification page; iOS: the app's page in Settings); the desktop has none. Inbox task 2026-11-23-356, part 4.
- * @property {(event: 'bluetoothDevice'|'bluetoothScanStopped'|'downloadProgress'|'syncProgress'|'gitProgress'|'sharedFile'|'stageProgress'|'pushStream'|'accessRequestOpened', listener: (data: any) => void) => Promise<{remove: () => Promise<void>}>} addListener
+ * @property {(event: 'bluetoothDevice'|'bluetoothScanStopped'|'downloadProgress'|'syncProgress'|'gitProgress'|'sharedFile'|'stageProgress'|'pushStream'|'accessRequestOpened'|'storeTransaction', listener: (data: any) => void) => Promise<{remove: () => Promise<void>}>} addListener
  *   bluetoothDevice gives a BluetoothDevice, downloadProgress a DownloadProgress, syncProgress
  *   accessRequestOpened {requestId} (Android): the system notification of an access request was touched, kept until a listener exists
  *   (cold start); iOS gets the same through the push plugin's pushNotificationActionPerformed.
@@ -1306,6 +1336,11 @@ export const BenthicCore = {
   gaugeCamera: (options) => native.gaugeCamera(options),
   qrScan: (options) => native.qrScan(options),
   appleSignIn: (options) => native.appleSignIn(options),
+  storeProducts: (options) => native.storeProducts(options),
+  storePurchase: (options) => native.storePurchase(options),
+  storeFinish: (options) => native.storeFinish(options),
+  storeSync: () => native.storeSync(),
+  storeUnfinished: () => native.storeUnfinished(),
   scanDocument: () => native.scanDocument(),
   keepScreenAwake: (options) => native.keepScreenAwake(options),
   healthDives: (options) => native.healthDives(options),

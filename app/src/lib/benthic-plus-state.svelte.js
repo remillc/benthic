@@ -7,6 +7,7 @@ import { deviceStore } from './device-store.js';
 import { createServerApi } from './server-api.js';
 import { serverTransport } from './server-transport.js';
 import { serverUrl } from './server-url.js';
+import { deliverUnfinished } from './benthic-plus-billing.js';
 import { BENTHIC_PLUS_SUBSCRIBED_KEY, SIGNED_OUT, isSubscribed, resolveBenthicPlusAccount } from './benthic-plus-state.js';
 
 export const benthicPlusAccount = $state({ ...SIGNED_OUT });
@@ -61,7 +62,11 @@ export async function loadBenthicPlusAccount() {
   if (!info?.signedIn) return;
   try {
     const token = (await BenthicCore.serverSessionAccess()).sessionToken;
-    const overview = await createServerApi({ baseUrl: serverUrl(), transport: serverTransport }).accountOverview(token);
+    const api = createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
+    // The store's transactions the server has not confirmed yet (a renewal, an approved Ask to Buy, a purchase cut short) go
+    // first, so that the answer below already counts them. Only the App Store has any (Android and the desktop: none).
+    await deliverStoreTransactions(api, token);
+    const overview = await api.accountOverview(token);
     const remote = overview.subscription?.subscribed ?? null;
     const email = overview.email?.trim() || info.email;
     Object.assign(benthicPlusAccount, resolveBenthicPlusAccount({ info: { ...info, email }, cached, remote }));
@@ -70,6 +75,40 @@ export async function loadBenthicPlusAccount() {
     }
   } catch {
     // Offline or refused: the remembered answer stands.
+  }
+}
+
+let storeListening = false;
+
+/**
+ * Sends the store's unfinished transactions to the server for the signed-in account, and from then on each one the store
+ * hands over while the app runs (the plugin's event `storeTransaction`). A transaction is finished only once the server
+ * accepted it (lib/benthic-plus-billing.js).
+ * @param {ReturnType<typeof createServerApi>} api @param {string} sessionToken
+ */
+async function deliverStoreTransactions(api, sessionToken) {
+  /** @type {import('./benthic-plus-billing.js').Billing} */
+  const billing = { store: /** @type {any} */ (BenthicCore), api, sessionToken };
+  try {
+    const { subscribed } = await deliverUnfinished(billing);
+    if (subscribed && !benthicPlusAccount.subscribed) setBenthicPlusAccount({ subscribed: true });
+  } catch {
+    // No store here, or offline: the store offers them again at the next launch.
+  }
+  if (storeListening) return;
+  storeListening = true;
+  try {
+    await BenthicCore.addListener('storeTransaction', async (/** @type {import('benthic-core').StoreTransaction} */ transaction) => {
+      try {
+        const token = (await BenthicCore.serverSessionAccess()).sessionToken;
+        const { subscribed } = await deliverUnfinished({ ...billing, sessionToken: token }, [transaction]);
+        if (subscribed && !benthicPlusAccount.subscribed) setBenthicPlusAccount({ subscribed: true });
+      } catch {
+        // Signed out or offline: it stays unfinished and comes back at the next launch.
+      }
+    });
+  } catch {
+    // No plugin events here (a browser).
   }
 }
 

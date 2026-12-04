@@ -1,0 +1,159 @@
+// Benthic+ bought in the store (app/src/lib/benthic-plus-billing.js): the App Store purchase, the restore and the delivery of
+// unfinished transactions, with a fake store and a fake server. A transaction is finished only after the server accepted it.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import {
+  APPLE_PLUS_PRODUCT_ID, deliverUnfinished, offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, storePrice,
+} from '../../app/src/lib/benthic-plus-billing.js';
+
+const TOKEN = '3f0e8c4a-6a3b-4f2e-9d55-0b7c1e2a9f10';
+const tx = (id, productId = APPLE_PLUS_PRODUCT_ID) => ({ transactionId: id, originalTransactionId: '1000', productId, jws: `jws-${id}` });
+
+/** A fake plugin: `answers` sets what each method answers; `calls` records them. */
+function fakeStore(answers = {}) {
+  const calls = { purchase: [], finish: [], sync: 0, unfinished: 0, products: [] };
+  return {
+    calls,
+    async storeProducts(o) { calls.products.push(o); return answers.products ?? { available: true, products: [{ id: APPLE_PLUS_PRODUCT_ID, displayPrice: '14,99 $ US', displayName: 'Benthic+' }] }; },
+    async storePurchase(o) { calls.purchase.push(o); if (answers.purchaseThrows) throw new Error('x'); return answers.purchase ?? { action: 'purchased', ...tx('2001') }; },
+    async storeFinish(o) { calls.finish.push(o.transactionId); return { finished: true }; },
+    async storeSync() { calls.sync++; return answers.sync ?? { action: 'done', transactions: [tx('2001')] }; },
+    async storeUnfinished() { calls.unfinished++; return { transactions: answers.unfinished ?? [] }; },
+  };
+}
+
+/** A fake server: `refuse` maps a JWS to an error code; `notSubscribed` makes it answer subscribed: false. */
+function fakeApi({ refuse = {}, tokenFails = false, notSubscribed = false } = {}) {
+  const calls = { token: [], purchases: [] };
+  return {
+    calls,
+    async appleAccountToken(session) { calls.token.push(session); if (tokenFails) throw Object.assign(new Error('UNREACHABLE'), { code: 'UNREACHABLE' }); return TOKEN; },
+    async applePurchase(session, jws) {
+      calls.purchases.push({ session, jws });
+      if (refuse[jws]) throw Object.assign(new Error(refuse[jws]), { code: refuse[jws] });
+      return { subscribed: !notSubscribed, endsOn: '2027-12-04' };
+    },
+  };
+}
+
+test('no store (Android, the desktop, a browser): every call answers unavailable, as before', async () => {
+  assert.deepEqual(await purchaseSubscription(), { status: 'unavailable' });
+  assert.deepEqual(await restorePurchases(), { status: 'unavailable' });
+  assert.deepEqual(await purchaseSubscription({ api: fakeApi(), sessionToken: 's' }), { status: 'unavailable' });
+  assert.equal(await storePrice(undefined), null);
+  assert.deepEqual(await deliverUnfinished({ sessionToken: 's' }), { accepted: 0, subscribed: false });
+  // A plugin that answers unavailable (Android, desktop.js) gives the same.
+  const unavailable = fakeStore({ purchase: { action: 'unavailable' }, sync: { action: 'unavailable' }, products: { available: false, products: [] } });
+  assert.deepEqual(await purchaseSubscription({ store: unavailable, api: fakeApi(), sessionToken: 's' }), { status: 'unavailable' });
+  assert.deepEqual(await restorePurchases({ store: unavailable, api: fakeApi(), sessionToken: 's' }), { status: 'unavailable' });
+  assert.equal(await storePrice(unavailable), null);
+});
+
+test('a purchase: the account token from the server in the purchase, the JWS to the server, then the transaction finished', async () => {
+  const store = fakeStore();
+  const api = fakeApi();
+  const r = await purchaseSubscription({ store, api, sessionToken: 'sess' });
+  assert.deepEqual(r, { status: 'purchased', endsOn: '2027-12-04' });
+  assert.deepEqual(api.calls.token, ['sess']);
+  assert.deepEqual(store.calls.purchase, [{ productId: 'app.benthicdivelog.plus.yearly', appAccountToken: TOKEN }]);
+  assert.deepEqual(api.calls.purchases, [{ session: 'sess', jws: 'jws-2001' }]);
+  assert.deepEqual(store.calls.finish, ['2001']);
+});
+
+test('the transaction is not finished when the server did not accept it', async () => {
+  for (const [code, status] of [['PURCHASE_INVALID', 'failed'], ['UNREACHABLE', 'failed'], ['PURCHASE_OTHER_ACCOUNT', 'otherAccount']]) {
+    const store = fakeStore();
+    const r = await purchaseSubscription({ store, api: fakeApi({ refuse: { 'jws-2001': code } }), sessionToken: 's' });
+    assert.deepEqual(r, { status }, code);
+    assert.deepEqual(store.calls.finish, [], `${code}: not finished`);
+  }
+});
+
+test('cancelled, pending, a store error and no session: nothing sent, nothing finished', async () => {
+  for (const action of ['cancelled', 'pending']) {
+    const store = fakeStore({ purchase: { action } });
+    const api = fakeApi();
+    assert.deepEqual(await purchaseSubscription({ store, api, sessionToken: 's' }), { status: action });
+    assert.equal(api.calls.purchases.length, 0);
+    assert.equal(store.calls.finish.length, 0);
+  }
+  assert.deepEqual(await purchaseSubscription({ store: fakeStore({ purchase: { action: 'failed', message: 'x' } }), api: fakeApi(), sessionToken: 's' }), { status: 'failed' });
+  assert.deepEqual(await purchaseSubscription({ store: fakeStore({ purchaseThrows: true }), api: fakeApi(), sessionToken: 's' }), { status: 'failed' });
+  const store = fakeStore();
+  assert.deepEqual(await purchaseSubscription({ store, api: fakeApi(), sessionToken: null }), { status: 'needsAccount' });
+  assert.equal(store.calls.purchase.length, 0, 'nothing bought without an account');
+  const noToken = fakeStore();
+  assert.deepEqual(await purchaseSubscription({ store: noToken, api: fakeApi({ tokenFails: true }), sessionToken: 's' }), { status: 'failed' });
+  assert.equal(noToken.calls.purchase.length, 0, 'nothing bought without the account token');
+});
+
+test('restore: each Benthic+ subscription to the server, finished once accepted', async () => {
+  let store = fakeStore({ sync: { action: 'done', transactions: [tx('3001'), tx('9', 'other.product')] } });
+  let api = fakeApi();
+  assert.deepEqual(await restorePurchases({ store, api, sessionToken: 's' }), { status: 'purchased', endsOn: '2027-12-04' });
+  assert.deepEqual(api.calls.purchases.map((p) => p.jws), ['jws-3001'], 'only the Benthic+ product is sent');
+  assert.deepEqual(store.calls.finish, ['3001']);
+
+  store = fakeStore({ sync: { action: 'done', transactions: [] } });
+  assert.deepEqual(await restorePurchases({ store, api: fakeApi(), sessionToken: 's' }), { status: 'nothing' });
+  store = fakeStore({ sync: { action: 'cancelled' } });
+  assert.deepEqual(await restorePurchases({ store, api: fakeApi(), sessionToken: 's' }), { status: 'cancelled' });
+  store = fakeStore();
+  assert.deepEqual(await restorePurchases({ store, api: fakeApi({ refuse: { 'jws-2001': 'PURCHASE_OTHER_ACCOUNT' } }), sessionToken: 's' }), { status: 'otherAccount' });
+  assert.deepEqual(store.calls.finish, []);
+  store = fakeStore();
+  assert.deepEqual(await restorePurchases({ store, api: fakeApi({ notSubscribed: true }), sessionToken: 's' }), { status: 'nothing' }, 'an expired subscription restores nothing');
+  assert.deepEqual(await restorePurchases({ store: fakeStore(), api: fakeApi(), sessionToken: '' }), { status: 'needsAccount' });
+});
+
+test('launch: the unfinished transactions go to the server; the refused ones stay unfinished', async () => {
+  const store = fakeStore({ unfinished: [tx('4001'), tx('4002'), tx('5', 'other.product')] });
+  const api = fakeApi({ refuse: { 'jws-4002': 'UNREACHABLE' } });
+  assert.deepEqual(await deliverUnfinished({ store, api, sessionToken: 's' }), { accepted: 1, subscribed: true });
+  assert.deepEqual(store.calls.finish, ['4001']);
+  // A transaction handed over while the app runs (the event storeTransaction).
+  const again = fakeStore();
+  assert.deepEqual(await deliverUnfinished({ store: again, api: fakeApi(), sessionToken: 's' }, [tx('6001')]), { accepted: 1, subscribed: true });
+  assert.equal(again.calls.unfinished, 0);
+  // Without a session nothing is sent (signed out): StoreKit keeps them for later.
+  const signedOut = fakeStore({ unfinished: [tx('7001')] });
+  assert.deepEqual(await deliverUnfinished({ store: signedOut, api: fakeApi(), sessionToken: null }), { accepted: 0, subscribed: false });
+  assert.equal(signedOut.calls.unfinished, 0);
+});
+
+test('the store price for the offer, null when the store does not know the product', async () => {
+  assert.equal(await storePrice(fakeStore()), '14,99 $ US');
+  assert.equal(await storePrice(fakeStore({ products: { available: true, products: [] } })), null);
+  assert.equal(await storePrice({ ...fakeStore(), storeProducts: async () => { throw new Error('offline'); } }), null);
+});
+
+test('the offer session is kept in memory only, and forgotten', () => {
+  const session = /** @type {any} */ ({ sessionToken: 'abc', user: { email: 'a@b.c' } });
+  rememberOfferSession(session);
+  assert.equal(offerSessionOf(), session);
+  rememberOfferSession(null);
+  assert.equal(offerSessionOf(), null);
+});
+
+test('the plugin contract has the store methods on every platform', () => {
+  const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  const api = read('plugins/benthic-core/core-api.js');
+  const desktop = read('plugins/benthic-core/desktop.js');
+  const kotlin = read('plugins/benthic-core/android/src/main/java/app/benthicdivelog/core/BenthicCorePlugin.kt');
+  const swift = read('plugins/benthic-core/ios/Plugin/BenthicCorePlugin.swift');
+  for (const m of ['storeProducts', 'storePurchase', 'storeFinish', 'storeSync', 'storeUnfinished']) {
+    assert.match(api, new RegExp(`\\* @property .*\\} ${m}\\n`), `core-api.js documents ${m}`);
+    assert.match(api, new RegExp(`  ${m}: \\(`), `core-api.js maps ${m}`);
+    assert.match(desktop, new RegExp(`  async ${m}\\(`), `desktop.js answers ${m}`);
+    assert.match(kotlin, new RegExp(`fun ${m}\\(call: PluginCall\\)`), `Android answers ${m}`);
+    assert.match(swift, new RegExp(`CAPPluginMethod\\(name: "${m}", returnType: CAPPluginReturnPromise\\)`), `iOS registers ${m}`);
+    assert.match(swift, new RegExp(`@objc func ${m}\\(_ call: CAPPluginCall\\)`), `iOS implements ${m}`);
+  }
+  const storeKit = read('plugins/benthic-core/ios/Plugin/StorePurchases.swift');
+  assert.match(storeKit, /\.appAccountToken\(appAccountToken\)/, 'the purchase carries the account token');
+  assert.match(storeKit, /Transaction\.updates/, 'Transaction.updates is listened to');
+  assert.match(storeKit, /AppStore\.sync\(\)/, 'the restore calls AppStore.sync');
+  const purchaseBody = storeKit.slice(storeKit.indexOf('func purchase('), storeKit.indexOf('func finish('));
+  assert.ok(purchaseBody.length > 0 && !purchaseBody.includes('.finish()'), 'a purchase does not finish its transaction itself');
+});

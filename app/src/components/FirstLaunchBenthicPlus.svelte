@@ -4,7 +4,7 @@
   // android-odplus-connexion, -offre, -pret and -abonne): « Se connecter ou créer un compte », the offer, « Votre carnet
   // est prêt » and « Bienvenue dans Benthic+ ! ». There is no free account: an account exists only for a diver who
   // subscribed (but one whose subscription ended stays signed in, not subscribed: to-do #239). Each provider button and the purchase call one function of lib/benthic-plus-billing.js: Apple works on
-  // iPhone and iPad; Google and the purchase need native parts that are not wired yet and answer « unavailable ».
+  // iPhone and iPad, and so does the purchase (the App Store, StoreKit 2); Google and Google Play answer « unavailable ».
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
@@ -21,12 +21,13 @@
   import { offerShowsSignIn } from '../lib/first-launch-steps.js';
   import { devAccounts } from '../lib/dev-switch.js';
   import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
-  import { purchaseSubscription, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
+  import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle, storePrice } from '../lib/benthic-plus-billing.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { openSample } from '../lib/desktop-sample.js';
   import { activationSignIn } from '../lib/desktop-activation.js';
   import { BenthicCore } from 'benthic-core';
-  import { keepFreeSession } from '../lib/benthic-plus-state.svelte.js';
+  import { Capacitor } from '@capacitor/core';
+  import { benthicPlusAccount, keepFreeSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { createServerApi } from '../lib/server-api.js';
   import { serverTransport } from '../lib/server-transport.js';
   import { serverUrl } from '../lib/server-url.js';
@@ -83,6 +84,11 @@
           return;
         }
       }
+      // A purchase in the store whose session was kept: its logbook is looked for, as after a subscriber's sign-in.
+      if (purchasedSession) {
+        goDownload();
+        return;
+      }
       go('next');
     } catch (e) {
       console.error('Keeping the simulated account on this device', e);
@@ -120,6 +126,8 @@
       // except for an account whose subscription ended: it stays signed in, not subscribed (to-do #239).
       if (afterSignIn(session.user, desktopApp) === 'offer') {
         if (keepsFreeSession(session.user)) await keepFreeSession(session);
+        // « S’abonner » buys for this account (lib/benthic-plus-billing.js); nothing more is kept on the device.
+        rememberOfferSession(session);
         goOffer();
         return;
       }
@@ -197,17 +205,93 @@
         return;
       }
     }
-    const answer = await purchaseSubscription();
-    if (answer.status === 'unavailable') showSnackbar(t('benthicPlus.purchaseUnavailable'));
-    else if (answer.status === 'purchased') go('welcome');
+    if (buying) return;
+    buying = true;
+    try {
+      await afterPurchase(await purchaseSubscription(await billing()));
+    } finally {
+      buying = false;
+    }
   }
 
-  /** « Restaurer les achats »: inert until StoreKit is wired (lib/benthic-plus-billing.js). */
+  /** « Restaurer les achats »: the store's restore, confirmed by the server for this account. */
   async function restore() {
-    const answer = await restorePurchases();
-    if (answer.status === 'unavailable') showSnackbar(t('benthicPlus.purchaseUnavailable'));
-    else if (answer.status === 'purchased') go('welcome');
+    if (buying) return;
+    buying = true;
+    try {
+      await afterPurchase(await restorePurchases(await billing()));
+    } finally {
+      buying = false;
+    }
   }
+  let buying = false;
+  /** The App Store exists in the iPhone and iPad app only (not the iOS look of a browser, not the desktop). */
+  const appStoreHere = Capacitor.getPlatform() === 'ios';
+
+  /**
+   * The store (the App Store on iPhone and iPad; none elsewhere), the server and the session the purchase is for: the one a
+   * sign-in just sent to the offer, else the one kept on the device (an account whose subscription ended).
+   * @returns {Promise<import('../lib/benthic-plus-billing.js').Billing>}
+   */
+  async function billing() {
+    const store = appStoreHere ? BenthicCore : undefined;
+    let sessionToken = offerSessionOf()?.sessionToken ?? null;
+    if (!sessionToken && store) {
+      try {
+        sessionToken = (await BenthicCore.serverSessionAccess()).sessionToken || null;
+      } catch {
+        // No session on this device.
+      }
+    }
+    return { store, api: createServerApi({ baseUrl: serverUrl(), transport: serverTransport }), sessionToken };
+  }
+
+  /** The account a purchase was confirmed for: its session kept on the device (when a sign-in left one), then the welcome. */
+  let purchasedSession = false;
+
+  /** @param {import('../lib/benthic-plus-billing.js').Purchase} answer */
+  async function afterPurchase(answer) {
+    if (answer.status === 'unavailable') showSnackbar(t('benthicPlus.purchaseUnavailable'));
+    else if (answer.status === 'failed') showSnackbar(t('benthicPlus.purchaseFailed'));
+    else if (answer.status === 'pending') showSnackbar(t('benthicPlus.purchasePending'));
+    else if (answer.status === 'otherAccount') showSnackbar(t('benthicPlus.purchaseOtherAccount'));
+    else if (answer.status === 'nothing') showSnackbar(t('benthicPlus.restoreNothing'));
+    // No Benthic account yet: sign in or create one first, then the offer comes back.
+    else if (answer.status === 'needsAccount') go('signIn');
+    else if (answer.status === 'purchased') {
+      const session = offerSessionOf();
+      try {
+        if (session?.repository && session.git) {
+          await BenthicCore.serverSessionSave({
+            email: session.user.email,
+            sessionToken: session.sessionToken,
+            repositoryUrl: session.repository.url,
+            branch: session.repository.branch || 'main',
+            gitUsername: session.git.username,
+            gitToken: session.git.token,
+          });
+          purchasedSession = true;
+        } else if (!session && benthicPlusAccount.signedIn) purchasedSession = true;
+      } catch (e) {
+        console.error('Keeping the session after the purchase', e);
+      }
+      const email = session?.user.email || benthicPlusAccount.email;
+      if (email) flow.plus.email = email;
+      if (purchasedSession) setBenthicPlusAccount({ signedIn: true, email, subscribed: true });
+      rememberOfferSession(null);
+      go('welcome');
+    }
+  }
+
+  /** The store's price of Benthic+ (« 14,99 $ US » in the store's currency), else the offer's own text. */
+  let storeDisplayPrice = $state(/** @type {string|null} */ (null));
+  let priceAsked = false;
+  $effect(() => {
+    if (priceAsked || !appStoreHere || (step !== 'benthicPlusOffer' && step !== 'benthicPlusAll')) return;
+    priceAsked = true;
+    storePrice(BenthicCore).then((price) => { storeDisplayPrice = price; });
+  });
+  const offerPrice = $derived(storeDisplayPrice ?? t('benthicPlus.offer.price'));
 
   // Development builds only: the purchase is inert, so « Bienvenue dans Benthic+ » is reached from the console with
   // `__benthicPlus.purchased()`. The branch is dropped from a production build (`import.meta.env.DEV` is a constant).
@@ -260,7 +344,7 @@
   <!-- Plain centred text, not a card (task 2026-11-19-295): the grey label is not tappable. -->
   <div class="bc-plus--price">
     <span class="bc-plus--price-label">{t('benthicPlus.offer.priceLabel')}</span>
-    <span class="bc-plus--price-amount">{t('benthicPlus.offer.price')} <span class="bc-plus--price-per">{t('benthicPlus.offer.per')}</span></span>
+    <span class="bc-plus--price-amount">{offerPrice} <span class="bc-plus--price-per">{t('benthicPlus.offer.per')}</span></span>
     <span class="bc-plus--price-detail">{t('benthicPlus.offer.priceDetail')}</span>
     <span class="bc-plus--price-cancel"><Icon name="check" size={20} weight={2.4} />{t('benthicPlus.offer.cancelAnytime')}</span>
   </div>
@@ -332,9 +416,9 @@
     {#if ios}
       <!-- App Store requirements (task 289): restoring purchases, and the terms of the automatic renewal. -->
       <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={restore}>{t('benthicPlus.offer.restore')}</button>
-      <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: t('benthicPlus.offer.price') })}</p>
+      <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: offerPrice })}</p>
     {/if}
-    <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>
+    <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={() => { rememberOfferSession(null); onwithout(); }}>{t('benthicPlus.offer.without')}</button>
     <p class="bc-plus--no-account">{t('benthicPlus.offer.noAccount')}</p>
     {#if offerShowsSignIn(flow.stack)}
       <!-- « Déjà abonné ? Se connecter » (task 2026-11-18-281): hidden right after a sign-in, where the diver is already in.

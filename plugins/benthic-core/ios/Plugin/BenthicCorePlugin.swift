@@ -122,6 +122,11 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "qrScan", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanDocument", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "appleSignIn", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "storeProducts", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "storePurchase", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "storeFinish", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "storeSync", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "storeUnfinished", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepScreenAwake", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "installSource", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
@@ -195,6 +200,15 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     override public func load() {
         CrashReporter.install()
+        // The App Store's transactions (StorePurchases): listened to from the launch on, each one handed to the app,
+        // which sends it to the Benthic server. Kept for a listener that attaches later.
+        if #available(iOS 15.0, *) {
+            Task { [weak self] in
+                await StorePurchases.shared.listen { info in
+                    self?.notifyListeners("storeTransaction", data: info.dictionary, retainUntilConsumed: true)
+                }
+            }
+        }
         // The regions of the removed offline maps: their files go.
         DispatchQueue.global(qos: .utility).async { LegacyOfflineMaps.remove() }
         DispatchQueue.main.async { [weak self] in
@@ -1694,6 +1708,101 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
             AppleSignIn(anchor: window) { result in call.resolve(result) }.start(nonceHash: nonceHash)
+        }
+    }
+
+    /// The store's products (StorePurchases): {available, products: [{id, displayPrice, displayName}]}.
+    @objc func storeProducts(_ call: CAPPluginCall) {
+        let ids = (call.getArray("productIds") ?? []).compactMap { $0 as? String }
+        guard #available(iOS 15.0, *), !ids.isEmpty else {
+            call.resolve(["available": false, "products": []])
+            return
+        }
+        Task {
+            do {
+                let products = try await StorePurchases.shared.products(ids)
+                call.resolve(["available": true, "products": products.map {
+                    ["id": $0.id, "displayPrice": $0.displayPrice, "displayName": $0.displayName]
+                }])
+            } catch {
+                call.resolve(["available": false, "products": []])
+            }
+        }
+    }
+
+    /// Buys a subscription with the account's appAccountToken. Resolves with {action: "purchased", transactionId,
+    /// originalTransactionId, productId, jws} (not finished: storeFinish once the server accepted it), "cancelled",
+    /// "pending", "unavailable" or {action: "failed", message}.
+    @objc func storePurchase(_ call: CAPPluginCall) {
+        guard let productId = call.getString("productId"), !productId.isEmpty,
+              let token = call.getString("appAccountToken").flatMap({ UUID(uuidString: $0) }) else {
+            call.reject("productId and appAccountToken (a UUID) are required", "BAD_ARGUMENT")
+            return
+        }
+        guard #available(iOS 15.0, *) else {
+            call.resolve(["action": "unavailable"])
+            return
+        }
+        Task {
+            switch await StorePurchases.shared.purchase(productId: productId, appAccountToken: token) {
+            case .purchased(let info):
+                var data = info.dictionary
+                data["action"] = "purchased"
+                call.resolve(data)
+            case .cancelled:
+                call.resolve(["action": "cancelled"])
+            case .pending:
+                call.resolve(["action": "pending"])
+            case .unavailable:
+                call.resolve(["action": "unavailable"])
+            case .failed(let message):
+                call.resolve(["action": "failed", "message": message])
+            }
+        }
+    }
+
+    /// Finishes a transaction the Benthic server accepted: {finished}.
+    @objc func storeFinish(_ call: CAPPluginCall) {
+        guard let id = call.getString("transactionId").flatMap({ UInt64($0) }) else {
+            call.reject("transactionId is required", "BAD_ARGUMENT")
+            return
+        }
+        guard #available(iOS 15.0, *) else {
+            call.resolve(["finished": false])
+            return
+        }
+        Task {
+            call.resolve(["finished": await StorePurchases.shared.finish(transactionId: id)])
+        }
+    }
+
+    /// « Restaurer les achats »: {action: "done", transactions}, "cancelled", "unavailable" or {action: "failed", message}.
+    @objc func storeSync(_ call: CAPPluginCall) {
+        guard #available(iOS 15.0, *) else {
+            call.resolve(["action": "unavailable"])
+            return
+        }
+        Task {
+            switch await StorePurchases.shared.sync() {
+            case .done(let list):
+                call.resolve(["action": "done", "transactions": list.map { $0.dictionary }])
+            case .cancelled:
+                call.resolve(["action": "cancelled"])
+            case .failed(let message):
+                call.resolve(["action": "failed", "message": message])
+            }
+        }
+    }
+
+    /// The transactions not finished yet: {transactions}.
+    @objc func storeUnfinished(_ call: CAPPluginCall) {
+        guard #available(iOS 15.0, *) else {
+            call.resolve(["transactions": []])
+            return
+        }
+        Task {
+            let list = await StorePurchases.shared.unfinished()
+            call.resolve(["transactions": list.map { $0.dictionary }])
         }
     }
 

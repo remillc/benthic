@@ -64,7 +64,7 @@ test('an account without a subscription keeps nothing on the device', () => {
   assert.match(source.slice(offer, save), /goOffer\(\);\s*return;/);
 });
 
-test('Google and the purchase are inert, Apple without the plugin too: one function each, nothing is bought or created', async () => {
+test('Google is inert, Apple and the purchase without the plugin too: one function each, nothing is bought or created', async () => {
   assert.deepEqual(await signInWithGoogle(), { status: 'unavailable' });
   assert.deepEqual(await signInWithApple(), { status: 'unavailable' });
   assert.deepEqual(await purchaseSubscription(), { status: 'unavailable' });
@@ -72,7 +72,9 @@ test('Google and the purchase are inert, Apple without the plugin too: one funct
   assert.doesNotMatch(billing, /^import /m, 'no native dependency');
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
   assert.match(screen, /signInWithGoogle\(\)/);
-  assert.match(screen, /purchaseSubscription\(\)/);
+  // The purchase gets a store only in the iPhone and iPad app (tests/app/benthic-plus-billing.test.mjs).
+  assert.match(screen, /purchaseSubscription\(await billing\(\)\)/);
+  assert.match(screen, /const store = appStoreHere \? BenthicCore : undefined;/);
   const pkg = JSON.parse(readFileSync(new URL('../../app/package.json', import.meta.url), 'utf8'));
   assert.ok(!Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).some((d) => /billing|purchase|google-auth|apple|iap/i.test(d)));
 });
@@ -84,7 +86,8 @@ test('« Continuer sans compte » and « Continuer sans abonnement » create not
   assert.match(fn.slice(0, 300), /goBackTo\('start'\)/);
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
   // The connection screen, the offer and « Tout ce qui est inclus » each have one.
-  assert.equal([...screen.matchAll(/onclick=\{onwithout\}/g)].length, 3);
+  // The offer's one also forgets the session a sign-in left for the purchase.
+  assert.equal([...screen.matchAll(/onclick=\{(?:onwithout|\(\) => \{ rememberOfferSession\(null\); onwithout\(\); \})\}/g)].length, 3);
 });
 
 test('the development switch to « Bienvenue dans Benthic+ » exists in development builds only', () => {
