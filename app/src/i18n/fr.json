@@ -2975,7 +2975,7 @@
       "Ordinateur (Windows, macOS, Linux) : des écrans de départ pour se connecter, choisir Benthic Bureau ou Benthic+, voir son forfait dans « Votre forfait » et être averti quand l’ordinateur est hors ligne.",
       "Compte : un seul nom, celui du compte, qui peut rester vide ; vos réglages suivent le compte sur vos autres appareils et une nouvelle langue s’applique tout de suite.",
       "Plongée : un lest suggéré d’après la plongée précédente, une combinaison facultative et autant de sous-vêtements que voulu, l’horloge de l’ordinateur de plongée réglée après un téléchargement, et les ordinateurs en double fusionnés dans Profil › Équipement.",
-      "Planificateur : la date et l’heure d’une nouvelle plongée sur tous les appareils, une plongée de départ qui s’ouvre vite et la décompression sur une seule ligne.",
+      "Planificateur : la date et l’heure d’une nouvelle plongée sur tous les appareils, une plongée de départ qui s’ouvre vite et la décompression sur une seule ligne, et un axe du temps sous le profil.",
       "iPhone et iPad : la barre de retour d’iOS sur chaque page, des rangées iOS pour les formulaires, le planificateur ouvert depuis Outils sur iPad et une plongée au style de lecture.",
       "Tablettes Android : un seul volet sous 840 dp et un profil du planificateur plus haut.",
       "Réglages : chaque page suit sa maquette sur téléphone, tablette et ordinateur, avec un seul style de boutons segmentés."
@@ -3145,7 +3145,6 @@
     "oxygenValue": "CNS {cns} %, {otu} OTU",
     "volumeBar": "{used} consommés, {reserve} de réserve",
     "cnsBar": "CNS {cns} % de la limite",
-    "cnsLimit": "Limite CNS 100 %",
     "cnsValue": "CNS {cns} %",
     "otuLabel": "OTU",
     "oxygenName": "Exposition à l’oxygène : CNS {cns} % de la limite, {otu} OTU",

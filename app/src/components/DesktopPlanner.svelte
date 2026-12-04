@@ -28,6 +28,7 @@
   import { logbook, savePlan } from '../lib/logbook.svelte.js';
   import { planner, loadSetup, adoptUnitDefaults, planRequest, startFromDive, startNewDive, requestOfPlan, applyRequest, nextGas, planSettings, canSimplify, simplifyPlan, restorePlan } from '../lib/planner.svelte.js';
   import { simplifyProfile } from '../lib/profile-levels.js';
+  import PlannerTimeAxis from './PlannerTimeAxis.svelte';
   import { planProfileShape } from '../lib/plan-profile.js';
   import { ipad } from '../lib/layout.svelte.js';
   import { bottomVolumeKey, reserveLegendKey } from '../lib/reserve-factor.js';
@@ -595,7 +596,7 @@
   const PW = 640;
   const PH = 200;
   const pageShape = $derived(
-    reading ? planProfileShape(result, { width: PW, height: PH, levels: !planner.source || planner.simplified, levelText: (mm, seconds) => `${depthText(mm)} · ${minutes(seconds)}` }) : null,
+    reading ? planProfileShape(result, { width: PW, height: PH, levels: !planner.source || planner.simplified, levelText: (mm, seconds) => `${depthText(mm)} · ${minutes(seconds)}`, unit: t('units.minutes') }) : null,
   );
   const pageProfileLabel = $derived(profileLabel + (pageShape?.deepest ? `, ${t('plan.ceilingLabel', { depth: depthText(pageShape.deepest) })}` : ''));
 
@@ -733,23 +734,26 @@
       <div class="bc-planner-reading--chart">
         {#if pageShape}
           <div class="bc-planner-reading--profile-box">
-            <svg class="bc-planner-reading--profile" viewBox="0 0 {PW} {PH}" preserveAspectRatio="none" role="img" aria-label={pageProfileLabel}>
-              <defs>
-                <linearGradient id="bc-planner-reading-water" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" style="stop-color: var(--bc-water-top)" />
-                  <stop offset="1" style="stop-color: {pageShape.bottom}" />
-                </linearGradient>
-              </defs>
-              <path d={pageShape.water} fill="url(#bc-planner-reading-water)" />
-              <path d={pageShape.line} class="bc-planner-reading--line" vector-effect="non-scaling-stroke" />
-              {#if pageShape.ceilingArea}
-                <path d={pageShape.ceilingArea} class="bc-planner-reading--ceiling-area" />
-                <path d={pageShape.ceilingLine} class="bc-planner-reading--ceiling-line" vector-effect="non-scaling-stroke" />
-              {/if}
-            </svg>
-            {#each pageShape.labels as label, i (i)}
-              <span class="bc-planner-reading--level-label" class:bc-planner-reading--above={label.top > 70} style="left: {label.left}%; top: {label.top}%" aria-hidden="true">{label.text}</span>
-            {/each}
+            <div class="bc-planner-axis--plot">
+              <svg class="bc-planner-reading--profile" viewBox="0 0 {PW} {PH}" preserveAspectRatio="none" role="img" aria-label={pageProfileLabel}>
+                <defs>
+                  <linearGradient id="bc-planner-reading-water" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" style="stop-color: var(--bc-water-top)" />
+                    <stop offset="1" style="stop-color: {pageShape.bottom}" />
+                  </linearGradient>
+                </defs>
+                <path d={pageShape.water} fill="url(#bc-planner-reading-water)" />
+                <path d={pageShape.line} class="bc-planner-reading--line" vector-effect="non-scaling-stroke" />
+                {#if pageShape.ceilingArea}
+                  <path d={pageShape.ceilingArea} class="bc-planner-reading--ceiling-area" />
+                  <path d={pageShape.ceilingLine} class="bc-planner-reading--ceiling-line" vector-effect="non-scaling-stroke" />
+                {/if}
+              </svg>
+              {#each pageShape.labels as label, i (i)}
+                <span class="bc-planner-reading--level-label" class:bc-planner-reading--above={label.top > 70} style="left: {label.left}%; top: {label.top}%" aria-hidden="true">{label.text}</span>
+              {/each}
+            </div>
+            <PlannerTimeAxis axis={pageShape.axis} />
           </div>
           {#if pageShape.ceilingArea}
             <p class="bc-planner-reading--legend"><span class="bc-planner-reading--swatch" aria-hidden="true"></span>{t('plan.ceilingLegend')}</p>

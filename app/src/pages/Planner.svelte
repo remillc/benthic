@@ -34,6 +34,7 @@
   import { planner, loadSetup, adoptUnitDefaults, planRequest, startFromDive, startNewDive, requestOfPlan, applyRequest, nextGas, planSettings, canSimplify, simplifyPlan, restorePlan } from '../lib/planner.svelte.js';
   import { simplifyProfile } from '../lib/profile-levels.js';
   import { planRows } from '../lib/plan-rows.js';
+  import PlannerTimeAxis from '../components/PlannerTimeAxis.svelte';
   import { planProfileShape } from '../lib/plan-profile.js';
   import { formatDate, formatDateTime, formatDuration, formatGasVolume, formatMixName, formatGasLong, formatNumber, formatPartialPressure, formatSac, formatTimeOfDay, decoSummary, depthUnit, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
@@ -490,7 +491,7 @@
   /** Profile of the plan, on the same water scale as the logbook. */
   const W = 358;
   const H = 120;
-  const shape = $derived(planProfileShape(result, { width: W, height: H, levels: !planner.source || planner.simplified, levelText: (mm, seconds) => `${depthText(mm)} · ${minutes(seconds)}` }));
+  const shape = $derived(planProfileShape(result, { width: W, height: H, levels: !planner.source || planner.simplified, levelText: (mm, seconds) => `${depthText(mm)} · ${minutes(seconds)}`, unit: t('units.minutes') }));
 
   /** The glyph of each kind of row and the name read for it (task 73). */
   const ROW_KINDS = {
@@ -843,23 +844,26 @@
       <div class="bc-planner-reading--chart">
         {#if shape}
           <div class="bc-planner-reading--profile-box">
-            <svg class="bc-planner-reading--profile" viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label={profileLabel}>
-              <defs>
-                <linearGradient id="plan-water-reading-{uid}" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0" style="stop-color: var(--bc-water-top)" />
-                  <stop offset="1" style="stop-color: {shape.bottom}" />
-                </linearGradient>
-              </defs>
-              <path d={shape.water} fill="url(#plan-water-reading-{uid})" />
-              <path d={shape.line} class="bc-planner-reading--line" vector-effect="non-scaling-stroke" />
-              {#if shape.ceilingArea}
-                <path d={shape.ceilingArea} class="bc-planner-reading--ceiling-area" />
-                <path d={shape.ceilingLine} class="bc-planner-reading--ceiling-line" vector-effect="non-scaling-stroke" />
-              {/if}
-            </svg>
-            {#each shape.labels as label, i (i)}
-              <span class="bc-planner-reading--level-label" class:bc-planner-reading--above={label.top > 70} style="left: {label.left}%; top: {label.top}%" aria-hidden="true">{label.text}</span>
-            {/each}
+            <div class="bc-planner-axis--plot">
+              <svg class="bc-planner-reading--profile" viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label={profileLabel}>
+                <defs>
+                  <linearGradient id="plan-water-reading-{uid}" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0" style="stop-color: var(--bc-water-top)" />
+                    <stop offset="1" style="stop-color: {shape.bottom}" />
+                  </linearGradient>
+                </defs>
+                <path d={shape.water} fill="url(#plan-water-reading-{uid})" />
+                <path d={shape.line} class="bc-planner-reading--line" vector-effect="non-scaling-stroke" />
+                {#if shape.ceilingArea}
+                  <path d={shape.ceilingArea} class="bc-planner-reading--ceiling-area" />
+                  <path d={shape.ceilingLine} class="bc-planner-reading--ceiling-line" vector-effect="non-scaling-stroke" />
+                {/if}
+              </svg>
+              {#each shape.labels as label, i (i)}
+                <span class="bc-planner-reading--level-label" class:bc-planner-reading--above={label.top > 70} style="left: {label.left}%; top: {label.top}%" aria-hidden="true">{label.text}</span>
+              {/each}
+            </div>
+            <PlannerTimeAxis axis={shape.axis} />
           </div>
           {#if shape.ceilingArea}
             <p class="bc-planner-reading--legend"><span class="bc-planner-reading--swatch" aria-hidden="true"></span>{t('plan.ceilingLegend')}</p>
@@ -1176,23 +1180,26 @@
       <h2 class="bc-planner--section-title">{t(planner.source && !planner.simplified ? 'plan.profileOfDive' : 'plan.profilePlanned')}</h2>
       {#if shape}
         <div class="bc-planner--profile-box">
-          <svg class="bc-planner--profile" viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label={profileLabel}>
-            <defs>
-              <linearGradient id="plan-water-{uid}" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" style="stop-color: var(--bc-water-top)" />
-                <stop offset="1" style="stop-color: {shape.bottom}" />
-              </linearGradient>
-            </defs>
-            <path d={shape.water} fill="url(#plan-water-{uid})" />
-            <path d={shape.line} class="bc-planner--line" vector-effect="non-scaling-stroke" />
-            {#if shape.ceilingArea}
-              <path d={shape.ceilingArea} class="bc-planner--ceiling-area" />
-              <path d={shape.ceilingLine} class="bc-planner--ceiling-line" vector-effect="non-scaling-stroke" />
-            {/if}
-          </svg>
-          {#each shape.labels as label, i (i)}
-            <span class="bc-planner--level-label" class:bc-planner--above={label.top > 70} style="left: {label.left}%; top: {label.top}%" aria-hidden="true">{label.text}</span>
-          {/each}
+          <div class="bc-planner-axis--plot">
+            <svg class="bc-planner--profile" viewBox="0 0 {W} {H}" preserveAspectRatio="none" role="img" aria-label={profileLabel}>
+              <defs>
+                <linearGradient id="plan-water-{uid}" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" style="stop-color: var(--bc-water-top)" />
+                  <stop offset="1" style="stop-color: {shape.bottom}" />
+                </linearGradient>
+              </defs>
+              <path d={shape.water} fill="url(#plan-water-{uid})" />
+              <path d={shape.line} class="bc-planner--line" vector-effect="non-scaling-stroke" />
+              {#if shape.ceilingArea}
+                <path d={shape.ceilingArea} class="bc-planner--ceiling-area" />
+                <path d={shape.ceilingLine} class="bc-planner--ceiling-line" vector-effect="non-scaling-stroke" />
+              {/if}
+            </svg>
+            {#each shape.labels as label, i (i)}
+              <span class="bc-planner--level-label" class:bc-planner--above={label.top > 70} style="left: {label.left}%; top: {label.top}%" aria-hidden="true">{label.text}</span>
+            {/each}
+          </div>
+          <PlannerTimeAxis axis={shape.axis} />
         </div>
         {#if shape.ceilingArea}
           <p class="bc-planner--legend"><span class="bc-planner--swatch" aria-hidden="true"></span>{t('plan.ceilingLegend')}</p>
@@ -1419,7 +1426,6 @@
               <span class="bc-planner--fill" style:width="{Math.min(result.cns, 100)}%"></span>
             </span>
             <div class="bc-planner--volume-legend bc-planner--legend-split" aria-hidden="true">
-              <span>{t('plan.cnsLimit')}</span>
               <span>{t('plan.otuLabel')} <b class="bc-value">{result.otu}</b></span>
             </div>
           </div>
@@ -2226,9 +2232,9 @@
       }
     }
 
-    /* The oxygen row: the limit on the left, the OTU on the right. */
+    /* The oxygen row: the OTU on the right. */
     .bc-planner--legend-split {
-      justify-content: space-between;
+      justify-content: flex-end;
     }
 
     .bc-planner--volume.bc-planner--oxygen {

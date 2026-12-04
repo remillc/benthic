@@ -2975,7 +2975,7 @@
       "Computer (Windows, macOS, Linux): start screens to sign in, choose Benthic Bureau or Benthic+, see your plan in “Your plan” and get a warning when the computer is offline.",
       "Account: one name, the account’s, which can be left empty; your settings follow the account on your other devices, and a new language applies at once.",
       "Dive: a suggested weight from the previous dive, one optional suit with any number of undergarments, a dive computer’s clock set after a download, and duplicate dive computers merged in Profile › Equipment.",
-      "Planner: the date and time of a new dive on every device, a starting dive that opens quickly, and decompression in one row.",
+      "Planner: the date and time of a new dive on every device, a starting dive that opens quickly, decompression in one row, and a time axis under the profile.",
       "iPhone and iPad: the iOS back bar on every page, iOS rows for the forms, the planner opened from Tools on iPad, and a dive in reading style.",
       "Android tablets: one pane below 840 dp and a taller planner profile.",
       "Settings: every page follows its mock-up on phone, tablet and desktop, with one style of segmented buttons."
@@ -3145,7 +3145,6 @@
     "oxygenValue": "CNS {cns} %, {otu} OTU",
     "volumeBar": "{used} consumed, {reserve} reserve",
     "cnsBar": "CNS {cns} % of the limit",
-    "cnsLimit": "CNS limit 100 %",
     "cnsValue": "CNS {cns} %",
     "otuLabel": "OTU",
     "oxygenName": "Oxygen exposure: CNS {cns} % of the limit, {otu} OTU",
