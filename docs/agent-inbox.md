@@ -9457,3 +9457,17 @@ Mock-ups: on the phone canvas, `android-planificateur`, `-menu`, `-nouveau`, `-t
 **Check (tick in your report):**
 - [ ] The profile shows the time axis, with labels matching the plan's total time, on phone, tablet and desktop.
 - [ ] « Limite CNS 100 % » no longer appears; « OTU » is right-aligned under the oxygen-exposure bar.
+
+## [ ] 2026-12-04-497 Phone: the account button at the top right is 50 % larger
+
+Christian decided this on 4 December 2026. Work in `main`. Phones only (Android and iPhone); tablets and desktop are unchanged. Interface work: open the mock-ups first and compare before merging.
+
+Mock-ups: every phone board with the account initial at the top right (canvas « Benthic — Téléphone »), for example `android-carnet`, `android-sites`, `android-stats`, `android-outils`, `ios-carnet`, `ios-sites`, `ios-outils`, `ios-stats-tableau`.
+
+1. **Size.** The account avatar (`AccountAvatar.svelte`, the top-bar variant, not the rail) goes from 32 to **48 px** in diameter; the initial from 14 to about 21 px (the account icon from 20 to 30 px when there is no initial). The touch target stays 48 × 48 on Android and becomes 48 × 48 on iPhone (was 44).
+2. **Edge clearance.** Keep at least **16 px** between the avatar and the right edge of the screen (Material 3 compact margin; same on iOS). Where the avatar is the last item of the top bar, add the space this needs; where an overflow button (⋮) follows it, the avatar keeps its place beside it.
+3. **Unchanged:** the account sheet, the nav rail avatar, tablet and desktop. A badge on the avatar (dot on the initial) follows the larger circle's edge.
+
+**Check (tick in your report):**
+- [ ] On an Android phone and an iPhone, the avatar is 48 px and sits at least 16 px from the right edge on Carnet, Sites, Statistiques and Outils.
+- [ ] Tablets and desktop are unchanged.
