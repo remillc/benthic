@@ -105,7 +105,7 @@
     <ReleaseChoiceRow icon="cart" title={t('desktopPlan.activation.buy')} help={t('desktopPlan.activation.buyHelp')} href={desktopPurchaseUrl} />
     <ReleaseChoiceRow icon="sampleBook" title={t('desktopPlan.activation.sample')} help={t('desktopPlan.noPlan.sampleHelp')} onclick={openSample} />
   </nav>
-  <div class="bc-first-launch--text-buttons"><button type="button" class="bc-first-launch--text-button" onclick={otherAccount}>{t('desktopPlan.noPlan.otherAccount')}</button></div>
+  <div class="bc-first-launch--text-buttons bc-desktop-activation--other"><button type="button" class="bc-first-launch--text-button" onclick={otherAccount}>{t('desktopPlan.noPlan.otherAccount')}</button></div>
   {#if access.endedOn && access.dataDeletedOn}<p class="bc-desktop-activation--note">{t('desktopPlan.noPlan.dataKept', { date: day(access.dataDeletedOn) })}</p>{/if}
 {:else}
   <h2 class="bc-first-launch--title">{t('desktopPlan.activation.title')}</h2>
@@ -181,6 +181,11 @@
       font-size: 15px;
       line-height: 21px;
       color: var(--bc-text-2);
+    }
+
+    /* « Utiliser un autre compte »: no room under it, the note's 14 dp is the whole gap (bureau-compte-sans-forfait*). */
+    .bc-first-launch--text-buttons.bc-desktop-activation--other {
+      margin-bottom: 0;
     }
 
     .bc-desktop-activation--note {
