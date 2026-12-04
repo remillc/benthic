@@ -562,15 +562,16 @@ async function run() {
     await p.waitFor(`!document.querySelector('.page-current.bc-planner')`, 'the planner left after « Enregistrer » of the leave dialog');
   };
   await leaveSaving('46');
-  const viaDialog = (await core('listPlans')).find((x) => x.id === created[0]);
-  same('12 leave dialog: saved, the same plan replaced', [viaDialog?.maxDepthMm, (await core('listPlans')).length], [46000, plans.length]);
+  // Replacing a plan gives it a new id: the one plan there is, not the id of before.
+  const afterDialog = await core('listPlans');
+  same('12 leave dialog: saved, the same plan replaced', [afterDialog[0]?.maxDepthMm, afterDialog.length], [46000, plans.length]);
   await go('/plans/');
   await p.waitFor(`__od.visible('.list .bc-plans--row').length >= 1`, 'the plans');
   await click('.list .bc-plans--row a.bc-plans--open');
   await p.waitFor(`!!__od.root()?.querySelector('.bc-planner--outcome .bc-planner--card')`, 'the plan reopened');
   await settle();
   await leaveSaving('45');
-  same('12 leave dialog: back to 45 m', (await core('listPlans')).find((x) => x.id === created[0])?.maxDepthMm, 45000);
+  same('12 leave dialog: back to 45 m', (await core('listPlans'))[0]?.maxDepthMm, 45000);
 
   // duplicate, share, delete from the list
   await go('/plans/');
