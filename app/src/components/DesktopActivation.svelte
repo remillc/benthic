@@ -174,8 +174,10 @@
       color: var(--bc-text-2);
     }
 
+    /* 8 dp under the title, as the mock-up draws it (its title keeps 20 dp under it, the line comes back 12): the
+       title here keeps the steps' 6 dp. */
     .bc-desktop-activation--who {
-      margin: -12px 0 20px;
+      margin: 2px 0 20px;
       font-size: 15px;
       line-height: 21px;
       color: var(--bc-text-2);

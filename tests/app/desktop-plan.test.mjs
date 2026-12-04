@@ -140,5 +140,11 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   assert.match(read('components/ReleaseProfile.svelte'), /chips = !desktopApp/);
   assert.match(read('components/ReleaseProfile.svelte'), /\{#if chips\}\s*<div class="bc-release-profile--chip bc-release-profile--chip-depth">/);
   assert.match(read('components/DesktopFirstLaunch.svelte'), /chips=\{currentStep\(\) === 'benthicPlusConnect'\}/);
+  // Christian's decisions of 4 December 2026: on « Aucun forfait actif » the e-mail line sits 8 dp under the title, as in
+  // bureau-compte-sans-forfait*.dc.html (the title keeps the steps' 6 dp, the line adds 2); the « Votre forfait » sheet
+  // opens 140 dp below the app's top on Windows, 104 on macOS (its mock-ups measure from under the menu bar).
+  assert.match(read('components/DesktopActivation.svelte'), /\.bc-desktop-activation--who \{\s*margin: 2px 0 20px;/);
+  assert.match(read('components/DesktopPlanSheet.svelte'), /\.bc-desktop-plan-sheet\.bc-md3-dialog\) \{[^}]*padding-top: 140px;/);
+  assert.match(read('components/DesktopPlanSheet.svelte'), /\.bc-desktop-plan-sheet--mac\.bc-md3-dialog\) \{\s*padding-top: 104px;/);
   for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, "Nitrox 32 %", lang);
 });
