@@ -1,0 +1,61 @@
+// « Découvrir Benthic+ » in the desktop app (tasks 2026-12-04-493 and 494; mock-ups docs/mockups/bureau-decouvrir-btplus*.dc.html):
+// every « Découvrir Benthic+ » of the window with no logbook opens it, « Retour » comes back, Windows and Linux send the diver to
+// their phone or tablet, macOS to the App Store, and the texts are the task's (« Benthic Bureau » in English too). The screens need
+// Framework7 and Electron: their markup is read from the source, the step machine runs.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { forward, back } from '../../app/src/lib/first-launch-steps.js';
+import { BENTHIC_PLUS_APP_STORE } from '../../app/src/lib/desktop-plan.js';
+
+const root = new URL('../../app/src/', import.meta.url);
+const read = (path) => readFileSync(new URL(path, root), 'utf8');
+const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`))]));
+
+test('every « Découvrir Benthic+ » of the activation, the plan line, « Votre forfait » and the offline activation opens the page; « Retour » comes back', () => {
+  const activation = read('components/DesktopActivation.svelte');
+  // The plan line of a Benthic Bureau account, the activation (online and offline: one button) and « Votre forfait ».
+  assert.equal(activation.match(/onclick=\{\(\) => go\('discover'\)\}>\{t\('desktopPlan\.activation\.discover'\)\}/g)?.length, 2);
+  assert.match(activation, /<DesktopPlanSheet onclose=\{\(\) => \(sheet = false\)\} ondiscover=\{\(\) => \(\(sheet = false\), go\('discover'\)\)\} \/>/);
+  // The step it opens, and « Retour » to the screen it came from.
+  const stack = forward(['start'], 'discover');
+  assert.deepEqual(stack, ['start', 'benthicPlusOffer']);
+  assert.deepEqual(back(stack), ['start']);
+  assert.deepEqual(forward(stack, 'signIn'), ['start', 'benthicPlusOffer', 'benthicPlusConnect']);
+  const steps = read('components/FirstLaunchSteps.svelte');
+  assert.match(steps, /const desktopOffer = \$derived\(desktopApp && step === 'benthicPlusOffer'\);/);
+  assert.match(steps, /\|\| tabletOfferBack \|\| desktopOffer\}/);
+  assert.match(steps, /\{:else if desktopOffer\}\s*<DesktopDiscoverPlus \/>/);
+});
+
+test('the page: the pill, the title on one line, four tiles, « Et aussi » in order, the price card; Windows and Linux or macOS', () => {
+  const page = read('components/DesktopDiscoverPlus.svelte');
+  assert.match(page, /<BenthicPlusChip label=\{t\(k\('pill'\)\)\} strong \/>/);
+  assert.match(page, /\.bc-desktop-discover--title \{[^}]*font-size: 30px;[^}]*font-weight: 800;[^}]*white-space: nowrap;/);
+  assert.match(page, /\['syncArrows', 'blue', 'sync'\],\s*\['backupShield', 'teal', 'backup'\],\s*\['cylinderTag', 'amber', 'gear'\],\s*\['certCard', 'violet', 'certifications'\]/);
+  assert.match(page, /const MORE = \['kits', 'otherGear', 'emergency', 'encrypted', 'media', 'garmin', 'gasAnalysis', 'gaugePhoto', 'sitesMap', 'buddySignature', 'desktopApp'\];/);
+  // macOS: the App Store, with the « opens another app » mark, and the sign-in link under it; else the phone or tablet line and the sign-in button.
+  assert.match(page, /\{#if desktopMac\}[\s\S]*?href=\{BENTHIC_PLUS_APP_STORE\}[\s\S]*?\{t\(k\('appStore'\)\)\}<ExternalMark[\s\S]*?go\('signIn'\)[\s\S]*?\{:else\}[\s\S]*?\{t\(k\('onDevice'\)\)\}[\s\S]*?go\('signIn'\)/);
+  assert.match(BENTHIC_PLUS_APP_STORE, /^https:\/\/apps\.apple\.com\/app\//);
+  // No colour written in the component.
+  assert.doesNotMatch(page, /#[0-9A-Fa-f]{3,8}\b|rgb\(/);
+});
+
+test('the texts, French and English: « Benthic Bureau » in both, never « Benthic Desktop »', () => {
+  const fr = langs.fr.desktopPlan.discover;
+  const en = langs.en.desktopPlan.discover;
+  assert.equal(fr.pill, 'L’offre Benthic+');
+  assert.equal(fr.title, 'Votre carnet, partout et en sécurité.');
+  assert.equal(fr.lead, 'Tout Benthic, plus la synchro sur tous vos appareils.');
+  assert.deepEqual([fr.sync, fr.backup, fr.gear, fr.certifications], ['Synchronisé', 'Sauvegardé', 'Équipement et entretiens', 'Brevets et documents']);
+  assert.equal(fr.price, '14,99 $');
+  assert.equal(fr.bureauIncluded, 'Benthic Bureau inclus, une valeur de 29,99 $');
+  assert.equal(fr.onDevice, 'Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte.');
+  assert.equal(fr.signIn, 'Déjà abonné ? Se connecter');
+  assert.equal(fr.appStore, 'S’abonner dans l’App Store');
+  assert.equal(en.pill, 'The Benthic+ offer');
+  assert.equal(en.title, 'Your logbook, everywhere and safe.');
+  assert.match(en.bureauIncluded, /Benthic Bureau/);
+  assert.deepEqual(Object.keys(en), Object.keys(fr));
+  for (const text of [...Object.values(fr), ...Object.values(en)]) assert.doesNotMatch(text, /Benthic Desktop/);
+});

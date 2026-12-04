@@ -14,6 +14,12 @@ export const STORE_SUBSCRIPTION_PAGES = Object.freeze({
 });
 
 /**
+ * Benthic+ in the App Store, which « S’abonner dans l’App Store » of « Découvrir Benthic+ » opens on a Mac (task 2026-12-04-493).
+ * PLACEHOLDER: the same address as the site's (site/build.mjs) until the App Store listing exists; replace both with its id.
+ */
+export const BENTHIC_PLUS_APP_STORE = 'https://apps.apple.com/app/id0000000000';
+
+/**
  * @typedef {'bureau'|'plus'|''} Plan
  * @typedef {'apple'|'google'|''} Store
  * @typedef {{ plan: Plan, endsOn: string, store: Store, dataDeletedOn: string }} PlanInfo

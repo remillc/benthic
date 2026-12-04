@@ -62,6 +62,7 @@
   import { formatInstantDate } from '../lib/format.js';
   import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
   import DesktopActivation from './DesktopActivation.svelte';
+  import DesktopDiscoverPlus from './DesktopDiscoverPlus.svelte';
 
   /**
    * `recents`: the desktop window without a logbook, after first use (task 2026-11-16-241): the first step shows the
@@ -75,6 +76,8 @@
   const readOnlyBrowse = $derived(desktopApp && desktopReadOnly());
   /** « Retour » of the tablet's offer (task 2026-11-18-282), except right after a sign-in where the code is spent. */
   const tabletOfferBack = $derived(step === 'benthicPlusOffer' && !layout.narrow && !desktopApp && offerShowsSignIn(flow.stack));
+  /** The desktop app's offer is « Découvrir Benthic+ » (task 2026-12-04-493): its own page, with « Retour » to where it came from. */
+  const desktopOffer = $derived(desktopApp && step === 'benthicPlusOffer');
   /** The first step's rows are 12 dp high on an Android phone (mock-up android-premier-lancement-production). */
   const denseRows = $derived(layout.narrow && !ios);
   /** The iPhone variant of the first launch (task 2026-11-16-261): iCloud Drive first, iOS rows and alert. */
@@ -877,7 +880,7 @@
 </script>
 
 {#snippet backButton()}
-  {#if (hasBack(step, flow.origin === 'menu') && step !== 'benthicPlusAll') || tabletOfferBack}
+  {#if (hasBack(step, flow.origin === 'menu') && step !== 'benthicPlusAll') || tabletOfferBack || desktopOffer}
     <button type="button" class="bc-first-launch--back" onclick={step === 'start' ? leave : back}>
       <span class="bc-first-launch--back-icon"><Icon name="chevron" size={20} weight={2.2} /></span>{t('welcomeSteps.back')}
     </button>
@@ -993,7 +996,7 @@
   {/if}
 {/snippet}
 
-<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--dragging={dragging} class:bc-first-launch--desktop={desktopApp}>
+<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--dragging={dragging} class:bc-first-launch--desktop={desktopApp} class:bc-first-launch--discover={desktopOffer}>
   <div class="bc-first-launch--stage">
     {#key step}
       <section class="bc-first-launch--step" data-step={step} in:move={{ kind: 'in' }} out:move={{ kind: 'out' }}>
@@ -1158,6 +1161,8 @@
           <FirstLaunchServer {step} />
         {:else if step === 'createChoice' || step === 'createName' || step === 'createSend' || step === 'createInterrupted' || step === 'createOffline'}
           <FirstLaunchServerCreate {step} {openInWindow} onfinished={serverCreated} onlater={serverLater} />
+        {:else if desktopOffer}
+          <DesktopDiscoverPlus />
         {:else if step === 'benthicPlusConnect' || step === 'benthicPlusOffer' || step === 'benthicPlusAll' || step === 'benthicPlusReady' || step === 'benthicPlusWelcome' || step === 'benthicPlusPair'}
           <FirstLaunchBenthicPlus {step} onwithout={withoutAccount} onopen={serverOpened} />
         {/if}
@@ -1282,6 +1287,25 @@
 
       &:focus-visible {
         outline: 2px solid var(--bc-release-row-main);
+      }
+    }
+
+    /* « Découvrir Benthic+ » on the desktop (task 2026-12-04-493): the page fills the column from the top, its price card at the bottom. */
+    .bc-first-launch--desktop.bc-first-launch--discover {
+      /* The row is the stage's height, not its content's: the price card gives up its room first. */
+      .bc-first-launch--stage {
+        grid-template: minmax(0, 1fr) / 1fr;
+      }
+
+      .bc-first-launch--step {
+        align-self: stretch;
+        height: 100%;
+        min-height: 0;
+        margin-block: 0;
+      }
+
+      .bc-first-launch--back {
+        margin-bottom: 10px;
       }
     }
 

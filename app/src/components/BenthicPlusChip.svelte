@@ -6,12 +6,13 @@
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
 
-  /** @type {{ onLight?: boolean, onSheet?: boolean, label?: string, large?: boolean }} */
-  let { onLight = false, onSheet = false, label = '', large = false } = $props();
+  // `strong`: the blue gradient pill of « Découvrir Benthic+ » on the desktop (task 2026-12-04-493, bureau-decouvrir-btplus*.dc.html).
+  /** @type {{ onLight?: boolean, onSheet?: boolean, label?: string, large?: boolean, strong?: boolean }} */
+  let { onLight = false, onSheet = false, label = '', large = false, strong = false } = $props();
 </script>
 
-<span class="bc-plus-chip" class:bc-plus-chip--on-light={onLight} class:bc-plus-chip--on-sheet={onSheet} class:bc-plus-chip--large={large}>
-  <Icon name="plusMark" size={large ? 14 : 12} weight={2.2} />{label || t('benthicPlus.chip')}
+<span class="bc-plus-chip" class:bc-plus-chip--on-light={onLight} class:bc-plus-chip--on-sheet={onSheet} class:bc-plus-chip--large={large} class:bc-plus-chip--strong={strong}>
+  <Icon name="plusMark" size={large ? 14 : strong ? 13 : 12} weight={2.2} />{label || t('benthicPlus.chip')}
 </span>
 
 <style>
@@ -44,6 +45,19 @@
     .bc-plus-chip--on-sheet {
       background: var(--bc-account-chip);
       color: var(--bc-account-chip-ink);
+    }
+
+    /* 28 dp high, 13 dp bold white text on the blue gradient, the mark 6 dp from the text. */
+    .bc-plus-chip--strong {
+      gap: 6px;
+      height: 28px;
+      padding: 0 12px 0 9px;
+      border-radius: 14px;
+      background: var(--bc-discover-pill);
+      color: var(--bc-discover-on-pill);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
     }
 
     .bc-plus-chip--on-light {

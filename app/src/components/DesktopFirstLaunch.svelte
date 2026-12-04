@@ -200,6 +200,19 @@
         overflow: hidden;
       }
 
+      /* « Découvrir Benthic+ » (task 2026-12-04-493, bureau-decouvrir-btplus*): a 626 dp column from 32 dp under the top, its price
+         card 68 dp above the bottom, where the help link sits under it. */
+      :global(.bc-first-launch.bc-first-launch--discover) {
+        --bc-first-launch-side: max(var(--bc-first-launch-side-min, 32px), calc((100% - 626px) / 2));
+        padding: 32px var(--bc-first-launch-side) 68px;
+
+        /* The scrolling stage reaches into the padding so that the cards' shadows are not cut at its edges. */
+        :global(.bc-first-launch--stage) {
+          margin: 0 -40px -40px;
+          padding: 0 40px 40px;
+        }
+      }
+
       :global(.bc-first-launch--stage) {
         overflow-y: auto;
       }
