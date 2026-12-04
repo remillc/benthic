@@ -1023,6 +1023,11 @@ main.bc-site-wide:has(.bc-thanks) {
   color: var(--bc-text-2);
 }
 
+.bc-thanks--featured {
+  width: fit-content;
+  max-width: 100%;
+}
+
 .bc-thanks-step--body .bc-download-featured {
   margin-top: 8px;
 }

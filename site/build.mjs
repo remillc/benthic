@@ -979,7 +979,9 @@ function thanksBody(lang) {
   </div>
   <div class="bc-thanks--steps">
     ${step(1, `<h3>${t.step1}</h3>
+        <div class="bc-thanks--featured">
         ${featured}
+        </div>
         <div class="bc-thanks--systems">
         ${buttons}
         </div>`)}
