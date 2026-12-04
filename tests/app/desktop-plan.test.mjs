@@ -135,5 +135,7 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   assert.equal(langs.fr.desktopPlan.noPlan.title, 'Aucun forfait actif');
   // The line of bureau-premier-lancement-production-importer-divelogs-progres: the old « vous choisirez ensuite » is gone.
   assert.equal(langs.fr.welcomeSteps.progressHelpDesktop, 'Gardez l’app ouverte jusqu’à la fin. Rien n’est ajouté avant la fin.');
-  assert.equal(langs.fr.welcomeRelease.durationLabelDesktop, 'Nitrox 32 %');
+  // Christian's decision of 4 December 2026: the desktop graph has no chips (the « Nitrox 32 % » label went with them).
+  assert.match(read('components/ReleaseProfile.svelte'), /\{#if !desktopApp\}\s*<div class="bc-release-profile--chip bc-release-profile--chip-depth">/);
+  for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, undefined, lang);
 });

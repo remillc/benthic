@@ -3,7 +3,7 @@
   // The decorative dive profile of the release edition's first launch (task 2026-11-15-213,
   // docs/mockups/android-tablette-premier-lancement-production-*.dc.html): a white 2.5 dp line with a soft blue
   // glow, the water column in white fading from 20 % to 4 %, a dashed surface line, a white dot at the deepest
-  // point and two frosted chips. The curve is scaled to the box it is given (not stretched, so the stroke stays
+  // point and two frosted chips (phones and tablets only: the desktop app shows the graph alone). The curve is scaled to the box it is given (not stretched, so the stroke stays
   // 2.5 dp). On opening the line draws itself from left to right in 1.6 s, then the chips fade in; without
   // motion when the system asks for it (the rules are below). Decoration: hidden from screen readers except
   // for its label.
@@ -36,14 +36,17 @@
     <path class="bc-release-profile--line" d={shape.line} pathLength="1"></path>
   </svg>
   <span class="bc-release-profile--dot" aria-hidden="true"></span>
+  <!-- The desktop app draws the graph alone (task 2026-12-03-483: the « Pour commencer » mock-ups have no chips). -->
+  {#if !desktopApp}
   <div class="bc-release-profile--chip bc-release-profile--chip-depth">
     <span class="bc-release-profile--value">{t('welcomeRelease.maxDepthValue')}</span>
     <span class="bc-release-profile--caption">{t('welcomeRelease.maxDepthLabel')}</span>
   </div>
   <div class="bc-release-profile--chip bc-release-profile--chip-duration">
     <span class="bc-release-profile--value">{t('welcomeRelease.durationValue')}</span>
-    <span class="bc-release-profile--caption">{t(desktopApp ? 'welcomeRelease.durationLabelDesktop' : 'welcomeRelease.durationLabel')}</span>
+    <span class="bc-release-profile--caption">{t('welcomeRelease.durationLabel')}</span>
   </div>
+  {/if}
 </div>
 
 <style>
