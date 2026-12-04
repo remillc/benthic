@@ -288,6 +288,7 @@ Details of the release edition: On tablets (from 768 px) its first launch is `pa
 ```sh
 npx vite                               # development server, release edition (the default)
 npm run build                          # build for the release edition (then npm run android:sync)
+npm run android:release                # a release for the stores: production server, no development switch
 VITE_EDITION=alpha npx vite            # development server, alpha behaviour
 VITE_EDITION=alpha npm run build       # build with the alpha behaviour
 ```

@@ -135,7 +135,20 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   assert.equal(langs.fr.desktopPlan.noPlan.title, 'Aucun forfait actif');
   // The line of bureau-premier-lancement-production-importer-divelogs-progres: the old « vous choisirez ensuite » is gone.
   assert.equal(langs.fr.welcomeSteps.progressHelpDesktop, 'Gardez l’app ouverte jusqu’à la fin. Rien n’est ajouté avant la fin.');
-  // Christian's decision of 4 December 2026: the desktop graph has no chips (the « Nitrox 32 % » label went with them).
-  assert.match(read('components/ReleaseProfile.svelte'), /\{#if !desktopApp\}\s*<div class="bc-release-profile--chip bc-release-profile--chip-depth">/);
-  for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, undefined, lang);
+  // Christian's decisions of 4 December 2026: « Pour commencer » shows the graph alone, the sign-in screen
+  // (bureau-btplus-connexion) shows the two chips as its mock-up draws them, with « Nitrox 32 % » under « 54 min ».
+  assert.match(read('components/ReleaseProfile.svelte'), /chips = !desktopApp/);
+  assert.match(read('components/ReleaseProfile.svelte'), /\{#if chips\}\s*<div class="bc-release-profile--chip bc-release-profile--chip-depth">/);
+  // « Découvrir Benthic+ » (bureau-decouvrir-btplus*, task 493) draws them too.
+  assert.match(read('components/DesktopFirstLaunch.svelte'), /chips=\{currentStep\(\) === 'benthicPlusConnect' \|\| currentStep\(\) === 'benthicPlusOffer'\}/);
+  // Christian's decisions of 4 December 2026: on « Aucun forfait actif » the e-mail line sits 8 dp under the title, as in
+  // bureau-compte-sans-forfait*.dc.html (the title keeps the steps' 6 dp, the line adds 2); the « Votre forfait » sheet
+  // opens 140 dp below the app's top on Windows, 104 on macOS (its mock-ups measure from under the menu bar).
+  assert.match(read('components/DesktopActivation.svelte'), /\.bc-desktop-activation--who \{\s*margin: 2px 0 20px;/);
+  // The note sits 14 dp under « Utiliser un autre compte », nothing more (bureau-compte-sans-forfait*.dc.html).
+  assert.match(read('components/DesktopActivation.svelte'), /class="bc-first-launch--text-buttons bc-desktop-activation--other"><button type="button" class="bc-first-launch--text-button" onclick=\{otherAccount\}/);
+  assert.match(read('components/DesktopActivation.svelte'), /\.bc-first-launch--text-buttons\.bc-desktop-activation--other \{\s*margin-bottom: 0;/);
+  assert.match(read('components/DesktopPlanSheet.svelte'), /\.bc-desktop-plan-sheet\.bc-md3-dialog\) \{[^}]*padding-top: 140px;/);
+  assert.match(read('components/DesktopPlanSheet.svelte'), /\.bc-desktop-plan-sheet--mac\.bc-md3-dialog\) \{\s*padding-top: 104px;/);
+  for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, "Nitrox 32 %", lang);
 });

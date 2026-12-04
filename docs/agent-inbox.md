@@ -9429,3 +9429,21 @@ Done on 4 December 2026: `components/DesktopDiscoverPlus.svelte` is the `benthic
 Point 4 of task 493 is wrong: the product keeps the name « Benthic Bureau » in English too, as on the English website. Never write « Benthic Desktop » on the « Découvrir Benthic+ » screen. The rest of task 493 is unchanged.
 
 Done on 4 December 2026 with task 493: the English texts say « Benthic Bureau » (« Benthic Bureau included, worth $29.99 »); `tests/app/desktop-discover.test.mjs` checks that no text of the screen says « Benthic Desktop ».
+
+## [ ] 2026-12-04-495 Public site, thank-you page: the visitor's system first
+
+Christian decided this on 4 December 2026. Work in `main`, in `site/`. It changes step 1 and step 2 of the thank-you page (tasks 486 and 489), in every language.
+
+Mock-ups (canvas « Benthic — Site public »): `site-bureau-merci` (Desktop page) and `site-m-bureau-merci` (Mobile page). They show a visitor on Windows.
+
+1. **Step 1 « Téléchargez l’app ».** The three equal buttons are replaced by:
+   - the blue-bordered card of the download page (`bc-download-featured`) for the system detected from the browser: « Pour votre ordinateur », « Benthic Bureau pour <système> », its requirement line, and the filled « Télécharger » button;
+   - under it, one centred line of text: « Télécharger pour macOS ou Linux » (the two other systems, in the order macOS, Windows, Linux), where each system name is a link that downloads that system's file. English: “Download for macOS or Linux”.
+2. **Step 2 « Installez-la et ouvrez Benthic »** shows only the install sentence of the detected system. When the visitor uses one of the links of point 1, the sentence switches to that system.
+3. **When the system can't be told** (a phone, a tablet, an unknown browser): no card; step 1 shows the three systems as they are today, and step 2 shows the three sentences.
+4. Step 3, the order number and the rest of the page are unchanged.
+
+**Check (tick in your report):**
+- [ ] On Windows, macOS and Linux, the card shows that system and the line names the two others; each link downloads the right file.
+- [ ] Step 2 shows only the detected system's sentence, and follows a click on another system.
+- [ ] On a phone, the three systems and the three sentences appear.

@@ -3,7 +3,7 @@
   // The decorative dive profile of the release edition's first launch (task 2026-11-15-213,
   // docs/mockups/android-tablette-premier-lancement-production-*.dc.html): a white 2.5 dp line with a soft blue
   // glow, the water column in white fading from 20 % to 4 %, a dashed surface line, a white dot at the deepest
-  // point and two frosted chips (phones and tablets only: the desktop app shows the graph alone). The curve is scaled to the box it is given (not stretched, so the stroke stays
+  // point and two frosted chips (on the desktop only where the caller asks: the sign-in screen, not « Pour commencer »). The curve is scaled to the box it is given (not stretched, so the stroke stays
   // 2.5 dp). On opening the line draws itself from left to right in 1.6 s, then the chips fade in; without
   // motion when the system asks for it (the rules are below). Decoration: hidden from screen readers except
   // for its label.
@@ -11,8 +11,9 @@
   import { t } from '../lib/i18n.js';
   import { desktopApp } from '../lib/layout.svelte.js';
 
-  /** @type {{ still?: boolean }} still: no opening animation (the screens that come back to it, task 2026-11-16-241) */
-  let { still = false } = $props();
+  /** @type {{ still?: boolean, chips?: boolean }} still: no opening animation (the screens that come back to it, task 2026-11-16-241);
+   *  chips: the two chips, always on phones and tablets, on the desktop only for the sign-in screen (bureau-btplus-connexion) */
+  let { still = false, chips = !desktopApp } = $props();
 
   let width = $state(588);
   let height = $state(300);
@@ -36,15 +37,15 @@
     <path class="bc-release-profile--line" d={shape.line} pathLength="1"></path>
   </svg>
   <span class="bc-release-profile--dot" aria-hidden="true"></span>
-  <!-- The desktop app draws the graph alone (task 2026-12-03-483: the « Pour commencer » mock-ups have no chips). -->
-  {#if !desktopApp}
+  <!-- Task 2026-12-03-483: the desktop « Pour commencer » mock-ups have no chips; its sign-in screen has them. -->
+  {#if chips}
   <div class="bc-release-profile--chip bc-release-profile--chip-depth">
     <span class="bc-release-profile--value">{t('welcomeRelease.maxDepthValue')}</span>
     <span class="bc-release-profile--caption">{t('welcomeRelease.maxDepthLabel')}</span>
   </div>
   <div class="bc-release-profile--chip bc-release-profile--chip-duration">
     <span class="bc-release-profile--value">{t('welcomeRelease.durationValue')}</span>
-    <span class="bc-release-profile--caption">{t('welcomeRelease.durationLabel')}</span>
+    <span class="bc-release-profile--caption">{t(desktopApp ? 'welcomeRelease.durationLabelDesktop' : 'welcomeRelease.durationLabel')}</span>
   </div>
   {/if}
 </div>

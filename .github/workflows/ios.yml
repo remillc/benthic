@@ -106,8 +106,9 @@ jobs:
 
       - name: Prepare the app
         env:
-          # Empty in a normal build. Vite reads them from the environment (app/.env.local is not in git).
-          VITE_SERVER_URL: ${{ inputs.dev_server }}
+          # A normal build talks to the production server (the address of app/scripts/release-env.cjs); a development
+          # build to dev_server. Vite reads them from the environment (app/.env.local is not in git).
+          VITE_SERVER_URL: ${{ inputs.dev_server || 'https://api.benthicdivelog.app' }}
           VITE_DEV_ACCOUNTS: ${{ inputs.dev_server != '' && inputs.dev_accounts && '1' || '' }}
           VITE_SHOW_ROUTE: ${{ inputs.dev_server != '' && '1' || '' }}
         run: bash native/ios/prepare-app.sh

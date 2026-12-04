@@ -6,7 +6,6 @@
   // 140 dp below the top of the window. Opened from « Ce qui est inclus » and from the account sheet's « Votre forfait ».
   import Md3Dialog from './Md3Dialog.svelte';
   import DesktopPlanPill from './DesktopPlanPill.svelte';
-  import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import { access } from '../lib/desktop-access.svelte.js';
   import { manageUrl, planFeatures } from '../lib/desktop-plan.js';
@@ -23,7 +22,7 @@
   const manage = $derived(manageUrl({ store: access.store, mac: desktopMac }));
 </script>
 
-<Md3Dialog class="bc-desktop-plan-sheet" title={t('desktopPlan.sheet.title')} oncancel={onclose}>
+<Md3Dialog class={desktopMac ? 'bc-desktop-plan-sheet bc-desktop-plan-sheet--mac' : 'bc-desktop-plan-sheet'} title={t('desktopPlan.sheet.title')} oncancel={onclose}>
   {#snippet children()}
     <div class="bc-desktop-plan-sheet--kind">
       <DesktopPlanPill {plan} />
@@ -40,7 +39,7 @@
         {#if ondiscover}<button type="button" class="bc-desktop-plan-sheet--link" onclick={ondiscover}>{t('desktopPlan.activation.discover')}</button>{/if}
       {:else}
         <span>{access.planEndsOn ? t('desktopPlan.sheet.renewsOn', { date: day(access.planEndsOn) }) : ''}</span>
-        {#if manage}<a class="bc-desktop-plan-sheet--link" href={manage} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sheet.manage')}<ExternalMark size={14} /></a>{/if}
+        {#if manage}<a class="bc-desktop-plan-sheet--link" href={manage} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sheet.manage')}</a>{/if}
       {/if}
     </div>
   {/snippet}
@@ -56,6 +55,12 @@
       align-items: flex-start;
       padding-top: 140px;
       box-sizing: border-box;
+    }
+
+    /* On macOS the mock-ups measure the 140 dp from under the menu bar, over the window's 36 dp title bar: 104 dp
+       below the top of the app (bureau-forfait-macos*.dc.html). */
+    :global(.bc-desktop-plan-sheet--mac.bc-md3-dialog) {
+      padding-top: 104px;
     }
 
     :global(.bc-desktop-plan-sheet) :global(.bc-md3-dialog--surface) {
