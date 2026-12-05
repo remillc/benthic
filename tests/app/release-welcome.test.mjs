@@ -399,7 +399,8 @@ test('the left panel is kept and plays its line only when the page opens, not on
   // portrait (540 dp from the second step on, task 224).
   assert.doesNotMatch(sources.page, /\{#key|\{#if[^}]*flow\./);
   assert.match(sources.page, /flow\.stack\.length > 1/);
-  assert.match(sources.profile, /1\.6s cubic-bezier\(0\.2, 0, 0, 1\)/);
+  // The line draws in 1.6 s after 0.6 s, so the whole drawing is seen once the window is up (5 December 2026).
+  assert.match(sources.profile, /1\.6s 0\.6s cubic-bezier\(0\.2, 0, 0, 1\)/);
 });
 
 test('shared-axis X: 30 dp, the leaving step fades in the first 30 %, « Retour » plays it backwards, reduced motion cuts it', () => {
