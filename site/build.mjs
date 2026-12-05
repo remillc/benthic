@@ -7,6 +7,7 @@
 //   build/site/compare.html             /compare       Benthic, Benthic Bureau and Benthic+ compared (fr: /fr/comparer)
 //   build/site/download.html            /download      the installers of Benthic Bureau (fr: /fr/telecharger)
 //   build/site/help.html                /help          answers to the frequent questions (fr: /fr/aide)
+//   build/site/compatible-dive-computers.html  /compatible-dive-computers  the dive computers Benthic reads (fr: /fr/ordinateurs-compatibles)
 //   build/site/privacy.html             /privacy       privacy policy
 //   build/site/terms.html               /terms         Benthic+ terms of use
 //   build/site/fr/...                   the same pages in French
@@ -362,7 +363,7 @@ const languages = {
             ['How do I sign in?', 'Tap “Sign in” and enter your email. You receive a code; no password to remember.'],
           ] },
           { id: 'logbook', title: 'Your logbook', text: 'Import, export, download your dives.', faq: [
-            ['Which dive computers are supported?', 'Most models, over Bluetooth or USB. Benthic uses the libdivecomputer library.'],
+            ['Which dive computers are supported?', (/** @type {(text: string) => string} */ link) => `Most models, over Bluetooth or USB. Benthic uses the libdivecomputer library. ${link('See the list of compatible dive computers')}.`],
             ['How do I import my old logbook?', 'Open “Import a logbook”: .ssrf and .xml files, FIT, UDDF and CSV, or your divelogs.de account.'],
             ['How do I keep a copy of my logbook?', 'Export it to a logbook file (.ssrf). With Benthic+, the backup is automatic.'],
           ] },
@@ -379,6 +380,20 @@ const languages = {
         ],
         notFound: 'Can’t find your answer?',
         notFoundText: 'Write to us: a person answers you, not a robot.',
+      },
+      compatible: {
+        title: 'Compatible dive computers: Benthic',
+        description: 'The dive computers Benthic and Benthic Bureau download dives from, thanks to the libdivecomputer library.',
+        heading: 'Compatible dive computers',
+        intro: (n, m) => `Benthic and Benthic Bureau download your dives from ${n} models of ${m} brands, thanks to the libdivecomputer library.`,
+        search: 'Search your model, e.g. Perdix',
+        searchShort: 'Search your model',
+        brands: 'Brands',
+        models: (n) => `${n} models`,
+        more: (n) => (n === 1 ? 'Show 1 more model' : `Show ${n} more models`),
+        others: 'Other brands',
+        othersId: 'other-brands',
+        none: 'No model matches.',
       },
       privacy: {
         title: 'Benthic privacy policy',
@@ -553,7 +568,7 @@ const languages = {
             ['Comment me connecter ?', 'Touchez « Se connecter » et entrez votre courriel. Vous recevez un code ; aucun mot de passe à retenir.'],
           ] },
           { id: 'carnet', title: 'Votre carnet', text: 'Importer, exporter, télécharger vos plongées.', faq: [
-            ['Quels ordinateurs de plongée sont pris en charge ?', 'La plupart des modèles, par Bluetooth ou USB. Benthic utilise la bibliothèque libdivecomputer.'],
+            ['Quels ordinateurs de plongée sont pris en charge ?', (/** @type {(text: string) => string} */ link) => `La plupart des modèles, par Bluetooth ou USB. Benthic utilise la bibliothèque libdivecomputer. ${link('Voir la liste des ordinateurs compatibles')}.`],
             ['Comment importer mon ancien carnet ?', 'Ouvrez « Importer un carnet » : fichiers .ssrf et .xml, FIT, UDDF et CSV, ou votre compte divelogs.de.'],
             ['Comment garder une copie de mon carnet ?', 'Exportez-le dans un fichier carnet (.ssrf). Avec Benthic+, la sauvegarde est automatique.'],
           ] },
@@ -570,6 +585,20 @@ const languages = {
         ],
         notFound: 'Vous ne trouvez pas votre réponse ?',
         notFoundText: 'Écrivez-nous : une personne vous répond, pas un robot.',
+      },
+      compatible: {
+        title: 'Ordinateurs de plongée compatibles : Benthic',
+        description: 'Les ordinateurs de plongée dont Benthic et Benthic Bureau téléchargent les plongées, grâce à la bibliothèque libdivecomputer.',
+        heading: 'Ordinateurs de plongée compatibles',
+        intro: (n, m) => `Benthic et Benthic Bureau téléchargent vos plongées depuis ${n} modèles de ${m} marques, grâce à la bibliothèque libdivecomputer.`,
+        search: 'Cherchez votre modèle, par exemple Perdix',
+        searchShort: 'Cherchez votre modèle',
+        brands: 'Marques',
+        models: (n) => `${n} modèles`,
+        more: (n) => (n === 1 ? 'Voir l’autre modèle' : `Voir les ${n} autres modèles`),
+        others: 'Autres marques',
+        othersId: 'autres',
+        none: 'Aucun modèle ne correspond.',
       },
       privacy: {
         title: 'Politique de confidentialité de Benthic',
@@ -902,7 +931,7 @@ ${h.topics
     (t) => `<section class="bc-bureau-faq" id="${t.id}">
   <h2>${t.title}</h2>
   <div class="bc-bureau-faq--list">
-${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${a}</p></div>`).join('\n')}
+${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a((/** @type {string} */ text) => `<a href="${href(lang, 'compatible')}">${text}</a>`) : a}</p></div>`).join('\n')}
   </div>
 </section>`,
   )
@@ -917,6 +946,86 @@ ${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${
     <a class="bc-help-contact--button" href="mailto:${SUPPORT}">${SUPPORT}</a>
   </div>
 </section>`;
+}
+
+// --- Compatible dive computers (task 506) -----------------------------------------------
+/**
+ * The dive computers of the catalog (data/dive-computer-images/catalog.json), in its order; their pictures are served
+ * by the Benthic server (the page is on benthicdivelog.app, the pictures on the API's domain).
+ * @type {{ vendor: string, product: string, slug: string, image128: string }[]}
+ */
+const CATALOG = JSON.parse(await readFile(join(root, 'data', 'dive-computer-images', 'catalog.json'), 'utf8'));
+const DC_IMAGES = 'https://api.benthicdivelog.app';
+/** Models shown before « Voir les … autres modèles »: a brand on a computer, on a phone; the other brands on a phone. */
+const COMPAT_SHOWN = { desktop: 16, phone: 6, othersDesktop: Infinity, othersPhone: 9 };
+/** @param {string} s @returns {string} an id made from a name */
+const slugify = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** The page of the compatible dive computers (task 506, docs/mockups/site-compatibles.dc.html). @param {string} lang */
+function compatibleBody(lang) {
+  const c = languages[lang].compatible;
+  /** @type {Map<string, typeof CATALOG>} */
+  const byBrand = new Map();
+  for (const m of CATALOG) byBrand.set(m.vendor, [...(byBrand.get(m.vendor) ?? []), m]);
+  const brands = [...byBrand.keys()];
+  const big = brands.filter((b) => byBrand.get(b).length >= 3);
+  const others = CATALOG.filter((m) => byBrand.get(m.vendor).length < 3);
+  const tile = (/** @type {(typeof CATALOG)[number]} */ m, /** @type {number} */ i, /** @type {number} */ capDesktop, /** @type {number} */ capPhone, /** @type {boolean} */ withVendor) => {
+    const rest = `${i >= capDesktop ? ' bc-compat-tile--rest-desktop' : ''}${i >= capPhone ? ' bc-compat-tile--rest-phone' : ''}`;
+    const search = esc(`${m.vendor} ${m.product}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+    return `<div class="bc-compat-tile${rest}" data-search="${search}"><img class="bc-compat-tile--picture" src="${DC_IMAGES}${m.image128}" alt="${esc(`${m.vendor} ${m.product}`)}" width="128" height="128" loading="lazy" decoding="async"><span class="bc-compat-tile--name">${withVendor ? `<span class="bc-compat-tile--vendor">${esc(m.vendor)}</span>` : ''}${esc(m.product)}</span></div>`;
+  };
+  const section = (/** @type {string} */ id, /** @type {string} */ name, /** @type {typeof CATALOG} */ models, /** @type {number} */ capDesktop, /** @type {number} */ capPhone, /** @type {boolean} */ withVendor) => {
+    const more = (/** @type {number} */ cap, /** @type {string} */ device) =>
+      models.length > cap ? `<span class="bc-compat-brand--more-${device}">${c.more(models.length - cap)}</span>` : '';
+    const button = models.length > Math.min(capDesktop, capPhone)
+      ? `\n  <button type="button" class="bc-compat-brand--more${models.length > capDesktop ? '' : ' bc-compat-brand--more-phone-only'}">${more(capDesktop, 'desktop')}${more(capPhone, 'phone')}</button>`
+      : '';
+    return `<section class="bc-compat-brand" id="${id}">
+  <h2>${esc(name)}<span class="bc-compat-brand--count">${c.models(models.length)}</span></h2>
+  <div class="bc-compat-brand--grid">${models.map((m, i) => tile(m, i, capDesktop, capPhone, withVendor)).join('')}</div>${button}
+</section>`;
+  };
+  return `<section class="bc-compat-head">
+  <h1>${c.heading}</h1>
+  <p>${c.intro(CATALOG.length, brands.length)}</p>
+  <label class="bc-compat-search">${'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>'}<input class="bc-compat-search--input" type="search" placeholder="${c.search}" data-short="${c.searchShort}" aria-label="${c.searchShort}" autocomplete="off"></label>
+  <nav class="bc-compat-brands" aria-label="${c.brands}">${brands.map((b) => `<a href="#${big.includes(b) ? slugify(b) : c.othersId}">${esc(b)}</a>`).join(' ')}</nav>
+</section>
+<div class="bc-compat-list">
+${big.map((b) => section(slugify(b), b, byBrand.get(b), COMPAT_SHOWN.desktop, COMPAT_SHOWN.phone, false)).join('\n')}
+${section(c.othersId, c.others, others, COMPAT_SHOWN.othersDesktop, COMPAT_SHOWN.othersPhone, true)}
+<p class="bc-compat-list--none" hidden>${c.none}</p>
+</div>
+<script>
+(function () {
+  var input = document.querySelector('.bc-compat-search--input');
+  var list = document.querySelector('.bc-compat-list');
+  var phone = window.matchMedia('(max-width: 720px)');
+  var place = function () { input.placeholder = phone.matches ? input.getAttribute('data-short') : ${JSON.stringify(c.search)}; };
+  place();
+  phone.addEventListener('change', place);
+  list.querySelectorAll('.bc-compat-brand--more').forEach(function (b) {
+    b.addEventListener('click', function () { b.closest('.bc-compat-brand').classList.add('bc-compat-brand--open'); });
+  });
+  var fold = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+  input.addEventListener('input', function () {
+    var q = fold(input.value), any = false;
+    list.classList.toggle('bc-compat-list--searching', q !== '');
+    list.querySelectorAll('.bc-compat-brand').forEach(function (sec) {
+      var shown = 0;
+      sec.querySelectorAll('.bc-compat-tile').forEach(function (t) {
+        var hit = !q || t.getAttribute('data-search').indexOf(q) >= 0;
+        t.hidden = !hit;
+        if (hit) shown++;
+      });
+      sec.hidden = shown === 0;
+      if (shown) any = true;
+    });
+    list.querySelector('.bc-compat-list--none').hidden = any;
+  });
+})();
+</script>`;
 }
 
 /** @param {'mac'|'windows'|'linux'} s @param {string} lang the line under a system: requirement and size */
@@ -1199,6 +1308,7 @@ for (const lang of codes) {
   await writePage(lang, 'thanks', page(lang, 'thanks', { title: l.thanks.title, description: l.thanks.description }, thanksBody(lang), { current: 'desktop', layout: 'wide', noindex: true }));
   await writePage(lang, 'compare', page(lang, 'compare', { title: l.compare.title, description: l.compare.description }, compareBody(lang), { current: 'compare', layout: 'full', head: paddleHead(lang) }));
   await writePage(lang, 'download', page(lang, 'download', l.download, downloadBody(lang), { current: 'desktop', layout: 'wide' }));
+  await writePage(lang, 'compatible', page(lang, 'compatible', { title: l.compatible.title, description: l.compatible.description }, compatibleBody(lang), { layout: 'full' }));
   await writePage(lang, 'help', page(lang, 'help', { title: l.help.title, description: l.help.description }, helpBody(lang), { current: 'help', layout: 'full' }));
 }
 

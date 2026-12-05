@@ -17,6 +17,7 @@ The pages of benthicdivelog.app, one folder per language: the home page, Benthic
 | `build/site/compare.html`, `fr/comparer.html` | `https://benthicdivelog.app/compare`, `https://benthicdivelog.app/fr/comparer` |
 | `build/site/help.html`, `fr/aide.html` | `https://benthicdivelog.app/help`, `https://benthicdivelog.app/fr/aide` |
 | `build/site/download.html`, `fr/telecharger.html` | `https://benthicdivelog.app/download`, `https://benthicdivelog.app/fr/telecharger` |
+| `build/site/compatible-dive-computers.html`, `fr/ordinateurs-compatibles.html` | `https://benthicdivelog.app/compatible-dive-computers`, `https://benthicdivelog.app/fr/ordinateurs-compatibles` (task 506: built from `data/dive-computer-images/catalog.json`, the pictures from `https://api.benthicdivelog.app/v1/dc-images/128/`) |
 
 `desktop.html` sits beside the folder `desktop/` (and `bureau.html` beside `bureau/`): after the first deployment, check that `/desktop` and `/fr/bureau` answer 200 without a redirect to a trailing slash.
 

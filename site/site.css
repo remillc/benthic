@@ -1524,6 +1524,252 @@ main.bc-site-wide:has(.bc-thanks) {
   text-decoration: none;
 }
 
+/* --- Compatible dive computers (task 506, docs/mockups/site-compatibles.dc.html) --- */
+
+.bc-compat-head {
+  padding: 48px var(--bc-site-gutter) 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bc-compat-head h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 800;
+}
+
+.bc-compat-head p {
+  margin: 0;
+  max-width: 760px;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--bc-text-2);
+}
+
+.bc-compat-search {
+  margin-top: 12px;
+  max-width: 640px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 28px;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  color: var(--bc-outline);
+}
+
+.bc-compat-search:focus-within {
+  border-color: var(--bc-accent);
+  outline: 1px solid var(--bc-accent);
+}
+
+.bc-compat-search--input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bc-text);
+  font: inherit;
+  font-size: 17px;
+}
+
+.bc-compat-search--input::placeholder {
+  color: var(--bc-outline);
+  opacity: 1;
+}
+
+.bc-compat-brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.bc-compat-brands a {
+  color: var(--bc-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bc-compat-list {
+  padding: 8px var(--bc-site-gutter) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.bc-compat-list--none {
+  margin: 0;
+  font-size: 17px;
+  color: var(--bc-text-2);
+}
+
+.bc-compat-brand h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 800;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bc-compat-brand--count {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bc-text-2);
+}
+
+.bc-compat-brand--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.bc-compat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px 14px;
+  border-radius: 16px;
+  background: var(--bc-surface);
+  text-align: center;
+}
+
+.bc-compat-tile--picture {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.bc-compat-tile--name {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--bc-text);
+}
+
+.bc-compat-tile--vendor {
+  display: block;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--bc-text-2);
+}
+
+/* « Voir les … autres modèles »: a brand shows its first models until the button is used; a search shows every match. */
+.bc-compat-brand--more {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+  border: 1px solid var(--bc-outline);
+  background: transparent;
+  color: var(--bc-accent-strong);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bc-compat-brand--more-phone,
+.bc-compat-brand--more-phone-only {
+  display: none;
+}
+
+.bc-compat-brand:not(.bc-compat-brand--open) .bc-compat-tile--rest-desktop {
+  display: none;
+}
+
+.bc-compat-brand--open .bc-compat-brand--more,
+.bc-compat-list--searching .bc-compat-brand--more {
+  display: none;
+}
+
+.bc-compat-list--searching .bc-compat-brand .bc-compat-tile:not([hidden]) {
+  display: flex;
+}
+
+@media (max-width: 720px) {
+  .bc-compat-head {
+    padding: 32px 20px 16px;
+  }
+
+  .bc-compat-head h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .bc-compat-head p {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .bc-compat-search--input {
+    font-size: 16px;
+  }
+
+  .bc-compat-list {
+    gap: 28px;
+    padding: 8px 20px 48px;
+  }
+
+  .bc-compat-brand h2 {
+    font-size: 21px;
+  }
+
+  .bc-compat-brand--grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+  }
+
+  .bc-compat-tile {
+    padding: 10px 4px 12px;
+    border-radius: 14px;
+  }
+
+  .bc-compat-tile--picture {
+    width: 72px;
+    height: 72px;
+  }
+
+  .bc-compat-tile--name {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .bc-compat-brand:not(.bc-compat-brand--open) .bc-compat-tile--rest-desktop {
+    display: flex;
+  }
+
+  .bc-compat-brand:not(.bc-compat-brand--open) .bc-compat-tile--rest-phone {
+    display: none;
+  }
+
+  .bc-compat-brand--more-phone-only {
+    display: inline-flex;
+  }
+
+  .bc-compat-brand--more-desktop {
+    display: none;
+  }
+
+  .bc-compat-brand--more-phone {
+    display: inline;
+  }
+}
+
 /* --- Narrower windows and phones: one column, the buttons wrap --- */
 
 @media (max-width: 720px) {
