@@ -393,7 +393,7 @@ Google Play.
   buttons; connected button groups; large titles that shrink as you scroll; a floating
   toolbar for the actions of a dive, a trip, a site and a selection; a wavy progress
   line; one snackbar style above the + button.
-- **Dive page.** Follows the mock-up: top bar with the site's name once scrolled, trip
+- **Dive page.** Redesigned: top bar with the site's name once scrolled, trip
   as a link, people and tags as chips, full-width profile with entry and exit times and
   the average depth, cylinder pressure bars from 0 to the working pressure, Gas and
   Equipment as two sections (a drawing of each cylinder with its gas, use, size and
@@ -548,7 +548,7 @@ Google Play.
 - **Planner**: a single ascent rate; the last stop as a choice of depth.
 - **Gas blender**: nitrox by default, the last mode chosen is remembered.
 - **Snackbars** stay at least 4 seconds, 6 seconds when they offer "Undo".
-- **Text**: Source Sans 3 at the size of the mock-ups; shorter profile hint.
+- **Text**: the app now uses the Source Sans 3 typeface; shorter profile hint.
 - **Addresses** inside the app: collections end with a slash, resources do not
   (`/dives/42`, `/sites/`).
 - The "What's new" list is headed by the app's version, read from `package.json`.
