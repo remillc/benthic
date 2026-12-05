@@ -480,3 +480,73 @@ test('error reports: the crash the main process saved is offered, then cleared',
   delete bridge.crash;
   assert.deepEqual(await plugin.pendingCrashReport(), { json: '' });
 });
+
+test('Bluetooth through Web Bluetooth: status, scan reports, the download request, progress', async () => {
+  install({ dcFromBluetoothName: ({ name }) => (name === 'Perdix 2' ? '{"vendor":"Shearwater","product":"Perdix 2"}' : 'null'), downloadDives: '{"downloaded":2}' });
+  const events = [];
+  bridge.bluetooth = {
+    calls: [],
+    async scan(options) {
+      this.calls.push(['scan', options]);
+    },
+    async stop() {
+      this.calls.push(['stop']);
+    },
+    async select() {
+      return false;
+    },
+    async ended() {},
+    send() {},
+    onEvent(cb) {
+      this.emit = cb;
+      return () => {};
+    },
+  };
+  Object.defineProperty(globalThis.navigator, 'bluetooth', { configurable: true, value: { requestDevice: async () => ({}), getAvailability: async () => true } });
+  try {
+    assert.deepEqual(await plugin.bluetoothStatus(), { bluetooth: 'on', permission: 'granted' });
+    assert.equal(typeof globalThis.__benthicBluetoothRequest, 'function', 'the hook the main process calls with a gesture');
+    await plugin.addListener('bluetoothDevice', (d) => events.push(['device', d]));
+    await plugin.addListener('bluetoothScanStopped', () => events.push(['stopped']));
+    await plugin.addListener('downloadProgress', (p) => events.push(['progress', p.json]));
+    await plugin.startBluetoothScan({ durationMs: 5000 });
+    assert.deepEqual(bridge.bluetooth.calls, [['scan', { durationMs: 5000 }]]);
+    bridge.bluetooth.emit('device', { mac: 'aa:bb:cc:dd:ee:01', name: '' });
+    bridge.bluetooth.emit('device', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2' });
+    bridge.bluetooth.emit('device', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2' });
+    bridge.bluetooth.emit('stopped', {});
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    assert.deepEqual(events, [
+      ['device', { mac: 'AA:BB:CC:DD:EE:01', name: '', le: true, classic: false, bonded: false, rssi: 0, computer: 'null' }],
+      ['device', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, bonded: false, rssi: 0, computer: '{"vendor":"Shearwater","product":"Perdix 2"}' }],
+      ['stopped'],
+    ]);
+    events.length = 0;
+    const result = await plugin.downloadDives({ vendor: 'Shearwater', product: 'Perdix 2', address: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2', classicAddress: 'AA:BB:CC:DD:EE:01', forceDownload: true, defaultSalinity: 10300 });
+    assert.deepEqual(result, { json: '{"downloaded":2}' });
+    assert.equal(lastCall().method, 'downloadDives');
+    assert.deepEqual(JSON.parse(lastCall().args.request), {
+      vendor: 'Shearwater', product: 'Perdix 2', address: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2', forceDownload: true, defaultSalinity: 10300, syncTime: false,
+    }, 'no Bluetooth Classic on the desktop: no classicAddress');
+    bridge.emit('downloadProgress', { json: '{"state":"connected"}' });
+    assert.deepEqual(events, [['progress', '{"state":"connected"}']]);
+    await plugin.cancelDownload();
+    assert.equal(lastCall().method, 'downloadCancel');
+  } finally {
+    delete globalThis.navigator.bluetooth;
+    delete globalThis.__benthicBluetoothRequest;
+  }
+});
+
+test('Bluetooth off or absent (Web Bluetooth unavailable): "none", and the scan and download say NO_BLUETOOTH', async () => {
+  bridge.bluetooth = { onEvent: () => () => {} };
+  Object.defineProperty(globalThis.navigator, 'bluetooth', { configurable: true, value: { requestDevice: async () => ({}), getAvailability: async () => false } });
+  try {
+    assert.deepEqual(await plugin.bluetoothStatus(), { bluetooth: 'none', permission: 'granted' });
+    assert.equal((await rejection(plugin.startBluetoothScan())).message, 'NO_BLUETOOTH');
+    assert.equal((await rejection(plugin.downloadDives({}))).message, 'NO_BLUETOOTH');
+  } finally {
+    delete globalThis.navigator.bluetooth;
+    delete globalThis.__benthicBluetoothRequest;
+  }
+});

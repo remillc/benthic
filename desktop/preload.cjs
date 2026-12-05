@@ -44,6 +44,24 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
     set: (kind, value) => invoke('bc:credentials', 'set', kind, value),
     clear: (kind) => invoke('bc:credentials', 'clear', kind),
   },
+  /**
+   * Bluetooth Low Energy for the download (desktop/bluetooth.cjs, plugins/benthic-core/web-bluetooth.js): the choice
+   * of the device for the window's Web Bluetooth request, and the packets to and from the core's helper (bc:bt, sent
+   * without an answer: btReply, btNotify).
+   */
+  bluetooth: {
+    scan: (options) => invoke('bc:bluetooth', 'scan', options),
+    stop: () => invoke('bc:bluetooth', 'stop'),
+    select: (options) => invoke('bc:bluetooth', 'select', options),
+    ended: (gen) => invoke('bc:bluetooth', 'ended', { gen }),
+    send: (message) => ipcRenderer.send('bc:bt', message),
+    onEvent(callback) {
+      if (typeof callback !== 'function') return () => {};
+      const listener = (_event, kind, data) => callback(kind, data);
+      ipcRenderer.on('bc:bluetooth', listener);
+      return () => ipcRenderer.removeListener('bc:bluetooth', listener);
+    },
+  },
   /** Release edition: a call to the Benthic server (main process, no CORS): resolves { status, text }. */
   server: { request: (options) => invoke('bc:server', options) },
   /** Dive photos and videos by hash (bridge.cjs, `media`): one call, the operation named. */

@@ -10,6 +10,7 @@
 // What a desktop cannot do answers as the Android plugin answers when the thing is
 // absent, or rejects with the code UNAVAILABLE (see the end of the class).
 import { WebPlugin } from '@capacitor/core';
+import { WebBluetoothLink, REQUEST_HOOK } from './web-bluetooth.js';
 
 /** An error shaped like Capacitor's plugin errors: the message, and the code the app reads. */
 class PluginError extends Error {
@@ -112,6 +113,10 @@ export class BenthicCoreDesktop extends WebPlugin {
      */
     this.pendingAccount = null;
     this.eventsBound = false;
+    /** The Web Bluetooth side of the download (web-bluetooth.js): made on first use; null without Web Bluetooth. @type {WebBluetoothLink|null|undefined} */
+    this.link = undefined;
+    /** The devices the scan reported, by MAC: "name" as last sent, so a device is reported once per change (BluetoothScan.kt). */
+    this.reported = new Map();
   }
 
   // --- The bridge ---
@@ -129,6 +134,8 @@ export class BenthicCoreDesktop extends WebPlugin {
       bridge.onCoreEvent('pushStream', (/** @type {any} */ data) => this.notifyListeners('pushStream', data));
       // The core's process died and started again: what was loaded is gone.
       bridge.onCoreEvent('coreRestarted', () => this.notifyListeners('coreRestarted', {}));
+      // The download's progress ({json}), as the Android plugin's "downloadProgress".
+      bridge.onCoreEvent('downloadProgress', (/** @type {any} */ data) => this.notifyListeners('downloadProgress', data));
     }
     return bridge;
   }
@@ -1097,34 +1104,106 @@ export class BenthicCoreDesktop extends WebPlugin {
     return { level: 0 };
   }
 
-  // --- Dive computers: Bluetooth comes later, through the web layer ---
+  // --- Dive computers: Bluetooth Low Energy through Chromium's Web Bluetooth (web-bluetooth.js) ---
 
-  /** No Bluetooth adapter for the app on the desktop (yet): the screen shows "no Bluetooth". */
+  /**
+   * The Web Bluetooth link of this window, made once: the main process starts the device requests through
+   * REQUEST_HOOK (with a user gesture), the core's GATT operations come as "btRequest" events. Null without Web
+   * Bluetooth (a plain browser, an Electron without it) or without the bridge's Bluetooth.
+   */
+  get bluetoothLink() {
+    if (this.link !== undefined) return this.link;
+    const g = /** @type {any} */ (globalThis);
+    const bridge = g.benthicDesktop;
+    const bluetooth = g.navigator?.bluetooth;
+    if (!bridge?.bluetooth || !bluetooth) return (this.link = null);
+    const link = new WebBluetoothLink({ bluetooth, chooser: bridge.bluetooth });
+    g[REQUEST_HOOK] = (/** @type {number} */ gen) => {
+      link.request(gen);
+    };
+    this.bridge.onCoreEvent('btRequest', (/** @type {any} */ request) => link.handle(request));
+    // In the order they came: a device's model is looked up in the core before it is reported.
+    let events = Promise.resolve();
+    bridge.bluetooth.onEvent((/** @type {string} */ kind, /** @type {any} */ data) => {
+      events = events
+        .then(() => (kind === 'device' ? this.reportDevice(data) : kind === 'stopped' ? this.notifyListeners('bluetoothScanStopped', {}) : undefined))
+        .catch((e) => console.error('Bluetooth event', e));
+    });
+    return (this.link = link);
+  }
+
+  /**
+   * A device the scan found, as BluetoothScan.kt reports it: Web Bluetooth only sees Bluetooth Low Energy, and
+   * tells nothing of pairing or signal. `computer`: the dive computer its name stands for (btdiscovery.cpp's tables).
+   * @param {{mac: string, name: string}} d
+   */
+  async reportDevice(d) {
+    const mac = String(d?.mac ?? '').toUpperCase();
+    if (!mac) return;
+    const name = String(d?.name ?? '') || this.reported.get(mac) || '';
+    if (this.reported.get(mac) === name) return;
+    this.reported.set(mac, name);
+    const computer = name ? await this.core('dcFromBluetoothName', { name }) : 'null';
+    this.notifyListeners('bluetoothDevice', { mac, name, le: true, classic: false, bonded: false, rssi: 0, computer });
+  }
+
+  /** {bluetooth: "none"|"on", permission: "granted"}: Web Bluetooth needs no permission; no adapter, or one that is off, reads "none". */
   async bluetoothStatus() {
-    return { bluetooth: 'none', permission: 'granted' };
+    const link = this.bluetoothLink;
+    return { bluetooth: link && (await link.available()) ? 'on' : 'none', permission: 'granted' };
   }
 
   async requestBluetoothPermission() {
     return this.bluetoothStatus();
   }
 
+  /** The system turns Bluetooth on, not the app: the status again. */
   async enableBluetooth() {
     return this.bluetoothStatus();
   }
 
-  async startBluetoothScan() {
-    throw reject('NO_BLUETOOTH');
+  /** @param {{durationMs?: number}} [options] */
+  async startBluetoothScan(options) {
+    const link = this.bluetoothLink;
+    if (!link || !(await link.available())) throw reject('NO_BLUETOOTH');
+    this.reported.clear();
+    await this.bridge.bluetooth.scan({ durationMs: options?.durationMs ?? 60000 });
   }
 
-  async stopBluetoothScan() {}
+  async stopBluetoothScan() {
+    if (this.bluetoothLink) await this.bridge.bluetooth.stop();
+  }
 
   /** Models that download over Bluetooth, for a device whose name says nothing. */
   async bluetoothModels() {
     return { json: await this.core('dcBluetoothModels') };
   }
 
-  async downloadDives() {
-    throw reject('NO_BLUETOOTH');
+  /**
+   * Downloads the new dives of a dive computer, as BenthicCorePlugin.kt's downloadDives: the request of
+   * download_dives; "downloadProgress" events meanwhile. Bluetooth Classic is not available on the desktop, so
+   * `classicAddress` is left out (no second attempt over Classic). The bridge puts libdivecomputer's log in
+   * <userData>/libdivecomputer.log.
+   * @param {{vendor?: string, product?: string, address?: string, name?: string, forceDownload?: boolean, defaultSalinity?: number, syncTime?: boolean}} options
+   */
+  async downloadDives(options) {
+    const link = this.bluetoothLink;
+    if (!link || !(await link.available())) throw reject('NO_BLUETOOTH');
+    const request = {
+      vendor: options?.vendor ?? '',
+      product: options?.product ?? '',
+      address: options?.address ?? '',
+      name: options?.name ?? '',
+      forceDownload: options?.forceDownload === true,
+      defaultSalinity: options?.defaultSalinity ?? 0,
+      syncTime: options?.syncTime === true,
+    };
+    try {
+      return { json: await this.core('downloadDives', { request: JSON.stringify(request) }) };
+    } finally {
+      // The connection is released at the end or on error, so another app can connect (section 5).
+      link.close();
+    }
   }
 
   /** @param {{action?: string}} options */
@@ -1132,6 +1211,7 @@ export class BenthicCoreDesktop extends WebPlugin {
     return { json: await this.core('downloadPartial', { action: options?.action ?? '' }) };
   }
 
+  /** Stops the running download: the core at its next step, the Bluetooth waits at once (host.cpp). */
   async cancelDownload() {
     await this.core('downloadCancel');
   }

@@ -111,8 +111,33 @@ test('the setup calls come first and carry the right arguments', async () => {
   }
 });
 
+test('a download request keeps only the fields the core knows, and the log goes to userData', async () => {
+  const request = JSON.parse(await invoke('bc:core', 'downloadDives', {
+    request: JSON.stringify({ vendor: 'McLean', product: 'Extreme', address: 'LE:D8:80:39:12:34:56', name: 'McLean Extreme', forceDownload: true, defaultSalinity: 10300, logFile: '/etc/passwd', extra: 1 }),
+  }));
+  assert.deepEqual(request, {
+    vendor: 'McLean', product: 'Extreme', address: 'LE:D8:80:39:12:34:56', name: 'McLean Extreme', classicAddress: '',
+    forceDownload: true, defaultSalinity: 10300, syncTime: false, logFile: path.join(userData, 'libdivecomputer.log'),
+  });
+  assert.match((await rejection(invoke('bc:core', 'downloadDives', { request: 'not json' }))).message, /BAD_ARGUMENT/);
+});
+
+test('the Bluetooth packets of the window reach the host without an id, with their known fields only', async () => {
+  await invoke('bc:core', 'listLoadedDives');
+  const send = handlers.get('on:bc:bt');
+  send({}, { method: 'btNotify', args: { characteristic: '49535343-1e4d-4bd9-ba61-23c647249616', data: '7e00', extra: 'x' } });
+  send({}, { method: 'btReply', args: { seq: 3, ok: true, services: 'S x', data: 42 } });
+  send({}, { method: 'editDive', args: { id: 1 } });
+  send({}, null);
+  // The fake host gives the messages it got without an id back as downloadPartial's answer.
+  assert.deepEqual(await invoke('bc:core', 'downloadPartial', { action: 'notes' }), [
+    { method: 'btNotify', args: { characteristic: '49535343-1e4d-4bd9-ba61-23c647249616', data: '7e00' } },
+    { method: 'btReply', args: { seq: 3, ok: true, services: 'S x' } },
+  ]);
+});
+
 test('only the host methods can be called, and the setup ones cannot', async () => {
-  for (const method of ['init', 'setCaFile', 'setXsltDir', 'downloadDives', 'constructor', '__proto__', 42]) {
+  for (const method of ['init', 'setCaFile', 'setXsltDir', 'btReply', 'btNotify', 'constructor', '__proto__', 42]) {
     assert.match((await rejection(invoke('bc:core', method, {}))).message, /Unknown method/, String(method));
   }
   assert.match((await rejection(invoke('bc:core', 'getDive', [1]))).message, /BAD_ARGUMENT/);

@@ -9,7 +9,7 @@ export const WRITE_METHODS = Object.freeze(
   new Set([
     'createDive', 'editDive', 'editDives', 'deleteDive', 'mergeDives', 'renumberDives', 'shiftTime', 'siteAction', 'tripAction', 'undo',
     'savePlan', 'saveLocal', 'importDives', 'importDivesFiles', 'importCsv', 'importFile', 'importSample', 'createLog', 'gitCreateLog',
-    'cloudCreateLog', 'sync', 'resolveConflicts', 'bgitCommit', 'bgitPush', 'bgitWrite',
+    'cloudCreateLog', 'sync', 'resolveConflicts', 'bgitCommit', 'bgitPush', 'bgitWrite', 'downloadDives',
   ]),
 );
 

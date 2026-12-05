@@ -18,26 +18,32 @@
 //           {"event":"syncProgress","data":{"message":"..."}}
 //           Nothing else is ever written to stdout; logs go to stderr.
 //
+// A request without "id" gets no reply (btReply, btNotify).
+//
 // Threads. Requests run in order on one core thread (the core is not
 // reentrant). The calls the facade allows off the core thread run at once on
-// the reader thread (downloadCancel, the dive computer name lookups, setCaFile,
+// the reader thread (downloadCancel, btReply, btNotify, the dive computer name lookups, setCaFile,
 // setXsltDir) or on a second, network thread (cloudProbe, gitCheck: they run
 // while the core thread loads the log). The bgit* calls (git on the device, bgit.h) run in order on a third,
 // git thread: a long clone blocks neither the core nor gitCheck; bgitCancel runs at once. stdout writes are serialised. When
 // stdin closes, the requests already received finish, then the process exits.
+#include "core/compat/bt_transport.h"
 #include "core/libbenthic/bgit.h"
 #include "core/libbenthic/benthic.h"
 #include "desktop/host/json_value.h"
 
+#include <chrono>
 #include <condition_variable>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <functional>
 #include <iostream>
 #include <map>
 #include <memory>
 #include <mutex>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -192,6 +198,302 @@ std::vector<benthic::filter_rule> rules_of(const std::vector<std::string> &flat)
 	for (size_t i = 0; i + 4 < flat.size(); i += 5)
 		rules.push_back({ flat[i], flat[i + 1], flat[i + 2], flat[i + 4], flat[i + 3] == "1" });
 	return rules;
+}
+
+// --- Bluetooth for the download: Web Bluetooth in the window ---------------------------
+//
+// The desktop twin of JniBtTransport (benthic_jni.cpp) and of the Kotlin BluetoothTransport. The
+// Bluetooth radio is driven by Chromium's Web Bluetooth in the window (plugins/benthic-core/
+// web-bluetooth.js); what to do with the packets (service, characteristics, notifications, credits) stays
+// in core/compat/bluetooth_compat.cpp, as on the phones. Each GATT operation goes out as an event
+//   {"event":"btRequest","data":{"seq":N,"op":"connect"|"discover"|"writeDescriptor"|"write"|"read"|"close",...}}
+// and blocks the core thread until the window answers with the request btReply {seq, ok, data, services,
+// error} (read on the reader thread) or the timeout expires. Notifications come unasked as btNotify
+// {characteristic, data} into a queue that ble_receive() serves with its timeout, as the Kotlin
+// BluetoothTransport serves libdivecomputer's blocking reads; btNotify {disconnected: true} ends every wait.
+// Bytes travel as lower-case hex. Bluetooth Classic is not available on the desktop (Web Bluetooth is LE only).
+std::string to_hex(const benthic_compat::Bytes &bytes)
+{
+	static const char digits[] = "0123456789abcdef";
+	std::string out;
+	out.reserve(bytes.size() * 2);
+	for (unsigned char c : bytes) {
+		out += digits[c >> 4];
+		out += digits[c & 15];
+	}
+	return out;
+}
+
+bool from_hex(const std::string &text, benthic_compat::Bytes &out)
+{
+	auto nibble = [](char c) {
+		return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10 : c >= 'A' && c <= 'F' ? c - 'A' + 10 : -1;
+	};
+	if (text.size() % 2)
+		return false;
+	out.clear();
+	out.reserve(text.size() / 2);
+	for (size_t i = 0; i < text.size(); i += 2) {
+		int hi = nibble(text[i]), lo = nibble(text[i + 1]);
+		if (hi < 0 || lo < 0)
+			return false;
+		out.push_back(static_cast<unsigned char>(hi * 16 + lo));
+	}
+	return true;
+}
+
+class WindowBtTransport : public benthic_compat::BtTransport {
+public:
+	// A new download: nothing cancelled, nothing received.
+	void reset()
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		cancelled = false;
+		disconnected = false;
+		received.clear();
+		error.clear();
+	}
+
+	// Ends every wait at once (downloadCancel; the core is told by download_cancel()).
+	void cancel()
+	{
+		{
+			std::lock_guard<std::mutex> lock(mutex);
+			cancelled = true;
+			error = "cancelled";
+		}
+		wake.notify_all();
+	}
+
+	// btReply, on the reader thread. An answer to a request that gave up waiting is dropped.
+	void on_reply(const Json &args)
+	{
+		const Json *seq = args.find("seq");
+		if (!seq || seq->type != Json::Number)
+			return;
+		{
+			std::lock_guard<std::mutex> lock(mutex);
+			if (seq->integer != waiting)
+				return;
+			answer = Reply();
+			const Json *v;
+			answer.ok = (v = args.find("ok")) && v->type == Json::Bool && v->boolean;
+			if ((v = args.find("data")) && v->type == Json::String && !from_hex(v->text, answer.data)) {
+				answer.ok = false;
+				answer.error = "bad hex in the answer";
+			}
+			if ((v = args.find("services")) && v->type == Json::String)
+				answer.services = v->text;
+			if ((v = args.find("error")) && v->type == Json::String && answer.error.empty())
+				answer.error = v->text;
+			answered = true;
+		}
+		wake.notify_all();
+	}
+
+	// btNotify, on the reader thread: a notification or an indication, or the end of the connection.
+	void on_notify(const Json &args)
+	{
+		{
+			std::lock_guard<std::mutex> lock(mutex);
+			const Json *v = args.find("disconnected");
+			if (v && v->type == Json::Bool && v->boolean) {
+				disconnected = true;
+				if (error.empty())
+					error = "disconnected";
+			} else {
+				const Json *c = args.find("characteristic"), *d = args.find("data");
+				benthic_compat::Bytes bytes;
+				if (!c || c->type != Json::String || c->text.size() != 36 || !d || d->type != Json::String ||
+				    !from_hex(d->text, bytes))
+					return;
+				received.emplace_back(c->text, std::move(bytes));
+			}
+		}
+		wake.notify_all();
+	}
+
+	bool ble_connect(const std::string &address, bool random_address, int timeout_ms) override
+	{
+		{
+			std::lock_guard<std::mutex> lock(mutex);
+			disconnected = false;
+			received.clear();
+			error.clear();
+		}
+		Reply r;
+		return request("connect", ",\"address\":" + json_string(address) + ",\"random\":" + (random_address ? "true" : "false"),
+			       timeout_ms, r) && r.ok;
+	}
+
+	// The window writes one line per item, as the Kotlin side: "S <uuid>", "C <uuid> <properties>", "D <uuid>".
+	bool ble_discover(std::vector<benthic_compat::BleService> &services, int timeout_ms) override
+	{
+		Reply r;
+		if (!request("discover", "", timeout_ms, r) || !r.ok)
+			return false;
+		std::istringstream lines(r.services);
+		std::string kind, uuid;
+		while (lines >> kind >> uuid) {
+			if (kind == "S") {
+				services.push_back({ uuid, {} });
+			} else if (kind == "C" && !services.empty()) {
+				unsigned props = 0;
+				lines >> props;
+				services.back().characteristics.push_back({ uuid, props, {} });
+			} else if (kind == "D" && !services.empty() && !services.back().characteristics.empty()) {
+				services.back().characteristics.back().descriptors.push_back(uuid);
+			}
+		}
+		return true;
+	}
+
+	bool ble_write_descriptor(const std::string &service, const std::string &characteristic, const std::string &descriptor,
+				  const benthic_compat::Bytes &value, int timeout_ms) override
+	{
+		Reply r;
+		return request("writeDescriptor",
+			       target(service, characteristic) + ",\"descriptor\":" + json_string(descriptor) + ",\"data\":\"" +
+				       to_hex(value) + "\"",
+			       timeout_ms, r) &&
+		       r.ok;
+	}
+
+	bool ble_write(const std::string &service, const std::string &characteristic, const benthic_compat::Bytes &data,
+		       bool with_response, int timeout_ms) override
+	{
+		Reply r;
+		return request("write",
+			       target(service, characteristic) + ",\"data\":\"" + to_hex(data) +
+				       "\",\"withResponse\":" + (with_response ? "true" : "false"),
+			       timeout_ms, r) &&
+		       r.ok;
+	}
+
+	bool ble_read(const std::string &service, const std::string &characteristic, benthic_compat::Bytes &value,
+		      int timeout_ms) override
+	{
+		Reply r;
+		if (!request("read", target(service, characteristic), timeout_ms, r) || !r.ok)
+			return false;
+		value = r.data;
+		return true;
+	}
+
+	int ble_receive(std::string &characteristic, benthic_compat::Bytes &data, int timeout_ms) override
+	{
+		std::unique_lock<std::mutex> lock(mutex);
+		wake.wait_for(lock, std::chrono::milliseconds(timeout_ms > 0 ? timeout_ms : 0),
+			      [this] { return !received.empty() || cancelled || disconnected; });
+		// What arrived before a disconnection is still read, as on Android.
+		if (!received.empty() && !cancelled) {
+			characteristic = std::move(received.front().first);
+			data = std::move(received.front().second);
+			received.pop_front();
+			return 1;
+		}
+		return cancelled || disconnected ? -1 : 0;
+	}
+
+	void ble_close() override
+	{
+		{
+			std::lock_guard<std::mutex> lock(mutex);
+			received.clear();
+			if (cancelled) {
+				// No wait: the window drops its connection when it sees the request.
+				emit_request(++next_seq, "close", "", 0);
+				return;
+			}
+		}
+		Reply r;
+		request("close", "", 3000, r);
+	}
+
+	bool rfcomm_connect(const std::string &, int) override
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		error = "Bluetooth Classic is not available on the desktop";
+		return false;
+	}
+	int rfcomm_read(unsigned char *, size_t, int) override { return -1; }
+	int rfcomm_write(const unsigned char *, size_t) override { return -1; }
+	size_t rfcomm_available() override { return 0; }
+	void rfcomm_close() override {}
+
+	std::string last_error() override
+	{
+		std::lock_guard<std::mutex> lock(mutex);
+		return error;
+	}
+
+private:
+	struct Reply {
+		bool ok = false;
+		benthic_compat::Bytes data;
+		std::string services, error;
+	};
+
+	static std::string target(const std::string &service, const std::string &characteristic)
+	{
+		return ",\"service\":" + json_string(service) + ",\"characteristic\":" + json_string(characteristic);
+	}
+
+	static void emit_request(long long seq, const char *op, const std::string &fields, int timeout_ms)
+	{
+		emit("{\"event\":\"btRequest\",\"data\":{\"seq\":" + std::to_string(seq) + ",\"op\":\"" + op +
+		     "\",\"timeoutMs\":" + std::to_string(timeout_ms) + fields + "}}");
+	}
+
+	// Sends one request and waits for its answer: false after the timeout (the window enforces it too; a
+	// margin here covers the trip), on cancellation, or when the device disconnects (except for close).
+	bool request(const char *op, const std::string &fields, int timeout_ms, Reply &out)
+	{
+		std::unique_lock<std::mutex> lock(mutex);
+		if (cancelled)
+			return false;
+		long long seq = ++next_seq;
+		waiting = seq;
+		answered = false;
+		bool closing = !strcmp(op, "close"), connecting = !strcmp(op, "connect");
+		emit_request(seq, op, fields, timeout_ms);
+		bool done = wake.wait_for(lock, std::chrono::milliseconds(timeout_ms + 2000), [&] {
+			return answered || cancelled || (disconnected && !closing && !connecting);
+		});
+		waiting = 0;
+		if (!answered) {
+			if (error.empty())
+				error = done ? (cancelled ? "cancelled" : "disconnected")
+					     : std::string("no answer to ") + op + " within " + std::to_string(timeout_ms) + " ms";
+			return false;
+		}
+		out = std::move(answer);
+		if (!out.ok)
+			error = out.error.empty() ? std::string(op) + " failed" : out.error;
+		return true;
+	}
+
+	std::mutex mutex;
+	std::condition_variable wake;
+	bool cancelled = false;
+	bool disconnected = false;
+	std::deque<std::pair<std::string, benthic_compat::Bytes>> received;
+	std::string error;
+	long long next_seq = 0;
+	long long waiting = 0;
+	bool answered = false;
+	Reply answer;
+};
+
+WindowBtTransport &window_bt()
+{
+	static WindowBtTransport transport;
+	return transport;
+}
+
+void send_download_progress(const std::string &json, void *)
+{
+	emit("{\"event\":\"downloadProgress\",\"data\":{\"json\":" + json_string(json) + "}}");
 }
 
 // --- The methods -------------------------------------------------------------------
@@ -835,8 +1137,8 @@ void register_methods()
 	});
 
 	// --- Download from a dive computer ---
-	// Bluetooth is not done here: on desktop it will come from the web layer (Web Bluetooth), so
-	// downloadDives is left out. What does not touch the transport is ported.
+	// Bluetooth comes from the window (Web Bluetooth) through WindowBtTransport: btRequest events out,
+	// btReply and btNotify in.
 	add("dcFromBluetoothName", Lane::Immediate, [](const Args &a) { return S(benthic::dc_from_bluetooth_name(a.str("name"))); });
 	add("dcBluetoothModels", Lane::Immediate, [](const Args &) { return S(benthic::dc_bluetooth_models()); });
 	add("downloadPartial", core, [](const Args &a) {
@@ -847,6 +1149,30 @@ void register_methods()
 	});
 	add("downloadCancel", Lane::Immediate, [](const Args &) {
 		benthic::download_cancel();
+		window_bt().cancel();
+		return NOTHING;
+	});
+	// Blocks for the whole download, on the core thread; `request` is the JSON of download_dives
+	// (benthic.h), as the Kotlin plugin builds it. Progress comes as "downloadProgress" events ({json}).
+	add("downloadDives", core, [](const Args &a) {
+		window_bt().reset();
+		benthic_compat::set_bt_transport(&window_bt());
+		std::string json, error;
+		int ret = benthic::download_dives(a.str("request"), send_download_progress, nullptr, json, error);
+		benthic_compat::set_bt_transport(nullptr);
+		if (ret)
+			fail(error);
+		return S(json);
+	});
+	// The window's answer to a btRequest, and the notifications it receives (sent without an id: no reply).
+	add("btReply", Lane::Immediate, [](const Args &a) {
+		if (a.obj)
+			window_bt().on_reply(*a.obj);
+		return NOTHING;
+	});
+	add("btNotify", Lane::Immediate, [](const Args &a) {
+		if (a.obj)
+			window_bt().on_notify(*a.obj);
 		return NOTHING;
 	});
 }
@@ -873,16 +1199,24 @@ void reply(const Json &id, const char *key, const std::string &value)
 	emit("{\"id\":" + id_text(id) + ",\"" + key + "\":" + value + "}");
 }
 
+// A request without an id (btReply, btNotify: one per Bluetooth packet) gets no reply; its failure goes to stderr.
 void execute(const Request &r, const Method &m)
 {
 	Args args;
 	args.obj = r.request.find("args");
+	bool silent = !r.request.find("id");
 	try {
-		reply(r.id, "result", m.run(args));
+		Result result = m.run(args);
+		if (!silent)
+			reply(r.id, "result", result);
 	} catch (const std::exception &e) {
-		reply(r.id, "error", json_string(e.what()));
+		if (silent)
+			fprintf(stderr, "benthic-host: %s: %s\n", r.method.c_str(), e.what());
+		else
+			reply(r.id, "error", json_string(e.what()));
 	} catch (...) {
-		reply(r.id, "error", json_string("Unknown error"));
+		if (!silent)
+			reply(r.id, "error", json_string("Unknown error"));
 	}
 }
 
