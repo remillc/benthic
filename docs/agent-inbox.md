@@ -9511,3 +9511,22 @@ Mock-ups (canvas « Benthic — Téléphone »): `android-planificateur-menu` an
 
 **Check (tick in your report):**
 - [ ] On every device that has this menu, the order is as above.
+
+## [ ] 2026-12-05-500 Locked Profil: explain what is happening (new look)
+
+Christian decided this on 5 December 2026. Work in `main`. Every device. It replaces point 3 of task 467 (the locked « Mon profil » while this device has no key for the encrypted data). Interface work: open the mock-ups first and compare before merging.
+
+Mock-ups: `android-chiffre-verrouille`, `ios-chiffre-verrouille` (phone canvas), `android-tablette-chiffre-verrouille-paysage`, `tablette-protege-verrouille` (tablet canvas), `bureau-chiffre-verrouille` (desktop canvas).
+
+1. **The card at the top** becomes a larger card: background a soft amber gradient (#FFF3DC → #FFF9EF → white), border #F0DDB8, corners 28 px.
+   - Lock in an amber circle with a light halo (64 px on tablet and desktop, 44 px on phones, beside the title).
+   - Title « {Ce téléphone / Cet iPhone / Cette tablette / Cet iPad / Cet ordinateur} n’a pas encore la clé de vos informations chiffrées ».
+   - Text « Votre fiche d’urgence, vos brevets et vos documents sont chiffrés : seuls vos appareils autorisés peuvent les lire, pas même Benthic. » On tablet and desktop, add « {Cette tablette…} doit d’abord recevoir la clé. »
+   - Two small white tiles (side by side on tablet and desktop, stacked on phones), for information only: « Avec un autre appareil » / « Donnez votre accord depuis un appareil où elles s’affichent déjà. » (phone icon) and « Avec la clé de secours » / « Les 26 caractères notés quand vous l’avez créée. » (key icon).
+   - Centred, the filled button « Recevoir la clé sur {cet appareil} » (was « Les ouvrir sur … »; it still opens the step of task 466), and under it, centred, « Le reste de votre profil s’affiche normalement. »
+2. **The locked sections** Fiche d’urgence and Brevets et documents become white cards: a grey lock in a rounded square, the section name, grey placeholder bars where the content would be, the short summary line, and an amber pill « Chiffré » with a small lock on the right.
+3. English: “This {device} doesn’t have the key to your encrypted information yet”, “Receive the key on this {device}”, “The rest of your profile shows as usual.”, “Encrypted”; translate the rest in the app's voice.
+
+**Check (tick in your report):**
+- [ ] On each device, with encrypted data and no key, « Mon profil » shows the new card and the locked sections; the button opens the step of task 466.
+- [ ] Once the key arrives, the card disappears and the sections show their content.
