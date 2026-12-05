@@ -9705,7 +9705,7 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This comp
 - [x] The four pages, desktop and phone, both languages, match the mock-ups; the profile never covers the title or the search field.
 - [x] Privacy and terms: about 70 characters per line at 1440 px; Aide and Benthic Bureau answers too.
 
-## [ ] 2026-12-05-510 Public site: smooth scrolling, and the file formats on the compatibility page
+## [x] 2026-12-05-510 Public site: smooth scrolling, and the file formats on the compatibility page
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. This completes task 506 (do it after it, or with it if it is not done yet). Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-compatibles`, `site-m-compatibles`; the changed lines are also on `site-aide`, `site-bureau`, `site-comparer` and their `site-m-` versions.
 
@@ -9726,6 +9726,6 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This comp
 5. Refresh the copies of these boards in `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] Clicking a link inside a page scrolls smoothly; with reduced motion it jumps.
-- [ ] The compatibility page, both languages, desktop and phone, matches the mock-ups; the import list and its count come from `import-formats.js` (a test compares them).
-- [ ] The Aide, Benthic Bureau and comparison lines show the same number.
+- [x] Clicking a link inside a page scrolls smoothly; with reduced motion it jumps.
+- [x] The compatibility page, both languages, desktop and phone, matches the mock-ups; the import list and its count come from `import-formats.js` (a test compares them).
+- [x] The Aide, Benthic Bureau and comparison lines show the same number.

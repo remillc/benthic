@@ -1986,12 +1986,29 @@ main.bc-site-wide:has(.bc-thanks) {
     padding: 32px 20px 16px;
   }
 
+  .bc-compat-intro,
+  .bc-fmt-lead {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
   .bc-fmt {
-    padding: 16px 20px 72px;
+    padding: 16px 20px 48px;
+  }
+
+  .bc-fmt h2 {
+    font-size: 26px;
+    line-height: 32px;
+  }
+
+  .bc-fmt-card {
+    padding: 22px 20px 24px;
+    border-radius: 20px;
   }
 
   .bc-fmt-cols {
     grid-template-columns: 1fr;
+    gap: 18px;
   }
 
   .bc-compat-head h1 {
