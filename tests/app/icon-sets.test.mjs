@@ -17,9 +17,9 @@ function table(start, end) {
 const paths = table('const paths = {', '\n  };');
 const symbols = table('const symbols = {', '\n  };');
 
-const DRAWINGS = ['account', 'bestMix', 'blank', 'blender', 'computer', 'depthGauge', 'desktop', 'diveComputer', 'folderDownload', 'git', 'logbook', 'notebook', 'plan', 'plusMark', 'simplifyProfile', 'trip', 'tripRemove', 'ungroup', 'wristComputer', 'shieldCheck', 'handset', 'keyLine', 'padlock', 'tick', 'chevronLine', 'cart', 'sampleBook', 'wifiOff', 'monitor', 'monitorPlus', 'renew', 'syncArrows', 'backupShield', 'cylinderTag', 'certCard', 'cloudOutline', 'person', 'offerBackup', 'offerGear', 'offerCert', 'offerBell', 'keyTilted', 'bluetoothLock', 'bluetoothCrossed'];
+const DRAWINGS = ['account', 'bestMix', 'blank', 'blender', 'computer', 'depthGauge', 'desktop', 'diveComputer', 'folderDownload', 'git', 'logbook', 'notebook', 'plan', 'plusMark', 'simplifyProfile', 'trip', 'tripRemove', 'ungroup', 'wristComputer', 'shieldCheck', 'handset', 'keyLine', 'padlock', 'tick', 'chevronLine', 'cart', 'sampleBook', 'wifiOff', 'monitor', 'monitorPlus', 'renew', 'syncArrows', 'backupShield', 'cylinderTag', 'certCard', 'cloudOutline', 'person', 'offerBackup', 'offerGear', 'offerCert', 'offerBell', 'keyTilted', 'bluetoothLock', 'bluetoothCrossed', 'usb'];
 
-test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399; the six drawings of the encrypted-data step by task 466; ellipsis by task 468; cart, sampleBook, wifiOff, monitor, monitorPlus and renew by task 483; syncArrows, backupShield, cylinderTag and certCard by task 493; cloudOutline and person for the iPhone free account sheet; offerBackup, offerGear, offerCert and offerBell by task 498; keyTilted by task 500; bluetoothLock and bluetoothCrossed by task 501)', () => {
+test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399; the six drawings of the encrypted-data step by task 466; ellipsis by task 468; cart, sampleBook, wifiOff, monitor, monitorPlus and renew by task 483; syncArrows, backupShield, cylinderTag and certCard by task 493; cloudOutline and person for the iPhone free account sheet; offerBackup, offerGear, offerCert and offerBell by task 498; keyTilted by task 500; bluetoothLock and bluetoothCrossed by task 501; usb for the USB download)', () => {
   // 96 Material Symbols glyphs, plus `ellipsis` (task 468): the iOS « Plus d’options » drawn as SF Symbols draws it, three filled
   // dots, so it sits on the same filled 960 grid rather than with the stroked drawings.
   assert.equal(Object.keys(symbols).filter((k) => k !== 'ellipsis').length, 96);
@@ -32,7 +32,8 @@ test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender 
   // Task 498: the phone offer tiles (offerBackup, offerGear, offerCert, offerBell), as android-btplus-offre and ios-btplus-offre draw them.
   // Task 500: the recovery key's tile of the locked « Mon profil » (keyTilted), as *-chiffre-verrouille draw it.
   // Task 501: the desktop pairing code's Bluetooth with a padlock and crossed-out Bluetooth (bluetoothLock, bluetoothCrossed), as bureau-telechargement-code*.dc.html draw them.
-  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 43);
+  // 5 December 2026: the USB circle of « Branché par USB » (usb), the download's rows without a photo.
+  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 44);
   for (const k of Object.keys(symbols)) assert.ok(!(k in paths), `${k} is in both tables`);
   assert.ok(!('blender' in symbols));
   assert.match(paths.blender, /^M13\.5 10a3\.5 3\.5 0 0 1 7 0v9\.5/);
