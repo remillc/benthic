@@ -43,8 +43,8 @@
    * @type {{ step: 'benthicPlusConnect'|'benthicPlusOffer'|'benthicPlusAll'|'benthicPlusReady'|'benthicPlusWelcome'|'benthicPlusPair', onwithout: () => void, onopen: () => void }}
    */
   let { step, onwithout, onopen } = $props();
-  /** The phone offer's « Retour » (mock-ups ios-btplus-offre, android-btplus-offre): the chevron alone, as « Continuer sans abonnement ». Not right after a sign-in, where the code is spent. */
-  const offerBack = $derived(step === 'benthicPlusOffer' && layout.narrow && !desktopApp && offerShowsSignIn(flow.stack));
+  /** The phone offer's « Retour » (mock-ups ios-btplus-offre, android-btplus-offre): the chevron alone, as « Continuer sans abonnement ». Task 2026-12-04-498: whatever opened the offer; it goes back as the system Back does. */
+  const offerBack = $derived(step === 'benthicPlusOffer' && layout.narrow && !desktopApp);
 
   // The encrypted-data step ends with « Continuer » (the key arrived), « Plus tard » or the start over: the first launch goes on to
   // « Votre carnet est prêt », as before (inbox task 2026-12-01-466, decision of 1 December 2026).
@@ -335,7 +335,7 @@
     </div>
     {#if which === 'offer'}
       <div class="bc-plus-hero--text">
-        <BenthicPlusChip label={t('benthicPlus.offer.pill')} large />
+        <div class="bc-plus-hero--pill" class:bc-plus-hero--pill-back={offerBack}><BenthicPlusChip label={t('benthicPlus.offer.pill')} large /></div>
         <h2 class="bc-plus-hero--title">{t('benthicPlus.offer.title')}</h2>
         <p class="bc-plus-hero--lead">{t('benthicPlus.offer.lead')}</p>
       </div>
@@ -1579,7 +1579,15 @@
         stroke-linejoin: round;
       }
 
+      .bc-plus-hero--pill-back {
+        margin-left: 40px;
+      }
+
       .bc-plus--screen-ios .bc-plus-hero--brand-back {
+        margin-left: 36px;
+      }
+
+      .bc-plus--screen-ios .bc-plus-hero--pill-back {
         margin-left: 36px;
       }
 
