@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 318
+Next number: 319
 
 ## List
 
@@ -64,3 +64,4 @@ Next number: 318
 - #315 [design] Achat de Benthic+ sur iPhone et iPad (StoreKit, branche `feature/storekit-purchase`) : dessiner les maquettes à partir de l’implémentation, décidé par Christian le 4 déc. 2026. Le parcours : « S’abonner » sans compte mène à la connexion (« Continuer avec Apple » en premier), puis revient à l’offre ; la feuille d’achat d’Apple ; le prix lu dans l’App Store. Les quatre messages en bas d’écran, déjà codés (`fr.json`) : « L’achat n’a pas pu être confirmé. Réessayez, ou touchez « Restaurer les achats ». », « L’achat attend une approbation. Benthic+ s’ouvre dès qu’elle arrive. », « Cet abonnement appartient à un autre compte Benthic. Connectez-vous avec ce compte. », « Aucun abonnement Benthic+ à restaurer pour ce compte Apple. ». Ensuite, une tâche pour Claude VC pour tout écart.
 - [x] #316 [design] (fait le 5 déc. 2026 : maquettes `bureau-telechargement-code*`, tâche 501 ; Windows et Linux seulement, macOS et les appareils mobiles ont l’invite du système) Bureau, téléchargement Bluetooth : appairage avec un code PIN. Certains ordinateurs de plongée (certains OSTC, Shearwater Perdix) demandent un code PIN à l’appairage. Benthic Bureau refuse pour l’instant ces appairages, faute d’écran pour saisir le code (Windows, macOS, Linux ; Web Bluetooth dans Electron). Dessiner cet écran (saisie du code affiché par l’ordinateur, erreur, annulation), puis envoyer la tâche au code. Demandé par Christian le 5 décembre 2026.
 - #317 [site] implémenter la version intégrée à la page (inline checkout) du paiement Paddle de Benthic Bureau, à la place de la fenêtre par-dessus la page
+- #318 [site] ajouter Google Analytics au site Web (benthicdivelog.app). Demandé par Christian le 5 déc. 2026. À prévoir : bandeau de consentement aux témoins (visiteurs de l’UE, Loi 25 au Québec), mise à jour de la politique de confidentialité du site, et aucune mesure dans l’app elle-même.

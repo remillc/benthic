@@ -1547,17 +1547,19 @@ await write(
   '_redirects',
   '/privacy/ /privacy 301\n/privacy/fr /fr/privacy 301\n/privacy/fr/ /fr/privacy 301\n' +
     APP_PATHS.map((p) => `${p} /open.html 200`).join('\n') +
-    '\n',
+    '\n/google7a8631aef33be042.html /google7a8631aef33be042.txt 200\n',
 );
 // Search engines stay out until the launch (decided on 4 December 2026): the site is published to be
 // tried, not found. SITE_INDEX=1 at build time lets them in.
 const siteIndexed = process.env.SITE_INDEX === '1';
 await write('robots.txt', siteIndexed ? 'User-agent: *\nAllow: /\n' : 'User-agent: *\nDisallow: /\n');
 if (!siteIndexed) console.warn('Warning: robots.txt forbids indexing (set SITE_INDEX=1 for the launch).');
-// Google Search Console's proof of ownership, copied as it was given (5 December 2026).
-await copyFile(join(root, 'site', 'google7a8631aef33be042.html'), join(out, 'google7a8631aef33be042.html'));
+// Google Search Console's proof of ownership, copied as it was given (5 December 2026). Cloudflare Pages
+// answers any *.html address with a redirect to the address without it, which the check refuses: the file is
+// kept under a name without .html and a 200 rewrite (_redirects, below) serves it at its own address.
+await copyFile(join(root, 'site', 'google7a8631aef33be042.html'), join(out, 'google7a8631aef33be042.txt'));
 // The files that prove the app belongs to the site must be served as JSON, with no redirect.
-await write('_headers', '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n');
+await write('_headers', '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n\n/google7a8631aef33be042.html\n  Content-Type: text/html; charset=utf-8\n');
 await write(
   '.well-known/assetlinks.json',
   JSON.stringify(
