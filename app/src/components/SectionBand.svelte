@@ -17,7 +17,7 @@
   import { BAND_PROFILE } from '../lib/band-profile.js';
   import { overlayScrollbar } from '../lib/overlay-scrollbar.js';
   import SyncProfileLine from './SyncProfileLine.svelte';
-  let { summary = '', title = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, syncLine = false, desktop = false, class: extra = '', children } = $props();
+  let { summary = '', title = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, syncLine = false, desktop = false, summaryHidden = false, class: extra = '', children } = $props();
 
   /** @type {HTMLElement|undefined} */
   let band = $state();
@@ -101,7 +101,7 @@
 </script>
 
 {#snippet summaryText()}
-  <p class="bc-section-band--summary bc-value" aria-hidden={placeholder || undefined} use:wrapMarks={summary}>
+  <p class="bc-section-band--summary bc-value" class:bc-section-band--summary-hidden={summaryHidden} aria-hidden={placeholder || summaryHidden || undefined} use:wrapMarks={summary}>
     {#if placeholder}
       <span class="bc-section-band--placeholder">{summary}</span>
     {:else}
@@ -325,6 +325,20 @@
       color: var(--bc-on-band-2);
       /* The folding search box fades it while it rises (FoldingSearch.svelte). */
       opacity: var(--bc-summary-opacity, 1);
+      transition:
+        filter var(--bc-motion-effects-default-ms, 200ms) var(--bc-motion-effects-default, ease),
+        translate var(--bc-motion-spatial-default-ms, 300ms) var(--bc-motion-spatial-default, ease);
+
+      /* The page hides it (the logbook's selection mode): it fades out rising, its place kept, and comes back after. */
+      /* filter, not opacity: the folding search box keeps its own fade, with no transition. */
+      &.bc-section-band--summary-hidden {
+        filter: opacity(0);
+        translate: 0 -8px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        translate: none !important;
+      }
     }
   }
 </style>
