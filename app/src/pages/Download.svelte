@@ -4,7 +4,8 @@
   // progress, failure explained), redrawn by tasks 2026-11-23-357 and 358: one tap on « Télécharger » of a computer
   // starts it. The same steps on the Android phone and tablet, the iPhone and the desktop dialog, only the frame
   // changes (`kind`): choice or search, connection, progress, connection lost, nothing new, done, done with a new
-  // computer. Over Bluetooth Low Energy and Bluetooth Classic, as Subsurface-mobile on Android.
+  // computer. Over Bluetooth Low Energy and Bluetooth Classic, as Subsurface-mobile on Android, and over USB (Android's
+  // USB serial cables, the desktop's serial ports and USB HID computers; lib/usb.js): « Branché par USB ».
   //
   // 1. Bluetooth and its permission, asked here and only here.
   // 2. The computers: the remembered ones (Settings, dive computers) and the
@@ -48,6 +49,7 @@
   import DcTile from '../components/DcTile.svelte';
   import PairingCodeField from '../components/PairingCodeField.svelte';
   import { boxCount, pairingCodeComplete, pinLength } from '../lib/pairing-code.js';
+  import { isPlugged, usbChoices, usbRows, usbTransportOf } from '../lib/usb.js';
 
   /** @typedef {import('../lib/download.js').Computer} Computer */
   /** @typedef {import('benthic-core').BluetoothDevice} BluetoothDevice */
@@ -105,8 +107,24 @@
   /** « Réessayer » waits for the download that ended to be over. */
   let pairingRetry = false;
 
-  /** Choice of the model of a device whose name says nothing. */
-  let choosing = $state(/** @type {{ step: 'vendor'|'product', device: BluetoothDevice, vendor: string }|null} */ (null));
+  /** Choice of the model of a device whose name says nothing (a Bluetooth device, or a USB one: `usb`). */
+  let choosing = $state(
+    /** @type {{ step: 'vendor'|'product', device: BluetoothDevice|null, vendor: string, usb?: ReturnType<typeof usbRows>[number] }|null} */ (null),
+  );
+
+  /** The USB dive computers plugged in (BenthicCore.usbDevices), looked at again every 2 s on the choice step. @type {import('benthic-core').UsbDevice[]} */
+  let usbDevices = $state([]);
+  /** The models that download over USB, for the chooser. @type {import('benthic-core').UsbVendor[]} */
+  let usbModels = $state([]);
+
+  async function refreshUsb() {
+    try {
+      usbDevices = await BenthicCore.usbDevices();
+    } catch (e) {
+      console.error('USB devices', e);
+      usbDevices = [];
+    }
+  }
 
   /** @type {{ remove: () => Promise<void> }[]} */
   const listeners = [];
@@ -122,6 +140,8 @@
       .map((dc) => ({ vendor: dc.vendor, product: dc.product, address: dc.device, name: dc.name })),
   );
   const rememberedMacs = $derived(new Set(remembered.map((c) => macOf(c.address))));
+  /** « Branché par USB »: the plugged devices that are not a remembered computer. */
+  const usbList = $derived(usbRows(usbDevices, remembered));
   const nearby = $derived(
     Object.values(found)
       .filter((d) => !rememberedMacs.has(d.mac) && !hiddenBluetooth.addresses.includes(d.mac))
@@ -155,15 +175,29 @@
   /** Bluetooth and its permission, then the scan. */
   async function check() {
     phase = 'checking';
+    await refreshUsb();
     try {
       const status = await BenthicCore.bluetoothStatus();
+      // A computer plugged in by USB needs no Bluetooth: the choice step, without the scan.
+      const usbOnly = () => {
+        if (!usbDevices.length) return false;
+        phase = 'choose';
+        if (retryPending && lastAttempt.computer?.transport) {
+          retryPending = false;
+          download(lastAttempt.computer);
+        }
+        return true;
+      };
       if (status.permission !== 'granted') {
+        if (usbOnly()) return;
         phase = status.permission === 'denied' ? 'denied' : 'permission';
         return;
       }
-      if (status.bluetooth === 'none') phase = 'none';
-      else if (status.bluetooth === 'off') phase = 'off';
-      else {
+      if (status.bluetooth === 'none') {
+        if (!usbOnly()) phase = 'none';
+      } else if (status.bluetooth === 'off') {
+        if (!usbOnly()) phase = 'off';
+      } else {
         phase = 'choose';
         if (retryPending && lastAttempt.computer) {
           retryPending = false;
@@ -224,6 +258,22 @@
   }
 
   /**
+   * A plugged USB device: its model when it is known, else chosen by the diver among the USB models (from the vendor
+   * when only the vendor is known).
+   * @param {ReturnType<typeof usbRows>[number]} row
+   */
+  function pickUsb(row) {
+    const { device, computer: model, label } = row;
+    const transport = device.transport;
+    if (model?.vendor && model.product) {
+      download({ vendor: model.vendor, product: model.product, name: label, address: device.address, transport });
+    } else {
+      const vendor = model?.vendor && usbChoices(usbModels, transport).some((m) => m.vendor === model.vendor) ? model.vendor : '';
+      choosing = { step: vendor ? 'product' : 'vendor', device: null, vendor, usb: row };
+    }
+  }
+
+  /**
    * Over Bluetooth Low Energy, a device also paired as Bluetooth Classic is
    * tried once over Classic when the BLE link fails (Christian's choice):
    * its MAC goes with the request when the model has Classic.
@@ -231,6 +281,7 @@
    * @returns {Computer}
    */
   function withClassic(c) {
+    if (c.transport) return c;
     const d = found[macOf(c.address)];
     const classic = c.address.startsWith('LE:') && d?.classic && transportsOf(c.vendor, c.product)?.classic;
     return classic ? { ...c, classicAddress: d.mac } : c;
@@ -244,6 +295,9 @@
    */
   async function download(c, { resume = false } = {}) {
     const run = ++runs;
+    // A remembered computer over USB: its address says so.
+    const usb = c.transport ?? usbTransportOf(c.address);
+    if (usb) c = { ...c, transport: usb };
     c = withClassic(c);
     computer = c;
     retrying = false;
@@ -530,6 +584,11 @@
       }),
     );
     try {
+      usbModels = await BenthicCore.usbModels();
+    } catch (e) {
+      console.error('USB models', e);
+    }
+    try {
       models = await BenthicCore.bluetoothModels();
       // The remembered computers as the core holds them now.
       logbook.prefs = await BenthicCore.getPrefs();
@@ -537,6 +596,13 @@
       console.error('Bluetooth models', e);
     }
     check();
+  });
+
+  // A cable plugged in or pulled out shows on the choice step.
+  $effect(() => {
+    if (phase !== 'choose') return;
+    const timer = setInterval(refreshUsb, 2000);
+    return () => clearInterval(timer);
   });
 
   // The bar moves on between the core's reports (lib/progress-smoothing.js).
@@ -557,10 +623,12 @@
     if (downloading) BenthicCore.cancelDownload().catch(() => {});
   });
 
-  const vendorOptions = $derived(models.map((m) => ({ value: m.vendor, label: m.vendor })));
+  /** The chooser's models: the Bluetooth ones, or the USB ones with the device's transport. */
+  const chooserModels = $derived(choosing?.usb ? usbChoices(usbModels, choosing.usb.device.transport) : models);
+  const vendorOptions = $derived(chooserModels.map((m) => ({ value: m.vendor, label: m.vendor })));
   const chosenVendor = $derived(choosing ? choosing.vendor : '');
   const productOptions = $derived(
-    (models.find((m) => m.vendor === chosenVendor)?.products ?? []).map((p) => ({ value: p.name, label: p.name })),
+    (chooserModels.find((m) => m.vendor === chosenVendor)?.products ?? []).map((p) => ({ value: p.name, label: p.name })),
   );
   /** Which device the texts and the frame are for (« le téléphone », « l’iPhone », « la tablette »; the desktop dialog). */
   const kind = $derived(desktopApp ? 'desktop' : layout.split ? 'tablet' : theme.ios ? 'iphone' : 'phone');
@@ -570,7 +638,7 @@
   const product = $derived(computer?.product ?? '');
 
   /** The first time and nothing seen yet: the search step (the desktop dialog lists its sections instead). */
-  const searching = $derived(phase === 'choose' && !desktopApp && !remembered.length && !nearby.length);
+  const searching = $derived(phase === 'choose' && !desktopApp && !remembered.length && !nearby.length && !usbList.length);
   /** The connection step: nothing came from the computer yet (the desktop's pairing goes through the system). */
   const connecting = $derived(phase === 'downloading' && !connected && !received.length && !desktopApp);
   /** The steps with a ⋮ menu. */
@@ -588,7 +656,13 @@
   /** « Shearwater · dernier téléchargement le … », or the vendor alone before any download from this device. @param {Computer} c */
   function lastLine(c) {
     const record = recordOf(c.address);
-    return record ? t('download.lastDownload', { vendor: c.vendor, date: formatInstantDate(Date.parse(record.at)) }) : t('download.vendorBluetooth', { vendor: c.vendor });
+    if (record) return t('download.lastDownload', { vendor: c.vendor, date: formatInstantDate(Date.parse(record.at)) });
+    return usbTransportOf(c.address) ? usbVendorLine(c.vendor) : t('download.vendorBluetooth', { vendor: c.vendor });
+  }
+
+  /** « Suunto · câble USB » (desktop dialog), « Suunto, câble USB » (the phones, as « Suunto, Bluetooth »). @param {string} vendor */
+  function usbVendorLine(vendor) {
+    return t(desktopApp ? 'download.vendorUsb.desktop' : 'download.vendorUsb.other', { vendor });
   }
 
   /** « Dernière plongée reçue : … » of the computer just read, when this device knows it. */
@@ -616,11 +690,11 @@
   }
 </script>
 
-{#snippet avatar(/** @type {string} */ vendor, /** @type {string} */ product, /** @type {number} */ size = 40)}
+{#snippet avatar(/** @type {string} */ vendor, /** @type {string} */ product, /** @type {number} */ size = 40, /** @type {'bluetooth'|'usb'} */ link = 'bluetooth')}
   {#snippet bluetoothAvatar()}
-    <span class="bc-download--avatar" style:--bc-download-avatar="{size}px" aria-hidden="true"><Icon name="bluetooth" size={Math.round(size / 2)} /></span>
+    <span class="bc-download--avatar" style:--bc-download-avatar="{size}px" aria-hidden="true"><Icon name={link} size={Math.round(size / 2)} /></span>
   {/snippet}
-  <!-- A model with a photo shows it (40 dp tile in the rows, 72 dp on the remembered computer's card); the others keep the Bluetooth circle (tasks 2026-11-19-303). -->
+  <!-- A model with a photo shows it (40 dp tile in the rows, 72 dp on the remembered computer's card); the others keep the Bluetooth or USB circle (tasks 2026-11-19-303). -->
   {#if product}
     <span class="bc-download--photo" aria-hidden="true"><DcTile model={product} {vendor} {size} fallback={bluetoothAvatar} /></span>
   {:else}
@@ -669,16 +743,17 @@
 
   <!-- « Votre ordinateur »: the remembered computer on a large card, its state, and the button that starts the download. -->
   {#snippet mine(/** @type {Computer} */ c, /** @type {boolean} */ interactive)}
-    {@const seen = !!found[macOf(c.address)]}
+    {@const overUsb = !!usbTransportOf(c.address)}
+    {@const seen = overUsb ? isPlugged(c, usbDevices) : !!found[macOf(c.address)]}
     <div class="bc-download--mine">
       <div class="bc-download--mine-head">
-        {@render avatar(c.vendor, c.product, desktopApp ? 48 : 72)}
+        {@render avatar(c.vendor, c.product, desktopApp ? 48 : 72, overUsb ? 'usb' : 'bluetooth')}
         <span class="bc-download--texts">
           <span class="bc-download--name">{c.product}</span>
           <span class="bc-download--supporting">{lastLine(c)}</span>
           {#if interactive}
             <span class="bc-download--seen" class:bc-download--seen-ok={seen}>
-              <span class="bc-download--dot" aria-hidden="true"></span>{seen ? t('download.inRange') : t('download.notSeen')}
+              <span class="bc-download--dot" aria-hidden="true"></span>{seen ? t(overUsb ? 'download.plugged' : 'download.inRange') : t('download.notSeen')}
             </span>
           {/if}
         </span>
@@ -795,6 +870,30 @@
         {#if remembered.length}
           <h2 class="bc-download--subheader">{remembered.length > 1 ? t('download.mineMany') : t('download.mine')}</h2>
           {#each remembered as c (c.address)}{@render mine(c, true)}{/each}
+        {/if}
+
+        {#if usbList.length}
+          <!-- « Branché par USB » (bureau-telechargement): each plugged computer, its model or « Choisir le modèle ». -->
+          <h2 class="bc-download--subheader">{t('download.usb')}</h2>
+          <ul class="bc-download--rows bc-download--usb">
+            {#each usbList as row (row.device.address)}
+              {@const known = !!(row.computer?.vendor && row.computer.product)}
+              <li class="bc-download--nearby">
+                <div class="bc-download--row">
+                  {@render avatar(row.computer?.vendor ?? '', known ? (row.computer?.product ?? '') : '', 40, 'usb')}
+                  <span class="bc-download--texts">
+                    <span class="bc-download--headline">{known ? row.computer?.product : row.label}</span>
+                    <span class="bc-download--supporting">{known ? usbVendorLine(row.computer?.vendor ?? '') : t('download.unknownModel')}</span>
+                  </span>
+                  {#if known}
+                    <button type="button" class="bc-tonal-button" aria-label={t('download.downloadFrom', { name: row.computer?.product ?? '' })} onclick={() => pickUsb(row)}>{t('download.action')}</button>
+                  {:else}
+                    <button type="button" class="bc-outlined-button" onclick={() => pickUsb(row)}>{t('download.chooseModel')}</button>
+                  {/if}
+                </div>
+              </li>
+            {/each}
+          </ul>
         {/if}
 
         <h2 class="bc-download--subheader">
@@ -978,7 +1077,9 @@
     onselect={(product) => {
       const c = choosing;
       choosing = null;
-      if (c && product)
+      if (c?.usb && product)
+        download({ vendor: c.vendor, product, name: c.usb.label, address: c.usb.device.address, transport: c.usb.device.transport });
+      else if (c?.device && product)
         download({ vendor: c.vendor, product, name: c.device.name, address: addressFor(c.device, transportsOf(c.vendor, product)) });
     }}
   />

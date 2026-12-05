@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// Download from a dive computer over Bluetooth (benthic.h), ported from
+// Download from a dive computer over Bluetooth or USB (benthic.h), ported from
 // Subsurface:
 //  - core/downloadfromdcthread.cpp: fill_computer_list() (the models and their
 //    descriptors), DownloadThread::run() and updateRememberedDCs();
@@ -9,11 +9,15 @@
 // The download itself is Subsurface's do_libdivecomputer_import()
 // (core/libdivecomputer.cpp, compiled as is), and the Bluetooth stream its
 // ble_packet_open() and rfcomm_stream_open() (core/compat/bluetooth_compat.cpp).
+// Over USB, the same do_libdivecomputer_import() with bluetooth_mode off:
+// libdivecomputer's serial port or USB HID on the desktop, the platform's
+// USB serial cable on Android (core/compat/usb_serial_compat.cpp).
 #include "benthic.h"
 #include "internal.h"
 #include "json.h"
 
 #include "core/compat/bt_transport.h"
+#include "core/compat/serial_transport.h"
 #include "core/device.h"
 #include "core/dive.h"
 #include "core/divecomputer.h"
@@ -23,8 +27,10 @@
 #include "core/libdivecomputer.h"
 #include "core/pref.h"
 
+#include <libdivecomputer/context.h>
 #include <libdivecomputer/descriptor.h>
 #include <libdivecomputer/iterator.h>
+#include <libdivecomputer/usbhid.h>
 
 #include <algorithm>
 #include <chrono>
@@ -425,12 +431,24 @@ void on_state(const char *state)
 // The answer of the computer to Subsurface's clock step, for the attempt running.
 std::string clock_answer;
 
+// A download over USB: no Bluetooth stream tells the progress (bt_io_hook,
+// bt_state_hook), Subsurface's dev_info() messages do. "Starting import ..."
+// comes once libdivecomputer opened the device (dc_device_open), "read %dkb"
+// with every progress event, "Dive %d: %s" with every dive.
+bool usb_download = false;
+
 void on_dev_info(const std::string &text)
 {
 	benthic_compat::bt_log("dev_info: %s", text.c_str());
 	std::string outcome = internal::clock_outcome(text);
 	if (!outcome.empty())
 		clock_answer = outcome;
+	if (usb_download) {
+		if (text == "Starting import ...")
+			on_state("connected");
+		else
+			send_progress(false);
+	}
 }
 
 fingerprint_table copy_fingerprints(const fingerprint_table &table)
@@ -497,6 +515,90 @@ std::string dc_bluetooth_models()
 	return json;
 }
 
+std::string dc_usb_models()
+{
+	const ComputerList &list = computer_list();
+	std::string json = "[";
+	for (const std::string &vendor: list.vendorList) {
+		std::string products;
+		for (const std::string &product: list.productList.at(vendor)) {
+			dc_descriptor_t *d = lookup_descriptor(vendor, product);
+			unsigned int t = d ? dc_descriptor_get_transports(d) & get_supported_transports(NULL) : 0;
+			if (!(t & (DC_TRANSPORT_SERIAL | DC_TRANSPORT_USBHID)))
+				continue;
+			if (!products.empty())
+				products += ',';
+			products += "{\"name\":";
+			append_json_string(products, product);
+			products += std::string(",\"serial\":") + (t & DC_TRANSPORT_SERIAL ? "true" : "false");
+			products += std::string(",\"hid\":") + (t & DC_TRANSPORT_USBHID ? "true" : "false") + '}';
+		}
+		if (products.empty())
+			continue;
+		if (json.size() > 1)
+			json += ',';
+		json += "{\"vendor\":";
+		append_json_string(json, vendor);
+		json += ",\"products\":[" + products + "]}";
+	}
+	json += ']';
+	return json;
+}
+
+std::string usb_hid_devices()
+{
+	if (!(get_supported_transports(NULL) & DC_TRANSPORT_USBHID))
+		return "[]";
+	dc_context_t *context = NULL;
+	if (dc_context_new(&context) != DC_STATUS_SUCCESS)
+		return "[]";
+	// Each plugged device (vendor and product ids) with the models whose filter takes it.
+	struct Found {
+		unsigned vid, pid;
+		std::vector<std::pair<std::string, std::string>> models;
+	};
+	std::vector<Found> found;
+	const ComputerList &list = computer_list();
+	for (const std::string &vendor: list.vendorList) {
+		for (const std::string &product: list.productList.at(vendor)) {
+			dc_descriptor_t *d = lookup_descriptor(vendor, product);
+			if (!d || !(dc_descriptor_get_transports(d) & DC_TRANSPORT_USBHID))
+				continue;
+			dc_iterator_t *iterator = NULL;
+			if (dc_usbhid_iterator_new(&iterator, context, d) != DC_STATUS_SUCCESS)
+				continue;
+			dc_usbhid_device_t *device = NULL;
+			while (dc_iterator_next(iterator, &device) == DC_STATUS_SUCCESS) {
+				unsigned vid = dc_usbhid_device_get_vid(device), pid = dc_usbhid_device_get_pid(device);
+				dc_usbhid_device_free(device);
+				auto it = std::find_if(found.begin(), found.end(), [&](const Found &f) { return f.vid == vid && f.pid == pid; });
+				if (it == found.end())
+					it = found.insert(found.end(), Found { vid, pid, {} });
+				if (std::find(it->models.begin(), it->models.end(), std::make_pair(vendor, product)) == it->models.end())
+					it->models.emplace_back(vendor, product);
+			}
+			dc_iterator_free(iterator);
+		}
+	}
+	dc_context_free(context);
+	std::string json = "[";
+	for (const Found &f: found) {
+		// One model: it is the computer. Several of one vendor (a filter shared by a family): the diver chooses.
+		std::string vendor = f.models.front().first, product = f.models.size() == 1 ? f.models.front().second : "";
+		if (std::any_of(f.models.begin(), f.models.end(), [&](const auto &m) { return m.first != vendor; }))
+			vendor.clear();
+		if (json.size() > 1)
+			json += ',';
+		json += "{\"vendor\":";
+		append_json_string(json, vendor);
+		json += ",\"product\":";
+		append_json_string(json, product);
+		json += ",\"vid\":" + std::to_string(f.vid) + ",\"pid\":" + std::to_string(f.pid) + '}';
+	}
+	json += ']';
+	return json;
+}
+
 void download_cancel()
 {
 	import_thread_cancelled = true;
@@ -512,7 +614,7 @@ int download_dives(const std::string &request_json, download_progress progress_c
 		error = "BAD_REQUEST: invalid JSON";
 		return -1;
 	}
-	std::string vendor, product, address, btname, log_file, classic_address;
+	std::string vendor, product, address, btname, log_file, classic_address, transport_name;
 	bool force = false, sync_time = false;
 	int default_salinity = 0;
 	for (const auto &[key, v]: fields) {
@@ -527,6 +629,9 @@ int download_dives(const std::string &request_json, download_progress progress_c
 			default_salinity = n;
 		} else if (key == "classicAddress")
 			classic_address = v.text;
+		else if (key == "transport")
+			transport_name = v.text; // Benthic addition: USB
+
 		else if (key == "vendor")
 			vendor = v.text;
 		else if (key == "product")
@@ -550,17 +655,37 @@ int download_dives(const std::string &request_json, download_progress progress_c
 		error = "BAD_REQUEST: vendor, product and address are needed";
 		return -1;
 	}
+	// Benthic: over Bluetooth (Subsurface-mobile's only way), or over USB as Subsurface's desktop download dialog.
+	unsigned int link;
+	if (transport_name.empty() || transport_name == "bluetooth")
+		link = DC_TRANSPORT_BLE | DC_TRANSPORT_BLUETOOTH;
+	else if (transport_name == "serial")
+		link = DC_TRANSPORT_SERIAL;
+	else if (transport_name == "usbhid")
+		link = DC_TRANSPORT_USBHID;
+	else {
+		error = "BAD_REQUEST: transport";
+		return -1;
+	}
+	const bool bluetooth = link != DC_TRANSPORT_SERIAL && link != DC_TRANSPORT_USBHID;
 	if (internal::check_writable(error))
 		return -1;
-	if (!benthic_compat::bt_transport()) {
+	if (bluetooth && !benthic_compat::bt_transport()) {
 		error = "NO_TRANSPORT";
 		return -1;
 	}
+#ifdef __ANDROID__
+	// Android has no serial port of its own: the cable is the platform's (usb_serial_compat.cpp).
+	if (link == DC_TRANSPORT_SERIAL && !benthic_compat::serial_transport()) {
+		error = "NO_TRANSPORT";
+		return -1;
+	}
+#endif
 
 	// DCDeviceData::setDevName(): a string of the form "devicename
 	// (deviceaddress)" or "deviceaddress (devicename)" may have found its way
 	// into the preferences; fetch the address from it.
-	{
+	if (bluetooth) {
 		size_t idx1 = address.find('('), idx2 = address.rfind(')');
 		if (idx1 != std::string::npos && idx2 != std::string::npos && idx2 > idx1) {
 			std::string front = address.substr(0, idx1);
@@ -580,7 +705,13 @@ int download_dives(const std::string &request_json, download_progress progress_c
 	}
 	// get the list of transports that this device supports and filter depending on Bluetooth option
 	unsigned int transports = dc_descriptor_get_transports(descriptor);
-	transports &= (DC_TRANSPORT_BLE | DC_TRANSPORT_BLUETOOTH);
+	transports &= link;
+	if (!bluetooth && !(transports & get_supported_transports(NULL))) {
+		error = "BAD_REQUEST: transport";
+		return -1;
+	}
+	// The address of the USB device, read by serial_usb_android_open() on Android (usb_serial_compat.cpp).
+	std::string usb_address = address;
 
 	// Benthic: a device found over Bluetooth Low Energy and also paired as
 	// Bluetooth Classic ("classicAddress") is tried over BLE first; when the
@@ -615,7 +746,9 @@ int download_dives(const std::string &request_json, download_progress progress_c
 		data = std::make_unique<device_data_t>();
 		log = std::make_unique<struct divelog>();
 		data->diveid = 0;
-		data->bluetooth_mode = true;
+		data->bluetooth_mode = bluetooth;
+		if (link == DC_TRANSPORT_SERIAL && benthic_compat::serial_transport())
+			data->androidUsbDeviceDescriptor = &usb_address;
 		data->force_download = force;
 		data->libdc_dump = false;
 		data->libdc_log = !log_file.empty();
@@ -627,11 +760,16 @@ int download_dives(const std::string &request_json, download_progress progress_c
 		data->descriptor = descriptor;
 		data->log = log.get();
 		data->btname = btname;
-		benthic_compat::bt_log("Starting download from %s%s%s (%s %s at %s), attempt %d of %d",
-					 transports & DC_TRANSPORT_BLUETOOTH ? "BT" : "",
-					 transports == (DC_TRANSPORT_BLE | DC_TRANSPORT_BLUETOOTH) ? ", " : "",
-					 transports & DC_TRANSPORT_BLE ? "BLE" : "", vendor.c_str(), product.c_str(),
-					 addresses[attempt].c_str(), static_cast<int>(attempt + 1), static_cast<int>(addresses.size()));
+		if (bluetooth)
+			benthic_compat::bt_log("Starting download from %s%s%s (%s %s at %s), attempt %d of %d",
+						 transports & DC_TRANSPORT_BLUETOOTH ? "BT" : "",
+						 transports == (DC_TRANSPORT_BLE | DC_TRANSPORT_BLUETOOTH) ? ", " : "",
+						 transports & DC_TRANSPORT_BLE ? "BLE" : "", vendor.c_str(), product.c_str(),
+						 addresses[attempt].c_str(), static_cast<int>(attempt + 1), static_cast<int>(addresses.size()));
+		else
+			benthic_compat::bt_log("Starting download over USB %s (%s %s at %s)",
+						 link == DC_TRANSPORT_SERIAL ? "serial" : "HID", vendor.c_str(), product.c_str(),
+						 addresses[attempt].c_str());
 		benthic_compat::bt_log("downloading %s dives", data->force_download ? "all" : "only new");
 
 		progress = Progress();
@@ -642,6 +780,7 @@ int download_dives(const std::string &request_json, download_progress progress_c
 		progress_bar_fraction = 0.0;
 		benthic_compat::bt_io_hook = on_io;
 		benthic_compat::bt_state_hook = on_state;
+		usb_download = !bluetooth;
 		benthic_compat::bt_transport_error = false;
 		progress_callback = on_dev_info;
 		clock_answer.clear();
@@ -654,6 +793,7 @@ int download_dives(const std::string &request_json, download_progress progress_c
 		send_progress(true);
 		benthic_compat::bt_io_hook = nullptr;
 		benthic_compat::bt_state_hook = nullptr;
+		usb_download = false;
 		progress_callback = nullptr;
 		connected = progress.connected;
 		bool transport_failed = benthic_compat::bt_transport_error;

@@ -22,7 +22,7 @@
 //
 // Threads. Requests run in order on one core thread (the core is not
 // reentrant). The calls the facade allows off the core thread run at once on
-// the reader thread (downloadCancel, btReply, btNotify, the dive computer name lookups, setCaFile,
+// the reader thread (downloadCancel, btReply, btNotify, the dive computer name lookups, the USB models and USB HID devices, setCaFile,
 // setXsltDir) or on a second, network thread (cloudProbe, gitCheck: they run
 // while the core thread loads the log). The bgit* calls (git on the device, bgit.h) run in order on a third,
 // git thread: a long clone blocks neither the core nor gitCheck; bgitCancel runs at once. stdout writes are serialised. When
@@ -1166,6 +1166,10 @@ void register_methods()
 	// btReply and btNotify in.
 	add("dcFromBluetoothName", Lane::Immediate, [](const Args &a) { return S(benthic::dc_from_bluetooth_name(a.str("name"))); });
 	add("dcBluetoothModels", Lane::Immediate, [](const Args &) { return S(benthic::dc_bluetooth_models()); });
+	// USB (docs/architecture.md, section 16): the models, and the USB HID computers plugged in (hidapi; libdivecomputer
+	// opens them itself, as it opens the serial port named in a "serial" request). Neither touches the core's state.
+	add("dcUsbModels", Lane::Immediate, [](const Args &) { return S(benthic::dc_usb_models()); });
+	add("usbHidDevices", Lane::Immediate, [](const Args &) { return S(benthic::usb_hid_devices()); });
 	add("downloadPartial", core, [](const Args &a) {
 		std::string json, error;
 		if (benthic::download_partial(a.str("action"), json, error))

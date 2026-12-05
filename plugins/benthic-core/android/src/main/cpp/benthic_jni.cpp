@@ -3,11 +3,13 @@
 #include "core/libbenthic/benthic.h"
 #include "core/libbenthic/bgit.h"
 #include "core/compat/bt_transport.h"
+#include "core/compat/serial_transport.h"
 
 #include <android/log.h>
 #include <jni.h>
 #include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <sstream>
 #include <string>
 #include <vector>
@@ -235,6 +237,116 @@ private:
 	jobject obj;
 	jmethodID m_ble_connect, m_ble_discover, m_ble_write_descriptor, m_ble_write, m_ble_read, m_ble_receive, m_ble_close;
 	jmethodID m_rfcomm_connect, m_rfcomm_read, m_rfcomm_write, m_rfcomm_available, m_rfcomm_close, m_last_error;
+};
+
+// --- USB serial transport for the download (core/compat/serial_transport.h) ---
+//
+// Each primitive calls the Kotlin UsbSerialTransport (usb-serial-for-android),
+// on the download's thread, with the JNIEnv of NativeCore.downloadDives().
+class JniSerialTransport : public benthic_compat::SerialTransport {
+public:
+	JniSerialTransport(JNIEnv *env, jobject transport) : env(env), obj(transport)
+	{
+		jclass cls = env->GetObjectClass(transport);
+		m_open = env->GetMethodID(cls, "open", "(Ljava/lang/String;)Z");
+		m_configure = env->GetMethodID(cls, "configure", "(IIII)Z");
+		m_set_dtr = env->GetMethodID(cls, "setDtr", "(Z)Z");
+		m_set_rts = env->GetMethodID(cls, "setRts", "(Z)Z");
+		m_set_break = env->GetMethodID(cls, "setBreak", "(Z)Z");
+		m_read = env->GetMethodID(cls, "read", "(II)[B");
+		m_write = env->GetMethodID(cls, "write", "([BI)I");
+		m_purge = env->GetMethodID(cls, "purge", "(ZZ)Z");
+		m_close = env->GetMethodID(cls, "close", "()V");
+		m_last_error = env->GetMethodID(cls, "lastError", "()Ljava/lang/String;");
+		env->DeleteLocalRef(cls);
+	}
+
+	bool open(const std::string &address) override
+	{
+		jstring a = env->NewStringUTF(address.c_str());
+		jboolean r = env->CallBooleanMethod(obj, m_open, a);
+		env->DeleteLocalRef(a);
+		return !failed() && r;
+	}
+
+	bool configure(unsigned baudrate, unsigned databits, int parity, int stopbits) override
+	{
+		jboolean r = env->CallBooleanMethod(obj, m_configure, static_cast<jint>(baudrate), static_cast<jint>(databits),
+						    static_cast<jint>(parity), static_cast<jint>(stopbits));
+		return !failed() && r;
+	}
+
+	bool set_dtr(bool value) override { return flag(m_set_dtr, value); }
+	bool set_rts(bool value) override { return flag(m_set_rts, value); }
+	bool set_break(bool value) override { return flag(m_set_break, value); }
+
+	// Kotlin's read: null on error, else the bytes (empty after the timeout).
+	int read(unsigned char *data, size_t size, int timeout_ms) override
+	{
+		auto v = static_cast<jbyteArray>(env->CallObjectMethod(obj, m_read, static_cast<jint>(size), timeout_ms));
+		if (failed() || !v)
+			return -1;
+		jsize n = env->GetArrayLength(v);
+		if (static_cast<size_t>(n) > size)
+			n = static_cast<jsize>(size);
+		if (n)
+			env->GetByteArrayRegion(v, 0, n, reinterpret_cast<jbyte *>(data));
+		env->DeleteLocalRef(v);
+		return n;
+	}
+
+	int write(const unsigned char *data, size_t size, int timeout_ms) override
+	{
+		jbyteArray v = env->NewByteArray(static_cast<jsize>(size));
+		if (size)
+			env->SetByteArrayRegion(v, 0, static_cast<jsize>(size), reinterpret_cast<const jbyte *>(data));
+		jint r = env->CallIntMethod(obj, m_write, v, timeout_ms);
+		env->DeleteLocalRef(v);
+		return failed() ? -1 : r;
+	}
+
+	bool purge(bool input, bool output) override
+	{
+		jboolean r = env->CallBooleanMethod(obj, m_purge, input ? JNI_TRUE : JNI_FALSE, output ? JNI_TRUE : JNI_FALSE);
+		return !failed() && r;
+	}
+
+	void close() override
+	{
+		env->CallVoidMethod(obj, m_close);
+		failed();
+	}
+
+	std::string last_error() override
+	{
+		auto s = static_cast<jstring>(env->CallObjectMethod(obj, m_last_error));
+		if (failed() || !s)
+			return std::string();
+		std::string r = to_string(env, s);
+		env->DeleteLocalRef(s);
+		return r;
+	}
+
+private:
+	bool flag(jmethodID m, bool value)
+	{
+		jboolean r = env->CallBooleanMethod(obj, m, value ? JNI_TRUE : JNI_FALSE);
+		return !failed() && r;
+	}
+	// A Kotlin exception: logged and cleared, and the call fails.
+	bool failed()
+	{
+		if (!env->ExceptionCheck())
+			return false;
+		env->ExceptionDescribe();
+		env->ExceptionClear();
+		__android_log_print(ANDROID_LOG_ERROR, "Benthic", "USB serial transport: exception in Kotlin");
+		return true;
+	}
+
+	JNIEnv *env;
+	jobject obj;
+	jmethodID m_open, m_configure, m_set_dtr, m_set_rts, m_set_break, m_read, m_write, m_purge, m_close, m_last_error;
 };
 
 struct ProgressTarget {
@@ -1425,20 +1537,35 @@ Java_app_benthicdivelog_core_NativeCore_dcBluetoothModels(JNIEnv *env, jobject)
 	return env->NewStringUTF(benthic::dc_bluetooth_models().c_str());
 }
 
+JNIEXPORT jstring JNICALL
+Java_app_benthicdivelog_core_NativeCore_dcUsbModels(JNIEnv *env, jobject)
+{
+	return env->NewStringUTF(benthic::dc_usb_models().c_str());
+}
+
 // Blocks for the whole download, on the core's thread; `transport` is the
-// Kotlin BluetoothTransport, `listener` gets the progress (onProgress).
+// Kotlin BluetoothTransport (null over USB on a device without Bluetooth),
+// `serial` the Kotlin UsbSerialTransport (or null: over Bluetooth), `listener`
+// gets the progress (onProgress).
 JNIEXPORT jstring JNICALL
 Java_app_benthicdivelog_core_NativeCore_downloadDives(JNIEnv *env, jobject, jstring request, jobject transport,
-						 jobject listener)
+						 jobject serial, jobject listener)
 {
-	JniBtTransport bt(env, transport);
+	std::unique_ptr<JniBtTransport> bt;
+	if (transport)
+		bt = std::make_unique<JniBtTransport>(env, transport);
+	std::unique_ptr<JniSerialTransport> usb;
+	if (serial)
+		usb = std::make_unique<JniSerialTransport>(env, serial);
 	jclass cls = env->GetObjectClass(listener);
 	ProgressTarget target { env, listener, env->GetMethodID(cls, "onProgress", "(Ljava/lang/String;)V") };
 	env->DeleteLocalRef(cls);
-	benthic_compat::set_bt_transport(&bt);
+	benthic_compat::set_bt_transport(bt.get());
+	benthic_compat::set_serial_transport(usb.get());
 	std::string json, error;
 	int ret = benthic::download_dives(to_string(env, request), send_progress, &target, json, error);
 	benthic_compat::set_bt_transport(nullptr);
+	benthic_compat::set_serial_transport(nullptr);
 	if (ret) {
 		throw_core_error(env, error);
 		return nullptr;

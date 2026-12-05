@@ -3436,6 +3436,10 @@
     "noneFound": "No dive computer found.",
     "searchAgain": "Search again",
     "vendorBluetooth": "{vendor}, Bluetooth",
+    "vendorUsb": {
+      "desktop": "{vendor} · USB cable",
+      "other": "{vendor}, USB cable"
+    },
     "unknownModel": "Model to choose",
     "chooseVendor": "Dive computer brand",
     "chooseProduct": "{vendor} model",
@@ -3502,6 +3506,7 @@
     "bluetoothNearby": "Nearby, over Bluetooth",
     "lastDownload": "{vendor} · last download on {date}",
     "inRange": "In range, ready",
+    "plugged": "Plugged in, ready",
     "notSeen": "Not detected yet",
     "action": "Download",
     "chooseModel": "Choose the model",

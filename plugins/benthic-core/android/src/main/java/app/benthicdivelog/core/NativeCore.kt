@@ -107,8 +107,14 @@ internal object NativeCore {
     /** Models that download over Bluetooth (JSON); any thread. */
     external fun dcBluetoothModels(): String
 
-    /** Blocks for the whole download (download_dives in benthic.h); on the core thread. */
-    external fun downloadDives(request: String, transport: BluetoothTransport, listener: DownloadListener): String
+    /** Models that download over USB (JSON, dc_usb_models); any thread. */
+    external fun dcUsbModels(): String
+
+    /**
+     * Blocks for the whole download (download_dives in benthic.h); on the core thread. `serial`: the USB serial cable
+     * when the request's transport is "serial", else null.
+     */
+    external fun downloadDives(request: String, transport: BluetoothTransport?, serial: UsbSerialTransport?, listener: DownloadListener): String
 
     /** Dives received before a failure: "count", "keep" (one undoable step) or "discard"; on the core thread. */
     external fun downloadPartial(action: String): String

@@ -23,6 +23,8 @@ class PluginError extends Error {
 
 /** @param {string} message @param {string} [code] */
 const reject = (message, code = message) => new PluginError(message, code);
+/** @param {number} n a USB id -> "0403" */
+const hex4 = (n) => (Number(n) || 0).toString(16).padStart(4, '0');
 
 const unavailable = (/** @type {string} */ what) => reject(`${what} is not available on the desktop`, 'UNAVAILABLE');
 
@@ -1223,14 +1225,60 @@ export class BenthicCoreDesktop extends WebPlugin {
     return { json: await this.core('dcBluetoothModels') };
   }
 
+  // --- Dive computers over USB (docs/architecture.md, section 16) ---
+
+  /**
+   * The USB dive computers plugged in now ({json}: the contract's UsbDevice list): the USB serial ports the system has
+   * (desktop/usb-ports.cjs, main process) and the USB HID computers the helper finds (hidapi, usb_hid_devices).
+   * A part that fails is left out: the other still shows.
+   */
+  async usbDevices() {
+    const [ports, hid] = await Promise.all([
+      this.bridge.usb?.serialPorts?.().catch((/** @type {any} */ e) => (console.error('USB serial ports', e), [])) ?? [],
+      this.core('usbHidDevices')
+        .then((/** @type {string} */ json) => JSON.parse(json))
+        .catch((/** @type {any} */ e) => (console.error('USB HID devices', e), [])),
+    ]);
+    const devices = [
+      ...(ports ?? []).map((/** @type {any} */ p) => ({
+        transport: 'serial',
+        address: String(p.address),
+        vid: p.vid ?? 0,
+        pid: p.pid ?? 0,
+        manufacturer: p.manufacturer ?? '',
+        name: p.name ?? '',
+        permission: true,
+      })),
+      ...(hid ?? []).map((/** @type {any} */ h) => ({
+        transport: 'usbhid',
+        // libdivecomputer opens the first device of the model (usbhid_device_open): the ids say which one it is.
+        address: `usbhid:${hex4(h.vid)}:${hex4(h.pid)}`,
+        vid: h.vid,
+        pid: h.pid,
+        manufacturer: '',
+        name: '',
+        permission: true,
+        computer: h.vendor ? { vendor: h.vendor, product: h.product ?? '' } : null,
+      })),
+    ];
+    return { json: JSON.stringify(devices) };
+  }
+
+  /** Models that download over USB on the desktop: serial and USB HID (dc_usb_models). */
+  async usbModels() {
+    return { json: await this.core('dcUsbModels') };
+  }
+
   /**
    * Downloads the new dives of a dive computer, as BenthicCorePlugin.kt's downloadDives: the request of
    * download_dives; "downloadProgress" events meanwhile. Bluetooth Classic is not available on the desktop, so
-   * `classicAddress` is left out (no second attempt over Classic). The bridge puts libdivecomputer's log in
+   * `classicAddress` is left out (no second attempt over Classic). Over USB (`transport` "serial" or "usbhid") the
+   * helper opens the port or the HID device itself. The bridge puts libdivecomputer's log in
    * <userData>/libdivecomputer.log.
-   * @param {{vendor?: string, product?: string, address?: string, name?: string, forceDownload?: boolean, defaultSalinity?: number, syncTime?: boolean}} options
+   * @param {{vendor?: string, product?: string, address?: string, name?: string, transport?: string, forceDownload?: boolean, defaultSalinity?: number, syncTime?: boolean}} options
    */
   async downloadDives(options) {
+    if (options?.transport === 'serial' || options?.transport === 'usbhid') return this.downloadOverUsb(options);
     const link = this.bluetoothLink;
     if (!link || !(await link.available())) throw reject('NO_BLUETOOTH');
     const request = {
@@ -1262,6 +1310,29 @@ export class BenthicCoreDesktop extends WebPlugin {
       }
       // The connection is released at the end or on error, so another app can connect (section 5).
       link.close();
+      await this.keepAwake('download', false);
+    }
+  }
+
+  /**
+   * downloadDives over USB: no Bluetooth link, no pairing. The display stays on meanwhile, as over Bluetooth.
+   * @param {{vendor?: string, product?: string, address?: string, name?: string, transport?: string, forceDownload?: boolean, defaultSalinity?: number, syncTime?: boolean}} options
+   */
+  async downloadOverUsb(options) {
+    const request = {
+      transport: options.transport,
+      vendor: options?.vendor ?? '',
+      product: options?.product ?? '',
+      address: options?.address ?? '',
+      name: options?.name ?? '',
+      forceDownload: options?.forceDownload === true,
+      defaultSalinity: options?.defaultSalinity ?? 0,
+      syncTime: options?.syncTime === true,
+    };
+    await this.keepAwake('download', true);
+    try {
+      return { json: await this.core('downloadDives', { request: JSON.stringify(request) }) };
+    } finally {
       await this.keepAwake('download', false);
     }
   }

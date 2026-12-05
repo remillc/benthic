@@ -576,6 +576,19 @@ export function withWaterType(result) {
 /**
  * @typedef {{vendor: string, products: {name: string, ble: boolean, classic: boolean}[]}} BluetoothVendor
  */
+/**
+ * A dive computer plugged in by USB (docs/architecture.md, section 16). `transport`: "serial" (a USB serial cable:
+ * FTDI, CP210x, PL2303, CH34x, CDC-ACM) or "usbhid" (a USB HID computer, desktop only). `address`: what downloadDives
+ * opens: the port on the desktop ("COM3", "/dev/ttyUSB0", "/dev/cu.usbserial-…"), "usb:<vid>:<pid>" on Android,
+ * "usbhid:<vid>:<pid>" for USB HID. `vid`, `pid`: the USB ids (0 when the system does not tell them: Windows and
+ * macOS serial ports). `manufacturer`, `name`: the USB strings, empty when unknown. `permission`: Android only,
+ * whether the system already lets the app open it (else downloadDives asks). `computer`: the model when it is
+ * known (USB HID: libdivecomputer's filter; `product` empty when several models share the ids).
+ * @typedef {{transport: 'serial'|'usbhid', address: string, vid: number, pid: number, manufacturer: string, name: string,
+ *   permission: boolean, computer?: {vendor: string, product: string}|null}} UsbDevice
+ * The models that download over USB on this device: `serial` (libdivecomputer's serial transport), `hid` (its USB HID one).
+ * @typedef {{vendor: string, products: {name: string, serial: boolean, hid: boolean}[]}} UsbVendor
+ */
 
 /**
  * A dive received during a download (not in the logbook yet).
@@ -978,10 +991,17 @@ export function withWaterType(result) {
  * @property {() => Promise<void>} stopBluetoothScan
  * @property {() => Promise<BluetoothVendor[]>} bluetoothModels
  *   The models that download over Bluetooth, for a device whose name says nothing.
- * @property {(options: {vendor: string, product: string, address: string, name: string, classicAddress?: string, forceDownload?: boolean, defaultSalinity?: number, syncTime?: boolean}) => Promise<DownloadResult>} downloadDives
+ * @property {() => Promise<UsbDevice[]>} usbDevices
+ *   The USB dive computers plugged in now (Android: USB serial cables over USB OTG; desktop: serial ports and USB HID).
+ *   Empty on iOS and in the browser.
+ * @property {() => Promise<UsbVendor[]>} usbModels
+ *   The models that download over USB, for a cable whose computer cannot be told.
+ * @property {(options: {vendor: string, product: string, address: string, name: string, transport?: 'bluetooth'|'serial'|'usbhid', classicAddress?: string, forceDownload?: boolean, defaultSalinity?: number, syncTime?: boolean}) => Promise<DownloadResult>} downloadDives
  *   Downloads the new dives and adds them as one undoable step (download_dives in
  *   benthic.h); "downloadProgress" events meanwhile. `address`: "LE:" + MAC for
- *   Bluetooth Low Energy, the MAC for Classic. Rejects with the core's code first in
+ *   Bluetooth Low Energy, the MAC for Classic; over USB (`transport` "serial" or "usbhid") a UsbDevice's address.
+ *   Over USB on Android, the system asks for the permission to open the device first (USB_PERMISSION when refused).
+ *   Rejects with the core's code first in
  *   the message: NOT_FOUND, FAILED, CANCELLED, UNKNOWN_COMPUTER, WRITE_LOCKED…, or
  *   NO_BLUETOOTH, BLUETOOTH_OFF, PERMISSION; on the desktop also PAIRING_FAILED, PAIRING_CANCELLED
  *   (answerBluetoothPairing).
@@ -1363,6 +1383,23 @@ export const BenthicCore = {
   stopBluetoothScan: () => native.stopBluetoothScan(),
   async bluetoothModels() {
     return JSON.parse((await native.bluetoothModels()).json);
+  },
+  // USB: Android (serial cables) and the desktop. iOS and the browser build have no USB: an empty list.
+  async usbDevices() {
+    try {
+      return JSON.parse((await native.usbDevices()).json);
+    } catch (e) {
+      if (/** @type {any} */ (e)?.code === 'UNIMPLEMENTED') return [];
+      throw e;
+    }
+  },
+  async usbModels() {
+    try {
+      return JSON.parse((await native.usbModels()).json);
+    } catch (e) {
+      if (/** @type {any} */ (e)?.code === 'UNIMPLEMENTED') return [];
+      throw e;
+    }
   },
   async downloadDives(options) {
     return JSON.parse((await native.downloadDives(options)).json);

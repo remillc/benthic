@@ -40,6 +40,7 @@ list(APPEND SOURCES
   "${COMPAT}/cloud_compat.cpp"
   "${HTTPS_SOURCE}"
   "${COMPAT}/bluetooth_compat.cpp"
+  "${COMPAT}/usb_serial_compat.cpp"
   "${ROOT}/core/libbenthic/benthic.cpp"
   "${ROOT}/core/libbenthic/edit.cpp"
   "${ROOT}/core/libbenthic/tools.cpp"
@@ -78,19 +79,25 @@ target_compile_definitions(benthic_core PUBLIC ${BC_DEFINITIONS})
 target_include_directories(benthic_core PUBLIC ${BC_INCLUDES})
 
 # Link libraries, in dependency order. Static runtime on Windows.
-set(BC_LIBS "${DEPS}/lib/libdivecomputer.a" "${DEPS}/lib/libgit2.a")
+# hidapi after libdivecomputer: its USB HID transport (USB HID dive computers, docs/architecture.md, section 16).
+if(EXISTS "${DEPS}/lib/libhidapi-hidraw.a")
+  set(BC_HIDAPI "${DEPS}/lib/libhidapi-hidraw.a")
+else()
+  set(BC_HIDAPI "${DEPS}/lib/libhidapi.a")
+endif()
+set(BC_LIBS "${DEPS}/lib/libdivecomputer.a" "${BC_HIDAPI}" "${DEPS}/lib/libgit2.a")
 if(NOT APPLE)
   list(APPEND BC_LIBS "${DEPS}/lib/libmbedtls.a" "${DEPS}/lib/libmbedx509.a" "${DEPS}/lib/libmbedcrypto.a")
 endif()
 list(APPEND BC_LIBS "${DEPS}/lib/libzip.a" "${DEPS}/lib/libxslt.a" "${DEPS}/lib/libxml2.a"
   "${DEPS}/lib/libsqlite3.a" "${DEPS}/lib/libz.a")
 if(WIN32)
-  list(APPEND BC_LIBS pthread ws2_32 rpcrt4 crypt32 secur32 bcrypt advapi32 shell32 ole32 user32 shlwapi)
+  list(APPEND BC_LIBS pthread ws2_32 rpcrt4 crypt32 secur32 bcrypt advapi32 shell32 ole32 user32 shlwapi setupapi cfgmgr32 hid)
   target_link_options(benthic_core PUBLIC -static)
 elseif(APPLE)
-  list(APPEND BC_LIBS m iconv bz2 "-framework Foundation" "-framework CoreFoundation" "-framework Security")
+  list(APPEND BC_LIBS m iconv bz2 "-framework Foundation" "-framework CoreFoundation" "-framework Security" "-framework IOKit" "-framework AppKit")
 else()
-  list(APPEND BC_LIBS pthread dl m)
+  list(APPEND BC_LIBS pthread dl m udev)
 endif()
 target_link_libraries(benthic_core PUBLIC ${BC_LIBS})
 

@@ -719,11 +719,19 @@ int stats_values(const std::string &field, std::string &json, std::string &error
 
 // --- Download from a dive computer (download.cpp; spec, "Download") ---------
 //
-// Over Bluetooth only, as Subsurface-mobile on Android: Bluetooth Low Energy
-// and Bluetooth Classic (RFCOMM). The platform provides the transport
+// Over Bluetooth, as Subsurface-mobile on Android: Bluetooth Low Energy and
+// Bluetooth Classic (RFCOMM). The platform provides the transport
 // (core/compat/bt_transport.h, set with benthic_compat::set_bt_transport);
 // Subsurface's own Bluetooth code, ported in core/compat/bluetooth_compat.cpp,
 // drives it through libdivecomputer's custom I/O.
+//
+// Over USB (docs/architecture.md, section 16): a USB serial cable (the
+// models with libdivecomputer's serial transport) and, on the desktop, a USB
+// HID computer (its USB HID transport). On Android the serial cable is the
+// platform's (core/compat/serial_transport.h, set with
+// benthic_compat::set_serial_transport), reached by Subsurface's own
+// serial_usb_android_open() path; on the desktop libdivecomputer opens the
+// serial port (dc_serial_open) and the HID device (hidapi) itself.
 
 // The dive computer a Bluetooth device name stands for, as Subsurface's
 // btdiscovery.cpp (getDeviceType) tells: {"vendor", "product"} (a model of
@@ -736,6 +744,20 @@ std::string dc_from_bluetooth_name(const std::string &name);
 // Subsurface's vendor and product lists. Reentrant.
 std::string dc_bluetooth_models();
 
+// The models that download over USB on this build, for a cable whose
+// computer cannot be told: [{"vendor", "products":[{"name", "serial",
+// "hid"}]}], "serial" for libdivecomputer's serial transport, "hid" for its
+// USB HID transport (only when libdivecomputer was built with hidapi or
+// libusb: the desktop). Sorted as dc_bluetooth_models. Reentrant.
+std::string dc_usb_models();
+
+// The USB HID dive computers plugged in now, found by libdivecomputer's own
+// USB HID enumeration (the vendor and product ids of each model's filter):
+// [{"vendor", "product" (empty when several models of the vendor share the
+// ids, e.g. Scubapro's G2 family), "vid", "pid"}]. Empty without hidapi or
+// libusb (Android, iOS). Reentrant: touches no core state.
+std::string usb_hid_devices();
+
 // Progress of a download, called on the download's thread with a JSON
 // object: {"state":"connecting"|"connected", "fraction" (0 to 1, -1 when
 // unknown), "dives" (dives received), "newDives":[{"date", "maxDepthMm",
@@ -746,13 +768,17 @@ using download_progress = void (*)(const std::string &json, void *userdata);
 // undoable step, saved and synced like an edit: Subsurface-mobile's
 // DownloadThread::run() then DiveImportedModel::recordDives(). Blocks until
 // the end. `request_json`: {"vendor", "product" (a model of
-// dc_bluetooth_models), "address" ("LE:" + MAC for Bluetooth Low Energy,
-// the MAC alone to try Classic first when the model has both, as
-// Subsurface), "classicAddress" (optional, the MAC of the same device paired
+// dc_bluetooth_models or dc_usb_models), "transport" ("bluetooth", the
+// default; "serial", a USB serial cable; "usbhid", a USB HID computer),
+// "address" (Bluetooth: "LE:" + MAC for Bluetooth Low Energy, the MAC alone
+// to try Classic first when the model has both, as Subsurface; "serial": the
+// port on the desktop ("COM3", "/dev/ttyUSB0"), the platform's name of the
+// device on Android ("usb:0403:f680"); "usbhid": any text, the device is the
+// first one libdivecomputer finds for the model), "classicAddress" (optional, the MAC of the same device paired
 // as Bluetooth Classic: when the BLE link fails, not the computer's protocol
 // nor a cancellation, the download is tried once more over Classic, with a
 // "retrying" progress state; a Benthic addition), "name" (the device's
-// Bluetooth name), "forceDownload" (all
+// Bluetooth name, or the USB device's label), "forceDownload" (all
 // dives, not only the new ones; default false), "defaultSalinity" (an
 // Benthic addition: 10000, 10100, 10200 or 10300, the water type written
 // as the dive's user salinity, like EditWaterTypeUser, on the received dives
@@ -767,7 +793,8 @@ using download_progress = void (*)(const std::string &json, void *userdata);
 // n is 0), "undo", "diveComputerList" (get_prefs'), "clock":{"status":
 // "set"|"unsupported"|"failed"} (only with "syncTime": what the computer
 // answered; a failed clock write never fails the download)}. Errors: NO_LOG,
-// FORMAT_NEWER, BAD_REQUEST, UNKNOWN_COMPUTER, NO_TRANSPORT, CANCELLED,
+// FORMAT_NEWER, BAD_REQUEST (also a transport the model does not have),
+// UNKNOWN_COMPUTER, NO_TRANSPORT, CANCELLED,
 // NOT_FOUND (the connection could not be opened), FAILED (it was, then the
 // download failed), each followed by ": " and Subsurface's message.
 int download_dives(const std::string &request_json, download_progress progress, void *userdata, std::string &json,

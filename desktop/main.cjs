@@ -14,6 +14,7 @@ const { app, BrowserWindow, ipcMain, safeStorage, shell, protocol, net, Menu, di
 const { pathToFileURL } = require('node:url');
 const { setupBridge } = require('./bridge.cjs');
 const { setupBluetooth } = require('./bluetooth.cjs');
+const { setupUsbPorts } = require('./usb-ports.cjs');
 const { setupPower } = require('./power.cjs');
 const { buildMenu } = require('./menu.cjs');
 const windowState = require('./window-state.cjs');
@@ -274,6 +275,8 @@ app.whenReady().then(async () => {
   bridgeMedia = bridge.media;
   // The dive computer download over Bluetooth Low Energy: the device choice of Web Bluetooth (bluetooth.cjs).
   setupBluetooth({ ipcMain, log: (text) => console.error('[bluetooth]', text) });
+  // The download over a USB serial cable: the system's USB serial ports (usb-ports.cjs).
+  setupUsbPorts({ ipcMain, log: (text) => console.error('[usb]', text) });
   // The display stays on during a download and while the page asks for it (power.cjs).
   setupPower({ ipcMain, powerSaveBlocker, log: (text) => console.error('[power]', text) });
   // « Seulement sur Wi-Fi ou câble » (task 2026-11-15-202): the connection type, asked of the system here (network.cjs).

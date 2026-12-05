@@ -22,6 +22,7 @@ list(APPEND SOURCES
   "${COMPAT}/cloud_compat.cpp"
   "${COMPAT}/https_apple.mm"
   "${COMPAT}/bluetooth_compat.cpp"
+  "${COMPAT}/usb_serial_compat.cpp"
   "${ROOT}/core/libbenthic/benthic.cpp"
   "${ROOT}/core/libbenthic/edit.cpp"
   "${ROOT}/core/libbenthic/tools.cpp"

@@ -3,13 +3,16 @@
 // Bluetooth code (core/compat/bluetooth_compat.cpp) driven through
 // libdivecomputer's custom I/O by a scripted fake transport, the dive
 // computer names (download.cpp), the download's failure paths, and the import
-// of downloaded dives as one undoable step.
+// of downloaded dives as one undoable step. Over USB: the port of Subsurface's
+// Android serial stream (core/compat/usb_serial_compat.cpp) driven by a fake
+// cable, the USB models, and the requests over USB.
 // usage: download <a log the core reads> <other dives to import>
 //   e.g. build/poc/download third_party/subsurface/dives/SampleDivesV2.ssrf \
 //        third_party/subsurface/dives/TestDiveDM5.xml (at least 3 dives: the default water type)
 #include "../core/libbenthic/benthic.h"
 #include "../core/libbenthic/internal.h"
 #include "core/compat/bt_transport.h"
+#include "core/compat/serial_transport.h"
 
 #include "core/bluetoothaddress.h"
 #include "core/device.h"
@@ -373,6 +376,211 @@ static std::string events;
 static void on_progress(const std::string &json, void *)
 {
 	events += json + "\n";
+}
+
+// A USB serial cable played from a script: each read gives the next chunk
+// (an empty chunk: nothing within the timeout).
+struct FakeSerial : SerialTransport {
+	bool open_ok = true, opened = false, closed = false, unplugged = false;
+	std::string address;
+	std::deque<Bytes> incoming;
+	std::vector<std::string> log;
+	std::vector<int> read_waits;
+	Bytes written;
+
+	bool open(const std::string &a) override
+	{
+		address = a;
+		opened = open_ok;
+		return open_ok;
+	}
+	bool configure(unsigned baudrate, unsigned databits, int parity, int stopbits) override
+	{
+		log.push_back("configure " + std::to_string(baudrate) + " " + std::to_string(databits) + " " +
+			      std::to_string(parity) + " " + std::to_string(stopbits));
+		return true;
+	}
+	bool set_dtr(bool v) override { log.push_back(std::string("dtr ") + (v ? "1" : "0")); return true; }
+	bool set_rts(bool v) override { log.push_back(std::string("rts ") + (v ? "1" : "0")); return true; }
+	bool set_break(bool v) override { log.push_back(std::string("break ") + (v ? "1" : "0")); return true; }
+	int read(unsigned char *data, size_t size, int timeout_ms) override
+	{
+		read_waits.push_back(timeout_ms);
+		if (unplugged)
+			return -1;
+		if (incoming.empty())
+			return 0;
+		Bytes &front = incoming.front();
+		size_t n = std::min(size, front.size());
+		memcpy(data, front.data(), n);
+		front.erase(front.begin(), front.begin() + n);
+		if (front.empty())
+			incoming.pop_front();
+		return static_cast<int>(n);
+	}
+	int write(const unsigned char *data, size_t size, int) override
+	{
+		if (unplugged)
+			return -1;
+		written.insert(written.end(), data, data + size);
+		return static_cast<int>(size);
+	}
+	bool purge(bool input, bool output) override
+	{
+		log.push_back(std::string("purge ") + (input ? "in" : "") + (output ? "out" : ""));
+		return true;
+	}
+	void close() override { closed = true; }
+};
+
+static void test_usb_serial_stream()
+{
+	dc_context_t *context = nullptr;
+	dc_context_new(&context);
+	dc_iostream_t *io = nullptr;
+	set_serial_transport(nullptr);
+	check("USB serial without a transport: unsupported", usb_serial_open(&io, context, "usb:0403:f680") == DC_STATUS_UNSUPPORTED);
+
+	FakeSerial cable;
+	cable.open_ok = false;
+	set_serial_transport(&cable);
+	check("USB serial that cannot open: no device", usb_serial_open(&io, context, "usb:0403:f680") == DC_STATUS_NODEVICE);
+
+	cable = FakeSerial();
+	set_serial_transport(&cable);
+	// Reached as Subsurface's Android path reaches it: the address in androidUsbDeviceDescriptor.
+	std::string address = "usb:0403:f680";
+	dc_status_t rc = serial_usb_android_open(&io, context, &address);
+	check("USB serial open", rc == DC_STATUS_SUCCESS && cable.opened && cable.address == "usb:0403:f680", cable.address);
+	check("the stream is a serial one", dc_iostream_get_transport(io) == DC_TRANSPORT_SERIAL);
+
+	rc = dc_iostream_configure(io, 9600, 8, DC_PARITY_ODD, DC_STOPBITS_TWO, DC_FLOWCONTROL_NONE);
+	check("configure passes libdivecomputer's values", rc == DC_STATUS_SUCCESS && cable.log.back() == "configure 9600 8 1 2",
+	      cable.log.empty() ? "" : cable.log.back());
+	dc_iostream_set_dtr(io, 1);
+	dc_iostream_set_rts(io, 0);
+	check("DTR and RTS", cable.log.size() == 3 && cable.log[1] == "dtr 1" && cable.log[2] == "rts 0");
+
+	// A read waits for every byte asked, across chunks.
+	dc_iostream_set_timeout(io, 1000);
+	cable.incoming = { { 1, 2 }, { 3 }, { 4, 5, 6 } };
+	unsigned char in[8] = {};
+	size_t actual = 0;
+	rc = dc_iostream_read(io, in, 4, &actual);
+	check("read gathers chunks up to the size", rc == DC_STATUS_SUCCESS && actual == 4 && in[0] == 1 && in[3] == 4,
+	      std::to_string(actual));
+	check("each wait is what is left of the timeout", !cable.read_waits.empty() && cable.read_waits.front() <= 1000 &&
+							      cable.read_waits.front() > 900);
+	rc = dc_iostream_read(io, in, 2, &actual);
+	check("the rest of a chunk comes next", rc == DC_STATUS_SUCCESS && actual == 2 && in[0] == 5 && in[1] == 6);
+
+	// Fewer bytes than asked within the timeout: TIMEOUT with what came.
+	dc_iostream_set_timeout(io, 200);
+	cable.incoming = { { 7 } };
+	auto start = std::chrono::steady_clock::now();
+	rc = dc_iostream_read(io, in, 3, &actual);
+	auto ms = std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count();
+	check("short read: TIMEOUT with the bytes received", rc == DC_STATUS_TIMEOUT && actual == 1 && in[0] == 7,
+	      std::to_string(rc) + " " + std::to_string(actual));
+	check("and it waited no longer than the timeout", ms < 1000, std::to_string(ms));
+
+	// Timeout 0: only what is there, one look.
+	dc_iostream_set_timeout(io, 0);
+	cable.read_waits.clear();
+	rc = dc_iostream_read(io, in, 2, &actual);
+	check("timeout 0: one look without waiting", rc == DC_STATUS_TIMEOUT && actual == 0 && cable.read_waits.size() == 1 &&
+							 cable.read_waits[0] == 0);
+
+	// No timeout: waits by slices until every byte came.
+	dc_iostream_set_timeout(io, -1);
+	cable.read_waits.clear();
+	cable.incoming = { {}, { 8 }, {}, { 9 } };
+	rc = dc_iostream_read(io, in, 2, &actual);
+	check("no timeout: waits until every byte came", rc == DC_STATUS_SUCCESS && actual == 2 && in[1] == 9 &&
+							      cable.read_waits.size() == 4 && cable.read_waits[0] == 1000);
+
+	// Poll keeps what it saw for the next read; get_available counts it.
+	cable.incoming = { { 10, 11 } };
+	rc = dc_iostream_poll(io, 100);
+	check("poll sees a byte", rc == DC_STATUS_SUCCESS);
+	size_t available = 0;
+	dc_iostream_get_available(io, &available);
+	check("get_available counts what poll kept", available == 2, std::to_string(available));
+	dc_iostream_set_timeout(io, 100);
+	rc = dc_iostream_read(io, in, 2, &actual);
+	check("read gives what poll kept", rc == DC_STATUS_SUCCESS && actual == 2 && in[0] == 10 && in[1] == 11);
+	rc = dc_iostream_poll(io, 50);
+	check("poll times out", rc == DC_STATUS_TIMEOUT);
+
+	// Purge drops only the directions asked (Subsurface's AndroidSerial dropped both).
+	cable.incoming = { { 12 } };
+	dc_iostream_poll(io, 50);
+	dc_iostream_purge(io, DC_DIRECTION_OUTPUT);
+	check("purge output only", cable.log.back() == "purge out");
+	rc = dc_iostream_read(io, in, 1, &actual);
+	check("received bytes kept after an output purge", rc == DC_STATUS_SUCCESS && in[0] == 12);
+	cable.incoming = { { 13 } };
+	dc_iostream_poll(io, 50);
+	dc_iostream_purge(io, DC_DIRECTION_ALL);
+	check("purge both", cable.log.back() == "purge inout");
+	rc = dc_iostream_read(io, in, 1, &actual);
+	check("received bytes dropped by an input purge", rc == DC_STATUS_TIMEOUT && actual == 0);
+
+	unsigned char out[3] = { 0xa1, 0xa2, 0xa3 };
+	rc = dc_iostream_write(io, out, 3, &actual);
+	check("write", rc == DC_STATUS_SUCCESS && actual == 3 && cable.written.size() == 3 && cable.written[2] == 0xa3);
+
+	// Unplugged: reads and writes fail at once.
+	cable.unplugged = true;
+	rc = dc_iostream_read(io, in, 1, &actual);
+	check("unplugged: read IO error", rc == DC_STATUS_IO);
+	rc = dc_iostream_write(io, out, 1, &actual);
+	check("unplugged: write IO error", rc == DC_STATUS_IO);
+
+	dc_iostream_close(io);
+	check("close closes the cable", cable.closed);
+	set_serial_transport(nullptr);
+	dc_context_free(context);
+}
+
+static void test_usb_models()
+{
+	std::string models = benthic::dc_usb_models();
+	check("USB models have the Vyper over serial", models.find("{\"name\":\"Vyper\",\"serial\":true,\"hid\":false}") != std::string::npos);
+	check("USB models have the OSTC 3 over serial", models.find("{\"name\":\"OSTC 3\",\"serial\":true") != std::string::npos);
+	check("USB models leave out Bluetooth-only models", models.find("\"Petrel 3\"") == std::string::npos);
+	// Built without hidapi or libusb (as Android): no USB HID model, no HID device.
+	check("no USB HID model without hidapi", models.find("\"hid\":true") == std::string::npos);
+	check("no USB HID device without hidapi", benthic::usb_hid_devices() == "[]", benthic::usb_hid_devices());
+}
+
+static void test_usb_requests()
+{
+	std::string json, error;
+	set_bt_transport(nullptr);
+	int rc = benthic::download_dives("{\"vendor\":\"Suunto\",\"product\":\"Vyper\",\"address\":\"COM3\",\"transport\":\"radio\"}",
+					 nullptr, nullptr, json, error);
+	check("unknown transport", rc == -1 && error == "BAD_REQUEST: transport", error);
+	rc = benthic::download_dives("{\"vendor\":\"Suunto\",\"product\":\"Vyper\",\"address\":\"usbhid\",\"transport\":\"usbhid\"}",
+				     nullptr, nullptr, json, error);
+	check("a serial model asked over USB HID", rc == -1 && error == "BAD_REQUEST: transport", error);
+	rc = benthic::download_dives("{\"vendor\":\"Shearwater\",\"product\":\"Petrel 3\",\"address\":\"COM3\",\"transport\":\"serial\"}",
+				     nullptr, nullptr, json, error);
+	check("a Bluetooth-only model asked over USB", rc == -1 && error == "BAD_REQUEST: transport", error);
+
+	// A serial port that does not exist: no Bluetooth transport is needed, the computer is not found.
+	events.clear();
+	rc = benthic::download_dives("{\"vendor\":\"Suunto\",\"product\":\"Vyper\",\"address\":\"/dev/benthic-no-such-port\","
+				     "\"name\":\"USB cable\",\"transport\":\"serial\"}",
+				     on_progress, nullptr, json, error);
+	check("USB serial, no such port: NOT_FOUND", rc == -1 && error.rfind("NOT_FOUND", 0) == 0, error);
+	check("USB progress said connecting", events.find("\"state\":\"connecting\"") != std::string::npos, events);
+	check("and never connected", events.find("\"state\":\"connected\"") == std::string::npos, events);
+	std::string prefs;
+	benthic::get_prefs(prefs);
+	check("USB computer remembered with its port",
+	      prefs.find("\"vendor\":\"Suunto\",\"product\":\"Vyper\",\"device\":\"/dev/benthic-no-such-port\",\"name\":\"USB cable\"") !=
+		      std::string::npos);
 }
 
 static void test_download_failures()
@@ -869,6 +1077,8 @@ int main(int argc, char **argv)
 	test_hw_credits();
 	test_no_service();
 	test_rfcomm();
+	test_usb_serial_stream();
+	test_usb_models();
 
 	std::string json, error;
 	if (benthic::list_dives(argv[1], json, error)) {
@@ -876,6 +1086,7 @@ int main(int argc, char **argv)
 		return 2;
 	}
 	test_download_failures();
+	test_usb_requests();
 	test_fallback();
 	test_import_step(argv[2]);
 	test_default_salinity(argv[2]);

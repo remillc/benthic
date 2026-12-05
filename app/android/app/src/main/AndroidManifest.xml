@@ -240,4 +240,6 @@
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
     <uses-feature android:name="android.hardware.bluetooth" android:required="false" />
+    <!-- Dive computers on a USB cable (USB OTG): no permission, the system asks the diver for each device. -->
+    <uses-feature android:name="android.hardware.usb.host" android:required="false" />
 </manifest>

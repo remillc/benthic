@@ -3436,6 +3436,10 @@
     "noneFound": "Aucun ordinateur de plongée trouvé.",
     "searchAgain": "Rechercher à nouveau",
     "vendorBluetooth": "{vendor}, Bluetooth",
+    "vendorUsb": {
+      "desktop": "{vendor} · câble USB",
+      "other": "{vendor}, câble USB"
+    },
     "unknownModel": "Modèle à choisir",
     "chooseVendor": "Marque de l'ordinateur",
     "chooseProduct": "Modèle {vendor}",
@@ -3502,6 +3506,7 @@
     "bluetoothNearby": "À proximité, en Bluetooth",
     "lastDownload": "{vendor} · dernier téléchargement le {date}",
     "inRange": "À portée, prêt",
+    "plugged": "Branché, prêt",
     "notSeen": "Pas encore détecté",
     "action": "Télécharger",
     "chooseModel": "Choisir le modèle",

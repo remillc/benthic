@@ -40,7 +40,7 @@ FLAGS="-std=c++20 -O1 -w
 
 { for f in $CORE; do echo "$SS/core/$f.cpp"; done
   echo "$COMPAT/qthelper_compat.cpp"; echo "$COMPAT/notifier_compat.cpp"
-  echo "$COMPAT/cloud_compat.cpp"; echo "$COMPAT/https_openssl.cpp"; echo "$COMPAT/bluetooth_compat.cpp"
+  echo "$COMPAT/cloud_compat.cpp"; echo "$COMPAT/https_openssl.cpp"; echo "$COMPAT/bluetooth_compat.cpp"; echo "$COMPAT/usb_serial_compat.cpp"
   echo "$ROOT/tests/roundtrip.cpp"; echo "$ROOT/tests/facade.cpp"; echo "$ROOT/tests/cloud.cpp"
   echo "$ROOT/tests/edit_roundtrip.cpp"; echo "$ROOT/tests/cloud_write.cpp"
   echo "$ROOT/tests/tools_test.cpp"; echo "$ROOT/tests/plan_test.cpp"

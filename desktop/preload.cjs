@@ -66,6 +66,8 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
       return () => ipcRenderer.removeListener('bc:bluetooth', listener);
     },
   },
+  /** The USB serial ports for the download (desktop/usb-ports.cjs): [{address, vid, pid, manufacturer, name, driver}]. */
+  usb: { serialPorts: () => invoke('bc:usb', 'serialPorts') },
   /** Release edition: a call to the Benthic server (main process, no CORS): resolves { status, text }. */
   server: { request: (options) => invoke('bc:server', options) },
   /** Dive photos and videos by hash (bridge.cjs, `media`): one call, the operation named. */

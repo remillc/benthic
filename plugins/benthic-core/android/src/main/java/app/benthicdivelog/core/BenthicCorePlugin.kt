@@ -2120,6 +2120,7 @@ class BenthicCorePlugin : Plugin() {
      */
     @PluginMethod
     fun downloadDives(call: PluginCall) {
+        if (call.getString("transport") == "serial") return downloadOverUsb(call)
         val adapter = bluetoothAdapter
         if (adapter == null) return call.reject("NO_BLUETOOTH", "NO_BLUETOOTH")
         if (getPermissionState(permissionAlias) != PermissionState.GRANTED) return call.reject("PERMISSION", "PERMISSION")
@@ -2145,7 +2146,7 @@ class BenthicCorePlugin : Plugin() {
             val start = System.currentTimeMillis()
             try {
                 Log.i(TAG, "downloadDives: $request")
-                val json = NativeCore.downloadDives(request.toString(), t) { progress ->
+                val json = NativeCore.downloadDives(request.toString(), t, null) { progress ->
                     notifyListeners("downloadProgress", JSObject().put("json", progress))
                 }
                 Log.i(TAG, "downloadDives: done in ${System.currentTimeMillis() - start} ms: $json")
@@ -2156,6 +2157,67 @@ class BenthicCorePlugin : Plugin() {
                 call.reject(e.message, "CORE_ERROR", e)
             } finally {
                 keepScreenOn(false)
+            }
+        }
+    }
+
+    // --- USB serial cables (USB OTG; docs/architecture.md, section 16) ---
+
+    private var usbTransport: UsbSerialTransport? = null
+
+    /** The USB serial devices plugged in ({json}: UsbSerialDevices.list). No permission is needed to list them. */
+    @PluginMethod
+    fun usbDevices(call: PluginCall) {
+        call.resolve(JSObject().put("json", UsbSerialDevices.list(context)))
+    }
+
+    /** Models that download over USB (dc_usb_models): {json}. */
+    @PluginMethod
+    fun usbModels(call: PluginCall) {
+        call.resolve(JSObject().put("json", NativeCore.dcUsbModels()))
+    }
+
+    /**
+     * downloadDives over a USB serial cable: the system asks the diver for the permission to open the device the first
+     * time (USB_PERMISSION when refused), then the download runs as over Bluetooth, through usb_serial_compat.cpp.
+     */
+    private fun downloadOverUsb(call: PluginCall) {
+        val address = call.getString("address").orEmpty()
+        val device = UsbSerialDevices.find(context, address)
+            ?: return call.reject("NOT_FOUND: $address is not plugged in", "NOT_FOUND")
+        UsbSerialDevices.requestPermission(context, device) { granted ->
+            if (!granted) return@requestPermission call.reject("USB_PERMISSION", "USB_PERMISSION")
+            val serial = UsbSerialTransport(context).also { usbTransport = it }
+            val request = JSObject()
+                .put("transport", "serial")
+                .put("vendor", call.getString("vendor").orEmpty())
+                .put("product", call.getString("product").orEmpty())
+                .put("address", address)
+                .put("name", call.getString("name").orEmpty())
+                .put("forceDownload", call.getBoolean("forceDownload", false) == true)
+                .put("defaultSalinity", call.getInt("defaultSalinity", 0) ?: 0)
+                .put("syncTime", call.getBoolean("syncTime", false) == true)
+            val logFile = File(context.filesDir, LIBDC_LOG)
+            request.put("logFile", logFile.absolutePath)
+            keepScreenOn(true)
+            coreThread.execute {
+                val start = System.currentTimeMillis()
+                try {
+                    Log.i(TAG, "downloadDives over USB: $request")
+                    val json = NativeCore.downloadDives(request.toString(), null, serial) { progress ->
+                        notifyListeners("downloadProgress", JSObject().put("json", progress))
+                    }
+                    Log.i(TAG, "downloadDives over USB: done in ${System.currentTimeMillis() - start} ms: $json")
+                    call.resolve(JSObject().put("json", json))
+                } catch (e: Exception) {
+                    Log.e(TAG, "downloadDives over USB failed after ${System.currentTimeMillis() - start} ms: ${e.message}")
+                    logTail(logFile)
+                    call.reject(e.message, "CORE_ERROR", e)
+                } finally {
+                    serial.close()
+                    usbTransport = null
+                    keepScreenOn(false)
+                }
             }
         }
     }
@@ -2179,6 +2241,7 @@ class BenthicCorePlugin : Plugin() {
         Log.i(TAG, "cancelDownload")
         NativeCore.downloadCancel()
         transport?.cancel()
+        usbTransport?.cancel()
         call.resolve()
     }
 
