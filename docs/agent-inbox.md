@@ -9555,7 +9555,7 @@ Mock-ups (canvas « Benthic — Bureau », page Bureau, under the download row):
 - [ ] A second download from the same computer doesn't ask for the code.
 - [ ] macOS is unchanged (the system prompt still appears).
 
-## [ ] 2026-12-05-502 Account sheet mock-ups checked: what was updated, what was removed
+## [x] 2026-12-05-502 Account sheet mock-ups checked: what was updated, what was removed
 
 Christian asked for this on 5 December 2026. For information, with one small task at the end. I compared each mock-up below with the **live canvas** and with the app (`AccountSheet.svelte`, `AccountManage.svelte`, `SyncStatus.svelte`, `fr.json`). Nothing was removed: every one of these screens still exists in the app, and `nav-option-barre-compte-android` is the target of the account initial on the Android boards.
 
@@ -9580,4 +9580,4 @@ All of these use the Material gear for Réglages (decided 5 December 2026) and s
 **Task:** the copies in `docs/mockups/` of the boards above are older than the canvas (they still show « Synchroniser », the map update, « Jumeler cet appareil » and « Automatique, dès… »). Refresh these copies from the canvas: `nav-option-barre-compte-android`, `nav-compte-profil-android`, `nav-compte-maj-android`, `compte-android-connecte`, `nav-compte-gratuit-android`, `nav-compte-verrouille-android`, `ios-compte-abonne`, `appbar-tiroir-ios-ouvert`, `tablette-compte`.
 
 **Check (tick in your report):**
-- [ ] The nine copies in `docs/mockups/` match the canvas.
+- [x] The nine copies in `docs/mockups/` match the canvas.
