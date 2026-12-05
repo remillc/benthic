@@ -9797,3 +9797,18 @@ Christian decided this on 5 December 2026. Work in `main`. Interface work: open 
 - [ ] The four devices match the mock-ups, both languages.
 - [ ] A short download (under 30 s) never shows a time; a long one shows it after the first dive, rounded, without jumping.
 - [ ] Over USB, no Bluetooth pill.
+
+## [ ] 2026-12-05-516 iPhone and iPad: the blue section band, exactly as on Android
+
+Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, exactement comme Android ». This reverses the « no band on the four sections » of the iOS look (19 November): Apple's guidelines allow a branded, coloured header, and the large title without a band left the iPhone without Benthic's identity. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas Téléphone): `ios-carnet`, `ios-sites`, `ios-stats-tableau`, `ios-outils`, next to their Android boards `android-carnet`, `android-sites`, `android-stats`, `android-outils`.
+
+1. **Carnet, Sites, Statistiques and Outils on iOS** (iPhone and iPad) use the same band header as Android (`SectionBand` / `BandBackdrop`): radial gradient, paper grain, faint profile, wave at the bottom, the title in white on the bar row (22/28, weight 500), the summary line in `#D4E2F2`, the account initial on a white disc (with the Benthic+ chip for subscribers), the white rounded search field (Carnet, Sites), the collapsing behaviour and the sticky headers of Android. The band starts under the status bar / Dynamic Island (safe area), whose icons are white over it.
+2. **What stays iOS**: the bar's actions as iOS text or symbols, in white (Carnet « + », Statistiques « Filtre »), the tab bar, the inset grouped lists, the back buttons and the gestures. No large black title on these four pages any more (the band's title replaces it).
+3. **Sites**: the band lies over the map with its wave cut out, as on Android (`android-sites`); the map's own iOS search field and the locate button move into the band's search field and the map controls; the fullscreen button sits under the band. The bottom panel's heading becomes « Liste des sites ».
+4. The other screens of these sections (selection, merged dives, shift time, a year of statistics, filtered result, world map) follow the same header as their Android version.
+5. The sync line of task 2026-11-23 (`SyncProfileLine`) now draws on the band's profile on iOS too, as on Android (the « edge » profile under the header goes away on iOS).
+6. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
+- [ ] The status bar icons stay readable (white) over the band; the iPad shows the same header.
