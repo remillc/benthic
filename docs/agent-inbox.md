@@ -9743,3 +9743,14 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This corr
 **Check (tick in your report):**
 - [ ] The compatibility sentence, both languages.
 - [ ] Aide at 1440 and 1920 px: two columns that fill the width; at 800 px and on the phone, one column.
+
+## [ ] 2026-12-05-512 Public site, Aide: two answers reworded
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide answers, every language). Mock-ups (canvas « Benthic — Site public »): `site-aide`, `site-m-aide`.
+
+1. « Que deviennent mes données si j’arrête ? »: « Votre carnet reste sur vos appareils. Les données de Benthic+ restent accessibles en lecture seule pendant 30 jours ; exportez-les avant. » (« restent accessibles en lecture seule » replaces « passent en lecture seule »). English: “… Your Benthic+ data stays available read-only for 30 days; export it before then.”
+2. « Comment garder une copie de mon carnet ? »: « Exportez-le dans un fichier Benthic (.benthic) : tout le carnet, avec l’équipement, le profil et les réglages. Avec Benthic+, la sauvegarde est automatique. » (it advised the .ssrf file, which leaves out what Benthic keeps outside the logbook; the .benthic export is offered to everyone and Benthic imports it back as it is). English: “Export it to a Benthic file (.benthic): the whole logbook, with your equipment, profile and settings. With Benthic+, the backup is automatic.”
+3. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] Both answers, both languages, desktop and phone.
