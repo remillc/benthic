@@ -1852,7 +1852,8 @@
         </button>
         <span class="bc-logbook--selection-count bc-value" role="status">{t('logbook.selected', { n: checkedCount })}</span>
         {#if theme.ios}
-          <a href="#" class="link icon-only bc-logbook--popover-open bc-logbook--selection-more" data-popover=".bc-logbook-menu" role="button">
+          <!-- popover-open: Framework7 opens data-popover on a click of this class (its name, not ours). -->
+          <a href="#" class="link icon-only popover-open bc-logbook--selection-more" data-popover=".bc-logbook-menu" role="button">
             <Icon name="ellipsis" size={28} />
             <span class="bc-sr-only">{t('detail.moreOptions')}</span>
           </a>

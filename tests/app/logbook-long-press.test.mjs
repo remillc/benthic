@@ -37,3 +37,7 @@ test('selection mode: one box above the rows checks every dive on screen or unch
   assert.match(src, /<input type="checkbox" checked=\{allChecked\} onchange=\{toggleAllChecked\} aria-label=\{t\('logbook\.selectAll'\)\} \/>/);
   assert.match(src, /summaryHidden=\{selecting\}/);
 });
+
+test('iPhone: the ⋮ of the selection bar keeps Framework7\'s popover-open class, which opens the menu', () => {
+  assert.match(src, /class="link icon-only popover-open bc-logbook--selection-more" data-popover="\.bc-logbook-menu"/);
+});
