@@ -413,8 +413,9 @@ test('the Benthic+ account: the session says who, the server says subscribed, el
 
 // Task 2026-11-23-356, part 2: no « Synchroniser » button anywhere. Task 2026-11-28-427: the state reads only « Synchronisé
 // il y a … », with no « Automatique, dès qu’une modification est faite » line and no « , automatiquement »; the line of
-// changes waiting stays.
-test('no sync button in any sheet or page, and no « automatic » line in the state, in French and English', () => {
+// changes waiting stays. 5 December 2026 (ios-compte-abonne.dc.html from the live canvas, approved by Christian): the iPhone
+// account sheet alone reads « Il y a 2 min » / « Automatique, dès qu’une modification est faite » again (SyncStatus `detail="row"`).
+test('no sync button in any sheet or page; the « automatic » line only in the iPhone sheet, in French and English', () => {
   assert.ok(!existsSync(new URL('components/SyncButton.svelte', root)));
   for (const file of ['components/AccountSheet.svelte', 'components/DesktopAccountSheet.svelte', 'components/NavMenu.svelte', 'pages/Account.svelte']) {
     assert.ok(!read(file).includes('SyncButton'), file);
@@ -428,12 +429,17 @@ test('no sync button in any sheet or page, and no « automatic » line in the st
   for (const lang of [fr, en]) {
     assert.equal(lang.account.syncNow, undefined);
     assert.equal(lang.desktopSettings.account.syncNow, undefined);
-    assert.equal(lang.sync.autoLine, undefined);
     assert.equal(lang.sync.syncedAutomatically, undefined);
     assert.ok(lang.sync.autoWaiting && lang.sync.lastCheck);
     assert.equal(lang.account.sheet.syncFootnote, undefined);
   }
-  for (const file of ['components/SyncStatus.svelte', 'pages/Account.svelte']) assert.ok(!/autoLine|syncedAutomatically/.test(read(file)), file);
+  assert.equal(fr.sync.autoLine, 'Automatique, dès qu’une modification est faite');
+  assert.equal(en.sync.autoLine, 'Automatic, as soon as a change is made');
+  const status = read('components/SyncStatus.svelte');
+  assert.ok(status.includes("if (row) return sync === 'cloud' ? t('sync.autoLine') : '';"), 'the automatic line in the row mode only');
+  assert.ok(!/syncedAutomatically/.test(status));
+  assert.ok(!/autoLine|syncedAutomatically/.test(read('pages/Account.svelte')));
+  assert.equal(sheet.split("detail={popover ? true : 'row'}").length - 1, 1, 'the iPhone sheet, not the iPad popover');
 });
 
 test('the sheets show the state with its second line, the tablet on one line under « Gérer le compte » after a divider', () => {

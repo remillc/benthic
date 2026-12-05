@@ -37,8 +37,9 @@
   const accountLine = $derived(
     t(logbook.email ? (logbook.mode === 'git' ? (logbook.benthicPlus ? 'menu.serverDives' : 'menu.gitDives') : 'menu.cloudDives') : 'menu.localDives', { n: logbook.dives.length }),
   );
-  // iPad popover (tablette-compte.dc.html, task 2026-11-30-463): a logbook on the Benthic server reads « Cloud · N plongées ».
-  const popoverLine = $derived(
+  // iPad popover (tablette-compte.dc.html, task 2026-11-30-463) and iPhone sheet (ios-compte-abonne.dc.html): a logbook on the
+  // Benthic server reads « Cloud · N plongées ».
+  const iosLine = $derived(
     logbook.email && logbook.mode === 'git' && logbook.benthicPlus ? t('menu.cloudDives', { n: logbook.dives.length }) : accountLine,
   );
 
@@ -160,8 +161,9 @@
         </button>
       </div>
     {:else}
-      <!-- An account (ios-compte-abonne.dc.html): the e-mail, with the « + » chip for Benthic+, « Gérer le compte »,
-           the sync line with « Synchroniser ». -->
+        <!-- An account (ios-compte-abonne.dc.html): the e-mail, with the « + » chip for Benthic+, « Gérer le compte », the
+           sync row (« Il y a 2 min », « Automatique, dès qu’une modification est faite »; no « Synchroniser »). The iPad
+           popover keeps the two-line state of the other sheets. -->
       <div class="bc-account-sheet--ios-group">
         <div class="bc-account-sheet--ios-row bc-account-sheet--ios-identity">
           <span class="bc-account-sheet--initial" aria-hidden="true">
@@ -173,7 +175,7 @@
               {#if subscriber}<span class="bc-account-sheet--plus-dot" aria-hidden="true">+</span><span class="bc-sr-only">{t('benthicPlus.chipName')}</span>{/if}
             </span>
             {#if accountEmail}<span class="bc-account-sheet--email">{accountEmail}</span>{/if}
-            <span class="bc-account-sheet--line">{popover ? popoverLine : accountLine}</span>
+            <span class="bc-account-sheet--line">{iosLine}</span>
           </span>
         </div>
         <button type="button" class="bc-account-sheet--ios-row bc-account-sheet--ios-link" onclick={manage}>
@@ -188,7 +190,7 @@
             <div class="bc-account-sheet--ios-row"><SyncFailureRow conflict /></div>
           {:else}
             <div class="bc-account-sheet--ios-row bc-account-sheet--ios-sync">
-              <SyncStatus sync={logbook.sync} pending={logbook.pending} progress={logbook.syncProgress} live={false} detail />
+              <SyncStatus sync={logbook.sync} pending={logbook.pending} progress={logbook.syncProgress} live={false} detail={popover ? true : 'row'} />
             </div>
           {/if}
         {/if}
@@ -462,8 +464,12 @@
     .bc-account-sheet--ios-ok {
       grid-column: 3;
       justify-self: end;
+      /* Its own width, « OK » against the right margin (Framework7 gives a button the column's width). */
+      width: auto;
       min-width: 44px;
       height: 44px;
+      padding: 0;
+      text-align: end;
       border: none;
       background: none;
       color: var(--bc-secondary);
@@ -472,8 +478,9 @@
       font-weight: 600;
     }
 
+    /* ios-compte-abonne / ios-compte-gratuit: 8 pt under the bar, 24 pt between the groups. */
     .bc-account-sheet--ios-group {
-      margin-top: 16px;
+      margin-top: 24px;
       border-radius: 10px;
       background: var(--bc-surface);
       overflow: hidden;
@@ -494,8 +501,19 @@
       align-items: center;
       gap: 12px;
 
+      /* The separator starts under the text, 52 pt from the group's edge (the mock-ups' inset). */
       & + .bc-account-sheet--ios-row {
-        box-shadow: inset 0 0.5px 0 var(--bc-separator);
+        position: relative;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 52px;
+          right: 0;
+          height: 0.5px;
+          background: var(--bc-separator);
+        }
       }
 
       :global(.bc-sync-status) {
@@ -504,12 +522,52 @@
       }
     }
 
+    .bc-account-sheet--ios-bar + .bc-account-sheet--ios-group {
+      margin-top: 8px;
+    }
+
     .bc-account-sheet--ios-sync {
       justify-content: space-between;
+      padding-block: 6px;
     }
 
     .bc-account-sheet--ios-identity {
-      min-height: 64px;
+      min-height: 72px;
+      padding-block: 12px;
+    }
+
+    /* The identity of the mock-ups: a 48 pt avatar, the name in 17 pt semibold, the line in 13 pt. */
+    .bc-account-sheet--ios {
+      .bc-account-sheet--name {
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      .bc-account-sheet--texts {
+        gap: 1px;
+      }
+
+      .bc-account-sheet--line {
+        font-size: 13px;
+      }
+
+      .bc-account-sheet--initial {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        font-size: 21px;
+      }
+
+      /* The « + » after the e-mail: a 16 pt pill. */
+      .bc-account-sheet--plus-dot {
+        width: auto;
+        height: 16px;
+        margin-left: 6px;
+        padding: 0 5px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 16px;
+      }
     }
 
     /* The chip keeps its own width above the title; the row's icons are the accent colour (the mock-ups' blue). */
@@ -520,6 +578,11 @@
     .bc-account-sheet--ios-row > :global(.bc-icon) {
       color: var(--bc-secondary);
       flex: none;
+    }
+
+    /* The chevron after the label: the iOS grey of the mock-ups. */
+    .bc-account-sheet--ios-row > .bc-account-sheet--row-label ~ :global(.bc-icon) {
+      color: var(--bc-ios-chevron);
     }
 
     .bc-account-sheet--ios-sync :global(.bc-sync-status) {
@@ -584,24 +647,8 @@
         height: 52px;
       }
 
-      .bc-account-sheet--ios-group {
-        margin-top: 24px;
-      }
-
       .bc-account-sheet--ios-bar + .bc-account-sheet--ios-group {
         margin-top: 0;
-      }
-
-      .bc-account-sheet--name {
-        font-size: 17px;
-        font-weight: 600;
-      }
-
-      .bc-account-sheet--initial {
-        width: 48px;
-        height: 48px;
-        border-radius: 24px;
-        font-size: 21px;
       }
     }
 

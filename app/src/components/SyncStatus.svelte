@@ -17,7 +17,7 @@
    *   pending?: number,
    *   progress?: import('../lib/sync-progress.js').SyncProgress|null,
    *   steady?: boolean,
-   *   detail?: boolean|'inline',
+   *   detail?: boolean|'inline'|'row',
    * }}
    * `live`: announced when it changes; false for the copy in the side menu.
    * `pending`: changes not sent, for the offline state.
@@ -27,7 +27,10 @@
    * what is under it never moves (narrow side menu).
    * `detail`: the account sheets (task 2026-11-23-356, part 2): there is no « Synchroniser » button, sync is automatic, so a
    * second line says so (« Automatique, dès qu’une modification est faite », or what happens to the waiting changes);
-   * `'inline'` puts it on one line (« Synchronisé il y a 2 min, automatiquement », the tablet sheet's third line).
+   * `'inline'` puts it on one line (« Synchronisé il y a 2 min », the tablet sheet's third line).
+   * `'row'`: the iPhone account sheet (ios-compte-abonne.dc.html, approved by Christian on 5 December 2026): a 22 pt icon
+   * beside two lines, « Il y a 2 min » and « Automatique, dès qu’une modification est faite » (or what happens to the waiting
+   * changes).
    * While « Jumeler cet appareil » waits for the diver (Christian's decision of 1 December 2026), the account sheets' line says
    * so (« En attente : jumeler cet appareil ») and a touch opens the join again; the dialog opens by itself only once.
    */
@@ -58,11 +61,17 @@
   // Changes wait: offline, or on a metered connection with « Seulement sur Wi-Fi ou câble ».
   const waiting = $derived(detail && !!logbook.email && pending > 0 && sync !== 'syncing' && (sync === 'offline' || !autoSyncing()));
   const base = $derived(states[sync]);
+  const row = $derived(detail === 'row');
   const state = $derived.by(() => {
     if (waiting) return { icon: /** @type {const} */ ('offline'), text: t('nav.pendingChanges', { n: pending }), pending: true };
     // « Synchronisé il y a 2 min » only (task 2026-11-28-427): the sync mode is in the sync settings, not repeated here.
     if (detail === 'inline' && sync === 'cloud' && logbook.lastSync) {
       return { ...base, text: t('sync.syncedAgo', { ago: formatShortAgo(logbook.lastSync, clock.now) }) };
+    }
+    // The iPhone sheet: « Il y a 2 min » under the sync arrows.
+    if (row && sync === 'cloud' && logbook.lastSync) {
+      const ago = formatShortAgo(logbook.lastSync, clock.now);
+      return { ...base, icon: /** @type {const} */ ('sync'), text: ago.charAt(0).toLocaleUpperCase() + ago.slice(1) };
     }
     return base;
   });
@@ -77,7 +86,8 @@
   /** The second line of the account sheets: the changes that wait, else the time of the last check of the server. */
   const second = $derived.by(() => {
     if (!detail || sync === 'syncing' || join) return '';
-    if (waiting) return detail === true ? t('sync.autoWaiting') : '';
+    if (waiting) return detail === true || row ? t('sync.autoWaiting') : '';
+    if (row) return sync === 'cloud' ? t('sync.autoLine') : '';
     return sync === 'cloud' && logbook.lastCheck ? t('sync.lastCheck', { time: formatTimeOfDay(logbook.lastCheck) }) : '';
   });
 </script>
@@ -89,6 +99,14 @@
       <span>{t('accountSync.join.waiting')}</span>
       <Icon name="chevron" size={18} />
     </button>
+  {:else if row}
+  <div class="bc-sync-status--row">
+    <Icon name={state.icon} size={22} />
+    <span class="bc-sync-status--texts">
+      <span>{showProgress && progress ? t(`sync.stages.${progress.stage}${progress.stage === 'connect' ? syncFlavour() : ''}`) : state.text}</span>
+      {#if second}<span class="bc-sync-status--second">{second}</span>{/if}
+    </span>
+  </div>
   {:else}
   <div class="bc-sync-status--line">
     <Icon name={state.icon} size={18} />
@@ -97,7 +115,7 @@
     {#if showProgress}<span class="bc-sync-status--percent bc-value" aria-hidden="true">{percent}&nbsp;%</span>{/if}
   </div>
   {/if}
-  {#if second}<div class="bc-sync-status--second">{second}</div>{/if}
+  {#if second && !row}<div class="bc-sync-status--second">{second}</div>{/if}
   {#if showProgress}
     <!-- MD3 linear progress indicator, determinate: 4 dp, rounded. -->
     <div class="bc-sync-status--bar" role="progressbar" aria-label={t('sync.syncing')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={percent}>
@@ -142,6 +160,34 @@
       font-size: 13px;
       line-height: 18px;
       color: var(--f7-list-item-text-text-color, var(--f7-md-on-surface-variant));
+    }
+
+    /* The iPhone sheet's row: the icon in the accent colour, centred beside the two lines. */
+    .bc-sync-status--row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+
+      & > :global(.bc-icon) {
+        flex: none;
+        color: var(--bc-secondary);
+      }
+
+      .bc-sync-status--second {
+        padding-left: 0;
+        line-height: 16px;
+      }
+    }
+
+    .bc-sync-status--pending .bc-sync-status--row > :global(.bc-icon) {
+      color: inherit;
+    }
+
+    .bc-sync-status--texts {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
 
     /* « En attente : jumeler cet appareil »: the whole line is the button, the chevron at its end. */
