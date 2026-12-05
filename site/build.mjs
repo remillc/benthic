@@ -7,7 +7,7 @@
 //   build/site/compare.html             /compare       Benthic, Benthic Bureau and Benthic+ compared (fr: /fr/comparer)
 //   build/site/download.html            /download      the installers of Benthic Bureau (fr: /fr/telecharger)
 //   build/site/help.html                /help          answers to the frequent questions (fr: /fr/aide)
-//   build/site/compatible-dive-computers.html  /compatible-dive-computers  the dive computers Benthic reads (fr: /fr/ordinateurs-compatibles)
+//   build/site/compatible-dive-computers.html  /compatible-dive-computers  compatibility: the dive computers and file formats Benthic reads (fr: /fr/ordinateurs-compatibles)
 //   build/site/privacy.html             /privacy       privacy policy
 //   build/site/terms.html               /terms         Benthic+ terms of use
 //   build/site/fr/...                   the same pages in French
@@ -25,6 +25,8 @@ import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promi
 import { dirname, join } from 'node:path';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { FORMAT_COLUMNS, IMPORT_FORMAT_COUNT, formatsOf } from '../app/src/lib/import-formats.js';
+import { DIVE_FORMATS, exportExtension, isUpload } from '../app/src/lib/desktop-export.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'build', 'site');
@@ -32,6 +34,11 @@ const SOURCE = 'https://github.com/remillc/benthic';
 /** The address of « Nous écrire » / « Write to us » in the footer of every page (task 489). */
 const SUPPORT = 'support@benthicdivelog.app';
 const appVersion = JSON.parse(await readFile(join(root, 'app', 'package.json'), 'utf8')).version;
+/** The app's texts (app/src/i18n), for the names of the file formats (task 510). */
+const APP_TEXTS = {
+  en: JSON.parse(await readFile(join(root, 'app', 'src', 'i18n', 'en.json'), 'utf8')),
+  fr: JSON.parse(await readFile(join(root, 'app', 'src', 'i18n', 'fr.json'), 'utf8')),
+};
 
 // --- The installers of Benthic Bureau (tasks 486 and 489): the one place for them -------
 /**
@@ -247,7 +254,7 @@ const languages = {
         heading: 'Your dive log, full size, on your computer.',
         sub: 'Download your dives, compare your profiles and plan on a big screen. Your logbook stays on your computer, with no subscription.',
         priceLine: 'once, no subscription',
-        items: ['The Benthic app on your computers: Windows, macOS and Linux', 'Your logbook, kept on your computer', 'Downloads from your dive computer, planner, statistics', 'Logbook export and import (Subsurface, UDDF, CSV)'],
+        items: ['The Benthic app on your computers: Windows, macOS and Linux', 'Your logbook, kept on your computer', 'Downloads from your dive computer, planner, statistics', `Import from ${IMPORT_FORMAT_COUNT} logbook formats, export to UDDF, Subsurface, CSV and PDF`],
         buy: 'Buy Benthic Bureau',
         secure: ['Secure payment by Paddle.', 'Your account is created with the purchase.'],
         havePlus: 'Already have Benthic+?',
@@ -310,7 +317,7 @@ const languages = {
         rows: {
           logbook: 'Logbook, trips, search and filter',
           download: 'Downloads from your dive computer (Bluetooth, USB)',
-          import: 'Logbook import (.ssrf, .xml, FIT, UDDF, CSV)',
+          import: `Logbook import: ${IMPORT_FORMAT_COUNT} formats, including Subsurface, UDDF, FIT and CSV`,
           health: 'Import from Apple Health and Garmin Connect',
           export: 'Export, PDF sheet and QR code',
           gauge: 'Pressure gauge reading by photo',
@@ -364,8 +371,8 @@ const languages = {
             ['How do I sign in?', 'Tap “Sign in” and enter your email. You receive a code; no password to remember.'],
           ] },
           { id: 'logbook', title: 'Your logbook', text: 'Import, export, download your dives.', faq: [
-            ['Which dive computers are supported?', (/** @type {(text: string) => string} */ link) => `Most models, over Bluetooth or USB. Benthic uses the libdivecomputer library. ${link('See the list of compatible dive computers')}.`],
-            ['How do I import my old logbook?', 'Open “Import a logbook”: .ssrf and .xml files, FIT, UDDF and CSV, or your divelogs.de account.'],
+            ['Which dive computers are supported?', (/** @type {(text: string, id: string) => string} */ link) => `Most models, over Bluetooth or USB. Benthic uses the libdivecomputer library. ${link('See the list of compatible dive computers', 'dive-computers')}.`],
+            ['How do I import my old logbook?', (/** @type {(text: string, id: string) => string} */ link) => `Open “Import a logbook”: Benthic reads ${IMPORT_FORMAT_COUNT} formats, including Subsurface, UDDF, FIT and CSV, as well as your divelogs.de account. ${link('See the list of formats', 'formats')}.`],
             ['How do I keep a copy of my logbook?', 'Export it to a logbook file (.ssrf). With Benthic+, the backup is automatic.'],
           ] },
           { id: 'desktop', title: 'Benthic Bureau', text: 'Activate the desktop app, change computers.', faq: [
@@ -383,10 +390,29 @@ const languages = {
         notFoundText: 'Write to us: a person answers you, not a robot.',
       },
       compatible: {
-        title: 'Compatible dive computers: Benthic',
-        description: 'The dive computers Benthic and Benthic Bureau download dives from, thanks to the libdivecomputer library.',
-        heading: 'Compatible dive computers',
-        intro: (n, m) => `Benthic and Benthic Bureau download your dives from ${n} models of ${m} brands, thanks to the libdivecomputer library.`,
+        title: 'Compatibility: dive computers and file formats',
+        description: 'The dive computers and the files Benthic and Benthic Bureau can read and write.',
+        heading: 'Compatibility',
+        sub: 'The dive computers and the files Benthic and Benthic Bureau can read and write.',
+        computers: 'Dive computers',
+        computersId: 'dive-computers',
+        intro: (n, m) => `Benthic downloads your dives from ${n} models of ${m} brands, over USB or Bluetooth, thanks to the libdivecomputer library.`,
+        formats: 'File formats',
+        formatsId: 'formats',
+        formatsLead: 'Switch logbooks without losing anything: Benthic reads the files of the main diving programs and writes open formats.',
+        import: 'Import',
+        formatCount: (n) => `${n} formats`,
+        importWhere: 'In the app: “Import a logbook”.',
+        export: 'Export',
+        exportWhere: 'In the app: “Export”, from the logbook or a selection of dives.',
+        exportWhole: 'The whole logbook',
+        exportDives: 'Dives',
+        exportElsewhere: 'Elsewhere in the app',
+        exportOthers: [
+          ['A dive site', 'Its position, for a map or a GPS', ['.gpx']],
+          ['Equipment', 'Inventory to print or for a spreadsheet', ['.pdf', '.csv']],
+        ],
+        online: 'online',
         search: 'Search your model, e.g. Perdix',
         searchShort: 'Search your model',
         brands: 'Brands',
@@ -397,6 +423,7 @@ const languages = {
         none: 'No model matches.',
       },
       onThisPage: 'On this page',
+      stopLabel: '5 m stop',
       privacy: {
         title: 'Benthic privacy policy',
         heading: 'Privacy policy',
@@ -453,7 +480,7 @@ const languages = {
         heading: 'Votre carnet de plongée, en grand, sur votre ordinateur.',
         sub: 'Téléchargez vos plongées, comparez vos profils et planifiez sur un grand écran. Votre carnet reste sur votre ordinateur, sans abonnement.',
         priceLine: 'une fois, sans abonnement',
-        items: ['L’app Benthic sur vos ordinateurs : Windows, macOS et Linux', 'Votre carnet, gardé sur votre ordinateur', 'Téléchargement depuis votre ordinateur de plongée, planificateur, statistiques', 'Exportation et importation de carnets (Subsurface, UDDF, CSV)'],
+        items: ['L’app Benthic sur vos ordinateurs : Windows, macOS et Linux', 'Votre carnet, gardé sur votre ordinateur', 'Téléchargement depuis votre ordinateur de plongée, planificateur, statistiques', `Importation depuis ${IMPORT_FORMAT_COUNT} formats de carnets, exportation en UDDF, Subsurface, CSV et PDF`],
         buy: 'Acheter Benthic Bureau',
         secure: ['Paiement sécurisé par Paddle.', 'Votre compte est créé avec l’achat.'],
         havePlus: 'Vous avez déjà Benthic+ ?',
@@ -516,7 +543,7 @@ const languages = {
         rows: {
           logbook: 'Carnet, voyages, recherche et filtre',
           download: 'Téléchargement depuis votre ordinateur de plongée (Bluetooth, USB)',
-          import: 'Importation de carnets (.ssrf, .xml, FIT, UDDF, CSV)',
+          import: `Importation de carnets : ${IMPORT_FORMAT_COUNT} formats, dont Subsurface, UDDF, FIT et CSV`,
           health: 'Importation d’Apple Santé et de Garmin Connect',
           export: 'Exportation, fiche PDF et code QR',
           gauge: 'Lecture du manomètre par photo',
@@ -570,8 +597,8 @@ const languages = {
             ['Comment me connecter ?', 'Touchez « Se connecter » et entrez votre courriel. Vous recevez un code ; aucun mot de passe à retenir.'],
           ] },
           { id: 'carnet', title: 'Votre carnet', text: 'Importer, exporter, télécharger vos plongées.', faq: [
-            ['Quels ordinateurs de plongée sont pris en charge ?', (/** @type {(text: string) => string} */ link) => `La plupart des modèles, par Bluetooth ou USB. Benthic utilise la bibliothèque libdivecomputer. ${link('Voir la liste des ordinateurs compatibles')}.`],
-            ['Comment importer mon ancien carnet ?', 'Ouvrez « Importer un carnet » : fichiers .ssrf et .xml, FIT, UDDF et CSV, ou votre compte divelogs.de.'],
+            ['Quels ordinateurs de plongée sont pris en charge ?', (/** @type {(text: string) => string} */ link) => `La plupart des modèles, par Bluetooth ou USB. Benthic utilise la bibliothèque libdivecomputer. ${link('Voir la liste des ordinateurs compatibles', 'ordinateurs')}.`],
+            ['Comment importer mon ancien carnet ?', (/** @type {(text: string, id: string) => string} */ link) => `Ouvrez « Importer un carnet » : Benthic lit ${IMPORT_FORMAT_COUNT} formats, dont Subsurface, UDDF, FIT et CSV, ainsi que votre compte divelogs.de. ${link('Voir la liste des formats', 'formats')}.`],
             ['Comment garder une copie de mon carnet ?', 'Exportez-le dans un fichier carnet (.ssrf). Avec Benthic+, la sauvegarde est automatique.'],
           ] },
           { id: 'bureau', title: 'Benthic Bureau', text: 'Activer l’app de bureau, changer d’ordinateur.', faq: [
@@ -589,10 +616,29 @@ const languages = {
         notFoundText: 'Écrivez-nous : une personne vous répond, pas un robot.',
       },
       compatible: {
-        title: 'Ordinateurs de plongée compatibles : Benthic',
-        description: 'Les ordinateurs de plongée dont Benthic et Benthic Bureau téléchargent les plongées, grâce à la bibliothèque libdivecomputer.',
-        heading: 'Ordinateurs de plongée compatibles',
-        intro: (n, m) => `Benthic et Benthic Bureau téléchargent vos plongées depuis ${n} modèles de ${m} marques, grâce à la bibliothèque libdivecomputer.`,
+        title: 'Compatibilité : ordinateurs de plongée et formats de fichiers',
+        description: 'Les ordinateurs de plongée et les fichiers que Benthic et Benthic Bureau savent lire et écrire.',
+        heading: 'Compatibilité',
+        sub: 'Les ordinateurs de plongée et les fichiers que Benthic et Benthic Bureau savent lire et écrire.',
+        computers: 'Ordinateurs de plongée',
+        computersId: 'ordinateurs',
+        intro: (n, m) => `Benthic télécharge vos plongées depuis ${n} modèles de ${m} marques, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer.`,
+        formats: 'Formats de fichiers',
+        formatsId: 'formats',
+        formatsLead: 'Changez de carnet sans rien perdre : Benthic lit les fichiers des principaux logiciels de plongée et écrit dans des formats ouverts.',
+        import: 'Importer',
+        formatCount: (n) => `${n} formats`,
+        importWhere: 'Dans l’app : « Importer un carnet ».',
+        export: 'Exporter',
+        exportWhere: 'Dans l’app : « Exporter », depuis le carnet ou une sélection de plongées.',
+        exportWhole: 'Tout le carnet',
+        exportDives: 'Des plongées',
+        exportElsewhere: 'Ailleurs dans l’app',
+        exportOthers: [
+          ['Un site de plongée', 'Sa position, pour une carte ou un GPS', ['.gpx']],
+          ['L’équipement', 'Inventaire à imprimer ou pour un tableur', ['.pdf', '.csv']],
+        ],
+        online: 'en ligne',
         search: 'Cherchez votre modèle, par exemple Perdix',
         searchShort: 'Cherchez votre modèle',
         brands: 'Marques',
@@ -603,6 +649,7 @@ const languages = {
         none: 'Aucun modèle ne correspond.',
       },
       onThisPage: 'Sur cette page',
+      stopLabel: 'Palier 5 m',
       privacy: {
         title: 'Politique de confidentialité de Benthic',
         heading: 'Politique de confidentialité',
@@ -923,23 +970,31 @@ ${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${
 </section>`;
 }
 
+/** The Material icons of the four Help topics, in order: flag, book, desktop, the Benthic+ diamond (task 509). */
+const HELP_ICONS = [
+  'M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z',
+  'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z',
+  'M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z',
+  'M12 3l9 9-9 9-9-9z',
+];
+
 /** The Help page (docs/mockups/site-aide.dc.html): four topics, their questions, and a way to write to us. @param {string} lang */
 function helpBody(lang) {
   const h = languages[lang].help;
-  return `<section class="bc-help-intro">
+  return `${surfaceHead(lang, 'help', `<section class="bc-help-intro">
   <h1>${h.heading}</h1>
   <p class="bc-help-intro--sub">${h.sub}</p>
   <div class="bc-help-topics">
-${h.topics.map((t) => `    <a class="bc-help-topic" href="#${t.id}"><span class="bc-help-topic--title">${t.title}</span><span class="bc-help-topic--text">${t.text}</span></a>`).join('\n')}
+${h.topics.map((t, i) => `    <a class="bc-help-topic" href="#${t.id}"><span class="bc-help-topic--icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="${HELP_ICONS[i]}" fill="currentColor"/></svg></span><span class="bc-help-topic--title">${t.title}</span><span class="bc-help-topic--text">${t.text}</span></a>`).join('\n')}
   </div>
-</section>
+</section>`)}
 <div class="bc-help-answers">
 ${h.topics
   .map(
     (t) => `<section class="bc-bureau-faq" id="${t.id}">
   <h2>${t.title}</h2>
   <div class="bc-bureau-faq--list">
-${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a((/** @type {string} */ text) => `<a href="${href(lang, 'compatible')}">${text}</a>`) : a}</p></div>`).join('\n')}
+${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a((/** @type {string} */ text, /** @type {string} */ id) => `<a href="${href(lang, 'compatible')}#${id}">${text}</a>`) : a}</p></div>`).join('\n')}
   </div>
 </section>`,
   )
@@ -994,17 +1049,22 @@ function compatibleBody(lang) {
   <div class="bc-compat-brand--grid">${models.map((m, i) => tile(m, i, capDesktop, capPhone, withVendor)).join('')}</div>${button}
 </section>`;
   };
-  return `<section class="bc-compat-head">
+  return `${surfaceHead(lang, 'compatible', `<section class="bc-compat-head">
   <h1>${c.heading}</h1>
-  <p>${c.intro(CATALOG.length, brands.length)}</p>
+  <p>${c.sub}</p>
+  <nav class="bc-compat-jump" aria-label="${languages[lang].onThisPage}"><a href="#${c.computersId}" aria-current="true">${c.computers} <span>${CATALOG.length}</span></a><a href="#${c.formatsId}">${c.formats} <span>${IMPORT_FORMAT_COUNT}</span></a></nav>
+</section>`)}
+<div class="bc-compat-list" id="${c.computersId}">
+<p class="bc-compat-intro">${c.intro(CATALOG.length, brands.length)}</p>
+<div class="bc-compat-find">
   <label class="bc-compat-search">${'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>'}<input class="bc-compat-search--input" type="search" placeholder="${c.search}" data-short="${c.searchShort}" aria-label="${c.searchShort}" autocomplete="off"></label>
   <nav class="bc-compat-brands" aria-label="${c.brands}">${brands.map((b) => `<a href="#${big.includes(b) ? slugify(b) : c.othersId}">${esc(b)}</a>`).join(' ')}</nav>
-</section>
-<div class="bc-compat-list">
+</div>
 ${big.map((b) => section(slugify(b), b, byBrand.get(b), COMPAT_SHOWN.desktop, COMPAT_SHOWN.phone, false)).join('\n')}
 ${section(c.othersId, c.others, others, COMPAT_SHOWN.othersDesktop, COMPAT_SHOWN.othersPhone, true)}
 <p class="bc-compat-list--none" hidden>${c.none}</p>
 </div>
+${formatsSection(lang)}
 <script>
 (function () {
   var input = document.querySelector('.bc-compat-search--input');
@@ -1032,8 +1092,49 @@ ${section(c.othersId, c.others, others, COMPAT_SHOWN.othersDesktop, COMPAT_SHOWN
     });
     list.querySelector('.bc-compat-list--none').hidden = any;
   });
+  // The two links of the head: the one of the section on screen is filled.
+  var jumps = [].slice.call(document.querySelectorAll('.bc-compat-jump a'));
+  var formats = document.getElementById(${JSON.stringify(c.formatsId)});
+  var mark = function () {
+    var at = formats.getBoundingClientRect().top <= window.innerHeight / 2 ? 1 : 0;
+    jumps.forEach(function (a, i) { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  };
+  window.addEventListener('scroll', mark, { passive: true });
+  window.addEventListener('hashchange', mark);
+  mark();
 })();
 </script>`;
+}
+
+/**
+ * « Formats de fichiers » of the compatibility page (task 510, docs/mockups/site-compatibles.dc.html): what « Importer
+ * un carnet » reads, from the app's own list (app/src/lib/import-formats.js), in the columns of its « Formats acceptés »
+ * dialog; what the app exports, from desktop-export.js with the app's names and texts.
+ * @param {string} lang
+ */
+function formatsSection(lang) {
+  const c = languages[lang].compatible;
+  const app = APP_TEXTS[lang];
+  const ext = (/** @type {string[]} */ list) => `<span class="bc-fmt-ext">${list.join(', ')}</span>`;
+  const two = (/** @type {string} */ name, /** @type {string} */ text, /** @type {string} */ pill) =>
+    `<li class="bc-fmt-two"><span><strong>${esc(name)}</strong><small>${esc(text)}</small></span>${pill}</li>`;
+  const column = (/** @type {string} */ title, /** @type {string[]} */ rows) => `<div class="bc-fmt-col"><h4>${esc(title)}</h4><ul>${rows.join('')}</ul></div>`;
+  const imports = FORMAT_COLUMNS.map((col) =>
+    column(app.importFormats.column[col], formatsOf(col).map((f) => `<li><span>${esc(f.name)}</span>${ext(f.extensions)}</li>`)),
+  );
+  const exportRow = (/** @type {string} */ f) =>
+    two(app.export.formats[f], app.export.formatTexts[f], isUpload(f) ? `<span class="bc-fmt-ext">${c.online}</span>` : ext([`.${exportExtension(f)}`]));
+  const exports = [
+    column(c.exportWhole, [exportRow('benthic')]),
+    column(c.exportDives, DIVE_FORMATS.map(exportRow)),
+    column(c.exportElsewhere, c.exportOthers.map((/** @type {[string, string, string[]]} */ [name, text, list]) => two(name, text, ext(list)))),
+  ];
+  return `<section class="bc-fmt" id="${c.formatsId}">
+  <h2>${c.formats}</h2>
+  <p class="bc-fmt-lead">${c.formatsLead}</p>
+  <div class="bc-fmt-card bc-fmt-card--import"><h3>${c.import} <span>${c.formatCount(IMPORT_FORMAT_COUNT)}</span></h3><p>${c.importWhere}</p><div class="bc-fmt-cols">${imports.join('')}</div></div>
+  <div class="bc-fmt-card bc-fmt-card--export"><h3>${c.export}</h3><p>${c.exportWhere}</p><div class="bc-fmt-cols">${exports.join('')}</div></div>
+</section>`;
 }
 
 // --- The privacy policy and the terms (task 507) -----------------------------------------
@@ -1059,11 +1160,11 @@ function legalBody(lang, key, html) {
     return `<h2 id="${id}">${t}</h2>`;
   });
   if (key === 'privacy') text = text.replace(/(<h2 id="[^"]+">[\s\S]*?<\/h2>\s*<ul>[\s\S]*?<\/ul>)/, '<div class="bc-legal-brief">$1</div>');
-  return `<section class="bc-legal-head">
+  return `${surfaceHead(lang, key, `<section class="bc-legal-head">
   <h1>${p.heading}</h1>
   <p>${p.description}</p>
 ${updated ? `  <span class="bc-legal-updated">${updated}</span>
-` : ''}</section>
+` : ''}</section>`)}
 <div class="bc-legal-body">
   <nav class="bc-legal-toc" aria-label="${l.onThisPage}"><strong>${l.onThisPage}</strong>${toc.map((e, i) => `<a href="#${e.id}"${i ? '' : ' aria-current="true"'}>${e.title}</a>`).join('')}</nav>
   <article class="bc-legal-article">
@@ -1085,6 +1186,34 @@ ${text}
   mark();
 })();
 </script>`;
+}
+
+// --- The « surface and profile » head (task 509) -----------------------------------------
+/**
+ * The dive profile drawn behind the title of each page without the blue band (docs/mockups/site-aide.dc.html,
+ * site-compatibles, site-confidentialite, site-conditions): its path in a 620 × 200 box, the depth label and
+ * the « Palier 5 m » label at their places.
+ */
+const HEAD_PROFILES = {
+  help: { d: 'M0 18 L40 18 L110 168 L150 176 L185 162 L215 180 L250 170 L290 186 L330 172 L370 150 L400 118 L430 96 L470 92 L490 70 L540 66 L560 30 L620 18', depth: [248, 160, '24 m'], stop: [474, 58] },
+  compatible: { d: 'M0 18 L40 18 L80 140 L130 146 L160 120 L210 126 L240 96 L300 100 L340 130 L380 126 L430 84 L480 78 L520 62 L560 58 L585 26 L620 18', depth: [86, 170, '18 m'], stop: [462, 54] },
+  privacy: { d: 'M0 18 L40 18 L90 110 L140 120 L200 104 L260 116 L320 100 L380 92 L430 80 L470 76 L500 60 L550 58 L575 26 L620 18', depth: [196, 140, '12 m'], stop: [440, 52] },
+  terms: { d: 'M0 18 L50 18 L120 186 L170 190 L210 150 L260 128 L320 120 L370 98 L420 92 L460 74 L520 70 L560 34 L620 18', depth: [132, 180, '32 m'], stop: [420, 64] },
+};
+
+/**
+ * A page head on a band that goes from white to pale blue, a dive profile behind the title on the right and a wave
+ * into the page at its bottom (task 509). The profile is decoration only.
+ * @param {string} lang @param {keyof typeof HEAD_PROFILES} key @param {string} section the title block, a <section>
+ */
+function surfaceHead(lang, key, section) {
+  const p = HEAD_PROFILES[key];
+  const gradient = `bc-site-head-fill-${key}`;
+  return `<div class="bc-site-head bc-site-head--${key}">
+  <svg class="bc-site-head--profile" aria-hidden="true" width="560" height="150" viewBox="0 0 620 200" preserveAspectRatio="none"><defs><linearGradient id="${gradient}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5C99" stop-opacity="0.10"/><stop offset="1" stop-color="#1F5C99" stop-opacity="0"/></linearGradient></defs><path d="${p.d}" fill="none" stroke="#1F5C99" stroke-opacity="0.35" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="${p.d} L620 200 L0 200 Z" fill="url(#${gradient})"/><g class="bc-site-head--labels" fill="#1F5C99" fill-opacity="0.35"><text x="${p.depth[0]}" y="${p.depth[1]}">${p.depth[2].replace(' ', NB)}</text><text x="${p.stop[0]}" y="${p.stop[1]}">${languages[lang].stopLabel}</text></g></svg>
+  ${section}
+  <svg class="bc-site-head--wave" aria-hidden="true" viewBox="0 0 1440 40" preserveAspectRatio="none" width="100%" height="40"><path d="M0 20 C 240 44, 480 0, 720 18 S 1200 40, 1440 14 L1440 40 L0 40 Z" fill="#F4F4F2"/></svg>
+</div>`;
 }
 
 /** @param {'mac'|'windows'|'linux'} s @param {string} lang the line under a system: requirement and size */

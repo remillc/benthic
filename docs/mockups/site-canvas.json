@@ -19,7 +19,7 @@
       "y": 0
     },
     "site-aide.dc.html": {
-      "h": 2417,
+      "h": 2624,
       "page": "desktop",
       "title": "Aide · site Web",
       "w": 1440,
@@ -35,7 +35,7 @@
       "y": 0
     },
     "site-bureau.dc.html": {
-      "h": 1894,
+      "h": 1940,
       "page": "desktop",
       "title": "Benthic Bureau · site Web",
       "w": 1440,
@@ -67,7 +67,7 @@
       "y": 0
     },
     "site-m-aide.dc.html": {
-      "h": 2900,
+      "h": 3372,
       "page": "mobile",
       "title": "Aide · site mobile",
       "w": 390,
@@ -83,7 +83,7 @@
       "y": 0
     },
     "site-m-bureau.dc.html": {
-      "h": 2820,
+      "h": 2871,
       "page": "mobile",
       "title": "Benthic Bureau · site mobile",
       "w": 390,
@@ -115,23 +115,23 @@
       "y": 1180
     },
     "site-compatibles.dc.html": {
-      "h": 4984,
+      "h": 6620,
       "page": "desktop",
-      "title": "Ordinateurs de plongée compatibles · site Web",
+      "title": "Compatibilité : ordinateurs et formats · site Web",
       "w": 1440,
       "x": 9120,
       "y": 0
     },
     "site-m-compatibles.dc.html": {
-      "h": 5544,
+      "h": 8159,
       "page": "mobile",
-      "title": "Ordinateurs de plongée compatibles · site mobile",
+      "title": "Compatibilité : ordinateurs et formats · site mobile",
       "w": 390,
       "x": 2820,
       "y": 0
     },
     "site-confidentialite.dc.html": {
-      "h": 4666,
+      "h": 5365,
       "page": "desktop",
       "title": "Politique de confidentialité · site Web",
       "w": 1440,
@@ -139,7 +139,7 @@
       "y": 0
     },
     "site-conditions.dc.html": {
-      "h": 2050,
+      "h": 2277,
       "page": "desktop",
       "title": "Conditions d’utilisation de Benthic+ · site Web",
       "w": 1440,
@@ -147,7 +147,7 @@
       "y": 0
     },
     "site-m-confidentialite.dc.html": {
-      "h": 6930,
+      "h": 7022,
       "page": "mobile",
       "title": "Politique de confidentialité · site mobile",
       "w": 390,
@@ -155,7 +155,7 @@
       "y": 0
     },
     "site-m-conditions.dc.html": {
-      "h": 2846,
+      "h": 2938,
       "page": "mobile",
       "title": "Conditions d’utilisation de Benthic+ · site mobile",
       "w": 390,
