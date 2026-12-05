@@ -43,6 +43,8 @@
    * @type {{ step: 'benthicPlusConnect'|'benthicPlusOffer'|'benthicPlusAll'|'benthicPlusReady'|'benthicPlusWelcome'|'benthicPlusPair', onwithout: () => void, onopen: () => void }}
    */
   let { step, onwithout, onopen } = $props();
+  /** The phone offer's « Retour » (mock-ups ios-btplus-offre, android-btplus-offre): the chevron alone, as « Continuer sans abonnement ». Not right after a sign-in, where the code is spent. */
+  const offerBack = $derived(step === 'benthicPlusOffer' && layout.narrow && !desktopApp && offerShowsSignIn(flow.stack));
 
   // The encrypted-data step ends with « Continuer » (the key arrived), « Plus tard » or the start over: the first launch goes on to
   // « Votre carnet est prêt », as before (inbox task 2026-12-01-466, decision of 1 December 2026).
@@ -319,7 +321,18 @@
       <path d={BAND_PROFILE} class="bc-plus-hero--profile-line" vector-effect="non-scaling-stroke" />
     </svg>
     <svg class="bc-plus-hero--wave" width="300" height="18" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q37.5 2 75 11 T150 11 T225 11 T300 11 V18 H0 Z" /></svg>
-    <div class="bc-plus-hero--brand"><BrandLockup size={which === 'offer' ? 'compact' : 'step'} /></div>
+    <div class="bc-plus-hero--brand" class:bc-plus-hero--brand-back={offerBack}>
+      {#if offerBack}
+        <button type="button" class="bc-plus-hero--back" aria-label={t('welcomeSteps.back')} onclick={onwithout}>
+          {#if ios}
+            <svg width="13" height="22" viewBox="0 0 13 22" aria-hidden="true"><path d="M11 2L2 11l9 9" /></svg>
+          {:else}
+            <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+          {/if}
+        </button>
+      {/if}
+      <BrandLockup size={which === 'offer' ? 'compact' : 'step'} />
+    </div>
     {#if which === 'offer'}
       <div class="bc-plus-hero--text">
         <BenthicPlusChip label={t('benthicPlus.offer.pill')} large />
@@ -1533,6 +1546,58 @@
       }
 
       /* The Benthic+ headers: the section band's dive profile above a wave in the page colour, as on the other setup screens. */
+      /* The offer's « Retour »: a 44 dp (iPhone) or 48 dp (Android) chevron button 4 dp from the edge, the brand lockup after it. */
+      .bc-plus-hero--back {
+        position: absolute;
+        left: -52px;
+        top: 50%;
+        margin-top: -24px;
+        z-index: 1;
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        border: none;
+        border-radius: 24px;
+        background: transparent;
+        color: #fff;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+
+        &:focus-visible {
+          outline: 2px solid #fff;
+        }
+      }
+
+      .bc-plus-hero--back svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .bc-plus--screen-ios .bc-plus-hero--brand-back {
+        margin-left: 36px;
+      }
+
+      .bc-plus--screen-ios .bc-plus-hero--back {
+        left: -48px;
+        width: 44px;
+        height: 44px;
+        margin-top: -22px;
+
+        svg {
+          stroke-width: 2.6;
+        }
+      }
+
+      .bc-plus-hero--brand-back {
+        margin-left: 40px;
+      }
+
       .bc-plus-hero--offer,
       .bc-plus-hero--welcome,
       .bc-plus-hero--ready {
