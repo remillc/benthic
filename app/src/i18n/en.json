@@ -2973,7 +2973,7 @@
     "releaseNotes": [
       "Benthic+ on iPhone and iPad: the subscription is bought in the App Store and confirmed by the Benthic server.",
       "Computer (Windows, macOS, Linux): start screens to sign in, choose Benthic Bureau or Benthic+, see your plan in “Your plan”, discover Benthic+ in “Discover Benthic+”, get a warning when the computer is offline and download your dives over Bluetooth.",
-      "Account: one name, the account’s, which can be left empty; your settings follow the account on your other devices, and a new language applies at once; on phones, the account button is larger.",
+      "Account: one name, the account’s, which can be left empty; your settings follow the account on your other devices, and a new language applies at once; on phones, the account button is larger; a device without the key to your encrypted information explains, in My profile, how to receive it.",
       "Dive: a suggested weight from the previous dive, one optional suit with any number of undergarments, a dive computer’s clock set after a download, and duplicate dive computers merged in Profile › Equipment.",
       "Planner: the date and time of a new dive on every device, a starting dive that opens quickly, decompression in one row, a time axis under the profile, and “Undo simplification” in the menu.",
       "iPhone and iPad: the iOS back bar on every page, iOS rows for the forms, the planner opened from Tools on iPad, and a dive in reading style.",
@@ -7266,10 +7266,19 @@
       "failed": "Could not join this device. Try again."
     },
     "locked": {
-      "title": "Your encrypted information is not on {device} yet",
-      "text": "Your certifications, your documents and your emergency sheet open with the approval of another of your devices, or with your recovery key.",
-      "open": "Open it on {device}",
-      "encrypted": "Encrypted"
+      "title": "{Device} doesn’t have the key to your encrypted information yet",
+      "text": "Your emergency sheet, your certifications and your documents are encrypted: only your authorised devices can read them, not even Benthic.",
+      "textWide": "{Device} must receive the key first.",
+      "otherTitle": "With another device",
+      "otherText": "Give your approval from a device where they already show.",
+      "keyTitle": "With the recovery key",
+      "keyText": "The 26 characters you wrote down when you created it.",
+      "open": "Receive the key on {device}",
+      "rest": "The rest of your profile shows as usual.",
+      "encrypted": "Encrypted",
+      "emergencyLine": "Name, emergency contact, blood group",
+      "emergencyLineWide": "Name, date of birth, emergency contact, blood group",
+      "certsLine": "Certifications, insurance, medical certificate"
     },
     "startOver": {
       "title": "Start over without the encrypted data",

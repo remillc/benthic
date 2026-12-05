@@ -6,7 +6,7 @@ import { horizontalSwipe, swipeGoesThrough, settle } from './swipe.js';
 import { isBusy, overFullWidthMaster } from './router-guard.js';
 import { trace } from './nav-trace.js';
 import { resetTools } from './desktop-tools.svelte.js';
-import { profileWide } from './profile-frame.js';
+import { profileFirst } from './profile-frame.js';
 
 /** @typedef {'logbook'|'sites'|'profile'|'statistics'|'tools'|'account'} Section */
 
@@ -215,7 +215,7 @@ export async function resetSection(section) {
   // The Profil's wide layout shows a piece, a document or a section in place of the first screen (no page pushed): the first
   // screen comes back in its place. Its address depends on the layout (profile-frame.js).
   if (section === 'profile' && router) {
-    const first = profileWide() ? '/profile/gear/' : '/profile';
+    const first = profileFirst();
     if (router.currentRoute?.url !== first) {
       router.navigate(first, { reloadCurrent: true, animate: false });
       await untilFree(router);

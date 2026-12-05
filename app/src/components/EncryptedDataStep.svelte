@@ -183,7 +183,7 @@
         <button type="button" class="bc-encrypted-step--filled" data-action="continue" onclick={oncontinue}>{t(`${k}.continue`)}</button>
       </div>
     {:else if page === 'key'}
-      <span class="bc-encrypted-step--badge" aria-hidden="true"><Icon name="key" size={wide ? 36 : 28} /></span>
+      <span class="bc-encrypted-step--badge" aria-hidden="true"><Icon name="keyLine" size={wide ? 36 : 28} /></span>
       <h1 class="bc-encrypted-step--title">{t(`${k}.keyScreenTitle`)}</h1>
       <p class="bc-encrypted-step--text">{t(`${k}.keyScreenText`)}</p>
       <form class="bc-encrypted-step--key-form" onsubmit={(e) => (e.preventDefault(), openKey())}>
@@ -532,14 +532,19 @@
        a monospaced font, the help with the live count, then « Ouvrir mes informations » over « Retour » (side by side when wide). */
     .bc-encrypted-step--key-form {
       align-self: stretch;
-      margin: 24px 0 0;
+      margin: 25px 0 0;
       display: flex;
       flex-direction: column;
       text-align: start;
     }
 
+    /* The phone's key page starts under a status bar of at least 44 px, as ios-chiffre-cle and android-chiffre-cle draw it. */
+    .bc-encrypted-step[data-page='key']:not(.bc-encrypted-step--wide) {
+      padding-top: calc(max(var(--f7-safe-area-top, 0px), 44px) + 24px);
+    }
+
     .bc-encrypted-step--key-label {
-      margin-bottom: 8px;
+      margin-bottom: 7px;
       font-size: 14px;
       line-height: 18px;
       font-weight: 600;
@@ -548,14 +553,15 @@
     .bc-encrypted-step--key-input {
       box-sizing: border-box;
       width: 100%;
-      height: 56px;
+      /* 56 px inside its 2 px border, as the mock-ups draw it. */
+      height: 60px;
       padding: 0 14px;
       border: 2px solid var(--bc-encrypted-ink);
       border-radius: 12px;
       background: var(--bc-surface);
       color: var(--bc-text);
       font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Roboto Mono', monospace;
-      font-size: 19px;
+      font-size: 18px;
       letter-spacing: 1px;
       text-transform: uppercase;
       outline: none;
@@ -566,9 +572,9 @@
     }
 
     .bc-encrypted-step--key-help {
-      margin: 8px 0 0;
+      margin: 5px 0 0;
       font-size: 13px;
-      line-height: 18px;
+      line-height: normal;
       color: var(--bc-encrypted-muted);
     }
 
@@ -666,8 +672,13 @@
         justify-content: space-between;
       }
 
-      & .bc-encrypted-step--lost-buttons {
+      & .bc-encrypted-step--lost-buttons,
+      & .bc-encrypted-step--key-buttons {
         margin-top: 24px;
+      }
+
+      & .bc-encrypted-step--key-input {
+        font-size: 22px;
       }
 
       & .bc-encrypted-step--tile {
@@ -686,8 +697,9 @@
       margin-top: 20px;
     }
 
-    /* iPad (tablette-protege-*): the pages after the first one in a 540 px column, 72 pt from the top. */
-    :global(.ios) .bc-encrypted-step--wide:not([data-page='welcome']) {
+    /* iPad (tablette-protege-*): the pages after the first one in a 540 px column, 72 pt from the top; the key page keeps the
+       600 px column 56 pt from the top (tablette-protege-cle). */
+    :global(.ios) .bc-encrypted-step--wide:not([data-page='welcome']):not([data-page='key']) {
       padding-top: calc(var(--f7-safe-area-top, 0px) + 72px);
 
       & .bc-encrypted-step--column {

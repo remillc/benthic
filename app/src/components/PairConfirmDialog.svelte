@@ -40,8 +40,33 @@
 
 <style>
   @layer bc.components {
+    /* Behind the prompt, a neutral page under the scrim rather than the screen it opens over (the mock-ups' plain background). */
+    :global(.bc-md3-dialog.bc-pair-confirm .bc-md3-dialog--scrim) {
+      background: linear-gradient(var(--bc-scrim), var(--bc-scrim)), var(--bc-background);
+    }
+
+    :global(.ios .bc-md3-dialog.bc-pair-confirm .bc-md3-dialog--scrim) {
+      background: linear-gradient(var(--bc-ios-alert-scrim), var(--bc-ios-alert-scrim)), var(--bc-background);
+    }
+
+    /* Material 3 (android-chiffre-approuver, android-tablette-chiffre-approuver-paysage, bureau-chiffre-approuver): a 22 px headline,
+       12 px between the blocks, the tiles 16 px under the text. iOS sets its own below. */
+    :global(.md .bc-md3-dialog.bc-pair-confirm h2) {
+      margin: 0 24px 12px;
+      font-size: 22px;
+      line-height: 28px;
+    }
+
+    :global(.md .bc-md3-dialog.bc-pair-confirm .bc-md3-dialog--text) {
+      margin: 0 24px;
+    }
+
+    :global(.md .bc-md3-dialog.bc-pair-confirm .bc-md3-dialog--actions) {
+      margin-top: 12px;
+    }
+
     .bc-pair-confirm--code {
-      margin: 8px 24px;
+      margin: 28px 24px 4px;
       display: flex;
       justify-content: center;
       gap: 6px;
@@ -55,11 +80,12 @@
       width: 36px;
       height: 46px;
       border-radius: 10px;
-      background: var(--bc-surface-container-high);
+      background: var(--bc-surface-container-highest);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 24px;
+      line-height: normal;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       color: var(--bc-text);
@@ -69,7 +95,7 @@
        narrow dialog « Autoriser » wraps under them rather than each button going on its own line. */
     :global(.bc-md3-dialog.bc-pair-confirm .bc-md3-dialog--actions) {
       flex-wrap: wrap;
-      row-gap: 8px;
+      row-gap: 4px;
     }
 
     :global(.bc-md3-dialog.bc-pair-confirm .bc-dialog-stacked .bc-md3-dialog--actions) {

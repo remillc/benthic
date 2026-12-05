@@ -2973,7 +2973,7 @@
     "releaseNotes": [
       "Benthic+ sur iPhone et iPad : l’abonnement s’achète dans l’App Store et le serveur Benthic le confirme.",
       "Ordinateur (Windows, macOS, Linux) : des écrans de départ pour se connecter, choisir Benthic Bureau ou Benthic+, voir son forfait dans « Votre forfait », découvrir Benthic+ dans « Découvrir Benthic+ », être averti quand l’ordinateur est hors ligne et télécharger ses plongées en Bluetooth.",
-      "Compte : un seul nom, celui du compte, qui peut rester vide ; vos réglages suivent le compte sur vos autres appareils et une nouvelle langue s’applique tout de suite ; sur téléphone, le bouton du compte est plus grand.",
+      "Compte : un seul nom, celui du compte, qui peut rester vide ; vos réglages suivent le compte sur vos autres appareils et une nouvelle langue s’applique tout de suite ; sur téléphone, le bouton du compte est plus grand ; un appareil sans la clé de vos informations chiffrées explique, dans Mon profil, comment la recevoir.",
       "Plongée : un lest suggéré d’après la plongée précédente, une combinaison facultative et autant de sous-vêtements que voulu, l’horloge de l’ordinateur de plongée réglée après un téléchargement, et les ordinateurs en double fusionnés dans Profil › Équipement.",
       "Planificateur : la date et l’heure d’une nouvelle plongée sur tous les appareils, une plongée de départ qui s’ouvre vite et la décompression sur une seule ligne, un axe du temps sous le profil et « Annuler la simplification » dans le menu.",
       "iPhone et iPad : la barre de retour d’iOS sur chaque page, des rangées iOS pour les formulaires, le planificateur ouvert depuis Outils sur iPad et une plongée au style de lecture.",
@@ -7269,10 +7269,19 @@
       "failed": "Impossible de joindre cet appareil. Réessayez."
     },
     "locked": {
-      "title": "Vos informations chiffrées ne sont pas encore sur {device}",
-      "text": "Vos brevets, vos documents et votre fiche d’urgence s’ouvrent avec l’accord d’un autre de vos appareils, ou avec votre clé de secours.",
-      "open": "Les ouvrir sur {device}",
-      "encrypted": "Chiffré"
+      "title": "{Device} n’a pas encore la clé de vos informations chiffrées",
+      "text": "Votre fiche d’urgence, vos brevets et vos documents sont chiffrés : seuls vos appareils autorisés peuvent les lire, pas même Benthic.",
+      "textWide": "{Device} doit d’abord recevoir la clé.",
+      "otherTitle": "Avec un autre appareil",
+      "otherText": "Donnez votre accord depuis un appareil où elles s’affichent déjà.",
+      "keyTitle": "Avec la clé de secours",
+      "keyText": "Les 26 caractères notés quand vous l’avez créée.",
+      "open": "Recevoir la clé sur {device}",
+      "rest": "Le reste de votre profil s’affiche normalement.",
+      "encrypted": "Chiffré",
+      "emergencyLine": "Nom, contact d’urgence, groupe sanguin",
+      "emergencyLineWide": "Nom, date de naissance, contact d’urgence, groupe sanguin",
+      "certsLine": "Brevets, assurance, certificat médical"
     },
     "startOver": {
       "title": "Repartir sans les données chiffrées",

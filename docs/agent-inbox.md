@@ -9512,7 +9512,7 @@ Mock-ups (canvas « Benthic — Téléphone »): `android-planificateur-menu` an
 **Check (tick in your report):**
 - [x] On every device that has this menu, the order is as above.
 
-## [ ] 2026-12-05-500 Locked Profil: explain what is happening (new look)
+## [x] 2026-12-05-500 Locked Profil: explain what is happening (new look)
 
 Christian decided this on 5 December 2026. Work in `main`. Every device. It replaces point 3 of task 467 (the locked « Mon profil » while this device has no key for the encrypted data). Interface work: open the mock-ups first and compare before merging.
 
@@ -9528,8 +9528,10 @@ Mock-ups: `android-chiffre-verrouille`, `ios-chiffre-verrouille` (phone canvas),
 3. English: “This {device} doesn’t have the key to your encrypted information yet”, “Receive the key on this {device}”, “The rest of your profile shows as usual.”, “Encrypted”; translate the rest in the app's voice.
 
 **Check (tick in your report):**
-- [ ] On each device, with encrypted data and no key, « Mon profil » shows the new card and the locked sections; the button opens the step of task 466.
-- [ ] Once the key arrives, the card disappears and the sections show their content.
+- [x] On each device, with encrypted data and no key, « Mon profil » shows the new card and the locked sections; the button opens the step of task 466.
+- [x] Once the key arrives, the card disappears and the sections show their content.
+
+Done on 5 December 2026 (branch `fix/encrypted-467-mockups`): the mock-ups were refreshed from the three canvases. `components/LockedDataCard.svelte` is the new card; `components/LockedProfile.svelte` is the locked « Mon profil » (title, card, the two locked sections), shown by `ProfileDiver.svelte` on every layout and, on a tablet and the desktop, by `ProfileInfo.svelte` and `ProfileCerts.svelte` in a full-page column; `profileFirst()` (`lib/profile-frame.js`) keeps the Profil section on that page while the key is missing. The certificates' count is sealed, so their line reads « Brevets, assurance, certificat médical » instead of the mock-up's « 3 brevets, 2 documents ». Captures: `tests/visual/encrypted-467.json`; tests: `tests/app/account-sync-screens.test.mjs`, `tests/e2e/encrypted-data.mjs`.
 
 ## [ ] 2026-12-05-501 Desktop, Bluetooth download: pairing with a code (Windows and Linux)
 

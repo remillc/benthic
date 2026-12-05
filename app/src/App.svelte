@@ -98,7 +98,7 @@
   import { logbook, isSubscriber } from './lib/logbook.svelte.js';
   import { loadBenthicPlusAccount } from './lib/benthic-plus-state.svelte.js';
   import { refreshAccountName } from './lib/diver-name.svelte.js';
-  import { rememberHero, heroOf, profileWide } from './lib/profile-frame.js';
+  import { rememberHero, heroOf, profileFirst } from './lib/profile-frame.js';
   import { resumePendingImport } from './lib/desktop-pending-import.js';
   import { t } from './lib/i18n.js';
   import { dialogTexts, startLanguageFollow } from './lib/language-follow.js';
@@ -614,7 +614,7 @@
     <!-- Profil (Benthic+, task 2026-11-23-347): the diver profile, after Sites; it exists only for a subscriber. -->
     <!-- A wide screen opens on its default pane (Informations) at once: replacing the home page in place at start raced with the
          view's own start and left two current pages on a loaded tablet (report 35). -->
-    {#if navigation.profile}<View id="view-profile" tab url={profileWide() ? '/profile/gear/' : '/profile'} />{/if}
+    {#if navigation.profile}<View id="view-profile" tab url={profileFirst()} />{/if}
     <View
       id="view-statistics"
       tab
