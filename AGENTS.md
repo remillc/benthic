@@ -104,7 +104,7 @@ native/install-ndk.sh             # once: installs the NDK under ~
 native/build-android.sh           # dependencies + libbenthic.so (arm64-v8a and x86_64)
 ```
 
-The APK is then built on Windows, in PowerShell, with **JDK 21** (not Android Studio's) and SDK API 35:
+The APK is then built on Windows, in PowerShell, with **JDK 21** (not Android Studio's) and SDK API 36:
 
 ```powershell
 cd app

@@ -12,7 +12,7 @@ android {
         applicationId "app.benthicdivelog"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 5
+        versionCode 6
         versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // The core (libbenthic.so) is built for these two ABIs only (native/build-android.sh),
@@ -52,6 +52,9 @@ android {
         release {
             if (keystoreFile.exists()) signingConfig signingConfigs.release
             minifyEnabled false
+            // The symbol table of libbenthic.so goes into the bundle: Google Play turns native crash reports into
+            // function names (5 December 2026).
+            ndk { debugSymbolLevel 'SYMBOL_TABLE' }
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
