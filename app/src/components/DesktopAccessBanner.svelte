@@ -81,7 +81,7 @@
     <span class="bc-access-banner--icon"><Icon name={mode === 'sample' ? 'sampleBook' : 'info'} size={20} weight={mode === 'sample' ? 1.8 : 2} /></span>
     {#if mode === 'sample'}
       <span class="bc-access-banner--text"><strong>{t('desktopPlan.sample.title')}</strong> {t('desktopPlan.sample.text')}</span>
-      <a class="bc-access-banner--button bc-access-banner--outlined" href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sample.buy')}<ExternalMark size={16} /></a>
+      <a class="bc-access-banner--button bc-access-banner--outlined" href={desktopPurchaseUrl()} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sample.buy')}<ExternalMark size={16} /></a>
       <button type="button" class="bc-access-banner--button bc-access-banner--filled" onclick={() => leaveSample({ signIn: true })}>{t('desktopPlan.sample.signIn')}</button>
     {:else if mode === 'warning'}
       <span class="bc-access-banner--text">
@@ -92,7 +92,7 @@
     {:else}
       <span class="bc-access-banner--text"><strong>{t('desktopAccess.readOnly.title')}</strong> {reasonText} {t('desktopAccess.readOnly.tail')}{#if actions.renewOnDevice}{' '}{t('desktopAccess.readOnly.renewOnDevice')}{/if}</span>
       {#if actions.buttons.includes('export')}<button type="button" class="bc-access-banner--button" onclick={requestExport}>{t('desktopAccess.readOnly.export')}</button>{/if}
-      <a class="bc-access-banner--button" class:bc-access-banner--primary={!actions.buttons.includes('renew')} href={desktopPurchaseUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.buy')}<ExternalMark size={16} /></a>
+      <a class="bc-access-banner--button" class:bc-access-banner--primary={!actions.buttons.includes('renew')} href={desktopPurchaseUrl()} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.buy')}<ExternalMark size={16} /></a>
       {#if actions.buttons.includes('renew')}<a class="bc-access-banner--button bc-access-banner--primary" href={renewUrl} target="_blank" rel="noopener noreferrer">{t('desktopAccess.readOnly.renew')}<ExternalMark size={16} /></a>{/if}
     {/if}
   </div>

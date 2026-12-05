@@ -140,13 +140,16 @@ export function remembered(store) {
 
 /**
  * Where the desktop app is bought on the web (the payment provider is not chosen yet, so the address is configuration:
- * `VITE_DESKTOP_PURCHASE_URL`, else the public site's page).
+ * `VITE_DESKTOP_PURCHASE_URL`, else the public site's page in the app's language: /fr/bureau in French, /en/desktop
+ * otherwise; the site has no /desktop at its root).
  * @param {unknown} configured
+ * @param {string} [language] the interface language (`fr`, `en`…)
  * @returns {string}
  */
-export function purchaseUrl(configured) {
+export function purchaseUrl(configured, language = 'en') {
   const url = typeof configured === 'string' ? configured.trim() : '';
-  return /^https:\/\//.test(url) ? url : 'https://benthicdivelog.app/desktop';
+  if (/^https:\/\//.test(url)) return url;
+  return String(language).toLowerCase().startsWith('fr') ? 'https://benthicdivelog.app/fr/bureau' : 'https://benthicdivelog.app/en/desktop';
 }
 
 /**

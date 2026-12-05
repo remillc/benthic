@@ -16,6 +16,7 @@ import { connection } from './online.svelte.js';
 import { KEYS, accessState, checkResult, purchaseUrl, remembered, rightFromOverview, trustedNow } from './desktop-access.js';
 import { activationView } from './desktop-plan.js';
 import { desktopSample } from './desktop-sample.js';
+import { currentLanguage } from './i18n.js';
 
 /**
  * Whether this window applies the right. `VITE_DESKTOP_ACCESS=off` builds a desktop app without it (development and the
@@ -27,7 +28,9 @@ export const accessEnforced = desktopApp && isRelease && !sideWindow && !switche
 
 /** Where « Acheter Benthic Bureau » goes (configuration: `VITE_DESKTOP_PURCHASE_URL`, else the site's page). */
 // @ts-ignore import.meta.env is added by Vite; absent under node:test.
-export const desktopPurchaseUrl = purchaseUrl(import.meta.env ? import.meta.env.VITE_DESKTOP_PURCHASE_URL : '');
+const configuredPurchaseUrl = import.meta.env ? import.meta.env.VITE_DESKTOP_PURCHASE_URL : '';
+/** The purchase page, in the current interface language. */
+export const desktopPurchaseUrl = () => purchaseUrl(configuredPurchaseUrl, currentLanguage());
 
 export const access = $state({
   /** The session of the device is read: until then nothing is read only (no flash of the sign-in screen). */

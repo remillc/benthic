@@ -105,7 +105,7 @@
   <p class="bc-desktop-activation--who">{access.endedOn ? t('desktopPlan.noPlan.ended', { email, date: day(access.endedOn) }) : email}</p>
   <nav class="bc-first-launch--rows bc-desktop-activation--rows" aria-label={t('desktopPlan.noPlan.title')}>
     <ReleaseChoiceRow main prominent icon="renew" title={t('desktopPlan.noPlan.renew')} help={t(`desktopPlan.noPlan.renew${renewal.line === 'appStore' ? 'AppStore' : renewal.line === 'googlePlay' ? 'GooglePlay' : 'Device'}`)} href={renewal.url} trailing={renewal.url ? 'chevron' : 'none'} />
-    <ReleaseChoiceRow icon="cart" title={t('desktopPlan.activation.buy')} help={t('desktopPlan.activation.buyHelp')} href={desktopPurchaseUrl} />
+    <ReleaseChoiceRow icon="cart" title={t('desktopPlan.activation.buy')} help={t('desktopPlan.activation.buyHelp')} href={desktopPurchaseUrl()} />
     <ReleaseChoiceRow icon="sampleBook" title={t('desktopPlan.activation.sample')} help={t('desktopPlan.noPlan.sampleHelp')} onclick={openSample} />
   </nav>
   <div class="bc-first-launch--text-buttons bc-desktop-activation--other"><button type="button" class="bc-first-launch--text-button" onclick={otherAccount}>{t('desktopPlan.noPlan.otherAccount')}</button></div>
@@ -124,7 +124,7 @@
   {/if}
   <nav class="bc-first-launch--rows bc-desktop-activation--rows" class:bc-first-launch--rows-start={!offline} aria-label={t('desktopPlan.activation.title')}>
     <ReleaseChoiceRow main prominent icon="login" title={t('desktopPlan.activation.signIn')} help={t('desktopPlan.activation.signInHelp')} dimmed={offline} onclick={() => go('signIn')} />
-    <ReleaseChoiceRow icon="cart" title={t('desktopPlan.activation.buy')} help={t('desktopPlan.activation.buyHelp')} href={desktopPurchaseUrl} dimmed={offline} />
+    <ReleaseChoiceRow icon="cart" title={t('desktopPlan.activation.buy')} help={t('desktopPlan.activation.buyHelp')} href={desktopPurchaseUrl()} dimmed={offline} />
     <ReleaseChoiceRow icon="sampleBook" title={t('desktopPlan.activation.sample')} help={t('desktopPlan.activation.sampleHelp')} onclick={openSample} />
   </nav>
   <div class="bc-first-launch--text-buttons"><button type="button" class="bc-first-launch--text-button" onclick={() => go('discover')}>{t('desktopPlan.activation.discover')}</button></div>
