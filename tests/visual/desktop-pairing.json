@@ -89,7 +89,7 @@
     "wait": 800
    },
    {
-    "click": "button, a.link",
+    "click": ".bc-download--pair-text",
     "text": "^Annuler$",
     "wait": 900
    }

@@ -9531,7 +9531,9 @@ Mock-ups: `android-chiffre-verrouille`, `ios-chiffre-verrouille` (phone canvas),
 - [ ] On each device, with encrypted data and no key, « Mon profil » shows the new card and the locked sections; the button opens the step of task 466.
 - [ ] Once the key arrives, the card disappears and the sections show their content.
 
-## [ ] 2026-12-05-501 Desktop, Bluetooth download: pairing with a code (Windows and Linux)
+## [x] 2026-12-05-501 Desktop, Bluetooth download: pairing with a code (Windows and Linux)
+
+Done in Desktop download: pairing with a code on Windows and Linux (task 501)
 
 Christian decided this on 5 December 2026 (to-do #316). Work in `main`. Desktop app on **Windows and Linux** only. On macOS, Android, iPhone and iPad the operating system shows its own pairing prompt, so the app draws nothing there. Interface work: open the mock-ups first and compare before merging.
 
