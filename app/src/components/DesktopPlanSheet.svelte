@@ -39,7 +39,7 @@
         {#if ondiscover}<button type="button" class="bc-desktop-plan-sheet--link" onclick={ondiscover}>{t('desktopPlan.activation.discover')}</button>{/if}
       {:else}
         <span>{access.planEndsOn ? t('desktopPlan.sheet.renewsOn', { date: day(access.planEndsOn) }) : ''}</span>
-        {#if manage}<a class="bc-desktop-plan-sheet--link" href={manage} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sheet.manage')}</a>{/if}
+        {#if manage}<a class="bc-desktop-plan-sheet--link external" href={manage} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sheet.manage')}</a>{/if}
       {/if}
     </div>
   {/snippet}

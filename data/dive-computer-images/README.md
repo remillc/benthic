@@ -12,4 +12,6 @@
 4. To re-crop: `node tools/dc-images/review.mjs` writes `<originals>/review.html` (open it in a browser: normalized image next to the original, "Recadrer" per model, "Exporter crops.json"). Put the exported file here as `crops.json` and rerun `build.mjs`.
 5. To publish: copy `out/512`, `out/128` and `catalog.json` into the private server repository (`api/data/dc-images/`, see its `docs/dc-images.md`).
 
+Originals are not kept for ever: `build.mjs` keeps the published entry of a model whose original is gone (same slug) and writes webp files only for the originals present, so adding a few models needs only their originals; publish only the new files. A row of `images-retenues.tsv` without an address has a local original, put by hand in the originals folder as `<slug>.<ext>` (Christian's pictures of 5 December 2026); its optional `slug` column gives a slug other than the one made from the name (a replaced picture, a name with « ™ »).
+
 Slugs are `<vendor>-<product>` in lower case with hyphens (`+` becomes `plus`). A changed picture keeps its slug until published; the app keeps files for ever, so a replaced picture needs a new slug.

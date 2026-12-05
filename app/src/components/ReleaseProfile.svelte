@@ -95,7 +95,8 @@
       stroke-linejoin: round;
       stroke-linecap: round;
       stroke-dasharray: 1;
-      animation: bc-release-draw 1.6s cubic-bezier(0.2, 0, 0, 1) both;
+      /* 0.6 s before the line starts, so the window has finished appearing and the whole drawing is seen (Christian, 5 December 2026). */
+      animation: bc-release-draw 1.6s 0.6s cubic-bezier(0.2, 0, 0, 1) both;
     }
 
     /* The deepest point of the curve: 78.2 / 588 across and 284.7 / 300 down in the mock-up. */
@@ -109,7 +110,7 @@
       border-radius: 6px;
       background: var(--bc-release-on-panel);
       box-shadow: 0 0 0 5px var(--bc-release-dot-ring);
-      animation: bc-release-in 0.5s 1.2s cubic-bezier(0.2, 0, 0, 1) both;
+      animation: bc-release-in 0.5s 1.8s cubic-bezier(0.2, 0, 0, 1) both;
     }
 
     .bc-release-profile--chip {
@@ -123,7 +124,7 @@
       display: flex;
       flex-direction: column;
       white-space: nowrap;
-      animation: bc-release-in 0.5s 1.2s cubic-bezier(0.2, 0, 0, 1) both;
+      animation: bc-release-in 0.5s 1.8s cubic-bezier(0.2, 0, 0, 1) both;
     }
 
     .bc-release-profile--value {

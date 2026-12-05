@@ -8,89 +8,60 @@ in fewer words.
 
 ## [0.5.0] - 2026-12-04
 
-This release covers everything since 0.4.0 (29 November 2026): the Benthic+ purchase in the
-App Store, the desktop activation screens, builds that talk to the production server, the
-public website rebuilt from the mock-ups, an account name, settings that follow the account,
-a planner and an iPhone and iPad look brought up to the mock-ups, and many fixes.
+Everything since 0.4.0 (29 November 2026).
 
 ### Added
 
-- **Benthic+ bought in the App Store.** On iPhone and iPad the subscription is bought with
-  StoreKit 2 and confirmed by the Benthic server. Transactions of another account are
-  finished without being applied, and the fresh session of a purchase is kept. Renewal is
-  done in the App Store. This is tested in the sandbox.
-- **Desktop activation.** The desktop app opens on start screens drawn in the mock-ups:
-  sign-in, a choice between Benthic Bureau (one-time purchase on the website, the logbook
-  kept on the computer) and Benthic+, "Your plan" in the account sheet, the plan screens and
-  the offline notice with the 30-day check.
-- **Public website.** Rebuilt from the mock-ups on phones and computers: home, Benthic
-  Bureau purchase with the Paddle checkout, thank-you page, download page, comparison page,
-  Help page, store badges, a language menu, tablet screenshots taken from the app in each
-  language, a shared header and footer and a support address. Search engines are told not
-  to index it until the launch.
-- **Account name.** One name for the diver, the account's, shown and edited in "Manage
-  account". It can be left empty, in which case the e-mail address shows instead.
-- **Settings follow the account.** A Benthic+ account carries its settings to its other
-  devices (not the state of the hardware). A new interface language applies at once,
-  without a restart, and dates and relative times are written in that language.
-- **Weight and suit.** A suggested weight is built from the previous dive and its rating on
-  every device. A dive has one optional suit and any number of undergarments, with iOS rows
-  on iPhone.
-- **Dive computer clock.** After a download, the computer's clock is set to the device's
-  (Settings > Computers and download), with a clock card on the dive.
-- **Duplicate computers.** In Profile > Equipment, Benthic+ flags a dive computer that is in
-  the inventory twice and merges the two, dives included.
-- **Weight types.** The weights of a weight type are renamed in every dive and the screen
-  closes as soon as they are.
-- **Dive profile.** The tissue band is animated and the time axis runs on to the next
-  labelled tick, with the entry and exit times lined up under it.
-- **Planner.** The date and time of a new dive on every device, a "Starting dive" choice that
-  opens with the 10 latest dives and loads the rest, a drawn scrollbar, decompression in one
-  row with a sheet, a snackbar that says a plan was saved, and the note naming the Bühlmann
-  ZH-L16C model.
-- **iPad.** The planner opens from Tools, with small bar titles, About and Tools as sections,
-  a sidebar folded behind a button, a blue list header and the dive in reading style, with
-  the Equipment tab in two columns in a wide pane. Thermal protection is on every device.
-- **Android tablets.** One pane below 840 dp, the dive in one column over the whole pane
-  width, and a planner profile that takes 33 % to 40 % of the scrolling column.
-- **Settings.** Desktop Settings as the mock-ups draw it: a grouped menu with
-  summaries, titled first cards, "Appearance" with the text size, "High contrast" row and
-  start-up with a file.
-- **Interface.** An open-in-new icon marks every link that leaves the app; the interface's
-  text is no longer selectable; switches use the ocean-night blue.
+- **Benthic+ in the App Store:** subscribe on iPhone and iPad with your Apple account;
+  renewal is managed in the App Store.
+- **Benthic Bureau start screens:** sign in, choose between Benthic Bureau and Benthic+, see
+  your plan in "Your plan", and get a notice when the computer has been offline too long to
+  check it (30 days).
+- **New public website:** home, Benthic Bureau purchase, download, comparison and Help
+  pages, with store badges, a language menu and a support address.
+- **Account name:** one name for your account, edited in "Manage account"; leave it empty
+  to show your e-mail address instead.
+- **Settings that follow you:** with Benthic+, your settings are the same on all your
+  devices. A new language applies right away, without a restart.
+- **Suggested weight:** based on your previous dive and how you rated it.
+- **Suit and undergarments:** one optional suit and as many undergarments as you like.
+- **Dive computer clock:** set to your device's time after each download, when the computer
+  allows it (Settings > Computers and download).
+- **Duplicate dive computers:** with Benthic+, Profile > Equipment points them out and
+  merges them, dives included.
+- **Weight types:** renaming a type renames it in every dive.
+- **Planner:** date and time of a new dive on every device; starting-dive list that opens
+  faster; decompression model on one row; confirmation when a plan is saved.
+- **iPad:** planner in Tools, sidebar that folds away, and a dive page that reads like a
+  page.
+- **Android tablets:** one pane at a time on small tablets; taller planner profile.
+- **Desktop settings:** grouped, with text size and high contrast under "Appearance", and
+  a file to open at start-up.
+- **Links:** an icon marks every link that leaves the app.
 
 ### Changed
 
-- **Production server.** Release builds on Android, iOS and the desktop talk to the production
-  server.
-- **Segmented buttons.** One look across the app and one size on iPhone and iPad.
-- **iPhone.** Every page has the iOS back bar with its capsule (the chevron alone when short
-  of room), the bars' "..." and "+" are in the ocean-night blue, alerts dim 20 % behind them,
-  and the account screen, the cylinder and weight type forms, the site card and the suit and
-  undergarment rows use the iOS grouped lists.
-- **Settings.** Sub-pages follow their mock-ups on phone, tablet, iPhone, iPad and
-  desktop. "Language and formats" comes before Notifications, and "Forget remembered
-  computers" and "Rename" are gone from Computers and download.
-- **Sites.** The new-site screen shows the world map and suggests names, and fills the
-  blanks of an online place answer from the offline regions. On Android, deleting a site
-  is in the three-dot menu.
-- **Desktop.** The Logbook's year line is sticky on grey, and the lists are rounded white
-  cards with separators.
-- **iOS.** The app targets iOS 15.0.
-- **Sync.** A first read of account files that the device did not sync yet is done once.
+- **Production server:** release builds on Android, iOS and the desktop now connect to it.
+- **Segmented buttons:** same look on every device.
+- **iPhone:** iOS back button on every page; iOS lists for the account screen, cylinder and
+  weight types, the site card and suits.
+- **Settings:** "Language and formats" moved before Notifications; "Forget remembered
+  computers" and "Rename" removed from Computers and download.
+- **Sites:** world map and name suggestions when you create a site; on Android, Delete
+  moved to the three-dot menu.
+- **Desktop logbook:** the year stays visible while you scroll.
+- **iOS:** iOS 15.0 or later is now required.
 
 ### Fixed
 
-- A join never adds back what the account deleted, and its confirmation is titled "Device
-  paired".
-- Exporting dives exports the logbook shown, not the device's.
-- A .benthic file is recognised by its manifest, not only by its name.
-- Cylinder type sizes show their error under their own field, and the deletion's confirmation
-  opens over the dialog; the Settings list stays open when a type is deleted.
-- Choosing Logbook, a section or the menu opens it in its default state; Back from a screen
-  over Settings on the desktop leads to Settings.
-- The desktop package contains every .cjs file of the main process.
-- Push notifications are not unregistered in a build without Firebase.
+- Joining a device no longer brings back items deleted from your account.
+- Export now uses the logbook on screen, not the device's.
+- A .benthic file is now recognised by its content, not only its name.
+- Cylinder type form: size errors show under the right field; deleting a type keeps the
+  list open.
+- Logbook, sections and the menu open from the start; on the desktop, Back from a screen
+  opened over Settings returns to Settings.
+- The desktop installer now includes all of the app's files.
 - A map that cannot be drawn says "Map unavailable on this device".
 
 ## [0.4.0] - 2026-11-29
@@ -394,7 +365,7 @@ Google Play.
   buttons; connected button groups; large titles that shrink as you scroll; a floating
   toolbar for the actions of a dive, a trip, a site and a selection; a wavy progress
   line; one snackbar style above the + button.
-- **Dive page.** Follows the mock-up: top bar with the site's name once scrolled, trip
+- **Dive page.** Redesigned: top bar with the site's name once scrolled, trip
   as a link, people and tags as chips, full-width profile with entry and exit times and
   the average depth, cylinder pressure bars from 0 to the working pressure, Gas and
   Equipment as two sections (a drawing of each cylinder with its gas, use, size and
@@ -549,7 +520,7 @@ Google Play.
 - **Planner**: a single ascent rate; the last stop as a choice of depth.
 - **Gas blender**: nitrox by default, the last mode chosen is remembered.
 - **Snackbars** stay at least 4 seconds, 6 seconds when they offer "Undo".
-- **Text**: Source Sans 3 at the size of the mock-ups; shorter profile hint.
+- **Text**: the app now uses the Source Sans 3 typeface; shorter profile hint.
 - **Addresses** inside the app: collections end with a slash, resources do not
   (`/dives/42`, `/sites/`).
 - The "What's new" list is headed by the app's version, read from `package.json`.

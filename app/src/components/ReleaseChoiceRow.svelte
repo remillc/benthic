@@ -46,7 +46,7 @@
 {/snippet}
 
 {#if href && !dimmed && !disabled}
-  <a class="bc-release-row {extra}" class:bc-release-row--main={main} class:bc-release-row--compact={compact} class:bc-release-row--prominent={prominent} class:bc-release-row--dense={dense} {href} target="_blank" rel="noopener noreferrer" {onclick}>{@render content()}</a>
+  <a class="bc-release-row external {extra}" class:bc-release-row--main={main} class:bc-release-row--compact={compact} class:bc-release-row--prominent={prominent} class:bc-release-row--dense={dense} {href} target="_blank" rel="noopener noreferrer" {onclick}>{@render content()}</a>
 {:else}
   <button type="button" class="bc-release-row {extra}" class:bc-release-row--main={main} class:bc-release-row--compact={compact} class:bc-release-row--prominent={prominent} class:bc-release-row--dense={dense} class:bc-release-row--dimmed={dimmed} class:bc-release-row--static={trailing === 'none' && !href} disabled={disabled || dimmed} aria-disabled={dimmed || undefined} {onclick}>{@render content()}</button>
 {/if}

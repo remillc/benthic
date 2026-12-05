@@ -1,4 +1,4 @@
-vendor	product	image_url	source_page_url	confidence	note
+vendor	product	image_url	source_page_url	confidence	note	slug
 Suunto	Zoop	https://cdn.shopify.com/s/files/1/0863/5275/7023/files/ss021645000_suunto_zoop_novo_black_front_divetime_clock_metric_fa6da22a-b9a6-4cdf-8772-c41c0c6b1b1e.png	https://apac.suunto.com/products/suunto-zoop-novo-black	low	original Zoop not found; Zoop Novo is the successor; image verified (GET)
 Suunto	Vyper Air	https://cdn.shopify.com/s/files/1/0863/5275/7023/files/suunto-vyper-air-513-01.png	https://apac.suunto.com/products/suunto-vyper-air	high	official Suunto page; image verified (GET)
 Suunto	Cobra 3	https://cdn.shopify.com/s/files/1/1193/9448/products/SuuntoCobra3DiveComputer.png	https://beachcitiescuba.com/products/suunto-cobra3-dive-computer-console	medium	retailer; image verified (GET)
@@ -119,13 +119,13 @@ Ratio	iX3M Pro Pro	https://www.ratio-computers.com/products/378-large_default/ix
 Ratio	iX3M Pro Deep	https://www.ratio-computers.com/products/409-large_default/ix3m-pro-deep.jpg	https://www.ratio-computers.com/en/ix3m-1-pro-dive-computer/60-ix3m-pro-deep-0762307939031.html	high	Official page
 Ratio	iX3M Pro Tech+	https://www.ratio-computers.com/products/416-large_default/ix3m-pro-tech.jpg	https://www.ratio-computers.com/en/ix3m-1-pro-dive-computer/61-ix3m-pro-tech-0762307939048.html	high	Official page (Pro Tech)
 Ratio	iX3M Pro Reb	https://www.ratio-computers.com/products/416-large_default/ix3m-pro-tech.jpg	https://www.ratio-computers.com/en/ix3m-1-pro-dive-computer/61-ix3m-pro-tech-0762307939048.html	low	Same body; image is Pro Tech
-Ratio	iDive Free	https://www.diveavenue.com/1891-large_default/freediving-computer-ratio-idive-free-sport.jpg	https://www.diveavenue.com/en/ratio-computers/683-freediving-computer-ratio-idive-free-sport.html	low	Retailer image of iDive Free Sport (newer name); first-gen iDive looks similar
-Ratio	iDive Fancy	https://www.diveavenue.com/1891-large_default/freediving-computer-ratio-idive-free-sport.jpg	https://www.diveavenue.com/en/ratio-computers/683-freediving-computer-ratio-idive-free-sport.html	low	Same family; image is iDive Free Sport
-Ratio	iDive Easy	https://www.ratio-computers.com/products/137-large_default/idive-sport-easy.jpg	https://www.ratio-computers.com/en/idive-tx-watch-dive-computers/35-idive-sport-easy-0762307938638.html	low	Image is iDive Sport Easy (same family)
-Ratio	iDive Pro	https://www.ratio-computers.com/products/137-large_default/idive-sport-easy.jpg	https://www.ratio-computers.com/en/idive-tx-watch-dive-computers/35-idive-sport-easy-0762307938638.html	low	Image is iDive Sport Easy (same family)
-Ratio	iDive Deep	https://www.diveavenue.com/1895-large_default/dive-computer-ratio-idive-sport-deep.jpg	https://www.diveavenue.com/en/ratio-computers/684-dive-computer-ratio-idive-sport-deep.html	low	Image is iDive Sport Deep (same family)
-Ratio	iDive Tech+	https://www.ratio-computers.com/products/154-large_default/idive-sport-tech.jpg	https://www.ratio-computers.com/en/idive-tx-watch-dive-computers/37-idive-sport-tech-0762307938775.html	low	Image is iDive Sport Tech (same family)
-Ratio	iDive Reb	https://www.ratio-computers.com/products/154-large_default/idive-sport-tech.jpg	https://www.ratio-computers.com/en/idive-tx-watch-dive-computers/37-idive-sport-tech-0762307938775.html	low	Image is iDive Sport Tech (same family)
+Ratio	iDive Free			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-free-v2
+Ratio	iDive Fancy			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-fancy-v2
+Ratio	iDive Easy			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-easy-v2
+Ratio	iDive Pro			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-pro-v2
+Ratio	iDive Deep			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-deep-v2
+Ratio	iDive Tech+			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-tech-plus-v2
+Ratio	iDive Reb			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-reb-v2
 Ratio	iDive Color Free	https://www.ratio-computers.com/products/251-large_default/idive-color-easy.jpg	https://www.ratio-computers.com/en/idive-watch-dive-computer/44-idive-color-easy-0762307939598.html	low	Same body; image is iDive Color Easy
 Ratio	iDive Color Fancy	https://www.ratio-computers.com/products/251-large_default/idive-color-easy.jpg	https://www.ratio-computers.com/en/idive-watch-dive-computer/44-idive-color-easy-0762307939598.html	low	Same body; image is iDive Color Easy
 Ratio	iDive Color Easy	https://www.ratio-computers.com/products/251-large_default/idive-color-easy.jpg	https://www.ratio-computers.com/en/idive-watch-dive-computer/44-idive-color-easy-0762307939598.html	high	Official page
@@ -145,21 +145,21 @@ Ratio	iX3M 2021 Pro Pro	https://www.ratio-computers.com/products/378-large_defau
 Ratio	iX3M 2021 Pro Deep	https://www.ratio-computers.com/products/378-large_default/ix3m-pro-easy.jpg	https://www.ratio-computers.com/en/ix3m-1-pro-dive-computer/8-ix3m-pro-easy-0762307939024.html	low	2021 update of iX3M 1 Pro; image is 1st-gen Pro Easy
 Ratio	iX3M 2021 Pro Tech+	https://www.ratio-computers.com/products/378-large_default/ix3m-pro-easy.jpg	https://www.ratio-computers.com/en/ix3m-1-pro-dive-computer/8-ix3m-pro-easy-0762307939024.html	low	2021 update of iX3M 1 Pro; image is 1st-gen Pro Easy
 Ratio	iX3M 2021 Pro Reb	https://www.ratio-computers.com/products/378-large_default/ix3m-pro-easy.jpg	https://www.ratio-computers.com/en/ix3m-1-pro-dive-computer/8-ix3m-pro-easy-0762307939024.html	low	2021 update of iX3M 1 Pro; image is 1st-gen Pro Easy
-Ratio	iDive 2 Free	https://www.diveavenue.com/1891-large_default/freediving-computer-ratio-idive-free-sport.jpg	https://www.diveavenue.com/en/ratio-computers/683-freediving-computer-ratio-idive-free-sport.html	low	Image is iDive Free Sport
-Ratio	iDive 2 Fancy	https://www.diveavenue.com/1891-large_default/freediving-computer-ratio-idive-free-sport.jpg	https://www.diveavenue.com/en/ratio-computers/683-freediving-computer-ratio-idive-free-sport.html	low	Image is iDive Free Sport
-Ratio	iDive 2 Easy	https://www.ratio-computers.com/products/137-large_default/idive-sport-easy.jpg	https://www.ratio-computers.com/en/idive-tx-watch-dive-computers/35-idive-sport-easy-0762307938638.html	medium	Official page iDive Sport Easy (likely same product)
-Ratio	iDive 2 Pro	https://www.ratio-computers.com/products/137-large_default/idive-sport-easy.jpg	https://www.ratio-computers.com/en/idive-tx-watch-dive-computers/35-idive-sport-easy-0762307938638.html	low	Image is iDive Sport Easy
-Ratio	iDive 2 Deep	https://www.ratio-computers.com/products/145-large_default/idive-sport-deep.jpg	https://www.ratio-computers.com/en/idive-tx-watch-dive-computers/36-idive-sport-deep-0762307938706.html	medium	Official page iDive Sport Deep (likely same product)
-Ratio	iDive 2 Tech	https://www.ratio-computers.com/products/154-large_default/idive-sport-tech.jpg	https://www.ratio-computers.com/en/idive-tx-watch-dive-computers/37-idive-sport-tech-0762307938775.html	medium	Official page iDive Sport Tech (likely same product)
-Ratio	iDive 2 Reb	https://www.ratio-computers.com/products/154-large_default/idive-sport-tech.jpg	https://www.ratio-computers.com/en/idive-tx-watch-dive-computers/37-idive-sport-tech-0762307938775.html	low	Image is iDive Sport Tech
+Ratio	iDive 2 Free			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-2-free-v2
+Ratio	iDive 2 Fancy			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-2-fancy-v2
+Ratio	iDive 2 Easy			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-2-easy-v2
+Ratio	iDive 2 Pro			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-2-pro-v2
+Ratio	iDive 2 Deep			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-2-deep-v2
+Ratio	iDive 2 Tech			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-2-tech-v2
+Ratio	iDive 2 Reb			manual	Christian's picture (5 Dec 2026), Ratio iDive	ratio-idive-2-reb-v2
 Ratio	iX3M 2 GPS Gauge	https://www.ratio-computers.com/products/655-large_default/new-ix3m-2-gps-pro.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/72-new-ix3m-2-gps-pro.html	low	Same body; image is iX3M 2 GPS Pro
 Ratio	iX3M 2 GPS Easy	https://www.ratio-computers.com/products/655-large_default/new-ix3m-2-gps-pro.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/72-new-ix3m-2-gps-pro.html	low	Same body; image is iX3M 2 GPS Pro
 Ratio	iX3M 2 GPS Pro	https://www.ratio-computers.com/products/655-large_default/new-ix3m-2-gps-pro.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/72-new-ix3m-2-gps-pro.html	high	Official page
 Ratio	iX3M 2 GPS Deep	https://www.ratio-computers.com/products/661-large_default/new-ix3m-2-gps-deep.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/73-new-ix3m-2-gps-deep.html	high	Official page
 Ratio	iX3M 2 GPS Tech	https://www.ratio-computers.com/products/630-large_default/new-ix3m-2-gps-tech.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/71-new-ix3m-2-gps-tech.html	high	Official page
 Ratio	iX3M 2 GPS Reb	https://www.ratio-computers.com/products/630-large_default/new-ix3m-2-gps-tech.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/71-new-ix3m-2-gps-tech.html	low	Same body; image is iX3M 2 GPS Tech
-Ratio	iX3M 2 Gauge	https://www.ratio-computers.com/products/508-large_default/new-ix3m-2-pro.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/67-new-ix3m-2-pro.html	low	Same body; image is iX3M 2 Pro
-Ratio	iX3M 2 Easy	https://www.ratio-computers.com/products/1299-large_default/ix3m2-tx-easy.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/123-ix3m2-tx-easy.html	medium	Official page iX3M 2 TX Easy
+Ratio	iX3M 2 Gauge			manual	Christian's picture (5 Dec 2026) (iX3M 2)	ratio-ix3m-2-gauge-v2
+Ratio	iX3M 2 Easy			manual	Christian's picture (5 Dec 2026) (iX3M 2)	ratio-ix3m-2-easy-v2
 Ratio	iX3M 2 Pro	https://www.ratio-computers.com/products/508-large_default/new-ix3m-2-pro.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/67-new-ix3m-2-pro.html	high	Official page
 Ratio	iX3M 2 Deep	https://www.ratio-computers.com/products/496-large_default/new-ix3m-2-deep.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/65-new-ix3m-2-deep.html	high	Official page
 Ratio	iX3M 2 Tech+	https://www.ratio-computers.com/products/502-large_default/new-ix3m-2-tech.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/66-new-ix3m-2-tech.html	high	Official page (Tech)
@@ -175,3 +175,13 @@ Divesoft	Freedom	https://api.divesoft.eu/resources/static/2023/3/21/ggndj_8457_d
 Halcyon	Symbios HUD	https://www.paragondivestore.com/cdn/shop/files/SymbiosComputer_6_57cddefb-0364-46d9-9f77-0f062bc695f3_1200x1200.jpg	https://www.paragondivestore.com/products/halcyon-symbios%E2%84%A2-hud	medium	Retailer image
 Halcyon	Symbios Handset	https://www.paragondivestore.com/cdn/shop/files/SymbiosComputer_15_9e4c0ca1-80a2-4dda-88ea-0b4d6244d5f1_1200x1200.png	https://paragondivestore.com/products/halcyon-symbios%e2%84%a2-computer-handset	medium	Retailer image
 Uwatec	Aladin Tec 2G	https://www.100bestprice.com/public/gallery_prodotti/l_809772c336eba155d4499a3fa4458f29.jpg	https://www.100bestprice.com/public/gallery_prodotti/l_809772c336eba155d4499a3fa4458f29.jpg	manual	image chosen by Christian (to-do #224)
+Garmin	Descent™ G1 / G1 Solar			manual	Christian's picture (5 Dec 2026)	garmin-descent-g1
+Garmin	Descent™ Mk2(i)			manual	Christian's picture (5 Dec 2026)	garmin-descent-mk2i
+Garmin	Descent™ Mk2(i) APAC			manual	Christian's picture (5 Dec 2026)	garmin-descent-mk2i-apac
+Garmin	Descent™ Mk2 S			low	Christian's picture (5 Dec 2026); the Mk2(i), the Mk2 S is a smaller model	garmin-descent-mk2-s
+Garmin	Descent™ Mk2 S APAC			low	Christian's picture (5 Dec 2026); the Mk2(i), the Mk2 S is a smaller model	garmin-descent-mk2-s-apac
+Garmin	Descent™ Mk3(i) 43mm			manual	Christian's picture (5 Dec 2026)	garmin-descent-mk3i-43mm
+Garmin	Descent™ Mk3(i) 51mm			manual	Christian's picture (5 Dec 2026)	garmin-descent-mk3i-51mm
+Heinrichs Weikamp	OSTC Sport			manual	Christian's picture (5 Dec 2026)	heinrichs-weikamp-ostc-sport
+Oceanic	Atom 3.1			manual	Christian's picture (5 Dec 2026)	oceanic-atom-3-1
+Suunto	D4i			manual	Christian's picture (5 Dec 2026)	suunto-d4i

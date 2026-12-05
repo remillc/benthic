@@ -9,20 +9,22 @@ The pages of benthicdivelog.app, one folder per language: the home page, Benthic
 | Page | Address once published |
 | --- | --- |
 | `build/site/index.html` | `https://benthicdivelog.app/`, sends the visitor to their language |
-| `build/site/en/index.html`, `fr/index.html` | `https://benthicdivelog.app/en/`, `https://benthicdivelog.app/fr/` |
-| `build/site/en/privacy.html`, `fr/privacy.html` | `https://benthicdivelog.app/en/privacy`, `https://benthicdivelog.app/fr/privacy` |
-| `build/site/en/terms.html`, `fr/terms.html` | `https://benthicdivelog.app/en/terms`, `https://benthicdivelog.app/fr/terms` |
-| `build/site/en/desktop.html`, `fr/bureau.html` | `https://benthicdivelog.app/en/desktop`, `https://benthicdivelog.app/fr/bureau` |
-| `build/site/en/desktop/thanks.html`, `fr/bureau/merci.html` | `https://benthicdivelog.app/en/desktop/thanks`, `https://benthicdivelog.app/fr/bureau/merci` (not indexed) |
-| `build/site/en/compare.html`, `fr/comparer.html` | `https://benthicdivelog.app/en/compare`, `https://benthicdivelog.app/fr/comparer` |
-| `build/site/en/help.html`, `fr/aide.html` | `https://benthicdivelog.app/en/help`, `https://benthicdivelog.app/fr/aide` |
-| `build/site/en/download.html`, `fr/telecharger.html` | `https://benthicdivelog.app/en/download`, `https://benthicdivelog.app/fr/telecharger` |
+| `build/site/index.html`, `fr/index.html` | `https://benthicdivelog.app/`, `https://benthicdivelog.app/fr/` |
+| `build/site/privacy.html`, `fr/privacy.html` | `https://benthicdivelog.app/privacy`, `https://benthicdivelog.app/fr/privacy` |
+| `build/site/terms.html`, `fr/terms.html` | `https://benthicdivelog.app/terms`, `https://benthicdivelog.app/fr/terms` |
+| `build/site/desktop.html`, `fr/bureau.html` | `https://benthicdivelog.app/desktop`, `https://benthicdivelog.app/fr/bureau` |
+| `build/site/desktop/thanks.html`, `fr/bureau/merci.html` | `https://benthicdivelog.app/desktop/thanks`, `https://benthicdivelog.app/fr/bureau/merci` (not indexed) |
+| `build/site/compare.html`, `fr/comparer.html` | `https://benthicdivelog.app/compare`, `https://benthicdivelog.app/fr/comparer` |
+| `build/site/help.html`, `fr/aide.html` | `https://benthicdivelog.app/help`, `https://benthicdivelog.app/fr/aide` |
+| `build/site/download.html`, `fr/telecharger.html` | `https://benthicdivelog.app/download`, `https://benthicdivelog.app/fr/telecharger` |
 
-`desktop.html` sits beside the folder `desktop/` (and `bureau.html` beside `bureau/`): after the first deployment, check that `/en/desktop` and `/fr/bureau` answer 200 without a redirect to a trailing slash.
+`desktop.html` sits beside the folder `desktop/` (and `bureau.html` beside `bureau/`): after the first deployment, check that `/desktop` and `/fr/bureau` answer 200 without a redirect to a trailing slash.
 
 The former addresses `/privacy` and `/privacy/fr` are redirected to these (`_redirects`, 301).
 
 ## The home page's tablet picture
+
+**Rule (Christian, 5 December 2026): every screenshot of the app on the site is in the visitor's language.** A new picture of the app is made by a script, one per site language, like the one below; never a single picture for every language.
 
 The hero of the home page shows Benthic on an Android tablet, in a dark frame (task 492). The pictures are made from the app, one per site language, by `site/screenshots/capture.mjs`:
 

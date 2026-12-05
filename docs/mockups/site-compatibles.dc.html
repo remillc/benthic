@@ -1,0 +1,1468 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Ordinateurs de plongée compatibles · site Web</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+/*
+ * Style of the public web pages (site/build.mjs): the app's light theme
+ * (docs/ui-specification.md, section 1), body text in Source Sans 3 with the
+ * app's metrics, titles in the system font.
+ */
+@font-face {
+  font-family: 'Source Sans 3';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  size-adjust: 108%;
+  ascent-override: 85.9%;
+  descent-override: 22.6%;
+  line-gap-override: 0%;
+  src: url(/_blob/50a06b2eb94aeb8cbf138f885973ebd9) format('woff2');
+}
+
+:root {
+  --bc-background: #F4F4F2;
+  --bc-surface: #FFFFFF;
+  --bc-text: #1F2124;
+  --bc-text-2: #4A4D52;
+  --bc-separator: #DADAD6;
+  --bc-accent: #1F5C99;
+  --bc-on-accent: #FFFFFF;
+  --bc-accent-soft: #E6EEF7;
+  --bc-accent-strong: #114477;
+  --bc-accent-light: #2A6FB0;
+  --bc-deep: #0C3866;
+  --bc-on-deep-2: #D6EAFF;
+  --bc-card-border: #E3E1DC;
+  --bc-outline: #75787C;
+  --bc-rule: #ECEAE4;
+  --bc-row-alt: #FAFAF8;
+  --bc-mark-neutral: #E8EBEF;
+  --bc-dash: #C4C2BC;
+  --bc-success-soft: #DDF0E1;
+  --bc-success: #2E6B3A;
+  --bc-picture: #F5F4F0;
+  --bc-hero: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%);
+  --bc-shadow-picture: 0 24px 60px rgba(7, 42, 77, 0.35);
+  --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  color-scheme: light;
+}
+
+.bc-site-root {
+  margin: 0;
+  background: var(--bc-background);
+  color: var(--bc-text);
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+a {
+  color: var(--bc-accent);
+}
+
+.bc-site-plain-header,
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.bc-site-plain-header {
+  padding-top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.name {
+  flex: 1;
+  margin: 0;
+  font-family: system-ui, sans-serif;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.other {
+  color: var(--bc-text);
+  font-size: 14px;
+}
+
+main {
+  margin-top: 24px;
+  margin-bottom: 48px;
+  padding: 8px 24px 24px;
+  border-radius: 20px;
+  background: var(--bc-surface);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--bc-title-font);
+}
+
+h1 {
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 800;
+}
+
+h2 {
+  margin: 28px 0 8px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+p,
+ul {
+  margin: 0 0 12px;
+}
+
+ul {
+  padding-left: 20px;
+}
+
+li {
+  margin-bottom: 6px;
+}
+
+.bc-about-text--updated {
+  font-size: 14px;
+  color: var(--bc-text-2);
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 20px;
+  border-radius: 20px;
+  background: var(--bc-text);
+  color: var(--bc-surface);
+  font-family: system-ui, sans-serif;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+main:not(.bc-site-full):not(.bc-site-wide) section + section {
+  margin-top: 32px;
+  padding-top: 8px;
+  border-top: 1px solid var(--bc-separator);
+}
+
+/* --- Header and footer of every page (task 489, mock-ups docs/mockups/site-*.dc.html) --- */
+
+.bc-site-header {
+  min-height: 72px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 32px;
+  padding: 0 max(80px, calc((100% - 1600px) / 2));
+  background: var(--bc-surface);
+  border-bottom: 1px solid var(--bc-separator);
+}
+
+.bc-site-header--home {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--bc-text);
+  text-decoration: none;
+  font-family: var(--bc-title-font);
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.bc-site-header--nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 32px;
+}
+
+.bc-site-header--link {
+  color: var(--bc-text);
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.bc-site-header--link[aria-current] {
+  font-weight: 700;
+  border-bottom: 2px solid var(--bc-accent);
+  padding-bottom: 4px;
+}
+
+.bc-site-header--language {
+  color: var(--bc-text-2);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.bc-site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+  padding: 32px max(80px, calc((100% - 1600px) / 2)) 48px;
+  border-top: 1px solid var(--bc-separator);
+  font-size: 14px;
+  color: var(--bc-text-2);
+}
+
+.bc-site-footer a {
+  color: var(--bc-text-2);
+}
+
+.bc-site-footer--copyright {
+  flex: 1;
+}
+
+
+
+/* A page that brings its own layout: no white sheet around it. */
+main.bc-site-wide {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 56px 0 72px;
+  border-radius: 0;
+  background: none;
+}
+
+main.bc-site-wide > h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+}
+
+/* --- Download page (task 489, docs/mockups/site-telecharger.dc.html) --- */
+
+.bc-download {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.bc-download--intro {
+  margin-top: 8px;
+}
+
+.bc-download--sub {
+  margin: 0;
+  font-size: 18px;
+  color: var(--bc-text-2);
+}
+
+.bc-download-featured {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  padding: 28px;
+  border-radius: 20px;
+  background: var(--bc-surface);
+  border: 2px solid var(--bc-accent);
+}
+
+.bc-download-featured--text {
+  flex: 1 1 280px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.bc-download-featured--label {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--bc-accent);
+}
+
+.bc-download-featured--name {
+  font-family: var(--bc-title-font);
+  font-size: 26px;
+  line-height: 32px;
+  font-weight: 800;
+}
+
+.bc-download-featured--line,
+.bc-download-card--line {
+  color: var(--bc-text-2);
+}
+
+.bc-download-featured--button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+  background: var(--bc-accent);
+  color: var(--bc-on-accent);
+  font-family: var(--bc-title-font);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bc-download--systems {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bc-download--others {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--bc-text-2);
+}
+
+.bc-download--cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.bc-download-card {
+  flex: 1 1 220px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-separator);
+  color: var(--bc-text);
+  text-decoration: none;
+}
+
+.bc-download-card--text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.bc-download-card--name {
+  font-family: var(--bc-title-font);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.bc-download-card--line {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bc-download-card--icon {
+  display: flex;
+  color: var(--bc-accent);
+}
+
+.bc-download--after {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px 28px;
+  border-radius: 20px;
+  background: var(--bc-surface);
+}
+
+.bc-download--after h2 {
+  margin: 0;
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.bc-download--after p,
+.bc-download--more {
+  margin: 0;
+  color: var(--bc-text-2);
+}
+
+.bc-download--more {
+  font-size: 15px;
+}
+
+
+
+
+
+/* --- Shared pieces of the pages of task 486 (docs/mockups/site-*.dc.html) --- */
+
+/* A page that brings its whole layout: full-width sections. */
+main.bc-site-full {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+}
+
+.bc-site-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 24px;
+  box-sizing: border-box;
+  background: var(--bc-accent);
+  color: var(--bc-on-accent);
+  font-family: var(--bc-title-font);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.bc-site-button--dark {
+  background: var(--bc-text);
+}
+
+.bc-site-button--outlined {
+  background: var(--bc-surface);
+  color: var(--bc-text);
+  border: 1px solid var(--bc-outline);
+}
+
+.bc-site-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bc-site-checklist li {
+  display: flex;
+  gap: 10px;
+  margin: 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.bc-site-checklist--large li {
+  font-size: 17px;
+}
+
+.bc-site-checklist--small li {
+  font-size: 15px;
+}
+
+.bc-site-check {
+  flex: none;
+  margin-top: 2px;
+  color: var(--bc-accent);
+}
+
+/* The official store badges (task 491): same height, at least a quarter of it as clear space. */
+.bc-store-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.bc-store-badges--link {
+  display: inline-flex;
+}
+
+.bc-store-badges--link img {
+  display: block;
+  width: auto;
+  height: 46px;
+}
+
+/* The picture of the app (home page, Benthic Bureau), drawn as the mock-ups draw it. */
+.bc-app-picture {
+  flex: none;
+  width: 560px;
+  height: 360px;
+  border-radius: 12px;
+  background: var(--bc-picture);
+  box-shadow: var(--bc-shadow-picture);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  color: var(--bc-text);
+}
+
+.bc-app-picture--bureau {
+  width: 600px;
+  height: 390px;
+}
+
+.bc-app-picture--bar {
+  height: 26px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: 10px;
+  background: var(--bc-rule);
+}
+
+.bc-app-picture--bar span {
+  width: 10px;
+  height: 10px;
+  border-radius: 5px;
+  background: #FF5F57;
+}
+
+.bc-app-picture--bar span:nth-child(2) {
+  background: #FEBC2E;
+}
+
+.bc-app-picture--bar span:nth-child(3) {
+  background: #28C840;
+}
+
+.bc-app-picture--.bc-site-root {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+}
+
+.bc-app-picture--list {
+  flex: 1;
+  border-radius: 10px;
+  background: var(--bc-surface);
+  overflow: hidden;
+}
+
+.bc-app-picture--row {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-bottom: 1px solid var(--bc-rule);
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--bc-text-2);
+}
+
+.bc-app-picture--number {
+  width: 18px;
+}
+
+.bc-app-picture--site {
+  flex: 1;
+}
+
+.bc-app-picture--detail {
+  width: 46%;
+  border-radius: 10px;
+  background: var(--bc-surface);
+  padding: 10px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bc-app-picture--detail svg {
+  width: 100%;
+  height: auto;
+}
+
+.bc-app-picture--title {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 700;
+}
+
+.bc-app-picture--line {
+  font-size: 11px;
+  line-height: 14px;
+  color: var(--bc-text-2);
+}
+
+/* --- Home page (task 486, docs/mockups/site-accueil.dc.html) --- */
+
+.bc-home-hero {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  padding: 80px max(80px, calc((100% - 1600px) / 2)) 96px;
+  background: var(--bc-hero);
+  color: var(--bc-on-accent);
+}
+
+.bc-home-hero--text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bc-home-hero h1 {
+  margin: 0;
+  font-size: 52px;
+  line-height: 58px;
+  font-weight: 800;
+}
+
+.bc-home-hero--sub {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--bc-on-deep-2);
+}
+
+.bc-home-hero--actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.bc-store-badges--inline {
+  display: contents;
+}
+
+.bc-home-plans {
+  padding: 72px max(80px, calc((100% - 1600px) / 2));
+}
+
+.bc-home-plans h2 {
+  margin: 0 0 8px;
+  font-size: 34px;
+  line-height: 40px;
+  font-weight: 800;
+}
+
+.bc-home-plans--sub {
+  margin: 0 0 32px;
+  font-size: 18px;
+  color: var(--bc-text-2);
+}
+
+.bc-home-plans--sub a {
+  font-weight: 600;
+}
+
+.bc-home-plans--cards {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+}
+
+.bc-plan-card {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 28px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+}
+
+.bc-plan-card--featured {
+  border: 2px solid var(--bc-accent);
+}
+
+.bc-plan-card--mark {
+  align-self: flex-start;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--bc-accent-soft);
+  color: var(--bc-accent);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+}
+
+.bc-plan-card h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 700;
+}
+
+.bc-plan-card--price {
+  margin: 0;
+}
+
+.bc-plan-card--price strong {
+  font-family: var(--bc-title-font);
+  font-size: 28px;
+  line-height: 34px;
+}
+
+.bc-plan-card--price span {
+  color: var(--bc-text-2);
+}
+
+.bc-plan-card--action {
+  margin-top: auto;
+  padding-top: 8px;
+}
+
+.bc-plan-card--note {
+  font-size: 15px;
+  color: var(--bc-text-2);
+}
+
+/* --- Benthic Bureau (task 486, docs/mockups/site-bureau.dc.html) --- */
+
+.bc-bureau-hero {
+  display: flex;
+  align-items: center;
+  gap: 64px;
+  padding: 72px max(80px, calc((100% - 1600px) / 2)) 56px;
+}
+
+.bc-bureau-hero--text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.bc-bureau-hero--badge {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--bc-accent-soft);
+  color: var(--bc-accent);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.bc-bureau-hero h1 {
+  margin: 0;
+  font-size: 46px;
+  line-height: 52px;
+  font-weight: 800;
+}
+
+.bc-bureau-hero--sub {
+  margin: 0;
+  font-size: 19px;
+  line-height: 27px;
+  color: var(--bc-text-2);
+}
+
+.bc-bureau-offer {
+  display: flex;
+  align-items: stretch;
+  gap: 24px;
+  padding: 0 max(80px, calc((100% - 1600px) / 2)) 56px;
+}
+
+.bc-bureau-price {
+  flex: 1.1;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 32px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+  border: 2px solid var(--bc-accent);
+}
+
+.bc-bureau-price--price {
+  margin: 0;
+}
+
+.bc-bureau-price--price strong {
+  font-family: var(--bc-title-font);
+  font-size: 40px;
+  line-height: 46px;
+}
+
+.bc-bureau-price--price span {
+  font-size: 18px;
+  color: var(--bc-text-2);
+}
+
+.bc-bureau-price--buy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.bc-bureau-price--secure {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bc-text-2);
+}
+
+.bc-bureau-side {
+  flex: 0.9;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bc-bureau-side--card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 24px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+}
+
+.bc-bureau-side--card h3 {
+  margin: 0;
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.bc-bureau-side--card p {
+  margin: 0;
+  color: var(--bc-text-2);
+}
+
+.bc-bureau-side--link {
+  align-self: flex-start;
+  font-weight: 600;
+}
+
+.bc-bureau-side--systems {
+  gap: 8px;
+}
+
+.bc-bureau-faq {
+  padding: 0 max(80px, calc((100% - 1600px) / 2)) 72px;
+}
+
+.bc-bureau-faq h2 {
+  margin: 0 0 16px;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 800;
+}
+
+.bc-bureau-faq--list {
+  border-radius: 24px;
+  background: var(--bc-surface);
+  overflow: hidden;
+}
+
+.bc-bureau-faq--item {
+  padding: 20px 28px;
+}
+
+.bc-bureau-faq--item + .bc-bureau-faq--item {
+  border-top: 1px solid var(--bc-rule);
+}
+
+.bc-bureau-faq--item h3 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.bc-bureau-faq--item p {
+  margin: 0;
+  color: var(--bc-text-2);
+}
+
+/* --- Thank you and download (task 486, docs/mockups/site-bureau-merci.dc.html) --- */
+
+main.bc-site-wide:has(.bc-thanks) {
+  padding-top: 64px;
+}
+
+.bc-thanks {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.bc-thanks--intro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bc-thanks--done {
+  width: 56px;
+  height: 56px;
+  border-radius: 28px;
+  background: var(--bc-success-soft);
+  color: var(--bc-success);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bc-thanks h1 {
+  margin: 8px 0 0;
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 800;
+}
+
+.bc-thanks--receipt {
+  margin: 0;
+  font-size: 18px;
+  color: var(--bc-text-2);
+}
+
+.bc-thanks--receipt strong {
+  color: var(--bc-text);
+}
+
+.bc-thanks--steps {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 32px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+}
+
+.bc-thanks-step {
+  display: flex;
+  gap: 20px;
+}
+
+.bc-thanks-step--number {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 18px;
+  background: var(--bc-accent-soft);
+  color: var(--bc-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--bc-title-font);
+  font-weight: 800;
+}
+
+.bc-thanks-step--.bc-site-root {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bc-thanks-step--body h3 {
+  margin: 6px 0 0;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 700;
+}
+
+.bc-thanks-step--body p {
+  margin: 0;
+  color: var(--bc-text-2);
+}
+
+.bc-thanks--systems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.bc-thanks-system {
+  flex: 1 1 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--bc-surface);
+  color: var(--bc-text);
+  border: 1px solid var(--bc-outline);
+  text-decoration: none;
+}
+
+.bc-thanks-system--mine {
+  background: var(--bc-accent);
+  border-color: var(--bc-accent);
+  color: var(--bc-on-accent);
+}
+
+.bc-thanks-system--name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--bc-title-font);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.bc-thanks-system--line {
+  font-size: 14px;
+  line-height: 20px;
+  opacity: 0.85;
+}
+
+.bc-thanks--address {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  background: var(--bc-background);
+  overflow-wrap: anywhere;
+}
+
+.bc-thanks--address svg {
+  flex: none;
+  color: var(--bc-accent);
+}
+
+.bc-thanks--problem {
+  margin: 0;
+  font-size: 15px;
+  color: var(--bc-text-2);
+}
+
+/* --- Comparison (task 491, docs/mockups/site-comparer.dc.html) --- */
+
+.bc-compare-hero {
+  padding: 64px max(80px, calc((100% - 1600px) / 2)) 150px;
+  background: linear-gradient(180deg, var(--bc-accent-light) 0%, var(--bc-accent) 40%, var(--bc-deep) 100%);
+  color: var(--bc-on-accent);
+  text-align: center;
+}
+
+.bc-compare-hero h1 {
+  max-width: 820px;
+  margin: 0 auto;
+  font-size: 50px;
+  line-height: 56px;
+  font-weight: 800;
+}
+
+.bc-compare-hero p {
+  max-width: 700px;
+  margin: 18px auto 0;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--bc-on-deep-2);
+}
+
+.bc-compare-plans,
+.bc-compare-adds,
+.bc-compare-all,
+.bc-compare-try {
+  max-width: 1600px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.bc-compare-plans {
+  display: flex;
+  gap: 24px;
+  margin-top: -110px;
+}
+
+.bc-compare-plan {
+  flex: 1;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 32px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+  box-shadow: 0 12px 32px rgba(7, 42, 77, 0.14);
+}
+
+.bc-compare-plan--featured {
+  background: linear-gradient(160deg, var(--bc-accent) 0%, var(--bc-deep) 100%);
+  color: var(--bc-on-accent);
+  box-shadow: 0 16px 40px rgba(7, 42, 77, 0.3);
+}
+
+.bc-compare-plan--mark {
+  position: absolute;
+  top: 24px;
+  right: 24px;
+  height: 26px;
+  padding: 0 12px;
+  border-radius: 13px;
+  background: var(--bc-surface);
+  color: var(--bc-accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+}
+
+.bc-compare-plan--name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--bc-title-font);
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 800;
+}
+
+.bc-compare-plan--price strong {
+  font-family: var(--bc-title-font);
+  font-size: 40px;
+  line-height: 46px;
+}
+
+.bc-compare-plan--price span,
+.bc-compare-plan--text {
+  color: var(--bc-text-2);
+}
+
+.bc-compare-plan--price span {
+  font-size: 17px;
+}
+
+.bc-compare-plan--featured .bc-compare-plan--price span,
+.bc-compare-plan--featured .bc-compare-plan--text,
+.bc-compare-plan--featured .bc-compare-plan--note {
+  color: var(--bc-on-deep-2);
+}
+
+.bc-compare-plan--action {
+  margin-top: auto;
+  padding-top: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bc-compare-plan--buy {
+  gap: 8px;
+}
+
+.bc-compare-plan--button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 28px;
+  background: linear-gradient(180deg, var(--bc-accent-light) 0%, var(--bc-accent) 100%);
+  color: var(--bc-on-accent);
+  font-family: var(--bc-title-font);
+  font-size: 17px;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: 0 8px 20px rgba(31, 92, 153, 0.35);
+}
+
+.bc-compare-plan--note {
+  font-size: 14px;
+  line-height: 20px;
+}
+
+.bc-compare-plan--buy .bc-compare-plan--note {
+  text-align: center;
+  font-size: 13px;
+  color: var(--bc-text-2);
+}
+
+.bc-compare-adds {
+  padding: 64px 0 8px;
+}
+
+.bc-compare-adds h2,
+.bc-compare-all h2 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 800;
+}
+
+.bc-compare-adds--tiles {
+  display: flex;
+  gap: 16px;
+}
+
+.bc-compare-tile {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 22px;
+  border-radius: 20px;
+  background: var(--bc-surface);
+}
+
+.bc-compare-tile--icon,
+.bc-compare-table--group-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bc-accent-soft);
+  color: var(--bc-accent);
+}
+
+.bc-compare-tile--icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+}
+
+.bc-compare-tile--title {
+  font-family: var(--bc-title-font);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+
+.bc-compare-tile--text {
+  font-size: 15px;
+  line-height: 21px;
+  color: var(--bc-text-2);
+}
+
+.bc-compare-all {
+  padding: 56px 0 24px;
+}
+
+.bc-compare-all--sheet {
+  padding: 8px 24px 28px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+}
+
+.bc-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.bc-compare-table thead th {
+  width: 170px;
+  padding: 18px 12px;
+  font-family: var(--bc-title-font);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 800;
+}
+
+.bc-compare-table thead td {
+  padding: 0;
+}
+
+.bc-compare-table thead .bc-compare-table--plus-head {
+  background: var(--bc-accent);
+  color: var(--bc-on-accent);
+  border-radius: 16px 16px 0 0;
+}
+
+.bc-compare-table--plus-head span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bc-compare-table--group th {
+  padding: 30px 20px 12px;
+  text-align: left;
+}
+
+.bc-compare-table--group-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--bc-title-font);
+  font-size: 19px;
+  line-height: 24px;
+  font-weight: 800;
+}
+
+.bc-compare-table--group-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+
+.bc-compare-table--row {
+  background: var(--bc-surface);
+}
+
+.bc-compare-table--alt {
+  background: var(--bc-row-alt);
+}
+
+.bc-compare-table--row th {
+  padding: 14px 20px;
+  text-align: left;
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 22px;
+  border-radius: 10px 0 0 10px;
+}
+
+.bc-compare-table--cell {
+  width: 170px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.bc-compare-table--cell.bc-compare-table--plus {
+  background: rgba(31, 92, 153, 0.07);
+}
+
+.bc-compare-table--yes {
+  display: inline-flex;
+  width: 26px;
+  height: 26px;
+  border-radius: 13px;
+  background: var(--bc-mark-neutral);
+  color: var(--bc-text-2);
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+}
+
+.bc-compare-table--plus .bc-compare-table--yes {
+  background: var(--bc-accent);
+  color: var(--bc-on-accent);
+}
+
+.bc-compare-table--no {
+  display: inline-block;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--bc-dash);
+  vertical-align: middle;
+}
+
+.bc-compare-table--text {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--bc-text-2);
+}
+
+.bc-compare-table--plus .bc-compare-table--text {
+  color: var(--bc-accent-strong);
+}
+
+.bc-compare-try {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 32px;
+  margin-top: 24px;
+  margin-bottom: 72px;
+  padding: 36px 40px;
+  border-radius: 24px;
+  background: var(--bc-deep);
+  color: var(--bc-on-accent);
+}
+
+.bc-compare-try--text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bc-compare-try h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 34px;
+  font-weight: 800;
+}
+
+.bc-compare-try p {
+  margin: 0;
+  color: var(--bc-on-deep-2);
+}
+
+/* --- Narrower windows and phones: one column, the buttons wrap --- */
+
+
+
+
+
+
+
+
+
+
+.bc-bureau-hero{background:var(--bc-hero);color:var(--bc-on-accent);padding-top:80px;padding-bottom:96px}
+.bc-bureau-hero--badge{background:rgba(255,255,255,0.18);color:#FFFFFF}
+.bc-bureau-hero--sub{color:var(--bc-on-deep-2)}
+.bc-bureau-hero--actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:8px}
+.bc-bureau-hero--actions .bc-site-button{background:#FFFFFF;color:#0C3866}
+.bc-bureau-hero--price{font-size:15px;line-height:20px;color:var(--bc-on-deep-2)}
+.bc-bureau-hero--price strong{color:#FFFFFF;font-size:17px}
+.bc-bureau-hero--link{color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bc-bureau-offer{padding-top:64px}
+.bc-bureau-price{align-self:flex-start}
+.bc-bureau-faq--item p a{color:var(--bc-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+
+.bc-compat-head{padding:48px max(80px, calc((100% - 1600px) / 2)) 16px;display:flex;flex-direction:column;gap:12px}
+.bc-compat-head h1{margin:0;font-family:var(--bc-title-font);font-size:40px;line-height:46px;font-weight:800}
+.bc-compat-head p{margin:0;font-size:18px;line-height:26px;color:#4A4D52;max-width:760px}
+.bc-compat-search{margin-top:12px;max-width:640px;display:flex;align-items:center;gap:10px;height:56px;padding:0 20px;border-radius:28px;background:var(--bc-surface);border:1px solid var(--bc-card-border);color:var(--bc-outline);font-size:17px}
+.bc-compat-brands{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:15px}
+.bc-compat-brands a{color:var(--bc-accent);font-weight:600;text-decoration:none}
+.bc-compat-list{padding:8px max(80px, calc((100% - 1600px) / 2)) 64px;display:flex;flex-direction:column;gap:36px}
+.bc-compat-brand h2{margin:0 0 14px;font-family:var(--bc-title-font);font-size:24px;line-height:30px;font-weight:800;display:flex;align-items:baseline;gap:10px}
+.bc-compat-brand h2 span{font-family:'Source Sans 3',system-ui,sans-serif;font-size:15px;font-weight:600;color:#4A4D52}
+.bc-compat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.bc-compat-tile{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 14px;border-radius:16px;background:var(--bc-surface);text-align:center}
+.bc-compat-pic{width:96px;height:96px;background-image:url(/_blob/16a40c6e6c4d9fafd4acb2254f4a8a67);background-size:1536px 1152px;background-repeat:no-repeat}
+.bc-compat-name{font-size:15px;line-height:20px;font-weight:600;color:var(--bc-text)}
+.bc-compat-vendor{display:block;font-size:13px;line-height:16px;font-weight:400;color:#4A4D52}
+.bc-compat-more{margin-top:14px;display:inline-flex;align-items:center;height:40px;padding:0 18px;border-radius:20px;border:1px solid var(--bc-outline);color:var(--bc-accent-strong);font-size:15px;font-weight:600;text-decoration:none}
+</style>
+</helmet>
+<div class="bc-site-root" style="width: 1440px; min-height: 4984px">
+<header class="bc-site-header">
+<a class="bc-site-header--home" href="site-accueil.dc.html"><img alt="" height="32" src="/_blob/01e20e1888f27cab53ef24ec57806a9c" width="32"/><span>Benthic</span></a>
+<nav class="bc-site-header--nav">
+<a class="bc-site-header--link" href="site-bureau.dc.html">Benthic Bureau</a>
+<a class="bc-site-header--link" href="site-comparer.dc.html">Benthic+</a>
+<a class="bc-site-header--link" href="site-aide.dc.html">Aide</a>
+<a class="bc-site-header--language" href="/en/desktop" hreflang="en" lang="en">Français</a>
+</nav>
+</header>
+<main class="bc-site-full"><section class="bc-compat-head"><h1>Ordinateurs de plongée compatibles</h1><p>Benthic et Benthic Bureau téléchargent vos plongées depuis 183 modèles de 27 marques, grâce à la bibliothèque libdivecomputer.</p>
+<label class="bc-compat-search"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg><span>Cherchez votre modèle, par exemple Perdix</span></label>
+<nav class="bc-compat-brands" aria-label="Marques"><a href="#aqualung">Aqualung</a> <a href="#autres">Atomic Aquatics</a> <a href="#cressi">Cressi</a> <a href="#autres">Crest</a> <a href="#autres">Deep Six</a> <a href="#autres">Deepblu</a> <a href="#autres">Dive Rite</a> <a href="#autres">Divesoft</a> <a href="#autres">DiveSystem</a> <a href="#garmin">Garmin</a> <a href="#autres">Genesis</a> <a href="#autres">Halcyon</a> <a href="#heinrichs-weikamp">Heinrichs Weikamp</a> <a href="#autres">Liquivision</a> <a href="#mares">Mares</a> <a href="#oceanic">Oceanic</a> <a href="#autres">Oceans</a> <a href="#ratio">Ratio</a> <a href="#scubapro">Scubapro</a> <a href="#autres">Seac</a> <a href="#shearwater">Shearwater</a> <a href="#autres">Sherwood</a> <a href="#autres">Sporasub</a> <a href="#suunto">Suunto</a> <a href="#autres">Tusa</a> <a href="#uwatec">Uwatec</a> <a href="#autres">Zeagle</a></nav></section>
+<div class="bc-compat-list"><section class="bc-compat-brand" id="aqualung"><h2>Aqualung<span>11 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i100" style="background-position: -0px -0px"></span><span class="bc-compat-name">i100</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i200" style="background-position: -96px -0px"></span><span class="bc-compat-name">i200</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i200C" style="background-position: -192px -0px"></span><span class="bc-compat-name">i200C</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i300" style="background-position: -288px -0px"></span><span class="bc-compat-name">i300</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i300C" style="background-position: -384px -0px"></span><span class="bc-compat-name">i300C</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i450T" style="background-position: -480px -0px"></span><span class="bc-compat-name">i450T</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i470TC" style="background-position: -576px -0px"></span><span class="bc-compat-name">i470TC</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i550" style="background-position: -672px -0px"></span><span class="bc-compat-name">i550</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i550C" style="background-position: -768px -0px"></span><span class="bc-compat-name">i550C</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i750TC" style="background-position: -864px -0px"></span><span class="bc-compat-name">i750TC</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Aqualung i770R" style="background-position: -960px -0px"></span><span class="bc-compat-name">i770R</span></div></div></section><section class="bc-compat-brand" id="cressi"><h2>Cressi<span>12 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Cartesio" style="background-position: -1248px -0px"></span><span class="bc-compat-name">Cartesio</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Donatello" style="background-position: -1344px -0px"></span><span class="bc-compat-name">Donatello</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Drake" style="background-position: -1440px -0px"></span><span class="bc-compat-name">Drake</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Giotto" style="background-position: -0px -96px"></span><span class="bc-compat-name">Giotto</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Goa" style="background-position: -96px -96px"></span><span class="bc-compat-name">Goa</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Leonardo" style="background-position: -192px -96px"></span><span class="bc-compat-name">Leonardo</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Leonardo 2.0" style="background-position: -288px -96px"></span><span class="bc-compat-name">Leonardo 2.0</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Michelangelo" style="background-position: -384px -96px"></span><span class="bc-compat-name">Michelangelo</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Neon" style="background-position: -480px -96px"></span><span class="bc-compat-name">Neon</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Nepto" style="background-position: -576px -96px"></span><span class="bc-compat-name">Nepto</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Newton" style="background-position: -672px -96px"></span><span class="bc-compat-name">Newton</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Cressi Raffaello" style="background-position: -768px -96px"></span><span class="bc-compat-name">Raffaello</span></div></div></section><section class="bc-compat-brand" id="garmin"><h2>Garmin<span>7 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Garmin Descent™ G1 / G1 Solar" style="background-position: -1440px -96px"></span><span class="bc-compat-name">Descent™ G1 / G1 Solar</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Garmin Descent™ Mk2 S" style="background-position: -0px -192px"></span><span class="bc-compat-name">Descent™ Mk2 S</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Garmin Descent™ Mk2 S APAC" style="background-position: -96px -192px"></span><span class="bc-compat-name">Descent™ Mk2 S APAC</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Garmin Descent™ Mk2(i)" style="background-position: -192px -192px"></span><span class="bc-compat-name">Descent™ Mk2(i)</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Garmin Descent™ Mk2(i) APAC" style="background-position: -288px -192px"></span><span class="bc-compat-name">Descent™ Mk2(i) APAC</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Garmin Descent™ Mk3(i) 43mm" style="background-position: -384px -192px"></span><span class="bc-compat-name">Descent™ Mk3(i) 43mm</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Garmin Descent™ Mk3(i) 51mm" style="background-position: -480px -192px"></span><span class="bc-compat-name">Descent™ Mk3(i) 51mm</span></div></div></section><section class="bc-compat-brand" id="heinrichs-weikamp"><h2>Heinrichs Weikamp<span>8 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Heinrichs Weikamp OSTC 2" style="background-position: -864px -192px"></span><span class="bc-compat-name">OSTC 2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Heinrichs Weikamp OSTC 3" style="background-position: -960px -192px"></span><span class="bc-compat-name">OSTC 3</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Heinrichs Weikamp OSTC 4" style="background-position: -1056px -192px"></span><span class="bc-compat-name">OSTC 4</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Heinrichs Weikamp OSTC 5" style="background-position: -1152px -192px"></span><span class="bc-compat-name">OSTC 5</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Heinrichs Weikamp OSTC cR" style="background-position: -1248px -192px"></span><span class="bc-compat-name">OSTC cR</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Heinrichs Weikamp OSTC Nano" style="background-position: -1344px -192px"></span><span class="bc-compat-name">OSTC Nano</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Heinrichs Weikamp OSTC Plus" style="background-position: -1440px -192px"></span><span class="bc-compat-name">OSTC Plus</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Heinrichs Weikamp OSTC Sport" style="background-position: -0px -288px"></span><span class="bc-compat-name">OSTC Sport</span></div></div></section><section class="bc-compat-brand" id="mares"><h2>Mares<span>20 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Genius" style="background-position: -192px -288px"></span><span class="bc-compat-name">Genius</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Icon HD" style="background-position: -288px -288px"></span><span class="bc-compat-name">Icon HD</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Matrix" style="background-position: -384px -288px"></span><span class="bc-compat-name">Matrix</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Nemo Excel" style="background-position: -480px -288px"></span><span class="bc-compat-name">Nemo Excel</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Nemo Wide 2" style="background-position: -576px -288px"></span><span class="bc-compat-name">Nemo Wide 2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Puck 4" style="background-position: -672px -288px"></span><span class="bc-compat-name">Puck 4</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Puck Air" style="background-position: -768px -288px"></span><span class="bc-compat-name">Puck Air</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Puck Air 2" style="background-position: -864px -288px"></span><span class="bc-compat-name">Puck Air 2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Puck Lite" style="background-position: -960px -288px"></span><span class="bc-compat-name">Puck Lite</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Puck Pro" style="background-position: -1056px -288px"></span><span class="bc-compat-name">Puck Pro</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Puck Pro +" style="background-position: -1152px -288px"></span><span class="bc-compat-name">Puck Pro +</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Quad" style="background-position: -1248px -288px"></span><span class="bc-compat-name">Quad</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Quad 2" style="background-position: -1344px -288px"></span><span class="bc-compat-name">Quad 2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Quad Air" style="background-position: -1440px -288px"></span><span class="bc-compat-name">Quad Air</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Quad Ci" style="background-position: -0px -384px"></span><span class="bc-compat-name">Quad Ci</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Mares Sirius" style="background-position: -96px -384px"></span><span class="bc-compat-name">Sirius</span></div></div><a class="bc-compat-more" href="#">Voir les 4 autres modèles</a></section><section class="bc-compat-brand" id="oceanic"><h2>Oceanic<span>9 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceanic Atom 3.1" style="background-position: -576px -384px"></span><span class="bc-compat-name">Atom 3.1</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceanic Geo 2.0" style="background-position: -672px -384px"></span><span class="bc-compat-name">Geo 2.0</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceanic Geo 4.0" style="background-position: -768px -384px"></span><span class="bc-compat-name">Geo 4.0</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceanic Geo Air" style="background-position: -864px -384px"></span><span class="bc-compat-name">Geo Air</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceanic OCi" style="background-position: -960px -384px"></span><span class="bc-compat-name">OCi</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceanic Pro Plus 4" style="background-position: -1056px -384px"></span><span class="bc-compat-name">Pro Plus 4</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceanic Veo 2.0" style="background-position: -1152px -384px"></span><span class="bc-compat-name">Veo 2.0</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceanic Veo 250" style="background-position: -1248px -384px"></span><span class="bc-compat-name">Veo 250</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceanic Veo 4.0" style="background-position: -1344px -384px"></span><span class="bc-compat-name">Veo 4.0</span></div></div></section><section class="bc-compat-brand" id="ratio"><h2>Ratio<span>56 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive 2 Deep" style="background-position: -0px -480px"></span><span class="bc-compat-name">iDive 2 Deep</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive 2 Easy" style="background-position: -96px -480px"></span><span class="bc-compat-name">iDive 2 Easy</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive 2 Fancy" style="background-position: -192px -480px"></span><span class="bc-compat-name">iDive 2 Fancy</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive 2 Free" style="background-position: -288px -480px"></span><span class="bc-compat-name">iDive 2 Free</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive 2 Pro" style="background-position: -384px -480px"></span><span class="bc-compat-name">iDive 2 Pro</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive 2 Reb" style="background-position: -480px -480px"></span><span class="bc-compat-name">iDive 2 Reb</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive 2 Tech" style="background-position: -576px -480px"></span><span class="bc-compat-name">iDive 2 Tech</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive Color Deep" style="background-position: -672px -480px"></span><span class="bc-compat-name">iDive Color Deep</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive Color Easy" style="background-position: -768px -480px"></span><span class="bc-compat-name">iDive Color Easy</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive Color Fancy" style="background-position: -864px -480px"></span><span class="bc-compat-name">iDive Color Fancy</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive Color Free" style="background-position: -960px -480px"></span><span class="bc-compat-name">iDive Color Free</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive Color Pro" style="background-position: -1056px -480px"></span><span class="bc-compat-name">iDive Color Pro</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive Color Reb" style="background-position: -1152px -480px"></span><span class="bc-compat-name">iDive Color Reb</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive Color Tech+" style="background-position: -1248px -480px"></span><span class="bc-compat-name">iDive Color Tech+</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive Deep" style="background-position: -1344px -480px"></span><span class="bc-compat-name">iDive Deep</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Ratio iDive Easy" style="background-position: -1440px -480px"></span><span class="bc-compat-name">iDive Easy</span></div></div><a class="bc-compat-more" href="#">Voir les 40 autres modèles</a></section><section class="bc-compat-brand" id="scubapro"><h2>Scubapro<span>8 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Scubapro Aladin A1" style="background-position: -768px -768px"></span><span class="bc-compat-name">Aladin A1</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Scubapro Aladin A2" style="background-position: -864px -768px"></span><span class="bc-compat-name">Aladin A2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Scubapro Aladin H Matrix" style="background-position: -960px -768px"></span><span class="bc-compat-name">Aladin H Matrix</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Scubapro Aladin Sport Matrix" style="background-position: -1056px -768px"></span><span class="bc-compat-name">Aladin Sport Matrix</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Scubapro G2" style="background-position: -1152px -768px"></span><span class="bc-compat-name">G2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Scubapro G3" style="background-position: -1248px -768px"></span><span class="bc-compat-name">G3</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Scubapro Luna 2.0" style="background-position: -1344px -768px"></span><span class="bc-compat-name">Luna 2.0</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Scubapro Luna 2.0 AI" style="background-position: -1440px -768px"></span><span class="bc-compat-name">Luna 2.0 AI</span></div></div></section><section class="bc-compat-brand" id="shearwater"><h2>Shearwater<span>14 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Nerd" style="background-position: -96px -864px"></span><span class="bc-compat-name">Nerd</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Nerd 2" style="background-position: -192px -864px"></span><span class="bc-compat-name">Nerd 2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Perdix" style="background-position: -288px -864px"></span><span class="bc-compat-name">Perdix</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Perdix 2" style="background-position: -384px -864px"></span><span class="bc-compat-name">Perdix 2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Perdix 3" style="background-position: -480px -864px"></span><span class="bc-compat-name">Perdix 3</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Perdix AI" style="background-position: -576px -864px"></span><span class="bc-compat-name">Perdix AI</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Peregrine" style="background-position: -672px -864px"></span><span class="bc-compat-name">Peregrine</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Peregrine TX" style="background-position: -768px -864px"></span><span class="bc-compat-name">Peregrine TX</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Petrel" style="background-position: -864px -864px"></span><span class="bc-compat-name">Petrel</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Petrel 2" style="background-position: -960px -864px"></span><span class="bc-compat-name">Petrel 2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Petrel 3" style="background-position: -1056px -864px"></span><span class="bc-compat-name">Petrel 3</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Teric" style="background-position: -1152px -864px"></span><span class="bc-compat-name">Teric</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Tern" style="background-position: -1248px -864px"></span><span class="bc-compat-name">Tern</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Shearwater Tern TX" style="background-position: -1344px -864px"></span><span class="bc-compat-name">Tern TX</span></div></div></section><section class="bc-compat-brand" id="suunto"><h2>Suunto<span>13 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto Cobra 3" style="background-position: -192px -960px"></span><span class="bc-compat-name">Cobra 3</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto D4f" style="background-position: -288px -960px"></span><span class="bc-compat-name">D4f</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto D4i" style="background-position: -384px -960px"></span><span class="bc-compat-name">D4i</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto D5" style="background-position: -480px -960px"></span><span class="bc-compat-name">D5</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto D9tx" style="background-position: -576px -960px"></span><span class="bc-compat-name">D9tx</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto DX" style="background-position: -672px -960px"></span><span class="bc-compat-name">DX</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto EON Core" style="background-position: -768px -960px"></span><span class="bc-compat-name">EON Core</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto EON Steel" style="background-position: -864px -960px"></span><span class="bc-compat-name">EON Steel</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto EON Steel Black" style="background-position: -960px -960px"></span><span class="bc-compat-name">EON Steel Black</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto Vyper Air" style="background-position: -1056px -960px"></span><span class="bc-compat-name">Vyper Air</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto Vyper Novo" style="background-position: -1152px -960px"></span><span class="bc-compat-name">Vyper Novo</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto Zoop" style="background-position: -1248px -960px"></span><span class="bc-compat-name">Zoop</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Suunto Zoop Novo" style="background-position: -1344px -960px"></span><span class="bc-compat-name">Zoop Novo</span></div></div></section><section class="bc-compat-brand" id="uwatec"><h2>Uwatec<span>6 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Uwatec Aladin 2G" style="background-position: -0px -1056px"></span><span class="bc-compat-name">Aladin 2G</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Uwatec Aladin One" style="background-position: -96px -1056px"></span><span class="bc-compat-name">Aladin One</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Uwatec Aladin Sport" style="background-position: -192px -1056px"></span><span class="bc-compat-name">Aladin Sport</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Uwatec Aladin Sport Plus" style="background-position: -288px -1056px"></span><span class="bc-compat-name">Aladin Sport Plus</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Uwatec Aladin Tec 2G" style="background-position: -384px -1056px"></span><span class="bc-compat-name">Aladin Tec 2G</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Uwatec Galileo Sol" style="background-position: -480px -1056px"></span><span class="bc-compat-name">Galileo Sol</span></div></div></section><section class="bc-compat-brand" id="autres"><h2>Autres marques<span>19 modèles</span></h2><div class="bc-compat-grid"><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Atomic Aquatics Cobalt" style="background-position: -1056px -0px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Atomic Aquatics</span>Cobalt</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Atomic Aquatics Cobalt 2" style="background-position: -1152px -0px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Atomic Aquatics</span>Cobalt 2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Crest CR-4" style="background-position: -864px -96px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Crest</span>CR-4</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Deep Six Excursion" style="background-position: -960px -96px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Deep Six</span>Excursion</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Deepblu Cosmiq+" style="background-position: -1056px -96px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Deepblu</span>Cosmiq+</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Dive Rite NiTek Q" style="background-position: -1152px -96px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Dive Rite</span>NiTek Q</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Divesoft Freedom" style="background-position: -1248px -96px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Divesoft</span>Freedom</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="DiveSystem iDive X3M" style="background-position: -1344px -96px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">DiveSystem</span>iDive X3M</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Genesis Centauri" style="background-position: -576px -192px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Genesis</span>Centauri</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Halcyon Symbios Handset" style="background-position: -672px -192px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Halcyon</span>Symbios Handset</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Halcyon Symbios HUD" style="background-position: -768px -192px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Halcyon</span>Symbios HUD</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Liquivision Xeo" style="background-position: -96px -288px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Liquivision</span>Xeo</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Oceans S1" style="background-position: -1440px -384px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Oceans</span>S1</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Seac Screen" style="background-position: -0px -864px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Seac</span>Screen</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Sherwood Amphos 2.0" style="background-position: -1440px -864px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Sherwood</span>Amphos 2.0</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Sherwood Insight" style="background-position: -0px -960px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Sherwood</span>Insight</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Sporasub SP2" style="background-position: -96px -960px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Sporasub</span>SP2</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Tusa Zen (IQ-900)" style="background-position: -1440px -960px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Tusa</span>Zen (IQ-900)</span></div><div class="bc-compat-tile"><span class="bc-compat-pic" role="img" aria-label="Zeagle N2iTiON3" style="background-position: -576px -1056px"></span><span class="bc-compat-name"><span class="bc-compat-vendor">Zeagle</span>N2iTiON3</span></div></div></section></div></main>
+<footer class="bc-site-footer">
+<span class="bc-site-footer--copyright">© 2026 Benthic</span>
+<a href="/fr/privacy">Politique de confidentialité</a>
+<a href="/fr/terms">Conditions d’utilisation de Benthic+</a>
+<a href="https://github.com/remillc/benthic">Code source</a>
+<a href="mailto:support@benthicdivelog.app">Nous écrire</a>
+</footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4984}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>

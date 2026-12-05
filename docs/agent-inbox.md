@@ -9555,7 +9555,7 @@ Mock-ups (canvas « Benthic — Bureau », page Bureau, under the download row):
 - [ ] A second download from the same computer doesn't ask for the code.
 - [ ] macOS is unchanged (the system prompt still appears).
 
-## [ ] 2026-12-05-502 Account sheet mock-ups checked: what was updated, what was removed
+## [x] 2026-12-05-502 Account sheet mock-ups checked: what was updated, what was removed
 
 Christian asked for this on 5 December 2026. For information, with one small task at the end. I compared each mock-up below with the **live canvas** and with the app (`AccountSheet.svelte`, `AccountManage.svelte`, `SyncStatus.svelte`, `fr.json`). Nothing was removed: every one of these screens still exists in the app, and `nav-option-barre-compte-android` is the target of the account initial on the Android boards.
 
@@ -9580,4 +9580,98 @@ All of these use the Material gear for Réglages (decided 5 December 2026) and s
 **Task:** the copies in `docs/mockups/` of the boards above are older than the canvas (they still show « Synchroniser », the map update, « Jumeler cet appareil » and « Automatique, dès… »). Refresh these copies from the canvas: `nav-option-barre-compte-android`, `nav-compte-profil-android`, `nav-compte-maj-android`, `compte-android-connecte`, `nav-compte-gratuit-android`, `nav-compte-verrouille-android`, `ios-compte-abonne`, `appbar-tiroir-ios-ouvert`, `tablette-compte`.
 
 **Check (tick in your report):**
-- [ ] The nine copies in `docs/mockups/` match the canvas.
+- [x] The nine copies in `docs/mockups/` match the canvas.
+
+## [x] 2026-12-05-503 Public site: a maximum width of 1200 px for the content
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. Every page, every language. Interface work: open the mock-ups first and compare before merging.
+
+**Why.** On wide screens the site stretches across the whole window: each section has a fixed 80 px side padding and nothing limits the width.
+
+Mock-ups (canvas « Benthic — Site public », Desktop page): the seven desktop boards, now with a 1200 px content width at 1440 px, and a new board `site-accueil-large` (the home page at 1920 px). The phone boards (390 px) are unchanged.
+
+1. **Content: at most 1200 px, centred.** The side padding of every section becomes `max(80px, (100% − 1200px) / 2)` (the mock-ups use `padding-inline: max(80px, calc((100% - 1200px) / 2))`), or an equivalent inner container of `max-width: 1200px; margin-inline: auto` with the 80 px padding kept below 1360 px. Below 720 px the phone padding (20 px) is unchanged.
+2. **Backgrounds stay full width.** The blue home hero (gradient, rays, wave), the pale bands, the comparison hero, the header and the footer still run from edge to edge; only their content is limited. The header's logo and links line up with the content's edges.
+3. **Running text: at most 720 px** (about 65–75 characters per line): the Aide answers (`/aide`: the question lists, mock-up `site-aide`), and the terms and privacy pages. The page's headings and cards keep the 1200 px width; the text column is aligned left within it.
+4. Nothing else changes: grids, cards, the comparison table and the badges keep their layout inside the 1200 px.
+
+**Check (tick in your report):**
+- [x] At 1920 px and 2560 px, every page's content is 1200 px wide and centred, and the coloured bands still reach both edges.
+- [x] At 1440 px the pages match the desktop mock-ups; at 390 px nothing changed.
+- [x] Aide, terms and privacy: text lines are at most 720 px wide.
+
+## [x] 2026-12-05-504 Public site: the maximum width is 1600 px (corrects task 503)
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. This replaces the 1200 px of task 503; everything else in 503 stays (backgrounds full width, 720 px for running text, phone padding unchanged).
+
+Mock-ups (canvas « Benthic — Site public »): every desktop board now uses `max(80px, calc((100% - 1600px) / 2))`, and the boxes that had `max-width: 1200px` (the comparison sections) now have `max-width: 1600px`. See `site-accueil-large` (1920 px): the content is 1600 px wide.
+
+1. Replace 1200 px by 1600 px wherever task 503 put it (section padding, inner containers, comparison sections). The header's logo and links still line up with the content's edges.
+2. At 1440 px the content is now 1280 px wide (the 80 px minimum padding applies).
+
+**Check (tick in your report):**
+- [x] At 1920 px and 2560 px, every page's content is 1600 px wide and centred; the coloured bands still reach both edges.
+- [x] At 1440 px the content is 1280 px wide; at 390 px nothing changed; running text stays at most 720 px.
+
+## [ ] 2026-12-05-505 Public site, Benthic Bureau page: blue hero, a picture of the app, new questions
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/` (`desktopBody`). Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-bureau` (desktop) and `site-m-bureau` (phone).
+
+1. **Blue hero.** The hero gets the home page's blue band (`--bc-hero` gradient, white text), full width; padding 80 px top and 96 px bottom (phone 40 and 56). The badge « Benthic Bureau » is white on `rgba(255,255,255,0.18)`. Under the subtitle:
+   - a white button « Acheter Benthic Bureau » (dark blue text, it opens the Paddle checkout like the other buy button) and beside it « **29,99 $** une fois, sans abonnement »;
+   - under them, a white underlined link « Vous avez Benthic+ ? Téléchargez l’app de bureau » (to the download page).
+2. **A picture of the desktop app** on the right of the hero (below the text on the phone): 600 px wide (phone 350 px), 12 px corners, a 1 px `rgba(255,255,255,0.25)` border and a dark shadow. The mock-up uses a render of the board `bureau-carnet-profil-droite`; **make the real picture from the desktop app** with the sample logbook, the logbook list with a dive's profile on the right, the way task 492 made the tablet pictures (`site/screenshots/capture.mjs`, one per language, webp in two sizes). Alt text: « Benthic Bureau sur Windows : le carnet et le détail d’une plongée ».
+3. **Price card**: it no longer stretches to the height of the side column (`align-self: flex-start`): no empty space under « Acheter Benthic Bureau ». The section below the hero starts 64 px under it.
+4. **Questions.** Keep the first one (« Benthic Bureau ou Benthic+ ? »). Replace the other two (a non-breaking space before « ? »):
+   - « Puis-je l’installer sur plusieurs ordinateurs ? » / « Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. **Attention : les carnets ne se synchronisent pas.** Une plongée ajoutée sur un ordinateur n’apparaît pas sur les autres. Pour un seul carnet sur tous vos appareils, prenez Benthic+. » (the warning in bold);
+   - « Mon ordinateur de plongée est-il compatible ? » / « Benthic Bureau lit la plupart des ordinateurs de plongée, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la liste des ordinateurs compatibles. », the last words a link to the new page of task 506.
+   The two questions they replace (moving the logbook to another computer, Internet) stay on the Aide page.
+5. English: translate in the site's voice (“Buy Benthic Bureau”, “one-time, no subscription”, “Have Benthic+? Download the desktop app”, “Can I install it on several computers?”, “Is my dive computer compatible?”, “Note: logbooks don’t sync.”).
+
+**Check (tick in your report):**
+- [ ] Desktop and phone match the mock-ups; the hero's buy button opens Paddle.
+- [ ] The picture is a real capture of the desktop app, in both languages.
+- [ ] No empty space under the price card's button.
+
+## [ ] 2026-12-05-506 Public site: a new page, the compatible dive computers
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-compatibles` (desktop) and `site-m-compatibles` (phone).
+
+1. **Address**: `/fr/ordinateurs-compatibles` and `/compatible-dive-computers` (add it to `PATHS`); title « Ordinateurs de plongée compatibles ». No header link; it is linked from the Benthic Bureau questions (task 505) and from the Aide answer « Quels ordinateurs de plongée sont pris en charge ? » (add « Voir la liste des ordinateurs compatibles. » with the link).
+2. **Data**: build the list from `data/dive-computer-images/catalog.json` (183 models, 27 brands today), in the order of the catalog. The count in the intro comes from the data: « Benthic et Benthic Bureau téléchargent vos plongées depuis {n} modèles de {m} marques, grâce à la bibliothèque libdivecomputer. »
+3. **Pictures**: each model shows its 128 px picture from the Benthic server (`/v1/dc-images/128/<slug>.webp`, the `image128` of the catalog), lazy-loaded, alt « {marque} {modèle} ». (The mock-up takes them from one sprite; the page uses the files.)
+4. **Layout**:
+   - intro, then a search field « Cherchez votre modèle, par exemple Perdix » (phone: « Cherchez votre modèle ») that filters the models as you type (brand or model, accents and case ignored; a brand with no match is hidden; if nothing matches: « Aucun modèle ne correspond. »);
+   - a row of links to each brand;
+   - one section per brand with 3 models or more: brand name, « {n} modèles », then a grid of white cards (picture 96 px, phone 72 px; name below; desktop 8 per row, phone 3);
+   - the brands with 1 or 2 models are grouped at the end in « Autres marques », each card with the brand above the model name; their brand links point to this section;
+   - a brand with more models than fit (desktop 16, phone 6) shows the first ones and a button « Voir les {n} autres modèles » that shows the rest. The search shows every match.
+5. No USB or Bluetooth labels for now: the catalog doesn't have that information.
+6. English: “Compatible dive computers”, “Search your model, e.g. Perdix”, “Other brands”, “{n} models”, “Show {n} more models”, “No model matches.”
+
+**Check (tick in your report):**
+- [ ] Both languages, desktop and phone, match the mock-ups; every card shows its picture.
+- [ ] The search finds « perdix », « D5 » and « ostc »; « Voir les … autres modèles » shows the rest of Ratio.
+- [ ] The Benthic Bureau and Aide links open the page.
+
+## [ ] 2026-12-05-507 Public site: the privacy policy and the terms get the site's look
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-confidentialite`, `site-conditions` (desktop) and `site-m-confidentialite`, `site-m-conditions` (phone). The text does not change: it still comes from `app/public/privacy/<language>.html` and `app/public/terms/<language>.html`.
+
+1. **Head**: the page title (40 px, phone 30 px), the page's description under it (« Les données qu’utilise le carnet de plongée Benthic, où elles vont et comment les effacer. » / « Les conditions de l’abonnement Benthic+ : … »), and the update date of the source (`bc-about-text--updated`) shown as a grey pill under them instead of inside the text.
+2. **Desktop**: a 220 px column « Sur cette page » on the left with a link to each `h2` (ids made from the headings), sticky, the current section marked in blue; on the right the text in a white card (24 px corners, padding 40 × 48 px), at most 760 px wide, 17 px text. Each `h2` after the first has a thin line above it.
+3. **« En bref »** (the first `h2` and its list in the privacy policy): in a pale blue box (`--bc-accent-soft`, 20 px corners).
+4. **Phone**: no « Sur cette page »; the white card full width (20 px corners, padding 24 × 20 px), 16 px text.
+5. In the footer, the link of the current page is marked (`aria-current="page"`).
+6. The app's « À propos » keeps its own look: only the site changes.
+
+**Check (tick in your report):**
+- [ ] Both pages, both languages, desktop and phone, match the mock-ups.
+- [ ] The links of « Sur cette page » go to each section; the current one is marked while scrolling.
+
+## [x] 2026-12-05-508 Mock-up copies of the public site
+
+Christian asked for this on 5 December 2026. Refresh the copies in `docs/mockups/` from the canvas « Benthic — Site public »: every `site-*.dc.html` board (changed by tasks 504 to 507), and add the new ones: `site-accueil-large`, `site-compatibles`, `site-m-compatibles`, `site-confidentialite`, `site-m-confidentialite`, `site-conditions`, `site-m-conditions`. Update `site-canvas.json`.
+
+**Check (tick in your report):**
+- [x] Every board of the canvas has a current copy in `docs/mockups/`.

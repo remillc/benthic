@@ -1,1 +1,227 @@
-{"v": 3, "createdOnFiles": {"v": 1, "at": "2026-12-03T15:44:45Z"}, "title": "Benthic — Site public", "launch": {"view": "canvas"}, "pages": [{"id": "desktop", "name": "Desktop"}, {"id": "mobile", "name": "Mobile"}], "boards": {"site-accueil.dc.html": {"x": 0, "y": 0, "w": 1440, "h": 1346, "title": "Accueil · site Web", "page": "desktop"}, "site-bureau.dc.html": {"x": 1520, "y": 0, "w": 1440, "h": 1708, "title": "Benthic Bureau · site Web", "page": "desktop"}, "site-bureau-merci.dc.html": {"x": 3040, "y": 0, "w": 1440, "h": 894, "title": "Benthic Bureau, merci et téléchargement · site Web", "page": "desktop"}, "site-courriel-achat.dc.html": {"x": 4560, "y": 0, "w": 1440, "h": 1500, "title": "Courriel d’achat de Benthic Bureau", "page": "desktop"}, "site-comparer.dc.html": {"x": 6080, "y": 0, "w": 1440, "h": 3299, "title": "Benthic, Benthic Bureau ou Benthic+, comparaison · site Web", "page": "desktop"}, "site-telecharger.dc.html": {"x": 3040, "y": 1180, "w": 1440, "h": 924, "title": "Télécharger Benthic Bureau · site Web", "page": "desktop"}, "site-m-accueil.dc.html": {"x": 0, "y": 0, "w": 390, "h": 2456, "title": "Accueil · site mobile", "page": "mobile"}, "site-m-bureau.dc.html": {"x": 470, "y": 0, "w": 390, "h": 2593, "title": "Benthic Bureau · site mobile", "page": "mobile"}, "site-m-bureau-merci.dc.html": {"x": 940, "y": 0, "w": 390, "h": 1304, "title": "Benthic Bureau, merci · site mobile", "page": "mobile"}, "site-m-telecharger.dc.html": {"x": 1410, "y": 0, "w": 390, "h": 1312, "title": "Télécharger Benthic Bureau · site mobile", "page": "mobile"}, "site-m-comparer.dc.html": {"x": 1880, "y": 0, "w": 390, "h": 5668, "title": "Comparaison · site mobile", "page": "mobile"}, "site-aide.dc.html": {"x": 7600, "y": 0, "w": 1440, "h": 1900, "title": "Aide · site Web", "page": "desktop"}, "site-m-aide.dc.html": {"x": 2350, "y": 0, "w": 390, "h": 2900, "title": "Aide · site mobile", "page": "mobile"}}, "order": ["site-accueil.dc.html", "site-bureau.dc.html", "site-bureau-merci.dc.html", "site-courriel-achat.dc.html", "site-comparer.dc.html", "site-telecharger.dc.html", "site-m-accueil.dc.html", "site-m-bureau.dc.html", "site-m-bureau-merci.dc.html", "site-m-telecharger.dc.html", "site-m-comparer.dc.html", "site-aide.dc.html", "site-m-aide.dc.html"], "notes": {"g1": {"x": 0, "y": -260, "text": "Achat de Benthic Bureau sur benthicdivelog.app", "kind": "title1", "maxW": 6000, "page": "desktop"}, "m1": {"x": 0, "y": -260, "text": "Site public sur téléphone", "kind": "title1", "maxW": 2300, "page": "mobile"}}, "designSystems": []}
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "site-accueil-large.dc.html": {
+      "h": 1426,
+      "page": "desktop",
+      "title": "Accueil, grand écran (1920 px) · site Web",
+      "w": 1920,
+      "x": 0,
+      "y": 1960
+    },
+    "site-accueil.dc.html": {
+      "h": 1432,
+      "page": "desktop",
+      "title": "Accueil · site Web",
+      "w": 1440,
+      "x": 0,
+      "y": 0
+    },
+    "site-aide.dc.html": {
+      "h": 2417,
+      "page": "desktop",
+      "title": "Aide · site Web",
+      "w": 1440,
+      "x": 7600,
+      "y": 0
+    },
+    "site-bureau-merci.dc.html": {
+      "h": 1140,
+      "page": "desktop",
+      "title": "Benthic Bureau, merci et téléchargement · site Web",
+      "w": 1440,
+      "x": 3040,
+      "y": 0
+    },
+    "site-bureau.dc.html": {
+      "h": 1894,
+      "page": "desktop",
+      "title": "Benthic Bureau · site Web",
+      "w": 1440,
+      "x": 1520,
+      "y": 0
+    },
+    "site-comparer.dc.html": {
+      "h": 3299,
+      "page": "desktop",
+      "title": "Benthic, Benthic Bureau ou Benthic+, comparaison · site Web",
+      "w": 1440,
+      "x": 6080,
+      "y": 0
+    },
+    "site-courriel-achat.dc.html": {
+      "h": 1542,
+      "page": "desktop",
+      "title": "Courriel d’achat de Benthic Bureau",
+      "w": 1440,
+      "x": 4560,
+      "y": 0
+    },
+    "site-m-accueil.dc.html": {
+      "h": 2456,
+      "page": "mobile",
+      "title": "Accueil · site mobile",
+      "w": 390,
+      "x": 0,
+      "y": 0
+    },
+    "site-m-aide.dc.html": {
+      "h": 2900,
+      "page": "mobile",
+      "title": "Aide · site mobile",
+      "w": 390,
+      "x": 2350,
+      "y": 0
+    },
+    "site-m-bureau-merci.dc.html": {
+      "h": 1290,
+      "page": "mobile",
+      "title": "Benthic Bureau, merci · site mobile",
+      "w": 390,
+      "x": 940,
+      "y": 0
+    },
+    "site-m-bureau.dc.html": {
+      "h": 2820,
+      "page": "mobile",
+      "title": "Benthic Bureau · site mobile",
+      "w": 390,
+      "x": 470,
+      "y": 0
+    },
+    "site-m-comparer.dc.html": {
+      "h": 5668,
+      "page": "mobile",
+      "title": "Comparaison · site mobile",
+      "w": 390,
+      "x": 1880,
+      "y": 0
+    },
+    "site-m-telecharger.dc.html": {
+      "h": 1312,
+      "page": "mobile",
+      "title": "Télécharger Benthic Bureau · site mobile",
+      "w": 390,
+      "x": 1410,
+      "y": 0
+    },
+    "site-telecharger.dc.html": {
+      "h": 924,
+      "page": "desktop",
+      "title": "Télécharger Benthic Bureau · site Web",
+      "w": 1440,
+      "x": 3040,
+      "y": 1180
+    },
+    "site-compatibles.dc.html": {
+      "h": 4984,
+      "page": "desktop",
+      "title": "Ordinateurs de plongée compatibles · site Web",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "site-m-compatibles.dc.html": {
+      "h": 5544,
+      "page": "mobile",
+      "title": "Ordinateurs de plongée compatibles · site mobile",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "site-confidentialite.dc.html": {
+      "h": 4666,
+      "page": "desktop",
+      "title": "Politique de confidentialité · site Web",
+      "w": 1440,
+      "x": 10640,
+      "y": 0
+    },
+    "site-conditions.dc.html": {
+      "h": 2050,
+      "page": "desktop",
+      "title": "Conditions d’utilisation de Benthic+ · site Web",
+      "w": 1440,
+      "x": 12160,
+      "y": 0
+    },
+    "site-m-confidentialite.dc.html": {
+      "h": 6930,
+      "page": "mobile",
+      "title": "Politique de confidentialité · site mobile",
+      "w": 390,
+      "x": 3290,
+      "y": 0
+    },
+    "site-m-conditions.dc.html": {
+      "h": 2846,
+      "page": "mobile",
+      "title": "Conditions d’utilisation de Benthic+ · site mobile",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-12-03T15:44:45Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas"
+  },
+  "notes": {
+    "g1": {
+      "kind": "title1",
+      "maxW": 6000,
+      "page": "desktop",
+      "text": "Achat de Benthic Bureau sur benthicdivelog.app",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    },
+    "m1": {
+      "kind": "title1",
+      "maxW": 2300,
+      "page": "mobile",
+      "text": "Site public sur téléphone",
+      "w": 240,
+      "x": 0,
+      "y": -260
+    }
+  },
+  "order": [
+    "site-m-accueil.dc.html",
+    "site-m-bureau.dc.html",
+    "site-m-bureau-merci.dc.html",
+    "site-m-telecharger.dc.html",
+    "site-m-comparer.dc.html",
+    "site-m-aide.dc.html",
+    "site-m-compatibles.dc.html",
+    "site-m-confidentialite.dc.html",
+    "site-m-conditions.dc.html",
+    "site-accueil.dc.html",
+    "site-bureau.dc.html",
+    "site-bureau-merci.dc.html",
+    "site-courriel-achat.dc.html",
+    "site-comparer.dc.html",
+    "site-telecharger.dc.html",
+    "site-aide.dc.html",
+    "site-compatibles.dc.html",
+    "site-confidentialite.dc.html",
+    "site-conditions.dc.html",
+    "site-accueil-large.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "desktop",
+      "name": "Desktop"
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile"
+    }
+  ],
+  "title": "Benthic — Site public"
+}
