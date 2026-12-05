@@ -9581,3 +9581,21 @@ All of these use the Material gear for Réglages (decided 5 December 2026) and s
 
 **Check (tick in your report):**
 - [x] The nine copies in `docs/mockups/` match the canvas.
+
+## [ ] 2026-12-05-503 Public site: a maximum width of 1200 px for the content
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. Every page, every language. Interface work: open the mock-ups first and compare before merging.
+
+**Why.** On wide screens the site stretches across the whole window: each section has a fixed 80 px side padding and nothing limits the width.
+
+Mock-ups (canvas « Benthic — Site public », Desktop page): the seven desktop boards, now with a 1200 px content width at 1440 px, and a new board `site-accueil-large` (the home page at 1920 px). The phone boards (390 px) are unchanged.
+
+1. **Content: at most 1200 px, centred.** The side padding of every section becomes `max(80px, (100% − 1200px) / 2)` (the mock-ups use `padding-inline: max(80px, calc((100% - 1200px) / 2))`), or an equivalent inner container of `max-width: 1200px; margin-inline: auto` with the 80 px padding kept below 1360 px. Below 720 px the phone padding (20 px) is unchanged.
+2. **Backgrounds stay full width.** The blue home hero (gradient, rays, wave), the pale bands, the comparison hero, the header and the footer still run from edge to edge; only their content is limited. The header's logo and links line up with the content's edges.
+3. **Running text: at most 720 px** (about 65–75 characters per line): the Aide answers (`/aide`: the question lists, mock-up `site-aide`), and the terms and privacy pages. The page's headings and cards keep the 1200 px width; the text column is aligned left within it.
+4. Nothing else changes: grids, cards, the comparison table and the badges keep their layout inside the 1200 px.
+
+**Check (tick in your report):**
+- [ ] At 1920 px and 2560 px, every page's content is 1200 px wide and centred, and the coloured bands still reach both edges.
+- [ ] At 1440 px the pages match the desktop mock-ups; at 390 px nothing changed.
+- [ ] Aide, terms and privacy: text lines are at most 720 px wide.
