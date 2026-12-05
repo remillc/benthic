@@ -49,6 +49,8 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
    * of the device for the window's Web Bluetooth request, and the packets to and from the core's helper (bc:bt, sent
    * without an answer: btReply, btNotify).
    */
+  /** Keeps the display on for this window (desktop/power.cjs): reason 'download' or 'screen'. */
+  power: { keepAwake: (options) => invoke('bc:power', options) },
   bluetooth: {
     scan: (options) => invoke('bc:bluetooth', 'scan', options),
     stop: () => invoke('bc:bluetooth', 'stop'),

@@ -550,3 +550,34 @@ test('Bluetooth off or absent (Web Bluetooth unavailable): "none", and the scan 
     delete globalThis.__benthicBluetoothRequest;
   }
 });
+
+test('the display stays on during a download, and is released on success, failure and cancel', async () => {
+  let answer = '{"downloaded":1}';
+  install({ downloadDives: () => (answer instanceof Error ? answer : answer) });
+  const power = [];
+  bridge.power = { keepAwake: async (o) => power.push(`${o.reason}:${o.on}`) };
+  bridge.bluetooth = { onEvent: () => () => {} };
+  Object.defineProperty(globalThis.navigator, 'bluetooth', { configurable: true, value: { requestDevice: async () => ({}), getAvailability: async () => true } });
+  try {
+    await plugin.downloadDives({ vendor: 'McLean', product: 'Extreme', address: 'LE:D8:80:39:12:34:56' });
+    assert.deepEqual(power, ['download:true', 'download:false']);
+    for (const message of ['FAILED: Connection lost', 'CANCELLED']) {
+      power.length = 0;
+      answer = new Error(message);
+      assert.equal((await rejection(plugin.downloadDives({ vendor: 'McLean', product: 'Extreme', address: 'LE:D8:80:39:12:34:56' }))).message, message);
+      assert.deepEqual(power, ['download:true', 'download:false'], message);
+    }
+    // The plugin call the QR code and the documents use.
+    power.length = 0;
+    await plugin.keepScreenAwake({ on: true });
+    await plugin.keepScreenAwake({ on: false });
+    assert.deepEqual(power, ['screen:true', 'screen:false']);
+    // A failure to hold the display does not stop the download.
+    bridge.power = { keepAwake: async () => { throw new Error('no blocker'); } };
+    answer = '{"downloaded":0}';
+    assert.deepEqual(await plugin.downloadDives({ vendor: 'McLean', product: 'Extreme', address: 'LE:D8:80:39:12:34:56' }), { json: '{"downloaded":0}' });
+  } finally {
+    delete globalThis.navigator.bluetooth;
+    delete globalThis.__benthicBluetoothRequest;
+  }
+});

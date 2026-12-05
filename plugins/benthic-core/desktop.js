@@ -1198,11 +1198,14 @@ export class BenthicCoreDesktop extends WebPlugin {
       defaultSalinity: options?.defaultSalinity ?? 0,
       syncTime: options?.syncTime === true,
     };
+    // The display stays on meanwhile, as BenthicCorePlugin.kt keeps the screen on: a sleeping computer cuts Bluetooth.
+    await this.keepAwake('download', true);
     try {
       return { json: await this.core('downloadDives', { request: JSON.stringify(request) }) };
     } finally {
       // The connection is released at the end or on error, so another app can connect (section 5).
       link.close();
+      await this.keepAwake('download', false);
     }
   }
 
@@ -1229,8 +1232,23 @@ export class BenthicCoreDesktop extends WebPlugin {
   /** The launch screen is an Android thing. */
   async contentShown() {}
 
-  /** The screen stays on by itself: nothing to hold. */
-  async keepScreenAwake() {}
+  /**
+   * Keeps the display on (desktop/power.cjs; 'download' while downloadDives runs, 'screen' for this call). A failure is only
+   * logged: the display may sleep, nothing else changes.
+   * @param {'download'|'screen'} reason @param {boolean} on
+   */
+  async keepAwake(reason, on) {
+    try {
+      await this.bridge.power?.keepAwake({ reason, on });
+    } catch (e) {
+      console.error('Keep the display on', e);
+    }
+  }
+
+  /** The display stays on while the page asks for it (the QR code, a document full screen). @param {{on?: boolean}} [options] */
+  async keepScreenAwake(options) {
+    await this.keepAwake('screen', options?.on === true);
+  }
 
   /** Not from a store. */
   async installSource() {
