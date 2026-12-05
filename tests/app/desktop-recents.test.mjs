@@ -97,7 +97,8 @@ test('the window picks its screen from the list, and the profile is still on the
   const window = read('components/DesktopFirstLaunch.svelte');
   assert.match(window, /startMode\(logbooks\.recentLoaded \? logbooks\.recent : null\)/);
   assert.match(window, /refreshRecent\(\)\.then\(checkRecent\)/);
-  assert.match(window, /<ReleaseProfile still=\{mode === 'recents'\}[^>]*\/>/);
+  // The activation screen (an access code) plays the opening too, since 5 December 2026.
+  assert.match(window, /<ReleaseProfile still=\{mode === 'recents' && !accessMode\}[^>]*\/>/);
   // Task 483: an activation screen (no plan, or nobody signed in) takes the place of the recent logbooks.
   assert.match(window, /\{#if mode \|\| accessMode\}<FirstLaunchSteps f7router=\{router\} recents=\{mode === 'recents' && !accessMode\} \/>\{\/if\}/);
   assert.match(read('components/ReleaseProfile.svelte'), /bc-release-profile--still/);
