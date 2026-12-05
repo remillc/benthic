@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { createChoices } from '../../app/src/lib/server-create.js';
 import { afterSignIn, summaryRows } from '../../app/src/lib/benthic-plus.js';
 import { purchaseSubscription, signInWithApple, signInWithGoogle } from '../../app/src/lib/benthic-plus-billing.js';
-import { back, enterCreate, enterOffer, forward, hasBack, replaceTop } from '../../app/src/lib/first-launch-steps.js';
+import { back, enterCreate, enterOffer, forward, hasBack, replaceTop, systemBack } from '../../app/src/lib/first-launch-steps.js';
 
 const root = new URL('../../app/src/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -33,8 +33,13 @@ test('the creation steps follow the mock-ups and the upload has no « Retour »'
   assert.deepEqual(forward(stack, 'send'), [...stack, 'createSend']);
   assert.deepEqual(forward([...stack, 'createName'], 'offline').at(-1), 'createOffline');
   assert.deepEqual(replaceTop([...stack, 'createSend'], 'createInterrupted'), [...stack, 'createInterrupted']);
-  for (const step of ['createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome']) assert.equal(hasBack(step), false, step);
-  for (const step of ['createChoice', 'createName', 'benthicPlusConnect', 'server']) assert.equal(hasBack(step), true, step);
+  for (const step of ['createChoice', 'createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome']) assert.equal(hasBack(step), false, step);
+  for (const step of ['createName', 'benthicPlusConnect', 'server']) assert.equal(hasBack(step), true, step);
+  // « Aucun carnet sur votre compte » (5 December 2026): no « Retour » after a sign-in; from the account sheet it is the way out.
+  assert.equal(hasBack('createChoice', false, stack), false);
+  assert.equal(hasBack('createChoice', true, ['start', 'createChoice']), true);
+  assert.equal(systemBack(stack, false).kind, 'ignore');
+  assert.equal(systemBack(['start', 'createChoice'], true).kind, 'leave');
 });
 
 test('the two entries of the first step, and the way of the offer', () => {

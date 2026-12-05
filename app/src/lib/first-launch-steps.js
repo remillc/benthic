@@ -166,18 +166,22 @@ export function hasLogbookTitle(step) {
  * « Nouveau carnet »): it leaves the first launch and the logbook stays as it was.
  * @param {Step} step
  * @param {boolean} [leavable] the first launch can be left
+ * @param {Step[]} [stack] the steps so far (« Aucun carnet sur votre compte » keeps « Retour » only where it leaves)
  */
-export function hasBack(step, leavable = false) {
+export function hasBack(step, leavable = false, stack = []) {
   if (step === 'start') return leavable;
+  // « Aucun carnet sur votre compte » (5 December 2026): signed in, nothing to go back to; « Retour » only where it leaves the
+  // first launch (entered from the account sheet, « Envoyer le carnet de cet appareil »).
+  if (step === 'createChoice') return leavesFirstLaunch(stack, leavable);
   return !NO_BACK.includes(step);
 }
 
 /**
  * The steps with no « Retour »: a running import or download (they have « Annuler »), the upload and its two stops
  * (« Annuler l'envoi », « Reprendre l'envoi », « Revenir à l'accueil »), and the end of the Benthic+ screens, which
- * leave through their own buttons.
+ * leave through their own buttons, and « Aucun carnet sur votre compte » after a sign-in (see hasBack).
  */
-const NO_BACK = /** @type {Step[]} */ (['importProgress', 'importBenthic', 'serverDownload', 'createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair']);
+const NO_BACK = /** @type {Step[]} */ (['importProgress', 'importBenthic', 'serverDownload', 'createChoice', 'createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair']);
 
 /**
  * What the system Back (Android back key and gesture, predictive back; the iOS left-edge swipe) does on a step. It does
@@ -213,8 +217,8 @@ const CANCEL_BUTTON = /** @type {Record<string, string>} */ ({
 });
 
 /**
- * A signed-in account that holds no logbook: « Aucun carnet sur votre compte ». « Retour » leaves for the address
- * step (the code is spent), not for the download.
+ * A signed-in account that holds no logbook: « Aucun carnet sur votre compte ». No « Retour » and no system Back (the
+ * account is signed in; the account avatar in the header opens the account sheet, which signs out).
  * @param {Step[]} stack
  * @returns {Step[]}
  */

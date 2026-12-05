@@ -32,6 +32,7 @@
   import { isBenthicFile, openBenthicFile, runBenthicImport } from '../lib/benthic-import.svelte.js';
   import { BenthicImportError } from '../lib/benthic-import.js';
   import { flow, go, goBack, goBackTo, editName, currentStep, importIsRead, resetFlow } from '../lib/first-launch.svelte.js';
+  import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { CLOUD_CONNECTION_AVAILABLE, connectionNext } from '../lib/cloud-connection.js';
   import { hasBack, hasLogbookTitle, chooseOutcome, leavesFirstLaunch, offerShowsSignIn, systemBack } from '../lib/first-launch-steps.js';
@@ -838,6 +839,18 @@
     else goBackTo('start');
   }
 
+  // « Aucun carnet sur votre compte » after a sign-in: signing out from the header's account sheet goes back to the first step
+  // (5 December 2026).
+  let signedInHere = false;
+  $effect(() => {
+    if (step !== 'createChoice') return void (signedInHere = false);
+    if (benthicPlusAccount.signedIn) signedInHere = true;
+    else if (signedInHere && !untrack(() => leavesFirstLaunch(flow.stack, flow.origin === 'menu'))) {
+      signedInHere = false;
+      untrack(() => goBackTo('start'));
+    }
+  });
+
   /**
    * The system Back (Android key, gesture and predictive back; lib/back-button.js) and the iOS edge swipe: the same as
    * « Retour », by the rules of `systemBack`. Returns false on the first step, where the app goes to the background.
@@ -889,7 +902,7 @@
 </script>
 
 {#snippet backButton()}
-  {#if (hasBack(step, flow.origin === 'menu') && step !== 'benthicPlusAll') || tabletOfferBack || desktopOffer}
+  {#if (hasBack(step, flow.origin === 'menu', flow.stack) && step !== 'benthicPlusAll') || tabletOfferBack || desktopOffer}
     <button type="button" class="bc-first-launch--back" onclick={step === 'start' ? leave : back}>
       <span class="bc-first-launch--back-icon"><Icon name="chevron" size={20} weight={2.2} /></span>{t('welcomeSteps.back')}
     </button>

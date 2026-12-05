@@ -285,7 +285,7 @@ test('the encrypted-data step is a full-screen page of the flows, on every devic
   assert.match(body('openStartOver'), /open\('startOver'\)/, '« Effacer et repartir » keeps its confirmation');
   assert.match(body('wireLockActions'), /onpair = \(\) => askUnlock\(\)/, 'the locked card and Compte open the step again');
   const server = readFileSync(new URL('components/FirstLaunchServer.svelte', app), 'utf8');
-  assert.match(server, /if \(probe\.pairNeeded\) \{\n\s*askUnlock\(\);\n\s*go\('pair'\);/);
+  assert.match(server, /if \(probe\.pairNeeded\) \{\n(\s*\/\/.*\n)*\s*if \(flow\.plus\.email\) setBenthicPlusAccount\(\{ signedIn: true, email: flow\.plus\.email, subscribed: true \}\);\n\s*askUnlock\(\);\n\s*go\('pair'\);/);
   const host = readFileSync(new URL('components/AccountSyncHost.svelte', app), 'utf8');
   assert.match(host, /\{#if flow\.page\}\s*<EncryptedDataStep/);
 });

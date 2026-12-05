@@ -10,9 +10,10 @@
   import { navigation } from '../lib/navigation.svelte.js';
   import { bottomNav, layout, ios, desktopApp } from '../lib/layout.svelte.js';
 
-  /** rail: at the bottom of the Android tablet rail (task 2026-11-14-126), a 64 dp circle. */
-  let { rail = false } = $props();
-  const shown = $derived(rail ? layout.rail && !ios : bottomNav());
+  /** rail: at the bottom of the Android tablet rail (task 2026-11-14-126), a 64 dp circle. always: shown on every device (the
+      first launch's « Aucun carnet sur votre compte », 5 December 2026). */
+  let { rail = false, always = false } = $props();
+  const shown = $derived(always || (rail ? layout.rail && !ios : bottomNav()));
   import { t } from '../lib/i18n.js';
   import { isRelease } from '../lib/edition.js';
   import { accountEmail, sheetVariant } from '../lib/account-sheet.js';
