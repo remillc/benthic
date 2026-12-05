@@ -9754,3 +9754,12 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide 
 
 **Check (tick in your report):**
 - [ ] Both answers, both languages, desktop and phone.
+
+## [ ] 2026-12-05-513 Public site, Aide: « Avec l’abonnement Benthic+ » (corrects task 512)
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups: `site-aide`, `site-m-aide` (canvas « Benthic — Site public »).
+
+1. « Comment garder une copie de mon carnet ? »: the last sentence becomes « Avec l’abonnement Benthic+, la sauvegarde est automatique. » (task 512 had « Avec Benthic+ »). English: “With a Benthic+ subscription, the backup is automatic.”
+
+**Check (tick in your report):**
+- [ ] The sentence, both languages.
