@@ -243,6 +243,18 @@ describe('benthic-host', { skip }, () => {
     assert.equal(typeof (await host.call('dcFromBluetoothName', { name: 'Perdix' })), 'string');
   });
 
+  test('USB: the models with their transports, the USB HID computers, and a serial port that is not there', async () => {
+    const models = JSON.parse(await host.call('dcUsbModels'));
+    const product = (vendor, name) => models.find((m) => m.vendor === vendor)?.products.find((p) => p.name === name);
+    assert.deepEqual(product('Suunto', 'Vyper'), { name: 'Vyper', serial: true, hid: false });
+    // The desktop's libdivecomputer reads USB HID through hidapi (native/desktop/build-deps.sh); the POC build has none.
+    if (!process.env.BENTHIC_HOST_NO_HID) assert.deepEqual(product('Suunto', 'EON Steel'), { name: 'EON Steel', serial: false, hid: true });
+    assert.ok(Array.isArray(JSON.parse(await host.call('usbHidDevices'))));
+    const port = process.platform === 'win32' ? 'COM250' : '/dev/benthic-no-such-port';
+    const request = { vendor: 'Suunto', product: 'Vyper', address: port, name: port, transport: 'serial' };
+    await assert.rejects(host.call('downloadDives', { request: JSON.stringify(request) }), /^Error: NOT_FOUND/);
+  });
+
   test('git working copy: write, commit, read, files and diff on an account data branch', async () => {
     const copy = `${dir}/bgit-copy`;
     execFileSync('git', ['init', '-q', '-b', 'benthic', copy]);
