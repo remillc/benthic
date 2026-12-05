@@ -6,7 +6,7 @@
 
   /**
    * @type {{
-   *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell',
+   *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'keyTilted'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell',
    *   size?: number,
    *   weight?: number,
    * }}
@@ -64,6 +64,8 @@
     shieldCheck: 'M12 3l7 3v6c0 4.5-3 7.6-7 9-4-1.4-7-4.5-7-9V6zM9 12l2 2 4-4',
     handset: 'M9.5 2.5h5A2.5 2.5 0 0 1 17 5v14a2.5 2.5 0 0 1-2.5 2.5h-5A2.5 2.5 0 0 1 7 19V5a2.5 2.5 0 0 1 2.5-2.5zM11 18.5h2',
     keyLine: 'M8 8a4 4 0 1 0 0 8 4 4 0 1 0 0-8M12 12h9M18 12v3M21 12v2',
+    // The recovery key's tile of the locked « Mon profil » (task 2026-12-05-500): the key at an angle.
+    keyTilted: 'M8 11a4 4 0 1 0 0 8 4 4 0 1 0 0-8M11 12l8-8M16 7l2 2M14 9l2 2',
     padlock: 'M7 11h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 11V8a4 4 0 0 1 8 0v3',
     tick: 'M5 12.5l4.5 4.5L19 7.5',
     chevronLine: 'M9 5l7 7-7 7',

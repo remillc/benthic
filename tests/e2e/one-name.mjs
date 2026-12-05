@@ -172,7 +172,9 @@ export async function oneNameFlows(h) {
     });
     await goto(tab, '/profile/info', '.page-current [data-locked-card]');
     const locked = await tab.run(() => ({ card: !!document.querySelector('.page-current [data-locked-card]'), name: document.querySelector('.page-current .bc-profile-info--locked-name .bc-profile-info--value')?.textContent?.trim() ?? '' }));
-    expect(`${name}: data key missing, the name still shows in Informations`, { card: true, name: 'Tom' }, locked);
+    // A tablet and the desktop show the locked « Mon profil » in a full-page column instead of the Informations pane (task
+    // 2026-12-05-500, *-chiffre-verrouille mock-ups): it has no name row; the phones keep the name under the card.
+    expect(`${name}: data key missing, the name still shows in Informations`, { card: true, name: phone ? 'Tom' : '' }, locked);
     await snap(tab, `${name}-locked`);
     await tab.run(async () => {
       (await import('/src/lib/locked-data.svelte.js')).accountLock.locked = false;

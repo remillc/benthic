@@ -35,12 +35,15 @@
   --bc-rule: #ECEAE4;
   --bc-row-alt: #FAFAF8;
   --bc-mark-neutral: #E8EBEF;
+  --bc-on-mark-neutral: #3A3D42;
   --bc-dash: #C4C2BC;
   --bc-success-soft: #DDF0E1;
   --bc-success: #2E6B3A;
-  --bc-picture: #F5F4F0;
   --bc-hero: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%);
-  --bc-shadow-picture: 0 24px 60px rgba(7, 42, 77, 0.35);
+  /* On the blue hero: the badge's background, the desktop picture's border and shadow (task 505). */
+  --bc-on-hero-soft: rgba(255, 255, 255, 0.18);
+  --bc-on-hero-border: rgba(255, 255, 255, 0.25);
+  --bc-shadow-desktop: 0 24px 48px rgba(6, 24, 48, 0.4);
   --bc-tablet-frame: #1B1D20;
   --bc-shadow-tablet: 0 24px 48px rgba(6, 24, 48, 0.35);
   --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -513,112 +516,6 @@ main.bc-site-full {
   height: 46px;
 }
 
-/* The picture of the app (home page, Benthic Bureau), drawn as the mock-ups draw it. */
-.bc-app-picture {
-  flex: none;
-  width: 560px;
-  height: 360px;
-  border-radius: 12px;
-  background: var(--bc-picture);
-  box-shadow: var(--bc-shadow-picture);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  color: var(--bc-text);
-}
-
-.bc-app-picture--bureau {
-  width: 600px;
-  height: 390px;
-}
-
-.bc-app-picture--bar {
-  height: 26px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding-left: 10px;
-  background: var(--bc-rule);
-}
-
-.bc-app-picture--bar span {
-  width: 10px;
-  height: 10px;
-  border-radius: 5px;
-  background: #FF5F57;
-}
-
-.bc-app-picture--bar span:nth-child(2) {
-  background: #FEBC2E;
-}
-
-.bc-app-picture--bar span:nth-child(3) {
-  background: #28C840;
-}
-
-.bc-app-picture--body {
-  flex: 1;
-  display: flex;
-  gap: 10px;
-  padding: 10px;
-}
-
-.bc-app-picture--list {
-  flex: 1;
-  border-radius: 10px;
-  background: var(--bc-surface);
-  overflow: hidden;
-}
-
-.bc-app-picture--row {
-  height: 26px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0 10px;
-  border-bottom: 1px solid var(--bc-rule);
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--bc-text-2);
-}
-
-.bc-app-picture--number {
-  width: 18px;
-}
-
-.bc-app-picture--site {
-  flex: 1;
-}
-
-.bc-app-picture--detail {
-  width: 46%;
-  border-radius: 10px;
-  background: var(--bc-surface);
-  padding: 10px;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.bc-app-picture--detail svg {
-  width: 100%;
-  height: auto;
-}
-
-.bc-app-picture--title {
-  font-size: 12px;
-  line-height: 16px;
-  font-weight: 700;
-}
-
-.bc-app-picture--line {
-  font-size: 11px;
-  line-height: 14px;
-  color: var(--bc-text-2);
-}
-
 /* --- Home page (task 486, docs/mockups/site-accueil.dc.html) --- */
 
 .bc-home-hero {
@@ -771,7 +668,9 @@ main.bc-site-full {
   display: flex;
   align-items: center;
   gap: 64px;
-  padding: 72px var(--bc-site-gutter) 56px;
+  padding: 80px var(--bc-site-gutter) 96px;
+  background: var(--bc-hero);
+  color: var(--bc-on-accent);
 }
 
 .bc-bureau-hero--text {
@@ -789,8 +688,8 @@ main.bc-site-full {
   height: 28px;
   padding: 0 12px;
   border-radius: 14px;
-  background: var(--bc-accent-soft);
-  color: var(--bc-accent);
+  background: var(--bc-on-hero-soft);
+  color: var(--bc-on-accent);
   font-size: 14px;
   font-weight: 700;
 }
@@ -806,17 +705,70 @@ main.bc-site-full {
   margin: 0;
   font-size: 19px;
   line-height: 27px;
-  color: var(--bc-text-2);
+  color: var(--bc-on-deep-2);
+}
+
+/* « Acheter Benthic Bureau » in white, and the price beside it (task 505). */
+.bc-bureau-hero--actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: 8px;
+}
+
+.bc-bureau-hero--actions .bc-site-button {
+  background: var(--bc-on-accent);
+  color: var(--bc-deep);
+}
+
+.bc-bureau-hero--price {
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--bc-on-deep-2);
+}
+
+.bc-bureau-hero--price strong {
+  color: var(--bc-on-accent);
+  font-size: 17px;
+}
+
+.bc-bureau-hero--link {
+  align-self: flex-start;
+  color: var(--bc-on-accent);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* The desktop app, a real screenshot (site/screenshots/capture.mjs). */
+.bc-bureau-shot {
+  flex: none;
+  align-self: center;
+  width: 600px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--bc-on-hero-border);
+  box-shadow: var(--bc-shadow-desktop);
+}
+
+.bc-bureau-shot--picture {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .bc-bureau-offer {
   display: flex;
   align-items: stretch;
   gap: 24px;
-  padding: 0 var(--bc-site-gutter) 56px;
+  padding: 64px var(--bc-site-gutter) 56px;
 }
 
+/* The price card keeps its own height: no empty space under its button (task 505). */
 .bc-bureau-price {
+  align-self: flex-start;
   flex: 1.1;
   display: flex;
   flex-direction: column;
@@ -928,6 +880,13 @@ main.bc-site-full {
 .bc-bureau-faq--item p {
   margin: 0;
   color: var(--bc-text-2);
+}
+
+.bc-bureau-faq--item p a {
+  color: var(--bc-accent);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* --- Thank you and download (task 486, docs/mockups/site-bureau-merci.dc.html) --- */
@@ -1566,6 +1525,441 @@ main.bc-site-wide:has(.bc-thanks) {
   text-decoration: none;
 }
 
+/* --- Compatible dive computers (task 506, docs/mockups/site-compatibles.dc.html) --- */
+
+.bc-compat-head {
+  padding: 48px var(--bc-site-gutter) 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bc-compat-head h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 800;
+}
+
+.bc-compat-head p {
+  margin: 0;
+  max-width: 760px;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--bc-text-2);
+}
+
+.bc-compat-search {
+  margin-top: 12px;
+  max-width: 640px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 20px;
+  border-radius: 28px;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  color: var(--bc-outline);
+}
+
+.bc-compat-search:focus-within {
+  border-color: var(--bc-accent);
+  outline: 1px solid var(--bc-accent);
+}
+
+.bc-compat-search--input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bc-text);
+  font: inherit;
+  font-size: 17px;
+}
+
+.bc-compat-search--input::placeholder {
+  color: var(--bc-outline);
+  opacity: 1;
+}
+
+.bc-compat-brands {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin-top: 8px;
+  font-size: 15px;
+}
+
+.bc-compat-brands a {
+  color: var(--bc-accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bc-compat-list {
+  padding: 8px var(--bc-site-gutter) 64px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+
+.bc-compat-list--none {
+  margin: 0;
+  font-size: 17px;
+  color: var(--bc-text-2);
+}
+
+.bc-compat-brand h2 {
+  margin: 0 0 14px;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 800;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bc-compat-brand--count {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bc-text-2);
+}
+
+.bc-compat-brand--grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.bc-compat-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px 14px;
+  border-radius: 16px;
+  background: var(--bc-surface);
+  text-align: center;
+}
+
+.bc-compat-tile--picture {
+  width: 96px;
+  height: 96px;
+  object-fit: contain;
+}
+
+.bc-compat-tile--name {
+  font-size: 15px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--bc-text);
+}
+
+.bc-compat-tile--vendor {
+  display: block;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 400;
+  color: var(--bc-text-2);
+}
+
+/* « Voir les … autres modèles »: a brand shows its first models until the button is used; a search shows every match. */
+.bc-compat-brand--more {
+  margin-top: 14px;
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 20px;
+  border: 1px solid var(--bc-outline);
+  background: transparent;
+  color: var(--bc-accent-strong);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bc-compat-brand--more-phone,
+.bc-compat-brand--more-phone-only {
+  display: none;
+}
+
+.bc-compat-brand:not(.bc-compat-brand--open) .bc-compat-tile--rest-desktop {
+  display: none;
+}
+
+.bc-compat-brand--open .bc-compat-brand--more,
+.bc-compat-list--searching .bc-compat-brand--more {
+  display: none;
+}
+
+.bc-compat-list--searching .bc-compat-brand .bc-compat-tile:not([hidden]) {
+  display: flex;
+}
+
+@media (max-width: 720px) {
+  .bc-compat-head {
+    padding: 32px 20px 16px;
+  }
+
+  .bc-compat-head h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .bc-compat-head p {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .bc-compat-search--input {
+    font-size: 16px;
+  }
+
+  .bc-compat-list {
+    gap: 28px;
+    padding: 8px 20px 48px;
+  }
+
+  .bc-compat-brand h2 {
+    font-size: 21px;
+  }
+
+  .bc-compat-brand--grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    gap: 10px;
+  }
+
+  .bc-compat-tile {
+    padding: 10px 4px 12px;
+    border-radius: 14px;
+  }
+
+  .bc-compat-tile--picture {
+    width: 72px;
+    height: 72px;
+  }
+
+  .bc-compat-tile--name {
+    font-size: 14px;
+    line-height: 18px;
+  }
+
+  .bc-compat-brand:not(.bc-compat-brand--open) .bc-compat-tile--rest-desktop {
+    display: flex;
+  }
+
+  .bc-compat-brand:not(.bc-compat-brand--open) .bc-compat-tile--rest-phone {
+    display: none;
+  }
+
+  .bc-compat-brand--more-phone-only {
+    display: inline-flex;
+  }
+
+  .bc-compat-brand--more-desktop {
+    display: none;
+  }
+
+  .bc-compat-brand--more-phone {
+    display: inline;
+  }
+}
+
+/* --- Privacy policy and terms (task 507, docs/mockups/site-confidentialite.dc.html, site-conditions.dc.html) --- */
+
+.bc-legal-head {
+  padding: 48px var(--bc-site-gutter) 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bc-legal-head h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 800;
+}
+
+.bc-legal-head p {
+  margin: 0;
+  max-width: 760px;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--bc-text-2);
+}
+
+/* The update date of the source, as a pill. */
+.bc-legal-updated {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--bc-mark-neutral);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bc-on-mark-neutral);
+}
+
+.bc-legal-body {
+  padding: 24px var(--bc-site-gutter) 72px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 760px);
+  gap: 48px;
+  align-items: start;
+}
+
+/* « Sur cette page »: a link to each section, the current one marked while scrolling. */
+.bc-legal-toc {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+}
+
+.bc-legal-toc strong {
+  margin-bottom: 8px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bc-text-2);
+}
+
+.bc-legal-toc a {
+  padding: 6px 12px;
+  border-left: 2px solid var(--bc-separator);
+  color: var(--bc-text);
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.bc-legal-toc a[aria-current='true'] {
+  border-left-color: var(--bc-accent);
+  color: var(--bc-accent-strong);
+  font-weight: 700;
+}
+
+.bc-legal-article {
+  max-width: 760px;
+  padding: 40px 48px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+  font-size: 17px;
+  line-height: 27px;
+}
+
+.bc-legal-article > p:first-child {
+  margin-top: 0;
+}
+
+.bc-legal-article h2 {
+  margin: 36px 0 10px;
+  padding-top: 28px;
+  border-top: 1px solid var(--bc-rule);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 800;
+  scroll-margin-top: 24px;
+}
+
+.bc-legal-article p {
+  margin: 0 0 14px;
+}
+
+.bc-legal-article ul {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.bc-legal-article li {
+  margin: 4px 0;
+}
+
+.bc-legal-article a {
+  color: var(--bc-accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* « En bref »: the privacy policy's first section, in a pale blue box. */
+.bc-legal-brief {
+  margin: 8px 0 0;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: var(--bc-accent-soft);
+}
+
+.bc-legal-brief h2 {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.bc-legal-brief ul {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .bc-legal-head {
+    padding: 32px 20px 8px;
+  }
+
+  .bc-legal-head h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .bc-legal-head p {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .bc-legal-body {
+    padding: 24px 20px 48px;
+    grid-template-columns: 1fr;
+  }
+
+  .bc-legal-toc {
+    display: none;
+  }
+
+  .bc-legal-article {
+    padding: 24px 20px;
+    border-radius: 20px;
+    font-size: 16px;
+    line-height: 25px;
+  }
+
+  .bc-legal-article h2 {
+    margin-top: 28px;
+    padding-top: 22px;
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .bc-legal-brief {
+    margin-left: -4px;
+    margin-right: -4px;
+    padding: 16px 18px;
+  }
+
+  .bc-legal-brief h2 {
+    margin-top: 0;
+    padding-top: 0;
+  }
+}
+
 /* --- Narrower windows and phones: one column, the buttons wrap --- */
 
 @media (max-width: 720px) {
@@ -1585,7 +1979,7 @@ main.bc-site-wide:has(.bc-thanks) {
     align-items: stretch;
   }
 
-  .bc-app-picture {
+  .bc-bureau-shot {
     align-self: center;
   }
 }
@@ -1595,6 +1989,10 @@ main.bc-site-wide:has(.bc-thanks) {
   .bc-bureau-offer,
   .bc-compare-plans {
     flex-direction: column;
+  }
+
+  .bc-bureau-price {
+    align-self: stretch;
   }
 
   .bc-compare-adds--tiles {
@@ -1647,12 +2045,9 @@ main.bc-site-wide:has(.bc-thanks) {
     line-height: 26px;
   }
 
-  .bc-app-picture {
-    zoom: 0.6;
-  }
-
-  .bc-app-picture--bureau {
-    zoom: 0.56;
+  .bc-bureau-shot {
+    width: 100%;
+    max-width: 350px;
   }
 
   .bc-home-plans {
@@ -1672,7 +2067,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
   .bc-bureau-hero {
     gap: 40px;
-    padding: 40px 20px;
+    padding: 40px 20px 56px;
   }
 
   .bc-bureau-hero h1 {
@@ -1681,7 +2076,7 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
   .bc-bureau-offer {
-    padding: 0 20px 48px;
+    padding: 64px 20px 48px;
   }
 
   .bc-bureau-price--price strong,

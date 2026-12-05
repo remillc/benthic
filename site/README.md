@@ -2,8 +2,8 @@
 
 The pages of benthicdivelog.app, one folder per language: the home page, Benthic Bureau (with Paddle's checkout), its thank-you page, the comparison of Benthic, Benthic Bureau and Benthic+, the download page of Benthic Bureau, Help, the privacy policy and the Benthic+ terms of use (tasks 486, 489, 491, 492). The mock-ups are the canvas « Benthic — Site public », copied in `docs/mockups/site-*.dc.html` (computer, 1440 px) and `site-m-*.dc.html` (phone, 390 px), with their sizes in `docs/mockups/site-canvas.json`; the canvas is drawn with this folder's `site.css` and `build.mjs`'s markup, so a page and its mock-up differ only where the canvas was changed. Every page has the same header (Benthic, Benthic Bureau, Benthic+, Help, the other language) and footer (privacy policy, terms, source code, « Write to us » = `mailto:support@benthicdivelog.app`). Up to 720 px wide the header's links wrap under the name and the pages are one column, as the phone mock-ups draw them.
 
-- **Sources:** `app/public/privacy/en.html` and `fr.html` (the privacy policy; the app shows them in About → Privacy policy), `app/public/terms/en.html` and `fr.html` (the Benthic+ terms of use; the app shows them from « Avant de commencer »). The app and the web pages never differ: edit only these files.
-- **Build:** `node site/build.mjs` writes `build/site/` (not in git): the pages, the body font (the app's Source Sans 3, `app/src/fonts`) and the app's logo, `site.css`, the store badges (`site/badges/`, see its README), the home page's tablet pictures (`site/images/`, below) and `_redirects`. It prints a warning for each placeholder still in `build.mjs`.
+- **Sources:** `app/public/privacy/en.html` and `fr.html` (the privacy policy; the app shows them in About → Privacy policy), `app/public/terms/en.html` and `fr.html` (the Benthic+ terms of use; the app shows them from « Avant de commencer »). The app and the web pages never differ: edit only these files. On the site they are shown in the site's look (task 507): `build.mjs` moves the update date (`bc-about-text--updated`) to the head, gives each `h2` an id for « Sur cette page », and puts the policy's « En bref » in a box; the app's About keeps its own look.
+- **Build:** `node site/build.mjs` writes `build/site/` (not in git): the pages, the body font (the app's Source Sans 3, `app/src/fonts`) and the app's logo, `site.css`, the store badges (`site/badges/`, see its README), the pictures of the app (`site/images/`, below) and `_redirects`. It prints a warning for each placeholder still in `build.mjs`.
 - **Adding a language:** add it to `languages` in `site/build.mjs`; the app must have its policy and translation files.
 
 | Page | Address once published |
@@ -17,12 +17,13 @@ The pages of benthicdivelog.app, one folder per language: the home page, Benthic
 | `build/site/compare.html`, `fr/comparer.html` | `https://benthicdivelog.app/compare`, `https://benthicdivelog.app/fr/comparer` |
 | `build/site/help.html`, `fr/aide.html` | `https://benthicdivelog.app/help`, `https://benthicdivelog.app/fr/aide` |
 | `build/site/download.html`, `fr/telecharger.html` | `https://benthicdivelog.app/download`, `https://benthicdivelog.app/fr/telecharger` |
+| `build/site/compatible-dive-computers.html`, `fr/ordinateurs-compatibles.html` | `https://benthicdivelog.app/compatible-dive-computers`, `https://benthicdivelog.app/fr/ordinateurs-compatibles` (task 506: built from `data/dive-computer-images/catalog.json`, the pictures from `https://api.benthicdivelog.app/v1/dc-images/128/`) |
 
 `desktop.html` sits beside the folder `desktop/` (and `bureau.html` beside `bureau/`): after the first deployment, check that `/desktop` and `/fr/bureau` answer 200 without a redirect to a trailing slash.
 
 The former addresses `/privacy` and `/privacy/fr` are redirected to these (`_redirects`, 301).
 
-## The home page's tablet picture
+## The pictures of the app (home page, Benthic Bureau)
 
 **Rule (Christian, 5 December 2026): every screenshot of the app on the site is in the visitor's language.** A new picture of the app is made by a script, one per site language, like the one below; never a single picture for every language.
 
@@ -34,7 +35,9 @@ tools/dev/worktree-setup.sh          # in a worktree: the core host of the deskt
 node site/screenshots/capture.mjs    # --lang fr,en by default
 ```
 
-It runs the app's development build in headless Chrome as `tests/e2e/navigation.mjs` does (it needs `CHROME` and `BENTHIC_HOST`, see that file; `BC_E2E_PORT` if 5541 is taken) with the core's sample logbook, at the size of a 2000 × 1200 tablet (1500 × 900 CSS pixels at 4/3, Material look), without the development switches (route badge, performance overlay, development accounts). For each language it sets the app's language, selects the dive « Lock 23 » in the logbook (the list beside the dive's details) and keeps the box below Android's status bar and above its buttons (2000 × 968). It writes `site/images/tablet-<language>-1400.webp` and `-700.webp` (`srcset`; each under 150 KB, printed) with ImageMagick 7 (`magick`). Commit the pictures; `build.mjs` copies them. A new site language: run the script with `--lang <code>` once the app speaks it.
+It runs the app's development build in headless Chrome as `tests/e2e/navigation.mjs` does (it needs `CHROME` and `BENTHIC_HOST`, see that file; `BC_E2E_PORT` if 5541 is taken) with the core's sample logbook, at the size of a 2000 × 1200 tablet (1500 × 900 CSS pixels at 4/3, Material look), without the development switches (route badge, performance overlay, development accounts). For each language it sets the app's language, selects the dive « Lock 23 » in the logbook (the list beside the dive's details) and keeps the box below Android's status bar and above its buttons (2000 × 968). It writes `site/images/tablet-<language>-1400.webp` and `-700.webp` (`srcset`; each under 150 KB, printed) with ImageMagick 7 (`magick`). Commit the pictures; `build.mjs` copies them.
+
+The same script makes Benthic Bureau's picture (task 505): the desktop layout (`?desktop=1`, Windows) in a 1440 × 900 window at twice the pixels, the sample logbook with the dive « Lock 23 » selected (the list on the left, its details and profile on the right). It writes `site/images/desktop-<language>-1200.webp` and `-600.webp`. `--only tablet` or `--only desktop` makes one of the two. A new site language: run the script with `--lang <code>` once the app speaks it.
 
 ## Download page
 

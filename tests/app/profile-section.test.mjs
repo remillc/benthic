@@ -12,7 +12,10 @@ test('the sections are Carnet, Sites, Profil, Statistiques, Outils; Profil only 
   const app = read('App.svelte');
   // The view starts on its default pane on a wide screen: nothing navigates at start (report 35 of 24 November 2026).
   // Its default pane is Équipement, the first row of the list, since 26 November 2026 (Informations before).
-  assert.match(app, /\{#if navigation\.profile\}<View id="view-profile" tab url=\{profileWide\(\) \? '\/profile\/gear\/' : '\/profile'\} \/>\{\/if\}/);
+  assert.match(app, /\{#if navigation\.profile\}<View id="view-profile" tab url=\{profileFirst\(\)\} \/>\{\/if\}/);
+  // The first screen: « Équipement » beside the list on a wide screen, else the home page; the locked « Mon profil » while the
+  // data key is missing (task 2026-12-05-500).
+  assert.match(read('lib/profile-frame.js'), /profileFirst = \(\) => \(profileWide\(\) && !accountLock\.locked \? '\/profile\/gear\/' : '\/profile'\)/);
   assert.match(app, /navigation\.profile = on/);
   for (const file of ['components/NavigationBar.svelte', 'components/NavRail.svelte', 'components/NavMenu.svelte']) assert.match(read(file), /sections\(\)/, file);
 });

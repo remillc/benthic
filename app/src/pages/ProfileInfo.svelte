@@ -18,6 +18,7 @@
   import ReadOnlyNotice from '../components/ReadOnlyNotice.svelte';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import LockedDataCard from '../components/LockedDataCard.svelte';
+  import LockedProfile from '../components/LockedProfile.svelte';
   import { accountLock } from '../lib/locked-data.svelte.js';
   import { diver, loadProfile, changeProfile } from '../lib/profile.svelte.js';
   import { gear, loadInventory } from '../lib/inventory.svelte.js';
@@ -248,7 +249,8 @@
     {/snippet}
   </Navbar>
   {#if profileWide()}
-    <ProfileFrame section="info">{#if accountLock.locked}{@render locked(true)}{:else}<div class="bc-profile-info--wide">{@render body()}</div>{/if}</ProfileFrame>
+    <!-- Wide and locked: the locked « Mon profil » in a full-page column (task 2026-12-05-500), not in the narrow pane. -->
+    {#if accountLock.locked}<LockedProfile />{:else}<ProfileFrame section="info"><div class="bc-profile-info--wide">{@render body()}</div></ProfileFrame>{/if}
   {:else if accountLock.locked}
     {@render locked(false)}
   {:else}

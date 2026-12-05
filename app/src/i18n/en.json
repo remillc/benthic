@@ -2973,7 +2973,7 @@
     "releaseNotes": [
       "Benthic+ in the App Store: subscribe on iPhone and iPad with your Apple account.",
       "Benthic Bureau: new start screens to sign in and choose between Benthic Bureau and Benthic+, a “Your plan” page, a notice when the computer is offline, and dive downloads over Bluetooth.",
-      "Account: one optional name for your account; the same settings on all your devices; language changes apply at once; a larger account button on phones.",
+      "Account: one optional name for your account; the same settings on all your devices; language changes apply at once; a larger account button on phones; an explanation in My profile of how to receive the key to your encrypted information.",
       "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+).",
       "Planner: date and time of a new dive on every device; faster starting-dive list; decompression model on one row; time axis under the profile; “Undo simplification” in the menu.",
       "iPhone and iPad: iOS back button on every page and forms as iOS lists; planner in Tools on iPad.",
@@ -7266,10 +7266,19 @@
       "failed": "Could not join this device. Try again."
     },
     "locked": {
-      "title": "Your encrypted information is not on {device} yet",
-      "text": "Your certifications, your documents and your emergency sheet open with the approval of another of your devices, or with your recovery key.",
-      "open": "Open it on {device}",
-      "encrypted": "Encrypted"
+      "title": "{Device} doesn’t have the key to your encrypted information yet",
+      "text": "Your emergency sheet, your certifications and your documents are encrypted: only your authorised devices can read them, not even Benthic.",
+      "textWide": "{Device} must receive the key first.",
+      "otherTitle": "With another device",
+      "otherText": "Give your approval from a device where they already show.",
+      "keyTitle": "With the recovery key",
+      "keyText": "The 26 characters you wrote down when you created it.",
+      "open": "Receive the key on {device}",
+      "rest": "The rest of your profile shows as usual.",
+      "encrypted": "Encrypted",
+      "emergencyLine": "Name, emergency contact, blood group",
+      "emergencyLineWide": "Name, date of birth, emergency contact, blood group",
+      "certsLine": "Certifications, insurance, medical certificate"
     },
     "startOver": {
       "title": "Start over without the encrypted data",

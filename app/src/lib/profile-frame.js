@@ -5,9 +5,16 @@ import { f7 } from 'framework7-svelte';
 import { layout } from './layout.svelte.js';
 import { deviceStore } from './device-store.js';
 import { accountEmail } from './account-sheet.js';
+import { accountLock } from './locked-data.svelte.js';
 
 /** True when the profile shows in panes: a tablet in landscape, the desktop app. */
 export const profileWide = () => layout.split && (layout.desktop || !layout.portrait);
+
+/**
+ * The Profil section's first screen: on a wide screen « Équipement » beside the list, else the home page. While the encrypted
+ * data's key is missing the home page shows the locked « Mon profil » on every layout (task 2026-12-05-500).
+ */
+export const profileFirst = () => (profileWide() && !accountLock.locked ? '/profile/gear/' : '/profile');
 
 /** The sections of the profile pane, with the address that shows each. */
 export const PROFILE_SECTIONS = /** @type {const} */ ({

@@ -25,6 +25,7 @@
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import LockedDataCard from '../components/LockedDataCard.svelte';
   import { accountLock } from '../lib/locked-data.svelte.js';
+  import LockedProfile from '../components/LockedProfile.svelte';
   import { profileWide } from '../lib/profile-frame.js';
 
   onMount(() => Promise.all([loadProfile(), loadInventory()]));
@@ -178,7 +179,8 @@
     {/snippet}
   </Navbar>
   {#if profileWide()}
-    <ProfileFrame section="certs">{#if accountLock.locked}<LockedDataCard />{:else}{@render body()}{/if}</ProfileFrame>
+    <!-- Wide and locked: the locked « Mon profil » in a full-page column (task 2026-12-05-500), not in the narrow pane. -->
+    {#if accountLock.locked}<LockedProfile />{:else}<ProfileFrame section="certs">{@render body()}</ProfileFrame>{/if}
   {:else if accountLock.locked}
     <LockedDataCard />
   {:else}

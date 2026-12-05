@@ -3,6 +3,7 @@
   // The home page of the Profil section (task 2026-11-23-347, was « Mon profil de plongeur », task 2026-11-17-267, docs/mockups-release/profil-plongeur-android.dc.html): the
   // diver's initial, name, number of dives and the Benthic+ chip, then three entries: « Équipement », « Brevets » and
   // « Informations » (task 2026-11-18-272).
+  import { untrack } from 'svelte';
   import { Page, Navbar, Link } from 'framework7-svelte';
   import Icon from '../components/Icon.svelte';
   import BenthicPlusChip from '../components/BenthicPlusChip.svelte';
@@ -16,8 +17,7 @@
   import { t } from '../lib/i18n.js';
   import { documentsLine } from '../lib/documents-text.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
-  import LockedDataCard from '../components/LockedDataCard.svelte';
-  import LockedLine from '../components/LockedLine.svelte';
+  import LockedProfile from '../components/LockedProfile.svelte';
   import { accountLock } from '../lib/locked-data.svelte.js';
   import { profileWide } from '../lib/profile-frame.js';
   
@@ -37,17 +37,25 @@
     gear.ready && visibleGear().length ? `${t('gear.inventory.pieces', { n: visibleGear().length })} · ${t('gear.inventory.kitCount', { n: gear.kits.length })}` : t('gear.profile.noPiece'),
   );
 
-  /** Tablet in landscape and desktop: the home page is the list beside a page, « Équipement », its first row, by default (26 November 2026). */
+  /**
+   * Tablet in landscape and desktop: the home page is the list beside a page, « Équipement », its first row, by default (26 November
+   * 2026). Not while the encrypted data's key is missing: the home page is then the locked « Mon profil » (task 2026-12-05-500).
+   */
   function showDefaultPane() {
     // Only while the home page is still the one shown: a page opened over it at start (a notification) stays.
-    if (profileWide() && f7router?.currentRoute?.path === '/profile') f7router.navigate('/profile/gear/', { reloadCurrent: true, animate: false });
+    if (profileWide() && !accountLock.locked && f7router?.currentRoute?.path === '/profile') f7router.navigate('/profile/gear/', { reloadCurrent: true, animate: false });
   }
+
+  // The key arrived while the locked page showed on a wide screen: the panes come back.
+  let wasLocked = accountLock.locked;
+  $effect(() => {
+    const locked = accountLock.locked;
+    if (wasLocked && !locked) untrack(showDefaultPane);
+    wasLocked = locked;
+  });
 </script>
 
 {#snippet body()}
-  <!-- While this device has no data key, the amber card comes first (task 2026-12-01-467). -->
-  {#if accountLock.locked}<LockedDataCard />{/if}
-
   <div class="bc-profile--hero">
     <span class="bc-profile--initial" aria-hidden="true">{initial}</span>
     <span class="bc-profile--who">
@@ -61,7 +69,7 @@
     <span class="bc-profile--emergency-icon"><Icon name="warning" size={22} weight={1.8} /></span>
     <span class="bc-profile--texts">
       <span class="bc-profile--emergency-label">{t('emergency.entry')}</span>
-      <span class="bc-profile--emergency-text">{#if accountLock.locked}<LockedLine />{:else}{t('emergency.entryText')}{/if}</span>
+      <span class="bc-profile--emergency-text">{t('emergency.entryText')}</span>
     </span>
     <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
   </a>
@@ -92,7 +100,7 @@
       <span class="bc-profile--tile bc-profile--tile-violet"><Icon name="idCard" size={22} weight={1.8} /></span>
       <span class="bc-profile--texts">
         <span class="bc-profile--label">{t('gear.profile.certifications')}</span>
-        <span class="bc-profile--supporting">{#if accountLock.locked}<LockedLine />{:else}{certsLine}{/if}</span>
+        <span class="bc-profile--supporting">{certsLine}</span>
       </span>
       <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
     </a>
@@ -100,12 +108,8 @@
       <span class="bc-profile--tile bc-profile--tile-red"><Icon name="account" size={22} weight={1.8} /></span>
       <span class="bc-profile--texts">
         <span class="bc-profile--label">{t('gear.profile.information')}</span>
-        {#if accountLock.locked}
-          <span class="bc-profile--supporting"><LockedLine /></span>
-        {:else}
-          <span class="bc-profile--supporting">{t('gear.profile.informationLine')}</span>
-          <span class="bc-profile--encrypted"><Icon name="lock" size={14} />{t('gear.profile.encrypted')}</span>
-        {/if}
+        <span class="bc-profile--supporting">{t('gear.profile.informationLine')}</span>
+        <span class="bc-profile--encrypted"><Icon name="lock" size={14} />{t('gear.profile.encrypted')}</span>
       </span>
       <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
     </a>
@@ -115,7 +119,10 @@
 <Page class="bc-profile" onPageBeforeIn={() => (loadInventory(), loadProfile())} onPageAfterIn={showDefaultPane}>
   <!-- A top-level destination: no back arrow. -->
   <Navbar title={t('gear.profile.home')} />
-  {#if profileWide()}
+  <!-- While this device has no data key, the locked « Mon profil » on every layout (tasks 2026-12-01-467 and 2026-12-05-500). -->
+  {#if accountLock.locked}
+    <LockedProfile />
+  {:else if profileWide()}
     <ProfileFrame section="gear" list="gear" bar="none" />
   {:else}
     {@render body()}
@@ -164,11 +171,6 @@
       font-size: 14px;
       line-height: 20px;
       opacity: 0.95;
-    }
-
-    /* « Chiffré » on the red Fiche d'urgence: the lock in the block's own text colour, the amber does not read on red. */
-    .bc-profile--emergency :global(.bc-locked-line--icon) {
-      color: inherit;
     }
 
     /* Fluid layout: the content keeps a readable width on a tablet. */

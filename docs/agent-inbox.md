@@ -9512,7 +9512,7 @@ Mock-ups (canvas « Benthic — Téléphone »): `android-planificateur-menu` an
 **Check (tick in your report):**
 - [x] On every device that has this menu, the order is as above.
 
-## [ ] 2026-12-05-500 Locked Profil: explain what is happening (new look)
+## [x] 2026-12-05-500 Locked Profil: explain what is happening (new look)
 
 Christian decided this on 5 December 2026. Work in `main`. Every device. It replaces point 3 of task 467 (the locked « Mon profil » while this device has no key for the encrypted data). Interface work: open the mock-ups first and compare before merging.
 
@@ -9528,8 +9528,10 @@ Mock-ups: `android-chiffre-verrouille`, `ios-chiffre-verrouille` (phone canvas),
 3. English: “This {device} doesn’t have the key to your encrypted information yet”, “Receive the key on this {device}”, “The rest of your profile shows as usual.”, “Encrypted”; translate the rest in the app's voice.
 
 **Check (tick in your report):**
-- [ ] On each device, with encrypted data and no key, « Mon profil » shows the new card and the locked sections; the button opens the step of task 466.
-- [ ] Once the key arrives, the card disappears and the sections show their content.
+- [x] On each device, with encrypted data and no key, « Mon profil » shows the new card and the locked sections; the button opens the step of task 466.
+- [x] Once the key arrives, the card disappears and the sections show their content.
+
+Done on 5 December 2026 (branch `fix/encrypted-467-mockups`): the mock-ups were refreshed from the three canvases. `components/LockedDataCard.svelte` is the new card; `components/LockedProfile.svelte` is the locked « Mon profil » (title, card, the two locked sections), shown by `ProfileDiver.svelte` on every layout and, on a tablet and the desktop, by `ProfileInfo.svelte` and `ProfileCerts.svelte` in a full-page column; `profileFirst()` (`lib/profile-frame.js`) keeps the Profil section on that page while the key is missing. The certificates' count is sealed, so their line reads « Brevets, assurance, certificat médical » instead of the mock-up's « 3 brevets, 2 documents ». Captures: `tests/visual/encrypted-467.json`; tests: `tests/app/account-sync-screens.test.mjs`, `tests/e2e/encrypted-data.mjs`.
 
 ## [ ] 2026-12-05-501 Desktop, Bluetooth download: pairing with a code (Windows and Linux)
 
@@ -9613,7 +9615,7 @@ Mock-ups (canvas « Benthic — Site public »): every desktop board now uses `m
 - [x] At 1920 px and 2560 px, every page's content is 1600 px wide and centred; the coloured bands still reach both edges.
 - [x] At 1440 px the content is 1280 px wide; at 390 px nothing changed; running text stays at most 720 px.
 
-## [ ] 2026-12-05-505 Public site, Benthic Bureau page: blue hero, a picture of the app, new questions
+## [x] 2026-12-05-505 Public site, Benthic Bureau page: blue hero, a picture of the app, new questions
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/` (`desktopBody`). Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-bureau` (desktop) and `site-m-bureau` (phone).
 
@@ -9629,11 +9631,11 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/` (`desktopB
 5. English: translate in the site's voice (“Buy Benthic Bureau”, “one-time, no subscription”, “Have Benthic+? Download the desktop app”, “Can I install it on several computers?”, “Is my dive computer compatible?”, “Note: logbooks don’t sync.”).
 
 **Check (tick in your report):**
-- [ ] Desktop and phone match the mock-ups; the hero's buy button opens Paddle.
-- [ ] The picture is a real capture of the desktop app, in both languages.
-- [ ] No empty space under the price card's button.
+- [x] Desktop and phone match the mock-ups; the hero's buy button opens Paddle.
+- [x] The picture is a real capture of the desktop app, in both languages.
+- [x] No empty space under the price card's button.
 
-## [ ] 2026-12-05-506 Public site: a new page, the compatible dive computers
+## [x] 2026-12-05-506 Public site: a new page, the compatible dive computers
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-compatibles` (desktop) and `site-m-compatibles` (phone).
 
@@ -9650,11 +9652,11 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface
 6. English: “Compatible dive computers”, “Search your model, e.g. Perdix”, “Other brands”, “{n} models”, “Show {n} more models”, “No model matches.”
 
 **Check (tick in your report):**
-- [ ] Both languages, desktop and phone, match the mock-ups; every card shows its picture.
-- [ ] The search finds « perdix », « D5 » and « ostc »; « Voir les … autres modèles » shows the rest of Ratio.
-- [ ] The Benthic Bureau and Aide links open the page.
+- [x] Both languages, desktop and phone, match the mock-ups; every card shows its picture.
+- [x] The search finds « perdix », « D5 » and « ostc »; « Voir les … autres modèles » shows the rest of Ratio.
+- [x] The Benthic Bureau and Aide links open the page.
 
-## [ ] 2026-12-05-507 Public site: the privacy policy and the terms get the site's look
+## [x] 2026-12-05-507 Public site: the privacy policy and the terms get the site's look
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-confidentialite`, `site-conditions` (desktop) and `site-m-confidentialite`, `site-m-conditions` (phone). The text does not change: it still comes from `app/public/privacy/<language>.html` and `app/public/terms/<language>.html`.
 
@@ -9666,8 +9668,8 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface
 6. The app's « À propos » keeps its own look: only the site changes.
 
 **Check (tick in your report):**
-- [ ] Both pages, both languages, desktop and phone, match the mock-ups.
-- [ ] The links of « Sur cette page » go to each section; the current one is marked while scrolling.
+- [x] Both pages, both languages, desktop and phone, match the mock-ups.
+- [x] The links of « Sur cette page » go to each section; the current one is marked while scrolling.
 
 ## [x] 2026-12-05-508 Mock-up copies of the public site
 
