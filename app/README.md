@@ -145,7 +145,7 @@ The screenshots come from the Subsurface sample log, never from a personal log.
 | --- | --- |
 | Light | Compliant |
 | Dark | System surfaces and dark fir green compliant. **Water column and trace: see "To be decided"** |
-| Text at 200% | Text grows without overlapping. The four labels of the bottom bar fit: in French the tab shows « Statistiques » when there is room, « Stats » otherwise, and adjusts without restarting the app (`<AdaptiveLabel>`). Changing the text size does restart the Android screen, however, and so reloads the logbook. The profile's tick labels stay small |
+| Text at 200% | Text grows without overlapping. The four labels of the bottom bar fit. Changing the text size does restart the Android screen, however, and so reloads the logbook. The profile's tick labels stay small |
 | TalkBack (accessibility tree captured with uiautomator) | Each row is read "site, date, maximum depth, duration". Profile and thumbnails have alternative text, the Gas chip is a toggle button, "+" and Back have a name, and no icon name is read. TalkBack itself was not turned on |
 | Sample log, cloud log | Both are displayed, with their respective units |
 

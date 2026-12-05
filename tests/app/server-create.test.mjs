@@ -85,9 +85,9 @@ test('« Continuer sans compte » and « Continuer sans abonnement » create not
   // Outside the menu entry (the free account sheet) it goes back to the first step, as before.
   assert.match(fn.slice(0, 300), /goBackTo\('start'\)/);
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
-  // The connection screen, the offer and « Tout ce qui est inclus » each have one.
+  // The connection screen, the offer and « Tout ce qui est inclus » each have one, and the header's back arrow (task 498) also leaves without creating anything.
   // The offer's one also forgets the session a sign-in left for the purchase.
-  assert.equal([...screen.matchAll(/onclick=\{(?:onwithout|\(\) => \{ rememberOfferSession\(null\); onwithout\(\); \})\}/g)].length, 3);
+  assert.equal([...screen.matchAll(/onclick=\{(?:onwithout|\(\) => \{ rememberOfferSession\(null\); onwithout\(\); \})\}/g)].length, 4);
 });
 
 test('the development switch to « Bienvenue dans Benthic+ » exists in development builds only', () => {

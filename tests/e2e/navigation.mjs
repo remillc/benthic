@@ -3095,7 +3095,11 @@ async function gearSelectionFlows(expect) {
       };
     });
     const point = (id) => tab.run((id) => {
-      const r = document.querySelector(`[data-gear="${id}"]`).getBoundingClientRect();
+      const row = [...document.querySelectorAll(`[data-gear="${id}"]`)].find((e) => e.offsetParent !== null);
+      if (!row) throw new Error(`No visible row [data-gear="${id}"] on ${location.pathname}`);
+      // Earlier blocks leave pieces in the same logbook: the new row may lie below the fold, where a touch does nothing.
+      row.scrollIntoView({ block: 'center' });
+      const r = row.getBoundingClientRect();
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     }, id);
     const longPress = async (id) => {
@@ -3109,7 +3113,10 @@ async function gearSelectionFlows(expect) {
     /** A touch on the centre of an element, as a finger does (a click without it would not start from a pointer down). */
     const tapOn = async (selector) => {
       const at = await tab.run((selector) => {
-        const r = document.querySelector(selector).getBoundingClientRect();
+        const el = [...document.querySelectorAll(selector)].find((e) => e.offsetParent !== null);
+        if (!el) throw new Error(`No visible element ${selector} on ${location.pathname}`);
+        el.scrollIntoView({ block: 'center' });
+        const r = el.getBoundingClientRect();
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
       }, selector);
       await tab.tapAt(at.x, at.y);
@@ -3274,28 +3281,35 @@ async function gearDeleteFlows(expect) {
       };
     }, fixture);
     expect(`${label}: confirmation deletes the piece and its associations`, { route: '/profile/gear/', piece: false, reminder: false, kitLink: false, diveLink: false }, deleted);
-    const retiredId = await tab.run(async (name) => {
-      const { change } = await import('/src/lib/inventory.svelte.js');
-      return change(async (inv) => {
-        const piece = await inv.saveGear({ type: 'mask', name });
-        await inv.retireGear(piece.id);
-        return piece.id;
-      });
-    }, `Retired ${label}`);
-    await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/retired/'); });
-    await sleep(900);
-    await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}`); }, retiredId);
-    await sleep(1000);
-    await tab.run(() => document.querySelector('.page-current .bc-piece-page--forever').click());
-    await sleep(300);
-    await tab.run(() => document.querySelector('.bc-piece-page--forever-confirm').click());
-    await sleep(1200);
-    const retiredResult = await tab.run(async (id) => {
-      const { gear } = await import('/src/lib/inventory.svelte.js');
-      const view = document.querySelector('.views .tab-active.view, .views > .view.tab-active') || document.querySelector('.view-main');
-      return { route: view?.f7View?.router?.currentRoute?.url, exists: gear.pieces.some((p) => p.id === id) };
-    }, retiredId);
-    expect(`${label}: deleting a retired piece returns to equipment`, { route: '/profile/gear/', exists: false }, retiredResult);
+    // Deleting a retired piece goes back one page, to where it was opened from (cf196bfe): the equipment list, or « Pièces retirées ».
+    for (const [from, backTo] of [['equipment', '/profile/gear/'], ['retired list', '/profile/gear/retired/']]) {
+      const retiredId = await tab.run(async (name) => {
+        const { change } = await import('/src/lib/inventory.svelte.js');
+        return change(async (inv) => {
+          const piece = await inv.saveGear({ type: 'mask', name });
+          await inv.retireGear(piece.id);
+          return piece.id;
+        });
+      }, `Retired ${label} ${from}`);
+      await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/'); });
+      await sleep(900);
+      if (from === 'retired list') {
+        await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/retired/'); });
+        await sleep(900);
+      }
+      await tab.run(async (id) => { (await import('/src/lib/navigation.svelte.js')).openOver(`/profile/gear/${id}`); }, retiredId);
+      await sleep(1000);
+      await tab.run(() => document.querySelector('.page-current .bc-piece-page--forever').click());
+      await sleep(300);
+      await tab.run(() => document.querySelector('.bc-piece-page--forever-confirm').click());
+      await sleep(1200);
+      const retiredResult = await tab.run(async (id) => {
+        const { gear } = await import('/src/lib/inventory.svelte.js');
+        const view = document.querySelector('.views .tab-active.view, .views > .view.tab-active') || document.querySelector('.view-main');
+        return { route: view?.f7View?.router?.currentRoute?.path, exists: gear.pieces.some((p) => p.id === id) };
+      }, retiredId);
+      expect(`${label}: deleting a retired piece opened from the ${from} returns there`, { route: backTo, exists: false }, retiredResult);
+    }
     tab.ws.close();
   }
 }
@@ -3967,7 +3981,13 @@ if (isMain) {
       if (shardArg && shardOf.get(name) !== shardArg[0]) continue;
       const checksBefore = checks;
       const started = Date.now();
-      await run();
+      // A block that throws (an element it needs is missing) fails with its own message; the next blocks still run.
+      try {
+        await run();
+      } catch (e) {
+        failures.push({ label: `block « ${name} »`, problems: [String(e.stack ?? e)] });
+        console.log(`  FAIL block « ${name} »: ${String(e.message ?? e).split('\n')[0]}`);
+      }
       blocks.push({ name, checks: checks - checksBefore, seconds: Math.round((Date.now() - started) / 1000) });
     }
   } catch (e) {

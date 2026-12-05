@@ -196,7 +196,7 @@
       </span>
       <!-- The store's own page: payment method, receipts and renewal are managed there, not here. A link, opened by the
            system (the browser or the store's app): no billing tool in Benthic. -->
-      <a class="bc-account-manage--store" href={storeSubscriptionsUrl(store, APP_ID)} target="_blank" rel="noopener noreferrer">
+      <a class="bc-account-manage--store external" href={storeSubscriptionsUrl(store, APP_ID)} target="_blank" rel="noopener noreferrer">
         {t(store === 'apple' ? 'account.manage.manageAppStore' : 'account.manage.manageGooglePlay')}<svg class="bc-account-manage--line-icon" width={look === 'ipad' ? 16 : 18} height={look === 'ipad' ? 16 : 18} viewBox="0 0 24 24" stroke-width="2" aria-hidden="true"><path d={OPEN_IN_NEW} /></svg><span class="bc-sr-only">, {t('common.opensAnotherApp')}</span>
       </a>
       {#if !grouped}<span class="bc-account-manage--note">{t(storeNoteKey)}</span>{/if}

@@ -15,8 +15,9 @@ const SIGN_IN = 'signIn';
 const g = /** @type {any} */ (globalThis);
 const params = () => new URLSearchParams(g.location?.search ?? '');
 
-/** This window shows the sample logbook (a desktop window with no logbook of its own, opened with `sample`). */
-export const desktopSample = g.benthicDesktop?.logbook === null && params().has(SAMPLE);
+/** This window shows the sample logbook (a desktop window opened with `sample`, whether or not it has a logbook of its own). */
+// A window that has a logbook (read only, with no plan) opens the sample too: the sample replaces it until « Quitter l’exemple ».
+export const desktopSample = !!g.benthicDesktop && params().has(SAMPLE);
 
 /** The window was loaded again from the sample's « Se connecter »: the sign-in step opens at once. */
 export const signInAsked = g.benthicDesktop?.logbook === null && !desktopSample && params().has(SIGN_IN);

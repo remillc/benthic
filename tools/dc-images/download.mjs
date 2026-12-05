@@ -26,6 +26,8 @@ const failures = [];
 let ok = 0;
 for (const row of readRows()) {
   if (fs.readdirSync(originalsDir).some((f) => f.startsWith(row.slug + '.') && !f.endsWith('.html'))) { ok++; continue; }
+  // A row without an address has a local original, put in the originals folder by hand (Christian's pictures).
+  if (!row.image_url) { console.log('LOCAL', row.slug, 'not in the originals folder'); continue; }
   const host = new URL(row.image_url).host;
   let done = false, err;
   for (let attempt = 0; attempt < 2 && !done; attempt++) {

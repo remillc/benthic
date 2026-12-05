@@ -499,13 +499,15 @@
   // The iPad's « ⋯ » also holds « Plans enregistrés », a button of the desktop's header.
   const moreEntries = $derived([
     ...(reading ? [{ key: 'saved', label: 'desktopTools.savedPlans', icon: 'book' }] : []),
-    { key: 'share', label: 'desktopTools.sharePlan', icon: 'share' },
+    ...(canUndoSimplify ? [{ key: 'undoSimplify', label: 'plan.undoSimplify', icon: 'undo' }] : []),
     { key: 'settings', label: 'plannerSettings.open', icon: 'tune' },
+    { key: 'share', label: 'desktopTools.sharePlan', icon: 'share' },
   ]);
   /** @param {string} key */
   function moreChoose(key) {
     moreAt = null;
     if (key === 'saved') openSaved();
+    else if (key === 'undoSimplify') undoSimplify();
     else if (key === 'share') sharing = true;
     else if (key === 'settings') openOver('/settings/planner');
   }
@@ -570,6 +572,16 @@
     requestAnimationFrame(growChooser);
   }
 
+  /** The plan before « Modifier le profil », while the plan is still that dive's: « Annuler la simplification » (the ⋮ menu) and the snackbar's « Annuler » bring it back (task 499). */
+  let simplifiedFrom = $state(/** @type {{ id: number, before: Record<string, any> } | null} */ (null));
+  const canUndoSimplify = $derived(!!simplifiedFrom && planner.simplified && planner.source?.id === simplifiedFrom.id);
+  function undoSimplify() {
+    const from = simplifiedFrom;
+    simplifiedFrom = null;
+    // Only while the plan is still the one that was simplified.
+    if (from && planner.simplified && planner.source?.id === from.id) restorePlan(from.before);
+  }
+
   /** « Modifier le profil »: the measured profile of the starting dive becomes a few levels; « Annuler » brings it back. */
   async function simplify() {
     const source = planner.source;
@@ -579,13 +591,8 @@
       let levels = simplifyProfile(dive.samples);
       if (!levels.length) levels = [{ depthMm: source.maxDepthMm, durationSeconds: Math.max(60, Math.round(source.durationSeconds / 60) * 60) }];
       if (planner.source?.id !== source.id) return;
-      const before = simplifyPlan(levels);
-      showSnackbar(t('plan.simplified'), {
-        action: t('edit.undo'),
-        onAction: () => {
-          if (planner.simplified && planner.source?.id === source.id) restorePlan(before);
-        },
-      });
+      simplifiedFrom = { id: source.id, before: simplifyPlan(levels) };
+      showSnackbar(t('plan.simplified'), { action: t('edit.undo'), onAction: undoSimplify });
     } catch (e) {
       console.error('Simplifying the profile', e);
       showSnackbar(t('plan.simplifyFailed'));
