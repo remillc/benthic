@@ -292,7 +292,7 @@ Response `200`:
 }
 ```
 
-The git token only reaches the repositories of that user. The app keeps `sessionToken` and `git.token` in the platform's secure storage (Keychain, Keystore), never in the device store or in logs. Each successful verification issues a new git token.
+`repository` and `git` are present only when the account holds Benthic+ (git sync is Benthic+ only); any other account gets the session and `user` alone, and the purchase answer then carries a fresh sign-in answer with them. The git token only reaches the repositories of that user. The app keeps `sessionToken` and `git.token` in the platform's secure storage (Keychain, Keystore), never in the device store or in logs. Each successful verification issues a new git token for that session only; the server revokes it when the session ends (sign-out, a device ended in the console, expiry) and when Benthic+ ends, so a git call refused with 401 means the session or the subscription is over.
 
 **`GET /v1/health`** returns `{ "status": "ok" | "degraded", "db": true, "forgejo": true }`, without authentication. The app can use it for the "server unreachable" state.
 
