@@ -9482,7 +9482,7 @@ Mock-ups: every phone board with the account initial at the top right (canvas «
 - [ ] On an Android phone and an iPhone, the avatar is 48 px and sits at least 16 px from the right edge on Carnet, Sites, Statistiques and Outils.
 - [ ] Tablets and desktop are unchanged.
 
-## [ ] 2026-12-04-498 Phone: a back button on the Benthic+ offer
+## [x] 2026-12-04-498 Phone: a back button on the Benthic+ offer
 
 Christian decided this on 4 December 2026. Work in `main`. Android phone and iPhone; the tablet already has « Retour » and the desktop has its own screen (task 493). Interface work: open the mock-ups first and compare before merging.
 
@@ -9496,8 +9496,8 @@ Mock-ups (canvas « Benthic — Téléphone »): `android-btplus-offre` and `ios
 3. Android's system back gesture keeps working as before.
 
 **Check (tick in your report):**
-- [ ] On an Android phone and an iPhone, the offer shows the back button, and it returns to the screen that opened the offer.
-- [ ] The logo and the pill line up after the button; nothing else in the header moves.
+- [x] On an Android phone and an iPhone, the offer shows the back button, and it returns to the screen that opened the offer.
+- [x] The logo and the pill line up after the button; nothing else in the header moves.
 
 ## [ ] 2026-12-05-499 Dive planner: « Réglages du planificateur » before « Partager le plan » in the menu
 

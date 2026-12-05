@@ -5649,6 +5649,7 @@
       "without": "Continuer sans abonnement",
       "noAccount": "Aucun compte n’est créé.",
       "restore": "Restaurer les achats",
+      "termsPhone": "Payé avec votre compte Apple. Renouvellement automatique, à annuler dans l’App Store au moins 24 h avant la fin de la période.",
       "terms": "L’abonnement se renouvelle automatiquement chaque année, au prix de {price}, sauf résiliation au moins 24 heures avant la fin de la période. Le paiement est prélevé sur votre compte Apple à la confirmation de l’achat. Vous gérez ou résiliez l’abonnement dans Réglages › votre nom › Abonnements.",
       "already": "Déjà abonné ?",
       "signIn": "Se connecter"
