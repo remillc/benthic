@@ -477,3 +477,22 @@ test('the sync status shows the time of the last check, and the subscription tex
   assert.equal(fr.storeNoteApple, 'L’App Store gère votre abonnement : mode de paiement, reçus et renouvellement automatique, dans Réglages › votre nom › Abonnements.');
   assert.ok(read('components/AccountManage.svelte').includes("store === 'apple' ? 'account.manage.storeNoteApple' : desktopApp ? 'account.manage.storeNoteDesktop' : 'account.manage.storeNote'"));
 });
+
+// 5 December 2026 (Christian's decision, ios-compte-gratuit.dc.html): the iPhone free sheet draws the dark grey disc with a white
+// silhouette, the plain cloud and the person, the « + Benthic+ » pill and « S’abonner » in the accent blue with 12 pt corners.
+test('the iPhone free sheet follows ios-compte-gratuit: disc, icons, « + Benthic+ » and the blue « S’abonner »', () => {
+  const ios = sheet.slice(sheet.indexOf('{#snippet iosBody'), sheet.indexOf('{/snippet}'));
+  const free = ios.slice(ios.indexOf('{#if free}'), ios.indexOf('{:else}'));
+  assert.ok(free.includes('bc-account-sheet--silhouette" aria-hidden="true"><Icon name="person" size={26} weight={2} />'));
+  assert.match(free, /data-row="offer-sync"[\s\S]*?<Icon name="cloudOutline" size=\{22\} weight=\{2\} \/>/);
+  assert.match(free, /data-row="offer-profile"[\s\S]*?<Icon name="person" size=\{22\} weight=\{2\} \/>/);
+  assert.equal(free.split('<BenthicPlusChip onSheet ios />').length - 1, 2);
+  const chip = read('components/BenthicPlusChip.svelte');
+  assert.match(chip, /\{:else if ios\}\s*<span aria-hidden="true">\+<\/span>/);
+  assert.match(sheet, /\.bc-account-sheet--ios-free \{\s*\.bc-account-sheet--silhouette \{\s*background: var\(--bc-account-free-avatar\);\s*color: #FFFFFF;/);
+  assert.match(sheet, /\.bc-account-sheet--subscribe \{\s*width: 100%;\s*height: 44px;\s*padding: 0 16px;\s*border-radius: 12px;\s*background: var\(--bc-secondary\);/);
+  assert.match(read('theme.css'), /--bc-account-free-avatar: #6E6D69;/);
+  // The Android free sheet keeps its icons and chip.
+  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content">'));
+  assert.ok(android.includes('<Icon name="cloudDownload" />') && android.includes('<Icon name="briefcase" />') && !android.includes('onSheet ios'));
+});

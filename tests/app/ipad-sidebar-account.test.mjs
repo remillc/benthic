@@ -35,9 +35,10 @@ test('iPad: the account content in a popover, without OK, Réglages and À propo
   assert.match(sheet, /\{#if ios\}\s*\{@render iosBody\(false\)\}/);
   assert.match(sheet, /\{#if !popover\}<button type="button" class="bc-account-sheet--ios-ok"/);
   assert.match(sheet, /\{#if !popover\}\s*<div class="bc-account-sheet--ios-group">\s*<button type="button" class="bc-account-sheet--ios-row" data-row="settings"/);
-  // The popover reads « Cloud · N plongées » for a logbook on the Benthic server; the iPhone keeps its line.
+  // The popover and the iPhone sheet (ios-compte-abonne.dc.html, 5 December 2026) read « Cloud · N plongées » for a logbook
+  // on the Benthic server.
   assert.ok(sheet.includes("logbook.email && logbook.mode === 'git' && logbook.benthicPlus ? t('menu.cloudDives'"));
-  assert.ok(sheet.includes('{popover ? popoverLine : accountLine}'));
+  assert.ok(sheet.includes('<span class="bc-account-sheet--line">{iosLine}</span>'));
   const app = read('App.svelte');
   assert.match(app, /\{:else if bottomNav\(\) \|\| layout\.rail\}<AccountSheet \/>/);
 });

@@ -37,8 +37,9 @@
   const accountLine = $derived(
     t(logbook.email ? (logbook.mode === 'git' ? (logbook.benthicPlus ? 'menu.serverDives' : 'menu.gitDives') : 'menu.cloudDives') : 'menu.localDives', { n: logbook.dives.length }),
   );
-  // iPad popover (tablette-compte.dc.html, task 2026-11-30-463): a logbook on the Benthic server reads « Cloud · N plongées ».
-  const popoverLine = $derived(
+  // iPad popover (tablette-compte.dc.html, task 2026-11-30-463) and iPhone sheet (ios-compte-abonne.dc.html): a logbook on the
+  // Benthic server reads « Cloud · N plongées ».
+  const iosLine = $derived(
     logbook.email && logbook.mode === 'git' && logbook.benthicPlus ? t('menu.cloudDives', { n: logbook.dives.length }) : accountLine,
   );
 
@@ -126,7 +127,7 @@
            then the two Benthic+ rows that open the offer. -->
       <div class="bc-account-sheet--ios-group bc-account-sheet--ios-free">
         <div class="bc-account-sheet--ios-row bc-account-sheet--ios-identity">
-          <span class="bc-account-sheet--initial bc-account-sheet--silhouette" aria-hidden="true"><Icon name="account" size={22} weight={2} /></span>
+          <span class="bc-account-sheet--initial bc-account-sheet--silhouette" aria-hidden="true"><Icon name="person" size={26} weight={2} /></span>
           <span class="bc-account-sheet--texts">
             <span class="bc-account-sheet--name">{t(popover ? 'account.free.deviceIpad' : 'account.free.deviceIos')}</span>
             <span class="bc-account-sheet--line">{t('logbook.count', { n: logbook.dives.length })}</span>
@@ -141,18 +142,18 @@
       {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
       <div class="bc-account-sheet--ios-group">
         <button type="button" class="bc-account-sheet--ios-row" data-row="offer-sync" onclick={() => plus('offer')}>
-          <Icon name="cloudDownload" />
+          <Icon name="cloudOutline" size={22} weight={2} />
           <span class="bc-account-sheet--row-label">
-            <BenthicPlusChip onSheet />
+            <BenthicPlusChip onSheet ios />
             {t('account.free.sync')}
             <span class="bc-account-sheet--row-line">{t('account.free.syncText')}</span>
           </span>
           <Icon name="chevron" size={20} />
         </button>
         <button type="button" class="bc-account-sheet--ios-row" data-row="offer-profile" onclick={() => plus('offer')}>
-          <Icon name="briefcase" />
+          <Icon name="person" size={22} weight={2} />
           <span class="bc-account-sheet--row-label">
-            <BenthicPlusChip onSheet />
+            <BenthicPlusChip onSheet ios />
             {t('gear.profile.title')}
             <span class="bc-account-sheet--row-line">{t('gear.profile.cardLine')}</span>
           </span>
@@ -160,8 +161,9 @@
         </button>
       </div>
     {:else}
-      <!-- An account (ios-compte-abonne.dc.html): the e-mail, with the « + » chip for Benthic+, « Gérer le compte »,
-           the sync line with « Synchroniser ». -->
+        <!-- An account (ios-compte-abonne.dc.html): the e-mail, with the « + » chip for Benthic+, « Gérer le compte », the
+           sync state with its second line (« Synchronisé il y a … », « Dernière vérification à … », task 427); no
+           « Synchroniser ». -->
       <div class="bc-account-sheet--ios-group">
         <div class="bc-account-sheet--ios-row bc-account-sheet--ios-identity">
           <span class="bc-account-sheet--initial" aria-hidden="true">
@@ -173,7 +175,7 @@
               {#if subscriber}<span class="bc-account-sheet--plus-dot" aria-hidden="true">+</span><span class="bc-sr-only">{t('benthicPlus.chipName')}</span>{/if}
             </span>
             {#if accountEmail}<span class="bc-account-sheet--email">{accountEmail}</span>{/if}
-            <span class="bc-account-sheet--line">{popover ? popoverLine : accountLine}</span>
+            <span class="bc-account-sheet--line">{iosLine}</span>
           </span>
         </div>
         <button type="button" class="bc-account-sheet--ios-row bc-account-sheet--ios-link" onclick={manage}>
@@ -462,8 +464,12 @@
     .bc-account-sheet--ios-ok {
       grid-column: 3;
       justify-self: end;
+      /* Its own width, « OK » against the right margin (Framework7 gives a button the column's width). */
+      width: auto;
       min-width: 44px;
       height: 44px;
+      padding: 0;
+      text-align: end;
       border: none;
       background: none;
       color: var(--bc-secondary);
@@ -472,8 +478,9 @@
       font-weight: 600;
     }
 
+    /* ios-compte-abonne / ios-compte-gratuit: 8 pt under the bar, 24 pt between the groups. */
     .bc-account-sheet--ios-group {
-      margin-top: 16px;
+      margin-top: 24px;
       border-radius: 10px;
       background: var(--bc-surface);
       overflow: hidden;
@@ -494,8 +501,19 @@
       align-items: center;
       gap: 12px;
 
+      /* The separator starts under the text, 52 pt from the group's edge (the mock-ups' inset). */
       & + .bc-account-sheet--ios-row {
-        box-shadow: inset 0 0.5px 0 var(--bc-separator);
+        position: relative;
+
+        &::before {
+          content: '';
+          position: absolute;
+          top: 0;
+          left: 52px;
+          right: 0;
+          height: 0.5px;
+          background: var(--bc-separator);
+        }
       }
 
       :global(.bc-sync-status) {
@@ -504,12 +522,52 @@
       }
     }
 
+    .bc-account-sheet--ios-bar + .bc-account-sheet--ios-group {
+      margin-top: 8px;
+    }
+
     .bc-account-sheet--ios-sync {
       justify-content: space-between;
+      padding-block: 6px;
     }
 
     .bc-account-sheet--ios-identity {
-      min-height: 64px;
+      min-height: 72px;
+      padding-block: 12px;
+    }
+
+    /* The identity of the mock-ups: a 48 pt avatar, the name in 17 pt semibold, the line in 13 pt. */
+    .bc-account-sheet--ios {
+      .bc-account-sheet--name {
+        font-size: 17px;
+        font-weight: 600;
+      }
+
+      .bc-account-sheet--texts {
+        gap: 1px;
+      }
+
+      .bc-account-sheet--line {
+        font-size: 13px;
+      }
+
+      .bc-account-sheet--initial {
+        width: 48px;
+        height: 48px;
+        border-radius: 24px;
+        font-size: 21px;
+      }
+
+      /* The « + » after the e-mail: a 16 pt pill. */
+      .bc-account-sheet--plus-dot {
+        width: auto;
+        height: 16px;
+        margin-left: 6px;
+        padding: 0 5px;
+        border-radius: 8px;
+        font-size: 12px;
+        line-height: 16px;
+      }
     }
 
     /* The chip keeps its own width above the title; the row's icons are the accent colour (the mock-ups' blue). */
@@ -522,6 +580,11 @@
       flex: none;
     }
 
+    /* The chevron after the label: the iOS grey of the mock-ups. */
+    .bc-account-sheet--ios-row > .bc-account-sheet--row-label ~ :global(.bc-icon) {
+      color: var(--bc-ios-chevron);
+    }
+
     .bc-account-sheet--ios-sync :global(.bc-sync-status) {
       flex: 1;
       min-width: 0;
@@ -531,8 +594,26 @@
       color: var(--bc-pending);
     }
 
+    /* « Déjà abonné ? Se connecter » as one 15 pt line: the card ends 14 pt under it, as in ios-compte-gratuit.dc.html.
+       The link keeps a 44 pt touch target through padding cancelled by a negative margin, not through added height. */
     .bc-account-sheet--ios-offer .bc-account-sheet--already {
       justify-content: center;
+      min-height: 0;
+      font-size: 15px;
+      line-height: 20px;
+
+      .bc-account-sheet--sign-in {
+        padding: 12px 4px;
+        margin: -12px -4px;
+        color: var(--bc-secondary);
+        font-weight: 400;
+      }
+    }
+
+    /* The free card's row: 14 pt above the disc, 10 pt down to « S’abonner » (the mock-up's padding and gap). */
+    .bc-account-sheet--ios-free .bc-account-sheet--ios-identity {
+      padding-block: 14px 10px;
+      min-height: 0;
     }
 
     /* The free card: the row, then the offer button and « Déjà abonné ? » under it. */
@@ -543,6 +624,26 @@
       align-items: stretch;
       gap: 10px;
       text-align: center;
+    }
+
+    /* The free card (ios-compte-gratuit.dc.html): the dark grey disc with a white silhouette, the 44 pt « S’abonner » in
+       the accent blue with 12 pt corners. */
+    .bc-account-sheet--ios-free {
+      .bc-account-sheet--silhouette {
+        background: var(--bc-account-free-avatar);
+        color: #FFFFFF;
+      }
+
+      .bc-account-sheet--subscribe {
+        width: 100%;
+        height: 44px;
+        padding: 0 16px;
+        border-radius: 12px;
+        background: var(--bc-secondary);
+        color: var(--bc-on-secondary);
+        font-size: 17px;
+        font-weight: 600;
+      }
     }
 
     .bc-account-sheet--ios-link {
@@ -584,24 +685,8 @@
         height: 52px;
       }
 
-      .bc-account-sheet--ios-group {
-        margin-top: 24px;
-      }
-
       .bc-account-sheet--ios-bar + .bc-account-sheet--ios-group {
         margin-top: 0;
-      }
-
-      .bc-account-sheet--name {
-        font-size: 17px;
-        font-weight: 600;
-      }
-
-      .bc-account-sheet--initial {
-        width: 48px;
-        height: 48px;
-        border-radius: 24px;
-        font-size: 21px;
       }
     }
 

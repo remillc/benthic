@@ -7,13 +7,16 @@
   import { t } from '../lib/i18n.js';
 
   // `strong`: the blue gradient pill of « Découvrir Benthic+ » on the desktop (task 2026-12-04-493, bureau-decouvrir-btplus*.dc.html).
-  /** @type {{ onLight?: boolean, onSheet?: boolean, label?: string, large?: boolean, strong?: boolean }} */
-  let { onLight = false, onSheet = false, label = '', large = false, strong = false } = $props();
+  // `ios`: the iPhone free account sheet (ios-compte-gratuit.dc.html): « + Benthic+ », 18 pt high, bold.
+  /** @type {{ onLight?: boolean, onSheet?: boolean, label?: string, large?: boolean, strong?: boolean, ios?: boolean }} */
+  let { onLight = false, onSheet = false, label = '', large = false, strong = false, ios = false } = $props();
 </script>
 
-<span class="bc-plus-chip" class:bc-plus-chip--on-light={onLight} class:bc-plus-chip--on-sheet={onSheet} class:bc-plus-chip--large={large} class:bc-plus-chip--strong={strong}>
+<span class="bc-plus-chip" class:bc-plus-chip--on-light={onLight} class:bc-plus-chip--on-sheet={onSheet} class:bc-plus-chip--large={large} class:bc-plus-chip--strong={strong} class:bc-plus-chip--ios={ios}>
   {#if strong}
     <svg class="bc-plus-chip--star" width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" fill="currentColor" /></svg>
+  {:else if ios}
+    <span aria-hidden="true">+</span>
   {:else}
     <Icon name="plusMark" size={large ? 14 : 12} weight={2.2} />
   {/if}{label || t('benthicPlus.chip')}
@@ -49,6 +52,14 @@
     .bc-plus-chip--on-sheet {
       background: var(--bc-account-chip);
       color: var(--bc-account-chip-ink);
+    }
+
+    .bc-plus-chip--ios {
+      gap: 3px;
+      height: 18px;
+      padding: 0 7px;
+      border-radius: 9px;
+      font-weight: 700;
     }
 
     /* 28 dp high, 13 dp bold white text on the blue gradient, the mark 6 dp from the text. */
