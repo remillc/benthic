@@ -52,9 +52,6 @@ android {
         release {
             if (keystoreFile.exists()) signingConfig signingConfigs.release
             minifyEnabled false
-            // The symbol table of libbenthic.so goes into the bundle: Google Play turns native crash reports into
-            // function names (5 December 2026).
-            ndk { debugSymbolLevel 'SYMBOL_TABLE' }
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
