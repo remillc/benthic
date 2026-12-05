@@ -23,9 +23,13 @@
 // Run from anywhere: node site/build.mjs (Paddle's settings: see PADDLE below)
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+// The style sheet's address carries a fingerprint of its content: a browser that kept an older copy (cached 4 hours)
+// fetches the new one with the new pages (5 December 2026).
+const CSS_VERSION = createHash('sha256').update(await readFile(join(root, 'site', 'site.css'))).digest('hex').slice(0, 10);
 const out = join(root, 'build', 'site');
 const SOURCE = 'https://github.com/remillc/benthic';
 /** The address of « Nous écrire » / « Write to us » in the footer of every page (task 489). */
@@ -710,7 +714,7 @@ function page(lang, key, p, body, o = {}) {
 <meta name="description" content="${p.description}">
 ${o.noindex ? '<meta name="robots" content="noindex">\n' : ''}${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="${href(c, key)}">`).join('\n')}
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=${CSS_VERSION}">
 ${o.head ?? ''}</head>
 <body>
 ${siteHeader(lang, key, o.current)}
@@ -1327,7 +1331,7 @@ const chooser = `<!doctype html>
 ${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="${langRoot(c)}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="/">
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=${CSS_VERSION}">
 </head>
 <body>
 <header class="bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
@@ -1392,7 +1396,7 @@ await write(
 <title>${codes.map((c) => languages[c].open.title).join(' / ')}</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/site.css?v=${CSS_VERSION}">
 </head>
 <body>
 <header class="bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
