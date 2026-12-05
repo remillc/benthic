@@ -8799,7 +8799,7 @@ Mock-ups: iPhone `ios-chiffre-*`, Android phone `android-chiffre-*`, Android tab
 - [ ] « Je n’ai plus aucun de ces appareils » shows the explanation, and « Effacer et repartir » keeps its confirmation.
 - [ ] No « jumeler / jumelé » left in the French and English UI for this flow; « chiffré » stays.
 
-## [ ] 2026-12-01-467 Encrypted data, follow-up to task 466: recovery key screen, the approving device, the locked Profil
+## [x] 2026-12-01-467 Encrypted data, follow-up to task 466: recovery key screen, the approving device, the locked Profil
 
 Christian asked for this on 1 December 2026. Work in `main`. Every device. Same words as task 466 (« chiffré », « donner son accord / approuver », « clé de secours »; no « jumeler / jumelé »).
 
@@ -8809,9 +8809,9 @@ Christian asked for this on 1 December 2026. Work in `main`. Every device. Same 
 4. The step's first screen: « Saisir ma clé de secours » opens item 1.
 
 **Check (tick each in your report):**
-- [ ] On each device, the key screen counts characters, refuses invalid ones, and opens the data with a valid key.
-- [ ] A request from a new device shows the reworded prompt on the others, with the same code; each action behaves as before.
-- [ ] Before approval, Mon profil shows the amber card, and its button opens the step.
+- [x] On each device, the key screen counts characters, refuses invalid ones, and opens the data with a valid key.
+- [x] A request from a new device shows the reworded prompt on the others, with the same code; each action behaves as before.
+- [x] Before approval, Mon profil shows the amber card, and its button opens the step.
 
 ## [x] 2026-12-01-468 iOS and iPadOS: the « ⋯ » button reads as « ⊖ »
 

@@ -1,0 +1,407 @@
+[
+ {
+  "name": "verrouille-phone",
+  "mockup": "docs/mockups-release/android-chiffre-verrouille.dc.html",
+  "device": "phone",
+  "route": "/profile",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile"
+   },
+   {
+    "wait": 3000
+   }
+  ]
+ },
+ {
+  "name": "cle-phone",
+  "mockup": "docs/mockups-release/android-chiffre-cle.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "click": "[data-locked-card] button"
+   },
+   {
+    "wait": 700
+   },
+   {
+    "click": "[data-action=recovery-key]"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "(()=>{const i=document.querySelector(\"#bc-encrypted-step-key\");i.focus();i.value=\"K7QF2MXA3TREWD4HPN6C77\";i.dispatchEvent(new Event(\"input\",{bubbles:true}))})()"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "approuver-phone",
+  "mockup": "docs/mockups-release/android-chiffre-approuver.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPad\",code:\"482913\"}))"
+   },
+   {
+    "wait": 900
+   }
+  ]
+ },
+ {
+  "name": "verrouille-iphone",
+  "mockup": "docs/mockups-release/ios-chiffre-verrouille.dc.html",
+  "device": "iphone",
+  "route": "/profile",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile"
+   },
+   {
+    "wait": 3000
+   }
+  ]
+ },
+ {
+  "name": "cle-iphone",
+  "mockup": "docs/mockups-release/ios-chiffre-cle.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "click": "[data-locked-card] button"
+   },
+   {
+    "wait": 700
+   },
+   {
+    "click": "[data-action=recovery-key]"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "(()=>{const i=document.querySelector(\"#bc-encrypted-step-key\");i.focus();i.value=\"K7QF2MXA3TREWD4HPN6C77\";i.dispatchEvent(new Event(\"input\",{bubbles:true}))})()"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "approuver-iphone",
+  "mockup": "docs/mockups-release/ios-chiffre-approuver.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPad\",code:\"482913\"}))"
+   },
+   {
+    "wait": 900
+   }
+  ]
+ },
+ {
+  "name": "verrouille-tablet",
+  "mockup": "docs/mockups-release/android-tablette-chiffre-verrouille-paysage.dc.html",
+  "device": "tablet",
+  "route": "/profile/info",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile/info"
+   },
+   {
+    "wait": 3000
+   }
+  ]
+ },
+ {
+  "name": "cle-tablet",
+  "mockup": "docs/mockups-release/android-tablette-chiffre-cle-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile/info"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "click": "[data-locked-card] button"
+   },
+   {
+    "wait": 700
+   },
+   {
+    "click": "[data-action=recovery-key]"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "(()=>{const i=document.querySelector(\"#bc-encrypted-step-key\");i.focus();i.value=\"K7QF2MXA3TREWD4HPN6C77\";i.dispatchEvent(new Event(\"input\",{bubbles:true}))})()"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "approuver-tablet",
+  "mockup": "docs/mockups-release/android-tablette-chiffre-approuver-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPad\",code:\"482913\"}))"
+   },
+   {
+    "wait": 900
+   }
+  ]
+ },
+ {
+  "name": "verrouille-ipad",
+  "mockup": "docs/mockups-release/tablette-protege-verrouille.dc.html",
+  "device": "ipad",
+  "route": "/profile/info",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile/info"
+   },
+   {
+    "wait": 3000
+   }
+  ]
+ },
+ {
+  "name": "cle-ipad",
+  "mockup": "docs/mockups-release/tablette-protege-cle.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile/info"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "click": "[data-locked-card] button"
+   },
+   {
+    "wait": 700
+   },
+   {
+    "click": "[data-action=recovery-key]"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "(()=>{const i=document.querySelector(\"#bc-encrypted-step-key\");i.focus();i.value=\"K7QF2MXA3TREWD4HPN6C77\";i.dispatchEvent(new Event(\"input\",{bubbles:true}))})()"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "approuver-ipad",
+  "mockup": "docs/mockups-release/tablette-protege-approuver.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPad\",code:\"482913\"}))"
+   },
+   {
+    "wait": 900
+   }
+  ]
+ },
+ {
+  "name": "verrouille-desktop",
+  "mockup": "docs/mockups-release/bureau-chiffre-verrouille.dc.html",
+  "device": "desktop",
+  "route": "/profile/info",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile/info"
+   },
+   {
+    "wait": 3000
+   }
+  ]
+ },
+ {
+  "name": "cle-desktop",
+  "mockup": "docs/mockups-release/bureau-chiffre-cle.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "navigate": "/profile/info"
+   },
+   {
+    "wait": 3000
+   },
+   {
+    "click": "[data-locked-card] button"
+   },
+   {
+    "wait": 700
+   },
+   {
+    "click": "[data-action=recovery-key]"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "(()=>{const i=document.querySelector(\"#bc-encrypted-step-key\");i.focus();i.value=\"K7QF2MXA3TREWD4HPN6C77\";i.dispatchEvent(new Event(\"input\",{bubbles:true}))})()"
+   },
+   {
+    "wait": 300
+   }
+  ]
+ },
+ {
+  "name": "approuver-desktop",
+  "mockup": "docs/mockups-release/bureau-chiffre-approuver.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"diver@benthic.test\"});await new Promise(r=>setTimeout(r,300));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.status=\"offline\";(await import(\"/src/lib/locked-data.svelte.js\")).accountLock.locked=true;(await import(\"/src/lib/account-sync-flows.svelte.js\")).wireLockActions();})()"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPad\",code:\"482913\"}))"
+   },
+   {
+    "wait": 900
+   }
+  ]
+ }
+]
