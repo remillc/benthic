@@ -395,6 +395,7 @@ const languages = {
         othersId: 'other-brands',
         none: 'No model matches.',
       },
+      onThisPage: 'On this page',
       privacy: {
         title: 'Benthic privacy policy',
         heading: 'Privacy policy',
@@ -600,6 +601,7 @@ const languages = {
         othersId: 'autres',
         none: 'Aucun modèle ne correspond.',
       },
+      onThisPage: 'Sur cette page',
       privacy: {
         title: 'Politique de confidentialité de Benthic',
         heading: 'Politique de confidentialité',
@@ -672,13 +674,18 @@ function siteHeader(lang, key, current) {
 </header>`;
 }
 
-/** The footer of every page; « Write to us » opens a message to the support address. @param {string} lang */
-function siteFooter(lang) {
+/**
+ * The footer of every page; « Write to us » opens a message to the support address. The link of the current page is
+ * marked (task 507).
+ * @param {string} lang @param {string} [key] the page
+ */
+function siteFooter(lang, key) {
   const f = languages[lang].footer;
+  const current = (/** @type {string} */ k) => (key === k ? ' aria-current="page"' : '');
   return `<footer class="bc-site-footer">
   <span class="bc-site-footer--copyright">© ${new Date().getFullYear()} Benthic</span>
-  <a href="${href(lang, 'privacy')}">${f.privacy}</a>
-  <a href="${href(lang, 'terms')}">${f.terms}</a>
+  <a${current('privacy')} href="${href(lang, 'privacy')}">${f.privacy}</a>
+  <a${current('terms')} href="${href(lang, 'terms')}">${f.terms}</a>
   <a href="${SOURCE}">${f.source}</a>
   <a href="mailto:${SUPPORT}">${f.write}</a>
 </footer>`;
@@ -710,7 +717,7 @@ ${siteHeader(lang, key, o.current)}
 <main${cls}>
 ${p.heading ? `<h1>${p.heading}</h1>\n` : ''}${body}
 </main>
-${siteFooter(lang)}
+${siteFooter(lang, key)}
 </body>
 </html>
 `;
@@ -1028,6 +1035,57 @@ ${section(c.othersId, c.others, others, COMPAT_SHOWN.othersDesktop, COMPAT_SHOWN
 </script>`;
 }
 
+// --- The privacy policy and the terms (task 507) -----------------------------------------
+/**
+ * The page of a legal text in the site's look (docs/mockups/site-confidentialite.dc.html, site-conditions.dc.html): the
+ * title, the description and the update date as a pill; on a computer, « Sur cette page » with a link to each h2 (the
+ * current section marked while scrolling) beside the text in a white card. The text is the app's own file, unchanged
+ * but for the ids of its headings, its update date moved to the head, and « En bref » (the privacy policy's first h2
+ * and its list) in a box.
+ * @param {string} lang @param {'privacy'|'terms'} key @param {string} html the source, without its leading comment
+ */
+function legalBody(lang, key, html) {
+  const l = languages[lang];
+  const p = l[key];
+  let updated = '';
+  let text = html.replace(/<p class="bc-about-text--updated">([\s\S]*?)<\/p>\s*/, (_, u) => ((updated = u.trim()), ''));
+  /** @type {{ id: string, title: string }[]} */
+  const toc = [];
+  text = text.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
+    let id = slugify(t.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' '));
+    while (toc.some((e) => e.id === id)) id += '-2';
+    toc.push({ id, title: t });
+    return `<h2 id="${id}">${t}</h2>`;
+  });
+  if (key === 'privacy') text = text.replace(/(<h2 id="[^"]+">[\s\S]*?<\/h2>\s*<ul>[\s\S]*?<\/ul>)/, '<div class="bc-legal-brief">$1</div>');
+  return `<section class="bc-legal-head">
+  <h1>${p.heading}</h1>
+  <p>${p.description}</p>
+${updated ? `  <span class="bc-legal-updated">${updated}</span>
+` : ''}</section>
+<div class="bc-legal-body">
+  <nav class="bc-legal-toc" aria-label="${l.onThisPage}"><strong>${l.onThisPage}</strong>${toc.map((e, i) => `<a href="#${e.id}"${i ? '' : ' aria-current="true"'}>${e.title}</a>`).join('')}</nav>
+  <article class="bc-legal-article">
+${text}
+  </article>
+</div>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.bc-legal-toc a'));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var mark = function () {
+    var at = 0;
+    heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= 120) at = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) at = heads.length - 1;
+    links.forEach(function (a, i) { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  };
+  window.addEventListener('scroll', mark, { passive: true });
+  window.addEventListener('hashchange', mark);
+  mark();
+})();
+</script>`;
+}
+
 /** @param {'mac'|'windows'|'linux'} s @param {string} lang the line under a system: requirement and size */
 function systemLine(s, lang) {
   const d = languages[lang].download;
@@ -1300,9 +1358,9 @@ async function writePage(lang, key, html) {
 for (const lang of codes) {
   const l = languages[lang];
   const policy = await readFile(join(root, 'app', 'public', 'privacy', `${lang}.html`), 'utf8');
-  await writePage(lang, 'privacy', page(lang, 'privacy', l.privacy, content(policy)));
+  await writePage(lang, 'privacy', page(lang, 'privacy', { title: l.privacy.title, description: l.privacy.description }, legalBody(lang, 'privacy', content(policy)), { layout: 'full' }));
   const terms = await readFile(join(root, 'app', 'public', 'terms', `${lang}.html`), 'utf8');
-  await writePage(lang, 'terms', page(lang, 'terms', l.terms, content(terms)));
+  await writePage(lang, 'terms', page(lang, 'terms', { title: l.terms.title, description: l.terms.description }, legalBody(lang, 'terms', content(terms)), { layout: 'full' }));
   await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { layout: 'full' }));
   await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', layout: 'full', head: paddleHead(lang) }));
   await writePage(lang, 'thanks', page(lang, 'thanks', { title: l.thanks.title, description: l.thanks.description }, thanksBody(lang), { current: 'desktop', layout: 'wide', noindex: true }));

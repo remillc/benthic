@@ -35,6 +35,7 @@
   --bc-rule: #ECEAE4;
   --bc-row-alt: #FAFAF8;
   --bc-mark-neutral: #E8EBEF;
+  --bc-on-mark-neutral: #3A3D42;
   --bc-dash: #C4C2BC;
   --bc-success-soft: #DDF0E1;
   --bc-success: #2E6B3A;
@@ -1767,6 +1768,195 @@ main.bc-site-wide:has(.bc-thanks) {
 
   .bc-compat-brand--more-phone {
     display: inline;
+  }
+}
+
+/* --- Privacy policy and terms (task 507, docs/mockups/site-confidentialite.dc.html, site-conditions.dc.html) --- */
+
+.bc-legal-head {
+  padding: 48px var(--bc-site-gutter) 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bc-legal-head h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
+  font-weight: 800;
+}
+
+.bc-legal-head p {
+  margin: 0;
+  max-width: 760px;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--bc-text-2);
+}
+
+/* The update date of the source, as a pill. */
+.bc-legal-updated {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 14px;
+  background: var(--bc-mark-neutral);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bc-on-mark-neutral);
+}
+
+.bc-legal-body {
+  padding: 24px var(--bc-site-gutter) 72px;
+  display: grid;
+  grid-template-columns: 220px minmax(0, 760px);
+  gap: 48px;
+  align-items: start;
+}
+
+/* « Sur cette page »: a link to each section, the current one marked while scrolling. */
+.bc-legal-toc {
+  position: sticky;
+  top: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+}
+
+.bc-legal-toc strong {
+  margin-bottom: 8px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bc-text-2);
+}
+
+.bc-legal-toc a {
+  padding: 6px 12px;
+  border-left: 2px solid var(--bc-separator);
+  color: var(--bc-text);
+  text-decoration: none;
+  font-size: 15px;
+  line-height: 20px;
+}
+
+.bc-legal-toc a[aria-current='true'] {
+  border-left-color: var(--bc-accent);
+  color: var(--bc-accent-strong);
+  font-weight: 700;
+}
+
+.bc-legal-article {
+  max-width: 760px;
+  padding: 40px 48px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+  font-size: 17px;
+  line-height: 27px;
+}
+
+.bc-legal-article > p:first-child {
+  margin-top: 0;
+}
+
+.bc-legal-article h2 {
+  margin: 36px 0 10px;
+  padding-top: 28px;
+  border-top: 1px solid var(--bc-rule);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 800;
+  scroll-margin-top: 24px;
+}
+
+.bc-legal-article p {
+  margin: 0 0 14px;
+}
+
+.bc-legal-article ul {
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.bc-legal-article li {
+  margin: 4px 0;
+}
+
+.bc-legal-article a {
+  color: var(--bc-accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+/* « En bref »: the privacy policy's first section, in a pale blue box. */
+.bc-legal-brief {
+  margin: 8px 0 0;
+  padding: 20px 24px;
+  border-radius: 20px;
+  background: var(--bc-accent-soft);
+}
+
+.bc-legal-brief h2 {
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+}
+
+.bc-legal-brief ul {
+  margin: 0;
+}
+
+@media (max-width: 720px) {
+  .bc-legal-head {
+    padding: 32px 20px 8px;
+  }
+
+  .bc-legal-head h1 {
+    font-size: 30px;
+    line-height: 36px;
+  }
+
+  .bc-legal-head p {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .bc-legal-body {
+    padding: 24px 20px 48px;
+    grid-template-columns: 1fr;
+  }
+
+  .bc-legal-toc {
+    display: none;
+  }
+
+  .bc-legal-article {
+    padding: 24px 20px;
+    border-radius: 20px;
+    font-size: 16px;
+    line-height: 25px;
+  }
+
+  .bc-legal-article h2 {
+    margin-top: 28px;
+    padding-top: 22px;
+    font-size: 20px;
+    line-height: 26px;
+  }
+
+  .bc-legal-brief {
+    margin-left: -4px;
+    margin-right: -4px;
+    padding: 16px 18px;
+  }
+
+  .bc-legal-brief h2 {
+    margin-top: 0;
+    padding-top: 0;
   }
 }
 

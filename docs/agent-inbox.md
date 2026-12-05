@@ -9654,7 +9654,7 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface
 - [x] The search finds « perdix », « D5 » and « ostc »; « Voir les … autres modèles » shows the rest of Ratio.
 - [x] The Benthic Bureau and Aide links open the page.
 
-## [ ] 2026-12-05-507 Public site: the privacy policy and the terms get the site's look
+## [x] 2026-12-05-507 Public site: the privacy policy and the terms get the site's look
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-confidentialite`, `site-conditions` (desktop) and `site-m-confidentialite`, `site-m-conditions` (phone). The text does not change: it still comes from `app/public/privacy/<language>.html` and `app/public/terms/<language>.html`.
 
@@ -9666,8 +9666,8 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface
 6. The app's « À propos » keeps its own look: only the site changes.
 
 **Check (tick in your report):**
-- [ ] Both pages, both languages, desktop and phone, match the mock-ups.
-- [ ] The links of « Sur cette page » go to each section; the current one is marked while scrolling.
+- [x] Both pages, both languages, desktop and phone, match the mock-ups.
+- [x] The links of « Sur cette page » go to each section; the current one is marked while scrolling.
 
 ## [x] 2026-12-05-508 Mock-up copies of the public site
 
