@@ -41,5 +41,6 @@ test('after a verified code, Back never returns to the spent code step', () => {
     assert.ok(!stack.includes('serverCode'));
   }
   assert.deepEqual(enterCreate(signedIn), ['start', 'benthicPlusConnect', 'server', 'createChoice']);
-  assert.equal(systemBack(enterCreate(signedIn), false).kind, 'back');
+  // « Aucun carnet sur votre compte » after a sign-in: the system Back does nothing (5 December 2026, Christian: signed in, nothing to go back to).
+  assert.equal(systemBack(enterCreate(signedIn), false).kind, 'ignore');
 });

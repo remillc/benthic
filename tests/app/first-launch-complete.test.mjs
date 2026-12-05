@@ -289,7 +289,7 @@ test('the logbook menu opens the first launch at its step, and its first screen 
   assert.ok(!hasBack('importProgress', true));
   assert.deepEqual(back(menuEntry('open')), ['start']);
   const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(steps, /hasBack\(step, flow\.origin === 'menu'\)/);
+  assert.match(steps, /hasBack\(step, flow\.origin === 'menu', flow\.stack\)/);
   assert.match(steps, /function leave\(\) \{[^}]*logbook\.welcome = false;\s*resetFlow\(\);/);
   // Opened from the account sheet, leaving shows the sheet again.
   assert.match(steps, /resetFlow\(\);\s*if \(toAccount\) navigation\.accountOpen = true;/);

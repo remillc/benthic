@@ -26,7 +26,7 @@
   import { codeScreen, formatCountdown, lockMinutes } from '../lib/server-signin.js';
   import { afterSignIn, keepsFreeSession } from '../lib/benthic-plus.js';
   import { activationNoLogbook, activationSignIn } from '../lib/desktop-activation.js';
-  import { keepFreeSession } from '../lib/benthic-plus-state.svelte.js';
+  import { keepFreeSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { deviceKind, deviceKey } from '../lib/first-launch-phone.js';
   import { currentLanguage, t } from '../lib/i18n.js';
@@ -255,7 +255,12 @@
       if (opened.state === 'none') {
         // No logbook on the account: the choices that create one (task 2026-11-17-266); on the desktop app's activation screen, its
         // plan line and the two choices (task 2026-12-03-483).
-        if (!activationNoLogbook()) goCreate();
+        if (!activationNoLogbook()) {
+          // The session is saved: the account is signed in and subscribed from here on, so the header's avatar shows it and
+          // opens its account sheet (with « Se déconnecter ») (5 December 2026).
+          if (flow.plus.email) setBenthicPlusAccount({ signedIn: true, email: flow.plus.email, subscribed: true });
+          goCreate();
+        }
         return;
       }
       // The bar reaches the end of its rail before the next screen.
@@ -270,6 +275,9 @@
       const probe = isRelease ? await probeSignInKeys() : { pairNeeded: false };
       if (cancelled) return;
       if (probe.pairNeeded) {
+        // The encrypted-data step is drawn by AccountSyncHost, for a signed-in account only: mark the account signed in first,
+        // else the step stays empty (5 December 2026, Android and iPhone).
+        if (flow.plus.email) setBenthicPlusAccount({ signedIn: true, email: flow.plus.email, subscribed: true });
         askUnlock();
         go('pair');
         return;
