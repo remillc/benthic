@@ -796,6 +796,10 @@
 
   <Popover id={menuId} class="bc-menu" backdrop={false}>
     <List noChevron>
+      <!-- Opened by this page's router: the menu is moved to the app's root when it
+           opens, where a plain link would open the settings in the main view
+           (the Carnet), hidden behind the Tools section. -->
+      <MenuItem icon="tune" text={t('plannerSettings.open')} onclick={() => f7router.navigate('/settings/planner')} />
       <MenuItem
         icon="share"
         text={t('plan.share')}
@@ -804,10 +808,6 @@
           sharing = true;
         }}
       />
-      <!-- Opened by this page's router: the menu is moved to the app's root when it
-           opens, where a plain link would open the settings in the main view
-           (the Carnet), hidden behind the Tools section. -->
-      <MenuItem icon="tune" text={t('plannerSettings.open')} onclick={() => f7router.navigate('/settings/planner')} />
     </List>
   </Popover>
 

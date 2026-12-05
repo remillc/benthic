@@ -499,8 +499,8 @@
   // The iPad's « ⋯ » also holds « Plans enregistrés », a button of the desktop's header.
   const moreEntries = $derived([
     ...(reading ? [{ key: 'saved', label: 'desktopTools.savedPlans', icon: 'book' }] : []),
-    { key: 'share', label: 'desktopTools.sharePlan', icon: 'share' },
     { key: 'settings', label: 'plannerSettings.open', icon: 'tune' },
+    { key: 'share', label: 'desktopTools.sharePlan', icon: 'share' },
   ]);
   /** @param {string} key */
   function moreChoose(key) {
