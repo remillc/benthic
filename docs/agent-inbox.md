@@ -9582,7 +9582,7 @@ All of these use the Material gear for Réglages (decided 5 December 2026) and s
 **Check (tick in your report):**
 - [x] The nine copies in `docs/mockups/` match the canvas.
 
-## [ ] 2026-12-05-503 Public site: a maximum width of 1200 px for the content
+## [x] 2026-12-05-503 Public site: a maximum width of 1200 px for the content
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. Every page, every language. Interface work: open the mock-ups first and compare before merging.
 
@@ -9596,6 +9596,6 @@ Mock-ups (canvas « Benthic — Site public », Desktop page): the seven desktop
 4. Nothing else changes: grids, cards, the comparison table and the badges keep their layout inside the 1200 px.
 
 **Check (tick in your report):**
-- [ ] At 1920 px and 2560 px, every page's content is 1200 px wide and centred, and the coloured bands still reach both edges.
-- [ ] At 1440 px the pages match the desktop mock-ups; at 390 px nothing changed.
-- [ ] Aide, terms and privacy: text lines are at most 720 px wide.
+- [x] At 1920 px and 2560 px, every page's content is 1200 px wide and centred, and the coloured bands still reach both edges.
+- [x] At 1440 px the pages match the desktop mock-ups; at 390 px nothing changed.
+- [x] Aide, terms and privacy: text lines are at most 720 px wide.
