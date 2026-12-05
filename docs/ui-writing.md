@@ -81,9 +81,21 @@ Do not write that dives or data are never sent to Benthic, or similar promises a
 
 - Removed on 15 November 2026: « Aucune plongée n’est envoyée à Benthic. »
 
+### 10. Release notes speak to the diver
+
+Applies to « Nouveautés » (`about.releaseNotes`), `CHANGELOG.md` and the GitHub release notes (decided on 5 December 2026).
+
+- Write full sentences with an active verb that say what the diver can now do, or what changed for them: « Vous pouvez maintenant… », « Benthic vous propose… », « La liste s’ouvre plus vite. »
+- No strings of noun phrases (« la date et l’heure d’une nouvelle plongée sur tous les appareils, une plongée de départ qui s’ouvre vite »): the reader cannot tell what changed.
+- No internal words: no « maquette », « mock-up », « dp », task numbers, component or file names, « style de lecture », « feuille », « snackbar ».
+- Say added, changed, removed or fixed plainly. A fix says what went wrong before: « L’export ne prenait pas le bon carnet : il exporte maintenant celui affiché. »
+- In the app, one line per theme, starting with the theme in bold or before a colon.
+
+- Rewritten on 5 December 2026: « Planificateur : la date et l’heure d’une nouvelle plongée sur tous les appareils, une plongée de départ qui s’ouvre vite et la décompression sur une seule ligne » → « Planificateur : vous pouvez choisir la date et l’heure d’une nouvelle plongée sur tous les appareils. La liste des plongées de départ s’ouvre plus vite. »
+
 ## Before publishing a text
 
 1. Read it out loud once. Cut every word that does not change the meaning.
 2. Apply the test above to each sentence.
-3. Check it against rules 1 to 8.
+3. Check it against rules 1 to 10.
 4. When in doubt between two wordings, keep the shorter one.
