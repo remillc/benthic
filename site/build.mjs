@@ -7,6 +7,7 @@
 //   build/site/compare.html             /compare       Benthic, Benthic Bureau and Benthic+ compared (fr: /fr/comparer)
 //   build/site/download.html            /download      the installers of Benthic Bureau (fr: /fr/telecharger)
 //   build/site/help.html                /help          answers to the frequent questions (fr: /fr/aide)
+//   build/site/compatible-dive-computers.html  /compatible-dive-computers  the dive computers Benthic reads (fr: /fr/ordinateurs-compatibles)
 //   build/site/privacy.html             /privacy       privacy policy
 //   build/site/terms.html               /terms         Benthic+ terms of use
 //   build/site/fr/...                   the same pages in French
@@ -14,7 +15,7 @@
 //   build/site/_headers                 application/json for the two .well-known files
 //   build/site/open.html                the page of an app link opened without the app (fr and en)
 //   build/site/.well-known/             assetlinks.json (Android App Links), apple-app-site-association (iOS)
-//   build/site/assets/                  the app's body font and logo, site.css, the store badges, the home page's tablet pictures
+//   build/site/assets/                  the app's body font and logo, site.css, the store badges, the pictures of the app (tablet, desktop)
 // Cloudflare Pages serves page.html at /page and folder/index.html at
 // /folder/: a page (a resource) has no trailing slash, a collection has one.
 // The policy is app/public/privacy/<language>.html, the terms app/public/terms/<language>.html:
@@ -208,17 +209,6 @@ const COMPARE_GROUPS = [
   },
 ];
 
-/** The dives drawn in the picture of the app (home page, Benthic Bureau): sample data, never translated. */
-const SAMPLE_DIVES = [
-  [11, 'Les Escoumins', 18.4],
-  [10, 'Cap-de-Bon-Désir', 24.1],
-  [9, null, 27.7],
-  [8, 'Northern Arch', 60.4],
-  [7, 'Hálsfjörður', 79.6],
-  [6, 'Lake Coleridge', 39.0],
-  [5, 'Les Escoumins', 21.7],
-];
-
 /** The languages of the site. To add one: its texts here, and its files in the app. */
 const languages = {
   en: typeset(
@@ -230,7 +220,6 @@ const languages = {
       footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
       price: { plus: '$14.99', plusPer: 'a year ($1.25 a month)', bureau: '$29.99', once: 'once' },
-      picture: { site: 'Site to be named', detail: 'No. 6 · Lake Coleridge', line: '39.0 m · 78 min · Nitrox 32%' },
       home: {
         title: 'Benthic: your dive log, on all your devices',
         description: 'A dive log for phones, tablets and computers: downloads from your dive computer, profiles, statistics and a map of your sites.',
@@ -267,12 +256,16 @@ const languages = {
         downloadLink: 'Download the desktop app',
         systems: 'Systems',
         systemItems: ['Windows 10 or later', 'macOS 12 or later', 'Linux (AppImage)'],
+        heroPriceLine: 'one-time, no subscription',
+        heroPlus: 'Have Benthic+? Download the desktop app',
+        shotAlt: 'Benthic Bureau on Windows: the logbook and the details of a dive',
         questions: 'Questions',
         faq: [
           ['Benthic Bureau or Benthic+?', 'Benthic Bureau is a one-time purchase for the computer; your logbook stays on that computer. Benthic+ is a subscription that syncs your logbook between your devices, phone and computer included.'],
-          ['How do I move my logbook from one computer to another?', 'Export it, then open “Import a logbook” on the other computer.'],
-          ['Do I need the Internet?', 'To activate the app, then at least once every 30 days.'],
+          ['Can I install it on several computers?', 'Yes, on all your computers, with no limit: sign in with the email of your purchase. <strong>Note: logbooks don’t sync.</strong> A dive added on one computer doesn’t appear on the others. For one logbook on all your devices, choose Benthic+.'],
+          ['Is my dive computer compatible?', (/** @type {string} */ link) => `Benthic Bureau reads most dive computers, over USB or Bluetooth, thanks to the libdivecomputer library. Look for yours in the ${link}.`],
         ],
+        compatibleLink: 'list of compatible dive computers',
       },
       thanks: {
         title: 'Thank you: Benthic Bureau is yours',
@@ -370,7 +363,7 @@ const languages = {
             ['How do I sign in?', 'Tap “Sign in” and enter your email. You receive a code; no password to remember.'],
           ] },
           { id: 'logbook', title: 'Your logbook', text: 'Import, export, download your dives.', faq: [
-            ['Which dive computers are supported?', 'Most models, over Bluetooth or USB. Benthic uses the libdivecomputer library.'],
+            ['Which dive computers are supported?', (/** @type {(text: string) => string} */ link) => `Most models, over Bluetooth or USB. Benthic uses the libdivecomputer library. ${link('See the list of compatible dive computers')}.`],
             ['How do I import my old logbook?', 'Open “Import a logbook”: .ssrf and .xml files, FIT, UDDF and CSV, or your divelogs.de account.'],
             ['How do I keep a copy of my logbook?', 'Export it to a logbook file (.ssrf). With Benthic+, the backup is automatic.'],
           ] },
@@ -388,6 +381,21 @@ const languages = {
         notFound: 'Can’t find your answer?',
         notFoundText: 'Write to us: a person answers you, not a robot.',
       },
+      compatible: {
+        title: 'Compatible dive computers: Benthic',
+        description: 'The dive computers Benthic and Benthic Bureau download dives from, thanks to the libdivecomputer library.',
+        heading: 'Compatible dive computers',
+        intro: (n, m) => `Benthic and Benthic Bureau download your dives from ${n} models of ${m} brands, thanks to the libdivecomputer library.`,
+        search: 'Search your model, e.g. Perdix',
+        searchShort: 'Search your model',
+        brands: 'Brands',
+        models: (n) => `${n} models`,
+        more: (n) => (n === 1 ? 'Show 1 more model' : `Show ${n} more models`),
+        others: 'Other brands',
+        othersId: 'other-brands',
+        none: 'No model matches.',
+      },
+      onThisPage: 'On this page',
       privacy: {
         title: 'Benthic privacy policy',
         heading: 'Privacy policy',
@@ -418,7 +426,6 @@ const languages = {
       footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
       price: { plus: '14,99 $', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $', once: 'une fois' },
-      picture: { site: 'Site à préciser', detail: 'N° 6 · Lake Coleridge', line: '39,0 m · 78 min · Nitrox 32 %' },
       home: {
         title: 'Benthic : votre carnet de plongée, sur tous vos appareils',
         description: 'Un carnet de plongée pour téléphone, tablette et ordinateur : téléchargement depuis votre ordinateur de plongée, profils, statistiques et carte de vos sites.',
@@ -455,12 +462,16 @@ const languages = {
         downloadLink: 'Télécharger l’app de bureau',
         systems: 'Systèmes',
         systemItems: ['Windows 10 ou plus récent', 'macOS 12 ou plus récent', 'Linux (AppImage)'],
+        heroPriceLine: 'une fois, sans abonnement',
+        heroPlus: 'Vous avez Benthic+ ? Téléchargez l’app de bureau',
+        shotAlt: 'Benthic Bureau sur Windows : le carnet et le détail d’une plongée',
         questions: 'Questions',
         faq: [
           ['Benthic Bureau ou Benthic+ ?', 'Benthic Bureau est un achat unique pour l’ordinateur ; votre carnet reste sur cet ordinateur. Benthic+ est un abonnement qui synchronise votre carnet entre vos appareils, téléphone et ordinateur compris.'],
-          ['Comment passer mon carnet d’un ordinateur à l’autre ?', 'Exportez-le, puis ouvrez « Importer un carnet » sur l’autre ordinateur.'],
-          ['Ai-je besoin d’Internet ?', 'Pour activer l’app, puis au moins une fois tous les 30 jours.'],
+          ['Puis-je l’installer sur plusieurs ordinateurs ?', 'Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. <strong>Attention : les carnets ne se synchronisent pas.</strong> Une plongée ajoutée sur un ordinateur n’apparaît pas sur les autres. Pour un seul carnet sur tous vos appareils, prenez Benthic+.'],
+          ['Mon ordinateur de plongée est-il compatible ?', (/** @type {string} */ link) => `Benthic Bureau lit la plupart des ordinateurs de plongée, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la ${link}.`],
         ],
+        compatibleLink: 'liste des ordinateurs compatibles',
       },
       thanks: {
         title: 'Merci : Benthic Bureau est à vous',
@@ -558,7 +569,7 @@ const languages = {
             ['Comment me connecter ?', 'Touchez « Se connecter » et entrez votre courriel. Vous recevez un code ; aucun mot de passe à retenir.'],
           ] },
           { id: 'carnet', title: 'Votre carnet', text: 'Importer, exporter, télécharger vos plongées.', faq: [
-            ['Quels ordinateurs de plongée sont pris en charge ?', 'La plupart des modèles, par Bluetooth ou USB. Benthic utilise la bibliothèque libdivecomputer.'],
+            ['Quels ordinateurs de plongée sont pris en charge ?', (/** @type {(text: string) => string} */ link) => `La plupart des modèles, par Bluetooth ou USB. Benthic utilise la bibliothèque libdivecomputer. ${link('Voir la liste des ordinateurs compatibles')}.`],
             ['Comment importer mon ancien carnet ?', 'Ouvrez « Importer un carnet » : fichiers .ssrf et .xml, FIT, UDDF et CSV, ou votre compte divelogs.de.'],
             ['Comment garder une copie de mon carnet ?', 'Exportez-le dans un fichier carnet (.ssrf). Avec Benthic+, la sauvegarde est automatique.'],
           ] },
@@ -576,6 +587,21 @@ const languages = {
         notFound: 'Vous ne trouvez pas votre réponse ?',
         notFoundText: 'Écrivez-nous : une personne vous répond, pas un robot.',
       },
+      compatible: {
+        title: 'Ordinateurs de plongée compatibles : Benthic',
+        description: 'Les ordinateurs de plongée dont Benthic et Benthic Bureau téléchargent les plongées, grâce à la bibliothèque libdivecomputer.',
+        heading: 'Ordinateurs de plongée compatibles',
+        intro: (n, m) => `Benthic et Benthic Bureau téléchargent vos plongées depuis ${n} modèles de ${m} marques, grâce à la bibliothèque libdivecomputer.`,
+        search: 'Cherchez votre modèle, par exemple Perdix',
+        searchShort: 'Cherchez votre modèle',
+        brands: 'Marques',
+        models: (n) => `${n} modèles`,
+        more: (n) => (n === 1 ? 'Voir l’autre modèle' : `Voir les ${n} autres modèles`),
+        others: 'Autres marques',
+        othersId: 'autres',
+        none: 'Aucun modèle ne correspond.',
+      },
+      onThisPage: 'Sur cette page',
       privacy: {
         title: 'Politique de confidentialité de Benthic',
         heading: 'Politique de confidentialité',
@@ -618,6 +644,7 @@ const PATHS = {
   download: { en: 'download', fr: 'telecharger' },
   privacy: { en: 'privacy', fr: 'privacy' },
   terms: { en: 'terms', fr: 'terms' },
+  compatible: { en: 'compatible-dive-computers', fr: 'ordinateurs-compatibles' },
 };
 /** @param {string} lang @param {keyof typeof PATHS} key */
 const href = (lang, key) => `${langRoot(lang)}${PATHS[key][lang]}`;
@@ -647,13 +674,18 @@ function siteHeader(lang, key, current) {
 </header>`;
 }
 
-/** The footer of every page; « Write to us » opens a message to the support address. @param {string} lang */
-function siteFooter(lang) {
+/**
+ * The footer of every page; « Write to us » opens a message to the support address. The link of the current page is
+ * marked (task 507).
+ * @param {string} lang @param {string} [key] the page
+ */
+function siteFooter(lang, key) {
   const f = languages[lang].footer;
+  const current = (/** @type {string} */ k) => (key === k ? ' aria-current="page"' : '');
   return `<footer class="bc-site-footer">
   <span class="bc-site-footer--copyright">© ${new Date().getFullYear()} Benthic</span>
-  <a href="${href(lang, 'privacy')}">${f.privacy}</a>
-  <a href="${href(lang, 'terms')}">${f.terms}</a>
+  <a${current('privacy')} href="${href(lang, 'privacy')}">${f.privacy}</a>
+  <a${current('terms')} href="${href(lang, 'terms')}">${f.terms}</a>
   <a href="${SOURCE}">${f.source}</a>
   <a href="mailto:${SUPPORT}">${f.write}</a>
 </footer>`;
@@ -685,7 +717,7 @@ ${siteHeader(lang, key, o.current)}
 <main${cls}>
 ${p.heading ? `<h1>${p.heading}</h1>\n` : ''}${body}
 </main>
-${siteFooter(lang)}
+${siteFooter(lang, key)}
 </body>
 </html>
 `;
@@ -730,31 +762,6 @@ ${items.map((i) => `  <li>${CHECK_ICON}<span>${i}</span></li>`).join('\n')}
 </ul>`;
 
 /**
- * The picture of the app on the home page and Benthic Bureau's page, drawn as the mock-ups draw
- * it: a desktop window with the logbook list and a dive's profile.
- * @param {string} lang @param {string} [cls]
- */
-function appPicture(lang, cls = '') {
-  const pic = languages[lang].picture;
-  const number = new Intl.NumberFormat(languages[lang].locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const rows = SAMPLE_DIVES.map(
-    ([n, site, depth]) =>
-      `<div class="bc-app-picture--row"><span class="bc-app-picture--number">${n}</span><span class="bc-app-picture--site">${site ?? pic.site}</span><span>${number.format(/** @type {number} */ (depth))}${NB}m</span></div>`,
-  ).join('');
-  return `<div class="bc-app-picture${cls ? ` ${cls}` : ''}" aria-hidden="true">
-  <div class="bc-app-picture--bar"><span></span><span></span><span></span></div>
-  <div class="bc-app-picture--body">
-    <div class="bc-app-picture--list">${rows}</div>
-    <div class="bc-app-picture--detail">
-      <span class="bc-app-picture--title">${pic.detail}</span>
-      <svg viewBox="0 0 200 110"><path d="M0 4 L30 60 L70 78 L120 80 L150 64 L170 40 L200 4" fill="rgba(31,92,153,0.12)" stroke="#1F5C99" stroke-width="2"/></svg>
-      <span class="bc-app-picture--line">${pic.line}</span>
-    </div>
-  </div>
-</div>`;
-}
-
-/**
  * The home page's picture (task 492): the app on an Android tablet, in a dark tablet frame. The
  * pictures are made from the app by site/screenshots/capture.mjs, one per language
  * (site/images/tablet-<language>-<width>.webp).
@@ -764,6 +771,18 @@ function tabletShot(lang) {
   const src = (/** @type {number} */ w) => `/assets/images/tablet-${lang}-${w}.webp`;
   return `<div class="bc-home-shot">
     <img class="bc-home-shot--picture" src="${src(1400)}" srcset="${src(700)} 700w, ${src(1400)} 1400w" sizes="(max-width: 720px) calc(100vw - 40px), 600px" width="1400" height="678" alt="${languages[lang].home.shotAlt}">
+  </div>`;
+}
+
+/**
+ * Benthic Bureau's picture (task 505): the desktop app with the sample logbook, the list and a dive's profile on the
+ * right. Made from the app by site/screenshots/capture.mjs, one per language (site/images/desktop-<language>-<width>.webp).
+ * @param {string} lang
+ */
+function desktopShot(lang) {
+  const src = (/** @type {number} */ w) => `/assets/images/desktop-${lang}-${w}.webp`;
+  return `<div class="bc-bureau-shot">
+    <img class="bc-bureau-shot--picture" src="${src(1200)}" srcset="${src(600)} 600w, ${src(1200)} 1200w" sizes="(max-width: 720px) calc(100vw - 40px), 600px" width="1200" height="750" alt="${languages[lang].desktop.shotAlt}">
   </div>`;
 }
 
@@ -861,8 +880,13 @@ function desktopBody(lang) {
     <span class="bc-bureau-hero--badge"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8 M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${d.badge}</span>
     <h1>${d.heading}</h1>
     <p class="bc-bureau-hero--sub">${d.sub}</p>
+    <div class="bc-bureau-hero--actions">
+      <a class="bc-site-button" ${buyLink(lang)}>${d.buy}</a>
+      <span class="bc-bureau-hero--price"><strong>${l.price.bureau}</strong> ${d.heroPriceLine}</span>
+    </div>
+    <a class="bc-bureau-hero--link" href="${download}">${d.heroPlus}</a>
   </div>
-  ${appPicture(lang, 'bc-app-picture--bureau')}
+  ${desktopShot(lang)}
 </section>
 <section class="bc-bureau-offer">
   <div class="bc-bureau-price">
@@ -893,7 +917,7 @@ function desktopBody(lang) {
 <section class="bc-bureau-faq">
   <h2>${d.questions}</h2>
   <div class="bc-bureau-faq--list">
-${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${a}</p></div>`).join('\n')}
+${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a(`<a href="${href(lang, 'compatible')}">${d.compatibleLink}</a>`) : a}</p></div>`).join('\n')}
   </div>
 </section>`;
 }
@@ -914,7 +938,7 @@ ${h.topics
     (t) => `<section class="bc-bureau-faq" id="${t.id}">
   <h2>${t.title}</h2>
   <div class="bc-bureau-faq--list">
-${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${a}</p></div>`).join('\n')}
+${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a((/** @type {string} */ text) => `<a href="${href(lang, 'compatible')}">${text}</a>`) : a}</p></div>`).join('\n')}
   </div>
 </section>`,
   )
@@ -929,6 +953,137 @@ ${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${
     <a class="bc-help-contact--button" href="mailto:${SUPPORT}">${SUPPORT}</a>
   </div>
 </section>`;
+}
+
+// --- Compatible dive computers (task 506) -----------------------------------------------
+/**
+ * The dive computers of the catalog (data/dive-computer-images/catalog.json), in its order; their pictures are served
+ * by the Benthic server (the page is on benthicdivelog.app, the pictures on the API's domain).
+ * @type {{ vendor: string, product: string, slug: string, image128: string }[]}
+ */
+const CATALOG = JSON.parse(await readFile(join(root, 'data', 'dive-computer-images', 'catalog.json'), 'utf8'));
+const DC_IMAGES = 'https://api.benthicdivelog.app';
+/** Models shown before « Voir les … autres modèles »: a brand on a computer, on a phone; the other brands on a phone. */
+const COMPAT_SHOWN = { desktop: 16, phone: 6, othersDesktop: Infinity, othersPhone: 9 };
+/** @param {string} s @returns {string} an id made from a name */
+const slugify = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/** The page of the compatible dive computers (task 506, docs/mockups/site-compatibles.dc.html). @param {string} lang */
+function compatibleBody(lang) {
+  const c = languages[lang].compatible;
+  /** @type {Map<string, typeof CATALOG>} */
+  const byBrand = new Map();
+  for (const m of CATALOG) byBrand.set(m.vendor, [...(byBrand.get(m.vendor) ?? []), m]);
+  const brands = [...byBrand.keys()];
+  const big = brands.filter((b) => byBrand.get(b).length >= 3);
+  const others = CATALOG.filter((m) => byBrand.get(m.vendor).length < 3);
+  const tile = (/** @type {(typeof CATALOG)[number]} */ m, /** @type {number} */ i, /** @type {number} */ capDesktop, /** @type {number} */ capPhone, /** @type {boolean} */ withVendor) => {
+    const rest = `${i >= capDesktop ? ' bc-compat-tile--rest-desktop' : ''}${i >= capPhone ? ' bc-compat-tile--rest-phone' : ''}`;
+    const search = esc(`${m.vendor} ${m.product}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase());
+    return `<div class="bc-compat-tile${rest}" data-search="${search}"><img class="bc-compat-tile--picture" src="${DC_IMAGES}${m.image128}" alt="${esc(`${m.vendor} ${m.product}`)}" width="128" height="128" loading="lazy" decoding="async"><span class="bc-compat-tile--name">${withVendor ? `<span class="bc-compat-tile--vendor">${esc(m.vendor)}</span>` : ''}${esc(m.product)}</span></div>`;
+  };
+  const section = (/** @type {string} */ id, /** @type {string} */ name, /** @type {typeof CATALOG} */ models, /** @type {number} */ capDesktop, /** @type {number} */ capPhone, /** @type {boolean} */ withVendor) => {
+    const more = (/** @type {number} */ cap, /** @type {string} */ device) =>
+      models.length > cap ? `<span class="bc-compat-brand--more-${device}">${c.more(models.length - cap)}</span>` : '';
+    const button = models.length > Math.min(capDesktop, capPhone)
+      ? `\n  <button type="button" class="bc-compat-brand--more${models.length > capDesktop ? '' : ' bc-compat-brand--more-phone-only'}">${more(capDesktop, 'desktop')}${more(capPhone, 'phone')}</button>`
+      : '';
+    return `<section class="bc-compat-brand" id="${id}">
+  <h2>${esc(name)}<span class="bc-compat-brand--count">${c.models(models.length)}</span></h2>
+  <div class="bc-compat-brand--grid">${models.map((m, i) => tile(m, i, capDesktop, capPhone, withVendor)).join('')}</div>${button}
+</section>`;
+  };
+  return `<section class="bc-compat-head">
+  <h1>${c.heading}</h1>
+  <p>${c.intro(CATALOG.length, brands.length)}</p>
+  <label class="bc-compat-search">${'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>'}<input class="bc-compat-search--input" type="search" placeholder="${c.search}" data-short="${c.searchShort}" aria-label="${c.searchShort}" autocomplete="off"></label>
+  <nav class="bc-compat-brands" aria-label="${c.brands}">${brands.map((b) => `<a href="#${big.includes(b) ? slugify(b) : c.othersId}">${esc(b)}</a>`).join(' ')}</nav>
+</section>
+<div class="bc-compat-list">
+${big.map((b) => section(slugify(b), b, byBrand.get(b), COMPAT_SHOWN.desktop, COMPAT_SHOWN.phone, false)).join('\n')}
+${section(c.othersId, c.others, others, COMPAT_SHOWN.othersDesktop, COMPAT_SHOWN.othersPhone, true)}
+<p class="bc-compat-list--none" hidden>${c.none}</p>
+</div>
+<script>
+(function () {
+  var input = document.querySelector('.bc-compat-search--input');
+  var list = document.querySelector('.bc-compat-list');
+  var phone = window.matchMedia('(max-width: 720px)');
+  var place = function () { input.placeholder = phone.matches ? input.getAttribute('data-short') : ${JSON.stringify(c.search)}; };
+  place();
+  phone.addEventListener('change', place);
+  list.querySelectorAll('.bc-compat-brand--more').forEach(function (b) {
+    b.addEventListener('click', function () { b.closest('.bc-compat-brand').classList.add('bc-compat-brand--open'); });
+  });
+  var fold = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); };
+  input.addEventListener('input', function () {
+    var q = fold(input.value), any = false;
+    list.classList.toggle('bc-compat-list--searching', q !== '');
+    list.querySelectorAll('.bc-compat-brand').forEach(function (sec) {
+      var shown = 0;
+      sec.querySelectorAll('.bc-compat-tile').forEach(function (t) {
+        var hit = !q || t.getAttribute('data-search').indexOf(q) >= 0;
+        t.hidden = !hit;
+        if (hit) shown++;
+      });
+      sec.hidden = shown === 0;
+      if (shown) any = true;
+    });
+    list.querySelector('.bc-compat-list--none').hidden = any;
+  });
+})();
+</script>`;
+}
+
+// --- The privacy policy and the terms (task 507) -----------------------------------------
+/**
+ * The page of a legal text in the site's look (docs/mockups/site-confidentialite.dc.html, site-conditions.dc.html): the
+ * title, the description and the update date as a pill; on a computer, « Sur cette page » with a link to each h2 (the
+ * current section marked while scrolling) beside the text in a white card. The text is the app's own file, unchanged
+ * but for the ids of its headings, its update date moved to the head, and « En bref » (the privacy policy's first h2
+ * and its list) in a box.
+ * @param {string} lang @param {'privacy'|'terms'} key @param {string} html the source, without its leading comment
+ */
+function legalBody(lang, key, html) {
+  const l = languages[lang];
+  const p = l[key];
+  let updated = '';
+  let text = html.replace(/<p class="bc-about-text--updated">([\s\S]*?)<\/p>\s*/, (_, u) => ((updated = u.trim()), ''));
+  /** @type {{ id: string, title: string }[]} */
+  const toc = [];
+  text = text.replace(/<h2>([\s\S]*?)<\/h2>/g, (_, t) => {
+    let id = slugify(t.replace(/<[^>]+>/g, '').replace(/&[a-z]+;/g, ' '));
+    while (toc.some((e) => e.id === id)) id += '-2';
+    toc.push({ id, title: t });
+    return `<h2 id="${id}">${t}</h2>`;
+  });
+  if (key === 'privacy') text = text.replace(/(<h2 id="[^"]+">[\s\S]*?<\/h2>\s*<ul>[\s\S]*?<\/ul>)/, '<div class="bc-legal-brief">$1</div>');
+  return `<section class="bc-legal-head">
+  <h1>${p.heading}</h1>
+  <p>${p.description}</p>
+${updated ? `  <span class="bc-legal-updated">${updated}</span>
+` : ''}</section>
+<div class="bc-legal-body">
+  <nav class="bc-legal-toc" aria-label="${l.onThisPage}"><strong>${l.onThisPage}</strong>${toc.map((e, i) => `<a href="#${e.id}"${i ? '' : ' aria-current="true"'}>${e.title}</a>`).join('')}</nav>
+  <article class="bc-legal-article">
+${text}
+  </article>
+</div>
+<script>
+(function () {
+  var links = [].slice.call(document.querySelectorAll('.bc-legal-toc a'));
+  var heads = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var mark = function () {
+    var at = 0;
+    heads.forEach(function (h, i) { if (h && h.getBoundingClientRect().top <= 120) at = i; });
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2) at = heads.length - 1;
+    links.forEach(function (a, i) { if (i === at) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  };
+  window.addEventListener('scroll', mark, { passive: true });
+  window.addEventListener('hashchange', mark);
+  mark();
+})();
+</script>`;
 }
 
 /** @param {'mac'|'windows'|'linux'} s @param {string} lang the line under a system: requirement and size */
@@ -1203,14 +1358,15 @@ async function writePage(lang, key, html) {
 for (const lang of codes) {
   const l = languages[lang];
   const policy = await readFile(join(root, 'app', 'public', 'privacy', `${lang}.html`), 'utf8');
-  await writePage(lang, 'privacy', page(lang, 'privacy', l.privacy, content(policy)));
+  await writePage(lang, 'privacy', page(lang, 'privacy', { title: l.privacy.title, description: l.privacy.description }, legalBody(lang, 'privacy', content(policy)), { layout: 'full' }));
   const terms = await readFile(join(root, 'app', 'public', 'terms', `${lang}.html`), 'utf8');
-  await writePage(lang, 'terms', page(lang, 'terms', l.terms, content(terms)));
+  await writePage(lang, 'terms', page(lang, 'terms', { title: l.terms.title, description: l.terms.description }, legalBody(lang, 'terms', content(terms)), { layout: 'full' }));
   await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { layout: 'full' }));
   await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', layout: 'full', head: paddleHead(lang) }));
   await writePage(lang, 'thanks', page(lang, 'thanks', { title: l.thanks.title, description: l.thanks.description }, thanksBody(lang), { current: 'desktop', layout: 'wide', noindex: true }));
   await writePage(lang, 'compare', page(lang, 'compare', { title: l.compare.title, description: l.compare.description }, compareBody(lang), { current: 'compare', layout: 'full', head: paddleHead(lang) }));
   await writePage(lang, 'download', page(lang, 'download', l.download, downloadBody(lang), { current: 'desktop', layout: 'wide' }));
+  await writePage(lang, 'compatible', page(lang, 'compatible', { title: l.compatible.title, description: l.compatible.description }, compatibleBody(lang), { layout: 'full' }));
   await writePage(lang, 'help', page(lang, 'help', { title: l.help.title, description: l.help.description }, helpBody(lang), { current: 'help', layout: 'full' }));
 }
 
@@ -1296,6 +1452,7 @@ await copyFile(join(root, 'app', 'public', 'logo-light.svg'), join(out, 'assets'
 await copyFile(join(root, 'site', 'site.css'), join(out, 'assets', 'site.css'));
 await mkdir(join(out, 'assets', 'images'), { recursive: true });
 for (const lang of codes) for (const w of [700, 1400]) await copyFile(join(root, 'site', 'images', `tablet-${lang}-${w}.webp`), join(out, 'assets', 'images', `tablet-${lang}-${w}.webp`));
+for (const lang of codes) for (const w of [600, 1200]) await copyFile(join(root, 'site', 'images', `desktop-${lang}-${w}.webp`), join(out, 'assets', 'images', `desktop-${lang}-${w}.webp`));
 for (const lang of codes) for (const store of ['app-store', 'google-play']) await copyFile(join(root, 'site', 'badges', `${store}-${lang}.svg`), join(out, 'assets', 'badges', `${store}-${lang}.svg`));
 console.log(`Built ${pages + 2} pages in ${out}`);
 if (DESKTOP_RELEASE.placeholder) console.log(`Warning: DESKTOP_RELEASE holds placeholders: the installers are linked under ${DOWNLOADS}/desktop/${DESKTOP_RELEASE.version}/, without sizes.`);

@@ -9615,7 +9615,7 @@ Mock-ups (canvas « Benthic — Site public »): every desktop board now uses `m
 - [x] At 1920 px and 2560 px, every page's content is 1600 px wide and centred; the coloured bands still reach both edges.
 - [x] At 1440 px the content is 1280 px wide; at 390 px nothing changed; running text stays at most 720 px.
 
-## [ ] 2026-12-05-505 Public site, Benthic Bureau page: blue hero, a picture of the app, new questions
+## [x] 2026-12-05-505 Public site, Benthic Bureau page: blue hero, a picture of the app, new questions
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/` (`desktopBody`). Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-bureau` (desktop) and `site-m-bureau` (phone).
 
@@ -9631,11 +9631,11 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/` (`desktopB
 5. English: translate in the site's voice (“Buy Benthic Bureau”, “one-time, no subscription”, “Have Benthic+? Download the desktop app”, “Can I install it on several computers?”, “Is my dive computer compatible?”, “Note: logbooks don’t sync.”).
 
 **Check (tick in your report):**
-- [ ] Desktop and phone match the mock-ups; the hero's buy button opens Paddle.
-- [ ] The picture is a real capture of the desktop app, in both languages.
-- [ ] No empty space under the price card's button.
+- [x] Desktop and phone match the mock-ups; the hero's buy button opens Paddle.
+- [x] The picture is a real capture of the desktop app, in both languages.
+- [x] No empty space under the price card's button.
 
-## [ ] 2026-12-05-506 Public site: a new page, the compatible dive computers
+## [x] 2026-12-05-506 Public site: a new page, the compatible dive computers
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-compatibles` (desktop) and `site-m-compatibles` (phone).
 
@@ -9652,11 +9652,11 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface
 6. English: “Compatible dive computers”, “Search your model, e.g. Perdix”, “Other brands”, “{n} models”, “Show {n} more models”, “No model matches.”
 
 **Check (tick in your report):**
-- [ ] Both languages, desktop and phone, match the mock-ups; every card shows its picture.
-- [ ] The search finds « perdix », « D5 » and « ostc »; « Voir les … autres modèles » shows the rest of Ratio.
-- [ ] The Benthic Bureau and Aide links open the page.
+- [x] Both languages, desktop and phone, match the mock-ups; every card shows its picture.
+- [x] The search finds « perdix », « D5 » and « ostc »; « Voir les … autres modèles » shows the rest of Ratio.
+- [x] The Benthic Bureau and Aide links open the page.
 
-## [ ] 2026-12-05-507 Public site: the privacy policy and the terms get the site's look
+## [x] 2026-12-05-507 Public site: the privacy policy and the terms get the site's look
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-confidentialite`, `site-conditions` (desktop) and `site-m-confidentialite`, `site-m-conditions` (phone). The text does not change: it still comes from `app/public/privacy/<language>.html` and `app/public/terms/<language>.html`.
 
@@ -9668,8 +9668,8 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface
 6. The app's « À propos » keeps its own look: only the site changes.
 
 **Check (tick in your report):**
-- [ ] Both pages, both languages, desktop and phone, match the mock-ups.
-- [ ] The links of « Sur cette page » go to each section; the current one is marked while scrolling.
+- [x] Both pages, both languages, desktop and phone, match the mock-ups.
+- [x] The links of « Sur cette page » go to each section; the current one is marked while scrolling.
 
 ## [x] 2026-12-05-508 Mock-up copies of the public site
 
