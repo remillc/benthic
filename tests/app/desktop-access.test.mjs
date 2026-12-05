@@ -237,9 +237,9 @@ test('the account answer carries the two rights apart, and the desktop access co
 
 test('the purchase address comes from the configuration, https only', () => {
   assert.equal(purchaseUrl('https://pay.example.com/desktop'), 'https://pay.example.com/desktop');
-  // The site has no /desktop at its root (404 on 5 December 2026): the page is /fr/bureau or /en/desktop.
-  assert.equal(purchaseUrl('http://pay.example.com'), 'https://benthicdivelog.app/en/desktop');
-  assert.equal(purchaseUrl(undefined), 'https://benthicdivelog.app/en/desktop');
+  // English is at the site's root (5 December 2026): /desktop, and /fr/bureau in French.
+  assert.equal(purchaseUrl('http://pay.example.com'), 'https://benthicdivelog.app/desktop');
+  assert.equal(purchaseUrl(undefined), 'https://benthicdivelog.app/desktop');
   assert.equal(purchaseUrl(undefined, 'fr'), 'https://benthicdivelog.app/fr/bureau');
   assert.equal(purchaseUrl(undefined, 'fr-CA'), 'https://benthicdivelog.app/fr/bureau');
 });
