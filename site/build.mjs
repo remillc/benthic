@@ -27,9 +27,6 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-// The style sheet's address carries a fingerprint of its content: a browser that kept an older copy (cached 4 hours)
-// fetches the new one with the new pages (5 December 2026).
-const CSS_VERSION = createHash('sha256').update(await readFile(join(root, 'site', 'site.css'))).digest('hex').slice(0, 10);
 const out = join(root, 'build', 'site');
 const SOURCE = 'https://github.com/remillc/benthic';
 /** The address of « Nous écrire » / « Write to us » in the footer of every page (task 489). */
@@ -714,7 +711,7 @@ function page(lang, key, p, body, o = {}) {
 <meta name="description" content="${p.description}">
 ${o.noindex ? '<meta name="robots" content="noindex">\n' : ''}${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="${href(c, key)}">`).join('\n')}
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=${CSS_VERSION}">
+<link rel="stylesheet" href="/assets/site.css">
 ${o.head ?? ''}</head>
 <body>
 ${siteHeader(lang, key, o.current)}
@@ -1331,7 +1328,7 @@ const chooser = `<!doctype html>
 ${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="${langRoot(c)}">`).join('\n')}
 <link rel="alternate" hreflang="x-default" href="/">
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=${CSS_VERSION}">
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
 <header class="bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
@@ -1396,7 +1393,7 @@ await write(
 <title>${codes.map((c) => languages[c].open.title).join(' / ')}</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/assets/site.css?v=${CSS_VERSION}">
+<link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
 <header class="bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
@@ -1458,6 +1455,50 @@ await mkdir(join(out, 'assets', 'images'), { recursive: true });
 for (const lang of codes) for (const w of [700, 1400]) await copyFile(join(root, 'site', 'images', `tablet-${lang}-${w}.webp`), join(out, 'assets', 'images', `tablet-${lang}-${w}.webp`));
 for (const lang of codes) for (const w of [600, 1200]) await copyFile(join(root, 'site', 'images', `desktop-${lang}-${w}.webp`), join(out, 'assets', 'images', `desktop-${lang}-${w}.webp`));
 for (const lang of codes) for (const store of ['app-store', 'google-play']) await copyFile(join(root, 'site', 'badges', `${store}-${lang}.svg`), join(out, 'assets', 'badges', `${store}-${lang}.svg`));
+// Every address of an asset carries a fingerprint of the file's content (?v=<10 hex>), in the pages and in the style
+// sheet: a browser that kept an older copy (assets are cached for hours) fetches the new one with the new pages
+// (5 December 2026). An address whose file is not in build/site is left as it is.
+const fingerprints = new Map();
+/** @param {string} path a path under assets/ @returns {Promise<string|null>} */
+async function fingerprint(path) {
+  if (!fingerprints.has(path)) {
+    const bytes = await readFile(join(out, 'assets', path)).catch(() => null);
+    fingerprints.set(path, bytes && createHash('sha256').update(bytes).digest('hex').slice(0, 10));
+  }
+  return fingerprints.get(path);
+}
+/** @param {string} text @param {RegExp} re @param {(m: RegExpMatchArray) => Promise<string>} fn */
+async function replaceAsync(text, re, fn) {
+  const parts = await Promise.all([...text.matchAll(re)].map(fn));
+  let i = 0;
+  return text.replace(re, () => parts[i++]);
+}
+/** @param {string} dir @returns {Promise<string[]>} */
+async function htmlFiles(dir) {
+  const found = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) found.push(...(await htmlFiles(p)));
+    else if (e.name.endsWith('.html')) found.push(p);
+  }
+  return found;
+}
+for (const file of await htmlFiles(out)) {
+  const text = await readFile(file, 'utf8');
+  const next = await replaceAsync(text, /\/assets\/([A-Za-z0-9._\/-]+)/g, async (m) => {
+    const v = await fingerprint(m[1]);
+    return v ? `/assets/${m[1]}?v=${v}` : m[0];
+  });
+  if (next !== text) await writeFile(file, next);
+}
+{
+  const css = join(out, 'assets', 'site.css');
+  const text = await readFile(css, 'utf8');
+  await writeFile(css, await replaceAsync(text, /url\('([A-Za-z0-9._\/-]+)'\)/g, async (m) => {
+    const v = await fingerprint(m[1]);
+    return v ? `url('${m[1]}?v=${v}')` : m[0];
+  }));
+}
 console.log(`Built ${pages + 2} pages in ${out}`);
 if (DESKTOP_RELEASE.placeholder) console.log(`Warning: DESKTOP_RELEASE holds placeholders: the installers are linked under ${DOWNLOADS}/desktop/${DESKTOP_RELEASE.version}/, without sizes.`);
 if (STORES.placeholder) console.log('Warning: STORES holds placeholders: the store badges do not lead to the published apps yet.');
