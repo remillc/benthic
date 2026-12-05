@@ -201,7 +201,7 @@ test('the store link: Google Play’s subscription page for this app, the App St
   assert.equal(subscriptionStore(undefined, false), 'google');
   const appId = JSON.parse(readFileSync(new URL('../../app/capacitor.config.json', import.meta.url), 'utf8')).appId;
   assert.match(manage, new RegExp(`const APP_ID = '${appId.replace(/\./g, '\\.')}'`), 'the package is the app’s id');
-  assert.match(manage, /<a class="bc-account-manage--store" href=\{storeSubscriptionsUrl\(store, APP_ID\)\} target="_blank" rel="noopener noreferrer">/);
+  assert.match(manage, /<a class="bc-account-manage--store external" href=\{storeSubscriptionsUrl\(store, APP_ID\)\} target="_blank" rel="noopener noreferrer">/);
   assert.ok(manage.includes('<path d={OPEN_IN_NEW} /></svg>'), 'the outlined button carries the external-link icon (the mock-ups’ line icon)');
   // No billing tool of our own: nothing here changes a payment method or cancels.
   assert.ok(!/cancelSubscription|updatePayment|purchaseSubscription/i.test(manage));
