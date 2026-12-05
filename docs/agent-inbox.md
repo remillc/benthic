@@ -9775,3 +9775,25 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide 
 
 **Check (tick in your report):**
 - [ ] The question opens the Benthic+ group, both languages, and its link opens the comparison page.
+
+## [ ] 2026-12-05-515 Download in progress: the text under the ring, and the time left
+
+Christian decided this on 5 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups: « Téléchargement en cours » on the canvases Téléphone (`ios-telechargement-encours`, `android-telechargement-encours`), Tablette (`android-tablette-telechargement-encours-paysage`) and Bureau (`bureau-telechargement-encours`).
+
+**Why.** The text under the progress ring was badly organised: the count of dives in big type first, then « Lecture du … » and the hint run together on two grey lines.
+
+1. **New order, centred under the ring:**
+   - « Lecture du {product}… » (`download.progress.reading`, or `readingAll` / `readingNoName`), 22 px semibold: what is happening now;
+   - under it, 16 px secondary, tabular figures: « {n} plongées reçues » (`progress.received`; « Aucune plongée reçue pour l’instant » before the first), followed by « · environ {temps} restante » when point 2 allows;
+   - under it, 14 px below, a pale blue pill (`#E6EEF7`, text `#114477`, 32 px high, 16 px corners, 14 px semibold) with the Material Bluetooth icon (16 px) and the hint.
+2. **Time left.** Show it only when the estimated total time of the download is above **30 seconds**, and only once there is enough to estimate it (after the first dive received, or after 5 seconds of data). Round it: « moins d’une minute », « environ 1 min », « environ {n} min ». Update it at most every few seconds, so it does not jump. When the estimate is 30 s or less, the line shows only the count. English: “about 1 min left”, “less than a minute left”, “about {n} min left”.
+3. **The hint names the dive computer** (`download.keepNear`), so that « ordinateur » can't be read as a PC:
+   - phone « Gardez le téléphone près du {product} », iPhone « Gardez l’iPhone près du {product} », tablet « Gardez la tablette près du {product} », desktop « Gardez le {product} près de cet ordinateur »;
+   - with no product name, keep the current sentences;
+   - over USB (Android, desktop) there is no pill: nothing to keep near.
+   English: “Keep your phone/iPhone/tablet near the {product}”, “Keep the {product} near this computer”.
+
+**Check (tick in your report):**
+- [ ] The four devices match the mock-ups, both languages.
+- [ ] A short download (under 30 s) never shows a time; a long one shows it after the first dive, rounded, without jumping.
+- [ ] Over USB, no Bluetooth pill.
