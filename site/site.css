@@ -16,8 +16,8 @@
 }
 
 :root {
-  /* Side padding of the wide pages: 80 px, then wider so the content is at most 1200 px, centred (task 503). */
-  --bc-site-gutter: max(80px, calc((100% - 1200px) / 2));
+  /* Side padding of the wide pages: 80 px, then wider so the content is at most 1600 px, centred (tasks 503, 504). */
+  --bc-site-gutter: max(80px, calc((100% - 1600px) / 2));
   --bc-background: #F4F4F2;
   --bc-surface: #FFFFFF;
   --bc-text: #1F2124;
@@ -1139,9 +1139,9 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-compare-adds,
 .bc-compare-all,
 .bc-compare-try {
-  max-width: 1200px;
-  margin-left: auto;
-  margin-right: auto;
+  /* The same edges as the rest of the page: at most 1600 px, at least 80 px from the window (task 504). */
+  margin-left: var(--bc-site-gutter);
+  margin-right: var(--bc-site-gutter);
 }
 
 .bc-compare-plans {
@@ -1468,7 +1468,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
 /* --- Help (docs/mockups/site-aide.dc.html) --- */
 
-/* The answers are running text: at most 720 px a line, aligned left in the 1200 px column (task 503). */
+/* The answers are running text: at most 720 px a line, aligned left in the content column (task 503). */
 .bc-help-answers .bc-bureau-faq--list {
   max-width: 720px;
 }
@@ -1568,7 +1568,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
 /* --- Narrower windows and phones: one column, the buttons wrap --- */
 
-@media (max-width: 1240px) {
+@media (max-width: 720px) {
   .bc-compare-plans,
   .bc-compare-adds,
   .bc-compare-all,

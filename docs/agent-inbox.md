@@ -9600,7 +9600,7 @@ Mock-ups (canvas « Benthic — Site public », Desktop page): the seven desktop
 - [x] At 1440 px the pages match the desktop mock-ups; at 390 px nothing changed.
 - [x] Aide, terms and privacy: text lines are at most 720 px wide.
 
-## [ ] 2026-12-05-504 Public site: the maximum width is 1600 px (corrects task 503)
+## [x] 2026-12-05-504 Public site: the maximum width is 1600 px (corrects task 503)
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. This replaces the 1200 px of task 503; everything else in 503 stays (backgrounds full width, 720 px for running text, phone padding unchanged).
 
@@ -9610,8 +9610,8 @@ Mock-ups (canvas « Benthic — Site public »): every desktop board now uses `m
 2. At 1440 px the content is now 1280 px wide (the 80 px minimum padding applies).
 
 **Check (tick in your report):**
-- [ ] At 1920 px and 2560 px, every page's content is 1600 px wide and centred; the coloured bands still reach both edges.
-- [ ] At 1440 px the content is 1280 px wide; at 390 px nothing changed; running text stays at most 720 px.
+- [x] At 1920 px and 2560 px, every page's content is 1600 px wide and centred; the coloured bands still reach both edges.
+- [x] At 1440 px the content is 1280 px wide; at 390 px nothing changed; running text stays at most 720 px.
 
 ## [ ] 2026-12-05-505 Public site, Benthic Bureau page: blue hero, a picture of the app, new questions
 
