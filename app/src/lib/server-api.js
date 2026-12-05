@@ -272,6 +272,31 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
+     * The account's obfuscated id for Google Play (`GET /v1/purchases/google/token`): an opaque UUID put in the purchase
+     * (`setObfuscatedAccountId`), so that the server knows which Benthic account bought it. Never the e-mail.
+     * @param {string} sessionToken
+     * @returns {Promise<string>}
+     */
+    async googleAccountId(sessionToken) {
+      const r = await call('GET', '/v1/purchases/google/token', undefined, { Authorization: `Bearer ${sessionToken}` });
+      if (typeof r?.obfuscatedAccountId !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.obfuscatedAccountId)) throw new ServerError('UNREACHABLE');
+      return r.obfuscatedAccountId;
+    },
+
+    /**
+     * Sends a Google Play purchase (its purchase token) to the server, which reads it from Google and grants Benthic+
+     * (`POST /v1/purchases/google`). Rejects with PURCHASE_INVALID or PURCHASE_OTHER_ACCOUNT. `pending`: a payment still to
+     * clear (nothing granted yet). `session`: as for applePurchase.
+     * @param {string} sessionToken @param {string} purchaseToken
+     * @returns {Promise<{ subscribed: boolean, endsOn: string|null, pending?: boolean, session?: ServerSession }>}
+     */
+    async googlePurchase(sessionToken, purchaseToken) {
+      const r = await call('POST', '/v1/purchases/google', { purchaseToken }, { Authorization: `Bearer ${sessionToken}` });
+      const out = { subscribed: r?.subscribed === true, endsOn: typeof r?.endsOn === 'string' ? r.endsOn : null, ...(r?.pending === true ? { pending: true } : {}) };
+      return r?.session ? { ...out, session: sessionOf(r.session) } : out;
+    },
+
+    /**
      * Whether the server says the account is subscribed (`GET /v1/account`, `subscription.subscribed`).
      * @param {string} sessionToken
      * @returns {Promise<boolean|null>} null when the answer does not say

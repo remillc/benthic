@@ -1493,6 +1493,7 @@ class BenthicCorePlugin : Plugin() {
 
     override fun handleOnDestroy() {
         pushStream.close()
+        playBilling.close()
         super.handleOnDestroy()
     }
 
@@ -1888,30 +1889,69 @@ class BenthicCorePlugin : Plugin() {
         call.resolve(JSObject().put("action", "unavailable"))
     }
 
-    /** The store's subscription: Google Play Billing is not wired yet, so Android answers like a device without a store. */
+    /**
+     * Benthic+ bought in Google Play (GooglePlayBilling): the same methods as the App Store's on iOS (core-api.js, store*), so
+     * the app's code stays the same. Every purchase goes to the Benthic server (POST /v1/purchases/google) before it is
+     * acknowledged (storeFinish). A purchase Google Play hands over while the app runs (a pending payment that cleared) is sent
+     * as the event `storeTransaction`.
+     */
+    private val playBilling: GooglePlayBilling by lazy {
+        GooglePlayBilling(context) { t -> notifyListeners("storeTransaction", JSObject(t.toJson().toString())) }
+    }
+
+    private fun JSArray.ofTransactions(list: List<PlayTransaction>): JSArray = apply { list.forEach { put(it.toJson()) } }
+
     @PluginMethod
     fun storeProducts(call: PluginCall) {
-        call.resolve(JSObject().put("available", false).put("products", JSArray()))
+        val ids = call.getArray("productIds")?.toList<String>().orEmpty()
+        if (ids.isEmpty()) { call.resolve(JSObject().put("available", false).put("products", JSArray())); return }
+        playBilling.products(ids) { available, products ->
+            val list = JSArray()
+            products.forEach { (id, price, name) -> list.put(JSObject().put("id", id).put("displayPrice", price).put("displayName", name)) }
+            call.resolve(JSObject().put("available", available).put("products", list))
+        }
     }
 
+    /** `appAccountToken`: the account's opaque id from the server (a UUID), put in the purchase as its obfuscated account id. */
     @PluginMethod
     fun storePurchase(call: PluginCall) {
-        call.resolve(JSObject().put("action", "unavailable"))
+        val productId = call.getString("productId").orEmpty()
+        val accountId = call.getString("appAccountToken").orEmpty()
+        if (productId.isEmpty() || !UUID_PATTERN.matches(accountId)) { call.reject("A product id and an account token are needed", "BAD_ARGUMENT"); return }
+        val act = activity
+        if (act == null) { call.resolve(JSObject().put("action", "unavailable")); return }
+        playBilling.purchase(act, productId, accountId) { outcome ->
+            when (outcome) {
+                is PlayPurchaseOutcome.Purchased -> call.resolve(JSObject(outcome.transaction.toJson().toString()).put("action", "purchased"))
+                PlayPurchaseOutcome.Cancelled -> call.resolve(JSObject().put("action", "cancelled"))
+                PlayPurchaseOutcome.Pending -> call.resolve(JSObject().put("action", "pending"))
+                PlayPurchaseOutcome.Unavailable -> call.resolve(JSObject().put("action", "unavailable"))
+                is PlayPurchaseOutcome.Failed -> call.resolve(JSObject().put("action", "failed").put("message", outcome.message))
+            }
+        }
     }
 
+    /** Acknowledges a purchase the Benthic server accepted (`transactionId` is its purchase token). */
     @PluginMethod
     fun storeFinish(call: PluginCall) {
-        call.resolve(JSObject().put("finished", false))
+        val token = call.getString("transactionId").orEmpty()
+        if (token.isEmpty()) { call.resolve(JSObject().put("finished", false)); return }
+        playBilling.acknowledge(token) { done -> call.resolve(JSObject().put("finished", done)) }
     }
 
+    /** « Restaurer »: queryPurchasesAsync, the subscriptions this Google account holds now. */
     @PluginMethod
     fun storeSync(call: PluginCall) {
-        call.resolve(JSObject().put("action", "unavailable"))
+        playBilling.restore { list ->
+            if (list == null) call.resolve(JSObject().put("action", "unavailable"))
+            else call.resolve(JSObject().put("action", "done").put("transactions", JSArray().ofTransactions(list)))
+        }
     }
 
+    /** The purchases not acknowledged yet (a purchase the server had not accepted, a pending payment that cleared). */
     @PluginMethod
     fun storeUnfinished(call: PluginCall) {
-        call.resolve(JSObject().put("transactions", JSArray()))
+        playBilling.unacknowledged { list -> call.resolve(JSObject().put("transactions", JSArray().ofTransactions(list))) }
     }
 
     /**
@@ -2654,5 +2694,7 @@ class BenthicCorePlugin : Plugin() {
         const val TEST_ACCOUNT = "cloud-test.env"
         const val IMPORT_PREFIX = "import-"
         const val LIBDC_LOG = "libdivecomputer.log"
+        /** The account token the server gives (a UUID): Google Play's obfuscated account id (at most 64 characters). */
+        val UUID_PATTERN = Regex("^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
     }
 }

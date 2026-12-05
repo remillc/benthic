@@ -115,13 +115,16 @@ export function withWaterType(result) {
  */
 
 /**
- * A transaction of the store, as the Benthic server checks it: `jws` is StoreKit 2's `jwsRepresentation` (signed by Apple).
- * @typedef {{transactionId: string, originalTransactionId: string, productId: string, jws: string}} StoreTransaction
+ * A transaction of the store, as the Benthic server checks it. App Store: `jws` is StoreKit 2's `jwsRepresentation` (signed
+ * by Apple). Google Play: `store` is 'google' and `purchaseToken` the purchase's token (also its `transactionId` and
+ * `originalTransactionId`); `jws` is ''.
+ * @typedef {{transactionId: string, originalTransactionId: string, productId: string, jws: string, store?: 'google', purchaseToken?: string}} StoreTransaction
  */
 
 /**
  * What the store's purchase sheet answered. `purchased`: the transaction is NOT finished yet; the app finishes it
- * (storeFinish) once the Benthic server accepted it. `pending`: waiting for an approval (Ask to Buy, a bank check).
+ * (storeFinish) once the Benthic server accepted it. `pending`: waiting for an approval (Ask to Buy, a bank check; Google
+ * Play: a payment still to clear).
  * @typedef {{action: 'cancelled'|'pending'|'unavailable'} | {action: 'failed', message: string}
  *   | ({action: 'purchased'} & StoreTransaction)} StorePurchaseResult
  */
@@ -925,23 +928,26 @@ export function withWaterType(result) {
  *   AuthenticationServices; Android and the desktop answer {action: 'unavailable'}. Nothing is kept on the device: the app
  *   sends the identity token and the raw nonce to the Benthic server. Rejects with BAD_ARGUMENT without `nonceHash`.
  * @property {(options: {productIds: string[]}) => Promise<{available: boolean, products: {id: string, displayPrice: string, displayName: string}[]}>} storeProducts
- *   The store's products (iOS: StoreKit 2 `Product.products(for:)`), with the price in the store's currency and language
- *   (`displayPrice`). Android and the desktop answer {available: false, products: []} (Google Play Billing is not wired yet).
+ *   The store's products (iOS: StoreKit 2 `Product.products(for:)`; Android: Play Billing `queryProductDetailsAsync`, the
+ *   base plan « yearly »), with the price in the store's currency and language (`displayPrice`). The desktop, and an
+ *   Android device without Google Play, answer {available: false, products: []}.
  * @property {(options: {productId: string, appAccountToken: string}) => Promise<StorePurchaseResult>} storePurchase
  *   Buys a subscription: the store's sheet, with `appAccountToken` (a UUID the Benthic server gives the account) in the
- *   purchase. iOS: `product.purchase(options: [.appAccountToken(uuid)])`. Android and the desktop answer {action: 'unavailable'}.
+ *   purchase. iOS: `product.purchase(options: [.appAccountToken(uuid)])`. Android: `launchBillingFlow` with the token as
+ *   the obfuscated account id (the server's `GET /v1/purchases/google/token`). The desktop answers {action: 'unavailable'}.
  *   Rejects with BAD_ARGUMENT without a product id or with a token that is not a UUID.
  * @property {(options: {transactionId: string}) => Promise<{finished: boolean}>} storeFinish
- *   Finishes a transaction once the Benthic server accepted it (iOS: `transaction.finish()`); false when it is not
- *   unfinished any more. Android and the desktop answer {finished: false}.
+ *   Finishes a transaction once the Benthic server accepted it (iOS: `transaction.finish()`; Android: `acknowledgePurchase`
+ *   of the purchase token); false when it is not unfinished any more. The desktop answers {finished: false}.
  * @property {() => Promise<{action: 'done', transactions: StoreTransaction[]} | {action: 'cancelled'|'unavailable'} | {action: 'failed', message: string}>} storeSync
  *   « Restaurer les achats »: iOS `AppStore.sync()` (may ask for the Apple account's password), then the subscriptions
- *   the person holds now (`Transaction.currentEntitlements`). Android and the desktop answer {action: 'unavailable'}.
+ *   the person holds now (`Transaction.currentEntitlements`). Android: `queryPurchasesAsync`, the paid subscriptions of
+ *   the Google account. The desktop answers {action: 'unavailable'}.
  * @property {() => Promise<{transactions: StoreTransaction[]}>} storeUnfinished
  *   The transactions not finished yet (iOS: `Transaction.unfinished`, and those `Transaction.updates` delivered since the
  *   launch): a purchase the server had not accepted, a renewal, an approved Ask to Buy. The app sends them to the server at
  *   launch. A transaction that arrives while the app runs is also sent as the event `storeTransaction` (a StoreTransaction).
- *   Android and the desktop answer {transactions: []}.
+ *   Android: the paid purchases not acknowledged yet (`queryPurchasesAsync`). The desktop answers {transactions: []}.
  * @property {() => Promise<{action: 'cancelled'|'unavailable'|'done', image?: string, text?: string}>} scanDocument
  *   The system document scanner for a certification card, then text recognition on the device. Android: ML Kit
  *   Document Scanner + ML Kit Text Recognition; iOS: VisionKit + Vision. `image` is a base64 JPEG, `text` the

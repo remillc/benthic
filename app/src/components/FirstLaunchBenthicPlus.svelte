@@ -4,7 +4,8 @@
   // android-odplus-connexion, -offre, -pret and -abonne): « Se connecter ou créer un compte », the offer, « Votre carnet
   // est prêt » and « Bienvenue dans Benthic+ ! ». There is no free account: an account exists only for a diver who
   // subscribed (but one whose subscription ended stays signed in, not subscribed: to-do #239). Each provider button and the purchase call one function of lib/benthic-plus-billing.js: Apple works on
-  // iPhone and iPad, and so does the purchase (the App Store, StoreKit 2); Google and Google Play answer « unavailable ».
+  // iPhone and iPad, and so does the purchase (the App Store, StoreKit 2); the purchase also works on Android (Google Play
+  // Billing); « Continuer avec Google » answers « unavailable ».
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
@@ -231,16 +232,17 @@
     }
   }
   let buying = false;
-  /** The App Store exists in the iPhone and iPad app only (not the iOS look of a browser, not the desktop). */
-  const appStoreHere = Capacitor.getPlatform() === 'ios';
+  /** The store: the App Store in the iPhone and iPad app, Google Play in the Android app (not a browser, not the desktop). */
+  const storeName = /** @type {'apple'|'google'|null} */ ({ ios: 'apple', android: 'google' }[Capacitor.getPlatform()] ?? null);
+  const storeHere = storeName !== null;
 
   /**
-   * The store (the App Store on iPhone and iPad; none elsewhere), the server and the session the purchase is for: the one a
+   * The store (the App Store on iPhone and iPad, Google Play on Android; none elsewhere), the server and the session the purchase is for: the one a
    * sign-in just sent to the offer, else the one kept on the device (an account whose subscription ended).
    * @returns {Promise<import('../lib/benthic-plus-billing.js').Billing>}
    */
   async function billing() {
-    const store = appStoreHere ? BenthicCore : undefined;
+    const store = storeHere ? BenthicCore : undefined;
     let sessionToken = offerSessionOf()?.sessionToken ?? null;
     if (!sessionToken && store) {
       try {
@@ -249,7 +251,7 @@
         // No session on this device.
       }
     }
-    return { store, api: createServerApi({ baseUrl: serverUrl(), transport: serverTransport }), sessionToken };
+    return { store, api: createServerApi({ baseUrl: serverUrl(), transport: serverTransport }), sessionToken, storeName: storeName ?? undefined };
   }
 
   /** The account a purchase was confirmed for: its session kept on the device (when a sign-in left one), then the welcome. */
@@ -294,7 +296,7 @@
   let storeDisplayPrice = $state(/** @type {string|null} */ (null));
   let priceAsked = false;
   $effect(() => {
-    if (priceAsked || !appStoreHere || (step !== 'benthicPlusOffer' && step !== 'benthicPlusAll')) return;
+    if (priceAsked || !storeHere || (step !== 'benthicPlusOffer' && step !== 'benthicPlusAll')) return;
     priceAsked = true;
     storePrice(BenthicCore).then((price) => { storeDisplayPrice = price; });
   });

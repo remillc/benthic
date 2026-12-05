@@ -72,7 +72,7 @@ test('Google is inert, Apple and the purchase without the plugin too: one functi
   assert.doesNotMatch(billing, /^import /m, 'no native dependency');
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
   assert.match(screen, /signInWithGoogle\(\)/);
-  // The purchase gets a store only in the iPhone and iPad app (tests/app/benthic-plus-billing.test.mjs).
+  // The purchase gets a store only in the iPhone, iPad and Android apps (tests/app/benthic-plus-billing.test.mjs).
   assert.match(screen, /purchaseSubscription\(await billing\(\)\)/);
   assert.match(screen, /const store = appStoreHere \? BenthicCore : undefined;/);
   const pkg = JSON.parse(readFileSync(new URL('../../app/package.json', import.meta.url), 'utf8'));
