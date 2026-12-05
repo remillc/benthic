@@ -9731,3 +9731,15 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This comp
 - [x] Clicking a link inside a page scrolls smoothly; with reduced motion it jumps.
 - [x] The compatibility page, both languages, desktop and phone, matches the mock-ups; the import list and its count come from `import-formats.js` (a test compares them).
 - [x] The Aide, Benthic Bureau and comparison lines show the same number.
+
+## [ ] 2026-12-05-511 Public site: USB on the compatibility page, and the Aide questions in two columns
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. This corrects task 510 (point 2) and task 509 (point 4, Aide). Mock-ups (canvas « Benthic — Site public »): `site-compatibles`, `site-m-compatibles`, `site-aide`.
+
+1. **Compatibility page, section `#ordinateurs`**: the sentence becomes « Benthic télécharge vos plongées depuis {n} modèles de {m} marques, en Bluetooth ou en USB. L’USB fonctionne seulement sous Android et dans l’app de bureau. » No mention of libdivecomputer on this page. English: “Benthic downloads your dives from {n} models of {m} brands, over Bluetooth or USB. USB works only on Android and in the desktop app.”
+2. **Aide, desktop**: the four question groups (Premiers pas, Votre carnet, Benthic Bureau, Benthic+) sit in a two-column grid that fills the content width: `grid-template-columns: repeat(2, minmax(0, 1fr))`, gap 48 px, top-aligned, in the page order (row 1: Premiers pas, Votre carnet; row 2: Benthic Bureau, Benthic+). The lists lose their 600 px limit (each column is about 616 px at 1440, about 70 characters per line). One column below 900 px wide, and on the phone (unchanged).
+3. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] The compatibility sentence, both languages.
+- [ ] Aide at 1440 and 1920 px: two columns that fill the width; at 800 px and on the phone, one column.
