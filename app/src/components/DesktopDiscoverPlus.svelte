@@ -71,7 +71,7 @@
     </div>
     {#if desktopMac}
       <div class="bc-desktop-discover--subscribe">
-        <a class="bc-desktop-discover--button bc-desktop-discover--button-store" href={BENTHIC_PLUS_APP_STORE} target="_blank" rel="noopener noreferrer">{t(k('appStore'))}<ExternalMark size={18} /></a>
+        <a class="bc-desktop-discover--button bc-desktop-discover--button-store external" href={BENTHIC_PLUS_APP_STORE} target="_blank" rel="noopener noreferrer">{t(k('appStore'))}<ExternalMark size={18} /></a>
         {#if !signedIn}<button type="button" class="bc-desktop-discover--sign-in-link" onclick={() => go('signIn')}>{t(k('signIn'))}</button>{/if}
       </div>
     {:else}
