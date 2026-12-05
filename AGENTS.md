@@ -2,7 +2,7 @@
 
 Instructions for coding agents (Claude Code and others) working in this repository.
 
-**Name (decided on 19 November 2026):** the app is called **Benthic** (paid offer **Benthic+**, name under the icon and in notifications **Benthic Log**, stores **Benthic – Dive Log**, domain `benthicdivelog.app`). The old internal names stay where renaming would break installed data or sign-in: see `docs/rename-leftovers.md`.
+**Name (decided on 19 November 2026):** the app is called **Benthic** (paid offer **Benthic+**, name under the icon and in notifications **Benthic Log**, stores **Benthic Dive Log**, no dash (decided on 24 November 2026), domain `benthicdivelog.app`). The old internal names stay where renaming would break installed data or sign-in: see `docs/rename-leftovers.md`.
 
 **Language rule:** all code, comments, identifiers, commit messages and documentation in this repository are written in **English**. The app's user-visible texts are the exception: they live in the translation files (`app/src/i18n/fr.json`, `en.json`). Conversations with the project owner are in French.
 
