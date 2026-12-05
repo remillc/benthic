@@ -498,6 +498,8 @@
     --bc-plus-chip: rgb(255 255 255 / 0.22);
     /* The account sheet (task 2026-11-18-281): the Benthic+ chip on a white card, the overdue maintenance (badge with white text, red line), the red tile of « Supprimer le compte ». */
     --bc-account-chip: #D4E2F2;
+    /* The iPhone free account sheet's disc (ios-compte-gratuit.dc.html). */
+    --bc-account-free-avatar: #6E6D69;
     --bc-account-chip-ink: #114477;
     --bc-late: #A1372B;
     --bc-late-text: #A1372B;
@@ -712,6 +714,7 @@
     --bc-release-divider: #2E3033;
     --bc-release-note: #1E3552;
     --bc-account-chip: #1E3552;
+    --bc-account-free-avatar: #5C5B57;
     --bc-account-chip-ink: #BFD6F0;
     --bc-late: #C0453A;
     --bc-late-text: #FF8A80;

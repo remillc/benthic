@@ -127,7 +127,7 @@
            then the two Benthic+ rows that open the offer. -->
       <div class="bc-account-sheet--ios-group bc-account-sheet--ios-free">
         <div class="bc-account-sheet--ios-row bc-account-sheet--ios-identity">
-          <span class="bc-account-sheet--initial bc-account-sheet--silhouette" aria-hidden="true"><Icon name="account" size={22} weight={2} /></span>
+          <span class="bc-account-sheet--initial bc-account-sheet--silhouette" aria-hidden="true"><Icon name="person" size={26} weight={2} /></span>
           <span class="bc-account-sheet--texts">
             <span class="bc-account-sheet--name">{t(popover ? 'account.free.deviceIpad' : 'account.free.deviceIos')}</span>
             <span class="bc-account-sheet--line">{t('logbook.count', { n: logbook.dives.length })}</span>
@@ -142,18 +142,18 @@
       {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
       <div class="bc-account-sheet--ios-group">
         <button type="button" class="bc-account-sheet--ios-row" data-row="offer-sync" onclick={() => plus('offer')}>
-          <Icon name="cloudDownload" />
+          <Icon name="cloudOutline" size={22} weight={2} />
           <span class="bc-account-sheet--row-label">
-            <BenthicPlusChip onSheet />
+            <BenthicPlusChip onSheet ios />
             {t('account.free.sync')}
             <span class="bc-account-sheet--row-line">{t('account.free.syncText')}</span>
           </span>
           <Icon name="chevron" size={20} />
         </button>
         <button type="button" class="bc-account-sheet--ios-row" data-row="offer-profile" onclick={() => plus('offer')}>
-          <Icon name="briefcase" />
+          <Icon name="person" size={22} weight={2} />
           <span class="bc-account-sheet--row-label">
-            <BenthicPlusChip onSheet />
+            <BenthicPlusChip onSheet ios />
             {t('gear.profile.title')}
             <span class="bc-account-sheet--row-line">{t('gear.profile.cardLine')}</span>
           </span>
@@ -606,6 +606,26 @@
       align-items: stretch;
       gap: 10px;
       text-align: center;
+    }
+
+    /* The free card (ios-compte-gratuit.dc.html): the dark grey disc with a white silhouette, the 44 pt « S’abonner » in
+       the accent blue with 12 pt corners. */
+    .bc-account-sheet--ios-free {
+      .bc-account-sheet--silhouette {
+        background: var(--bc-account-free-avatar);
+        color: #FFFFFF;
+      }
+
+      .bc-account-sheet--subscribe {
+        width: 100%;
+        height: 44px;
+        padding: 0 16px;
+        border-radius: 12px;
+        background: var(--bc-secondary);
+        color: var(--bc-on-secondary);
+        font-size: 17px;
+        font-weight: 600;
+      }
     }
 
     .bc-account-sheet--ios-link {
