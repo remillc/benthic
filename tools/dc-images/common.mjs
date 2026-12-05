@@ -21,7 +21,7 @@ export function readRows() {
   return lines.map((l) => {
     const c = l.split('\t');
     const o = Object.fromEntries(head.map((h, i) => [h.trim(), (c[i] || '').trim()]));
-    o.slug = slugify(`${o.vendor}-${o.product}`);
+    o.slug = o.slug || slugify(`${o.vendor}-${o.product}`); // the optional slug column wins
     return o;
   }).filter((o) => { // the selection repeats a few models: keep the first row
     const k = `${o.vendor}|${o.product}`;
