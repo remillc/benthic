@@ -227,7 +227,7 @@ const languages = {
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Help' },
       footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
-      price: { plus: '$14.99', plusPer: 'a year ($1.25 a month)', bureau: '$29.99', once: 'once' },
+      price: { plus: 'US$14.99', plusPer: 'a year ($1.25 a month)', bureau: '$29.99', once: 'once' },
       home: {
         title: 'Benthic: your dive log, on all your devices',
         description: 'A dive log for phones, tablets and computers: downloads from your dive computer, profiles, statistics and a map of your sites.',
@@ -453,7 +453,7 @@ const languages = {
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Aide' },
       footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
-      price: { plus: '14,99 $', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $', once: 'une fois' },
+      price: { plus: '14,99 $ US', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $', once: 'une fois' },
       home: {
         title: 'Benthic : votre carnet de plongée, sur tous vos appareils',
         description: 'Un carnet de plongée pour téléphone, tablette et ordinateur : téléchargement depuis votre ordinateur de plongée, profils, statistiques et carte de vos sites.',
