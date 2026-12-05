@@ -162,8 +162,8 @@
       </div>
     {:else}
         <!-- An account (ios-compte-abonne.dc.html): the e-mail, with the « + » chip for Benthic+, « Gérer le compte », the
-           sync row (« Il y a 2 min », « Automatique, dès qu’une modification est faite »; no « Synchroniser »). The iPad
-           popover keeps the two-line state of the other sheets. -->
+           sync state with its second line (« Synchronisé il y a … », « Dernière vérification à … », task 427); no
+           « Synchroniser ». -->
       <div class="bc-account-sheet--ios-group">
         <div class="bc-account-sheet--ios-row bc-account-sheet--ios-identity">
           <span class="bc-account-sheet--initial" aria-hidden="true">
@@ -190,7 +190,7 @@
             <div class="bc-account-sheet--ios-row"><SyncFailureRow conflict /></div>
           {:else}
             <div class="bc-account-sheet--ios-row bc-account-sheet--ios-sync">
-              <SyncStatus sync={logbook.sync} pending={logbook.pending} progress={logbook.syncProgress} live={false} detail={popover ? true : 'row'} />
+              <SyncStatus sync={logbook.sync} pending={logbook.pending} progress={logbook.syncProgress} live={false} detail />
             </div>
           {/if}
         {/if}

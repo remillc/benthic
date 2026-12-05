@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 // Sync state in the account sheets (task 2026-11-23-356, part 2), run by tests/e2e/navigation.mjs (`--sync-state-only`):
-// no « Synchroniser » button on any sheet, the state with its second line (synced, then changes waiting; the iPhone's says
-// sync is automatic), and, on the
+// no « Synchroniser » button on any sheet, the state with its second line (synced, then changes waiting), and, on the
 // tablet, the state as a third line under the account. The state is driven through `window.__logbook`, the app's own.
 // With BC_SHOTS=<folder> each sheet is also saved as a screenshot.
 
@@ -48,7 +47,7 @@ export async function syncStateFlows(h) {
       };
     });
 
-  const walk = async (name, tab, { tablet = false, fixed = false, iphone = false } = {}) => {
+  const walk = async (name, tab, { tablet = false, fixed = false } = {}) => {
     await sleep(1500);
     await tab.run(() => window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'diver@benthic.test' }));
     await setState(tab, { sync: 'cloud', pending: 0, lastSync: new Date(Date.now() - 120000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19) });
@@ -56,16 +55,10 @@ export async function syncStateFlows(h) {
     await sleep(900);
     const synced = await read(tab);
     expect(`${name}: synced, no sync button`, { open: true, noSyncButton: true }, synced);
-    if (iphone) {
-      // 5 December 2026 (ios-compte-abonne.dc.html, approved by Christian): the iPhone sheet reads « Il y a 2 min » and
-      // « Automatique, dès qu’une modification est faite », instead of the last check.
-      expect(`${name}: synced, the automatic line and no last check`, { auto: true, inline: false, lastCheck: false }, synced);
-    } else {
-      // Task 2026-11-28-427: no « Automatique, dès qu’une modification est faite » line, no « , automatiquement ».
-      expect(`${name}: synced, no line or suffix saying it is automatic`, { auto: false, inline: false }, synced);
-      // Task 2026-11-29-432: the second line is the time of the last check, on every sheet, tablet included.
-      expect(`${name}: synced, second line with the last check`, { lastCheck: true }, synced);
-    }
+    // Task 2026-11-28-427: no « Automatique, dès qu’une modification est faite » line, no « , automatiquement ».
+    expect(`${name}: synced, no line or suffix saying it is automatic`, { auto: false, inline: false }, synced);
+    // Task 2026-11-29-432: the second line is the time of the last check, on every sheet, tablet included.
+    expect(`${name}: synced, second line with the last check`, { lastCheck: true }, synced);
     if (process.env.BC_SHOTS) await shot(tab, `sync-state-${name.replace(/\W+/g, '-')}-synced`);
     await setState(tab, { sync: 'offline', pending: 3, lastSync: new Date(Date.now() - 120000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 19) });
     await sleep(fixed ? 150 : 500);
@@ -84,7 +77,7 @@ export async function syncStateFlows(h) {
   tab.ws.close();
   console.log('Sync state: iPhone');
   tab = await openTab(390, 844, true, false, false, { theme: 'ios' });
-  await walk('iphone', tab, { iphone: true });
+  await walk('iphone', tab);
   tab.ws.close();
   console.log('Sync state: Android tablet');
   tab = await openTab(1280, 800, false, false, false, { theme: 'md' });
