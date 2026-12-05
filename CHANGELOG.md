@@ -8,89 +8,61 @@ in fewer words.
 
 ## [0.5.0] - 2026-12-04
 
-This release covers everything since 0.4.0 (29 November 2026). You can now buy Benthic+ in
-the App Store, the desktop app has its own start screens, release builds connect to the
-production server, and the public website was rebuilt. You also get an account name,
-settings that follow you across devices, a better planner, an iPhone and iPad look closer
-to iOS, and many fixes.
+Everything since 0.4.0 (29 November 2026).
 
 ### Added
 
-- **Buy Benthic+ in the App Store.** On iPhone and iPad, you can now subscribe to Benthic+
-  with your Apple account, and the Benthic server confirms the purchase. A purchase made
-  with another Benthic account is never applied to yours. You manage the renewal in the
-  App Store.
-- **Desktop start screens.** When you first open Benthic Bureau, new screens help you sign
-  in and choose between Benthic Bureau (bought once on the website, logbook kept on the
-  computer) and Benthic+. You can see your plan in "Your plan" from the account sheet, and
-  the app tells you when the computer has been offline too long to check your plan (30 days).
-- **New public website.** The website was rebuilt for phones and computers. It has a home
-  page, a page to buy Benthic Bureau, a thank-you page, a download page, a comparison page
-  and a Help page. It also has store badges, a language menu, a support address and
-  tablet screenshots in each language. Search engines are asked not to list it before the
-  launch.
-- **Account name.** Your account now has a single name, which you edit in "Manage account".
-  You can leave it empty: your e-mail address then shows instead.
-- **Settings follow you.** With Benthic+, your settings follow you to your other devices
-  (except hardware state, such as Bluetooth). When you change the language, the app
-  switches right away, without a restart, and dates are written in the new language.
-- **Weight and suit.** Benthic suggests a weight based on your previous dive and how you
-  rated it, on every device. A dive now has one optional suit and as many undergarments as
-  you like.
-- **Dive computer clock.** After a download, Benthic sets your dive computer's clock to your
-  device's time, if the computer allows it. You can turn this off in Settings > Computers
-  and download.
-- **Duplicate dive computers.** With Benthic+, Profile > Equipment tells you when the same
-  dive computer appears twice, and you can merge the two, dives included.
-- **Weight types.** When you rename a weight type, Benthic renames it in every dive, and the
-  screen closes as soon as it is done.
-- **Dive profile.** The tissue band is animated, and the time axis now runs to the next
-  labelled mark, with the entry and exit times lined up under it.
-- **Planner.** You can set the date and time of a new dive on every device. The list of
-  starting dives opens faster: it shows your 10 latest dives first and loads the rest. The
-  decompression model fits on one row that you tap to adjust. The app tells you when a plan
-  is saved, and the plan's note names the Bühlmann ZH-L16C model.
-- **iPad.** You open the planner from Tools. The sidebar folds away behind a button, lists
-  have a blue header, and a dive reads like a page, with the Equipment tab in two columns
-  when there is room.
-- **Android tablets.** On a small tablet, the app shows one pane at a time to give you more
-  room, and the planner profile is taller.
-- **Desktop settings.** Settings on the desktop are grouped, with a summary under each
-  group. "Appearance" now holds the text size and high contrast, and you can choose to
-  open a file at start-up.
-- **Interface.** Links that leave the app now show an "open outside" icon. You can no
-  longer select interface text by accident. Switches use the app's blue.
+- **Benthic+ in the App Store:** subscribe on iPhone and iPad with your Apple account;
+  renewal is managed in the App Store.
+- **Benthic Bureau start screens:** sign in, choose between Benthic Bureau and Benthic+, see
+  your plan in "Your plan", and get a notice when the computer has been offline too long to
+  check it (30 days).
+- **New public website:** home, Benthic Bureau purchase, download, comparison and Help
+  pages, with store badges, a language menu and a support address.
+- **Account name:** one name for your account, edited in "Manage account"; leave it empty
+  to show your e-mail address instead.
+- **Settings that follow you:** with Benthic+, your settings are the same on all your
+  devices. A new language applies right away, without a restart.
+- **Suggested weight:** based on your previous dive and how you rated it.
+- **Suit and undergarments:** one optional suit and as many undergarments as you like.
+- **Dive computer clock:** set to your device's time after each download, when the computer
+  allows it (Settings > Computers and download).
+- **Duplicate dive computers:** with Benthic+, Profile > Equipment points them out and
+  merges them, dives included.
+- **Weight types:** renaming a type renames it in every dive.
+- **Planner:** date and time of a new dive on every device; starting-dive list that opens
+  faster; decompression model on one row; confirmation when a plan is saved.
+- **iPad:** planner in Tools, sidebar that folds away, and a dive page that reads like a
+  page.
+- **Android tablets:** one pane at a time on small tablets; taller planner profile.
+- **Desktop settings:** grouped, with text size and high contrast under "Appearance", and
+  a file to open at start-up.
+- **Links:** an icon marks every link that leaves the app.
 
 ### Changed
 
-- **Production server.** Release builds on Android, iOS and the desktop now connect to the
-  production server.
-- **Choice buttons.** Buttons that let you pick one option among several now look the same
-  everywhere.
-- **iPhone.** Every page now has the iOS back button. The "..." and "+" buttons use the
-  app's blue, and alerts dim the screen behind them. The account screen, the cylinder and
-  weight type forms, the site card and the suit rows now use iOS lists.
-- **Settings.** "Language and formats" now comes before Notifications. We removed "Forget
-  remembered computers" and "Rename" from Computers and download.
-- **Sites.** When you create a site, the app shows the world map and suggests names. On
-  Android, you delete a site from the three-dot menu.
-- **Desktop.** In the logbook, the year stays visible at the top while you scroll, and lists
-  show as rounded cards.
-- **iOS.** The app now needs iOS 15.0 or later.
+- **Production server:** release builds on Android, iOS and the desktop now connect to it.
+- **Segmented buttons:** same look on every device.
+- **iPhone:** iOS back button on every page; iOS lists for the account screen, cylinder and
+  weight types, the site card and suits.
+- **Settings:** "Language and formats" moved before Notifications; "Forget remembered
+  computers" and "Rename" removed from Computers and download.
+- **Sites:** world map and name suggestions when you create a site; on Android, Delete
+  moved to the three-dot menu.
+- **Desktop logbook:** the year stays visible while you scroll.
+- **iOS:** iOS 15.0 or later is now required.
 
 ### Fixed
 
-- Joining a device could bring back items you had deleted from your account: it no longer
-  does.
-- Exporting dives exported the device's logbook instead of the one on screen: it now
-  exports the one you see.
-- A .benthic file is now recognised by its content, not only by its name.
-- In the cylinder type form, a size error now shows under the right field, and deleting a
-  type no longer closes the Settings list.
-- Choosing Logbook, a section or the menu now opens it as you would expect, from the start.
-  On the desktop, Back from a screen opened over Settings returns to Settings.
-- The desktop app could miss some of its own files when installed: it now includes them all.
-- A map that cannot be drawn now says "Map unavailable on this device".
+- Joining a device no longer brings back items deleted from your account.
+- Export now uses the logbook on screen, not the device's.
+- A .benthic file is now recognised by its content, not only its name.
+- Cylinder type form: size errors show under the right field; deleting a type keeps the
+  list open.
+- Logbook, sections and the menu open from the start; on the desktop, Back from a screen
+  opened over Settings returns to Settings.
+- The desktop installer now includes all of the app's files.
+- A map that cannot be drawn says "Map unavailable on this device".
 
 ## [0.4.0] - 2026-11-29
 
