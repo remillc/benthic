@@ -1,15 +1,14 @@
 // Builds the public web pages of Benthic from the app's own files, into
-// build/site/ (not in git), ready to be published on Cloudflare Pages. One
-// folder per language, the same pages in each:
-//   build/site/index.html               /              sends the visitor to their language
-//   build/site/en/index.html            /en/           home page
-//   build/site/en/desktop.html          /en/desktop    Benthic Bureau, with Paddle's checkout (fr: /fr/bureau)
-//   build/site/en/desktop/thanks.html   /en/desktop/thanks  after the purchase (fr: /fr/bureau/merci)
-//   build/site/en/compare.html          /en/compare    Benthic, Benthic Bureau and Benthic+ compared (fr: /fr/comparer)
-//   build/site/en/download.html         /en/download   the installers of Benthic Bureau (fr: /fr/telecharger)
-//   build/site/en/help.html             /en/help       answers to the frequent questions (fr: /fr/aide)
-//   build/site/en/privacy.html          /en/privacy    privacy policy
-//   build/site/en/terms.html            /en/terms      Benthic+ terms of use
+// build/site/ (not in git), ready to be published on Cloudflare Pages. English, the default
+// language, is at the root (decided on 5 December 2026); every other language has its folder:
+//   build/site/index.html               /              home page
+//   build/site/desktop.html             /desktop       Benthic Bureau, with Paddle's checkout (fr: /fr/bureau)
+//   build/site/desktop/thanks.html      /desktop/thanks  after the purchase (fr: /fr/bureau/merci)
+//   build/site/compare.html             /compare       Benthic, Benthic Bureau and Benthic+ compared (fr: /fr/comparer)
+//   build/site/download.html            /download      the installers of Benthic Bureau (fr: /fr/telecharger)
+//   build/site/help.html                /help          answers to the frequent questions (fr: /fr/aide)
+//   build/site/privacy.html             /privacy       privacy policy
+//   build/site/terms.html               /terms         Benthic+ terms of use
 //   build/site/fr/...                   the same pages in French
 //   build/site/_redirects               the former addresses of the policy; the app's links to open.html
 //   build/site/_headers                 application/json for the two .well-known files
@@ -621,7 +620,11 @@ const PATHS = {
   terms: { en: 'terms', fr: 'terms' },
 };
 /** @param {string} lang @param {keyof typeof PATHS} key */
-const href = (lang, key) => `/${lang}/${PATHS[key][lang]}`;
+const href = (lang, key) => `${langRoot(lang)}${PATHS[key][lang]}`;
+/** The folder of a language: / for English (the default), /fr/ for French. @param {string} lang */
+function langRoot(lang) {
+  return lang === 'en' ? '/' : `/${lang}/`;
+}
 
 /**
  * The header of every page: the logo and « Benthic » (home), Benthic Bureau, Benthic+ (the
@@ -639,7 +642,7 @@ function siteHeader(lang, key, current) {
     ${nav('desktop', l.nav.desktop)}
     ${nav('compare', l.nav.plus)}
     ${nav('help', l.nav.help)}
-    <a class="bc-site-header--language" href="/${other}/${PATHS[key][other]}" hreflang="${other}" lang="${other}">${l.otherShort}</a>
+    <a class="bc-site-header--language" href="${href(other, key)}" hreflang="${other}" lang="${other}">${l.otherShort}</a>
   </nav>
 </header>`;
 }
@@ -673,7 +676,7 @@ function page(lang, key, p, body, o = {}) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${p.title}</title>
 <meta name="description" content="${p.description}">
-${o.noindex ? '<meta name="robots" content="noindex">\n' : ''}${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="/${c}/${PATHS[key][c]}">`).join('\n')}
+${o.noindex ? '<meta name="robots" content="noindex">\n' : ''}${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="${href(c, key)}">`).join('\n')}
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 ${o.head ?? ''}</head>
@@ -1159,22 +1162,21 @@ ${featured}
 </script>`;
 }
 
-/** The address /: the visitor's language, or the choice without JavaScript. */
+/** The page not found: the two languages. */
 const chooser = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benthic</title>
-${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="/${c}/">`).join('\n')}
-<link rel="alternate" hreflang="x-default" href="/en/">
+${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="${langRoot(c)}">`).join('\n')}
+<link rel="alternate" hreflang="x-default" href="/">
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
-<script>location.replace(/^fr\\b/i.test(navigator.language) ? '/fr/' : '/en/');</script>
 </head>
 <body>
 <header class="bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
-<main><p><a href="/en/" lang="en">English</a> · <a href="/fr/" lang="fr">Français</a></p></main>
+<main><p><a href="/" lang="en">English</a> · <a href="/fr/" lang="fr">Français</a></p></main>
 FOOTER
 </body>
 </html>
@@ -1195,7 +1197,7 @@ await mkdir(join(out, 'assets', 'badges'), { recursive: true });
 let pages = 0;
 /** @param {string} lang @param {keyof typeof PATHS} key @param {string} html */
 async function writePage(lang, key, html) {
-  await write(`${lang}/${PATHS[key][lang] || 'index'}.html`, html);
+  await write(`${lang === 'en' ? '' : `${lang}/`}${PATHS[key][lang] || 'index'}.html`, html);
   pages++;
 }
 for (const lang of codes) {
@@ -1211,7 +1213,6 @@ for (const lang of codes) {
   await writePage(lang, 'download', page(lang, 'download', l.download, downloadBody(lang), { current: 'desktop', layout: 'wide' }));
   await writePage(lang, 'help', page(lang, 'help', { title: l.help.title, description: l.help.description }, helpBody(lang), { current: 'help', layout: 'full' }));
 }
-await write('index.html', chooser.replace('FOOTER', siteFooter('en')));
 
 // An app link opened in a browser (the app is not installed, or does not handle it): one page,
 // both languages (the visitor's is first), and a button that tries the benthic:// form.
@@ -1222,7 +1223,7 @@ const openSection = (/** @type {string} */ lang) => {
 <p>${o.text}</p>
 <p><a class="button" id="open-app-${lang}" href="benthic://">${o.button}</a></p>
 <p>${o.install}</p>
-<p><a href="${SOURCE}">${languages[lang].sourceLink}</a> · <a href="/${lang}/">Benthic</a></p>
+<p><a href="${SOURCE}">${languages[lang].sourceLink}</a> · <a href="${langRoot(lang)}">Benthic</a></p>
 </section>`;
 };
 await write(
@@ -1258,7 +1259,7 @@ ${siteFooter('en')}
 // serves the page without changing the address, so the browser keeps the link as it was.
 await write(
   '_redirects',
-  '/privacy /en/privacy 301\n/privacy/ /en/privacy 301\n/privacy/fr /fr/privacy 301\n/privacy/fr/ /fr/privacy 301\n' +
+  '/privacy/ /privacy 301\n/privacy/fr /fr/privacy 301\n/privacy/fr/ /fr/privacy 301\n' +
     APP_PATHS.map((p) => `${p} /open.html 200`).join('\n') +
     '\n',
 );
@@ -1287,7 +1288,7 @@ await write(
   JSON.stringify({ applinks: { details: [{ appIDs: [`${APPLE_TEAM_ID}.${IOS_BUNDLE_ID}`], components: APP_PATHS.map((p) => ({ '/': p })) }] } }, null, 2) + '\n',
 );
 // Without a 404 page, Cloudflare Pages answers any unknown address with the home page.
-await write('404.html', chooser.replace('FOOTER', siteFooter('en')).replace(/<script>.*<\/script>\n/, '').replace('<title>Benthic</title>', '<title>Benthic: page not found / page introuvable</title>').replace('<main><p>', '<main><p>Page not found. Page introuvable.</p><p>'));
+await write('404.html', chooser.replace('FOOTER', siteFooter('en')).replace('<title>Benthic</title>', '<title>Benthic: page not found / page introuvable</title>').replace('<main><p>', '<main><p>Page not found. Page introuvable.</p><p>'));
 
 await copyFile(join(root, 'app', 'src', 'fonts', 'SourceSans3VF-Upright.ttf.woff2'), join(out, 'assets', 'SourceSans3VF-Upright.ttf.woff2'));
 await copyFile(join(root, 'app', 'src', 'fonts', 'OFL.txt'), join(out, 'assets', 'OFL.txt'));
