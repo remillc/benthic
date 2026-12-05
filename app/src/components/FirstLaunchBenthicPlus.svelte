@@ -44,6 +44,10 @@
    */
   let { step, onwithout, onopen } = $props();
   /** The phone offer's « Retour » (mock-ups ios-btplus-offre, android-btplus-offre): the chevron alone, as « Continuer sans abonnement ». Task 2026-12-04-498: whatever opened the offer; it goes back as the system Back does. */
+  /** The phone's offer: the mock-ups' header, icons and bottom block; the tablet and the desktop keep theirs. */
+  const phoneOffer = $derived(layout.narrow && !desktopApp);
+  /** The tiles' icons on the phone: the mock-ups' own drawings. */
+  const PHONE_ICON = /** @type {Record<string, string>} */ ({ sync: 'syncArrows', backup: 'offerBackup', gear: 'offerGear', certifications: 'offerCert' });
   const offerBack = $derived(step === 'benthicPlusOffer' && layout.narrow && !desktopApp);
 
   // The encrypted-data step ends with « Continuer » (the key arrived), « Plus tard » or the start over: the first launch goes on to
@@ -408,7 +412,7 @@
     <div class="bc-plus--cards">
       {#each BENEFITS as b (b.key)}
         <div class="bc-plus--card bc-plus--card-{b.tone}">
-          <span class="bc-plus--card-icon"><Icon name={b.icon} size={24} weight={1.9} /></span>
+          <span class="bc-plus--card-icon"><Icon name={phoneOffer ? (PHONE_ICON[b.key] ?? b.icon) : b.icon} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
           <span class="bc-plus--card-copy">
             <span class="bc-plus--card-title">{t(`benthicPlus.offer.${b.key}`)}</span>
             <span class="bc-plus--card-text">{t(`benthicPlus.offer.${b.key}Text`)}</span>
@@ -417,7 +421,7 @@
       {/each}
     </div>
     <div class="bc-plus--card bc-plus--card-maintenance bc-plus--card-wide">
-      <span class="bc-plus--card-icon"><Icon name="wrench" size={24} weight={1.9} /></span>
+      <span class="bc-plus--card-icon"><Icon name={phoneOffer ? 'offerBell' : 'wrench'} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
       <span class="bc-plus--card-body">
         <span class="bc-plus--card-title">{t('benthicPlus.offer.maintenance')}</span>
         <span class="bc-plus--card-text">{t('benthicPlus.offer.maintenanceText')}</span>
@@ -427,13 +431,17 @@
     <button type="button" class="bc-plus--see-all" onclick={() => go('all')}>{t('benthicPlus.offer.seeAll')}<Icon name="chevron" size={22} weight={2.2} /></button>
     {@render priceBlock()}
     <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
-    {#if ios}
+    {#if ios && !phoneOffer}
       <!-- App Store requirements (task 289): restoring purchases, and the terms of the automatic renewal. -->
       <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={restore}>{t('benthicPlus.offer.restore')}</button>
       <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: offerPrice })}</p>
     {/if}
     <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={() => { rememberOfferSession(null); onwithout(); }}>{t('benthicPlus.offer.without')}</button>
     <p class="bc-plus--no-account">{t('benthicPlus.offer.noAccount')}</p>
+    {#if ios && phoneOffer}
+      <!-- iPhone (ios-btplus-offre): the renewal terms with « Restaurer les achats » as a link at their end, between « Aucun compte n'est créé » and « Déjà abonné ? ». -->
+      <p class="bc-plus--terms bc-plus--terms-phone">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button></p>
+    {/if}
     {#if offerShowsSignIn(flow.stack)}
       <!-- « Déjà abonné ? Se connecter » (task 2026-11-18-281): hidden right after a sign-in, where the diver is already in.
            On a tablet it sits at the top right, on the row of « Retour » (task 2026-11-19-295). -->
@@ -1617,11 +1625,14 @@
       /* The offer's header: 264 dp high (292 on an iPhone), 24 dp between the lead and the wave's top (task 2026-11-19-295). */
       .bc-plus-hero--offer {
         box-sizing: border-box;
-        min-height: 264px;
-        padding: 36px 16px 40px;
+        /* The brand starts below the status bar, as the mock-ups draw it: 12 dp below a 24 dp bar on Android, 6 dp below the
+           54 dp one of an iPhone; the header ends 228 dp (232 on an iPhone) under that line. */
+        --bc-offer-top: calc(max(var(--f7-safe-area-top, 0px), 24px) + 12px);
+        min-height: calc(var(--bc-offer-top) + 228px);
+        padding: var(--bc-offer-top) 16px 40px;
 
         .bc-plus-hero--brand {
-          margin-bottom: 20px;
+          margin-bottom: 4px;
         }
 
         .bc-plus-hero--lead {
@@ -1643,8 +1654,68 @@
         }
       }
 
+      /* The phone's offer follows the mock-ups' spacing (android-btplus-offre, ios-btplus-offre): no gap between the blocks,
+         each one carries its own margin. */
+      .bc-plus--screen-offer {
+        gap: 0;
+
+        .bc-plus-hero {
+          margin-bottom: 8px;
+        }
+
+        .bc-plus--card-wide,
+        .bc-plus--see-all {
+          margin-top: 8px;
+        }
+
+        .bc-plus--price {
+          margin: 16px 0 24px;
+        }
+
+        .bc-plus--text-centre {
+          margin-top: 8px;
+          font-weight: 500;
+          line-height: 20px;
+          color: var(--bc-text-2);
+        }
+
+        .bc-plus--no-account {
+          font-size: 13px;
+          line-height: 16px;
+        }
+
+        .bc-plus--terms-phone {
+          margin: 8px 0 0;
+          font-size: 13px;
+          line-height: 16px;
+        }
+
+        .bc-plus--already {
+          margin-top: 8px;
+          font-size: 15px;
+          column-gap: 0;
+        }
+
+        .bc-plus--card-body {
+          gap: 0;
+        }
+      }
+
+      .bc-plus--terms-link {
+        display: inline;
+        width: auto;
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--bc-release-link);
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+
       .bc-plus--screen-ios .bc-plus-hero--offer {
-        min-height: 292px;
+        --bc-offer-top: calc(var(--f7-safe-area-top, 0px) + 6px);
+        min-height: calc(var(--bc-offer-top) + 232px);
       }
 
       .bc-plus-all--footer {

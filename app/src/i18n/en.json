@@ -5649,6 +5649,7 @@
       "without": "Continue without subscribing",
       "noAccount": "No account is created.",
       "restore": "Restore purchases",
+      "termsPhone": "Paid with your Apple account. Renews automatically; cancel in the App Store at least 24 hours before the end of the period.",
       "terms": "The subscription renews automatically every year at {price}, unless it is cancelled at least 24 hours before the end of the period. Payment is charged to your Apple account when you confirm the purchase. You manage or cancel the subscription in Settings › your name › Subscriptions.",
       "already": "Already subscribed?",
       "signIn": "Sign in"
