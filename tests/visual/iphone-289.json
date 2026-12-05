@@ -1,0 +1,13 @@
+[
+ {"mockup": "docs/mockups/ios-carnet.dc.html", "device": "iphone", "route": "/", "name": "ios-carnet"},
+ {"mockup": "docs/mockups/ios-compte-gratuit.dc.html", "device": "iphone", "route": "/", "name": "ios-compte-gratuit", "setup": [{"click": ".page-current .bc-account-avatar, .bc-account-avatar"}]},
+ {"mockup": "docs/mockups/ios-compte-abonne.dc.html", "device": "iphone", "route": "/", "plus": true, "name": "ios-compte-abonne", "setup": [{"click": ".page-current .bc-account-avatar, .bc-account-avatar"}]},
+ {"mockup": "docs/mockups/compte-ios-connecte.dc.html", "device": "iphone", "route": "/account/manage", "plus": true, "name": "compte-ios-connecte"},
+ {"mockup": "docs/mockups/ios-btplus-offre.dc.html", "device": "iphone", "route": "/", "name": "ios-btplus-offre", "setup": [{"click": ".page-current .bc-account-avatar, .bc-account-avatar"}, {"click": ".bc-account-sheet a, .bc-account-sheet button", "text": "abonner"}]},
+ {"mockup": "docs/mockups/ios-profil-plongeur.dc.html", "device": "iphone", "route": "/profile", "plus": true, "name": "ios-profil-plongeur"},
+ {"mockup": "docs/mockups/ios-profil-equipement.dc.html", "device": "iphone", "route": "/profile/gear/", "plus": true, "name": "ios-profil-equipement"},
+ {"mockup": "docs/mockups/ios-ent-liste.dc.html", "device": "iphone", "route": "/profile/gear/", "plus": true, "name": "ios-ent-liste"},
+ {"mockup": "docs/mockups/ios-sites-fiche.dc.html", "device": "iphone", "route": "/sites/", "name": "ios-sites-fiche", "setup": [{"click": ".page-current .bc-sites--row, .page-current li a"}]},
+ {"mockup": "docs/mockups/ios-sites-modifier.dc.html", "device": "iphone", "route": "/sites/", "name": "ios-sites-modifier", "setup": [{"click": ".page-current .bc-sites--row, .page-current li a"}, {"click": ".page-current a, .page-current button", "text": "^Modifier"}]},
+ {"mockup": "docs/mockups/ios-btplus-complet.dc.html", "device": "iphone", "route": "/", "name": "ios-btplus-complet", "setup": [{"click": ".page-current .bc-account-avatar, .bc-account-avatar"}, {"click": ".bc-account-sheet a, .bc-account-sheet button", "text": "abonner"}, {"click": "a, button", "text": "inclus"}]}
+]
