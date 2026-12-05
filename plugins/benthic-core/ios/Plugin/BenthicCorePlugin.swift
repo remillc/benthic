@@ -119,6 +119,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "requestBluetoothPermission", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "enableBluetooth", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openAppSettings", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "gaugeCamera", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "qrScan", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanDocument", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "appleSignIn", returnType: CAPPluginReturnPromise),
@@ -1676,6 +1677,21 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func contentShown(_ call: CAPPluginCall) {
         DispatchQueue.main.async { LaunchCover.hide() }
         call.resolve()
+    }
+
+    /// The gauge camera (GaugeCameraController): reads cylinder pressures from a photo. The options carry every
+    /// visible text and `nothingRead` (open on the alert). Resolves with {action: "cancelled"}, {action: "manual"} or
+    /// {action: "photo", thumbnail (base64 JPEG), blocks: [{text, left, top, right, bottom, confidence}]}, as on Android.
+    @objc func gaugeCamera(_ call: CAPPluginCall) {
+        let options = call.options as? [String: Any] ?? [:]
+        DispatchQueue.main.async { [self] in
+            guard let host = bridge?.viewController else {
+                call.reject("No screen to show the camera", "FAILED")
+                return
+            }
+            let camera = GaugeCameraController(options: options) { result in call.resolve(result) }
+            host.present(camera, animated: true)
+        }
     }
 
     /// The QR scanner (QrScanController): the codes of a dive or a plan from another phone.

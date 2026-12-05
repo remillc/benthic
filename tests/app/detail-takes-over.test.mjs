@@ -139,11 +139,15 @@ test('sources: Réglages › Équipement lists the oxygen before the diluent, an
   for (const lang of ['fr', 'en']) assert.ok(JSON.parse(source(`i18n/${lang}.json`)).settings.weights.noteDesktop, lang);
 });
 
-test('sources: the iPhone sheet of the cylinder dialog follows the iOS mock-ups, without the camera', () => {
+test('sources: the iPhone sheet of the cylinder dialog follows the iOS mock-ups, with the gauge camera after the unit', () => {
   const dialog = source('components/CylinderEditDialog.svelte');
   assert.match(dialog, /\{#if ios\}\s*<div class="bc-cylinder-dialog--surface bc-cylinder-dialog--ios"/);
-  // Task 2026-11-27-411: the tablet keeps the camera in its desktop-style dialog; the desktop app has none (Android only).
-  assert.match(dialog, /const camera = \$derived\(!ios && gaugeCameraAvailable\(\)\)/);
+  // Task 2026-11-27-411: the tablet keeps the camera in its desktop-style dialog; the desktop app has none.
+  // Since the iOS gauge camera (GaugeCameraController): Android and iOS alike, on the iOS rows too.
+  assert.match(dialog, /const camera = gaugeCameraAvailable\(\)/);
+  assert.match(dialog, /\{@render iosGauge\(part, 'start'\)\}/);
+  assert.match(dialog, /\{@render iosGauge\(part, 'end'\)\}/);
+  assert.match(dialog, /class="bc-cylinder-dialog--ios-gauge" aria-label=\{t\(field === 'start' \? 'gauge\.readStart' : 'gauge\.readEnd'\)\}/);
   for (const key of ['dialog.cancel', 'dialog.ok', 'desktopDetail.cylinderDialog.startShort', 'desktopDetail.cylinderDialog.endShort', 'desktopDetail.cylinderDialog.gas', 'desktopDetail.cylinderDialog.pressure']) assert.ok(dialog.includes(key), key);
   for (const lang of ['fr', 'en']) {
     const d = JSON.parse(source(`i18n/${lang}.json`)).desktopDetail.cylinderDialog;

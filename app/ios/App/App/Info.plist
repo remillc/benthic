@@ -54,7 +54,7 @@
 	<key>NSHealthUpdateUsageDescription</key>
 	<string>Benthic never writes to Health. It only reads the dives your Apple Watch Ultra recorded.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>Benthic uses the camera only to read the QR codes of a dive or a plan shared from another phone. Nothing is recorded.</string>
+	<string>Benthic uses the camera to read the pressure on a cylinder gauge, to scan a certification card and to read the QR codes of a dive or a plan shared from another phone.</string>
 	<!-- Push notifications of access requests (task 2026-11-23-356): the background push that removes a notification. -->
 	<key>UIBackgroundModes</key>
 	<array>

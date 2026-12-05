@@ -3,12 +3,12 @@
   // The full-screen dialog of a cylinder of the dive detail's Gaz tab on an Android phone (task 2026-11-26-401; mock-ups
   // detail-bouteille-android and detail-bouteilles-recycleur-android): × closes without saving, « Enregistrer » saves,
   // then one white card per cylinder with the type, O₂ and He side by side, the name of the mix and the two pressures, each
-  // with the camera that reads a gauge (« Photo du manomètre », Android) and, under them, the pressure used.
+  // with the camera that reads a gauge (« Photo du manomètre ») and, under them, the pressure used.
   // A cylinder alone also has its role, « Changement de gaz à » with its MOD and « Retirer la bouteille »; a rebreather's two
   // cylinders (oxygen first, then diluent; the oxygen one with O₂ only) share one dialog and a footnote (task 2026-11-26-403).
   // The pressures of a dive read from a computer are read-only (no camera then).
   // On an iPhone the same dialog is a sheet drawn as the iOS mock-ups do (ios-detail-bouteille and ios-detail-bouteilles-recycleur):
-  // « Annuler », the title and « OK » in a bar, grouped lists with the label at the left and the value at the right, no camera. The dialog edits copies: nothing is written until « Enregistrer » (the page does it). Moved under <body>
+  // « Annuler », the title and « OK » in a bar, grouped lists with the label at the left and the value at the right, the camera after the unit of Au départ and À la fin. The dialog edits copies: nothing is written until « Enregistrer » (the page does it). Moved under <body>
   // like the other dialogs; Escape and the system Back close it (lib/back-button.js).
   // `desktop` (task 2026-11-26-410; mock-ups bureau-detail-bouteille and bureau-detail-bouteilles-recycleur): a centred dialog
   // over a scrim, 560 px for one cylinder and 760 px for a rebreather's two side by side (oxygen on the left), the title, the
@@ -56,9 +56,8 @@
   const invalid = $derived(errors.some(hasErrors));
   const unit = $derived(prefs.pressure === 'psi' ? t('units.psi') : t('units.bar'));
   const depthUnit = $derived(prefs.length === 'ft' ? t('units.feet') : t('units.meters'));
-  /** The camera of Début and Fin: every dive, on a device that has the gauge camera (not on an iPhone). */
-  /** Android phones and tablets (the tablet's dialog is the desktop's, task 2026-11-27-411); never the desktop app. */
-  const camera = $derived(!ios && gaugeCameraAvailable());
+  /** The camera of Début and Fin: every dive, on a device that has the gauge camera (Android and iOS, never the desktop app). */
+  const camera = gaugeCameraAvailable();
   /** The menu of a grey row of the iOS sheet: the cylinder type or the role of a part. @type {{ key: string, field: 'description'|'use' }|null} */
   let picking = $state(null);
   const pickingPart = $derived(picking ? parts.find((p) => p.key === picking?.key) : undefined);
@@ -381,12 +380,20 @@
     <span class="bc-cylinder-dialog--ios-label">{t(long ? 'desktopDetail.cylinderDialog.start' : 'desktopDetail.cylinderDialog.startShort')}</span>
     <input class="bc-cylinder-dialog--ios-input" inputmode="decimal" aria-invalid={error.start} bind:value={part.draft.start} />
     <span class="bc-cylinder-dialog--ios-unit">{unit}</span>
+    {@render iosGauge(part, 'start')}
   </label>
   <label class="bc-cylinder-dialog--ios-row" data-field="cylinder-end">
     <span class="bc-cylinder-dialog--ios-label">{t(long ? 'desktopDetail.cylinderDialog.end' : 'desktopDetail.cylinderDialog.endShort')}</span>
     <input class="bc-cylinder-dialog--ios-input" inputmode="decimal" aria-invalid={error.end} bind:value={part.draft.end} />
     <span class="bc-cylinder-dialog--ios-unit">{unit}</span>
+    {@render iosGauge(part, 'end')}
   </label>
+{/snippet}
+
+{#snippet iosGauge(/** @type {typeof parts[number]} */ part, /** @type {'start'|'end'} */ field)}
+  {#if camera}
+    <button type="button" class="bc-cylinder-dialog--ios-gauge" aria-label={t(field === 'start' ? 'gauge.readStart' : 'gauge.readEnd')} onclick={(e) => { e.preventDefault(); readGauge(part, field); }}><Icon name="camera" size={22} /></button>
+  {/if}
 {/snippet}
 
 {#snippet pressureEnd(/** @type {typeof parts[number]} */ part, /** @type {'start'|'end'} */ field)}
@@ -735,6 +742,21 @@
 
     .bc-cylinder-dialog--ios-unit {
       color: var(--bc-text-2);
+    }
+
+    /* The camera of Au départ and À la fin: a 44 pt tinted icon button after the unit, pulled into the row's padding. */
+    .bc-cylinder-dialog--ios-gauge {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      margin: 0 -12px 0 -4px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--bc-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .bc-cylinder-dialog--ios-destructive {
