@@ -92,7 +92,7 @@
     {:else}
       <h1 class="bc-desktop-first-launch--headline">{t('welcomeRelease.headline')}</h1>
       <p class="bc-desktop-first-launch--intro">{t('welcomeRelease.intro')}</p>
-      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={mode === 'recents'} chips={currentStep() === 'benthicPlusConnect' || currentStep() === 'benthicPlusOffer'} /></div>
+      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={mode === 'recents' && !accessMode} chips={mode !== 'recents' || !!accessMode} /></div>
     {/if}
   </section>
 
@@ -177,12 +177,12 @@
       color: var(--bc-release-on-panel-soft);
     }
 
-    /* The mock-ups' profile box: 588 x 300 dp, 42 dp under the intro (docs/mockups/bureau-premier-lancement-production
-       .dc.html); a short window shrinks it first. */
+    /* The mock-ups' profile box: 300 dp high, 42 dp under the intro, the whole width of the blue panel (588 dp in the
+       1440 dp mock-up docs/mockups/bureau-premier-lancement-production.dc.html, wider in a wider window); a short
+       window shrinks it first. */
     .bc-desktop-first-launch--profile {
       position: relative;
       flex: 0 1 300px;
-      max-width: 588px;
       min-height: 120px;
       margin: 42px 0 96px;
     }

@@ -139,8 +139,10 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   // (bureau-btplus-connexion) shows the two chips as its mock-up draws them, with « Nitrox 32 % » under « 54 min ».
   assert.match(read('components/ReleaseProfile.svelte'), /chips = !desktopApp/);
   assert.match(read('components/ReleaseProfile.svelte'), /\{#if chips\}\s*<div class="bc-release-profile--chip bc-release-profile--chip-depth">/);
-  // « Découvrir Benthic+ » (bureau-decouvrir-btplus*, task 493) draws them too.
-  assert.match(read('components/DesktopFirstLaunch.svelte'), /chips=\{currentStep\(\) === 'benthicPlusConnect' \|\| currentStep\(\) === 'benthicPlusOffer'\}/);
+  // « Découvrir Benthic+ » (bureau-decouvrir-btplus*, task 493) draws them too, and so does the activation screen
+  // (bureau-premier-lancement-production: 32,4 m and 54 min, faded in after 1.2 s; Christian, 5 December 2026):
+  // every screen but « Pour commencer » without an access code.
+  assert.match(read('components/DesktopFirstLaunch.svelte'), /chips=\{mode !== 'recents' \|\| !!accessMode\}/);
   // Christian's decisions of 4 December 2026: on « Aucun forfait actif » the e-mail line sits 8 dp under the title, as in
   // bureau-compte-sans-forfait*.dc.html (the title keeps the steps' 6 dp, the line adds 2); the « Votre forfait » sheet
   // opens 140 dp below the app's top on Windows, 104 on macOS (its mock-ups measure from under the menu bar).
