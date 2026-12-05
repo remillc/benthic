@@ -92,8 +92,8 @@
   /** @type {{ f7router: any }} */
   let { f7router } = $props();
 
-  /** Download from the dive computer: Android only for now (Bluetooth). */
-  const downloadRoute = Capacitor.getPlatform() === 'android' ? '/download' : '/add/download';
+  /** Download from the dive computer over Bluetooth: Android, iPhone and iPad (the browser build has no Bluetooth). */
+  const downloadRoute = Capacitor.getPlatform() === 'web' ? '/add/download' : '/download';
 
   let query = $state('');
   /** Expanded trips, by trip identifier of the current load. */
