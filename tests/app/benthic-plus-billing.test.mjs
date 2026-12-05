@@ -217,13 +217,13 @@ test('Google Play: the Android plugin, the server calls and the desktop answer',
   assert.match(kt, /acknowledgePurchase/);
   assert.match(kt, /queryPurchasesAsync/);
   assert.match(kt, /queryProductDetailsAsync/);
-  assert.match(read('plugins/benthic-core/android/build.gradle'), /com.android.billingclient:billing:9.1.0/);
+  assert.match(read('plugins/benthic-core/android/build.gradle'), /com\.android\.billingclient:billing:9\.1\.0/);
   const desktop = read('plugins/benthic-core/desktop.js');
-  assert.match(desktop, /async storePurchase() {s*return { action: 'unavailable' };/);
-  assert.match(desktop, /async storeUnfinished() {s*return { transactions: [] };/);
+  assert.match(desktop, /async storePurchase\(\) \{\s*return \{ action: 'unavailable' \};/);
+  assert.match(desktop, /async storeUnfinished\(\) \{\s*return \{ transactions: \[] \};/);
   const serverApi = read('app/src/lib/server-api.js');
-  assert.match(serverApi, /'/v1/purchases/google/token'/);
-  assert.match(serverApi, /'/v1/purchases/google'/);
+  assert.match(serverApi, new RegExp('/v1/purchases/google/token'));
+  assert.match(serverApi, new RegExp("'/v1/purchases/google'"));
 });
 
 test('the plugin contract has the store methods on every platform', () => {
