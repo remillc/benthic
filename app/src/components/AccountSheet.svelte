@@ -594,8 +594,26 @@
       color: var(--bc-pending);
     }
 
+    /* « Déjà abonné ? Se connecter » as one 15 pt line: the card ends 14 pt under it, as in ios-compte-gratuit.dc.html.
+       The link keeps a 44 pt touch target through padding cancelled by a negative margin, not through added height. */
     .bc-account-sheet--ios-offer .bc-account-sheet--already {
       justify-content: center;
+      min-height: 0;
+      font-size: 15px;
+      line-height: 20px;
+
+      .bc-account-sheet--sign-in {
+        padding: 12px 4px;
+        margin: -12px -4px;
+        color: var(--bc-secondary);
+        font-weight: 400;
+      }
+    }
+
+    /* The free card's row: 14 pt above the disc, 10 pt down to « S’abonner » (the mock-up's padding and gap). */
+    .bc-account-sheet--ios-free .bc-account-sheet--ios-identity {
+      padding-block: 14px 10px;
+      min-height: 0;
     }
 
     /* The free card: the row, then the offer button and « Déjà abonné ? » under it. */
