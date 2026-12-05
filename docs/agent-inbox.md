@@ -9554,3 +9554,30 @@ Mock-ups (canvas « Benthic — Bureau », page Bureau, under the download row):
 - [ ] On Windows and Linux, a computer that needs a code shows the code screen; the right code continues the download; a wrong one shows the error; « Annuler » shows « Appairage annulé ».
 - [ ] A second download from the same computer doesn't ask for the code.
 - [ ] macOS is unchanged (the system prompt still appears).
+
+## [ ] 2026-12-05-502 Account sheet mock-ups checked: what was updated, what was removed
+
+Christian asked for this on 5 December 2026. For information, with one small task at the end. I compared each mock-up below with the **live canvas** and with the app (`AccountSheet.svelte`, `AccountManage.svelte`, `SyncStatus.svelte`, `fr.json`). Nothing was removed: every one of these screens still exists in the app, and `nav-option-barre-compte-android` is the target of the account initial on the Android boards.
+
+**Canvas « Benthic — Téléphone »**
+1. `nav-option-barre-compte-android` (« Feuille du compte, ouverte par l’initiale · Android »): **updated**. It still had « Automatique, dès qu’une modification est faite » under the sync line and the « Mon profil de plongeur » row (moved to the navigation, task 347). It now shows the current subscriber sheet: name, e-mail, « Benthic+ · 312 plongées », « Gérer le compte », « Synchronisé il y a 2 min » / « Dernière vérification à 10 h 29 », « Sauvegarde et restauration », Réglages (gear), À propos. No « Synchroniser » button.
+2. `nav-compte-profil-android` (« Feuille du compte, abonné (Benthic+) · Android »): **already current**, no change. It shows « Sauvegarde et restauration » and the task 427 sync line.
+3. `nav-compte-maj-android` (« Feuille du compte, modifications en attente · Android »): **already current**, no change. « 3 modifications non envoyées » / « Envoi automatique au retour du réseau »; no map update, no « Synchroniser », no ⋮ menu.
+4. `compte-android-connecte` (« Gérer le compte (Benthic+) · Android »): **already current**, no change. Name, e-mail, « Connexion avec Google » and the pencil (as `AccountManage.svelte` does: the sign-in method stays under the e-mail, the pencil is on the right), and the Google Play note of task 432.
+5. `nav-compte-gratuit-android` (« Feuille du compte, version gratuite · Android »): **already current**, no change. Matches the free sheet of `AccountSheet.svelte` (logbook on this device, « S’abonner », « Déjà abonné ? Se connecter », the two Benthic+ rows, Réglages, À propos).
+6. Also checked and **updated**:
+   - `nav-compte-verrouille-android`: the sync line now reads « Dernière vérification à 10 h 29 »; the locked row now reads « Ouvrir vos informations chiffrées » / « À approuver sur un autre de vos appareils » (was « Jumeler cet appareil » / « Données chiffrées verrouillées… »), and opens `android-chiffre-accueil`.
+   - `ios-compte-abonne` (iPhone): « Synchronisé il y a 2 min » / « Dernière vérification à 10 h 29 » (was « Il y a 2 min » / « Automatique, dès… »).
+   - `appbar-tiroir-ios-ouvert`: its content was already current (pending changes); only its canvas title changed, to « Feuille du compte, modifications en attente · iPhone ».
+
+**Canvas « Benthic — Tablette »**
+7. `tablette-compte` (« Compte, popover (Benthic+) · iPad, paysage »): **updated**. The sync row now shows « Synchronisé il y a 2 min » then « Dernière vérification à 10 h 29 », without the « Synchroniser » button (task 427).
+
+All of these use the Material gear for Réglages (decided 5 December 2026) and say Benthic / Benthic+ (no « OpenDives » left on them).
+
+**Gaps that need a change in the app:** none found. The app already matches every updated mock-up.
+
+**Task:** the copies in `docs/mockups/` of the boards above are older than the canvas (they still show « Synchroniser », the map update, « Jumeler cet appareil » and « Automatique, dès… »). Refresh these copies from the canvas: `nav-option-barre-compte-android`, `nav-compte-profil-android`, `nav-compte-maj-android`, `compte-android-connecte`, `nav-compte-gratuit-android`, `nav-compte-verrouille-android`, `ios-compte-abonne`, `appbar-tiroir-ios-ouvert`, `tablette-compte`.
+
+**Check (tick in your report):**
+- [ ] The nine copies in `docs/mockups/` match the canvas.
