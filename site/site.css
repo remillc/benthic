@@ -48,8 +48,21 @@
   --bc-shadow-tablet: 0 24px 48px rgba(6, 24, 48, 0.35);
   /* A light shadow under the cards on the pale blue head (task 509). */
   --bc-shadow-soft: 0 1px 2px rgba(12, 56, 102, 0.06), 0 4px 16px rgba(12, 56, 102, 0.06);
+  /* The count of the current link of the compatibility page's head, on blue (task 510). */
+  --bc-on-accent-soft: rgba(255, 255, 255, 0.22);
   --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
+}
+
+/* The links inside a page glide to their target, unless the visitor asks for less motion (task 510). */
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 body {
@@ -1619,7 +1632,7 @@ main.bc-site-wide:has(.bc-thanks) {
   text-decoration: none;
 }
 
-/* --- Compatible dive computers (task 506, docs/mockups/site-compatibles.dc.html) --- */
+/* --- Compatibility: dive computers and file formats (tasks 506 and 510, docs/mockups/site-compatibles.dc.html) --- */
 
 .bc-compat-head {
   padding: 48px var(--bc-site-gutter) 16px;
@@ -1643,8 +1656,64 @@ main.bc-site-wide:has(.bc-thanks) {
   color: var(--bc-text-2);
 }
 
-.bc-compat-search {
+/* The two links of the head, with their counts; the one of the section on screen is filled. */
+.bc-compat-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
   margin-top: 12px;
+}
+
+.bc-compat-jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 20px;
+  border-radius: 22px;
+  background: var(--bc-surface);
+  box-shadow: var(--bc-shadow-soft);
+  color: var(--bc-text);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bc-compat-jump a[aria-current='true'] {
+  background: var(--bc-accent);
+  color: var(--bc-on-accent);
+}
+
+.bc-compat-jump span {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 11px;
+  background: var(--bc-accent-soft);
+  color: var(--bc-accent-strong);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.bc-compat-jump a[aria-current='true'] span {
+  background: var(--bc-on-accent-soft);
+  color: var(--bc-on-accent);
+}
+
+.bc-compat-intro {
+  margin: 0;
+  max-width: 760px;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--bc-text-2);
+}
+
+.bc-compat-find {
+  margin-top: -12px;
+}
+
+.bc-compat-search {
   max-width: 640px;
   display: flex;
   align-items: center;
@@ -1683,7 +1752,7 @@ main.bc-site-wide:has(.bc-thanks) {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 18px;
-  margin-top: 8px;
+  margin-top: 16px;
   font-size: 15px;
 }
 
@@ -1796,9 +1865,133 @@ main.bc-site-wide:has(.bc-thanks) {
   display: flex;
 }
 
+/* « Formats de fichiers »: what the app imports and exports, in two white cards (task 510). */
+.bc-fmt {
+  padding: 16px var(--bc-site-gutter) 72px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bc-fmt h2 {
+  margin: 0;
+  font-size: 32px;
+  line-height: 38px;
+  font-weight: 800;
+}
+
+.bc-fmt-lead {
+  margin: -8px 0 0;
+  max-width: 760px;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--bc-text-2);
+}
+
+.bc-fmt-card {
+  padding: 28px 32px 32px;
+  border-radius: 24px;
+  background: var(--bc-surface);
+}
+
+.bc-fmt-card h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 30px;
+  font-weight: 800;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.bc-fmt-card h3 span {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--bc-text-2);
+}
+
+.bc-fmt-card > p {
+  margin: 4px 0 20px;
+  font-size: 15px;
+  color: var(--bc-text-2);
+}
+
+.bc-fmt-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px 40px;
+}
+
+.bc-fmt-col h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--bc-accent-strong);
+}
+
+.bc-fmt-col ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bc-fmt-col li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 0;
+  font-size: 16px;
+  line-height: 22px;
+}
+
+.bc-fmt-col li + li {
+  border-top: 1px solid var(--bc-rule);
+}
+
+.bc-fmt-two > span:first-child {
+  display: flex;
+  flex-direction: column;
+}
+
+.bc-fmt-two strong {
+  font-weight: 600;
+}
+
+.bc-fmt-two small {
+  font-size: 14px;
+  line-height: 19px;
+  color: var(--bc-text-2);
+}
+
+/* A file extension: a small grey pill in a monospace font. */
+.bc-fmt-ext {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 12px;
+  background: var(--bc-mark-neutral);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--bc-on-mark-neutral);
+}
+
 @media (max-width: 720px) {
   .bc-compat-head {
     padding: 32px 20px 16px;
+  }
+
+  .bc-fmt {
+    padding: 16px 20px 72px;
+  }
+
+  .bc-fmt-cols {
+    grid-template-columns: 1fr;
   }
 
   .bc-compat-head h1 {
