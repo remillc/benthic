@@ -977,22 +977,28 @@ export function withWaterType(result) {
  *   benthic.h); "downloadProgress" events meanwhile. `address`: "LE:" + MAC for
  *   Bluetooth Low Energy, the MAC for Classic. Rejects with the core's code first in
  *   the message: NOT_FOUND, FAILED, CANCELLED, UNKNOWN_COMPUTER, WRITE_LOCKED…, or
- *   NO_BLUETOOTH, BLUETOOTH_OFF, PERMISSION.
+ *   NO_BLUETOOTH, BLUETOOTH_OFF, PERMISSION; on the desktop also PAIRING_FAILED, PAIRING_CANCELLED
+ *   (answerBluetoothPairing).
  *   `classicAddress`: the MAC of the same device paired as Bluetooth Classic, tried once when the
  *   BLE link fails (progress state "retrying").
  *   `defaultSalinity`: 10000, 10200 or 10300 (0 or absent: none); written as the water type of the
  *   received dives that have none, from the computer or their own.
  *   `syncTime`: once the dives are read, the computer's clock is set to the device's local time (Subsurface's own
- *   step); the answer comes as the result's `clock`. Desktop: no download yet (rejects NO_BLUETOOTH).
+ *   step); the answer comes as the result's `clock`.
  * @property {(options: {action: 'count'|'keep'|'discard'}) => Promise<any>} downloadPartial
  *   The dives received before a download failed or was cancelled: count ({dives}), keep (one
  *   undoable step, a DownloadResult) or discard. Rejects with NO_PARTIAL.
  * @property {() => Promise<void>} cancelDownload
+ * @property {(options: {confirmed: boolean, pin?: string}) => Promise<void>} answerBluetoothPairing
+ *   Desktop only (Windows and Linux; the other systems show their own pairing prompt and never send the event): the
+ *   diver's answer to "bluetoothPairing" {kind: 'providePin'|'confirmPin', pin}: confirmed with the code typed
+ *   ('providePin', digits), confirmed alone ('confirmPin', the code shown), or not. A pairing refused makes downloadDives
+ *   reject with PAIRING_CANCELLED; a connection that fails after a code was given (a wrong code), with PAIRING_FAILED.
  * @property {() => Promise<{available: boolean}>} pushAvailable whether this build can register for push notifications (Android: Firebase
  *   is set up, i.e. the build had google-services.json; without it the push plugin's register crashes the app). iOS: always true.
  * @property {() => Promise<void>} openNotificationSettings opens the system's notification settings for Benthic (Android: the app's
  *   notification page; iOS: the app's page in Settings); the desktop has none. Inbox task 2026-11-23-356, part 4.
- * @property {(event: 'bluetoothDevice'|'bluetoothScanStopped'|'downloadProgress'|'syncProgress'|'gitProgress'|'sharedFile'|'stageProgress'|'pushStream'|'accessRequestOpened'|'storeTransaction', listener: (data: any) => void) => Promise<{remove: () => Promise<void>}>} addListener
+ * @property {(event: 'bluetoothDevice'|'bluetoothScanStopped'|'bluetoothPairing'|'downloadProgress'|'syncProgress'|'gitProgress'|'sharedFile'|'stageProgress'|'pushStream'|'accessRequestOpened'|'storeTransaction', listener: (data: any) => void) => Promise<{remove: () => Promise<void>}>} addListener
  *   bluetoothDevice gives a BluetoothDevice, downloadProgress a DownloadProgress, syncProgress
  *   accessRequestOpened {requestId} (Android): the system notification of an access request was touched, kept until a listener exists
  *   (cold start); iOS gets the same through the push plugin's pushNotificationActionPerformed.
@@ -1359,6 +1365,7 @@ export const BenthicCore = {
     return JSON.parse((await native.downloadPartial(options)).json);
   },
   cancelDownload: () => native.cancelDownload(),
+  answerBluetoothPairing: (options) => native.answerBluetoothPairing(options),
   pushAvailable: () => native.pushAvailable(),
   openNotificationSettings: () => native.openNotificationSettings(),
   addListener(event, listener) {

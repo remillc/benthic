@@ -211,6 +211,8 @@ std::vector<benthic::filter_rule> rules_of(const std::vector<std::string> &flat)
 // error} (read on the reader thread) or the timeout expires. Notifications come unasked as btNotify
 // {characteristic, data} into a queue that ble_receive() serves with its timeout, as the Kotlin
 // BluetoothTransport serves libdivecomputer's blocking reads; btNotify {disconnected: true} ends every wait.
+// btNotify {pairing: true} says the system asks the diver for a pairing code (Windows and Linux): the request
+// waiting does not time out until btNotify {pairing: false}, which gives it its whole time again.
 // Bytes travel as lower-case hex. Bluetooth Classic is not available on the desktop (Web Bluetooth is LE only).
 std::string to_hex(const benthic_compat::Bytes &bytes)
 {
@@ -250,6 +252,8 @@ public:
 		std::lock_guard<std::mutex> lock(mutex);
 		cancelled = false;
 		disconnected = false;
+		pairing = false;
+		restart = false;
 		received.clear();
 		error.clear();
 	}
@@ -297,7 +301,13 @@ public:
 		{
 			std::lock_guard<std::mutex> lock(mutex);
 			const Json *v = args.find("disconnected");
-			if (v && v->type == Json::Bool && v->boolean) {
+			const Json *p = args.find("pairing");
+			if (p && p->type == Json::Bool) {
+				// The diver is asked for a code: no timeout meanwhile; once answered, the request's time starts again.
+				pairing = p->boolean;
+				if (!pairing)
+					restart = true;
+			} else if (v && v->type == Json::Bool && v->boolean) {
 				disconnected = true;
 				if (error.empty())
 					error = "disconnected";
@@ -457,9 +467,22 @@ private:
 		answered = false;
 		bool closing = !strcmp(op, "close"), connecting = !strcmp(op, "connect");
 		emit_request(seq, op, fields, timeout_ms);
-		bool done = wake.wait_for(lock, std::chrono::milliseconds(timeout_ms + 2000), [&] {
-			return answered || cancelled || (disconnected && !closing && !connecting);
-		});
+		auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms + 2000);
+		restart = false;
+		bool done;
+		for (;;) {
+			done = wake.wait_until(lock, deadline, [&] {
+				return answered || cancelled || (disconnected && !closing && !connecting) || restart;
+			});
+			// A pairing asked the diver for a code: the time runs again from its answer, and not while it waits.
+			if (!answered && !cancelled && (restart || (!done && pairing))) {
+				restart = false;
+				deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(timeout_ms + 2000);
+				continue;
+			}
+			done = answered || cancelled || (disconnected && !closing && !connecting);
+			break;
+		}
 		waiting = 0;
 		if (!answered) {
 			if (error.empty())
@@ -477,6 +500,8 @@ private:
 	std::condition_variable wake;
 	bool cancelled = false;
 	bool disconnected = false;
+	bool pairing = false; // btNotify {pairing: true}: the diver is asked for a code
+	bool restart = false; // btNotify {pairing: false}: the request waiting has its whole time again
 	std::deque<std::pair<std::string, benthic_compat::Bytes>> received;
 	std::string error;
 	long long next_seq = 0;

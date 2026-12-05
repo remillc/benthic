@@ -13,9 +13,15 @@
 // requestDevice() needs a user gesture: the window's request is started from here with
 // webContents.executeJavaScript(..., true), which gives it one, by calling the hook web-bluetooth.js installs.
 //
+// Pairing (Windows and Linux, session.setBluetoothPairingHandler; macOS shows its own prompt and never calls it): a
+// pairing that only asks for a confirmation is accepted at once; one that asks for a code ('providePin') or to confirm
+// a code ('confirmPin') goes to the window that connects ('pairing'), which answers with 'pair'. One request at a time:
+// a newer one, the window closing or an answer to a request that is gone ends the older one with confirmed: false.
+//
 // ipc: 'bc:bluetooth' (invoke): 'scan' {durationMs}, 'stop', 'select' {address, timeoutMs} -> boolean, 'ended' {gen} (the
-// window's requestDevice() number gen ended by itself: Bluetooth off, nothing found). Events to the window: 'bc:bluetooth'
-// (kind, data): 'device' {mac, name}, 'stopped' {}.
+// window's requestDevice() number gen ended by itself: Bluetooth off, nothing found), 'pair' {id, confirmed, pin} ->
+// boolean (the answer to the pairing request id; false when it is no longer pending). Events to the window:
+// 'bc:bluetooth' (kind, data): 'device' {mac, name}, 'stopped' {}, 'pairing' {id, kind, mac, pin}.
 
 const REQUEST_HOOK = '__benthicBluetoothRequest';
 
@@ -42,6 +48,11 @@ function createBluetooth({ log = (line) => console.error(`[bluetooth] ${line}`),
   /** @type {Map<number, Choice>} */
   const choices = new Map();
   const sessions = new WeakSet();
+  /** The window that last handed a device to its request: the one that connects when a pairing comes. @type {Choice|null} */
+  let lastChosen = null;
+  /** The pairing request waiting for the window's answer. @type {{ id: number, state: Choice, callback: (r: object) => void }|null} */
+  let pendingPairing = null;
+  let pairingIds = 0;
 
   /** @param {Choice} state @param {string} kind @param {object} data */
   function tell(state, kind, data) {
@@ -73,6 +84,7 @@ function createBluetooth({ log = (line) => console.error(`[bluetooth] ${line}`),
     state.devices.clear();
     stopScan(state);
     if (callback) {
+      if (id) lastChosen = state;
       try {
         callback(id);
       } catch (e) {
@@ -111,13 +123,60 @@ function createBluetooth({ log = (line) => console.error(`[bluetooth] ${line}`),
     }
   }
 
-  /** Pairing that asks only for a confirmation is accepted; a PIN cannot be typed yet (Windows and Linux). */
+  /**
+   * Ends the pending pairing request with this answer.
+   * @param {{confirmed: boolean, pin?: string}} response
+   */
+  function answerPairing(response) {
+    const pending = pendingPairing;
+    pendingPairing = null;
+    if (!pending) return false;
+    try {
+      pending.callback(response);
+    } catch (e) {
+      log(`pairing answer: ${e?.message ?? e}`);
+    }
+    return true;
+  }
+
+  /** The window whose frame asks for the pairing, else the one that connects. @param {any} details */
+  function windowFor(details) {
+    const frame = details?.frame;
+    if (frame) {
+      for (const state of choices.values()) {
+        const main = state.wc.mainFrame;
+        if (main && (main === frame || frame.top === main)) return state;
+      }
+    }
+    return lastChosen && choices.get(lastChosen.wc.id) === lastChosen ? lastChosen : null;
+  }
+
+  /**
+   * The pairing requests of a session (Windows and Linux). 'confirm' is accepted; 'providePin' and 'confirmPin' are
+   * asked in the window. A window that is gone, or a kind not known, is refused.
+   * @param {any} session
+   */
   function pairing(session) {
     if (!session || sessions.has(session) || typeof session.setBluetoothPairingHandler !== 'function') return;
     sessions.add(session);
-    session.setBluetoothPairingHandler((details, callback) => {
-      log(`pairing asked: ${details?.pairingKind}`);
-      callback(details?.pairingKind === 'confirm' ? { confirmed: true } : { confirmed: false });
+    session.setBluetoothPairingHandler((/** @type {any} */ details, /** @type {(r: object) => void} */ callback) => {
+      const kind = details?.pairingKind;
+      log(`pairing asked: ${kind}`);
+      if (kind === 'confirm') {
+        callback({ confirmed: true });
+        return;
+      }
+      const state = kind === 'providePin' || kind === 'confirmPin' ? windowFor(details) : null;
+      if (!state || state.wc.isDestroyed?.()) {
+        callback({ confirmed: false });
+        return;
+      }
+      // A newer request replaces the older one, which is refused.
+      answerPairing({ confirmed: false });
+      const id = ++pairingIds;
+      pendingPairing = { id, state, callback };
+      const mac = String(details?.deviceId ?? '').toUpperCase();
+      tell(state, 'pairing', { id, kind, mac, pin: kind === 'confirmPin' ? String(details?.pin ?? '') : '' });
     });
   }
 
@@ -145,6 +204,8 @@ function createBluetooth({ log = (line) => console.error(`[bluetooth] ${line}`),
       serveWaiters(state);
     });
     wc.once('destroyed', () => {
+      if (pendingPairing?.state === state) answerPairing({ confirmed: false });
+      if (lastChosen === state) lastChosen = null;
       for (const w of state.waiters) w.done(false);
       finish(state, '');
       choices.delete(wc.id);
@@ -208,6 +269,14 @@ function createBluetooth({ log = (line) => console.error(`[bluetooth] ${line}`),
           ensureRequest(state);
           serveWaiters(state);
         });
+      }
+      case 'pair': {
+        // Only the pending request, and only from the window it was asked in.
+        if (!pendingPairing || pendingPairing.id !== options?.id || pendingPairing.state !== state) return false;
+        const confirmed = options?.confirmed === true;
+        const pin = String(options?.pin ?? '');
+        if (confirmed && pin && !/^\d{1,16}$/.test(pin)) throw new Error('The pairing code must be digits');
+        return answerPairing(confirmed && pin ? { confirmed: true, pin } : { confirmed });
       }
       case 'ended':
         // Only the request still pending: one we ended ourselves has been replaced, or is over.
