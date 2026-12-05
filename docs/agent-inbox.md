@@ -9678,7 +9678,7 @@ Christian asked for this on 5 December 2026. Refresh the copies in `docs/mockups
 **Check (tick in your report):**
 - [x] Every board of the canvas has a current copy in `docs/mockups/`.
 
-## [ ] 2026-12-05-509 Public site: a « surface and profile » head on the pages without the blue band, and about 70 characters per line
+## [x] 2026-12-05-509 Public site: a « surface and profile » head on the pages without the blue band, and about 70 characters per line
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. This completes tasks 503, 506 and 507 (do it after them, or with them if they are not done yet). Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-aide`, `site-compatibles`, `site-confidentialite`, `site-conditions` and their `site-m-` versions; `site-bureau` for point 4.
 
@@ -9702,8 +9702,8 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This comp
 5. Refresh the copies of these boards in `docs/mockups/` (task 508).
 
 **Check (tick in your report):**
-- [ ] The four pages, desktop and phone, both languages, match the mock-ups; the profile never covers the title or the search field.
-- [ ] Privacy and terms: about 70 characters per line at 1440 px; Aide and Benthic Bureau answers too.
+- [x] The four pages, desktop and phone, both languages, match the mock-ups; the profile never covers the title or the search field.
+- [x] Privacy and terms: about 70 characters per line at 1440 px; Aide and Benthic Bureau answers too.
 
 ## [ ] 2026-12-05-510 Public site: smooth scrolling, and the file formats on the compatibility page
 

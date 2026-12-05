@@ -46,6 +46,8 @@
   --bc-shadow-desktop: 0 24px 48px rgba(6, 24, 48, 0.4);
   --bc-tablet-frame: #1B1D20;
   --bc-shadow-tablet: 0 24px 48px rgba(6, 24, 48, 0.35);
+  /* A light shadow under the cards on the pale blue head (task 509). */
+  --bc-shadow-soft: 0 1px 2px rgba(12, 56, 102, 0.06), 0 4px 16px rgba(12, 56, 102, 0.06);
   --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
@@ -856,7 +858,9 @@ main.bc-site-full {
   font-weight: 800;
 }
 
+/* About 70 characters a line (task 509). */
 .bc-bureau-faq--list {
+  max-width: 600px;
   border-radius: 24px;
   background: var(--bc-surface);
   overflow: hidden;
@@ -1425,11 +1429,87 @@ main.bc-site-wide:has(.bc-thanks) {
   color: var(--bc-on-deep-2);
 }
 
+/* --- The « surface and profile » head of the pages without the blue band (task 509) --- */
+
+/* A band from white to pale blue behind the title block, a wave into the page at its bottom. */
+.bc-site-head {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--bc-surface) 0%, var(--bc-accent-soft) 100%);
+}
+
+.bc-site-head > section {
+  position: relative;
+  z-index: 1;
+  padding-top: 56px;
+  padding-bottom: 64px;
+}
+
+/* The dive profile: behind the title, on the right, aligned with the content's right edge; its left fades out. */
+.bc-site-head--profile {
+  position: absolute;
+  top: 40px;
+  right: var(--bc-site-gutter);
+  z-index: 0;
+  width: 560px;
+  height: 150px;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 18%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 18%);
+}
+
+.bc-site-head--labels {
+  font-family: 'Source Sans 3', system-ui, sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bc-site-head--wave {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  z-index: 1;
+  display: block;
+}
+
+.bc-site-head--wave path {
+  fill: var(--bc-background);
+}
+
+@media (max-width: 720px) {
+  .bc-site-head > section {
+    padding-top: 88px;
+    padding-bottom: 48px;
+  }
+
+  /* On a phone the titles fill the width: the profile sits above them, without labels. */
+  .bc-site-head--profile {
+    top: 20px;
+    right: 20px;
+    width: 200px;
+    height: 56px;
+  }
+
+  .bc-site-head--labels {
+    display: none;
+  }
+
+  /* Help: the title is short, the profile sits beside it. */
+  .bc-site-head--help > section {
+    padding-top: 48px;
+  }
+
+  .bc-site-head--help .bc-site-head--profile {
+    top: 44px;
+    height: 64px;
+  }
+}
+
 /* --- Help (docs/mockups/site-aide.dc.html) --- */
 
-/* The answers are running text: at most 720 px a line, aligned left in the content column (task 503). */
+/* The answers are running text: about 70 characters a line, aligned left in the content column (task 509). */
 .bc-help-answers .bc-bureau-faq--list {
-  max-width: 720px;
+  max-width: 600px;
 }
 
 .bc-help-intro {
@@ -1456,7 +1536,7 @@ main.bc-site-wide:has(.bc-thanks) {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 44px;
 }
 
 .bc-help-topic {
@@ -1467,8 +1547,22 @@ main.bc-site-wide:has(.bc-thanks) {
   padding: 20px;
   border-radius: 20px;
   background: var(--bc-surface);
+  box-shadow: var(--bc-shadow-soft);
   text-decoration: none;
   color: var(--bc-text);
+}
+
+/* A round badge with the topic's icon, above its title (task 509). */
+.bc-help-topic--icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 6px;
+  border-radius: 22px;
+  background: var(--bc-accent-soft);
+  color: var(--bc-accent);
 }
 
 .bc-help-topic--title {
@@ -1812,7 +1906,7 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-legal-body {
   padding: 24px var(--bc-site-gutter) 72px;
   display: grid;
-  grid-template-columns: 220px minmax(0, 760px);
+  grid-template-columns: 220px minmax(0, 696px);
   gap: 48px;
   align-items: start;
 }
@@ -1850,13 +1944,15 @@ main.bc-site-wide:has(.bc-thanks) {
   font-weight: 700;
 }
 
+/* About 70 characters a line (task 509). */
 .bc-legal-article {
-  max-width: 760px;
+  max-width: 696px;
+  box-sizing: border-box;
   padding: 40px 48px;
   border-radius: 24px;
   background: var(--bc-surface);
-  font-size: 17px;
-  line-height: 27px;
+  font-size: 18px;
+  line-height: 29px;
 }
 
 .bc-legal-article > p:first-child {
@@ -2028,6 +2124,25 @@ main.bc-site-wide:has(.bc-thanks) {
 
   .bc-help-intro {
     padding: 48px 20px 24px;
+  }
+
+  .bc-help-topics {
+    margin-top: 20px;
+  }
+
+  /* The icon on the left of the title and the text. */
+  .bc-help-topic {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 14px;
+    row-gap: 2px;
+    align-items: center;
+    padding: 16px;
+  }
+
+  .bc-help-topic--icon {
+    grid-row: 1 / 3;
+    margin: 0;
   }
 
   .bc-help-contact {

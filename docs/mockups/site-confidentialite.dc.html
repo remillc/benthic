@@ -1419,18 +1419,19 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-bureau-hero--link{color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
 .bc-bureau-offer{padding-top:64px}
 .bc-bureau-price{align-self:flex-start}
+.bc-bureau-faq--list{max-width:600px}
 .bc-bureau-faq--item p a{color:var(--bc-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 
 .bc-legal-head{padding:48px max(80px, calc((100% - 1600px) / 2)) 8px;display:flex;flex-direction:column;gap:10px}
 .bc-legal-head h1{margin:0;font-family:var(--bc-title-font);font-size:40px;line-height:46px;font-weight:800}
 .bc-legal-head p{margin:0;font-size:18px;line-height:26px;color:#4A4D52;max-width:760px}
 .bc-legal-updated{align-self:flex-start;display:inline-flex;align-items:center;height:28px;padding:0 12px;border-radius:14px;background:var(--bc-mark-neutral);font-size:14px;font-weight:600;color:#3A3D42}
-.bc-legal-body{padding:24px max(80px, calc((100% - 1600px) / 2)) 72px;display:grid;grid-template-columns:220px minmax(0, 760px);gap:48px;align-items:start}
+.bc-legal-body{padding:24px max(80px, calc((100% - 1600px) / 2)) 72px;display:grid;grid-template-columns:220px minmax(0, 696px);gap:48px;align-items:start}
 .bc-legal-toc{position:sticky;top:24px;display:flex;flex-direction:column;gap:2px;padding-top:8px}
 .bc-legal-toc strong{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#4A4D52;margin-bottom:8px}
 .bc-legal-toc a{padding:6px 12px;border-left:2px solid var(--bc-separator);color:var(--bc-text);text-decoration:none;font-size:15px;line-height:20px}
 .bc-legal-toc a[aria-current="true"]{border-left-color:var(--bc-accent);color:var(--bc-accent-strong);font-weight:700}
-.bc-legal-article{max-width:760px;padding:40px 48px;border-radius:24px;background:var(--bc-surface);font-size:17px;line-height:27px}
+.bc-legal-article{max-width:696px;padding:40px 48px;border-radius:24px;background:var(--bc-surface);font-size:18px;line-height:29px}
 .bc-legal-article>p:first-child{margin-top:0}
 .bc-legal-article h2{margin:36px 0 10px;padding-top:28px;border-top:1px solid var(--bc-rule);font-family:var(--bc-title-font);font-size:22px;line-height:28px;font-weight:800}
 .bc-legal-article p{margin:0 0 14px}
@@ -1440,9 +1441,14 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-legal-brief{margin:8px 0 0;padding:20px 24px;border-radius:20px;background:var(--bc-accent-soft)}
 .bc-legal-brief h2{margin:0 0 8px;padding:0;border:0}
 .bc-legal-brief ul{margin:0}
+.bc-help-top{position:relative;overflow:hidden;background:linear-gradient(180deg,#FFFFFF 0%,#E6EEF7 100%)}
+.bc-help-top>section{position:relative;z-index:1;padding-bottom:64px !important}
+.bc-help-profile{position:absolute;right:max(80px, calc((100% - 1600px) / 2));top:40px;z-index:0;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 18%);mask-image:linear-gradient(90deg,transparent 0,#000 18%)}
+.bc-help-wave{position:absolute;left:0;right:0;bottom:-1px;display:block;z-index:1}
+.bc-help-top>section{padding-top:56px !important}
 </style>
 </helmet>
-<div class="bc-site-root" style="width: 1440px; min-height: 4666px">
+<div class="bc-site-root" style="width: 1440px; min-height: 5365px">
 <header class="bc-site-header">
 <a class="bc-site-header--home" href="site-accueil.dc.html"><img alt="" height="32" src="/_blob/01e20e1888f27cab53ef24ec57806a9c" width="32"/><span>Benthic</span></a>
 <nav class="bc-site-header--nav">
@@ -1452,7 +1458,7 @@ main.bc-site-wide:has(.bc-thanks) {
 <a class="bc-site-header--language" href="/en/desktop" hreflang="en" lang="en">Français</a>
 </nav>
 </header>
-<main class="bc-site-full"><section class="bc-legal-head"><h1>Politique de confidentialité</h1><p>Les données qu’utilise le carnet de plongée Benthic, où elles vont et comment les effacer.</p><span class="bc-legal-updated">Mise à jour le 28 novembre 2026</span></section><div class="bc-legal-body"><nav class="bc-legal-toc" aria-label="Sur cette page"><strong>Sur cette page</strong><a href="#en-bref" aria-current="true">En bref</a><a href="#sur-votre-appareil">Sur votre appareil</a><a href="#avec-un-compte-subsurface">Avec un compte Subsurface</a><a href="#validation-d-une-plongee-benthic">Validation d'une plongée (Benthic+)</a><a href="#fiche-d-urgence-benthic">Fiche d'urgence (Benthic+)</a><a href="#carte-mondiale-des-sites-benthic">Carte mondiale des sites (Benthic+)</a><a href="#services-en-ligne">Services en ligne</a><a href="#autorisations">Autorisations</a><a href="#signaler-un-probleme">Signaler un problème</a><a href="#rapports-d-erreur">Rapports d'erreur</a><a href="#appareils-connectes-a-votre-compte-benthic">Appareils connectés à votre compte (Benthic+)</a><a href="#effacer-vos-donnees">Effacer vos données</a><a href="#contact">Contact</a></nav><article class="bc-legal-article">
+<main class="bc-site-full"><div class="bc-help-top"><svg class="bc-help-profile" aria-hidden="true" width="560" height="150" viewBox="0 0 620 200" preserveAspectRatio="none"><defs><linearGradient id="pf-confidentialite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5C99" stop-opacity="0.10"/><stop offset="1" stop-color="#1F5C99" stop-opacity="0"/></linearGradient></defs><path d="M0 18 L40 18 L90 110 L140 120 L200 104 L260 116 L320 100 L380 92 L430 80 L470 76 L500 60 L550 58 L575 26 L620 18" fill="none" stroke="#1F5C99" stroke-opacity="0.35" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 18 L40 18 L90 110 L140 120 L200 104 L260 116 L320 100 L380 92 L430 80 L470 76 L500 60 L550 58 L575 26 L620 18 L620 200 L0 200 Z" fill="url(#pf-confidentialite)"/><g fill="#1F5C99" fill-opacity="0.35" font-family="Source Sans 3, system-ui, sans-serif" font-size="13" font-weight="600"><text x="196" y="140">12 m</text><text x="440" y="52">Palier 5 m</text></g></svg><section class="bc-legal-head"><h1>Politique de confidentialité</h1><p>Les données qu’utilise le carnet de plongée Benthic, où elles vont et comment les effacer.</p><span class="bc-legal-updated">Mise à jour le 28 novembre 2026</span></section><svg class="bc-help-wave" aria-hidden="true" viewBox="0 0 1440 40" preserveAspectRatio="none" width="100%" height="40"><path d="M0 20 C 240 44, 480 0, 720 18 S 1200 40, 1440 14 L1440 40 L0 40 Z" fill="#F4F4F2"/></svg></div><div class="bc-legal-body"><nav class="bc-legal-toc" aria-label="Sur cette page"><strong>Sur cette page</strong><a href="#en-bref" aria-current="true">En bref</a><a href="#sur-votre-appareil">Sur votre appareil</a><a href="#avec-un-compte-subsurface">Avec un compte Subsurface</a><a href="#validation-d-une-plongee-benthic">Validation d'une plongée (Benthic+)</a><a href="#fiche-d-urgence-benthic">Fiche d'urgence (Benthic+)</a><a href="#carte-mondiale-des-sites-benthic">Carte mondiale des sites (Benthic+)</a><a href="#services-en-ligne">Services en ligne</a><a href="#autorisations">Autorisations</a><a href="#signaler-un-probleme">Signaler un problème</a><a href="#rapports-d-erreur">Rapports d'erreur</a><a href="#appareils-connectes-a-votre-compte-benthic">Appareils connectés à votre compte (Benthic+)</a><a href="#effacer-vos-donnees">Effacer vos données</a><a href="#contact">Contact</a></nav><article class="bc-legal-article">
 <p>Benthic est un carnet de plongée libre et gratuit (licence GNU GPL version 2), développé par Christian Rémillard. Cette page dit quelles données l'application utilise, où elles vont et comment les effacer.</p>
 <div class="bc-legal-brief"><h2 id="en-bref">En bref</h2>
 <ul>
@@ -1511,7 +1517,7 @@ main.bc-site-wide:has(.bc-thanks) {
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":4666}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":5365}}'>
 class Component extends DCLogic { renderVals() { return {}; } }
 </script>
 </body>

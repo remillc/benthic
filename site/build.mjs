@@ -397,6 +397,7 @@ const languages = {
         none: 'No model matches.',
       },
       onThisPage: 'On this page',
+      stopLabel: '5 m stop',
       privacy: {
         title: 'Benthic privacy policy',
         heading: 'Privacy policy',
@@ -603,6 +604,7 @@ const languages = {
         none: 'Aucun modèle ne correspond.',
       },
       onThisPage: 'Sur cette page',
+      stopLabel: 'Palier 5 m',
       privacy: {
         title: 'Politique de confidentialité de Benthic',
         heading: 'Politique de confidentialité',
@@ -923,16 +925,24 @@ ${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${
 </section>`;
 }
 
+/** The Material icons of the four Help topics, in order: flag, book, desktop, the Benthic+ diamond (task 509). */
+const HELP_ICONS = [
+  'M14.4 6L14 4H5v17h2v-7h5.6l.4 2h7V6z',
+  'M18 2H6c-1.1 0-2 .9-2 2v16c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zM6 4h5v8l-2.5-1.5L6 12V4z',
+  'M21 2H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h7v2H8v2h8v-2h-2v-2h7c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H3V4h18v12z',
+  'M12 3l9 9-9 9-9-9z',
+];
+
 /** The Help page (docs/mockups/site-aide.dc.html): four topics, their questions, and a way to write to us. @param {string} lang */
 function helpBody(lang) {
   const h = languages[lang].help;
-  return `<section class="bc-help-intro">
+  return `${surfaceHead(lang, 'help', `<section class="bc-help-intro">
   <h1>${h.heading}</h1>
   <p class="bc-help-intro--sub">${h.sub}</p>
   <div class="bc-help-topics">
-${h.topics.map((t) => `    <a class="bc-help-topic" href="#${t.id}"><span class="bc-help-topic--title">${t.title}</span><span class="bc-help-topic--text">${t.text}</span></a>`).join('\n')}
+${h.topics.map((t, i) => `    <a class="bc-help-topic" href="#${t.id}"><span class="bc-help-topic--icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="${HELP_ICONS[i]}" fill="currentColor"/></svg></span><span class="bc-help-topic--title">${t.title}</span><span class="bc-help-topic--text">${t.text}</span></a>`).join('\n')}
   </div>
-</section>
+</section>`)}
 <div class="bc-help-answers">
 ${h.topics
   .map(
@@ -994,12 +1004,12 @@ function compatibleBody(lang) {
   <div class="bc-compat-brand--grid">${models.map((m, i) => tile(m, i, capDesktop, capPhone, withVendor)).join('')}</div>${button}
 </section>`;
   };
-  return `<section class="bc-compat-head">
+  return `${surfaceHead(lang, 'compatible', `<section class="bc-compat-head">
   <h1>${c.heading}</h1>
   <p>${c.intro(CATALOG.length, brands.length)}</p>
   <label class="bc-compat-search">${'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>'}<input class="bc-compat-search--input" type="search" placeholder="${c.search}" data-short="${c.searchShort}" aria-label="${c.searchShort}" autocomplete="off"></label>
   <nav class="bc-compat-brands" aria-label="${c.brands}">${brands.map((b) => `<a href="#${big.includes(b) ? slugify(b) : c.othersId}">${esc(b)}</a>`).join(' ')}</nav>
-</section>
+</section>`)}
 <div class="bc-compat-list">
 ${big.map((b) => section(slugify(b), b, byBrand.get(b), COMPAT_SHOWN.desktop, COMPAT_SHOWN.phone, false)).join('\n')}
 ${section(c.othersId, c.others, others, COMPAT_SHOWN.othersDesktop, COMPAT_SHOWN.othersPhone, true)}
@@ -1059,11 +1069,11 @@ function legalBody(lang, key, html) {
     return `<h2 id="${id}">${t}</h2>`;
   });
   if (key === 'privacy') text = text.replace(/(<h2 id="[^"]+">[\s\S]*?<\/h2>\s*<ul>[\s\S]*?<\/ul>)/, '<div class="bc-legal-brief">$1</div>');
-  return `<section class="bc-legal-head">
+  return `${surfaceHead(lang, key, `<section class="bc-legal-head">
   <h1>${p.heading}</h1>
   <p>${p.description}</p>
 ${updated ? `  <span class="bc-legal-updated">${updated}</span>
-` : ''}</section>
+` : ''}</section>`)}
 <div class="bc-legal-body">
   <nav class="bc-legal-toc" aria-label="${l.onThisPage}"><strong>${l.onThisPage}</strong>${toc.map((e, i) => `<a href="#${e.id}"${i ? '' : ' aria-current="true"'}>${e.title}</a>`).join('')}</nav>
   <article class="bc-legal-article">
@@ -1085,6 +1095,34 @@ ${text}
   mark();
 })();
 </script>`;
+}
+
+// --- The « surface and profile » head (task 509) -----------------------------------------
+/**
+ * The dive profile drawn behind the title of each page without the blue band (docs/mockups/site-aide.dc.html,
+ * site-compatibles, site-confidentialite, site-conditions): its path in a 620 × 200 box, the depth label and
+ * the « Palier 5 m » label at their places.
+ */
+const HEAD_PROFILES = {
+  help: { d: 'M0 18 L40 18 L110 168 L150 176 L185 162 L215 180 L250 170 L290 186 L330 172 L370 150 L400 118 L430 96 L470 92 L490 70 L540 66 L560 30 L620 18', depth: [248, 160, '24 m'], stop: [474, 58] },
+  compatible: { d: 'M0 18 L40 18 L80 140 L130 146 L160 120 L210 126 L240 96 L300 100 L340 130 L380 126 L430 84 L480 78 L520 62 L560 58 L585 26 L620 18', depth: [86, 170, '18 m'], stop: [462, 54] },
+  privacy: { d: 'M0 18 L40 18 L90 110 L140 120 L200 104 L260 116 L320 100 L380 92 L430 80 L470 76 L500 60 L550 58 L575 26 L620 18', depth: [196, 140, '12 m'], stop: [440, 52] },
+  terms: { d: 'M0 18 L50 18 L120 186 L170 190 L210 150 L260 128 L320 120 L370 98 L420 92 L460 74 L520 70 L560 34 L620 18', depth: [132, 180, '32 m'], stop: [420, 64] },
+};
+
+/**
+ * A page head on a band that goes from white to pale blue, a dive profile behind the title on the right and a wave
+ * into the page at its bottom (task 509). The profile is decoration only.
+ * @param {string} lang @param {keyof typeof HEAD_PROFILES} key @param {string} section the title block, a <section>
+ */
+function surfaceHead(lang, key, section) {
+  const p = HEAD_PROFILES[key];
+  const gradient = `bc-site-head-fill-${key}`;
+  return `<div class="bc-site-head bc-site-head--${key}">
+  <svg class="bc-site-head--profile" aria-hidden="true" width="560" height="150" viewBox="0 0 620 200" preserveAspectRatio="none"><defs><linearGradient id="${gradient}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5C99" stop-opacity="0.10"/><stop offset="1" stop-color="#1F5C99" stop-opacity="0"/></linearGradient></defs><path d="${p.d}" fill="none" stroke="#1F5C99" stroke-opacity="0.35" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="${p.d} L620 200 L0 200 Z" fill="url(#${gradient})"/><g class="bc-site-head--labels" fill="#1F5C99" fill-opacity="0.35"><text x="${p.depth[0]}" y="${p.depth[1]}">${p.depth[2].replace(' ', NB)}</text><text x="${p.stop[0]}" y="${p.stop[1]}">${languages[lang].stopLabel}</text></g></svg>
+  ${section}
+  <svg class="bc-site-head--wave" aria-hidden="true" viewBox="0 0 1440 40" preserveAspectRatio="none" width="100%" height="40"><path d="M0 20 C 240 44, 480 0, 720 18 S 1200 40, 1440 14 L1440 40 L0 40 Z" fill="#F4F4F2"/></svg>
+</div>`;
 }
 
 /** @param {'mac'|'windows'|'linux'} s @param {string} lang the line under a system: requirement and size */
