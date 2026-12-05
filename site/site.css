@@ -16,6 +16,8 @@
 }
 
 :root {
+  /* Side padding of the wide pages: 80 px, then wider so the content is at most 1200 px, centred (task 503). */
+  --bc-site-gutter: max(80px, calc((100% - 1200px) / 2));
   --bc-background: #F4F4F2;
   --bc-surface: #FFFFFF;
   --bc-text: #1F2124;
@@ -159,7 +161,7 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 32px;
-  padding: 0 80px;
+  padding: 0 var(--bc-site-gutter);
   background: var(--bc-surface);
   border-bottom: 1px solid var(--bc-separator);
 }
@@ -206,7 +208,7 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 28px;
-  padding: 32px 80px 48px;
+  padding: 32px var(--bc-site-gutter) 48px;
   border-top: 1px solid var(--bc-separator);
   font-size: 14px;
   color: var(--bc-text-2);
@@ -623,7 +625,7 @@ main.bc-site-full {
   display: flex;
   align-items: center;
   gap: 64px;
-  padding: 80px 80px 96px;
+  padding: 80px var(--bc-site-gutter) 96px;
   background: var(--bc-hero);
   color: var(--bc-on-accent);
 }
@@ -680,7 +682,7 @@ main.bc-site-full {
 }
 
 .bc-home-plans {
-  padding: 72px 80px;
+  padding: 72px var(--bc-site-gutter);
 }
 
 .bc-home-plans h2 {
@@ -769,7 +771,7 @@ main.bc-site-full {
   display: flex;
   align-items: center;
   gap: 64px;
-  padding: 72px 80px 56px;
+  padding: 72px var(--bc-site-gutter) 56px;
 }
 
 .bc-bureau-hero--text {
@@ -811,7 +813,7 @@ main.bc-site-full {
   display: flex;
   align-items: stretch;
   gap: 24px;
-  padding: 0 80px 56px;
+  padding: 0 var(--bc-site-gutter) 56px;
 }
 
 .bc-bureau-price {
@@ -892,7 +894,7 @@ main.bc-site-full {
 }
 
 .bc-bureau-faq {
-  padding: 0 80px 72px;
+  padding: 0 var(--bc-site-gutter) 72px;
 }
 
 .bc-bureau-faq h2 {
@@ -1111,7 +1113,7 @@ main.bc-site-wide:has(.bc-thanks) {
 /* --- Comparison (task 491, docs/mockups/site-comparer.dc.html) --- */
 
 .bc-compare-hero {
-  padding: 64px 80px 150px;
+  padding: 64px var(--bc-site-gutter) 150px;
   background: linear-gradient(180deg, var(--bc-accent-light) 0%, var(--bc-accent) 40%, var(--bc-deep) 100%);
   color: var(--bc-on-accent);
   text-align: center;
@@ -1466,8 +1468,13 @@ main.bc-site-wide:has(.bc-thanks) {
 
 /* --- Help (docs/mockups/site-aide.dc.html) --- */
 
+/* The answers are running text: at most 720 px a line, aligned left in the 1200 px column (task 503). */
+.bc-help-answers .bc-bureau-faq--list {
+  max-width: 720px;
+}
+
 .bc-help-intro {
-  padding: 48px 80px 24px;
+  padding: 48px var(--bc-site-gutter) 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1517,7 +1524,7 @@ main.bc-site-wide:has(.bc-thanks) {
 }
 
 .bc-help-contact {
-  padding: 0 80px 64px;
+  padding: 0 var(--bc-site-gutter) 64px;
 }
 
 .bc-help-contact--card {

@@ -908,7 +908,7 @@ function helpBody(lang) {
 ${h.topics.map((t) => `    <a class="bc-help-topic" href="#${t.id}"><span class="bc-help-topic--title">${t.title}</span><span class="bc-help-topic--text">${t.text}</span></a>`).join('\n')}
   </div>
 </section>
-<div>
+<div class="bc-help-answers">
 ${h.topics
   .map(
     (t) => `<section class="bc-bureau-faq" id="${t.id}">
