@@ -2971,14 +2971,14 @@
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
-      "Benthic+ on iPhone and iPad: the subscription is bought in the App Store and confirmed by the Benthic server.",
-      "Computer (Windows, macOS, Linux): start screens to sign in, choose Benthic Bureau or Benthic+, see your plan in “Your plan”, discover Benthic+ in “Discover Benthic+”, get a warning when the computer is offline and download your dives over Bluetooth.",
-      "Account: one name, the account’s, which can be left empty; your settings follow the account on your other devices, and a new language applies at once; on phones, the account button is larger.",
-      "Dive: a suggested weight from the previous dive, one optional suit with any number of undergarments, a dive computer’s clock set after a download, and duplicate dive computers merged in Profile › Equipment.",
-      "Planner: the date and time of a new dive on every device, a starting dive that opens quickly, decompression in one row, a time axis under the profile, and “Undo simplification” in the menu.",
-      "iPhone and iPad: the iOS back bar on every page, iOS rows for the forms, the planner opened from Tools on iPad, and a dive in reading style.",
-      "Android tablets: one pane below 840 dp and a taller planner profile.",
-      "Settings: every page follows its mock-up on phone, tablet and desktop, with one style of segmented buttons."
+      "Benthic+ on iPhone and iPad: you can now subscribe to Benthic+ right in the App Store.",
+      "Benthic Bureau (Windows, macOS, Linux): new start screens help you sign in and choose between Benthic Bureau and Benthic+. You find your plan in “Your plan”, the app tells you when the computer is offline, and you can download your dives over Bluetooth.",
+      "Account: your account now has a single name, which you can leave empty. Your settings follow you to all your devices, and a new language applies right away. On phones, the account button is larger.",
+      "Dive: Benthic suggests a weight based on your previous dive. The suit is now optional and you can add as many undergarments as you like. After a download, Benthic sets your dive computer’s clock, if it allows it. With Benthic+, you merge duplicate dive computers from Profile › Equipment.",
+      "Planner: you can set the date and time of a new dive on every device. The list of starting dives opens faster. The decompression model fits on one row, which you tap to adjust it. A time axis shows under the profile, and you can undo a simplification from the menu.",
+      "iPhone and iPad: every page now has the iOS back button, and forms use iOS rows. On iPad, you open the planner from Tools, and a dive reads like a page.",
+      "Android tablets: on a small tablet, the app shows one pane at a time to give you more room, and the planner profile is larger.",
+      "Settings: multiple-choice buttons look the same everywhere."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
