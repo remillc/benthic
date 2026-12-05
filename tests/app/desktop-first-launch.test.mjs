@@ -54,8 +54,10 @@ test('« Pour commencer »: the blue panel on the left half of the window, over 
   assert.match(screen, /\.bc-desktop-first-launch--panel \{[^}]*width: 50%;/);
   assert.doesNotMatch(screen, /max-width: 700px;|width: 48\.6%;|width: 40%;/);
   assert.match(screen, /calc\(\(100% - 612px\) \/ 2\)/);
-  // The profile is the mock-ups' 588 x 300 dp box, 42 dp under the intro, and gives way first on a short window.
-  assert.match(screen, /\.bc-desktop-first-launch--profile \{[^}]*flex: 0 1 300px;[^}]*max-width: 588px;[^}]*margin: 42px 0 96px;/);
+  // The profile is 300 dp high, 42 dp under the intro, across the whole blue panel (no 588 dp cap since 5 December 2026:
+  // Christian asked that it fill the panel), and gives way first on a short window.
+  assert.match(screen, /\.bc-desktop-first-launch--profile \{[^}]*flex: 0 1 300px;[^}]*margin: 42px 0 96px;/);
+  assert.doesNotMatch(screen, /\.bc-desktop-first-launch--profile \{[^}]*max-width/);
   // Above the navigation rail (z-index 6000), which the mock-ups do not show.
   const rail = Number(read('components/NavRail.svelte').match(/z-index: (\d+)/)[1]);
   assert.ok(Number(screen.match(/z-index: (\d+)/)[1]) > rail);
