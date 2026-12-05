@@ -183,6 +183,16 @@
       });
   });
 
+  /** The plan before « Modifier le profil », while the plan is still that dive's: « Annuler la simplification » (the ⋮ menu) and the snackbar's « Annuler » bring it back (task 499). */
+  let simplifiedFrom = $state(/** @type {{ id: number, before: Record<string, any> } | null} */ (null));
+  const canUndoSimplify = $derived(!!simplifiedFrom && planner.simplified && planner.source?.id === simplifiedFrom.id);
+  function undoSimplify() {
+    const from = simplifiedFrom;
+    simplifiedFrom = null;
+    // Only while the plan is still the one that was simplified.
+    if (from && planner.simplified && planner.source?.id === from.id) restorePlan(from.before);
+  }
+
   /**
    * "Simplifier le profil": the measured profile of the starting dive becomes a
    * few levels, edited as in a new plan; "Annuler" brings the profile back.
@@ -196,14 +206,8 @@
       let levels = simplifyProfile(dive.samples);
       if (!levels.length) levels = [{ depthMm: source.maxDepthMm, durationSeconds: Math.max(60, Math.round(source.durationSeconds / 60) * 60) }];
       if (planner.source?.id !== source.id) return;
-      const before = simplifyPlan(levels);
-      showSnackbar(t('plan.simplified'), {
-        action: t('edit.undo'),
-        onAction: () => {
-          // Only while the plan is still the one that was simplified.
-          if (planner.simplified && planner.source?.id === source.id) restorePlan(before);
-        },
-      });
+      simplifiedFrom = { id: source.id, before: simplifyPlan(levels) };
+      showSnackbar(t('plan.simplified'), { action: t('edit.undo'), onAction: undoSimplify });
     } catch (e) {
       console.error('Simplifying the profile', e);
       showSnackbar(t('plan.simplifyFailed'));
@@ -796,6 +800,16 @@
 
   <Popover id={menuId} class="bc-menu" backdrop={false}>
     <List noChevron>
+      {#if canUndoSimplify}
+        <MenuItem
+          icon="undo"
+          text={t('plan.undoSimplify')}
+          onclick={() => {
+            f7.popover.close(`#${menuId}`);
+            undoSimplify();
+          }}
+        />
+      {/if}
       <!-- Opened by this page's router: the menu is moved to the app's root when it
            opens, where a plain link would open the settings in the main view
            (the Carnet), hidden behind the Tools section. -->
