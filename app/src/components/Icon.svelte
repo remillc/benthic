@@ -6,7 +6,7 @@
 
   /**
    * @type {{
-   *   name: 'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew',
+   *   name: 'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard',
    *   size?: number,
    *   weight?: number,
    * }}
@@ -28,6 +28,13 @@
     monitor: 'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM8 20h8M12 16v4',
     monitorPlus: 'M5 4h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 20h6M12 16v4M12 7.5v5M9.5 10h5',
     renew: 'M20 12a8 8 0 1 1-2.3-5.6M20 4v4h-4',
+    // Task 2026-12-04-493 (bureau-decouvrir-btplus*.dc.html): the four tiles of « Découvrir Benthic+ » on the desktop, as the mock-ups
+    // draw them: two arrows going round (synced), a shield with a check (backed up), a cylinder with its label (gear and servicing)
+    // and a card with a portrait (certifications and documents).
+    syncArrows: 'M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5',
+    backupShield: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6zM8.5 12l2.5 2.5 4.5-5',
+    cylinderTag: 'M9 3h6v3H9zM7 6h10v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM10 11h4M10 15h4',
+    certCard: 'M3 6h18v12H3zM7 10h5M7 14h3M15 10.5a1.8 1.8 0 1 0 0 .01M13 15c.5-1.3 3.5-1.3 4 0',
     // A desktop computer: a screen on a stand (task 2026-11-14-167).
     desktop: 'M4 5h16v10H4zM2 19h20',
     // A suitcase: add to a trip.

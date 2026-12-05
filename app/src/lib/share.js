@@ -562,7 +562,7 @@ ${f.gases
   .join('')}
 <div class="vol"><div class="vol-head"><h2 style="margin:0">${esc(t('plan.oxygen'))}</h2><b class="vol-total">${esc(t('plan.cnsValue', { cns: result.cns }))}</b></div>
 <div class="vol-bar"><span class="vol-used" style="width:${Math.min(result.cns, 100)}%"></span></div>
-<div class="vol-legend" style="display:flex;justify-content:space-between"><span>${esc(t('plan.cnsLimit'))}</span><span>${esc(t('plan.otuLabel'))} <b>${esc(String(result.otu))}</b></span></div></div>
+<div class="vol-legend" style="display:flex;justify-content:flex-end"><span>${esc(t('plan.otuLabel'))} <b>${esc(String(result.otu))}</b></span></div></div>
 <footer>${esc(t('plan.note'))} ${esc(t('share.footer', { date: created }))}</footer>
 </body></html>`;
 }
