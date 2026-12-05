@@ -9494,3 +9494,16 @@ Mock-ups (canvas « Benthic — Téléphone »): `android-btplus-offre` and `ios
 **Check (tick in your report):**
 - [ ] On an Android phone and an iPhone, the offer shows the back button, and it returns to the screen that opened the offer.
 - [ ] The logo and the pill line up after the button; nothing else in the header moves.
+
+## [ ] 2026-12-05-499 Dive planner: « Réglages du planificateur » before « Partager le plan » in the menu
+
+Christian decided this on 5 December 2026. Work in `main`. Every device where the planner's overflow menu (⋮, « Plus d’options du plan ») exists.
+
+Mock-ups (canvas « Benthic — Téléphone »): `android-planificateur-menu` and `android-planificateur-simplifie-menu`.
+
+1. In the planner's overflow menu, « Réglages du planificateur » now comes **before** « Partager le plan ».
+2. In the simplified plan's menu, « Annuler la simplification » stays first, then « Réglages du planificateur », then « Partager le plan ».
+3. Nothing else in the menu changes (icons, labels, what each item opens).
+
+**Check (tick in your report):**
+- [ ] On every device that has this menu, the order is as above.
