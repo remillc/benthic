@@ -12,7 +12,7 @@ test('the Bluetooth states follow the download flow: a 96 px blue disc with a wh
   assert.match(page, /\.bc-download--disc \{[^}]*width: 96px;[^}]*height: 96px;/);
   assert.match(page, /\.bc-download--disc-bluetooth \{[^}]*var\(--bc-bluetooth-disc\)/);
   assert.match(read('theme.css'), /--bc-bluetooth-disc: #1F5C99;/);
-  assert.match(page, /\['downloading', 'finished', 'nothing', 'lost', 'permission', 'denied', 'off'\]\.includes\(phase\)/);
+  assert.match(page, /\['downloading', 'finished', 'nothing', 'lost', 'permission', 'denied', 'off', 'pairing', 'pairingFailed', 'unpaired'\]\.includes\(phase\)/);
   assert.match(page, /onclick=\{\(\) => BenthicCore\.openAppSettings\(\)\}/);
 });
 

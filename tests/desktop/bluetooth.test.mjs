@@ -103,16 +103,57 @@ test('the window\'s request ended by itself (Bluetooth off): waiters fail at onc
   assert.equal(stops(), 2);
 });
 
-test('pairing that only asks for a confirmation is accepted; a PIN is refused', async () => {
+test('pairing: a confirmation alone is accepted; a code is asked in the window that connects, which answers it', async () => {
   const bt = createBluetooth({ log: () => {} });
   const wc = window();
+  const event = { sender: wc };
   let handler;
   wc.session = { setBluetoothPairingHandler: (fn) => (handler = fn) };
   bt.attach(wc);
   const answers = [];
-  handler({ pairingKind: 'confirm' }, (a) => answers.push(a));
-  handler({ pairingKind: 'providePin' }, (a) => answers.push(a));
-  assert.deepEqual(answers, [{ confirmed: true }, { confirmed: false }]);
+  const answer = (a) => answers.push(a);
+  const pairings = () => wc.sent.filter(([, kind]) => kind === 'pairing').map(([, , data]) => data);
+
+  handler({ pairingKind: 'confirm' }, answer);
+  assert.deepEqual(answers, [{ confirmed: true }]);
+
+  // No window has handed a device to a request yet: nobody to ask, refused.
+  handler({ pairingKind: 'providePin', deviceId: 'aa:bb:cc:dd:ee:01' }, answer);
+  assert.deepEqual(answers.at(-1), { confirmed: false });
+  assert.equal(pairings().length, 0);
+
+  // The window chose the device: the code is asked there, and its answer goes back to the system.
+  await bt.call(event, 'scan', { durationMs: 10000 });
+  wc.found([{ deviceId: 'AA:BB:CC:DD:EE:01', deviceName: 'Perdix 2' }]);
+  assert.equal(await bt.call(event, 'select', { address: 'LE:AA:BB:CC:DD:EE:01', timeoutMs: 1000 }), true);
+  handler({ pairingKind: 'providePin', deviceId: 'aa:bb:cc:dd:ee:01' }, answer);
+  assert.deepEqual(pairings(), [{ id: 1, kind: 'providePin', mac: 'AA:BB:CC:DD:EE:01', pin: '' }]);
+  const before = answers.length;
+  assert.equal(await bt.call(event, 'pair', { id: 7, confirmed: true, pin: '123456' }), false, 'another id is not answered');
+  await assert.rejects(bt.call(event, 'pair', { id: 1, confirmed: true, pin: '12a456' }), /digits/);
+  assert.equal(answers.length, before, 'nothing answered yet');
+  assert.equal(await bt.call(event, 'pair', { id: 1, confirmed: true, pin: '123456' }), true);
+  assert.deepEqual(answers.at(-1), { confirmed: true, pin: '123456' });
+  assert.equal(await bt.call(event, 'pair', { id: 1, confirmed: true, pin: '123456' }), false, 'answered once');
+
+  // A code to confirm carries the code; a newer request refuses the older one.
+  handler({ pairingKind: 'confirmPin', deviceId: 'aa:bb:cc:dd:ee:01', pin: '204816' }, answer);
+  assert.deepEqual(pairings().at(-1), { id: 2, kind: 'confirmPin', mac: 'AA:BB:CC:DD:EE:01', pin: '204816' });
+  handler({ pairingKind: 'providePin', deviceId: 'aa:bb:cc:dd:ee:01' }, answer);
+  assert.deepEqual(answers.at(-1), { confirmed: false }, 'request 2 refused');
+  assert.equal(await bt.call(event, 'pair', { id: 3, confirmed: false }), true);
+  assert.deepEqual(answers.at(-1), { confirmed: false });
+
+  // The window closes while the diver is asked: refused.
+  handler({ pairingKind: 'providePin', deviceId: 'aa:bb:cc:dd:ee:01' }, answer);
+  const n = answers.length;
+  wc.emit('destroyed');
+  assert.equal(answers.length, n + 1);
+  assert.deepEqual(answers.at(-1), { confirmed: false });
+
+  // An unknown kind is refused.
+  handler({ pairingKind: 'somethingElse' }, answer);
+  assert.deepEqual(answers.at(-1), { confirmed: false });
 });
 
 test('unknown operations are refused', async () => {

@@ -519,7 +519,8 @@ export async function downloadFlows(h) {
         error: !!document.querySelector('.bc-pairing-code--error'),
         readonly: !!input?.readOnly,
         pair: pair ? `${pair.innerText.trim()}|${pair.disabled ? 'disabled' : 'enabled'}` : '',
-        label: input?.getAttribute('aria-label') ?? '',
+        // A number and its unit are joined by a no-break space (i18n.js keepUnits): read as a space.
+        label: (input?.getAttribute('aria-label') ?? '').replace(/\s/g, ' '),
       };
     };
     /** Types text in the field as a keyboard does: one input event per character. */
