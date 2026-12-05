@@ -9669,9 +9669,9 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Interface
 - [ ] Both pages, both languages, desktop and phone, match the mock-ups.
 - [ ] The links of « Sur cette page » go to each section; the current one is marked while scrolling.
 
-## [ ] 2026-12-05-508 Mock-up copies of the public site
+## [x] 2026-12-05-508 Mock-up copies of the public site
 
 Christian asked for this on 5 December 2026. Refresh the copies in `docs/mockups/` from the canvas « Benthic — Site public »: every `site-*.dc.html` board (changed by tasks 504 to 507), and add the new ones: `site-accueil-large`, `site-compatibles`, `site-m-compatibles`, `site-confidentialite`, `site-m-confidentialite`, `site-conditions`, `site-m-conditions`. Update `site-canvas.json`.
 
 **Check (tick in your report):**
-- [ ] Every board of the canvas has a current copy in `docs/mockups/`.
+- [x] Every board of the canvas has a current copy in `docs/mockups/`.
