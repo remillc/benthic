@@ -244,6 +244,16 @@
 
   const checkedIds = $derived(Object.keys(checked).filter((id) => checked[Number(id)]).map(Number));
 
+  /** Selection mode: every dive on screen (the search results, else the list) is checked. */
+  const allChecked = $derived(selecting && (results ?? sorted).every((d) => checked[d.id]));
+
+  /** The box above the list: checks every dive on screen, or unchecks them all (which ends the selection). */
+  function toggleAllChecked() {
+    if (allChecked) return endSelection();
+    for (const d of results ?? sorted) checked[d.id] = true;
+    logbook.checkedDiveIds = checkedIds;
+  }
+
   /** The dives of a trip. @param {number} tripId */
   const diveIdsOfTrip = (tripId) => logbook.dives.filter((d) => d.trip?.id === tripId).map((d) => d.id);
 
@@ -1453,7 +1463,7 @@
   </Navbar>
 
   {#if !theme.ios}<BandBackdrop pill={showPill} group={stickyGroup} syncLine />{/if}
-  <SectionBand tall pill={showPill} bare={!theme.ios} syncLine={theme.ios} summary={bandSummary} placeholder={summaryLoading} title={barTitle}>
+  <SectionBand tall pill={showPill} bare={!theme.ios} syncLine={theme.ios} summary={bandSummary} summaryHidden={selecting} placeholder={summaryLoading} title={barTitle}>
     {#if showPill}
       {#if conflictWaits}
         <SyncPill icon="sync" text={stoppedText} onclick={reopenConflict} />
@@ -1489,7 +1499,15 @@
     {#if filtered}
       <ActiveFilter prefs={logbook.prefs} dives={logbook.dives} shown={results ? results.length : sorted.length} />
     {:else if sorted.length && (results || selecting)}
-      <p class="bc-logbook--count bc-value" role="status">{count}{#if selecting}<span class="bc-logbook--separator" aria-hidden="true">·</span><span class="bc-logbook--count-selected">{t('logbook.selected', { n: checkedCount })}</span>{/if}</p>
+      <div class="bc-logbook--count-row" class:bc-logbook--count-row-selecting={selecting}>
+        <!-- Selection mode: one box above the rows' boxes checks or unchecks every dive on screen; the count moves right. -->
+        {#if selecting}
+          <label class="bc-logbook--select-all checkbox">
+            <input type="checkbox" checked={allChecked} onchange={toggleAllChecked} aria-label={t('logbook.selectAll')} /><i class="icon-checkbox"></i>
+          </label>
+        {/if}
+        <p class="bc-logbook--count bc-value" role="status">{count}{#if selecting}<span class="bc-logbook--separator" aria-hidden="true">·</span><span class="bc-logbook--count-selected">{t('logbook.selected', { n: checkedCount })}</span>{/if}</p>
+      </div>
     {/if}
     {#if filter.failed}<p class="bc-logbook--count bc-logbook--failed" role="status">{t('logbook.filterFailed')}</p>{/if}
     <!--
@@ -1911,6 +1929,24 @@
       & .bc-logbook--separator {
         margin: 0 0.4em;
       }
+    }
+
+    /* Selection mode: the select-all box at the left, aligned with the rows' boxes, and the count at the right. */
+    .bc-logbook--count-row-selecting {
+      display: flex;
+      align-items: center;
+      margin: 8px 16px 0 24px;
+
+      .bc-logbook--count {
+        margin: 0 0 0 auto;
+      }
+    }
+
+    .bc-logbook--select-all {
+      flex: none;
+      /* A 48 dp target around the box. */
+      padding: 12px;
+      margin: -12px;
     }
 
     /* Selection mode: the number of dives checked, beside the total. */

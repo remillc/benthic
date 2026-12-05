@@ -48,7 +48,7 @@ test('while the logbook loads, the band keeps the place of its line: the last st
   const page = read('app/src/pages/Logbook.svelte');
   assert.match(page, /buildSnapshot\(list, \$state\.snapshot\(prefs\), logbookSummary\(list\)\)/);
   assert.match(page, /const summaryLoading = \$derived\(logbook\.loading && !logbook\.error && logbook\.dives\.length === 0 && !releaseEmpty\);/);
-  assert.match(page, /summary=\{bandSummary\} placeholder=\{summaryLoading\} title=\{barTitle\}>/);
+  assert.match(page, /summary=\{bandSummary\} summaryHidden=\{selecting\} placeholder=\{summaryLoading\} title=\{barTitle\}>/);
   const band = read('app/src/components/SectionBand.svelte');
   // The summary is one snippet rendered by both layouts (to-do #211 split it into parts); while loading it is the placeholder.
   assert.match(band, /\{#if placeholder\}\s*<span class="bc-section-band--placeholder">\{summary\}<\/span>/);

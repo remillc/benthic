@@ -273,6 +273,7 @@
       "one": "{n} plongée",
       "other": "{n} plongées"
     },
+    "selectAll": "Tout sélectionner",
     "selected": {
       "one": "{n} sélectionnée",
       "other": "{n} sélectionnées"
@@ -2978,7 +2979,8 @@
       "Planificateur : date et heure d’une nouvelle plongée sur tous les appareils ; liste des plongées de départ plus rapide ; modèle de décompression sur une seule ligne ; axe du temps sous le profil ; « Annuler la simplification » dans le menu.",
       "iPhone et iPad : bouton retour d’iOS sur chaque page et formulaires en listes iOS ; planificateur dans Outils sur iPad ; téléchargement depuis l’ordinateur de plongée en Bluetooth ; lecture du manomètre par photo.",
       "Tablettes Android : un seul volet à la fois sur les petites tablettes ; profil du planificateur plus grand.",
-      "Réglages : harmonisation de la présentation des boutons segmentés sur tous les appareils."
+      "Réglages : harmonisation de la présentation des boutons segmentés sur tous les appareils.",
+      "Carnet : case « Tout sélectionner » pendant la sélection, et résumé du carnet masqué."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",

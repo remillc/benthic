@@ -273,6 +273,7 @@
       "one": "{n} dive",
       "other": "{n} dives"
     },
+    "selectAll": "Select all",
     "selected": {
       "one": "{n} selected",
       "other": "{n} selected"
@@ -2978,7 +2979,8 @@
       "Planner: date and time of a new dive on every device; faster starting-dive list; decompression model on one row; time axis under the profile; “Undo simplification” in the menu.",
       "iPhone and iPad: iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth; reading the gauge from a photo.",
       "Android tablets: one pane at a time on small tablets; taller planner profile.",
-      "Settings: segmented buttons now look the same on every device."
+      "Settings: segmented buttons now look the same on every device.",
+      "Logbook: a “Select all” box while selecting, and the logbook summary hidden."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
