@@ -9704,3 +9704,28 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This comp
 **Check (tick in your report):**
 - [ ] The four pages, desktop and phone, both languages, match the mock-ups; the profile never covers the title or the search field.
 - [ ] Privacy and terms: about 70 characters per line at 1440 px; Aide and Benthic Bureau answers too.
+
+## [ ] 2026-12-05-510 Public site: smooth scrolling, and the file formats on the compatibility page
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. This completes task 506 (do it after it, or with it if it is not done yet). Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-compatibles`, `site-m-compatibles`; the changed lines are also on `site-aide`, `site-bureau`, `site-comparer` and their `site-m-` versions.
+
+1. **Smooth scrolling** on every page: `html { scroll-behavior: smooth; }`, and `auto` under `@media (prefers-reduced-motion: reduce)`. The links inside a page (Aide topic cards, « Sur cette page » of the privacy policy and terms, the brand links and the two buttons of point 2) glide to their target. If a section heading ends up under a sticky element, give the targets a `scroll-margin-top`.
+2. **The page of task 506 becomes « Compatibilité »** (the address stays):
+   - title « Compatibilité », text « Les ordinateurs de plongée et les fichiers que Benthic et Benthic Bureau savent lire et écrire. »; page title « Compatibilité : ordinateurs de plongée et formats de fichiers »;
+   - under it two pill links, white with a light shadow, the current one filled blue: « Ordinateurs de plongée » with a count badge (the number of models) to `#ordinateurs`, « Formats de fichiers » with the number of import formats to `#formats`;
+   - section `#ordinateurs`: the sentence « Benthic télécharge vos plongées depuis {n} modèles de {m} marques, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. », then the search field and the brand links (moved here from the head), then the brands as in task 506;
+   - new section `#formats` at the end: heading « Formats de fichiers », text « Changez de carnet sans rien perdre : Benthic lit les fichiers des principaux logiciels de plongée et écrit dans des formats ouverts. », then two white cards:
+     - « Importer » with « {n} formats » and « Dans l’app : « Importer un carnet ». », in three columns (phone: one) titled like the app's « Formats acceptés » dialog (`importFormats.column.*`). **Build it from `app/src/lib/import-formats.js`** (`IMPORT_FORMATS`, `formatsOf`, `IMPORT_FORMAT_COUNT`: 19 today): each row the format's name and its extensions in a small grey monospace pill;
+     - « Exporter », « Dans l’app : « Exporter », depuis le carnet ou une sélection de plongées. », three columns: « Tout le carnet » (Fichier Benthic, .benthic), « Des plongées » (the formats of `DIVE_FORMATS` in `desktop-export.js` with the app's names and texts, `export.formats.*` and `export.formatTexts.*`: UDDF, Fichier de carnet, Liste des plongées, Profils, Fiches, Envoyer vers divelogs.de with the pill « en ligne »), « Ailleurs dans l’app » (« Un site de plongée » / « Sa position, pour une carte ou un GPS » .gpx; « L’équipement » / « Inventaire à imprimer ou pour un tableur » .pdf, .csv).
+   - The page keeps the « surface and profile » head of task 509.
+3. **The other mentions of the formats** (they were incomplete); the number comes from `IMPORT_FORMAT_COUNT`:
+   - Aide, « Comment importer mon ancien carnet ? »: « Ouvrez « Importer un carnet » : Benthic lit {n} formats, dont Subsurface, UDDF, FIT et CSV, ainsi que votre compte divelogs.de. Voir la liste des formats. » (the last words link to `#formats`); « Quels ordinateurs de plongée sont pris en charge ? » ends with « Voir la liste des ordinateurs compatibles. » (link to `#ordinateurs`; this replaces the sentence of task 506, point 1);
+   - Benthic Bureau, price card: « Importation depuis {n} formats de carnets, exportation en UDDF, Subsurface, CSV et PDF »;
+   - comparison table: « Importation de carnets : {n} formats, dont Subsurface, UDDF, FIT et CSV ».
+4. English: “Compatibility”, “Dive computers”, “File formats”, “Import”, “Export”, “Switch logbooks without losing anything: Benthic reads the files of the main diving programs and writes open formats.”, the column titles and format names as the app's English strings.
+5. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] Clicking a link inside a page scrolls smoothly; with reduced motion it jumps.
+- [ ] The compatibility page, both languages, desktop and phone, matches the mock-ups; the import list and its count come from `import-formats.js` (a test compares them).
+- [ ] The Aide, Benthic Bureau and comparison lines show the same number.

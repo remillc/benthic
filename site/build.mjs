@@ -23,6 +23,7 @@
 // Run from anywhere: node site/build.mjs (Paddle's settings: see PADDLE below)
 import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -1454,6 +1455,50 @@ await mkdir(join(out, 'assets', 'images'), { recursive: true });
 for (const lang of codes) for (const w of [700, 1400]) await copyFile(join(root, 'site', 'images', `tablet-${lang}-${w}.webp`), join(out, 'assets', 'images', `tablet-${lang}-${w}.webp`));
 for (const lang of codes) for (const w of [600, 1200]) await copyFile(join(root, 'site', 'images', `desktop-${lang}-${w}.webp`), join(out, 'assets', 'images', `desktop-${lang}-${w}.webp`));
 for (const lang of codes) for (const store of ['app-store', 'google-play']) await copyFile(join(root, 'site', 'badges', `${store}-${lang}.svg`), join(out, 'assets', 'badges', `${store}-${lang}.svg`));
+// Every address of an asset carries a fingerprint of the file's content (?v=<10 hex>), in the pages and in the style
+// sheet: a browser that kept an older copy (assets are cached for hours) fetches the new one with the new pages
+// (5 December 2026). An address whose file is not in build/site is left as it is.
+const fingerprints = new Map();
+/** @param {string} path a path under assets/ @returns {Promise<string|null>} */
+async function fingerprint(path) {
+  if (!fingerprints.has(path)) {
+    const bytes = await readFile(join(out, 'assets', path)).catch(() => null);
+    fingerprints.set(path, bytes && createHash('sha256').update(bytes).digest('hex').slice(0, 10));
+  }
+  return fingerprints.get(path);
+}
+/** @param {string} text @param {RegExp} re @param {(m: RegExpMatchArray) => Promise<string>} fn */
+async function replaceAsync(text, re, fn) {
+  const parts = await Promise.all([...text.matchAll(re)].map(fn));
+  let i = 0;
+  return text.replace(re, () => parts[i++]);
+}
+/** @param {string} dir @returns {Promise<string[]>} */
+async function htmlFiles(dir) {
+  const found = [];
+  for (const e of await readdir(dir, { withFileTypes: true })) {
+    const p = join(dir, e.name);
+    if (e.isDirectory()) found.push(...(await htmlFiles(p)));
+    else if (e.name.endsWith('.html')) found.push(p);
+  }
+  return found;
+}
+for (const file of await htmlFiles(out)) {
+  const text = await readFile(file, 'utf8');
+  const next = await replaceAsync(text, /\/assets\/([A-Za-z0-9._\/-]+)/g, async (m) => {
+    const v = await fingerprint(m[1]);
+    return v ? `/assets/${m[1]}?v=${v}` : m[0];
+  });
+  if (next !== text) await writeFile(file, next);
+}
+{
+  const css = join(out, 'assets', 'site.css');
+  const text = await readFile(css, 'utf8');
+  await writeFile(css, await replaceAsync(text, /url\('([A-Za-z0-9._\/-]+)'\)/g, async (m) => {
+    const v = await fingerprint(m[1]);
+    return v ? `url('${m[1]}?v=${v}')` : m[0];
+  }));
+}
 console.log(`Built ${pages + 2} pages in ${out}`);
 if (DESKTOP_RELEASE.placeholder) console.log(`Warning: DESKTOP_RELEASE holds placeholders: the installers are linked under ${DOWNLOADS}/desktop/${DESKTOP_RELEASE.version}/, without sizes.`);
 if (STORES.placeholder) console.log('Warning: STORES holds placeholders: the store badges do not lead to the published apps yet.');
