@@ -169,7 +169,7 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 32px;
-  padding: 0 80px;
+  padding: 0 max(80px, calc((100% - 1600px) / 2));
   background: var(--bc-surface);
   border-bottom: 1px solid var(--bc-separator);
 }
@@ -216,7 +216,7 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 28px;
-  padding: 32px 80px 48px;
+  padding: 32px max(80px, calc((100% - 1600px) / 2)) 48px;
   border-top: 1px solid var(--bc-separator);
   font-size: 14px;
   color: var(--bc-text-2);
@@ -600,7 +600,7 @@ main.bc-site-full {
   display: flex;
   align-items: center;
   gap: 64px;
-  padding: 80px 80px 96px;
+  padding: 80px max(80px, calc((100% - 1600px) / 2)) 96px;
   background: var(--bc-hero);
   color: var(--bc-on-accent);
 }
@@ -639,7 +639,7 @@ main.bc-site-full {
 }
 
 .bc-home-plans {
-  padding: 72px 80px;
+  padding: 72px max(80px, calc((100% - 1600px) / 2));
 }
 
 .bc-home-plans h2 {
@@ -728,7 +728,7 @@ main.bc-site-full {
   display: flex;
   align-items: center;
   gap: 64px;
-  padding: 72px 80px 56px;
+  padding: 72px max(80px, calc((100% - 1600px) / 2)) 56px;
 }
 
 .bc-bureau-hero--text {
@@ -770,7 +770,7 @@ main.bc-site-full {
   display: flex;
   align-items: stretch;
   gap: 24px;
-  padding: 0 80px 56px;
+  padding: 0 max(80px, calc((100% - 1600px) / 2)) 56px;
 }
 
 .bc-bureau-price {
@@ -851,7 +851,7 @@ main.bc-site-full {
 }
 
 .bc-bureau-faq {
-  padding: 0 80px 72px;
+  padding: 0 max(80px, calc((100% - 1600px) / 2)) 72px;
 }
 
 .bc-bureau-faq h2 {
@@ -1045,7 +1045,7 @@ main.bc-site-wide:has(.bc-thanks) {
 /* --- Comparison (task 491, docs/mockups/site-comparer.dc.html) --- */
 
 .bc-compare-hero {
-  padding: 64px 80px 150px;
+  padding: 64px max(80px, calc((100% - 1600px) / 2)) 150px;
   background: linear-gradient(180deg, var(--bc-accent-light) 0%, var(--bc-accent) 40%, var(--bc-deep) 100%);
   color: var(--bc-on-accent);
   text-align: center;
@@ -1071,7 +1071,7 @@ main.bc-site-wide:has(.bc-thanks) {
 .bc-compare-adds,
 .bc-compare-all,
 .bc-compare-try {
-  max-width: 1200px;
+  max-width: 1600px;
   margin-left: auto;
   margin-right: auto;
 }
@@ -1408,9 +1408,21 @@ main.bc-site-wide:has(.bc-thanks) {
 
 
 
+
+.bc-bureau-hero{background:var(--bc-hero);color:var(--bc-on-accent);padding-top:80px;padding-bottom:96px}
+.bc-bureau-hero--badge{background:rgba(255,255,255,0.18);color:#FFFFFF}
+.bc-bureau-hero--sub{color:var(--bc-on-deep-2)}
+.bc-bureau-hero--actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;margin-top:8px}
+.bc-bureau-hero--actions .bc-site-button{background:#FFFFFF;color:#0C3866}
+.bc-bureau-hero--price{font-size:15px;line-height:20px;color:var(--bc-on-deep-2)}
+.bc-bureau-hero--price strong{color:#FFFFFF;font-size:17px}
+.bc-bureau-hero--link{color:#FFFFFF;font-size:15px;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.bc-bureau-offer{padding-top:64px}
+.bc-bureau-price{align-self:flex-start}
+.bc-bureau-faq--item p a{color:var(--bc-accent);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 </style>
 </helmet>
-<div class="bc-site-root" style="width: 1440px; min-height: 1708px">
+<div class="bc-site-root" style="width: 1440px; min-height: 1850px">
 <header class="bc-site-header">
 <a class="bc-site-header--home" href="site-accueil.dc.html"><img alt="" height="32" src="/_blob/01e20e1888f27cab53ef24ec57806a9c" width="32"/><span>Benthic</span></a>
 <nav class="bc-site-header--nav">
@@ -1425,19 +1437,9 @@ main.bc-site-wide:has(.bc-thanks) {
 <div class="bc-bureau-hero--text">
 <span class="bc-bureau-hero--badge"><svg aria-hidden="true" height="15" viewbox="0 0 24 24" width="15"><rect fill="none" height="12" rx="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="4"></rect><path d="M8 20h8 M12 16v4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path></svg>Benthic Bureau</span>
 <h1>Votre carnet de plongée, en grand, sur votre ordinateur.</h1>
-<p class="bc-bureau-hero--sub">Téléchargez vos plongées, comparez vos profils et planifiez sur un grand écran. Votre carnet reste sur votre ordinateur, sans abonnement.</p>
+<p class="bc-bureau-hero--sub">Téléchargez vos plongées, comparez vos profils et planifiez sur un grand écran. Votre carnet reste sur votre ordinateur, sans abonnement.</p><div class="bc-bureau-hero--actions"><a class="bc-site-button" data-paddle-buy="" href="site-telecharger.dc.html">Acheter Benthic Bureau</a><span class="bc-bureau-hero--price"><strong>29,99 $</strong> une fois, sans abonnement</span></div><a class="bc-bureau-hero--link" href="site-telecharger.dc.html" style="align-self: flex-start">Vous avez Benthic+ ? Téléchargez l’app de bureau</a>
 </div>
-<div aria-hidden="true" class="bc-app-picture bc-app-picture--bureau">
-<div class="bc-app-picture--bar"><span></span><span></span><span></span></div>
-<div class="bc-app-picture--body">
-<div class="bc-app-picture--list"><div class="bc-app-picture--row"><span class="bc-app-picture--number">11</span><span class="bc-app-picture--site">Les Escoumins</span><span>18,4 m</span></div><div class="bc-app-picture--row"><span class="bc-app-picture--number">10</span><span class="bc-app-picture--site">Cap-de-Bon-Désir</span><span>24,1 m</span></div><div class="bc-app-picture--row"><span class="bc-app-picture--number">9</span><span class="bc-app-picture--site">Site à préciser</span><span>27,7 m</span></div><div class="bc-app-picture--row"><span class="bc-app-picture--number">8</span><span class="bc-app-picture--site">Northern Arch</span><span>60,4 m</span></div><div class="bc-app-picture--row"><span class="bc-app-picture--number">7</span><span class="bc-app-picture--site">Hálsfjörður</span><span>79,6 m</span></div><div class="bc-app-picture--row"><span class="bc-app-picture--number">6</span><span class="bc-app-picture--site">Lake Coleridge</span><span>39,0 m</span></div><div class="bc-app-picture--row"><span class="bc-app-picture--number">5</span><span class="bc-app-picture--site">Les Escoumins</span><span>21,7 m</span></div></div>
-<div class="bc-app-picture--detail">
-<span class="bc-app-picture--title">N° 6 · Lake Coleridge</span>
-<svg viewbox="0 0 200 110"><path d="M0 4 L30 60 L70 78 L120 80 L150 64 L170 40 L200 4" fill="rgba(31,92,153,0.12)" stroke="#1F5C99" stroke-width="2"></path></svg>
-<span class="bc-app-picture--line">39,0 m · 78 min · Nitrox 32 %</span>
-</div>
-</div>
-</div>
+<div style="flex: none; align-self: center; width: 600px; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 24px 48px rgba(6,24,48,0.4)"><img src="/_blob/577453ebb3ac75eb410d14cc76b9a107" alt="Benthic Bureau sur Windows : le carnet et le détail d’une plongée" style="display: block; width: 100%; height: auto"></div>
 </section>
 <section class="bc-bureau-offer">
 <div class="bc-bureau-price">
@@ -1478,8 +1480,8 @@ main.bc-site-wide:has(.bc-thanks) {
 <h2>Questions</h2>
 <div class="bc-bureau-faq--list">
 <div class="bc-bureau-faq--item"><h3>Benthic Bureau ou Benthic+ ?</h3><p>Benthic Bureau est un achat unique pour l’ordinateur ; votre carnet reste sur cet ordinateur. Benthic+ est un abonnement qui synchronise votre carnet entre vos appareils, téléphone et ordinateur compris.</p></div>
-<div class="bc-bureau-faq--item"><h3>Comment passer mon carnet d’un ordinateur à l’autre ?</h3><p>Exportez-le, puis ouvrez « Importer un carnet » sur l’autre ordinateur.</p></div>
-<div class="bc-bureau-faq--item"><h3>Ai-je besoin d’Internet ?</h3><p>Pour activer l’app, puis au moins une fois tous les 30 jours.</p></div>
+<div class="bc-bureau-faq--item"><h3>Puis-je l’installer sur plusieurs ordinateurs ?</h3><p>Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. <strong>Attention : les carnets ne se synchronisent pas.</strong> Une plongée ajoutée sur un ordinateur n’apparaît pas sur les autres. Pour un seul carnet sur tous vos appareils, prenez Benthic+.</p></div>
+<div class="bc-bureau-faq--item"><h3>Mon ordinateur de plongée est-il compatible ?</h3><p>Benthic Bureau lit la plupart des ordinateurs de plongée, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la <a href="site-compatibles.dc.html">liste des ordinateurs compatibles</a>.</p></div>
 </div>
 </section>
 </main>
@@ -1492,7 +1494,7 @@ main.bc-site-wide:has(.bc-thanks) {
 </footer>
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1708}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1850}}'>
 class Component extends DCLogic { renderVals() { return {}; } }
 </script>
 </body>
