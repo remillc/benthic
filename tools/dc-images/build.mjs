@@ -32,8 +32,14 @@ async function normalize(file, crop) {
 
 const catalog = [];
 const missing = [];
+// The originals are not kept for ever: a model whose original is gone keeps its published entry (same slug), so
+// adding a few models needs only their originals; its webp files are then not rewritten.
+const previous = new Map(JSON.parse(fs.readFileSync(path.join(dataDir, 'catalog.json'), 'utf8')).map((e) => [`${e.vendor}|${e.product}|${e.slug}`, e]));
+let kept = 0;
 for (const row of readRows()) {
   const file = findOriginal(row.slug);
+  const old = previous.get(`${row.vendor}|${row.product}|${row.slug}`);
+  if (!file && old) { catalog.push(old); kept++; continue; }
   if (!file) { missing.push(`${row.vendor} ${row.product}`); continue; }
   const crop = crops[`${row.vendor}|${row.product}`];
   try {
@@ -60,5 +66,5 @@ for (const row of readRows()) {
 }
 catalog.sort((a, b) => a.vendor.localeCompare(b.vendor) || a.product.localeCompare(b.product));
 fs.writeFileSync(path.join(dataDir, 'catalog.json'), JSON.stringify(catalog, null, 2) + '\n');
-console.log(`built ${catalog.length}; skipped ${missing.length}`);
+console.log(`built ${catalog.length - kept}; kept ${kept} without their original; skipped ${missing.length}`);
 for (const m of missing) console.log('  skipped:', m);

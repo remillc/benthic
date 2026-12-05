@@ -1,4 +1,4 @@
-vendor	product	image_url	source_page_url	confidence	note
+vendor	product	image_url	source_page_url	confidence	note	slug
 Suunto	Zoop	https://cdn.shopify.com/s/files/1/0863/5275/7023/files/ss021645000_suunto_zoop_novo_black_front_divetime_clock_metric_fa6da22a-b9a6-4cdf-8772-c41c0c6b1b1e.png	https://apac.suunto.com/products/suunto-zoop-novo-black	low	original Zoop not found; Zoop Novo is the successor; image verified (GET)
 Suunto	Vyper Air	https://cdn.shopify.com/s/files/1/0863/5275/7023/files/suunto-vyper-air-513-01.png	https://apac.suunto.com/products/suunto-vyper-air	high	official Suunto page; image verified (GET)
 Suunto	Cobra 3	https://cdn.shopify.com/s/files/1/1193/9448/products/SuuntoCobra3DiveComputer.png	https://beachcitiescuba.com/products/suunto-cobra3-dive-computer-console	medium	retailer; image verified (GET)
@@ -158,8 +158,8 @@ Ratio	iX3M 2 GPS Pro	https://www.ratio-computers.com/products/655-large_default/
 Ratio	iX3M 2 GPS Deep	https://www.ratio-computers.com/products/661-large_default/new-ix3m-2-gps-deep.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/73-new-ix3m-2-gps-deep.html	high	Official page
 Ratio	iX3M 2 GPS Tech	https://www.ratio-computers.com/products/630-large_default/new-ix3m-2-gps-tech.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/71-new-ix3m-2-gps-tech.html	high	Official page
 Ratio	iX3M 2 GPS Reb	https://www.ratio-computers.com/products/630-large_default/new-ix3m-2-gps-tech.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/71-new-ix3m-2-gps-tech.html	low	Same body; image is iX3M 2 GPS Tech
-Ratio	iX3M 2 Gauge	https://www.ratio-computers.com/products/508-large_default/new-ix3m-2-pro.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/67-new-ix3m-2-pro.html	low	Same body; image is iX3M 2 Pro
-Ratio	iX3M 2 Easy	https://www.ratio-computers.com/products/1299-large_default/ix3m2-tx-easy.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/123-ix3m2-tx-easy.html	medium	Official page iX3M 2 TX Easy
+Ratio	iX3M 2 Gauge			manual	Christian's picture (5 Dec 2026) (iX3M 2)	ratio-ix3m-2-gauge-v2
+Ratio	iX3M 2 Easy			manual	Christian's picture (5 Dec 2026) (iX3M 2)	ratio-ix3m-2-easy-v2
 Ratio	iX3M 2 Pro	https://www.ratio-computers.com/products/508-large_default/new-ix3m-2-pro.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/67-new-ix3m-2-pro.html	high	Official page
 Ratio	iX3M 2 Deep	https://www.ratio-computers.com/products/496-large_default/new-ix3m-2-deep.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/65-new-ix3m-2-deep.html	high	Official page
 Ratio	iX3M 2 Tech+	https://www.ratio-computers.com/products/502-large_default/new-ix3m-2-tech.jpg	https://www.ratio-computers.com/en/ix3m2-dive-computers/66-new-ix3m-2-tech.html	high	Official page (Tech)
@@ -175,3 +175,13 @@ Divesoft	Freedom	https://api.divesoft.eu/resources/static/2023/3/21/ggndj_8457_d
 Halcyon	Symbios HUD	https://www.paragondivestore.com/cdn/shop/files/SymbiosComputer_6_57cddefb-0364-46d9-9f77-0f062bc695f3_1200x1200.jpg	https://www.paragondivestore.com/products/halcyon-symbios%E2%84%A2-hud	medium	Retailer image
 Halcyon	Symbios Handset	https://www.paragondivestore.com/cdn/shop/files/SymbiosComputer_15_9e4c0ca1-80a2-4dda-88ea-0b4d6244d5f1_1200x1200.png	https://paragondivestore.com/products/halcyon-symbios%e2%84%a2-computer-handset	medium	Retailer image
 Uwatec	Aladin Tec 2G	https://www.100bestprice.com/public/gallery_prodotti/l_809772c336eba155d4499a3fa4458f29.jpg	https://www.100bestprice.com/public/gallery_prodotti/l_809772c336eba155d4499a3fa4458f29.jpg	manual	image chosen by Christian (to-do #224)
+Garmin	Descent™ G1 / G1 Solar			manual	Christian's picture (5 Dec 2026)	garmin-descent-g1
+Garmin	Descent™ Mk2(i)			manual	Christian's picture (5 Dec 2026)	garmin-descent-mk2i
+Garmin	Descent™ Mk2(i) APAC			manual	Christian's picture (5 Dec 2026)	garmin-descent-mk2i-apac
+Garmin	Descent™ Mk2 S			low	Christian's picture (5 Dec 2026); the Mk2(i), the Mk2 S is a smaller model	garmin-descent-mk2-s
+Garmin	Descent™ Mk2 S APAC			low	Christian's picture (5 Dec 2026); the Mk2(i), the Mk2 S is a smaller model	garmin-descent-mk2-s-apac
+Garmin	Descent™ Mk3(i) 43mm			manual	Christian's picture (5 Dec 2026)	garmin-descent-mk3i-43mm
+Garmin	Descent™ Mk3(i) 51mm			manual	Christian's picture (5 Dec 2026)	garmin-descent-mk3i-51mm
+Heinrichs Weikamp	OSTC Sport			manual	Christian's picture (5 Dec 2026)	heinrichs-weikamp-ostc-sport
+Oceanic	Atom 3.1			manual	Christian's picture (5 Dec 2026)	oceanic-atom-3-1
+Suunto	D4i			manual	Christian's picture (5 Dec 2026)	suunto-d4i
