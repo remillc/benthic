@@ -2972,7 +2972,7 @@
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
       "Benthic+ dans l’App Store et Google Play : abonnement sur iPhone, iPad et Android avec votre compte du magasin.",
-      "Benthic Bureau : nouveaux écrans de départ pour se connecter et choisir entre Benthic Bureau et Benthic+, page « Votre forfait », avis quand l’ordinateur est hors ligne, et téléchargement des plongées en Bluetooth.",
+      "Benthic Bureau : nouveaux écrans de départ pour se connecter et choisir entre Benthic Bureau et Benthic+, page « Votre forfait », avis quand l’ordinateur est hors ligne, et téléchargement des plongées en Bluetooth, avec code d’appairage.",
       "Compte : un seul nom pour votre compte, facultatif ; réglages identiques sur tous vos appareils ; changement de langue immédiat ; bouton du compte plus grand sur téléphone ; explication dans Mon profil pour recevoir la clé des informations chiffrées.",
       "Plongée : lest suggéré d’après la plongée précédente ; combinaison facultative et sous-vêtements sans limite ; horloge de l’ordinateur de plongée mise à l’heure après chaque téléchargement ; fusion des ordinateurs en double dans Profil › Équipement (Benthic+).",
       "Planificateur : date et heure d’une nouvelle plongée sur tous les appareils ; liste des plongées de départ plus rapide ; modèle de décompression sur une seule ligne ; axe du temps sous le profil ; « Annuler la simplification » dans le menu.",
@@ -3583,6 +3583,28 @@
     "doneTextNoName": "Téléchargées de l’ordinateur et ajoutées au carnet.",
     "seeInLogbook": "Voir dans le carnet",
     "receivedDone": "Plongées reçues",
+    "pairing": {
+      "title": "Entrez le code du {product}",
+      "text": "Le {product} demande un code pour s’appairer à cet ordinateur.",
+      "help": "Les {n} chiffres affichés sur l’écran du {product}.",
+      "helpRange": "Les 4 à 6 chiffres affichés sur l’écran du {product}.",
+      "note": "Le {product} affiche le code pendant l’appairage. Vous ne le saisissez qu’une fois : ensuite, cet ordinateur reconnaît le {product}.",
+      "field": "Code d’appairage, {n} chiffres",
+      "fieldRange": "Code d’appairage, 4 à 6 chiffres",
+      "digit": "Chiffre {i} sur {n}",
+      "pair": "Appairer",
+      "wrong": "Ce code ne correspond pas. Vérifiez les chiffres sur l’écran du {product} : s’il en affiche un nouveau, entrez celui-là.",
+      "retry": "Réessayer",
+      "confirmTitle": "Le {product} affiche-t-il ce code ?",
+      "no": "Non",
+      "yes": "Oui, appairer",
+      "cancelled": {
+        "title": "Appairage annulé",
+        "text": "Le {product} n’est pas appairé à cet ordinateur. Aucune plongée n’a été modifiée.",
+        "note": "Pour recommencer, remettez le {product} en mode transfert Bluetooth, puis cliquez sur « Réessayer ». Il affichera un nouveau code.",
+        "other": "Choisir un autre ordinateur"
+      }
+    },
     "clock": {
       "set": "Horloge du {product} mise à l’heure",
       "setNoName": "Horloge de l’ordinateur mise à l’heure",

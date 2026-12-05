@@ -9533,7 +9533,9 @@ Mock-ups: `android-chiffre-verrouille`, `ios-chiffre-verrouille` (phone canvas),
 
 Done on 5 December 2026 (branch `fix/encrypted-467-mockups`): the mock-ups were refreshed from the three canvases. `components/LockedDataCard.svelte` is the new card; `components/LockedProfile.svelte` is the locked « Mon profil » (title, card, the two locked sections), shown by `ProfileDiver.svelte` on every layout and, on a tablet and the desktop, by `ProfileInfo.svelte` and `ProfileCerts.svelte` in a full-page column; `profileFirst()` (`lib/profile-frame.js`) keeps the Profil section on that page while the key is missing. The certificates' count is sealed, so their line reads « Brevets, assurance, certificat médical » instead of the mock-up's « 3 brevets, 2 documents ». Captures: `tests/visual/encrypted-467.json`; tests: `tests/app/account-sync-screens.test.mjs`, `tests/e2e/encrypted-data.mjs`.
 
-## [ ] 2026-12-05-501 Desktop, Bluetooth download: pairing with a code (Windows and Linux)
+## [x] 2026-12-05-501 Desktop, Bluetooth download: pairing with a code (Windows and Linux)
+
+Done in Desktop download: pairing with a code on Windows and Linux (task 501)
 
 Christian decided this on 5 December 2026 (to-do #316). Work in `main`. Desktop app on **Windows and Linux** only. On macOS, Android, iPhone and iPad the operating system shows its own pairing prompt, so the app draws nothing there. Interface work: open the mock-ups first and compare before merging.
 

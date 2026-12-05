@@ -13,7 +13,10 @@
 //
 // Devices are chosen by the main process (desktop/bluetooth.cjs, Electron's select-bluetooth-device): a
 // requestDevice() runs while it lists the devices around (the scan), and it picks the one the download asks
-// for by its address. Web Bluetooth only reaches the services named in the request: SERVICES lists the
+// for by its address. A pairing that asks for a code is answered by the diver (the « Télécharger des plongées » dialog,
+// through desktop.js); this file only remembers the answer, so that a connection that fails after it is told as the
+// pairing's failure (a wrong code, or a cancelled pairing) rather than a device not found, and is not tried again.
+// Web Bluetooth only reaches the services named in the request: SERVICES lists the
 // serial services of qt-ble.cpp plus the McLean Extreme's.
 
 /** Characteristic properties, as Bluetooth defines them (bt_transport.h, BLE_PROP_*). */
@@ -117,6 +120,8 @@ function within(promise, ms, what) {
  *   false when it was not seen within the timeout
  * @property {() => Promise<void>} stop ends the pending requestDevice(), if any
  * @property {(gen: number) => Promise<void>} ended the requestDevice() number gen ended without a choice
+ * @property {(options: {id: number, confirmed: boolean, pin?: string}) => Promise<boolean>} pair
+ *   answers the pairing request id (Windows and Linux)
  * @property {(message: {method: 'btReply'|'btNotify', args: object}) => void} send to the core's helper
  */
 
@@ -141,6 +146,16 @@ export class WebBluetoothLink {
     this.server = null;
     /** Characteristics with their notifications on, by "service/characteristic". */
     this.subscribed = new Map();
+    /** A pairing waits for the diver: the timeouts of the operation running are suspended meanwhile. */
+    this.pairingWaiting = false;
+    /** When the diver last answered a pairing (Date.now()): the operation's timeout starts again from there. */
+    this.pairingAnsweredAt = -Infinity;
+    /** The diver's answer to a pairing, until an operation succeeds after it: 'given' (a code, or « Oui »), 'refused'. @type {'given'|'refused'|null} */
+    this.pairingAnswer = null;
+    /** Why the download failed, when an operation failed after a pairing: 'failed' (a wrong code) or 'cancelled'. @type {'failed'|'cancelled'|null} */
+    this.pairingFailure = null;
+    /** Called once when an operation fails after a pairing (desktop.js ends the download). @type {(failure: 'failed'|'cancelled') => void} */
+    this.onPairingFailed = () => {};
     /** The requests run one after the other, as the core sends them. */
     this.queue = Promise.resolve();
     this.onDisconnected = () => {
@@ -180,6 +195,51 @@ export class WebBluetoothLink {
     return pending;
   }
 
+  /** The system asks the diver for a pairing (a code to type or to confirm): the operation running waits for the answer. */
+  pairingAsked() {
+    this.pairingWaiting = true;
+    this.send('btNotify', { pairing: true });
+  }
+
+  /** The diver answered the pairing. @param {boolean} confirmed */
+  pairingAnswered(confirmed) {
+    this.pairingWaiting = false;
+    this.pairingAnsweredAt = Date.now();
+    this.pairingAnswer = confirmed ? 'given' : 'refused';
+    this.send('btNotify', { pairing: false });
+  }
+
+  /** A new download: no pairing answered yet. */
+  resetPairing() {
+    this.pairingWaiting = false;
+    this.pairingAnsweredAt = -Infinity;
+    this.pairingAnswer = null;
+    this.pairingFailure = null;
+  }
+
+  /**
+   * `promise` within `ms`, a pairing aside: while the diver is asked for a code the time does not run, and once they
+   * answer the operation has its whole time again (the system pairs in the middle of a connection or a write).
+   * @template T
+   * @param {Promise<T>} promise @param {number} ms @param {string} what
+   * @returns {Promise<T>}
+   */
+  within(promise, ms, what) {
+    let timer;
+    const timeout = new Promise((_, reject) => {
+      const arm = (/** @type {number} */ delay) => {
+        timer = setTimeout(() => {
+          if (this.pairingWaiting) return arm(ms);
+          const since = Date.now() - this.pairingAnsweredAt;
+          if (since < ms) return arm(ms - since);
+          reject(new Error(`no answer to ${what} within ${ms} ms`));
+        }, Math.max(delay, 1));
+      };
+      arm(ms);
+    });
+    return Promise.race([promise, timeout]).finally(() => clearTimeout(timer));
+  }
+
   /** Whether Web Bluetooth can be used (an adapter that is on). */
   async available() {
     if (!this.bluetooth?.requestDevice) return false;
@@ -202,12 +262,27 @@ export class WebBluetoothLink {
     const timeoutMs = Number.isFinite(r?.timeoutMs) && r.timeoutMs > 0 ? r.timeoutMs : 12000;
     try {
       const answer = (await this.op(r, timeoutMs)) ?? {};
+      // An operation that succeeds after a code was given: the pairing worked.
+      if (this.pairingAnswer === 'given' && !this.pairingWaiting) this.pairingAnswer = null;
       // A close sent after a cancellation (timeoutMs 0) waits for nothing.
       if (r?.op !== 'close' || r?.timeoutMs) this.send('btReply', { seq, ok: true, ...answer });
     } catch (e) {
       const error = /** @type {any} */ (e)?.message ?? String(e);
       this.log(`${r?.op} failed: ${error}`);
+      this.pairingFailed();
       this.send('btReply', { seq, ok: false, error });
+    }
+  }
+
+  /** An operation failed after a pairing was answered: the pairing's failure (a wrong code, or « Annuler »), told once. */
+  pairingFailed() {
+    if (!this.pairingAnswer || this.pairingFailure) return;
+    this.pairingFailure = this.pairingAnswer === 'refused' ? 'cancelled' : 'failed';
+    this.log(`the pairing failed (${this.pairingFailure})`);
+    try {
+      this.onPairingFailed(this.pairingFailure);
+    } catch {
+      // The download ends anyway.
     }
   }
 
@@ -218,20 +293,20 @@ export class WebBluetoothLink {
         await this.connect(String(r.address ?? ''), timeoutMs);
         return {};
       case 'discover':
-        return { services: await within(this.discover(), timeoutMs, 'discover') };
+        return { services: await this.within(this.discover(), timeoutMs, 'discover') };
       case 'writeDescriptor':
-        await within(this.writeDescriptor(r.service, r.characteristic, r.descriptor, fromHex(r.data ?? '')), timeoutMs, 'descriptor write');
+        await this.within(this.writeDescriptor(r.service, r.characteristic, r.descriptor, fromHex(r.data ?? '')), timeoutMs, 'descriptor write');
         return {};
       case 'write': {
         const c = await this.characteristic(r.service, r.characteristic);
         const data = fromHex(r.data ?? '');
         const write = r.withResponse ? c.writeValueWithResponse?.bind(c) : c.writeValueWithoutResponse?.bind(c);
-        await within((write ?? c.writeValue.bind(c))(data), timeoutMs, 'write');
+        await this.within((write ?? c.writeValue.bind(c))(data), timeoutMs, 'write');
         return {};
       }
       case 'read': {
         const c = await this.characteristic(r.service, r.characteristic);
-        const value = await within(c.readValue(), timeoutMs, 'read');
+        const value = await this.within(c.readValue(), timeoutMs, 'read');
         return { data: toHex(value) };
       }
       case 'close':
@@ -264,9 +339,15 @@ export class WebBluetoothLink {
     for (let attempt = 1; ; attempt++) {
       try {
         this.log(`GATT connect to ${mac} (attempt ${attempt})`);
-        this.server = await within(device.gatt.connect(), Math.max(end - Date.now(), 1000), 'connect');
+        this.server = await this.within(device.gatt.connect(), Math.max(end - Date.now(), 1000), 'connect');
         return;
       } catch (e) {
+        // A pairing was answered: the failure is the pairing's (a wrong code, or « Annuler »), and another attempt would
+        // ask the diver again.
+        if (this.pairingAnswer) {
+          this.close();
+          throw e;
+        }
         if (attempt >= 2 || Date.now() > end) {
           this.close();
           throw e;

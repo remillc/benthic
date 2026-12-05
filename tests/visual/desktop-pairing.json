@@ -1,0 +1,98 @@
+[
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups-release/bureau-telechargement-code.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise((resolve, reject) => { window.__dl.fail = (code) => reject(Object.assign(new Error(code), { code })); });\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger$"
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothPairing', { kind: 'providePin', pin: '' })",
+    "wait": 800
+   },
+   {
+    "eval": "(() => { const input = document.querySelector('.bc-pairing-code--input'); for (const c of '4815') { input.value += c; input.dispatchEvent(new InputEvent('input', { bubbles: true, data: c, inputType: 'insertText' })); } return 1; })()"
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups-release/bureau-telechargement-code-erreur.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise((resolve, reject) => { window.__dl.fail = (code) => reject(Object.assign(new Error(code), { code })); });\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger$"
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothPairing', { kind: 'providePin', pin: '' })",
+    "wait": 800
+   },
+   {
+    "eval": "(() => { const input = document.querySelector('.bc-pairing-code--input'); for (const c of '481562') { input.value += c; input.dispatchEvent(new InputEvent('input', { bubbles: true, data: c, inputType: 'insertText' })); } return 1; })()"
+   },
+   {
+    "click": ".bc-download--pair"
+   },
+   {
+    "eval": "window.__dl.fail('PAIRING_FAILED')",
+    "wait": 900
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups-release/bureau-telechargement-code-annule.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise((resolve, reject) => { window.__dl.fail = (code) => reject(Object.assign(new Error(code), { code })); });\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger$"
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothPairing', { kind: 'providePin', pin: '' })",
+    "wait": 800
+   },
+   {
+    "click": ".bc-download--pair-text",
+    "text": "^Annuler$",
+    "wait": 900
+   }
+  ]
+ }
+]

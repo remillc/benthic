@@ -56,6 +56,8 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
     stop: () => invoke('bc:bluetooth', 'stop'),
     select: (options) => invoke('bc:bluetooth', 'select', options),
     ended: (gen) => invoke('bc:bluetooth', 'ended', { gen }),
+    /** The answer to the pairing request `id` (a 'pairing' event): confirmed, with the code typed for 'providePin'. */
+    pair: (options) => invoke('bc:bluetooth', 'pair', options),
     send: (message) => ipcRenderer.send('bc:bt', message),
     onEvent(callback) {
       if (typeof callback !== 'function') return () => {};

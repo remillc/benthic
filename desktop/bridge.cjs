@@ -147,7 +147,7 @@ const LIBDC_LOG = 'libdivecomputer.log';
 /** The renderer's Bluetooth messages to the core's helper (WindowBtTransport in host.cpp), and their fields. */
 const BT_MESSAGES = {
   btReply: { seq: 'number', ok: 'boolean', data: 'string', services: 'string', error: 'string' },
-  btNotify: { characteristic: 'string', data: 'string', disconnected: 'boolean' },
+  btNotify: { characteristic: 'string', data: 'string', disconnected: 'boolean', pairing: 'boolean' },
 };
 const REPO_URL = 'https://github.com/remillc/benthic';
 

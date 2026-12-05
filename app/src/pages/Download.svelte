@@ -46,6 +46,8 @@
   import { formatDateTime, formatInstantDate } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
   import DcTile from '../components/DcTile.svelte';
+  import PairingCodeField from '../components/PairingCodeField.svelte';
+  import { boxCount, pairingCodeComplete, pinLength } from '../lib/pairing-code.js';
 
   /** @typedef {import('../lib/download.js').Computer} Computer */
   /** @typedef {import('benthic-core').BluetoothDevice} BluetoothDevice */
@@ -61,8 +63,10 @@
    * checking; none (no Bluetooth on this device); permission (to ask),
    * denied, off (Bluetooth off); choose (scan and list; the search screen while nothing is found and no computer
    * is remembered); downloading (the connection, then the progress); finished (the dives, the new computer offer);
-   * nothing (no new dive); lost (the connection dropped after it was made).
-   * @type {'checking'|'none'|'permission'|'denied'|'off'|'choose'|'downloading'|'finished'|'nothing'|'lost'}
+   * nothing (no new dive); lost (the connection dropped after it was made). Desktop, Windows and Linux (task 2026-12-05-501):
+   * pairing (the computer asks for a code while the download waits), pairingFailed (the code did not match),
+   * unpaired (the pairing was cancelled).
+   * @type {'checking'|'none'|'permission'|'denied'|'off'|'choose'|'downloading'|'finished'|'nothing'|'lost'|'pairing'|'pairingFailed'|'unpaired'}
    */
   let phase = $state('checking');
   let scanning = $state(false);
@@ -86,6 +90,20 @@
   /** @type {ReceivedDive[]} */
   let received = $state([]);
   let leaving = false;
+  /** Each download's number: the end of an earlier one, still running when « Réessayer » started another, is ignored. */
+  let runs = 0;
+  /** The core's download running, waited for before the next one starts. @type {Promise<unknown>} */
+  let running = Promise.resolve();
+
+  /**
+   * The pairing the computer asks for (the desktop on Windows and Linux; the other systems show their own prompt):
+   * 'providePin', a code to type; 'confirmPin', a code the computer shows, to confirm.
+   */
+  let pairingKind = $state(/** @type {'providePin'|'confirmPin'} */ ('providePin'));
+  /** The code typed, or the one to confirm. */
+  let pairingCode = $state('');
+  /** « Réessayer » waits for the download that ended to be over. */
+  let pairingRetry = false;
 
   /** Choice of the model of a device whose name says nothing. */
   let choosing = $state(/** @type {{ step: 'vendor'|'product', device: BluetoothDevice, vendor: string }|null} */ (null));
@@ -113,6 +131,7 @@
 
   const uid = $props.id();
   const deviceMenuId = `bc-download-menu-${uid}`;
+  const pinHelpId = `bc-download-pin-help-${uid}`;
   let menuDevice = $state(/** @type {BluetoothDevice|null} */ (null));
 
   /** @param {MouseEvent} e @param {BluetoothDevice} d */
@@ -224,6 +243,7 @@
    * @param {{ resume?: boolean }} [options]
    */
   async function download(c, { resume = false } = {}) {
+    const run = ++runs;
     c = withClassic(c);
     computer = c;
     retrying = false;
@@ -244,9 +264,11 @@
     console.info('Download from', c.vendor, c.product, c.address);
     try {
       const syncTime = settings.syncComputerClock;
-      const result = await BenthicCore.downloadDives({ ...c, forceDownload, defaultSalinity: downloadSalinity(settings.downloadWater), syncTime });
+      const call = BenthicCore.downloadDives({ ...c, forceDownload, defaultSalinity: downloadSalinity(settings.downloadWater), syncTime });
+      running = call.catch(() => {});
+      const result = await call;
       await afterDownload(result);
-      if (leaving) return;
+      if (leaving || run !== runs) return;
       clockCard = takeClockCard(result, syncTime);
       recordDownload(c.address, received.map((d) => d.date));
       // The result stays on the screen: « Terminer » leaves (the quick entry and the message follow), « Voir dans le
@@ -258,6 +280,12 @@
       const code = errorCode(e);
       console.error('Download', code, /** @type {any} */ (e)?.message);
       await afterDownload(null);
+      if (run !== runs) return;
+      // The pairing failed (a wrong code) or was cancelled: nothing was read, the dialog says so.
+      if (code === 'PAIRING_FAILED' || code === 'PAIRING_CANCELLED' || phase === 'unpaired') {
+        if (!leaving) phase = code === 'PAIRING_FAILED' && phase !== 'unpaired' ? 'pairingFailed' : 'unpaired';
+        return;
+      }
       // The dives received before the failure, offered as Subsurface-mobile does.
       let kept = 0;
       if (code === 'CANCELLED' || code === 'NOT_FOUND' || code === 'FAILED') {
@@ -397,7 +425,56 @@
     if (lastAttempt.computer) download(lastAttempt.computer, { resume: true });
   }
 
+  /** The pairing's boxes: the code shown when it is to confirm, else the length the computer uses, or 6 when it is not known. */
+  const pinKnown = $derived(pinLength(computer?.vendor ?? ''));
+  const pinBoxes = $derived(pairingKind === 'confirmPin' ? Math.max(pairingCode.length, 1) : boxCount(pinKnown));
+  const pinComplete = $derived(pairingKind === 'confirmPin' || pairingCodeComplete(pairingCode, pinKnown));
+
+  /** « Appairer », Enter, « Oui, appairer »: the code goes to the system and the download goes on. */
+  function pair() {
+    if (phase !== 'pairing' || !pinComplete) return;
+    phase = 'downloading';
+    const pin = pairingKind === 'providePin' ? pairingCode : undefined;
+    BenthicCore.answerBluetoothPairing({ confirmed: true, pin }).catch((e) => console.error('Pairing', e));
+  }
+
+  /** « Annuler », « Non », Escape, ✕ on a pairing step: the system's request is refused, then « Appairage annulé ». */
+  function cancelPairing() {
+    if (phase === 'pairing') BenthicCore.answerBluetoothPairing({ confirmed: false }).catch((e) => console.error('Pairing', e));
+    phase = 'unpaired';
+  }
+
+  /** « Réessayer » after a wrong code or a cancelled pairing: the download again, which asks for a code again. */
+  async function retryPairing() {
+    const c = lastAttempt.computer;
+    if (!c || pairingRetry) return;
+    pairingRetry = true;
+    try {
+      await running;
+    } finally {
+      pairingRetry = false;
+    }
+    if (!leaving) download(c);
+  }
+
+  /** « Choisir un autre ordinateur »: back to the list. */
+  function chooseAnother() {
+    phase = 'choose';
+    scan();
+  }
+
+  /** Escape on a pairing step cancels it (the dialog is a page: the back dispatcher leaves it alone). @param {KeyboardEvent} e */
+  function onKeydown(e) {
+    if (e.key !== 'Escape' || e.isComposing || (phase !== 'pairing' && phase !== 'pairingFailed')) return;
+    e.preventDefault();
+    cancelPairing();
+  }
+
   function close() {
+    if (phase === 'pairing' || phase === 'pairingFailed') {
+      cancelPairing();
+      return;
+    }
     if (phase === 'finished' && finished) {
       putOffComputer();
       leaving = true;
@@ -424,6 +501,16 @@
       }),
       await BenthicCore.addListener('bluetoothScanStopped', () => {
         scanning = false;
+      }),
+      // The desktop on Windows and Linux: the computer asks for a code (task 2026-12-05-501).
+      await BenthicCore.addListener('bluetoothPairing', (/** @type {{kind: string, pin?: string}} */ d) => {
+        if (leaving || (phase !== 'downloading' && phase !== 'pairing')) {
+          BenthicCore.answerBluetoothPairing({ confirmed: false }).catch(() => {});
+          return;
+        }
+        pairingKind = d.kind === 'confirmPin' ? 'confirmPin' : 'providePin';
+        pairingCode = pairingKind === 'confirmPin' ? String(d.pin ?? '').replace(/\D/g, '') : '';
+        phase = 'pairing';
       }),
       await BenthicCore.addListener('downloadProgress', (/** @type {import('benthic-core').DownloadProgress} */ p) => {
         if (p.state === 'retrying') {
@@ -461,12 +548,13 @@
 
   onDestroy(() => {
     // Left with Back or the menu while downloading: the download stops.
-    const running = phase === 'downloading' && !leaving;
+    const downloading = (phase === 'downloading' || phase === 'pairing') && !leaving;
     navigation.downloadPanes--;
     leaving = true;
     for (const l of listeners) l.remove();
     BenthicCore.stopBluetoothScan().catch(() => {});
-    if (running) BenthicCore.cancelDownload().catch(() => {});
+    if (phase === 'pairing') BenthicCore.answerBluetoothPairing({ confirmed: false }).catch(() => {});
+    if (downloading) BenthicCore.cancelDownload().catch(() => {});
   });
 
   const vendorOptions = $derived(models.map((m) => ({ value: m.vendor, label: m.vendor })));
@@ -488,8 +576,8 @@
   /** The steps with a ⋮ menu. */
   const hasMenu = $derived(phase === 'choose');
   /** Leaving at once is « Annuler » while a choice or a download is open, « Fermer » once it ended. */
-  const closeText = $derived(phase === 'finished' || phase === 'nothing' || phase === 'lost' ? t('download.close') : t('download.cancel'));
-  const showActions = $derived(['downloading', 'finished', 'nothing', 'lost', 'permission', 'denied', 'off'].includes(phase));
+  const closeText = $derived(phase === 'finished' || phase === 'nothing' || phase === 'lost' || phase === 'unpaired' ? t('download.close') : t('download.cancel'));
+  const showActions = $derived(['downloading', 'finished', 'nothing', 'lost', 'permission', 'denied', 'off', 'pairing', 'pairingFailed', 'unpaired'].includes(phase));
 
   /** The dives of the list, newest first; once they are in the logbook, with their number. */
   const diveRows = $derived.by(() => {
@@ -539,6 +627,8 @@
     {@render bluetoothAvatar()}
   {/if}
 {/snippet}
+
+<svelte:window onkeydown={onKeydown} />
 
 <Page class="bc-download bc-download--{kind}">
   {#if !desktopApp}
@@ -638,6 +728,18 @@
         <button type="button" class="bc-download--filled bc-download--filled-blue" onclick={turnOn}>{t('download.off.button')}</button>
       {:else if phase === 'downloading'}
         <button type="button" class="bc-outlined-button" disabled={stopping} onclick={close}>{stopping ? t('download.stopping') : t('download.stop')}</button>
+      {:else if phase === 'pairing' && pairingKind === 'confirmPin'}
+        <button type="button" class="bc-download--pair" onclick={pair}>{t('download.pairing.yes')}</button>
+        <button type="button" class="bc-text-button bc-download--pair-text" onclick={cancelPairing}>{t('download.pairing.no')}</button>
+      {:else if phase === 'pairing'}
+        <button type="button" class="bc-download--pair" disabled={!pinComplete} onclick={pair}>{t('download.pairing.pair')}</button>
+        <button type="button" class="bc-text-button bc-download--pair-text" onclick={cancelPairing}>{t('download.cancel')}</button>
+      {:else if phase === 'pairingFailed'}
+        <button type="button" class="bc-download--pair" onclick={retryPairing}>{t('download.pairing.retry')}</button>
+        <button type="button" class="bc-text-button bc-download--pair-text" onclick={cancelPairing}>{t('download.cancel')}</button>
+      {:else if phase === 'unpaired'}
+        <button type="button" class="bc-download--pair" onclick={retryPairing}>{t('download.pairing.retry')}</button>
+        <button type="button" class="bc-text-button bc-download--pair-text" onclick={chooseAnother}>{t('download.pairing.cancelled.other')}</button>
       {:else if phase === 'lost'}
         <button type="button" class="bc-download--primary" onclick={retryLost}>{t('download.lost.retry')}</button>
         <button type="button" class="bc-text-button" onclick={close}>{t('download.close')}</button>
@@ -732,6 +834,44 @@
         {#if !scanning}
           <div class="bc-download--again"><button type="button" class="bc-outlined-button" onclick={scan}>{t('download.searchAgain')}</button></div>
         {/if}
+      {:else if phase === 'pairing' || phase === 'pairingFailed'}
+        <!-- The computer asks for a code (desktop, Windows and Linux; mock-ups bureau-telechargement-code and -code-erreur). -->
+        {@const confirming = pairingKind === 'confirmPin'}
+        {@const failed = phase === 'pairingFailed'}
+        <div class="bc-download--center bc-download--pairing">
+          <span class="bc-download--disc bc-download--disc-pairing" aria-hidden="true"><Icon name="bluetoothLock" size={48} weight={2} /></span>
+          <h1 class="bc-download--title">{confirming ? t('download.pairing.confirmTitle', { product }) : t('download.pairing.title', { product })}</h1>
+          {#if !confirming}<p class="bc-download--text">{t('download.pairing.text', { product })}</p>{/if}
+        </div>
+        <PairingCodeField
+          bind:value={pairingCode}
+          length={pinBoxes}
+          accessibleLabel={pinKnown || confirming ? t('download.pairing.field', { n: pinBoxes }) : t('download.pairing.fieldRange')}
+          complete={failed || pinComplete}
+          readonly={confirming || failed}
+          error={failed}
+          describedby={confirming ? undefined : pinHelpId}
+          autofocus={!failed && !confirming}
+          onsubmit={failed ? retryPairing : pair}
+        />
+        {#if failed}
+          <p class="bc-download--pin-help bc-download--pin-error" id={pinHelpId} role="alert">
+            <Icon name="error" size={18} />{t('download.pairing.wrong', { product })}
+          </p>
+        {:else if !confirming}
+          <p class="bc-download--pin-help" id={pinHelpId}>{pinKnown ? t('download.pairing.help', { n: pinKnown, product }) : t('download.pairing.helpRange', { product })}</p>
+        {/if}
+        {#if !confirming}
+          <p class="bc-download--note"><Icon name="info" size={20} /><span>{t('download.pairing.note', { product })}</span></p>
+        {/if}
+      {:else if phase === 'unpaired'}
+        <!-- The pairing was cancelled (mock-up bureau-telechargement-code-annule). -->
+        <div class="bc-download--center bc-download--pairing">
+          <span class="bc-download--disc bc-download--disc-unpaired" aria-hidden="true"><Icon name="bluetoothCrossed" size={48} weight={2} /></span>
+          <h1 class="bc-download--title">{t('download.pairing.cancelled.title')}</h1>
+          <p class="bc-download--text">{t('download.pairing.cancelled.text', { product })}</p>
+        </div>
+        <p class="bc-download--note"><Icon name="info" size={20} /><span>{t('download.pairing.cancelled.note', { product })}</span></p>
       {:else if connecting}
         <!-- Connection: the computer's picture in pulsing rings; the system's pairing dialog shows over it the first time. -->
         <div class="bc-download--center">
@@ -799,7 +939,7 @@
     </div>
 
     {#if desktopApp && showActions}
-      <footer class="bc-download--dialog-foot">{@render actions()}</footer>
+      <footer class="bc-download--dialog-foot" class:bc-download--dialog-foot-ruled={phase === 'pairing' || phase === 'pairingFailed' || phase === 'unpaired'}>{@render actions()}</footer>
     {/if}
   </div>
 
@@ -949,6 +1089,12 @@
         justify-content: flex-start;
         align-items: center;
       }
+    }
+
+    /* The pairing steps (bureau-telechargement-code*): a rule above the actions, which sit closer to it. */
+    .bc-download--dialog-foot-ruled {
+      padding: 12px 24px 20px;
+      border-top: 1px solid var(--bc-row-divider);
     }
 
     /* Hint under the bar, then sections. */
@@ -1276,6 +1422,111 @@
         font-size: 17px;
         line-height: 22px;
       }
+    }
+
+    /* The pairing steps of the desktop (task 2026-12-05-501, mock-ups bureau-telechargement-code*): a 96 px disc, the title 20 px
+       under it, the text 8 px under the title; the code's help, then a white note card; 40 px buttons in the foot. */
+    .bc-download--pairing {
+      margin: 16px 32px 0;
+      gap: 0;
+
+      .bc-download--title {
+        margin-top: 20px;
+      }
+
+      .bc-download--text {
+        margin-top: 8px;
+        max-width: none;
+      }
+    }
+
+    .bc-download--disc-pairing {
+      background: var(--bc-pairing-disc);
+      color: var(--bc-on-pairing-disc);
+    }
+
+    .bc-download--disc-unpaired {
+      background: var(--bc-chip-fill);
+      color: var(--bc-text-2);
+    }
+
+    .bc-download--pin-help {
+      margin: 12px auto 0;
+      max-width: 420px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
+      text-align: center;
+
+      :global(.bc-icon) {
+        margin-top: 1px;
+      }
+    }
+
+    .bc-download--pin-error {
+      color: var(--bc-code-error);
+    }
+
+    .bc-download--note {
+      margin: 24px 24px 0;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--bc-surface);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
+
+      :global(.bc-icon) {
+        margin-top: 1px;
+        color: var(--bc-on-pairing-disc);
+      }
+    }
+
+    .bc-download--pair {
+      flex: none;
+      /* Framework7 gives every button width: 100%. */
+      width: auto;
+      height: 40px;
+      padding: 0 24px;
+      border: none;
+      border-radius: 20px;
+      background: var(--bc-secondary);
+      color: var(--bc-on-secondary);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 600;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+
+      &:disabled {
+        background: var(--bc-pairing-disabled);
+        color: var(--bc-on-pairing-disabled);
+        cursor: default;
+      }
+    }
+
+    @media (hover: hover) and (pointer: fine) {
+      .bc-download--pair:not(:disabled):hover {
+        box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 8%, transparent);
+      }
+    }
+
+    .bc-download--pair-text {
+      height: 40px;
+      padding: 0 12px;
+      color: var(--bc-dialog-link);
+      font-size: 14px;
+      font-weight: 600;
     }
 
     .bc-download--bt-disc {

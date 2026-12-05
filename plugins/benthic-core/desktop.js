@@ -117,6 +117,8 @@ export class BenthicCoreDesktop extends WebPlugin {
     this.link = undefined;
     /** The devices the scan reported, by MAC: "name" as last sent, so a device is reported once per change (BluetoothScan.kt). */
     this.reported = new Map();
+    /** The pairing request the diver has to answer (desktop/bluetooth.cjs 'pairing'): its id. @type {number|null} */
+    this.pairingId = null;
   }
 
   // --- The bridge ---
@@ -1118,6 +1120,10 @@ export class BenthicCoreDesktop extends WebPlugin {
     const bluetooth = g.navigator?.bluetooth;
     if (!bridge?.bluetooth || !bluetooth) return (this.link = null);
     const link = new WebBluetoothLink({ bluetooth, chooser: bridge.bluetooth });
+    // A wrong code or a refused pairing makes an operation fail: the download ends at once (it is told as the pairing's).
+    link.onPairingFailed = () => {
+      this.core('downloadCancel').catch(() => {});
+    };
     g[REQUEST_HOOK] = (/** @type {number} */ gen) => {
       link.request(gen);
     };
@@ -1126,7 +1132,15 @@ export class BenthicCoreDesktop extends WebPlugin {
     let events = Promise.resolve();
     bridge.bluetooth.onEvent((/** @type {string} */ kind, /** @type {any} */ data) => {
       events = events
-        .then(() => (kind === 'device' ? this.reportDevice(data) : kind === 'stopped' ? this.notifyListeners('bluetoothScanStopped', {}) : undefined))
+        .then(() =>
+          kind === 'device'
+            ? this.reportDevice(data)
+            : kind === 'stopped'
+              ? this.notifyListeners('bluetoothScanStopped', {})
+              : kind === 'pairing'
+                ? this.askPairing(data)
+                : undefined,
+        )
         .catch((e) => console.error('Bluetooth event', e));
     });
     return (this.link = link);
@@ -1145,6 +1159,36 @@ export class BenthicCoreDesktop extends WebPlugin {
     this.reported.set(mac, name);
     const computer = name ? await this.core('dcFromBluetoothName', { name }) : 'null';
     this.notifyListeners('bluetoothDevice', { mac, name, le: true, classic: false, bonded: false, rssi: 0, computer });
+  }
+
+  /**
+   * The system asks for a code to pair with the device (Windows and Linux; desktop/bluetooth.cjs): the download waits, and
+   * the app asks the diver ("bluetoothPairing" {kind, pin}), who answers with answerBluetoothPairing.
+   * @param {{id: number, kind: string, pin?: string}} data
+   */
+  askPairing(data) {
+    const kind = data?.kind;
+    if (kind !== 'providePin' && kind !== 'confirmPin') return;
+    this.pairingId = data.id;
+    this.link?.pairingAsked();
+    this.notifyListeners('bluetoothPairing', { kind, pin: kind === 'confirmPin' ? String(data.pin ?? '') : '' });
+  }
+
+  /**
+   * The diver's answer to "bluetoothPairing": confirmed with the code typed ('providePin'), confirmed alone ('confirmPin'),
+   * or not (« Annuler », « Non »: the download then fails with PAIRING_CANCELLED).
+   * @param {{confirmed: boolean, pin?: string}} options
+   */
+  async answerBluetoothPairing(options) {
+    const id = this.pairingId;
+    this.pairingId = null;
+    if (id == null) return;
+    const confirmed = options?.confirmed === true;
+    const pin = confirmed ? String(options?.pin ?? '').replace(/\D/g, '') : '';
+    this.link?.pairingAnswered(confirmed);
+    await this.bridge.bluetooth.pair({ id, confirmed, pin });
+    // Refused: no operation is left to fail on some systems, so the download ends here.
+    if (!confirmed) await this.core('downloadCancel').catch(() => {});
   }
 
   /** {bluetooth: "none"|"on", permission: "granted"}: Web Bluetooth needs no permission; no adapter, or one that is off, reads "none". */
@@ -1198,11 +1242,24 @@ export class BenthicCoreDesktop extends WebPlugin {
       defaultSalinity: options?.defaultSalinity ?? 0,
       syncTime: options?.syncTime === true,
     };
+    link.resetPairing();
     // The display stays on meanwhile, as BenthicCorePlugin.kt keeps the screen on: a sleeping computer cuts Bluetooth.
     await this.keepAwake('download', true);
     try {
       return { json: await this.core('downloadDives', { request: JSON.stringify(request) }) };
+    } catch (e) {
+      // A pairing that failed (a wrong code) or was refused is told as such, whatever the core made of it.
+      if (link.pairingFailure === 'failed') throw reject('PAIRING_FAILED');
+      if (link.pairingFailure === 'cancelled' || link.pairingAnswer === 'refused') throw reject('PAIRING_CANCELLED');
+      throw e;
     } finally {
+      // A request left unanswered (the download ended while the diver was asked) is refused.
+      if (this.pairingId != null) {
+        const id = this.pairingId;
+        this.pairingId = null;
+        link.pairingAnswered(false);
+        this.bridge.bluetooth.pair({ id, confirmed: false }).catch(() => {});
+      }
       // The connection is released at the end or on error, so another app can connect (section 5).
       link.close();
       await this.keepAwake('download', false);

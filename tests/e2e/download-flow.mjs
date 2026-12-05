@@ -484,6 +484,193 @@ export async function downloadFlows(h) {
     tab.ws.close();
   };
 
+  /**
+   * The pairing code of the desktop (task 2026-12-05-501, mock-ups bureau-telechargement-code*): the computer asks for a code
+   * while the download runs ("bluetoothPairing"); the code field, « Appairer », a wrong code, « Annuler », a code to confirm.
+   */
+  const pairingWalk = async (name, w, hgt) => {
+    console.log(`Download flow: pairing, ${name}`);
+    const start = async () => {
+      const tab = await openTab(w, hgt, false, false, true, { theme: 'md' });
+      await fake(tab, { remembered: true });
+      await tab.run(() => {
+        window.__dl.answers = [];
+        window.__dl.core.answerBluetoothPairing = async (o) => (window.__dl.answers.push(o), undefined);
+        return 1;
+      });
+      await open(tab);
+      await sleep(1200);
+      await emit(tab, 'bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } });
+      await sleep(300);
+      await tap(tab, '^Télécharger depuis Perdix 2$');
+      await sleep(400);
+      return tab;
+    };
+    const field = () => {
+      const input = document.querySelector('.bc-pairing-code--input');
+      const boxes = [...document.querySelectorAll('.bc-pairing-code--box')];
+      const pair = [...document.querySelectorAll('.bc-download--pair')].find((b) => b.getClientRects().length);
+      return {
+        focused: document.activeElement === input,
+        value: input?.value ?? null,
+        boxes: boxes.map((b) => b.textContent.trim()).join(','),
+        count: boxes.length,
+        active: boxes.findIndex((b) => b.classList.contains('bc-pairing-code--active')),
+        error: !!document.querySelector('.bc-pairing-code--error'),
+        readonly: !!input?.readOnly,
+        pair: pair ? `${pair.innerText.trim()}|${pair.disabled ? 'disabled' : 'enabled'}` : '',
+        // A number and its unit are joined by a no-break space (i18n.js keepUnits): read as a space.
+        label: (input?.getAttribute('aria-label') ?? '').replace(/\s/g, ' '),
+      };
+    };
+    /** Types text in the field as a keyboard does: one input event per character. */
+    const type = (tab, text) =>
+      tab.run((text) => {
+        const input = document.querySelector('.bc-pairing-code--input');
+        for (const c of text) {
+          input.value += c;
+          input.dispatchEvent(new InputEvent('input', { bubbles: true, data: c, inputType: 'insertText' }));
+        }
+        return 1;
+      }, text);
+    const key = (tab, k) =>
+      tab.run((k) => {
+        const target = document.activeElement ?? document.body;
+        const e = new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true });
+        target.dispatchEvent(e);
+        return 1;
+      }, k);
+    const paste = (tab, text) =>
+      tab.run((text) => {
+        const input = document.querySelector('.bc-pairing-code--input');
+        const data = new DataTransfer();
+        data.setData('text', text);
+        input.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
+        return 1;
+      }, text);
+
+    // 1. A code to type: the screen, the field focused in its first box, « Appairer » disabled.
+    let tab = await start();
+    await emit(tab, 'bluetoothPairing', { kind: 'providePin', pin: '' });
+    await sleep(500);
+    let page = await tab.run(read);
+    let f = await tab.run(field);
+    expect(`${name}: the code screen`, { title: true, text: true, help: true, note: true, cancel: true }, {
+      title: /Entrez le code du Perdix 2/.test(page.text),
+      text: /Le Perdix 2 demande un code pour s’appairer à cet ordinateur\./.test(page.text),
+      help: /Les 6 chiffres affichés sur l’écran du Perdix 2\./.test(page.text),
+      note: /Le Perdix 2 affiche le code pendant l’appairage\. Vous ne le saisissez qu’une fois : ensuite, cet ordinateur reconnaît le Perdix 2\./.test(page.text),
+      cancel: page.buttons.includes('Annuler'),
+    });
+    expect(`${name}: six boxes, the first one active, « Appairer » disabled`, { focused: true, count: 6, active: 0, pair: 'Appairer|disabled', label: 'Code d’appairage, 6 chiffres' }, f);
+    // Digits only, each one moves to the next box.
+    await type(tab, '4a8-1');
+    await sleep(100);
+    f = await tab.run(field);
+    expect(`${name}: only digits are kept, the next box becomes active`, { value: '481', boxes: '4,8,1,,,', active: 3 }, f);
+    // Backspace takes the last digit.
+    await key(tab, 'Backspace');
+    await sleep(100);
+    f = await tab.run(field);
+    expect(`${name}: Backspace goes back one box`, { value: '48', active: 2 }, f);
+    // Enter does nothing while the code is incomplete.
+    await key(tab, 'Enter');
+    await sleep(100);
+    expect(`${name}: Enter with an incomplete code sends nothing`, { answers: 0, pair: 'Appairer|disabled' }, { answers: await tab.run(() => window.__dl.answers.length), pair: (await tab.run(field)).pair });
+    // A paste fills every box.
+    await paste(tab, '481 562');
+    await sleep(150);
+    f = await tab.run(field);
+    expect(`${name}: a paste fills the boxes, « Appairer » enabled`, { value: '481562', boxes: '4,8,1,5,6,2', active: -1, pair: 'Appairer|enabled' }, f);
+    // Enter sends it: the download goes on.
+    await key(tab, 'Enter');
+    await sleep(400);
+    page = await tab.run(read);
+    expect(`${name}: Enter sends the code, the download goes on`, { answers: JSON.stringify([{ confirmed: true, pin: '481562' }]), progress: true }, {
+      answers: JSON.stringify(await tab.run(() => window.__dl.answers)),
+      progress: /Aucune plongée reçue pour l’instant/.test(page.text) && page.buttons.includes('Arrêter le téléchargement'),
+    });
+    // 2. A wrong code: the connection fails after it.
+    await tab.run(() => (window.__dl.fail('PAIRING_FAILED'), 1));
+    await sleep(600);
+    page = await tab.run(read);
+    f = await tab.run(field);
+    expect(`${name}: a wrong code shows the error`, { wrong: true, retry: true, error: true, boxes: '4,8,1,5,6,2' }, {
+      wrong: /Ce code ne correspond pas\. Vérifiez les chiffres sur l’écran du Perdix 2 : s’il en affiche un nouveau, entrez celui-là\./.test(page.text),
+      retry: page.buttons.includes('Réessayer'),
+      error: f.error,
+      boxes: f.boxes,
+    });
+    // « Réessayer » starts the download again, which asks again.
+    await tab.run(() => ((window.__dl.calls.download = 0), 1));
+    await tap(tab, '^Réessayer$');
+    await sleep(500);
+    expect(`${name}: « Réessayer » starts the pairing again`, { calls: 1 }, { calls: await tab.run(() => window.__dl.calls.download) });
+    await emit(tab, 'bluetoothPairing', { kind: 'providePin', pin: '' });
+    await sleep(400);
+    f = await tab.run(field);
+    expect(`${name}: the new request starts with empty boxes`, { value: '', error: false, active: 0 }, f);
+    // 3. « Annuler »: the request is refused, then « Appairage annulé ».
+    await tap(tab, '^Annuler$');
+    await sleep(400);
+    await tab.run(() => (window.__dl.fail('PAIRING_CANCELLED'), 1));
+    await sleep(500);
+    page = await tab.run(read);
+    expect(`${name}: « Annuler » refuses the pairing and says so`, { answer: JSON.stringify({ confirmed: false }), title: true, text: true, buttons: true }, {
+      answer: JSON.stringify(await tab.run(() => window.__dl.answers.at(-1))),
+      title: /Appairage annulé/.test(page.text),
+      text: /Le Perdix 2 n’est pas appairé à cet ordinateur\. Aucune plongée n’a été modifiée\./.test(page.text),
+      buttons: page.buttons.includes('Choisir un autre ordinateur') && page.buttons.includes('Réessayer'),
+    });
+    // « Choisir un autre ordinateur »: back to the list.
+    await tap(tab, '^Choisir un autre ordinateur$');
+    await sleep(500);
+    page = await tab.run(read);
+    expect(`${name}: « Choisir un autre ordinateur » shows the list`, { list: true }, { list: /Votre ordinateur/.test(page.text) });
+    tab.ws.close();
+
+    // 4. Escape and ✕ cancel too.
+    tab = await start();
+    await emit(tab, 'bluetoothPairing', { kind: 'providePin', pin: '' });
+    await sleep(400);
+    await key(tab, 'Escape');
+    await sleep(400);
+    page = await tab.run(read);
+    expect(`${name}: Escape cancels the pairing`, { answer: JSON.stringify({ confirmed: false }), cancelled: true }, { answer: JSON.stringify(await tab.run(() => window.__dl.answers.at(-1))), cancelled: /Appairage annulé/.test(page.text) });
+    tab.ws.close();
+    tab = await start();
+    await emit(tab, 'bluetoothPairing', { kind: 'providePin', pin: '' });
+    await sleep(400);
+    await tab.run(() => (document.querySelector('.bc-download--dialog-head .bc-icon-button:last-child').click(), 1));
+    await sleep(400);
+    page = await tab.run(read);
+    expect(`${name}: ✕ cancels the pairing`, { answer: JSON.stringify({ confirmed: false }), cancelled: true }, { answer: JSON.stringify(await tab.run(() => window.__dl.answers.at(-1))), cancelled: /Appairage annulé/.test(page.text) });
+    tab.ws.close();
+
+    // 5. A code to confirm: shown read-only, « Non » and « Oui, appairer ».
+    tab = await start();
+    await emit(tab, 'bluetoothPairing', { kind: 'confirmPin', pin: '204816' });
+    await sleep(500);
+    page = await tab.run(read);
+    f = await tab.run(field);
+    expect(`${name}: a code to confirm`, { question: true, boxes: '2,0,4,8,1,6', readonly: true, yes: true, no: true }, {
+      question: /Le Perdix 2 affiche-t-il ce code \?/.test(page.text),
+      boxes: f.boxes,
+      readonly: f.readonly,
+      yes: page.buttons.includes('Oui, appairer'),
+      no: page.buttons.includes('Non'),
+    });
+    await tap(tab, '^Oui, appairer$');
+    await sleep(300);
+    expect(`${name}: « Oui, appairer » confirms without a code`, { answer: JSON.stringify({ confirmed: true }) }, { answer: JSON.stringify(await tab.run(() => window.__dl.answers.at(-1))) });
+    tab.ws.close();
+  };
+
+  if (process.env.BC_PAIRING_ONLY) {
+    await pairingWalk('desktop', 1440, 900);
+    return;
+  }
+
   if (process.env.BC_CLOCK_ONLY) {
     await clockWalk('phone md', 390, 844, { theme: 'md', kind: 'phone' });
     await clockWalk('phone ios', 390, 844, { theme: 'ios', kind: 'iphone' });
@@ -504,6 +691,7 @@ export async function downloadFlows(h) {
   await stateWalk('tablet md landscape', 1280, 800, { theme: 'md', kind: 'tablet', mobile: false });
   await stateWalk('tablet md portrait', 800, 1280, { theme: 'md', kind: 'tablet', mobile: false });
   await stateWalk('desktop', 1400, 900, { theme: 'md', kind: 'desktop', mobile: false, desktop: true });
+  if (!process.env.BC_STATES_ONLY) await pairingWalk('desktop', 1440, 900);
   if (!process.env.BC_STATES_ONLY) {
     await clockWalk('phone md', 390, 844, { theme: 'md', kind: 'phone' });
     await clockWalk('phone ios', 390, 844, { theme: 'ios', kind: 'iphone' });

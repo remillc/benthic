@@ -2972,7 +2972,7 @@
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
       "Benthic+ in the App Store and Google Play: subscribe on iPhone, iPad and Android with your store account.",
-      "Benthic Bureau: new start screens to sign in and choose between Benthic Bureau and Benthic+, a “Your plan” page, a notice when the computer is offline, and dive downloads over Bluetooth.",
+      "Benthic Bureau: new start screens to sign in and choose between Benthic Bureau and Benthic+, a “Your plan” page, a notice when the computer is offline, and dive downloads over Bluetooth, with pairing codes.",
       "Account: one optional name for your account; the same settings on all your devices; language changes apply at once; a larger account button on phones; an explanation in My profile of how to receive the key to your encrypted information.",
       "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+).",
       "Planner: date and time of a new dive on every device; faster starting-dive list; decompression model on one row; time axis under the profile; “Undo simplification” in the menu.",
@@ -3583,6 +3583,28 @@
     "doneTextNoName": "Downloaded from the dive computer and added to the logbook.",
     "seeInLogbook": "See in the logbook",
     "receivedDone": "Dives received",
+    "pairing": {
+      "title": "Enter the code from the {product}",
+      "text": "The {product} asks for a code to pair with this computer.",
+      "help": "The {n} digits shown on the {product}’s screen.",
+      "helpRange": "The 4 to 6 digits shown on the {product}’s screen.",
+      "note": "The {product} shows the code while pairing. You only enter it once: after that, this computer recognises the {product}.",
+      "field": "Pairing code, {n} digits",
+      "fieldRange": "Pairing code, 4 to 6 digits",
+      "digit": "Digit {i} of {n}",
+      "pair": "Pair",
+      "wrong": "This code doesn’t match. Check the digits on the {product}’s screen: if it shows a new one, enter that one.",
+      "retry": "Try again",
+      "confirmTitle": "Does the {product} show this code?",
+      "no": "No",
+      "yes": "Yes, pair",
+      "cancelled": {
+        "title": "Pairing cancelled",
+        "text": "The {product} isn’t paired with this computer. No dive was changed.",
+        "note": "To start again, put the {product} back in Bluetooth transfer mode, then click “Try again”. It will show a new code.",
+        "other": "Choose another computer"
+      }
+    },
     "clock": {
       "set": "{product} clock set",
       "setNoName": "Dive computer clock set",

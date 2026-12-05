@@ -402,6 +402,12 @@
     --bc-code-active: #1F5C99;
     --bc-code-border: #75787C;
     --bc-code-error: #B3261E;
+    /* The pairing code of the desktop download (task 2026-12-05-501): a box not reached yet; the filled action while the code is incomplete. */
+    --bc-code-empty: #8F8D86;
+    --bc-pairing-disabled: #E3E2DD;
+    --bc-on-pairing-disabled: #8F8D86;
+    --bc-pairing-disc: #D4E2F2;
+    --bc-on-pairing-disc: #114477;
     /* The window without a logbook (task 2026-11-16-242): the filled action of its dialog, the blue of the panel. */
     /* The Bluetooth states of the download (task 2026-11-23-351 and 353): the disc behind the white icon, and the filled button. Fixed, light and dark. */
     --bc-bluetooth-disc: #1F5C99;
@@ -773,6 +779,11 @@
     --bc-code-active: #7FB0E6;
     --bc-code-border: #8E9196;
     --bc-code-error: #FF8A80;
+    --bc-code-empty: #6F7277;
+    --bc-pairing-disabled: #2E3033;
+    --bc-on-pairing-disabled: #7A7D82;
+    --bc-pairing-disc: #1E3552;
+    --bc-on-pairing-disc: #BFD6F0;
     /* The window without a logbook (task 2026-11-16-242). */
     --bc-start-fill: #7FB0E6;
     --bc-on-start-fill: #0C2A4A;
