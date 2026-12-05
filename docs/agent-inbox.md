@@ -9677,3 +9677,30 @@ Christian asked for this on 5 December 2026. Refresh the copies in `docs/mockups
 
 **Check (tick in your report):**
 - [x] Every board of the canvas has a current copy in `docs/mockups/`.
+
+## [ ] 2026-12-05-509 Public site: a « surface and profile » head on the pages without the blue band, and about 70 characters per line
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. This completes tasks 503, 506 and 507 (do it after them, or with them if they are not done yet). Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-aide`, `site-compatibles`, `site-confidentialite`, `site-conditions` and their `site-m-` versions; `site-bureau` for point 4.
+
+**Why.** The pages without the blue band lacked personality. Christian chose a lighter treatment than the blue band, one that recalls the sea and the app (a dive profile).
+
+1. **The head of the page** (Aide, compatible dive computers, privacy policy, Benthic+ terms; every language):
+   - a full-width band behind the title block, a vertical gradient from `#FFFFFF` to `--bc-accent-soft` (`#E6EEF7`); padding top 56 px (phone: see 3), bottom 64 px (phone 48 px);
+   - at its bottom a soft wave into the page background, 40 px high, full width: `<svg viewBox="0 0 1440 40" preserveAspectRatio="none"><path d="M0 20 C 240 44, 480 0, 720 18 S 1200 40, 1440 14 L1440 40 L0 40 Z" fill="#F4F4F2"/></svg>` (the page background colour);
+   - behind the title, on the right, aligned with the content's right edge, 40 px from the top of the band: a **dive profile**, decorative (`aria-hidden="true"`), 560 × 150 px, `viewBox="0 0 620 200" preserveAspectRatio="none"`. A line `stroke="#1F5C99" stroke-opacity="0.35" stroke-width="2.5"` (round joins and caps) and, under it, the same path closed to the bottom, filled with a vertical gradient of `#1F5C99` from opacity 0.10 to 0. The left 18 % fades out (`mask-image: linear-gradient(90deg, transparent 0, #000 18%)`). Two labels in 13 px semibold Source Sans 3, same blue at 0.35: the depth and « Palier 5 m » (English “5 m stop”). The title and text stay above it.
+   - One profile per page:
+     - Aide: `M0 18 L40 18 L110 168 L150 176 L185 162 L215 180 L250 170 L290 186 L330 172 L370 150 L400 118 L430 96 L470 92 L490 70 L540 66 L560 30 L620 18`, labels « 24 m » at (248, 160) and « Palier 5 m » at (474, 58);
+     - compatible dive computers: `M0 18 L40 18 L80 140 L130 146 L160 120 L210 126 L240 96 L300 100 L340 130 L380 126 L430 84 L480 78 L520 62 L560 58 L585 26 L620 18`, « 18 m » at (86, 170), « Palier 5 m » at (462, 54);
+     - privacy policy: `M0 18 L40 18 L90 110 L140 120 L200 104 L260 116 L320 100 L380 92 L430 80 L470 76 L500 60 L550 58 L575 26 L620 18`, « 12 m » at (196, 140), « Palier 5 m » at (440, 52);
+     - terms: `M0 18 L50 18 L120 186 L170 190 L210 150 L260 128 L320 120 L370 98 L420 92 L460 74 L520 70 L560 34 L620 18`, « 32 m » at (132, 180), « Palier 5 m » at (420, 64).
+2. **Aide, the four topic cards**: each gets a round 44 px badge (`--bc-accent-soft` background, `--bc-accent` icon, 24 px Material icons) above its title: flag (Premiers pas), book (Votre carnet), desktop (Benthic Bureau), the Benthic+ diamond (Benthic+). Light shadow `0 1px 2px rgba(12,56,102,0.06), 0 4px 16px rgba(12,56,102,0.06)`; the row of cards sits 44 px under the text (phone 20 px). Phone: the icon on the left of the title and text (grid `44px 1fr`, the icon on both rows), padding 16 px.
+3. **Phone**: the profile is 200 × 56 px, without labels, 20 px from the right and from the top. On Aide it sits beside the short title (padding top unchanged). On the three other pages the titles fill the width, so the band's padding top is 88 px and the profile sits above the title.
+4. **About 70 characters per line** (replaces the « 720 px » of task 503, point 3):
+   - privacy policy and terms: the text card is at most 696 px wide (padding 40 × 48 px), text 18 px with a 29 px line height (phone unchanged: 16 px); the desktop grid is `220px minmax(0, 696px)`;
+   - Aide: the question lists are at most 600 px wide;
+   - Benthic Bureau page: its « Questions » list is also at most 600 px wide (it had no limit).
+5. Refresh the copies of these boards in `docs/mockups/` (task 508).
+
+**Check (tick in your report):**
+- [ ] The four pages, desktop and phone, both languages, match the mock-ups; the profile never covers the title or the search field.
+- [ ] Privacy and terms: about 70 characters per line at 1440 px; Aide and Benthic Bureau answers too.
