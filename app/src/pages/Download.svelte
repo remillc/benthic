@@ -939,7 +939,7 @@
     </div>
 
     {#if desktopApp && showActions}
-      <footer class="bc-download--dialog-foot">{@render actions()}</footer>
+      <footer class="bc-download--dialog-foot" class:bc-download--dialog-foot-ruled={phase === 'pairing' || phase === 'pairingFailed' || phase === 'unpaired'}>{@render actions()}</footer>
     {/if}
   </div>
 
@@ -1089,6 +1089,12 @@
         justify-content: flex-start;
         align-items: center;
       }
+    }
+
+    /* The pairing steps (bureau-telechargement-code*): a rule above the actions, which sit closer to it. */
+    .bc-download--dialog-foot-ruled {
+      padding: 12px 24px 20px;
+      border-top: 1px solid var(--bc-row-divider);
     }
 
     /* Hint under the bar, then sections. */
@@ -1430,6 +1436,7 @@
 
       .bc-download--text {
         margin-top: 8px;
+        max-width: none;
       }
     }
 
@@ -1484,6 +1491,8 @@
 
     .bc-download--pair {
       flex: none;
+      /* Framework7 gives every button width: 100%. */
+      width: auto;
       height: 40px;
       padding: 0 24px;
       border: none;
