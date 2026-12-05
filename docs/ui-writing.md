@@ -85,8 +85,8 @@ Do not write that dives or data are never sent to Benthic, or similar promises a
 
 Applies to « Nouveautés » (`about.releaseNotes`), `CHANGELOG.md` and the GitHub release notes (decided on 5 December 2026).
 
-- Write full sentences with an active verb that say what the diver can now do, or what changed for them: « Vous pouvez maintenant… », « Benthic vous propose… », « La liste s’ouvre plus vite. »
-- No strings of noun phrases (« la date et l’heure d’une nouvelle plongée sur tous les appareils, une plongée de départ qui s’ouvre vite »): the reader cannot tell what changed.
+- Say clearly what changed: a short sentence with an active verb (« Vous pouvez maintenant… », « La liste s’ouvre plus vite. ») or a short phrase that names the change (« Ajout de… », « Harmonisation de la présentation des boutons segmentés sur tous les appareils. »). Short and direct wins.
+- No strings of loose noun phrases that do not name the change (« la date et l’heure d’une nouvelle plongée sur tous les appareils, une plongée de départ qui s’ouvre vite »): the reader cannot tell what changed.
 - No internal words: no « maquette », « mock-up », « dp », task numbers, component or file names, « style de lecture », « feuille », « snackbar ».
 - Say added, changed, removed or fixed plainly. A fix says what went wrong before: « L’export ne prenait pas le bon carnet : il exporte maintenant celui affiché. »
 - In the app, one line per theme, starting with the theme in bold or before a colon.

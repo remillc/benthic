@@ -2978,7 +2978,7 @@
       "Planner: you can set the date and time of a new dive on every device. The list of starting dives opens faster. The decompression model fits on one row, which you tap to adjust it. A time axis shows under the profile, and you can undo a simplification from the menu.",
       "iPhone and iPad: every page now has the iOS back button, and forms use iOS rows. On iPad, you open the planner from Tools, and a dive reads like a page.",
       "Android tablets: on a small tablet, the app shows one pane at a time to give you more room, and the planner profile is larger.",
-      "Settings: multiple-choice buttons look the same everywhere."
+      "Settings: segmented buttons now look the same on every device."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

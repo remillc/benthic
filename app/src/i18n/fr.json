@@ -2978,7 +2978,7 @@
       "Planificateur : vous pouvez choisir la date et l’heure d’une nouvelle plongée sur tous les appareils. La liste des plongées de départ s’ouvre plus vite. Le modèle de décompression tient sur une seule ligne, que vous touchez pour le régler. Un axe du temps s’affiche sous le profil, et vous pouvez annuler une simplification depuis le menu.",
       "iPhone et iPad : chaque page a maintenant le bouton retour d’iOS, et les formulaires utilisent les rangées d’iOS. Sur iPad, vous ouvrez le planificateur depuis Outils, et une plongée se lit comme une page.",
       "Tablettes Android : sur une petite tablette, l’app affiche un seul volet à la fois pour vous laisser plus de place, et le profil du planificateur est plus grand.",
-      "Réglages : les boutons à choix multiples ont le même aspect partout."
+      "Réglages : harmonisation de la présentation des boutons segmentés sur tous les appareils."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
