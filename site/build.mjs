@@ -1554,6 +1554,8 @@ await write(
 const siteIndexed = process.env.SITE_INDEX === '1';
 await write('robots.txt', siteIndexed ? 'User-agent: *\nAllow: /\n' : 'User-agent: *\nDisallow: /\n');
 if (!siteIndexed) console.warn('Warning: robots.txt forbids indexing (set SITE_INDEX=1 for the launch).');
+// Google Search Console's proof of ownership, copied as it was given (5 December 2026).
+await copyFile(join(root, 'site', 'google7a8631aef33be042.html'), join(out, 'google7a8631aef33be042.html'));
 // The files that prove the app belongs to the site must be served as JSON, with no redirect.
 await write('_headers', '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n');
 await write(
