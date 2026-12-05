@@ -43,7 +43,7 @@ const SAMPLE_RUN = `${Date.now().toString(36)}-${Math.random().toString(36).slic
 /** Whether this window shows the sample logbook. */
 export function sampleWindow() {
   const g = /** @type {any} */ (globalThis);
-  return g.benthicDesktop?.logbook === null && new URLSearchParams(g.location?.search ?? '').has('sample');
+  return !!g.benthicDesktop && new URLSearchParams(g.location?.search ?? '').has('sample');
 }
 const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY']);
 
