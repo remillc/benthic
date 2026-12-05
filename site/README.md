@@ -24,6 +24,8 @@ The former addresses `/privacy` and `/privacy/fr` are redirected to these (`_red
 
 ## The home page's tablet picture
 
+**Rule (Christian, 5 December 2026): every screenshot of the app on the site is in the visitor's language.** A new picture of the app is made by a script, one per site language, like the one below; never a single picture for every language.
+
 The hero of the home page shows Benthic on an Android tablet, in a dark frame (task 492). The pictures are made from the app, one per site language, by `site/screenshots/capture.mjs`:
 
 ```sh
