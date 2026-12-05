@@ -22,7 +22,10 @@
 //                            runs them before the first call and after every restart of the host.
 //   onCoreEvent(name, cb)    cb(data) for an event; returns a function that unsubscribes (sync).
 //                            Events: 'syncProgress' {message}, 'coreRestarted' {} (the host died and
-//                            started again: the log must be loaded again).
+//                            started again: the log must be loaded again), 'downloadProgress' {json},
+//                            'btRequest' {seq, op, ...} (a GATT operation of the download, web-bluetooth.js).
+//   bluetooth.scan/stop/select/ended/onEvent   the device choice of Web Bluetooth (desktop/bluetooth.cjs);
+//   bluetooth.send({method, args})  'btReply' or 'btNotify' to the window's helper (ipc 'bc:bt', no answer)
 //   credentials.get(kind)    the stored secret or null: kind 'cloud' {email, password},
 //                            'git' {url, username, branch, token} or 'server' (release edition: the Benthic
 //                            server's session {email, sessionToken, repositoryUrl, branch, gitUsername, gitToken})
@@ -70,8 +73,9 @@
 //   <- {"event":"syncProgress","data":{"message":"..."}}
 //
 // ipc channels: 'bc:core', 'bc:credentials', 'bc:fs', 'bc:htmlToPdf', 'bc:placesSearch' (invoke,
-// answered { ok: true, value } or { ok: false, error }), 'bc:paths' (sendSync), and 'bc:core-event'
-// (main to renderer: name, data).
+// answered { ok: true, value } or { ok: false, error }), 'bc:paths' (sendSync), 'bc:core-event'
+// (main to renderer: name, data), and 'bc:bt' (renderer to main, no answer: btReply and btNotify to the
+// window's helper). 'bc:bluetooth' (the device choice) is desktop/bluetooth.cjs.
 
 const { spawn } = require('node:child_process');
 const fs = require('node:fs');
@@ -92,7 +96,7 @@ const CORE_METHODS = new Set([
   'syncConflicts', 'resolveConflicts', 'cancelConflictResolution', 'siteAction', 'toolQuery', 'exportDives',
   'saveLogbookFile', 'undo', 'sync', 'listLoadedDives', 'diveColumns', 'saveLocal', 'getDive', 'getPrefs', 'setPrefs', 'cylinderTypes', 'weightTypes',
   'plannerSetup', 'planDive', 'listPlans', 'savePlan', 'listDives', 'statsQuery', 'dcFromBluetoothName',
-  'dcBluetoothModels', 'downloadPartial', 'downloadCancel', 'setSyncListener', 'ping',
+  'dcBluetoothModels', 'downloadDives', 'downloadPartial', 'downloadCancel', 'setSyncListener', 'ping',
   // Git on the device (bgit.h): the working copies of the Benthic server's logbooks, under <userData>/bgit.
   'bgitClone', 'bgitPull', 'bgitCommit', 'bgitPush', 'bgitStatus', 'bgitUnpushed', 'bgitHead', 'bgitListFiles',
   'bgitWrite', 'bgitRead', 'bgitDiff', 'bgitDeletedPaths', 'bgitFiles', 'bgitRemove', 'bgitCancel',
@@ -138,6 +142,13 @@ const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH',
 const MAX_READ = 100 * 1024 * 1024;
 const MAX_CHUNK = 4 * 1024 * 1024;
 const NOMINATIM = 'https://nominatim.openstreetmap.org/';
+/** libdivecomputer's log of the last download, in userData (files/libdivecomputer.log on Android). */
+const LIBDC_LOG = 'libdivecomputer.log';
+/** The renderer's Bluetooth messages to the core's helper (WindowBtTransport in host.cpp), and their fields. */
+const BT_MESSAGES = {
+  btReply: { seq: 'number', ok: 'boolean', data: 'string', services: 'string', error: 'string' },
+  btNotify: { characteristic: 'string', data: 'string', disconnected: 'boolean' },
+};
 const REPO_URL = 'https://github.com/remillc/benthic';
 
 /** @param {string} child @param {string} root */
@@ -257,6 +268,18 @@ class HostProcess {
     this.pending.delete(message.id);
     if ('error' in message) waiting.reject(new Error(String(message.error)));
     else waiting.resolve(message.result);
+  }
+
+  /** A message the host does not answer (no id): the Bluetooth packets of a download. Dropped when the host is not running. */
+  notify(method, args) {
+    const child = this.child;
+    if (!child || !child.stdin.writable) return false;
+    try {
+      child.stdin.write(`${JSON.stringify({ method, args: args ?? {} })}\n`);
+      return true;
+    } catch {
+      return false;
+    }
   }
 
   /** One request, without waiting for the setup. */
@@ -712,6 +735,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     }
     // The device's own logbook is always the main one, whatever the page passes.
     if (method === 'history' && args.action === 'adopt') return { ...args, args: [path.join(userData, 'carnet')] };
+    if (method === 'downloadDives') return { request: downloadRequest(args.request) };
     for (const [name, kind] of Object.entries(PATH_ARGS[method] || {})) {
       const value = args[name];
       // An empty value is "none" (cloudCreateLog, cloudDeleteAccount).
@@ -719,6 +743,28 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
       if (!allowed(value, kind)) throw new Error(`BAD_ARGUMENT: ${name} is not an allowed path`);
     }
     return args;
+  }
+
+  /**
+   * The request of a download (download_dives in benthic.h, as BenthicCorePlugin.kt builds it): only the fields the
+   * core knows, and libdivecomputer's log always in <userData>/libdivecomputer.log, whatever the page passes.
+   * @param {unknown} text
+   */
+  function downloadRequest(text) {
+    let request;
+    try {
+      request = JSON.parse(String(text ?? ''));
+    } catch {
+      throw new Error('BAD_ARGUMENT: the request is not JSON');
+    }
+    if (!request || typeof request !== 'object' || Array.isArray(request)) throw new Error('BAD_ARGUMENT: the request is not an object');
+    const out = {};
+    for (const key of ['vendor', 'product', 'address', 'name', 'classicAddress']) out[key] = typeof request[key] === 'string' ? request[key] : '';
+    out.forceDownload = request.forceDownload === true;
+    out.defaultSalinity = Number.isInteger(request.defaultSalinity) ? request.defaultSalinity : 0;
+    out.syncTime = request.syncTime === true;
+    out.logFile = path.join(userData, LIBDC_LOG);
+    return JSON.stringify(out);
   }
 
   // --- The core ---
@@ -1121,6 +1167,15 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     event.returnValue = { ...paths, platform: process.platform, logbook: contextFor(event).descriptor };
   });
   ipcMain.handle('bc:core', answer((event, method, args) => coreCall(method, args, contextFor(event))));
+  // Bluetooth packets for the download (web-bluetooth.js -> WindowBtTransport): one message per packet, in order,
+  // without an answer.
+  ipcMain.on('bc:bt', (event, message) => {
+    const fields = BT_MESSAGES[message?.method];
+    if (!fields || !message.args || typeof message.args !== 'object') return;
+    const args = {};
+    for (const [name, type] of Object.entries(fields)) if (typeof message.args[name] === type) args[name] = message.args[name];
+    contextFor(event).host.notify(message.method, args);
+  });
   ipcMain.handle('bc:credentials', answer((event, op, kind, value) => {
     const ctx = contextFor(event);
     if (op === 'get') return readCredentials(kind, ctx);

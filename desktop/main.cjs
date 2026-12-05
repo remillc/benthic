@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const { app, BrowserWindow, ipcMain, safeStorage, shell, protocol, net, Menu, dialog, Notification } = require('electron');
 const { pathToFileURL } = require('node:url');
 const { setupBridge } = require('./bridge.cjs');
+const { setupBluetooth } = require('./bluetooth.cjs');
 const { buildMenu } = require('./menu.cjs');
 const windowState = require('./window-state.cjs');
 const { LogbookStore, isLogbookFile } = require('./logbooks.cjs');
@@ -270,6 +271,8 @@ app.whenReady().then(async () => {
   });
   const bridge = setupBridge({ ipcMain, app, safeStorage, hostPath: hostPath(), resourcesDir: resources, cloud, onHostCrash: (reason) => crashes.write('Core helper', reason) });
   bridgeMedia = bridge.media;
+  // The dive computer download over Bluetooth Low Energy: the device choice of Web Bluetooth (bluetooth.cjs).
+  setupBluetooth({ ipcMain, log: (text) => console.error('[bluetooth]', text) });
   // « Seulement sur Wi-Fi ou câble » (task 2026-11-15-202): the connection type, asked of the system here (network.cjs).
   const network = createNetworkMonitor({
     onChange: (cost) => {

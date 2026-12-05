@@ -61,7 +61,15 @@ The bridge calls `init`, `setCaFile` (a PEM file written from Node's root certif
 `setXsltDir` before any other call, and again after a restart of the host; the renderer cannot call
 them. After a restart the plugin emits `coreRestarted`: what was loaded in the core is gone.
 
-Left out of the host: `downloadDives` (Bluetooth will come from the web layer, Web Bluetooth).
+`downloadDives` gets the Bluetooth packets from the window (Web Bluetooth, `plugins/benthic-core/web-bluetooth.js`):
+
+```
+<- {"event":"btRequest","data":{"seq":4,"op":"write","timeoutMs":12000,"service":"…","characteristic":"…","data":"7e00…","withResponse":false}}
+-> {"method":"btReply","args":{"seq":4,"ok":true}}                         no id: no reply
+-> {"method":"btNotify","args":{"characteristic":"…","data":"7e00…"}}      a notification; {"disconnected":true} when the link drops
+```
+
+The operations are `connect` (address, random), `discover` (the answer's `services`: one line per item, "S <uuid>", "C <uuid> <properties>", "D <uuid>"), `writeDescriptor`, `write`, `read` (the answer's `data`) and `close`; bytes are lower-case hex. A request without `id` gets no reply. The window's device choice is `desktop/bluetooth.cjs` (docs/architecture.md, section 10).
 
 ### Tests
 
@@ -71,6 +79,10 @@ desktop/host/build-linux-test.sh               # build/desktop/benthic-host
 BENTHIC_HOST=build/desktop/benthic-host node --test tests/desktop/host.test.mjs
 node --test tests/desktop/bridge.test.mjs      # the bridge, with a fake host: no native build needed
 node --import ./tests/app/register.mjs --test tests/app/desktop-plugin.test.mjs
+node --import ./tests/app/register.mjs --test tests/app/web-bluetooth.test.mjs
+node --test tests/desktop/bluetooth.test.mjs   # the device choice, with a fake webContents
+# the download from a simulated McLean Extreme through the plugin, the bridge and the real host:
+BENTHIC_HOST=build/desktop/win-x64/bin/benthic-host.exe node --import ./tests/app/register.mjs --test tests/desktop/ble-download.test.mjs
 ```
 
 ### Personal clouds

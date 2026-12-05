@@ -2972,7 +2972,7 @@
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
       "Benthic+ on iPhone and iPad: the subscription is bought in the App Store and confirmed by the Benthic server.",
-      "Computer (Windows, macOS, Linux): start screens to sign in, choose Benthic Bureau or Benthic+, see your plan in “Your plan”, discover Benthic+ in “Discover Benthic+” and get a warning when the computer is offline.",
+      "Computer (Windows, macOS, Linux): start screens to sign in, choose Benthic Bureau or Benthic+, see your plan in “Your plan”, discover Benthic+ in “Discover Benthic+”, get a warning when the computer is offline and download your dives over Bluetooth.",
       "Account: one name, the account’s, which can be left empty; your settings follow the account on your other devices, and a new language applies at once; on phones, the account button is larger.",
       "Dive: a suggested weight from the previous dive, one optional suit with any number of undergarments, a dive computer’s clock set after a download, and duplicate dive computers merged in Profile › Equipment.",
       "Planner: the date and time of a new dive on every device, a starting dive that opens quickly, decompression in one row, and a time axis under the profile.",
