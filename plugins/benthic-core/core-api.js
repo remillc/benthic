@@ -919,7 +919,8 @@ export function withWaterType(result) {
  * @property {() => Promise<void>} openAppSettings
  *   The app's page of the system settings (a permission refused for good).
  * @property {(options: GaugeCameraOptions) => Promise<GaugeCameraResult>} gaugeCamera
- *   Android: the full-screen camera that reads cylinder pressures (see GaugeCameraResult).
+ *   The full-screen camera that reads cylinder pressures (see GaugeCameraResult). Android: CameraX and ML Kit;
+ *   iOS: AVFoundation and Vision (VNRecognizeTextRequest). Asks the camera permission itself.
  * @property {(options: QrScanOptions) => Promise<QrScanResult>} qrScan
  *   The full-screen camera that reads the QR codes of a dive or a plan (see QrScanResult).
  *   Android: ML Kit; iOS: AVFoundation. Asks the camera permission itself.
