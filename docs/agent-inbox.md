@@ -9530,3 +9530,27 @@ Mock-ups: `android-chiffre-verrouille`, `ios-chiffre-verrouille` (phone canvas),
 **Check (tick in your report):**
 - [ ] On each device, with encrypted data and no key, « Mon profil » shows the new card and the locked sections; the button opens the step of task 466.
 - [ ] Once the key arrives, the card disappears and the sections show their content.
+
+## [ ] 2026-12-05-501 Desktop, Bluetooth download: pairing with a code (Windows and Linux)
+
+Christian decided this on 5 December 2026 (to-do #316). Work in `main`. Desktop app on **Windows and Linux** only. On macOS, Android, iPhone and iPad the operating system shows its own pairing prompt, so the app draws nothing there. Interface work: open the mock-ups first and compare before merging.
+
+Mock-ups (canvas « Benthic — Bureau », page Bureau, under the download row): `bureau-telechargement-code`, `bureau-telechargement-code-erreur`, `bureau-telechargement-code-annule`. They use a Perdix 2 as the example.
+
+**Why.** Some dive computers (some OSTC, Shearwater Perdix) ask for a code when they pair. Benthic Bureau refuses these pairings today. Electron's Web Bluetooth lets the app answer them with `session.setBluetoothPairingHandler` (Windows and Linux).
+
+1. **Code entry** (`pairingKind: 'providePin'`), inside the « Télécharger des plongées » dialog:
+   - Bluetooth-with-lock badge, title « Entrez le code du {nom de l’ordinateur} », text « Le {nom} demande un code pour s’appairer à cet ordinateur. »;
+   - one field shown as separate boxes, digits only, focus in the first box, typing moves to the next, Backspace goes back, paste fills them all. The mock-up shows 6 boxes (3 + 3); use the length the computer expects if it is known, otherwise accept 4 to 6 digits;
+   - help « Les 6 chiffres affichés sur l’écran du {nom}. » and the note « Le {nom} affiche le code pendant l’appairage. Vous ne le saisissez qu’une fois : ensuite, cet ordinateur reconnaît le {nom}. »;
+   - actions « Annuler » (text) and « Appairer » (filled, disabled until the code is complete; Enter submits). On « Appairer », answer the handler with the code and go on with the download (« Téléchargement en cours »).
+2. **Wrong code** (pairing fails after a code): same screen, boxes in error red, the message « Ce code ne correspond pas. Vérifiez les chiffres sur l’écran du {nom} : s’il en affiche un nouveau, entrez celui-là. », main action « Réessayer » (starts the pairing again).
+3. **Cancel** (« Annuler », Escape, or ✕): answer the handler with `confirmed: false`, then show « Appairage annulé » / « Le {nom} n’est pas appairé à cet ordinateur. Aucune plongée n’a été modifiée. » with « Choisir un autre ordinateur » and « Réessayer ».
+4. **Confirm a code** (`pairingKind: 'confirmPin'`, if a computer asks for it): same dialog, the code shown in the boxes read-only, « Le {nom} affiche-t-il ce code ? », actions « Non » and « Oui, appairer ». `'confirm'` without a code: pair without asking.
+5. Once paired, later downloads from that computer don't ask again.
+6. English: “Enter the code from the {name}”, “Pair”, “This code doesn’t match…”, “Pairing cancelled”; translate the rest in the app's voice.
+
+**Check (tick in your report):**
+- [ ] On Windows and Linux, a computer that needs a code shows the code screen; the right code continues the download; a wrong one shows the error; « Annuler » shows « Appairage annulé ».
+- [ ] A second download from the same computer doesn't ask for the code.
+- [ ] macOS is unchanged (the system prompt still appears).
