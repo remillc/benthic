@@ -1285,7 +1285,7 @@ export class BenthicCoreDesktop extends WebPlugin {
     return { action: 'unavailable' };
   }
 
-  /** The store's subscription (StoreKit) exists on iPhone and iPad only: the desktop sells Benthic Bureau on the web. */
+  /** The store's subscription (StoreKit, Google Play Billing) exists on iPhone, iPad and Android only: the desktop sells Benthic Bureau on the web. */
   async storeProducts() {
     return { available: false, products: [] };
   }
