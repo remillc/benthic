@@ -453,7 +453,7 @@
             <input id="bc-new-logbook-token" class="bc-new-logbook--input" type="password" bind:value={token} autocomplete="off" spellcheck="false" />
             <p class="bc-new-logbook--help">
               {t('desktopLogbooks.new.gitTokenHelp')}
-              <a href={tokenPageUrl(url)} target="_blank" rel="noopener">{t('desktopLogbooks.new.gitTokenLink')}<ExternalMark size={14} /></a>
+              <a class="external" href={tokenPageUrl(url)} target="_blank" rel="noopener">{t('desktopLogbooks.new.gitTokenLink')}<ExternalMark size={14} /></a>
             </p>
             <p class="bc-new-logbook--note"><Icon name="info" size={18} /><span>{t('desktopLogbooks.new.gitNote')}</span></p>
             {#if error}<p class="bc-new-logbook--error" role="alert">{error}</p>{/if}

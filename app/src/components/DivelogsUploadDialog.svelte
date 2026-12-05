@@ -137,7 +137,7 @@
       <button type="button" onclick={cancel}>{t('dialog.cancel')}</button>
       {#if failed}<button type="button" class="bc-divelogs-upload--primary" onclick={() => void run()}>{t('divelogsUpload.retry')}</button>{/if}
     {:else}
-      <a class="bc-divelogs-upload--link bc-md3-dialog--start" href="https://divelogs.de" target="_blank" rel="noopener noreferrer">{t('divelogsUpload.open')}<ExternalMark size={18} /></a>
+      <a class="bc-divelogs-upload--link bc-md3-dialog--start external" href="https://divelogs.de" target="_blank" rel="noopener noreferrer">{t('divelogsUpload.open')}<ExternalMark size={18} /></a>
       <button type="button" class="bc-divelogs-upload--primary" onclick={onclose}>{t('divelogsUpload.ok')}</button>
     {/if}
   {/snippet}
