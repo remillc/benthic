@@ -9613,7 +9613,7 @@ Mock-ups (canvas « Benthic — Site public »): every desktop board now uses `m
 - [x] At 1920 px and 2560 px, every page's content is 1600 px wide and centred; the coloured bands still reach both edges.
 - [x] At 1440 px the content is 1280 px wide; at 390 px nothing changed; running text stays at most 720 px.
 
-## [ ] 2026-12-05-505 Public site, Benthic Bureau page: blue hero, a picture of the app, new questions
+## [x] 2026-12-05-505 Public site, Benthic Bureau page: blue hero, a picture of the app, new questions
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/` (`desktopBody`). Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-bureau` (desktop) and `site-m-bureau` (phone).
 
@@ -9629,9 +9629,9 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/` (`desktopB
 5. English: translate in the site's voice (“Buy Benthic Bureau”, “one-time, no subscription”, “Have Benthic+? Download the desktop app”, “Can I install it on several computers?”, “Is my dive computer compatible?”, “Note: logbooks don’t sync.”).
 
 **Check (tick in your report):**
-- [ ] Desktop and phone match the mock-ups; the hero's buy button opens Paddle.
-- [ ] The picture is a real capture of the desktop app, in both languages.
-- [ ] No empty space under the price card's button.
+- [x] Desktop and phone match the mock-ups; the hero's buy button opens Paddle.
+- [x] The picture is a real capture of the desktop app, in both languages.
+- [x] No empty space under the price card's button.
 
 ## [ ] 2026-12-05-506 Public site: a new page, the compatible dive computers
 

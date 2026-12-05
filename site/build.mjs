@@ -14,7 +14,7 @@
 //   build/site/_headers                 application/json for the two .well-known files
 //   build/site/open.html                the page of an app link opened without the app (fr and en)
 //   build/site/.well-known/             assetlinks.json (Android App Links), apple-app-site-association (iOS)
-//   build/site/assets/                  the app's body font and logo, site.css, the store badges, the home page's tablet pictures
+//   build/site/assets/                  the app's body font and logo, site.css, the store badges, the pictures of the app (tablet, desktop)
 // Cloudflare Pages serves page.html at /page and folder/index.html at
 // /folder/: a page (a resource) has no trailing slash, a collection has one.
 // The policy is app/public/privacy/<language>.html, the terms app/public/terms/<language>.html:
@@ -208,17 +208,6 @@ const COMPARE_GROUPS = [
   },
 ];
 
-/** The dives drawn in the picture of the app (home page, Benthic Bureau): sample data, never translated. */
-const SAMPLE_DIVES = [
-  [11, 'Les Escoumins', 18.4],
-  [10, 'Cap-de-Bon-Désir', 24.1],
-  [9, null, 27.7],
-  [8, 'Northern Arch', 60.4],
-  [7, 'Hálsfjörður', 79.6],
-  [6, 'Lake Coleridge', 39.0],
-  [5, 'Les Escoumins', 21.7],
-];
-
 /** The languages of the site. To add one: its texts here, and its files in the app. */
 const languages = {
   en: typeset(
@@ -230,7 +219,6 @@ const languages = {
       footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
       price: { plus: '$14.99', plusPer: 'a year ($1.25 a month)', bureau: '$29.99', once: 'once' },
-      picture: { site: 'Site to be named', detail: 'No. 6 · Lake Coleridge', line: '39.0 m · 78 min · Nitrox 32%' },
       home: {
         title: 'Benthic: your dive log, on all your devices',
         description: 'A dive log for phones, tablets and computers: downloads from your dive computer, profiles, statistics and a map of your sites.',
@@ -267,12 +255,16 @@ const languages = {
         downloadLink: 'Download the desktop app',
         systems: 'Systems',
         systemItems: ['Windows 10 or later', 'macOS 12 or later', 'Linux (AppImage)'],
+        heroPriceLine: 'one-time, no subscription',
+        heroPlus: 'Have Benthic+? Download the desktop app',
+        shotAlt: 'Benthic Bureau on Windows: the logbook and the details of a dive',
         questions: 'Questions',
         faq: [
           ['Benthic Bureau or Benthic+?', 'Benthic Bureau is a one-time purchase for the computer; your logbook stays on that computer. Benthic+ is a subscription that syncs your logbook between your devices, phone and computer included.'],
-          ['How do I move my logbook from one computer to another?', 'Export it, then open “Import a logbook” on the other computer.'],
-          ['Do I need the Internet?', 'To activate the app, then at least once every 30 days.'],
+          ['Can I install it on several computers?', 'Yes, on all your computers, with no limit: sign in with the email of your purchase. <strong>Note: logbooks don’t sync.</strong> A dive added on one computer doesn’t appear on the others. For one logbook on all your devices, choose Benthic+.'],
+          ['Is my dive computer compatible?', (/** @type {string} */ link) => `Benthic Bureau reads most dive computers, over USB or Bluetooth, thanks to the libdivecomputer library. Look for yours in the ${link}.`],
         ],
+        compatibleLink: 'list of compatible dive computers',
       },
       thanks: {
         title: 'Thank you: Benthic Bureau is yours',
@@ -418,7 +410,6 @@ const languages = {
       footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
       price: { plus: '14,99 $', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $', once: 'une fois' },
-      picture: { site: 'Site à préciser', detail: 'N° 6 · Lake Coleridge', line: '39,0 m · 78 min · Nitrox 32 %' },
       home: {
         title: 'Benthic : votre carnet de plongée, sur tous vos appareils',
         description: 'Un carnet de plongée pour téléphone, tablette et ordinateur : téléchargement depuis votre ordinateur de plongée, profils, statistiques et carte de vos sites.',
@@ -455,12 +446,16 @@ const languages = {
         downloadLink: 'Télécharger l’app de bureau',
         systems: 'Systèmes',
         systemItems: ['Windows 10 ou plus récent', 'macOS 12 ou plus récent', 'Linux (AppImage)'],
+        heroPriceLine: 'une fois, sans abonnement',
+        heroPlus: 'Vous avez Benthic+ ? Téléchargez l’app de bureau',
+        shotAlt: 'Benthic Bureau sur Windows : le carnet et le détail d’une plongée',
         questions: 'Questions',
         faq: [
           ['Benthic Bureau ou Benthic+ ?', 'Benthic Bureau est un achat unique pour l’ordinateur ; votre carnet reste sur cet ordinateur. Benthic+ est un abonnement qui synchronise votre carnet entre vos appareils, téléphone et ordinateur compris.'],
-          ['Comment passer mon carnet d’un ordinateur à l’autre ?', 'Exportez-le, puis ouvrez « Importer un carnet » sur l’autre ordinateur.'],
-          ['Ai-je besoin d’Internet ?', 'Pour activer l’app, puis au moins une fois tous les 30 jours.'],
+          ['Puis-je l’installer sur plusieurs ordinateurs ?', 'Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. <strong>Attention : les carnets ne se synchronisent pas.</strong> Une plongée ajoutée sur un ordinateur n’apparaît pas sur les autres. Pour un seul carnet sur tous vos appareils, prenez Benthic+.'],
+          ['Mon ordinateur de plongée est-il compatible ?', (/** @type {string} */ link) => `Benthic Bureau lit la plupart des ordinateurs de plongée, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la ${link}.`],
         ],
+        compatibleLink: 'liste des ordinateurs compatibles',
       },
       thanks: {
         title: 'Merci : Benthic Bureau est à vous',
@@ -618,6 +613,7 @@ const PATHS = {
   download: { en: 'download', fr: 'telecharger' },
   privacy: { en: 'privacy', fr: 'privacy' },
   terms: { en: 'terms', fr: 'terms' },
+  compatible: { en: 'compatible-dive-computers', fr: 'ordinateurs-compatibles' },
 };
 /** @param {string} lang @param {keyof typeof PATHS} key */
 const href = (lang, key) => `${langRoot(lang)}${PATHS[key][lang]}`;
@@ -730,31 +726,6 @@ ${items.map((i) => `  <li>${CHECK_ICON}<span>${i}</span></li>`).join('\n')}
 </ul>`;
 
 /**
- * The picture of the app on the home page and Benthic Bureau's page, drawn as the mock-ups draw
- * it: a desktop window with the logbook list and a dive's profile.
- * @param {string} lang @param {string} [cls]
- */
-function appPicture(lang, cls = '') {
-  const pic = languages[lang].picture;
-  const number = new Intl.NumberFormat(languages[lang].locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const rows = SAMPLE_DIVES.map(
-    ([n, site, depth]) =>
-      `<div class="bc-app-picture--row"><span class="bc-app-picture--number">${n}</span><span class="bc-app-picture--site">${site ?? pic.site}</span><span>${number.format(/** @type {number} */ (depth))}${NB}m</span></div>`,
-  ).join('');
-  return `<div class="bc-app-picture${cls ? ` ${cls}` : ''}" aria-hidden="true">
-  <div class="bc-app-picture--bar"><span></span><span></span><span></span></div>
-  <div class="bc-app-picture--body">
-    <div class="bc-app-picture--list">${rows}</div>
-    <div class="bc-app-picture--detail">
-      <span class="bc-app-picture--title">${pic.detail}</span>
-      <svg viewBox="0 0 200 110"><path d="M0 4 L30 60 L70 78 L120 80 L150 64 L170 40 L200 4" fill="rgba(31,92,153,0.12)" stroke="#1F5C99" stroke-width="2"/></svg>
-      <span class="bc-app-picture--line">${pic.line}</span>
-    </div>
-  </div>
-</div>`;
-}
-
-/**
  * The home page's picture (task 492): the app on an Android tablet, in a dark tablet frame. The
  * pictures are made from the app by site/screenshots/capture.mjs, one per language
  * (site/images/tablet-<language>-<width>.webp).
@@ -764,6 +735,18 @@ function tabletShot(lang) {
   const src = (/** @type {number} */ w) => `/assets/images/tablet-${lang}-${w}.webp`;
   return `<div class="bc-home-shot">
     <img class="bc-home-shot--picture" src="${src(1400)}" srcset="${src(700)} 700w, ${src(1400)} 1400w" sizes="(max-width: 720px) calc(100vw - 40px), 600px" width="1400" height="678" alt="${languages[lang].home.shotAlt}">
+  </div>`;
+}
+
+/**
+ * Benthic Bureau's picture (task 505): the desktop app with the sample logbook, the list and a dive's profile on the
+ * right. Made from the app by site/screenshots/capture.mjs, one per language (site/images/desktop-<language>-<width>.webp).
+ * @param {string} lang
+ */
+function desktopShot(lang) {
+  const src = (/** @type {number} */ w) => `/assets/images/desktop-${lang}-${w}.webp`;
+  return `<div class="bc-bureau-shot">
+    <img class="bc-bureau-shot--picture" src="${src(1200)}" srcset="${src(600)} 600w, ${src(1200)} 1200w" sizes="(max-width: 720px) calc(100vw - 40px), 600px" width="1200" height="750" alt="${languages[lang].desktop.shotAlt}">
   </div>`;
 }
 
@@ -861,8 +844,13 @@ function desktopBody(lang) {
     <span class="bc-bureau-hero--badge"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8 M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${d.badge}</span>
     <h1>${d.heading}</h1>
     <p class="bc-bureau-hero--sub">${d.sub}</p>
+    <div class="bc-bureau-hero--actions">
+      <a class="bc-site-button" ${buyLink(lang)}>${d.buy}</a>
+      <span class="bc-bureau-hero--price"><strong>${l.price.bureau}</strong> ${d.heroPriceLine}</span>
+    </div>
+    <a class="bc-bureau-hero--link" href="${download}">${d.heroPlus}</a>
   </div>
-  ${appPicture(lang, 'bc-app-picture--bureau')}
+  ${desktopShot(lang)}
 </section>
 <section class="bc-bureau-offer">
   <div class="bc-bureau-price">
@@ -893,7 +881,7 @@ function desktopBody(lang) {
 <section class="bc-bureau-faq">
   <h2>${d.questions}</h2>
   <div class="bc-bureau-faq--list">
-${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${a}</p></div>`).join('\n')}
+${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a(`<a href="${href(lang, 'compatible')}">${d.compatibleLink}</a>`) : a}</p></div>`).join('\n')}
   </div>
 </section>`;
 }
@@ -1296,6 +1284,7 @@ await copyFile(join(root, 'app', 'public', 'logo-light.svg'), join(out, 'assets'
 await copyFile(join(root, 'site', 'site.css'), join(out, 'assets', 'site.css'));
 await mkdir(join(out, 'assets', 'images'), { recursive: true });
 for (const lang of codes) for (const w of [700, 1400]) await copyFile(join(root, 'site', 'images', `tablet-${lang}-${w}.webp`), join(out, 'assets', 'images', `tablet-${lang}-${w}.webp`));
+for (const lang of codes) for (const w of [600, 1200]) await copyFile(join(root, 'site', 'images', `desktop-${lang}-${w}.webp`), join(out, 'assets', 'images', `desktop-${lang}-${w}.webp`));
 for (const lang of codes) for (const store of ['app-store', 'google-play']) await copyFile(join(root, 'site', 'badges', `${store}-${lang}.svg`), join(out, 'assets', 'badges', `${store}-${lang}.svg`));
 console.log(`Built ${pages + 2} pages in ${out}`);
 if (DESKTOP_RELEASE.placeholder) console.log(`Warning: DESKTOP_RELEASE holds placeholders: the installers are linked under ${DOWNLOADS}/desktop/${DESKTOP_RELEASE.version}/, without sizes.`);
