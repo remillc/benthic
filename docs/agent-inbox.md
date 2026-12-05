@@ -9763,3 +9763,15 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups:
 
 **Check (tick in your report):**
 - [ ] The sentence, both languages.
+
+## [ ] 2026-12-05-514 Public site, Aide: a question that leads to the comparison page
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide questions, every language). Mock-ups: `site-aide`, `site-m-aide` (canvas « Benthic — Site public »).
+
+1. In the « Benthic+ » group, add a first question (before « Comment m’abonner ? »), with a non-breaking space before « ? »:
+   « Quelle offre choisir ? » / « Benthic est gratuit. Benthic Bureau, l’app de bureau, s’achète une fois. Benthic+ est un abonnement qui inclut aussi l’app de bureau. Comparer les offres. » The last words (« Comparer les offres ») link to the comparison page.
+   English: “Which plan should I choose?” / “Benthic is free. Benthic Bureau, the desktop app, is a one-time purchase. Benthic+ is a subscription that also includes the desktop app. Compare the plans.”
+2. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] The question opens the Benthic+ group, both languages, and its link opens the comparison page.
