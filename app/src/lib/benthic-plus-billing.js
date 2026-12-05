@@ -3,13 +3,15 @@
 // subscription bought from the store. Each is ONE function; the screens call these and nothing else. Nothing here reads or
 // stores a secret.
 //
-// The store: the App Store on iPhone and iPad (StoreKit 2 through the plugin's store* methods). Google Play Billing is not
-// wired yet: Android, the desktop and the browser have no store (`StoreBridge` absent, or its methods answer unavailable),
-// and every store call answers `{ status: 'unavailable' }`. A Google Play bridge only has to answer the same methods.
+// The store: the App Store on iPhone and iPad (StoreKit 2) and Google Play on Android (Play Billing Library), both through
+// the plugin's same store* methods; `Billing.storeName` says which server route checks a purchase. The desktop and the
+// browser have no store (`StoreBridge` absent), and every store call answers `{ status: 'unavailable' }`; so does an
+// Android device without Google Play.
 // The right is never decided here: each transaction goes to the Benthic server, which verifies it (docs: benthic-server
-// docs/app-store.md), and the transaction is finished only after the server accepted it.
+// docs/app-store.md, docs/google-play.md), and the transaction is finished (Google Play: acknowledged) only after the
+// server accepted it.
 
-/** The one Benthic+ product of the App Store (subscription group « Benthic+ »); the server has the same constant. */
+/** The one Benthic+ product of the App Store (subscription group « Benthic+ ») and of Google Play (base plan « yearly »); the server has the same constant. */
 export const APPLE_PLUS_PRODUCT_ID = 'app.benthicdivelog.plus.yearly';
 
 /**
@@ -34,12 +36,16 @@ export const APPLE_PLUS_PRODUCT_ID = 'app.benthicdivelog.plus.yearly';
  *   storeSync: () => Promise<any>,
  *   storeUnfinished: () => Promise<{ transactions: import('benthic-core').StoreTransaction[] }>,
  * }} StoreBridge
+ * @typedef {{ subscribed: boolean, endsOn: string|null, pending?: boolean, session?: import('./server-api.js').ServerSession }} PurchaseAnswer
  * @typedef {{
  *   appleAccountToken: (sessionToken: string) => Promise<string>,
- *   applePurchase: (sessionToken: string, signedTransaction: string) => Promise<{ subscribed: boolean, endsOn: string|null, session?: import('./server-api.js').ServerSession }>,
+ *   applePurchase: (sessionToken: string, signedTransaction: string) => Promise<PurchaseAnswer>,
+ *   googleAccountId?: (sessionToken: string) => Promise<string>,
+ *   googlePurchase?: (sessionToken: string, purchaseToken: string) => Promise<PurchaseAnswer>,
  * }} PurchaseApi
- * @typedef {{ store?: StoreBridge, api?: PurchaseApi, sessionToken?: string|null }} Billing
- *   `sessionToken`: the Benthic session the purchase is for (null: none).
+ * @typedef {{ store?: StoreBridge, api?: PurchaseApi, sessionToken?: string|null, storeName?: 'apple'|'google' }} Billing
+ *   `sessionToken`: the Benthic session the purchase is for (null: none). `storeName`: the store the bridge talks to
+ *   ('apple' by default; 'google' on Android).
  */
 
 /**
@@ -109,19 +115,24 @@ export async function storePrice(store) {
  * offers it again at the next launch.
  * @param {Billing} billing
  * @param {import('benthic-core').StoreTransaction} transaction
- * @returns {Promise<{ result: 'accepted', subscribed: boolean, endsOn: string|null, session?: import('./server-api.js').ServerSession } | { result: 'otherAccount' } | { result: 'failed' }>}
+ * @returns {Promise<{ result: 'accepted', subscribed: boolean, endsOn: string|null, session?: import('./server-api.js').ServerSession } | { result: 'otherAccount' } | { result: 'pending' } | { result: 'failed' }>}
  */
 export async function deliverTransaction(billing, transaction) {
   const { store, api, sessionToken } = billing;
-  if (!store || !api || !sessionToken || typeof transaction?.jws !== 'string' || !transaction.jws) return { result: 'failed' };
+  if (!store || !api || !sessionToken) return { result: 'failed' };
+  const google = transaction?.store === 'google';
+  const proof = google ? transaction?.purchaseToken : transaction?.jws;
+  if (typeof proof !== 'string' || !proof || (google && typeof api.googlePurchase !== 'function')) return { result: 'failed' };
   let answer;
   try {
-    answer = await api.applePurchase(sessionToken, transaction.jws);
+    answer = google ? await /** @type {NonNullable<PurchaseApi['googlePurchase']>} */ (api.googlePurchase)(sessionToken, proof) : await api.applePurchase(sessionToken, proof);
   } catch (e) {
     if (/** @type {any} */ (e)?.code !== 'PURCHASE_OTHER_ACCOUNT') return { result: 'failed' };
     await finish(store, transaction);
     return { result: 'otherAccount' };
   }
+  // A payment still to clear (Google Play): nothing to finish yet; the server is told again once it is paid.
+  if (answer.pending) return { result: 'pending' };
   await finish(store, transaction);
   return { result: 'accepted', subscribed: answer.subscribed, endsOn: answer.endsOn, ...(answer.session ? { session: answer.session } : {}) };
 }
@@ -167,8 +178,8 @@ export async function deliverUnfinished(billing, transactions) {
 }
 
 /**
- * « Restaurer les achats » (the App Store requires it on the offer): the store's restore, then each Benthic+ subscription
- * the person holds goes to the server, which confirms it for this account.
+ * « Restaurer les achats » (the App Store requires it on the offer): the store's restore (Google Play: queryPurchasesAsync),
+ * then each Benthic+ subscription the person holds goes to the server, which confirms it for this account.
  * @param {Billing} [billing]
  * @returns {Promise<Purchase>}
  */
@@ -200,7 +211,7 @@ export async function restorePurchases(billing = {}) {
       if (r.session) session = r.session;
       if (r.endsOn && (!endsOn || r.endsOn > endsOn)) endsOn = r.endsOn;
     } else if (r.result === 'otherAccount') other = true;
-    else failed = true;
+    else if (r.result !== 'pending') failed = true;
   }
   if (subscribed) return { status: 'purchased', endsOn, ...(session ? { session } : {}) };
   if (other) return { status: 'otherAccount' };
@@ -208,8 +219,9 @@ export async function restorePurchases(billing = {}) {
 }
 
 /**
- * « S’abonner »: the store's purchase of the yearly subscription for the signed-in account (its appAccountToken comes from
- * the server), then the server confirms it from the signed transaction. Nothing is bought without a Benthic session.
+ * « S’abonner »: the store's purchase of the yearly subscription for the signed-in account (its account token comes from
+ * the server: the App Store's appAccountToken, Google Play's obfuscated account id), then the server confirms it from the
+ * signed transaction or the purchase token. Nothing is bought without a Benthic session.
  * @param {Billing} [billing]
  * @returns {Promise<Purchase>}
  */
@@ -217,9 +229,11 @@ export async function purchaseSubscription(billing = {}) {
   const { store, api, sessionToken } = billing;
   if (!store || !api) return { status: 'unavailable' };
   if (!sessionToken) return { status: 'needsAccount' };
+  const google = billing.storeName === 'google';
+  if (google && typeof api.googleAccountId !== 'function') return { status: 'unavailable' };
   let appAccountToken;
   try {
-    appAccountToken = await api.appleAccountToken(sessionToken);
+    appAccountToken = google ? await /** @type {NonNullable<PurchaseApi['googleAccountId']>} */ (api.googleAccountId)(sessionToken) : await api.appleAccountToken(sessionToken);
   } catch {
     return { status: 'failed' };
   }
@@ -234,6 +248,7 @@ export async function purchaseSubscription(billing = {}) {
   if (action !== 'purchased') return { status: 'failed' };
   const r = await deliverTransaction(billing, answer);
   if (r.result === 'otherAccount') return { status: 'otherAccount' };
+  if (r.result === 'pending') return { status: 'pending' };
   if (r.result !== 'accepted' || !r.subscribed) return { status: 'failed' };
   return { status: 'purchased', endsOn: r.endsOn, ...(r.session ? { session: r.session } : {}) };
 }

@@ -37,7 +37,7 @@ function fakeApi({ refuse = {}, tokenFails = false, notSubscribed = false, sessi
   };
 }
 
-test('no store (Android, the desktop, a browser): every call answers unavailable, as before', async () => {
+test('no store (the desktop, a browser, Android without Google Play): every call answers unavailable, as before', async () => {
   assert.deepEqual(await purchaseSubscription(), { status: 'unavailable' });
   assert.deepEqual(await restorePurchases(), { status: 'unavailable' });
   assert.deepEqual(await purchaseSubscription({ api: fakeApi(), sessionToken: 's' }), { status: 'unavailable' });
@@ -148,6 +148,82 @@ test('the offer session is kept in memory only, and forgotten', () => {
   assert.equal(offerSessionOf(), session);
   rememberOfferSession(null);
   assert.equal(offerSessionOf(), null);
+});
+
+const GTOKEN = '7c1d2e3f-0a1b-4c2d-8e3f-9a0b1c2d3e4f';
+const gtx = (id, productId = APPLE_PLUS_PRODUCT_ID) => ({ transactionId: `pt-${id}`, originalTransactionId: `pt-${id}`, productId, jws: '', store: 'google', purchaseToken: `pt-${id}` });
+
+/** A fake server for Google Play: `refuse` maps a purchase token to an error code; `pending` makes it answer pending. */
+function fakeGoogleApi({ refuse = {}, pending = false } = {}) {
+  const calls = { account: [], purchases: [] };
+  return {
+    calls,
+    async appleAccountToken() { throw new Error('the App Store route is not for Google Play'); },
+    async applePurchase() { throw new Error('the App Store route is not for Google Play'); },
+    async googleAccountId(s) { calls.account.push(s); return GTOKEN; },
+    async googlePurchase(s, token) {
+      calls.purchases.push({ session: s, token });
+      if (refuse[token]) throw Object.assign(new Error(refuse[token]), { code: refuse[token] });
+      return pending ? { subscribed: false, endsOn: null, pending: true } : { subscribed: true, endsOn: '2027-12-04' };
+    },
+  };
+}
+
+test('Google Play: the obfuscated account id in the purchase, the purchase token to the server, then acknowledged', async () => {
+  const store = fakeStore({ purchase: { action: 'purchased', ...gtx('1') } });
+  const api = fakeGoogleApi();
+  const r = await purchaseSubscription({ store, api, sessionToken: 'sess', storeName: 'google' });
+  assert.deepEqual(r, { status: 'purchased', endsOn: '2027-12-04' });
+  assert.deepEqual(api.calls.account, ['sess']);
+  assert.deepEqual(store.calls.purchase, [{ productId: 'app.benthicdivelog.plus.yearly', appAccountToken: GTOKEN }]);
+  assert.deepEqual(api.calls.purchases, [{ session: 'sess', token: 'pt-1' }]);
+  assert.deepEqual(store.calls.finish, ['pt-1']);
+});
+
+test('Google Play: refused, pending, another account, no session', async () => {
+  const bought = () => fakeStore({ purchase: { action: 'purchased', ...gtx('1') } });
+  let store = bought();
+  assert.deepEqual(await purchaseSubscription({ store, api: fakeGoogleApi({ refuse: { 'pt-1': 'PURCHASE_INVALID' } }), sessionToken: 's', storeName: 'google' }), { status: 'failed' });
+  assert.deepEqual(store.calls.finish, [], 'a refused purchase is not acknowledged');
+  store = bought();
+  assert.deepEqual(await purchaseSubscription({ store, api: fakeGoogleApi({ pending: true }), sessionToken: 's', storeName: 'google' }), { status: 'pending' });
+  assert.deepEqual(store.calls.finish, [], 'a payment still to clear is not acknowledged');
+  store = bought();
+  assert.deepEqual(await purchaseSubscription({ store, api: fakeGoogleApi({ refuse: { 'pt-1': 'PURCHASE_OTHER_ACCOUNT' } }), sessionToken: 's', storeName: 'google' }), { status: 'otherAccount' });
+  assert.deepEqual(store.calls.finish, ['pt-1']);
+  store = bought();
+  assert.deepEqual(await purchaseSubscription({ store, api: fakeGoogleApi(), sessionToken: null, storeName: 'google' }), { status: 'needsAccount' });
+  assert.equal(store.calls.purchase.length, 0);
+  // An API without the Google routes buys nothing.
+  assert.deepEqual(await purchaseSubscription({ store: bought(), api: fakeApi(), sessionToken: 's', storeName: 'google' }), { status: 'unavailable' });
+});
+
+test('Google Play: restore and the launch delivery send purchase tokens', async () => {
+  let store = fakeStore({ sync: { action: 'done', transactions: [gtx('2'), gtx('9', 'other.product')] } });
+  let api = fakeGoogleApi();
+  assert.deepEqual(await restorePurchases({ store, api, sessionToken: 's', storeName: 'google' }), { status: 'purchased', endsOn: '2027-12-04' });
+  assert.deepEqual(api.calls.purchases.map((p) => p.token), ['pt-2']);
+  assert.deepEqual(store.calls.finish, ['pt-2']);
+  store = fakeStore({ unfinished: [gtx('3'), gtx('4')] });
+  api = fakeGoogleApi({ refuse: { 'pt-4': 'UNREACHABLE' } });
+  assert.deepEqual(await deliverUnfinished({ store, api, sessionToken: 's', storeName: 'google' }), { accepted: 1, subscribed: true });
+  assert.deepEqual(store.calls.finish, ['pt-3'], 'the refused one stays unacknowledged');
+});
+
+test('Google Play: the Android plugin, the server calls and the desktop answer', () => {
+  const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  const kt = read('plugins/benthic-core/android/src/main/java/app/benthicdivelog/core/GooglePlayBilling.kt');
+  assert.match(kt, /setObfuscatedAccountId/);
+  assert.match(kt, /acknowledgePurchase/);
+  assert.match(kt, /queryPurchasesAsync/);
+  assert.match(kt, /queryProductDetailsAsync/);
+  assert.match(read('plugins/benthic-core/android/build.gradle'), /com\.android\.billingclient:billing:9\.1\.0/);
+  const desktop = read('plugins/benthic-core/desktop.js');
+  assert.match(desktop, /async storePurchase\(\) \{\s*return \{ action: 'unavailable' \};/);
+  assert.match(desktop, /async storeUnfinished\(\) \{\s*return \{ transactions: \[] \};/);
+  const serverApi = read('app/src/lib/server-api.js');
+  assert.match(serverApi, new RegExp('/v1/purchases/google/token'));
+  assert.match(serverApi, new RegExp("'/v1/purchases/google'"));
 });
 
 test('the plugin contract has the store methods on every platform', () => {

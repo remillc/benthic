@@ -3,6 +3,7 @@
 // store, refreshed from the server when it answers, set by the sign-in, purchase and sign-out flows and by the development
 // tools. The account sheet, the avatar and every Benthic+ feature read it, never where the logbook lives.
 import { BenthicCore } from 'benthic-core';
+import { Capacitor } from '@capacitor/core';
 import { deviceStore } from './device-store.js';
 import { createServerApi } from './server-api.js';
 import { serverTransport } from './server-transport.js';
@@ -64,7 +65,7 @@ export async function loadBenthicPlusAccount() {
     const token = (await BenthicCore.serverSessionAccess()).sessionToken;
     const api = createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
     // The store's transactions the server has not confirmed yet (a renewal, an approved Ask to Buy, a purchase cut short) go
-    // first, so that the answer below already counts them. Only the App Store has any (Android and the desktop: none).
+    // first, so that the answer below already counts them. The App Store and Google Play have them; the desktop has none.
     await deliverStoreTransactions(api, token);
     const overview = await api.accountOverview(token);
     const remote = overview.subscription?.subscribed ?? null;
@@ -88,7 +89,7 @@ let storeListening = false;
  */
 async function deliverStoreTransactions(api, sessionToken) {
   /** @type {import('./benthic-plus-billing.js').Billing} */
-  const billing = { store: /** @type {any} */ (BenthicCore), api, sessionToken };
+  const billing = { store: /** @type {any} */ (BenthicCore), api, sessionToken, storeName: Capacitor.getPlatform() === 'android' ? /** @type {const} */ ('google') : /** @type {const} */ ('apple') };
   try {
     const { subscribed } = await deliverUnfinished(billing);
     if (subscribed && !benthicPlusAccount.subscribed) setBenthicPlusAccount({ subscribed: true });
