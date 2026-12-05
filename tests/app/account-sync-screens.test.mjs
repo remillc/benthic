@@ -123,6 +123,7 @@ const screens = [
   'JoinSummaryDialog',
   'LockedDataCard',
   'LockedLine',
+  'LockedProfile',
   'StartOverDialog',
   'AccountDifferentDialog',
   'NotifyAskDialog',
@@ -202,8 +203,14 @@ test('the texts keep the task’s words', () => {
   assert.equal(fr.accountSync.encrypted.keyScreenTitle, 'Saisir votre clé de secours');
   assert.equal(fr.accountSync.encrypted.keyHelp, 'Les lettres A à Z et les chiffres 2 à 7. Les espaces ne comptent pas. {n} sur 26 caractères.');
   assert.equal(fr.accountSync.encrypted.keyOpen, 'Ouvrir mes informations');
-  assert.equal(fr.accountSync.locked.title, 'Vos informations chiffrées ne sont pas encore sur {device}');
-  assert.equal(fr.accountSync.locked.open, 'Les ouvrir sur {device}');
+  // Task 2026-12-05-500 redrew the locked « Mon profil »: the card says the device lacks the key, its button receives it.
+  assert.equal(fr.accountSync.locked.title, '{Device} n’a pas encore la clé de vos informations chiffrées');
+  assert.equal(fr.accountSync.locked.open, 'Recevoir la clé sur {device}');
+  assert.equal(fr.accountSync.locked.rest, 'Le reste de votre profil s’affiche normalement.');
+  assert.equal(en.accountSync.locked.title, '{Device} doesn’t have the key to your encrypted information yet');
+  assert.equal(en.accountSync.locked.open, 'Receive the key on {device}');
+  assert.equal(en.accountSync.locked.rest, 'The rest of your profile shows as usual.');
+  assert.equal(en.accountSync.locked.encrypted, 'Encrypted');
   assert.equal(fr.accountSync.locked.encrypted, 'Chiffré');
   assert.equal(fr.accountSync.pair.refuse, 'Refuser');
   assert.equal(fr.accountSync.pair.allow, 'Autoriser');
@@ -257,7 +264,7 @@ test('the screens are reached through one host, mounted in App.svelte for Benthi
   const host = readFileSync(new URL('components/AccountSyncHost.svelte', app), 'utf8');
   for (const [file] of screens) {
     const name = file.split('/').pop();
-    if (name === 'LockedDataCard.svelte' || name === 'LockedLine.svelte') continue;
+    if (name === 'LockedDataCard.svelte' || name === 'LockedLine.svelte' || name === 'LockedProfile.svelte') continue;
     assert.ok(host.includes(`./${name}'`), `${name} is not shown by the host`);
   }
   const root = readFileSync(new URL('App.svelte', app), 'utf8');

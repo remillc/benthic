@@ -254,6 +254,22 @@
     --bc-encrypted-text-2: #3C3C43;
     --bc-encrypted-muted: #6C6C70;
     --bc-encrypted-key-icon: #4B4A47;
+    /* The locked « Mon profil » (task 2026-12-05-500, *-chiffre-verrouille): the amber card and its halo, its white tiles, the grey
+       locked sections with their placeholder bars, the amber « Chiffré » pill. */
+    --bc-locked-card-from: #FFF3DC;
+    --bc-locked-card-mid: #FFF9EF;
+    --bc-locked-card-to: #FFFFFF;
+    --bc-locked-card-line: #F0DDB8;
+    --bc-locked-halo: rgb(243 227 199 / 0.45);
+    --bc-locked-tile: #FFFFFF;
+    --bc-locked-tile-line: #ECE3D2;
+    --bc-locked-tile-icon-bg: #E6EEF7;
+    --bc-locked-button-shadow: 0 4px 12px rgb(17 68 119 / 0.25);
+    --bc-locked-section-icon-bg: #F2F1EC;
+    --bc-locked-section-icon: #8A8780;
+    --bc-locked-bar: #E8E6E0;
+    --bc-locked-pill: #F8EDD8;
+    --bc-on-locked-pill: #6B4600;
     --bc-on-first-done: #FFFFFF;
     --bc-first-pending-ring: #C9CCD0;
     /* Tertiary: rust and sand, for data series other than the water (temperature, statistics charts). */
@@ -839,6 +855,20 @@
     --bc-encrypted-text-2: #C7C7CC;
     --bc-encrypted-muted: #98989D;
     --bc-encrypted-key-icon: #B5B8BC;
+    --bc-locked-card-from: #3A2E12;
+    --bc-locked-card-mid: #2A2416;
+    --bc-locked-card-to: #1C1D1F;
+    --bc-locked-card-line: #5A4520;
+    --bc-locked-halo: rgb(67 54 31 / 0.6);
+    --bc-locked-tile: #1C1D1F;
+    --bc-locked-tile-line: #3A3528;
+    --bc-locked-tile-icon-bg: #1E3552;
+    --bc-locked-button-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+    --bc-locked-section-icon-bg: #2A2B2E;
+    --bc-locked-section-icon: #98989D;
+    --bc-locked-bar: #2E3033;
+    --bc-locked-pill: #43361F;
+    --bc-on-locked-pill: #F2C877;
     --bc-on-first-done: #0B2418;
     --bc-first-pending-ring: #4A4D52;
     --bc-tertiary: #F0A66B;

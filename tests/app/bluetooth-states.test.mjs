@@ -32,7 +32,9 @@ test('« Activer le Bluetooth » is the blue filled button', () => {
 
 test('the key icon is the Material Symbols glyph and marks the recovery-key screens', () => {
   assert.match(read('components/Icon.svelte'), /viewBox="0 -960 960 960" fill="currentColor"/);
-  for (const f of ['RecoveryKeyOffer', 'RecoveryKeyShow', 'EncryptedDataStep']) {
+  for (const f of ['RecoveryKeyOffer', 'RecoveryKeyShow']) {
     assert.match(read(`components/${f}.svelte`), /<Icon name="key"/, f);
   }
+  // « Saisir votre clé de secours » draws the mock-ups' simple key, a circle and its shaft (*-chiffre-cle, task 2026-12-01-467).
+  assert.match(read('components/EncryptedDataStep.svelte'), /<Icon name="keyLine"/);
 });

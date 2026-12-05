@@ -39,10 +39,14 @@ export async function encryptedDataFlows(h) {
     const profile = await tab.run(() => {
       const card = document.querySelector('.page-current [data-locked-card]');
       const rows = [...document.querySelectorAll('.page-current .bc-locked-line')].map((r) => r.textContent.trim());
-      return { card: !!card, title: card?.querySelector('h2')?.textContent ?? '', button: card?.querySelector('button')?.textContent ?? '', rows: rows.length > 0 && rows.every((r) => /^(Chiffré|Encrypted)$/.test(r)) };
+      const sections = [...document.querySelectorAll('.page-current [data-locked-section]')].map((el) => el.getAttribute('data-locked-section')).join(',');
+      return { card: !!card, title: card?.querySelector('h2')?.textContent ?? '', button: card?.querySelector('button')?.textContent ?? '', rows: rows.length > 0 && rows.every((r) => /^(Chiffré|Encrypted)$/.test(r)), sections };
     });
     expect(`${name}: the amber card and the « Chiffré » rows`, { card: true, rows: true }, { card: profile.card, rows: profile.rows });
-    expect(`${name}: the card names this device`, true, /(cet|ce|cette|this) /.test(profile.title) && /(cet|ce|cette|this) /.test(profile.button));
+    // Task 2026-12-05-500: « Mon profil » shows the two locked sections under the card.
+    expect(`${name}: the locked sections Fiche d'urgence and Brevets et documents`, 'emergency,certs', profile.sections);
+    // The title now starts with the device (« Ce téléphone n’a pas encore… »): read without case.
+    expect(`${name}: the card names this device`, true, /(cet|ce|cette|this) /i.test(profile.title) && /(cet|ce|cette|this) /i.test(profile.button));
     await snap(tab, `${name}-profile`);
 
     await tab.run(() => /** @type {HTMLElement} */ (document.querySelector('.page-current [data-locked-card] button')).click());
@@ -122,6 +126,9 @@ export async function encryptedDataFlows(h) {
       (await import('/src/lib/locked-data.svelte.js')).accountLock.locked = false;
       return 1;
     });
+    // Task 2026-12-05-500: once the key is here, the card and the locked sections go.
+    await sleep(600);
+    expect(`${name}: with the key, no locked card nor locked section`, false, await tab.run(() => !!document.querySelector('.page-current [data-locked-card], .page-current [data-locked-section]')));
   };
 
   for (const [name, args, opts] of [

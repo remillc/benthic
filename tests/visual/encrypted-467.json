@@ -3,7 +3,7 @@
   "name": "verrouille-phone",
   "mockup": "docs/mockups-release/android-chiffre-verrouille.dc.html",
   "device": "phone",
-  "route": "/profile",
+  "route": "/",
   "direct": true,
   "setup": [
    {
@@ -13,7 +13,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -34,7 +34,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -84,7 +84,7 @@
   "name": "verrouille-iphone",
   "mockup": "docs/mockups-release/ios-chiffre-verrouille.dc.html",
   "device": "iphone",
-  "route": "/profile",
+  "route": "/",
   "direct": true,
   "setup": [
    {
@@ -94,7 +94,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -115,7 +115,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -165,7 +165,7 @@
   "name": "verrouille-tablet",
   "mockup": "docs/mockups-release/android-tablette-chiffre-verrouille-paysage.dc.html",
   "device": "tablet",
-  "route": "/profile/info",
+  "route": "/",
   "direct": true,
   "setup": [
    {
@@ -175,7 +175,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile/info"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -196,7 +196,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile/info"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -235,7 +235,7 @@
     "wait": 400
    },
    {
-    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPad\",code:\"482913\"}))"
+    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPhone\",code:\"482913\"}))"
    },
    {
     "wait": 900
@@ -246,7 +246,7 @@
   "name": "verrouille-ipad",
   "mockup": "docs/mockups-release/tablette-protege-verrouille.dc.html",
   "device": "ipad",
-  "route": "/profile/info",
+  "route": "/",
   "direct": true,
   "setup": [
    {
@@ -256,7 +256,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile/info"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -277,7 +277,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile/info"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -316,7 +316,7 @@
     "wait": 400
    },
    {
-    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPad\",code:\"482913\"}))"
+    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPhone\",code:\"482913\"}))"
    },
    {
     "wait": 900
@@ -327,7 +327,7 @@
   "name": "verrouille-desktop",
   "mockup": "docs/mockups-release/bureau-chiffre-verrouille.dc.html",
   "device": "desktop",
-  "route": "/profile/info",
+  "route": "/",
   "direct": true,
   "setup": [
    {
@@ -337,7 +337,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile/info"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -358,7 +358,7 @@
     "wait": 400
    },
    {
-    "navigate": "/profile/info"
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
    },
    {
     "wait": 3000
@@ -397,7 +397,7 @@
     "wait": 400
    },
    {
-    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPad\",code:\"482913\"}))"
+    "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>m.askApproval({id:\"r\",deviceName:\"iPhone\",code:\"482913\"}))"
    },
    {
     "wait": 900
