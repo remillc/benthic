@@ -191,7 +191,7 @@ test('every method of the desktop plugin that writes the logbook is on the list'
   const reads = new Set([
     'alphaCacheList', 'alphaCacheOpen', 'benthicIds', 'cancelConflictResolution', 'cloudConfigure', 'cloudCreateAccount', 'cloudDeleteAccount', 'cloudListCachedDives',
     'cloudListDives', 'cloudProbe', 'cloudSignOut', 'cloudVerifyPin', 'countDives', 'cylinderTypes', 'dcBluetoothModels', 'dcFromBluetoothName', 'diveColumns', 'diveComputerAction', 'diveComputers',
-    'divelogsCheck', 'divelogsDownload', 'downloadCancel', 'downloadPartial', 'exportDives', 'filterPresets', 'filterQuery', 'getDive', 'getPrefs', 'getTrip', 'gitCheck',
+    'divelogsCheck', 'divelogsDownload', 'deflateFile', 'downloadCancel', 'downloadPartial', 'exportDives', 'filterPresets', 'filterQuery', 'getDive', 'getPrefs', 'getTrip', 'gitCheck',
     'gitConfigure', 'history', 'importCount', 'listDives', 'listLoadedDives', 'listPlans', 'logExists', 'pendingChanges', 'planDive', 'plannerSetup', 'setCloudTestEmail',
     'setPrefs', 'siteQuery', 'statsQuery', 'syncConflicts', 'toolQuery', 'weightTypes',
   ]);

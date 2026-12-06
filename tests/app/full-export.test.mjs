@@ -3,14 +3,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { inflateRawSync } from 'node:zlib';
+import { inflateRawSync, deflateRawSync } from 'node:zlib';
 import { mkdtempSync, readFileSync, writeFileSync, appendFileSync, rmSync, existsSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
 import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
 import { createProfile } from '../../app/src/lib/profile.js';
-import { buildExport, capacitorSink, containsSensitive, desktopSink, exportFileName, planExport, EXPORT_FORMAT } from '../../app/src/lib/full-export.js';
+import { buildExport, openStagedLogbook, capacitorSink, containsSensitive, desktopSink, exportFileName, planExport, EXPORT_FORMAT } from '../../app/src/lib/full-export.js';
 import { crc32Update, createSha256, createZipWriter } from '../../app/src/lib/zip-stream.js';
 import { readChunks } from '../../app/src/lib/staged-file.js';
 import { fakeStagedCore } from './fake-staged-core.mjs';
@@ -623,4 +623,84 @@ test('the archive written for a named logbook is a .benthic ZIP with the layout 
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+// --- The core compresses the logbook (a raw DEFLATE stream with the CRC-32 and SHA-256 of the plain bytes) ---
+
+/** What the core's deflated export answers for `plain`: the staged file holds the raw DEFLATE stream. */
+function deflatedAnswer(staging, plain) {
+  const packed = deflateRawSync(Buffer.from(plain));
+  const staged = staging.put('logbook.ssrf', packed);
+  return {
+    packed,
+    answer: { uri: '', path: staged.path, size: packed.length, deflated: true, uncompressedSize: plain.length, crc32: crc32Update(0, plain), sha256: createHash('sha256').update(plain).digest('hex') },
+  };
+}
+
+test('a logbook the core already deflated is copied as it is: the archive reads back to the same bytes, the manifest has the plain size and SHA-256, progress counts the bytes written', async () => {
+  const dir = tempDir();
+  try {
+    const { deps } = await fixture();
+    deps.openFile = folderSink(dir);
+    const plain = Buffer.from('<divelog>' + '<dive number="1" date="2026-01-01"/>'.repeat(5000) + '</divelog>');
+    const staging = fakeStagedCore();
+    const { packed, answer } = deflatedAnswer(staging, plain);
+    const calls = [];
+    const core = { ...staging.core, exportDives: async (o) => (calls.push(o), answer) };
+    deps.logbook = { diveCount: async () => 1, open: () => openStagedLogbook(core, [1]) };
+    const progress = [];
+    const { file, manifest } = await buildExport({ onProgress: (p) => progress.push(p) }, deps);
+    assert.equal(calls[0].deflate, true);
+    assert.equal(calls[0].stage, true);
+    const zip = readZip(readFileSync(file.path));
+    const entry = zip.get('logbook/logbook.ssrf');
+    assert.deepEqual(entry.data, plain);
+    assert.equal(entry.method, 8);
+    assert.equal(entry.crc, crc32Update(0, plain));
+    const listed = manifest.files.find((f) => f.path === 'logbook/logbook.ssrf');
+    assert.equal(listed.size, plain.length);
+    assert.equal(listed.sha256, createHash('sha256').update(plain).digest('hex'));
+    assert.ok(packed.length < plain.length / 10);
+    // Bytes counted are those written: the compressed logbook, not the plain one.
+    const last = progress.at(-1);
+    assert.equal(last.doneBytes, last.totalBytes);
+    assert.ok(last.totalBytes < plain.length);
+    assert.equal(staging.files.size, 0, 'the staged file is deleted');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a core that does not know deflate answers the plain file: the archive compresses it itself, as before', async () => {
+  const dir = tempDir();
+  try {
+    const { deps, ssrf } = await fixture();
+    deps.openFile = folderSink(dir);
+    const staging = fakeStagedCore();
+    const staged = staging.put('logbook.ssrf', Buffer.from(ssrf));
+    const core = { ...staging.core, exportDives: async () => ({ uri: '', path: staged.path, size: staged.size }) };
+    deps.logbook = { diveCount: async () => 1, open: () => openStagedLogbook(core, [1]) };
+    const { file, manifest } = await buildExport({}, deps);
+    assert.deepEqual(readZip(readFileSync(file.path)).get('logbook/logbook.ssrf').data, Buffer.from(ssrf));
+    const listed = manifest.files.find((f) => f.path === 'logbook/logbook.ssrf');
+    assert.equal(listed.sha256, createHash('sha256').update(ssrf).digest('hex'));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a deflated entry above the ZIP64 threshold gets ZIP64 records, and a compressed size that is not the announced one is refused', async () => {
+  const plain = Buffer.from('x'.repeat(5000));
+  const packed = deflateRawSync(plain);
+  const parts = [];
+  const zip = createZipWriter(async (b) => void parts.push(Buffer.from(b)), { zip64At: 1000, now: FIXED });
+  await zip.add('a.txt', new TextEncoder().encode('first'), { size: 5 });
+  const r = await zip.addDeflated('big.txt', packed, { size: plain.length, compressedSize: packed.length, crc32: crc32Update(0, plain), sha256: createHash('sha256').update(plain).digest('hex') });
+  assert.equal(r.size, plain.length);
+  await zip.finish();
+  const entries = readZip(Buffer.concat(parts));
+  assert.deepEqual(entries.get('big.txt').data, plain);
+  assert.equal(entries.get('big.txt').crc, crc32Update(0, plain));
+  const bad = createZipWriter(async () => {}, { now: FIXED });
+  await assert.rejects(bad.addDeflated('b.txt', packed, { size: plain.length, compressedSize: packed.length + 1, crc32: 0, sha256: '' }), /ZIP_SIZE_MISMATCH/);
 });

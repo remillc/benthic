@@ -1055,6 +1055,12 @@ export class BenthicCoreDesktop extends WebPlugin {
       // A staged file: only its path comes back (read it with readFileChunk, import it, discard it).
       const staged = joinPath(this.importDir, `${IMPORT_PREFIX}${Date.now()}-${name.replace(/[^A-Za-z0-9._-]/g, '_')}`);
       await this.core('exportDives', { ids, format, anonymize: options.anonymize === true, path: staged });
+      if (options.deflate === true) {
+        // The file becomes its raw DEFLATE stream (a ZIP entry as it is); size is then the compressed size.
+        const info = JSON.parse(await this.core('deflateFile', { path: staged }));
+        const { size } = await this.bridge.fs.readChunk({ path: staged, offset: 0, length: 0 });
+        return { uri: '', path: staged, size, deflated: true, uncompressedSize: info.size, crc32: info.crc32, sha256: info.sha256 };
+      }
       const { size } = await this.bridge.fs.readChunk({ path: staged, offset: 0, length: 0 });
       return { uri: '', path: staged, size };
     }

@@ -206,6 +206,9 @@ NS_ASSUME_NONNULL_BEGIN
 	       path:(NSString *)path
 	      error:(NSError **)error NS_SWIFT_NAME(exportDives(ids:format:anonymize:path:));
 
+// The file replaced by its raw DEFLATE stream: {"size","compressedSize","crc32","sha256"} as JSON.
++ (nullable NSString *)deflateFile:(NSString *)path error:(NSError **)error NS_SWIFT_NAME(deflateFile(path:));
+
 // Download from a dive computer. Any thread: dcFromBluetoothName, dcBluetoothModels, downloadCancel.
 + (NSString *)dcFromBluetoothName:(NSString *)name NS_SWIFT_NAME(dcFromBluetoothName(_:));
 + (NSString *)dcBluetoothModels;

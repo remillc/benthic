@@ -885,6 +885,13 @@ static void send_sync_progress(const char *message)
 	return ok_or_fail(benthic::export_dives(ints(ids), str(format), anonymize, str(path), message), message, error);
 }
 
++ (NSString *)deflateFile:(NSString *)path error:(NSError **)error
+{
+	std::string json, message;
+	int ret = benthic::deflate_file(str(path), json, message);
+	return json_or_fail(ret, json, message, error);
+}
+
 // --- Download from a dive computer ---------------------------------------------
 
 + (NSString *)dcFromBluetoothName:(NSString *)name

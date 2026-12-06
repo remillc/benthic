@@ -93,7 +93,7 @@ const CORE_METHODS = new Set([
   'divelogsCheck', 'divelogsDownload', 'setCloudTestEmail', 'pendingChanges', 'history', 'cloudProbe', 'gitCheck',
   'gitConfigure', 'gitCreateLog', 'editDive', 'getTrip', 'tripAction', 'diveComputers', 'diveComputerAction',
   'siteQuery', 'filterQuery', 'createDive', 'deleteDive', 'mergeDives', 'editDives', 'shiftTime', 'benthicIds', 'renumberDives', 'importDives', 'filterPresets',
-  'syncConflicts', 'resolveConflicts', 'cancelConflictResolution', 'siteAction', 'toolQuery', 'exportDives',
+  'syncConflicts', 'resolveConflicts', 'cancelConflictResolution', 'siteAction', 'toolQuery', 'exportDives', 'deflateFile',
   'saveLogbookFile', 'undo', 'sync', 'listLoadedDives', 'diveColumns', 'saveLocal', 'getDive', 'getPrefs', 'setPrefs', 'cylinderTypes', 'weightTypes',
   'plannerSetup', 'planDive', 'listPlans', 'savePlan', 'listDives', 'statsQuery', 'dcFromBluetoothName',
   'dcBluetoothModels', 'downloadDives', 'downloadPartial', 'downloadCancel', 'setSyncListener', 'ping',
@@ -118,6 +118,7 @@ const PATH_ARGS = {
   cloudDeleteAccount: { keepDivesIn: 'data' },
   divelogsDownload: { outPath: 'write' },
   exportDives: { path: 'write' },
+  deflateFile: { path: 'write' },
   saveLogbookFile: { path: 'write' },
 };
 
