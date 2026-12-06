@@ -177,10 +177,14 @@ export async function downloadFlows(h) {
     await emit(tab, 'downloadProgress', { state: 'connected', fraction: 0.46, dives: 2, newDives: [await tab.run(() => window.__dl.dive(2))] });
     await sleep(900);
     page = await tab.run(read);
-    expect(`${name}: in progress`, { received: true, reading: true, near: true, chip: true, stop: true }, {
+    // Task 2026-12-05-515: « Lecture du … » first, the count (no time left for a download this short), the pill that names the computer.
+    const pill = await tab.run(() => !!document.querySelector('.bc-download--keep-near svg'));
+    expect(`${name}: in progress`, { received: true, noTime: true, reading: true, near: true, pill: true, chip: true, stop: true }, {
       received: /2 plongées reçues/.test(page.text),
+      noTime: !/restante/.test(page.text),
       reading: /Lecture du Perdix 2…/.test(page.text) && /Reçues jusqu’ici/.test(page.text),
-      near: o.desktop ? /Gardez l’ordinateur de plongée près de cet ordinateur\./.test(page.text) : new RegExp(`Gardez ${o.kind === 'iphone' ? 'l’iPhone' : o.kind === 'tablet' ? 'la tablette' : 'le téléphone'} près de l’ordinateur\\.`).test(page.text),
+      near: o.desktop ? /Gardez le Perdix 2 près de cet ordinateur/.test(page.text) : new RegExp(`Gardez ${o.kind === 'iphone' ? 'l’iPhone' : o.kind === 'tablet' ? 'la tablette' : 'le téléphone'} près du Perdix 2`).test(page.text),
+      pill,
       chip: /Nouvelle/.test(page.text),
       stop: page.buttons.includes('Arrêter le téléchargement'),
     });

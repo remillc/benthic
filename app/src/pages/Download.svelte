@@ -43,6 +43,7 @@
   import { askReviewAfterDownload } from '../lib/review-prompt.js';
   import { addressFor, announceDownload, diveIdsNow, keepReceived, startQuickEntry, lastAttempt, macOf } from '../lib/download.js';
   import { ProgressSmoother } from '../lib/progress-smoothing.js';
+  import { TimeLeft, keepNearKey, overUsb } from '../lib/download-progress.js';
   import { formatDateTime, formatInstantDate } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
   import DcTile from '../components/DcTile.svelte';
@@ -87,6 +88,14 @@
   /** The fraction shown, smoothed. */
   let fraction = $state(0);
   const smoother = new ProgressSmoother();
+  /** The time left under the ring (lib/download-progress.js): null when it is not shown. */
+  const timeLeftEstimate = new TimeLeft();
+  let timeLeft = $state(/** @type {import('../lib/download-progress.js').TimeLeftValue|null} */ (null));
+  /** Moves the bar on and the time left with it. @param {number} now */
+  function tickProgress(now) {
+    fraction = smoother.tick(now);
+    timeLeft = timeLeftEstimate.update({ now, fraction, dives: received.length });
+  }
   /** @type {ReceivedDive[]} */
   let received = $state([]);
   let leaving = false;
@@ -253,6 +262,8 @@
     stopping = false;
     fraction = 0;
     smoother.reset();
+    timeLeftEstimate.reset();
+    timeLeft = null;
     if (!resume) {
       received = [];
       earlier = 0;
@@ -519,14 +530,16 @@
           received = [];
           fraction = 0;
           smoother.reset();
+          timeLeftEstimate.reset();
+          timeLeft = null;
           return;
         }
         connected = p.state === 'connected';
         const now = Date.now();
         smoother.report(p.fraction, now);
         for (let i = 0; i < p.newDives.length; i++) smoother.diveReceived(now);
-        fraction = smoother.tick(now);
         if (p.newDives.length) received = [...p.newDives.slice().reverse(), ...received];
+        tickProgress(now);
       }),
     );
     try {
@@ -542,7 +555,7 @@
   // The bar moves on between the core's reports (lib/progress-smoothing.js).
   $effect(() => {
     if (phase !== 'downloading') return;
-    const timer = setInterval(() => (fraction = smoother.tick(Date.now())), 250);
+    const timer = setInterval(() => tickProgress(Date.now()), 250);
     return () => clearInterval(timer);
   });
 
@@ -568,6 +581,15 @@
   const system = $derived(!theme.ios ? 'android' : layout.split ? 'ipad' : 'iphone');
   const percent = $derived(Math.round(fraction * 100));
   const product = $derived(computer?.product ?? '');
+  /** The hint pill under the ring; none over USB (task 2026-12-05-515). */
+  const keepNear = $derived(keepNearKey(kind, product, overUsb(computer)));
+  /** « 2 plongées reçues », with « · environ 1 min restante » when the time left shows. */
+  const receivedLine = $derived.by(() => {
+    const count = received.length ? t('download.progress.received', { n: received.length }) : t('download.progress.none');
+    if (!timeLeft) return count;
+    const time = timeLeft.unit === 'less' ? t('download.progress.timeLeft.less') : t('download.progress.timeLeft.min', { n: timeLeft.n });
+    return t('download.progress.withTime', { received: count, time });
+  });
 
   /** The first time and nothing seen yet: the search step (the desktop dialog lists its sections instead). */
   const searching = $derived(phase === 'choose' && !desktopApp && !remembered.length && !nearby.length);
@@ -880,19 +902,20 @@
           {#if kind !== 'desktop'}<p class="bc-download--text">{t(`download.connect.pairing.${kind}`)}</p>{/if}
         </div>
       {:else if phase === 'downloading'}
-        <div class="bc-download--center">
+        <div class="bc-download--center bc-download--progress">
           <DownloadRing value={fraction} percent={fraction > 0 ? `${percent} %` : ''} label={t('download.progressLabel')} size={200}>
             {@render avatar(computer?.vendor ?? '', product, 72)}
           </DownloadRing>
-          <h1 class="bc-download--title">{received.length ? t('download.progress.received', { n: received.length }) : t('download.progress.none')}</h1>
-          <p class="bc-download--text">
+          <!-- Task 2026-12-05-515: what is happening, the dives received and the time left, the hint pill (none over USB). -->
+          <h1 class="bc-download--reading">
             {#if product}
               {forceDownload ? t('download.progress.readingAll', { product }) : t('download.progress.reading', { product })}
             {:else}
               {t('download.progress.readingNoName')}
             {/if}
-          </p>
-          <p class="bc-download--text">{t(`download.keepNear.${kind}`)}</p>
+          </h1>
+          <p class="bc-download--received">{receivedLine}</p>
+          {#if keepNear}<p class="bc-download--keep-near"><Icon name="bluetooth" size={16} />{t(keepNear, { product })}</p>{/if}
           {#if retrying}<p class="bc-download--retrying" role="status">{t('download.retryingClassic')}</p>{/if}
         </div>
         {@render diveList(true)}
@@ -1421,6 +1444,48 @@
       :global(.ios) & {
         font-size: 17px;
         line-height: 22px;
+      }
+    }
+
+    /* The progress (task 2026-12-05-515, mock-ups *-telechargement-encours): what is happening 20 px under the ring
+       (22 px semibold), the dives received and the time left 4 px under it (16 px secondary, tabular figures), the
+       hint pill 14 px under them (32 px high, 16 px corners, 14 px semibold, the Bluetooth icon 16 px). */
+    .bc-download--progress {
+      gap: 0;
+    }
+
+    .bc-download--reading {
+      margin: 20px 0 0;
+      font-size: 22px;
+      line-height: 28px;
+      font-weight: 600;
+    }
+
+    .bc-download--received {
+      margin: 4px 0 0;
+      font-size: 16px;
+      line-height: 24px;
+      color: var(--bc-text-2);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bc-download--keep-near {
+      margin: 14px 0 0;
+      box-sizing: border-box;
+      min-height: 32px;
+      padding: 6px 14px;
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bc-download-hint);
+      color: var(--bc-on-download-hint);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+
+      :global(svg) {
+        flex: none;
       }
     }
 

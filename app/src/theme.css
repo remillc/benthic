@@ -680,6 +680,9 @@
     --bc-date-block: #E6EEF7;
     --bc-on-date-block: var(--bc-secondary);
     --bc-trip-header: #E6EEF7;
+    /* The hint pill under the download's progress ring (task 2026-12-05-515), the date block's pair. */
+    --bc-download-hint: var(--bc-date-block);
+    --bc-on-download-hint: var(--bc-on-date-block);
     --bc-profile-chip: #F0EFEA;
     /* Android side menu (MD3 surface-container-low); iOS uses --bc-surface. */
     --bc-drawer: #F0F0EE;

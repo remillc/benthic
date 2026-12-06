@@ -1,0 +1,254 @@
+[
+ {
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-telechargement-encours.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise(() => {});\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger( depuis Perdix 2)?$"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(() => {\n  const real = Date.now.bind(Date);\n  let offset = 0;\n  Date.now = () => real() + offset;\n  const dive = (n, date, depth, minutes) => ({ date, maxDepthMm: depth, durationSeconds: minutes * 60, profile: [0, 0, 300, 5000, 1200, depth, 2000, 12000, minutes * 60, 0] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.05, dives: 0, newDives: [] });\n  offset = 50000;\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [dive(11, '2026-11-04T14:05:00', 27700, 75)] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [dive(12, '2026-11-08T10:42:00', 18000, 91)] });\n  return 1;\n})()",
+    "wait": 400
+   }
+  ]
+ },
+ {
+  "name": "android-telechargement-encours-en",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-telechargement-encours.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise(() => {});\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger( depuis Perdix 2)?$"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(() => {\n  const real = Date.now.bind(Date);\n  let offset = 0;\n  Date.now = () => real() + offset;\n  const dive = (n, date, depth, minutes) => ({ date, maxDepthMm: depth, durationSeconds: minutes * 60, profile: [0, 0, 300, 5000, 1200, depth, 2000, 12000, minutes * 60, 0] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.05, dives: 0, newDives: [] });\n  offset = 50000;\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [dive(11, '2026-11-04T14:05:00', 27700, 75)] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [dive(12, '2026-11-08T10:42:00', 18000, 91)] });\n  return 1;\n})()",
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)",
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/ios-telechargement-encours.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise(() => {});\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger( depuis Perdix 2)?$"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(() => {\n  const real = Date.now.bind(Date);\n  let offset = 0;\n  Date.now = () => real() + offset;\n  const dive = (n, date, depth, minutes) => ({ date, maxDepthMm: depth, durationSeconds: minutes * 60, profile: [0, 0, 300, 5000, 1200, depth, 2000, 12000, minutes * 60, 0] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.05, dives: 0, newDives: [] });\n  offset = 50000;\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [dive(11, '2026-11-04T14:05:00', 27700, 75)] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [dive(12, '2026-11-08T10:42:00', 18000, 91)] });\n  return 1;\n})()",
+    "wait": 400
+   }
+  ]
+ },
+ {
+  "name": "ios-telechargement-encours-en",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/ios-telechargement-encours.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise(() => {});\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger( depuis Perdix 2)?$"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(() => {\n  const real = Date.now.bind(Date);\n  let offset = 0;\n  Date.now = () => real() + offset;\n  const dive = (n, date, depth, minutes) => ({ date, maxDepthMm: depth, durationSeconds: minutes * 60, profile: [0, 0, 300, 5000, 1200, depth, 2000, 12000, minutes * 60, 0] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.05, dives: 0, newDives: [] });\n  offset = 50000;\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [dive(11, '2026-11-04T14:05:00', 27700, 75)] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [dive(12, '2026-11-08T10:42:00', 18000, 91)] });\n  return 1;\n})()",
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)",
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-tablette-telechargement-encours-paysage.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise(() => {});\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger( depuis Perdix 2)?$"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(() => {\n  const real = Date.now.bind(Date);\n  let offset = 0;\n  Date.now = () => real() + offset;\n  const dive = (n, date, depth, minutes) => ({ date, maxDepthMm: depth, durationSeconds: minutes * 60, profile: [0, 0, 300, 5000, 1200, depth, 2000, 12000, minutes * 60, 0] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.05, dives: 0, newDives: [] });\n  offset = 50000;\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [dive(11, '2026-11-04T14:05:00', 27700, 75)] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [dive(12, '2026-11-08T10:42:00', 18000, 91)] });\n  return 1;\n})()",
+    "wait": 400
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-telechargement-encours-paysage-en",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/android-tablette-telechargement-encours-paysage.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise(() => {});\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger( depuis Perdix 2)?$"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(() => {\n  const real = Date.now.bind(Date);\n  let offset = 0;\n  Date.now = () => real() + offset;\n  const dive = (n, date, depth, minutes) => ({ date, maxDepthMm: depth, durationSeconds: minutes * 60, profile: [0, 0, 300, 5000, 1200, depth, 2000, 12000, minutes * 60, 0] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.05, dives: 0, newDives: [] });\n  offset = 50000;\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [dive(11, '2026-11-04T14:05:00', 27700, 75)] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [dive(12, '2026-11-08T10:42:00', 18000, 91)] });\n  return 1;\n})()",
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)",
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/bureau-telechargement-encours.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise(() => {});\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger( depuis Perdix 2)?$"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(() => {\n  const real = Date.now.bind(Date);\n  let offset = 0;\n  Date.now = () => real() + offset;\n  const dive = (n, date, depth, minutes) => ({ date, maxDepthMm: depth, durationSeconds: minutes * 60, profile: [0, 0, 300, 5000, 1200, depth, 2000, 12000, minutes * 60, 0] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.05, dives: 0, newDives: [] });\n  offset = 50000;\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [dive(11, '2026-11-04T14:05:00', 27700, 75)] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [dive(12, '2026-11-08T10:42:00', 18000, 91)] });\n  return 1;\n})()",
+    "wait": 400
+   }
+  ]
+ },
+ {
+  "name": "bureau-telechargement-encours-en",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "mockup": "docs/mockups/bureau-telechargement-encours.dc.html",
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core'));\n  const { BenthicCore: core } = await import(url);\n  const { logbook } = await import('/src/lib/logbook.svelte.js');\n  const listeners = {};\n  window.__dl = { listeners, core };\n  core.bluetoothStatus = async () => ({ bluetooth: 'on', permission: 'granted' });\n  core.bluetoothModels = async () => [{ vendor: 'Shearwater', products: [{ name: 'Perdix 2', ble: true, classic: false }] }];\n  core.startBluetoothScan = async () => undefined;\n  core.stopBluetoothScan = async () => undefined;\n  core.addListener = async (name, fn) => ((listeners[name] ||= []).push(fn), { remove: async () => undefined });\n  core.cancelDownload = async () => undefined;\n  core.answerBluetoothPairing = async () => undefined;\n  core.downloadPartial = async () => ({ dives: 0 });\n  core.downloadDives = () => new Promise(() => {});\n  logbook.prefs = { ...logbook.prefs, diveComputers: [{ slot: 1, vendor: 'Shearwater', product: 'Perdix 2', device: 'LE:AA:BB:CC:DD:EE:01', name: 'Perdix 2' }] };\n  window.__dl.emit = (name, payload) => (listeners[name] ?? []).forEach((fn) => fn(payload));\n  return 1;\n})()"
+   },
+   {
+    "navigate": "/download",
+    "wait": 1500
+   },
+   {
+    "eval": "window.__dl.emit('bluetoothDevice', { mac: 'AA:BB:CC:DD:EE:01', name: 'Perdix 2', le: true, classic: false, computer: { vendor: 'Shearwater', product: 'Perdix 2' } })"
+   },
+   {
+    "click": "button, a.link",
+    "text": "^Télécharger( depuis Perdix 2)?$"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "eval": "(() => {\n  const real = Date.now.bind(Date);\n  let offset = 0;\n  Date.now = () => real() + offset;\n  const dive = (n, date, depth, minutes) => ({ date, maxDepthMm: depth, durationSeconds: minutes * 60, profile: [0, 0, 300, 5000, 1200, depth, 2000, 12000, minutes * 60, 0] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.05, dives: 0, newDives: [] });\n  offset = 50000;\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.3, dives: 1, newDives: [dive(11, '2026-11-04T14:05:00', 27700, 75)] });\n  window.__dl.emit('downloadProgress', { state: 'connected', fraction: 0.42, dives: 2, newDives: [dive(12, '2026-11-08T10:42:00', 18000, 91)] });\n  return 1;\n})()",
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)",
+    "wait": 600
+   }
+  ]
+ }
+]

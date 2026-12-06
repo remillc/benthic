@@ -9784,7 +9784,9 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide 
 
 Done in « Site, Aide: « Quelle offre choisir ? » opens the Benthic+ questions and leads to the comparison (task 514) ».
 
-## [ ] 2026-12-05-515 Download in progress: the text under the ring, and the time left
+## [x] 2026-12-05-515 Download in progress: the text under the ring, and the time left
+
+Done in Download in progress: reading line, dives and time left, the hint pill naming the computer (task 515)
 
 Christian decided this on 5 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups: « Téléchargement en cours » on the canvases Téléphone (`ios-telechargement-encours`, `android-telechargement-encours`), Tablette (`android-tablette-telechargement-encours-paysage`) and Bureau (`bureau-telechargement-encours`).
 
