@@ -137,14 +137,14 @@
 
 <Page class="bc-tools{open ? ' bc-tools--split' : ''}" pageContent={false} onPageBeforeIn={() => startup.ready && readPlans()}>
   <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
-  <Navbar large={theme.ios && !ipad()} class={ipad() ? 'bc-band-bar' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-titled'} title={t('tools.title')}>
+  <Navbar class={ipad() ? 'bc-band-bar' : 'bc-band-bar bc-band-titled'} title={t('tools.title')}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight><AccountAvatar /></NavRight>
   </Navbar>
 
   <div class="page-content bc-tools--scroll">
-  {#if !theme.ios}<BandBackdrop short />{/if}
-  <SectionBand bare={!theme.ios} title={t('tools.title')} summary={t('band.tools')} />
+  {#if !ipad()}<BandBackdrop short />{/if}
+  <SectionBand bare={!ipad()} title={t('tools.title')} summary={t('band.tools')} />
   {#if open}
     <!-- The list of the tablet's split: the desktop's two groups of rows, the open tool highlighted. -->
     <nav class="bc-tools--list" aria-label={t('tools.title')}>

@@ -53,7 +53,7 @@
   import { shownTrip } from '../lib/trip-shown.js';
   import { filter, loadOptions, applyFilter, isEmpty } from '../lib/filter.svelte.js';
   import ValidationDialog from '../components/ValidationDialog.svelte';
-  import { layout, deviceKind, desktopApp, ipad } from '../lib/layout.svelte.js';
+  import { layout, deviceKind, desktopApp, ipad, iphone } from '../lib/layout.svelte.js';
   import FoldingSearch from '../components/FoldingSearch.svelte';
   import { deviceKey } from '../lib/first-launch.js';
   import { navigation, onSectionReset } from '../lib/navigation.svelte.js';
@@ -1134,8 +1134,8 @@
   /** The month shown under the top bar, null while the band is fully visible. */
   let sticky = $state(/** @type {string|null} */ (null));
   let stickyFrame = 0;
-  /** Android phone: the search box folds into a magnifier while the list scrolls (task 2026-11-23-339). */
-  const foldSearch = $derived(!theme.ios && layout.phone && !desktopApp);
+  /** Phones: the search box folds into a magnifier while the list scrolls (task 2026-11-23-339; iPhone since its blue band). */
+  const foldSearch = $derived((!theme.ios || iphone()) && layout.phone && !desktopApp);
   /** The search box is there while the logbook has dives or is loading. */
   const hasSearch = $derived(logbook.dives.length > 0 || logbook.loading);
   const stickyGroup = $derived(sticky ? monthGroups.find((g) => g.key === sticky) : undefined);
@@ -1146,7 +1146,7 @@
 
   function updateSticky() {
     stickyFrame = 0;
-    if (theme.ios || !vl || !listEl) return;
+    if ((theme.ios && !iphone()) || !vl || !listEl) return;
     const bar = listEl.closest('.page')?.querySelector('.navbar');
     if (!bar) return;
     const edge = bar.getBoundingClientRect().bottom;
@@ -1425,7 +1425,7 @@
 
 <Page data-bc-scroll class="bc-logbook" onPageInit={keepInSvelteRange}>
   <!-- iPad (task 2026-12-01-470): the bar over the blue header, which holds the title (SectionBand). -->
-  <Navbar large={theme.ios && !ipad()} class="{ipad() ? 'bc-band-bar bc-band-tall' : theme.ios ? 'bc-ios-bar' : 'bc-band-bar bc-band-tall bc-band-titled'} {showPill && !theme.ios ? 'bc-band-pill' : ''}" title={barTitle}>
+  <Navbar class="{ipad() ? 'bc-band-bar bc-band-tall' : 'bc-band-bar bc-band-tall bc-band-titled'} {showPill && !ipad() ? 'bc-band-pill' : ''}" title={barTitle}>
     {#snippet left()}<MenuButton />{/snippet}
     <NavRight>
       <!-- Scrolled, with the month headers in the band (Android, task 2026-11-14-125): the search
@@ -1462,8 +1462,8 @@
     </NavRight>
   </Navbar>
 
-  {#if !theme.ios}<BandBackdrop pill={showPill} group={stickyGroup} syncLine />{/if}
-  <SectionBand tall pill={showPill} bare={!theme.ios} syncLine={theme.ios} summary={bandSummary} summaryHidden={selecting} placeholder={summaryLoading} title={barTitle}>
+  {#if !ipad()}<BandBackdrop pill={showPill} group={stickyGroup} syncLine />{/if}
+  <SectionBand tall pill={showPill} bare={!ipad()} summary={bandSummary} summaryHidden={selecting} placeholder={summaryLoading} title={barTitle}>
     {#if showPill}
       {#if conflictWaits}
         <SyncPill icon="sync" text={stoppedText} onclick={reopenConflict} />
@@ -1483,7 +1483,7 @@
         inline
         customSearch
         backdrop={false}
-        class={theme.ios && !ipad() ? 'bc-ios-search' : 'bc-band-search'}
+        class="bc-band-search"
         placeholder={t('logbook.search')}
         onSearchbarSearch={(/** @type {any} */ _sb, /** @type {string} */ q) => (query = q)}
         onSearchbarClear={() => (query = '')}

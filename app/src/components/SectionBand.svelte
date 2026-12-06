@@ -12,12 +12,11 @@
 
   // iPad (task 2026-12-01-470): the list panes of Carnet, Sites, Statistiques and Outils open with the band too, its `title`
   // white and 34 pt above the summary; the top bar above it only holds the sidebar button and the « ⋯ + » capsule.
-  /** @type {{ summary?: string, title?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, syncLine?: boolean, desktop?: boolean, class?: string, children?: import('svelte').Snippet }} */
-  import { ios, ipad } from '../lib/layout.svelte.js';
+  /** @type {{ summary?: string, title?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, desktop?: boolean, class?: string, children?: import('svelte').Snippet }} */
+  import { ipad } from '../lib/layout.svelte.js';
   import { BAND_PROFILE } from '../lib/band-profile.js';
   import { overlayScrollbar } from '../lib/overlay-scrollbar.js';
-  import SyncProfileLine from './SyncProfileLine.svelte';
-  let { summary = '', title = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, syncLine = false, desktop = false, summaryHidden = false, class: extra = '', children } = $props();
+    let { summary = '', title = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, desktop = false, summaryHidden = false, class: extra = '', children } = $props();
 
   /** @type {HTMLElement|undefined} */
   let band = $state();
@@ -112,18 +111,6 @@
   </p>
 {/snippet}
 
-{#if ios && !overMap && !desktop && !ipad()}
-  <!-- iPhone (task 289, ios-carnet.dc.html): no band; the summary under the large title, then what the page puts there
-       (the search field). -->
-  <div class="bc-section-band bc-section-band--ios">
-    {#key summaryKey}
-      {#if summary}{@render summaryText()}{/if}
-    {/key}
-    {@render children?.()}
-    <!-- No band here: the faint profile and the sync progress line go under the header (task 2026-11-23-340). -->
-    {#if syncLine}<SyncProfileLine edge />{/if}
-  </div>
-{:else}
 <div bind:this={band} class="bc-section-band bc-section-band--band {extra}" class:bc-section-band--desktop={desktop} class:bc-section-band--tall={tall} class:bc-section-band--over-map={overMap} class:bc-section-band--pill={pill} class:bc-section-band--with-chip={chip} class:bc-section-band--bare={bare} class:bc-section-band--ipad={ipad() && !desktop}>
   {#if !bare}
     <svg class="bc-section-band--profile" width="300" height="34" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
@@ -143,7 +130,6 @@
   {/key}
   {@render children?.()}
 </div>
-{/if}
 
 <style>
   @layer bc.components {
@@ -275,19 +261,6 @@
     @keyframes bc-summary-in {
       from {
         opacity: 0;
-      }
-    }
-
-    /* iPhone: the summary and the search field under the large title, no band. */
-    .bc-section-band--ios {
-      position: relative;
-      padding: 0 16px 8px;
-
-      .bc-section-band--summary {
-        color: var(--bc-text-2);
-        font-size: 13px;
-        line-height: 18px;
-        margin-bottom: 10px;
       }
     }
 

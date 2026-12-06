@@ -439,7 +439,7 @@ export async function ipadReadingFlows(h) {
   }
 
   // ================================================================================================================
-  console.log('iPhone, 390x844: unchanged (no folded sidebar, no blue header, the year titles with their count)');
+  console.log('iPhone, 390x844: no folded sidebar, the blue band of the phones (6 December 2026), the year titles with their count');
   const phone = await openTab(390, 844, true, false, false, { theme: 'ios' });
   await closeOtherTabs?.(phone.targetId);
   await waitFor(phone, () => !!document.querySelector('#view-logbook a[href^="/dives/"]'));
@@ -451,6 +451,6 @@ export async function ipadReadingFlows(h) {
     iosHeader: !!document.querySelector('#view-logbook .bc-section-band--ios'),
     yearCount: /·/.test(document.querySelector('#view-logbook .bc-logbook--year-title')?.textContent ?? ''),
   }));
-  expect('iPhone: no iPad class, no sidebar button, no blue header, « 2026 · 4 plongées »', { ipadClass: false, sidebarButton: false, band: false, iosHeader: true, yearCount: true }, p);
+  expect('iPhone: no iPad class, no sidebar button, the blue band, « 2026 · 4 plongées »', { ipadClass: false, sidebarButton: false, band: true, iosHeader: false, yearCount: true }, p);
   phone.ws.close();
 }

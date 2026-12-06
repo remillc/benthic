@@ -152,6 +152,14 @@ export const bottomNav = () => layout.phone;
  * @returns {boolean}
  */
 export const ipad = () => ios && !desktopApp && !layout.phone;
+
+/**
+ * iPhone (the Benthic — Téléphone mock-ups of 6 December 2026, ios-carnet and the other section boards): the sections open with
+ * the blue header band of the Android phone, its title row, summary, folding search and month header (Logbook, Sites,
+ * Statistiques, Outils); only the buttons, the lists and the tab bar keep the iOS look.
+ * @returns {boolean}
+ */
+export const iphone = () => ios && !desktopApp && layout.phone;
 railQuery?.addEventListener('change', (e) => {
   layout.rail = e.matches;
 });
