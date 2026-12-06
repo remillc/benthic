@@ -9996,7 +9996,7 @@ Christian decided this on 6 December 2026, after testing task 522. He received t
 In your report, give the command Christian runs on the production host, for French and for English. Postmark only sends to outside addresses once his account is approved, so a refusal before then (error 412) is expected.
 
 **Check (tick in your report):**
-- [ ] `--via postmark` sends four variants A–D, with no `List-Unsubscribe` header. (Not ticked: needs the real send. Dry run and a built message show no such header; the raw headers of a real Postmark e-mail are to be read after Christian's run, his account being pending approval, error 412 until then.)
+- [x] `--via postmark` sends four variants A–D, with no `List-Unsubscribe` header. (6 Dec. 2026: sent from production; to gmail.com refused while the account is pending approval (error 412, as expected), then sent to christian@benthicdivelog.app, forwarded to Gmail by Cloudflare: Postmark status « Sent » for all 8, no « Se désabonner » in Gmail. Result: « Copier le code » shows on none of the eight either, so List-Unsubscribe alone does not explain it; to retry straight to gmail.com once Postmark approves the account, a forwarded e-mail may be treated differently.)
 - [x] Without `--via`, the script still sends through Brevo (default unchanged), and `node scripts/code-mail-test.mjs` passes.
 
 Done in « Add --via postmark and --app-dir to the code e-mail variants script » (benthic-server).
