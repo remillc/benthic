@@ -24,7 +24,7 @@
   const reason = f7route.query?.reason === 'lost' ? 'lost' : 'notFound';
   const checks = ['on', 'near', 'otherApp'];
   /** Which device the texts name (« le téléphone », « l’iPhone », « la tablette »; the desktop dialog). */
-  const kind = $derived(desktopApp ? 'desktop' : layout.split ? 'tablet' : theme.ios ? 'iphone' : 'phone');
+  const kind = $derived(desktopApp ? 'desktop' : !layout.phone ? 'tablet' : theme.ios ? 'iphone' : 'phone');
   // svelte-ignore state_referenced_locally
   let received = $state(Number(f7route.query?.received ?? 0) || 0);
   let keeping = $state(false);

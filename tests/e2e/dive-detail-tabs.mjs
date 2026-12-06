@@ -17,7 +17,7 @@ export async function diveDetailTabsFlows(h) {
   /** A tab made ready for a block: the visible one, the live page only. @param {any} tab */
   const prepare = async (tab) => {
     await tab.run(() => {
-      window.__liveAll = (selector) => [...document.querySelectorAll(selector)].filter((e) => !e.closest('.bc-pane-opening'));
+      window.__liveAll = (selector) => [...document.querySelectorAll(selector)].filter((e) => !e.closest('.bc-pane-opening, .bc-dive-ghost'));
       window.__live = (selector) => window.__liveAll(selector)[0] ?? null;
       return 1;
     });
@@ -257,12 +257,13 @@ export async function diveDetailTabsFlows(h) {
   const page = await phone.run(() => document.querySelector('.bc-dive-detail').f7Page.route.url);
   await phone.run(() => (document.querySelector('.bc-dive-detail [data-card="site"] .bc-desktop-edit-field--rest').click(), 1));
   await sleep(700);
-  state = await phone.run(() => ({ sheet: !!document.querySelector('.bc-detail-sheet'), rows: [...document.querySelectorAll('.bc-detail-sheet--label')].map((e) => e.textContent.trim()).join('|'), cancel: !!document.querySelector('.bc-detail-sheet--cancel') }));
-  expect('phone: the site opens a bottom sheet with « Annuler » and the logbook’s sites', { sheet: true, cancel: true, lock: true }, { sheet: state.sheet, cancel: state.cancel, lock: /Lock 23/.test(state.rows) });
+  // The site is chosen in the site chooser (components/DiveSiteChooser.svelte): on the Android phone a full-screen list with its back arrow.
+  state = await phone.run(() => ({ sheet: !!document.querySelector('.bc-dive-site-chooser'), rows: [...document.querySelectorAll('.bc-dive-site-chooser--name')].map((e) => e.textContent.trim()).join('|'), cancel: !!document.querySelector('.bc-dive-site-chooser--cancel, .bc-dive-site-chooser--back') }));
+  expect('phone: the site opens its chooser with a way back and the logbook’s sites', { sheet: true, cancel: true, lock: true }, { sheet: state.sheet, cancel: state.cancel, lock: /Lock 23/.test(state.rows) });
   if (process.env.BC_SHOTS) await shot(phone, 'dive-tabs-phone-site-sheet');
-  await phone.run(() => (document.querySelector('.bc-detail-sheet [data-value="Lock 23"]').click(), 1));
+  await phone.run(() => ([...document.querySelectorAll('.bc-dive-site-chooser--row')].find((r) => r.querySelector('.bc-dive-site-chooser--name')?.textContent.trim() === 'Lock 23').click(), 1));
   await sleep(1200);
-  state = await phone.run(() => ({ site: document.querySelector('.bc-dive-detail .bc-dive-detail--site')?.textContent.trim(), sheet: !!document.querySelector('.bc-detail-sheet'), page: document.querySelector('.bc-dive-detail').f7Page.route.url }));
+  state = await phone.run(() => ({ site: document.querySelector('.bc-dive-detail .bc-dive-detail--site')?.textContent.trim(), sheet: !!document.querySelector('.bc-dive-site-chooser'), page: document.querySelector('.bc-dive-detail').f7Page.route.url }));
   expect('phone: choosing a site saves it at once, the sheet closes, the page is the same', { site: 'Lock 23', sheet: false, page }, state);
   await phone.run(() => (document.querySelector('.bc-dive-detail [data-field="date"] button').click(), 1));
   await sleep(600);

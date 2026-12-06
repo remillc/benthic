@@ -243,7 +243,7 @@ export async function listsPaperFlows(h) {
       trip: trip ? getComputedStyle(trip).backgroundColor : 'rgb(230, 238, 247)',
     };
   });
-  expect('desktop logbook: white paper of 16 px corners, sticky column titles on it, year headers on white', { paper: 'rgb(255, 255, 255) 16px', head: 'rgb(255, 255, 255) sticky', year: WHITE }, deskPaper);
+  expect('desktop logbook: white paper of 16 px corners, sticky column titles on it, the sticky year line on grey (Christian, 2 December 2026)', { paper: 'rgb(255, 255, 255) 16px', head: 'rgb(255, 255, 255) sticky', year: 'rgb(235, 234, 229)' }, deskPaper);
   expect('desktop logbook: an open trip header is #E6EEF7', { trip: 'rgb(230, 238, 247)' }, { trip: deskPaper.trip });
   const clickRow = async (selector, index) => {
     const at = await read(tab, selector, index);

@@ -3894,6 +3894,11 @@ if (isMain) {
           // The « Remplacer » flows leave the harness core with the file's dives (no cylinders); the blocks that follow in this process
           // (cylinder types, ...) expect the sample logbook, which is loaded again into the same repository (the app reopens it at start).
           await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
+          // The import names the logbook on this device (bc.logbookName, the Carnet's title): the blocks that follow share the
+          // browser's storage and expect the unnamed sample logbook (« Carnet »).
+          const cleaner = await openTab(390, 844, true);
+          await cleaner.run(async () => (await import('/src/lib/device-store.js')).deviceStore.removeItem('bc.logbookName'));
+          cleaner.ws.close();
         }
       }],
       // The desktop logbook's list header at several column widths (tests/e2e/desktop-list-header.mjs).
