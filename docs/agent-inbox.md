@@ -9918,7 +9918,7 @@ Today « Créer une clé de secours » is offered only when the account has none
 - [ ] On a real device: create a new key, then on another device « Saisir ma clé de secours » accepts the new key and refuses the old one.
 - [ ] The five devices match the mock-ups.
 
-## [ ] 2026-12-06-522 benthic-server: send variants of the sign-in code e-mail, to find what Gmail recognises
+## [x] 2026-12-06-522 benthic-server: send variants of the sign-in code e-mail, to find what Gmail recognises
 
 Christian asked for this on 6 December 2026. The work is in the private repository **benthic-server** (`api/src/code-mail.js`, `scripts/`), committed there; tick this task here.
 
@@ -9932,6 +9932,8 @@ Christian asked for this on 6 December 2026. The work is in the private reposito
    Each subject also ends with « · A », « · B », « · C », « · D » so Christian can tell them apart. Variant code lives in the script (or behind a parameter of `codeMail` used only by the script); the e-mail the API sends does not change in this task.
 2. Document the script in `docs/dev-stack.md`, under « The sign-in code e-mail », in two lines.
 3. Run it once against the configured transport if credentials are available and say in your report which address you used; otherwise say how Christian runs it.
+
+Done in « Add script sending four variants of the sign-in code e-mail » (benthic-server). Not yet run: .env has no SMTP transport; Christian runs `docker compose exec api node scripts/code-mail-variants.mjs --to christian.remillard@gmail.com --lang fr` (then `--lang en`) on the production host.
 
 **Check (tick in your report):**
 - [ ] `node scripts/code-mail-variants.mjs --to <address>` sends four e-mails A to D, each with its own code; the API's e-mail is unchanged (`node scripts/code-mail-test.mjs` passes).
