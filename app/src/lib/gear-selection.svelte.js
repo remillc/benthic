@@ -1,9 +1,10 @@
 // @ts-check
 // The selection state and actions of an equipment list (to-do 227): one object per list, shared by the phone's page and the
-// wide screen's list. The pieces checked, the dialogs that confirm what the ⋮ menu offers, and the three actions.
+// wide screen's list. The pieces checked, active and retired alike, the dialogs that confirm what the ⋮ menu offers, and
+// the actions.
 import { gear, change, mergePieces, undoPieceMerge } from './inventory.svelte.js';
 import { offerUndo } from './undo.js';
-import { mergeGroups } from './gear-selection.js';
+import { mergeGroups, selectionActions } from './gear-selection.js';
 import { showSnackbar } from './snackbar.js';
 import { t } from './i18n.js';
 
@@ -35,7 +36,11 @@ export function createGearSelection() {
   let checked = $state({});
   /** The dialog open for the action chosen in the menu. @type {SelectionDialog} */
   let dialog = $state(null);
-  const pieces = $derived(gear.pieces.filter((g) => checked[g.id] && !g.retired));
+  const pieces = $derived(gear.pieces.filter((g) => checked[g.id]));
+  /** The checked pieces still in service: what « Retirer de l'équipement » applies to. */
+  const active = $derived(pieces.filter((g) => !g.retired));
+  /** The checked retired pieces: what « Remettre en service » applies to. */
+  const retired = $derived(pieces.filter((g) => g.retired));
   const merges = $derived(mergeGroups(pieces));
 
   /** The equipment is read only: nothing is changed, as for a single piece. */
@@ -57,12 +62,30 @@ export function createGearSelection() {
     }
   }
 
+  /** « Remettre en service » for every checked retired piece, as on a single piece's sheet (no confirmation). */
+  async function restore() {
+    const ids = retired.map((g) => g.id);
+    await run(
+      () =>
+        change(async (inv) => {
+          for (const id of ids) await inv.restoreGear(id);
+        }),
+      t('gear.inventory.restoredMany', { n: ids.length }),
+    );
+  }
+
   return {
     get active() {
       return pieces.length > 0;
     },
     get pieces() {
       return pieces;
+    },
+    get activePieces() {
+      return active;
+    },
+    get retiredPieces() {
+      return retired;
     },
     get merges() {
       return merges;
@@ -91,14 +114,18 @@ export function createGearSelection() {
     menu() {
       /** @param {() => void} go */
       const guarded = (go) => () => (gear.readOnly ? refused() : go());
-      return [
-        ...merges.map((m) => ({
-          label: t('gear.inventory.mergeMenu', { type: t(`gear.inventory.typePlural.${m.type}`).toLocaleLowerCase() }),
-          onclick: guarded(() => (dialog = { merge: m.type })),
-        })),
-        { label: t('gear.retire.button'), onclick: guarded(() => (dialog = 'retire')) },
-        { label: t('gear.piece.delete'), onclick: guarded(() => (dialog = 'delete')), danger: true },
-      ];
+      return selectionActions(pieces).map((a) =>
+        a === 'restore'
+          ? { label: t('gear.retire.restore'), onclick: guarded(() => restore()) }
+          : a === 'retire'
+            ? { label: t('gear.retire.button'), onclick: guarded(() => (dialog = 'retire')) }
+            : a === 'delete'
+              ? { label: t('gear.piece.delete'), onclick: guarded(() => (dialog = 'delete')), danger: true }
+              : {
+                  label: t('gear.inventory.mergeMenu', { type: t(`gear.inventory.typePlural.${a.merge}`).toLocaleLowerCase() }),
+                  onclick: guarded(() => (dialog = { merge: a.merge })),
+                },
+      );
     },
     /** Merges the checked pieces of a type into the one kept. @param {string} keepId @param {import('./inventory.js').GearType} type */
     async merge(keepId, type) {
@@ -107,10 +134,10 @@ export function createGearSelection() {
       await mergeAndOfferUndo(keepId, others, t('gear.inventory.merged', { n: others.length + 1 }));
       checked = {};
     },
-    /** « Retirer de l'équipement » for every checked piece. @param {'sold'|'lost'|'worn'|'other'|undefined} reason */
+    /** « Retirer de l'équipement » for every checked piece in service. @param {'sold'|'lost'|'worn'|'other'|undefined} reason */
     async retire(reason) {
       dialog = null;
-      const ids = pieces.map((g) => g.id);
+      const ids = active.map((g) => g.id);
       await run(
         () =>
           change(async (inv) => {
@@ -119,6 +146,7 @@ export function createGearSelection() {
         t('gear.inventory.retiredMany', { n: ids.length }),
       );
     },
+    restore,
     /** Deletes every checked piece for good, the dives staying in the logbook. */
     async remove() {
       dialog = null;
