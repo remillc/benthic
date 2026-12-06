@@ -820,6 +820,12 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       scrollbar-gutter: stable;
     }
 
+    /* iOS: its bars overlay the content, so no gutter is kept; the band and its search field reach their full width (ios-sites:
+       the field 16 pt from each edge). */
+    :global(.ios .bc-sites:not(.bc-sites--tablet) > .page-content) {
+      scrollbar-gutter: auto;
+    }
+
     /* Tablet: below the navigation bar, two panes side by side. */
     .bc-sites--split {
       position: absolute;

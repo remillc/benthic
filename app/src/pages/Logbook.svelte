@@ -1534,7 +1534,7 @@
             {#if cards}
               {#each previewRows as row (row.key)}
                 {#if row.kind === 'year'}
-                  <li class="bc-logbook--year"><h2 class="bc-logbook--year-title">{theme.ios && layout.phone ? t('logbook.yearHeader', { year: row.year, n: row.count }) : row.year}</h2></li>
+                  <li class="bc-logbook--year"><h2 class="bc-logbook--year-title">{row.year}</h2></li>
                 {:else if row.kind === 'trip'}
                   <TripRow dives={row.dives} location={row.location} prefs={logbook.preview.prefs} expanded={false} ontoggle={() => {}} card cardFirst={row.cardFirst} cardLast={row.cardLast} gapBefore={row.gapBefore} />
                 {:else}
@@ -1765,7 +1765,7 @@
         {#each visible.items as row (row.key)}
           {#if row.kind === 'year'}
             <li class="bc-logbook--year" data-virtual-list-index={row.index} style:top="{visible.topPosition}px">
-              <h2 class="bc-logbook--year-title">{theme.ios && layout.phone ? t('logbook.yearHeader', { year: row.year, n: row.count }) : row.year}</h2>
+              <h2 class="bc-logbook--year-title">{row.year}</h2>
             </li>
           {:else if row.kind === 'trip'}
             <TripRow
@@ -2105,8 +2105,9 @@
       font-weight: 600;
       color: var(--bc-text-2);
 
-      /* iPhone (docs/mockups/ios-carnet): « 2026 · 1 plongée » in small capitals. */
-      :global(.ios) & {
+      /* iPad: the year in small capitals, as the iOS list headers. The iPhone has Android's year title (Christian, 6 December
+         2026). */
+      :global(.bc-ipad) & {
         font-size: 13px;
         line-height: 18px;
         font-weight: 400;
@@ -2114,7 +2115,7 @@
       }
     }
 
-    :global(.ios li.bc-logbook--year) {
+    :global(.bc-ipad li.bc-logbook--year) {
       padding: 10px 32px 6px;
     }
 
