@@ -190,6 +190,17 @@ own random value, as in ZRTP's short authentication string; one more round trip)
 flow to one approval. The approval dialog also says to approve only if the diver just asked for it, and an answer expires after
 10 minutes.
 
+*Device names (security assessment of 6 December 2026, finding M4).* The name enters the code, so it is kept to one form:
+`cleanDeviceName` (NFC, no control, format, line or paragraph separator characters, i.e. Unicode Cc, Cf, Zl, Zp, trimmed, 60
+characters at most) is applied by the new device, and a paired device refuses a request whose name is not already in that form
+(`PAIRING_REQUEST_INVALID`; a device on an older version that wrote such a name asks again). This removes the invisible variations
+of a name as a grinding space; it does not close the grinding over key pairs described above. The same finding notes a second
+gap of the one-way code: nothing authenticates the answer to the new device, so whoever writes the repository can wrap a key of
+its own to the new device's public key, which would then adopt it. Both are closed only by a code that also covers the paired
+device's key and a nonce from each side (the commit step above, the answer's `epk` being the key the code covered); that changes
+the screens (the new device's code appears only once a paired device has answered, and the notification cannot carry it), so it
+waits for a design decision.
+
 **At sign-in** (tasks 348 and 350). Right after the logbook download, `probeSignInKeys` reads the account's keys (it clones the
 working copy of the `benthic` branch; nothing of the data is received or joined). When `keys/account.json` exists and this device
 does not hold the key, every device (phone, tablet, computer) shows the **encrypted-data step** (inbox task 2026-12-01-466,
