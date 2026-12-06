@@ -120,7 +120,7 @@ test('the screens: retire everywhere, offer deletion and keep the retired piece 
   assert.match(piece, /\{#if piece && !piece\.retired\}\s*<a\s+href=\{editPath\}/, 'no pencil on a retired piece');
   assert.match(piece, /\{#if piece\.retired\}\s*<button type="button" class="bc-piece-page--forever"/, '« Supprimer pour de bon » only when retired');
   assert.ok(piece.includes("t('gear.piece.delete')"), 'the active menu offers deletion');
-  assert.match(piece, /retireds*?s*{ label: t('gear.retire.restore')/, 'the ⋮ menu of a retired piece offers « Remettre en service »');
+  assert.match(piece, /retired\s*\?\s*\{ label: t\('gear\.retire\.restore'\)/,'the ⋮ menu of a retired piece offers « Remettre en service »');
   assert.match(read('pages/ProfileComputerEdit.svelte'), /RetirePieceDialog/);
   assert.match(read('pages/ProfilePieceEdit.svelte'), /RetirePieceDialog/);
   const app = read('App.svelte');
