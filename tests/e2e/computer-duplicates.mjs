@@ -122,10 +122,14 @@ export async function computerDuplicateFlows(h) {
       try {
         expect(`${label} Benthic+: no « Ordinateurs du carnet » in Réglages nor in the Carnet’s ⋮`, { settings: false, menu: false }, await offered(tab, desktop));
 
-        // Every computer of the logbook is a piece (lib/computer-pieces.js); then Profil › Équipement.
+        // Every computer of the logbook is a piece (lib/computer-pieces.js); then Profil › Équipement. A signed-in device makes
+        // those pieces only once it has synced with the account (94617cef): this device is one that has (meta/sync.json).
         await tab.run(async () => {
           const inv = await import('/src/lib/inventory.svelte.js');
           await inv.loadInventory();
+          await inv.change(async (i) => {
+            if (!(await i.store.read('meta/sync.json'))?.accountKey) await i.store.write('meta/sync.json', { format: 1, accountKey: 'e2e', head: '', syncedAt: new Date().toISOString(), seeded: true });
+          });
           await inv.syncComputerPieces();
           return 1;
         });
