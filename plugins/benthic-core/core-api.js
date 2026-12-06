@@ -115,6 +115,13 @@ export function withWaterType(result) {
  */
 
 /**
+ * What Google's sign-in answered. `idToken` is the ID token (a JWT) that the Benthic server checks; `email` and `name` are
+ * only what Google showed, the server reads them from the token.
+ * @typedef {{action: 'cancelled'|'unavailable'} | {action: 'failed', message: string}
+ *   | {action: 'done', idToken: string, email: string, name: string}} GoogleSignInResult
+ */
+
+/**
  * A transaction of the store, as the Benthic server checks it. App Store: `jws` is StoreKit 2's `jwsRepresentation` (signed
  * by Apple). Google Play: `store` is 'google' and `purchaseToken` the purchase's token (also its `transactionId` and
  * `originalTransactionId`); `jws` is ''.
@@ -928,10 +935,21 @@ export function withWaterType(result) {
  * @property {(options: QrScanOptions) => Promise<QrScanResult>} qrScan
  *   The full-screen camera that reads the QR codes of a dive or a plan (see QrScanResult).
  *   Android: ML Kit; iOS: AVFoundation. Asks the camera permission itself.
- * @property {(options: {nonceHash: string}) => Promise<AppleSignInResult>} appleSignIn
- *   Sign in with Apple: Apple's sheet, with `nonceHash` (SHA-256 of the app's nonce, hexadecimal) in the request. iOS:
- *   AuthenticationServices; Android and the desktop answer {action: 'unavailable'}. Nothing is kept on the device: the app
- *   sends the identity token and the raw nonce to the Benthic server. Rejects with BAD_ARGUMENT without `nonceHash`.
+ * @property {(options: {nonceHash: string, servicesId?: string, callbackUrl?: string}) => Promise<AppleSignInResult>} appleSignIn
+ *   Sign in with Apple, with `nonceHash` (SHA-256 of the app's nonce, hexadecimal) in the request. iOS: Apple's sheet
+ *   (AuthenticationServices; `servicesId` and `callbackUrl` are ignored). Android and the desktop: Apple's web page in the
+ *   system browser (a Custom Tab on Android), which needs `servicesId` (the Apple Services ID) and `callbackUrl` (the Benthic
+ *   server's /v1/auth/apple/callback, the Services ID's return URL); the server hands the answer back to the app by its link
+ *   (benthic://auth/apple) or, on the desktop, by a loopback address; without them they answer {action: 'unavailable'}.
+ *   Nothing is kept on the device: the app sends the identity token and the raw nonce to the Benthic server. Rejects with
+ *   BAD_ARGUMENT without `nonceHash`.
+ * @property {(options: {nonce: string, clientId?: string}) => Promise<GoogleSignInResult>} googleSignIn
+ *   Sign in with Google, with the raw `nonce` (at least 16 characters) in the request; Google copies it into the ID token. Android:
+ *   Credential Manager (`GetSignInWithGoogleOption`), `clientId` is the Google Web client id the token is made for. iOS: the
+ *   system web sign-in session (ASWebAuthenticationSession, authorization code with PKCE), `clientId` is the Google iOS client id.
+ *   Desktop: the system browser and a loopback address (PKCE), with the client in desktop/oauth-clients.local.json
+ *   (`googleSignIn`); `clientId` is ignored. Without the client it answers {action: 'unavailable'}. Nothing is kept on the
+ *   device: the app sends the ID token and the raw nonce to the Benthic server. Rejects with BAD_ARGUMENT without `nonce`.
  * @property {(options: {productIds: string[]}) => Promise<{available: boolean, products: {id: string, displayPrice: string, displayName: string}[]}>} storeProducts
  *   The store's products (iOS: StoreKit 2 `Product.products(for:)`; Android: Play Billing `queryProductDetailsAsync`, the
  *   base plan « yearly »), with the price in the store's currency and language (`displayPrice`). The desktop, and an
@@ -1353,6 +1371,7 @@ export const BenthicCore = {
   gaugeCamera: (options) => native.gaugeCamera(options),
   qrScan: (options) => native.qrScan(options),
   appleSignIn: (options) => native.appleSignIn(options),
+  googleSignIn: (options) => native.googleSignIn(options),
   storeProducts: (options) => native.storeProducts(options),
   storePurchase: (options) => native.storePurchase(options),
   storeFinish: (options) => native.storeFinish(options),

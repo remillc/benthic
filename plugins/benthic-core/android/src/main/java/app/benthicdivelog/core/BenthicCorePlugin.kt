@@ -1883,10 +1883,40 @@ class BenthicCorePlugin : Plugin() {
         if (json == null) call.resolve(JSObject().put("action", "cancelled")) else call.resolve(JSObject(json))
     }
 
-    /** Sign in with Apple exists on iPhone and iPad only: Android answers {action: "unavailable"}. */
+    /**
+     * Sign in with Apple, web flow (ProviderSignIn.apple): Apple's page in a Custom Tab with the Services ID `servicesId` and the
+     * Benthic server's return address `callbackUrl`; without them {action: "unavailable"}. The answer comes back by the link
+     * benthic://auth/apple (handleOnNewIntent). The iPhone and iPad use Apple's own sheet instead.
+     */
     @PluginMethod
     fun appleSignIn(call: PluginCall) {
-        call.resolve(JSObject().put("action", "unavailable"))
+        val nonceHash = call.getString("nonceHash").orEmpty()
+        if (nonceHash.isEmpty()) { call.reject("nonceHash is required", "BAD_ARGUMENT"); return }
+        val act = activity
+        if (act == null) { call.resolve(JSObject().put("action", "unavailable")); return }
+        ProviderSignIn.apple(act, nonceHash, call.getString("servicesId").orEmpty(), call.getString("callbackUrl").orEmpty()) { answer ->
+            call.resolve(JSObject(answer.toString()))
+        }
+    }
+
+    /**
+     * Sign in with Google (ProviderSignIn.google): Credential Manager, an ID token made for `clientId` (the Google Web client) with
+     * the raw `nonce` in it. Without a client id {action: "unavailable"}.
+     */
+    @PluginMethod
+    fun googleSignIn(call: PluginCall) {
+        val nonce = call.getString("nonce").orEmpty()
+        if (nonce.length < 16) { call.reject("nonce is required", "BAD_ARGUMENT"); return }
+        val clientId = call.getString("clientId").orEmpty()
+        val act = activity
+        if (clientId.isEmpty() || act == null) { call.resolve(JSObject().put("action", "unavailable")); return }
+        ProviderSignIn.google(act, clientId, nonce) { answer -> call.resolve(JSObject(answer.toString())) }
+    }
+
+    /** The diver is back in the app: if Apple's page was closed without its link coming, the sign-in ends as cancelled (the link comes first). */
+    override fun handleOnResume() {
+        super.handleOnResume()
+        android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ ProviderSignIn.cancelIfStillWaiting() }, 700)
     }
 
     /**
@@ -2313,6 +2343,7 @@ class BenthicCorePlugin : Plugin() {
     /** « Share to Benthic » while the app runs (singleTask: the new intent arrives here). */
     override fun handleOnNewIntent(intent: Intent) {
         super.handleOnNewIntent(intent)
+        if (ProviderSignIn.offerReturn(intent.data)) return   // Apple's web sign-in came back (benthic://auth/apple)
         offerSharedFiles(intent)
         offerAccessRequest(intent)
     }

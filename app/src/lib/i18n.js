@@ -127,7 +127,8 @@ export function t(key, params = {}) {
     String(value).replace(/\{(\w+)\}/g, (whole, name) => {
       if (!(name in params)) return whole;
       const v = params[name];
-      return typeof v === 'number' ? numberFormat(languageState.locale).format(v) : v;
+      // A year is a name, not a quantity: « 2026 », never « 2 026 ».
+      return typeof v === 'number' && !/^year/i.test(name) ? numberFormat(languageState.locale).format(v) : String(v);
     }),
   );
 }

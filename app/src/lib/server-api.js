@@ -223,6 +223,16 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
+     * Signs in with a Google account (the answer of signInWithGoogle); the account is created when it is new.
+     * @param {{ idToken: string, nonce: string, name?: string, device?: import('./device-report.js').DeviceReport|null }} google
+     * @returns {Promise<ServerSession>}
+     */
+    async signInGoogle({ idToken, nonce, name, device }) {
+      const r = await call('POST', '/v1/auth/google', { idToken, nonce, ...(name ? { name } : {}), ...(device ? { device } : {}) });
+      return sessionOf(r);
+    },
+
+    /**
      * What the account screen shows (task 2026-11-18-281): how the diver signs in, the subscription and the photo space.
      * Every field is optional and the screen shows a placeholder for what is missing. Expected shape:
      * `{ email, signInMethod: 'google'|'apple'|'email', subscription: { subscribed: boolean, store:

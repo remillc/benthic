@@ -1343,9 +1343,16 @@ export class BenthicCoreDesktop extends WebPlugin {
     throw unavailable('The QR scanner');
   }
 
-  /** Sign in with Apple exists on iPhone and iPad only. */
-  async appleSignIn() {
-    return { action: 'unavailable' };
+  /** Sign in with Apple, web flow: the system browser (desktop/provider-sign-in.cjs); 'unavailable' without a Services ID. @param {{nonceHash: string, servicesId?: string, callbackUrl?: string}} options */
+  async appleSignIn(options) {
+    if (!this.bridge?.signIn) return { action: 'unavailable' };
+    return this.bridge.signIn.apple({ nonceHash: options?.nonceHash, servicesId: options?.servicesId, callbackUrl: options?.callbackUrl });
+  }
+
+  /** Sign in with Google: the system browser and a loopback address (desktop/provider-sign-in.cjs); 'unavailable' without the client in oauth-clients.local.json. @param {{nonce: string}} options */
+  async googleSignIn(options) {
+    if (!this.bridge?.signIn) return { action: 'unavailable' };
+    return this.bridge.signIn.google({ nonce: options?.nonce });
   }
 
   /** The store's subscription (StoreKit, Google Play Billing) exists on iPhone, iPad and Android only: the desktop sells Benthic Bureau on the web. */

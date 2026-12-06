@@ -26,6 +26,13 @@ test('t() follows the language at once', async () => {
   assert.equal(currentLocale(), 'fr-CA');
 });
 
+test('a year parameter is never grouped like a number (« 2026 · 3 plongées », not « 2 026 »)', async () => {
+  await setLanguage('fr');
+  assert.equal(t('logbook.yearHeader', { year: 2026, n: 3 }), '2026 · 3 plongées');
+  await setLanguage('en');
+  assert.match(t('logbook.yearHeader', { year: 2026, n: 1353 }), /^2026 · 1,353/);
+});
+
 test('the formats follow the locale: dates and numbers made again for the new one', async () => {
   const before = settings.dateFormat;
   settings.dateFormat = 'system';
