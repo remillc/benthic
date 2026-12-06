@@ -10000,3 +10000,18 @@ In your report, give the command Christian runs on the production host, for Fren
 - [x] Without `--via`, the script still sends through Brevo (default unchanged), and `node scripts/code-mail-test.mjs` passes.
 
 Done in « Add --via postmark and --app-dir to the code e-mail variants script » (benthic-server).
+
+## [ ] 2026-12-06-527 Correction to task 518: « Voyages » in the Benthic+ feature list
+
+Christian decided this on 6 December 2026: the trips of task 523 are a selling point of Benthic+. Add them to the feature list of task 518 (TODO #314), wherever that list shows. If task 518 is already done, add the row now; if not, include it in that work.
+
+**Mock-ups (canvas Téléphone):** `android-btplus-offre`, `android-btplus-complet` (page Pour commencer), `ios-btplus-offre`, `ios-btplus-complet` (page iPhone).
+
+1. **The offer** (« L’offre Benthic+ »): a full-width card « Voyages » after « Rappels d’entretien », text « Photos, souvenirs et documents de chaque voyage. », blue-green background `#DDEEF0`, folded-map icon in `#0F5F6B` on a white square, like the « Rappels d’entretien » card.
+2. **The full list** (« Tout ce qui est inclus »), section « Votre profil de plongeur »: a row « Voyages » after « Fiche d’urgence », text « Chaque voyage avec sa couverture, ses souvenirs, ses documents et ses numéros d’urgence sur place. », the same icon on a `#DDEEF0` square.
+3. Same rows on the tablets and the desktop, wherever the list of task 518 appears (the public site's comparison page included, if task 518 covers it). English: “Trips”, “Photos, memories and documents for each trip.”, “Each trip with its cover, memories, documents and local emergency numbers.” Add the strings to the i18n files (fr, fr-CA, en).
+4. Voyages is a Benthic+ feature: in the free version, the « Voyages » row of the profile follows the same rule as the other Benthic+ rows of « Ce que vous gardez ici » (Équipement, Entretien).
+
+**Check (tick in your report):**
+- [ ] The offer and the full list show « Voyages » on Android and iPhone, as on the mock-ups, in both languages.
+- [ ] The other places that show the list (tablets, desktop, site if covered) have it too.
