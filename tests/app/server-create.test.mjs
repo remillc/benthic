@@ -69,14 +69,14 @@ test('an account without a subscription keeps nothing on the device', () => {
   assert.match(source.slice(offer, save), /goOffer\(\);\s*return;/);
 });
 
-test('Google is inert, Apple and the purchase without the plugin too: one function each, nothing is bought or created', async () => {
+test('Google, Apple and the purchase answer « unavailable » without their bridge: one function each, nothing is bought or created', async () => {
   assert.deepEqual(await signInWithGoogle(), { status: 'unavailable' });
   assert.deepEqual(await signInWithApple(), { status: 'unavailable' });
   assert.deepEqual(await purchaseSubscription(), { status: 'unavailable' });
   const billing = read('lib/benthic-plus-billing.js');
   assert.doesNotMatch(billing, /^import /m, 'no native dependency');
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
-  assert.match(screen, /signInWithGoogle\(\)/);
+  assert.match(screen, /signInWithGoogle\(googleBridge\(BenthicCore, platform, providerConfig\(\)\)\)/);
   // The purchase gets a store only in the iPhone, iPad and Android apps (tests/app/benthic-plus-billing.test.mjs).
   assert.match(screen, /purchaseSubscription\(await billing\(\)\)/);
   assert.match(screen, /const store = storeHere \? BenthicCore : undefined;/);
@@ -167,9 +167,9 @@ test('« Continuer avec Apple »: a fresh nonce, its SHA-256 to Apple, the token
     if (r.status === 'signedIn') nonces.add(r.nonce);
   }
   assert.equal(nonces.size, 3);
-  // The screen: Apple only through the plugin on iOS, a subscriber's session kept, the offer otherwise.
+  // The screen: Apple only through the bridge of provider-config.js (tests/app/provider-sign-in.test.mjs), a subscriber's session kept, the offer otherwise.
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
-  assert.match(screen, /signInWithApple\(ios \? \(o\) => BenthicCore\.appleSignIn\(o\) : undefined\)/);
+  assert.match(screen, /signInWithApple\(appleBridge\(BenthicCore, platform, providerConfig\(\), serverUrl\(\)\)\)/);
   const call = screen.indexOf('.signInApple(');
   const offer = screen.indexOf("afterSignIn(session.user, desktopApp) === 'offer'", call);
   const save = screen.indexOf('serverSessionSave', call);

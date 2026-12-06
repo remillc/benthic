@@ -123,6 +123,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "qrScan", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "scanDocument", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "appleSignIn", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "googleSignIn", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeProducts", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storePurchase", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeFinish", returnType: CAPPluginReturnPromise),
@@ -1727,6 +1728,27 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 return
             }
             AppleSignIn(anchor: window) { result in call.resolve(result) }.start(nonceHash: nonceHash)
+        }
+    }
+
+    /// Sign in with Google (GoogleWebSignIn.swift: the system web sign-in session and PKCE, no SDK). `clientId` is the Google iOS client
+    /// id; `nonce` the raw nonce. Resolves {action: "done", idToken, email, name}, "cancelled", "unavailable" (no client id) or
+    /// {action: "failed", message}.
+    @objc func googleSignIn(_ call: CAPPluginCall) {
+        guard let nonce = call.getString("nonce"), nonce.count >= 16 else {
+            call.reject("nonce is required", "BAD_ARGUMENT")
+            return
+        }
+        guard let clientId = call.getString("clientId"), !clientId.isEmpty else {
+            call.resolve(["action": "unavailable"])
+            return
+        }
+        DispatchQueue.main.async { [self] in
+            guard let window = bridge?.viewController?.view.window else {
+                call.reject("No screen to show the sign-in", "FAILED")
+                return
+            }
+            GoogleWebSignIn(anchor: window) { result in call.resolve(result) }.start(clientId: clientId, nonce: nonce)
         }
     }
 

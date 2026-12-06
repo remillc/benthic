@@ -93,6 +93,8 @@ BENTHIC_HOST=build/desktop/win-x64/bin/benthic-host.exe node --import ./tests/ap
 { "google": { "clientId": "...", "clientSecret": "..." }, "microsoft": { "clientId": "..." }, "dropbox": { "appKey": "..." } }
 ```
 
+The same file holds the client of « Continuer avec Google » (`desktop/provider-sign-in.cjs`, system browser and loopback with PKCE): `{ "googleSignIn": { "clientId": "...", "clientSecret": "..." } }`; without it the button answers « not available ». « Continuer avec Apple » on the desktop needs `VITE_APPLE_SERVICES_ID` (app/README.md, "Sign in with Google and Apple"). Test: `node --test tests/desktop/provider-sign-in.test.mjs`.
+
 A service missing from the file shows "Pas encore disponible" and cannot be chosen. Tests: `node --test tests/desktop/cloud.test.mjs` (a fake OAuth server and fake providers; no real account), `tests/desktop/startup.test.mjs` (« Ouvrir au démarrage »).
 
 ### Hover audit

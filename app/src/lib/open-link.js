@@ -222,6 +222,8 @@ let lastAt = 0;
 
 /** @param {string} url */
 export function handleLink(url) {
+  // The way back from Apple's web sign-in (benthic://auth/apple?…) is taken by the plugin, which is waiting for it; nothing to open.
+  if (/^benthic:\/\/\/?auth\//i.test(String(url))) return;
   const now = Date.now();
   if (url === lastUrl && now - lastAt < 2000) return;
   lastUrl = url;
