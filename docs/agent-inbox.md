@@ -9746,7 +9746,7 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This corr
 
 Done in « Site: USB on the compatibility page, the Aide questions in two columns (task 511) ».
 
-## [ ] 2026-12-05-512 Public site, Aide: two answers reworded
+## [x] 2026-12-05-512 Public site, Aide: two answers reworded
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide answers, every language). Mock-ups (canvas « Benthic — Site public »): `site-aide`, `site-m-aide`.
 
@@ -9755,16 +9755,20 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide 
 3. Refresh the copies of these boards in `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] Both answers, both languages, desktop and phone.
+- [x] Both answers, both languages, desktop and phone.
 
-## [ ] 2026-12-05-513 Public site, Aide: « Avec l’abonnement Benthic+ » (corrects task 512)
+Done in « Site, Aide: the data and backup answers reworded, « Avec l’abonnement Benthic+ » (tasks 512, 513) ».
+
+## [x] 2026-12-05-513 Public site, Aide: « Avec l’abonnement Benthic+ » (corrects task 512)
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups: `site-aide`, `site-m-aide` (canvas « Benthic — Site public »).
 
 1. « Comment garder une copie de mon carnet ? »: the last sentence becomes « Avec l’abonnement Benthic+, la sauvegarde est automatique. » (task 512 had « Avec Benthic+ »). English: “With a Benthic+ subscription, the backup is automatic.”
 
 **Check (tick in your report):**
-- [ ] The sentence, both languages.
+- [x] The sentence, both languages.
+
+Done in « Site, Aide: the data and backup answers reworded, « Avec l’abonnement Benthic+ » (tasks 512, 513) ».
 
 ## [ ] 2026-12-05-514 Public site, Aide: a question that leads to the comparison page
 

@@ -373,7 +373,7 @@ const languages = {
           { id: 'logbook', title: 'Your logbook', text: 'Import, export, download your dives.', faq: [
             ['Which dive computers are supported?', (/** @type {(text: string, id: string) => string} */ link) => `Most models, over Bluetooth or USB. Benthic uses the libdivecomputer library. ${link('See the list of compatible dive computers', 'dive-computers')}.`],
             ['How do I import my old logbook?', (/** @type {(text: string, id: string) => string} */ link) => `Open “Import a logbook”: Benthic reads ${IMPORT_FORMAT_COUNT} formats, including Subsurface, UDDF, FIT and CSV, as well as your divelogs.de account. ${link('See the list of formats', 'formats')}.`],
-            ['How do I keep a copy of my logbook?', 'Export it to a logbook file (.ssrf). With Benthic+, the backup is automatic.'],
+            ['How do I keep a copy of my logbook?', 'Export it to a Benthic file (.benthic): the whole logbook, with your equipment, profile and settings. With a Benthic+ subscription, the backup is automatic.'],
           ] },
           { id: 'desktop', title: 'Benthic Bureau', text: 'Activate the desktop app, change computers.', faq: [
             ['How do I activate Benthic Bureau?', 'Open the desktop app and tap “Sign in” with the email of your purchase.'],
@@ -383,7 +383,7 @@ const languages = {
           { id: 'benthic-plus', title: 'Benthic+', text: 'Subscribe, manage or cancel the subscription.', faq: [
             ['How do I subscribe?', 'In the app, open Account then “Discover Benthic+”. Payment goes through Google Play or the App Store.'],
             ['How do I cancel my subscription?', 'In the subscriptions of Google Play or the App Store, with the account that paid.'],
-            ['What happens to my data if I stop?', 'Your logbook stays on your devices. The Benthic+ data becomes read-only for 30 days; export it before then.'],
+            ['What happens to my data if I stop?', 'Your logbook stays on your devices. Your Benthic+ data stays available read-only for 30 days; export it before then.'],
           ] },
         ],
         notFound: 'Can’t find your answer?',
@@ -599,7 +599,7 @@ const languages = {
           { id: 'carnet', title: 'Votre carnet', text: 'Importer, exporter, télécharger vos plongées.', faq: [
             ['Quels ordinateurs de plongée sont pris en charge ?', (/** @type {(text: string) => string} */ link) => `La plupart des modèles, par Bluetooth ou USB. Benthic utilise la bibliothèque libdivecomputer. ${link('Voir la liste des ordinateurs compatibles', 'ordinateurs')}.`],
             ['Comment importer mon ancien carnet ?', (/** @type {(text: string, id: string) => string} */ link) => `Ouvrez « Importer un carnet » : Benthic lit ${IMPORT_FORMAT_COUNT} formats, dont Subsurface, UDDF, FIT et CSV, ainsi que votre compte divelogs.de. ${link('Voir la liste des formats', 'formats')}.`],
-            ['Comment garder une copie de mon carnet ?', 'Exportez-le dans un fichier carnet (.ssrf). Avec Benthic+, la sauvegarde est automatique.'],
+            ['Comment garder une copie de mon carnet ?', 'Exportez-le dans un fichier Benthic (.benthic) : tout le carnet, avec l’équipement, le profil et les réglages. Avec l’abonnement Benthic+, la sauvegarde est automatique.'],
           ] },
           { id: 'bureau', title: 'Benthic Bureau', text: 'Activer l’app de bureau, changer d’ordinateur.', faq: [
             ['Comment activer Benthic Bureau ?', 'Ouvrez l’app de bureau et touchez « Se connecter » avec le courriel de votre achat.'],
@@ -609,7 +609,7 @@ const languages = {
           { id: 'benthic-plus', title: 'Benthic+', text: 'S’abonner, gérer ou annuler l’abonnement.', faq: [
             ['Comment m’abonner ?', 'Dans l’app, ouvrez Compte puis « Découvrir Benthic+ ». Le paiement passe par Google Play ou l’App Store.'],
             ['Comment annuler mon abonnement ?', 'Dans les abonnements de Google Play ou de l’App Store, avec le compte qui a payé.'],
-            ['Que deviennent mes données si j’arrête ?', 'Votre carnet reste sur vos appareils. Les données de Benthic+ passent en lecture seule pendant 30 jours ; exportez-les avant.'],
+            ['Que deviennent mes données si j’arrête ?', 'Votre carnet reste sur vos appareils. Les données de Benthic+ restent accessibles en lecture seule pendant 30 jours ; exportez-les avant.'],
           ] },
         ],
         notFound: 'Vous ne trouvez pas votre réponse ?',
