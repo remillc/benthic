@@ -32,6 +32,12 @@ export const QR_MAGIC = 'OD1';
 export const CHUNK_BYTES = 250;
 /** Longest label, in characters. */
 export const LABEL_MAX = 40;
+/**
+ * The most a transfer may inflate to (security assessment F6): a crafted set of codes must not inflate to gigabytes.
+ * One dive of ten hours sampled every second is about 2 MB of XML, and a transfer the sender cuts holds at most
+ * 999 codes of 250 bytes (about 1 to 2.5 MB once inflated): 16 MB is far above any real transfer.
+ */
+export const MAX_TRANSFER_BYTES = 16 * 1024 * 1024;
 
 /** @typedef {'d'|'p'} TransferKind a dive, a plan */
 
@@ -84,11 +90,33 @@ export function crc32(bytes) {
 /**
  * @param {Uint8Array} bytes
  * @param {'compress'|'decompress'} direction
+ * @param {number} [limit] the most bytes the output may have: past it, the stream is stopped and Error('TOO_BIG') thrown
  * @returns {Promise<Uint8Array>}
  */
-async function pipe(bytes, direction) {
+async function pipe(bytes, direction, limit = Infinity) {
   const stream = new Blob([/** @type {BlobPart} */ (bytes)]).stream().pipeThrough(direction === 'compress' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'));
-  return new Uint8Array(await new Response(stream).arrayBuffer());
+  const reader = stream.getReader();
+  /** @type {Uint8Array[]} */
+  const parts = [];
+  let size = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > limit) throw new Error('TOO_BIG');
+      parts.push(value);
+    }
+  } finally {
+    reader.cancel().catch(() => {});
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
 }
 
 /** A new transfer id. @returns {string} */
@@ -197,7 +225,8 @@ export const missing = (receiver) => Array.from({ length: receiver.total }, (_, 
 
 /**
  * The text of the dive or plan, once every code is read. Rejects with Error('INCOMPLETE')
- * or Error('CORRUPT') (the codes do not make the stream they announced).
+ * or Error('CORRUPT') (the codes do not make the stream they announced, or it inflates past
+ * MAX_TRANSFER_BYTES).
  * @param {Receiver} receiver
  * @returns {Promise<{kind: TransferKind, label: string, xml: string}>}
  */
@@ -213,7 +242,7 @@ export async function decodeTransfer(receiver) {
   if (crc32(packed) !== receiver.crc) throw new Error('CORRUPT');
   let raw;
   try {
-    raw = await pipe(packed, 'decompress');
+    raw = await pipe(packed, 'decompress', MAX_TRANSFER_BYTES);
   } catch {
     throw new Error('CORRUPT');
   }
