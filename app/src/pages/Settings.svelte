@@ -66,6 +66,7 @@
   import DesktopWeightTypes from '../components/DesktopWeightTypes.svelte';
   import NotifyRefusedBanner from '../components/NotifyRefusedBanner.svelte';
   import { pushState, refreshPushPermission } from '../lib/push-notifications.svelte.js';
+  import { escapeHtml } from '../lib/html.js';
 
   /** @typedef {import('benthic-core').CorePrefValues} CorePrefValues */
   /** @typedef {{ value: string, label: string, example?: string, short?: string }} Option */
@@ -1034,8 +1035,8 @@
     const icon = `<svg class="bc-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${f7.theme === 'ios' ? 1.8 : 2}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 7h15M10 11v6M14 11v6M6.5 7l1 13h9l1-13M9.5 7V4.5h5V7"/></svg>`;
     const item = (/** @type {string} */ action, /** @type {string} */ label) =>
       f7.theme === 'ios'
-        ? `<li><a href="#" class="item-link item-content popover-close destructive" data-action="${action}"><div class="item-inner"><div class="item-title">${label}</div><div class="item-after">${icon}</div></div></a></li>`
-        : `<li><a href="#" class="item-link item-content popover-close" data-action="${action}"><div class="item-media">${icon}</div><div class="item-inner"><div class="item-title">${label}</div></div></a></li>`;
+        ? `<li><a href="#" class="item-link item-content popover-close destructive" data-action="${action}"><div class="item-inner"><div class="item-title">${escapeHtml(label)}</div><div class="item-after">${icon}</div></div></a></li>`
+        : `<li><a href="#" class="item-link item-content popover-close" data-action="${action}"><div class="item-media">${icon}</div><div class="item-inner"><div class="item-title">${escapeHtml(label)}</div></div></a></li>`;
     const target = /** @type {HTMLElement} */ (e.currentTarget);
     const popover = f7.popover.create({
       targetEl: target,

@@ -90,6 +90,7 @@
   import { followStatusBar } from './lib/status-bar.js';
   import { App as CapacitorApp } from '@capacitor/app';
   import { enableDialogFit } from './lib/dialog-fit.js';
+  import { guardFramework7Html } from './lib/f7-html-guard.js';
   import { enableTopBarScroll } from './lib/top-bar.js';
   import { enableDeepLinks } from './lib/open-link.js';
   import { startFlightReminder } from './lib/flight-reminder.svelte.js';
@@ -508,6 +509,8 @@
     startDesktopShell();
     // A language picked while the app runs: Framework7's dialog buttons and the notifications follow it.
     startLanguageFollow(() => f7, { notifications: !sideWindow });
+    // Framework7 renders dialog and toast texts as HTML: every text becomes text again (security assessment, E1).
+    guardFramework7Html(f7);
     if (sideWindow) {
       enableDialogFit(f7);
       return;

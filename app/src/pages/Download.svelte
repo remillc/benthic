@@ -49,6 +49,7 @@
   import DcTile from '../components/DcTile.svelte';
   import PairingCodeField from '../components/PairingCodeField.svelte';
   import { boxCount, pairingCodeComplete, pinLength } from '../lib/pairing-code.js';
+  import { escapeHtml } from '../lib/html.js';
 
   /** @typedef {import('../lib/download.js').Computer} Computer */
   /** @typedef {import('benthic-core').BluetoothDevice} BluetoothDevice */
@@ -646,7 +647,7 @@
     f7.dialog
       .create({
         title: t('download.help'),
-        content: `<div class="dialog-text"><ol class="bc-download--help">${steps.map((s) => `<li>${s}</li>`).join('')}</ol></div>`,
+        content: `<div class="dialog-text"><ol class="bc-download--help">${steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol></div>`,
         buttons: [{ text: t('download.helpClose') }],
       })
       .open();

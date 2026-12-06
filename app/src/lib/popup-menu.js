@@ -2,9 +2,9 @@
 // A small menu under a button (task 2026-11-17-267): the ⋮ of the equipment screens and the kit menu of the dive
 // editor. A Framework7 popover with the app's `bc-menu` look (theme.css), as the account sheet's sync options.
 import { f7 } from 'framework7-svelte';
+import { escapeHtml } from './html.js';
 
-/** @param {string} s */
-export const escapeHtml = (s) => s.replace(/[&<>"']/g, (c) => /** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+export { escapeHtml };
 
 /**
  * @typedef {Object} MenuItem

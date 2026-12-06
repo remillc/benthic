@@ -84,7 +84,7 @@ test('the iPhone action sheet offers each reason, then no reason, then Annuler',
   });
   assert.equal(sheet.length, 2);
   assert.equal(sheet[0][0].label, true);
-  assert.ok(sheet[0][0].text.includes('&lt;Perdix&gt;'), 'the name is escaped');
+  assert.ok(String(sheet[0][0].text).includes('&lt;Perdix&gt;'), 'the name is escaped');
   assert.deepEqual(sheet[0].slice(1).map((b) => b.text), ['Retirer · vendue', 'Retirer · perdue', 'Retirer · hors d’usage', 'Retirer sans raison']);
   for (const b of sheet[0].slice(1)) b.onClick();
   assert.deepEqual(picked, ['sold', 'lost', 'worn', undefined]);

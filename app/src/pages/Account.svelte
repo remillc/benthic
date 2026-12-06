@@ -29,6 +29,7 @@
   import { formatDateTime, formatNumber, formatTimeOfDay } from '../lib/format.js';
   import { t, tIfExists } from '../lib/i18n.js';
   import { isRelease } from '../lib/edition.js';
+  import { escapeHtml, trustedHtml } from '../lib/html.js';
   import { devAccounts } from '../lib/dev-switch.js';
 
   const signedIn = $derived(!!logbook.email);
@@ -95,11 +96,9 @@
     return region ? t('account.server', { region, host }) : t('account.serverHost', { host });
   });
 
-  /** @param {string} s */
   /** The sign-out icon (Icon.svelte « logout ») and a cloud with an upward arrow, for the dialog's HTML. */
   const LOGOUT = 'M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M16 16l4-4-4-4M20 12H9';
   const CLOUD_UPLOAD = 'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18zM12 15.5v-5M9.75 12.5 12 10.25l2.25 2.25';
-  const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
 
   /**
    * "Sign out" (spec, section 4): always confirmed. With changes not sent, the
@@ -117,14 +116,14 @@
     const lead = box
       ? `<div class="bc-sign-out-dialog--pending">
           <svg class="bc-sign-out-dialog--pending-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="${CLOUD_UPLOAD}"/></svg>
-          <span><strong>${escape(t('signOut.pendingCount', { n: pending }))}</strong><br>${escape(t('signOut.pendingWhen', { n: pending }))}</span>
+          <span><strong>${escapeHtml(t('signOut.pendingCount', { n: pending }))}</strong><br>${escapeHtml(t('signOut.pendingWhen', { n: pending }))}</span>
         </div>`
-      : `<p class="bc-account--signout-text">${escape(text)}</p>`;
+      : `<p class="bc-account--signout-text">${escapeHtml(text)}</p>`;
     const content = `
       ${lead}
       <label class="bc-account--signout-copy${pending ? ' disabled' : ''}">
         <span class="checkbox"><input type="checkbox"${pending ? ' disabled' : ''}><i class="icon-checkbox"></i></span>
-        <span>${escape(t('signOut.deleteCopy'))}${pending ? `<span class="bc-account--signout-hint">${escape(t('signOut.deleteCopyHint'))}</span>` : ''}</span>
+        <span>${escapeHtml(t('signOut.deleteCopy'))}${pending ? `<span class="bc-account--signout-hint">${escapeHtml(t('signOut.deleteCopyHint'))}</span>` : ''}</span>
       </label>`;
     /** @param {any} dialog */
     const deleteCopy = (dialog) => !pending && dialog.$el.find('input[type="checkbox"]')[0]?.checked === true;
@@ -138,10 +137,10 @@
           { text: t('signOut.cancel') },
           { text: t('signOut.confirm'), bold: true, onClick: (/** @type {any} */ dialog) => runSignOut(deleteCopy(dialog)) },
         ];
-    const title = escape(t(server ? 'signOut.titleServer' : git ? 'signOut.titleGit' : 'signOut.title'));
+    const title = escapeHtml(t(server ? 'signOut.titleServer' : git ? 'signOut.titleGit' : 'signOut.title'));
     // Android: the Material 3 dialog with icon, the sign-out icon centred over a centred title; iOS keeps its alert.
     const heroTitle = ios ? title : `<svg class="bc-sign-out-dialog--icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${LOGOUT}"/></svg><span>${title}</span>`;
-    f7.dialog.create({ title: heroTitle, content, buttons, verticalButtons: pending > 0, cssClass: `bc-account--signout${ios ? '' : ' bc-sign-out-dialog'}` }).open();
+    f7.dialog.create({ title: trustedHtml(heroTitle), content, buttons, verticalButtons: pending > 0, cssClass: `bc-account--signout${ios ? '' : ' bc-sign-out-dialog'}` }).open();
   }
 
   /** @param {boolean} deleteCopy */
