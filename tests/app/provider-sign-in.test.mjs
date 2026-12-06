@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { signInWithGoogle } from '../../app/src/lib/benthic-plus-billing.js';
+import { signInWithApple, signInWithGoogle } from '../../app/src/lib/benthic-plus-billing.js';
 import { APPLE_CALLBACK_PATH, APPLE_SERVICES_ID, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID, appleBridge, googleBridge, providerConfig, signInPlatform } from '../../app/src/lib/provider-config.js';
 import { createServerApi } from '../../app/src/lib/server-api.js';
 
@@ -38,6 +38,44 @@ test('Google: a fresh nonce goes to the plugin, the ID token and the raw nonce c
     if (r.status === 'signedIn') nonces.add(r.nonce);
   }
   assert.equal(nonces.size, 3);
+});
+
+test("the server's nonce (benthic-server assessment F2, F3): asked first, sent to the provider, back for the server", async () => {
+  const issued = 'a'.repeat(64);
+  /** @type {any[]} */
+  const asked = [];
+  const google = await signInWithGoogle(async (o) => { asked.push(o); return { action: 'done', idToken: 't', email: '', name: '' }; }, async () => issued);
+  assert.ok(google.status === 'signedIn' && google.nonce === issued);
+  assert.deepEqual(asked, [{ nonce: issued }]);
+  const apple = await signInWithApple(async (o) => { asked.push(o); return { action: 'done', identityToken: 't', authorizationCode: 'c', email: '', givenName: '', familyName: '' }; }, async () => issued);
+  assert.ok(apple.status === 'signedIn' && apple.nonce === issued);
+  assert.equal(asked[1].nonceHash, 'ffe054fe7ae0cb6dc65c3af9b61d5209f439851db43d0ba5997337df154668eb');   // SHA-256 of 64 « a »
+  // An older server (null): the app makes its own nonce, as before.
+  const own = await signInWithGoogle(async () => ({ action: 'done', idToken: 't', email: '', name: '' }), async () => null);
+  assert.ok(own.status === 'signedIn' && /^[0-9a-f]{64}$/.test(own.nonce ?? '') && own.nonce !== issued);
+  // The server cannot be asked: the sign-in fails, and the provider is never opened.
+  let opened = false;
+  const down = async () => { throw new Error('UNREACHABLE'); };
+  assert.deepEqual(await signInWithGoogle(async () => { opened = true; return { action: 'cancelled' }; }, down), { status: 'failed' });
+  assert.deepEqual(await signInWithApple(async () => { opened = true; return { action: 'cancelled' }; }, down), { status: 'failed' });
+  assert.equal(opened, false);
+  // No bridge: nothing is asked of the server either.
+  let calls = 0;
+  assert.deepEqual(await signInWithGoogle(undefined, async () => { calls++; return issued; }), { status: 'unavailable' });
+  assert.equal(calls, 0);
+});
+
+test('authNonce: POST /v1/auth/nonce; null only for a server without the route (404)', async () => {
+  /** @type {any[]} */
+  const sent = [];
+  /** @param {number} status @param {string} text */
+  const api = (status, text) => createServerApi({ baseUrl: 'https://api.test', transport: async (r) => { sent.push(r); return { status, text }; } });
+  assert.equal(await api(200, JSON.stringify({ nonce: 'b'.repeat(64), expiresInSeconds: 600 })).authNonce('apple'), 'b'.repeat(64));
+  assert.deepEqual(sent[0], { method: 'POST', url: 'https://api.test/v1/auth/nonce', body: { provider: 'apple' } });
+  assert.equal(await api(404, JSON.stringify({ error: { code: 'NOT_FOUND', message: 'Unknown route.' } })).authNonce('google'), null);
+  await assert.rejects(api(429, JSON.stringify({ error: { code: 'TOO_MANY_ATTEMPTS', retryAfterSeconds: 60 } })).authNonce('google'), { code: 'TOO_MANY_ATTEMPTS' });
+  await assert.rejects(api(502, '').authNonce('google'), { code: 'UNREACHABLE' });
+  await assert.rejects(api(200, JSON.stringify({ nonce: 'short' })).authNonce('google'), { code: 'UNREACHABLE' });
 });
 
 test('the platform: the desktop app first, then Capacitor\'s', () => {

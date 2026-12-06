@@ -552,8 +552,9 @@ test('the phone sink appends to a cache file through @capacitor/filesystem and d
     const { deps } = await fixture();
     deps.openFile = open;
     const { file } = await buildExport({}, deps);
-    assert.equal(file.uri, 'file:///cache/exports/benthic.benthic');
-    assert.equal(file.path, 'exports/benthic.benthic');
+    // The share folder, in a random subfolder (security assessment F7).
+    assert.match(file.path, /^share\/[0-9a-f]{32}\/benthic\.benthic$/);
+    assert.equal(file.uri, `file:///cache/${file.path}`);
     assert.ok(readZip(readFileSync(path.join(dir, 'benthic.benthic'))).has('manifest.json'));
     assert.ok(calls.includes('write'));
     const sink = await open('other.zip');

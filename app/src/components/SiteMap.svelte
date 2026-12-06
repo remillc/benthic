@@ -59,6 +59,7 @@
    *   onbaseselect?: (id: string) => void,
    *   cross?: boolean,
    *   still?: boolean,
+   *   linked?: boolean,
    * }}
    * still: a picture of the map, not a map to handle: no pan, no zoom, no full-screen button (the heat map's card in
    *   the tablet's Statistics list, which opens the live map in the right pane; task 2026-11-28-425).
@@ -89,6 +90,7 @@
    * stackAt: where the touched pins are, marked by a blue disc.
    * points: numbered round markers (the dives without a site, task 2026-11-14-148); when
    *   given, the map is framed on them, and the sites are only the places around.
+   * linked: the numbered points joined by a dashed line in their order (the sites of a trip, task 2026-12-06-523).
    * muted: the sites as grey pins with their name, not buttons (the places around).
    * label: the map's accessible name, in place of the list of the sites.
    * onlocate: « Centrer sur ma position » in full screen (the screen has its own outside it).
@@ -131,6 +133,7 @@
     onbaseselect,
     cross = false,
     still = false,
+    linked = false,
   } = $props();
 
   /** Full screen: the map is moved to the end of <body>, over everything. */
@@ -235,6 +238,11 @@
   }
 
   /** Leaves full screen (a site opened from the card of a selected pin). */
+  /** Opens the map full screen (the row under a trip's map). */
+  export function enterFullScreen() {
+    setFull(true);
+  }
+
   export function exitFullScreen() {
     setFull(false);
   }
@@ -440,11 +448,25 @@
     for (const m of pointMarkers) m.remove();
     pointMarkers = points.map((p) => {
       const el = document.createElement('div');
-      el.className = 'bc-site-map--point';
+      el.className = linked ? 'bc-site-map--point bc-site-map--point-linked' : 'bc-site-map--point';
       el.setAttribute('aria-hidden', 'true');
       el.textContent = numbers.format(p.n);
       return new maplibregl.Marker({ element: el }).setLngLat(lngLat(p)).addTo(/** @type {import('maplibre-gl').Map} */ (map));
     });
+    drawLink();
+  }
+
+  /** The dashed line from point to point, in their order (`linked`). */
+  function drawLink() {
+    const m = map;
+    if (!m) return;
+    const data = /** @type {any} */ ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: linked && points.length > 1 ? points.map(lngLat) : [] } });
+    const source = /** @type {any} */ (m.getSource('bc-trip-link'));
+    if (source) return source.setData(data);
+    if (!linked) return;
+    const color = getComputedStyle(container).getPropertyValue('--bc-trip-route').trim() || '#1F2124';
+    m.addSource('bc-trip-link', { type: 'geojson', data });
+    m.addLayer({ id: 'bc-trip-link', type: 'line', source: 'bc-trip-link', paint: { 'line-color': color, 'line-width': 2, 'line-dasharray': [2, 2] } });
   }
 
   /** @type {import('maplibre-gl').Marker[]} */
@@ -1061,6 +1083,10 @@
       position: absolute;
       inset: -8px;
     }
+    :global(.bc-site-map--point.bc-site-map--point-linked) {
+      background: var(--bc-trip-route);
+    }
+
     :global(.bc-site-map--point) {
       box-sizing: border-box;
       width: 22px;

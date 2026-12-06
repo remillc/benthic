@@ -398,7 +398,7 @@ Done in "Splash screen: logo without the grey arc". The app has no iOS project o
 
 ## [x] 2026-11-07-23 Visual audit: match the mock-ups (Sites first)
 
-Christian finds that several screens, the whole Sites section first, do not look like the mock-ups. I rendered the app (Vite, Android user agent, 390 × 844, the core mocked with sample data, map tiles offline) next to each mock-up: `docs/audit/2026-11-07/*.png`, mock-up on the left of each pair, app on the right. Ignore what comes from the sample data (empty Statistics and Desaturation, NaN in the gas tools, missing map tiles) and the 40 dp status bar offset of the mock-ups. Fix the points below, then check each screen yourself against its mock-up at 390 × 844 the same way, and list in this task anything you could not match and why.
+Christian finds that several screens, the whole Sites section first, do not look like the mock-ups. I rendered the app (Vite, Android user agent, 390 × 844, the core mocked with sample data, map tiles offline) next to each mock-up: `docs/audits/2026-11-07/*.png`, mock-up on the left of each pair, app on the right. Ignore what comes from the sample data (empty Statistics and Desaturation, NaN in the gas tools, missing map tiles) and the 40 dp status bar offset of the mock-ups. Fix the points below, then check each screen yourself against its mock-up at 390 × 844 the same way, and list in this task anything you could not match and why.
 
 **1. Global type scale (most of the "not the same look" comes from here).** Sizes below are those of the specification, unchanged with Source Sans 3 (see task 2026-11-07-26). Apply everywhere, through shared CSS (`theme.css`), not screen by screen:
 - List item headline: 16/24, ink `#1F2124`. Supporting text: 14/20, `#4A4D52`. Field labels and helper text stay 12/16 (MD3).
@@ -2970,7 +2970,7 @@ Done in feature/stats-heatmap. 1-3: HeatMapCard.svelte (od-stats-heatmap) after 
 
 ## [x] 2026-11-14-153 Contrast: raise the header band's light, and five small fixes
 
-From the contrast audit of 14 November 2026 (`docs/audit/2026-11-14-contrast.md`). Christian decided the fixes the same day. The mock-ups in `docs/mockups/` that carry the header band are updated.
+From the contrast audit of 14 November 2026 (`docs/audits/2026-11-14-contrast.md`). Christian decided the fixes the same day. The mock-ups in `docs/mockups/` that carry the header band are updated.
 
 1. **Header band.**
    - The light centre of the radial gradient sat behind the page title, the summary line and the right-hand buttons (search, « Filtre libre »), on the lightest blue: white text measured 3.3 to 4.2:1, the summary 2.6 to 4.1:1.
@@ -9939,12 +9939,12 @@ Christian asked for this on 6 December 2026. The work is in the private reposito
 2. Document the script in `docs/dev-stack.md`, under « The sign-in code e-mail », in two lines.
 3. Run it once against the configured transport if credentials are available and say in your report which address you used; otherwise say how Christian runs it.
 
-Done in « Add script sending four variants of the sign-in code e-mail » (benthic-server). Not yet run: .env has no SMTP transport; Christian runs `docker compose exec api node scripts/code-mail-variants.mjs --to christian.remillard@gmail.com --lang fr` (then `--lang en`) on the production host.
+Done in « Add script sending four variants of the sign-in code e-mail » (benthic-server). Not yet run: .env has no SMTP transport; Christian runs `docker compose exec api node scripts/code-mail-variants.mjs --to <Christian's Gmail address> --lang fr` (then `--lang en`) on the production host.
 
 **Check (tick in your report):**
 - [ ] `node scripts/code-mail-variants.mjs --to <address>` sends four e-mails A to D, each with its own code; the API's e-mail is unchanged (`node scripts/code-mail-test.mjs` passes).
 
-## [ ] 2026-12-06-523 « Voyages » in the profile: trips with a cover, places, souvenirs and documents (TODO #324, idea #71)
+## [x] 2026-12-06-523 « Voyages » in the profile: trips with a cover, places, souvenirs and documents (TODO #324, idea #71)
 
 Christian decided this on 6 December 2026; the decisions are in `docs/TODOS.md` under #324. Work in `main`. Interface work: open the mock-ups first and compare before merging. Benthic+ data (like the equipment).
 
@@ -9966,22 +9966,28 @@ Christian decided this on 6 December 2026; the decisions are in `docs/TODOS.md` 
 **Check (tick in your report):**
 - [ ] A trip edited on one device (cover, country, wildlife, a document) shows on another device of the account.
 - [ ] Splitting and merging trips keep the Benthic data as described; adding a dive to the trip in Subsurface desktop keeps the trip's data after sync.
-- [ ] Place and notes still reach the logbook; an `.ssrf` export is unchanged.
+- [x] Place and notes still reach the logbook; an `.ssrf` export is unchanged.
 - [ ] The five devices match the mock-ups.
 
-## [ ] 2026-12-06-524 Correction to task 523: the « Centre de plongée » row of a trip has no chevron
+Done in « Trips: Benthic trip files that follow their Subsurface trip, synced and in the .benthic export » and « Trips: « Voyages » in the profile, the new trip screen and its edit screen ». Not ticked: two devices and Subsurface desktop were not tried (the rules are covered by `tests/app/trips.test.mjs`, `trip-store.test.mjs` and `account-orphans.test.mjs` on fake remotes); the five devices are compared in `tests/visual/trips-523.json`, with differences from the mock-ups left for Christian to accept (listed in the report).
+
+## [x] 2026-12-06-524 Correction to task 523: the « Centre de plongée » row of a trip has no chevron
 
 Christian decided this on 6 December 2026, after task 523 was sent. In the trip screen (task 523, point 3, « Organisation »), the « Centre de plongée » row shows the name only: no chevron, and touching it does nothing. The mock-ups are updated on every device (`profil-voyage-android`, `profil-voyage-menu-android`, `ios-profil-voyage`, `android-tablette-profil-voyage-paysage`, `tablette-profil-voyage`, `bureau-profil-voyage` and the editing boards behind them). If you already built task 523 with a chevron or a tap action on that row, remove it. The centre's contact details (call, website, map) are for after launch: TODO #325, not part of this task.
 
 **Check (tick in your report):**
-- [ ] The « Centre de plongée » row has no chevron and no tap action on the five devices.
+- [x] The « Centre de plongée » row has no chevron and no tap action on the five devices.
 
-## [ ] 2026-12-06-525 Correction to task 523: space between the trip's title text and the bottom edge of its cover (Android phone)
+Done in « Trips: « Voyages » in the profile, the new trip screen and its edit screen » (a plain row; `tests/app/trip-screens.test.mjs`).
+
+## [x] 2026-12-06-525 Correction to task 523: space between the trip's title text and the bottom edge of its cover (Android phone)
 
 Christian asked for this on 6 December 2026, after task 523 was sent. On the Android phone trip screen, the text on the cover (type, place, « Quintana Roo, Mexique · du 12 au 19 mars 2026 ») must not touch the bottom edge of the cover photo: leave about 20 px between the last line and the edge. The mock-ups `profil-voyage-android` and `profil-voyage-menu-android` (canvas Téléphone) now show a cover 300 px tall with the text about 22 px from its bottom edge, and the figures card 20 px below the cover. The other devices already have this space (18 px): keep it there. If you already built task 523, adjust the Android phone screen to match.
 
 **Check (tick in your report):**
-- [ ] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
+- [x] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
+
+Done in « Trips: « Voyages » in the profile, the new trip screen and its edit screen » (cover 300 px, text padding 22 px, figures 20 px below; a long place wraps upwards; `tests/app/trip-screens.test.mjs`).
 
 ## [x] 2026-12-06-526 benthic-server: send the sign-in code e-mail variants through Postmark, to test without Brevo's List-Unsubscribe
 
@@ -10015,3 +10021,49 @@ Christian decided this on 6 December 2026: the trips of task 523 are a selling p
 **Check (tick in your report):**
 - [ ] The offer and the full list show « Voyages » on Android and iPhone, as on the mock-ups, in both languages.
 - [ ] The other places that show the list (tablets, desktop, site if covered) have it too.
+
+## [ ] 2026-12-06-528 Error reports: no more dialog, sent on their own with the diver's consent, richer metadata (task #102 follow-up)
+
+Christian decided this on 6 December 2026. The « Une erreur s’est produite » / « L’app s’est arrêtée » dialog (`ErrorReportHost.svelte`, i18n `errorReport.*`) gives the diver nothing. Remove it: with the diver's consent, the app sends each report to `POST /v1/error-reports` by itself, with no screen. Without consent, nothing is sent and nothing is kept. The server side is task 529.
+
+**Mock-ups (canvas Téléphone):** `android-premier-lancement-production`, `ios-premier-lancement-production` (page Pour commencer), `btplus-conditions-android` (page Pour commencer), `reglages-avance-android` (page Android), `ios-reglages-avance` (page iPhone).
+
+1. **Consent, off by default.** Quebec's Law 25 (art. 9.1) wants the most private setting by default: the choice starts unchecked everywhere and is never checked for the diver. One setting per device, `errorReports.consent` (`true`/`false`, unset = false), in the app's own settings, not synced.
+   - **First launch** (production edition), under « Découvrir Benthic+ »: the checkbox « Envoyer les rapports d’erreurs », helper « Un rapport part tout seul quand l’app plante. Jamais vos plongées, vos sites ni votre nom. » It is saved whichever path the diver takes next.
+   - **Benthic+ conditions** at first start: the checkbox « Envoyer les rapports d’erreurs », helper « Quand l’app plante, un rapport part tout seul vers Benthic pour nous aider à corriger l’erreur. Jamais vos plongées, vos sites ni votre nom. Vous pourrez changer d’avis dans les Réglages. » It shows the current value (what the diver chose at first launch); « J’accepte les conditions » works checked or not.
+   - **Réglages › Avancé**: a « Confidentialité » heading with the switch « Envoyer les rapports d’erreurs » and the same helper as the conditions minus the last sentence; « Réinitialiser tous les réglages » moves under a « Réglages de cet appareil » heading (Android) and stays as it is on iOS. Turning it off deletes the reports waiting to be sent. Tablets and desktop: the same row in their Avancé settings.
+2. **Sending.** On an error or a crash (the same three kinds as today: `js`, `core`, `native`), build the report as today (`error-report.js`, `scrub()` stays the last net) and send it in the background. Offline or refused by the server: keep it (at most `MAX_PENDING`, oldest dropped) and retry at the next start or when the network comes back. A native crash is written at crash time and sent at the next start, as today. Never more than one identical report (same kind, message and top of stack) every 10 minutes per device. Remove the dialog, its strings, and the « later »/« decline » state.
+3. **New fields in a report** (add them to the `ErrorReport` typedef and to `docs/architecture.md` section 11.9):
+   - `buildCommit` (short git commit of the build) and `coreVersion`;
+   - `locale` and `utcOffset` (minutes);
+   - `memoryFree` and `memoryTotal` (bytes, when the platform gives them), `storageFree` (bytes);
+   - `sessionSeconds` (since the app was opened);
+   - `plan`: `free` or `plus` (never the account);
+   - `diveCount` (number of dives in the open logbook, a number only);
+   - `diveComputer`: model and firmware of the computer in use, only for errors of the download path;
+   - `installId`: a random id made once per installation, kept on the device, never tied to the account, reset when the app is reinstalled or when the diver turns consent off then on again;
+   - `crashesLast30Days` on that installation.
+   Still never a dive, a site, a name, an address, an e-mail, an account id, a position or a token.
+4. Update `docs/ui-specification.md` (first launch, conditions, Réglages › Avancé), the privacy policy text if the repo holds it (what is sent, why, how to stop), the i18n files (fr, fr-CA, en: “Send error reports”, “When the app crashes, a report goes to Benthic on its own to help us fix the error. Never your dives, your sites or your name.”, “You can change your mind in Settings.”, “Privacy”, “Settings on this device”), and copy the boards into `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] A fresh install sends nothing until the diver checks the box or turns the switch on; the box is unchecked on first launch and in the conditions.
+- [ ] With consent, a forced `js` error, a `core` failure and a native crash each reach the server with no screen shown, with the new fields; offline, they arrive after the network returns.
+- [ ] Turning the switch off deletes the waiting reports; turning it on again gives a new `installId`.
+- [ ] `scrub()` tests still pass and a report holds none of the forbidden data.
+
+## [ ] 2026-12-06-529 benthic-server: richer error reports, grouped in the console (follow-up to task 528)
+
+Christian decided this on 6 December 2026. With task 528, the apps send error reports on their own, with the diver's consent, and with more fields. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+**Mock-ups (canvas « Benthic — Site web · Administration », page Web):** `admin-erreurs` and `admin-erreurs-detail`. Adapt the tablet and phone boards (`tab-admin-erreurs*`, `tel-admin-erreurs*`) the same way; they are not redrawn.
+
+1. **`POST /v1/error-reports`**: accept and store the new optional fields of task 528 (`buildCommit`, `coreVersion`, `locale`, `utcOffset`, `memoryFree`, `memoryTotal`, `storageFree`, `sessionSeconds`, `plan` `free|plus`, `diveCount`, `diveComputer`, `installId`, `crashesLast30Days`), each validated and length-capped; refuse unknown fields as today. Keep the size limit, and add a per-`installId` and per-network-address rate limit (for example 30 reports an hour), since nobody taps « Envoyer » anymore. The comment above the route (« sends a report only after the user taps Send ») changes.
+2. **Grouping.** A fingerprint per report: kind + message with numbers and ids replaced + the first frames of the stack. Store it (`error_reports.fingerprint`, indexed).
+3. **Console « Rapports d’erreurs »** (`docs/console.md`): one row per fingerprint, most recent first; title « N reçus ces 7 derniers jours · M erreurs »; a new « Rapports » column, « 14 · 9 appareils » (reports and distinct `installId`s; just « 1 » for one). A row opens the latest report of the group in the side sheet. The sheet shows, after Version (now « 0.3.0 beta · a8af43c ») and Plateforme, Appareil, Page: Cœur, Édition (Gratuit / Benthic+), Langue et fuseau, Session, Mémoire libre, Espace libre, Carnet (« N plongées »), Ordinateur de plongée (only when sent), Installation (monospace), « Plantages de cette installation » (« 3 en 30 jours »); a field the report does not have is not shown. Above the call stack, a red band « Même erreur : N rapports sur M appareils, depuis la version X. Le premier le … » with « Voir les N », which lists every report of that group. Archiving archives the whole group; a new report with an archived fingerprint brings the group back.
+4. Purge (180 days) unchanged. Update `docs/console.md`, `docs/production.md` if needed, and the tests (`scripts/`).
+
+**Check (tick in your report):**
+- [ ] Reports with the new fields are stored; a report with an unknown field or too many from one installation is refused.
+- [ ] Identical errors from several installations show as one row with the right counts; « Voir les N » lists them.
+- [ ] The sheet matches `admin-erreurs-detail`; old reports without the new fields still open.

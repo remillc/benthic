@@ -9,6 +9,7 @@ import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js'
 import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
 import { createProfile, emptyInfo } from '../../app/src/lib/profile.js';
 import { createAccountSync } from '../../app/src/lib/account-sync.js';
+import { createTripStore } from '../../app/src/lib/trip-store.js';
 import { dueScreen } from '../../app/src/lib/account-sync-screens.js';
 import { deviceKind } from '../../app/src/lib/device-name.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
@@ -121,6 +122,28 @@ test('documents that a readable certification references are kept; with a certif
     const mine = (await dev.profile.listCertifications()).find((c) => c.id === cert.id);
     assert.equal(mine?.documents.length, 1);
     assert.ok(remote.files()[`documents/${mine.documents[0].hash}.json`], 'the referenced one stays');
+  } finally {
+    t.core.dispose();
+    remote.dispose();
+  }
+});
+
+test('a trip’s documents are referenced too: the clean-up keeps them and they reach the server with the trip (task 2026-12-06-523)', async () => {
+  const remote = new FakeRemote();
+  const t = tablet(remote);
+  try {
+    const dev = t.build();
+    await dev.profile.saveCertification({ agency: 'PADI', level: 'Open Water', number: '1' });
+    const trips = createTripStore(t.store, dev.box, { now });
+    const trip = { key: 1, location: '', autogen: false, start: '2026-03-12T09:00:00', end: '2026-03-12T09:00:00', dives: [{ id: 1, benthicId: 'a', date: '2026-03-12T09:00:00', trip: { id: 1, location: '' } }] };
+    const saved = await trips.save({ trip, fields: { region: 'Cozumel' }, files: [{ bytes: new Uint8Array([9, 8, 7]), mime: 'application/pdf', name: 'Reçu' }] });
+    await dev.sync.run();
+    await dev.sync.run();
+    await dev.sync.run();
+    const doc = `documents/${saved.documents[0].hash}.json`;
+    assert.ok(remote.files()[doc], 'the trip’s document stays on the server');
+    assert.ok(remote.files()[`trips/${saved.id}.json`], 'the trip file is synced');
+    assert.ok(await t.store.read(doc), 'and on the device');
   } finally {
     t.core.dispose();
     remote.dispose();

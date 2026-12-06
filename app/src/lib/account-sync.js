@@ -30,7 +30,7 @@ export const BRANCH = 'benthic';
  * key's file, the pairing files) is not in this list on purpose: those files never enter the local store; the engine
  * reads and writes them in the working copy only (`KEYS_PREFIX`, `readKeys`, `commitKeyFiles`).
  */
-export const SYNCED_PREFIXES = ['profile/', 'certifications/', 'documents/', 'gear/', 'gear-photos/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'media/', 'cylinder-types/', 'dismissed-suits/', 'dismissed-computers/', 'weight-types/', SETTINGS_FOLDER];
+export const SYNCED_PREFIXES = ['profile/', 'certifications/', 'documents/', 'gear/', 'gear-photos/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'media/', 'cylinder-types/', 'dismissed-suits/', 'dismissed-computers/', 'weight-types/', 'trips/', SETTINGS_FOLDER];
 
 /** The folder of the key files in the working copy (docs/account-sync.md, « QR payloads and key files »). */
 export const KEYS_PREFIX = 'keys/';
@@ -639,7 +639,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
   }
 
   /**
-   * Removes the documents (card photos, scans) that no certification references, on the device and, by the next send, on the
+   * Removes the documents (card photos, scans) that no certification and no trip references, on the device and, by the next send, on the
    * server. Only when every certification opens here (otherwise a reference cannot be told from an absence) and never a
    * document that is still waiting to be sent.
    * @returns {Promise<number>}
@@ -664,6 +664,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       }
       for (const doc of payload?.documents ?? []) if (typeof doc?.hash === 'string') referenced.add(doc.hash);
     }
+    // The documents of a trip (lib/trip-store.js): its file is in clear, its documents sealed under the trip's id.
+    for (const trip of await store.readAll('trips/')) for (const doc of trip?.documents ?? []) if (typeof doc?.hash === 'string') referenced.add(doc.hash);
     const pending = new Set((await store.snapshotPending()).map(([path]) => path));
     const stale = docs.filter((path) => !pending.has(path) && !referenced.has(path.slice('documents/'.length, -'.json'.length)));
     if (stale.length) await store.trackedBatch({ removes: stale });
