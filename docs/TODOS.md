@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 329
+Next number: 331
 
 ## List
 
@@ -74,3 +74,5 @@ Next number: 329
 - #326 [serveur] Comptes de démonstration pour les examinateurs de Google Play et de l’App Store : une ou deux adresses (ex. review@benthicdivelog.app) qui se connectent avec un code fixe, sans courriel envoyé. Le code et les adresses dans /srv/benthic/.env.production (jamais dans git), désactivables d’un réglage ; un carnet d’exemple et Benthic+ actif sur ces comptes ; aucune autre adresse n’accepte un code fixe ; limite de tentatives comme les autres. Donner ces identifiants dans la Play Console (App content › App access) et App Store Connect (App Review Information). Requis avant la demande d’accès à la production sur Google Play et l’examen de l’App Store (6 déc. 2026).
 - #327 [serveur] Avant le lancement : essai de restauration complet sur un serveur Hetzner jetable (benthic-server, docs/production.md, section 5) : provision.sh, restore.sh avec démarrage de toute la pile, connexion d’un compte de démonstration, clone de son dépôt, git fsck ; noter la durée, puis supprimer le serveur. Le premier essai du 6 déc. 2026 (projet à part sur la VM, sans démarrer l’API ni Forgejo) a réussi en 16 s.
 - #328 [serveur] Vérifier à la main les réglages que le code ne montre pas (rapport de sécurité du 6 déc. 2026, benthic-server docs/audits) : Cloudflare (règle de limitation de débit de l’API active), Google Cloud (clients OAuth restreints : paquet et empreintes Android, origines Web), Paddle (environnement production et secret du webhook de production avant la première vente), App Store Connect (lien TestFlight non public).
+- #329 [bogue] Un import qui ne contient que des plongées déjà présentes (« NO_NEW_DIVES ») ouvre la feuille de rapport d’erreur : ce n’est pas une erreur, l’app doit seulement dire qu’aucune nouvelle plongée n’a été trouvée (vu le 6 déc. 2026 en partageant un .ssrf vers Benthic Log).
+- #330 [sécurité] Jumelage d’un appareil par échange en deux temps (rapport de sécurité du 6 déc. 2026, M4, décidé par Christian le 6 déc.) : le code de 6 chiffres couvre les clés et les nonces des deux appareils (engagement du nouvel appareil, puis réponse de l’appareil autorisé), et la réponse de l’appareil qui approuve est authentifiée par la clé couverte par le code. Conséquences visibles : le nouvel appareil n’affiche son code qu’après la réponse d’un appareil autorisé, la notification ne contient plus le code ; serveur (push-notify.js) à adapter. Attend les maquettes revues par CC (chiffre-attente, chiffre-approuver).
