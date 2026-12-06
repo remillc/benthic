@@ -460,6 +460,24 @@
     --bc-tile-violet: #EBE3F3;
     /* Gear type tiles (inventory, new piece): green for regulators, beige for suits; blue, purple and grey use the tiles above. */
     --bc-tile-green: #E1F0E4;
+    /* « Voyages » (task 2026-12-06-523): its tile in the profile, the gold stars and « J’y retournerais », the cover's water when
+       there is no photo, its text shadow and the round buttons over it. */
+    --bc-tile-teal: #DDF0EE;
+    --bc-tile-teal-icon: #1D6B63;
+    --bc-trip-return: #1D6B63;
+    --bc-trip-star: #E8B23A;
+    --bc-trip-star-line: #B4790F;
+    --bc-trip-cover: linear-gradient(180deg, #7FD3E0 0%, #0E7C9E 45%, #0A4F6E 100%);
+    --bc-trip-cover-light: radial-gradient(120% 60% at 30% -10%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%);
+    --bc-trip-on-cover: #FFFFFF;
+    --bc-trip-cover-button: rgb(0 0 0 / 0.28);
+    --bc-trip-chip-line: #C9C8C3;
+    --bc-trip-doc: #ECEAE5;
+    --bc-trip-doc-page: #FFFFFF;
+    --bc-trip-doc-pdf: #B3261E;
+    --bc-trip-doc-image: #1D6B63;
+    --bc-trip-route: #1A3D63;
+    --bc-trip-line: #ECECEA;
     --bc-tile-beige: #F5E8D3;
     --bc-release-tile-icon: #1F5C99;
     /* The link « Voir les formats acceptés » (task 223) and the extension chips of its dialog. */
@@ -734,6 +752,22 @@
     --bc-release-tile: #1E3552;
     --bc-tile-violet: #35294A;
     --bc-tile-green: #21382A;
+    --bc-tile-teal: #1C3A37;
+    --bc-tile-teal-icon: #7FCFC4;
+    --bc-trip-return: #7FCFC4;
+    --bc-trip-star: #E8B23A;
+    --bc-trip-star-line: #B4790F;
+    --bc-trip-cover: linear-gradient(180deg, #4E9FB0 0%, #0B5E78 45%, #073A52 100%);
+    --bc-trip-cover-light: radial-gradient(120% 60% at 30% -10%, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 60%);
+    --bc-trip-on-cover: #FFFFFF;
+    --bc-trip-cover-button: rgb(0 0 0 / 0.36);
+    --bc-trip-chip-line: #5A5D62;
+    --bc-trip-doc: #2A2C30;
+    --bc-trip-doc-page: #3A3D42;
+    --bc-trip-doc-pdf: #F2B8B5;
+    --bc-trip-doc-image: #7FCFC4;
+    --bc-trip-route: #A9C7EC;
+    --bc-trip-line: #303236;
     --bc-tile-beige: #43361F;
     --bc-release-tile-icon: #8FB6E6;
     --bc-release-link: #8FB6E6;

@@ -20,6 +20,8 @@
   import LockedProfile from '../components/LockedProfile.svelte';
   import { accountLock } from '../lib/locked-data.svelte.js';
   import { profileWide } from '../lib/profile-frame.js';
+  import { tripsLine } from '../lib/trip-text.js';
+  import { logTrips } from '../lib/trips.svelte.js';
   
   /** @type {{ f7router?: any }} */
   let { f7router } = $props();
@@ -30,6 +32,7 @@
   const since = $derived(logbook.dives.reduce((year, d) => Math.min(year, Number(d.date.slice(0, 4)) || year), 9999));
   const divesLine = $derived(total ? t('gear.profile.divesSince', { n: total, year: String(since) }) : t('gear.profile.noDive'));
   const certsLine = $derived(documentsLine(diver.certs));
+  const tripLine = $derived(tripsLine(logTrips()));
   const overdue = $derived(overdueBadge());
   /** The two lines under « Entretien »: the most overdue piece in red, then what comes up soon. */
   const upkeepText = $derived(upkeepLines(maintenanceSections(), (id) => gear.pieces.find((g) => g.id === id)?.name ?? ''));
@@ -96,6 +99,14 @@
         <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
       </a>
     {/if}
+    <a href="/profile/trips/" class="bc-profile--row bc-profile--trips">
+      <span class="bc-profile--tile bc-profile--tile-teal"><Icon name="suitcase" size={22} weight={1.8} /></span>
+      <span class="bc-profile--texts">
+        <span class="bc-profile--label">{t('trips.entry')}</span>
+        <span class="bc-profile--supporting">{tripLine}</span>
+      </span>
+      <span class="bc-profile--chevron"><Icon name="chevron" size={20} /></span>
+    </a>
     <a href="/profile/certs/" class="bc-profile--row">
       <span class="bc-profile--tile bc-profile--tile-violet"><Icon name="idCard" size={22} weight={1.8} /></span>
       <span class="bc-profile--texts">
@@ -294,6 +305,11 @@
 
     .bc-profile--tile-violet {
       background: var(--bc-tile-violet);
+    }
+
+    .bc-profile--tile-teal {
+      background: var(--bc-tile-teal);
+      color: var(--bc-tile-teal-icon);
     }
 
     .bc-profile--tile-red {

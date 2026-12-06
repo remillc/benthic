@@ -13,7 +13,10 @@
   import { profileWide } from '../lib/profile-frame.js';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
   import { diverName } from '../lib/diver-name.svelte.js';
-  import { buildSheet, sheetText, readInclude } from '../lib/emergency.js';
+  import { buildSheet, sheetText, readInclude, tripBlock } from '../lib/emergency.js';
+  import { loadTrips, logTrips, filesByTrip } from '../lib/trips.svelte.js';
+  import { currentTripSafety } from '../lib/trips.js';
+  import { tripPlace } from '../lib/trip-text.js';
   import { shareEmergency } from '../lib/emergency-share.js';
   import { deviceStore } from '../lib/device-store.js';
   import { formatDate } from '../lib/format.js';
@@ -26,14 +29,25 @@
 
   let sharing = $state(false);
 
-  onMount(loadProfile);
+  onMount(() => {
+    loadProfile();
+    loadTrips();
+  });
 
-  const text = $derived(
+  /** The trip the diver is on today, with its local numbers (task 2026-12-06-523). */
+  const onTrip = $derived.by(() => {
+    const trips = logTrips();
+    const now = currentTripSafety(trips, filesByTrip(trips), todayIso());
+    return now ? tripBlock({ place: tripPlace(now.trip), ...now.file }, t) : null;
+  });
+
+  const sheet = $derived(
     sheetText(
       buildSheet({ info: { ...diver.info, fullName: diverName() }, docs: diver.certs, include: readInclude(deviceStore), today: todayIso() }),
       { t, date: formatDate, otherAgency: t('diverProfile.cert.agencyOther'), unknownBlood: t('emergency.unknownBlood') },
     ),
   );
+  const text = $derived(onTrip ? { ...sheet, blocks: [onTrip, ...sheet.blocks] } : sheet);
   const hasBlood = $derived(!!text.blood);
   const shareOptions = $derived([
     { value: 'image', icon: 'image', title: t('emergency.share.image'), text: t('emergency.share.imageText') },
@@ -86,7 +100,7 @@
             </span>
             <span class="bc-emergency--chevron"><Icon name="chevron" size={20} /></span>
           </a>
-        {:else}
+        {:else if b.name || b.line}
           <span class="bc-emergency--texts">
             <span class="bc-emergency--card-name">{b.name}</span>
             {#if b.line}<span class="bc-emergency--line">{b.line}</span>{/if}
@@ -101,6 +115,12 @@
             <a href={b.hotline.tel} class="bc-emergency--hotline-number external">{b.hotline.number}</a>
           </div>
         {/if}
+        {#each b.rows ?? [] as r, i (r.label)}
+          <div class="bc-emergency--hotline" class:bc-emergency--hotline-first={i === 0}>
+            <span class="bc-emergency--hotline-label">{r.label}</span>
+            {#if r.tel}<a href={r.tel} class="bc-emergency--hotline-number external">{r.number}</a>{:else}<span class="bc-emergency--hotline-number">{r.number}</span>{/if}
+          </div>
+        {/each}
       </section>
     {/each}
     {#if !text.blocks.length && !text.birthLine && !hasBlood}<p class="bc-emergency--none">{t('emergency.nothingYet')}</p>{/if}
@@ -289,6 +309,12 @@
       border-top: 1px solid var(--bc-outline-variant, var(--bc-surface-container-high));
       display: flex;
       flex-direction: column;
+    }
+
+    .bc-emergency--hotline-first {
+      margin-top: 4px;
+      padding-top: 0;
+      border-top: none;
     }
 
     .bc-emergency--hotline-label {

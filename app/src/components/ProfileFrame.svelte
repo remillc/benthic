@@ -15,7 +15,7 @@
 
   /**
    * @type {{
-   *   section: 'gear'|'maintenance'|'certs'|'info', list?: 'gear'|'maintenance'|null, selected?: string|null,
+   *   section: 'gear'|'maintenance'|'trips'|'certs'|'info', list?: 'gear'|'maintenance'|null, selected?: string|null,
    *   bar?: 'main'|'none'|'dialog'|'steps'|'bottom', size?: 's'|'m'|'l', onclose?: () => void, behind?: import('svelte').Snippet, children?: import('svelte').Snippet
    * }}
    */

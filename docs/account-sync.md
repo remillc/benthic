@@ -17,6 +17,7 @@ section 11 (11.3 the `benthic` branch and its merge rules, 11.5 encryption) stay
 | Maintenance (reminders and history) | `maintenance/<id>.json` | branch; `history` entries are combined by `id` |
 | What a dive used (its pieces, its kit, its undergarments `undersuitGearIds` in order with the first again as `undersuitGearId` for older versions, task 2026-12-02-476; never written to the Subsurface log, whose one `suit` text stays the dive's suit) | `dive-equipment/<id>.json` (keyed by `diveKey.benthicId`, the dive's Benthic id; `diveKey.start` until moved, « Dive ids ») | branch, plus a clean-up pass: at most one file per `diveKey` |
 | Dive validations | `dive-validations/<id>.json` | branch |
+| Trips (task 2026-12-06-523, « Trips » below) | `trips/<id>.json` = `{ format: 1, id, dives: [benthic ids], createdAt, updatedAt, …fields }`; its documents in `documents/<hash>.json` sealed under the trip id; its own photos in `media/trip-<id>.json` (`diveId` = `trip:<id>`) | branch, same paths; never in the Subsurface log (the place and the notes stay the logbook trip's) |
 | Certifications and documents (data) | `certifications/<id>.json` (sealed) | branch |
 | Card photos, scans, PDFs | `documents/<hash>.json` (sealed base64) | branch (v1), encrypted; photos re-encoded at 1024 px, PDFs capped at about 10 MB; object storage with signed URLs later |
 | Gear and invoice photos | `media/<id>.json` | renamed **`gear-photos/<id>.json`** before anything reaches the server (`media/` is reserved for dive media, 11.6) |
@@ -267,6 +268,20 @@ the name calls `saveDiverName()` (`lib/diver-name.svelte.js`, rules in `lib/dive
   writes `fullName`); only the app stops writing it with an account.
 - The name is not sealed any more with an account: it shows while the data key is missing (Profil, Informations) and the texts
   no longer say it is encrypted.
+
+## Trips (6 December 2026, task 2026-12-06-523)
+
+A Subsurface trip has no stable id (the core numbers trips again at every load) and no field for anything but its place and notes. Benthic keeps the rest of a trip (cover, region, country, type, centre, accommodation, arrival and departure, time zone, wildlife, favourite dive, rating, companions, certifications earned, rented gear, documents, local emergency numbers) in one file per trip, `trips/<id>.json`, on the `benthic` branch. `<id>` is a Benthic short id; `dives` lists the Benthic ids of the trip's dives. The logbook is never changed: **the Subsurface trip of a file is the one that holds its dives** (`assignFiles` in `app/src/lib/trips.js`).
+
+Rules, all in `lib/trips.js` (pure) and applied by `lib/trip-store.js` `reconcile`:
+
+- **Follow.** The file's `dives` becomes the list of its trip, so dives added to or removed from the trip (in Benthic or in Subsurface desktop) are followed at the next pass. A follow keeps `updatedAt`: two devices write the same bytes.
+- **Split.** Two trips hold dives of one file: the file follows the part with the most of its listed dives; a tie goes to the older part. The other part has no file (its fields start empty).
+- **Merge.** One trip holds the dives of several files: the file whose listed dives start first keeps (then `createdAt`, then id). Wildlife, companions and documents are combined into it; its cover stays (the other's only when it has none); the other files go and their own photos (`media/trip-<id>.json`) are moved into the keeper's. Documents keep their `sealId`, so they still open.
+- **Clean-up.** A file whose dives are in no trip any more (the trip was ungrouped, or its dives deleted) is removed with its documents and photo references, as the equipment file of a deleted dive.
+- **When.** The pass runs on the device's store only when the logbook on screen is the account's, read in full with every Benthic id (`trips.svelte.js` `canReconcile`), 12 s after the trips change (longer than an Undo offer, so an undone merge finds its files), 3 s after a load or a sync; never while the account data is read only. The screens match a trip to its file at once without writing.
+- **Documents** use the store, the 10 MB limit and the sync of « Brevets et documents » (sealed `documents/<hash>.json`); the document clean-up of the sync (`dropUnreferencedDocuments`) counts the trips' documents as referenced. **Photos** are dive media of the id `trip:<id>` (Benthic+ only, like the dive photos).
+- **Export.** The `.benthic` export holds `benthic/trips/<id>.json` with each document opened as `benthic/trips/documents/<id>-<n>.<ext>`; the import seals them again. The `.ssrf` export is unchanged.
 
 ## Dive ids (23 November 2026)
 

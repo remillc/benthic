@@ -19,6 +19,8 @@
 //   benthic/certifications/<id>.json              decrypted, `documents` point at the photos
 //   benthic/certifications/photos/<id>-<side>.jpg   (<id>-page-<n>.jpg for the pages of a document, .pdf for a PDF)
 //   benthic/gear-photos/<id>.jpg                    the photos of pieces and invoices
+//   benthic/trips/<id>.json                         a trip (task 2026-12-06-523), its `documents` pointing at the files below
+//   benthic/trips/documents/<id>-<n>.<ext>          its documents, opened (.pdf or .jpg)
 //   benthic/settings.json                          the device's settings and the core's preferences
 //   dive-media/<name>                                the dives' original photos and videos (only when asked)
 // Everything the engine needs from the platform is given in `deps` (the tests give fakes); `defaultDeps()` wires
@@ -90,13 +92,14 @@ const enc = new TextEncoder();
  * @property {() => Promise<Record<string, unknown>>} settings the device's settings and the core's preferences
  * @property {() => Promise<MediaItem[]>} [media] the originals of the dives; none when missing
  * @property {(name: string) => Promise<SinkFile>} openFile where the archive is written
+ * @property {import('./trip-store.js').TripStore} [trips] the trip files, to open their documents; copied as stored when missing
  */
 
 /**
  * One file of the Benthic data, with its size known before it is read.
  * @typedef {Object} DataEntry
  * @property {string} path path in the archive
- * @property {string} area gear, kits, maintenance, diveEquipment, profile, certifications, certificationPhotos, media, settings, other
+ * @property {string} area gear, kits, maintenance, diveEquipment, profile, certifications, certificationPhotos, trips, tripDocuments, media, settings, other
  * @property {number} size
  * @property {boolean} sensitive in clear here, sealed on the device
  * @property {() => Promise<Uint8Array>} data
@@ -135,11 +138,36 @@ export async function collectData(deps) {
 
   // What the logbook format keeps in clear: copied as stored (unknown fields included).
   for (const path of await store.list('')) {
-    if (HANDLED_APART.some((p) => path.startsWith(p))) continue;
+    if (HANDLED_APART.some((p) => path.startsWith(p)) || (deps.trips && path.startsWith('trips/'))) continue;
     const value = await store.read(path);
     if (value == null) continue;
     const area = { gear: 'gear', kits: 'kits', maintenance: 'maintenance', 'dive-equipment': 'diveEquipment' }[path.split('/')[0]] ?? 'other';
     out.push(jsonEntry(`benthic/${path}`, area, value));
+  }
+
+  // The trips, their documents opened (the photos are dive media: `dive-media/` when asked).
+  if (deps.trips) {
+    const trips = deps.trips;
+    for (const trip of await trips.list()) {
+      const documents = [];
+      let n = 0;
+      for (const d of trip.documents ?? []) {
+        const file = `trips/documents/${trip.id}-${++n}.${fileExtension(d.mime)}`;
+        documents.push({ name: d.name, mime: d.mime, size: d.size, file });
+        out.push({
+          path: `benthic/${file}`,
+          area: 'tripDocuments',
+          size: d.size,
+          sensitive: false,
+          data: async () => {
+            const bytes = await trips.readDocument(d);
+            if (!bytes) throw new Error(`EXPORT_DOCUMENT_UNREADABLE:${trip.id}`);
+            return bytes;
+          },
+        });
+      }
+      out.push(jsonEntry(`benthic/trips/${trip.id}.json`, 'trips', { ...trip, ...(documents.length ? { documents } : {}) }));
+    }
   }
 
   // Photos of pieces and invoices (data URLs in the store): real image files.
@@ -556,7 +584,8 @@ export async function defaultDeps(overrides = {}) {
   // on the device without an account, so a cloud or Benthic+ logbook was exported with no dive (30 November 2026),
   // and it would load that other logbook into the core under the one shown.
   const shownIds = () => shown.dives.map((d) => d.id);
-  const { store, profile } = services();
+  const { store, profile, box } = services();
+  const { createTripStore } = await import('./trip-store.js');
   const bridge = /** @type {any} */ (globalThis).window?.benthicDesktop ?? null;
   /** @type {ExportDeps['openFile']} */
   let openFile;
@@ -568,6 +597,7 @@ export async function defaultDeps(overrides = {}) {
   return {
     store,
     profile,
+    trips: createTripStore(store, box),
     diverName,
     appVersion: typeof __APP_VERSION__ === 'string' ? __APP_VERSION__ : '',
     logbook: {
