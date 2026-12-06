@@ -9843,3 +9843,25 @@ Christian decided this on 4 December 2026 on « Découvrir Benthic+ » (canvas B
 
 **Check (tick in your report):**
 - [ ] The list, the offer and the comparison table match the mock-ups, both languages; « Profil public » appears nowhere any more.
+
+## [ ] 2026-12-06-519 The .benthic format: an open specification, linked from the site
+
+Christian decided this on 6 December 2026: the specification is for developers, in English, as a markdown file in this repository, linked from the public site. Work in `main`. Mock-ups: canvas Site public `site-compatibles`, `site-m-compatibles` (Exporter card, under « Fichier Benthic »), `site-aide`, `site-m-aide` (answer « Comment garder une copie de mon carnet ? »).
+
+1. **Write `docs/benthic-format.md`** (English, for developers), from the code, not from memory: `app/src/lib/full-export.js` and the import code that reads a `.benthic` file. Cover:
+   - what a `.benthic` file is (a ZIP with its own extension) and how to name it;
+   - the layout of the archive: `manifest.json`, `README.txt`, `logbook/logbook.ssrf`, `benthic/` (each JSON file), `benthic/gear-photos/`, `dive-media/`, and which ones are optional;
+   - every field of `manifest.json` (sizes, SHA-256) and how a reader should check them;
+   - `EXPORT_FORMAT`: what the version means, what changes bump it, and what the import does with an older, a newer or an unknown version;
+   - each JSON file in `benthic/`: its fields, types, units, identifiers and links between files; JSON Schemas if they can be written from the code without guessing;
+   - encoding (UTF-8, dates, units), and what the import does with missing or extra fields;
+   - privacy: the archive is not encrypted, and it holds the date of birth, the emergency contact, the blood group and the certification card photos in clear text.
+   If the code does something you can't explain, write it as it is and flag it in your report; don't invent behaviour.
+2. **Link it from the site**, as on the mock-ups: on Compatibilité, in the Exporter card under « Fichier Benthic », « Format ouvert : lire la spécification » / “Open format: read the specification”; in Aide, the answer « Comment garder une copie de mon carnet ? » ends with « Le format est ouvert : lire la spécification. » / “The format is open: read the specification.” Target: `https://github.com/remillc/benthic/blob/main/docs/benthic-format.md` (build it from `SOURCE` in `site/build.mjs`).
+3. **Add the URL to the archive's `README.txt`** (the `README` constant in `full-export.js`), one line: where to read the specification.
+4. Refresh the copies of these four boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] `docs/benthic-format.md` matches the code; a file made by the current app follows it, checked on a real export.
+- [ ] Both links work on the built site, both languages, desktop and phone.
+- [ ] `README.txt` in a new export holds the URL.
