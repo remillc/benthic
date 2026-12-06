@@ -89,7 +89,11 @@ class BenthicCorePlugin : Plugin() {
         Thread {
             val limit = System.currentTimeMillis() - 12L * 3600 * 1000
             context.cacheDir.listFiles { f -> f.isFile && f.name.startsWith(IMPORT_PREFIX) && f.lastModified() < limit }?.forEach { it.delete() }
+            // Shared files older than two days: the receiving app (a mail sent later in the background) is done with them.
+            val shareLimit = System.currentTimeMillis() - 48L * 3600 * 1000
+            File(context.cacheDir, SHARE_DIR).listFiles { f -> f.lastModified() < shareLimit }?.forEach { it.deleteRecursively() }
         }.start()
+        listenForShareTarget()
         // The regions of the removed offline maps: their files and notification channel go.
         Thread { LegacyOfflineMaps.remove(context) }.start()
         val home = context.filesDir.absolutePath
@@ -844,7 +848,7 @@ class BenthicCorePlugin : Plugin() {
             if (device || alpha) f.deleteRecursively()
         }
         context.cacheDir.listFiles()?.forEach { f ->
-            if (f.name.startsWith(IMPORT_PREFIX) || f.name == "import" || f.name == "exports") f.deleteRecursively()
+            if (f.name.startsWith(IMPORT_PREFIX) || f.name == "import" || f.name == "exports" || f.name == SHARE_DIR) f.deleteRecursively()
         }
         Log.i(TAG, "devResetApp: device data erased (alpha kept: $keepAlpha)")
         call.resolve()
@@ -1492,6 +1496,8 @@ class BenthicCorePlugin : Plugin() {
     }
 
     override fun handleOnDestroy() {
+        shareTargetReceiver?.let { runCatching { context.unregisterReceiver(it) } }
+        shareTargetReceiver = null
         pushStream.close()
         playBilling.close()
         super.handleOnDestroy()
@@ -2306,7 +2312,10 @@ class BenthicCorePlugin : Plugin() {
         // Converting the certificates is what takes time (about 0.5 s). The aliases name
         // each authority by its hash, so the same list on the same system build
         // means the same file: it is kept from one start to the next.
-        val aliases = store.aliases().toList().sorted()
+        // Only the system authorities ("system:" aliases): an authority the user or a work profile
+        // installed ("user:") would let whoever holds it read the git sync and its token. Android
+        // and the WebView ignore those by default for apps; libgit2 and Mbed TLS do the same.
+        val aliases = store.aliases().toList().filter { it.startsWith("system:") }.sorted()
         val key = Build.FINGERPRINT + "\n" + aliases.joinToString("\n")
         val keyFile = File(target.parentFile, target.name + ".key")
         if (target.length() > 0 && keyFile.exists() && keyFile.readText() == key) return -1
@@ -2601,8 +2610,7 @@ class BenthicCorePlugin : Plugin() {
             return
         }
         try {
-            val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
-            val file = File(dir, File(name).name)
+            val file = newShareFile(name)
             file.writeBytes(Base64.decode(data, Base64.DEFAULT))
             call.resolve(JSObject().put("uri", Uri.fromFile(file).toString()))
         } catch (e: Exception) {
@@ -2612,27 +2620,79 @@ class BenthicCorePlugin : Plugin() {
     }
 
     /**
-     * Read access to a shared file for every app that can receive it, granted
-     * before the share sheet opens. The share sheet's own grant lasts only
-     * while the receiving screen is open; Gmail sends its attachments later,
-     * in the background, and lost the file (the mail arrived with a broken
-     * attachment). The grant lasts until the device restarts; the files are
-     * the app's cache copies of what the diver chose to share.
+     * A new file in the share folder (cache/share, the only folder the FileProvider exposes): in a subfolder with a
+     * random name, so that its address cannot be guessed, under the name the receiving app shows (the attachment's).
+     */
+    private fun newShareFile(name: String): File {
+        val token = java.util.UUID.randomUUID().toString().replace("-", "")
+        val dir = File(File(context.cacheDir, SHARE_DIR), token).apply { mkdirs() }
+        return File(dir, File(name).name)
+    }
+
+    /** The files of the next share sheet, given read access once the diver picks the receiving app. */
+    private val pendingShareUris = java.util.Collections.synchronizedList(mutableListOf<Uri>())
+    private var lastShareGrant = 0L
+    private var shareTargetReceiver: android.content.BroadcastReceiver? = null
+
+    /**
+     * The share sheet (@capacitor/share) reports the app the diver picked with a broadcast (EXTRA_CHOSEN_COMPONENT,
+     * sent through a PendingIntent of this app). The pending files are then given lasting read access, for that app
+     * only. A not-exported receiver never gets the share sheet's report, so the receiver is exported but requires a
+     * signature permission of this app: the PendingIntent is sent as this app, which holds it, and another app cannot
+     * fake the report (checked on the emulator: an `am broadcast` of the same action is not delivered).
+     */
+    private fun listenForShareTarget() {
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(c: Context, intent: Intent) {
+                val chosen = if (Build.VERSION.SDK_INT >= 33) {
+                    intent.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT, android.content.ComponentName::class.java)
+                } else {
+                    @Suppress("DEPRECATION") intent.getParcelableExtra(Intent.EXTRA_CHOSEN_COMPONENT)
+                } ?: return
+                val uris = synchronized(pendingShareUris) { pendingShareUris.toList().also { pendingShareUris.clear() } }
+                for (uri in uris) context.grantUriPermission(chosen.packageName, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                Log.i(TAG, "Share: read access for ${chosen.packageName} (${uris.size} files)")
+            }
+        }
+        androidx.core.content.ContextCompat.registerReceiver(
+            context, receiver, android.content.IntentFilter(Intent.EXTRA_CHOSEN_COMPONENT),
+            context.packageName + ".permission.SHARE_TARGET", null,
+            androidx.core.content.ContextCompat.RECEIVER_EXPORTED,
+        )
+        shareTargetReceiver = receiver
+    }
+
+    /**
+     * Lasting read access to a shared file for the app the diver picks in the share sheet that opens next. The share
+     * sheet's own grant lasts only while the receiving screen is open; Gmail sends its attachments later, in the
+     * background, and lost the file (the mail arrived with a broken attachment). The grant goes to the chosen app only
+     * (listenForShareTarget) and lasts until the device restarts; the file must be in the share folder.
+     * `apps`: the number of files waiting for the chosen app.
      */
     @PluginMethod
     fun grantShareFile(call: PluginCall) {
         val path = call.getString("uri")?.let { Uri.parse(it).path }
-        val mime = call.getString("mime") ?: "*/*"
         if (path == null) {
             call.reject("Missing uri", "BAD_ARGUMENT")
             return
         }
         try {
-            val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", File(path))
-            val send = Intent(Intent.ACTION_SEND).setType(mime)
-            val targets = context.packageManager.queryIntentActivities(send, 0).map { it.activityInfo.packageName }.toSet()
-            for (target in targets) context.grantUriPermission(target, uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
-            call.resolve(JSObject().put("apps", targets.size))
+            val file = File(path).canonicalFile
+            val shareDir = File(context.cacheDir, SHARE_DIR).canonicalFile
+            if (!file.path.startsWith(shareDir.path + File.separator)) {
+                call.reject("The file is not in the share folder", "BAD_ARGUMENT")
+                return
+            }
+            val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".fileprovider", file)
+            val count = synchronized(pendingShareUris) {
+                // Files left from a share sheet that was closed without a choice are not given to the next app.
+                val now = System.currentTimeMillis()
+                if (now - lastShareGrant > 5L * 60 * 1000) pendingShareUris.clear()
+                lastShareGrant = now
+                if (!pendingShareUris.contains(uri)) pendingShareUris.add(uri)
+                pendingShareUris.size
+            }
+            call.resolve(JSObject().put("apps", count))
         } catch (e: Exception) {
             Log.e(TAG, "grantShareFile", e)
             call.reject("Cannot grant access to the file", "FAILED")
@@ -2667,19 +2727,18 @@ class BenthicCorePlugin : Plugin() {
             call.resolve(result)
             return@onCoreThread
         }
-        val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
-        val file = File(dir, File(name).name)
+        val file = newShareFile(name)
         NativeCore.exportDives(ids, format, call.getBoolean("anonymize", false) == true, file.absolutePath)
         if (call.getBoolean("text", false) == true) {
             // The contents come back in the answer (the QR share, a few dives): the file is not kept. A big
             // export never goes through the bridge as a string (it ran the Java heap out of memory).
             if (file.length() > MAX_INLINE_FILE) {
-                file.delete()
+                file.parentFile?.deleteRecursively()
                 call.reject("The export is too big to be returned as text", "TOO_BIG")
                 return@onCoreThread
             }
             val text = file.readText(Charsets.UTF_8)
-            file.delete()
+            file.parentFile?.deleteRecursively()
             call.resolve(JSObject().put("uri", "").put("text", text))
             return@onCoreThread
         }
@@ -2713,8 +2772,7 @@ class BenthicCorePlugin : Plugin() {
                         .setResolution(android.print.PrintAttributes.Resolution("pdf", "pdf", 600, 600))
                         .setMinMargins(android.print.PrintAttributes.Margins.NO_MARGINS)
                         .build()
-                    val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }
-                    val file = File(dir, File(name).name)
+                    val file = newShareFile(name)
                     android.print.PdfPrint(attributes).print(page.createPrintDocumentAdapter(name), file) { ok ->
                         page.destroy()
                         pdfView = null

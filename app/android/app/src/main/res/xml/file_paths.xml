@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Only the share folder of the cache (cache/share, written by the plugin and the full export) is opened to other
+     apps; each file sits in a subfolder with a random name. -->
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
-    <external-path name="my_images" path="." />
-    <cache-path name="my_cache_images" path="." />
+    <cache-path name="share" path="share/" />
 </paths>

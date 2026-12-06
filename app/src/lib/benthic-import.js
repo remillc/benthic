@@ -115,6 +115,8 @@ export async function inspectBenthic(source) {
     list = await readCentralDirectory(source);
   } catch (e) {
     if (!(e instanceof ZipError)) throw e;
+    // Over a size cap (zip-read.js): no export of Benthic is that big; refused as unreadable.
+    if (e.code === 'ZIP_TOO_BIG') throw new BenthicImportError('NOT_BENTHIC', { cause: e });
     // A cut file still starts like an archive (a local header); something else is not an archive at all.
     const head = await source.read(0, 4).catch(() => new Uint8Array(0));
     const looksLikeZip = head.length === 4 && head[0] === 0x50 && head[1] === 0x4b && head[2] === 3 && head[3] === 4;
@@ -128,6 +130,7 @@ export async function inspectBenthic(source) {
   try {
     manifest = JSON.parse(new TextDecoder().decode(await readEntry(source, entry)));
   } catch (e) {
+    if (e instanceof ZipError && e.code === 'ZIP_TOO_BIG') throw new BenthicImportError('NOT_BENTHIC', { cause: e });
     throw new BenthicImportError('INCOMPLETE', { bad: [{ path: 'manifest.json', reason: 'unreadable' }], cause: e });
   }
   if (!manifest || manifest.app !== 'Benthic' || !Array.isArray(manifest.files)) throw new BenthicImportError('NOT_BENTHIC');

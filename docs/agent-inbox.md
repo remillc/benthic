@@ -9939,7 +9939,7 @@ Christian asked for this on 6 December 2026. The work is in the private reposito
 2. Document the script in `docs/dev-stack.md`, under « The sign-in code e-mail », in two lines.
 3. Run it once against the configured transport if credentials are available and say in your report which address you used; otherwise say how Christian runs it.
 
-Done in « Add script sending four variants of the sign-in code e-mail » (benthic-server). Not yet run: .env has no SMTP transport; Christian runs `docker compose exec api node scripts/code-mail-variants.mjs --to christian.remillard@gmail.com --lang fr` (then `--lang en`) on the production host.
+Done in « Add script sending four variants of the sign-in code e-mail » (benthic-server). Not yet run: .env has no SMTP transport; Christian runs `docker compose exec api node scripts/code-mail-variants.mjs --to <Christian's Gmail address> --lang fr` (then `--lang en`) on the production host.
 
 **Check (tick in your report):**
 - [ ] `node scripts/code-mail-variants.mjs --to <address>` sends four e-mails A to D, each with its own code; the API's e-mail is unchanged (`node scripts/code-mail-test.mjs` passes).
