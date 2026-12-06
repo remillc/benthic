@@ -33,9 +33,11 @@ test('what the app needs: the map and its workers, pictures, the desktop media, 
   assert.ok(!p['connect-src'].includes('ws:'), 'no WebSocket outside the development server');
   assert.ok(parse(contentSecurityPolicy({ dev: true }))['connect-src'].includes('ws:'), 'Vite\'s hot reload in development');
   assert.doesNotThrow(() => contentSecurityPolicy({ serverUrl: 'not an address' }));
-  // The fake divelogs.de of the e2e: listed on the development server only.
-  assert.ok(parse(contentSecurityPolicy({ dev: true, devHosts: ['http://127.0.0.1:6541/x'] }))['connect-src'].includes('http://127.0.0.1:6541'));
-  assert.ok(!parse(contentSecurityPolicy({ devHosts: ['http://127.0.0.1:6541'] }))['connect-src'].includes('http://127.0.0.1:6541'));
+  // The test servers of the e2e on this machine: on the development server only.
+  for (const d of ['connect-src', 'img-src', 'media-src']) {
+    assert.ok(parse(contentSecurityPolicy({ dev: true }))[d].includes('http://127.0.0.1:*'), d);
+    assert.ok(!parse(contentSecurityPolicy({}))[d].includes('http://127.0.0.1:*'), d);
+  }
 });
 
 test('index.html carries the policy right after its charset, filled in by vite.config.js', () => {

@@ -15,29 +15,28 @@
 export const MAP_HOST = 'https://tiles.openfreemap.org';
 
 /**
- * @param {{ serverUrl?: string, dev?: boolean, devHosts?: string[] }} [options] `serverUrl`: this build's server; `dev`: Vite's
- *   development server (its hot reload talks over a WebSocket); `devHosts`: test servers the plain browser of the
- *   development checks calls (the fake divelogs.de of the e2e), listed with `dev` only
+ * @param {{ serverUrl?: string, dev?: boolean }} [options] `serverUrl`: this build's server; `dev`: Vite's development
+ *   server: its hot reload (a WebSocket) and the test servers on this machine that the plain browser of the checks
+ *   calls (the e2e's fake divelogs.de and media folder), never in a build
  * @returns {string}
  */
-export function contentSecurityPolicy({ serverUrl = '', dev = false, devHosts = [] } = {}) {
+export function contentSecurityPolicy({ serverUrl = '', dev = false } = {}) {
   /** @type {string[]} */
   const server = [];
-  for (const url of [serverUrl, ...(dev ? devHosts : [])]) {
-    try {
-      if (url) server.push(new URL(url).origin);
-    } catch {
-      // an invalid address: the app shows its own error (lib/dev-errors.js)
-    }
+  try {
+    if (serverUrl) server.push(new URL(serverUrl).origin);
+  } catch {
+    // an invalid address: the app shows its own error (lib/dev-errors.js)
   }
+  const loopback = dev ? ['http://127.0.0.1:*', 'http://localhost:*'] : [];
   const directives = {
     'default-src': ["'self'"],
     'script-src': ["'self'"],
     'style-src': ["'self'", "'unsafe-inline'"],
-    'img-src': ["'self'", 'data:', 'blob:', 'app://media', MAP_HOST],
-    'media-src': ["'self'", 'data:', 'blob:', 'app://media'],
+    'img-src': ["'self'", 'data:', 'blob:', 'app://media', MAP_HOST, ...loopback],
+    'media-src': ["'self'", 'data:', 'blob:', 'app://media', ...loopback],
     'font-src': ["'self'", 'data:'],
-    'connect-src': ["'self'", 'data:', 'blob:', 'app://media', MAP_HOST, ...server, ...(dev ? ['ws:', 'wss:'] : [])],
+    'connect-src': ["'self'", 'data:', 'blob:', 'app://media', MAP_HOST, ...server, ...loopback, ...(dev ? ['ws:', 'wss:'] : [])],
     'worker-src': ["'self'", 'blob:'],
     'child-src': ["'self'", 'blob:'],
     'frame-src': ["'none'"],
