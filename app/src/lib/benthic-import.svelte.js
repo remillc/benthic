@@ -7,6 +7,7 @@ import { BenthicCore } from 'benthic-core';
 import { services } from './profile.svelte.js';
 import { loadProfile } from './profile.svelte.js';
 import { loadInventory } from './inventory.svelte.js';
+import { loadTrips } from './trips.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
 import { BenthicImportError, importBenthic, inspectBenthic, isBenthicFile, isBenthicName } from './benthic-import.js';
 import { blobSource } from './zip-read.js';
@@ -150,7 +151,7 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
     );
     benthicRun.verified = true;
     // The screens that read the store show what came in.
-    await Promise.all([loadInventory(), loadProfile()]).catch(() => {});
+    await Promise.all([loadInventory(), loadProfile(), loadTrips()]).catch(() => {});
     signalAccountData('edit');
     return result;
   } finally {

@@ -76,7 +76,7 @@ test('Google, Apple and the purchase answer « unavailable » without their brid
   const billing = read('lib/benthic-plus-billing.js');
   assert.doesNotMatch(billing, /^import /m, 'no native dependency');
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
-  assert.match(screen, /signInWithGoogle\(googleBridge\(BenthicCore, platform, providerConfig\(\)\)\)/);
+  assert.match(screen, /signInWithGoogle\(googleBridge\(BenthicCore, platform, providerConfig\(\)\), issueNonce\)/);
   // The purchase gets a store only in the iPhone, iPad and Android apps (tests/app/benthic-plus-billing.test.mjs).
   assert.match(screen, /purchaseSubscription\(await billing\(\)\)/);
   assert.match(screen, /const store = storeHere \? BenthicCore : undefined;/);
@@ -169,7 +169,7 @@ test('« Continuer avec Apple »: a fresh nonce, its SHA-256 to Apple, the token
   assert.equal(nonces.size, 3);
   // The screen: Apple only through the bridge of provider-config.js (tests/app/provider-sign-in.test.mjs), a subscriber's session kept, the offer otherwise.
   const screen = read('components/FirstLaunchBenthicPlus.svelte');
-  assert.match(screen, /signInWithApple\(appleBridge\(BenthicCore, platform, providerConfig\(\), serverUrl\(\)\)\)/);
+  assert.match(screen, /signInWithApple\(appleBridge\(BenthicCore, platform, providerConfig\(\), serverUrl\(\)\), issueNonce\)/);
   const call = screen.indexOf('.signInApple(');
   const offer = screen.indexOf("afterSignIn(session.user, desktopApp) === 'offer'", call);
   const save = screen.indexOf('serverSessionSave', call);

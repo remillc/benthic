@@ -20,6 +20,7 @@ import { onSyncAllowedAgain } from './sync-network.svelte.js';
 import { onPushLive } from './push-state.js';
 import { accountDataDeps, loadProfile } from './profile.svelte.js';
 import { loadInventory } from './inventory.svelte.js';
+import { loadTrips, scheduleTripReconcile } from './trips.svelte.js';
 import { startToIdMap } from './dive-id-migration.js';
 import { sideWindow } from './layout.svelte.js';
 import { refreshMedia } from './dive-media.svelte.js';
@@ -72,6 +73,7 @@ function build() {
     hasPending: async () => ((await store.read('meta/pending.json'))?.paths?.length ?? 0) > 0,
     afterRun: async () => {
       await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
+      reloadTrips();
       // Dive photos and videos: new references from another device, uploads waiting (quiet, never blocks).
       refreshMedia();
     },
@@ -93,6 +95,13 @@ async function reloadValidations() {
   } catch (e) {
     console.error('Validations after a sync', e);
   }
+}
+
+/** The trips another device changed (task 2026-12-06-523): read again, then the files kept in line soon. Never fails a run. */
+function reloadTrips() {
+  loadTrips()
+    .then(() => scheduleTripReconcile(3000))
+    .catch((e) => console.error('Trips after a sync', e));
 }
 
 /**
@@ -204,7 +213,10 @@ export async function commitAccountKeyFiles(changes) {
   const { engine, runner: r } = build();
   const result = await engine.commitKeyFiles(changes);
   r.record(result);
-  if (result.status === 'synced' && (result.received || result.conflicts?.length)) await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
+  if (result.status === 'synced' && (result.received || result.conflicts?.length)) {
+    await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
+    reloadTrips();
+  }
   return result;
 }
 
@@ -222,6 +234,7 @@ export async function applyJoin(resolutions = []) {
   const result = await j.apply(resolutions);
   if (result.state === 'joined') {
     await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
+    reloadTrips();
     r.resolved();
   }
   return result;

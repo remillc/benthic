@@ -21,6 +21,21 @@ export const REQUESTS_DIR = 'keys/requests/';
 /** The paired devices of the account, for the new device's « Vos appareils jumelés » (name and last seen; no secret). */
 export const DEVICES_DIR = 'keys/devices/';
 const MAX_NAME = 60;
+/** Characters a device name never holds: controls (Cc), format characters such as zero-width spaces and joiners or bidi marks (Cf), line and paragraph separators (Zl, Zp). */
+const HIDDEN_CHARS = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
+
+/**
+ * A device name as it goes into a request, a refusal marker or a device record: NFC, without invisible or control characters,
+ * trimmed, at most 60 characters. Security finding M4: whoever writes the repository could vary a name with invisible characters
+ * to grind the verification code; the paired device refuses a request whose name is not already in this form
+ * (`readAccessRequest`), so such variations are no longer available (a request from an older version that held one is refused
+ * and its device asks again).
+ * @param {unknown} name @returns {string}
+ */
+export function cleanDeviceName(name) {
+  return String(name ?? '').normalize('NFC').replace(HIDDEN_CHARS, '').trim().slice(0, MAX_NAME).trim();
+}
+
 /** How long a pairing file is valid. */
 export const PAIRING_TTL_MS = 10 * 60 * 1000;
 
@@ -142,7 +157,7 @@ export async function createAccessRequest(device, d = {}) {
   const pair = /** @type {CryptoKeyPair} */ (await lib(d).subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']));
   const pub = new Uint8Array(await lib(d).subtle.exportKey('raw', pair.publicKey));
   const id = newId(d);
-  const deviceName = String(device.deviceName ?? '').slice(0, MAX_NAME);
+  const deviceName = cleanDeviceName(device.deviceName);
   const createdAt = clock(d);
   const expiresAt = createdAt + PAIRING_TTL_MS;
   const json = { format: 1, id, pub: toBase64Url(pub), deviceName, platform: String(device.platform ?? '').slice(0, 24), createdAt, expiresAt };
@@ -158,6 +173,8 @@ export async function createAccessRequest(device, d = {}) {
 export async function readAccessRequest(json, d = {}) {
   const ok = json && json.format === 1 && typeof json.id === 'string' && /^[A-Za-z0-9_-]{22}$/.test(json.id) && typeof json.pub === 'string' && typeof json.deviceName === 'string' && Number.isFinite(json.createdAt) && Number.isFinite(json.expiresAt);
   if (!ok) throw new Error('PAIRING_REQUEST_INVALID');
+  // The name enters the code: only the clean form is accepted (M4), never one with invisible or control characters.
+  if (json.deviceName !== cleanDeviceName(json.deviceName)) throw new Error('PAIRING_REQUEST_INVALID');
   let pub;
   try {
     pub = fromBase64Url(json.pub);
@@ -169,7 +186,7 @@ export async function readAccessRequest(json, d = {}) {
   if (json.expiresAt - json.createdAt > PAIRING_TTL_MS) throw new Error('PAIRING_REQUEST_INVALID');
   return {
     id: json.id,
-    deviceName: json.deviceName.slice(0, MAX_NAME),
+    deviceName: json.deviceName,
     platform: typeof json.platform === 'string' ? json.platform : '',
     code: await verificationCode(json.id, json.deviceName, pub, d),
     createdAt: json.createdAt,
@@ -251,7 +268,7 @@ export async function acceptApproval(how, fileJson, d = {}) {
  */
 export async function declineAccessRequest(requestJson, by, d = {}) {
   const request = await readAccessRequest(requestJson, d);
-  return { id: request.id, deletes: [request.path], file: { path: pairingPath(request.id), json: { format: 1, mode: 'declined', id: request.id, by: String(by).slice(0, MAX_NAME), expiresAt: clock(d) + PAIRING_TTL_MS } } };
+  return { id: request.id, deletes: [request.path], file: { path: pairingPath(request.id), json: { format: 1, mode: 'declined', id: request.id, by: cleanDeviceName(by), expiresAt: clock(d) + PAIRING_TTL_MS } } };
 }
 
 /** The answer is a refusal. @param {any} json @returns {{ declined: true, by: string }|null} */
@@ -264,7 +281,7 @@ export function readDeclined(json) {
  * its name and when it was last seen. @param {{ id: string, name: string, platform?: string }} device @param {Deps} [d] @returns {JsonFile}
  */
 export function deviceRecordFile({ id, name, platform = '' }, d = {}) {
-  return { path: `${DEVICES_DIR}${id}.json`, json: { format: 1, id, name: String(name).slice(0, MAX_NAME), platform, lastSeenAt: clock(d) } };
+  return { path: `${DEVICES_DIR}${id}.json`, json: { format: 1, id, name: cleanDeviceName(name), platform, lastSeenAt: clock(d) } };
 }
 
 /** The paired devices a list of `keys/devices/` files describes, the most recently seen first. @param {{ path: string, json: any }[]} files @returns {{ id: string, name: string, lastSeenAt: number }[]} */

@@ -50,17 +50,19 @@ export const APPLE_PLUS_PRODUCT_ID = 'app.benthicdivelog.plus.yearly';
 
 /**
  * « Continuer avec Google »: Google's own sign-in (the plugin's `googleSignIn`: Credential Manager on Android, the system
- * web sign-in session on iPhone and iPad, the system browser on the desktop), with a fresh raw nonce in the request. The ID
- * token and the raw nonce then go to the server's sign-in call (`server-api.js`, signInGoogle), which checks them. Without a
- * bridge (a platform or a build with no Google client configured: lib/provider-config.js) nothing is asked.
+ * web sign-in session on iPhone and iPad, the system browser on the desktop), with the server's single-use nonce in the
+ * request (`issueNonce`; benthic-server security assessment of 6 December 2026, F3). The ID token and the raw nonce then go to
+ * the server's sign-in call (`server-api.js`, signInGoogle), which checks them and burns the nonce. Without a bridge (a
+ * platform or a build with no Google client configured: lib/provider-config.js) nothing is asked.
  * @param {((options: {nonce: string}) => Promise<import('benthic-core').GoogleSignInResult>)} [googleSignIn]
+ * @param {IssueNonce} [issueNonce]
  * @returns {Promise<ProviderSignIn>}
  */
-export async function signInWithGoogle(googleSignIn) {
+export async function signInWithGoogle(googleSignIn, issueNonce) {
   if (!googleSignIn) return { status: 'unavailable' };
-  const nonce = randomNonce();
-  let answer;
+  let nonce, answer;
   try {
+    nonce = await nonceFor(issueNonce);
     answer = await googleSignIn({ nonce });
   } catch {
     return { status: 'failed' };
@@ -73,17 +75,19 @@ export async function signInWithGoogle(googleSignIn) {
 
 /**
  * « Continuer avec Apple »: Apple's sheet (the plugin's `appleSignIn`: iPhone and iPad; on Android and the desktop, Apple's
- * web page in the system browser, lib/provider-config.js), with the SHA-256 of a fresh nonce in the request. The identity
- * token, the raw nonce and the code then go to the server's sign-in call (`server-api.js`, signInApple), which checks them.
+ * web page in the system browser, lib/provider-config.js), with the SHA-256 of the server's single-use nonce in the request
+ * (`issueNonce`; benthic-server security assessment of 6 December 2026, F2). The identity token, the raw nonce and the code
+ * then go to the server's sign-in call (`server-api.js`, signInApple), which checks them and burns the nonce.
  * Without the plugin method (no Services ID configured) nothing is asked.
  * @param {((options: {nonceHash: string}) => Promise<import('benthic-core').AppleSignInResult>)} [appleSignIn]
+ * @param {IssueNonce} [issueNonce]
  * @returns {Promise<ProviderSignIn>}
  */
-export async function signInWithApple(appleSignIn) {
+export async function signInWithApple(appleSignIn, issueNonce) {
   if (!appleSignIn) return { status: 'unavailable' };
-  const nonce = randomNonce();
-  let answer;
+  let nonce, answer;
   try {
+    nonce = await nonceFor(issueNonce);
     answer = await appleSignIn({ nonceHash: await sha256Hex(nonce) });
   } catch {
     return { status: 'failed' };
@@ -94,7 +98,23 @@ export async function signInWithApple(appleSignIn) {
   return { status: 'signedIn', idToken: answer.identityToken, nonce, authorizationCode: answer.authorizationCode || '', ...(name ? { name } : {}) };
 }
 
-/** 32 random bytes as hexadecimal: the nonce of one Apple request. */
+/**
+ * The server's nonce for one sign-in (`server-api.js`, authNonce): a string, or null when the server is older and has no such
+ * route; it throws when the server cannot be asked (the sign-in then fails, as it would on the server).
+ * @typedef {() => Promise<string|null>} IssueNonce
+ */
+
+/**
+ * The nonce of one sign-in: the server's, else (no issuer, or an older server: null) one made here, which such a server accepts.
+ * @param {IssueNonce} [issueNonce]
+ * @returns {Promise<string>}
+ */
+async function nonceFor(issueNonce) {
+  const issued = issueNonce ? await issueNonce() : null;
+  return issued ?? randomNonce();
+}
+
+/** 32 random bytes as hexadecimal: the nonce of one request when the server gives none. */
 function randomNonce() {
   const bytes = new Uint8Array(32);
   globalThis.crypto.getRandomValues(bytes);

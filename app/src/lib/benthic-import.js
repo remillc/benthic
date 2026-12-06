@@ -15,6 +15,7 @@
 // (tests/app/benthic-import.test.mjs).
 import { createFileStore, memoryBackend } from './file-store.js';
 import { createProfile } from './profile.js';
+import { createTripStore } from './trip-store.js';
 import { blobSource, entryChunks, hashEntry, readCentralDirectory, readEntry, ZipError } from './zip-read.js';
 import { STAGE_CHUNK } from './staged-file.js';
 import { toBase64 } from './zip-fit.js';
@@ -114,6 +115,8 @@ export async function inspectBenthic(source) {
     list = await readCentralDirectory(source);
   } catch (e) {
     if (!(e instanceof ZipError)) throw e;
+    // Over a size cap (zip-read.js): no export of Benthic is that big; refused as unreadable.
+    if (e.code === 'ZIP_TOO_BIG') throw new BenthicImportError('NOT_BENTHIC', { cause: e });
     // A cut file still starts like an archive (a local header); something else is not an archive at all.
     const head = await source.read(0, 4).catch(() => new Uint8Array(0));
     const looksLikeZip = head.length === 4 && head[0] === 0x50 && head[1] === 0x4b && head[2] === 3 && head[3] === 4;
@@ -127,6 +130,7 @@ export async function inspectBenthic(source) {
   try {
     manifest = JSON.parse(new TextDecoder().decode(await readEntry(source, entry)));
   } catch (e) {
+    if (e instanceof ZipError && e.code === 'ZIP_TOO_BIG') throw new BenthicImportError('NOT_BENTHIC', { cause: e });
     throw new BenthicImportError('INCOMPLETE', { bad: [{ path: 'manifest.json', reason: 'unreadable' }], cause: e });
   }
   if (!manifest || manifest.app !== 'Benthic' || !Array.isArray(manifest.files)) throw new BenthicImportError('NOT_BENTHIC');
@@ -266,7 +270,7 @@ export async function stageEntry(core, source, entry, name, onBytes, signal) {
 const IMAGE_MIME = /** @type {Record<string, string>} */ ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' });
 
 /** Folders of the archive's Benthic data that are not copied as they are. */
-const NOT_COPIED = ['profile/', 'certifications/', 'documents/', 'meta/', 'media/', 'gear-photos/', 'settings.json'];
+const NOT_COPIED = ['profile/', 'certifications/', 'documents/', 'meta/', 'media/', 'gear-photos/', 'trips/', 'settings.json'];
 
 /** The folders of the store that hold the equipment and what the dives used; the profile and the certifications are the other group. */
 const EQUIPMENT_FOLDERS = ['gear/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'gear-photos/'];
@@ -359,6 +363,31 @@ export async function stageData(inspection, { box, now = () => new Date() }, { o
     if (typeof card.updatedAt === 'string' && card.updatedAt) await scratch.write(`certifications/${id}.json`, { ...written, updatedAt: card.updatedAt });
     profileGroup = true;
   }
+  // The trips (task 2026-12-06-523): their documents, in clear in the archive, are sealed again under the trip's id. They go with
+  // the equipment (Benthic+ data).
+  let trips = false;
+  const tripStore = createTripStore(scratch, box, { now });
+  for (const { path } of files) {
+    const m = /^benthic\/trips\/([^/]+)\.json$/.exec(path);
+    if (!m) continue;
+    const trip = await jsonOf(path);
+    if (typeof trip.id !== 'string' || !trip.id || !Array.isArray(trip.dives)) throw new BenthicImportError('INCOMPLETE', { bad: [{ path, reason: 'unreadable' }] });
+    /** @type {{ bytes: Uint8Array, mime: string, name: string }[]} */
+    const docs = [];
+    for (const d of Array.isArray(trip.documents) ? trip.documents : []) {
+      if (typeof d.file !== 'string' || d.file.includes('..')) continue;
+      docs.push({ bytes: await bytesOf(`${DATA}${d.file}`), mime: d.mime === 'application/pdf' ? 'application/pdf' : 'image/jpeg', name: String(d.name ?? '') });
+    }
+    const { documents: _documents, ...fields } = trip;
+    await tripStore.save({ id: trip.id, trip: { key: 0, location: '', autogen: false, start: '', end: '', dives: trip.dives.map((/** @type {string} */ b, /** @type {number} */ i) => ({ id: i, benthicId: b, date: '', trip: null })) }, fields, files: docs });
+    const written = await scratch.read(`trips/${trip.id}.json`);
+    // The file keeps the keys the app does not know and the time of its last change in the exported logbook.
+    await scratch.write(`trips/${trip.id}.json`, { ...trip, ...written, ...(typeof trip.updatedAt === 'string' && trip.updatedAt ? { updatedAt: trip.updatedAt } : {}) });
+    trips = true;
+    equipment = true;
+  }
+  for (const path of await scratch.list('trips/')) writes.push([path, await scratch.read(path)]);
+
   for (const folder of ['profile/', 'certifications/', 'documents/']) {
     for (const path of await scratch.list(folder)) writes.push([path, await scratch.read(path)]);
   }
@@ -366,6 +395,7 @@ export async function stageData(inspection, { box, now = () => new Date() }, { o
   /** @type {string[]} */
   const replaces = [];
   if (equipment) replaces.push(...EQUIPMENT_FOLDERS);
+  if (trips) replaces.push('trips/');
   if (profileGroup) replaces.push(...PROFILE_FOLDERS);
   return { writes, replaces, groups: { equipment, profile: profileGroup } };
 }

@@ -170,6 +170,7 @@
           { path: '/profile/gear/:id/maintenance', ...lazy(() => import('./pages/ProfilePieceMaintenance.svelte')) },
           { path: '/profile/gear/:id/maintenance/note', ...lazy(() => import('./pages/ProfileMaintenanceNote.svelte')) },
           { path: '/profile/maintenance/', ...lazy(() => import('./pages/ProfileMaintenance.svelte')) },
+          { path: '/profile/trips/', ...lazy(() => import('./pages/Trips.svelte')) },
           { path: '/profile/info', ...lazy(() => import('./pages/ProfileInfo.svelte')) },
           { path: '/profile/emergency', ...lazy(() => import('./pages/EmergencySheet.svelte')) },
           { path: '/profile/emergency/content', ...lazy(() => import('./pages/EmergencyContent.svelte')) },
@@ -265,7 +266,8 @@
     // same screen, without the master-detail routing of the Logbook, which
     // would put a second Logbook in the history.
     { path: '/dives/:id', component: DiveDetail },
-    { path: '/trips/:id', ...lazy(() => import('./pages/Trip.svelte')) },
+    { path: '/trips/:id', ...lazy(() => (isRelease ? import('./pages/Trip.svelte') : import('./pages/TripAlpha.svelte'))) },
+    ...(isRelease ? [{ path: '/trips/:id/edit', ...lazy(() => import('./pages/TripEdit.svelte')) }] : []),
     { path: '/trips/:trip/dives/:id', component: DiveDetail },
     // Planned dives, and a saved plan reopened.
     { path: '/plans/', ...lazy(() => import('./pages/Plans.svelte')) },

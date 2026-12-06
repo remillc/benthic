@@ -880,7 +880,8 @@ export function withWaterType(result) {
  *   a number) and `sha256` (hex, same bytes) come back too. A plugin that does not know it answers without `deflated`:
  *   the file is then plain, and the caller reads and compresses it itself.
  * @property {(options: {uri: string, mime: string}) => Promise<{apps: number}>} grantShareFile
- *   Read access to a shared file for every app that can receive it (Gmail sends attachments later).
+ *   Lasting read access to a shared file for the app chosen in the next share sheet (Gmail sends attachments later);
+ *   Android: the file must be in the share folder (writeShareFile, exportDives, htmlToPdf, the full export).
  * @property {(options: {html: string, name: string, letter?: boolean}) => Promise<{uri: string}>} htmlToPdf
  *   A page of HTML rendered to a PDF in the cache by the system's print engine (US Letter or A4); its file URI.
  * @property {() => Promise<void>} saveLocal

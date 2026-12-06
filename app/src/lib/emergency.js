@@ -116,13 +116,14 @@ export function buildSheet({ info, docs, include, today }) {
 
 /**
  * @typedef {Object} Block
- * @property {'contact'|'insurance'|'medical'|'certificate'} kind
+ * @property {'contact'|'insurance'|'medical'|'certificate'|'trip'} kind
  * @property {string} title
  * @property {string} name
  * @property {string} line
  * @property {{ label: string, tel: string }|null} call the button that calls the contact
  * @property {{ label: string, number: string, tel: string }|null} hotline
  * @property {string} docId the document the block opens, '' for the contact
+ * @property {{ label: string, number: string, tel: string }[]} [rows] the numbers of a trip, each with its label
  */
 
 /**
@@ -190,4 +191,27 @@ export function sheetText(sheet, w) {
     blood: sheet.blood ? (sheet.blood === 'unknown' ? w.unknownBlood : sheet.blood) : '',
     blocks,
   };
+}
+
+/**
+ * The block of the trip the diver is on (task 2026-12-06-523): under « Voyage · <place> », the trip's local emergency number,
+ * hyperbaric chamber and the insurance's emergency line, those given. The chamber may be a name: it is called only when it holds
+ * digits.
+ * @param {{ place: string, emergencyNumber?: string, chamber?: string, insuranceLine?: string }|null} trip
+ * @param {(key: string, params?: Record<string, string|number>) => string} t
+ * @returns {Block|null}
+ */
+export function tripBlock(trip, t) {
+  if (!trip) return null;
+  /** @type {{ label: string, number: string, tel: string }[]} */
+  const rows = [];
+  const add = (/** @type {string} */ key, /** @type {string|undefined} */ value) => {
+    const v = (value ?? '').trim();
+    if (v) rows.push({ label: t(key), number: v, tel: /\d/.test(v) ? telHref(v) : '' });
+  };
+  add('trips.emergencyNumber', trip.emergencyNumber);
+  add('trips.chamber', trip.chamber);
+  add('trips.insuranceLine', trip.insuranceLine);
+  if (!rows.length) return null;
+  return { kind: 'trip', title: t('trips.emergencyHeading', { place: trip.place }), name: '', line: '', call: null, hotline: null, docId: '', rows };
 }

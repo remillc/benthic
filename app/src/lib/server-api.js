@@ -213,6 +213,24 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
+     * A single-use nonce for the next Google or Apple sign-in, valid 10 minutes (benthic-server docs/sign-in-with-google.md,
+     * « Server-issued nonces »). null when the server is older and has no such route (404): the app then makes its own.
+     * @param {'google'|'apple'} provider
+     * @returns {Promise<string|null>}
+     */
+    async authNonce(provider) {
+      let r;
+      try {
+        r = await call('POST', '/v1/auth/nonce', { provider });
+      } catch (e) {
+        if (/** @type {any} */ (e)?.status === 404) return null;
+        throw e;
+      }
+      if (typeof r?.nonce !== 'string' || r.nonce.length < 16) throw new ServerError('UNREACHABLE');
+      return r.nonce;
+    },
+
+    /**
      * Signs in with an Apple account (the answer of signInWithApple); the account is created when it is new.
      * @param {{ idToken: string, nonce: string, authorizationCode?: string, name?: string, device?: import('./device-report.js').DeviceReport|null }} apple
      * @returns {Promise<ServerSession>}
