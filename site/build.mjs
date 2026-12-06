@@ -381,6 +381,7 @@ const languages = {
             ['Do I need the Internet?', 'To activate the app, then at least once every 30 days.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Subscribe, manage or cancel the subscription.', faq: [
+            ['Which plan should I choose?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic is free. Benthic Bureau, the desktop app, is a one-time purchase. Benthic+ is a subscription that also includes the desktop app. ${link('Compare the plans', '', 'compare')}.`],
             ['How do I subscribe?', 'In the app, open Account then “Discover Benthic+”. Payment goes through Google Play or the App Store.'],
             ['How do I cancel my subscription?', 'In the subscriptions of Google Play or the App Store, with the account that paid.'],
             ['What happens to my data if I stop?', 'Your logbook stays on your devices. Your Benthic+ data stays available read-only for 30 days; export it before then.'],
@@ -607,6 +608,7 @@ const languages = {
             ['Ai-je besoin d’Internet ?', 'Pour activer l’app, puis au moins une fois tous les 30 jours.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'S’abonner, gérer ou annuler l’abonnement.', faq: [
+            ['Quelle offre choisir ?', (/** @type {(text: string, id: string, page?: string) => string} */ link) => `Benthic est gratuit. Benthic Bureau, l’app de bureau, s’achète une fois. Benthic+ est un abonnement qui inclut aussi l’app de bureau. ${link('Comparer les offres', '', 'compare')}.`],
             ['Comment m’abonner ?', 'Dans l’app, ouvrez Compte puis « Découvrir Benthic+ ». Le paiement passe par Google Play ou l’App Store.'],
             ['Comment annuler mon abonnement ?', 'Dans les abonnements de Google Play ou de l’App Store, avec le compte qui a payé.'],
             ['Que deviennent mes données si j’arrête ?', 'Votre carnet reste sur vos appareils. Les données de Benthic+ restent accessibles en lecture seule pendant 30 jours ; exportez-les avant.'],
@@ -994,7 +996,7 @@ ${h.topics
     (t) => `<section class="bc-bureau-faq" id="${t.id}">
   <h2>${t.title}</h2>
   <div class="bc-bureau-faq--list">
-${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a((/** @type {string} */ text, /** @type {string} */ id) => `<a href="${href(lang, 'compatible')}#${id}">${text}</a>`) : a}</p></div>`).join('\n')}
+${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a((/** @type {string} */ text, /** @type {string} */ id, /** @type {string} */ page = 'compatible') => `<a href="${href(lang, page)}${id ? `#${id}` : ''}">${text}</a>`) : a}</p></div>`).join('\n')}
   </div>
 </section>`,
   )

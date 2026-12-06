@@ -9770,7 +9770,7 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups:
 
 Done in « Site, Aide: the data and backup answers reworded, « Avec l’abonnement Benthic+ » (tasks 512, 513) ».
 
-## [ ] 2026-12-05-514 Public site, Aide: a question that leads to the comparison page
+## [x] 2026-12-05-514 Public site, Aide: a question that leads to the comparison page
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide questions, every language). Mock-ups: `site-aide`, `site-m-aide` (canvas « Benthic — Site public »).
 
@@ -9780,7 +9780,9 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/` (the Aide 
 2. Refresh the copies of these boards in `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] The question opens the Benthic+ group, both languages, and its link opens the comparison page.
+- [x] The question opens the Benthic+ group, both languages, and its link opens the comparison page.
+
+Done in « Site, Aide: « Quelle offre choisir ? » opens the Benthic+ questions and leads to the comparison (task 514) ».
 
 ## [ ] 2026-12-05-515 Download in progress: the text under the ring, and the time left
 
