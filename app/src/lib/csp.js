@@ -15,17 +15,20 @@
 export const MAP_HOST = 'https://tiles.openfreemap.org';
 
 /**
- * @param {{ serverUrl?: string, dev?: boolean }} [options] `serverUrl`: this build's server; `dev`: Vite's development
- *   server (its hot reload talks over a WebSocket)
+ * @param {{ serverUrl?: string, dev?: boolean, devHosts?: string[] }} [options] `serverUrl`: this build's server; `dev`: Vite's
+ *   development server (its hot reload talks over a WebSocket); `devHosts`: test servers the plain browser of the
+ *   development checks calls (the fake divelogs.de of the e2e), listed with `dev` only
  * @returns {string}
  */
-export function contentSecurityPolicy({ serverUrl = '', dev = false } = {}) {
+export function contentSecurityPolicy({ serverUrl = '', dev = false, devHosts = [] } = {}) {
   /** @type {string[]} */
   const server = [];
-  try {
-    if (serverUrl) server.push(new URL(serverUrl).origin);
-  } catch {
-    // an invalid address: the app shows its own error (lib/dev-errors.js)
+  for (const url of [serverUrl, ...(dev ? devHosts : [])]) {
+    try {
+      if (url) server.push(new URL(url).origin);
+    } catch {
+      // an invalid address: the app shows its own error (lib/dev-errors.js)
+    }
   }
   const directives = {
     'default-src': ["'self'"],
