@@ -9823,3 +9823,23 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups:
 
 **Check (tick in your report):**
 - [ ] The rays show on the box, desktop and phone, and do not cover the text or the button.
+
+## [ ] 2026-12-06-518 The Benthic+ feature list, everywhere (TODO #314)
+
+Christian decided this on 4 December 2026 on « Découvrir Benthic+ » (canvas Bureau, `bureau-decouvrir-btplus`), and approved carrying it everywhere on 6 December. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups: canvas Téléphone `android-btplus-complet`, `ios-btplus-complet`, `android-btplus-offre`, `ios-btplus-offre`; canvas Tablette `android-tablette-btplus-complet-paysage`, `android-tablette-btplus-offre-paysage`; canvas Site public `site-comparer`, `site-m-comparer`. The iPad screens follow the tablet.
+
+1. **« Tout ce qui est inclus »** (every device, every language):
+   - remove « Profil public » (never implemented);
+   - « Validation d’une plongée par un compagnon » → « Signature par un buddy de plongée » / « Un buddy ou un moniteur signe votre plongée, vérifiable plus tard. »; the section « Avec vos compagnons » → « Avec vos buddies »;
+   - « Brevets » → « Brevets et documents » / « Vos cartes de certification et vos documents dans l’app, plutôt que dans votre portefeuille. »;
+   - « Profil du plongeur » (the emergency contact row) → « Fiche d’urgence » (same text);
+   - add, after « Sauvegardé »: « Informations chiffrées de bout en bout » / « Brevets, documents et fiche d’urgence chiffrés : personne d’autre ne peut les lire. » (lock icon, blue);
+   - add, after « Inventaire de l’équipement et entretiens » (whose text becomes « Vos bouteilles, ordinateurs et détendeurs à vous, pas seulement les types standards. »): « Kits d’équipement » / « Votre équipement regroupé par type de plongée, ajouté en un geste. » and « Sous-vêtement et autre équipement » / « Ce que vous portiez à chaque plongée, noté avec elle. » (orange icons, like the inventory).
+   Check each new sentence against what the app really does; if one is wrong, say so in your report instead of shipping it.
+2. **The Benthic+ offer**: the tile « Brevets » → « Brevets et documents » / « Vos cartes et documents, toujours sur vous. »
+3. **Public site, comparison table** (desktop and phone): same renames and removal; add the rows « Informations chiffrées de bout en bout » (after « Historique des versions et restauration »), « Kits d’équipement » and « Sous-vêtement et autre équipement » (after « Inventaire de l’équipement et entretiens »), each Benthic+ only; the striped rows restart after each group heading.
+4. English: “Signed by a dive buddy” / “A buddy or an instructor signs your dive, verifiable later.”, “With your buddies”, “Certifications and documents”, “Emergency card”, “End-to-end encrypted information”, “Equipment kits”, “Undergarment and other equipment”, and the sentences in the site's voice.
+5. Refresh the copies of these boards in `docs/mockups/`. Mark TODO #314 done.
+
+**Check (tick in your report):**
+- [ ] The list, the offer and the comparison table match the mock-ups, both languages; « Profil public » appears nowhere any more.
