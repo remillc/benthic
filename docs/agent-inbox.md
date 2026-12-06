@@ -9808,7 +9808,7 @@ Christian decided this on 5 December 2026. Work in `main`. Interface work: open 
 - [ ] A short download (under 30 s) never shows a time; a long one shows it after the first dive, rounded, without jumping.
 - [ ] Over USB, no Bluetooth pill.
 
-## [ ] 2026-12-05-516 iPhone and iPad: the blue section band, exactly as on Android
+## [x] 2026-12-05-516 iPhone and iPad: the blue section band, exactly as on Android
 
 Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, exactement comme Android ». This reverses the « no band on the four sections » of the iOS look (19 November): Apple's guidelines allow a branded, coloured header, and the large title without a band left the iPhone without Benthic's identity. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas Téléphone): `ios-carnet`, `ios-sites`, `ios-stats-tableau`, `ios-outils`, next to their Android boards `android-carnet`, `android-sites`, `android-stats`, `android-outils`.
 
@@ -9820,8 +9820,10 @@ Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, e
 6. Refresh the copies of these boards in `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
-- [ ] The status bar icons stay readable (white) over the band; the iPad shows the same header.
+- [x] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
+- [x] The status bar icons stay readable (white) over the band; the iPad shows the same header.
+
+Done in « iPhone: blue header band on Logbook, Sites, Statistics and Tools », « iPhone: Android's year titles in the logbook, full-width Sites search » and « iPhone and iPad: Sites list as a sheet, white status bar icons over the band, iPad sync line (task 516) ».
 
 ## [x] 2026-12-06-517 Public site, Aide: light rays on the « Vous ne trouvez pas votre réponse ? » box
 

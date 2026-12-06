@@ -1313,6 +1313,9 @@ export class BenthicCoreDesktop extends WebPlugin {
     await this.keepAwake('screen', options?.on === true);
   }
 
+  /** No status bar to colour on the desktop. */
+  async statusBarStyle() {}
+
   /** Not from a store. */
   async installSource() {
     return { store: false, installer: '' };

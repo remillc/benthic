@@ -86,6 +86,8 @@
   import { enableBackButton } from './lib/back-button.js';
   import { followContrast } from './lib/contrast.js';
   import { BenthicCore } from 'benthic-core';
+  import { Capacitor } from '@capacitor/core';
+  import { followStatusBar } from './lib/status-bar.js';
   import { App as CapacitorApp } from '@capacitor/app';
   import { enableDialogFit } from './lib/dialog-fit.js';
   import { enableTopBarScroll } from './lib/top-bar.js';
@@ -521,6 +523,13 @@
       watchNavigation(f7);
       startNavHealth({ report: (message) => reportError('js', new Error(message)) });
       f7.on('routeChanged', (/** @type {any} */ to) => noteLog('route', to?.path ?? ''));
+      // iPhone and iPad (task 2026-12-05-516): white status bar icons over the blue band.
+      if (Capacitor.getPlatform() === 'ios') {
+        followStatusBar({
+          setLight: (light) => BenthicCore.statusBarStyle({ light }).catch((e) => console.error('Status bar', e)),
+          on: (event, listener) => f7.on(event, listener),
+        });
+      }
     });
     enableBackButton();
     // High contrast when the system asks for more contrast (task 2026-11-14-149).

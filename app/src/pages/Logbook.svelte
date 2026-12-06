@@ -1463,7 +1463,7 @@
   </Navbar>
 
   {#if !ipad()}<BandBackdrop pill={showPill} group={stickyGroup} syncLine />{/if}
-  <SectionBand tall pill={showPill} bare={!ipad()} summary={bandSummary} summaryHidden={selecting} placeholder={summaryLoading} title={barTitle}>
+  <SectionBand tall pill={showPill} bare={!ipad()} syncLine={ipad()} summary={bandSummary} summaryHidden={selecting} placeholder={summaryLoading} title={barTitle}>
     {#if showPill}
       {#if conflictWaits}
         <SyncPill icon="sync" text={stoppedText} onclick={reopenConflict} />

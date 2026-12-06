@@ -12,11 +12,12 @@
 
   // iPad (task 2026-12-01-470): the list panes of Carnet, Sites, Statistiques and Outils open with the band too, its `title`
   // white and 34 pt above the summary; the top bar above it only holds the sidebar button and the « ⋯ + » capsule.
-  /** @type {{ summary?: string, title?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, desktop?: boolean, class?: string, children?: import('svelte').Snippet }} */
+  /** @type {{ syncLine?: boolean, summary?: string, title?: string, placeholder?: boolean, tall?: boolean, overMap?: boolean, pill?: boolean, chip?: boolean, bare?: boolean, summaryKey?: unknown, desktop?: boolean, class?: string, children?: import('svelte').Snippet }} */
   import { ipad } from '../lib/layout.svelte.js';
   import { BAND_PROFILE } from '../lib/band-profile.js';
   import { overlayScrollbar } from '../lib/overlay-scrollbar.js';
-    let { summary = '', title = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, desktop = false, summaryHidden = false, class: extra = '', children } = $props();
+  import SyncProfileLine from './SyncProfileLine.svelte';
+    let { syncLine = false, summary = '', title = '', placeholder = false, tall = false, overMap = false, pill = false, chip = false, bare = false, summaryKey = undefined, desktop = false, summaryHidden = false, class: extra = '', children } = $props();
 
   /** @type {HTMLElement|undefined} */
   let band = $state();
@@ -123,6 +124,9 @@
   {:else if !overMap && !bare}
     <svg class="bc-section-band--wave" width="300" height="18" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q37.5 2 75 11 T150 11 T225 11 T300 11 V18 H0 Z" /></svg>
   {/if}
+  <!-- iPad: the blue band has a profile of its own, the sync line runs on it as on the phones' band (tasks 2026-11-23-340
+       and 2026-12-05-516). -->
+  {#if syncLine && ipad() && !desktop && !bare}<SyncProfileLine />{/if}
   {#if title && ipad()}<h1 class="bc-section-band--title">{title}</h1>{/if}
   <!-- A new summaryKey cross-fades to the new summary (Sites: the search count). -->
   {#key summaryKey}
