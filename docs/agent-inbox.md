@@ -9980,3 +9980,19 @@ Christian asked for this on 6 December 2026, after task 523 was sent. On the And
 
 **Check (tick in your report):**
 - [ ] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
+
+## [ ] 2026-12-06-526 benthic-server: send the sign-in code e-mail variants through Postmark, to test without Brevo's List-Unsubscribe
+
+Christian decided this on 6 December 2026, after testing task 522. He received the eight variants (A–D, fr and en) through Brevo, and Gmail's « Copier le code » button did not appear on any of them. All eight carried Brevo's `List-Unsubscribe` header, so Gmail showed « Se désabonner ». That header is the likely reason, and it is a risk in itself: a diver who unsubscribes stops receiving sign-in codes. We now test the same variants through Postmark, on its transactional stream, which does not add that header. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+1. Let `scripts/code-mail-variants.mjs` choose its transport with `--via brevo|postmark` (default `brevo`, as today). `postmark` sends through Postmark's SMTP server, `smtp.postmarkapp.com`, using the server token of a new `POSTMARK_SERVER_TOKEN` variable, on the default transactional stream (`outbound`). The From address stays `MAIL_FROM`.
+2. Leave out any `List-Unsubscribe` header, and check in your report that Postmark adds none, by reading the raw headers of one sent e-mail.
+3. The API's e-mail and its transport do not change in this task. Brevo stays the API's transport.
+4. Document `--via` and `POSTMARK_SERVER_TOKEN` in `docs/dev-stack.md`, under « The sign-in code e-mail », and add the variable, empty, to `.env.example`.
+5. Do not put the token in git. Christian adds it himself to `/srv/benthic/.env.production`.
+
+In your report, give the command Christian runs on the production host, for French and for English. Postmark only sends to outside addresses once his account is approved, so a refusal before then (error 412) is expected.
+
+**Check (tick in your report):**
+- [ ] `--via postmark` sends four variants A–D, with no `List-Unsubscribe` header.
+- [ ] Without `--via`, the script still sends through Brevo, and `node scripts/code-mail-test.mjs` passes.
