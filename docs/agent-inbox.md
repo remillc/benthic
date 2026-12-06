@@ -9973,3 +9973,10 @@ Christian decided this on 6 December 2026, after task 523 was sent. In the trip 
 
 **Check (tick in your report):**
 - [ ] The « Centre de plongée » row has no chevron and no tap action on the five devices.
+
+## [ ] 2026-12-06-525 Correction to task 523: space between the trip's title text and the bottom edge of its cover (Android phone)
+
+Christian asked for this on 6 December 2026, after task 523 was sent. On the Android phone trip screen, the text on the cover (type, place, « Quintana Roo, Mexique · du 12 au 19 mars 2026 ») must not touch the bottom edge of the cover photo: leave about 20 px between the last line and the edge. The mock-ups `profil-voyage-android` and `profil-voyage-menu-android` (canvas Téléphone) now show a cover 300 px tall with the text about 22 px from its bottom edge, and the figures card 20 px below the cover. The other devices already have this space (18 px): keep it there. If you already built task 523, adjust the Android phone screen to match.
+
+**Check (tick in your report):**
+- [ ] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
