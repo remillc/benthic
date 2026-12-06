@@ -25,9 +25,10 @@ test('the Carnet draws the line on its band (phones, iPhone too since its blue b
   assert.doesNotMatch(page, /PullProgress/);
   assert.match(page, /<BandBackdrop [^>]*syncLine \/>/);
   assert.match(page, /\{#if !ipad\(\)\}<BandBackdrop /);
-  assert.doesNotMatch(page, /<SectionBand [^>]*syncLine/);
   assert.match(backdrop, /\{#if syncLine\}<SyncProfileLine \/>\{\/if\}/);
-  assert.doesNotMatch(band, /SyncProfileLine/);
+  // The iPad has no BandBackdrop: its SectionBand draws the line on its own profile (8d135179), and only on the iPad.
+  assert.match(page, /<SectionBand [^>]*syncLine=\{ipad\(\)\}/);
+  assert.match(band, /\{#if syncLine && ipad\(\) && !desktop\}<SyncProfileLine \/>\{\/if\}/);
   // The list shows only while pulling with the list on screen; the line follows that condition.
   assert.match(line, /logbook\.pulling && !logbook\.loading && !logbook\.error/);
 });
