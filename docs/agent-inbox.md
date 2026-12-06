@@ -398,7 +398,7 @@ Done in "Splash screen: logo without the grey arc". The app has no iOS project o
 
 ## [x] 2026-11-07-23 Visual audit: match the mock-ups (Sites first)
 
-Christian finds that several screens, the whole Sites section first, do not look like the mock-ups. I rendered the app (Vite, Android user agent, 390 × 844, the core mocked with sample data, map tiles offline) next to each mock-up: `docs/audit/2026-11-07/*.png`, mock-up on the left of each pair, app on the right. Ignore what comes from the sample data (empty Statistics and Desaturation, NaN in the gas tools, missing map tiles) and the 40 dp status bar offset of the mock-ups. Fix the points below, then check each screen yourself against its mock-up at 390 × 844 the same way, and list in this task anything you could not match and why.
+Christian finds that several screens, the whole Sites section first, do not look like the mock-ups. I rendered the app (Vite, Android user agent, 390 × 844, the core mocked with sample data, map tiles offline) next to each mock-up: `docs/audits/2026-11-07/*.png`, mock-up on the left of each pair, app on the right. Ignore what comes from the sample data (empty Statistics and Desaturation, NaN in the gas tools, missing map tiles) and the 40 dp status bar offset of the mock-ups. Fix the points below, then check each screen yourself against its mock-up at 390 × 844 the same way, and list in this task anything you could not match and why.
 
 **1. Global type scale (most of the "not the same look" comes from here).** Sizes below are those of the specification, unchanged with Source Sans 3 (see task 2026-11-07-26). Apply everywhere, through shared CSS (`theme.css`), not screen by screen:
 - List item headline: 16/24, ink `#1F2124`. Supporting text: 14/20, `#4A4D52`. Field labels and helper text stay 12/16 (MD3).
@@ -2970,7 +2970,7 @@ Done in feature/stats-heatmap. 1-3: HeatMapCard.svelte (od-stats-heatmap) after 
 
 ## [x] 2026-11-14-153 Contrast: raise the header band's light, and five small fixes
 
-From the contrast audit of 14 November 2026 (`docs/audit/2026-11-14-contrast.md`). Christian decided the fixes the same day. The mock-ups in `docs/mockups/` that carry the header band are updated.
+From the contrast audit of 14 November 2026 (`docs/audits/2026-11-14-contrast.md`). Christian decided the fixes the same day. The mock-ups in `docs/mockups/` that carry the header band are updated.
 
 1. **Header band.**
    - The light centre of the radial gradient sat behind the page title, the summary line and the right-hand buttons (search, « Filtre libre »), on the lightest blue: white text measured 3.3 to 4.2:1, the summary 2.6 to 4.1:1.

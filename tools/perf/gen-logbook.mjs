@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// Synthetic logbook generator for the performance audit (docs/performance-audit.md).
+// Synthetic logbook generator for the performance audit (docs/audits/performance-audit.md).
 // usage: node tools/perf/gen-logbook.mjs <dives> <out.ssrf> [seed] [sample-step-seconds] [dive-minutes]
 // Writes a Subsurface XML (.ssrf) logbook: ~300 sites with GPS, trips, tags, buddies, suits,
 // 1 to 4 cylinders (air, nitrox, trimix), profiles sampled every 10 s with temperature and

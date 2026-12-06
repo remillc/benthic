@@ -1,4 +1,4 @@
-// What keeps the first screen light (docs/performance-audit.md, F2 and F8): pages in their own chunks, one catalog per
+// What keeps the first screen light (docs/audits/performance-audit.md, F2 and F8): pages in their own chunks, one catalog per
 // language, Framework7 reduced to what the app uses, MapLibre's CSS with the map code. These tests read the source:
 // a page imported statically again, or the full bundle imported back, makes them fail.
 import assert from 'node:assert/strict';
