@@ -26,6 +26,7 @@
   import { connection } from '../lib/online.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { t } from '../lib/i18n.js';
+  import { formatDate } from '../lib/format.js';
   import { upkeepLines } from '../lib/upkeep-lines.js';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
@@ -60,6 +61,10 @@
   const empty = $derived(gear.ready && !gear.pieces.some((g) => !g.retired) && !retired.length);
   /** « Pièces retirées »: the row at the end of the list (task 2026-11-19-308). */
   const retired = $derived(retiredGear());
+  /** The retired pieces listed while pieces are checked: those the search finds. */
+  const retiredChecking = $derived(searchGear(retired, query));
+  /** A retired piece's line while it is listed here to be checked: the day and the reason, as on « Pièces retirées ». @param {import('../lib/inventory.js').Gear} g */
+  const retiredLine = (g) => [g.retiredOn ? t('gear.retire.retiredOn', { date: formatDate(g.retiredOn) }) : t('gear.retire.retired'), g.retiredReason ? t(`gear.retire.reason.${g.retiredReason}`) : ''].filter(Boolean).join(' · ');
 
   onMount(loadInventory);
   // The dives of each computer, read again whenever the pieces change: a merge moves dives in the logbook too (task
@@ -204,7 +209,23 @@
       {/each}
     </div>
   {/each}
-  {#if retired.length && !searching}
+  {#if retiredChecking.length && selection.active}
+    <!-- While pieces are checked, the retired ones are listed in place of their row, with their boxes (to-do 227). -->
+    <h2 class="bc-gear-page--title">{t('gear.inventory.retiredRow')}</h2>
+    <div class="bc-gear-page--list" use:rowSelection={selectOptions()}>
+      {#each retiredChecking as g (g.id)}
+        <button type="button" class="bc-gear-page--row" data-gear={g.id} aria-pressed={selection.isChecked(g.id)} aria-label={t('gear.inventory.selectPiece', { name: g.name })} onclick={() => open(g.id)}>
+          <span class="bc-gear-page--check" class:bc-gear-page--check-on={selection.isChecked(g.id)} aria-hidden="true">{#if selection.isChecked(g.id)}<Icon name="check" size={16} weight={3} />{/if}</span>
+          <span class="bc-gear-page--tile">{#if g.type === 'computer'}<DcTile model={computerPhotoModels(g)} size={ios ? 36 : 40} radius={ios ? 8 : 10} photo={photos[g.id] ?? ''} fallback={computerIcon} />{:else}<GearIcon type={g.type} name={g.name} size={22} piece={g} />{/if}</span>
+          <span class="bc-gear-page--texts">
+            <span class="bc-gear-page--name">{g.name}</span>
+            <span class="bc-gear-page--supporting">{retiredLine(g)}</span>
+          </span>
+          <span class="bc-gear-page--chevron"><Icon name="chevron" size={20} /></span>
+        </button>
+      {/each}
+    </div>
+  {:else if retired.length && !searching}
     <div class="bc-gear-page--list bc-gear-page--retired">
       <a href="/profile/gear/retired/" class="bc-gear-page--row">
         <span class="bc-gear-page--tile"><Icon name="archive" size={22} /></span>

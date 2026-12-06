@@ -3142,7 +3142,7 @@ async function gearSelectionFlows(expect) {
     };
     const texts = await tab.run(async () => {
       const { t } = await import('/src/lib/i18n.js');
-      return { merge: t('gear.inventory.mergeMenu', { type: t('gear.inventory.typePlural.regulator').toLocaleLowerCase() }), retire: t('gear.retire.button'), remove: t('gear.piece.delete') };
+      return { merge: t('gear.inventory.mergeMenu', { type: t('gear.inventory.typePlural.regulator').toLocaleLowerCase() }), retire: t('gear.retire.button'), restore: t('gear.retire.restore'), remove: t('gear.piece.delete') };
     });
     const idle = await state();
     expect(`${label}: no box before a long press`, { boxes: 0, bar: false }, { boxes: idle.boxes, bar: idle.bar });
@@ -3195,6 +3195,22 @@ async function gearSelectionFlows(expect) {
       boxes: [...document.querySelectorAll('[data-gear][aria-pressed]')].length,
     }), made);
     expect(`${label}: the piece is retired and the selection ends`, { retired: true, boxes: 0 }, retired);
+    // The retired mask shows with its box while selecting: checked with an active piece, the menu offers both; alone, « Remettre
+    // en service » puts it back.
+    await longPress(made.a);
+    await toggle(made.m);
+    await sleep(300);
+    expect(`${label}: an active and a retired piece offer Remettre en service, Retirer and Supprimer`, { checked: 2, items: [texts.restore, texts.retire, texts.remove].join(' | ') }, { checked: (await state()).checked, items: (await menuItems()).join(' | ') });
+    await toggle(made.a);
+    await sleep(300);
+    expect(`${label}: a retired piece alone offers Remettre en service and Supprimer`, [texts.restore, texts.remove], await menuItems());
+    await choose(texts.restore);
+    await sleep(800);
+    const restored = await tab.run(async (made) => ({
+      retired: (await import('/src/lib/inventory.svelte.js')).gear.pieces.find((g) => g.id === made.m)?.retired === true,
+      boxes: [...document.querySelectorAll('[data-gear][aria-pressed]')].length,
+    }), made);
+    expect(`${label}: the piece is back in service and the selection ends`, { retired: false, boxes: 0 }, restored);
     await longPress(made.a);
     await choose(texts.remove);
     expect(`${label}: Supprimer asks for a confirmation`, { dialog: true }, { dialog: await tab.run(() => !!document.querySelector('.bc-gear-selection--forever')) });

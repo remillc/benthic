@@ -17,6 +17,8 @@
   const toMerge = $derived(mergeType ? selection.pieces.filter((g) => g.type === mergeType) : []);
   const count = $derived(selection.pieces.length);
   const nameOne = $derived(selection.pieces[0]?.name ?? '');
+  /** « Retirer de l'équipement » applies to the pieces still in service among those checked. */
+  const toRetire = $derived(selection.activePieces);
 </script>
 
 {#if mergeType && toMerge.length >= 2}
@@ -30,8 +32,8 @@
   />
 {/if}
 
-{#if dialog === 'retire' && count}
-  <RetirePieceDialog name={nameOne} computer={count === 1 && selection.pieces[0].type === 'computer'} {count} oncancel={() => (selection.dialog = null)} onconfirm={(reason) => selection.retire(reason)} />
+{#if dialog === 'retire' && toRetire.length}
+  <RetirePieceDialog name={toRetire[0].name} computer={toRetire.length === 1 && toRetire[0].type === 'computer'} count={toRetire.length} oncancel={() => (selection.dialog = null)} onconfirm={(reason) => selection.retire(reason)} />
 {/if}
 
 {#if dialog === 'delete' && count}

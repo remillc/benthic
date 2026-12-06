@@ -138,8 +138,8 @@ test('Équipement follows the mock-ups: wrapping kit chips, iPhone kit list, sec
 
 test('on wide screens « Pièces retirées » opens under its row, its pieces drawn as the list rows', () => {
   const list = read('components/ProfileGearList.svelte');
-  assert.match(list, /bc-gear-list--retired" aria-expanded=\{retiredOpen\}/);
-  assert.match(list, /\{#if retiredOpen\}[\s\S]*\{#each retired as g \(g\.id\)\}[\s\S]*class="bc-gear-list--row"[\s\S]*retiredLine\(g\)/);
+  assert.match(list, /bc-gear-list--retired" aria-expanded=\{retiredShown\}/);
+  assert.match(list, /\{#if retiredShown\}[\s\S]*\{#each retired as g \(g\.id\)\}[\s\S]*class="bc-gear-list--row"[\s\S]*retiredLine\(g\)/);
   assert.doesNotMatch(list, /showProfilePath\('\/profile\/gear\/retired\/'\)/, 'no page of its own on wide screens');
 });
 
