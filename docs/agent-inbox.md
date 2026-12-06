@@ -9812,3 +9812,14 @@ Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, e
 **Check (tick in your report):**
 - [ ] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
 - [ ] The status bar icons stay readable (white) over the band; the iPad shows the same header.
+
+## [ ] 2026-12-06-517 Public site, Aide: light rays on the « Vous ne trouvez pas votre réponse ? » box
+
+Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups: `site-aide`, `site-m-aide` (canvas « Benthic — Site public »).
+
+1. The dark blue contact box at the bottom of the Aide page (« Vous ne trouvez pas votre réponse ? », desktop and phone) gets the app's light rays (`app/src/components/FirstLaunchRays.svelte`): the same four wide white rays from a sun far beyond the top right corner, 2 px blur, fading out downwards (white at the top to nothing at 65 % of the height), drawn over the whole box (`position: absolute; inset: 0`, `aria-hidden="true"`, no pointer events), the box `position: relative; overflow: hidden`.
+2. Because the box is low, the rays are a little stronger than in the app: opacities 0.05, 0.045, 0.06, 0.05 (the app uses 3 to 4 %). The text and the e-mail button stay above them.
+3. Refresh the copies of these boards in `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] The rays show on the box, desktop and phone, and do not cover the text or the button.
