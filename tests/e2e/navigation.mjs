@@ -234,7 +234,10 @@ if (!viteUp()) {
 
 // Chrome, headless, with a remote debugging port it picks itself.
 const profile = path.join(work, 'chrome');
-const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', '--hide-scrollbars', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
+// Every tab runs as a foreground one: a tab left behind by a newer one was throttled as a background page, did not read the
+// responses it had asked for (the web font), and kept its connections to the development server busy; past six such tabs
+// (Chrome's limit per host) a new tab never got its first file (6 December 2026).
+const chrome = spawn(chromePath, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--disable-gpu', '--hide-scrollbars', '--mute-audio', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows', '--disable-renderer-backgrounding', '--disable-features=IntensiveWakeUpThrottling', 'about:blank'], { stdio: 'ignore' });
 children.push(chrome);
 let wsBase = '';
 for (let i = 0; i < 100 && !wsBase; i++) {
@@ -353,6 +356,26 @@ async function blankTab() {
   }
   await tab.send('Page.enable');
   return tab;
+}
+
+/**
+ * Navigates a new tab and waits for the page to be committed. Now and then Chrome kept a fresh tab on about:blank: the
+ * Page.navigate was taken (or never answered) and nothing loaded, the renderer idle, for as long as the flow waited (seen
+ * on 6 December 2026; a second Page.navigate loaded the page at once). The navigation is asked again when the history
+ * still holds only about:blank after 10 s.
+ * @param {Tab} tab @param {string} url
+ */
+async function navigateTab(tab, url) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    // « Not attached to an active page »: the page is changing process for the navigation; the history is read again below.
+    await Promise.race([tab.send('Page.navigate', { url }).catch(() => null), sleep(10000)]);
+    for (let i = 0; i < 50; i++) {
+      const history = await Promise.race([tab.send('Page.getNavigationHistory').catch(() => null), sleep(1000).then(() => null)]);
+      if (history && history.entries[history.currentIndex]?.url !== 'about:blank') return;
+      await sleep(200);
+    }
+    console.log(`  (the tab stayed on about:blank: navigating again, attempt ${attempt + 2})`);
+  }
 }
 
 /** `opts`: `scale` (device pixel ratio, 2 by default), `platform` (the desktop bridge's, win32 by default), `query` (more of the address, « settings-window »), `plus` (a Benthic+ account from the first screen), `theme` (md or ios; else BC_THEME), `reducedMotion` (« Remove animations »), `throttle` (a slower processor; else BC_THROTTLE). */
@@ -478,7 +501,7 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
       };
     }})(${JSON.stringify(home)}, ${JSON.stringify(temp)}, ${JSON.stringify(stage || path.dirname(sample))}, ${JSON.stringify(welcome)}, ${PORT + 2000}, ${JSON.stringify(!!opts.plus)}, ${JSON.stringify(opts.access ?? null)}, ${JSON.stringify(opts.platform ?? 'win32')})`,
   });
-  await tab.send('Page.navigate', { url: `http://127.0.0.1:${PORT}/?theme=${opts.theme || process.env.BC_THEME || 'md'}${desktop ? '&desktop=1' : ''}${opts.access ? '&access=1' : ''}${opts.query ? `&${opts.query}` : ''}` });
+  await navigateTab(tab, `http://127.0.0.1:${PORT}/?theme=${opts.theme || process.env.BC_THEME || 'md'}${desktop ? '&desktop=1' : ''}${opts.access ? '&access=1' : ''}${opts.query ? `&${opts.query}` : ''}`);
   // The app is up when its first screen shows: the first launch, the logbook's rows (a phone or a tablet) or the desktop's
   // table. Up to a minute: a page is slow to start when the shards of navigation-parallel.mjs share the processor, and a flow
   // that went on with a page not started read « undefined » for the plugin's module or for Framework7. The desktop's sign-in
