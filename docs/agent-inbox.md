@@ -9732,7 +9732,7 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This comp
 - [x] The compatibility page, both languages, desktop and phone, matches the mock-ups; the import list and its count come from `import-formats.js` (a test compares them).
 - [x] The Aide, Benthic Bureau and comparison lines show the same number.
 
-## [ ] 2026-12-05-511 Public site: USB on the compatibility page, and the Aide questions in two columns
+## [x] 2026-12-05-511 Public site: USB on the compatibility page, and the Aide questions in two columns
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. This corrects task 510 (point 2) and task 509 (point 4, Aide). Mock-ups (canvas « Benthic — Site public »): `site-compatibles`, `site-m-compatibles`, `site-aide`.
 
@@ -9741,8 +9741,10 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. This corr
 3. Refresh the copies of these boards in `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] The compatibility sentence, both languages.
-- [ ] Aide at 1440 and 1920 px: two columns that fill the width; at 800 px and on the phone, one column.
+- [x] The compatibility sentence, both languages.
+- [x] Aide at 1440 and 1920 px: two columns that fill the width; at 800 px and on the phone, one column.
+
+Done in « Site: USB on the compatibility page, the Aide questions in two columns (task 511) ».
 
 ## [ ] 2026-12-05-512 Public site, Aide: two answers reworded
 

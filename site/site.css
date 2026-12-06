@@ -1520,9 +1520,24 @@ main.bc-site-wide:has(.bc-thanks) {
 
 /* --- Help (docs/mockups/site-aide.dc.html) --- */
 
-/* The answers are running text: about 70 characters a line, aligned left in the content column (task 509). */
+/* The four question groups in two columns that fill the content width, about 70 characters a line each; one column
+   below 900 px (task 511). */
 .bc-help-answers .bc-bureau-faq--list {
-  max-width: 600px;
+  max-width: none;
+}
+
+@media (min-width: 900px) {
+  .bc-help-answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+    align-items: start;
+    padding: 0 var(--bc-site-gutter) 72px;
+  }
+
+  .bc-help-answers > .bc-bureau-faq {
+    padding: 0;
+  }
 }
 
 .bc-help-intro {

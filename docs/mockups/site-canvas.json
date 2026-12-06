@@ -19,7 +19,7 @@
       "y": 0
     },
     "site-aide.dc.html": {
-      "h": 2624,
+      "h": 1835,
       "page": "desktop",
       "title": "Aide · site Web",
       "w": 1440,
@@ -67,7 +67,7 @@
       "y": 0
     },
     "site-m-aide.dc.html": {
-      "h": 3372,
+      "h": 3631,
       "page": "mobile",
       "title": "Aide · site mobile",
       "w": 390,
@@ -115,7 +115,7 @@
       "y": 1180
     },
     "site-compatibles.dc.html": {
-      "h": 6620,
+      "h": 6662,
       "page": "desktop",
       "title": "Compatibilité : ordinateurs et formats · site Web",
       "w": 1440,
@@ -123,7 +123,7 @@
       "y": 0
     },
     "site-m-compatibles.dc.html": {
-      "h": 8159,
+      "h": 8206,
       "page": "mobile",
       "title": "Compatibilité : ordinateurs et formats · site mobile",
       "w": 390,
