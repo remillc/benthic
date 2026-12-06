@@ -63,6 +63,12 @@
       />
     {/each}
   </div>
+  <!-- Where the values are changed: the sheet only chooses what it shows. -->
+  <p class="bc-emergency-content--where">
+    {#each t('emergency.content.where').split(/({info}|{docs})/) as part, i (i)}
+      {#if part === '{info}'}<a href="/profile/info">{t('gear.profile.information')}</a>{:else if part === '{docs}'}<a href="/profile/certs/">{t('gear.profile.certifications')}</a>{:else}{part}{/if}
+    {/each}
+  </p>
 {/snippet}
 
 <Page class="bc-emergency-content-page">
@@ -89,6 +95,18 @@
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text-2);
+    }
+
+    .bc-emergency-content--where {
+      margin: 12px 32px 16px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-emergency-content--where a {
+      color: var(--bc-action);
+      font-weight: 600;
     }
 
     .bc-emergency-content--card {
