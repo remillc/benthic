@@ -480,14 +480,18 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
 // Where the archive is written: the phone's cache, the desktop's temp folder.
 // ---------------------------------------------------------------------------
 
+/** 32 random hex digits: the name of a share subfolder, so that a shared file's address cannot be guessed. */
+const randomFolder = () => [...globalThis.crypto.getRandomValues(new Uint8Array(16))].map((b) => b.toString(16).padStart(2, '0')).join('');
+
 /**
- * The phone: the app's cache folder through @capacitor/filesystem (the one the share sheet may read).
+ * The phone: the app's cache folder through @capacitor/filesystem, in the share folder (cache/share, the only one
+ * Android's FileProvider opens to the share sheet), in a subfolder with a random name.
  * @param {{ Filesystem: any, Directory: { Cache: any }, folder?: string }} plugin
  * @returns {(name: string) => Promise<SinkFile>}
  */
-export function capacitorSink({ Filesystem, Directory, folder = 'exports' }) {
+export function capacitorSink({ Filesystem, Directory, folder = 'share' }) {
   return async (name) => {
-    const path = `${folder}/${safeName(name)}`;
+    const path = `${folder}/${randomFolder()}/${safeName(name)}`;
     const directory = Directory.Cache;
     await Filesystem.deleteFile({ path, directory }).catch(() => {});
     let started = false;

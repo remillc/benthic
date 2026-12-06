@@ -2242,7 +2242,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         }
     }
 
-    /// Android grants read access to the apps that can receive the file; the iOS
+    /// Android grants read access to the app chosen in the share sheet; the iOS
     /// share sheet hands the file over itself, so there is nothing to grant.
     @objc func grantShareFile(_ call: CAPPluginCall) {
         guard call.getString("uri") != nil else {
