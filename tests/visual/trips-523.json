@@ -472,7 +472,8 @@
     "wait": 2500
    },
    {
-    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+    "click": ".bc-profile-nav--row",
+    "text": "Voyages"
    },
    {
     "wait": 2000
