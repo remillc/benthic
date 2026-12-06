@@ -91,6 +91,22 @@ desktop only the `main` logbook window syncs account data.
   when exactly one of them is the same piece (`comparePieces`: the merged survivor), else removed (`kits.gearIds`,
   `dive-equipment` `suitGearId`/`undersuitGearIds`/`gearIds`/`kitId`); a maintenance task of a dropped piece is dropped with it;
   the dropped piece's `gear-photos/` file is dropped. A core without `bgitDeletedPaths` joins as before (nothing counts as deleted).
+- **Pieces the app made from the logbook.** A device signed in to a Benthic+ account makes no computer or suit piece from the
+  logbook (`syncComputerPieces`, `syncSuitPieces` in `inventory.svelte.js`; `piecesMayBeMade`) before its first sync or join has
+  completed (`meta/sync.json` holds `accountKey`): it does not hold the account's pieces, retired ones or deletions yet. They run
+  normally after it (the run's `afterRun` reloads the inventory). Local mode and a free account are not asked to wait.
+  Pieces made before that (older builds) are still met by the join, so it also applies these rules:
+  - An *automatic* piece (`auto-pieces.js` `isAutoPiece`: a computer or suit piece whose id is the one derived from the logbook
+    value, `createdAt === updatedAt`, not retired, and no field the plan does not write; any edit moves `updatedAt` or adds a
+    field) never overrides the account's piece it is paired with: the account's file stays as it is, only the references are
+    remapped to it. The diver's own pieces and edited pieces keep the rule above (newer `updatedAt` wins).
+  - A retired piece of the account is never turned back on by the join (`retired: true`, `retiredOn` and `retiredReason` kept,
+    whatever the device holds). « Remettre en service » is the only way back.
+  - An automatic computer piece whose key (`computerKeyOf`: model and serial) is in the account's `dismissed-computers/`, or an
+    automatic suit piece whose texts are all in `dismissed-suits/`, is dropped like a path the account deleted: not added, not
+    counted, its references remapped to the account's matching piece when exactly one exists (same computer; a suit piece
+    holding the same text), else removed. This works on a core without `bgitDeletedPaths`. A piece the diver made or edited is
+    kept even then.
 - Before the first push: `media/` → `gear-photos/`; clear `dateOfBirth`/`fullName` move into `enc` (#136); every existing
   file is added to `meta/pending.json`.
 - Signing in to a different account on a device that synced (`meta/sync.json accountKey` differs): ask; never upload silently.
