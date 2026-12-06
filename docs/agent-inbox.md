@@ -9891,3 +9891,19 @@ Christian asked for this on 6 December 2026. Work in `main`. Interface work: ope
 - [ ] With changes made offline, the warning gives the right count; « Ajouter » sends them to B.
 - [ ] After « Fermer », the account sheet shows « Synchronisation en pause » and « Choisir » reopens the dialog.
 - [ ] The five devices match the mock-ups, both languages.
+
+## [ ] 2026-12-06-521 A new recovery key when the old one is lost (TODO #322)
+
+Christian asked for this on 6 December 2026 (to-do #322) and approved the mock-ups the same day. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups: canvas Téléphone `compte-android-cle`, `compte-android-cle-confirmer`, `compte-ios-cle`, `compte-ios-cle-confirmer`; canvas Tablette `android-tablette-compte-cle-paysage`, `android-tablette-compte-cle-confirmer-paysage`, `tablette-compte-cle`, `tablette-compte-cle-confirmer`; canvas Bureau `bureau-compte-cle`, `bureau-compte-cle-confirmer`.
+
+Today « Créer une clé de secours » is offered only when the account has none (`keys/recovery.json` absent). A recovery key cannot be read back: it is shown once and the server keeps only a sealed copy. An account that has one, but whose diver lost it, cannot make another.
+
+1. **« Gérer le compte », every device:** a new section « Clé de secours » between « Vos données » and « Supprimer le compte », with one row: key icon, « Créer une nouvelle clé de secours » / « Si vous avez perdu l’ancienne ». Show it only on a device that holds the account key; hide it while the encrypted data are locked. When the account has no recovery key yet, the row reads « Créer une clé de secours » / « Pour ouvrir vos informations chiffrées sans autre appareil. » and goes straight to the creation (no confirmation).
+2. **Confirmation** (only when a key exists): « Créer une nouvelle clé de secours ? » / « L’ancienne clé cessera de fonctionner. La nouvelle ne s’affiche qu’une fois : préparez de quoi la noter. », buttons « Annuler » and « Créer la clé ». Material 3 dialog on Android, tablet and desktop; an alert on iPhone and iPad.
+3. **« Créer la clé »:** make a new key, replace `keys/recovery.json` with the account key sealed under the new key, push, then show it with the existing `RecoveryKeyShow` (« Votre clé de secours », `sync-cle-afficher-*`). The old key must no longer open anything once the new file is pushed. If the push fails, keep the old file, show nothing, and say so in a snackbar; never show a key that the server does not hold.
+4. English: “Recovery key”, “Create a new recovery key” / “If you lost the old one”, “Create a recovery key” / “To open your encrypted information without another device.”, “Create a new recovery key?” / “The old key will stop working. The new one is shown only once: have something ready to write it down.”, “Cancel”, “Create the key”.
+5. Update `docs/account-sync.md` (recovery key section), the i18n files (fr, fr-CA, en), copy the boards into `docs/mockups/`, and mark TODO #322 done. Tests: the row shows only with the account key; the new key opens the data and the old one is refused; a failed push leaves the old key working.
+
+**Check (tick in your report):**
+- [ ] On a real device: create a new key, then on another device « Saisir ma clé de secours » accepts the new key and refuses the old one.
+- [ ] The five devices match the mock-ups.
