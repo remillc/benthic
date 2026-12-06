@@ -62,6 +62,7 @@ The theme is **black and white**: a neutral light background, actions without a 
 | `--bc-maintenance` | #F6E3E0 | #4A2723 | unchanged | Background of the equipment-maintenance tiles and badges (decided on 18 November 2026; dark pair approved by Christian the same day) |
 | `--bc-maintenance-icon` | #8A2A1F | #F0A59B | unchanged | Icon and text on `--bc-maintenance` |
 | `--bc-date-block` | #E6EEF7 | #1B2E45 (approved on 18 November 2026; 6.4:1 with the text on it) | unchanged | Date block of a phone logbook row, and the trip header (`--bc-trip-header`, the same values); the text and the trip's suitcase on it are `--bc-on-date-block` (the secondary colour: #114477 at 8.5:1, #8FB6E6 in dark) (task 2026-11-18-278) |
+| `--bc-download-hint` | #E6EEF7 | #1B2E45 | unchanged | The hint pill under the download's progress ring (« Gardez le téléphone près du … »), the values of `--bc-date-block`; its text and Bluetooth icon are `--bc-on-download-hint` (#114477, #8FB6E6 in dark) (task 2026-12-05-515) |
 | `--bc-profile-chip` | #F0EFEA | #2E3033 (approved on 18 November 2026) | unchanged | Light grey chip behind the 64 × 28 profile of a phone logbook row |
 
 **Colour roles (decided on 9 November 2026).** Besides the water of the dive data, the interface has four MD3 colour roles, each with a colour, an on-colour, a container and an on-container. Each becomes a `--bc-*` token and the matching Framework7/MD3 variable.

@@ -682,6 +682,9 @@
     --bc-date-block: #E6EEF7;
     --bc-on-date-block: var(--bc-secondary);
     --bc-trip-header: #E6EEF7;
+    /* The hint pill under the download's progress ring (task 2026-12-05-515), the date block's pair. */
+    --bc-download-hint: var(--bc-date-block);
+    --bc-on-download-hint: var(--bc-on-date-block);
     --bc-profile-chip: #F0EFEA;
     /* Android side menu (MD3 surface-container-low); iOS uses --bc-surface. */
     --bc-drawer: #F0F0EE;
@@ -2847,6 +2850,11 @@ html.ios .navbar a.bc-back-link--compact > .bc-back-link--label {
 html.ios .page:is(.bc-cylinder-type, .bc-weight-type) > .navbar .right a.link {
   color: var(--bc-secondary);
   font-weight: 600;
+}
+
+/* iPhone and iPad, the download (mock-up ios-telechargement-encours): no empty glass button on the right when the step has no ⋯ menu. */
+html.ios .page.bc-download > .navbar .right:not(:has(a, button)) {
+  display: none;
 }
 
 /* iPhone (tab bar): no ☰, and no empty glass button where it was. */
