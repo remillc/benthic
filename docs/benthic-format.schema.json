@@ -1,0 +1,254 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/remillc/benthic/blob/main/docs/benthic-format.schema.json",
+  "title": "The .benthic archive: JSON files (format 1)",
+  "description": "One definition per JSON file of a .benthic archive, written from app/src/lib/full-export.js and the stores that produce each file. Every definition leaves additional properties open: a reader keeps and ignores fields it does not know. Only what the exporting code always writes is required. See docs/benthic-format.md.",
+  "definitions": {
+    "shortOrLegacyId": {
+      "description": "A short id (10 characters of lowercase Crockford base32) for everything made since 23 November 2026; an older file may hold a UUID.",
+      "type": "string",
+      "minLength": 1
+    },
+    "isoInstant": {
+      "description": "An ISO 8601 instant in UTC, whole seconds (2026-12-06T15:00:00Z), for the stored files; the manifest's exportedAt has milliseconds.",
+      "type": "string"
+    },
+    "day": {
+      "description": "A calendar day, YYYY-MM-DD, or an empty string where the field is absent in a form.",
+      "type": "string",
+      "pattern": "^(\\d{4}-\\d{2}-\\d{2})?$"
+    },
+    "manifest": {
+      "title": "manifest.json",
+      "type": "object",
+      "required": ["format", "app", "appVersion", "exportedAt", "withMedia", "containsSensitive", "sensitiveInClear", "dives", "files", "skipped"],
+      "properties": {
+        "format": { "type": "integer", "minimum": 1 },
+        "app": { "const": "Benthic" },
+        "appVersion": { "type": "string" },
+        "exportedAt": { "type": "string", "format": "date-time" },
+        "withMedia": { "type": "boolean" },
+        "containsSensitive": { "type": "boolean" },
+        "sensitiveInClear": { "type": "boolean" },
+        "dives": { "type": "integer", "minimum": 0 },
+        "counts": {
+          "type": "object",
+          "properties": { "sites": { "type": "integer", "minimum": 0 } }
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "size", "sha256"],
+            "properties": {
+              "path": { "type": "string", "minLength": 1 },
+              "size": { "type": "integer", "minimum": 0 },
+              "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" }
+            }
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["path", "reason"],
+            "properties": {
+              "path": { "type": "string" },
+              "reason": { "enum": ["unreadable", "not-downloaded"] }
+            }
+          }
+        }
+      }
+    },
+    "gear": {
+      "title": "benthic/gear/<id>.json",
+      "type": "object",
+      "required": ["format", "id", "type", "name"],
+      "properties": {
+        "format": { "type": "integer" },
+        "id": { "$ref": "#/definitions/shortOrLegacyId" },
+        "createdAt": { "$ref": "#/definitions/isoInstant" },
+        "updatedAt": { "$ref": "#/definitions/isoInstant" },
+        "type": {
+          "enum": ["computer", "regulator", "suit", "undersuit", "heatedUndersuit", "hood", "cylinder", "rebreather", "o2Cells", "bcd", "light", "weights", "ankleWeights", "mask", "fins", "wetGloves", "dryGloves", "heatedGloves", "heatedSocks", "scooter", "camera", "dsmb", "floatBuoy", "knife", "diveKnife", "compass", "other"]
+        },
+        "name": { "type": "string" },
+        "brand": { "type": "string" },
+        "model": { "type": "string" },
+        "serial": { "type": "string" },
+        "firmware": { "type": "string" },
+        "firmwareReadAt": { "type": "string" },
+        "computerModel": { "type": "string" },
+        "computerSerial": { "type": "string" },
+        "suitNames": { "type": "array", "items": { "type": "string" } },
+        "purchasedOn": { "$ref": "#/definitions/day" },
+        "note": { "type": "string" },
+        "details": { "type": "object", "additionalProperties": { "type": "string" } },
+        "photoId": { "type": "string" },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "retired": { "type": "boolean" },
+        "retiredOn": { "$ref": "#/definitions/day" },
+        "retiredReason": { "enum": ["sold", "lost", "worn", "other"] }
+      }
+    },
+    "kit": {
+      "title": "benthic/kits/<id>.json",
+      "type": "object",
+      "required": ["format", "id", "name", "gearIds"],
+      "properties": {
+        "format": { "type": "integer" },
+        "id": { "$ref": "#/definitions/shortOrLegacyId" },
+        "name": { "type": "string" },
+        "gearIds": { "type": "array", "items": { "type": "string" } },
+        "createdAt": { "$ref": "#/definitions/isoInstant" },
+        "updatedAt": { "$ref": "#/definitions/isoInstant" }
+      }
+    },
+    "maintenance": {
+      "title": "benthic/maintenance/<id>.json",
+      "type": "object",
+      "required": ["format", "id", "gearId", "task"],
+      "properties": {
+        "format": { "type": "integer" },
+        "id": { "$ref": "#/definitions/shortOrLegacyId" },
+        "createdAt": { "$ref": "#/definitions/isoInstant" },
+        "updatedAt": { "$ref": "#/definitions/isoInstant" },
+        "gearId": { "type": "string" },
+        "task": { "enum": ["service", "inspection", "hydrostatic", "o2Cells", "battery", "seals", "travelCheck", "custom"] },
+        "label": { "type": "string" },
+        "intervalMonths": { "type": ["integer", "null"] },
+        "intervalDives": { "type": ["integer", "null"] },
+        "startOn": { "$ref": "#/definitions/day" },
+        "lastDoneOn": { "$ref": "#/definitions/day" },
+        "notifyDays": { "enum": [14, 30, 60, null] },
+        "dueOn": { "$ref": "#/definitions/day" },
+        "dueFrom": { "$ref": "#/definitions/day" },
+        "warnInDive": { "type": "boolean" },
+        "history": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "doneOn"],
+            "properties": {
+              "id": { "type": "string" },
+              "kind": { "enum": ["service", "inspection", "adjustment", "other"] },
+              "doneOn": { "$ref": "#/definitions/day" },
+              "doneBy": { "type": "string" },
+              "cost": { "type": "number" },
+              "notes": { "type": "string" },
+              "invoicePhotoId": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "diveEquipment": {
+      "title": "benthic/dive-equipment/<id>.json",
+      "type": "object",
+      "required": ["format", "id", "diveKey"],
+      "properties": {
+        "format": { "type": "integer" },
+        "id": { "$ref": "#/definitions/shortOrLegacyId" },
+        "createdAt": { "$ref": "#/definitions/isoInstant" },
+        "updatedAt": { "$ref": "#/definitions/isoInstant" },
+        "diveKey": {
+          "type": "object",
+          "properties": { "benthicId": { "type": "string" }, "start": { "type": "string" } },
+          "anyOf": [{ "required": ["benthicId"] }, { "required": ["start"] }]
+        },
+        "suitGearId": { "type": "string" },
+        "undersuitGearIds": { "type": "array", "items": { "type": "string" } },
+        "undersuitGearId": { "type": "string" },
+        "gearIds": { "type": "array", "items": { "type": "string" } },
+        "adhoc": {
+          "type": "array",
+          "items": { "type": "object", "required": ["id", "name"], "properties": { "id": { "type": "string" }, "name": { "type": "string" } } }
+        },
+        "kitId": { "type": "string" }
+      }
+    },
+    "diver": {
+      "title": "benthic/profile/diver.json",
+      "type": "object",
+      "required": ["format", "updatedAt", "emergencyContact", "healthConsent"],
+      "properties": {
+        "format": { "const": 1 },
+        "updatedAt": { "type": "string" },
+        "fullName": { "type": "string" },
+        "dateOfBirth": { "$ref": "#/definitions/day" },
+        "emergencyContact": {
+          "type": "object",
+          "required": ["name", "relation", "phone"],
+          "properties": {
+            "name": { "type": "string" },
+            "relation": { "type": "string" },
+            "phone": {
+              "type": "object",
+              "required": ["country", "number"],
+              "properties": { "country": { "type": "string" }, "number": { "type": "string" } }
+            }
+          }
+        },
+        "bloodGroup": { "type": "string" },
+        "healthConsent": {
+          "type": "object",
+          "required": ["consent", "at"],
+          "properties": { "consent": { "type": "boolean" }, "at": { "type": "string" } }
+        }
+      }
+    },
+    "certification": {
+      "title": "benthic/certifications/<id>.json",
+      "type": "object",
+      "required": ["format", "id", "kind", "documents", "updatedAt"],
+      "properties": {
+        "format": { "const": 1 },
+        "id": { "$ref": "#/definitions/shortOrLegacyId" },
+        "kind": { "enum": ["certification", "insurance", "medical", "other"] },
+        "agency": { "type": "string" },
+        "agencyName": { "type": "string" },
+        "level": { "type": "string" },
+        "number": { "type": "string" },
+        "issuedOn": { "$ref": "#/definitions/day" },
+        "instructor": { "type": "string" },
+        "instructorNumber": { "type": "string" },
+        "instructorCert": { "type": "boolean" },
+        "title": { "type": "string" },
+        "expiresOn": { "$ref": "#/definitions/day" },
+        "notifyDays": { "enum": [14, 30, 60] },
+        "insurer": { "type": "string" },
+        "plan": { "type": "string" },
+        "policyNumber": { "type": "string" },
+        "emergencyPhone": { "type": "string" },
+        "startsOn": { "$ref": "#/definitions/day" },
+        "doctor": { "type": "string" },
+        "notes": { "type": "string" },
+        "updatedAt": { "type": "string" },
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["side", "mime", "size", "file"],
+            "properties": {
+              "side": { "enum": ["front", "back", "page"] },
+              "page": { "type": "integer", "minimum": 1 },
+              "mime": { "type": "string" },
+              "size": { "type": "integer", "minimum": 0 },
+              "file": { "type": "string", "pattern": "^certifications/photos/[^/]+$" }
+            }
+          }
+        }
+      }
+    },
+    "settings": {
+      "title": "benthic/settings.json",
+      "type": "object",
+      "required": ["format", "app", "logbook"],
+      "properties": {
+        "format": { "const": 1 },
+        "app": { "type": "object", "additionalProperties": { "type": "string" } },
+        "logbook": { "type": ["object", "null"] }
+      }
+    }
+  }
+}

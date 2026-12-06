@@ -31,6 +31,8 @@ import { DIVE_FORMATS, exportExtension, isUpload } from '../app/src/lib/desktop-
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'build', 'site');
 const SOURCE = 'https://github.com/remillc/benthic';
+/** The specification of the `.benthic` file (docs/benthic-format.md), linked from the compatibility page and from Help (task 519); the archive's README has the same address (`FORMAT_SPEC_URL`, lib/full-export.js). */
+const FORMAT_SPEC = `${SOURCE}/blob/main/docs/benthic-format.md`;
 /** The address of « Nous écrire » / « Write to us » in the footer of every page (task 489). */
 const SUPPORT = 'support@benthicdivelog.app';
 const appVersion = JSON.parse(await readFile(join(root, 'app', 'package.json'), 'utf8')).version;
@@ -373,7 +375,7 @@ const languages = {
           { id: 'logbook', title: 'Your logbook', text: 'Import, export, download your dives.', faq: [
             ['Which dive computers are supported?', (/** @type {(text: string, id: string) => string} */ link) => `Most models, over Bluetooth or USB. Benthic uses the libdivecomputer library. ${link('See the list of compatible dive computers', 'dive-computers')}.`],
             ['How do I import my old logbook?', (/** @type {(text: string, id: string) => string} */ link) => `Open “Import a logbook”: Benthic reads ${IMPORT_FORMAT_COUNT} formats, including Subsurface, UDDF, FIT and CSV, as well as your divelogs.de account. ${link('See the list of formats', 'formats')}.`],
-            ['How do I keep a copy of my logbook?', 'Export it to a Benthic file (.benthic): the whole logbook, with your equipment, profile and settings. With a Benthic+ subscription, the backup is automatic.'],
+            ['How do I keep a copy of my logbook?', `Export it to a Benthic file (.benthic): the whole logbook, with your equipment, profile and settings. With a Benthic+ subscription, the backup is automatic. The format is open: <a href="${FORMAT_SPEC}">read the specification</a>.`],
           ] },
           { id: 'desktop', title: 'Benthic Bureau', text: 'Activate the desktop app, change computers.', faq: [
             ['How do I activate Benthic Bureau?', 'Open the desktop app and tap “Sign in” with the email of your purchase.'],
@@ -407,6 +409,7 @@ const languages = {
         export: 'Export',
         exportWhere: 'In the app: “Export”, from the logbook or a selection of dives.',
         exportWhole: 'The whole logbook',
+        formatSpec: 'Open format: read the specification',
         exportDives: 'Dives',
         exportElsewhere: 'Elsewhere in the app',
         exportOthers: [
@@ -600,7 +603,7 @@ const languages = {
           { id: 'carnet', title: 'Votre carnet', text: 'Importer, exporter, télécharger vos plongées.', faq: [
             ['Quels ordinateurs de plongée sont pris en charge ?', (/** @type {(text: string) => string} */ link) => `La plupart des modèles, par Bluetooth ou USB. Benthic utilise la bibliothèque libdivecomputer. ${link('Voir la liste des ordinateurs compatibles', 'ordinateurs')}.`],
             ['Comment importer mon ancien carnet ?', (/** @type {(text: string, id: string) => string} */ link) => `Ouvrez « Importer un carnet » : Benthic lit ${IMPORT_FORMAT_COUNT} formats, dont Subsurface, UDDF, FIT et CSV, ainsi que votre compte divelogs.de. ${link('Voir la liste des formats', 'formats')}.`],
-            ['Comment garder une copie de mon carnet ?', 'Exportez-le dans un fichier Benthic (.benthic) : tout le carnet, avec l’équipement, le profil et les réglages. Avec l’abonnement Benthic+, la sauvegarde est automatique.'],
+            ['Comment garder une copie de mon carnet ?', `Exportez-le dans un fichier Benthic (.benthic) : tout le carnet, avec l’équipement, le profil et les réglages. Avec l’abonnement Benthic+, la sauvegarde est automatique. Le format est ouvert : <a href="${FORMAT_SPEC}">lire la spécification</a>.`],
           ] },
           { id: 'bureau', title: 'Benthic Bureau', text: 'Activer l’app de bureau, changer d’ordinateur.', faq: [
             ['Comment activer Benthic Bureau ?', 'Ouvrez l’app de bureau et touchez « Se connecter » avec le courriel de votre achat.'],
@@ -634,6 +637,7 @@ const languages = {
         export: 'Exporter',
         exportWhere: 'Dans l’app : « Exporter », depuis le carnet ou une sélection de plongées.',
         exportWhole: 'Tout le carnet',
+        formatSpec: 'Format ouvert : lire la spécification',
         exportDives: 'Des plongées',
         exportElsewhere: 'Ailleurs dans l’app',
         exportOthers: [
@@ -1128,14 +1132,15 @@ function formatsSection(lang) {
   const c = languages[lang].compatible;
   const app = APP_TEXTS[lang];
   const ext = (/** @type {string[]} */ list) => `<span class="bc-fmt-ext">${list.join(', ')}</span>`;
-  const two = (/** @type {string} */ name, /** @type {string} */ text, /** @type {string} */ pill) =>
-    `<li class="bc-fmt-two"><span><strong>${esc(name)}</strong><small>${esc(text)}</small></span>${pill}</li>`;
+  const two = (/** @type {string} */ name, /** @type {string} */ text, /** @type {string} */ pill, /** @type {string} */ more = '') =>
+    `<li class="bc-fmt-two"><span><strong>${esc(name)}</strong><small>${esc(text)}</small>${more}</span>${pill}</li>`;
   const column = (/** @type {string} */ title, /** @type {string[]} */ rows) => `<div class="bc-fmt-col"><h4>${esc(title)}</h4><ul>${rows.join('')}</ul></div>`;
   const imports = FORMAT_COLUMNS.map((col) =>
     column(app.importFormats.column[col], formatsOf(col).map((f) => `<li><span>${esc(f.name)}</span>${ext(f.extensions)}</li>`)),
   );
+  // The Benthic file's row links to its specification, under its description (docs/mockups/site-compatibles.dc.html).
   const exportRow = (/** @type {string} */ f) =>
-    two(app.export.formats[f], app.export.formatTexts[f], isUpload(f) ? `<span class="bc-fmt-ext">${c.online}</span>` : ext([`.${exportExtension(f)}`]));
+    two(app.export.formats[f], app.export.formatTexts[f], isUpload(f) ? `<span class="bc-fmt-ext">${c.online}</span>` : ext([`.${exportExtension(f)}`]), f === 'benthic' ? `<a class="bc-fmt-spec" href="${FORMAT_SPEC}">${c.formatSpec}</a>` : '');
   const exports = [
     column(c.exportWhole, [exportRow('benthic')]),
     column(c.exportDives, DIVE_FORMATS.map(exportRow)),

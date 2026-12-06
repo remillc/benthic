@@ -1996,6 +1996,17 @@ main.bc-site-wide:has(.bc-thanks) {
   color: var(--bc-text-2);
 }
 
+/* The link to the specification of the Benthic file, under its description. */
+.bc-fmt-spec {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 19px;
+  font-weight: 600;
+  color: var(--bc-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* A file extension: a small grey pill in a monospace font. */
 .bc-fmt-ext {
   flex: none;

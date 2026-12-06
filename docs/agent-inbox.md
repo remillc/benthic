@@ -9854,7 +9854,7 @@ Christian decided this on 4 December 2026 on « Découvrir Benthic+ » (canvas B
 **Check (tick in your report):**
 - [ ] The list, the offer and the comparison table match the mock-ups, both languages; « Profil public » appears nowhere any more.
 
-## [ ] 2026-12-06-519 The .benthic format: an open specification, linked from the site
+## [x] 2026-12-06-519 The .benthic format: an open specification, linked from the site
 
 Christian decided this on 6 December 2026: the specification is for developers, in English, as a markdown file in this repository, linked from the public site. Work in `main`. Mock-ups: canvas Site public `site-compatibles`, `site-m-compatibles` (Exporter card, under « Fichier Benthic »), `site-aide`, `site-m-aide` (answer « Comment garder une copie de mon carnet ? »).
 
@@ -9872,9 +9872,11 @@ Christian decided this on 6 December 2026: the specification is for developers, 
 4. Refresh the copies of these four boards in `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] `docs/benthic-format.md` matches the code; a file made by the current app follows it, checked on a real export.
-- [ ] Both links work on the built site, both languages, desktop and phone.
-- [ ] `README.txt` in a new export holds the URL.
+- [x] `docs/benthic-format.md` matches the code; a file made by the current app follows it, checked on a real export.
+- [x] Both links work on the built site, both languages, desktop and phone.
+- [x] `README.txt` in a new export holds the URL.
+
+Done in « Document the .benthic format as an open specification and link it from the site (task 519) ».
 
 ## [ ] 2026-12-06-520 Another Benthic+ account on a device that already synced: choose whose data to keep
 
