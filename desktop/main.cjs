@@ -25,10 +25,16 @@ const { createNetworkMonitor } = require('./network.cjs');
 const { createNotifier } = require('./notifications.cjs');
 const { createCrashStore } = require('./crash-reports.cjs');
 const { isBrokenPipe, guardProcessPipes, safeWrite } = require('./process-errors.cjs');
+const { createAppUrlCheck, lockNavigation, guardIpc } = require('./web-security.cjs');
 
 guardProcessPipes(process);
 
 const devUrl = process.env.BC_DEV_URL || '';
+// The app's own addresses (web-security.cjs): every window stays on them, and only their frames reach the IPC
+// handlers. The previous origin (app://opendives) only serves the one-time hand-over page (legacy-migration.cjs).
+const isAppUrl = createAppUrlCheck({ devUrl, legacyHosts: ['opendives'] });
+guardIpc(ipcMain, isAppUrl, (text) => console.error('[desktop]', text));
+app.on('web-contents-created', (_event, contents) => lockNavigation(contents, { isAppUrl, openExternal: (url) => shell.openExternal(url) }));
 const resources = app.isPackaged
   ? process.resourcesPath
   : process.env.BC_STAGE || path.join(__dirname, '..', 'build', 'desktop', 'stage');
@@ -357,7 +363,7 @@ app.whenReady().then(async () => {
     preload: path.join(__dirname, 'preload.cjs'),
     icon: path.join(__dirname, 'resources', 'icon-round.png'),
     entryUrl: devUrl || 'app://benthic/index.html',
-    isAppUrl: (url) => url.startsWith('app://benthic/') || !!(devUrl && url.startsWith(devUrl)),
+    isAppUrl,
     windowState,
     onChange: rebuildMenu,
     home: app.getPath('home'),

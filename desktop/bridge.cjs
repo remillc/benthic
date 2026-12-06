@@ -85,6 +85,7 @@ const { StringDecoder } = require('node:string_decoder');
 const { isBrokenPipe, safeWrite } = require('./process-errors.cjs');
 const logbooks = require('./logbooks.cjs');
 const { createMedia } = require('./media.cjs');
+const { lockPdfSession } = require('./web-security.cjs');
 
 /** The NativeCore functions the renderer may call (host.cpp), without the ones the bridge runs itself. */
 const CORE_METHODS = new Set([
@@ -883,7 +884,8 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     } catch {
       throw new Error('BAD_ARGUMENT: not an address');
     }
-    const local = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname);
+    // http only to this machine, and only in development: a packaged app never sends a request in clear (M3).
+    const local = url.protocol === 'http:' && ['127.0.0.1', 'localhost', '[::1]'].includes(url.hostname) && !app?.isPackaged;
     if (url.protocol !== 'https:' && !local) throw new Error('BAD_ARGUMENT: not an allowed address');
     return url;
   }
@@ -1124,6 +1126,9 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     }
   }
 
+  /** @type {{ allow: (file: string) => () => void } | null} */
+  let pdfSession = null;
+
   /** A page of HTML (the dive sheet) printed to a PDF in <temp>/share, in a hidden window without scripts. */
   async function htmlToPdf({ html, name, letter } = {}) {
     if (typeof html !== 'string' || typeof name !== 'string' || !name) throw new Error('BAD_ARGUMENT: missing html or name');
@@ -1132,10 +1137,14 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     const source = path.join(dir, `${safeName(name, 'sheet')}.html`);
     const target = path.join(dir, safeName(name, 'sheet.pdf'));
     fs.writeFileSync(source, html);
-    const { BrowserWindow } = electron_();
+    const { BrowserWindow, session } = electron_();
+    // A session of its own that loads only this file and data: URLs (web-security.cjs): an <iframe src="file:…"> or a
+    // request to the network in the given HTML loads nothing (security assessment, M3).
+    pdfSession ??= session ? lockPdfSession(session.fromPartition('bc-pdf')) : null;
+    const release = pdfSession?.allow(source);
     const win = new BrowserWindow({
       show: false,
-      webPreferences: { javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false },
+      webPreferences: { javascript: false, sandbox: true, contextIsolation: true, nodeIntegration: false, partition: 'bc-pdf' },
     });
     try {
       win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
@@ -1148,6 +1157,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
       fs.writeFileSync(target, pdf);
       return { path: target };
     } finally {
+      release?.();
       win.destroy();
       fs.rmSync(source, { force: true });
     }

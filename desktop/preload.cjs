@@ -26,9 +26,12 @@ ipcRenderer.on('bc:core-event', (_event, name, data) => {
 });
 
 // `logbook`: what this window holds (bridge.cjs, logbooks.cjs); null: the start screen.
-const { platform, logbook, ...paths } = ipcRenderer.sendSync('bc:paths');
+// A page that is not the app's (a window led away from it) gets no answer from the main process (web-security.cjs):
+// it gets no bridge either.
+const fromApp = ipcRenderer.sendSync('bc:paths');
+const { platform, logbook, ...paths } = fromApp || {};
 
-contextBridge.exposeInMainWorld('benthicDesktop', {
+if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   platform,
   paths,
   logbook,
