@@ -506,10 +506,18 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
   // table. Up to a minute: a page is slow to start when the shards of navigation-parallel.mjs share the processor, and a flow
   // that went on with a page not started read « undefined » for the plugin's module or for Framework7. The desktop's sign-in
   // screens (`access`) and its other windows (`query`) have neither: they keep the earlier 20 s.
+  const up = () => tab.run((w) => !!document.querySelector(w ? '.bc-welcome.modal-in .bc-first-launch, .bc-welcome.modal-in' : 'a[href^="/dives/"], .bc-desktop-logbook--row'), welcome).catch(() => false);
   const startBy = Date.now() + (desktop && (opts.access || opts.query) ? 20000 : 60000);
   while (Date.now() < startBy) {
     await sleep(200);
-    if (await tab.run((w) => !!document.querySelector(w ? '.bc-welcome.modal-in .bc-first-launch, .bc-welcome.modal-in' : 'a[href^="/dives/"], .bc-desktop-logbook--row'), welcome).catch(() => false)) break;
+    if (await up()) break;
+  }
+  // An empty #app at the end: the boot's dynamic import failed (« Failed to fetch dynamically imported module », seen under the
+  // load of several runs on one machine) and nothing retries it; the flows then read « undefined » for Framework7. One reload.
+  if (!desktop && !opts.access && !opts.query && !(await up()) && (await tab.run(() => document.getElementById('app')?.childElementCount === 0).catch(() => false))) {
+    console.log('  (the app did not start in the tab: reloading it once)');
+    await tab.send('Page.reload', {}).catch(() => null);
+    for (const end = Date.now() + 60000; Date.now() < end && !(await up()); ) await sleep(200);
   }
   if (process.env.BC_NET_DEBUG) for (const t of opened) if (t.pending?.size) console.log('NETDEBUG', t.targetId, t.ws.readyState, [...t.pending.values()].join(' '));
   await sleep(500);
@@ -818,7 +826,9 @@ async function phoneFlows() {
   await settled(tab, 'validation: dive reopened', { route: /^\/dives\/(\d+|[0-9a-hjkmnp-tv-z]{10})$/, setup: true });
   await tab.run(() => (document.querySelector('.bc-dive-detail [data-card="signatures"]')?.scrollIntoView({ block: 'center' }), 1));
   await sleep(500);
-  await tapText(tab, 'Retirer la validation|Remove the validation');
+  // The card's ✕ (71fb554b): an icon button named « Retirer la signature de … », no longer a « Retirer la validation » text button.
+  await waitIn(tab, () => !!document.querySelector('.page-current .bc-dive-signatures--remove'));
+  await tab.run(() => (/** @type {HTMLElement|null} */ (document.querySelector('.page-current .bc-dive-signatures--remove'))?.click(), 1));
   await sleep(500);
   await tapText(tab, '^\\s*(Retirer|Remove)\\s*$', '.dialog');
   await sleep(500);
@@ -3600,7 +3610,9 @@ async function profileLayersFlows(expect) {
   for (const [label, width, height, mobile] of [['phone', 390, 844, true], ['tablet', 1280, 800, false]]) {
     const tab = await openTab(width, height, mobile);
     await tab.run(async () => {
-      const { mount, unmount, tick } = await import('/node_modules/.vite/deps/svelte.js');
+      // The page's own copy of svelte (its address carries the cache's version, and the cache may be outside app/: BC_E2E_CACHE).
+      const svelteUrl = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /\/deps\/svelte\.js(\?|$)/.test(n)) ?? '/node_modules/.vite/deps/svelte.js';
+      const { mount, unmount, tick } = await import(svelteUrl);
       const Component = (await import('/src/components/DiveProfile.svelte')).default;
       const { t } = await import('/src/lib/i18n.js');
       const full = {
@@ -4132,9 +4144,9 @@ if (isMain) {
         shardOf.set(name, lightest + 1);
       }
     }
-    const wipeStorage = async () => {
+    const wipeStorage = async (again = true) => {
       const tab = await openTab(390, 844, true);
-      await tab.run(async () => {
+      const wiped = await tab.run(async () => {
         localStorage.clear();
         sessionStorage.clear();
         // The stores are emptied, the databases are not deleted: a deletion waits for every open page to let go of its database
@@ -4154,9 +4166,16 @@ if (isMain) {
           });
         }
         return 1;
+      }).catch((e) => {
+        // The wiping tab reloaded under it once (« Promise was collected », the parallel run of 6 December 2026, cause not found):
+        // said, and done again in a new tab, rather than the whole shard stopping there.
+        if (!again || !/reloaded during an awaited evaluation/.test(String(e))) throw e;
+        console.log('  (the storage wipe was cut by a reload of its tab: wiping again)');
+        return 0;
       });
       tab.ws.close();
       await sleep(300);
+      if (!wiped) await wipeStorage(false);
     };
     for (const [name, flag, , inWholeRun, run] of all) {
       if (!(inWholeRun && fixed) && !(flag && args.has(flag))) continue;
