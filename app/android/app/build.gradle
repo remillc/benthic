@@ -12,7 +12,7 @@ android {
         applicationId "app.benthicdivelog"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 6
+        versionCode 7
         versionName appVersion
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // The core (libbenthic.so) is built for these two ABIs only (native/build-android.sh),
