@@ -15,9 +15,11 @@ export async function liveLanguageFlows(h) {
     }
     return false;
   };
+  // Back, then the views at rest: a page opened while the Back still ran was dropped by the router guard.
   const back = async (tab) => {
     await tab.run(() => window.dispatchEvent(new Event('bc:back')));
     await sleep(600);
+    await h.atRest(tab);
   };
   const setLanguage = (tab, value) => tab.run(async (v) => (await import('/src/lib/settings.svelte.js')).setAppSetting('language', v), value);
   /** The texts of the page on screen (its navbar titles and the whole page's text). */

@@ -24,9 +24,11 @@ export async function iosBarFlows(h) {
     await tab.run(async (p) => (await import('/src/lib/navigation.svelte.js')).openOver(p), path);
     await sleep(1200);
   };
+  // Back, then the views at rest: a page opened while the Back still ran was dropped by the router guard.
   const back = async (tab) => {
     await tab.run(() => window.dispatchEvent(new Event('bc:back')));
     await sleep(600);
+    await h.atRest(tab);
   };
 
   /** The bar of the page shown: its background, the back button and the title. */
@@ -235,7 +237,8 @@ export async function iosBarFlows(h) {
       const walk = (list) => {
         for (const r of list) {
           if (r.cssRules) walk(r.cssRules);
-          if (r.selectorText && /\.ios\b/.test(r.selectorText) && r.selectorText.includes('bc-md3-dialog--scrim')) rules.push(r);
+          // Md3Dialog's own rule only: a dialog that draws its scrim otherwise (PairConfirmDialog, opaque) has a rule of its own.
+          if (r.selectorText && r.selectorText.replace(/\.svelte-[\w-]+/g, '').replace(/\s+/g, ' ').trim() === '.ios .bc-md3-dialog--scrim') rules.push(r);
         }
       };
       for (const sheet of document.styleSheets) {
