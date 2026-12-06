@@ -18,6 +18,8 @@
   import { accountLock } from '../lib/locked-data.svelte.js';
   import LockedLine from './LockedLine.svelte';
   import MenuButton from './MenuButton.svelte';
+  import { tripsLine } from '../lib/trip-text.js';
+  import { logTrips } from '../lib/trips.svelte.js';
 
   /** @type {{ section: keyof typeof PROFILE_SECTIONS }} */
   let { section } = $props();
@@ -41,12 +43,14 @@
   const lines = $derived({
     gear: gear.ready && visibleGear().length ? `${t('gear.inventory.pieces', { n: visibleGear().length })} · ${t('gear.inventory.kitCount', { n: gear.kits.length })}` : t('gear.profile.noPiece'),
     maintenance: '',
+    trips: profileWindow ? '' : tripsLine(logTrips()),
     certs: accountLock.locked ? '' : documentsLine(diver.certs),
     info: accountLock.locked ? '' : t('gear.profile.informationLine'),
   });
   const entries = /** @type {const} */ ([
     { id: 'gear', icon: 'briefcase', tone: 'blue', label: 'gear.profile.equipment' },
     { id: 'maintenance', icon: 'wrench', tone: 'amber', label: 'maintenance.entry' },
+    { id: 'trips', icon: 'suitcase', tone: 'teal', label: 'trips.entry' },
     { id: 'certs', icon: 'idCard', tone: 'violet', label: 'gear.profile.certifications' },
     { id: 'info', icon: 'account', tone: 'red', label: 'gear.profile.information' },
   ]);
@@ -69,7 +73,7 @@
   <h2 class="bc-profile-nav--section">{t('gear.profile.keep')}</h2>
   <div class="bc-profile-nav--list">
     {#each entries as e (e.id)}
-      {#if e.id !== 'maintenance' || hasActiveMaintenance()}
+      {#if (e.id !== 'maintenance' || hasActiveMaintenance()) && (e.id !== 'trips' || !profileWindow)}
         <button type="button" class="bc-profile-nav--row" class:bc-profile-nav--on={section === e.id} aria-current={section === e.id ? 'page' : undefined} onclick={() => showProfilePath(PROFILE_SECTIONS[e.id])}>
           <span class="bc-profile-nav--tile bc-profile-nav--tile-{e.tone}"><Icon name={e.icon} size={22} weight={1.8} /></span>
           <span class="bc-profile-nav--texts">
@@ -214,6 +218,10 @@
     .bc-profile-nav--tile-amber {
       background: var(--bc-maintenance);
       color: var(--bc-maintenance-icon);
+    }
+    .bc-profile-nav--tile-teal {
+      background: var(--bc-tile-teal);
+      color: var(--bc-tile-teal-icon);
     }
     .bc-profile-nav--tile-violet {
       background: var(--bc-tile-violet);

@@ -29,6 +29,8 @@ export function emergencyHtml(text, letter, diverWord) {
     .map(
       (b) => `<section><h2>${esc(b.title)}</h2>${b.name ? `<p class="name">${esc(b.name)}</p>` : ''}${b.line ? `<p class="line">${esc(b.line)}</p>` : ''}${
         b.hotline ? `<p class="line"><b>${esc(b.hotline.label)}</b> ${esc(b.hotline.number)}</p>` : ''
+      }${
+        (b.rows ?? []).map((r) => `<p class="line"><b>${esc(r.label)}</b> ${esc(r.number)}</p>`).join('')
       }</section>`,
     )
     .join('');
@@ -58,7 +60,7 @@ export function emergencyPng(text, diverWord) {
   const scale = 3;
   const width = 390;
   const pad = 16;
-  const lines = text.blocks.map((b) => [b.title, b.name, b.line, b.hotline ? `${b.hotline.label} ${b.hotline.number}` : ''].filter(Boolean));
+  const lines = text.blocks.map((b) => [b.title, b.name, b.line, b.hotline ? `${b.hotline.label} ${b.hotline.number}` : '', ...(b.rows ?? []).map((r) => `${r.label} ${r.number}`)].filter(Boolean));
   const height = 24 + 110 + lines.reduce((h, l) => h + 12 + 20 + l.length * 24, 0) + 24;
   const canvas = document.createElement('canvas');
   canvas.width = width * scale;
