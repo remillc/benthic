@@ -9917,3 +9917,21 @@ Today « Créer une clé de secours » is offered only when the account has none
 **Check (tick in your report):**
 - [ ] On a real device: create a new key, then on another device « Saisir ma clé de secours » accepts the new key and refuses the old one.
 - [ ] The five devices match the mock-ups.
+
+## [ ] 2026-12-06-522 benthic-server: send variants of the sign-in code e-mail, to find what Gmail recognises
+
+Christian asked for this on 6 December 2026. The work is in the private repository **benthic-server** (`api/src/code-mail.js`, `scripts/`), committed there; tick this task here.
+
+**Why.** Gmail's « Copy code » button (Android and iOS apps only, not the web) does not appear on our sign-in code e-mail, in French or in English, although SPF, DKIM and DMARC pass and the e-mail already follows the known advice (`docs/dev-stack.md`, « The sign-in code e-mail »). Google publishes no rule for the button, so we test variants and keep the one that works. Brevo also adds a `List-Unsubscribe` header to every e-mail (removable only on its Enterprise plan); it cannot be tested here.
+
+1. **`scripts/code-mail-variants.mjs`**: sends four variants of the sign-in code e-mail to one address given on the command line (`--to`, a single address; `--lang fr|en`, default fr), through the configured SMTP transport (`SMTP_*`, `MAIL_FROM`, the same as the API, so through Brevo when it is configured), each with a different random 6-digit code, a few seconds apart, oldest first:
+   - **A**: the current e-mail, unchanged (reference);
+   - **B**: as A, with one sentence at the top of the body, in the HTML and the plain text: « Votre code Benthic est 469650. » / “Your Benthic code is 469650.” (the code inside the sentence, as text), the big code box kept below it;
+   - **C**: as B, with a subject without digits: « Votre code de connexion Benthic » / “Your Benthic sign-in code”;
+   - **D**: as B, plain text only (no HTML part, no logo).
+   Each subject also ends with « · A », « · B », « · C », « · D » so Christian can tell them apart. Variant code lives in the script (or behind a parameter of `codeMail` used only by the script); the e-mail the API sends does not change in this task.
+2. Document the script in `docs/dev-stack.md`, under « The sign-in code e-mail », in two lines.
+3. Run it once against the configured transport if credentials are available and say in your report which address you used; otherwise say how Christian runs it.
+
+**Check (tick in your report):**
+- [ ] `node scripts/code-mail-variants.mjs --to <address>` sends four e-mails A to D, each with its own code; the API's e-mail is unchanged (`node scripts/code-mail-test.mjs` passes).
