@@ -4108,7 +4108,13 @@ if (isMain) {
       ['gestures', '--gestures-only', 18, !tabletOnly && !welcomeOnly, () => gestureFlows(harness)],
       // The faults the random sequences found (tests/e2e/navigation-regressions.mjs).
       ['regressions', '--regressions-only', 25, !tabletOnly && !welcomeOnly, () => regressionFlows(harness)],
-    ['site edit region', '--site-edit-only', 40, !welcomeOnly, () => siteEditRegionFlows({ ...harness, shot })],
+    ['site edit region', '--site-edit-only', 40, !welcomeOnly, async () => {
+      try { await siteEditRegionFlows({ ...harness, shot }); } finally {
+        // Its « Supprimer » flows delete sites of the harness core (the first named one, Les Escoumins at times); the blocks that
+        // follow in this process (new site world map, ...) expect the sample logbook, loaded again as after the benthic import.
+        await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
+      }
+    }],
     ['new site world map', '--new-site-only', 60, !phoneOnly && !tabletOnly && !welcomeOnly, () => newSiteWorldMapFlows({ ...harness, openPlusTab, shot })],
       // Seeded random sequences (tests/e2e/navigation-monkey.mjs), one block for each configuration.
       ...['phone-md', 'phone-ios', 'tablet-md'].map((config) => /** @type {[string, string, number, boolean, () => Promise<unknown>]} */ ([`monkey ${config}`, '--monkey-only', 40, !args.has('--no-monkey') && !tabletOnly && !phoneOnly && !welcomeOnly, monkey(config)])),
