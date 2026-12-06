@@ -141,7 +141,8 @@ function dispatch(layersOnly) {
     return ['actions-modal', 'dialog', 'sheet-modal', 'popup', 'popover'].find((c) => modal.classList.contains(c)) ?? 'modal';
   }
   // 3d. A tool open in the right pane of Outils (tablet) closes first, back to the list alone (pages/Tools.svelte).
-  const toolPane = document.querySelector('.page-current .bc-tools--pane');
+  // Only the view shown: on the iPad the Tools view keeps its planner open in a view that is not on screen.
+  const toolPane = f7.views.current?.el?.querySelector('.page-current .bc-tools--pane') ?? null;
   if (toolPane) return cancel(toolPane, 'tools-pane');
   // 3e. A page that is a bottom dialog on a tablet or a desktop (« Noter un entretien », components/ProfileFrame.svelte) is a layer
   // too: Escape and Back close it and leave the screen it opened over.

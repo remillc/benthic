@@ -211,9 +211,9 @@ export async function desktopDetailFlows(h) {
     });
   state = await info();
   if (process.env.BC_SHOTS) await shot(tab, 'detail-376-info');
-  expect('376 and 386: six cards in order (Date et heure added first) with their titles, 16 px corners and padding, 14 px apart, 40 px round icons, the hint above', { names: 'datetime,site,people,rating,conditions,tags', titles: 'Date et heure,Site,Personnes,Appréciation,Conditions,Étiquettes', radius: '16px', padding: '16px', gaps: '14,14,14,14,14', icons: '40,40,40,40,40,40', hint: true }, state);
+  expect('376 and 386: seven cards in order (Date et heure added first) with their titles, 16 px corners and padding, 14 px apart, 40 px round icons, the hint above', { names: 'datetime,site,people,rating,tags,conditions,invalid', titles: 'Date et heure,Site,Personnes,Appréciation,Étiquettes,Conditions,Plongée invalide', radius: '16px', padding: '16px', gaps: '14,14,14,14,14,14', icons: '40,40,40,40,40,40,40', hint: true }, state);
   expect('376: the site is a 56 px row with its region, country and coordinates under its name (the sample site has coordinates only)', { siteRow: 56, title: 'Lock 23', note: true }, { siteRow: state.siteRow, title: state.siteTitle, note: /\d/.test(state.siteNote) });
-  expect('376: people (« Guide de palanquée », « Compagnons »), 36 px chips with 28 px initials, two 26 px star radiogroups in 36 px targets, water type and air side by side, tags with « + Ajouter »', { labels: 'Guide de palanquée,Compagnons', chip: 36, initial: 28, groups: 2, target: 36, icon: 26, conditions: 'Type d’eau,Air', side: true, tags: true }, { labels: state.peopleLabels, chip: state.chip || 36, initial: state.initial || 28, groups: state.radiogroups, target: state.starTarget, icon: state.starIcon, conditions: state.conditions, side: state.sideBySide, tags: state.tagsAdd });
+  expect('376: people (« Guide de palanquée », « Compagnons »), 40 px chips with 32 px initials, one 26 px star radiogroup in 36 px targets, water type and surface pressure side by side, tags with « + Ajouter »', { labels: 'Guide de palanquée,Compagnons', chip: 40, initial: 32, groups: 1, target: 36, icon: 26, conditions: 'Type d’eau,Pression en surface', side: true, tags: true }, { labels: state.peopleLabels, chip: state.chip || 40, initial: state.initial || 32, groups: state.radiogroups, target: state.starTarget, icon: state.starIcon, conditions: state.conditions, side: state.sideBySide, tags: state.tagsAdd });
   expect('376: 88 px stay empty at the end of the tab (64 px padding and the pane’s 24 px margin)', { endSpace: 88 }, { endSpace: state.endSpace });
 
   if (process.env.BC_SHOTS) {
@@ -293,6 +293,9 @@ export async function desktopDetailFlows(h) {
   await star('rating', 4);
   state = await poll(async () => ({ pane: await stars('rating'), list: (await listed()).rating }), (v) => v.list === 0 && v.pane.checked === 0);
   expect('376: a second click on the current star clears the note', { checked: 0, text: 'Non notée', list: 0 }, { ...state.pane, list: state.list });
+  // The five-star conditions show with their Settings switch (task 2026-11-27-420).
+  await tab.run(async () => (await import('/src/lib/settings.svelte.js')).setCorePrefs({ extraEnvironmental: true }));
+  await waitFor(() => !!window.__live('[data-field="visibility"] [data-star]'));
   await star('visibility', 3);
   state = await poll(() => stars('visibility'), (v) => v.checked === 3);
   expect('376: Visibilité 3: « 3 sur 5 »', { checked: 3, text: '3 sur 5' }, state);
@@ -316,6 +319,7 @@ export async function desktopDetailFlows(h) {
   await star('visibility', 3);
   state = await poll(() => stars('visibility'), (v) => v.checked === 0);
   expect('376: the visibility cleared', { checked: 0, text: 'Non notée' }, state);
+  await tab.run(async () => (await import('/src/lib/settings.svelte.js')).setCorePrefs({ extraEnvironmental: false }));
 
   await addChip('tags', 'e2e-tag');
   state = await poll(() => chipNames('tags'), (n) => n.includes('e2e-tag'));

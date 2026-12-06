@@ -1760,9 +1760,12 @@ async function unitsMenuFlows(expect) {
       expect('tablet: two rapid Back calls from Settings leave navigation sound', { problems: '', broken: '' }, state);
     }
     await tab.run(async (before) => {
-      await window.benthicDesktop.core('setPrefs', { changes: JSON.stringify(before.prefs) });
+      // Through the app, which keeps this device's copy of the core's preferences (bc.corePrefs) in step: restoring the core
+      // alone left « personalize, feet » in that copy, which the next block's tab applied.
+      const { setCorePrefs } = await import('/src/lib/settings.svelte.js');
+      await setCorePrefs(before.prefs.unitSystem === 'personalize' ? before.prefs : { unitSystem: before.prefs.unitSystem });
       const { deviceStore } = await import('/src/lib/device-store.js');
-      for (const [key, value] of [['bc.corePrefs', before.core], ['bc.appSettings', before.app]]) {
+      for (const [key, value] of [['bc.appSettings', before.app]]) {
         if (value === null) deviceStore.removeItem(key);
         else deviceStore.setItem(key, value);
       }
@@ -1874,7 +1877,7 @@ async function gearAddFlows(expect) {
       return {
         visible: rect.width > 0 && rect.height > 0,
         contentWidth: Math.abs(rect.width - expectedWidth) < 2,
-        right: Math.abs(panel.right - rect.right - 17) < 2,
+        right: Math.abs(panel.right - rect.right - 24) < 2,
         navWidth: nav.width,
       };
     });
@@ -1887,10 +1890,10 @@ async function gearAddFlows(expect) {
       const rect = circle?.getBoundingClientRect();
       return { circle: rect ? Math.round(rect.width) : 0, target: target ? Math.round(target.width) : 0, inRail: !!rect && !!rail && rect.left >= rail.left && rect.right <= rail.right };
     });
-    expect(`${label}: the account button of the rail is 64 dp in an 80 dp target`, { circle: 64, target: 80, inRail: true }, avatar);
+    expect(`${label}: the account button of the rail is 72 dp (64 dp on the desktop) in an 80 dp target`, { circle: desktop ? 64 : 72, target: 80, inRail: true }, avatar);
     await tab.run(() => document.querySelector('.page-current .bc-gear-list--add').click());
     await sleep(1000);
-    expect(`${label}: gear Add opens the new piece`, { opened: true }, { opened: await tab.run(() => !!document.querySelector('.page-current[data-name="profile-piece-edit"], .page-current.bc-piece-edit')) });
+    expect(`${label}: gear Add opens the new piece`, { opened: true }, { opened: await tab.run(() => !!document.querySelector('.page-current[data-name="profile-piece-edit"], .page-current.bc-piece-edit, .bc-piece-edit--tiles')) });
     tab.ws.close();
   }
 }
@@ -4008,9 +4011,39 @@ if (isMain) {
         shardOf.set(name, lightest + 1);
       }
     }
+    const wipeStorage = async () => {
+      const tab = await openTab(390, 844, true);
+      await tab.run(async () => {
+        localStorage.clear();
+        sessionStorage.clear();
+        // The stores are emptied, the databases are not deleted: a deletion waits for every open page to let go of its database
+        // and holds back the next opening until then.
+        for (const db of (await indexedDB.databases?.()) ?? []) {
+          await new Promise((resolve) => {
+            const open = indexedDB.open(db.name);
+            open.onerror = open.onblocked = () => resolve(null);
+            open.onsuccess = () => {
+              const conn = open.result;
+              const names = [...conn.objectStoreNames];
+              if (!names.length) return (conn.close(), resolve(null));
+              const tx = conn.transaction(names, 'readwrite');
+              for (const name of names) tx.objectStore(name).clear();
+              tx.oncomplete = tx.onerror = tx.onabort = () => (conn.close(), resolve(null));
+            };
+          });
+        }
+        return 1;
+      });
+      tab.ws.close();
+      await sleep(300);
+    };
     for (const [name, flag, , inWholeRun, run] of all) {
       if (!(inWholeRun && fixed) && !(flag && args.has(flag))) continue;
       if (shardArg && shardOf.get(name) !== shardArg[0]) continue;
+      // The tabs of this browser share the page's storage (device settings, the pictures, the signed-in state): a block starts
+      // from an empty one, so what an earlier block left behind (a named logbook, imperial units, a Benthic+ account) is not read
+      // by the next as the app's own state.
+      await wipeStorage();
       const checksBefore = checks;
       const started = Date.now();
       // A block that throws (an element it needs is missing) fails with its own message; the next blocks still run.

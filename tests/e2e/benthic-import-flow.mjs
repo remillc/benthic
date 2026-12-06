@@ -185,7 +185,8 @@ export async function benthicImportFlows(h) {
       { card: true, detail: true, title: true, dives: true, equipment: true, profile: true, note: true },
       {
         card: page.includes('Mon carnet.benthic'),
-        detail: /(Export complet de Benthic, 2026-11-20|Full Benthic export, 2026-11-20)/.test(page),
+        // The day is written in the date format of Settings (« system » by default): 2026-11-20 or 20 nov. 2026, whatever the locale.
+        detail: /(Export complet de Benthic|Full Benthic export), .*(2026-11-20|20 nov|20\/11\/2026|11\/20\/2026|Nov(ember)? 20)/.test(page),
         title: text('benthicImport.contentsTitle').test(page),
         dives: new RegExp(`${diveCount} · 48`).test(page),
         equipment: /(2 pièces · 1 kit|2 items · 1 kit)/.test(page),

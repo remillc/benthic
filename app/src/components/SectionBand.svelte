@@ -123,6 +123,8 @@
   {:else if !overMap && !bare}
     <svg class="bc-section-band--wave" width="300" height="18" viewBox="0 0 300 18" preserveAspectRatio="none" aria-hidden="true"><path d="M0 11 Q37.5 2 75 11 T150 11 T225 11 T300 11 V18 H0 Z" /></svg>
   {/if}
+  <!-- iPad: the blue band has a profile of its own, the sync line runs on it as on the Material band (task 2026-11-23-340). -->
+  {#if syncLine && ipad() && !desktop}<SyncProfileLine />{/if}
   {#if title && ipad()}<h1 class="bc-section-band--title">{title}</h1>{/if}
   <!-- A new summaryKey cross-fades to the new summary (Sites: the search count). -->
   {#key summaryKey}
