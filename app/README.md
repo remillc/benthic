@@ -318,6 +318,7 @@ Build-time, in `app/.env.local` or the CI's environment (none is a secret):
 VITE_GOOGLE_WEB_CLIENT_ID=<web client>.apps.googleusercontent.com
 # optional: Benthic's iOS client (1098683733019-5b4r…) is the default in lib/provider-config.js
 VITE_GOOGLE_IOS_CLIENT_ID=<ios client>.apps.googleusercontent.com
+# optional: Benthic's Services ID (app.benthicdivelog.web) is the default in lib/provider-config.js
 VITE_APPLE_SERVICES_ID=app.benthicdivelog.web
 ```
 

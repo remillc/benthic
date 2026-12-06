@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { signInWithGoogle } from '../../app/src/lib/benthic-plus-billing.js';
-import { APPLE_CALLBACK_PATH, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID, appleBridge, googleBridge, providerConfig, signInPlatform } from '../../app/src/lib/provider-config.js';
+import { APPLE_CALLBACK_PATH, APPLE_SERVICES_ID, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID, appleBridge, googleBridge, providerConfig, signInPlatform } from '../../app/src/lib/provider-config.js';
 import { createServerApi } from '../../app/src/lib/server-api.js';
 
 const source = (/** @type {string} */ path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -75,8 +75,9 @@ test('Apple bridge: iPhone and iPad use the sheet; Android and the desktop need 
   assert.equal(appleBridge(core, 'web', all, 'https://api.example.org'), undefined);
 });
 
-test('without Vite\'s environment (these tests) the config holds only Benthic\'s public Google clients (Web, iOS)', () => {
-  assert.deepEqual(providerConfig(), { ...none, googleWebClientId: GOOGLE_WEB_CLIENT_ID, googleIosClientId: GOOGLE_IOS_CLIENT_ID });
+test('without Vite\'s environment (these tests) the config holds Benthic\'s public ids (Google Web and iOS clients, Apple Services ID)', () => {
+  assert.deepEqual(providerConfig(), { googleWebClientId: GOOGLE_WEB_CLIENT_ID, googleIosClientId: GOOGLE_IOS_CLIENT_ID, appleServicesId: APPLE_SERVICES_ID });
+  assert.equal(APPLE_SERVICES_ID, 'app.benthicdivelog.web');
   assert.match(GOOGLE_WEB_CLIENT_ID, /^1098683733019-[a-z0-9]+.apps.googleusercontent.com$/);
   assert.match(GOOGLE_IOS_CLIENT_ID, /^1098683733019-[a-z0-9]+.apps.googleusercontent.com$/);
   const config = source('app/src/lib/provider-config.js');

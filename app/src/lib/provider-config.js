@@ -11,13 +11,16 @@
 // desktop/oauth-clients.local.json, as the personal clouds' (desktop/README.md). Without its id a platform has no bridge: the
 // button answers « not available », as before. The setup is written in app/README.md, "Sign in with Google and Apple".
 
-/** Benthic's Google "Web application" client (a public id, not a secret): Android's Credential Manager makes the ID token for it, and the server accepts it.  replaces it (another Google Cloud project, a test). */
+/** Benthic's Google "Web application" client (a public id, not a secret): Android's Credential Manager makes the ID token for it, and the server accepts it. VITE_GOOGLE_WEB_CLIENT_ID replaces it (another Google Cloud project, a test). */
 export const GOOGLE_WEB_CLIENT_ID = '1098683733019-dktr5lgli5dp4eftugvbir3podvppmg6.apps.googleusercontent.com';
 
-/** The path of the server route Apple's web page returns to (benthic-server docs/sign-in-with-apple.md). */
 /** Benthic's Google "iOS" client (a public id, not a secret): iPhone and iPad. VITE_GOOGLE_IOS_CLIENT_ID replaces it. */
 export const GOOGLE_IOS_CLIENT_ID = '1098683733019-5b4ra2l9raga8hblhj1lffmj29g5sdun.apps.googleusercontent.com';
 
+/** Benthic's Apple Services ID (public): Apple's web page on Android and the desktop apps. VITE_APPLE_SERVICES_ID replaces it. */
+export const APPLE_SERVICES_ID = 'app.benthicdivelog.web';
+
+/** The path of the server route Apple's web page returns to (benthic-server docs/sign-in-with-apple.md). */
 export const APPLE_CALLBACK_PATH = '/v1/auth/apple/callback';
 
 /**
@@ -33,7 +36,7 @@ export function providerConfig() {
     // @ts-ignore
     googleIosClientId: String((present ? import.meta.env.VITE_GOOGLE_IOS_CLIENT_ID : '') ?? '').trim() || GOOGLE_IOS_CLIENT_ID,
     // @ts-ignore
-    appleServicesId: String((present ? import.meta.env.VITE_APPLE_SERVICES_ID : '') ?? '').trim(),
+    appleServicesId: String((present ? import.meta.env.VITE_APPLE_SERVICES_ID : '') ?? '').trim() || APPLE_SERVICES_ID,
   };
 }
 
