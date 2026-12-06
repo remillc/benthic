@@ -9865,3 +9865,29 @@ Christian decided this on 6 December 2026: the specification is for developers, 
 - [ ] `docs/benthic-format.md` matches the code; a file made by the current app follows it, checked on a real export.
 - [ ] Both links work on the built site, both languages, desktop and phone.
 - [ ] `README.txt` in a new export holds the URL.
+
+## [ ] 2026-12-06-520 Another Benthic+ account on a device that already synced: choose whose data to keep
+
+Christian asked for this on 6 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**The situation.** The device has synced its account data (gear, profile, certifications, settings) with Benthic+ account A, and the diver now signs in to account B: a lent tablet, a shared device, or one person moving between accounts. Dives are not concerned. Today `AccountDifferentDialog` (« Un autre compte ») offers « Garder séparé », which only closes the dialog and leaves the sync stuck on A's data without saying so, and « Utiliser ce compte », which goes to the join step and can only merge the device's data into B. There is no way to simply take B's data.
+
+**Mock-ups.**
+- Canvas Téléphone, page Android: `compte-autre-android`, `compte-autre-nonenvoye-android`, `compte-autre-en-android`, `compte-autre-nonenvoye-en-android`, `compte-autre-inconnu-android` (A's address unknown), `compte-autre-pris-android` (snackbar), `compte-autre-choix-attente-android` (account sheet).
+- Canvas Téléphone, page iPhone: `compte-autre-ios`, `compte-autre-nonenvoye-ios`, `compte-autre-en-ios`, `compte-autre-nonenvoye-en-ios`, `compte-autre-pris-ios`, `compte-autre-choix-attente-ios`.
+- Canvas Tablette: `android-tablette-compte-autre-paysage`, `-nonenvoye-paysage`, `-en-paysage`, `-nonenvoye-en-paysage`, `-pris-paysage`, `android-tablette-compte-autre-choix-attente-paysage`; iPad: `tablette-compte-autre`, `-nonenvoye`, `-en`, `-nonenvoye-en`, `-pris`, `tablette-compte-autre-choix-attente`.
+- Canvas Bureau: `bureau-compte-autre`, `-nonenvoye`, `-en`, `-nonenvoye-en`, `-pris`, `bureau-compte-autre-choix-attente`.
+
+1. **Replace `AccountDifferentDialog`** with the new dialog « Données d’un autre compte » / “Data from another account”. Android, Android tablet and desktop: a Material 3 dialog with two action cards and « Fermer ». iPhone: an action sheet. iPad: an alert with stacked buttons. Texts exactly as on the mock-ups, both languages. B is named by its email address. A is named only if the app knows its address, otherwise « d’un autre compte » / « L’autre compte garde les siennes. » (`compte-autre-inconnu-android`).
+2. **Choice 1, « Prendre les données de B » (new, the default and primary action).** The device replaces its copy of the account data with B's: fetch B's account data, drop the device's local account data and its pending account writes, and record B in `meta/sync.json`. Nothing is written to account A on the server: A's data stays intact there. Dives are not touched. When it is done, the snackbar « Données de vous@exemple.com en place » (with B's address) / “you@example.com data now on this device”, through `showSnackbar`. Encrypted items (certifications, documents, emergency card) follow the usual unlock flow for B's key.
+3. **Choice 2, « Ajouter ces données à B ».** The current behaviour of « Utiliser ce compte »: go on to « Jumeler cet appareil » (`sync-premier-envoi-*`, `bureau-sync-premier-envoi`), unchanged.
+4. **The warning about unsent changes.** Show it only when the device has account changes not yet sent to A (made offline, for example). Give their count in items the diver understands: pieces, kits, services, profile fields or settings, not commits. `unsent()` counts commits and `snapshotPending()` lists paths; derive the item count from the pending paths. With the warning, each card says what happens to them: lost (choice 1) or sent to B (choice 2). On iOS « Prendre » becomes a destructive (red) button.
+5. **A's address.** The app does not know it today: `meta/sync.json` keeps only `accountKey` (from the repository URL). Store the signed-in email address there at each successful sync, so that a later dialog can name A. Devices synced before this change fall back to « un autre compte ».
+6. **No silent « later ».** « Garder séparé » disappears. Closing the dialog (« Fermer », back, tap outside) leaves the choice pending, and the sync line of the account sheet says so on every device: « Synchronisation en pause » / « Choisissez les données à garder sur cet appareil. » with a « Choisir » button that reopens the dialog (`*-choix-attente`). English: “Sync paused” / “Choose which data to keep on this device.” / “Choose”.
+7. Update `docs/account-sync.md` (the « First sync of a device that already has data » section and the `differentAccount` status), the i18n files (fr, fr-CA, en), and copy the new boards into `docs/mockups/`. Tests: choice 1 replaces the data and leaves A's server copy untouched; choice 2 reaches the join step; the warning appears only with pending changes and shows the right count; closing leaves the pending line.
+
+**Check (tick in your report):**
+- [ ] On a real device synced with A, signing in to B shows the dialog; « Prendre » shows B's gear and profile, and A's data is still there when you sign back in to A.
+- [ ] With changes made offline, the warning gives the right count; « Ajouter » sends them to B.
+- [ ] After « Fermer », the account sheet shows « Synchronisation en pause » and « Choisir » reopens the dialog.
+- [ ] The five devices match the mock-ups, both languages.
