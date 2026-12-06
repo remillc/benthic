@@ -567,6 +567,12 @@ test('the information page is edited in place: no edit route, and Back stops the
   assert.match(read('pages/EmergencySheet.svelte'), /href="\/profile\/info\?edit=1"/);
 });
 
+test('the emergency sheet: share is a plain link with Material Symbols\' share icon, no button frame', () => {
+  const page = read('pages/EmergencySheet.svelte');
+  assert.match(page, /<a href="#share" class="link icon-only bc-emergency--share" role="button"[\s\S]{0,200}?<Icon name="share" \/><\/a>/);
+  assert.doesNotMatch(page, /<button[^>]*emergency\.share\.title/);
+});
+
 test('the subscription screens continue directly to the ready step', () => {
   const steps = read('lib/first-launch-steps.js');
   assert.match(steps, /'benthicPlusWelcome:next': 'benthicPlusReady'/);

@@ -115,7 +115,8 @@
       <BackLink label={t('gear.profile.title')} name={t('emergency.back')} />
     {/snippet}
     {#snippet right()}
-      <button type="button" class="link icon-only bc-emergency--bar" aria-label={t('emergency.share.title')} onclick={() => (sharing = true)}><Icon name="share" /></button>
+      <!-- A link, as the pencil beside it: a <button> kept the browser's frame around the icon. -->
+      <a href="#share" class="link icon-only bc-emergency--share" role="button" aria-label={t('emergency.share.title')} onclick={(e) => (e.preventDefault(), (sharing = true))}><Icon name="share" /></a>
       <a href="/profile/emergency/content" class="link icon-only" aria-label={t('emergency.edit')}><Icon name="edit" /></a>
     {/snippet}
   </Navbar>
