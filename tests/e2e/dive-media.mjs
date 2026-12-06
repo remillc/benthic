@@ -125,7 +125,12 @@ export async function diveMediaFlows(h) {
     await sleep(1500);
   };
   const scrollToSection = (tab) =>
-    tab.run(() => {
+    tab.run(async () => {
+      // The tablet's tabs: the pictures belong to Notes (task 2026-11-27-413).
+      if (!document.querySelector('.bc-dive-media') && innerWidth >= 768) {
+        document.querySelector('.bc-dive-detail [role="tab"][data-tab="notes"]')?.click();
+        await new Promise((r) => setTimeout(r, 600));
+      }
       const root = document.querySelector('.bc-dive-media') ?? document.querySelector('.bc-dive-detail--end');
       root?.scrollIntoView({ block: 'center' });
       return 1;

@@ -3894,11 +3894,6 @@ if (isMain) {
           // The « Remplacer » flows leave the harness core with the file's dives (no cylinders); the blocks that follow in this process
           // (cylinder types, ...) expect the sample logbook, which is loaded again into the same repository (the app reopens it at start).
           await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
-          // The import names the logbook on this device (bc.logbookName, the Carnet's title): the blocks that follow share the
-          // browser's storage and expect the unnamed sample logbook (« Carnet »).
-          const cleaner = await openTab(390, 844, true);
-          await cleaner.run(async () => (await import('/src/lib/device-store.js')).deviceStore.removeItem('bc.logbookName'));
-          cleaner.ws.close();
         }
       }],
       // The desktop logbook's list header at several column widths (tests/e2e/desktop-list-header.mjs).
@@ -3984,9 +3979,39 @@ if (isMain) {
         shardOf.set(name, lightest + 1);
       }
     }
+    const wipeStorage = async () => {
+      const tab = await openTab(390, 844, true);
+      await tab.run(async () => {
+        localStorage.clear();
+        sessionStorage.clear();
+        // The stores are emptied, the databases are not deleted: a deletion waits for every open page to let go of its database
+        // and holds back the next opening until then.
+        for (const db of (await indexedDB.databases?.()) ?? []) {
+          await new Promise((resolve) => {
+            const open = indexedDB.open(db.name);
+            open.onerror = open.onblocked = () => resolve(null);
+            open.onsuccess = () => {
+              const conn = open.result;
+              const names = [...conn.objectStoreNames];
+              if (!names.length) return (conn.close(), resolve(null));
+              const tx = conn.transaction(names, 'readwrite');
+              for (const name of names) tx.objectStore(name).clear();
+              tx.oncomplete = tx.onerror = tx.onabort = () => (conn.close(), resolve(null));
+            };
+          });
+        }
+        return 1;
+      });
+      tab.ws.close();
+      await sleep(300);
+    };
     for (const [name, flag, , inWholeRun, run] of all) {
       if (!(inWholeRun && fixed) && !(flag && args.has(flag))) continue;
       if (shardArg && shardOf.get(name) !== shardArg[0]) continue;
+      // The tabs of this browser share the page's storage (device settings, the pictures, the signed-in state): a block starts
+      // from an empty one, so what an earlier block left behind (a named logbook, imperial units, a Benthic+ account) is not read
+      // by the next as the app's own state.
+      await wipeStorage();
       const checksBefore = checks;
       const started = Date.now();
       // A block that throws (an element it needs is missing) fails with its own message; the next blocks still run.
