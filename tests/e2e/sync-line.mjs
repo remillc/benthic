@@ -137,7 +137,8 @@ export async function syncLineFlows(h) {
 
   console.log('Sync line: iPhone look');
   tab = await openTab(390, 844, true, false, false, { theme: 'ios' });
-  await walk('sync line iphone', tab);
+  // The iPhone has the Android phone's band since the redesigned iPhone mock-ups (ce4c30bd, 6 December 2026): the line runs on it.
+  await walk('sync line iphone', tab, { onBand: true });
   tab.ws.close();
 
   console.log('Sync line: tablet, Material look');

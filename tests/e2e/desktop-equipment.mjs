@@ -126,7 +126,8 @@ export async function desktopEquipmentFlows(h) {
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
     return 1;
   });
-  await waitFor(() => !!window.__live('.bc-desktop-dive-fields--feedback-group'));
+  // The chip, not only « Ce lest était »: the feedback group can show before the weight is saved.
+  await waitFor(() => !!window.__live('.bc-desktop-dive-fields--feedback-group') && !!window.__live('.bc-desktop-weights--chip-edit'));
   state = await read();
   const centred = state.selector && state.weightsCard ? Math.abs((state.selector.left + state.selector.right) / 2 - (state.weightsCard.left + state.weightsCard.right) / 2) < 2 : false;
   expect('a weight: a 5 kg chip, the total in the header, « Ce lest était » narrower than 360 px and centred', { chip: true, total: true, feedbackTitle: true, narrow: true, centred: true }, {
@@ -151,10 +152,10 @@ export async function desktopEquipmentFlows(h) {
     /** @type {HTMLElement|null} */ (window.__live('[data-card="other-gear"] .bc-desktop-dive-fields--text-button'))?.click();
     return 1;
   });
-  await waitFor(() => !!window.__live('.bc-add-equipment [role="checkbox"]'));
+  await waitFor(() => !!window.__live('.bc-add-equipment-dialog [role="checkbox"]'));
   await tab.run(() => {
-    // The knife made above, not the first piece of the list: the earlier blocks of a shard leave other gear in the inventory.
-    const boxes = window.__liveAll('.bc-add-equipment [role="checkbox"]');
+    // On the desktop the list is in the dialog (8082f288), not the phone's sheet. The knife made above, not the first piece of the list: the earlier blocks of a shard leave other gear in the inventory.
+    const boxes = window.__liveAll('.bc-add-equipment-dialog [role="checkbox"]');
     /** @type {HTMLElement|undefined} */ (boxes.find((b) => b.textContent?.includes('Couteau test')) ?? boxes[0])?.click();
     return 1;
   });

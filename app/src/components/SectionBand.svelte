@@ -78,10 +78,11 @@
    * A summary's parts (« 1 358 plongées », « 236 sites », « dernière plongée il y a 3 jours »), joined by « · ». When a
    * part starts a new line (a narrow band: the tablet's list), the « · » before it is hidden and its first letter is a
    * capital (to-do #211): « 1 358 plongées · 236 sites » / « Dernière plongée il y a 3 jours ». Measured after layout and
-   * again when the band's width or the summary changes. The separator is hidden, not removed, so the lines stay the same.
-   * @param {HTMLElement} node @param {string} _summary
+   * again when the band's width or the summary changes, or when the placeholder gives way to the parts (the same text: the
+   * summary alone did not change, and the parts were never measured). The separator is hidden, not removed, so the lines stay the same.
+   * @param {HTMLElement} node @param {string} _key the placeholder state and the summary
    */
-  function wrapMarks(node, _summary) {
+  function wrapMarks(node, _key) {
     let frame = 0;
     const mark = () => {
       frame = 0;
@@ -96,12 +97,14 @@
     const observer = new ResizeObserver(later);
     observer.observe(node);
     later();
+    // A web font that arrives later changes where the lines break without always changing the summary's size.
+    document.fonts?.ready.then(later);
     return { update: later, destroy: () => { observer.disconnect(); if (frame) cancelAnimationFrame(frame); } };
   }
 </script>
 
 {#snippet summaryText()}
-  <p class="bc-section-band--summary bc-value" class:bc-section-band--summary-hidden={summaryHidden} aria-hidden={placeholder || summaryHidden || undefined} use:wrapMarks={summary}>
+  <p class="bc-section-band--summary bc-value" class:bc-section-band--summary-hidden={summaryHidden} aria-hidden={placeholder || summaryHidden || undefined} use:wrapMarks={`${placeholder}|${summary}`}>
     {#if placeholder}
       <span class="bc-section-band--placeholder">{summary}</span>
     {:else}

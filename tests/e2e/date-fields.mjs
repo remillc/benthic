@@ -26,9 +26,11 @@ export async function dateFieldsFlows(h) {
     }
     return false;
   };
+  // Back, then the views at rest: a page opened while the Back still ran was dropped by the router guard.
   const back = async (tab) => {
     await tab.run(() => window.dispatchEvent(new Event('bc:back')));
     await sleep(500);
+    await h.atRest(tab);
   };
   /** The text of a field called `name` on the live page: a button field or a desktop pick field. */
   const fieldText = (tab, name) =>

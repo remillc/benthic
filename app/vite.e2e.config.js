@@ -6,7 +6,8 @@ import { defineConfig, mergeConfig } from 'vite';
 import base from './vite.config.js';
 const resolved = typeof base === 'function' ? base : () => base;
 export default defineConfig((env) => mergeConfig(resolved(env), {
-  // BC_E2E_CACHE: a cold dependency cache of its own (shows what Vite optimises while a run goes).
+  // BC_E2E_CACHE: the dependency cache of this server (tests/e2e/navigation.mjs gives each port its own). Two servers that
+  // share one cache rewrite each other's optimised files, and the pages of the other server fail to load in the middle of a run.
   ...(process.env.BC_E2E_CACHE ? { cacheDir: process.env.BC_E2E_CACHE } : {}),
   // A worktree whose node_modules is a junction to another checkout's: BC_PLUGIN_DIR points 'benthic-core' at this checkout's plugin.
   ...(process.env.BC_PLUGIN_DIR ? { resolve: { alias: { 'benthic-core': process.env.BC_PLUGIN_DIR } } } : {}),

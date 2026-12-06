@@ -124,12 +124,16 @@ export async function readHealth() {
   };
 }
 
-/** Waits for the page to be at rest, then reads it. */
+/**
+ * Waits for the page to be at rest (at most 10 s), then reads it. A page opened for the first time is compiled by the development
+ * server while the router waits for it: under the load of navigation-parallel.mjs that took more than the 4.5 s given before
+ * (seeds 101 and 201, 6 December 2026: the trip page). A router that stays closed is still reported.
+ */
 export async function settleHealth(read, sleep) {
   let health = null;
   let still = 0;
   let silent = 0;
-  for (let i = 0; i < 45 && still < 2 && silent < 2; i++) {
+  for (let i = 0; i < 100 && still < 2 && silent < 2; i++) {
     await sleep(100);
     const result = await read().catch(() => null);
     silent = result ? 0 : silent + 1;
