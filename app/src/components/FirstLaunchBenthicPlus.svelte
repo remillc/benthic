@@ -120,13 +120,15 @@
     const name = provider === 'google' ? 'Google' : 'Apple';
     try {
       const platform = signInPlatform(Capacitor.getPlatform(), desktopApp);
+      const api = createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
+      // The server's single-use nonce, asked before the provider's sign-in opens (an older server: the app makes its own).
+      const issueNonce = () => api.authNonce(provider);
       const answer = await (provider === 'google'
-        ? signInWithGoogle(googleBridge(BenthicCore, platform, providerConfig()))
-        : signInWithApple(appleBridge(BenthicCore, platform, providerConfig(), serverUrl())));
+        ? signInWithGoogle(googleBridge(BenthicCore, platform, providerConfig()), issueNonce)
+        : signInWithApple(appleBridge(BenthicCore, platform, providerConfig(), serverUrl()), issueNonce));
       if (answer.status === 'unavailable') showSnackbar(t('benthicPlus.providerUnavailable', { provider: name }));
       else if (answer.status === 'failed') showSnackbar(t('benthicPlus.providerFailed', { provider: name }));
       if (answer.status !== 'signedIn') return;
-      const api = createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
       const session = provider === 'google'
         ? await api.signInGoogle({ idToken: answer.idToken, nonce: answer.nonce ?? '', name: answer.name, device: await currentDevice() })
         : await api.signInApple({ idToken: answer.idToken, nonce: answer.nonce ?? '', authorizationCode: answer.authorizationCode, name: answer.name, device: await currentDevice() });
