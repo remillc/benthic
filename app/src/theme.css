@@ -2788,6 +2788,11 @@ html.ios .page:is(.bc-cylinder-type, .bc-weight-type) > .navbar .right a.link {
   font-weight: 600;
 }
 
+/* iPhone and iPad, the download (mock-up ios-telechargement-encours): no empty glass button on the right when the step has no ⋯ menu. */
+html.ios .page.bc-download > .navbar .right:not(:has(a, button)) {
+  display: none;
+}
+
 /* iPhone (tab bar): no ☰, and no empty glass button where it was. */
 html.ios.bc-bottom-nav .navbar .left:not(:has(a, button)) {
   display: none;

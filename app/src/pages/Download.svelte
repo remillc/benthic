@@ -43,7 +43,7 @@
   import { askReviewAfterDownload } from '../lib/review-prompt.js';
   import { addressFor, announceDownload, diveIdsNow, keepReceived, startQuickEntry, lastAttempt, macOf } from '../lib/download.js';
   import { ProgressSmoother } from '../lib/progress-smoothing.js';
-  import { TimeLeft, keepNearKey, overUsb } from '../lib/download-progress.js';
+  import { TimeLeft, expectedNumbers, keepNearKey, overUsb } from '../lib/download-progress.js';
   import { formatDateTime, formatInstantDate } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
   import DcTile from '../components/DcTile.svelte';
@@ -268,6 +268,7 @@
       received = [];
       earlier = 0;
       divesBefore = diveIdsNow();
+      lastBefore = lastOfLogbook();
     }
     phase = 'downloading';
     scanning = false;
@@ -379,6 +380,17 @@
 
   /** The dive ids before the download, to tell the new dives. @type {Set<number>} */
   let divesBefore = new Set();
+  /** The logbook's highest number and latest dive before the download: the numbers the new dives will take. */
+  let lastBefore = { number: 0, date: '' };
+  function lastOfLogbook() {
+    let number = 0;
+    let date = '';
+    for (const d of logbook.dives) {
+      if ((d.number ?? 0) > number) number = d.number ?? 0;
+      if (d.date > date) date = d.date;
+    }
+    return { number, date };
+  }
 
   /** The download that ended (new dives, or none). @type {import('benthic-core').DownloadResult|null} */
   let finished = $state(null);
@@ -604,7 +616,10 @@
   /** The dives of the list, newest first; once they are in the logbook, with their number. */
   const diveRows = $derived.by(() => {
     const numbers = new Map(phase === 'finished' || phase === 'lost' ? logbook.dives.filter((d) => !divesBefore.has(d.id)).map((d) => [d.date, d.number]) : []);
-    return received.map((d, i) => ({ key: `${d.date}-${i}`, ...d, number: numbers.get(d.date) }));
+    const rows = received.map((d, i) => ({ key: `${d.date}-${i}`, ...d, number: numbers.get(d.date) }));
+    // While the download runs, the numbers the dives will take (« Plongée 12 », mock-ups *-telechargement-encours).
+    const expected = expectedNumbers(rows, lastBefore);
+    return rows.map((r, i) => ({ ...r, number: r.number || expected[i] }));
   });
 
   /** « Shearwater · dernier téléchargement le … », or the vendor alone before any download from this device. @param {Computer} c */
@@ -638,13 +653,13 @@
   }
 </script>
 
-{#snippet avatar(/** @type {string} */ vendor, /** @type {string} */ product, /** @type {number} */ size = 40)}
+{#snippet avatar(/** @type {string} */ vendor, /** @type {string} */ product, /** @type {number} */ size = 40, /** @type {number|undefined} */ radius = undefined)}
   {#snippet bluetoothAvatar()}
     <span class="bc-download--avatar" style:--bc-download-avatar="{size}px" aria-hidden="true"><Icon name="bluetooth" size={Math.round(size / 2)} /></span>
   {/snippet}
   <!-- A model with a photo shows it (40 dp tile in the rows, 72 dp on the remembered computer's card); the others keep the Bluetooth circle (tasks 2026-11-19-303). -->
   {#if product}
-    <span class="bc-download--photo" aria-hidden="true"><DcTile model={product} {vendor} {size} fallback={bluetoothAvatar} /></span>
+    <span class="bc-download--photo" aria-hidden="true"><DcTile model={product} {vendor} {size} {radius} fallback={bluetoothAvatar} /></span>
   {:else}
     {@render bluetoothAvatar()}
   {/if}
@@ -734,13 +749,13 @@
 
   {#snippet diveList(/** @type {boolean} */ chip, /** @type {boolean} */ heading = true, /** @type {string} */ title = t('download.received'))}
     {#if received.length}
-      {#if heading}<h2 class="bc-download--subheader">{title}</h2>{/if}
+      {#if heading}<h2 class="bc-download--subheader bc-download--list-heading">{title}</h2>{/if}
       <div class="bc-download--dives"><DownloadDives dives={diveRows} prefs={logbook.prefs} {chip} /></div>
     {/if}
   {/snippet}
 
   {#snippet actions()}
-    <div class="bc-download--actions" class:bc-download--actions-bar={!desktopApp}>
+    <div class="bc-download--actions" class:bc-download--actions-bar={!desktopApp} class:bc-download--actions-hug={phase === 'downloading'}>
       {#if phase === 'permission'}
         <button type="button" class="bc-download--filled" onclick={askPermission}>{t('download.permission.button')}</button>
       {:else if phase === 'denied'}
@@ -903,8 +918,8 @@
         </div>
       {:else if phase === 'downloading'}
         <div class="bc-download--center bc-download--progress">
-          <DownloadRing value={fraction} percent={fraction > 0 ? `${percent} %` : ''} label={t('download.progressLabel')} size={200}>
-            {@render avatar(computer?.vendor ?? '', product, 72)}
+          <DownloadRing value={fraction} percent={fraction > 0 ? `${percent} %` : ''} label={t('download.progressLabel')} size={168}>
+            {@render avatar(computer?.vendor ?? '', product, 72, 16)}
           </DownloadRing>
           <!-- Task 2026-12-05-515: what is happening, the dives received and the time left, the hint pill (none over USB). -->
           <h1 class="bc-download--reading">
@@ -1052,6 +1067,11 @@
         justify-content: center;
         text-align: center;
       }
+    }
+
+    /* « Arrêter le téléchargement » at its text width, centred (mock-ups *-telechargement-encours). */
+    .bc-download--actions-hug {
+      justify-items: center;
     }
 
     :global(.bc-download--desktop) {
@@ -1451,7 +1471,18 @@
        (22 px semibold), the dives received and the time left 4 px under it (16 px secondary, tabular figures), the
        hint pill 14 px under them (32 px high, 16 px corners, 14 px semibold, the Bluetooth icon 16 px). */
     .bc-download--progress {
+      margin-top: 8px;
       gap: 0;
+
+      /* Android phone: the ring 8 px under a 72 px bar, as drawn (the bar here is 64). */
+      :global(.md .bc-download--phone) & {
+        margin-top: 16px;
+      }
+
+      /* The desktop dialog: the ring right under its title row. */
+      :global(.bc-download--desktop) & {
+        margin-top: 0;
+      }
     }
 
     .bc-download--reading {
@@ -1671,6 +1702,17 @@
 
     .bc-download--dives {
       margin: 0 16px;
+    }
+
+    /* « Reçues jusqu’ici », « Plongées reçues » over the dives' card (mock-ups *-telechargement-encours, *-fin*): the same on every device. */
+    .bc-download--subheader.bc-download--list-heading {
+      margin: 20px 0 0;
+      padding: 0 16px;
+      min-height: 40px;
+      gap: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0;
     }
 
     :global(.bc-download--help) {

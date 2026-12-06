@@ -1,10 +1,10 @@
 <script>
   // @ts-check
-  // The dives a download brought, one row each (profile thumbnail, number when the logbook has given one, date,
-  // duration, depth). While the download runs the newest row carries the « Nouvelle » chip (task 2026-11-23-357).
-  import { theme } from 'framework7-svelte';
+  // The dives a download brought, one row each in a white card (profile thumbnail, « Plongée 12 » with its number in
+  // the logbook, or the one it will take, the date and time, the duration then the depth). While the download runs the
+  // newest row carries the « Nouvelle » chip (task 2026-11-23-357; mock-ups *-telechargement-encours, task 515).
   import ProfileThumbnail from './ProfileThumbnail.svelte';
-  import { formatDateTime, formatDepth, formatDuration } from '../lib/format.js';
+  import { formatDate, formatDepth, formatDuration, formatTimeOfDay } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
 
   /**
@@ -14,6 +14,9 @@
 
   /** @type {{ dives: DownloadedDive[], prefs: any, chip?: boolean }} */
   let { dives, prefs, chip = false } = $props();
+
+  /** « 2026-11-08, 10 h 42 », in the date and time formats of Settings. @param {string} iso */
+  const when = (iso) => t('download.diveWhen', { date: formatDate(iso), time: formatTimeOfDay(iso) });
 </script>
 
 <ul class="bc-download-dives">
@@ -22,19 +25,14 @@
       <ProfileThumbnail profile={d.profile} maxDepthMm={d.maxDepthMm} {prefs} />
       <span class="bc-download-dives--texts">
         <span class="bc-download-dives--headline">
-          <span class="bc-download-dives--number">{d.number ? `#${d.number}` : formatDateTime(d.date)}</span>
+          <span class="bc-download-dives--number">{d.number ? t('download.diveNumber', { n: d.number }) : when(d.date)}</span>
           {#if chip && i === 0}<span class="bc-download-dives--chip">{t('download.newChip')}</span>{/if}
         </span>
-        {#if d.number}<span class="bc-download-dives--supporting">{formatDateTime(d.date)}</span>{/if}
+        {#if d.number}<span class="bc-download-dives--supporting">{when(d.date)}</span>{/if}
       </span>
       <span class="bc-download-dives--values">
-        {#if theme.ios}
-          <span class="bc-download-dives--depth">{formatDepth(d.maxDepthMm, prefs)}</span>
-          <span class="bc-download-dives--supporting">{formatDuration(d.durationSeconds)}</span>
-        {:else}
-          <span class="bc-download-dives--depth">{formatDuration(d.durationSeconds)}</span>
-          {#if d.maxDepthMm}<span class="bc-download-dives--supporting">{formatDepth(d.maxDepthMm, prefs)}</span>{/if}
-        {/if}
+        <span class="bc-download-dives--duration">{formatDuration(d.durationSeconds)}</span>
+        {#if d.maxDepthMm}<span class="bc-download-dives--supporting">{formatDepth(d.maxDepthMm, prefs)}</span>{/if}
       </span>
     </li>
   {/each}
@@ -42,20 +40,40 @@
 
 <style>
   @layer bc.components {
+    /* A white card with 20 px corners, rows of 80 px (64 + the padding, as drawn), a rule from the texts (mock-ups *-telechargement-encours, *-fin*). */
     .bc-download-dives {
       margin: 0;
       padding: 0;
       list-style: none;
+      border-radius: 20px;
+      background: var(--bc-surface);
+      overflow: hidden;
     }
 
     .bc-download-dives--row {
+      position: relative;
       box-sizing: border-box;
-      min-height: 72px;
-      padding: 8px 0;
+      min-height: 80px;
+      padding: 8px 16px;
       display: flex;
       align-items: center;
       gap: 16px;
       color: var(--bc-text);
+
+      & + &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 88px;
+        right: 0;
+        height: 1px;
+        background: var(--bc-row-divider);
+      }
+
+      :global(.bc-profile-thumbnail--thumbnail) {
+        height: 40px;
+        border-radius: 8px;
+      }
     }
 
     .bc-download-dives--texts {
@@ -63,17 +81,14 @@
       min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 2px;
     }
 
     .bc-download-dives--headline {
-      min-height: 24px;
       display: flex;
       align-items: center;
       gap: 8px;
       font-size: 16px;
-      line-height: 24px;
-      font-weight: 600;
+      line-height: 22px;
     }
 
     .bc-download-dives--supporting {
@@ -87,12 +102,12 @@
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 2px;
       font-variant-numeric: tabular-nums;
     }
 
-    .bc-download-dives--depth {
+    .bc-download-dives--duration {
       font-size: 16px;
+      line-height: 22px;
       font-weight: 600;
     }
 
@@ -106,7 +121,7 @@
       color: var(--bc-on-secondary-container);
       font-size: 12px;
       line-height: 16px;
-      font-weight: 500;
+      font-weight: 600;
     }
   }
 </style>

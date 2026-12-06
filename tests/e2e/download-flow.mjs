@@ -179,6 +179,20 @@ export async function downloadFlows(h) {
     page = await tab.run(read);
     // Task 2026-12-05-515: « Lecture du … » first, the count (no time left for a download this short), the pill that names the computer.
     const pill = await tab.run(() => !!document.querySelector('.bc-download--keep-near svg'));
+    // The ring at 168 px, the dives as « Plongée N » rows in a white card, « Arrêter » at its text width.
+    const shape = await tab.run(() => {
+      const page = document.querySelector('.page.bc-download');
+      const ring = page?.querySelector('.bc-download-ring')?.getBoundingClientRect();
+      const card = page?.querySelector('.bc-download-dives');
+      const stop = [...(page?.querySelectorAll('button') ?? [])].find((b) => /Arrêter le téléchargement/.test(b.innerText));
+      return {
+        ring: Math.round(ring?.width ?? 0),
+        card: !!card && getComputedStyle(card).borderTopLeftRadius === '20px',
+        numbered: [...(card?.querySelectorAll('.bc-download-dives--number') ?? [])].every((n) => /^Plongée \d+$/.test(n.innerText.trim())),
+        hug: !!stop && stop.getBoundingClientRect().width < 300,
+      };
+    });
+    expect(`${name}: in progress, the ring, the card and the button`, { ring: 168, card: true, numbered: true, hug: true }, shape);
     expect(`${name}: in progress`, { received: true, noTime: true, reading: true, near: true, pill: true, chip: true, stop: true }, {
       received: /2 plongées reçues/.test(page.text),
       noTime: !/restante/.test(page.text),

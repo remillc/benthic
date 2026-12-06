@@ -114,3 +114,12 @@ test('the texts, French and English', () => {
   assert.equal(en.progress.timeLeft.min.other, 'about {n} min left');
   assert.equal(fr.progress.withTime, '{received} · {time}');
 });
+
+test('the numbers the received dives will take: after the last one, oldest first; none for an older dive', async () => {
+  const { expectedNumbers } = await import('../../app/src/lib/download-progress.js');
+  const rows = [{ date: '2026-11-08T10:42:00' }, { date: '2026-11-04T14:05:00' }];
+  assert.deepEqual(expectedNumbers(rows, { number: 10, date: '2026-10-01T09:00:00' }), [12, 11]);
+  assert.deepEqual(expectedNumbers(rows, { number: 0, date: '' }), [2, 1]);
+  assert.deepEqual(expectedNumbers(rows, { number: 10, date: '2026-11-05T09:00:00' }), [11, undefined]);
+  assert.deepEqual(expectedNumbers([{ date: '2026-11-08T10:42:00', number: 40 }], { number: 10, date: '' }), [40]);
+});

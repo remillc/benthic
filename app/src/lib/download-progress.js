@@ -91,3 +91,21 @@ export function keepNearKey(kind, product, usb) {
 export function overUsb(computer) {
   return computer?.transport === 'serial' || computer?.transport === 'usbhid';
 }
+
+/**
+ * The numbers the dives being received will take in the logbook (« Plongée 12 », mock-ups *-telechargement-encours):
+ * the dives after the logbook's last one follow its number, oldest first; a dive older than the logbook's last one
+ * gets none here (its place is only known once it is in the logbook). `rows` are newest first, as on the screen.
+ * @param {{ date: string, number?: number }[]} rows
+ * @param {{ number: number, date: string }} last the logbook's highest number and its latest dive date before the download
+ * @returns {(number|undefined)[]} a number per row, or undefined
+ */
+export function expectedNumbers(rows, last) {
+  const newer = rows.filter((r) => !last.date || r.date > last.date).length;
+  let next = last.number + newer;
+  return rows.map((r) => {
+    if (r.number) return r.number;
+    if (last.date && r.date <= last.date) return undefined;
+    return next--;
+  });
+}

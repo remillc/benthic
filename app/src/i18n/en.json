@@ -2975,7 +2975,7 @@
       "Benthic+ in the App Store and Google Play: subscribe on iPhone, iPad and Android with your store account.",
       "Benthic Bureau: new start screens to sign in and choose between Benthic Bureau and Benthic+, a “Your plan” page, a notice when the computer is offline, and dive downloads over Bluetooth, with pairing codes.",
       "Account: sign in with Google (Android, iPhone, iPad, computer) and with Apple (Android, computer); one optional name for your account; the same settings on all your devices; language changes apply at once; a larger account button on phones; an explanation in My profile of how to receive the key to your encrypted information; the account button on « No logbook on your account », with no way back; the encrypted-information key screen shown at sign-in.",
-      "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+); « Put back in service » in the ⋮ menu of a retired piece; retired pieces in the multiple selection; the logbook year reads « 2026 » on iPhone; time left and the dive computer’s name while downloading.",
+      "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+); « Put back in service » in the ⋮ menu of a retired piece; retired pieces in the multiple selection; the logbook year reads « 2026 » on iPhone; download in progress redrawn, with the time left and the dive computer’s name.",
       "Planner: date and time of a new dive on every device; faster starting-dive list; decompression model on one row; time axis under the profile; “Undo simplification” in the menu.",
       "iPhone and iPad: iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth; reading the gauge from a photo.",
       "Android tablets: one pane at a time on small tablets; taller planner profile.",
@@ -3569,6 +3569,8 @@
       "desktop": "Keep the dive computer near this computer."
     },
     "newChip": "New",
+    "diveNumber": "Dive {n}",
+    "diveWhen": "{date}, {time}",
     "lost": {
       "title": "Connection lost",
       "text": {
