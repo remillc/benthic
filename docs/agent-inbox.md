@@ -9981,7 +9981,7 @@ Christian asked for this on 6 December 2026, after task 523 was sent. On the And
 **Check (tick in your report):**
 - [ ] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
 
-## [ ] 2026-12-06-526 benthic-server: send the sign-in code e-mail variants through Postmark, to test without Brevo's List-Unsubscribe
+## [x] 2026-12-06-526 benthic-server: send the sign-in code e-mail variants through Postmark, to test without Brevo's List-Unsubscribe
 
 Christian decided this on 6 December 2026, after testing task 522. He received the eight variants (A–D, fr and en) through Brevo, and Gmail's « Copier le code » button did not appear on any of them. All eight carried Brevo's `List-Unsubscribe` header, so Gmail showed « Se désabonner ». That header is the likely reason, and it is a risk in itself: a diver who unsubscribes stops receiving sign-in codes. We now test the same variants through Postmark, on its transactional stream, which does not add that header. Work in the private repository **benthic-server**, committed there; tick this task here.
 
@@ -9994,5 +9994,7 @@ Christian decided this on 6 December 2026, after testing task 522. He received t
 In your report, give the command Christian runs on the production host, for French and for English. Postmark only sends to outside addresses once his account is approved, so a refusal before then (error 412) is expected.
 
 **Check (tick in your report):**
-- [ ] `--via postmark` sends four variants A–D, with no `List-Unsubscribe` header.
-- [ ] Without `--via`, the script still sends through Brevo, and `node scripts/code-mail-test.mjs` passes.
+- [ ] `--via postmark` sends four variants A–D, with no `List-Unsubscribe` header. (Not ticked: needs the real send. Dry run and a built message show no such header; the raw headers of a real Postmark e-mail are to be read after Christian's run, his account being pending approval, error 412 until then.)
+- [x] Without `--via`, the script still sends through Brevo (default unchanged), and `node scripts/code-mail-test.mjs` passes.
+
+Done in « Add --via postmark and --app-dir to the code e-mail variants script » (benthic-server).
