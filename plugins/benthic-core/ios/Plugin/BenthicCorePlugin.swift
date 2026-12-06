@@ -130,6 +130,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "storeSync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeUnfinished", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepScreenAwake", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "statusBarStyle", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "installSource", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openStorePage", returnType: CAPPluginReturnPromise),
@@ -1885,6 +1886,14 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
             }
             call.resolve()
         }
+    }
+
+    /// White status bar icons over the blue band of the four sections (task 2026-12-05-516); the system's own style
+    /// (dark on paper, white in dark mode) everywhere else. The page decides from what lies under the icons.
+    @objc func statusBarStyle(_ call: CAPPluginCall) {
+        let light = call.getBool("light", false)
+        bridge?.statusBarStyle = light ? .lightContent : .default
+        call.resolve()
     }
 
     /// True for an App Store install: neither TestFlight (sandbox receipt) nor a development build (no receipt).

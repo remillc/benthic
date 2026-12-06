@@ -9808,7 +9808,7 @@ Christian decided this on 5 December 2026. Work in `main`. Interface work: open 
 - [ ] A short download (under 30 s) never shows a time; a long one shows it after the first dive, rounded, without jumping.
 - [ ] Over USB, no Bluetooth pill.
 
-## [ ] 2026-12-05-516 iPhone and iPad: the blue section band, exactly as on Android
+## [x] 2026-12-05-516 iPhone and iPad: the blue section band, exactly as on Android
 
 Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, exactement comme Android ». This reverses the « no band on the four sections » of the iOS look (19 November): Apple's guidelines allow a branded, coloured header, and the large title without a band left the iPhone without Benthic's identity. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas Téléphone): `ios-carnet`, `ios-sites`, `ios-stats-tableau`, `ios-outils`, next to their Android boards `android-carnet`, `android-sites`, `android-stats`, `android-outils`.
 
@@ -9820,8 +9820,10 @@ Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, e
 6. Refresh the copies of these boards in `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
-- [ ] The status bar icons stay readable (white) over the band; the iPad shows the same header.
+- [x] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
+- [x] The status bar icons stay readable (white) over the band; the iPad shows the same header.
+
+Done in « iPhone: blue header band on Logbook, Sites, Statistics and Tools », « iPhone: Android's year titles in the logbook, full-width Sites search » and « iPhone and iPad: Sites list as a sheet, white status bar icons over the band, iPad sync line (task 516) ».
 
 ## [x] 2026-12-06-517 Public site, Aide: light rays on the « Vous ne trouvez pas votre réponse ? » box
 
@@ -9941,3 +9943,75 @@ Done in « Add script sending four variants of the sign-in code e-mail » (benth
 
 **Check (tick in your report):**
 - [ ] `node scripts/code-mail-variants.mjs --to <address>` sends four e-mails A to D, each with its own code; the API's e-mail is unchanged (`node scripts/code-mail-test.mjs` passes).
+
+## [ ] 2026-12-06-523 « Voyages » in the profile: trips with a cover, places, souvenirs and documents (TODO #324, idea #71)
+
+Christian decided this on 6 December 2026; the decisions are in `docs/TODOS.md` under #324. Work in `main`. Interface work: open the mock-ups first and compare before merging. Benthic+ data (like the equipment).
+
+**Mock-ups.**
+- Canvas Téléphone, page Android: `profil-voyages-ligne-android` (the « Voyages » row after « Entretien »), `profil-voyages-android` (the list), `profil-voyage-android` (a trip), `profil-voyage-menu-android` (its ⋮ menu), `profil-voyage-modifier-android` (editing).
+- Canvas Téléphone, page iPhone: `ios-profil-voyages-ligne`, `ios-profil-voyages`, `ios-profil-voyage`, `ios-profil-voyage-modifier` (a sheet with grouped rows).
+- Canvas Tablette: `android-tablette-profil-voyages-paysage`, `android-tablette-profil-voyage-paysage`, `android-tablette-profil-voyage-modifier-paysage`; iPad: `tablette-profil-voyages`, `tablette-profil-voyage`, `tablette-profil-voyage-modifier`.
+- Canvas Bureau: `bureau-profil-voyages`, `bureau-profil-voyage`, `bureau-profil-voyage-modifier`.
+
+1. **One screen per trip.** The trip screen of the profile replaces today's `Trip.svelte` (`voyage-android`), opened from the Logbook too. Everything that screen does stays: edit the place and the notes, remove a dive from the trip or split it there, add dives, merge with another trip, ungroup.
+2. **Profile row and list.** « Voyages » after « Entretien » in « Ce que vous gardez ici », with « N voyages · dernier : <lieu> ». The list groups trips by year (newest first), as cards with the cover, place, region and country, dates and number of dives; a trip with no cover shows as a compact row (« Lieu à préciser » in italics when it has no place). Under the list: « Un voyage se crée dans le Carnet, en regroupant des plongées. » (no « new trip » here for now).
+3. **The trip.** From top to bottom, as on the mock-ups: the cover with the trip type, the place, region, country and dates; the figures (dives, time under water, deepest); the map of the sites linked in dive order (offline map, as the other maps); photos (the trip's own, then those of its dives, « +N »); Souvenirs (wildlife, favourite dive, rating and « J’y retournerais », trip companions); Organisation (dive centre or boat, accommodation, arrival and departure, time zone); Sur place (certifications earned, rented gear, documents as file thumbnails: a page with a folded corner, its type and its name); Sécurité sur place (local emergency number, hyperbaric chamber, the insurance's emergency line, with the line « Pendant le voyage, ces numéros s’ajoutent à la fiche d’urgence. »); Notes; Plongées (three, then « Voir les N plongées »). A row without a value is not shown. Android: the floating toolbar Modifier, +, ⋮; the ⋮ menu holds « Changer la photo de couverture », « Partager le voyage », then « Fusionner avec un autre voyage » and « Défaire le voyage ». iPhone and iPad: « Modifier » and a ⋯ menu with the same items plus « Ajouter des plongées ».
+4. **Editing.** Every field of the mock-ups. « Lieu » and « Notes » are Subsurface's (written to the logbook as today, with the helper « Aussi dans le carnet Subsurface. »); everything else is Benthic's. Pays is a list of countries; Type de voyage: Croisière, Séjour en centre de plongée, Plongée du bord, Expédition; Fuseau horaire: a time-zone picker. Documents and photos are added from the device (same storage, limits and sync as the documents of « Brevets et documents » and the dive photos).
+5. **Storage and key (decided).** One file per trip in the `benthic` branch, `trips/<id>.json`: its own Benthic id, the list of the Benthic ids of its dives, and the Benthic fields. The logbook is not changed. The Subsurface trip is the one that holds those dives. Split: the file follows the part with the most listed dives (tie: the older part); merge: the older trip keeps its file and the other's photos, wildlife, companions and documents are combined into it automatically; the list follows dives added or removed (in Benthic or in Subsurface) at the next sync, as the dive-id move does; a file whose trip no longer exists is cleaned up like the equipment file of a deleted dive. In the `.benthic` export, not in the `.ssrf`. Document it in `docs/account-sync.md`.
+6. **Time zone.** When a trip has a time zone and its dives' times look shifted from it (the dive computer kept home time), offer « Décaler la date et l’heure » for all the trip's dives at once (the existing shift, one undoable step).
+7. **Emergency card.** During the trip's dates (arrival to departure, else first to last dive), the trip's local emergency number, hyperbaric chamber and insurance line show on the emergency card, under a heading with the trip's place.
+8. Update `docs/ui-specification.md` (« Trip »), the i18n files (fr, fr-CA, en), copy the boards into `docs/mockups/`, mark TODO #324 and idea #71 done. Not in this task: future trips (a trip with no dive yet) and the trip summary to share beyond the system share sheet.
+
+**Check (tick in your report):**
+- [ ] A trip edited on one device (cover, country, wildlife, a document) shows on another device of the account.
+- [ ] Splitting and merging trips keep the Benthic data as described; adding a dive to the trip in Subsurface desktop keeps the trip's data after sync.
+- [ ] Place and notes still reach the logbook; an `.ssrf` export is unchanged.
+- [ ] The five devices match the mock-ups.
+
+## [ ] 2026-12-06-524 Correction to task 523: the « Centre de plongée » row of a trip has no chevron
+
+Christian decided this on 6 December 2026, after task 523 was sent. In the trip screen (task 523, point 3, « Organisation »), the « Centre de plongée » row shows the name only: no chevron, and touching it does nothing. The mock-ups are updated on every device (`profil-voyage-android`, `profil-voyage-menu-android`, `ios-profil-voyage`, `android-tablette-profil-voyage-paysage`, `tablette-profil-voyage`, `bureau-profil-voyage` and the editing boards behind them). If you already built task 523 with a chevron or a tap action on that row, remove it. The centre's contact details (call, website, map) are for after launch: TODO #325, not part of this task.
+
+**Check (tick in your report):**
+- [ ] The « Centre de plongée » row has no chevron and no tap action on the five devices.
+
+## [ ] 2026-12-06-525 Correction to task 523: space between the trip's title text and the bottom edge of its cover (Android phone)
+
+Christian asked for this on 6 December 2026, after task 523 was sent. On the Android phone trip screen, the text on the cover (type, place, « Quintana Roo, Mexique · du 12 au 19 mars 2026 ») must not touch the bottom edge of the cover photo: leave about 20 px between the last line and the edge. The mock-ups `profil-voyage-android` and `profil-voyage-menu-android` (canvas Téléphone) now show a cover 300 px tall with the text about 22 px from its bottom edge, and the figures card 20 px below the cover. The other devices already have this space (18 px): keep it there. If you already built task 523, adjust the Android phone screen to match.
+
+**Check (tick in your report):**
+- [ ] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
+
+## [x] 2026-12-06-526 benthic-server: send the sign-in code e-mail variants through Postmark, to test without Brevo's List-Unsubscribe
+
+Christian decided this on 6 December 2026, after testing task 522. He received the eight variants (A–D, fr and en) through Brevo, and Gmail's « Copier le code » button did not appear on any of them. All eight carried Brevo's `List-Unsubscribe` header, so Gmail showed « Se désabonner ». That header is the likely reason, and it is a risk in itself: a diver who unsubscribes stops receiving sign-in codes. We now test the same variants through Postmark, on its transactional stream, which does not add that header. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+1. Let `scripts/code-mail-variants.mjs` choose its transport with `--via brevo|postmark` (default `brevo`, as today). `postmark` sends through Postmark's SMTP server, `smtp.postmarkapp.com`, using the server token of a new `POSTMARK_SERVER_TOKEN` variable, on the default transactional stream (`outbound`). The From address stays `MAIL_FROM`.
+2. Leave out any `List-Unsubscribe` header, and check in your report that Postmark adds none, by reading the raw headers of one sent e-mail.
+3. The API's e-mail and its transport do not change in this task. Brevo stays the API's transport.
+4. Document `--via` and `POSTMARK_SERVER_TOKEN` in `docs/dev-stack.md`, under « The sign-in code e-mail », and add the variable, empty, to `.env.example`.
+5. Do not put the token in git. Christian adds it himself to `/srv/benthic/.env.production`.
+
+In your report, give the command Christian runs on the production host, for French and for English. Postmark only sends to outside addresses once his account is approved, so a refusal before then (error 412) is expected.
+
+**Check (tick in your report):**
+- [x] `--via postmark` sends four variants A–D, with no `List-Unsubscribe` header. (6 Dec. 2026: sent from production; to gmail.com refused while the account is pending approval (error 412, as expected), then sent to christian@benthicdivelog.app, forwarded to Gmail by Cloudflare: Postmark status « Sent » for all 8, no « Se désabonner » in Gmail. Result: « Copier le code » shows on none of the eight either, so List-Unsubscribe alone does not explain it; to retry straight to gmail.com once Postmark approves the account, a forwarded e-mail may be treated differently.)
+- [x] Without `--via`, the script still sends through Brevo (default unchanged), and `node scripts/code-mail-test.mjs` passes.
+
+Done in « Add --via postmark and --app-dir to the code e-mail variants script » (benthic-server).
+
+## [ ] 2026-12-06-527 Correction to task 518: « Voyages » in the Benthic+ feature list
+
+Christian decided this on 6 December 2026: the trips of task 523 are a selling point of Benthic+. Add them to the feature list of task 518 (TODO #314), wherever that list shows. If task 518 is already done, add the row now; if not, include it in that work.
+
+**Mock-ups (canvas Téléphone):** `android-btplus-offre`, `android-btplus-complet` (page Pour commencer), `ios-btplus-offre`, `ios-btplus-complet` (page iPhone).
+
+1. **The offer** (« L’offre Benthic+ »): a full-width card « Voyages » after « Rappels d’entretien », text « Photos, souvenirs et documents de chaque voyage. », blue-green background `#DDEEF0`, folded-map icon in `#0F5F6B` on a white square, like the « Rappels d’entretien » card.
+2. **The full list** (« Tout ce qui est inclus »), section « Votre profil de plongeur »: a row « Voyages » after « Fiche d’urgence », text « Chaque voyage avec sa couverture, ses souvenirs, ses documents et ses numéros d’urgence sur place. », the same icon on a `#DDEEF0` square.
+3. Same rows on the tablets and the desktop, wherever the list of task 518 appears (the public site's comparison page included, if task 518 covers it). English: “Trips”, “Photos, memories and documents for each trip.”, “Each trip with its cover, memories, documents and local emergency numbers.” Add the strings to the i18n files (fr, fr-CA, en).
+4. Voyages is a Benthic+ feature: in the free version, the « Voyages » row of the profile follows the same rule as the other Benthic+ rows of « Ce que vous gardez ici » (Équipement, Entretien).
+
+**Check (tick in your report):**
+- [ ] The offer and the full list show « Voyages » on Android and iPhone, as on the mock-ups, in both languages.
+- [ ] The other places that show the list (tablets, desktop, site if covered) have it too.

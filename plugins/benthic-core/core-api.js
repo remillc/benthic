@@ -977,6 +977,9 @@ export function withWaterType(result) {
  *   recognised lines. Desktop: rejects as unavailable (the app falls back to its own image flow).
  * @property {(options: {on: boolean}) => Promise<void>} keepScreenAwake
  *   While on: the screen stays on and at full brightness (the QR sending screen); off restores both.
+ * @property {(options: {light: boolean}) => Promise<void>} statusBarStyle
+ *   iPhone and iPad (task 2026-12-05-516): `light` gives the status bar white icons (over the blue band); otherwise
+ *   the system's choice (dark on a light screen, white in dark mode). Android and the desktop do nothing.
  * @property {(options: {from: number, to: number}) => Promise<{available: boolean, depth: {id: string, at: number, value: number}[], temperature: {id: string, at: number, value: number}[]}>} healthDives
  *   iPhone only (to-do #67): the depth (m) and water temperature (°C) samples an Apple Watch Ultra
  *   wrote into Apple Health between `from` and `to` (ms since 1970), read only. `available` is
@@ -1379,6 +1382,7 @@ export const BenthicCore = {
   storeUnfinished: () => native.storeUnfinished(),
   scanDocument: () => native.scanDocument(),
   keepScreenAwake: (options) => native.keepScreenAwake(options),
+  statusBarStyle: (options) => native.statusBarStyle(options),
   healthDives: (options) => native.healthDives(options),
   installSource: () => native.installSource(),
   requestReview: () => native.requestReview(),

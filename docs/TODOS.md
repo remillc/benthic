@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 325
+Next number: 327
 
 ## List
 
@@ -78,3 +78,5 @@ Next number: 325
   - Calculé à partir des plongées, rien à stocker : dates, nombre de plongées, profondeur max., temps sous l’eau, carte des sites dans l’ordre, compagnons, photos des plongées.
   - Clé : chaque fichier a son propre id Benthic et la liste des ids Benthic des plongées du voyage ; le voyage Subsurface est celui qui contient ces plongées. Le carnet n’est pas modifié. Séparer : le fichier suit la partie qui a le plus de plongées de la liste (égalité : la plus ancienne). Réunir : le plus ancien garde son fichier, les données de l’autre (photos, faune…) y sont combinées automatiquement. La liste suit les ajouts et retraits (aussi faits dans Subsurface) à la synchronisation suivante ; un fichier sans voyage est nettoyé comme les fichiers d’équipement des plongées supprimées.
   - Plus tard : voyage à venir (un fichier sans plongée, avec ses dates ; vérifications des brevets, assurance, certificat médical et entretiens aux dates du voyage ; quand des plongées tombent dans ses dates, proposer de les y regrouper, ce qui crée alors le voyage Subsurface) ; partage d’un résumé (carte, chiffres, couverture, faune). Pas de coût ni de liste de bagages pour l’instant.
+- #325 [design] Après le lancement : coordonnées du centre de plongée d’un voyage (téléphone, site Web, adresse). Dans la fiche du voyage, toucher la ligne « Centre de plongée » ouvrirait Appeler, Ouvrir le site, Voir sur la carte. Pour l’instant, la ligne n’affiche que le nom, sans chevron. Demandé par Christian le 6 déc. 2026.
+- #326 [serveur] Comptes de démonstration pour les examinateurs de Google Play et de l’App Store : une ou deux adresses (ex. review@benthicdivelog.app) qui se connectent avec un code fixe, sans courriel envoyé. Le code et les adresses dans /srv/benthic/.env.production (jamais dans git), désactivables d’un réglage ; un carnet d’exemple et Benthic+ actif sur ces comptes ; aucune autre adresse n’accepte un code fixe ; limite de tentatives comme les autres. Donner ces identifiants dans la Play Console (App content › App access) et App Store Connect (App Review Information). Requis avant la demande d’accès à la production sur Google Play et l’examen de l’App Store (6 déc. 2026).

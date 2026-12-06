@@ -20,15 +20,15 @@ test('the device copy is shown first, then the pull runs: the flag covers exactl
   assert.equal([...logbook.matchAll(/logbook\.pulling = true/g)].length, 1);
 });
 
-test('the Carnet draws the line on its band (phones, iPhone too since its blue band), not as a bar in the list', () => {
+test('the Carnet draws the line on its band (phones, iPhone and iPad), not as a bar in the list', () => {
   // Changed with task 2026-11-23-340: PullProgress (a bar lying over the list) is replaced by the line on the profile.
   assert.doesNotMatch(page, /PullProgress/);
   assert.match(page, /<BandBackdrop [^>]*syncLine \/>/);
   assert.match(page, /\{#if !ipad\(\)\}<BandBackdrop /);
   assert.match(backdrop, /\{#if syncLine\}<SyncProfileLine \/>\{\/if\}/);
-  // The iPad has no BandBackdrop: its SectionBand draws the line on its own profile (8d135179), and only on the iPad.
+  // iPad (task 2026-12-05-516): its band is a SectionBand with a profile of its own; the line runs on it there only.
   assert.match(page, /<SectionBand [^>]*syncLine=\{ipad\(\)\}/);
-  assert.match(band, /\{#if syncLine && ipad\(\) && !desktop\}<SyncProfileLine \/>\{\/if\}/);
+  assert.match(band, /\{#if syncLine && ipad\(\) && !desktop && !bare\}<SyncProfileLine \/>\{\/if\}/);
   // The list shows only while pulling with the list on screen; the line follows that condition.
   assert.match(line, /logbook\.pulling && !logbook\.loading && !logbook\.error/);
 });
