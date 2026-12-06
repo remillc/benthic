@@ -51,7 +51,7 @@ export async function diveDetailTabsFlows(h) {
   await click(desk, '[role="tab"][data-tab="info"]');
   await waitFor(desk, () => !!window.__live('[data-card="tags"]'));
   let state = await desk.run(() => ({ names: [...window.__live('.bc-desktop-dive-fields--info').querySelectorAll('.bc-desktop-equipment-card')].map((c) => c.getAttribute('data-card')).join(',') }));
-  expect('desktop Informations: Date et heure first, Signatures after Personnes', { names: 'datetime,site,people,signatures,rating,conditions,tags' }, state);
+  expect('desktop Informations: Date et heure first, Signatures after Personnes', { names: 'datetime,site,people,signatures,rating,tags,conditions,invalid' }, state);
   state = await desk.run(() => ({
     labels: [...window.__live('[data-card="datetime"]').querySelectorAll('.bc-desktop-pick-field--label')].map((l) => l.textContent.trim()).join(','),
     note: /clic droit/.test(window.__live('[data-card="datetime"]').textContent),

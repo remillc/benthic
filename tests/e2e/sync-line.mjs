@@ -34,7 +34,7 @@ export async function syncLineFlows(h) {
       strokeWidth: Number.parseFloat(style.strokeWidth),
       glow: getComputedStyle(svg).filter !== 'none',
       mine: box(root),
-      bandProfile: box(document.querySelector('.bc-band-backdrop--profile')),
+      bandProfile: box(document.querySelector('.bc-band-backdrop--profile, .bc-section-band--profile')),
     };
   };
   /** The top of the first dive row: the list must not move while the line is drawn. */
@@ -147,12 +147,12 @@ export async function syncLineFlows(h) {
 
   console.log('Sync line: iPad look');
   tab = await openTab(1024, 768, false, false, false, { theme: 'ios' });
-  await walk('sync line ipad', tab);
+  await walk('sync line ipad', tab, { onBand: true });
   tab.ws.close();
 
   console.log('Sync line: desktop');
   tab = await openTab(1400, 900, false, false, true, { theme: 'md' });
   await tab.run(() => !!document.querySelector('.bc-desktop-logbook--table'));
-  await walk('sync line desktop', tab);
+  await walk('sync line desktop', tab, { onBand: true });
   tab.ws.close();
 }
