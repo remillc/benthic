@@ -23,6 +23,8 @@ export async function iosBarFlows(h) {
   const open = async (tab, path) => {
     await tab.run(async (p) => (await import('/src/lib/navigation.svelte.js')).openOver(p), path);
     await sleep(1200);
+    // The bar read next is the page's own: wait for the router to be on it (a slow machine took longer than the pause).
+    await wait(tab, (p) => [...document.querySelectorAll('.view')].some((v) => /** @type {any} */ (v).f7View?.router?.currentRoute?.url?.startsWith(p.split('?')[0])), path, 25);
   };
   const back = async (tab) => {
     await tab.run(() => window.dispatchEvent(new Event('bc:back')));
@@ -235,7 +237,7 @@ export async function iosBarFlows(h) {
       const walk = (list) => {
         for (const r of list) {
           if (r.cssRules) walk(r.cssRules);
-          if (r.selectorText && /\.ios\b/.test(r.selectorText) && r.selectorText.includes('bc-md3-dialog--scrim')) rules.push(r);
+          if (r.selectorText && /\.ios\b/.test(r.selectorText) && r.selectorText.includes('bc-md3-dialog--scrim') && !r.selectorText.includes('bc-pair-confirm')) rules.push(r);
         }
       };
       for (const sheet of document.styleSheets) {

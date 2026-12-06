@@ -331,6 +331,9 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
   // Every tab acts as the focused one: a tab opened beside others had no focus, so the desktop site card (which opens on
   // focus) measured 0 px and a focused field read unfocused, at random (--site-card-only, 30 November 2026).
   await tab.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  // A tab behind the others is hidden: its animation frames stop, and what the app measures after a frame (the band summary's
+  // wrapped lines) is never measured.
+  await tab.send('Page.bringToFront');
   const throttle = Number(opts.throttle || process.env.BC_THROTTLE || 0);
   if (throttle) await tab.send('Emulation.setCPUThrottlingRate', { rate: throttle });
   if (opts.reducedMotion) await tab.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
@@ -4003,6 +4006,7 @@ if (isMain) {
         return 1;
       });
       tab.ws.close();
+      await fetch(`${wsBase}/json/close/${tab.targetId}`).catch(() => {});
       await sleep(300);
     };
     for (const [name, flag, , inWholeRun, run] of all) {

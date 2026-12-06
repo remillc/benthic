@@ -151,10 +151,10 @@ export async function desktopEquipmentFlows(h) {
     /** @type {HTMLElement|null} */ (window.__live('[data-card="other-gear"] .bc-desktop-dive-fields--text-button'))?.click();
     return 1;
   });
-  await waitFor(() => !!window.__live('.bc-add-equipment [role="checkbox"]'));
+  await waitFor(() => !!window.__live('.bc-add-equipment-dialog [role="checkbox"], .bc-add-equipment [role="checkbox"]'));
   await tab.run(() => {
     // The knife made above, not the first piece of the list: the earlier blocks of a shard leave other gear in the inventory.
-    const boxes = window.__liveAll('.bc-add-equipment [role="checkbox"]');
+    const boxes = window.__liveAll('.bc-add-equipment-dialog [role="checkbox"], .bc-add-equipment [role="checkbox"]');
     /** @type {HTMLElement|undefined} */ (boxes.find((b) => b.textContent?.includes('Couteau test')) ?? boxes[0])?.click();
     return 1;
   });
