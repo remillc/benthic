@@ -256,6 +256,9 @@ export async function planExport({ withMedia = false } = {}, deps) {
   };
 }
 
+/** Where the format of the archive is written down (docs/benthic-format.md), for the README of every archive. */
+export const FORMAT_SPEC_URL = 'https://github.com/remillc/benthic/blob/main/docs/benthic-format.md';
+
 const README = `Benthic: all my data
 ======================
 
@@ -268,6 +271,8 @@ dive-media/                the original photos and videos of the dives (only whe
 
 This archive is NOT encrypted. The date of birth, the emergency contact, the blood group and the
 certifications with their card photos are written in clear text. Keep it somewhere safe.
+
+The format is open. Specification: ${FORMAT_SPEC_URL}
 `;
 
 /** A file name that is safe in an archive: no folders, no control characters. @param {string} name */

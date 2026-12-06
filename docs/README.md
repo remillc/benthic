@@ -11,6 +11,7 @@ Benthic's design documents, in English. The three analysis documents (Subsurface
 | [UI foundations](ui-foundations.md) | Divers and usage situations, app organisation, key screens | — |
 | [UI specification](ui-specification.md) | Each screen and the data it asks of the core: with the System design, the reference for the code | — |
 | [Editing and cloud sync plan](editing-and-sync-plan.md) | First write path: facade API, write lock, tests on a test account | — |
+| [The .benthic file format](benthic-format.md) | Open specification of the full export (archive layout, manifest, JSON files, privacy), with [JSON Schemas](benthic-format.schema.json); linked from the public site | — |
 | [Analytics decision](analytics-decision.md) | To-do #1 on pause: store statistics for now, what was established if it comes back | — |
 | Key screen mock-ups | iPhone, Android, iOS and Android tablets | [online](https://claude.ai/artifact/Jpuj8pGER3xz8n383JvYep) |
 | [Proof of concept](../poc/README.md) | Subsurface core without Qt, Git round trip | — |

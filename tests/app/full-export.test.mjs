@@ -10,7 +10,7 @@ import path from 'node:path';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
 import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
 import { createProfile } from '../../app/src/lib/profile.js';
-import { buildExport, openStagedLogbook, capacitorSink, containsSensitive, desktopSink, exportFileName, planExport, EXPORT_FORMAT } from '../../app/src/lib/full-export.js';
+import { buildExport, openStagedLogbook, capacitorSink, containsSensitive, desktopSink, exportFileName, planExport, EXPORT_FORMAT, FORMAT_SPEC_URL } from '../../app/src/lib/full-export.js';
 import { crc32Update, createSha256, createZipWriter } from '../../app/src/lib/zip-stream.js';
 import { readChunks } from '../../app/src/lib/staged-file.js';
 import { fakeStagedCore } from './fake-staged-core.mjs';
@@ -215,6 +215,8 @@ test('the archive holds the logbook, the Benthic data, a README and a manifest t
       ].sort(),
     );
     assert.deepEqual(zip.get('logbook/logbook.ssrf').data, Buffer.from(ssrf));
+    // Task 2026-12-06-519: the README says where the format is written down.
+    assert.ok(zip.get('README.txt').data.toString('utf8').includes(`Specification: ${FORMAT_SPEC_URL}`));
     assert.deepEqual(zip.get(`benthic/certifications/photos/${cert.id}-front.jpg`).data, Buffer.from(front));
     assert.deepEqual(zip.get(`benthic/certifications/photos/${cert.id}-back.jpg`).data, Buffer.from(back));
     assert.deepEqual(zip.get('benthic/gear-photos/p1.jpg').data, Buffer.from(jpeg(300, 1)));

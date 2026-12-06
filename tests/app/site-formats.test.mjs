@@ -56,3 +56,18 @@ for (const [lang, p] of Object.entries(PAGES)) {
     assert.match(page(p.help), new RegExp(`href="[^"]*${p === PAGES.fr ? 'ordinateurs-compatibles' : 'compatible-dive-computers'}#formats"`));
   });
 }
+
+// Task 2026-12-06-519: the specification of the .benthic file is linked from the Exporter card and from the Help answer
+// about keeping a copy, in both languages, at the address the archive's README gives.
+for (const [lang, p] of Object.entries(PAGES)) {
+  test(`${lang}: the .benthic specification is linked from the Benthic file row and from the Help answer`, () => {
+    const spec = 'https://github.com/remillc/benthic/blob/main/docs/benthic-format.md';
+    const row = page(p.compatible).match(/<li class="bc-fmt-two"><span><strong>[^<]*<\/strong><small>[^<]*<\/small>(<a class="bc-fmt-spec" href="[^"]*">[^<]*<\/a>)<\/span><span class="bc-fmt-ext">\.benthic<\/span><\/li>/)?.[1];
+    assert.ok(row, 'the link sits in the .benthic row');
+    assert.equal(row.match(/href="([^"]*)"/)?.[1], spec);
+    assert.equal(text(row).replace(/[  ]/g, ' '), lang === 'fr' ? 'Format ouvert : lire la spécification' : 'Open format: read the specification');
+    const answer = page(p.help).replace(/[  ]/g, ' ').match(/<h3>[^<]*(?:copy of my logbook|copie de mon carnet)[^<]*<\/h3><p>([\s\S]*?)<\/p>/)?.[1];
+    assert.ok(answer, 'the answer');
+    assert.match(answer, new RegExp(`${lang === 'fr' ? 'Le format est ouvert' : 'The format is open'} : ?<a href="${spec}">${lang === 'fr' ? 'lire la spécification' : 'read the specification'}</a>\.$`.replace(' : ?', lang === 'fr' ? ' : ' : ': ')));
+  });
+}
