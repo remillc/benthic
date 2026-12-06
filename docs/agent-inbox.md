@@ -9821,7 +9821,7 @@ Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, e
 - [ ] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
 - [ ] The status bar icons stay readable (white) over the band; the iPad shows the same header.
 
-## [ ] 2026-12-06-517 Public site, Aide: light rays on the « Vous ne trouvez pas votre réponse ? » box
+## [x] 2026-12-06-517 Public site, Aide: light rays on the « Vous ne trouvez pas votre réponse ? » box
 
 Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups: `site-aide`, `site-m-aide` (canvas « Benthic — Site public »).
 
@@ -9830,7 +9830,9 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups:
 3. Refresh the copies of these boards in `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] The rays show on the box, desktop and phone, and do not cover the text or the button.
+- [x] The rays show on the box, desktop and phone, and do not cover the text or the button.
+
+Done in « Site, Aide: the app’s light rays on the contact box (task 517) ».
 
 ## [ ] 2026-12-06-518 The Benthic+ feature list, everywhere (TODO #314)
 

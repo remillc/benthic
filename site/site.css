@@ -1609,6 +1609,8 @@ main.bc-site-wide:has(.bc-thanks) {
 }
 
 .bc-help-contact--card {
+  position: relative;
+  overflow: hidden;
   padding: 28px;
   border-radius: 24px;
   background: var(--bc-deep);
@@ -1620,7 +1622,19 @@ main.bc-site-wide:has(.bc-thanks) {
 }
 
 .bc-help-contact--text {
+  position: relative;
   flex: 1 1 320px;
+}
+
+/* The app's light rays (task 517): fading out from the top to 65 % of the box's height, blurred 2 px. */
+.bc-help-contact--rays {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  filter: blur(2px);
+  mask-image: linear-gradient(180deg, #000 0, transparent 65%);
 }
 
 .bc-help-contact--text h2 {
@@ -1636,6 +1650,7 @@ main.bc-site-wide:has(.bc-thanks) {
 }
 
 .bc-help-contact--button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   height: 48px;

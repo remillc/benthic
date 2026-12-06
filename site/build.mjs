@@ -980,6 +980,15 @@ const HELP_ICONS = [
   'M12 3l9 9-9 9-9-9z',
 ];
 
+/**
+ * The light rays on the « Can’t find your answer? » box (task 517), drawn like the app's FirstLaunchRays.svelte: the
+ * 390 px drawing scaled by the box's width / 390 and anchored at the top left (`xMinYMin slice`), the sun far beyond
+ * the top right corner. The rays are straight lines from the sun, so they are drawn down to y = 1000 and the box cuts
+ * them; the fade (white to nothing at 65 % of the height) and the 2 px blur are in site.css, so they follow the box's
+ * real size. A little stronger than in the app because the box is low.
+ */
+const HELP_RAYS = '<svg class="bc-help-contact--rays" aria-hidden="true" viewBox="0 0 390 1000" preserveAspectRatio="xMinYMin slice"><g fill="#fff"><polygon points="760,-900 -414,1000 -591.6,1000" fill-opacity="0.05"/><polygon points="760,-900 -190,1000 -290.4,1000" fill-opacity="0.045"/><polygon points="760,-900 72.6,1000 -112.8,1000" fill-opacity="0.06"/><polygon points="760,-900 188.5,1000 10.8,1000" fill-opacity="0.05"/></g></svg>';
+
 /** The Help page (docs/mockups/site-aide.dc.html): four topics, their questions, and a way to write to us. @param {string} lang */
 function helpBody(lang) {
   const h = languages[lang].help;
@@ -1004,6 +1013,7 @@ ${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${
 </div>
 <section class="bc-help-contact">
   <div class="bc-help-contact--card">
+    ${HELP_RAYS}
     <div class="bc-help-contact--text">
       <h2>${h.notFound}</h2>
       <p>${h.notFoundText}</p>
