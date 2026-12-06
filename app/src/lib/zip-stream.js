@@ -189,6 +189,48 @@ export function createZipWriter(write, { zip64At = MAX32, now = new Date() } = {
     offset += bytes.length;
   }
 
+  /** Writes the local header of an entry whose sizes follow in a data descriptor. @returns {Promise<number>} its offset */
+  async function writeLocal(/** @type {Uint8Array} */ nameBytes, /** @type {number} */ method, /** @type {boolean} */ zip64Local) {
+    const entryOffset = offset;
+    const local = new Uint8Array(30 + nameBytes.length + (zip64Local ? 20 : 0));
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, zip64Local ? 45 : 20, true);
+    lv.setUint16(6, 0x0808, true); // data descriptor, UTF-8 names
+    lv.setUint16(8, method, true);
+    lv.setUint16(10, stamp.time, true);
+    lv.setUint16(12, stamp.date, true);
+    lv.setUint32(14, 0, true);
+    lv.setUint32(18, zip64Local ? MAX32 : 0, true);
+    lv.setUint32(22, zip64Local ? MAX32 : 0, true);
+    lv.setUint16(26, nameBytes.length, true);
+    lv.setUint16(28, zip64Local ? 20 : 0, true);
+    local.set(nameBytes, 30);
+    if (zip64Local) {
+      lv.setUint16(30 + nameBytes.length, 1, true);
+      lv.setUint16(32 + nameBytes.length, 16, true);
+    }
+    await out(local);
+    return entryOffset;
+  }
+
+  /** The data descriptor that closes an entry, and its record for the central directory. */
+  async function writeDescriptor(/** @type {Uint8Array} */ nameBytes, /** @type {number} */ method, /** @type {number} */ crc, /** @type {number} */ total, /** @type {number} */ csize, /** @type {number} */ entryOffset, /** @type {boolean} */ zip64Local) {
+    const desc = new Uint8Array(zip64Local ? 24 : 16);
+    const dv = new DataView(desc.buffer);
+    dv.setUint32(0, 0x08074b50, true);
+    dv.setUint32(4, crc, true);
+    if (zip64Local) {
+      dv.setBigUint64(8, BigInt(csize), true);
+      dv.setBigUint64(16, BigInt(total), true);
+    } else {
+      dv.setUint32(8, csize, true);
+      dv.setUint32(12, total, true);
+    }
+    await out(desc);
+    central.push({ name: nameBytes, flags: 0x0808, method, crc, size: total, csize, offset: entryOffset, zip64Local });
+  }
+
   return {
     /**
      * Adds a file. `size` (the bytes the source will give) is needed for a source of 4 GiB or more, so that the
@@ -203,26 +245,8 @@ export function createZipWriter(write, { zip64At = MAX32, now = new Date() } = {
       const method = deflate && typeof CompressionStream !== 'undefined' ? 8 : 0;
       const nameBytes = enc.encode(name);
       const zip64Local = size !== undefined && size >= zip64At;
-      const entryOffset = offset;
-      const local = new Uint8Array(30 + nameBytes.length + (zip64Local ? 20 : 0));
-      const lv = new DataView(local.buffer);
-      lv.setUint32(0, 0x04034b50, true);
-      lv.setUint16(4, zip64Local ? 45 : 20, true);
-      lv.setUint16(6, 0x0808, true); // data descriptor, UTF-8 names
-      lv.setUint16(8, method, true);
-      lv.setUint16(10, stamp.time, true);
-      lv.setUint16(12, stamp.date, true);
-      lv.setUint32(14, 0, true);
-      lv.setUint32(18, zip64Local ? MAX32 : 0, true);
-      lv.setUint32(22, zip64Local ? MAX32 : 0, true);
-      lv.setUint16(26, nameBytes.length, true);
-      lv.setUint16(28, zip64Local ? 20 : 0, true);
-      local.set(nameBytes, 30);
-      if (zip64Local) {
-        lv.setUint16(30 + nameBytes.length, 1, true);
-        lv.setUint16(32 + nameBytes.length, 16, true);
-      }
-      await out(local);
+      const entryOffset = await writeLocal(nameBytes, method, zip64Local);
+
 
       let crc = 0;
       let total = 0;
@@ -245,20 +269,34 @@ export function createZipWriter(write, { zip64At = MAX32, now = new Date() } = {
       if (size !== undefined && size !== total) throw new Error(`ZIP_SIZE_MISMATCH:${name}`);
       const big = total >= zip64At || csize >= zip64At;
       if (big && !zip64Local) throw new Error(`ZIP_NEEDS_SIZE:${name}`);
-      const desc = new Uint8Array(zip64Local ? 24 : 16);
-      const dv = new DataView(desc.buffer);
-      dv.setUint32(0, 0x08074b50, true);
-      dv.setUint32(4, crc, true);
-      if (zip64Local) {
-        dv.setBigUint64(8, BigInt(csize), true);
-        dv.setBigUint64(16, BigInt(total), true);
-      } else {
-        dv.setUint32(8, csize, true);
-        dv.setUint32(12, total, true);
-      }
-      await out(desc);
-      central.push({ name: nameBytes, flags: 0x0808, method, crc, size: total, csize, offset: entryOffset, zip64Local });
+      await writeDescriptor(nameBytes, method, crc, total, csize, entryOffset, zip64Local);
       return { name, size: total, compressedSize: csize, crc32: crc, sha256: sha.digest() };
+    },
+
+    /**
+     * Adds a file whose bytes are already a raw DEFLATE stream (method 8), with the numbers worked out where it was
+     * compressed (the core's deflated export): it is copied as it is, nothing is compressed or hashed here. The
+     * sizes are checked against what the source gives.
+     * @param {string} name path inside the archive, with `/`
+     * @param {ByteSource} source the compressed bytes
+     * @param {{ size: number, compressedSize: number, crc32: number, sha256: string, signal?: AbortSignal }} entry sizes
+     *   of the uncompressed and compressed data, CRC-32 and SHA-256 (hex) of the uncompressed data
+     * @returns {Promise<EntryResult>}
+     */
+    async addDeflated(name, source, { size, compressedSize, crc32, sha256, signal }) {
+      if (finished) throw new Error('ZIP_FINISHED');
+      const nameBytes = enc.encode(name);
+      const zip64Local = size >= zip64At || compressedSize >= zip64At;
+      const entryOffset = await writeLocal(nameBytes, 8, zip64Local);
+      let csize = 0;
+      for await (const chunk of chunks(source)) {
+        if (signal?.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
+        csize += chunk.length;
+        await out(chunk);
+      }
+      if (csize !== compressedSize) throw new Error(`ZIP_SIZE_MISMATCH:${name}`);
+      await writeDescriptor(nameBytes, 8, crc32 >>> 0, size, csize, entryOffset, zip64Local);
+      return { name, size, compressedSize: csize, crc32: crc32 >>> 0, sha256 };
     },
 
     /** Writes the central directory; the archive is complete. @returns {Promise<number>} the archive's size */

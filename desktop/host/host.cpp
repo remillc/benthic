@@ -1026,6 +1026,11 @@ void register_methods()
 			fail(error);
 		return NOTHING;
 	});
+	// A staged export replaced by its raw DEFLATE stream: {size, compressedSize, crc32, sha256}.
+	add("deflateFile", core, [](const Args &a) {
+		std::string json, error;
+		return json_or_fail(benthic::deflate_file(a.str("path"), json, error), json, error);
+	});
 	// The whole loaded log as a plain .ssrf file (Subsurface's Save As).
 	add("saveLogbookFile", core, [](const Args &a) {
 		std::string error;

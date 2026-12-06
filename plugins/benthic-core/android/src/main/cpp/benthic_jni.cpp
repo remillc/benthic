@@ -946,6 +946,18 @@ Java_app_benthicdivelog_core_NativeCore_exportDives(JNIEnv *env, jobject, jintAr
 		throw_core_error(env, error);
 }
 
+// The staged export `path` replaced by its raw DEFLATE stream (deflate_file): {size, compressedSize, crc32, sha256}.
+JNIEXPORT jstring JNICALL
+Java_app_benthicdivelog_core_NativeCore_deflateFile(JNIEnv *env, jobject, jstring path)
+{
+	std::string json, error;
+	if (benthic::deflate_file(to_string(env, path), json, error)) {
+		throw_core_error(env, error);
+		return nullptr;
+	}
+	return env->NewStringUTF(json.c_str());
+}
+
 JNIEXPORT jstring JNICALL
 Java_app_benthicdivelog_core_NativeCore_undo(JNIEnv *env, jobject, jboolean redo)
 {

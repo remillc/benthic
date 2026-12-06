@@ -2238,8 +2238,17 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 let clean = (name as NSString).lastPathComponent.replacingOccurrences(of: "[^A-Za-z0-9._-]", with: "_", options: .regularExpression)
                 let staged = cacheDir.appendingPathComponent("\(importPrefix)\(timestamp())-\(clean)")
                 try BenthicNative.exportDives(ids: numbers(ids), format: format, anonymize: anonymize, path: staged.path)
-                let size = (try? staged.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
-                call.resolve(["uri": "", "path": staged.path, "size": size])
+                var result: [String: Any] = ["uri": "", "path": staged.path]
+                if call.getBool("deflate", false) {
+                    // The file becomes its raw DEFLATE stream (a ZIP entry as it is); size is then the compressed size.
+                    let info = parseObject(try BenthicNative.deflateFile(path: staged.path))
+                    result["deflated"] = true
+                    result["uncompressedSize"] = info["size"] ?? 0
+                    result["crc32"] = info["crc32"] ?? 0
+                    result["sha256"] = info["sha256"] ?? ""
+                }
+                result["size"] = (try? staged.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+                call.resolve(JSTypes.coerceDictionaryToJSObject(result) ?? [:])
                 return
             }
             let file = shareDir.appendingPathComponent((name as NSString).lastPathComponent)

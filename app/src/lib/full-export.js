@@ -43,8 +43,10 @@ const enc = new TextEncoder();
 /**
  * The logbook as the core wrote it to a file; read in order, deleted by `dispose`.
  * @typedef {Object} LogbookFile
- * @property {number} size bytes
+ * @property {number} size bytes of what `chunks` gives (the compressed size when `deflated`)
  * @property {() => AsyncIterable<Uint8Array>} chunks
+ * @property {{ size: number, crc32: number, sha256: string }} [deflated] the core already compressed the file (a raw DEFLATE
+ *   stream, ZIP method 8): `size`, `crc32` and `sha256` are those of the uncompressed bytes; the archive copies it as it is
  * @property {() => Promise<unknown>} dispose
  */
 
@@ -383,7 +385,22 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
       report(phase, path);
     };
 
-    if (logbookFile) await addFile('logbook/logbook.ssrf', logbookFile.chunks(), logbookFile.size, true, 'logbook');
+    if (logbookFile?.deflated) {
+      const { size: plainSize, crc32, sha256 } = logbookFile.deflated;
+      check();
+      report('logbook', 'logbook/logbook.ssrf');
+      const counted = (async function* () {
+        for await (const chunk of logbookFile.chunks()) {
+          yield chunk;
+          doneBytes += chunk.length;
+          report('logbook', 'logbook/logbook.ssrf');
+        }
+      })();
+      const r = await zip.addDeflated('logbook/logbook.ssrf', counted, { size: plainSize, compressedSize: logbookFile.size, crc32, sha256, signal });
+      files.push({ path: 'logbook/logbook.ssrf', size: r.size, sha256: r.sha256 });
+      doneFiles++;
+      report('logbook', 'logbook/logbook.ssrf');
+    } else if (logbookFile) await addFile('logbook/logbook.ssrf', logbookFile.chunks(), logbookFile.size, true, 'logbook');
     else if (logbookBytes) await addFile('logbook/logbook.ssrf', logbookBytes, logbookBytes.length, true, 'logbook');
     await addFile('README.txt', readme, readme.length, true, 'data');
     for (const e of data) await addFile(e.path, await e.data(), e.size, e.path.endsWith('.json'), 'data');
@@ -497,6 +514,26 @@ export function desktopSink(bridge) {
 // ---------------------------------------------------------------------------
 
 /**
+ * The logbook as the core writes it to a staged file, ready for `deps.logbook.open`. The core is asked to deflate it
+ * (raw DEFLATE with the CRC-32 and SHA-256 of the plain bytes); a plugin that does not know `deflate` ignores it and
+ * answers the plain file (no `deflated`), which the archive then compresses itself.
+ * @param {any} core the plugin (exportDives, readFileChunk, discardImport)
+ * @param {number[]} ids
+ * @returns {Promise<LogbookFile|null>}
+ */
+export async function openStagedLogbook(core, ids) {
+  const done = await core.exportDives({ ids, format: 'ssrf', anonymize: false, name: 'logbook.ssrf', stage: true, deflate: true });
+  const { path = '', size = 0 } = done;
+  if (!path) return null;
+  const { readChunks } = await import('./staged-file.js');
+  const file = { size, chunks: () => readChunks(core, path, size), dispose: () => core.discardImport({ path }) };
+  if (done.deflated === true && typeof done.uncompressedSize === 'number' && typeof done.crc32 === 'number' && done.sha256) {
+    return { ...file, deflated: { size: done.uncompressedSize, crc32: done.crc32, sha256: done.sha256 } };
+  }
+  return file;
+}
+
+/**
  * The deps wired to the app: its local stores, the core, the platform's file writer. The originals of the dives are
  * not listed yet (the core does not expose the picture paths): `media` is empty until a provider is given.
  * @param {{ media?: ExportDeps['media'] }} [overrides]
@@ -532,17 +569,16 @@ export async function defaultDeps(overrides = {}) {
       async diveCount() {
         return shownIds().length;
       },
-      // The core writes the .ssrf to a file of the cache; the archive reads it in pieces of 3 MB.
+      // The core writes the .ssrf to a file of the cache; the archive reads it in pieces of 3 MB. When the plugin knows
+      // `deflate`, the core also compresses it (raw DEFLATE, with the CRC-32 and SHA-256 of the plain bytes), so the
+      // archive reads and copies a sixth of the bytes and compresses nothing in JavaScript.
       async siteCount() {
         return (/** @type {unknown[]} */ (await BenthicCore.siteQuery({ kind: 'list' }))).length;
       },
       async open() {
         const ids = shownIds();
         if (!ids.length) return null;
-        const { path = '', size = 0 } = await BenthicCore.exportDives({ ids, format: 'ssrf', anonymize: false, name: 'logbook.ssrf', stage: true });
-        if (!path) return null;
-        const { readChunks } = await import('./staged-file.js');
-        return { size, chunks: () => readChunks(BenthicCore, path, size), dispose: () => BenthicCore.discardImport({ path }) };
+        return openStagedLogbook(BenthicCore, ids);
       },
     },
     async settings() {

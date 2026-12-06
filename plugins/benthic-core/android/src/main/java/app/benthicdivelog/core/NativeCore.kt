@@ -53,6 +53,8 @@ internal object NativeCore {
     external fun siteAction(action: String, uuid: Long, other: Long, uuids: LongArray?, field: String, value: String, lat: Int, lon: Int, country: String, region: String, county: String, city: String): String
     external fun setXsltDir(dir: String)
     external fun exportDives(ids: IntArray, format: String, anonymize: Boolean, path: String)
+    /** The file replaced by its raw DEFLATE stream: {size, compressedSize, crc32, sha256} as JSON. */
+    external fun deflateFile(path: String): String
     external fun toolQuery(kind: String): String
     external fun tripAction(action: String, tripId: Int, diveId: Int, otherId: Int, diveIds: IntArray?, value: String): String
     external fun diveComputers(): String

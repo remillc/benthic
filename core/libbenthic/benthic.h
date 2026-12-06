@@ -405,6 +405,11 @@ void set_xslt_dir(const std::string &dir);
 // not changed. Errors: NOT_FOUND, BAD_REQUEST, EXPORT_FAILED: <message>.
 int export_dives(const std::vector<int> &ids, const std::string &format, bool anonymize, const std::string &path,
 		 std::string &error);
+// Replaces the file `path` (a staged export) by its raw DEFLATE stream (zlib, windowBits -15: what ZIP method 8 holds),
+// streamed in pieces, and gives {"size":<uncompressed>,"compressedSize":<bytes now in the file>,"crc32":<of the
+// uncompressed bytes>,"sha256":"<hex, of the uncompressed bytes>"}. Errors: NOT_FOUND, FAILED: <what>; the file is kept
+// as it was on failure.
+int deflate_file(const std::string &path, std::string &json, std::string &error);
 // The whole loaded log written to `path` as a plain .ssrf file, with the function
 // File > Save As uses in Subsurface (save_dives): every dive, the dive sites, the
 // trips, the log's settings (computer nicknames, autogroup) and the filter

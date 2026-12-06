@@ -26,6 +26,7 @@
 #include <sstream>
 #include <string>
 #include <vector>
+#include <zlib.h>
 
 using namespace benthic;
 
@@ -117,6 +118,43 @@ int main(int argc, char **argv)
 	std::string etext = read_file(exported);
 	check(etext.find(site_name) == std::string::npos && etext.find("My test computer") == std::string::npos,
 	      "the export of selected dives loses the unused site and the nickname");
+
+	// The staged export deflated in place (deflate_file): a raw DEFLATE stream that inflates back to the plain
+	// export, with the uncompressed size, the CRC-32 and the SHA-256 of the plain bytes.
+	{
+		std::string json;
+		check(deflate_file(exported, json, error) == 0, "deflate_file works on the export: " + error);
+		std::string packed = read_file(exported);
+		std::string plain(etext.size(), 0);
+		z_stream zs = {};
+		bool inflated = inflateInit2(&zs, -15) == Z_OK;
+		if (inflated) {
+			zs.next_in = (Bytef *)packed.data();
+			zs.avail_in = packed.size();
+			zs.next_out = (Bytef *)&plain[0];
+			zs.avail_out = plain.size();
+			inflated = inflate(&zs, Z_FINISH) == Z_STREAM_END && zs.avail_out == 0;
+			inflateEnd(&zs);
+		}
+		check(inflated && plain == etext, "the deflated file inflates (raw, windowBits -15) to the plain export");
+		check(packed.size() < etext.size(), "the deflated file is smaller");
+		unsigned long crc = crc32(0L, (const Bytef *)etext.data(), etext.size());
+		check(json.find("\"size\":" + std::to_string(etext.size()) + ",") != std::string::npos &&
+			      json.find("\"compressedSize\":" + std::to_string(packed.size()) + ",") != std::string::npos &&
+			      json.find("\"crc32\":" + std::to_string(crc) + ",") != std::string::npos,
+		      "the answer has the sizes and the CRC-32: " + json);
+		// SHA-256 of "abc" (FIPS 180-4) and of the empty file; a file that does not exist.
+		std::string abc = folder + "-abc.txt", empty = folder + "-empty.txt";
+		std::ofstream(abc, std::ios::binary) << "abc";
+		std::ofstream(empty, std::ios::binary);
+		check(deflate_file(abc, json, error) == 0 &&
+			      json.find("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad") != std::string::npos,
+		      "SHA-256 of abc: " + json);
+		check(deflate_file(empty, json, error) == 0 && json.find("\"size\":0,") != std::string::npos &&
+			      json.find("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855") != std::string::npos,
+		      "SHA-256 of an empty file: " + json);
+		check(deflate_file(folder + "-missing.bin", json, error) != 0 && error == "NOT_FOUND", "a missing file is NOT_FOUND");
+	}
 
 	// Read the file again.
 	if (import_file(file, folder + "-reloaded[main]", error) <= 0) {

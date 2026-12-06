@@ -2617,7 +2617,14 @@ class BenthicCorePlugin : Plugin() {
             // path comes back. The caller imports it, reads it in pieces or deletes it (discardImport).
             val staged = newStagedFile(name)
             NativeCore.exportDives(ids, format, call.getBoolean("anonymize", false) == true, staged.absolutePath)
-            call.resolve(JSObject().put("uri", "").put("path", staged.absolutePath).put("size", staged.length()))
+            val result = JSObject().put("uri", "").put("path", staged.absolutePath)
+            if (call.getBoolean("deflate", false) == true) {
+                // The file becomes its raw DEFLATE stream (a ZIP entry as it is); size is then the compressed size.
+                val info = JSObject(NativeCore.deflateFile(staged.absolutePath))
+                result.put("size", staged.length()).put("deflated", true).put("uncompressedSize", info.getLong("size"))
+                    .put("crc32", info.getLong("crc32")).put("sha256", info.getString("sha256"))
+            } else result.put("size", staged.length())
+            call.resolve(result)
             return@onCoreThread
         }
         val dir = File(context.cacheDir, SHARE_DIR).apply { mkdirs() }

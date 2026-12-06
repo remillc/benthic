@@ -864,10 +864,14 @@ export function withWaterType(result) {
  *   The dives of the log in memory, without loading anything. includeInvalid also returns hidden invalid dives.
  * @property {(options: {name: string, base64: string}) => Promise<{uri: string}>} writeShareFile
  *   A file to share (the profile image), written in the app's cache; its file URI.
- * @property {(options: {ids: number[], format: 'ssrf'|'uddf'|'csv'|'csvProfiles', anonymize: boolean, name: string, text?: boolean, stage?: boolean}) => Promise<{uri: string, text?: string, path?: string, size?: number}>} exportDives
+ * @property {(options: {ids: number[], format: 'ssrf'|'uddf'|'csv'|'csvProfiles', anonymize: boolean, name: string, text?: boolean, stage?: boolean, deflate?: boolean}) => Promise<{uri: string, text?: string, path?: string, size?: number, deflated?: boolean, uncompressedSize?: number, crc32?: number, sha256?: string}>} exportDives
  *   The dives exported by the core (export_dives) into the app's cache; the logbook is not changed. `text`: the
  *   contents come back (a few dives only: TOO_BIG above 8 MB). `stage`: the file is a staged file, only its `path`
  *   and `size` come back (read it with readFileChunk, import it with importDives, delete it with discardImport).
+ *   `deflate` (with `stage`; the full export): the file is written as a raw DEFLATE stream (ZIP method 8), streamed by
+ *   the core; `size` is then its compressed size and `deflated`, `uncompressedSize`, `crc32` (of the uncompressed bytes,
+ *   a number) and `sha256` (hex, same bytes) come back too. A plugin that does not know it answers without `deflated`:
+ *   the file is then plain, and the caller reads and compresses it itself.
  * @property {(options: {uri: string, mime: string}) => Promise<{apps: number}>} grantShareFile
  *   Read access to a shared file for every app that can receive it (Gmail sends attachments later).
  * @property {(options: {html: string, name: string, letter?: boolean}) => Promise<{uri: string}>} htmlToPdf
