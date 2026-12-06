@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { signInWithGoogle } from '../../app/src/lib/benthic-plus-billing.js';
-import { APPLE_CALLBACK_PATH, GOOGLE_WEB_CLIENT_ID, appleBridge, googleBridge, providerConfig, signInPlatform } from '../../app/src/lib/provider-config.js';
+import { APPLE_CALLBACK_PATH, GOOGLE_IOS_CLIENT_ID, GOOGLE_WEB_CLIENT_ID, appleBridge, googleBridge, providerConfig, signInPlatform } from '../../app/src/lib/provider-config.js';
 import { createServerApi } from '../../app/src/lib/server-api.js';
 
 const source = (/** @type {string} */ path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
@@ -75,9 +75,10 @@ test('Apple bridge: iPhone and iPad use the sheet; Android and the desktop need 
   assert.equal(appleBridge(core, 'web', all, 'https://api.example.org'), undefined);
 });
 
-test('without Vite\'s environment (these tests) the config is empty, so every bridge is off', () => {
-  assert.deepEqual(providerConfig(), { ...none, googleWebClientId: GOOGLE_WEB_CLIENT_ID });
+test('without Vite\'s environment (these tests) the config holds only Benthic\'s public Google clients (Web, iOS)', () => {
+  assert.deepEqual(providerConfig(), { ...none, googleWebClientId: GOOGLE_WEB_CLIENT_ID, googleIosClientId: GOOGLE_IOS_CLIENT_ID });
   assert.match(GOOGLE_WEB_CLIENT_ID, /^1098683733019-[a-z0-9]+.apps.googleusercontent.com$/);
+  assert.match(GOOGLE_IOS_CLIENT_ID, /^1098683733019-[a-z0-9]+.apps.googleusercontent.com$/);
   const config = source('app/src/lib/provider-config.js');
   for (const name of ['VITE_GOOGLE_WEB_CLIENT_ID', 'VITE_GOOGLE_IOS_CLIENT_ID', 'VITE_APPLE_SERVICES_ID']) assert.ok(config.includes('import.meta.env.' + name), name + ' is written out for Vite');
 });
@@ -117,7 +118,7 @@ test('every side of the plugin has both methods: contract, Android, iOS, desktop
   assert.match(source('desktop/main.cjs'), /setupProviderSignIn\(/);
 });
 
-test('no client id other than the public Web client, and no secret or key, is written in the sources', () => {
+test('no client id other than the public Web and iOS clients, and no secret or key, is written in the sources', () => {
   const files = ['app/src/lib/provider-config.js', 'desktop/provider-sign-in.cjs', 'plugins/benthic-core/android/src/main/java/app/benthicdivelog/core/ProviderSignIn.kt', 'plugins/benthic-core/ios/Plugin/GoogleWebSignIn.swift'];
   for (const file of files.filter((f) => !f.endsWith('provider-config.js'))) assert.doesNotMatch(source(file), /\d{6,}-[a-z0-9]{20,}\.apps\.googleusercontent\.com|GOCSPX-/, file);
 });
