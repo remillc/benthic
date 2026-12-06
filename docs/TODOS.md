@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 331
+Next number: 332
 
 ## List
 
@@ -76,3 +76,4 @@ Next number: 331
 - #328 [serveur] Vérifier à la main les réglages que le code ne montre pas (rapport de sécurité du 6 déc. 2026, benthic-server docs/audits) : Cloudflare (règle de limitation de débit de l’API active), Google Cloud (clients OAuth restreints : paquet et empreintes Android, origines Web), Paddle (environnement production et secret du webhook de production avant la première vente), App Store Connect (lien TestFlight non public).
 - #329 [bogue] Un import qui ne contient que des plongées déjà présentes (« NO_NEW_DIVES ») ouvre la feuille de rapport d’erreur : ce n’est pas une erreur, l’app doit seulement dire qu’aucune nouvelle plongée n’a été trouvée (vu le 6 déc. 2026 en partageant un .ssrf vers Benthic Log).
 - #330 [sécurité] Jumelage d’un appareil par échange en deux temps (rapport de sécurité du 6 déc. 2026, M4, décidé par Christian le 6 déc.) : le code de 6 chiffres couvre les clés et les nonces des deux appareils (engagement du nouvel appareil, puis réponse de l’appareil autorisé), et la réponse de l’appareil qui approuve est authentifiée par la clé couverte par le code. Conséquences visibles : le nouvel appareil n’affiche son code qu’après la réponse d’un appareil autorisé, la notification ne contient plus le code ; serveur (push-notify.js) à adapter. Attend les maquettes revues par CC (chiffre-attente, chiffre-approuver).
+- #331 [interface] Reprendre le travail inachevé sur les agences de certification sur tablette, retrouvé le 6 déc. 2026 dans un ancien dossier de travail et gardé sur la branche feature/cert-agencies-tablet-wip (03b35a1c, partie de 10d4802e) : ProfileCerts, ProfileCertEdit, cert-agencies.js, cert-levels.js, ProfileFrame, ProfileGearList, i18n. Voir s’il couvre une tâche encore ouverte ou une maquette, puis le finir ou l’abandonner.
