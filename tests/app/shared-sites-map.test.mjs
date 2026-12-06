@@ -73,7 +73,8 @@ test('desktop shared mode loads nearby sites and connects map markers to site sh
   assert.match(map, /groupsIn\(baseIndex, /);
   assert.match(map, /Math\.floor\(m\.getZoom\(\)\) !== baseLevel\) render\(\)/);
   assert.match(map, /onbaseselect\?\.\(site\.id\)/);
-  assert.match(map, /#if common \|\| base\.length\}\{t\('sharedSites\.mapCredits'\)/);
+  // The world map's site sources are credited in About › Licences, not over the map (6 December 2026).
+  assert.doesNotMatch(map, /sharedSites\.mapCredits/);
 });
 
 test('on the world map your sites look like the others (task 2026-11-24-394)', () => {

@@ -453,7 +453,7 @@
 
   <!-- Full screen (SiteMap's button): the pin still moves, and the new position is kept. -->
   <div class="bc-site-edit--map-card">
-    <SiteMap pin={position} editable cross={!editing} sites={pins} hideDiveCounts names="atZoom" namesFromZoom={12} base={baseLayer} baseCredits={false} onbaseselect={useShared} label={!editing ? t('diveSite.mapLabel') : undefined} onmove={setPosition} onview={viewMoved} ratio={flatMap ? 0 : mapRatio} height={flatMap ? '320px' : undefined}>
+    <SiteMap pin={position} editable cross={!editing} sites={pins} hideDiveCounts names="atZoom" namesFromZoom={12} base={baseLayer} onbaseselect={useShared} label={!editing ? t('diveSite.mapLabel') : undefined} onmove={setPosition} onview={viewMoved} ratio={flatMap ? 0 : mapRatio} height={flatMap ? '320px' : undefined}>
       {#snippet overlay(/** @type {boolean} */ full)}
         {#if !editing}
           <!-- No instruction over the map (task 2026-11-27-420). -->
@@ -470,7 +470,6 @@
     </SiteMap>
   </div>
   <!-- The world map's sources under the map: over it, they would hide the legend (to-do #202). -->
-  {#if baseLayer}<p class="bc-site-edit--credits">{t('sharedSites.mapCredits')}</p>{/if}
 
   {#if !editing && (pickedShown || nearby)}
     <div class="bc-site-edit--nearby" role="note">
@@ -537,13 +536,6 @@
       /* The credits stay inside the rounded corners. */
       --bc-map-credits-right: 12px;
       --bc-map-credits-bottom: 8px;
-    }
-
-    .bc-site-edit--credits {
-      margin: 4px 20px 0;
-      font-size: 11px;
-      line-height: 14px;
-      color: var(--bc-text-2);
     }
 
     .bc-site-edit--chip {
