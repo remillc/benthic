@@ -17,6 +17,9 @@ import { fromBase64 } from './secret-box.js';
 import { BRANCH, SYNCED_PREFIXES, codeOf, isSyncedPath, workingCopyName } from './account-sync.js';
 import { SETTINGS_PATH, mergeSettingsFile } from './settings-sync.js';
 import { typeKey } from './cylinder-type-files.js';
+import { isAutoPiece } from './auto-pieces.js';
+import { computerKeyOf, dismissedComputerKeys } from './computer-pieces.js';
+import { dismissedKeys, suitNorm } from './suit-pieces.js';
 
 /** The commit message of the join. */
 export const JOIN_MESSAGE = 'Joindre cet appareil';
@@ -252,7 +255,16 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     const local = new Map();
     /** @type {Map<string, Record<string, any>>} */
     const deletedByAccount = new Map();
-    for (const [path, file] of allLocal) (deleted.has(path) && !remote.has(path) ? deletedByAccount : local).set(path, file);
+    // The logbook's computers and suits the account's diver deleted (`dismissed-computers/`, `dismissed-suits/`) are not made
+    // again either: an automatic piece (lib/auto-pieces.js) of one of them is dropped like a deleted file. A piece the diver
+    // made or edited stays.
+    const remoteFiles = (/** @type {string} */ prefix) => [...remote].filter(([p]) => p.startsWith(prefix)).map(([, v]) => v);
+    const dismissedComputers = dismissedComputerKeys(remoteFiles('dismissed-computers/'));
+    const dismissedSuits = dismissedKeys(remoteFiles('dismissed-suits/'));
+    const dismissedPiece = (/** @type {string} */ path, /** @type {Record<string, any>} */ file) =>
+      path.startsWith('gear/') && isAutoPiece(file) &&
+      (file.type === 'computer' ? dismissedComputers.has(computerKeyOf(file.computerModel, file.computerSerial ?? '')) : file.suitNames.every((/** @type {string} */ n) => dismissedSuits.has(suitNorm(n))));
+    for (const [path, file] of allLocal) ((deleted.has(path) && !remote.has(path)) || dismissedPiece(path, file) ? deletedByAccount : local).set(path, file);
     const goneIds = (/** @type {string} */ folder) => new Set([...deletedByAccount].filter(([p]) => p.startsWith(`${folder}/`)).map(([p]) => p.slice(folder.length + 1, -'.json'.length)));
     const goneGear = goneIds('gear');
     const goneKits = goneIds('kits');
@@ -300,21 +312,30 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     const remoteGear = values('gear/', remote);
     for (const [l, r] of pair('gear', 'gear', localGear, remoteGear, comparePieces)) {
       gearMap.set(l.id, r.id);
+      dropLocal.add(pathOf('gear', l));
+      handled.add(pathOf('gear', l));
+      // A piece the app made from the logbook says nothing the diver chose: the account's file stays as it is (a retired
+      // computer stays retired, a name the diver typed stays).
+      if (isAutoPiece(l)) {
+        finalFiles.set(pathOf('gear', r), r);
+        continue;
+      }
       const localNewer = String(l.updatedAt ?? '') > String(r.updatedAt ?? '');
       let merged = fillMerge(r, l, localNewer, new Set(['id', 'createdAt', 'updatedAt', 'format', 'photoId']));
+      // « Remettre en service » is the only way back: a join never turns a retired piece of the account back on.
+      if (r.retired === true) Object.assign(merged, { retired: true, ...(r.retiredOn ? { retiredOn: r.retiredOn } : {}), ...(r.retiredReason ? { retiredReason: r.retiredReason } : {}) });
       if (isEmpty(r.photoId) && l.photoId) merged.photoId = l.photoId;
       else if (l.photoId && l.photoId !== r.photoId) dropLocal.add(`gear-photos/${l.photoId}.json`);
       if (l.createdAt && String(l.createdAt) < String(r.createdAt ?? 'z')) merged.createdAt = l.createdAt;
       merged.updatedAt = equal({ ...merged, updatedAt: '' }, { ...r, updatedAt: '' }) ? r.updatedAt : stamp();
       finalFiles.set(pathOf('gear', r), merged);
-      dropLocal.add(pathOf('gear', l));
-      handled.add(pathOf('gear', l));
     }
     // A piece the account deleted (merged into another, say) is not added back; what pointed to it goes to the account's
     // piece when exactly one of them is the same piece, else the reference is dropped.
     for (const [path, g] of deletedByAccount) {
       if (!path.startsWith('gear/')) continue;
-      const same = remoteGear.filter((r) => comparePieces(g, r) === 'exact');
+      const sameSuit = (/** @type {Record<string, any>} */ r) => g.type === 'suit' && r.type === 'suit' && (g.suitNames ?? []).some((/** @type {string} */ n) => (r.suitNames ?? []).some((/** @type {string} */ m) => suitNorm(m) === suitNorm(n)));
+      const same = remoteGear.filter((r) => comparePieces(g, r) === 'exact' || sameSuit(r));
       if (same.length === 1) gearMap.set(g.id, same[0].id);
       if (g.photoId) dropLocal.add(`gear-photos/${g.photoId}.json`);
     }

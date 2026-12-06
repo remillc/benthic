@@ -600,6 +600,19 @@ export function createInventory(store, { now = () => new Date(), id = newId } = 
       await commit([[`gear/${gearId}.json`, { ...rest, retired: false, updatedAt: stamp() }]]);
     },
 
+    /**
+     * Whether the pieces of the logbook's computers and suits may be made now. A device signed in to a Benthic+ account waits for
+     * its first sync or join (`meta/sync.json` names the account): until then it does not hold the account's pieces, its
+     * deleted-computer and deleted-suit files or its retired pieces, and what it made would meet them in the join. Local mode and
+     * a free account (not signed in to the server's logbook) are not asked to wait.
+     * @param {boolean} signedIn the device is signed in to a Benthic+ account
+     * @returns {Promise<boolean>}
+     */
+    async piecesMayBeMade(signedIn) {
+      if (!signedIn) return true;
+      return !!(await store.read('meta/sync.json'))?.accountKey;
+    },
+
     /** The comparable suit texts the diver deleted (task 2026-11-26-406). @returns {Promise<Set<string>>} */
     async dismissedSuits() {
       return dismissedKeys(await store.readAll(DISMISSED_SUITS_FOLDER));
@@ -617,12 +630,14 @@ export function createInventory(store, { now = () => new Date(), id = newId } = 
      */
     async applyComputerPlan(plan) {
       const known = new Set((await store.readAll('gear/')).map((g) => g.id));
+      // One stamp for both dates: a piece made here and never edited has `createdAt === updatedAt` (lib/auto-pieces.js).
+      const at = stamp();
       /** @type {[string, unknown][]} */
       const writes = plan
         .filter((c) => !known.has(c.id))
         .map((c) => [
           `gear/${c.id}.json`,
-          { format: 1, createdAt: stamp(), retired: false, id: c.id, name: c.name, model: c.computerModel, type: 'computer', computerModel: c.computerModel, computerSerial: c.computerSerial, ...(c.computerSerial ? { serial: c.computerSerial } : {}), updatedAt: stamp() },
+          { format: 1, createdAt: at, retired: false, id: c.id, name: c.name, model: c.computerModel, type: 'computer', computerModel: c.computerModel, computerSerial: c.computerSerial, ...(c.computerSerial ? { serial: c.computerSerial } : {}), updatedAt: at },
         ]);
       if (writes.length) await commit(writes);
       return writes.length;
@@ -638,9 +653,10 @@ export function createInventory(store, { now = () => new Date(), id = newId } = 
       const writes = [];
       const all = await store.readAll('gear/');
       const known = new Map(all.map((g) => [g.id, g]));
+      const at = stamp();
       for (const c of plan.create) {
         if (known.has(c.id)) continue;
-        writes.push([`gear/${c.id}.json`, { format: 1, createdAt: stamp(), retired: false, id: c.id, name: c.name, model: c.name, type: 'suit', suitNames: c.suitNames, updatedAt: stamp() }]);
+        writes.push([`gear/${c.id}.json`, { format: 1, createdAt: at, retired: false, id: c.id, name: c.name, model: c.name, type: 'suit', suitNames: c.suitNames, updatedAt: at }]);
       }
       for (const e of plan.extend) {
         const piece = known.get(e.id);

@@ -10,6 +10,7 @@ import { suitCountKey, computerItems, suitItems, linkFields } from './logbook-pa
 import { deviceStore } from './device-store.js';
 import { createInventory, diveKeyOf, recordKey, startKeyOf, readOnlyInfo, pieceFigures, emptyEquipment, cloneEquipment, undersuitIdsOf } from './inventory.js';
 import { logbook, isSubscriber, undoLastChange } from './logbook.svelte.js';
+import { benthicPlusAccount } from './benthic-plus-state.svelte.js';
 import { computerChange } from './dive-computers.js';
 import { mergeWithLogbook } from './computer-duplicates.js';
 import { planSuitPieces, planIsEmpty } from './suit-pieces.js';
@@ -128,6 +129,8 @@ export async function syncComputerPieces() {
       return;
     }
     const inv = open();
+    // A signed-in device waits for its first sync: the account's pieces, retired ones and deletions come first.
+    if (!(await inv.piecesMayBeMade(benthicPlusAccount.signedIn))) return;
     const plan = planComputerPieces(computers, await inv.listGear(), await inv.dismissedComputers());
     if (!plan.length) return;
     if (await inv.applyComputerPlan(plan)) {
@@ -165,6 +168,7 @@ export async function syncSuitPieces() {
         return;
       }
       const inv = open();
+      if (!(await inv.piecesMayBeMade(benthicPlusAccount.signedIn))) return;
       const plan = planSuitPieces(values, await inv.listGear(), await inv.dismissedSuits());
       if (planIsEmpty(plan)) continue;
       await inv.applySuitPlan(plan);
