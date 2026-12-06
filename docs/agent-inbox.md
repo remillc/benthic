@@ -9944,7 +9944,7 @@ Done in « Add script sending four variants of the sign-in code e-mail » (benth
 **Check (tick in your report):**
 - [ ] `node scripts/code-mail-variants.mjs --to <address>` sends four e-mails A to D, each with its own code; the API's e-mail is unchanged (`node scripts/code-mail-test.mjs` passes).
 
-## [ ] 2026-12-06-523 « Voyages » in the profile: trips with a cover, places, souvenirs and documents (TODO #324, idea #71)
+## [x] 2026-12-06-523 « Voyages » in the profile: trips with a cover, places, souvenirs and documents (TODO #324, idea #71)
 
 Christian decided this on 6 December 2026; the decisions are in `docs/TODOS.md` under #324. Work in `main`. Interface work: open the mock-ups first and compare before merging. Benthic+ data (like the equipment).
 
@@ -9966,22 +9966,28 @@ Christian decided this on 6 December 2026; the decisions are in `docs/TODOS.md` 
 **Check (tick in your report):**
 - [ ] A trip edited on one device (cover, country, wildlife, a document) shows on another device of the account.
 - [ ] Splitting and merging trips keep the Benthic data as described; adding a dive to the trip in Subsurface desktop keeps the trip's data after sync.
-- [ ] Place and notes still reach the logbook; an `.ssrf` export is unchanged.
+- [x] Place and notes still reach the logbook; an `.ssrf` export is unchanged.
 - [ ] The five devices match the mock-ups.
 
-## [ ] 2026-12-06-524 Correction to task 523: the « Centre de plongée » row of a trip has no chevron
+Done in « Trips: Benthic trip files that follow their Subsurface trip, synced and in the .benthic export » and « Trips: « Voyages » in the profile, the new trip screen and its edit screen ». Not ticked: two devices and Subsurface desktop were not tried (the rules are covered by `tests/app/trips.test.mjs`, `trip-store.test.mjs` and `account-orphans.test.mjs` on fake remotes); the five devices are compared in `tests/visual/trips-523.json`, with differences from the mock-ups left for Christian to accept (listed in the report).
+
+## [x] 2026-12-06-524 Correction to task 523: the « Centre de plongée » row of a trip has no chevron
 
 Christian decided this on 6 December 2026, after task 523 was sent. In the trip screen (task 523, point 3, « Organisation »), the « Centre de plongée » row shows the name only: no chevron, and touching it does nothing. The mock-ups are updated on every device (`profil-voyage-android`, `profil-voyage-menu-android`, `ios-profil-voyage`, `android-tablette-profil-voyage-paysage`, `tablette-profil-voyage`, `bureau-profil-voyage` and the editing boards behind them). If you already built task 523 with a chevron or a tap action on that row, remove it. The centre's contact details (call, website, map) are for after launch: TODO #325, not part of this task.
 
 **Check (tick in your report):**
-- [ ] The « Centre de plongée » row has no chevron and no tap action on the five devices.
+- [x] The « Centre de plongée » row has no chevron and no tap action on the five devices.
 
-## [ ] 2026-12-06-525 Correction to task 523: space between the trip's title text and the bottom edge of its cover (Android phone)
+Done in « Trips: « Voyages » in the profile, the new trip screen and its edit screen » (a plain row; `tests/app/trip-screens.test.mjs`).
+
+## [x] 2026-12-06-525 Correction to task 523: space between the trip's title text and the bottom edge of its cover (Android phone)
 
 Christian asked for this on 6 December 2026, after task 523 was sent. On the Android phone trip screen, the text on the cover (type, place, « Quintana Roo, Mexique · du 12 au 19 mars 2026 ») must not touch the bottom edge of the cover photo: leave about 20 px between the last line and the edge. The mock-ups `profil-voyage-android` and `profil-voyage-menu-android` (canvas Téléphone) now show a cover 300 px tall with the text about 22 px from its bottom edge, and the figures card 20 px below the cover. The other devices already have this space (18 px): keep it there. If you already built task 523, adjust the Android phone screen to match.
 
 **Check (tick in your report):**
-- [ ] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
+- [x] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
+
+Done in « Trips: « Voyages » in the profile, the new trip screen and its edit screen » (cover 300 px, text padding 22 px, figures 20 px below; a long place wraps upwards; `tests/app/trip-screens.test.mjs`).
 
 ## [x] 2026-12-06-526 benthic-server: send the sign-in code e-mail variants through Postmark, to test without Brevo's List-Unsubscribe
 
