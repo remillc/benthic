@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 323
+Next number: 324
 
 ## List
 
@@ -69,3 +69,4 @@ Next number: 323
 - #320 [design] Lecture du manomètre par photo sur iPhone et iPad : dessiner les maquettes iOS d’après l’implémentation (écran de caméra, carte « rien lu », autorisation, iPad en paysage, bouton caméra dans la fiche de la bouteille ios-detail-bouteille). Les huit choix de l’agent ont été acceptés par Christian le 5 déc. 2026.
 - #321 [design] Maquettes « Aucun carnet sur votre compte » (`docs/mockups-release/*serveur-creer-choix*`, plus une variante iPhone) : après une connexion, l’en-tête porte le bouton du compte (avatar, qui ouvre la feuille du compte : on peut s’y déconnecter) et il n’y a plus de « Retour », ni de retour par balayage ou par le bouton retour du système. Demandé par Christian le 5 décembre 2026 et déjà codé dans l’app ; le bureau (premier lancement de Benthic Bureau) reste à trancher.
 - #322 [design] Clé de secours : permettre d’en créer une nouvelle quand on n’a plus l’ancienne. Aujourd’hui l’offre « Créer une clé de secours » ne paraît que si le compte n’en a aucune (keys/recovery.json absent) ; un compte qui en a une (ex. copié du compte de dev) ne peut pas en refaire. La clé ne se récupère pas : elle ne s’affiche qu’une fois et le serveur n’en garde qu’une version chiffrée. Ajouter, sur un appareil qui a la clé du compte (Compte ou Mon profil), « Créer une nouvelle clé de secours » : avertir que l’ancienne cessera de fonctionner, puis afficher la nouvelle comme à la création. Demandé par Christian le 6 déc. 2026.
+- #323 [code] Export « Télécharger mes données » (.benthic) : afficher l’avancement pendant la création du fichier, avec « Annuler ». Mesuré le 6 déc. 2026 sur la tablette (1 359 plongées, 9,7 s) : préparation et écriture du carnet par le cœur 1,3 s (un seul appel : avancement indéterminé, « Préparation du carnet… »), compression du SSRF dans l’archive 8,3 s (déterminé, en octets), le reste 0,2 s. buildExport fournit déjà onProgress et signal ; Logbook.svelte et DesktopExportDialog.svelte ne les utilisent pas. À refaire après la compression du carnet par le natif (en cours le 6 déc.) : les temps changeront, la phase indéterminée pourrait devenir la plus longue. Aucune maquette de l’état « en cours » : le dire à Christian avant de coder. Demandé par Christian le 6 déc. 2026.
