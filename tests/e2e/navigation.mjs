@@ -3149,6 +3149,22 @@ async function gearSelectionFlows(expect) {
     await longPress(made.a);
     const first = await state();
     expect(`${label}: a long press checks the piece, shows the boxes and opens nothing`, { selecting: true, checked: 1, bar: true, opened: false }, { selecting: first.boxes > 0, checked: first.checked, bar: first.bar, opened: first.route.includes(made.a) });
+    // Right after the long press, then right after a touch outside closes it: ⋮ opens its menu every time. The closing
+    // backdrop fades out for 400 ms and used to take the touch meant for ⋮ (the menu then did not open).
+    const reopened = [];
+    for (let i = 0; i < 3; i++) {
+      await tapOn(menuButton);
+      await sleep(500);
+      reopened.push(await tab.run(() => !!document.querySelector('.bc-menu.modal-in')));
+      await tab.tapAt(width / 2, height - 60);
+      await sleep(100);
+    }
+    await tapOn(menuButton);
+    await sleep(500);
+    reopened.push(await tab.run(() => !!document.querySelector('.bc-menu.modal-in')));
+    await hardwareBack(tab);
+    await sleep(400);
+    expect(`${label}: ⋮ opens its menu after a long press and right after a menu closes`, [true, true, true, true], reopened);
     expect(`${label}: one piece offers Retirer and Supprimer, no merge`, [texts.retire, texts.remove], await menuItems());
     await toggle(made.b);
     await sleep(300);
