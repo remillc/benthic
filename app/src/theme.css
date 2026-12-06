@@ -630,6 +630,8 @@
     --bc-band-profile-line: rgb(255 255 255 / 0.3);
     --bc-on-band: #FFFFFF;
     --bc-on-band-2: #D4E2F2;
+    /* The rim of the iPhone avatar's Benthic+ mark (AccountAvatar). */
+    --bc-band-plus-rim: #2D5E90;
     --bc-water-bottom: #5584B5;
     /* Loading indicator (Android): a blue gradient. */
     --bc-loading-indicator-top: #7199C2;
@@ -2585,23 +2587,6 @@ html.md {
   }
 }
 
-/* iPhone (task 289, ios-carnet.dc.html): the large title without a band; the search field is the system's grey one. */
-.ios .searchbar.bc-ios-search {
-  --f7-searchbar-height: 40px;
-  --f7-searchbar-input-height: 36px;
-  --f7-searchbar-input-border-radius: 10px;
-  --f7-searchbar-input-bg-color: var(--bc-surface-container-highest);
-  --f7-searchbar-inner-padding-left: 0px;
-  --f7-searchbar-inner-padding-right: 0px;
-  margin: 0;
-  background: none;
-  box-shadow: none;
-
-  & .searchbar-inner {
-    padding: 0;
-  }
-}
-
 /*
  * The snackbar (ui-foundations, section 8): Framework7's toast, one style for
  * every message of the app (lib/snackbar.js). The same on iOS and Android.
@@ -2773,6 +2758,77 @@ html.ios.bc-bottom-nav .navbar:not(.navbar-large) .navbar-inner:has(> .left :is(
 
   & > .right {
     margin-left: auto;
+  }
+}
+
+/* iPhone, the four sections (ios-carnet, ios-sites, ios-stats-tableau, ios-outils; Benthic — Téléphone of 6 December 2026): the
+   blue band of the Android phone (SectionBand, BandBackdrop). The bar is its 64 pt title row: the title 22 pt, 500, white, on
+   the left 16 pt from the edge; the buttons white on the blue, with no glass capsule, the avatar 8 pt from the edge. */
+html.ios.bc-bottom-nav .navbar.bc-band-bar {
+  --f7-navbar-height: 60px;
+
+  /* The row is 64 pt high and starts 50 pt from the top, as drawn: 4 pt into the status bar's room. */
+  & .navbar-inner {
+    justify-content: flex-start;
+    padding: calc(var(--f7-safe-area-top) - 4px) 12px 0 16px;
+  }
+
+  & .title {
+    left: 0 !important;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    font-family: var(--bc-title-font);
+  }
+
+  & .right {
+    margin-left: auto;
+    gap: 0;
+    background: none;
+    box-shadow: none;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+
+    &::before,
+    &::after {
+      display: none;
+    }
+
+    & .link {
+      color: var(--bc-on-band);
+      font-size: 17px;
+    }
+
+    & .link.icon-only {
+      width: 48px;
+      height: 48px;
+    }
+  }
+
+  & .bc-account-avatar--circle {
+    background: var(--bc-band-avatar);
+    color: var(--bc-nav-avatar-ink);
+    font-size: 21px;
+  }
+
+  & .bc-account-avatar--badge {
+    box-shadow: 0 0 0 2px var(--bc-band-control);
+  }
+}
+
+/* The pages under those bars: Framework7's iOS theme keeps the bars outside the pages, so the page's own offset (and the
+   band's backdrop) read the bar's height here. */
+html.ios.bc-bottom-nav .page:is(.bc-logbook, .bc-sites, .bc-statistics, .bc-tools) {
+  --f7-navbar-height: 60px;
+}
+
+/* iPhone Sites (ios-sites): 16 pt between the summary and the search field, 52 pt of blue under it over the map. */
+html.ios.bc-bottom-nav .page.bc-sites .bc-section-band--band.bc-section-band--tall:has(.bc-folding-search--slot) {
+  padding-bottom: 52px;
+
+  & .bc-folding-search--slot {
+    margin-top: 16px;
   }
 }
 

@@ -26,7 +26,7 @@
   import { offerUndo } from '../lib/undo.js';
   import { formatDepth, formatDate, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
-  import { layout, ios, ipad, listWidth, desktopApp } from '../lib/layout.svelte.js';
+  import { layout, ios, ipad, iphone, listWidth, desktopApp } from '../lib/layout.svelte.js';
   import { onSectionReset } from '../lib/navigation.svelte.js';
   import { t } from '../lib/i18n.js';
 import { connection } from '../lib/online.svelte.js';
@@ -95,7 +95,8 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
    */
   // The phone's Sites (map above the list) below 768 dp, an Android tablet's rail beside it from 600 dp (task 2026-12-01-472):
   // the list and the map side by side need the tablet's width.
-  const fold = $derived(!theme.ios && layout.narrow && !desktopApp);
+  // iPhone too since its blue band (ios-sites).
+  const fold = $derived((!theme.ios || iphone()) && layout.narrow && !desktopApp);
   /** The box itself, on « Mes sites » and on « Carte mondiale » (there it searches the whole world map). */
   const folding = $derived(fold);
   const typed = $derived((folding || searching) && query.trim() !== '');
@@ -817,6 +818,12 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     /* Keep the map width stable when the shared list appears or disappears. */
     :global(.bc-sites:not(.bc-sites--tablet) > .page-content) {
       scrollbar-gutter: stable;
+    }
+
+    /* iOS: its bars overlay the content, so no gutter is kept; the band and its search field reach their full width (ios-sites:
+       the field 16 pt from each edge). */
+    :global(.ios .bc-sites:not(.bc-sites--tablet) > .page-content) {
+      scrollbar-gutter: auto;
     }
 
     /* Tablet: below the navigation bar, two panes side by side. */

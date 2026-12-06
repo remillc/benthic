@@ -439,7 +439,7 @@ export async function ipadReadingFlows(h) {
   }
 
   // ================================================================================================================
-  console.log('iPhone, 390x844: unchanged (no folded sidebar, no blue header, the year titles with their count)');
+  console.log('iPhone, 390x844: no folded sidebar, the blue band of the phones (6 December 2026), the year titles alone');
   const phone = await openTab(390, 844, true, false, false, { theme: 'ios' });
   await closeOtherTabs?.(phone.targetId);
   await waitFor(phone, () => !!document.querySelector('#view-logbook a[href^="/dives/"]'));
@@ -449,8 +449,9 @@ export async function ipadReadingFlows(h) {
     sidebarButton: !!document.querySelector('.bc-sidebar-button'),
     band: !!document.querySelector('#view-logbook .bc-section-band--band'),
     iosHeader: !!document.querySelector('#view-logbook .bc-section-band--ios'),
-    yearCount: /·/.test(document.querySelector('#view-logbook .bc-logbook--year-title')?.textContent ?? ''),
+    yearOnly: /^\d{4}$/.test(document.querySelector('#view-logbook .bc-logbook--year-title')?.textContent?.trim() ?? ''),
   }));
-  expect('iPhone: no iPad class, no sidebar button, no blue header, « 2026 · 4 plongées »', { ipadClass: false, sidebarButton: false, band: false, iosHeader: true, yearCount: true }, p);
+  // The year title alone, as on Android (Christian, 6 December 2026), no longer « 2026 · 4 plongées ».
+  expect('iPhone: no iPad class, no sidebar button, the blue band, the year alone « 2026 »', { ipadClass: false, sidebarButton: false, band: true, iosHeader: false, yearOnly: true }, p);
   phone.ws.close();
 }
