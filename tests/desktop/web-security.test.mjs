@@ -116,3 +116,14 @@ test('main.cjs installs the locks before any window or handler, and the preload 
   assert.match(bridge, /partition: 'bc-pdf'/);
   assert.match(bridge, /!app\?\.isPackaged/);
 });
+
+test('a packaged app ignores the development switches, and its fuses close Node\'s doors (F9)', () => {
+  const main = readFileSync(new URL('../../desktop/main.cjs', import.meta.url), 'utf8');
+  assert.match(main, /const devEnv = \(name\) => \(app\.isPackaged \? '' : process\.env\[name\] \|\| ''\);/);
+  // BC_STAGE is read in the branch of an app run from the sources only.
+  const direct = [...main.matchAll(/process\.env\.(BC_\w+)/g)].map((m) => m[1]);
+  assert.deepEqual(direct, ['BC_STAGE']);
+  assert.match(main, /: process\.env\.BC_STAGE \|\|/);
+  const fuses = JSON.parse(readFileSync(new URL('../../desktop/package.json', import.meta.url), 'utf8')).build.electronFuses;
+  assert.deepEqual(fuses, { runAsNode: false, enableNodeOptionsEnvironmentVariable: false, enableNodeCliInspectArguments: false, onlyLoadAppFromAsar: true, enableEmbeddedAsarIntegrityValidation: true });
+});

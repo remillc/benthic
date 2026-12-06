@@ -19,6 +19,13 @@
   "build": {
     "appId": "app.benthicdivelog",
     "productName": "Benthic Log",
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "enableEmbeddedAsarIntegrityValidation": true
+    },
     "directories": {
       "output": "../build/desktop/dist",
       "buildResources": "resources"

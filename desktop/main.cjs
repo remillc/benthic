@@ -29,7 +29,14 @@ const { createAppUrlCheck, lockNavigation, guardIpc } = require('./web-security.
 
 guardProcessPipes(process);
 
-const devUrl = process.env.BC_DEV_URL || '';
+/**
+ * A development switch of the environment (BC_DEV_URL, BC_HOST, BC_USER_DATA, …): read only when running from the sources;
+ * a packaged app ignores them all (security assessment, F9). BENTHIC_DEV_CA is limited the same way in bridge.cjs.
+ * @param {string} name
+ */
+const devEnv = (name) => (app.isPackaged ? '' : process.env[name] || '');
+
+const devUrl = devEnv('BC_DEV_URL');
 // The app's own addresses (web-security.cjs): every window stays on them, and only their frames reach the IPC
 // handlers. The previous origin (app://opendives) only serves the one-time hand-over page (legacy-migration.cjs).
 const isAppUrl = createAppUrlCheck({ devUrl, legacyHosts: ['opendives'] });
@@ -42,7 +49,7 @@ const webRoot = path.join(resources, 'web');
 
 /** The helper: BC_HOST in development, else the one shipped with the app. */
 function hostPath() {
-  if (process.env.BC_HOST) return process.env.BC_HOST;
+  if (devEnv('BC_HOST')) return devEnv('BC_HOST');
   return path.join(resources, 'bin', process.platform === 'win32' ? 'benthic-host.exe' : 'benthic-host');
 }
 
@@ -53,14 +60,14 @@ protocol.registerSchemesAsPrivileged([
 ]);
 
 // Checks and tests: a data folder of their own, beside the diver's (BC_USER_DATA).
-if (process.env.BC_USER_DATA) app.setPath('userData', process.env.BC_USER_DATA);
+if (devEnv('BC_USER_DATA')) app.setPath('userData', devEnv('BC_USER_DATA'));
 
 // The rename to Benthic (22 November 2026): the data folder was `opendives-desktop` and the working copies of the
 // server's logbooks were in `odgit`; both move once, before anything opens them (legacy-migration.cjs).
 // BC_LEGACY_USER_DATA names the old folder in checks (with BC_USER_DATA, the old sibling is never touched).
 const legacy = require('./legacy-migration.cjs');
-if (!process.env.BC_USER_DATA || process.env.BC_LEGACY_USER_DATA) {
-  const moved = legacy.migrateUserDataFolder({ userData: app.getPath('userData'), legacyUserData: process.env.BC_LEGACY_USER_DATA });
+if (!devEnv('BC_USER_DATA') || devEnv('BC_LEGACY_USER_DATA')) {
+  const moved = legacy.migrateUserDataFolder({ userData: app.getPath('userData'), legacyUserData: devEnv('BC_LEGACY_USER_DATA') || undefined });
   if (moved === 'failed') console.error('[desktop] The data folder of the previous name could not be moved');
 }
 legacy.migrateGitFolder(app.getPath('userData'));
@@ -375,9 +382,9 @@ app.whenReady().then(async () => {
   if (process.platform === 'darwin') rebuildMenu();
   else Menu.setApplicationMenu(null);
   // Checks without a screen (desktop/scripts/screenshots.mjs): the menu bar's items, as a file.
-  if (process.env.BC_DUMP_MENU) {
+  if (devEnv('BC_DUMP_MENU')) {
     const items = (menu) => menu?.items.map((i) => ({ label: i.label, accelerator: i.accelerator ?? '', role: i.role ?? '', type: i.type, submenu: items(i.submenu) }));
-    fs.writeFileSync(process.env.BC_DUMP_MENU, JSON.stringify(items(Menu.getApplicationMenu()) ?? null, null, 2));
+    fs.writeFileSync(devEnv('BC_DUMP_MENU'), JSON.stringify(items(Menu.getApplicationMenu()) ?? null, null, 2));
   }
   // « Ouvrir au démarrage » (Réglages): the logbooks open at the last quit, or the start screen; a file given
   // on the command line (or by the system) opens in a window of its own.
