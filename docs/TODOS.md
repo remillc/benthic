@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 322
+Next number: 323
 
 ## List
 
@@ -68,3 +68,4 @@ Next number: 322
 - #319 [serveur] À la mise en vente de Benthic+ sur Google Play : mettre GOOGLE_PLAY_ALLOW_TEST_PURCHASES=0 dans /srv/benthic/.env.production (activé le 5 déc. 2026 pour les testeurs de licence), puis redéployer. Sinon, tout testeur de licence garde Benthic+ gratuitement.
 - #320 [design] Lecture du manomètre par photo sur iPhone et iPad : dessiner les maquettes iOS d’après l’implémentation (écran de caméra, carte « rien lu », autorisation, iPad en paysage, bouton caméra dans la fiche de la bouteille ios-detail-bouteille). Les huit choix de l’agent ont été acceptés par Christian le 5 déc. 2026.
 - #321 [design] Maquettes « Aucun carnet sur votre compte » (`docs/mockups-release/*serveur-creer-choix*`, plus une variante iPhone) : après une connexion, l’en-tête porte le bouton du compte (avatar, qui ouvre la feuille du compte : on peut s’y déconnecter) et il n’y a plus de « Retour », ni de retour par balayage ou par le bouton retour du système. Demandé par Christian le 5 décembre 2026 et déjà codé dans l’app ; le bureau (premier lancement de Benthic Bureau) reste à trancher.
+- #322 [design] Clé de secours : permettre d’en créer une nouvelle quand on n’a plus l’ancienne. Aujourd’hui l’offre « Créer une clé de secours » ne paraît que si le compte n’en a aucune (keys/recovery.json absent) ; un compte qui en a une (ex. copié du compte de dev) ne peut pas en refaire. La clé ne se récupère pas : elle ne s’affiche qu’une fois et le serveur n’en garde qu’une version chiffrée. Ajouter, sur un appareil qui a la clé du compte (Compte ou Mon profil), « Créer une nouvelle clé de secours » : avertir que l’ancienne cessera de fonctionner, puis afficher la nouvelle comme à la création. Demandé par Christian le 6 déc. 2026.
