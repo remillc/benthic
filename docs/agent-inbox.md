@@ -9966,3 +9966,10 @@ Christian decided this on 6 December 2026; the decisions are in `docs/TODOS.md` 
 - [ ] Splitting and merging trips keep the Benthic data as described; adding a dive to the trip in Subsurface desktop keeps the trip's data after sync.
 - [ ] Place and notes still reach the logbook; an `.ssrf` export is unchanged.
 - [ ] The five devices match the mock-ups.
+
+## [ ] 2026-12-06-524 Correction to task 523: the « Centre de plongée » row of a trip has no chevron
+
+Christian decided this on 6 December 2026, after task 523 was sent. In the trip screen (task 523, point 3, « Organisation »), the « Centre de plongée » row shows the name only: no chevron, and touching it does nothing. The mock-ups are updated on every device (`profil-voyage-android`, `profil-voyage-menu-android`, `ios-profil-voyage`, `android-tablette-profil-voyage-paysage`, `tablette-profil-voyage`, `bureau-profil-voyage` and the editing boards behind them). If you already built task 523 with a chevron or a tap action on that row, remove it. The centre's contact details (call, website, map) are for after launch: TODO #325, not part of this task.
+
+**Check (tick in your report):**
+- [ ] The « Centre de plongée » row has no chevron and no tap action on the five devices.
