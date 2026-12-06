@@ -49,18 +49,33 @@ export const APPLE_PLUS_PRODUCT_ID = 'app.benthicdivelog.plus.yearly';
  */
 
 /**
- * « Continuer avec Google ». To wire: Google's official sign-in (Credential Manager on Android), then the ID token to
- * the server's sign-in call.
+ * « Continuer avec Google »: Google's own sign-in (the plugin's `googleSignIn`: Credential Manager on Android, the system
+ * web sign-in session on iPhone and iPad, the system browser on the desktop), with a fresh raw nonce in the request. The ID
+ * token and the raw nonce then go to the server's sign-in call (`server-api.js`, signInGoogle), which checks them. Without a
+ * bridge (a platform or a build with no Google client configured: lib/provider-config.js) nothing is asked.
+ * @param {((options: {nonce: string}) => Promise<import('benthic-core').GoogleSignInResult>)} [googleSignIn]
  * @returns {Promise<ProviderSignIn>}
  */
-export async function signInWithGoogle() {
-  return { status: 'unavailable' };
+export async function signInWithGoogle(googleSignIn) {
+  if (!googleSignIn) return { status: 'unavailable' };
+  const nonce = randomNonce();
+  let answer;
+  try {
+    answer = await googleSignIn({ nonce });
+  } catch {
+    return { status: 'failed' };
+  }
+  if (answer.action === 'cancelled' || answer.action === 'unavailable') return { status: answer.action };
+  if (answer.action !== 'done' || !answer.idToken) return { status: 'failed' };
+  const name = typeof answer.name === 'string' ? answer.name.trim() : '';
+  return { status: 'signedIn', idToken: answer.idToken, nonce, ...(name ? { name } : {}) };
 }
 
 /**
- * « Continuer avec Apple »: Apple's sheet (the plugin's `appleSignIn`, iPhone and iPad), with the SHA-256 of a fresh nonce
- * in the request. The identity token, the raw nonce and the code then go to the server's sign-in call
- * (`server-api.js`, signInApple), which checks them. Without the plugin method (another platform) nothing is asked.
+ * « Continuer avec Apple »: Apple's sheet (the plugin's `appleSignIn`: iPhone and iPad; on Android and the desktop, Apple's
+ * web page in the system browser, lib/provider-config.js), with the SHA-256 of a fresh nonce in the request. The identity
+ * token, the raw nonce and the code then go to the server's sign-in call (`server-api.js`, signInApple), which checks them.
+ * Without the plugin method (no Services ID configured) nothing is asked.
  * @param {((options: {nonceHash: string}) => Promise<import('benthic-core').AppleSignInResult>)} [appleSignIn]
  * @returns {Promise<ProviderSignIn>}
  */

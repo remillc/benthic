@@ -298,3 +298,45 @@ On Windows PowerShell: `$env:VITE_EDITION = "alpha"` first. A line `VITE_EDITION
 ## Reproduce
 
 The commands are in [AGENTS.md](../AGENTS.md#commands).
+
+## Sign in with Google and Apple (6 December 2026)
+
+« Continuer avec Google » and « Continuer avec Apple » (first launch, `FirstLaunchBenthicPlus.svelte`) call one function each (`lib/benthic-plus-billing.js`, `signInWithGoogle` and `signInWithApple`), which make a fresh nonce, call the plugin (`googleSignIn`, `appleSignIn`; contract in `plugins/benthic-core/core-api.js`) and hand the token and the raw nonce to the Benthic server (`server-api.js`: `signInGoogle` → `POST /v1/auth/google`, `signInApple` → `POST /v1/auth/apple`), which checks them (benthic-server `docs/sign-in-with-google.md`, `docs/sign-in-with-apple.md`). Nothing is kept on the device. `lib/provider-config.js` says which bridge each platform gets; without the ids below the button answers « not available » as before, and the development build keeps its simulated Google sheet (`VITE_DEV_ACCOUNTS`).
+
+| Platform | Google | Apple |
+|---|---|---|
+| Android | Credential Manager (`ProviderSignIn.kt`), token made for the **Web** client | Apple's web page in a Custom Tab (Services ID), back by `benthic://auth/apple` |
+| iPhone, iPad | system web sign-in session + PKCE (`GoogleWebSignIn.swift`, no SDK, no URL scheme to declare), the **iOS** client | Apple's sheet (bundle id), as before |
+| Desktop (Electron) | system browser + loopback + PKCE (`desktop/provider-sign-in.cjs`) | Apple's web page in the system browser, back by a loopback address |
+
+### Values to provide
+
+Build-time, in `app/.env.local` or the CI's environment (none is a secret):
+
+```
+# optional: Benthic's Web client (1098683733019-…) is the default in lib/provider-config.js
+VITE_GOOGLE_WEB_CLIENT_ID=<web client>.apps.googleusercontent.com
+VITE_GOOGLE_IOS_CLIENT_ID=<ios client>.apps.googleusercontent.com
+VITE_APPLE_SERVICES_ID=app.benthicdivelog.web
+```
+
+Desktop: `desktop/oauth-clients.local.json` (git-ignored, with the clouds' clients), key `googleSignIn`; a "Desktop app" client's secret is not confidential:
+
+```json
+{ "googleSignIn": { "clientId": "<desktop client>.apps.googleusercontent.com", "clientSecret": "GOCSPX-..." } }
+```
+
+Server (`benthic-server`): `GOOGLE_CLIENT_IDS` = the Web, iOS and Desktop client ids, comma separated; `APPLE_SERVICES_ID`.
+
+### Google Cloud console (one project, OAuth consent screen: external, scopes `openid email profile`, in production)
+
+1. **Web application** client: no redirect needed. Its id is `VITE_GOOGLE_WEB_CLIENT_ID` and goes in the server's `GOOGLE_CLIENT_IDS`.
+2. **Android** client: package `app.benthicdivelog` and the SHA-1 of each key that signs a build: the debug keystore, the upload key, and the **Play app signing** key (Play Console, App integrity). Its id is not used anywhere in the code; it must exist in the same project.
+3. **iOS** client: bundle id `app.benthicdivelog`. Its id is `VITE_GOOGLE_IOS_CLIENT_ID` and goes in `GOOGLE_CLIENT_IDS`. The redirect is its reversed id (`com.googleusercontent.apps.<id>:/oauth2redirect`), which the session catches by itself.
+4. **Desktop app** client: id and secret in `oauth-clients.local.json`; its id goes in `GOOGLE_CLIENT_IDS`.
+
+### Apple Developer account
+
+A **Services ID** (Identifiers › Services IDs, for example `app.benthicdivelog.web`): Sign in with Apple enabled, primary App ID `app.benthicdivelog`, domain = the API's host, return URL `https://<api host>/v1/auth/apple/callback`. Apple needs https and a public domain: the web flow cannot be tried against the local stack.
+
+Status: the JavaScript, the server routes, the desktop module and their tests run (`node --test tests/app/provider-sign-in.test.mjs tests/desktop/provider-sign-in.test.mjs`); the Android code is built by Gradle; the **Swift file is not built** (the iOS build runs in CI only). Nothing was tried with real Google or Apple accounts.

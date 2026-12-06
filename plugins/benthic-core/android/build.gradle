@@ -64,6 +64,11 @@ dependencies {
     implementation "com.google.firebase:firebase-messaging:24.1.0"
     // The system's in-app review dialog (shown only after a successful download, see review-prompt.js).
     implementation "com.google.android.play:review:2.0.2"
+    // « Continuer avec Google » (ProviderSignIn.kt): Credential Manager and Google's ID token; « Continuer avec Apple » opens Apple's page in a Custom Tab.
+    implementation "androidx.credentials:credentials:1.3.0"
+    implementation "androidx.credentials:credentials-play-services-auth:1.3.0"
+    implementation "com.google.android.libraries.identity.googleid:googleid:1.1.1"
+    implementation "androidx.browser:browser:1.8.0"
     // Benthic+ bought in Google Play (GooglePlayBilling.kt): Play Billing Library, its current major version.
     implementation "com.android.billingclient:billing:9.1.0"
 }

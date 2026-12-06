@@ -66,6 +66,8 @@ contextBridge.exposeInMainWorld('benthicDesktop', {
       return () => ipcRenderer.removeListener('bc:bluetooth', listener);
     },
   },
+  /** « Continuer avec Google » and « Continuer avec Apple » (desktop/provider-sign-in.cjs): the system browser, the answer of the plugin's googleSignIn / appleSignIn. */
+  signIn: { google: (options) => invoke('bc:signin', 'google', options), apple: (options) => invoke('bc:signin', 'apple', options) },
   /** Release edition: a call to the Benthic server (main process, no CORS): resolves { status, text }. */
   server: { request: (options) => invoke('bc:server', options) },
   /** Dive photos and videos by hash (bridge.cjs, `media`): one call, the operation named. */

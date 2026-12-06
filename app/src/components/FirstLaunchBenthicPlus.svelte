@@ -5,7 +5,8 @@
   // est prêt » and « Bienvenue dans Benthic+ ! ». There is no free account: an account exists only for a diver who
   // subscribed (but one whose subscription ended stays signed in, not subscribed: to-do #239). Each provider button and the purchase call one function of lib/benthic-plus-billing.js: Apple works on
   // iPhone and iPad, and so does the purchase (the App Store, StoreKit 2); the purchase also works on Android (Google Play
-  // Billing); « Continuer avec Google » answers « unavailable ».
+  // Billing). « Continuer avec Google » and « Continuer avec Apple » work where the build has the provider's client ids
+  // (lib/provider-config.js); without them the button answers « unavailable ».
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
@@ -24,6 +25,7 @@
   import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
   import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle, storePrice } from '../lib/benthic-plus-billing.js';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { appleBridge, googleBridge, providerConfig, signInPlatform } from '../lib/provider-config.js';
   import { openSample } from '../lib/desktop-sample.js';
   import { activationSignIn } from '../lib/desktop-activation.js';
   import { BenthicCore } from 'benthic-core';
@@ -117,13 +119,17 @@
     signingIn = true;
     const name = provider === 'google' ? 'Google' : 'Apple';
     try {
-      const answer = await (provider === 'google' ? signInWithGoogle() : signInWithApple(ios ? (o) => BenthicCore.appleSignIn(o) : undefined));
+      const platform = signInPlatform(Capacitor.getPlatform(), desktopApp);
+      const answer = await (provider === 'google'
+        ? signInWithGoogle(googleBridge(BenthicCore, platform, providerConfig()))
+        : signInWithApple(appleBridge(BenthicCore, platform, providerConfig(), serverUrl())));
       if (answer.status === 'unavailable') showSnackbar(t('benthicPlus.providerUnavailable', { provider: name }));
       else if (answer.status === 'failed') showSnackbar(t('benthicPlus.providerFailed', { provider: name }));
-      if (answer.status !== 'signedIn' || provider !== 'apple') return;
-      const session = await createServerApi({ baseUrl: serverUrl(), transport: serverTransport }).signInApple({
-        idToken: answer.idToken, nonce: answer.nonce ?? '', authorizationCode: answer.authorizationCode, name: answer.name, device: await currentDevice(),
-      });
+      if (answer.status !== 'signedIn') return;
+      const api = createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
+      const session = provider === 'google'
+        ? await api.signInGoogle({ idToken: answer.idToken, nonce: answer.nonce ?? '', name: answer.name, device: await currentDevice() })
+        : await api.signInApple({ idToken: answer.idToken, nonce: answer.nonce ?? '', authorizationCode: answer.authorizationCode, name: answer.name, device: await currentDevice() });
       flow.plus.email = session.user.email;
       // The desktop app's activation screen (task 2026-12-03-483): the plan decides what follows.
       const activation = await activationSignIn(session);
@@ -148,7 +154,7 @@
       });
       goDownload();
     } catch (e) {
-      console.error('Apple sign-in on the server', e);
+      console.error(`${name} sign-in on the server`, e);
       showSnackbar(t('benthicPlus.providerFailed', { provider: name }));
     } finally {
       signingIn = false;

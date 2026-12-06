@@ -20,6 +20,7 @@ const windowState = require('./window-state.cjs');
 const { LogbookStore, isLogbookFile } = require('./logbooks.cjs');
 const { createWindowManager } = require('./windows.cjs');
 const { createCloudService, loadClients } = require('./cloud.cjs');
+const { createProviderSignIn, setupProviderSignIn, loadSignInClient } = require('./provider-sign-in.cjs');
 const { createNetworkMonitor } = require('./network.cjs');
 const { createNotifier } = require('./notifications.cjs');
 const { createCrashStore } = require('./crash-reports.cjs');
@@ -269,6 +270,16 @@ app.whenReady().then(async () => {
     parentOf: (webContents) => BrowserWindow.fromWebContents(webContents),
     locale: app.getLocale(),
     log: (text) => console.error('[desktop]', text),
+  });
+  // « Continuer avec Google » / « Continuer avec Apple »: the system browser and a loopback address (provider-sign-in.cjs). The Google client
+  // is in the same file as the clouds' (key googleSignIn); never logged.
+  setupProviderSignIn({
+    ipcMain,
+    signIn: createProviderSignIn({
+      openExternal: (url) => shell.openExternal(url),
+      googleClient: () => loadSignInClient(clientsFiles.find((file) => fs.existsSync(file)) || clientsFiles[0]),
+      log: (text) => console.error('[desktop]', text),
+    }),
   });
   const bridge = setupBridge({ ipcMain, app, safeStorage, hostPath: hostPath(), resourcesDir: resources, cloud, onHostCrash: (reason) => crashes.write('Core helper', reason) });
   bridgeMedia = bridge.media;
