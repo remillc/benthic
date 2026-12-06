@@ -456,6 +456,7 @@ test('what a desktop cannot do: the answers the app copes with', async () => {
   assert.deepEqual(await plugin.requestReview(), { requested: false });
   await plugin.contentShown();
   await plugin.keepScreenAwake({ on: true });
+  await plugin.statusBarStyle({ light: true });
   assert.equal((await rejection(plugin.startBluetoothScan())).message, 'NO_BLUETOOTH');
   assert.equal((await rejection(plugin.downloadDives({}))).message, 'NO_BLUETOOTH');
   for (const method of ['openStorePage', 'openAppSettings', 'readSharedFile', 'gaugeCamera', 'qrScan', 'healthDives']) {

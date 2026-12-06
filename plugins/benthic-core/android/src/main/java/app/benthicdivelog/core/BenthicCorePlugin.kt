@@ -2043,6 +2043,15 @@ class BenthicCorePlugin : Plugin() {
         }
     }
 
+    /**
+     * The status bar's icons over the blue band: iPhone and iPad only (task 2026-12-05-516). Android keeps the icons of
+     * its theme; the call is answered so that the contract is the same on every platform.
+     */
+    @PluginMethod
+    fun statusBarStyle(call: PluginCall) {
+        call.resolve()
+    }
+
     /** True when the installer is Google Play: the in-app review and the store page only make sense then. */
     @PluginMethod
     fun installSource(call: PluginCall) {

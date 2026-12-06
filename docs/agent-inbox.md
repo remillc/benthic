@@ -9808,7 +9808,7 @@ Christian decided this on 5 December 2026. Work in `main`. Interface work: open 
 - [ ] A short download (under 30 s) never shows a time; a long one shows it after the first dive, rounded, without jumping.
 - [ ] Over USB, no Bluetooth pill.
 
-## [ ] 2026-12-05-516 iPhone and iPad: the blue section band, exactly as on Android
+## [x] 2026-12-05-516 iPhone and iPad: the blue section band, exactly as on Android
 
 Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, exactement comme Android ». This reverses the « no band on the four sections » of the iOS look (19 November): Apple's guidelines allow a branded, coloured header, and the large title without a band left the iPhone without Benthic's identity. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas Téléphone): `ios-carnet`, `ios-sites`, `ios-stats-tableau`, `ios-outils`, next to their Android boards `android-carnet`, `android-sites`, `android-stats`, `android-outils`.
 
@@ -9820,8 +9820,10 @@ Christian decided this on 5 December 2026: « des en-têtes bleus pour iPhone, e
 6. Refresh the copies of these boards in `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
-- [ ] The status bar icons stay readable (white) over the band; the iPad shows the same header.
+- [x] With the iOS look (`?theme=ios`) at 390 × 844, the four pages match the mock-ups; on scroll the band collapses as on Android.
+- [x] The status bar icons stay readable (white) over the band; the iPad shows the same header.
+
+Done in « iPhone: blue header band on Logbook, Sites, Statistics and Tools », « iPhone: Android's year titles in the logbook, full-width Sites search » and « iPhone and iPad: Sites list as a sheet, white status bar icons over the band, iPad sync line (task 516) ».
 
 ## [x] 2026-12-06-517 Public site, Aide: light rays on the « Vous ne trouvez pas votre réponse ? » box
 
@@ -9980,3 +9982,36 @@ Christian asked for this on 6 December 2026, after task 523 was sent. On the And
 
 **Check (tick in your report):**
 - [ ] On the Android phone, the cover text keeps about 20 px from the cover's bottom edge, also with a long place or region on a narrow screen.
+
+## [x] 2026-12-06-526 benthic-server: send the sign-in code e-mail variants through Postmark, to test without Brevo's List-Unsubscribe
+
+Christian decided this on 6 December 2026, after testing task 522. He received the eight variants (A–D, fr and en) through Brevo, and Gmail's « Copier le code » button did not appear on any of them. All eight carried Brevo's `List-Unsubscribe` header, so Gmail showed « Se désabonner ». That header is the likely reason, and it is a risk in itself: a diver who unsubscribes stops receiving sign-in codes. We now test the same variants through Postmark, on its transactional stream, which does not add that header. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+1. Let `scripts/code-mail-variants.mjs` choose its transport with `--via brevo|postmark` (default `brevo`, as today). `postmark` sends through Postmark's SMTP server, `smtp.postmarkapp.com`, using the server token of a new `POSTMARK_SERVER_TOKEN` variable, on the default transactional stream (`outbound`). The From address stays `MAIL_FROM`.
+2. Leave out any `List-Unsubscribe` header, and check in your report that Postmark adds none, by reading the raw headers of one sent e-mail.
+3. The API's e-mail and its transport do not change in this task. Brevo stays the API's transport.
+4. Document `--via` and `POSTMARK_SERVER_TOKEN` in `docs/dev-stack.md`, under « The sign-in code e-mail », and add the variable, empty, to `.env.example`.
+5. Do not put the token in git. Christian adds it himself to `/srv/benthic/.env.production`.
+
+In your report, give the command Christian runs on the production host, for French and for English. Postmark only sends to outside addresses once his account is approved, so a refusal before then (error 412) is expected.
+
+**Check (tick in your report):**
+- [x] `--via postmark` sends four variants A–D, with no `List-Unsubscribe` header. (6 Dec. 2026: sent from production; to gmail.com refused while the account is pending approval (error 412, as expected), then sent to christian@benthicdivelog.app, forwarded to Gmail by Cloudflare: Postmark status « Sent » for all 8, no « Se désabonner » in Gmail. Result: « Copier le code » shows on none of the eight either, so List-Unsubscribe alone does not explain it; to retry straight to gmail.com once Postmark approves the account, a forwarded e-mail may be treated differently.)
+- [x] Without `--via`, the script still sends through Brevo (default unchanged), and `node scripts/code-mail-test.mjs` passes.
+
+Done in « Add --via postmark and --app-dir to the code e-mail variants script » (benthic-server).
+
+## [ ] 2026-12-06-527 Correction to task 518: « Voyages » in the Benthic+ feature list
+
+Christian decided this on 6 December 2026: the trips of task 523 are a selling point of Benthic+. Add them to the feature list of task 518 (TODO #314), wherever that list shows. If task 518 is already done, add the row now; if not, include it in that work.
+
+**Mock-ups (canvas Téléphone):** `android-btplus-offre`, `android-btplus-complet` (page Pour commencer), `ios-btplus-offre`, `ios-btplus-complet` (page iPhone).
+
+1. **The offer** (« L’offre Benthic+ »): a full-width card « Voyages » after « Rappels d’entretien », text « Photos, souvenirs et documents de chaque voyage. », blue-green background `#DDEEF0`, folded-map icon in `#0F5F6B` on a white square, like the « Rappels d’entretien » card.
+2. **The full list** (« Tout ce qui est inclus »), section « Votre profil de plongeur »: a row « Voyages » after « Fiche d’urgence », text « Chaque voyage avec sa couverture, ses souvenirs, ses documents et ses numéros d’urgence sur place. », the same icon on a `#DDEEF0` square.
+3. Same rows on the tablets and the desktop, wherever the list of task 518 appears (the public site's comparison page included, if task 518 covers it). English: “Trips”, “Photos, memories and documents for each trip.”, “Each trip with its cover, memories, documents and local emergency numbers.” Add the strings to the i18n files (fr, fr-CA, en).
+4. Voyages is a Benthic+ feature: in the free version, the « Voyages » row of the profile follows the same rule as the other Benthic+ rows of « Ce que vous gardez ici » (Équipement, Entretien).
+
+**Check (tick in your report):**
+- [ ] The offer and the full list show « Voyages » on Android and iPhone, as on the mock-ups, in both languages.
+- [ ] The other places that show the list (tablets, desktop, site if covered) have it too.
