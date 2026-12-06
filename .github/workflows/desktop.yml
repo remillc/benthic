@@ -15,7 +15,7 @@ jobs:
     if: inputs.system == 'all' || inputs.system == 'linux'
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
       - name: Tools
@@ -26,7 +26,7 @@ jobs:
         run: |
           tests/run-roundtrip.sh build/desktop/linux-x64/bin/roundtrip build/rt \
             third_party/subsurface/dives/*.xml third_party/subsurface/dives/*.ssrf
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: desktop-linux-x64
           path: build/desktop/linux-x64/bin
@@ -35,7 +35,7 @@ jobs:
     if: inputs.system == 'all' || inputs.system == 'windows'
     runs-on: ubuntu-22.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
       - name: Tools
@@ -44,7 +44,7 @@ jobs:
         run: TARGET=win-x64 native/desktop/install-llvm-mingw.sh
       - name: Build
         run: native/desktop/build.sh win-x64
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: desktop-win-x64
           path: build/desktop/win-x64/bin
@@ -53,7 +53,7 @@ jobs:
     if: inputs.system == 'all' || inputs.system == 'mac'
     runs-on: macos-15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
       - name: Tools
@@ -66,13 +66,13 @@ jobs:
         run: |
           tests/run-roundtrip.sh build/desktop/mac-arm64/bin/roundtrip build/rt \
             third_party/subsurface/dives/*.xml third_party/subsurface/dives/*.ssrf
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: desktop-mac-arm64
           path: build/desktop/mac-arm64/bin
       # The app itself on the Mac, where nobody can look at it: the interface, the helper, then
       # screenshots of the Carnet and the menu bar's items (desktop/scripts/screenshots.mjs).
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: App dependencies
@@ -83,7 +83,7 @@ jobs:
         run: node desktop/scripts/prepare.cjs mac-arm64
       - name: Screenshots
         run: node desktop/scripts/screenshots.mjs build/desktop/screenshots
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         if: always()
         with:
           name: desktop-mac-arm64-screenshots
@@ -106,14 +106,14 @@ jobs:
             runner: macos-15
     runs-on: ${{ matrix.runner }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           submodules: recursive
       - name: Tools
         run: brew install ninja autoconf automake libtool pkg-config
       - name: Core
         run: native/desktop/build.sh mac-${{ matrix.arch }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
       - name: App dependencies
@@ -128,7 +128,7 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         # The one source of the version is app/package.json (AGENTS.md): given to electron-builder here.
         run: npx electron-builder --mac dmg --${{ matrix.arch }} --publish never -c.extraMetadata.version="$(node -p "require('../app/package.json').version")"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: benthic-desktop-mac-${{ matrix.arch }}
           path: build/desktop/dist/*.dmg
