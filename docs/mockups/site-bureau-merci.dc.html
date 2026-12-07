@@ -1026,7 +1026,8 @@ main.bc-site-wide:has(.bc-thanks) {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
+  margin: 24px 0 20px;
+  padding: 18px 20px;
   border-radius: 14px;
   background: var(--bc-background);
   overflow-wrap: anywhere;
@@ -1039,8 +1040,17 @@ main.bc-site-wide:has(.bc-thanks) {
 
 .bc-thanks--problem {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
   font-size: 15px;
   color: var(--bc-text-2);
+}
+
+.bc-thanks--problem [data-order] {
+  margin-left: auto;
+  text-align: right;
 }
 
 /* --- Comparison (task 491, docs/mockups/site-comparer.dc.html) --- */
@@ -1411,7 +1421,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
 </style>
 </helmet>
-<div class="bc-site-root" style="width: 1440px; min-height: 1140px">
+<div class="bc-site-root" style="width: 1440px; min-height: 1240px">
 <header class="bc-site-header">
 <a class="bc-site-header--home" href="site-accueil.dc.html"><img alt="" height="32" src="/_blob/01e20e1888f27cab53ef24ec57806a9c" width="32"/><span>Benthic</span></a>
 <nav class="bc-site-header--nav">
@@ -1426,7 +1436,7 @@ main.bc-site-wide:has(.bc-thanks) {
 <div class="bc-thanks--intro">
 <span class="bc-thanks--done"><svg aria-hidden="true" height="30" viewbox="0 0 24 24" width="30"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4"></path></svg></span>
 <h1>Merci ! Benthic Bureau est à vous.</h1>
-<p class="bc-thanks--receipt" data-with-email="" hidden="">Votre reçu et ces liens sont aussi dans votre courriel, à <strong data-email=""></strong>.</p>
+<p class="bc-thanks--receipt" data-with-email="">Votre reçu et ces liens sont aussi dans votre courriel, à <strong data-email="">marie@exemple.ca</strong>.</p>
 </div>
 <div class="bc-thanks--steps">
 <div class="bc-thanks-step">
@@ -1446,14 +1456,14 @@ main.bc-site-wide:has(.bc-thanks) {
 <div class="bc-thanks-step">
 <span class="bc-thanks-step--number">3</span>
 <div class="bc-thanks-step--body">
-<h3 data-with-email="" hidden="">Touchez « Se connecter » avec cette adresse</h3>
-<h3 data-without-email="">Touchez « Se connecter » avec le courriel de votre achat</h3>
-<div class="bc-thanks--address" data-with-email="" hidden=""><svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><rect fill="none" height="14" rx="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="5"></rect><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"></path></svg><strong data-email=""></strong></div>
+<h3 data-with-email="">Touchez « Se connecter » avec cette adresse</h3>
+<h3 data-without-email="" hidden="">Touchez « Se connecter » avec le courriel de votre achat</h3>
+<div class="bc-thanks--address" data-with-email=""><svg aria-hidden="true" height="20" viewbox="0 0 24 24" width="20"><rect fill="none" height="14" rx="2" stroke="currentColor" stroke-width="2" width="18" x="3" y="5"></rect><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"></path></svg><strong data-email="">marie@exemple.ca</strong></div>
 <p class="bc-thanks--code">Vous recevrez un code par courriel. Aucun mot de passe à retenir.</p>
 </div>
 </div>
 </div>
-<p class="bc-thanks--problem">Un problème ? <a href="mailto:support@benthicdivelog.app">Nous écrire</a>.<span data-order="" hidden=""></span></p>
+<p class="bc-thanks--problem"><span>Un problème ? <a href="mailto:support@benthicdivelog.app">Nous écrire</a>.</span><span data-order="">Commande n° txn_01m98yr7ds0me148vmepyknmcp</span></p>
 </div>
 </main>
 <footer class="bc-site-footer">
@@ -1465,7 +1475,7 @@ main.bc-site-wide:has(.bc-thanks) {
 </footer>
 </div>
 </x-dc>
-<script data-dc-script="" data-props='{"$preview":{"width":1440,"height":1140}}' type="text/x-dc">
+<script data-dc-script="" data-props='{"$preview":{"width":1440,"height":1240}}' type="text/x-dc">
 class Component extends DCLogic { renderVals() { return {}; } }
 </script>
 </body>

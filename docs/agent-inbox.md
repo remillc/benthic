@@ -10320,3 +10320,16 @@ The red dashed « Cadre de Paddle » tag and the red « Note de maquette » shee
 - [ ] The Paddle styling values are written in one place in the repository, light theme, primary button #1F2124.
 - [ ] Loading, declined, in-progress and error states behave as in the mock-ups; « Réessayer » loads the form again; a completed payment opens the thank-you page in the same language.
 - [ ] French and English strings exist as keys; nothing mentions Subsurface.
+
+## [ ] 2026-12-07-542 Thank-you page: more room around the e-mail, order number on the right
+
+Christian decided this on 7 December 2026, from a screenshot of `/fr/bureau/merci`. Work in `main`. Thank-you page only (`/desktop/thanks` and `/fr/bureau/merci`), desktop and phone.
+
+**Mock-ups** (copied into `docs/mockups/`): `site-bureau-merci`, `site-m-bureau-merci`. They now show the version with the e-mail (`marie@exemple.ca`) and the order number, as the page looks after a purchase.
+
+1. Step 3, the grey e-mail block (`.bc-thanks--address`): 24 px above it (under « Touchez « Se connecter » avec cette adresse ») and 20 px under it (above « Vous recevrez un code… »); padding 18 px 20 px.
+2. The line under the card: « Un problème ? Nous écrire. » on the left, « Commande n° … » on the right (no final period). On the phone, when both do not fit, the order number goes to the next line, still on the right. When there is no order number, the line is unchanged.
+
+**Check (tick in your report):**
+- [ ] The e-mail block has 24 px above and 20 px below it, padding 18 px 20 px, on desktop and phone.
+- [ ] « Commande n° … » is aligned on the right of the line (on its own line, on the right, when it does not fit on the phone); without an order number the line is unchanged.
