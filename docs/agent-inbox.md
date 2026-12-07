@@ -10172,3 +10172,30 @@ Christian decided this on 7 December 2026. Work in `main`. Interface work: open 
 - [ ] A device with its own equipment signs in to an account that has data: the sync goes on without a question, then « Équipement réuni » shows once with the right counts; ambiguous pieces are two pieces.
 - [ ] No « jumel » left in `fr.json` outside Bluetooth; the same in `en.json` with the English words.
 - [ ] Tests of `account-join.js` and the sync flows updated (no `joinNeeded` wait, default « separate »).
+
+## [ ] 2026-12-07-535 Logbook menu: « Ouvrir un autre carnet » goes, « Importer un carnet… » comes, and replacing the logbook asks first
+
+Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**Why.** Since 15 November and 3 December 2026, a logbook lives on the device (free, Benthic Bureau) or on the Benthic+ server. « Ouvrir un autre carnet » still leads to the first launch's `open` step (cloud, WebDAV, git, server). And « Nouveau carnet » replaces the current logbook without a word, even when its dives exist nowhere else.
+
+**Mock-ups** (copied into `docs/mockups/`):
+- Android tablet: `android-tablette-carnet-menu-paysage`, `android-tablette-carnet-vide-menu-paysage`, `android-tablette-carnet-remplacer-paysage`, `android-tablette-carnet-remplacer-btplus-paysage`.
+- Android phone: `android-carnet-menu`, `android-carnet-remplacer`, `android-carnet-remplacer-btplus`.
+- iPhone: `ios-carnet-menu`, `ios-carnet-remplacer`, `ios-carnet-remplacer-btplus`.
+- iPad: `ipad-carnet-menu`, `ipad-carnet-remplacer`, `ipad-carnet-remplacer-btplus`.
+
+1. **The logbook's menu** (⋮ on Android, « … » on iOS, every device but the desktop, full and empty logbook): « Renommer le carnet » · divider · « Nouveau carnet » · « Importer un carnet… » · divider · « Exporter le carnet ». Remove « Ouvrir un autre carnet » everywhere. Under « Nouveau carnet » and « Importer un carnet… », the line « Remplace « <name> » » (not when the logbook is empty). The Android phone gets these items too (today only the tablet and the empty logbook have them).
+2. **« Importer un carnet… »** opens the file picker for a `.benthic` or `.ssrf` file and goes on as the first launch's import of a whole logbook (`importNew`, `importBenthic`).
+3. **« Remplacer le carnet ? »** opens before either action when the logbook has dives (none when it is empty):
+   - **Logbook on the device**: « « <name> » et ses {n} plongées ne sont gardés que sur {ce téléphone | cette tablette | cet iPhone | cet iPad}. Le nouveau carnet les remplace, et ils seront perdus. » / « Exportez-les d’abord pour pouvoir les retrouver plus tard. » Buttons « Annuler », « Exporter d’abord » (opens « Exporter le carnet », then comes back to this dialog), « Remplacer » in the error colour. iOS: an alert, buttons stacked (Exporter d’abord, Remplacer destructive, Annuler bold).
+   - **Benthic+**: « « <name> » est celui de votre compte Benthic+ : il sera remplacé sur tous vos appareils. Votre équipement, vos brevets et votre profil ne changent pas. » / « Vous pourrez revenir à l’ancien carnet depuis Sauvegarde et restauration. » Buttons « Annuler », « Remplacer ».
+4. **Benthic+: the replacement is a commit in the account's logbook repository**, not a new repository, so that « Sauvegarde et restauration » lists the version before it and can bring it back. The account's other data (equipment, certifications, profile, the `benthic` branch) is not touched. The other devices receive the new logbook at their next sync.
+5. **Keep** the cloud, WebDAV and git branches of the first launch in the code (a possible merge later); they are just no longer reached from this menu.
+6. **Desktop: no change.** It keeps several logbooks (Fichier menu, recent logbooks); « Nouveau carnet » and opening a logbook add one beside the others and replace nothing.
+7. Update `docs/ui-specification.md` (Logbook, the menu) and the first-launch section that described « Ouvrir un autre carnet ».
+
+**Check (tick in your report):**
+- [ ] No « Ouvrir un autre carnet » left on phone, tablet, iPhone or iPad; « Importer un carnet… » imports a `.benthic` and a `.ssrf` file.
+- [ ] With dives, both actions ask first, with the right text for a device logbook and for Benthic+; with an empty logbook, they go straight on.
+- [ ] Benthic+: after « Remplacer », « Sauvegarde et restauration » shows the previous version and restoring it brings the old logbook back on every device.
