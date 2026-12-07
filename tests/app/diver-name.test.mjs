@@ -1,12 +1,10 @@
 // The diver's one name (Christian's decision of 1 December 2026): with an account the account's name (GET and PATCH
 // /v1/account) is the name everywhere; the profile's own name moves to the account once, then the profile keeps none.
-// Without an account the name stays in the profile, on the device. And « Jumeler cet appareil » opens by itself once per
-// device and account, then the account sheets' sync line opens it.
+// Without an account the name stays in the profile, on the device. The join asks nothing any more (task 2026-12-07-534).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { cachedNameOf, cachedNameValue, nameMigration, pickDiverName, sameAccount } from '../../app/src/lib/diver-name.js';
-import { joinAskedFor, withJoinAsked } from '../../app/src/lib/account-sync-screens.js';
 
 const read = (p) => readFileSync(new URL(`../../app/src/${p}`, import.meta.url), 'utf8');
 
@@ -32,19 +30,6 @@ test('the remembered name belongs to one account', () => {
   assert.equal(cachedNameOf(null, 'diver@benthic.test'), '');
   assert.equal(cachedNameOf('{not json', 'diver@benthic.test'), '');
   assert.equal(sameAccount('', ''), false);
-});
-
-test('the join is remembered per account, once', () => {
-  let raw = null;
-  assert.equal(joinAskedFor(raw, 'a@b.c'), false);
-  raw = withJoinAsked(raw, 'A@b.c');
-  assert.equal(joinAskedFor(raw, 'a@b.c'), true);
-  assert.equal(joinAskedFor(raw, 'other@b.c'), false);
-  assert.equal(withJoinAsked(raw, 'a@b.c'), raw);
-  raw = withJoinAsked(raw, 'other@b.c');
-  assert.deepEqual(JSON.parse(raw), ['a@b.c', 'other@b.c']);
-  assert.equal(joinAskedFor('broken', 'a@b.c'), false);
-  assert.deepEqual(JSON.parse(withJoinAsked('broken', 'a@b.c')), ['a@b.c']);
 });
 
 test('one shared name: the server’s answer, the migration, a rename here and on another device, the free mode', async () => {
@@ -147,17 +132,13 @@ test('no screen text says the name is encrypted', async () => {
   assert.match(read('pages/ProfileInfo.svelte'), /'diverProfile\.info\.lockNoteAccountLegacyBirthDate' : 'diverProfile\.info\.lockNoteAccountNoDate'/);
 });
 
-test('the join opens by itself once per account; the sync line of the sheets opens it again', () => {
+test('the join asks nothing and waits for nothing: no remembered question, no « En attente » line (task 2026-12-07-534)', () => {
   const flows = read('lib/account-sync-flows.svelte.js');
-  assert.match(flows, /open\('join'\);\s*deviceStore\.setItem\(JOIN_ASKED_KEY, withJoinAsked\(deviceStore\.getItem\(JOIN_ASKED_KEY\), benthicPlusAccount\.email\)\);/);
-  assert.match(flows, /export const joinDue = \(\) => !asked\.join && !joinAskedFor\(deviceStore\.getItem\(JOIN_ASKED_KEY\), benthicPlusAccount\.email\);/);
-  // resetQuestions (a new sync run) clears only this run's flag, never the remembered one.
-  assert.match(flows, /export function resetQuestions\(\) \{\s*asked\.join = false;\s*asked\.different = false;\s*\}/);
-  const status = read('components/SyncStatus.svelte');
-  assert.match(status, /const join = \$derived\(!!detail && sync !== 'syncing' && joinWaiting\(\)\);/);
-  assert.match(status, /<button type="button" class="bc-sync-status--line bc-sync-status--join" onclick=\{pair\}>/);
-  assert.match(status, /navigation\.accountOpen = false;\s*closeSidebar\(\);\s*void openJoin\(\);/);
+  assert.doesNotMatch(flows, /JOIN_ASKED_KEY|joinDue|joinWaiting|openJoin|asked\.join/);
+  assert.match(flows, /export function resetQuestions\(\) \{\s*asked\.different = false;\s*\}/);
+  assert.doesNotMatch(read('components/SyncStatus.svelte'), /joinWaiting|openJoin|bc-sync-status--join/);
+  assert.doesNotMatch(read('components/NavRailAccount.svelte'), /joinWaiting/);
   const fr = JSON.parse(read('i18n/fr.json'));
-  assert.equal(fr.accountSync.join.waiting, 'En attente : jumeler cet appareil');
-  assert.equal(fr.accountSync.join.doneTitle, 'Appareil jumelé');
+  assert.equal(fr.accountSync.join.waiting, undefined);
+  assert.equal(fr.accountSync.join.doneTitle, 'Équipement réuni');
 });

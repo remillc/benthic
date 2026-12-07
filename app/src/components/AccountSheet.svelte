@@ -889,7 +889,7 @@
       color: var(--bc-text-2);
     }
 
-    /* « Données chiffrées verrouillées sur cet appareil »: the warning colour (pending). */
+    /* « À approuver sur un autre de vos appareils »: the warning colour (pending). */
     .bc-account-sheet--row-line-locked {
       color: var(--bc-pending);
     }

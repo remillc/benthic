@@ -15,7 +15,7 @@
   import PairedDialog from './PairedDialog.svelte';
   import RecoveryKeyOffer from './RecoveryKeyOffer.svelte';
   import RecoveryKeyShow from './RecoveryKeyShow.svelte';
-  import JoinSummaryDialog from './JoinSummaryDialog.svelte';
+  import JoinedDialog from './JoinedDialog.svelte';
   import StartOverDialog from './StartOverDialog.svelte';
   import NotifyAskDialog from './NotifyAskDialog.svelte';
   import { answerPushExplanation, pushExplanationDue, pushState, showPushExplanation, startPush } from '../lib/push-notifications.svelte.js';
@@ -105,29 +105,34 @@
     });
   });
 
-  // Which screen is due, one at a time and in this order: another account, the join, the recovery key. The missing key never opens
+  // Which screen is due, one at a time and in this order: another account, the recovery key. The missing key never opens
   // the encrypted-data step by itself (task 466, decision of 1 December 2026): only the first launch, the Profil's locked card and
   // Compte open it; while the key is missing nothing else is asked either (dueScreen gives ''). A
-  // manual sync runs again after a screen was closed, so a question left open comes back then, except the join: it opens by
-  // itself once per device and account (flows.joinDue), then the account sheets' sync line opens it (1 December 2026).
+  // manual sync runs again after a screen was closed, so a question left open comes back then. The join asks nothing: the sync
+  // joins by itself, then « Équipement réuni » says what it did (task 2026-12-07-534, below).
   $effect(() => {
     // `flow.busy`: a request in progress; `flow.page`: the encrypted-data step is open: nothing is asked meanwhile.
-    if (!benthicPlusAccount.signedIn || flow.screen || flow.page || flow.busy) return;
+    // « Équipement réuni » comes first (the effect below).
+    if (!benthicPlusAccount.signedIn || flow.screen || flow.page || flow.busy || accountSync.joined) return;
     void recheck;
     if (accountSync.status === 'syncing') return flows.resetQuestions();
-    const { status, differentAccount, keyMissing, joinNeeded, pullOnly, orphaned } = accountSync;
+    const { status, differentAccount, keyMissing, pullOnly, orphaned } = accountSync;
     untrack(() => {
-      const due = dueScreen({ status, differentAccount, keyMissing, joinNeeded, pullOnly, orphaned }, { different: flows.differentDue(), unlock: false, join: flows.joinDue(), orphans: flows.orphansDue(), recovery: flows.recoveryOfferDue() });
+      const due = dueScreen({ status, differentAccount, keyMissing, pullOnly, orphaned }, { different: flows.differentDue(), unlock: false, orphans: flows.orphansDue(), recovery: flows.recoveryOfferDue() });
       if (due && flows.modalInTheWay()) {
         clearTimeout(waiting);
         waiting = /** @type {any} */ (setTimeout(() => recheck++, 1000));
         return;
       }
       if (due === 'different') flows.askDifferentAccount();
-      else if (due === 'join') void flows.openJoin();
       else if (due === 'orphans') flows.askOrphans();
       else if (due === 'recovery') flows.offerRecoveryKey();
     });
+  });
+
+  // « Équipement réuni »: once, after the sync joined this device's equipment with the account's, when no other screen is open.
+  $effect(() => {
+    if (accountSync.joined && !flow.screen && !flow.page && !flow.busy) untrack(() => flows.announceJoined());
   });
 
   // « Modifié sur deux appareils »: the notice, then the list is cleared.
@@ -171,7 +176,7 @@
   {:else if flow.screen === 'paired'}
     <PairedDialog onclose={flows.closeScreen} />
   {:else if flow.screen === 'joined'}
-    <PairedDialog onclose={flows.closeScreen} lines={flow.joinedLines} title={t('accountSync.join.doneTitle')} />
+    <JoinedDialog onclose={flows.closeScreen} lines={flow.joinedLines} />
   {:else if flow.screen === 'offer'}
     <RecoveryKeyOffer busy={flow.busy} oncreate={() => void flows.makeRecoveryKey()} onlater={flows.postponeRecoveryKey} />
   {:else if flow.screen === 'renew'}
@@ -180,8 +185,6 @@
     <RecoveryKeyShow recoveryKey={flow.recoveryKey} oncopy={(text) => void flows.copyRecoveryKey(text)} ondone={flows.doneWithRecoveryKey} />
   {:else if flow.screen === 'startOver'}
     <StartOverDialog busy={flow.busy} onstartover={() => void flows.startOverNow()} oncancel={flows.closeScreen} />
-  {:else if flow.screen === 'join'}
-    <JoinSummaryDialog recognised={flow.join.recognised} added={flow.join.added} matches={flow.join.matches} busy={flow.busy} onjoin={(answers) => void flows.confirmJoin(answers)} oncancel={flows.closeScreen} />
   {:else if flow.screen === 'orphans'}
     <OrphanedDataDialog busy={flow.busy} onerase={() => void flows.eraseOrphansNow()} onlater={flows.closeScreen} />
   {:else if flow.screen === 'different'}

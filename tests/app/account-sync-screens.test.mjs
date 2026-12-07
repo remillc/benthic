@@ -1,4 +1,4 @@
-// The account sync screens (task 2026-11-23-338): the pure rules (recovery key, countdown, join answers), and source
+// The account sync screens (task 2026-11-23-338): the pure rules (recovery key, countdown, « Équipement réuni »), and source
 // checks that every text of the screens is in fr and en, that the screens import neither the engine nor the key
 // modules, and that the locked state and the account-sheet row stay off until the wiring sets them.
 import assert from 'node:assert/strict';
@@ -12,8 +12,7 @@ import {
   minutesLeft,
   otherDeviceKinds,
   ownDeviceClass,
-  joinCounters,
-  joinResolutions,
+  joinedReport,
   normalizeRecoveryKey,
   recoveryKeyGroups,
   recoveryKeyProblem,
@@ -58,23 +57,15 @@ test('the pairing countdown reads « 9 min 42 s » and never « 0 s » while it 
   assert.equal(remainingMs(1000, 4000), 0);
 });
 
-test('the join answers follow the segmented choices', () => {
-  const matches = [
-    { id: 'a', thisDevice: 'Apeks MTX-R', account: 'Apeks MTX R' },
-    { id: 'b', thisDevice: 'Shearwater Peregrine', account: 'Shearwater Peregrine TX' },
-    { id: 'c', thisDevice: 'Combinaison 5 mm', account: 'Combinaison 5 mm' },
-  ];
-  assert.deepEqual(joinResolutions(matches, { b: 'two' }), [
-    { id: 'a', same: true },
-    { id: 'b', same: false },
-    { id: 'c', same: true },
+test('« Équipement réuni »: the counts, the similar pieces only when there are some, nothing when there is nothing to count', () => {
+  const tr = (/** @type {string} */ key, /** @type {Record<string, unknown>} */ params = {}) => [key, ...Object.values(params)].join(' ');
+  assert.deepEqual(joinedReport({ recognised: 12, added: 3, separate: 2 }, tr), [
+    'accountSync.join.doneText accountSync.join.doneRecognised 12 accountSync.join.doneAdded 3',
+    'accountSync.join.doneSeparate 2',
   ]);
-  assert.deepEqual(joinResolutions(matches, {}, 'two').map((r) => r.same), [false, false, false]);
-  assert.deepEqual(joinCounters({ recognised: 12, added: 3, matches: matches.slice(0, 2) }), [
-    { id: 'recognised', value: 12 },
-    { id: 'added', value: 3 },
-    { id: 'toConfirm', value: 2 },
-  ]);
+  assert.equal(joinedReport({ recognised: 0, added: 1, separate: 0 }, tr).length, 1);
+  assert.deepEqual(joinedReport({ recognised: 0, added: 0, separate: 0 }, tr), []);
+  assert.deepEqual(joinedReport(null, tr), []);
 });
 
 test('the encrypted-data step names the devices: kinds read back from their names, the most recent first', () => {
@@ -120,7 +111,7 @@ const screens = [
   'PairedDialog',
   'RecoveryKeyOffer',
   'RecoveryKeyShow',
-  'JoinSummaryDialog',
+  'JoinedDialog',
   'LockedDataCard',
   'LockedLine',
   'LockedProfile',
@@ -174,11 +165,13 @@ test('every accountSync text a screen uses is in fr and en, and every text is us
 
 test('the texts keep the task’s words', () => {
   // Inbox task 2026-12-01-466 replaced « jumeler / appareil jumelé » by « donner son accord / approuver » and the unlock dialog by the
-  // full-screen encrypted-data step; the join keeps its own words.
-  assert.equal(fr.accountSync.join.title, 'Jumeler cet appareil');
-  assert.equal(fr.accountSync.join.join, 'Jumeler');
-  assert.equal(fr.accountSync.join.intro, 'Cet appareil avait déjà de l’équipement. Benthic l’a comparé avec celui de votre compte.');
-  assert.equal(fr.accountSync.join.doneSync, 'Elles se synchronisent maintenant avec vos autres appareils.');
+  // full-screen encrypted-data step. Task 2026-12-07-534: the join runs by itself and says so in « Équipement réuni »; the account
+  // sheet's row of a locked device reads « Ouvrir vos informations chiffrées ».
+  assert.equal(fr.accountSync.join.doneTitle, 'Équipement réuni');
+  assert.equal(fr.accountSync.join.doneText, 'L’équipement de cet appareil est maintenant dans votre compte et se synchronise avec vos autres appareils : {recognised}, {added}.');
+  assert.equal(fr.accountSync.join.doneSeparate.other, '{n} pièces semblables sont gardées séparément. Si c’est la même pièce, fusionnez-les depuis leur fiche dans Équipement.');
+  assert.equal(fr.accountSync.pair.lockedEntry, 'Ouvrir vos informations chiffrées');
+  assert.equal(fr.accountSync.pair.lockedLine, 'À approuver sur un autre de vos appareils');
   assert.equal(fr.accountSync.startOver.confirm, 'Effacer et repartir');
   assert.equal(fr.accountSync.encrypted.welcomeTitle, 'Votre carnet est là. Il reste vos informations chiffrées.');
   assert.equal(fr.accountSync.encrypted.approveTitle, 'Approuver sur un autre appareil');
@@ -219,28 +212,24 @@ test('the texts keep the task’s words', () => {
   assert.equal(fr.accountSync.key.done, 'Je l’ai notée');
 });
 
-test('no « jumeler / jumelé » nor « clé de récupération » in the new device’s texts (the join aside)', () => {
-  /** @param {any} node @param {string} path @param {string[]} out */
-  const texts = (node, path, out = []) => {
-    for (const [key, value] of Object.entries(node)) {
-      if (typeof value === 'string') out.push(`${path}.${key}: ${value}`);
-      else texts(value, `${path}.${key}`, out);
+test('no « jumeler / jumelé » nor « clé de récupération » in the account texts, the join included (task 2026-12-07-534)', () => {
+  /** The texts only, not their keys (`accountSync.pair` is a key). @param {any} node @param {string[]} out */
+  const texts = (node, out = []) => {
+    for (const value of Object.values(node)) {
+      if (typeof value === 'string') out.push(value);
+      else texts(value, out);
     }
     return out;
   };
-  const { join, ...rest } = fr.accountSync;
-  for (const line of texts(rest, 'accountSync')) assert.doesNotMatch(line, /jumel|clé de récupération/i, line);
-  const { join: joinEn, ...restEn } = en.accountSync;
-  for (const line of texts(restEn, 'accountSync')) assert.doesNotMatch(line, /pair(ed|ing)?/i, line);
-  void join;
-  void joinEn;
+  for (const line of texts(fr.accountSync)) assert.doesNotMatch(line, /jumel|clé de récupération/i, line);
+  for (const line of texts(en.accountSync)) assert.doesNotMatch(line, /\bpair(ed|ing)?\b/i, line);
 });
 
 test('the screens are driven by props: no engine, key or core import', () => {
   for (const [file, source] of screens) {
     assert.doesNotMatch(source, /from '\.\.\/lib\/(account-sync(?!-screens)|account-join|account-keys|secret-box|core-api|file-store)/, file);
     assert.doesNotMatch(source, /benthic-core/, file);
-    assert.doesNotMatch(source, /#[0-9A-Fa-f]{6}/, `${file}: a colour is a --bc-* variable`);
+    assert.doesNotMatch(source, /#[0-9A-Fa-f]{6}\b/, `${file}: a colour is a --bc-* variable`);
   }
   for (const [file, source] of libs) assert.doesNotMatch(source, /from '\.\/(account-sync\.|account-join|account-keys|secret-box)/, file);
 });

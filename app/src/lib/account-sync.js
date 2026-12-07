@@ -7,7 +7,7 @@
 //
 // No screen code and no platform code: `core`, `store` and `box` are parameters, so that node:test drives the engine with
 // a fake core over real git (tests/app/account-sync.test.mjs). The Svelte side (triggers, status) is
-// lib/account-sync.svelte.js; the first sync of a device that already has data is lib/account-join.js.
+// lib/account-sync.svelte.js; the first sync of a device that already has data joins it first, by itself (lib/account-join.js).
 
 import { sortedJson } from './file-store.js';
 import { CYLINDER_TYPES_FOLDER, mergeSameName } from './cylinder-type-files.js';
@@ -48,6 +48,8 @@ const SEALED = ['profile/', 'certifications/'];
 const MAX_PUSH_RETRIES = 3;
 /** Passes over one run when an edit made during the sync had to be merged in. */
 const MAX_PASSES = 3;
+/** Joins tried in one run when a local edit lands while the join is planned. */
+const MAX_JOIN_ATTEMPTS = 3;
 
 /** @param {unknown} path */
 export const isSyncedPath = (path) =>
@@ -91,6 +93,9 @@ export const codeOf = (e) => String(/** @type {any} */ (e)?.code ?? /** @type {a
  * @property {string[]} [orphaned] sealed items (`profile/diver.json`, `certifications/*`) under a key that neither the account nor this device holds, on a device that holds the account key: no pairing can open them
  * @property {boolean} [retry] an edit made during the run, or a rejected push, is left for the next run
  * @property {string} [error] the core's error code
+ * @property {{ recognised: number, added: number, separate: number }} [joined] this run first joined the device's data with the account's
+ *   (lib/account-join.js, task 2026-12-07-534): this device's pieces recognised and added, and those kept apart because they only
+ *   looked like one of the account's; « Équipement réuni » shows them
  * @property {number} [removed] `takeAccount`: the account files dropped from this device
  * @property {string} [otherEmail] `differentAccount`: the e-mail address of the account this device last synced with, '' when unknown
  * @property {number} [unsentItems] `differentAccount`: the account items changed here and not sent yet (`pendingItemCount`)
@@ -742,6 +747,34 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     if (missing.length) await markAllPending(missing);
   }
 
+  /** @type {ReturnType<typeof import('./account-join.js').createAccountJoin>|null} */
+  let joiner = null;
+
+  /**
+   * The first sync of a device that has data, toward an account that has data: the join (one commit, lib/account-join.js; an
+   * ambiguous match stays two pieces), then a normal run from the joined state. Its result carries `joined`, what the join did
+   * with this device's pieces. A local edit made during the join is in the way: the join is planned again.
+   * @returns {Promise<SyncResult>}
+   */
+  async function joinThenSync() {
+    // Loaded here: account-join.js reads this module's helpers.
+    const { createAccountJoin } = await import('./account-join.js');
+    joiner ??= createAccountJoin({ core, store, box, now, authorName, authorEmail });
+    for (let attempt = 1; attempt <= MAX_JOIN_ATTEMPTS; attempt++) {
+      const result = await joiner.apply();
+      if (result.state === 'busy') continue;
+      if (result.state === 'offline') return { status: 'offline', error: result.error, sent: 0, retry: true };
+      if (result.state === 'refused') return { status: 'refused', error: result.error };
+      if (result.state === 'noSession') return { status: 'noSession' };
+      if (result.state !== 'joined') return { status: 'error', error: result.error || 'JOIN_FAILED' };
+      const gear = result.byKind?.gear ?? { recognised: 0, added: 0 };
+      const separate = new Set((result.kept ?? []).filter((a) => a.kind === 'gear').map((a) => a.key.split('|')[0])).size;
+      const next = await runOnce();
+      return { ...next, joined: { recognised: gear.recognised, added: gear.added, separate } };
+    }
+    return { status: 'error', error: 'JOIN_BUSY', retry: true };
+  }
+
   /** The repository key of the account signed in, as the last run or session read it (the keyring's account ids). */
   let currentAccountId = '';
   /** @type {Promise<unknown>} */
@@ -826,7 +859,12 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
         const local = await localSyncedPaths();
         // The settings are not data to recognise: on both sides they merge key by key (the newer change wins), through git.
         const data = (/** @type {string[]} */ paths) => paths.filter((p) => !p.startsWith(SETTINGS_FOLDER));
-        if (data(local).length && data(remote).length) return { status: 'joinNeeded', keyMissing: keys.keyMissing, hasRecovery: !!keys.recovery };
+        if (data(local).length && data(remote).length) {
+          // Both sides have data: the join runs at once, with no question (task 2026-12-07-534). It seals and merges with the
+          // account key, so a device without it waits for the key (the encrypted-data step), and joins at the next run after.
+          if (keys.keyMissing) return { status: 'joinNeeded', keyMissing: true, hasRecovery: !!keys.recovery };
+          return await joinThenSync();
+        }
         if (local.length && !pullOnly) await markAllPending(local);
       } else if (!syncState.seeded && !pullOnly) {
         await seedMissing(dir);

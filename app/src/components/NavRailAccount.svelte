@@ -14,7 +14,7 @@
   import { formatShortAgo } from '../lib/format.js';
   import { useClock } from '../lib/clock.svelte.js';
   import { t } from '../lib/i18n.js';
-  import { choiceWaiting, joinWaiting } from '../lib/account-sync-flows.svelte.js';
+  import { choiceWaiting } from '../lib/account-sync-flows.svelte.js';
 
   const email = $derived(accountEmail(benthicPlusAccount, logbook));
   const free = $derived(sheetVariant({ release: isRelease, subscriber: benthicPlusSubscriber(), email: logbook.email }) === 'free');
@@ -27,8 +27,6 @@
 
   /** The second line: the sync state in a few words, or the number of dives of a logbook kept on this iPad. */
   const line = $derived.by(() => {
-    // « Jumeler cet appareil » waits (1 December 2026): the popover's sync line opens it.
-    if (!free && joinWaiting()) return t('accountSync.join.waiting');
     // « Données d’un autre compte » waits for a choice (task 2026-12-06-520): the popover's sync line has « Choisir ».
     if (!free && choiceWaiting()) return t('accountSync.different.paused');
     if (free || logbook.sync === 'local') return t('logbook.count', { n: logbook.dives.length });
@@ -39,7 +37,7 @@
     if (logbook.lastSync) return t('sync.syncedAgo', { ago: formatShortAgo(logbook.lastSync, clock.now) });
     return t(logbook.mode === 'git' ? (logbook.benthicPlus ? 'menu.serverDives' : 'menu.gitDives') : 'menu.cloudDives', { n: logbook.dives.length });
   });
-  const waiting = $derived(!free && (logbook.pending > 0 || joinWaiting() || choiceWaiting()));
+  const waiting = $derived(!free && (logbook.pending > 0 || choiceWaiting()));
   const label = $derived(free ? t('nav.accountLabelFree') : t('nav.accountLabel', { name: who || t('menu.noAccount') }));
   // Lit while the popover is open, or while the Account page shows (alpha « Gérer le compte »).
   const current = $derived(navigation.accountOpen || (navigation.section === 'account' && !navigation.page));

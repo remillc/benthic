@@ -677,7 +677,7 @@
     .bc-desktop-account--row-line {
       font-size: 13px;
       color: var(--bc-text-2);
-      /* « Données chiffrées verrouillées sur cet appareil »: the warning colour (pending). */
+      /* « À approuver sur un autre de vos appareils »: the warning colour (pending). */
       &.bc-desktop-account--row-line-locked {
         color: var(--bc-pending);
       }

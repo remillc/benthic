@@ -7,7 +7,7 @@
   import { t } from '../lib/i18n.js';
   import { formatShortAgo, formatTimeOfDay } from '../lib/format.js';
   import { useClock } from '../lib/clock.svelte.js';
-  import { chooseAgain, choiceWaiting, joinWaiting, openJoin } from '../lib/account-sync-flows.svelte.js';
+  import { chooseAgain, choiceWaiting } from '../lib/account-sync-flows.svelte.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { navigation, closeSidebar } from '../lib/navigation.svelte.js';
 
@@ -29,8 +29,6 @@
    * `detail`: the account sheets (task 2026-11-23-356, part 2): there is no « Synchroniser » button, sync is automatic, so a
    * second line says so (« Automatique, dès qu’une modification est faite », or what happens to the waiting changes);
    * `'inline'` puts it on one line (« Synchronisé il y a 2 min, automatiquement », the tablet sheet's third line).
-   * While « Jumeler cet appareil » waits for the diver (Christian's decision of 1 December 2026), the account sheets' line says
-   * so (« En attente : jumeler cet appareil ») and a touch opens the join again; the dialog opens by itself only once.
    * While « Données d’un autre compte » waits for the diver (task 2026-12-06-520), the line reads « Synchronisation en pause » with
    * « Choisir », which reopens the dialog (compte-autre-choix-attente-*).
    */
@@ -69,8 +67,6 @@
     }
     return base;
   });
-  // The account's data waits for the join: on the account sheets only, never while a sync runs.
-  const join = $derived(!!detail && sync !== 'syncing' && joinWaiting());
   // The account's data wait for the diver's choice between two accounts: on the account sheets only, whatever the logbook does.
   const paused = $derived(!!detail && choiceWaiting());
   // The look of the paused line (compte-autre-choix-attente-*): a plain row on the phones and the iPad, a tinted box on the
@@ -82,21 +78,15 @@
     closeSidebar();
     chooseAgain();
   }
-  /** The sheet closes, the join's dialog opens in its place. */
-  function pair() {
-    navigation.accountOpen = false;
-    closeSidebar();
-    void openJoin();
-  }
   /** The second line of the account sheets: the changes that wait, else the time of the last check of the server. */
   const second = $derived.by(() => {
-    if (!detail || sync === 'syncing' || join || paused) return '';
+    if (!detail || sync === 'syncing' || paused) return '';
     if (waiting) return detail === true ? t('sync.autoWaiting') : '';
     return sync === 'cloud' && logbook.lastCheck ? t('sync.lastCheck', { time: formatTimeOfDay(logbook.lastCheck) }) : '';
   });
 </script>
 
-<div class="bc-sync-status" class:bc-sync-status--pending={state.pending || join} class:bc-sync-status--steady={steady} class:bc-sync-status--paused-host={paused} role={live ? 'status' : undefined}>
+<div class="bc-sync-status" class:bc-sync-status--pending={state.pending} class:bc-sync-status--steady={steady} class:bc-sync-status--paused-host={paused} role={live ? 'status' : undefined}>
   {#if paused}
     <div class="bc-sync-status--paused bc-sync-status--paused-{pausedLook}">
       <svg class="bc-sync-status--paused-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18z" /></svg>
@@ -106,12 +96,6 @@
       </span>
       <button type="button" class="bc-sync-status--choose" data-action="choose" onclick={choose}>{t('accountSync.different.choose')}</button>
     </div>
-  {:else if join}
-    <button type="button" class="bc-sync-status--line bc-sync-status--join" onclick={pair}>
-      <Icon name="link" size={18} />
-      <span>{t('accountSync.join.waiting')}</span>
-      <Icon name="chevron" size={18} />
-    </button>
   {:else}
   <div class="bc-sync-status--line">
     <Icon name={state.icon} size={18} />
@@ -165,29 +149,6 @@
       font-size: 13px;
       line-height: 18px;
       color: var(--f7-list-item-text-text-color, var(--f7-md-on-surface-variant));
-    }
-
-    /* « En attente : jumeler cet appareil »: the whole line is the button, the chevron at its end. */
-    .bc-sync-status--join {
-      width: 100%;
-      margin: 0;
-      padding: 0;
-      border: none;
-      background: none;
-      color: inherit;
-      font: inherit;
-      text-align: start;
-      cursor: pointer;
-
-      & > span {
-        flex: 1;
-      }
-
-      &:focus-visible {
-        outline: 2px solid var(--bc-secondary);
-        outline-offset: 2px;
-        border-radius: 4px;
-      }
     }
 
     /* « Synchronisation en pause » (compte-autre-choix-attente-*): the cloud in the tertiary colour, the title in the pending colour,
