@@ -10272,3 +10272,51 @@ Christian decided this on 7 December 2026. Work in `main`. Phones only (Android 
 
 **Check (tick in your report):**
 - [ ] On Android and iPhone, the map section shows « Site » above « Coordonnées », each full width; a long site name and the coordinates are not truncated; tablet and desktop unchanged.
+
+## [ ] 2026-12-07-541 Benthic Desktop purchase page with Paddle's inline checkout
+
+Christian decided this on 7 December 2026. Work in `main`. « Acheter Benthic Bureau » no longer opens Paddle's overlay on top of the site: it opens our own purchase page, where Paddle shows only its payment form, embedded in a frame (inline checkout, Paddle Billing). The server does not change: purchase, account creation and e-mail stay the same.
+
+**Mock-ups** (copied into `docs/mockups/`, layout in `site-canvas.json`):
+- desktop, 1440 px: `site-bureau-achat` (contact details), `site-bureau-achat-chargement`, `site-bureau-achat-paiement`, `site-bureau-achat-refus`, `site-bureau-achat-en-cours`, `site-bureau-achat-erreur`;
+- phone, 390 px: the same six with the `site-m-` prefix;
+- `site-bureau`, `site-m-bureau`, `site-comparer`, `site-m-comparer`: only the buy buttons' target changed;
+- `site-bureau-merci` and `site-m-bureau-merci` are unchanged; they now sit at the end of the purchase rows on the canvas.
+
+The red dashed « Cadre de Paddle » tag and the red « Note de maquette » sheet are mock-up notes: they are not on the site.
+
+1. **Page.** New page `/desktop/buy` in English (the default language) and `/fr/bureau/achat` in French, built like `/desktop/thanks` and `/fr/bureau/merci`: same header (« Benthic Bureau » current), footer and `site.css`, and the language link pointing to the other language's purchase page. German and Spanish come later with the same keys.
+2. **Buttons.** Every « Acheter Benthic Bureau » button (the Benthic Bureau page, its banner included, and the comparison page) becomes a plain link to the purchase page. It no longer opens the overlay.
+3. **Around the frame (drawn by Benthic).** Eyebrow « Benthic Bureau », h1 « Acheter Benthic Bureau », lead « Achat unique, sans abonnement. Windows, macOS et Linux. » On desktop, two columns: the checkout column (500 px) on the left, the summary and the trust lines (about 360 px) on the right. On the phone, one column: summary, then the frame, then the trust lines.
+4. **Order summary.** « Votre commande », the product (logo, « Benthic Bureau », « Achat unique · sans abonnement »), three check lines (« Windows, macOS et Linux », « Sur tous vos ordinateurs », « Votre carnet reste sur votre ordinateur »), then three rows fed by Paddle's events:
+   - before the country is known: « Prix 29,99 $ US », « Taxes — Calculées à l'étape suivante » (italic), « Total 29,99 $ US + taxes »;
+   - once Paddle returns the totals for the buyer's country: price, taxes (with their name when Paddle gives it, e.g. « TPS et TVQ ») and total in the buyer's currency, formatted for the page's locale, plus « Prix converti dans votre devise selon votre pays. ».
+   - On the phone the summary is collapsible: the header line shows the logo, « Benthic Bureau », the current total and a « Détails / Masquer » toggle (`aria-expanded`). It is open on the contact-details and payment steps, closed while loading, during payment, on a declined payment and on the error.
+5. **Trust lines**, under the summary: a lock and « Paiement sécurisé par Paddle, notre revendeur. Votre carte n'est jamais envoyée à Benthic. »; a person and « Votre compte est créé avec l'achat : connectez-vous dans l'app avec ce courriel. »; a document and the link « Conditions de vente et de remboursement » to the sale and refund section of the terms page.
+6. **Paddle's frame.** Inline checkout, multi-page variant (contact details, then payment), so the buyer sees taxes and total before entering a card. Paddle's own order summary is hidden (ours replaces it). Width: the column's 500 px on desktop, the full content width on the phone (never under 286 px). Let its height follow its content. Benthic draws no card field of its own. Above the frame, « Étape 1 sur 2 · Vos coordonnées », then « Étape 2 sur 2 · Paiement » after Paddle's event for that step; nothing during loading and on the error.
+7. **Paddle styling** (dashboard, Styling tab; Christian writes it through Paddle's API so it stays in the repository). Light theme only: the site has no dark mode.
+   - primary button (« Continuer », « Payer »): background #1F2124 (`--bc-text`), text #FFFFFF, no border, hover #4A4D52 (`--bc-text-2`), height 48 px, corners 24 px;
+   - secondary buttons: background #FFFFFF, text #1F2124, border #75787C, hover #F4F4F2;
+   - links: #1F5C99 (`--bc-accent`), hover #114477 (`--bc-accent-strong`); focus #1F5C99, 2 px;
+   - fields: background #FFFFFF (`--bc-surface`), border #75787C (`--bc-outline`, 3:1 against white), text #1F2124, placeholder #75787C, corners 8 px; labels #4A4D52 above the field;
+   - error messages: text #8C1D18 on #FBE9E7, invalid field border #B3261E, 2 px;
+   - font: Source Sans 3 if Paddle offers it, otherwise the system font; text 16 px, labels 14 px.
+   Write the values next to the code that opens the checkout, in one place.
+8. **States.**
+   1. Loading (`-chargement`): the frame area shows three grey placeholder fields, a spinner and « Chargement du formulaire de paiement… » (`role="status"`, `aria-busy`), until Paddle's loaded event.
+   2. Contact details (`site-bureau-achat`): Paddle's step 1; summary without taxes.
+   3. Payment (`-paiement`): Paddle's step 2; full summary.
+   4. Declined payment (`-refus`): Paddle shows its message in the frame. The page does not react: no second message, the summary stays as it is.
+   5. Payment in progress (`-en-cours`): Paddle's own state in the frame. On Paddle's completed event, go to the thank-you page of the same language (`/desktop/thanks` or `/fr/bureau/merci`) with what it needs today.
+   6. Error (`-erreur`): if Paddle's script or frame does not load (content blocker, no network, timeout of about 15 s), replace the frame with a card (`role="alert"`): an alert icon, h2 « Le formulaire de paiement ne s'affiche pas », « Un bloqueur de contenu ou la connexion Internet l'empêche peut-être. Désactivez le bloqueur pour ce site, vérifiez la connexion, puis réessayez. », the buttons « Réessayer » (loads the form again) and « Nous écrire » (outlined, `mailto:support@benthicdivelog.app`), and the address in plain text under them. The summary stays, without taxes.
+9. **Texts.** All new strings in French and English, as keys (German and Spanish later). No mention of Subsurface. Colour never alone carries meaning; WCAG 2.2 AA contrast.
+
+**Check (tick in your report):**
+- [ ] `/desktop/buy` and `/fr/bureau/achat` exist with the site's header and footer, and each language link leads to the other.
+- [ ] Every « Acheter Benthic Bureau » button (Benthic Bureau page and its banner, comparison page) leads to the purchase page; the overlay no longer opens.
+- [ ] The frame is the inline checkout, multi-page, without Paddle's summary, 500 px wide on desktop and full width on the phone.
+- [ ] The summary shows 29,99 $ US and « Calculées à l'étape suivante » before the country, then taxes and total in the buyer's currency from Paddle's events.
+- [ ] The step line follows Paddle's steps; on the phone the summary folds and unfolds with `aria-expanded`.
+- [ ] The Paddle styling values are written in one place in the repository, light theme, primary button #1F2124.
+- [ ] Loading, declined, in-progress and error states behave as in the mock-ups; « Réessayer » loads the form again; a completed payment opens the thank-you page in the same language.
+- [ ] French and English strings exist as keys; nothing mentions Subsurface.

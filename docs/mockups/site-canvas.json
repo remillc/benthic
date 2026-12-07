@@ -31,8 +31,8 @@
       "page": "desktop",
       "title": "Benthic Bureau, merci et téléchargement · site Web",
       "w": 1440,
-      "x": 3040,
-      "y": 0
+      "x": 9120,
+      "y": 6822
     },
     "site-bureau.dc.html": {
       "h": 1940,
@@ -43,11 +43,35 @@
       "y": 0
     },
     "site-comparer.dc.html": {
-      "h": 3299,
+      "h": 3395,
       "page": "desktop",
       "title": "Benthic, Benthic Bureau ou Benthic+, comparaison · site Web",
       "w": 1440,
       "x": 6080,
+      "y": 0
+    },
+    "site-compatibles.dc.html": {
+      "h": 6662,
+      "page": "desktop",
+      "title": "Compatibilité : ordinateurs et formats · site Web",
+      "w": 1440,
+      "x": 9120,
+      "y": 0
+    },
+    "site-conditions.dc.html": {
+      "h": 2277,
+      "page": "desktop",
+      "title": "Conditions d’utilisation de Benthic+ · site Web",
+      "w": 1440,
+      "x": 12160,
+      "y": 0
+    },
+    "site-confidentialite.dc.html": {
+      "h": 5365,
+      "page": "desktop",
+      "title": "Politique de confidentialité · site Web",
+      "w": 1440,
+      "x": 10640,
       "y": 0
     },
     "site-courriel-achat.dc.html": {
@@ -79,7 +103,7 @@
       "page": "mobile",
       "title": "Benthic Bureau, merci · site mobile",
       "w": 390,
-      "x": 940,
+      "x": 7050,
       "y": 0
     },
     "site-m-bureau.dc.html": {
@@ -91,11 +115,35 @@
       "y": 0
     },
     "site-m-comparer.dc.html": {
-      "h": 5668,
+      "h": 5788,
       "page": "mobile",
       "title": "Comparaison · site mobile",
       "w": 390,
       "x": 1880,
+      "y": 0
+    },
+    "site-m-compatibles.dc.html": {
+      "h": 8206,
+      "page": "mobile",
+      "title": "Compatibilité : ordinateurs et formats · site mobile",
+      "w": 390,
+      "x": 2820,
+      "y": 0
+    },
+    "site-m-conditions.dc.html": {
+      "h": 2938,
+      "page": "mobile",
+      "title": "Conditions d’utilisation de Benthic+ · site mobile",
+      "w": 390,
+      "x": 3760,
+      "y": 0
+    },
+    "site-m-confidentialite.dc.html": {
+      "h": 7022,
+      "page": "mobile",
+      "title": "Politique de confidentialité · site mobile",
+      "w": 390,
+      "x": 3290,
       "y": 0
     },
     "site-m-telecharger.dc.html": {
@@ -114,52 +162,100 @@
       "x": 3040,
       "y": 1180
     },
-    "site-compatibles.dc.html": {
-      "h": 6662,
+    "site-bureau-achat.dc.html": {
+      "h": 1338,
       "page": "desktop",
-      "title": "Compatibilité : ordinateurs et formats · site Web",
+      "title": "Benthic Bureau, achat, coordonnées · site Web",
       "w": 1440,
-      "x": 9120,
-      "y": 0
+      "x": 0,
+      "y": 6822
     },
-    "site-m-compatibles.dc.html": {
-      "h": 8206,
-      "page": "mobile",
-      "title": "Compatibilité : ordinateurs et formats · site mobile",
-      "w": 390,
-      "x": 2820,
-      "y": 0
-    },
-    "site-confidentialite.dc.html": {
-      "h": 5365,
+    "site-bureau-achat-chargement.dc.html": {
+      "h": 1132,
       "page": "desktop",
-      "title": "Politique de confidentialité · site Web",
+      "title": "Benthic Bureau, achat, chargement · site Web",
       "w": 1440,
-      "x": 10640,
-      "y": 0
+      "x": 1520,
+      "y": 6822
     },
-    "site-conditions.dc.html": {
-      "h": 2277,
+    "site-bureau-achat-paiement.dc.html": {
+      "h": 1260,
       "page": "desktop",
-      "title": "Conditions d’utilisation de Benthic+ · site Web",
+      "title": "Benthic Bureau, achat, paiement · site Web",
       "w": 1440,
-      "x": 12160,
+      "x": 3040,
+      "y": 6822
+    },
+    "site-bureau-achat-en-cours.dc.html": {
+      "h": 1260,
+      "page": "desktop",
+      "title": "Benthic Bureau, achat, paiement en cours · site Web",
+      "w": 1440,
+      "x": 6080,
+      "y": 6822
+    },
+    "site-bureau-achat-erreur.dc.html": {
+      "h": 1132,
+      "page": "desktop",
+      "title": "Benthic Bureau, achat, formulaire introuvable · site Web",
+      "w": 1440,
+      "x": 7600,
+      "y": 6822
+    },
+    "site-m-bureau-achat.dc.html": {
+      "h": 2028,
+      "page": "mobile",
+      "title": "Benthic Bureau, achat, coordonnées · site mobile",
+      "w": 390,
+      "x": 4230,
       "y": 0
     },
-    "site-m-confidentialite.dc.html": {
-      "h": 7022,
+    "site-m-bureau-achat-chargement.dc.html": {
+      "h": 1286,
       "page": "mobile",
-      "title": "Politique de confidentialité · site mobile",
+      "title": "Benthic Bureau, achat, chargement · site mobile",
       "w": 390,
-      "x": 3290,
+      "x": 4700,
       "y": 0
     },
-    "site-m-conditions.dc.html": {
-      "h": 2938,
+    "site-m-bureau-achat-paiement.dc.html": {
+      "h": 1778,
       "page": "mobile",
-      "title": "Conditions d’utilisation de Benthic+ · site mobile",
+      "title": "Benthic Bureau, achat, paiement · site mobile",
       "w": 390,
-      "x": 3760,
+      "x": 5170,
+      "y": 0
+    },
+    "site-m-bureau-achat-en-cours.dc.html": {
+      "h": 1594,
+      "page": "mobile",
+      "title": "Benthic Bureau, achat, paiement en cours · site mobile",
+      "w": 390,
+      "x": 6110,
+      "y": 0
+    },
+    "site-m-bureau-achat-erreur.dc.html": {
+      "h": 1312,
+      "page": "mobile",
+      "title": "Benthic Bureau, achat, formulaire introuvable · site mobile",
+      "w": 390,
+      "x": 6580,
+      "y": 0
+    },
+    "site-bureau-achat-refus.dc.html": {
+      "h": 1338,
+      "page": "desktop",
+      "title": "Benthic Bureau, achat, paiement refusé · site Web",
+      "w": 1440,
+      "x": 4560,
+      "y": 6822
+    },
+    "site-m-bureau-achat-refus.dc.html": {
+      "h": 1672,
+      "page": "mobile",
+      "title": "Benthic Bureau, achat, paiement refusé · site mobile",
+      "w": 390,
+      "x": 5640,
       "y": 0
     }
   },
@@ -194,7 +290,6 @@
   "order": [
     "site-m-accueil.dc.html",
     "site-m-bureau.dc.html",
-    "site-m-bureau-merci.dc.html",
     "site-m-telecharger.dc.html",
     "site-m-comparer.dc.html",
     "site-m-aide.dc.html",
@@ -203,7 +298,6 @@
     "site-m-conditions.dc.html",
     "site-accueil.dc.html",
     "site-bureau.dc.html",
-    "site-bureau-merci.dc.html",
     "site-courriel-achat.dc.html",
     "site-comparer.dc.html",
     "site-telecharger.dc.html",
@@ -211,7 +305,21 @@
     "site-compatibles.dc.html",
     "site-confidentialite.dc.html",
     "site-conditions.dc.html",
-    "site-accueil-large.dc.html"
+    "site-accueil-large.dc.html",
+    "site-bureau-achat.dc.html",
+    "site-bureau-achat-chargement.dc.html",
+    "site-bureau-achat-paiement.dc.html",
+    "site-bureau-achat-refus.dc.html",
+    "site-bureau-achat-en-cours.dc.html",
+    "site-bureau-achat-erreur.dc.html",
+    "site-m-bureau-achat.dc.html",
+    "site-m-bureau-achat-chargement.dc.html",
+    "site-m-bureau-achat-paiement.dc.html",
+    "site-m-bureau-achat-refus.dc.html",
+    "site-m-bureau-achat-en-cours.dc.html",
+    "site-m-bureau-achat-erreur.dc.html",
+    "site-bureau-merci.dc.html",
+    "site-m-bureau-merci.dc.html"
   ],
   "pages": [
     {
