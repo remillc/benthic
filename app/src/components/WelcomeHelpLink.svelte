@@ -71,7 +71,7 @@
       @media (min-width: 768px) {
         position: absolute;
         left: var(--bc-help-link-left, 50%);
-        bottom: calc(var(--f7-safe-area-bottom) + 28px);
+        bottom: calc(var(--f7-safe-area-bottom) + var(--bc-help-link-tablet-bottom, 28px));
         margin: 0;
         transform: translateX(-50%);
         white-space: nowrap;

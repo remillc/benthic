@@ -435,8 +435,10 @@ test('every action has the hand pointer and a hover state; no colour is written 
 });
 
 test('every step shows the help link « Une question ? À propos et contact » (task 219)', () => {
-  assert.match(sources.steps, /<WelcomeHelpLink \/>/);
-  assert.doesNotMatch(sources.steps, /\{#if[^}]*\}\s*<WelcomeHelpLink/);
+  // Every step but « Tout ce qui est inclus » on a tablet, whose whole column scrolls (task 2026-12-07-533, android-tablette-btplus-complet-paysage).
+  assert.match(sources.steps, /\{#if !tabletPlusAll\}<WelcomeHelpLink \/>\{\/if\}/);
+  assert.match(sources.steps, /const tabletPlusAll = \$derived\(step === 'benthicPlusAll' && !layout\.narrow && !desktopApp\);/);
+  assert.equal(sources.steps.match(/<WelcomeHelpLink/g).length, 1);
 });
 
 test('the tablet empty logbook: the dive computer button and the three ways, over the empty detail pane (task 220)', () => {

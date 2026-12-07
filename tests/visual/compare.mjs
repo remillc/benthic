@@ -27,7 +27,8 @@
 // A list file is a JSON array of entries:
 //   { "name"?: "…", "mockup": "docs/…dc.html", "frame"?: 0, "route": "/settings/units", "device": "phone",
 //     "theme"?: "md"|"ios", "plus"?: true, "setup"?: [step…], "skip"?: "why", "note"?: "…", "category"?: "units",
-//     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "settings-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 } }
+//     "chrome"?: 36, "frameStyle"?: "width: 980px", "platform"?: "darwin", "query"?: "settings-window", "access"?: { "noLogbook"?: true, "signedIn"?: true, "granted"?: true, "plan"?: "bureau" }, "crop"?: { "selector": "…", "text"?: "<regex>", "top"?: 16 },
+//     "window"?: { "top": 1360, "height": 800 } }
 // Steps, run in order after the route is open (each waits a little after itself):
 //   { "click": "<selector>", "text"?: "<regex>" }   clicks the first visible match (whose text matches);
 //   { "eval": "<expression>" }                      runs in the page (awaited);
@@ -55,7 +56,7 @@ const opt = (name) => {
 const out = path.resolve(opt('out') ?? path.join(tmpdir(), 'bc-visual'));
 const only = opt('only');
 
-/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean }} Entry */
+/** @typedef {{ name?: string, mockup: string, frame?: number, route: string, device: string, theme?: string, plus?: boolean, setup?: any[], skip?: string, note?: string, category?: string, chrome?: number, frameStyle?: string, platform?: string, query?: string, access?: Record<string, any>, crop?: { selector: string, text?: string, top?: number }, direct?: boolean, window?: { top?: number, height: number } }} Entry */
 /** @type {Entry[]} */
 let entries;
 if (opt('list')) entries = JSON.parse(readFileSync(path.resolve(opt('list')), 'utf8'));
@@ -149,8 +150,11 @@ async function renderMockup(/** @type {Entry} */ e, /** @type {string} */ file, 
           return { x: r.x + scrollX, y: r.y + scrollY, width: Math.round(r.width), height: Math.round(r.height) };
         }), e.frameStyle)
       : await tab.run(framesOf);
-    const frame = frames[e.frame ?? 0];
+    let frame = frames[e.frame ?? 0];
     if (!frame) throw new Error(`${e.mockup}: no frame ${e.frame ?? 0} (${frames.length} found)`);
+    // `window`: a board drawn taller than the screen (a page shown whole): only the band [top, top + height] is compared,
+    // and the app runs at that height (scroll it with a step to reach the same band).
+    if (e.window) frame = { ...frame, y: frame.y + (e.window.top ?? 0), height: e.window.height };
     await tab.send('Emulation.setDeviceMetricsOverride', { width: Math.max(2000, Math.ceil(frame.x + frame.width)), height: Math.ceil(frame.y + frame.height), deviceScaleFactor: scale, mobile: false });
     await sleep(200);
     await capture(tab, file, frame, scale);

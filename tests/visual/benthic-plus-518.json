@@ -197,7 +197,11 @@
     "click": "a, button",
     "text": "inclus|included"
    }
-  ]
+  ],
+  "window": {
+   "top": 0,
+   "height": 800
+  }
  },
  {
   "name": "ipad-btplus-offre",
@@ -212,7 +216,7 @@
    },
    {
     "click": "button, a",
-    "text": "^S.abonner$"
+    "text": "^(S.abonner|Subscribe)$"
    }
   ]
  },
@@ -229,13 +233,265 @@
    },
    {
     "click": "button, a",
-    "text": "^S.abonner$"
+    "text": "^(S.abonner|Subscribe)$"
    },
    {
     "click": "a, button",
     "text": "inclus|included"
    }
+  ],
+  "window": {
+   "top": 0,
+   "height": 800
+  }
+ },
+ {
+  "name": "tablet-btplus-offre-en",
+  "mockup": "docs/mockups/android-tablette-btplus-offre-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   }
+  ],
+  "note": "English (the mock-up is French)"
+ },
+ {
+  "name": "tablet-btplus-complet-en",
+  "mockup": "docs/mockups/android-tablette-btplus-complet-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   }
+  ],
+  "window": {
+   "top": 0,
+   "height": 800
+  },
+  "note": "English (the mock-up is French)"
+ },
+ {
+  "name": "tablet-btplus-complet-end",
+  "mockup": "docs/mockups/android-tablette-btplus-complet-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "scroll": ".bc-first-launch--stage",
+    "y": 100000
+   }
+  ],
+  "window": {
+   "top": 1360,
+   "height": 800
+  },
+  "note": "The end of the list (the board drawn whole: its blue panel is not repeated there)"
+ },
+ {
+  "name": "tablet-btplus-complet-end-en",
+  "mockup": "docs/mockups/android-tablette-btplus-complet-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "scroll": ".bc-first-launch--stage",
+    "y": 100000
+   }
+  ],
+  "window": {
+   "top": 1360,
+   "height": 800
+  },
+  "note": "The end of the list (the board drawn whole: its blue panel is not repeated there); English (the mock-up is French)"
+ },
+ {
+  "name": "ipad-btplus-offre-en",
+  "note": "iPad follows the Android tablet board; English (the mock-up is French)",
+  "mockup": "docs/mockups/android-tablette-btplus-offre-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.navigation.accountOpen = true; return 1; })"
+   },
+   {
+    "click": "button, a",
+    "text": "^(S.abonner|Subscribe)$"
+   }
   ]
+ },
+ {
+  "name": "ipad-btplus-complet-en",
+  "note": "iPad follows the Android tablet board; English (the mock-up is French)",
+  "mockup": "docs/mockups/android-tablette-btplus-complet-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.navigation.accountOpen = true; return 1; })"
+   },
+   {
+    "click": "button, a",
+    "text": "^(S.abonner|Subscribe)$"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   }
+  ],
+  "window": {
+   "top": 0,
+   "height": 800
+  }
+ },
+ {
+  "name": "ipad-btplus-complet-end",
+  "note": "The end of the list (the board drawn whole: its blue panel is not repeated there)",
+  "mockup": "docs/mockups/android-tablette-btplus-complet-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.navigation.accountOpen = true; return 1; })"
+   },
+   {
+    "click": "button, a",
+    "text": "^(S.abonner|Subscribe)$"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "scroll": ".bc-first-launch--stage",
+    "y": 100000
+   }
+  ],
+  "window": {
+   "top": 1360,
+   "height": 800
+  }
+ },
+ {
+  "name": "ipad-btplus-complet-end-en",
+  "note": "iPad follows the Android tablet board; The end of the list (the board drawn whole: its blue panel is not repeated there); English (the mock-up is French)",
+  "mockup": "docs/mockups/android-tablette-btplus-complet-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.navigation.accountOpen = true; return 1; })"
+   },
+   {
+    "click": "button, a",
+    "text": "^(S.abonner|Subscribe)$"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "scroll": ".bc-first-launch--stage",
+    "y": 100000
+   }
+  ],
+  "window": {
+   "top": 1360,
+   "height": 800
+  }
  },
  {
   "name": "bureau-decouvrir-btplus-fr",

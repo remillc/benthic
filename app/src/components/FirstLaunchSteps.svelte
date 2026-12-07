@@ -77,6 +77,10 @@
   const readOnlyBrowse = $derived(desktopApp && desktopReadOnly());
   /** « Retour » of the tablet's offer (task 2026-11-18-282), except right after a sign-in where the code is spent. */
   const tabletOfferBack = $derived(step === 'benthicPlusOffer' && !layout.narrow && !desktopApp && offerShowsSignIn(flow.stack));
+  /** Benthic+ on a tablet and an iPad (task 2026-12-07-533): the offer's column is tightened to fit 800 dp, and « Tout ce qui est
+      inclus » scrolls as one column, without the help link. */
+  const tabletPlusOffer = $derived(step === 'benthicPlusOffer' && !layout.narrow && !desktopApp);
+  const tabletPlusAll = $derived(step === 'benthicPlusAll' && !layout.narrow && !desktopApp);
   /** The desktop app's offer is « Découvrir Benthic+ » (task 2026-12-04-493): its own page, with « Retour » to where it came from. */
   const desktopOffer = $derived(desktopApp && step === 'benthicPlusOffer');
   /** The first step's rows are 12 dp high on an Android phone (mock-up android-premier-lancement-production). */
@@ -1018,7 +1022,7 @@
   {/if}
 {/snippet}
 
-<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--dragging={dragging} class:bc-first-launch--desktop={desktopApp} class:bc-first-launch--discover={desktopOffer}>
+<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--dragging={dragging} class:bc-first-launch--desktop={desktopApp} class:bc-first-launch--discover={desktopOffer} class:bc-first-launch--plus-offer={tabletPlusOffer} class:bc-first-launch--plus-all={tabletPlusAll}>
   <div class="bc-first-launch--stage">
     {#key step}
       <section class="bc-first-launch--step" data-step={step} in:move={{ kind: 'in' }} out:move={{ kind: 'out' }}>
@@ -1193,7 +1197,7 @@
   </div>
 
   <!-- Task 2026-11-15-219: pinned 28 dp above the bottom of the column on every step, so that it does not move. -->
-  <WelcomeHelpLink />
+  {#if !tabletPlusAll}<WelcomeHelpLink />{/if}
 </div>
 
 <style>
@@ -1309,6 +1313,25 @@
 
       &:focus-visible {
         outline: 2px solid var(--bc-release-row-main);
+      }
+    }
+
+    /* The Benthic+ offer on a tablet and an iPad (task 2026-12-07-533; android-tablette-btplus-offre-paysage): 40 dp above the
+       column, 56 dp below it, the help link 4 dp above the foot (its 48 dp row, centred 28 dp from the bottom). Landscape: the board's. */
+    @media (orientation: landscape) {
+      .bc-first-launch.bc-first-launch--plus-offer {
+        padding: 40px 64px 56px;
+        --bc-help-link-tablet-bottom: 12px;
+      }
+    }
+
+    /* « Tout ce qui est inclus » on a tablet and an iPad: the whole column scrolls, header, list and subscription block included,
+       while the blue panel stays. */
+    .bc-first-launch.bc-first-launch--plus-all {
+      padding: 0;
+
+      .bc-first-launch--step {
+        align-self: start;
       }
     }
 

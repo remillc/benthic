@@ -58,7 +58,10 @@ test('Android phone: the link ends the page, 12 dp under the git link and 20 dp 
 
 test('tablet: the link stays pinned 28 dp above the bottom edge, iOS keeps its placement', () => {
   const link = src('components/WelcomeHelpLink.svelte');
-  assert.match(link, /@media \(min-width: 768px\) \{\s*position: absolute;[\s\S]*?bottom: calc\(var\(--f7-safe-area-bottom\) \+ 28px\);/);
+  // 28 dp unless a step sets its own (the Benthic+ offer on a tablet, task 2026-12-07-533: 12 dp, its 48 dp row 4 dp above the foot).
+  assert.match(link, /@media \(min-width: 768px\) \{\s*position: absolute;[\s\S]*?bottom: calc\(var\(--f7-safe-area-bottom\) \+ var\(--bc-help-link-tablet-bottom, 28px\)\);/);
+  const steps = src('components/FirstLaunchSteps.svelte');
+  assert.match(steps, /\.bc-first-launch\.bc-first-launch--plus-offer \{\s*padding: 40px 64px 56px;\s*--bc-help-link-tablet-bottom: 12px;/);
   const welcome = src('pages/WelcomeStart.svelte');
   const ios = welcome.slice(welcome.indexOf('{:else}'));
   assert.match(ios, /<\/a>\s*<WelcomeHelpLink \/>\s*\{\/if\}/);
