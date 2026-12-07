@@ -3,10 +3,10 @@
 // of Settings › « Langue de l’app » (settings.language, set with setAppSetting).
 
 /** Names of the languages, each in its own language. */
-export const LANGUAGE_NAMES = /** @type {Record<string, string>} */ ({ fr: 'Français', 'fr-CA': 'Français (Canada)', en: 'English' });
+export const LANGUAGE_NAMES = /** @type {Record<string, string>} */ ({ fr: 'Français', 'fr-CA': 'Français (Canada)', en: 'English', de: 'Deutsch', es: 'Español' });
 
 /**
- * The menu's options: « Comme le système » with the system language as help line, Français, English. Settings also
+ * The menu's options: « Comme le système » with the system language as help line, Français, English, Deutsch, Español. Settings also
  * offers Français (Canada); the menu lists it only while it is the chosen language, so that the choice stays visible.
  * @param {string} current settings.language
  * @param {string} deviceLanguage the device language that has a translation
@@ -20,7 +20,7 @@ export function languageOptions(current, deviceLanguage, systemLabel) {
     { value: 'fr', label: LANGUAGE_NAMES.fr },
   ];
   if (current === 'fr-CA') options.push({ value: 'fr-CA', label: LANGUAGE_NAMES['fr-CA'] });
-  options.push({ value: 'en', label: LANGUAGE_NAMES.en });
+  options.push({ value: 'en', label: LANGUAGE_NAMES.en }, { value: 'de', label: LANGUAGE_NAMES.de }, { value: 'es', label: LANGUAGE_NAMES.es });
   return options;
 }
 

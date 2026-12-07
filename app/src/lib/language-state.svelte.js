@@ -7,7 +7,7 @@ import { formatLocale, startLanguage } from './language.js';
 export const deviceTag = typeof navigator !== 'undefined' ? navigator.language : undefined;
 
 export const languageState = $state({
-  /** Interface language: 'fr', 'fr-CA', 'en'. */
+  /** Interface language: 'fr', 'fr-CA', 'en', 'de', 'es'. */
   language: startLanguage,
   /** Locale of the numbers, dates and times (formatLocale). */
   locale: formatLocale(startLanguage, deviceTag),

@@ -162,7 +162,7 @@
   })();
 
   /** @type {Record<string, string>} */
-  const languageNames = { fr: 'Français', 'fr-CA': 'Français (Canada)', en: 'English' };
+  const languageNames = { fr: 'Français', 'fr-CA': 'Français (Canada)', en: 'English', de: 'Deutsch', es: 'Español' };
 
   /** @param {number} mbar @param {number} decimals */
   const bar = (mbar, decimals) => formatPartialPressure(mbar / 1000, decimals);
@@ -284,8 +284,10 @@
             { value: 'fr', label: languageNames.fr },
             { value: 'fr-CA', label: languageNames['fr-CA'] },
             { value: 'en', label: languageNames.en },
+            { value: 'de', label: languageNames.de },
+            { value: 'es', label: languageNames.es },
           ],
-          set: (v) => setAppSetting('language', /** @type {'system'|'fr'|'fr-CA'|'en'} */ (v)),
+          set: (v) => setAppSetting('language', /** @type {'system'|'fr'|'fr-CA'|'en'|'de'|'es'} */ (v)),
         },
         {
           kind: 'choice',

@@ -196,7 +196,8 @@ function sendMenu(/** @type {string} */ command) {
 /** Translations of the menu bar: the app's own files, in the system's language. */
 function menuTexts() {
   const dir = app.isPackaged ? path.join(resources, 'i18n') : path.join(__dirname, '..', 'app', 'src', 'i18n');
-  const lang = app.getLocale().toLowerCase().startsWith('fr') ? 'fr' : 'en';
+  const code = app.getLocale().toLowerCase().split('-')[0];
+  const lang = ['fr', 'de', 'es'].includes(code) ? code : 'en';
   return JSON.parse(fs.readFileSync(path.join(dir, `${lang}.json`), 'utf8'));
 }
 

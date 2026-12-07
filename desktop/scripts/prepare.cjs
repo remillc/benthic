@@ -45,5 +45,5 @@ for (const name of fs.readdirSync(xslt).filter((n) => /\.xslt?$/.test(n))) fs.co
 // The sample logbook (« Essayer avec des plongées d'exemple »), as on Android.
 fs.copyFileSync(path.join(root, 'core', 'sample', 'SampleLogbook.ssrf'), path.join(stage, 'SampleDivesV2.ssrf'));
 
-for (const lang of ['fr', 'en']) fs.copyFileSync(path.join(root, 'app', 'src', 'i18n', `${lang}.json`), path.join(stage, 'i18n', `${lang}.json`));
+for (const lang of ['fr', 'en', 'de', 'es']) fs.copyFileSync(path.join(root, 'app', 'src', 'i18n', `${lang}.json`), path.join(stage, 'i18n', `${lang}.json`));
 console.log(`staged ${target} in ${stage}`);
