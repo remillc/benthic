@@ -53,6 +53,45 @@ test('save writes a tracked file with the trip’s dives and seals its documents
   assert.equal(await store.read(`documents/${file.documents[0].hash}.json`), null);
 });
 
+// Christian asked on 7 December 2026: a trip's documents are encrypted. Everything the store writes (and so everything the
+// account sync sends) holds the document only as AES-GCM ciphertext: never its bytes, never a recognisable piece of them;
+// it opens only with the data key, only under the trip's id.
+test('a trip document is stored encrypted: no plaintext in the store, opens only with the key and under its trip', async () => {
+  const { store, trips } = device();
+  const [trip] = tripsOf([dive(1, 'a', '2026-03-12T09:00:00', 7)]);
+  const secret = 'PASSPORT-NUMBER-X1234567';
+  const pdf = new TextEncoder().encode(`%PDF-1.4
+${secret}
+${'lorem '.repeat(200)}`);
+  const file = await trips.save({ trip, fields: {}, files: [{ bytes: pdf, mime: 'application/pdf', name: 'Passeport' }] });
+  const doc = file.documents[0];
+  const stored = await store.read(`documents/${doc.hash}.json`);
+  assert.deepEqual(Object.keys(stored).sort(), ['enc', 'format']);
+  assert.ok(stored.enc.ct && stored.enc.nonce, 'a ciphertext and its nonce');
+  // No written file, pending for the sync, carries the document's content: not as text, not as base64.
+  const plainB64 = Buffer.from(pdf).toString('base64');
+  for (const [p, text] of await store.snapshotPending()) {
+    const raw = String(text ?? '');
+    assert.ok(!raw.includes(secret), `${p}: the plaintext`);
+    assert.ok(!raw.includes('%PDF'), `${p}: the PDF header`);
+    assert.ok(!raw.includes(plainB64.slice(0, 40)), `${p}: the plaintext as base64`);
+  }
+  const ct = Buffer.from(stored.enc.ct, 'base64');
+  assert.ok(ct.length >= pdf.length + 16, 'AES-GCM: the bytes plus a 16-byte tag');
+  assert.ok(!ct.includes(Buffer.from(secret)), 'the ciphertext does not hold the plaintext');
+  // The same bytes sealed twice give two different ciphertexts (a new nonce each time).
+  const twice = await trips.save({ id: file.id, trip, fields: file, files: [{ bytes: pdf, mime: 'application/pdf', name: 'Passeport 2' }] });
+  assert.equal(twice.documents.length, 2);
+  assert.notEqual(twice.documents[1].hash, doc.hash);
+  // It opens with the data key under its trip, and not with another key or under another trip.
+  assert.deepEqual(await trips.readDocument(doc), pdf);
+  const other = device('b');
+  await other.store.write(`documents/${doc.hash}.json`, stored);
+  await other.box.sealBytes(new Uint8Array(1), { id: 'x', format: 1 }); // the other device makes its own key
+  assert.equal(await other.trips.readDocument(doc), null, 'another key cannot open it');
+  assert.equal(await trips.readDocument({ ...doc, sealId: 'another-trip' }), null, 'nor can another trip');
+});
+
 test('reconcile: a merge combines the files, the photos and the documents; a trip that is gone takes its file away', async () => {
   const { store, trips } = device();
   const [t1] = tripsOf([dive(1, 'a', '2026-03-10T09:00:00', 1)]);
