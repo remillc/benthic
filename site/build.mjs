@@ -46,17 +46,9 @@ const APP_TEXTS = {
 // --- The installers of Benthic Bureau (tasks 486 and 489): the one place for them -------
 /**
  * Where the installers are published: a public Cloudflare R2 bucket served on this domain
- * (decided on 4 December 2026; the bucket and the domain are not created yet). See
- * site/README.md, « Publishing the installers ».
+ * (decided on 4 December 2026). See site/README.md, « Publishing the installers ».
  */
 const DOWNLOADS = 'https://downloads.benthicdivelog.app';
-/**
- * The file of each system: the targets of desktop/package.json (`build.mac.target` dmg,
- * `build.win.target` nsis = the .exe installer, `build.linux.target` AppImage), uploaded as
- * Benthic-<version>-<platform>.<ext>. The Microsoft Store (appx), the Mac App Store (mas) and
- * Flatpak packages go through their stores, not through these pages.
- */
-const INSTALLERS = { mac: { platform: 'mac', ext: 'dmg' }, windows: { platform: 'windows', ext: 'exe' }, linux: { platform: 'linux', ext: 'AppImage' } };
 /**
  * The desktop release the pages offer (download page, thank-you page). No release carries
  * desktop installers yet (v0.4.0 has only the APK): until then the version is the app's
@@ -69,10 +61,15 @@ const DESKTOP_RELEASE = {
   placeholder: true,
   sizeMB: { mac: null, windows: null, linux: null },
 };
-/** @param {'mac'|'windows'|'linux'} s @returns {string} the download address of a system's installer */
+/**
+ * The fixed address of a system's installer (decided on 7 December 2026): it never changes with a
+ * release. The downloads Worker (desktop/downloads-worker) reads the latest*.yml that
+ * desktop/scripts/publish-installers.mjs uploads with the installers and redirects to the latest one,
+ * so a desktop release never needs the site to be rebuilt for its links.
+ * @param {'mac'|'windows'|'linux'} s @returns {string}
+ */
 function installerUrl(s) {
-  const v = DESKTOP_RELEASE.version;
-  return `${DOWNLOADS}/desktop/${v}/Benthic-${v}-${INSTALLERS[s].platform}.${INSTALLERS[s].ext}`;
+  return `${DOWNLOADS}/desktop/latest/${s}`;
 }
 
 // --- The store pages of the mobile app (task 491): the one place for them -------------
@@ -1922,7 +1919,7 @@ for (const file of await htmlFiles(out)) {
   }));
 }
 console.log(`Built ${pages + 2} pages in ${out}`);
-if (DESKTOP_RELEASE.placeholder) console.log(`Warning: DESKTOP_RELEASE holds placeholders: the installers are linked under ${DOWNLOADS}/desktop/${DESKTOP_RELEASE.version}/, without sizes.`);
+if (DESKTOP_RELEASE.placeholder) console.log('Warning: DESKTOP_RELEASE holds placeholders: the download page shows the version of app/package.json, without sizes (the links themselves are the fixed addresses).');
 if (STORES.placeholder) console.log('Warning: STORES holds placeholders: the store badges do not lead to the published apps yet.');
 if (!paddleReady) console.log('Warning: PADDLE_CLIENT_TOKEN or PADDLE_PRICE_ID is not set: « Acheter Benthic Bureau » leads to the download page (the purchase page shows its error card).');
 else console.log(`Paddle: ${PADDLE.environment}.`);

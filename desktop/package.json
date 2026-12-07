@@ -9,7 +9,8 @@
     "start": "electron .",
     "dev": "cross-env BC_DEV_URL=http://localhost:5180 electron .",
     "pack": "node scripts/prepare.cjs && electron-builder --dir",
-    "dist": "node scripts/prepare.cjs && electron-builder"
+    "dist": "node scripts/prepare.cjs && electron-builder --publish never",
+    "publish-installers": "node scripts/publish-installers.mjs"
   },
   "devDependencies": {
     "cross-env": "^7.0.3",
@@ -78,7 +79,8 @@
       "oneClick": false,
       "perMachine": false,
       "allowElevation": true,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Benthic-${version}-win.${ext}"
     },
     "appx": {
       "identityName": "ChristianRmillard.BenthicDiveLog",
@@ -109,6 +111,18 @@
           "/share"
         ]
       ]
+    },
+    "publish": [
+      {
+        "provider": "generic",
+        "url": "https://downloads.benthicdivelog.app/desktop"
+      }
+    ],
+    "dmg": {
+      "artifactName": "Benthic-${version}-mac.${ext}"
+    },
+    "appImage": {
+      "artifactName": "Benthic-${version}-linux.${ext}"
     }
   }
 }
