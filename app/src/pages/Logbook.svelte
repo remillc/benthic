@@ -1114,7 +1114,7 @@
   /** « Mon carnet · Dépôt git » then « Aucune plongée »: the logbook's name and where it is kept. */
   const emptyBand = $derived.by(() => {
     const name = logbookName || t('welcomeSteps.defaultName');
-    const where = logbook.email || logbook.repository ? (logbook.mode === 'git' ? t(logbook.benthicPlus ? 'welcomeSteps.keptServer' : 'welcomeSteps.keptGit') : t('welcomeSteps.keptCloud')) : t('welcomeSteps.keptDevice');
+    const where = logbook.email || logbook.repository ? (logbook.mode === 'git' ? t(logbook.benthicPlus ? 'welcomeSteps.keptServer' : 'welcomeSteps.keptGit') : t('welcomeSteps.keptCloud')) : t(ipad() ? 'welcomeSteps.keptDeviceIpad' : 'welcomeSteps.keptDevice');
     return `${name} · ${where}\n${t('welcomeSteps.bandNoDives')}`;
   });
 

@@ -75,3 +75,9 @@ test('task 220: « Télécharger mes plongées », the dive computer icon, the i
   const icon = readFileSync(new URL('../../app/src/components/Icon.svelte', import.meta.url), 'utf8');
   assert.match(icon, /diveComputer: 'M9 5\.5V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2\.5M9 18\.5V21[^']*M7\.5 9\.5h1l1\.8 4\.5h2\.4l1\.3-2h1\.2l1\.3-2\.5M19 10\.5h1\.5'/);
 });
+
+test('the empty band names the iPad on an iPad (mock-up ipad-carnet-vide), the tablet elsewhere', () => {
+  assert.match(page, /t\(ipad\(\) \? 'welcomeSteps\.keptDeviceIpad' : 'welcomeSteps\.keptDevice'\)/);
+  assert.equal(langs.fr.welcomeSteps.keptDeviceIpad, 'sur cet iPad');
+  assert.equal(langs.en.welcomeSteps.keptDeviceIpad, 'on this iPad');
+});

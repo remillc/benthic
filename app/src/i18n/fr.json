@@ -2064,6 +2064,7 @@
     "keptGit": "Dépôt git",
     "keptCloud": "Nuage",
     "keptDevice": "sur cette tablette",
+    "keptDeviceIpad": "sur cet iPad",
     "bandNoDives": "Aucune plongée",
     "connectHint": "La page de connexion du service s’ouvre.\nVous revenez ici ensuite.",
     "connecting": "Connexion en cours…",
