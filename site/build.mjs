@@ -233,7 +233,7 @@ const languages = {
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Help' },
       footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
-      price: { plus: 'US$14.99', plusPer: 'a year ($1.25 a month)', bureau: '$29.99', once: 'once' },
+      price: { plus: 'US$14.99', plusPer: 'a year ($1.25 a month)', bureau: 'US$29.99', once: 'once' },
       home: {
         title: 'Benthic: your dive log, on all your devices',
         description: 'A dive log for phones, tablets and computers: downloads from your dive computer, profiles, statistics and a map of your sites.',
@@ -255,7 +255,7 @@ const languages = {
       },
       desktop: {
         title: 'Benthic Bureau: your dive log on your computer',
-        description: 'Benthic Bureau, the dive log for Windows, macOS and Linux: $29.99 once, no subscription.',
+        description: 'Benthic Bureau, the dive log for Windows, macOS and Linux: US$29.99 once, no subscription.',
         badge: 'Benthic Bureau',
         heading: 'Your dive log, full size, on your computer.',
         sub: 'Download your dives, compare your profiles and plan on a big screen. Your logbook stays on your computer, with no subscription.',
@@ -464,7 +464,7 @@ const languages = {
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Aide' },
       footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
-      price: { plus: '14,99 $ US', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $', once: 'une fois' },
+      price: { plus: '14,99 $ US', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $ US', once: 'une fois' },
       home: {
         title: 'Benthic : votre carnet de plongée, sur tous vos appareils',
         description: 'Un carnet de plongée pour téléphone, tablette et ordinateur : téléchargement depuis votre ordinateur de plongée, profils, statistiques et carte de vos sites.',
@@ -486,7 +486,7 @@ const languages = {
       },
       desktop: {
         title: 'Benthic Bureau : votre carnet de plongée sur votre ordinateur',
-        description: 'Benthic Bureau, le carnet de plongée pour Windows, macOS et Linux : 29,99 $ une fois, sans abonnement.',
+        description: 'Benthic Bureau, le carnet de plongée pour Windows, macOS et Linux : 29,99 $ US une fois, sans abonnement.',
         badge: 'Benthic Bureau',
         heading: 'Votre carnet de plongée, en grand, sur votre ordinateur.',
         sub: 'Téléchargez vos plongées, comparez vos profils et planifiez sur un grand écran. Votre carnet reste sur votre ordinateur, sans abonnement.',

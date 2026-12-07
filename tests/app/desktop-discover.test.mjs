@@ -52,7 +52,7 @@ test('the texts, French and English: « Benthic Bureau » in both, never « Bent
   // 5 December 2026 (Christian's decision on the comparison): « US » stays after the amount, as on the mobile offer.
   assert.equal(fr.price, '14,99 $ US');
   assert.equal(en.price, 'US $14.99');
-  assert.equal(fr.bureauIncluded, 'Benthic Bureau inclus, une valeur de 29,99 $');
+  assert.equal(fr.bureauIncluded, 'Benthic Bureau inclus, une valeur de 29,99 $ US');
   assert.equal(fr.onDevice, 'Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte.');
   assert.equal(fr.signIn, 'Déjà abonné ? Se connecter');
   assert.equal(fr.appStore, 'S’abonner dans l’App Store');
