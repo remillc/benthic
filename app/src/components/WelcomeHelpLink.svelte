@@ -3,7 +3,7 @@
   // « Une question ? À propos et contact » at the bottom of the first-launch screens (task 2026-11-15-219;
   // look: docs/mockups/android-tablette-premier-lancement-production-*.dc.html). It opens About and
   // « Retour » comes back to the screen it was opened from.
-  // Tablet: centred, pinned 28 dp above the bottom of the page. Phone: centred at the end of the content, 20 dp above the edge on the welcome screen (--bc-help-link-bottom).
+  // Tablet: centred, a 48 dp row pinned 4 dp above the bottom of the page (task 2026-12-07-533). Phone: centred at the end of the content, 20 dp above the edge on the welcome screen (--bc-help-link-bottom).
   import { t } from '../lib/i18n.js';
   import { f7 } from 'framework7-svelte';
 
@@ -67,12 +67,18 @@
         }
       }
 
-      /* Tablet: pinned to the bottom of the page. */
+      /* Tablet: pinned to the bottom of the page, a 48 dp row 4 dp above it, 14/20 (Christian's decision of 7 December 2026, task
+         2026-12-07-533: every tablet welcome screen follows android-tablette-btplus-offre-paysage). */
       @media (min-width: 768px) {
         position: absolute;
         left: var(--bc-help-link-left, 50%);
-        bottom: calc(var(--f7-safe-area-bottom) + var(--bc-help-link-tablet-bottom, 28px));
+        bottom: calc(var(--f7-safe-area-bottom) + 4px);
+        height: 48px;
         margin: 0;
+        padding: 0 12px;
+        border-radius: 24px;
+        gap: 8px;
+        line-height: 20px;
         transform: translateX(-50%);
         white-space: nowrap;
       }
@@ -100,7 +106,12 @@
       position: absolute;
       left: var(--bc-help-link-left, 50%);
       bottom: 28px;
+      height: auto;
       margin: 0;
+      padding: 6px 12px;
+      border-radius: 16px;
+      gap: 6px;
+      line-height: 19px;
       transform: translateX(-50%);
       white-space: nowrap;
 

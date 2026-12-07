@@ -213,12 +213,15 @@ test('the offer has the new price block, the « see all » link and 48 dp button
   assert.match(plus, /@container bc-plus-all \(max-width: 439\.98px\) \{\s*display: flex;/);
 });
 
-test('« Tout ce qui est inclus »: « Continuer sans abonnement » under « S’abonner », « Toujours gratuit » only on a tablet, no gap before the price', () => {
+test('« Tout ce qui est inclus »: « Continuer sans abonnement » under « S’abonner », « Toujours gratuit » where the boards draw it, no gap before the price', () => {
   const plus = read('components/FirstLaunchBenthicPlus.svelte');
   const all = plus.slice(plus.indexOf("{:else if step === 'benthicPlusAll'}"), plus.indexOf("{:else if step === 'benthicPlusReady'}"));
-  // A phone: the sticky footer, without the note.
+  // A phone: the sticky footer, without the note in it.
   const phone = all.slice(all.indexOf('{#if !tablet}\n      <div class="bc-plus-all--footer">'));
   assert.doesNotMatch(phone, /alwaysFree|bc-plus-all--free/);
+  // « Toujours gratuit » closes the list on the tablets, the iPad and the iPhone (Christian's decision of 7 December 2026, task
+  // 2026-12-07-533: ios-btplus-complet draws it), not on the Android phone, whose board android-btplus-complet does not.
+  assert.match(all, /\{#if tablet \|\| kind === 'iphone'\}\s*<!--[^>]*-->\s*<p class="bc-plus-all--free">\{t\('benthicPlus\.all\.alwaysFree'\)\}<\/p>\s*\{\/if\}/);
   assert.ok(phone.indexOf("t('benthicPlus.offer.subscribe')") < phone.indexOf('bc-plus-all--without'));
   assert.match(all, /class="bc-plus-all--without" onclick=\{onwithout\}>\{t\('benthicPlus.offer.without'\)\}/);
   assert.equal(langs.fr.benthicPlus.offer.without, 'Continuer sans abonnement');
@@ -226,7 +229,7 @@ test('« Tout ce qui est inclus »: « Continuer sans abonnement » under « S�
   assert.equal(langs.en.benthicPlus.all.free, undefined);
   // A tablet and an iPad (task 2026-12-07-533, android-tablette-btplus-complet-paysage): the whole column scrolls to « Toujours
   // gratuit » and the offer's subscription block, the same component; no sticky footer.
-  assert.match(all, /\{#if tablet\}\s*<!--[^>]*-->\s*<p class="bc-plus-all--free">\{t\('benthicPlus\.all\.alwaysFree'\)\}<\/p>\s*<div class="bc-plus-all--subscribe">\s*<BenthicPlusSubscribe /);
+  assert.match(all, /\{#if tablet\}\s*<!--[^>]*-->\s*<div class="bc-plus-all--subscribe">\s*<BenthicPlusSubscribe /);
   assert.equal(langs.fr.benthicPlus.all.alwaysFree, 'Toujours gratuit, sans abonnement : le téléchargement des ordinateurs de plongée, le planificateur, les outils de gaz, les statistiques et l’exportation du carnet.');
   assert.ok(langs.en.benthicPlus.all.alwaysFree);
   assert.match(plus, /\.bc-plus-all--subscribe \{\s*box-sizing: border-box;\s*width: 100%;\s*max-width: 520px;\s*margin: 0 auto;\s*padding: 16px 0 40px;/);

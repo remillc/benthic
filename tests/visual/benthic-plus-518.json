@@ -176,6 +176,9 @@
    {
     "click": ".bc-account-sheet a, .bc-account-sheet button",
     "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "wait": 2600
    }
   ]
  },
@@ -217,6 +220,9 @@
    {
     "click": "button, a",
     "text": "^(S.abonner|Subscribe)$"
+   },
+   {
+    "wait": 2600
    }
   ]
  },
@@ -264,6 +270,9 @@
    {
     "click": ".bc-account-sheet a, .bc-account-sheet button",
     "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "wait": 2600
    }
   ],
   "note": "English (the mock-up is French)"
@@ -389,6 +398,9 @@
    {
     "click": "button, a",
     "text": "^(S.abonner|Subscribe)$"
+   },
+   {
+    "wait": 2600
    }
   ]
  },

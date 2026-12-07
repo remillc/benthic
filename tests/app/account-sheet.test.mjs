@@ -333,7 +333,14 @@ test('the subscriber sheet shows the round « + » chip after the name, read « 
 test('the tablet offer: the blue panel carries the chip, title and lead; the phone hero stays on phones; Retour except right after a sign-in', () => {
   const release = read('pages/WelcomeStartRelease.svelte');
   const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(release, /offerPanel\b[\s\S]*<BenthicPlusChip label=\{t\('benthicPlus\.offer\.pill'\)\} \/>[\s\S]*t\('benthicPlus\.offer\.title'\)[\s\S]*t\('benthicPlus\.offer\.lead'\)/);
+  // The board's chip (task 2026-12-07-533, android-tablette-btplus-offre-paysage): 28 dp high, the four-pointed star.
+  assert.match(release, /offerPanel\b[\s\S]*<BenthicPlusChip label=\{t\('benthicPlus\.offer\.pill'\)\} large sparkle \/>[\s\S]*t\('benthicPlus\.offer\.title'\)[\s\S]*t\('benthicPlus\.offer\.lead'\)/);
+  // The panel's layout in landscape: the chip 32 dp under the lockup, the title 16 dp under it with its line break, the lead 18/28,
+  // then the 300 dp profile 24 dp under the lead.
+  assert.match(release, /\.bc-welcome-release--intro-offer \{\s*margin-top: 16px;\s*font-size: 18px;\s*line-height: 28px;/);
+  assert.match(release, /\.bc-welcome-release--profile-offer \{\s*flex: none;\s*height: 300px;\s*min-height: 0;\s*margin: 24px 0 0;/);
+  assert.equal(langs.fr.benthicPlus.offer.title, 'Votre carnet,\npartout et en sécurité');
+  assert.equal(langs.en.benthicPlus.offer.title, 'Your logbook,\neverywhere and safe');
   assert.match(offer, /\{#if layout\.narrow \|\| desktopApp\}\{@render hero\('offer'\)\}\{\/if\}/);
   assert.match(steps, /tabletOfferBack = \$derived\(step === 'benthicPlusOffer' && !layout\.narrow && !desktopApp && offerShowsSignIn\(flow\.stack\)\)/);
   assert.equal(hasBack('benthicPlusOffer', true), false, 'the phone offer keeps no Retour');

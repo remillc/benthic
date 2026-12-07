@@ -1317,11 +1317,10 @@
     }
 
     /* The Benthic+ offer on a tablet and an iPad (task 2026-12-07-533; android-tablette-btplus-offre-paysage): 40 dp above the
-       column, 56 dp below it, the help link 4 dp above the foot (its 48 dp row, centred 28 dp from the bottom). Landscape: the board's. */
+       column, 56 dp below it (the help link's 48 dp row sits 4 dp above the foot, as on every tablet step). Landscape: the board's. */
     @media (orientation: landscape) {
       .bc-first-launch.bc-first-launch--plus-offer {
         padding: 40px 64px 56px;
-        --bc-help-link-tablet-bottom: 12px;
       }
     }
 

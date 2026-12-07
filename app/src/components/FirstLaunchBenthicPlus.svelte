@@ -510,9 +510,12 @@
           {/each}
         </ul>
       {/each}
+      {#if tablet || kind === 'iphone'}
+        <!-- « Toujours gratuit »: the tablets, the iPad and the iPhone draw it (task 2026-12-07-533, ios-btplus-complet); the Android phone's board does not. -->
+        <p class="bc-plus-all--free">{t('benthicPlus.all.alwaysFree')}</p>
+      {/if}
       {#if tablet}
         <!-- A tablet and an iPad (task 2026-12-07-533): the whole column scrolls to the offer's subscription block. -->
-        <p class="bc-plus-all--free">{t('benthicPlus.all.alwaysFree')}</p>
         <div class="bc-plus-all--subscribe">
           <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} />
         </div>
