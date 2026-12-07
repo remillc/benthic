@@ -20,7 +20,7 @@ import { ownLogbookWindow, noLogbookWindow } from './window-logbook.js';
 import { nextProgress } from './sync-progress.js';
 import { transferCount } from './first-launch.js';
 import { failureCause, isRefused, retryDelay } from './sync-failure.js';
-import { applyDeviceSettings, keepDiveComputers, prefsAfterLoad } from './settings.svelte.js';
+import { applyDeviceSettings, keepDiveComputers, prefsAfterLoad, setLogbookName } from './settings.svelte.js';
 import { fitFilesInZip, isZipName, MAX_ZIP_BYTES, toBase64 } from './zip-fit.js';
 import { chronologicalRenumber } from './time-shift.js';
 import { stageFile } from './staged-file.js';
@@ -1141,11 +1141,7 @@ export async function replaceDeviceLogbook(name, data, fileName) {
   undoCleared();
   logbook.dives = await BenthicCore.listLoadedDives();
   logbook.sitesVersion++;
-  try {
-    deviceStore.setItem('bc.logbookName', name);
-  } catch {
-    // Not fatal.
-  }
+  await setLogbookName(name).catch(() => {}); // not fatal
   return logbook.dives.length;
 }
 

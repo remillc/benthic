@@ -19,7 +19,7 @@ import { invalidateCoreCache } from './core-cache.js';
 import { impliedPpUnit, systemAfterPpUnit, ppUnitAfterReset } from './pp-unit.js';
 import { DEFAULT_STRESS_FACTOR, DEFAULT_DIVERS, coreSacFactor, reserveSettings } from './reserve-factor.js';
 import { BC_CORE_DEFAULTS, coreResetChanges, storedAfterReset, appSettingsAfterReset } from './settings-reset.js';
-import { changedKeys, isSyncedSetting, migratedSetAt } from './settings-sync.js';
+import { MIGRATED_AT, changedKeys, isSyncedSetting, migratedSetAt } from './settings-sync.js';
 import { setLanguage } from './i18n.js';
 
 const CORE_KEY = 'bc.corePrefs';
@@ -31,6 +31,8 @@ const COMPUTERS_KEY = 'bc.diveComputers';
 const SET_AT_KEY = 'bc.settingsSetAt';
 /** « Taille du texte » (lib/text-size.svelte.js), synced as the app setting `textSize`. */
 const TEXT_SIZE_KEY = 'bc.textSize';
+/** The logbook's name (the account logbook's label), synced as the app setting `logbookName`. */
+const LOGBOOK_NAME_KEY = 'bc.logbookName';
 
 /** The units set one by one (Subsurface's "personalize" system). */
 const UNIT_KEYS = /** @type {const} */ (['length', 'temperature', 'pressure', 'volume', 'weight']);
@@ -189,11 +191,48 @@ function readText(key) {
  */
 const setAt = (() => {
   const kept = readJson(SET_AT_KEY);
-  if (kept && typeof kept === 'object') return kept;
-  const first = migratedSetAt({ app: { ...storedApp, ...reserve }, appDefaults: APP_DEFAULTS, core: storedCore, coreForced: BC_CORE_DEFAULTS, textSize: readText(TEXT_SIZE_KEY) });
+  if (kept && typeof kept === 'object') {
+    // A device from before the name followed the account: the name it holds is migrated once, with the oldest time.
+    if (!('app.logbookName' in kept) && readText(LOGBOOK_NAME_KEY)) {
+      kept['app.logbookName'] = MIGRATED_AT;
+      writeJson(SET_AT_KEY, kept);
+    }
+    return kept;
+  }
+  const first = migratedSetAt({ app: { ...storedApp, ...reserve }, appDefaults: APP_DEFAULTS, core: storedCore, coreForced: BC_CORE_DEFAULTS, textSize: readText(TEXT_SIZE_KEY), logbookName: readText(LOGBOOK_NAME_KEY) });
   writeJson(SET_AT_KEY, first);
   return first;
 })();
+
+/**
+ * The logbook's name, reactive: the screens read `logbookName.value` and follow a name another device set. A logbook
+ * without an account keeps it on the device only (the copy of the settings is never sent then).
+ */
+export const logbookName = $state({ value: readText(LOGBOOK_NAME_KEY) || '' });
+
+/** @returns {string} the logbook's name, '' when it has none */
+export function getLogbookName() {
+  return logbookName.value;
+}
+
+/**
+ * Names the logbook on this device. `bc.logbookName` is the device's copy; when the diver changed it (`changed`), its time
+ * is kept and the account's copy follows (noteChanged). Waits for the device store to confirm.
+ * @param {string} name
+ * @param {{ changed?: boolean }} [options] `changed: false` for the name the logbook itself brings (a file just opened)
+ */
+export async function setLogbookName(name, { changed = true } = {}) {
+  const was = logbookName.value;
+  logbookName.value = name;
+  try {
+    if (name) await deviceStore.setItemConfirmed(LOGBOOK_NAME_KEY, name);
+    else deviceStore.removeItem(LOGBOOK_NAME_KEY);
+  } catch (e) {
+    logbookName.value = was;
+    throw e;
+  }
+  if (changed && name !== was) noteChanged(['app.logbookName']);
+}
 
 export const settings = $state({
   ...APP_DEFAULTS,
@@ -463,6 +502,7 @@ export function localSettingsState() {
   for (const key of Object.keys(setAt)) {
     const name = key.slice(key.indexOf('.') + 1);
     if (key === 'app.textSize') values[key] = readText(TEXT_SIZE_KEY) ?? 'normal';
+    else if (key === 'app.logbookName') values[key] = readText(LOGBOOK_NAME_KEY) ?? '';
     else if (key.startsWith('app.') && name in APP_DEFAULTS) values[key] = $state.snapshot(/** @type {any} */ (settings)[name]);
     else if (key.startsWith('core.') && name in storedCore) values[key] = /** @type {any} */ (storedCore)[name];
   }
@@ -504,6 +544,11 @@ export async function applyIncomingSettings(incoming) {
     if (key === 'app.textSize') {
       if (entry.present && entry.value !== 'normal') deviceStore.setItem(TEXT_SIZE_KEY, String(entry.value));
       else deviceStore.removeItem(TEXT_SIZE_KEY);
+    } else if (key === 'app.logbookName') {
+      const name = entry.present && typeof entry.value === 'string' ? entry.value : '';
+      if (name) deviceStore.setItem(LOGBOOK_NAME_KEY, name);
+      else deviceStore.removeItem(LOGBOOK_NAME_KEY);
+      logbookName.value = name;
     } else if (key.startsWith('app.')) {
       if (!(name in APP_DEFAULTS)) continue; // a setting of a newer version: kept in the account's copy only
       /** @type {any} */ (settings)[name] = entry.present ? entry.value : /** @type {any} */ (APP_DEFAULTS)[name];

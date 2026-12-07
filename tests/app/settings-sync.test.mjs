@@ -342,3 +342,52 @@ test('the app wires the settings into the account sync and keeps them as account
   assert.match(settings, /if \(changed\) noteChanged\(\[`app\.\$\{key\}`\]\.filter\(isSyncedSetting\)\);/, 'an app setting changed here is dated');
   assert.match(read('app/src/lib/text-size.svelte.js'), /noteChanged\(\['app\.textSize'\]\)/);
 });
+
+test('the logbook\'s name follows the account: a rename on A shows on B, and B\'s default or migrated name never overwrites it', async () => {
+  assert.ok(isSyncedSetting('app.logbookName'));
+  assert.deepEqual(migratedSetAt({ app: {}, appDefaults: {}, core: {}, coreForced: {}, textSize: null, logbookName: 'Mon carnet' }), { 'app.logbookName': MIGRATED_AT });
+  assert.deepEqual(migratedSetAt({ app: {}, appDefaults: {}, core: {}, coreForced: {}, textSize: null, logbookName: '' }), {}, 'no name: nothing migrated');
+  const remote = new FakeRemote();
+  // Both devices already held a name before it followed the account (migrated, oldest time): A reaches the account first.
+  const a = device(remote, 'a', { setAt: { 'app.logbookName': MIGRATED_AT }, values: { 'app.logbookName': 'Tablet name' } });
+  const b = device(remote, 'b', { setAt: { 'app.logbookName': MIGRATED_AT }, values: { 'app.logbookName': 'Phone name' } });
+  try {
+    await a.run();
+    await b.run();
+    await a.run();
+    for (const d of [a, b]) assert.equal(d.value('app.logbookName'), 'Tablet name', 'the second device does not overwrite the first');
+    // A rename on A (a real change) shows on B.
+    await a.set('app.logbookName', 'Plongées 2026');
+    await a.run();
+    assert.equal((await b.run()).status, 'synced');
+    assert.equal(b.value('app.logbookName'), 'Plongées 2026');
+    // A new device with no name takes the account's, and sends nothing of its own.
+    const c = device(remote, 'c');
+    try {
+      await c.run();
+      assert.equal(c.value('app.logbookName'), 'Plongées 2026');
+      assert.deepEqual(Object.keys(c.settings.setAt), ['app.logbookName']);
+      assert.equal(c.settings.setAt['app.logbookName'], a.settings.setAt['app.logbookName'], 'taken, not a change of this device');
+    } finally {
+      c.core.dispose();
+    }
+    // The newest rename wins whichever device made it.
+    await b.set('app.logbookName', 'Carnet de B');
+    await b.run();
+    await a.run();
+    assert.equal(a.value('app.logbookName'), 'Carnet de B');
+  } finally {
+    done([a, b], remote);
+  }
+});
+
+test('the app wires the logbook\'s name as a synced setting and every reader uses it', () => {
+  const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
+  const settings = read('app/src/lib/settings.svelte.js');
+  assert.match(settings, /noteChanged\(\['app\.logbookName'\]\)/, 'a rename is dated');
+  assert.match(settings, /key === 'app\.logbookName'/, 'the name is read and applied with the other settings');
+  assert.match(settings, /logbookName\.value = name;\s*\}\s*else if \(key\.startsWith\('app\.'\)\)|logbookName\.value = name;\n\s*\} else if/, 'a name that comes in updates the screen');
+  for (const p of ['app/src/pages/Logbook.svelte', 'app/src/lib/share.js', 'app/src/lib/open-link.js', 'app/src/lib/replace-logbook-ui.js', 'app/src/components/FirstLaunchServerCreate.svelte', 'app/src/components/FirstLaunchSteps.svelte', 'app/src/lib/logbook.svelte.js']) {
+    assert.doesNotMatch(read(p), /deviceStore\.(get|set)Item(Confirmed)?\('bc\.logbookName'/, `${p} goes through lib/settings.svelte.js`);
+  }
+});

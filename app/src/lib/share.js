@@ -26,7 +26,7 @@ import {
 import { t, tIfExists, currentLocale } from './i18n.js';
 import { deviceStore } from './device-store.js';
 import { logbookExportName, localDay } from './logbook-name.js';
-import { settings } from './settings.svelte.js';
+import { getLogbookName, settings } from './settings.svelte.js';
 import { bottomVolumeKey, reserveLegendKey } from './reserve-factor.js';
 import { visibleTags } from './weight-feedback.js';
 
@@ -352,7 +352,7 @@ export async function exportDives(ids, format, anonymize, prefs, whole = false, 
   const ext = format === 'csvProfiles' ? 'csv' : format;
   const name =
     whole && format === 'ssrf'
-      ? logbookExportName(deviceStore.getItem('bc.logbookName') || t('welcomeSteps.defaultName'), day, t('desktop.export.fileLogbook'))
+      ? logbookExportName(getLogbookName() || t('welcomeSteps.defaultName'), day, t('desktop.export.fileLogbook'))
       : `${t('share.exportPrefix', { n: String(ids.length) })}-${day}.${ext}`;
   const { uri, mime } = await exportFile(ids, format, anonymize, prefs, name, showName);
   await BenthicCore.grantShareFile({ uri, mime });

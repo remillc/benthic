@@ -1,4 +1,5 @@
 <script>
+  import { setLogbookName } from '../lib/settings.svelte.js';
   // @ts-check
   // The right-hand column of the release edition's first launch, in steps (task 2026-11-15-218; mock-ups
   // docs/mockups/android-tablette-premier-lancement-production-*.dc.html; docs/system-design.md, « Steps of the
@@ -283,7 +284,7 @@
   /** The name is kept as the logbook's label on this device (see report: the file itself is not renamed). */
   function rememberName() {
     try {
-      deviceStore.setItem('bc.logbookName', sanitiseLogbookName(flow.name));
+      setLogbookName(sanitiseLogbookName(flow.name)).catch(() => {});
     } catch {
       // Not fatal.
     }
