@@ -10119,3 +10119,16 @@ Christian decided this on 7 December 2026. In the console's « Accorder un accè
 - [x] On desktop, tablet and phone, the two groups look like the mock-ups, and the keyboard and a screen reader handle them as radio groups.
 
 Done in benthic-server, branch `feature/console-grant-lists-532` (commits 3c9ae94 and 21a97f1, not merged): `components/SelectList.svelte` replaces the connected button group; the « Droit » rows carry what each right covers, as the boards draw them; `node scripts/console-responsive-test.mjs --task 532` checks the measures, the click on the whole row, the arrow keys, Home, End and the roles at 390, 834 and 1440 px; screenshots beside the boards in `docs/console-shots/532-accorder/compare/`. Decided by Christian on 7 December 2026: on a phone this dialog follows its board `tel-admin-comptes-accorder`, a centred basic dialog (16 px from the sides, 28 px corners, « Annuler » and « Accorder » at the bottom), no longer full-screen; it also takes the boards' shadow (`0 8px 24px rgba(0,0,0,0.18)`) at every width. The other dialogs stay full-screen on a phone.
+
+## [ ] 2026-12-07-533 Benthic+ on the tablet: « Déjà abonné ? » under « S’abonner », the full list scrolls with the offer's subscription block
+
+Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups (canvas Tablette, page Pour commencer): `android-tablette-btplus-offre-paysage`, `android-tablette-btplus-complet-paysage` (copied into `docs/mockups/`). The iPad screens follow the tablet. Phones do not change.
+
+1. **Offer (landscape tablet).** « Déjà abonné ? Se connecter » leaves the top right corner and sits right under « S’abonner », centred, 44 px high. « Continuer sans abonnement » follows, 44 px high, then « Aucun compte n’est créé. ». The column is tightened so everything fits in 800 px without overlapping « Une question ? »: padding `40px 64px 56px 64px`, list cards `12px 16px`, 8 px before « S’abonner ».
+2. **« Tout ce qui est inclus » (landscape tablet).** The blue panel on the left stays fixed at the screen's height. The whole right column scrolls as one: the header, the intro, the lists, the « Toujours gratuit » line, then the subscription block. The fixed bottom bar is removed.
+3. **The subscription block** at the end of that list is the offer's, the same component: « Abonnement Benthic+ », « 14,99 $ US par an », « soit 1,25 $ par mois », « Résiliable en tout temps », the full-width « S’abonner » (56 px, `#1F5C99`, 28 px corners), « Déjà abonné ? Se connecter », « Continuer sans abonnement », « Aucun compte n’est créé. », centred, max width 520 px. Share it between the two screens rather than copying it.
+4. Update `docs/ui-specification.md` (Benthic+ offer and full list).
+
+**Check (tick in your report):**
+- [ ] On the Android tablet and iPad in landscape, the offer shows « Déjà abonné ? » under « S’abonner » with nothing overlapping.
+- [ ] In « Tout ce qui est inclus », the left panel stays still while the right column scrolls to the subscription block, which matches the offer's.
