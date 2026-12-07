@@ -10334,7 +10334,7 @@ Christian decided this on 7 December 2026, from a screenshot of `/fr/bureau/merc
 - [ ] The e-mail block has 24 px above and 20 px below it, padding 18 px 20 px, on desktop and phone.
 - [ ] « Commande n° … » is aligned on the right of the line (on its own line, on the right, when it does not fit on the phone); without an order number the line is unchanged.
 
-## [ ] 2026-12-07-546 Empty logbook: no profile drawing, white card under the header on tablets, iPad mock-up
+## [x] 2026-12-07-546 Empty logbook: no profile drawing, white card under the header on tablets, iPad mock-up
 
 Christian decided this on 7 December 2026. Work in `main`. Empty logbook only (`ReleaseEmptyLogbook.svelte` and the page that holds it).
 

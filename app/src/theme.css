@@ -612,8 +612,6 @@
     --bc-on-primary-action: var(--bc-on-action);
     --bc-cursor: var(--bc-action);
     --bc-water-top: #D4E2F2;
-    /* The bubble outlines of the empty logbook illustration, white on the water in both modes. */
-    --bc-bubble: #FFFFFF;
     /* The active item of the bottom navigation bar (task 2026-11-14-120): primary container and primary. */
     --bc-nav-active-container: #D4E2F2;
     --bc-nav-active: #114477;
@@ -1073,7 +1071,6 @@
     --bc-action: #F4F4F2;
     --bc-on-action: #1F2124;
     --bc-cursor: #F4F4F2;
-    --bc-bubble: #FFFFFF;
     --bc-water-top: #BFD6F0;
     --bc-nav-active-container: #1E3552;
     --bc-nav-active: #8FB6E6;
