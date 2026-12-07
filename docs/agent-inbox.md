@@ -10350,3 +10350,19 @@ Christian decided this on 7 December 2026. Work in `main`. Empty logbook only (`
 - [ ] On the Android tablet and on iPad, the empty left column shows the white rounded card under the header.
 - [ ] The iPad empty logbook matches `ipad-carnet-vide`, with no search field.
 - [ ] `tests/app/empty-logbook.test.mjs` still passes (updated if it checked the drawing).
+
+## [ ] 2026-12-07-547 Account menu on tablet and desktop: same look as on the phone
+
+Christian decided this on 7 December 2026. Work in `main`. The account menu (« Compte, réglages et à propos », opened from the avatar) follows on tablet and desktop the look it already has on the phone (`nav-compte-gratuit-android`). The phone does not change. Christian's tablet already shows the white boxes; check the rest.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-compte-gratuit-paysage`, the new `android-tablette-carnet-vide-compte-paysage` (same menu over the empty logbook), `bureau-compte-gratuit`.
+
+1. **Header.** At the top of the menu, the Benthic logo (28 px) and « Benthic » (20 px, 600), centred; a « Fermer » button (« × », 40 px) on the right.
+2. **Three white boxes** on the menu's `#F0F0EE` background, 12 px from the sides, corners 16 px, 8 px apart: (1) « Carnet sur cet appareil », the dive count, « S'abonner » and « Déjà abonné ? Se connecter »; (2) « Sauvegarde et synchronisation » and « Mon profil de plongeur »; (3) « Réglages » and « À propos ». No more separator lines between the groups.
+3. **Inside boxes 2 and 3**, a 1 px `#E3E1DC` line between the two items.
+4. On the empty logbook, the menu says « Aucune plongée » (existing key).
+
+**Check (tick in your report):**
+- [ ] Tablet and desktop: logo and « Benthic » centred at the top, « × » closes the menu.
+- [ ] Three white rounded boxes on `#F0F0EE`, lines between the two items of boxes 2 and 3.
+- [ ] Phone unchanged.
