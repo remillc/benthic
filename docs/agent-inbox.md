@@ -10082,3 +10082,18 @@ Christian decided this on 7 December 2026, after task 523 was sent. If task 523 
 **Check (tick in your report):**
 - [ ] On Android tablet, iPad and desktop, « Modifier » opens a full screen in the detail pane with every field, in two columns.
 - [ ] « J’y retournerais » shows the thumb in the trip screen, and is a toggle button with the thumb in editing, on the five devices, read out as a pressed or not pressed button.
+
+## [ ] 2026-12-07-531 benthic-server: the console's new logo, a shield in Benthic blue
+
+Christian decided this on 7 December 2026: the console's logo looked too much like Benthic's. Its new logo is a shield in the same blue (gradient `#1F5C99` to `#0C3866`) with the white wave. The shape tells the console apart from the app's disc. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+**Mock-ups.** Canvas Téléphone, page « Thème et couleurs »: `logo-console-admin` (every size, light and dark, the browser tab, the installed app). Canvas « Benthic — Site web · Administration »: `admin-connexion`, `admin-mot-de-passe-oublie`, the tablet boards (`tab-admin-*`, logo in the top bar) and the phone boards (`tel-admin-connexion`, `tel-admin-mot-de-passe-oublie`, `tel-admin-signalements-tiroir`); `admin-icone` marks « C · Écusson » as the choice.
+
+1. **Shapes (24 × 24 grid).** Shield: `M12 1.2l9.2 3.4v6.6c0 5.7-3.9 10-9.2 11.6-5.3-1.6-9.2-5.9-9.2-11.6V4.6z`, filled with the gradient (`gradientUnits="userSpaceOnUse"`, from y 1 to y 23). Wave: `M6 11.8q3-2.6 6 0t6 0`, white, round caps, stroke 2.2 (2.6 at 32 px and below). Shadow wave (large sizes only, as today): `M6 12.9q3-2.6 6 0t6 0`, `#072A4D` at 35 %.
+2. **Files in `console/public/`:** `logo.svg` (with the shadow wave), `favicon.svg` (no shadow wave, stroke 2.6), `icon-192.png` and `icon-512.png` (the shield on a transparent background), `icon-maskable-192.png`, `icon-maskable-512.png` and `apple-touch-icon.png` (a white shield with a `#114477` wave, about 56 % of the width, centred on the blue gradient filling the square, so the system's circle or rounded-square crop never looks like Benthic's icon). Make the PNGs from the SVGs with a script kept in the repository.
+3. Every place the console draws the logo inline (sign-in card, forgotten password, top bar on tablet, drawer on phone) uses the shield. The manifest name stays « Benthic+ Admin ».
+4. Update `docs/console.md` (the logo), and the comment at the top of `logo.svg` and `favicon.svg`.
+
+**Check (tick in your report):**
+- [ ] The tab, the sign-in card, the tablet top bar and the phone drawer show the shield; the favicon reads at 16 px.
+- [ ] Installed on Android, iPhone and desktop, the console's icon is the white shield on blue, unlike Benthic's.
