@@ -1331,7 +1331,7 @@
         {#snippet icon()}<Icon name="map" size={22} />{/snippet}
         {#if dive.siteCoordinates}
           <div class="bc-desktop-dive-fields--map bc-desktop-dive-fields--map-card" class:bc-desktop-dive-fields--map-phone={layout.phone} class:bc-desktop-dive-fields--map-tablet={tabletMap}>
-            <SiteMap pin={dive.siteCoordinates} height={layout.phone ? '220px' : '300px'} ratio={tabletMap ? 5 / 3 : 0} roundButton />
+            <SiteMap pin={dive.siteCoordinates} height={layout.phone ? '380px' : '300px'} ratio={tabletMap ? 5 / 3 : 0} roundButton />
           </div>
         {:else}
           <p class="bc-desktop-dive-fields--no-map">{t('desktop.noMap')}</p>
@@ -1806,9 +1806,9 @@
       color: var(--bc-text-2);
     }
 
-    /* The map keeps its height: it never shrinks in the pane. A phone's is 220 px; a tablet's keeps 5:3 (task 2026-11-27-416). */
+    /* The map keeps its height: it never shrinks in the pane. A phone's is 380 px, as the detail3 mock-ups draw it (task 2026-12-07-540); a tablet's keeps 5:3 (task 2026-11-27-416). */
     .bc-desktop-dive-fields--map.bc-desktop-dive-fields--map-phone {
-      height: 220px;
+      height: 380px;
     }
 
     .bc-desktop-dive-fields--map.bc-desktop-dive-fields--map-tablet {

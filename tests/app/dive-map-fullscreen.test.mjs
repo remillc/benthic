@@ -18,12 +18,12 @@ test('Back and Escape close the full-screen map through the shared mechanisms', 
   assert.match(map, /full && e\.key === 'Escape'\) setFull\(false\)/);
 });
 
-test('the map is 5:3 on a tablet, 220 px on a phone and 300 px on the desktop', () => {
+test('the map is 5:3 on a tablet, 380 px on a phone and 300 px on the desktop', () => {
   assert.match(fields, /const tabletMap = \$derived\(!layout\.phone && !desktopApp\)/);
   assert.match(fields, /ratio=\{tabletMap \? 5 \/ 3 : 0\}/);
-  assert.match(fields, /height=\{layout\.phone \? '220px' : '300px'\}/);
+  assert.match(fields, /height=\{layout\.phone \? '380px' : '300px'\}/);
   assert.match(fields, /--map\.bc-desktop-dive-fields--map-tablet \{\s*height: auto;/);
-  assert.match(fields, /--map\.bc-desktop-dive-fields--map-phone \{\s*height: 220px;/);
+  assert.match(fields, /--map\.bc-desktop-dive-fields--map-phone \{\s*height: 380px;/);
 });
 
 test('« Ouvrir dans Maps » is an accent text link with the open-externally icon, after Coordonnées', () => {
