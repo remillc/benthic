@@ -10199,3 +10199,15 @@ Christian decided this on 7 December 2026. Work in `main`. Interface work: open 
 - [ ] No « Ouvrir un autre carnet » left on phone, tablet, iPhone or iPad; « Importer un carnet… » imports a `.benthic` and a `.ssrf` file.
 - [ ] With dives, both actions ask first, with the right text for a device logbook and for Benthic+; with an empty logbook, they go straight on.
 - [ ] Benthic+: after « Remplacer », « Sauvegarde et restauration » shows the previous version and restoring it brings the old logbook back on every device.
+
+## [ ] 2026-12-07-536 Compte: « Télécharger mes données » becomes « Exporter mes données »
+
+Christian decided this on 7 December 2026. Work in `main`. Text only.
+
+**Mock-ups** (copied into `docs/mockups/`): the account sheets on every device, e.g. `compte-android-connecte`, `compte-ios-connecte`, `android-tablette-compte-gerer-paysage`, `tablette-compte-gerer`, `bureau-compte-gerer`, and their `-cle`, `-cle-confirmer`, `-nom` variants.
+
+1. `fr.json`: `export` « Télécharger mes données » → « Exporter mes données »; `exportUnavailable` « Le téléchargement des données n’est pas encore disponible. » → « L’exportation des données n’est pas encore disponible. ». `en.json`: « Download my data » → « Export my data », and its unavailable line to match.
+2. Any other place that names this action (aria-labels, the desktop export dialog's title if it uses the old words, `docs/ui-specification.md`, release notes of the next version) follows. « Télécharger » stays for dive computers and the logbook download from the server.
+
+**Check (tick in your report):**
+- [ ] « Exporter mes données » on the account sheet of phone, tablet, iPhone, iPad and desktop; no « Télécharger mes données » left in `fr.json` nor « Download my data » in `en.json`.
