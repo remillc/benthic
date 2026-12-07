@@ -49,8 +49,10 @@ test('the device tag fr-CA picks fr-CA, any case; other fr-* pick fr', () => {
   assert.equal(pickLanguage(['fr-BE']), 'fr');
   assert.equal(pickLanguage(['fr']), 'fr');
   assert.equal(pickLanguage(['en-CA']), 'en');
-  assert.equal(pickLanguage(['de-DE', 'fr-CA']), 'fr-CA');
-  assert.equal(pickLanguage(['de-DE']), 'en');
+  assert.equal(pickLanguage(['it-IT', 'fr-CA']), 'fr-CA');
+  assert.equal(pickLanguage(['it-IT']), 'en');
+  assert.equal(pickLanguage(['de-DE', 'fr-CA']), 'de');
+  assert.equal(pickLanguage(['es-MX']), 'es');
   assert.equal(pickLanguage([]), 'en');
 });
 
