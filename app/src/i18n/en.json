@@ -3122,7 +3122,7 @@
       "Benthic+ in the App Store and Google Play: subscribe on iPhone, iPad and Android with your store account; an updated feature list, with trips, equipment kits, undergarments, encrypted information and dive buddy signatures.",
       "Benthic Bureau: new start screens to sign in and choose between Benthic Bureau and Benthic+, a “Your plan” page, a notice when the computer is offline, and dive downloads over Bluetooth, with pairing codes.",
       "Account: sign in with Google (Android, iPhone, iPad, computer) and with Apple (Android, computer), with the account of your subscription; one optional name for your account; the same settings on all your devices; language changes apply at once; a larger account button on phones; an explanation in My profile of how to receive the key to your encrypted information; the account button on « No logbook on your account », with no way back; the encrypted-information key screen shown at sign-in.",
-      "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+); « Put back in service » in the ⋮ menu of a retired piece; retired pieces in the multiple selection; ⋮ menus open on every tap; the logbook year reads « 2026 » on iPhone; emergency sheet: Share button without a frame, a settings icon and links to the information to change; world map without the site sources line, now in About; download in progress redrawn, with the time left and the dive computer’s name.",
+      "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+); « Put back in service » in the ⋮ menu of a retired piece; retired pieces in the multiple selection; ⋮ menus open on every tap; the logbook year reads « 2026 » on iPhone; emergency card: Share button without a frame, a settings icon and links to the information to change; world map without the site sources line, now in About; download in progress redrawn, with the time left and the dive computer’s name.",
       "Planner: date and time of a new dive on every device; faster starting-dive list; decompression model on one row; time axis under the profile; “Undo simplification” in the menu.",
       "iPhone and iPad: the blue header band on Logbook, Sites, Statistics and Tools on iPhone, with the current month kept in view while scrolling the logbook, the site list as a sheet over the map and white status bar icons; iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth; reading the gauge from a photo.",
       "Android tablets: one pane at a time on small tablets; taller planner profile.",
@@ -6892,8 +6892,8 @@
       "dob": "Date of birth",
       "fullName": "Full name",
       "fullNameLabel": "Full name (optional)",
-      "fullNameHint": "On your emergency sheet, your PDFs and when you confirm another diver’s dive.",
-      "fullNameHintAccount": "Your account’s name. On your emergency sheet, your PDFs and when you confirm another diver’s dive.",
+      "fullNameHint": "On your emergency card, your PDFs and when you confirm another diver’s dive.",
+      "fullNameHintAccount": "Your account’s name. On your emergency card, your PDFs and when you confirm another diver’s dive.",
       "emergency": "Emergency contact",
       "nameRelation": "Name and relationship",
       "phone": "Phone",
@@ -7182,7 +7182,7 @@
     "pdfSection": "Validations"
   },
   "emergency": {
-    "title": "Emergency sheet",
+    "title": "Emergency card",
     "diver": "DIVER",
     "blood": "BLOOD",
     "contact": "Emergency contact",
@@ -7211,7 +7211,7 @@
     "nothingYet": "Nothing saved yet.",
     "back": "Back to My diver profile",
     "share": {
-      "title": "Share the emergency sheet",
+      "title": "Share the emergency card",
       "lead": "For example, to hand it to the dive centre or the boat before a trip.",
       "health": " The sheet contains your blood type.",
       "image": "As an image",
@@ -7222,13 +7222,13 @@
       "failed": "Sharing failed."
     },
     "edit": "Choose the content of the sheet",
-    "entry": "Emergency sheet",
+    "entry": "Emergency card",
     "entryText": "Contact, blood type, insurance. Available without a network.",
     "unknownBlood": "?",
     "open": "Open {title}",
     "content": {
       "title": "Sheet content",
-      "lead": "Choose what the person who opens your emergency sheet sees. Your name is always shown.",
+      "lead": "Choose what the person who opens your emergency card sees. Your name is always shown.",
       "where": "Change this information in Profile › {info} and Profile › {docs}.",
       "birth": "Date of birth",
       "birthText": "And the age",
@@ -7240,7 +7240,7 @@
       "medical": "Medical certificate",
       "medicalText": "Valid until {date}",
       "certificate": "Most recent certificate",
-      "back": "Back to the emergency sheet"
+      "back": "Back to the emergency card"
     }
   },
   "sharedSites": {
@@ -7348,7 +7348,7 @@
     },
     "encrypted": {
       "welcomeTitle": "Your logbook is here. Your encrypted information is still to open.",
-      "welcomeText": "Your certifications, your documents (insurance, medical certificate) and your emergency sheet (date of birth, emergency contact, blood type) are encrypted: only your devices hold the key, not even Benthic can read them. To open them on {device}:",
+      "welcomeText": "Your certifications, your documents (insurance, medical certificate) and your emergency card (date of birth, emergency contact, blood type) are encrypted: only your devices hold the key, not even Benthic can read them. To open them on {device}:",
       "approveTitle": "Approve on another device",
       "approveLine": "On {devices}: the simplest way.",
       "ask": "Ask for approval",
@@ -7368,12 +7368,12 @@
       "waitNote": "The code does not match? Tap “The codes are different” on {theDevice}: nothing will be shared.",
       "cancel": "Cancel",
       "doneTitle": "Your encrypted information has arrived",
-      "doneText": "Your certifications, your documents and your emergency sheet now show on {device}. {Device} can in turn approve your next devices.",
+      "doneText": "Your certifications, your documents and your emergency card now show on {device}. {Device} can in turn approve your next devices.",
       "continue": "Continue",
       "lostTitle": "Without a device or the recovery key, nobody can open this information",
       "lostText": "Not even Benthic: that is how encryption works. First check an old phone, a tablet or a computer where you have opened Benthic, and the place where you wrote down the recovery key.",
       "lostLead": "If you start over without them:",
-      "lostBox": "Benthic erases your certifications, your documents and your emergency sheet from the account, on all your devices. Your logbook, your equipment, your kits and the maintenance stay intact. You can add your certifications and documents again.",
+      "lostBox": "Benthic erases your certifications, your documents and your emergency card from the account, on all your devices. Your logbook, your equipment, your kits and the maintenance stay intact. You can add your certifications and documents again.",
       "searchAgain": "Keep looking",
       "erase": "Erase and start over",
       "keyScreenTitle": "Enter your recovery key",
@@ -7409,7 +7409,7 @@
       "endedText": "The answer could not be read. Ask again.",
       "approveTitle": "{Device} is asking for your encrypted information",
       "approveTitleNamed": "“{name}” is asking for your encrypted information",
-      "approveText": "If this is you, check that it shows this code, then approve. It will be able to read your certifications, your documents and your emergency sheet.",
+      "approveText": "If this is you, check that it shows this code, then approve. It will be able to read your certifications, your documents and your emergency card.",
       "mismatch": "The codes are different",
       "refuse": "Decline",
       "allow": "Approve",
@@ -7417,7 +7417,7 @@
       "mismatchText": "The codes did not match: the request may not have come from your device. “{name}” did not get access, and nothing was shared.",
       "mismatchAdvice": "If you did not ask for anything, check who can read your e-mail: signing in to Benthic uses a code sent by e-mail.",
       "doneTitle": "Encrypted information opened",
-      "doneText": "Your certifications, your documents and your emergency sheet now show on this device.",
+      "doneText": "Your certifications, your documents and your emergency card now show on this device.",
       "lockedEntry": "Open your encrypted information",
       "lockedLine": "To approve on another of your devices",
       "approved": "“{name}” now has access to the encrypted data.",
@@ -7468,7 +7468,7 @@
     },
     "locked": {
       "title": "{Device} doesn’t have the key to your encrypted information yet",
-      "text": "Your emergency sheet, your certifications and your documents are encrypted: only your authorised devices can read them, not even Benthic.",
+      "text": "Your emergency card, your certifications and your documents are encrypted: only your authorised devices can read them, not even Benthic.",
       "textWide": "{Device} must receive the key first.",
       "otherTitle": "With another device",
       "otherText": "Give your approval from a device where they already show.",
@@ -7483,7 +7483,7 @@
     },
     "startOver": {
       "title": "Start over without the encrypted data",
-      "text": "Emergency sheets, certifications and documents are erased from the account, on all your devices. The logbook, gear, kits and maintenance are kept.",
+      "text": "Emergency cards, certifications and documents are erased from the account, on all your devices. The logbook, gear, kits and maintenance are kept.",
       "cancel": "Cancel",
       "confirm": "Erase and start over",
       "failed": "Could not start over. Try again."
