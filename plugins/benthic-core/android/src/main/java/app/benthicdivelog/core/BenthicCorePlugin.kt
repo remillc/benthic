@@ -1474,6 +1474,12 @@ class BenthicCorePlugin : Plugin() {
         call.resolve()
     }
 
+    /** Error reports (task 2026-12-06-528): memory, free storage and install time, for the web layer's report. */
+    @PluginMethod
+    fun reportDeviceInfo(call: PluginCall) {
+        call.resolve(JSObject.fromJSONObject(CrashReporter.deviceInfo(context)))
+    }
+
     @PluginMethod
     fun networkStatus(call: PluginCall) {
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager

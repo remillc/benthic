@@ -246,3 +246,4 @@ Example values (decided on 8 November 2026): the mock-ups show depths in feet, p
 | `android-tablette-reglages-avance-paysage.dc.html` | Réglages, section avance · tablette Android, paysage (deux volets) |
 | `android-tablette-lest-paysage.dc.html` | Réglages, lest · tablette Android, paysage |
 | `android-tablette-lest-modifier-paysage.dc.html` | Réglages, lest-modifier · tablette Android, paysage |
+| `btplus-conditions-android.dc.html` | Benthic+, conditions d’utilisation au premier démarrage, avec « Envoyer les rapports d’erreurs » · Android (tâche 528) |

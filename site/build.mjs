@@ -443,7 +443,7 @@ const languages = {
       terms: {
         title: 'Benthic+ terms of use',
         heading: 'Benthic+ terms of use',
-        description: 'The terms of the Benthic+ subscription: your logbook, your encrypted data and the world map of dive sites.',
+        description: 'The terms of the Benthic+ subscription: your logbook, your encrypted data and the shared map of dive sites.',
       },
       sourceLink: 'Source code',
       open: {
@@ -674,7 +674,7 @@ const languages = {
       terms: {
         title: 'Conditions d’utilisation de Benthic+',
         heading: 'Conditions d’utilisation de Benthic+',
-        description: 'Les conditions de l’abonnement Benthic+ : votre carnet, vos données chiffrées et la carte mondiale des sites de plongée.',
+        description: 'Les conditions de l’abonnement Benthic+ : votre carnet, vos données chiffrées et la carte commune des sites de plongée.',
       },
       sourceLink: 'Code source',
       open: {

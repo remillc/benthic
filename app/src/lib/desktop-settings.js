@@ -42,7 +42,7 @@ export const MENU = [
     id: 'devices',
     categories: [
       { id: 'devices', look: 'compact', section: 'download', icon: '<rect x="6" y="3" width="12" height="18" rx="3"></rect><circle cx="12" cy="11" r="3"></circle>', groups: ['computers', 'download', 'computersKnown'] },
-      { id: 'advanced', look: 'compact', section: 'advanced', icon: '<path d="M4 7h10 M18 7h2 M4 17h4 M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle>', groups: ['reset'] },
+      { id: 'advanced', look: 'compact', section: 'advanced', icon: '<path d="M4 7h10 M18 7h2 M4 17h4 M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle>', groups: ['privacy', 'reset'] },
     ],
   },
 ];

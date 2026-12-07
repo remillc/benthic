@@ -10030,7 +10030,7 @@ Christian decided this on 6 December 2026: the trips of task 523 are a selling p
 
 Done in « Benthic+ feature list: new names and rows, trips, everywhere (tasks 518, 527) ». Point 4: the profile's « Voyages » row already follows the rule of « Équipement » (shown on every edition, no Benthic+ gate on those rows); nothing changed. Checks left for Christian: the offer and the list match `android-btplus-*` and `ios-btplus-*` (tests/visual/benthic-plus-518.json); the tablet, desktop and site boards do not draw « Voyages » yet.
 
-## [ ] 2026-12-06-528 Error reports: no more dialog, sent on their own with the diver's consent, richer metadata (task #102 follow-up)
+## [x] 2026-12-06-528 Error reports: no more dialog, sent on their own with the diver's consent, richer metadata (task #102 follow-up)
 
 Christian decided this on 6 December 2026. The « Une erreur s’est produite » / « L’app s’est arrêtée » dialog (`ErrorReportHost.svelte`, i18n `errorReport.*`) gives the diver nothing. Remove it: with the diver's consent, the app sends each report to `POST /v1/error-reports` by itself, with no screen. Without consent, nothing is sent and nothing is kept. The server side is task 529.
 
@@ -10059,6 +10059,8 @@ Christian decided this on 6 December 2026. The « Une erreur s’est produite »
 - [ ] With consent, a forced `js` error, a `core` failure and a native crash each reach the server with no screen shown, with the new fields; offline, they arrive after the network returns.
 - [ ] Turning the switch off deletes the waiting reports; turning it on again gives a new `installId`.
 - [ ] `scrub()` tests still pass and a report holds none of the forbidden data.
+
+Done in « Error reports: sent on their own with the diver's consent, no dialog, richer metadata (task 528) » (consent `bc.errorReports.consent`, off by default: first launch, Benthic+ conditions, Réglages › Avancé on every device; queue, retry at start and on `online`, one identical report per 10 min; the 13 fields of task 529 through `contextFields`, the plugin method `reportDeviceInfo` in Kotlin, Swift and the desktop; to-do #334 fixed in `desktop/crash-reports.cjs`; `tests/app/error-report.test.mjs`, `tests/desktop/crash-reports.test.mjs`, `tests/visual/error-reports-528.json`). Not checked on a device or against the server of task 529: the native crash and the offline-then-online path were not run on a phone.
 
 ## [x] 2026-12-06-529 benthic-server: richer error reports, grouped in the console (follow-up to task 528)
 

@@ -108,7 +108,6 @@
   import { lazyRoute, safeAsync, stylesheetsReady } from './lib/lazy-route.js';
   import { mark } from './lib/perf.js';
   import { settings } from './lib/settings.svelte.js';
-  import ErrorReportHost from './components/ErrorReportHost.svelte';
   import DiveDetailSkeleton from './components/DiveDetailSkeleton.svelte';
   import { watchStartup } from './lib/startup.svelte.js';
   import { orderOf, previewFirst, snapshotIsOf, startSnapshot } from './lib/detail-snapshot.js';
@@ -596,7 +595,6 @@
   {#if layout.desktop}<BackupDialog />{/if}
   <SyncFailureSheet />
   {#if isRelease}<SharedSitesTerms />{/if}
-  <ErrorReportHost />
   <ConflictHost />
   {#if isRelease}<AccountSyncHost />{/if}
   <QrReceived />

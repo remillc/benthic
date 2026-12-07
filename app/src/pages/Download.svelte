@@ -42,6 +42,7 @@
   import { errorCode } from '../lib/account.js';
   import { askReviewAfterDownload } from '../lib/review-prompt.js';
   import { addressFor, announceDownload, diveIdsNow, keepReceived, startQuickEntry, lastAttempt, macOf } from '../lib/download.js';
+  import { setReportComputer } from '../lib/error-reports.svelte.js';
   import { ProgressSmoother } from '../lib/progress-smoothing.js';
   import { TimeLeft, expectedNumbers, keepNearKey, overUsb } from '../lib/download-progress.js';
   import { formatDateTime, formatInstantDate } from '../lib/format.js';
@@ -275,11 +276,14 @@
     scanning = false;
     clockCard = null;
     console.info('Download from', c.vendor, c.product, c.address);
+    // An error report of this path names the computer (task 2026-12-06-528).
+    setReportComputer(`${c.vendor} ${c.product}`);
     try {
       const syncTime = settings.syncComputerClock;
       const call = BenthicCore.downloadDives({ ...c, forceDownload, defaultSalinity: downloadSalinity(settings.downloadWater), syncTime });
       running = call.catch(() => {});
       const result = await call;
+      setReportComputer(`${c.vendor} ${c.product}`, result.firmware);
       await afterDownload(result);
       if (leaving || run !== runs) return;
       clockCard = takeClockCard(result, syncTime);
@@ -573,6 +577,7 @@
   });
 
   onDestroy(() => {
+    setReportComputer('');
     // Left with Back or the menu while downloading: the download stops.
     const downloading = (phase === 'downloading' || phase === 'pairing') && !leaving;
     navigation.downloadPanes--;
