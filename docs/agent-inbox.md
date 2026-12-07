@@ -10089,7 +10089,7 @@ Christian decided this on 7 December 2026, after task 523 was sent. If task 523 
 - [ ] On Android tablet, iPad and desktop, « Modifier » opens a full screen in the detail pane with every field, in two columns.
 - [ ] « J’y retournerais » shows the thumb in the trip screen, and is a toggle button with the thumb in editing, on the five devices, read out as a pressed or not pressed button.
 
-## [ ] 2026-12-07-531 benthic-server: the console's new logo, a shield in Benthic blue
+## [x] 2026-12-07-531 benthic-server: the console's new logo, a shield in Benthic blue
 
 Christian decided this on 7 December 2026: the console's logo looked too much like Benthic's. Its new logo is a shield in the same blue (gradient `#1F5C99` to `#0C3866`) with the white wave. The shape tells the console apart from the app's disc. Work in the private repository **benthic-server**, committed there; tick this task here.
 
@@ -10101,8 +10101,10 @@ Christian decided this on 7 December 2026: the console's logo looked too much li
 4. Update `docs/console.md` (the logo), and the comment at the top of `logo.svg` and `favicon.svg`.
 
 **Check (tick in your report):**
-- [ ] The tab, the sign-in card, the tablet top bar and the phone drawer show the shield; the favicon reads at 16 px.
+- [x] The tab, the sign-in card, the tablet top bar and the phone drawer show the shield; the favicon reads at 16 px.
 - [ ] Installed on Android, iPhone and desktop, the console's icon is the white shield on blue, unlike Benthic's.
+
+Done in « Admin console: a shield in Benthic blue as the logo (task 531) » (benthic-server, branch `feature/console-shield-logo-531`, not merged). The PNGs are drawn from the SVGs by `scripts/console-icons.mjs`; `scripts/console-icons-test.mjs` checks the files, the manifest and the inline logos. Screenshots side by side with the boards in `docs/console-shots/531-logo/compare` of benthic-server. The drawer's brand and the tablet band's names now follow the mock-ups' spacing too. Second box not ticked: installing on Android, iPhone and desktop can only be checked by Christian after deployment; as on the board `logo-console-admin`, the desktop install uses the plain icon (the shield on a transparent background), Android and iPhone the white shield on blue.
 
 ## [ ] 2026-12-07-532 benthic-server: « Accorder un accès », the choices as selectable lists
 
