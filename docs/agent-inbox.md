@@ -10100,7 +10100,7 @@ Christian decided this on 7 December 2026: the console's logo looked too much li
 - [ ] The tab, the sign-in card, the tablet top bar and the phone drawer show the shield; the favicon reads at 16 px.
 - [ ] Installed on Android, iPhone and desktop, the console's icon is the white shield on blue, unlike Benthic's.
 
-## [ ] 2026-12-07-532 benthic-server: « Accorder un accès », the choices as selectable lists
+## [x] 2026-12-07-532 benthic-server: « Accorder un accès », the choices as selectable lists
 
 Christian decided this on 7 December 2026. In the console's « Accorder un accès » dialog (Comptes), the « Droit » and « Raison » radio buttons become selectable lists. Work in the private repository **benthic-server**, committed there; tick this task here.
 
@@ -10112,4 +10112,6 @@ Christian decided this on 7 December 2026. In the console's « Accorder un accè
 4. « Autre » keeps its text field under the list (12 px above it). Nothing else changes in the dialog.
 
 **Check (tick in your report):**
-- [ ] On desktop, tablet and phone, the two groups look like the mock-ups, and the keyboard and a screen reader handle them as radio groups.
+- [x] On desktop, tablet and phone, the two groups look like the mock-ups, and the keyboard and a screen reader handle them as radio groups.
+
+Done in benthic-server, branch `feature/console-grant-lists-532` (commit 3c9ae94, not merged): `components/SelectList.svelte` replaces the connected button group; the « Droit » rows carry what each right covers, as the boards draw them; `node scripts/console-responsive-test.mjs --task 532` checks the measures, the click on the whole row, the arrow keys, Home, End and the roles at 390, 834 and 1440 px; screenshots beside the boards in `docs/console-shots/532-accorder/compare/`. Open question for Christian: the canvas's new phone board draws the dialog as a centred basic dialog, no longer full-screen; the console keeps the full-screen dialog of 3 December until he decides.
