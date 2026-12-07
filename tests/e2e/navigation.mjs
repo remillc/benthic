@@ -1027,9 +1027,11 @@ async function phoneFlows() {
     }
     // Error reports have no dialog since task 2026-12-06-528: a forced error, with the consent on (the report is sent in the
     // background; no server answers in this test, so it waits), opens no sheet and leaves the page as it was.
+    // Earlier flows may have left a report of the same key (10-minute dedupe) or a back-off: start from an empty queue.
+    await tab.run(() => { for (const k of ['', '.recent', '.retryAt']) localStorage.removeItem('CapacitorStorage.bc.errorReports' + k); });
     await tab.run(async () => (await import('/src/lib/error-reports.svelte.js')).setReportConsent(true));
     await tab.run((n) => window.dispatchEvent(new ErrorEvent('error', { error: new Error(`forced report ${n}`), message: `forced report ${n}` })), `${where}-${Date.now()}`);
-    await sleep(1500);
+    for (let i = 0; i < 25 && !(await tab.run(() => (localStorage.getItem('CapacitorStorage.bc.errorReports') ?? '').includes('forced report'))); i++) await sleep(200);
     const after = await tab.run(() => ({
       sheet: !!document.querySelector('.sheet-modal.modal-in, .dialog.modal-in') || !!document.querySelector('.sheet-backdrop-in'),
       route: document.querySelector('.view-main')?.f7View?.router?.currentRoute?.path ?? '',
