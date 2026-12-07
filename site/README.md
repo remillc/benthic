@@ -87,6 +87,8 @@ PADDLE_CLIENT_TOKEN=test_… PADDLE_PRICE_ID=pri_… node site/build.mjs
 
 Without them the button leads to the download page, the purchase page shows its error card, and the build warns. When the purchase completes (`checkout.completed`), the page sends the buyer to the thank-you page with `?email=` (the address given at checkout) and `?order=` (Paddle's transaction id). Opened without them, the thank-you page leaves out the address lines. Paddle must allow the site's domain: Paddle → **Checkout** → **Checkout settings** → default payment link / approved domains.
 
+**Going live:** `docs/paddle-go-live.md` (the live account is separate: catalog, checkout, styling, notifications, keys).
+
 **Paddle's styling** (light theme, primary button #1F2124, fields, links, errors, font) is `PADDLE_STYLING` in `build.mjs`: the values to write to Paddle's checkout styling (dashboard **Checkout** → **Checkout settings**, or Paddle's API). Nothing reads it at run time; keep it and Paddle's settings the same.
 
 **Pictures of the purchase page:** `tests/visual/site-purchase.mjs` captures the six states of the page next to their mock-ups, on a computer and a phone; it answers Paddle's script with `tests/visual/paddle-stub.js` (never published), so no Paddle account is needed. Build first with any Paddle values (`PADDLE_CLIENT_TOKEN=test_stub PADDLE_PRICE_ID=pri_stub node site/build.mjs`).
