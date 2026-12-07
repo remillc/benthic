@@ -1053,7 +1053,9 @@
         {:else if step === 'start'}
           <nav class="bc-first-launch--rows bc-first-launch--rows-start" aria-label={t('welcomeSteps.startTitle')}>
             <!-- Task 2026-11-17-263: sign in (the Benthic+ chip above its title), then a logbook on the device, then the import. -->
-            <ReleaseChoiceRow main prominent plus dense={denseRows} icon="login" title={t('welcomeSteps.signInTitle')} help={t('welcomeSteps.signInHelp')} onclick={() => go('signIn')} />
+            <ReleaseChoiceRow main prominent plus plusLabel={t('welcomeSteps.signInChip')} dense={denseRows} icon="login" title={t('welcomeSteps.signInTitle')} help={t('welcomeSteps.signInHelp')} onclick={() => go('signIn')} />
+            <!-- Task 2026-12-07-538: « Version gratuite » heads the two choices without an account. -->
+            <h2 class="bc-first-launch--free-heading" class:bc-first-launch--free-heading-ios={iphone}>{t('welcomeSteps.freeHeading')}</h2>
             <ReleaseChoiceRow dense={denseRows} icon={deviceIcon} title={t(deviceKey('welcomeSteps.localTitle', kind))} help={t('welcomeSteps.localHelp')} onclick={() => go('create')} />
             <ReleaseChoiceRow dense={denseRows} icon="upload" title={t('welcomeSteps.importTitle')} help={t('welcomeSteps.importStartHelp')} onclick={() => go('import')} />
           </nav>
@@ -1432,6 +1434,20 @@
 
     :global(.bc-first-launch--rows-start) {
       margin-top: 14px;
+    }
+
+    /* « Version gratuite » (task 2026-12-07-538): 14/20 semibold, 8 dp above, 4 dp less below so it sits on its cards;
+       indented as an iOS section header on the iPhone. */
+    .bc-first-launch--free-heading {
+      margin: 8px 0 -4px 4px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--bc-text-2);
+    }
+
+    .bc-first-launch--free-heading-ios {
+      margin-left: 16px;
     }
 
     /* The recent logbooks screen (task 2026-11-16-241): « Ou bien » and the three compact choices under the list. */

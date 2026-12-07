@@ -10227,7 +10227,7 @@ Christian decided this on 7 December 2026. Work in `main`. Text only.
 **Check (tick in your report):**
 - [ ] The new lines under the e-mail field on phone, tablet, iPhone, iPad and desktop, in French and English.
 
-## [ ] 2026-12-07-538 « Pour commencer »: chip « Abonnement Benthic+ » and the heading « Version gratuite »
+## [x] 2026-12-07-538 « Pour commencer »: chip « Abonnement Benthic+ » and the heading « Version gratuite »
 
 Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
 
