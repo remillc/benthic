@@ -214,7 +214,8 @@ test('« Ajouter ces données à B » goes to the join with the changes not sent
     delete s.tablet.core.before.bgitPull;
     s.tablet.signIn(s.remoteB, URL_B, 'vous@example.com');
     assert.equal((await s.tablet.sync.run()).unsentItems, 1);
-    // What account-sync.svelte.js forgetLastAccount does: the last sync is forgotten, the next run asks to join.
+    // What account-sync.svelte.js forgetLastAccount does: the last sync is forgotten, the next run joins; here it first waits
+    // for B's key, which this device does not hold (with the key it joins by itself, task 2026-12-07-534).
     await s.tablet.store.remove('meta/sync.json');
     const join = await s.tablet.sync.run();
     assert.equal(join.status, 'joinNeeded');

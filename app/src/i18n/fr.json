@@ -3126,7 +3126,7 @@
       "Voyages : chaque voyage du carnet dans Profil, avec photo de couverture, carte des sites (noms au zoom), souvenirs, organisation, documents et numéros d’urgence sur place.",
       "Benthic+ dans l’App Store et Google Play : abonnement sur iPhone, iPad et Android avec votre compte du magasin ; liste des fonctions à jour, avec Voyages, kits d’équipement, sous-vêtements, informations chiffrées et signature par un buddy.",
       "Benthic Bureau : nouveaux écrans de départ pour se connecter et choisir entre Benthic Bureau et Benthic+, page « Votre forfait », avis quand l’ordinateur est hors ligne, et téléchargement des plongées en Bluetooth, avec code d’appairage.",
-      "Compte : connexion avec Google (Android, iPhone, iPad, ordinateur) et avec Apple (Android, ordinateur), avec le compte de votre abonnement ; un seul nom pour votre compte, facultatif ; réglages identiques sur tous vos appareils ; changement de langue immédiat ; bouton du compte plus grand sur téléphone ; explication dans Mon profil pour recevoir la clé des informations chiffrées ; bouton du compte sur « Aucun carnet sur votre compte », sans retour en arrière ; écran de la clé des informations chiffrées affiché à la connexion ; un autre compte sur un appareil déjà synchronisé : choix des données à garder ; nouvelle clé de secours si vous avez perdu l’ancienne ; premier téléchargement du carnet : pourcentage reçu, puis copie sur l’appareil suivie jusqu’à la fin ; « Exporter mes données » dans Compte.",
+      "Compte : connexion avec Google (Android, iPhone, iPad, ordinateur) et avec Apple (Android, ordinateur), avec le compte de votre abonnement ; un seul nom pour votre compte, facultatif ; réglages identiques sur tous vos appareils ; changement de langue immédiat ; bouton du compte plus grand sur téléphone ; explication dans Mon profil pour recevoir la clé des informations chiffrées ; bouton du compte sur « Aucun carnet sur votre compte », sans retour en arrière ; écran de la clé des informations chiffrées affiché à la connexion ; un autre compte sur un appareil déjà synchronisé : choix des données à garder ; nouvelle clé de secours si vous avez perdu l’ancienne ; premier téléchargement du carnet : pourcentage reçu, puis copie sur l’appareil suivie jusqu’à la fin ; « Exporter mes données » dans Compte ; l’équipement d’un appareil rejoint celui du compte sans question, avec un résumé « Équipement réuni » ; « Déverrouiller vos données » dans Compte.",
       "Plongée : lest suggéré d’après la plongée précédente ; combinaison facultative et sous-vêtements sans limite ; horloge de l’ordinateur de plongée mise à l’heure après chaque téléchargement ; fusion des ordinateurs en double dans Profil › Équipement (Benthic+) ; « Remettre en service » dans le menu ⋮ d’une pièce retirée ; pièces retirées dans la sélection multiple ; menus ⋮ qui s’ouvrent à chaque toucher ; l’année du carnet s’écrit « 2026 » sur iPhone ; fiche d’urgence : bouton Partager sans cadre, icône de réglages et liens vers les informations à modifier  ; carte mondiale sans la ligne des sources des sites, maintenant dans À propos; téléchargement en cours redessiné, avec le temps restant et le nom de l’ordinateur de plongée.",
       "Planificateur : date et heure d’une nouvelle plongée sur tous les appareils ; liste des plongées de départ plus rapide ; modèle de décompression sur une seule ligne ; axe du temps sous le profil ; « Annuler la simplification » dans le menu.",
       "iPhone et iPad : bandeau bleu en tête de Carnet, Sites, Statistiques et Outils sur iPhone, avec le mois en cours qui reste visible en faisant défiler le carnet, la liste des sites en volet sur la carte et des icônes blanches dans la barre d’état ; bouton retour d’iOS sur chaque page et formulaires en listes iOS ; planificateur dans Outils sur iPad ; téléchargement depuis l’ordinateur de plongée en Bluetooth ; lecture du manomètre par photo.",
@@ -7426,8 +7426,8 @@
       "mismatchAdvice": "Si vous n’avez rien demandé, vérifiez qui peut lire vos courriels : la connexion à Benthic se fait par un code envoyé par courriel.",
       "doneTitle": "Informations chiffrées ouvertes",
       "doneText": "Vos brevets, vos documents et votre fiche d’urgence s’affichent maintenant sur cet appareil.",
-      "lockedEntry": "Ouvrir vos informations chiffrées",
-      "lockedLine": "À approuver sur un autre de vos appareils",
+      "lockedEntry": "Déverrouiller vos données",
+      "lockedLine": "Données chiffrées verrouillées sur cet appareil",
       "approved": "« {name} » a maintenant accès aux données chiffrées.",
       "requestGone": "La demande a expiré ou a été retirée.",
       "offline": "Aucune connexion. Réessayez.",
@@ -7460,26 +7460,14 @@
       "failed": "La nouvelle clé n’a pas été créée : l’ancienne fonctionne toujours."
     },
     "join": {
-      "title": "Jumeler cet appareil",
-      "recognised": "Reconnues",
-      "added": "Nouvelles",
-      "toConfirm": "À confirmer",
-      "thisDevice": "Cet appareil : {name}",
-      "account": "Votre compte : {name}",
-      "same": "Même pièce",
-      "two": "Deux pièces",
-      "cancel": "Annuler",
-      "join": "Jumeler",
-      "doneTitle": "Appareil jumelé",
-      "waiting": "En attente : jumeler cet appareil",
-      "intro": "Cet appareil avait déjà de l’équipement. Benthic l’a comparé avec celui de votre compte.",
+      "doneTitle": "Équipement réuni",
+      "doneText": "L’équipement de cet appareil est maintenant dans votre compte et se synchronise avec vos autres appareils : {recognised}, {added}.",
       "doneRecognised": { "one": "{n} pièce reconnue", "other": "{n} pièces reconnues" },
-      "doneAdded": { "one": "{n} nouvelle ajoutée", "other": "{n} nouvelles ajoutées" },
-      "doneConfirmed": { "one": "{n} confirmée", "other": "{n} confirmées" },
-      "doneText": "Les données de cet appareil sont réunies avec celles de votre compte : {parts}.",
-      "doneTextNone": "Les données de cet appareil sont réunies avec celles de votre compte.",
-      "doneSync": "Elles se synchronisent maintenant avec vos autres appareils.",
-      "failed": "Impossible de joindre cet appareil. Réessayez."
+      "doneAdded": { "one": "{n} ajoutée", "other": "{n} ajoutées" },
+      "doneSeparate": {
+        "one": "{n} pièce semblable est gardée séparément. Si c’est la même pièce, fusionnez-les depuis leur fiche dans Équipement.",
+        "other": "{n} pièces semblables sont gardées séparément. Si c’est la même pièce, fusionnez-les depuis leur fiche dans Équipement."
+      }
     },
     "locked": {
       "title": "{Device} n’a pas encore la clé de vos informations chiffrées",

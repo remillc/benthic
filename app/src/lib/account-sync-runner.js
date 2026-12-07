@@ -24,9 +24,12 @@ export const OFFLINE_RETRY_MS = [15000, 30000, 60000, 120000, 300000];
  * @property {string} lastSyncedAt ISO time of the last run that finished
  * @property {boolean} pullOnly the subscription ended: this device only receives
  * @property {{ path: string, keys: string[] }[]} conflicts files two devices changed in the same field, until `dismissConflicts`
- * @property {string[]} locked sealed files whose data key is missing here (« Verrouillé : jumelez cet appareil »)
+ * @property {string[]} locked sealed files whose data key is missing here (the locked look)
  * @property {string[]} unsealed files withheld until their sensitive data is sealed
- * @property {boolean} joinNeeded this device has data and the account has data: the join step must run before anything is sent
+ * @property {boolean} joinNeeded this device has data and the account has data, and the account key is missing here: the join runs
+ *   once the key is held (with the key, the engine joins by itself, task 2026-12-07-534)
+ * @property {{ recognised: number, added: number, separate: number }|null} joined the last run joined this device's data with the
+ *   account's: what « Équipement réuni » says, once (the screens set it back to null)
  * @property {boolean} differentAccount this device last synced with another account: nothing is sent
  * @property {string} otherEmail with `differentAccount`: that account's e-mail address, '' when unknown (task 2026-12-06-520)
  * @property {number} unsentItems with `differentAccount`: the account items changed here and not sent to that account yet
@@ -45,6 +48,7 @@ export const initialState = () => ({
   locked: [],
   unsealed: [],
   joinNeeded: false,
+  joined: null,
   differentAccount: false,
   otherEmail: '',
   unsentItems: 0,
@@ -87,7 +91,7 @@ export function createAccountSyncRunner({ engine, state, allowed, afterRun, hasP
   /** @param {boolean} manual @returns {Promise<import('./account-sync.js').SyncResult|null>} */
   async function runNow(manual) {
     if (!allowed({ manual })) return null;
-    // Once the join or the account question is open, nothing runs by itself: the diver answers first.
+    // While the key the join needs is missing, or the account question is open, nothing runs by itself.
     if (!manual && (state.joinNeeded || state.differentAccount)) return null;
     if (running) {
       again = true;
@@ -105,7 +109,7 @@ export function createAccountSyncRunner({ engine, state, allowed, afterRun, hasP
     }
     try {
       apply(result);
-      if (result.status === 'synced' && (result.received || result.conflicts?.length)) await afterRun?.(result);
+      if (result.joined || (result.status === 'synced' && (result.received || result.conflicts?.length))) await afterRun?.(result);
     } catch (e) {
       console.error('After the account data sync', e);
     } finally {
@@ -138,6 +142,7 @@ export function createAccountSyncRunner({ engine, state, allowed, afterRun, hasP
   /** @param {import('./account-sync.js').SyncResult} result */
   function apply(result) {
     state.error = '';
+    if (result.joined) state.joined = result.joined;
     switch (result.status) {
       case 'synced':
         state.status = 'synced';

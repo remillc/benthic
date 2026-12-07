@@ -1,11 +1,13 @@
 // @ts-check
 // The join step (docs/account-sync.md, « First sync of a device that already has data »): a device that holds its own
 // equipment, kits, maintenance, certifications and profile meets an account whose `benthic` branch already has data.
-// Nothing is sent before the diver has seen what will happen. Each local item is matched to the server's by its natural
+// The sync runs it by itself, with no question (task 2026-12-07-534; lib/account-sync.js), then « Équipement réuni » says what it
+// did. Each local item is matched to the server's by its natural
 // key; the server's id is kept and the local references (`kits.gearIds`, `dive-equipment.*GearId`, `maintenance.gearId`,
 // `photoId`) are remapped; empty server fields are filled from the device and differing values follow the newer
-// `updatedAt`. Exact matches merge by themselves, doubtful ones are listed (`ambiguous`) for the diver to say « same » or
-// « two ». The result is one commit, « Joindre cet appareil ».
+// `updatedAt`. Exact matches merge by themselves; doubtful ones (`ambiguous`) stay two pieces unless an answer says « same »
+// (JOIN_DEFAULT_CHOICE): a wrong split only duplicates, and the diver can merge from the piece's sheet; a wrong merge mixes two
+// histories unseen. The same for certifications. The result is one commit, « Joindre cet appareil ».
 //
 // Like the engine, no screen code: `core`, `store` and `box` are parameters (tests/app/account-join.test.mjs).
 
@@ -23,6 +25,9 @@ import { dismissedKeys, suitNorm } from './suit-pieces.js';
 
 /** The commit message of the join. */
 export const JOIN_MESSAGE = 'Joindre cet appareil';
+
+/** What an ambiguous match becomes without an answer: two pieces (task 2026-12-07-534). */
+export const JOIN_DEFAULT_CHOICE = 'separate';
 
 /** Attempts when the server moves between the plan and the push. */
 const MAX_ATTEMPTS = 3;
@@ -131,13 +136,13 @@ function matchLists(locals, remotes, compare) {
 }
 
 /**
- * What the screen shows and the diver answers.
+ * A doubtful match: the device's item and the account's that may be the same.
  * @typedef {Object} JoinAmbiguity
  * @property {string} key the answer's key: `<local path>|<server path>`
  * @property {'gear'|'kit'|'maintenance'|'certification'} kind
  * @property {Record<string, any>} local the device's item (the opened payload for a sealed one)
  * @property {Record<string, any>} remote the server's
- * @typedef {{ key: string, choice: 'same'|'two' }} JoinResolution
+ * @typedef {{ key: string, choice: 'same'|'separate' }} JoinResolution
  * @typedef {Object} JoinAnalysis
  * @property {'ready'|'nothing'|'DIFFERENT_ACCOUNT'|'noSession'|'offline'|'refused'|'error'} state
  * @property {number} [recognised] items found on both sides (merged by themselves)
@@ -244,7 +249,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
   const certKey = (p) => [p.kind ?? 'certification', p.agency, p.level, p.number, p.title, p.insurer].map(norm).join('|');
 
   /**
-   * @param {Map<string, Record<string, any>>} allLocal @param {Map<string, Record<string, any>>} remote @param {Map<string, string>} answers key → 'same'|'two'
+   * @param {Map<string, Record<string, any>>} allLocal @param {Map<string, Record<string, any>>} remote @param {Map<string, string>} answers key → 'same'|'separate' (none: JOIN_DEFAULT_CHOICE)
    * @param {{ reseal: boolean }} options
    * @param {Set<string>} [deleted] the paths the account deleted along its history: a local file at one of them is dropped, not added back
    */
@@ -622,8 +627,8 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
 
     /**
      * Joins: one commit, « Joindre cet appareil », sent to the server; then the device holds the server's ids.
-     * @param {JoinResolution[]} [resolutions] the diver's answers to `ambiguous` (an unanswered one counts as « two »)
-     * @returns {Promise<{ state: 'joined'|'busy'|JoinAnalysis['state'], head?: string|null, recognised?: number, added?: number, error?: string }>}
+     * @param {JoinResolution[]} [resolutions] answers to `ambiguous` (an unanswered one is JOIN_DEFAULT_CHOICE: two pieces)
+     * @returns {Promise<{ state: 'joined'|'busy'|JoinAnalysis['state'], head?: string|null, recognised?: number, added?: number, byKind?: JoinAnalysis['byKind'], kept?: JoinAmbiguity[], error?: string }>}
      */
     async apply(resolutions = []) {
       const s = await session();
@@ -673,7 +678,9 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
           const applied = await store.applySyncedIfUnchanged(expected, { writes: localWrites, removes }, acknowledged);
           if (!applied) return { state: 'busy', head };
           await store.write('meta/sync.json', { format: 1, accountKey: s.accountKey, head: head ?? '', syncedAt: stamp(), seeded: true });
-          return { state: 'joined', head, recognised: plan.recognised, added: plan.added };
+          // The doubtful matches left as two pieces, for « Équipement réuni ».
+          const kept = plan.ambiguous.filter((a) => answers.get(a.key) !== 'same');
+          return { state: 'joined', head, recognised: plan.recognised, added: plan.added, byKind: plan.byKind, kept };
         }
         return { state: 'error', error: 'REJECTED' };
       } catch (e) {

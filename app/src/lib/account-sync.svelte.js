@@ -10,7 +10,6 @@
 import { BenthicCore } from 'benthic-core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { createAccountSync } from './account-sync.js';
-import { createAccountJoin } from './account-join.js';
 import { createAccountSyncRunner, initialState } from './account-sync-runner.js';
 import { onAccountData } from './account-sync-signal.js';
 import { isRelease } from './edition.js';
@@ -35,8 +34,6 @@ export const accountSync = $state(initialState());
 
 /** @type {ReturnType<typeof createAccountSyncRunner>|null} */
 let runner = null;
-/** @type {ReturnType<typeof createAccountJoin>|null} */
-let joiner = null;
 /** @type {ReturnType<typeof createAccountSync>|null} */
 let syncEngine = null;
 let started = false;
@@ -50,9 +47,9 @@ function allowed({ manual }) {
   return manual || autoSyncing();
 }
 
-/** The engine, the join and the runner over the profile's store and box, made once. */
+/** The engine (which runs the join, lib/account-join.js) and the runner over the profile's store and box, made once. */
 function build() {
-  if (runner && joiner && syncEngine) return { runner, joiner, engine: syncEngine };
+  if (runner && syncEngine) return { runner, engine: syncEngine };
   const { store, box, profile } = accountDataDeps();
   const core = /** @type {any} */ (BenthicCore);
   // A date of birth still in clear is sealed before anything leaves the device (the engine calls this before each pass).
@@ -79,8 +76,7 @@ function build() {
     },
   });
   runner = base;
-  joiner = createAccountJoin({ core, store, box });
-  return { runner: base, joiner, engine };
+  return { runner: base, engine };
 }
 
 /**
@@ -225,26 +221,6 @@ export async function commitAccountKeyFiles(changes) {
   return result;
 }
 
-/** The join summary: what recognising this device's data would do (nothing is changed). */
-export function analyseJoin() {
-  return build().joiner.analyse();
-}
-
-/**
- * Joins this device to the account (one commit, « Joindre cet appareil »); then the screens read again and the sync goes on.
- * @param {import('./account-join.js').JoinResolution[]} [resolutions]
- */
-export async function applyJoin(resolutions = []) {
-  const { runner: r, joiner: j } = build();
-  const result = await j.apply(resolutions);
-  if (result.state === 'joined') {
-    await Promise.all([loadInventory(), loadProfile(), settingsCopy(), reloadValidations()]);
-    reloadTrips();
-    r.resolved();
-  }
-  return result;
-}
-
 /**
  * « Prendre les données de … » (task 2026-12-06-520): the device's account data become the signed-in account's, fetched from
  * the server (lib/account-sync.js, takeAccount); the account's settings apply as they are; the screens read everything again
@@ -273,7 +249,7 @@ export async function takeAccountData() {
 
 /**
  * « Ajouter ces données à … » after `differentAccount` (task 2026-12-06-520), or the join that found nothing to join: forget the
- * device's last sync so that the join step decides what happens to the data.
+ * device's last sync so that the next run's join decides what happens to the data.
  */
 export async function forgetLastAccount() {
   const { store } = accountDataDeps();

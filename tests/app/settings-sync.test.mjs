@@ -252,9 +252,9 @@ test('first sync after the change: the first device\'s values stay, the second a
     await b.inventory.saveGear({ name: 'Fins', type: 'fins' });
     await a.run();
     const rb = await b.run();
-    assert.equal(rb.status, 'joinNeeded', 'B has data of its own: the join comes first');
-    const joined = await b.join.apply([]);
-    assert.equal(joined.state, 'joined');
+    // The engine joins by itself, then syncs, in the same run (task 2026-12-07-534).
+    assert.equal(rb.status, 'synced', 'B has data of its own: the join comes first, with no question');
+    assert.ok(rb.joined);
     await b.run();
     await a.run();
     for (const d of [a, b]) {

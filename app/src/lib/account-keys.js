@@ -18,7 +18,7 @@ export const ACCOUNT_KEY_PATH = 'keys/account.json';
 export const RECOVERY_PATH = 'keys/recovery.json';
 export const PAIRING_DIR = 'keys/pairing/';
 export const REQUESTS_DIR = 'keys/requests/';
-/** The paired devices of the account, for the new device's « Vos appareils jumelés » (name and last seen; no secret). */
+/** The paired devices of the account, for the new device's list of authorised devices (name and last seen; no secret). */
 export const DEVICES_DIR = 'keys/devices/';
 const MAX_NAME = 60;
 /** Characters a device name never holds: controls (Cc), format characters such as zero-width spaces and joiners or bidi marks (Cf), line and paragraph separators (Zl, Zp). */
@@ -238,7 +238,7 @@ export async function approveAccessRequest(requestJson, account, d = {}) {
 
 /**
  * Last step, on the new device: unwraps the account key from the answer. Afterwards: `adoptAndReseal`, delete the answer
- * (`pairingFilePath`), show « Appareil jumelé ».
+ * (`pairingFilePath`), show that the encrypted information arrived.
  * @param {{ id: string, privateKey: CryptoKey }} how from `createAccessRequest` @param {any} fileJson the content of `keys/pairing/<id>.json` @param {Deps} [d]
  * @returns {Promise<AccountKey>}
  * @throws PAIRING_FILE_INVALID, PAIRING_ID_MISMATCH, PAIRING_EXPIRED, PAIRING_WRONG_KEY

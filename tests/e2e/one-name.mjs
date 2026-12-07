@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0
-// The diver's one name and « Jumeler cet appareil » (Christian's decisions of 1 December 2026), run by tests/e2e/navigation.mjs
+// The diver's one name (Christian's decision of 1 December 2026) and « Équipement réuni » (task 2026-12-07-534), run by tests/e2e/navigation.mjs
 // (`--one-name-only`) on the Android phone, the iPhone, the Android tablet, the iPad and the desktop:
 //  - the account's name, answered by a fake server (`window.__accountApi`), shows in the account sheet (with the e-mail under
 //    it), the Android avatar, the iPad sidebar's account row, Profil (hero), Informations, the emergency sheet and « Gérer le
 //    compte »; edited in Informations it is sent to the server (PATCH) and every place shows it; renamed on another device (the
 //    push channel's account event) every place follows; with the data key missing it still shows in Informations;
-//  - the join already shown once on this device for this account does not open by itself; the account sheet's sync line reads
-//    « En attente : jumeler cet appareil » and a touch closes the sheet and asks for the join again.
+//  - the join asks nothing: after the sync joined this device's equipment, « Équipement réuni » shows once with the counts and
+//    « OK »; a join with nothing to count shows nothing; no « En attente » line on the account sheet nor the iPad sidebar.
 // With BC_SHOTS=<folder> each screen is also saved as a screenshot.
 
 /**
@@ -110,11 +110,6 @@ export async function oneNameFlows(h) {
 
   const walk = async (name, tab, { phone = false, ipad = false, edit = false } = {}) => {
     await sleep(1500);
-    // The join was already shown once on this device for this account: it must not open by itself.
-    await tab.run(async (email) => {
-      (await import('/src/lib/device-store.js')).deviceStore.setItem('bc.joinAsked', JSON.stringify([email]));
-      return 1;
-    }, EMAIL);
     await fakeServer(tab, 'Valérie Tremblay');
     await tab.run(async (email) => {
       await import('/src/lib/benthic-plus-state.svelte.js');
@@ -181,37 +176,53 @@ export async function oneNameFlows(h) {
       return 1;
     });
 
-    // The join waits: it does not open by itself (already shown once), the sheet's line says so and opens it.
+    // The sync joined this device's equipment by itself: « Équipement réuni », once, with the counts; nothing waits.
     await tab.run(async () => {
       const s = (await import('/src/lib/account-sync.svelte.js')).accountSync;
-      s.status = 'synced';
+      // 'idle': the recovery key offer, due after a synced run, stays out of this check.
+      s.status = 'idle';
       s.keyMissing = false;
       s.differentAccount = false;
-      s.joinNeeded = true;
+      s.joined = { recognised: 12, added: 3, separate: 2 };
       return 1;
     });
-    await sleep(1500);
-    expect(`${name}: the join does not open by itself a second time`, { screen: '', busy: false }, await tab.run(async () => {
-      const f = (await import('/src/lib/account-sync-flows.svelte.js')).accountFlow;
-      return { screen: f.screen, busy: f.busy };
-    }));
-    if (ipad) expect(`${name}: the sidebar's account row says the join waits`, true, /En attente : jumeler cet appareil|Waiting: pair this device/.test(await tab.run(() => document.querySelector('.bc-nav-rail-account--line')?.textContent ?? '')));
-    await openSheet(tab, true, ipad);
-    const line = await tab.run(() => document.querySelector('.bc-sync-status--join')?.textContent?.replace(/\s+/g, ' ').trim() ?? '');
-    expect(`${name}: the sheet's sync line says the join waits`, true, /^(En attente : jumeler cet appareil|Waiting: pair this device)$/.test(line));
-    await snap(tab, `${name}-join-line`);
-    await tab.run(() => (document.querySelector('.bc-sync-status--join').click(), 1));
-    // The join is asked again: its summary, or (no git working copy here) the join's own failure message.
-    const asked = await waitFor(
-      tab,
-      () => !!document.querySelector('.bc-join-summary') || [...document.querySelectorAll('.toast')].some((t) => /Impossible de joindre cet appareil|Could not join this device/.test(t.textContent ?? '')),
-    );
-    const sheetOpen = await tab.run(async () => (await import('/src/lib/navigation.svelte.js')).navigation.accountOpen);
-    expect(`${name}: touching the line closes the sheet and asks for the join`, { asked: true, sheet: false }, { asked, sheet: sheetOpen });
+    const shown = await waitFor(tab, () => !!document.querySelector('.bc-joined'));
+    const dialog = await tab.run(() => {
+      const d = document.querySelector('.bc-joined');
+      return {
+        title: d?.querySelector('h2')?.textContent?.trim() ?? '',
+        texts: [...(d?.querySelectorAll('p') ?? [])].map((p) => p.textContent?.replace(/\s+/g, ' ').trim() ?? ''),
+        buttons: [...(d?.querySelectorAll('button') ?? [])].map((x) => x.textContent?.trim() ?? ''),
+      };
+    });
+    expect(`${name}: « Équipement réuni » after the join`, {
+      shown: true,
+      title: 'Équipement réuni',
+      texts: [
+        'L’équipement de cet appareil est maintenant dans votre compte et se synchronise avec vos autres appareils : 12 pièces reconnues, 3 ajoutées.',
+        '2 pièces semblables sont gardées séparément. Si c’est la même pièce, fusionnez-les depuis leur fiche dans Équipement.',
+      ],
+      buttons: ['OK'],
+    }, { shown, ...dialog });
+    await snap(tab, `${name}-joined`);
+    await tab.run(() => (document.querySelector('.bc-joined [data-action="ok"]').click(), 1));
+    await sleep(600);
+    expect(`${name}: « OK » closes it for good`, { open: false, joined: null }, await tab.run(async () => ({
+      open: !!document.querySelector('.bc-joined'),
+      joined: (await import('/src/lib/account-sync.svelte.js')).accountSync.joined,
+    })));
+    // Nothing to count: no dialog.
     await tab.run(async () => {
-      const s = (await import('/src/lib/account-sync.svelte.js')).accountSync;
-      s.joinNeeded = false;
-      (await import('/src/lib/account-sync-flows.svelte.js')).closeScreen();
+      (await import('/src/lib/account-sync.svelte.js')).accountSync.joined = { recognised: 0, added: 0, separate: 0 };
+      return 1;
+    });
+    await sleep(1000);
+    expect(`${name}: no dialog when the join counted nothing`, false, await tab.run(() => !!document.querySelector('.bc-joined')));
+    if (ipad) expect(`${name}: the sidebar's account row says nothing waits`, false, /En attente|Waiting:/.test(await tab.run(() => document.querySelector('.bc-nav-rail-account--line')?.textContent ?? '')));
+    await openSheet(tab, true, ipad);
+    expect(`${name}: no « En attente » line on the sheet`, false, await tab.run(() => !!document.querySelector('.bc-sync-status--join')));
+    await tab.run(async () => {
+      (await import('/src/lib/navigation.svelte.js')).navigation.accountOpen = false;
       return 1;
     });
     await sleep(300);

@@ -10139,7 +10139,7 @@ Christian decided this on 7 December 2026. Work in `main`. Interface work: open 
 - [ ] On the Android tablet and iPad in landscape, the offer shows « Déjà abonné ? » under « S’abonner » with nothing overlapping.
 - [ ] In « Tout ce qui est inclus », the left panel stays still while the right column scrolls to the subscription block, which matches the offer's.
 
-## [ ] 2026-12-07-534 The join runs by itself, and « jumeler » gives way to clearer words
+## [x] 2026-12-07-534 The join runs by itself, and « jumeler » gives way to clearer words
 
 Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
 
