@@ -22,6 +22,9 @@ const STAGES = [
   [/^Update local storage/, 'read', 0.8, 0],
   [/^Checkout from storage/, 'read', 0.8, 0.1],
   [/^Done syncing/, 'read', 0.92, 0],
+  // The log read again from the local copy (also after a first clone, which says nothing between its transfer and this).
+  [/^Load dives from local cache/, 'read', 0.94, 0],
+  [/^Successfully opened dive data/, 'read', 0.98, 0],
 ];
 
 /**

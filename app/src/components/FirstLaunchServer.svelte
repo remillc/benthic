@@ -21,8 +21,7 @@
   import { serverUrl } from '../lib/server-url.js';
   import { currentDevice } from '../lib/device-session.js';
   import { ServerLogbookError, openServerLogbook } from '../lib/server-logbook.js';
-  import { nextProgress } from '../lib/sync-progress.js';
-  import { transferCount } from '../lib/first-launch.js';
+  import { DOWNLOAD_START, downloadFinished, downloadRows, serverDownloadProgress } from '../lib/server-download-progress.js';
   import { codeScreen, formatCountdown, lockMinutes } from '../lib/server-signin.js';
   import { afterSignIn, keepsFreeSession } from '../lib/benthic-plus.js';
   import { activationNoLogbook, activationSignIn } from '../lib/desktop-activation.js';
@@ -222,33 +221,24 @@
 
   // --- The download ---------------------------------------------------------------------------------------
 
-  const d = $state({ done: 0, total: 0, phase: /** @type {'listing'|'download'|'refused'} */ ('listing'), fraction: 0 });
+  // The steps follow lib/server-download-progress.js: the download while objects come from the network (a percentage),
+  // then the copy on the device, which says nothing of how far it is, until the logbook is ready (7 December 2026: the
+  // core's « 80 sur 80 » is not a count of dives, and it stood still for the bulk of a 1300-dive logbook).
+  const d = $state({ refused: false, progress: /** @type {import('../lib/server-download-progress.js').ServerDownloadProgress} */ (DOWNLOAD_START) });
+  const rows = $derived(downloadRows(d.progress));
   let cancelled = false;
   /** The desktop window without a logbook downloads when it opens the logbook: here the repository is only looked at. */
   const windowTakes = desktopApp && /** @type {any} */ (globalThis).benthicDesktop?.logbook === null;
 
   async function download() {
     cancelled = false;
-    Object.assign(d, { done: 0, total: 0, phase: 'listing', fraction: 0 });
+    Object.assign(d, { refused: false, progress: DOWNLOAD_START });
     /** @type {{ remove: () => Promise<void> }|null} */
     let listener = null;
     try {
       const access = await BenthicCore.serverSessionAccess();
-      // The core's git messages say how far the download is (« Transfer from storage (30/80) »).
-      /** @type {import('../lib/sync-progress.js').SyncProgress|null} */
-      let progress = null;
       listener = await BenthicCore.addListener('syncProgress', (/** @type {{ message: string }} */ { message }) => {
-        progress = nextProgress(message, progress);
-        d.phase = 'download';
-        const count = transferCount(message);
-        if (count) Object.assign(d, { done: count.n, total: count.total });
-        // The bar follows the count shown under it: « 80 sur 80 » is 90 % (the transfer is most of the wait), the reading
-        // of the logbook after it the last 10 %, and the bar is full before « Votre carnet est prêt » (1 December 2026:
-        // « 80 sur 80 » sat at two thirds of the rail).
-        const counted = d.total ? 0.15 + 0.75 * Math.min(1, d.done / d.total) : 0;
-        const f = progress?.fraction ?? 0;
-        const after = f >= 0.68 ? 0.9 + ((f - 0.68) / 0.32) * 0.1 : f <= 0.15 ? f : 0;
-        d.fraction = Math.max(d.fraction, counted, after);
+        d.progress = serverDownloadProgress(d.progress, message);
       });
       const opened = await openServerLogbook(BenthicCore, { repositoryUrl: access.repositoryUrl, branch: access.branch, username: access.username, token: access.token }, { download: !windowTakes });
       if (cancelled) return;
@@ -263,13 +253,13 @@
         }
         return;
       }
-      // The bar reaches the end of its rail before the next screen.
-      if (d.phase === 'download') {
-        d.fraction = 1;
+      // Every step shows done before the next screen.
+      if (d.progress.step !== 'listing') {
+        d.progress = downloadFinished();
         await new Promise((resolve) => setTimeout(resolve, 300));
         if (cancelled) return;
       }
-            Object.assign(flow.plus.counts, opened.counts);
+      Object.assign(flow.plus.counts, opened.counts);
       // A device without the account's data key shows the encrypted-data step, full screen, before « Votre carnet est prêt », which
       // follows once it is closed (inbox task 2026-12-01-466, every device).
       const probe = isRelease ? await probeSignInKeys() : { pairNeeded: false };
@@ -286,7 +276,7 @@
     } catch (e) {
       if (cancelled) return;
       if (e instanceof ServerLogbookError && e.code === 'REFUSED') {
-        d.phase = 'refused';
+        d.refused = true;
         return;
       }
       unreachable(null);
@@ -361,7 +351,7 @@
         <span class="bc-first-launch-server--detail">{s.email}</span>
       </span>
     </div>
-    {#if d.phase === 'refused'}
+    {#if d.refused}
       <div class="bc-first-launch-server--step" role="alert">
         <span class="bc-first-launch-server--mark bc-first-launch-server--failed"><span class="bc-first-launch-server--bang" aria-hidden="true">!</span></span>
         <span class="bc-first-launch-server--text">
@@ -370,27 +360,48 @@
         </span>
       </div>
     {:else}
-      <div class="bc-first-launch-server--step">
-        <span class="bc-first-launch-server--mark bc-first-launch-server--current"><span class="bc-first-launch-server--dot"></span></span>
-        <span class="bc-first-launch-server--text">
-          <span class="bc-first-launch-server--name bc-first-launch-server--name-current">{t('serverSteps.progressDownload')}</span>
-          <span class="bc-first-launch-server--detail">
-            {#if d.total}<ProgressLine done={d.done} total={d.total} count={t('serverSteps.progressCount', { done: d.done, total: d.total })} />{:else}{t('serverSteps.progressListing')}{/if}
+      {#if rows.download === 'current'}
+        <div class="bc-first-launch-server--step">
+          <span class="bc-first-launch-server--mark bc-first-launch-server--current"><span class="bc-first-launch-server--dot"></span></span>
+          <span class="bc-first-launch-server--text">
+            <span class="bc-first-launch-server--name bc-first-launch-server--name-current">{t('serverSteps.progressDownload')}</span>
+            <span class="bc-first-launch-server--detail">
+              {#if d.progress.step === 'download'}<ProgressLine done={Math.round(d.progress.received * 1000)} total={1000} count={t('serverSteps.progressPercent', { n: rows.percent })} />{:else}{t('serverSteps.progressListing')}{/if}
+            </span>
           </span>
-        </span>
-      </div>
-      <div class="bc-first-launch-server--bar">
-        <LinearWavyProgress value={d.fraction} label={t('serverSteps.progressDownload')} />
-      </div>
+        </div>
+        <div class="bc-first-launch-server--bar">
+          <LinearWavyProgress value={d.progress.received} label={t('serverSteps.progressDownload')} />
+        </div>
+      {:else}
+        <div class="bc-first-launch-server--step">
+          <span class="bc-first-launch-server--mark bc-first-launch-server--done"><Icon name="check" size={16} weight={2.6} /></span>
+          <span class="bc-first-launch-server--text">
+            <span class="bc-first-launch-server--name">{t('serverSteps.progressDownload')}</span>
+          </span>
+        </div>
+      {/if}
     {/if}
     <div class="bc-first-launch-server--step">
-      <span class="bc-first-launch-server--mark"></span>
+      {#if rows.copy === 'done'}
+        <span class="bc-first-launch-server--mark bc-first-launch-server--done"><Icon name="check" size={16} weight={2.6} /></span>
+      {:else if rows.copy === 'current' && !d.refused}
+        <span class="bc-first-launch-server--mark bc-first-launch-server--current"><span class="bc-first-launch-server--dot"></span></span>
+      {:else}
+        <span class="bc-first-launch-server--mark"></span>
+      {/if}
       <span class="bc-first-launch-server--text">
-        <span class="bc-first-launch-server--name bc-first-launch-server--waiting">{t(deviceKey('serverSteps.progressCopy', kind))}</span>
+        <span class="bc-first-launch-server--name" class:bc-first-launch-server--name-current={rows.copy === 'current' && !d.refused} class:bc-first-launch-server--waiting={rows.copy === 'waiting' || d.refused}>{t(deviceKey('serverSteps.progressCopy', kind))}</span>
       </span>
     </div>
+    {#if rows.bar === 'copy' && !d.refused}
+      <!-- Writing and reading the logbook on the device says nothing of how far it is: the bar moves without a value. -->
+      <div class="bc-first-launch-server--bar">
+        <LinearWavyProgress indeterminate label={t(deviceKey('serverSteps.progressCopy', kind))} />
+      </div>
+    {/if}
   </div>
-  {#if d.phase === 'refused'}
+  {#if d.refused}
     <div class="bc-first-launch-server--space"></div>
     <button type="button" class="bc-first-launch-server--action" onclick={otherPlace}>{t('serverSteps.otherPlace')}</button>
   {:else}
