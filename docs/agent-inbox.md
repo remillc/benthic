@@ -10321,7 +10321,7 @@ The red dashed « Cadre de Paddle » tag and the red « Note de maquette » shee
 - [ ] Loading, declined, in-progress and error states behave as in the mock-ups; « Réessayer » loads the form again; a completed payment opens the thank-you page in the same language.
 - [ ] French and English strings exist as keys; nothing mentions Subsurface.
 
-## [ ] 2026-12-07-542 Thank-you page: more room around the e-mail, order number on the right
+## [x] 2026-12-07-542 Thank-you page: more room around the e-mail, order number on the right
 
 Christian decided this on 7 December 2026, from a screenshot of `/fr/bureau/merci`. Work in `main`. Thank-you page only (`/desktop/thanks` and `/fr/bureau/merci`), desktop and phone.
 
