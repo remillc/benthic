@@ -163,6 +163,8 @@
     --bc-ios-bar: #F9F9F7;
     /* The red of a destructive iOS row (ios-reglages-avance, « Réinitialiser tous les réglages »; task 2026-12-06-528). */
     --bc-ios-destructive: #D70015;
+    /* The knob of an Android switch when off, as every Android mock-up draws it (task 2026-12-06-528). */
+    --bc-switch-off-knob: #75787C;
     --bc-on-secondary-container: #0B2440;
     /* The « Alpha » badge of the first launch (tasks 2026-11-16-225 and 229). */
     --bc-alpha-badge: #DCE7F3;
@@ -845,6 +847,7 @@
     --bc-ios-alert-pressed: rgb(255 255 255 / 0.1);
     --bc-ios-bar: #1C1D1F;
     --bc-ios-destructive: #FF6961;
+    --bc-switch-off-knob: #9A9DA1;
     --bc-on-secondary-container: #D4E2F2;
     --bc-alpha-badge: #1E3552;
     --bc-on-alpha-badge: #D4E2F2;
@@ -3175,6 +3178,11 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
       animation-duration: 0.01ms;
     }
   }
+}
+
+/* Android: the knob of a switch when off, the mock-ups' grey (task 2026-12-06-528); only its colour. */
+.md {
+  --f7-toggle-inactive-knob-bg-color: var(--bc-switch-off-knob);
 }
 
 /* Settings: every switch is on the ocean-night blue when on, light and dark (Christian, 30 November 2026; the
