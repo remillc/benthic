@@ -417,7 +417,7 @@
     <section class="bc-trip--section bc-trip--o2">
       <h2 class="bc-trip--title">{t('trips.sites')}</h2>
       <div class="bc-trip--card bc-trip--map-card">
-        <SiteMap bind:this={map} {points} linked height="180px" label={t('trips.mapLabel')} credits={false}>
+        <SiteMap bind:this={map} {points} linked names="atZoom" height="180px" label={t('trips.mapLabel')} credits={false}>
           {#snippet overlay(/** @type {boolean} */ full)}
             {#if !full}<span class="bc-trip--map-chip">{t('trips.sitesCount', { n: points.length })}</span>{/if}
           {/snippet}
