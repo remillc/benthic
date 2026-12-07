@@ -193,7 +193,7 @@ export function createServerApi({ baseUrl, transport }) {
     /**
      * Sends a code to the address, in the app's language (the server writes the e-mail in it).
      * @param {string} email
-     * @param {string} [language] the interface language (currentLanguage(): 'fr', 'fr-CA', 'en'); sent as `locale`, 'fr' or 'en'
+     * @param {string} [language] the interface language (currentLanguage(): 'fr', 'fr-CA', 'en', 'de', 'es'); sent as `locale`, 'fr' or 'en' (the server has no other language yet)
      * @returns {Promise<{ expiresInSeconds: number, resendAfterSeconds: number }>}
      */
     async requestCode(email, language) {

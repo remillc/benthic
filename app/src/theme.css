@@ -612,8 +612,6 @@
     --bc-on-primary-action: var(--bc-on-action);
     --bc-cursor: var(--bc-action);
     --bc-water-top: #D4E2F2;
-    /* The bubble outlines of the empty logbook illustration, white on the water in both modes. */
-    --bc-bubble: #FFFFFF;
     /* The active item of the bottom navigation bar (task 2026-11-14-120): primary container and primary. */
     --bc-nav-active-container: #D4E2F2;
     --bc-nav-active: #114477;
@@ -732,6 +730,8 @@
     --bc-profile-chip: #F0EFEA;
     /* Android side menu (MD3 surface-container-low); iOS uses --bc-surface. */
     --bc-drawer: #F0F0EE;
+    /* The line between two items of a box of the account menu on tablets and desktop (task 2026-12-07-547). */
+    --bc-account-menu-divider: #E3E1DC;
     /* Dialogs (MD3 surface-container-high) and the scrim under them. */
     --bc-dialog: #F0F0EE;
     /* Android ⋮ menus (MD3 surface-container). */
@@ -1071,7 +1071,6 @@
     --bc-action: #F4F4F2;
     --bc-on-action: #1F2124;
     --bc-cursor: #F4F4F2;
-    --bc-bubble: #FFFFFF;
     --bc-water-top: #BFD6F0;
     --bc-nav-active-container: #1E3552;
     --bc-nav-active: #8FB6E6;
@@ -1149,6 +1148,7 @@
     --bc-trip-header: #1B2E45;
     --bc-profile-chip: #2E3033;
     --bc-drawer: var(--f7-md-surface-1);
+    --bc-account-menu-divider: #3A3C40;
     --bc-dialog: var(--f7-md-surface-3);
     --bc-menu: var(--f7-md-surface-2);
     --bc-menu-divider: var(--f7-md-outline-variant);

@@ -10333,3 +10333,36 @@ Christian decided this on 7 December 2026, from a screenshot of `/fr/bureau/merc
 **Check (tick in your report):**
 - [ ] The e-mail block has 24 px above and 20 px below it, padding 18 px 20 px, on desktop and phone.
 - [ ] « Commande n° … » is aligned on the right of the line (on its own line, on the right, when it does not fit on the phone); without an order number the line is unchanged.
+
+## [x] 2026-12-07-546 Empty logbook: no profile drawing, white card under the header on tablets, iPad mock-up
+
+Christian decided this on 7 December 2026. Work in `main`. Empty logbook only (`ReleaseEmptyLogbook.svelte` and the page that holds it).
+
+**Mock-ups** (copied into `docs/mockups/`): `android-etat-vide` (phone), `android-tablette-carnet-vide-paysage`, `android-tablette-carnet-vide-menu-paysage` (Android tablet), and the new `ipad-carnet-vide` (iPad). `ios-etat-vide` and the desktop mock-ups are unchanged.
+
+1. **No drawing.** The empty-dive-profile drawing above « Aucune plongée pour l'instant » is gone, on the phone and on the tablet. On the phone the title starts 24 px under the header's wave; on the tablet the title, the « Télécharger mes plongées » button and the three choices are centred alone in the right pane.
+2. **Tablets, left column.** Under the blue « Carnet » header, the empty list area is a white card (`#FFFFFF`), 12 px margin on every side, corners 16 px on Android and 12 px on iPad, filling the column's height. Nothing inside.
+3. **iPad.** Same content as the Android tablet, in the iPad style of the other iPad screens: header « Carnet », « Mon carnet · sur cet iPad », « Aucune plongée », no search field while the logbook is empty; right pane: « Aucune plongée pour l'instant » (28 px, bold), the sentence, the black « Télécharger mes plongées » button (50 px, corners 14 px), then a white grouped list (corners 12 px) with « Importer un fichier », « Télécharger depuis divelogs.de », « Noter une plongée à la main », each with its blue icon tile, subtitle and chevron.
+4. Texts unchanged (existing keys).
+
+**Check (tick in your report):**
+- [ ] No profile drawing in the empty logbook, phone and tablet.
+- [ ] On the Android tablet and on iPad, the empty left column shows the white rounded card under the header.
+- [ ] The iPad empty logbook matches `ipad-carnet-vide`, with no search field.
+- [ ] `tests/app/empty-logbook.test.mjs` still passes (updated if it checked the drawing).
+
+## [x] 2026-12-07-547 Account menu on tablet and desktop: same look as on the phone
+
+Christian decided this on 7 December 2026. Work in `main`. The account menu (« Compte, réglages et à propos », opened from the avatar) follows on tablet and desktop the look it already has on the phone (`nav-compte-gratuit-android`). The phone does not change. Christian's tablet already shows the white boxes; check the rest.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-compte-gratuit-paysage`, the new `android-tablette-carnet-vide-compte-paysage` (same menu over the empty logbook), `bureau-compte-gratuit`.
+
+1. **Header.** At the top of the menu, the Benthic logo (28 px) and « Benthic » (20 px, 600), centred; a « Fermer » button (« × », 40 px) on the right.
+2. **Three white boxes** on the menu's `#F0F0EE` background, 12 px from the sides, corners 16 px, 8 px apart: (1) « Carnet sur cet appareil », the dive count, « S'abonner » and « Déjà abonné ? Se connecter »; (2) « Sauvegarde et synchronisation » and « Mon profil de plongeur »; (3) « Réglages » and « À propos ». No more separator lines between the groups.
+3. **Inside boxes 2 and 3**, a 1 px `#E3E1DC` line between the two items.
+4. On the empty logbook, the menu says « Aucune plongée » (existing key).
+
+**Check (tick in your report):**
+- [ ] Tablet and desktop: logo and « Benthic » centred at the top, « × » closes the menu.
+- [ ] Three white rounded boxes on `#F0F0EE`, lines between the two items of boxes 2 and 3.
+- [ ] Phone unchanged.

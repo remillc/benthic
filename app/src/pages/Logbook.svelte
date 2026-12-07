@@ -17,7 +17,6 @@
   import TripRow from '../components/TripRow.svelte';
   import BandBackdrop from '../components/BandBackdrop.svelte';
   import Icon from '../components/Icon.svelte';
-  import DecorativeProfile from '../components/DecorativeProfile.svelte';
   import FabMenu from '../components/FabMenu.svelte';
   import { scanQr } from '../lib/qr-receive.svelte.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
@@ -1508,7 +1507,7 @@
       {#if releaseEmpty}
         <!-- The empty logbook of the release edition on a tablet: the logbook's own menu (task 224). -->
         <Link iconOnly popoverOpen=".bc-logbook-empty-menu">
-          <Icon name="more" weight={4} />
+          {#if theme.ios}<Icon name="ellipsis" size={28} />{:else}<Icon name="more" weight={4} />{/if}
           <span class="bc-sr-only">{t('detail.moreOptions')}</span>
         </Link>
       {:else if !desktopApp || logbook.dives.length || logbook.preview}
@@ -1663,18 +1662,14 @@
   {:else if logbook.dives.length === 0}
     <!-- Empty logbook (docs/mockups/*-etat-vide): the choices of "+" directly. -->
     {#if releaseEmpty}
+      <!-- Tablets (task 2026-12-07-546): the empty list area is a white card under the band, with nothing inside. -->
+      <div class="bc-logbook--empty-card" aria-hidden="true"></div>
       <ReleaseEmptyLogbook downloadRoute={downloadRoute} choices={emptyChoices} {routes} onchoose={choose} />
     {:else}
     {#if logbook.email}<p class="bc-logbook--count">{t(logbook.mode === 'git' ? (logbook.benthicPlus ? 'logbook.emptyServer' : 'logbook.emptyGit') : 'logbook.emptyCloud')}</p>
     {:else if !theme.ios}<!-- Without an account, on Android (tasks 2026-11-16-233 and 239): where the logbook is. -->
       <p class="bc-logbook--count">{t(deviceKey('logbook.emptyLocal', deviceKind()))}</p>{/if}
     <div class="bc-logbook--empty">
-      <div class="bc-logbook--empty-illustration" aria-hidden="true">
-        <DecorativeProfile trace class="bc-logbook--empty-profile" />
-        <span class="bc-logbook--empty-bubble bc-logbook--empty-bubble-1"></span>
-        <span class="bc-logbook--empty-bubble bc-logbook--empty-bubble-2"></span>
-        <span class="bc-logbook--empty-bubble bc-logbook--empty-bubble-3"></span>
-      </div>
       <h2 class="bc-state-title bc-logbook--empty-title">{t('logbook.emptyTitle')}</h2>
       <p class="bc-logbook--empty-text">{t(theme.ios ? 'logbook.emptyTextIos' : 'logbook.emptyText')}</p>
       <a href={downloadRoute} class="bc-logbook--empty-pair">
@@ -2227,55 +2222,45 @@
       border-radius: 50%;
     }
 
-    /* Empty logbook (task 2026-11-15-204): a column of at most 440 dp, centred. */
+    /* The release edition's empty logbook on a tablet (task 2026-12-07-546; mock-ups android-tablette-carnet-vide-paysage,
+       ipad-carnet-vide): under the band, a white card 12 dp from every edge fills the rest of the list column. The page's
+       content becomes a column so that the card takes the height left. */
+    :global(.page-content:has(> .bc-logbook--empty-card)) {
+      display: flex;
+      flex-direction: column;
+
+      & > :global(*) {
+        flex-shrink: 0;
+      }
+    }
+
+    .bc-logbook--empty-card {
+      flex: 1 0 auto;
+      margin: 12px;
+      border-radius: 16px;
+      background: var(--bc-surface);
+
+      :global(.ios) & {
+        border-radius: 12px;
+      }
+
+      /* Portrait: the list pane takes the whole width and holds the empty column itself (ReleaseEmptyLogbook). */
+      @media (orientation: portrait) {
+        display: none;
+      }
+    }
+
+    /* Empty logbook (task 2026-11-15-204): a column of at most 440 dp, centred; no drawing above the title, which starts
+       24 dp under the band (task 2026-12-07-546). */
     .bc-logbook--empty {
       max-width: 440px;
-      margin: 16px auto 0;
+      margin: 24px auto 0;
       padding: 0 24px 24px;
       box-sizing: border-box;
     }
 
-    .bc-logbook--empty-illustration {
-      position: relative;
-      height: 104px;
-    }
-
-    :global(.bc-logbook--empty-profile) {
-      height: 104px;
-    }
-
-    /* Three white outlines rising in the water of the descent, the smallest lowest. */
-    .bc-logbook--empty-bubble {
-      position: absolute;
-      box-sizing: border-box;
-      border: 1.5px solid var(--bc-bubble);
-      border-radius: 50%;
-      transform: translate(-50%, -50%);
-    }
-
-    .bc-logbook--empty-bubble-1 {
-      left: 18.1%;
-      top: 67.3%;
-      width: 5px;
-      height: 5px;
-    }
-
-    .bc-logbook--empty-bubble-2 {
-      left: 19.9%;
-      top: 53.8%;
-      width: 7px;
-      height: 7px;
-    }
-
-    .bc-logbook--empty-bubble-3 {
-      left: 18.4%;
-      top: 38.5%;
-      width: 9px;
-      height: 9px;
-    }
-
     .bc-logbook--empty-title {
-      margin: 20px 0 0;
+      margin: 0;
       font-size: 24px;
       line-height: 32px;
       font-weight: 500;

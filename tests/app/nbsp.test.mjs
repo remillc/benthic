@@ -9,7 +9,7 @@ import { keepUnits, NBSP } from '../../app/src/lib/nbsp.js';
 /** A plain or thin space between a digit and a unit, or inside « 14 h 30 ». */
 const BREAKABLE = /\d[  ][\p{L}%°]|\d[  ]\p{L}{1,3}[  ]\d/u;
 
-const LOCALES = ['fr', 'fr-CA', 'en'];
+const LOCALES = ['fr', 'fr-CA', 'en', 'de', 'es'];
 const UNITS = ['m', 'ft', 'bar', 'psi', 'L', 'cuft', '°C', 'kg', 'lb', 'min', 'h', '%', 'Mo', 'MB', 'plongées', 'dives'];
 
 test('a formatted value and its unit are joined by U+00A0 in fr, fr-CA and en', () => {
@@ -40,7 +40,7 @@ test('times and durations keep their second number: « 14 h 30 », « 1 min 05 s
 });
 
 test('every catalog text, filled with numbers, has no breakable space before a unit', async () => {
-  for (const lang of ['fr', 'en', 'fr-CA']) {
+  for (const lang of ['fr', 'en', 'fr-CA', 'de', 'es']) {
     let catalog;
     try {
       catalog = JSON.parse(await readFile(new URL(`../../app/src/i18n/${lang}.json`, import.meta.url), 'utf8'));

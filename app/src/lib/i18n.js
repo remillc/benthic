@@ -12,7 +12,7 @@ import { deviceTag, languageState } from './language-state.svelte.js';
 export { catalogChain, deviceLanguage, formatLocale, pickLanguage };
 
 /**
- * Interface language ('fr', 'fr-CA', 'en'). It can change while the app runs (setLanguage): read it when it is used,
+ * Interface language ('fr', 'fr-CA', 'en', 'de', 'es'). It can change while the app runs (setLanguage): read it when it is used,
  * never once into a constant. In a component, `const language = $derived(currentLanguage())`.
  */
 export function currentLanguage() {
@@ -64,7 +64,7 @@ let changeCount = 0;
  * Applies the "App language" setting at once, without a restart: its catalogs are loaded, then the language changes,
  * every screen that reads t() or the formats is drawn again, and the listeners run. Several changes in a row: the
  * last one wins.
- * @param {string|undefined} choice 'system', 'fr', 'fr-CA', 'en'
+ * @param {string|undefined} choice 'system', 'fr', 'fr-CA', 'en', 'de', 'es'
  * @returns {Promise<boolean>} whether the language changed
  */
 export async function setLanguage(choice) {

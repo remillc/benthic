@@ -448,7 +448,8 @@ test('the tablet empty logbook: the dive computer button and the three ways, ove
   assert.match(sources.empty, /name="diveComputer"/);
   assert.match(sources.empty, /logbook\.emptyDownload/);
   assert.doesNotMatch(sources.empty, /class="[^"]*bubble/);
-  assert.match(sources.empty, /width: min\(520px, 100%\)/);
+  // 520 dp of content (android-tablette-carnet-vide-paysage) inside 24 dp of padding on each side (task 2026-12-07-546).
+  assert.match(sources.empty, /box-sizing: border-box;\s*width: min\(568px, 100%\);\s*padding: 24px;/);
   assert.match(sources.logbook, /<ReleaseEmptyLogbook/);
   for (const lang of ['fr', 'en']) assert.ok(langs[lang].logbook.emptyDownload);
 });
