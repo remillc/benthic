@@ -10067,3 +10067,18 @@ Christian decided this on 6 December 2026. With task 528, the apps send error re
 - [ ] Reports with the new fields are stored; a report with an unknown field or too many from one installation is refused.
 - [ ] Identical errors from several installations show as one row with the right counts; « Voir les N » lists them.
 - [ ] The sheet matches `admin-erreurs-detail`; old reports without the new fields still open.
+
+## [ ] 2026-12-07-530 Correction to task 523: full editing screen on large screens, thumbs-up for « J’y retournerais »
+
+Christian decided this on 7 December 2026, after task 523 was sent. If task 523 is already built, change it; if not, build it this way.
+
+**Mock-ups.** Canvas Téléphone: `profil-voyage-android`, `profil-voyage-menu-android`, `profil-voyage-modifier-android`, `ios-profil-voyage`, `ios-profil-voyage-modifier`. Canvas Tablette: `android-tablette-profil-voyage-paysage`, `android-tablette-profil-voyage-modifier-paysage`, `tablette-profil-voyage`, `tablette-profil-voyage-modifier`. Canvas Bureau: `bureau-profil-voyage`, `bureau-profil-voyage-modifier`.
+
+1. **Editing on Android tablet, iPad and desktop is a screen, not a dialog or a form sheet.** « Modifier le voyage » replaces the trip in the detail pane (the profile list stays on the left). Top: × (iPad: « Annuler »), the title « Modifier le voyage », « Enregistrer » (iPad: « OK »). Below, two columns: left, the cover and « Changer la photo de couverture », Lieu, Photos du voyage, Organisation; right, Souvenirs, Sur place, Sécurité sur place, Notes. Every field of the phone editing screen is there (the desktop and tablet dialogs showed only part of them). Leaving with unsaved changes asks as the other editing screens do.
+2. **« J’y retournerais » in the trip screen**: a thumbs-up icon before the words, in the same green `#1D6B63`.
+3. **« J’y retournerais » in editing**: a toggle button with the thumbs-up instead of the switch, `aria-pressed`. Android and desktop: a tonal pill (background `#DDF0EE`, icon and text `#1D6B63`, 40 px high) with the icon and « J’y retournerais »; off, the same pill outlined in `#75787C` with the text in `#4B4A47`. iPhone and iPad: the row keeps its label and a 36 px round button with the thumb replaces the switch, filled `#DDF0EE` when on, empty when off.
+4. Update `docs/ui-specification.md` (« Trip ») and copy the boards into `docs/mockups/`.
+
+**Check (tick in your report):**
+- [ ] On Android tablet, iPad and desktop, « Modifier » opens a full screen in the detail pane with every field, in two columns.
+- [ ] « J’y retournerais » shows the thumb in the trip screen, and is a toggle button with the thumb in editing, on the five devices, read out as a pressed or not pressed button.
