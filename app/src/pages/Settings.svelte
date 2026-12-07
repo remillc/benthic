@@ -1678,7 +1678,8 @@
 {:else}
 <Page data-bc-scroll class="bc-settings" onPageAfterIn={openFirstSubpage} onPageBeforeIn={() => (navigation.page = 'settings')} onPageBeforeOut={() => (navigation.page = '')}>
   <!-- A subpage on iPhone: the app's iOS bar, the « ‹ Réglages » capsule and the title on the left (ios-reglages-*, task 2026-12-02-479). -->
-  <Navbar class={section ? 'bc-settings-subbar' : ''} large={ios && !section && (!layout.split || ipad())} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
+  <!-- ios-reglages-avance (task 2026-12-06-528): Avancé on iPhone keeps the flat bar it draws, « ‹ Réglages » as plain text, the title centred. -->
+  <Navbar class={section ? `bc-settings-subbar${ios && section === 'advanced' && !layout.split ? ' bc-settings-flat-bar' : ''}` : ''} large={ios && !section && (!layout.split || ipad())} title={section ? t(`settings.sections.${section}`) : t('settings.title')}>
     {#snippet left()}
       {#if section && layout.split}
         <!-- Beside the overview on a tablet: nothing to go back to. -->
@@ -2014,7 +2015,40 @@
       justify-content: center;
       font-size: 17px;
       line-height: 22px;
-      color: var(--bc-alarm);
+      color: var(--bc-ios-destructive);
+    }
+
+    /* ios-reglages-avance: the flat bar (#F9F9F7 and its line), « ‹ Réglages » as plain blue text with no glass capsule,
+       the title centred in 17 pt semibold. */
+    :global(html.ios .navbar.bc-settings-flat-bar) {
+      --f7-navbar-link-color: var(--bc-secondary);
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .navbar-bg) {
+      background: var(--bc-ios-bar);
+      border-bottom: 0.5px solid var(--bc-separator);
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .navbar-bg::before),
+    :global(html.ios .navbar.bc-settings-flat-bar .navbar-bg::after) {
+      display: none;
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .left) {
+      background: none;
+      box-shadow: none;
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .left .link) {
+      padding-left: 0;
+      color: var(--bc-secondary);
+    }
+
+    :global(html.ios .navbar.bc-settings-flat-bar .title) {
+      font-size: 17px;
+      font-weight: 600;
     }
 
     :global(.ios .bc-settings .bc-settings--value) {

@@ -87,7 +87,7 @@
   /** The device the texts name: this tablet, phone, iPhone or computer (one `deviceKey` for all). */
   const kind = $derived(deviceKind({ phone: layout.narrow, ios, desktop: desktopApp }));
   /** The icon of the device choice: a computer on the desktop, a phone on a phone, a tablet on a tablet. */
-  const deviceIcon = $derived(kind === 'desktop' ? 'desktop' : layout.narrow ? 'device' : 'tablet');
+  const deviceIcon = $derived(kind === 'desktop' ? 'desktop' : layout.narrow ? 'handsetPlus' : 'tablet');
   /** The services of the lists; iCloud Drive first on an iPhone, before WebDAV on macOS (tasks 2026-11-16-228, 261). */
   const services = $derived(cloudServices({ iphone, mac: desktopMac }));
   const service = $derived([ICLOUD_SERVICE, ...CLOUD_SERVICES].find((s) => s.key === flow.service) ?? CLOUD_SERVICES[0]);
@@ -1057,7 +1057,7 @@
             {#if demoOffered}
               <button type="button" class="bc-first-launch--text-button" disabled={busy} onclick={() => void tryDemo()}>{t('demoLogbook.link')}</button>
             {/if}
-            <button type="button" class="bc-first-launch--text-button bc-first-launch--text-button-quiet" onclick={() => go('discover')}>{t('welcomeSteps.discoverPlus')}</button>
+            <button type="button" class="bc-first-launch--text-button" onclick={() => go('discover')}>{t('welcomeSteps.discoverPlus')}</button>
           </div>
           {@render dropLine()}
           <!-- Task 2026-12-06-528: the error reports' consent, unchecked, under « Découvrir Benthic+ » (android-/ios-premier-lancement-production). -->
@@ -1884,10 +1884,6 @@
       cursor: pointer;
       transition: background-color 0.15s;
       -webkit-tap-highlight-color: transparent;
-
-      &.bc-first-launch--text-button-quiet {
-        color: var(--bc-text-2);
-      }
 
       &:disabled {
         opacity: 0.5;

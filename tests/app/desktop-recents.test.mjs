@@ -131,7 +131,7 @@ test('a row opens its logbook; a missing one opens the dialog with « Retirer de
   assert.match(state, /bridge\(\)\.logbooks\.relocate\(\{ id \}\)/);
 });
 
-test('« Seulement sur cet ordinateur » has the computer-screen icon on the desktop, the tablet icon elsewhere', () => {
-  assert.match(read('components/FirstLaunchSteps.svelte'), /const deviceIcon = \$derived\(kind === 'desktop' \? 'desktop' : layout\.narrow \? 'device' : 'tablet'\)/);
+test('« Seulement sur cet ordinateur » has the computer-screen icon on the desktop, the phone with a plus on a phone, the tablet icon elsewhere', () => {
+  assert.match(read('components/FirstLaunchSteps.svelte'), /const deviceIcon = \$derived\(kind === 'desktop' \? 'desktop' : layout\.narrow \? 'handsetPlus' : 'tablet'\)/);
   assert.match(read('components/Icon.svelte'), /desktop: 'M4 5h16v10H4zM2 19h20'/);
 });

@@ -161,6 +161,8 @@
     --bc-ios-alert-scrim: rgb(0 0 0 / 0.2);
     /* The flat navigation bar of the iPhone Réglages subpages (ios-reglages-*): its background; the line under it is --bc-separator. */
     --bc-ios-bar: #F9F9F7;
+    /* The red of a destructive iOS row (ios-reglages-avance, « Réinitialiser tous les réglages »; task 2026-12-06-528). */
+    --bc-ios-destructive: #D70015;
     --bc-on-secondary-container: #0B2440;
     /* The « Alpha » badge of the first launch (tasks 2026-11-16-225 and 229). */
     --bc-alpha-badge: #DCE7F3;
@@ -842,6 +844,7 @@
     --bc-ios-alert-line: #545458;
     --bc-ios-alert-pressed: rgb(255 255 255 / 0.1);
     --bc-ios-bar: #1C1D1F;
+    --bc-ios-destructive: #FF6961;
     --bc-on-secondary-container: #D4E2F2;
     --bc-alpha-badge: #1E3552;
     --bc-on-alpha-badge: #D4E2F2;
@@ -2784,7 +2787,7 @@ html.ios.bc-bottom-nav-on {
    Framework7's white glass capsule (« ‹ Compte »), then the title, bold 17 pt, on the left rather than centred. Framework7
    centres a title with an inline `left`, hence the !important. The edit pages of Réglages too (to-do #309): their back
    button goes through the leave guard (BackLink's `onback`, class bc-back-link--guarded). */
-html.ios.bc-bottom-nav .navbar:not(.navbar-large) .navbar-inner:has(> .left :is(a.link.back, a.bc-back-link--guarded)) {
+html.ios.bc-bottom-nav .navbar:not(.navbar-large):not(.bc-settings-flat-bar) .navbar-inner:has(> .left :is(a.link.back, a.bc-back-link--guarded)) {
   justify-content: flex-start;
 
   & > .title {
