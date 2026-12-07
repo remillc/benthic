@@ -478,6 +478,8 @@
     --bc-trip-return: #1D6B63;
     /* « J’y retournerais » in editing (task 2026-12-07-530): the toggle on (tonal fill) and off (outline, grey text). */
     --bc-trip-return-container: #DDF0EE;
+    --bc-trip-return-off-line: #75787C;
+    --bc-trip-return-off-text: #4B4A47;
     /* A hint inside an empty filled field (TextField `placeholder`). */
     --bc-field-placeholder: #75787C;
     /* The profile list on iPad (task 2026-12-07-530, tablette-profil-*): its background and the chosen row, filled. */
@@ -485,8 +487,6 @@
     --bc-ipad-profile-on: #114477;
     --bc-on-ipad-profile-on: #FFFFFF;
     --bc-on-ipad-profile-on-2: rgb(255 255 255 / 0.85);
-    --bc-trip-return-off-line: #75787C;
-    --bc-trip-return-off-text: #4B4A47;
     --bc-trip-star: #E8B23A;
     --bc-trip-star-line: #B4790F;
     --bc-trip-cover: linear-gradient(180deg, #7FD3E0 0%, #0E7C9E 45%, #0A4F6E 100%);
@@ -782,13 +782,13 @@
     --bc-tile-teal-icon: #7FCFC4;
     --bc-trip-return: #7FCFC4;
     --bc-trip-return-container: #1C3A37;
+    --bc-trip-return-off-line: #8E9196;
+    --bc-trip-return-off-text: #B5B8BC;
     --bc-field-placeholder: #8E9196;
     --bc-ipad-profile-list: #1C1D1F;
     --bc-ipad-profile-on: #2A5A93;
     --bc-on-ipad-profile-on: #FFFFFF;
     --bc-on-ipad-profile-on-2: rgb(255 255 255 / 0.85);
-    --bc-trip-return-off-line: #8E9196;
-    --bc-trip-return-off-text: #B5B8BC;
     --bc-trip-star: #E8B23A;
     --bc-trip-star-line: #B4790F;
     --bc-trip-cover: linear-gradient(180deg, #4E9FB0 0%, #0B5E78 45%, #073A52 100%);

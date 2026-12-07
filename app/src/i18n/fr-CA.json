@@ -1,9 +1,4 @@
 {
-  "trips": {
-    "edit": {
-      "contactHint": "Site Web, courriel ou téléphone"
-    }
-  },
   "logbook": {
     "deleteText": {
       "one": "La plongée est retirée du carnet, sur cet appareil et dans le nuage. Vous pourrez l'annuler pendant quelques secondes.",

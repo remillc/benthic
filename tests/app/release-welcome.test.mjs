@@ -28,6 +28,7 @@ const sources = {
   entry: read('pages/WelcomeEntry.svelte'),
   logbook: read('pages/Logbook.svelte'),
   logic: read('lib/release-welcome.js'),
+  replace: read('lib/replace-logbook.js'),
   summary: read('lib/import-summary.js'),
   state: read('lib/first-launch.svelte.js'),
 };
@@ -189,8 +190,10 @@ const KEPT_FOR_WHERE = ['createHelp', 'openHelp', 'importHelp', 'deviceTitleDesk
 
 test('every text of the release screens is in fr and en, none is unused', () => {
   const keys = new Set();
-  for (const src of [sources.page, sources.steps, sources.git, sources.divelogs, sources.webdav, sources.profile, sources.logic, sources.summary, sources.logbook, sources.state, read('components/BenthicPlusChip.svelte'), read('components/BrandLockup.svelte')]) {
+  for (const src of [sources.page, sources.steps, sources.git, sources.divelogs, sources.webdav, sources.profile, sources.logic, sources.replace, sources.summary, sources.logbook, sources.state, read('components/BenthicPlusChip.svelte'), read('components/BrandLockup.svelte')]) {
     for (const m of src.matchAll(/'(welcome(?:Release|Steps)\.\w+)'/g)) keys.add(m[1]);
+    // A group of texts (« Remplacer le carnet ? », task 2026-12-07-535) is read as welcomeSteps.menuReplace.<text>.
+    for (const m of src.matchAll(/['`](welcome(?:Release|Steps)\.\w+)\./g)) keys.add(m[1]);
     // A text that names the device has a phone variant, chosen by layout.phone (lib/first-launch-phone.js).
     // The desktop app's variant (« cet ordinateur », task 2026-11-16-228) and the iPhone's (task 2026-11-16-261);
     // `iphoneKey` is a text that differs only on an iPhone.
