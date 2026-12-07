@@ -1269,7 +1269,8 @@
   {:else if tab === 'map'}
     <!-- Carte (mock-ups bureau-carnet-onglet-carte, android-tablette-detail-onglet-carte-paysage, detail-onglets-android; tasks 2026-11-27-415
          and 416). Phone and tablet: one white card with its « Carte » header, the map (220 px on a phone, 5:3 on a tablet), Site and
-         Coordonnées side by side with their labels above, then « Ouvrir dans Maps ». Desktop: the map 300 px high, then the fields in rows. -->
+         Coordonnées with their labels above (side by side on a tablet, one under the other on a phone: task 2026-12-07-540), then
+         « Ouvrir dans Maps ». Desktop: the map 300 px high, then the fields in rows. -->
     <!-- « Copier les coordonnées » (task 2026-11-27-418): copies them as shown, in the Settings' format; never opens the field. -->
     {#snippet copyButton()}
       <button type="button" class="bc-desktop-dive-fields--copy" aria-label={t('desktopDetail.copyCoordinates')} title={t('desktopDetail.copyCoordinates')} onclick={copyCoordinates}><Icon name="copy" size={20} /></button>
@@ -1335,7 +1336,7 @@
         {:else}
           <p class="bc-desktop-dive-fields--no-map">{t('desktop.noMap')}</p>
         {/if}
-        <div class="bc-desktop-dive-fields--map-fields">
+        <div class="bc-desktop-dive-fields--map-fields" class:bc-desktop-dive-fields--map-fields-phone={layout.phone}>
           <DesktopEditField stacked tall chevron name="site" kind="site" label={t('desktopDetail.label.site')} value={dive.site} invitation={t('desktopDetail.invitation.site')} note={country} onpick={openSiteChooser} picking={siteChooser || !!siteDialog} />
           {#if dive.siteCoordinates}
             <DesktopEditField stacked boxed kind="text" readonly label={t('desktopDetail.label.coordinates')} value={formatCoordinates(dive.siteCoordinates.latUdeg, dive.siteCoordinates.lonUdeg)} trailing={copyButton} />
@@ -1860,11 +1861,16 @@
       border-radius: 16px;
     }
 
-    /* Site and Coordonnées side by side, their labels above. */
+    /* Site and Coordonnées side by side (tablet), their labels above. */
     .bc-desktop-dive-fields--map-fields {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 12px;
+    }
+
+    /* Phones: Site above Coordonnées, each full width, 12 px apart (mock-ups detail3-ios, detail3-android; task 2026-12-07-540). */
+    .bc-desktop-dive-fields--map-fields.bc-desktop-dive-fields--map-fields-phone {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     /* The map keeps its height: it never shrinks in the pane. */

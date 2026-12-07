@@ -10260,7 +10260,7 @@ Task 534, point 5, pointed at old access mock-ups (`sync-verrouille-*`, `sync-de
 **Check (tick in your report):**
 - [ ] The encrypted-data screens are unchanged from `docs/mockups-release/`; no « jumel… » left in the French and English UI outside Bluetooth.
 
-## [ ] 2026-12-07-540 Dive detail on phones: « Site » and « Coordonnées » on two lines in the map section
+## [x] 2026-12-07-540 Dive detail on phones: « Site » and « Coordonnées » on two lines in the map section
 
 Christian decided this on 7 December 2026. Work in `main`. Phones only (Android and iPhone); tablet and desktop keep the two columns.
 
