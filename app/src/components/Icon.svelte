@@ -59,7 +59,7 @@
     suitcase: 'M7.5 7h9A2.5 2.5 0 0 1 19 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17.5v-8A2.5 2.5 0 0 1 7.5 7zM9 7V4.5h6V7M9 11v5M15 11v5',
     // A thumb up: « J’y retournerais » of a trip (task 2026-12-07-530, bureau-profil-voyage.dc.html).
     thumbUp: 'M7 10v11H4a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h3zM7 10l4-7a2.5 2.5 0 0 1 2.5 2.5V9h5.2a2 2 0 0 1 2 2.4l-1.6 7.8a2 2 0 0 1-2 1.8H7',
-    // An open notebook: « Ouvrir un autre carnet » (docs/mockups/android-tablette-carnet-menu-paysage.dc.html).
+    // An open notebook, as the first launch's mock-ups draw it (it was « Ouvrir un autre carnet » until task 2026-12-07-535).
     notebook: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3',
     // The iPhone free account sheet (ios-compte-gratuit.dc.html): a plain cloud and a head over shoulders, as the mock-up draws them.
     cloudOutline: 'M7 19h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 10.1 4.5 4.5 0 0 0 7 19z',

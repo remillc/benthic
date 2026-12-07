@@ -162,8 +162,8 @@ export function hasLogbookTitle(step) {
 
 /**
  * Whether the step shows a « Retour »: not the first screen, not the running import (it has « Annuler »). The
- * first screen has one when the first launch was entered from the logbook's menu (« Ouvrir un autre carnet »,
- * « Nouveau carnet »): it leaves the first launch and the logbook stays as it was.
+ * first screen has one when the first launch was entered from the logbook's menu (« Nouveau carnet »,
+ * « Importer un carnet… »): it leaves the first launch and the logbook stays as it was.
  * @param {Step} step
  * @param {boolean} [leavable] the first launch can be left
  * @param {Step[]} [stack] the steps so far (« Aucun carnet sur votre compte » keeps « Retour » only where it leaves)
@@ -264,10 +264,11 @@ export function replaceTop(stack, step) {
 }
 
 /**
- * The stack of the first launch entered from the logbook's menu: « Ouvrir un autre carnet » opens the « Ouvrir mon
- * carnet Benthic » step, « Nouveau carnet » the name step, both above the first screen. The free account sheet
- * (task 2026-11-18-281) opens the offer (« S'abonner ») or « Se connecter ou créer un compte » (« Se connecter »).
- * @param {'open'|'new'|'offer'|'signIn'|'move'} first
+ * The stack of the first launch entered from the logbook's menu: « Nouveau carnet » opens the name step, « Importer un
+ * carnet… » the import step (the file is picked first, task 2026-12-07-535), both above the first screen. `open` (« Ouvrir mon
+ * carnet Benthic ») is no longer reached from the menu; it stays for a later merge. The free account sheet (task 2026-11-18-281)
+ * opens the offer (« S'abonner ») or « Se connecter ou créer un compte » (« Se connecter »).
+ * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'} first
  * @returns {Step[]}
  */
 export function menuEntry(first) {
