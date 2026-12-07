@@ -10224,3 +10224,16 @@ Christian decided this on 7 December 2026. Work in `main`. Text only.
 
 **Check (tick in your report):**
 - [ ] The new lines under the e-mail field on phone, tablet, iPhone, iPad and desktop, in French and English.
+
+## [ ] 2026-12-07-538 « Pour commencer »: chip « Abonnement Benthic+ » and the heading « Version gratuite »
+
+Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-premier-lancement-production`, `ios-premier-lancement-production`, `android-tablette-premier-lancement-production-paysage` (the iPad follows the tablet).
+
+1. The chip on « Se connecter » reads « Abonnement Benthic+ » instead of « Benthic+ » (`en.json`: « Benthic+ subscription »).
+2. Above « Commencer un carnet sur … » and « Importer un carnet », a heading « Version gratuite » (`en.json`: « Free version »): 14 px, semibold, `#4B4A47`, 8 px above it, 4 px less below so it sits close to its cards; on iPhone it is indented as an iOS section header. It is a heading for screen readers (`h2`).
+3. Desktop: no change (its « Pour commencer » has no free version).
+
+**Check (tick in your report):**
+- [ ] Phone, tablet, iPhone and iPad show « Abonnement Benthic+ » on the chip and « Version gratuite » above the two other buttons, as in the mock-ups.
