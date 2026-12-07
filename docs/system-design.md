@@ -61,6 +61,9 @@ The theme is **black and white**: a neutral light background, actions without a 
 | `--bc-pending` | #8A4B00 (6.2:1) | #F2B84B (10.4:1) | #5C3100 / #FFD98A | "Offline, waiting to be sent" state; text only, always with an icon |
 | `--bc-maintenance` | #F6E3E0 | #4A2723 | unchanged | Background of the equipment-maintenance tiles and badges (decided on 18 November 2026; dark pair approved by Christian the same day) |
 | `--bc-maintenance-icon` | #8A2A1F | #F0A59B | unchanged | Icon and text on `--bc-maintenance` |
+| `--bc-plus-blue-icon` | #114477 (the secondary) | #8FB6E6 | unchanged | Icon on `--bc-plus-blue` (#DCE8F5): the blue tiles of the Benthic+ offer and list, the blue document tone (task 2026-12-06-518, as the boards draw it; was #1F5C99) |
+| `--bc-plus-teal` | #DDEEF0 | #1B3A3E (dark pair proposed, to be approved) | unchanged | Background of the « Voyages » card of the Benthic+ offer and of its tile in « Tout ce qui est inclus » (task 2026-12-06-527) |
+| `--bc-plus-teal-icon` | #0F5F6B (6.1:1 on #DDEEF0, 7.3:1 on white) | #86CBD4 (6.7:1) | unchanged | Icon on `--bc-plus-teal` and on the white square of the offer card |
 | `--bc-date-block` | #E6EEF7 | #1B2E45 (approved on 18 November 2026; 6.4:1 with the text on it) | unchanged | Date block of a phone logbook row, and the trip header (`--bc-trip-header`, the same values); the text and the trip's suitcase on it are `--bc-on-date-block` (the secondary colour: #114477 at 8.5:1, #8FB6E6 in dark) (task 2026-11-18-278) |
 | `--bc-download-hint` | #E6EEF7 | #1B2E45 | unchanged | The hint pill under the download's progress ring (« Gardez le téléphone près du … »), the values of `--bc-date-block`; its text and Bluetooth icon are `--bc-on-download-hint` (#114477, #8FB6E6 in dark) (task 2026-12-05-515) |
 | `--bc-profile-chip` | #F0EFEA | #2E3033 (approved on 18 November 2026) | unchanged | Light grey chip behind the 64 × 28 profile of a phone logbook row |

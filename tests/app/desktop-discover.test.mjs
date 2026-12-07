@@ -33,7 +33,8 @@ test('the page: the pill, the title on one line, four tiles, « Et aussi » in o
   assert.match(page, /<BenthicPlusChip label=\{t\(k\('pill'\)\)\} strong \/>/);
   assert.match(page, /\.bc-desktop-discover--title \{[^}]*font-size: 30px;[^}]*font-weight: 800;[^}]*white-space: nowrap;/);
   assert.match(page, /\['syncArrows', 'blue', 'sync'\],\s*\['backupShield', 'teal', 'backup'\],\s*\['cylinderTag', 'amber', 'gear'\],\s*\['certCard', 'violet', 'certifications'\]/);
-  assert.match(page, /const MORE = \['kits', 'otherGear', 'emergency', 'encrypted', 'media', 'garmin', 'gasAnalysis', 'gaugePhoto', 'sitesMap', 'buddySignature', 'desktopApp'\];/);
+  // Task 2026-12-06-527: « Voyages » after « Fiche d’urgence ».
+  assert.match(page, /const MORE = \['kits', 'otherGear', 'emergency', 'trips', 'encrypted', 'media', 'garmin', 'gasAnalysis', 'gaugePhoto', 'sitesMap', 'buddySignature', 'desktopApp'\];/);
   // macOS: the App Store, with the « opens another app » mark, and the sign-in link under it; else the phone or tablet line and the sign-in button.
   assert.match(page, /\{#if desktopMac\}[\s\S]*?href=\{BENTHIC_PLUS_APP_STORE\}[\s\S]*?\{t\(k\('appStore'\)\)\}<ExternalMark[\s\S]*?go\('signIn'\)[\s\S]*?\{:else\}[\s\S]*?\{t\(k\('onDevice'\)\)\}[\s\S]*?go\('signIn'\)/);
   assert.match(BENTHIC_PLUS_APP_STORE, /^https:\/\/apps\.apple\.com\/app\//);

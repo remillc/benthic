@@ -22,7 +22,7 @@
   import { flow, go, goBack, goDownload, goOffer } from '../lib/first-launch.svelte.js';
   import { offerShowsSignIn } from '../lib/first-launch-steps.js';
   import { devAccounts } from '../lib/dev-switch.js';
-  import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
+  import { ACTIVATED, BENEFITS, WIDE_BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
   import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle, storePrice } from '../lib/benthic-plus-billing.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { appleBridge, googleBridge, providerConfig, signInPlatform } from '../lib/provider-config.js';
@@ -430,17 +430,26 @@
         </div>
       {/each}
     </div>
-    <div class="bc-plus--card bc-plus--card-maintenance bc-plus--card-wide">
-      <span class="bc-plus--card-icon"><Icon name={phoneOffer ? 'offerBell' : 'wrench'} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
-      <span class="bc-plus--card-body">
-        <span class="bc-plus--card-title">{t('benthicPlus.offer.maintenance')}</span>
-        <span class="bc-plus--card-text">{t('benthicPlus.offer.maintenanceText')}</span>
-      </span>
+    <!-- The full-width cards: « Rappels d’entretien », then « Voyages » (task 2026-12-06-527). -->
+    <div class="bc-plus--wide-cards">
+      {#each WIDE_BENEFITS as b (b.key)}
+        <div class="bc-plus--card bc-plus--card-{b.tone} bc-plus--card-wide">
+          <span class="bc-plus--card-icon"><Icon name={phoneOffer ? b.phoneIcon : b.icon} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
+          <span class="bc-plus--card-body">
+            <span class="bc-plus--card-title">{t(`benthicPlus.offer.${b.key}`)}</span>
+            <span class="bc-plus--card-text">{t(`benthicPlus.offer.${b.key}Text`)}</span>
+          </span>
+        </div>
+      {/each}
     </div>
     <!-- « Voir tout ce qui est inclus » (task 2026-11-19-295): opens the list of everything the subscription includes. -->
     <button type="button" class="bc-plus--see-all" onclick={() => go('all')}>{t('benthicPlus.offer.seeAll')}<Icon name="chevron" size={22} weight={2.2} /></button>
-    {@render priceBlock()}
-    <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
+    <!-- A tablet: the price and « S’abonner » on one row, as in the footer of « Tout ce qui est inclus », so that the button stays in
+         view at 1280 × 800 with « Voyages » added (task 2026-12-06-527). A phone keeps them one under the other. -->
+    <div class="bc-plus--buy">
+      {@render priceBlock()}
+      <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
+    </div>
     {#if ios && !phoneOffer}
       <!-- App Store requirements (task 289): restoring purchases, and the terms of the automatic renewal. -->
       <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={restore}>{t('benthicPlus.offer.restore')}</button>
@@ -990,6 +999,11 @@
       --bc-plus-tone: var(--bc-maintenance-icon);
     }
 
+    .bc-plus--card-teal {
+      background: var(--bc-plus-teal);
+      --bc-plus-tone: var(--bc-plus-teal-icon);
+    }
+
     /* Full width under the four tiles: the icon beside the two lines. */
     .bc-plus--card-wide {
       flex-direction: row;
@@ -1049,7 +1063,51 @@
       color: var(--bc-text-2);
     }
 
+    .bc-plus--wide-cards {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .bc-plus--buy {
+      display: contents;
+    }
+
     @media (min-width: 768px) {
+      /* A tablet: the full-width cards a little tighter, and the price beside « S'abonner » (task 2026-12-06-527). */
+      .bc-plus--wide-cards .bc-plus--card-wide {
+        padding: 12px 16px;
+      }
+
+      /* Sticky, as the footer of « Tout ce qui est inclus »: in a short or narrow column (the iPad's) « S'abonner » stays in view
+         while the cards scroll under it; on a 1280 × 800 tablet it already sits in place. */
+      .bc-plus--buy {
+        position: sticky;
+        bottom: 0;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: center;
+        gap: 16px;
+        margin: 8px 0 4px;
+        padding: 8px 0;
+        background: var(--bc-background);
+
+        .bc-plus--price-per {
+          white-space: nowrap;
+        }
+
+        .bc-plus--price {
+          margin: 0;
+        }
+
+        /* Its label's width, so that the price keeps one line per item in the iPad's narrower column. */
+        .bc-plus--primary {
+          width: auto;
+          padding: 0 32px;
+        }
+      }
+
       .bc-plus--cards .bc-plus--card {
         flex-direction: row;
         align-items: flex-start;
@@ -1291,6 +1349,8 @@
 
     /* « Tout ce qui est inclus » (task 2026-11-19-295). */
     .bc-plus-all {
+      /* The footer reads the column's width: a narrow column (the iPad's) stacks the price and the button. */
+      container: bc-plus-all / inline-size;
       display: flex;
       flex-direction: column;
       max-width: 640px;
@@ -1449,6 +1509,11 @@
       color: var(--bc-maintenance-icon);
     }
 
+    .bc-plus-all--tile-teal {
+      background: var(--bc-plus-teal);
+      color: var(--bc-plus-teal-icon);
+    }
+
     .bc-plus-all--texts {
       display: flex;
       flex-direction: column;
@@ -1536,6 +1601,24 @@
           grid-column: 1 / -1;
           justify-self: center;
           margin-top: -8px;
+        }
+
+        /* A column too narrow for the price and a 160 dp button side by side (iPad landscape, 368 dp): stacked, as on a phone,
+           so that « S'abonner » is never cut at the right edge. */
+        @container bc-plus-all (max-width: 439.98px) {
+          display: flex;
+
+          .bc-plus--price {
+            margin: 0 0 16px;
+          }
+
+          .bc-plus--primary {
+            width: 100%;
+          }
+
+          .bc-plus-all--without {
+            margin-top: 8px;
+          }
         }
       }
     }
@@ -1673,7 +1756,7 @@
           margin-bottom: 8px;
         }
 
-        .bc-plus--card-wide,
+        .bc-plus--wide-cards,
         .bc-plus--see-all {
           margin-top: 8px;
         }

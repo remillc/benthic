@@ -505,7 +505,8 @@
     /* Benthic+ (task 2026-11-17-265): the hero's gradient, the soft colour of each benefit card with its icon, the price card. */
     --bc-plus-hero: radial-gradient(140% 100% at 38% -20%, #A9C4E2 0%, #7199C2 22%, #3F70A3 42%, #1F5C99 62%, #0C3866 100%);
     --bc-plus-blue: #DCE8F5;
-    --bc-plus-blue-icon: #1F5C99;
+    /* #114477, the secondary ocean-night blue, as the Benthic+ boards draw their blue tiles (task 2026-12-06-518). */
+    --bc-plus-blue-icon: #114477;
     --bc-plus-green: #DDEFE4;
     --bc-plus-green-icon: #1E6B3A;
     --bc-plus-amber: #F4E6D2;
@@ -525,6 +526,9 @@
     --bc-plus-violet-icon: #5B3A8A;
     --bc-maintenance: #F6E3E0;
     --bc-maintenance-icon: #8A2A1F;
+    /* « Voyages » in the Benthic+ offer and list (task 2026-12-06-527): blue-green. */
+    --bc-plus-teal: #DDEEF0;
+    --bc-plus-teal-icon: #0F5F6B;
     /* The card reproductions of « Brevets et documents » (task 2026-11-19-309): a card is a dark gradient with white text in both themes. */
     --bc-card-blue: linear-gradient(135deg, #1F5C99, #0C3866);
     --bc-card-green: linear-gradient(135deg, #2E7D4F, #15502F);
@@ -799,6 +803,8 @@
     --bc-plus-violet-icon: #C2A8EA;
     --bc-maintenance: #4A2723;
     --bc-maintenance-icon: #F0A59B;
+    --bc-plus-teal: #1B3A3E;
+    --bc-plus-teal-icon: #86CBD4;
     --bc-release-hover: rgb(255 255 255 / 0.08);
     --bc-release-row-shadow: rgb(0 0 0 / 0.3);
     --bc-release-row-shadow-hover: rgb(0 0 0 / 0.5);
