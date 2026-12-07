@@ -3149,6 +3149,7 @@
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
+      "Languages: German and Spanish, picked from the device language or in Settings.",
       "Trips: every logbook trip in Profile, with a cover photo, a map of the sites (names when zoomed in), memories, organisation, documents and local emergency numbers; editing in two columns on tablets and computers.",
       "Benthic+ in the App Store and Google Play: subscribe on iPhone, iPad and Android with your store account; an updated feature list, with trips, equipment kits, undergarments, encrypted information and dive buddy signatures; the offer and the full list redrawn on tablets and iPad.",
       "Benthic Bureau: new start screens to sign in and choose between Benthic Bureau and Benthic+, a “Your plan” page, a notice when the computer is offline, and dive downloads over Bluetooth, with pairing codes.",
