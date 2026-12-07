@@ -205,11 +205,11 @@ export function changedKeys(scope, before, after) {
  * The first time a device runs this version: which of the settings it already holds count as the diver's. Only a value
  * the diver changed counts: an app setting that differs from its default, a core preference the device kept (the device
  * kept only what the diver changed, plus the values Benthic forces at start, which are left out when they equal Benthic's
- * default), the text size when it is not Normale. Each gets `MIGRATED_AT`.
- * @param {{ app: Record<string, unknown>, appDefaults: Record<string, unknown>, core: Record<string, unknown>, coreForced: Record<string, unknown>, textSize: string|null }} held
+ * default), the text size when it is not Normale, the logbook's name when it has one. Each gets `MIGRATED_AT`.
+ * @param {{ app: Record<string, unknown>, appDefaults: Record<string, unknown>, core: Record<string, unknown>, coreForced: Record<string, unknown>, textSize: string|null, logbookName?: string|null }} held
  * @returns {Record<string, string>}
  */
-export function migratedSetAt({ app, appDefaults, core, coreForced, textSize }) {
+export function migratedSetAt({ app, appDefaults, core, coreForced, textSize, logbookName = null }) {
   /** @type {Record<string, string>} */
   const setAt = {};
   for (const [name, value] of Object.entries(app)) {
@@ -221,6 +221,7 @@ export function migratedSetAt({ app, appDefaults, core, coreForced, textSize }) 
     if (isSyncedSetting(`core.${name}`)) setAt[`core.${name}`] = MIGRATED_AT;
   }
   if (textSize && textSize !== 'normal') setAt['app.textSize'] = MIGRATED_AT;
+  if (logbookName) setAt['app.logbookName'] = MIGRATED_AT;
   return setAt;
 }
 

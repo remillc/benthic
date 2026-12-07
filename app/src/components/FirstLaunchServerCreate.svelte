@@ -1,4 +1,5 @@
 <script>
+  import { getLogbookName, setLogbookName } from '../lib/settings.svelte.js';
   // @ts-check
   // Creating a logbook on the Benthic server (task 2026-11-17-266; mock-ups docs/mockups-release/
   // android-serveur-creer-*, android-tablette-serveur-creer-*, bureau-serveur-creer-*): « Aucun carnet sur votre
@@ -67,7 +68,7 @@
     try {
       const listed = await BenthicCore.listDives();
       if (!listed.exists) return void (c.deviceLogbook = null);
-      const name = deviceStore.getItem('bc.logbookName') || t('welcomeSteps.defaultName');
+      const name = getLogbookName() || t('welcomeSteps.defaultName');
       c.deviceLogbook = { name, dives: listed.dives.length };
     } catch {
       c.deviceLogbook = null;
@@ -145,7 +146,7 @@
     busy = true;
     try {
       const access = await BenthicCore.serverSessionAccess();
-      deviceStore.setItem('bc.logbookName', sanitiseLogbookName(c.name));
+      setLogbookName(sanitiseLogbookName(c.name)).catch(() => {});
       if (windowTakes) {
         await openInWindow(null);
         return;
@@ -186,7 +187,7 @@
         if (m && Number(m[2]) > 0) objects = { n: Math.min(Number(m[1]), Number(m[2])), total: Number(m[2]) };
       });
       const name = sanitiseLogbookName(c.name);
-      deviceStore.setItem('bc.logbookName', name);
+      setLogbookName(name).catch(() => {});
       if (c.deviceReady) {
         // The logbook is made and saved here: pushing again sends what the server does not have yet.
         await pushToServer(BenthicCore);

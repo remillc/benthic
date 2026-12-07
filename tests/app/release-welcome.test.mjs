@@ -375,8 +375,8 @@ test('git: create needs an empty repository, open a repository with a logbook; b
   assert.match(sources.steps, /<FirstLaunchGit create=\{false\}/);
 });
 
-test('the name is kept as the logbook’s label on the device through the device store', () => {
-  assert.match(sources.steps, /deviceStore\.setItem\('bc.logbookName'/);
+test('the name is kept as the logbook’s label on the device through the device store (setLogbookName, which also follows the account)', () => {
+  assert.match(sources.steps, /setLogbookName\(/);
   assert.doesNotMatch(sources.steps, /localStorage/);
 });
 

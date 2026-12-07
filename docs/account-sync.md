@@ -411,11 +411,13 @@ sensitive, so it is not sealed):
   "updatedAt": "2026-11-30T09:15:40.002Z" }
 ```
 
-`app.<name>` is a key of `AppSettings` (`bc.appSettings`) or `app.textSize`; `core.<name>` a key of the core's preferences
+`app.<name>` is a key of `AppSettings` (`bc.appSettings`), `app.textSize` or `app.logbookName`; `core.<name>` a key of the core's preferences
 (`bc.corePrefs`, `setPrefs`). A key is in `setAt` only once the diver changed it on some device: defaults are never written. A key
 in `setAt` without a value was set back to its default (a core preference « forgotten », as `resetCorePrefs` and choosing Métrique
 do for the five units): the other devices forget it too. `updatedAt` is the latest `setAt`, so the same content is the same bytes
 on every device. Keys a newer version adds are kept by the merge and ignored by an older app.
+
+**The logbook's name** (`app.logbookName`, device copy `bc.logbookName`) follows the account like the text size: a rename on one device shows on the others at their next sync, without a restart (`lib/settings.svelte.js`: the reactive `logbookName`, `getLogbookName`, `setLogbookName`; every reader goes through them, none reads `bc.logbookName` directly). A device that already held a name before this is migrated once with `MIGRATED_AT`, so the second device never overwrites the first. A local logbook without an account keeps its name on the device (the copy is never sent). The desktop's several logbooks keep their own file names in the main process (`lib/desktop-logbooks.svelte.js`); this key is the account logbook's label only.
 
 The device keeps its copy where it was (`lib/device-store.js`), read at once at start and used offline, plus `bc.settingsSetAt`
 (the time of each change, ISO with milliseconds). `lib/settings.svelte.js` dates each change in its setters (`setAppSetting`,

@@ -4,6 +4,7 @@
   // free filter, dive count, sync status, "+" button, and the states: loading,
   // error, empty logbook, offline with pending changes, sync conflict. A log can hold thousands of dives:
   // the list is virtual, only the rows near the screen are in the document.
+  import { logbookName as logbookNameState, getLogbookName, setLogbookName } from '../lib/settings.svelte.js';
   import { onDestroy, tick, untrack } from 'svelte';
   import { diveUrl } from '../lib/dive-id.js';
   import { currentDiveId, currentDiveIds, onDiveIdsRenumbered } from '../lib/dive-ids.js';
@@ -468,7 +469,7 @@
       if (format === 'benthic') {
         // The archive of « Télécharger mes données » (lib/full-export.js), through the share sheet.
         const { buildExport, deliverExport } = await import('../lib/full-export.js');
-        const { file } = await buildExport({ withMedia, logbookName: deviceStore.getItem('bc.logbookName') || t('welcomeSteps.defaultName') });
+        const { file } = await buildExport({ withMedia, logbookName: getLogbookName() || t('welcomeSteps.defaultName') });
         await deliverExport(file);
         return;
       }
@@ -1026,17 +1027,12 @@
   const releaseEmpty = $derived(isRelease && layout.split && !logbook.loading && !logbook.error && logbook.dives.length === 0);
 
   let renaming = $state(false);
-  let logbookName = $state(deviceStore.getItem('bc.logbookName') || '');
-  $effect(() => {
-    logbook.welcome;
-    logbook.dives;
-    logbookName = deviceStore.getItem('bc.logbookName') || '';
-  });
+  /** The name follows the account: a name another device set arrives through the settings sync (lib/settings.svelte.js). */
+  const logbookName = $derived(logbookNameState.value);
 
   /** @param {string} name */
   async function rename(name) {
-    await deviceStore.setItemConfirmed('bc.logbookName', name);
-    logbookName = name;
+    await setLogbookName(name);
   }
 
   /**

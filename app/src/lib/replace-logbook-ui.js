@@ -1,6 +1,7 @@
 // @ts-check
 // The dialogs of « Remplacer ce carnet » (decided on 18 November 2026) and the export it offers first. The flow
 // itself is lib/replace-logbook.js; the core call is replaceDeviceLogbook (lib/logbook.svelte.js).
+import { getLogbookName } from './settings.svelte.js';
 import { f7 } from 'framework7-svelte';
 import { Share } from '@capacitor/share';
 import { BenthicCore } from 'benthic-core';
@@ -19,7 +20,7 @@ import { showSnackbar } from './snackbar.js';
 import { t } from './i18n.js';
 
 /** The open logbook's name on this device. */
-export const openLogbookName = () => deviceStore.getItem('bc.logbookName') || t('welcomeSteps.defaultName');
+export const openLogbookName = () => getLogbookName() || t('welcomeSteps.defaultName');
 
 /**
  * « Exporter d'abord ce carnet »: the open logbook as a Subsurface `.ssrf`, through the same export as « Exporter mon

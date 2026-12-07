@@ -8,6 +8,7 @@
 // ACTION_SEND) comes as the plugin's "sharedFile" event. Both give the
 // address of an https link (App Links, Universal Links), of benthic://, or of a file
 // (Android content://, iOS file://).
+import { getLogbookName } from './settings.svelte.js';
 import { App as CapacitorApp } from '@capacitor/app';
 import { f7 } from 'framework7-svelte';
 import { BenthicCore } from 'benthic-core';
@@ -171,7 +172,7 @@ const sharedDeps = {
     sharedFile.benthic = { path: staged.path, size: staged.size, name: staged.name, inspection };
   },
   replaceBenthic: (/** @type {{ name: string }} */ file, /** @type {any} */ inspection) => startBenthicReplace(/** @type {File} */ (file), inspection),
-  logbookName: () => deviceStore.getItem('bc.logbookName') || logbook.email || t('welcomeSteps.defaultName'),
+  logbookName: () => getLogbookName() || logbook.email || t('welcomeSteps.defaultName'),
   // One logbook at a time on a phone or a tablet (the device's copy, or the account's): no « Nouveau carnet »; its
   // place is « Remplacer ce carnet », a guarded flow for the device's own logbook (lib/replace-logbook-ui.js). The
   // desktop opens one logbook per window and takes no shared file.
