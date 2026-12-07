@@ -10245,3 +10245,30 @@ Christian decided this on 7 December 2026. Work in `main`. Interface work: open 
 
 **Check (tick in your report):**
 - [ ] Phone, tablet, iPhone and iPad show « Abonnement Benthic+ » on the chip and « Version gratuite » above the two other buttons, as in the mock-ups.
+
+## [ ] 2026-12-07-539 Correction to task 534: the encrypted-data screens keep the design of `docs/mockups-release/`
+
+Christian decided this on 7 December 2026. Work in `main`.
+
+Task 534, point 5, pointed at old access mock-ups (`sync-verrouille-*`, `sync-deverrouiller-*`, `sync-jumele-*`, `sync-acces-attente-*`, `sync-acces-recue-*`, `sync-repartir-*`, `android-btplus-jumeler`). They were replaced by tasks 466 and 467 and should not have been cited. They are now removed from the canvases and from `docs/mockups/`.
+
+1. **Keep the encrypted-data screens as the app draws them now**, from `docs/mockups-release/`: the full-screen step and the locked card (`*-chiffre-accueil`, `*-chiffre-attente`, `*-chiffre-fait`, `*-chiffre-plus-tard`, `*-chiffre-sans-appareil`, `*-chiffre-cle`, `*-chiffre-approuver`, `*-chiffre-verrouille`; iPad `tablette-protege-*`). Do not bring back « Déverrouiller vos données », « Données déverrouillées » or « Verrouillé : demandez l’accès ».
+2. **Ignore point 5 of task 534**, except its last check: no « jumel… » left in `fr.json` and `en.json` outside Bluetooth dive computers. Today only the `join` block still has it, and points 1 to 4 of task 534 remove it.
+3. **Points 1 to 4 and 6 of task 534 stand**: the join runs by itself, ambiguous pieces stay two pieces, one dialog « Équipement réuni » with « OK », and the `JoinSummaryDialog`, `bc.joinAsked`, `joinWaiting` and « En attente : jumeler cet appareil » go.
+4. The notification, refusal, expiry and code-mismatch boards (`sync-acces-notification-*`, `sync-acces-volet-*`, `sync-acces-verrouille-*`, `sync-acces-refusee-*`, `sync-acces-expiree-*`, `sync-acces-codes-differents-*`, `sync-acces-autorisee-*`) stay on the canvases for their layout; where their words differ from what tasks 466 and 467 set, the words of 466 and 467 win.
+
+**Check (tick in your report):**
+- [ ] The encrypted-data screens are unchanged from `docs/mockups-release/`; no « jumel… » left in the French and English UI outside Bluetooth.
+
+## [ ] 2026-12-07-540 Dive detail on phones: « Site » and « Coordonnées » on two lines in the map section
+
+Christian decided this on 7 December 2026. Work in `main`. Phones only (Android and iPhone); tablet and desktop keep the two columns.
+
+**Mock-ups** (copied into `docs/mockups/`): `detail3-ios`, `detail3-ios-sombre` (whole page, the map section is at the bottom), `detail3-android`, `detail3-android-sombre`, `detail3-android-curseur`.
+
+1. Under the map, the « Site » field (name, chevron to the site) and the « Coordonnées » field (value, copy button at the end) each take the full width, one under the other (12 px apart), instead of side by side. A site name and the coordinates do not both fit on a phone.
+2. « Ouvrir dans Maps » stays under them.
+3. Light and dark themes alike.
+
+**Check (tick in your report):**
+- [ ] On Android and iPhone, the map section shows « Site » above « Coordonnées », each full width; a long site name and the coordinates are not truncated; tablet and desktop unchanged.
