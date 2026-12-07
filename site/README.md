@@ -46,23 +46,26 @@ The version and the sizes of the installers are in one place: `DESKTOP_RELEASE` 
 
 ## Publishing the installers (Cloudflare R2)
 
-Decided on 4 December 2026: the installers are served from a public Cloudflare R2 bucket on `https://downloads.benthicdivelog.app`. **The bucket and the domain are not created yet.** Once, in the Cloudflare dashboard: **R2** → **Create bucket** (for example `benthic-downloads`), then the bucket's **Settings** → **Public access** → **Custom Domains** → **Connect domain** → `downloads.benthicdivelog.app`.
+Decided on 4 and 7 December 2026: the installers are served from a public Cloudflare R2 bucket on `https://downloads.benthicdivelog.app`, and the site links to **fixed addresses** that never change with a release, so publishing a desktop release never needs the site to be rebuilt:
 
-Each address is `https://downloads.benthicdivelog.app/desktop/<version>/Benthic-<version>-<platform>.<ext>`:
-
-| System | File | From `desktop/package.json` |
+| System | Fixed address (the site's links) | Redirects to |
 | --- | --- | --- |
-| macOS | `Benthic-<version>-mac.dmg` | `build.mac.target` `dmg` |
-| Windows | `Benthic-<version>-windows.exe` | `build.win.target` `nsis` (the `appx` goes to the Microsoft Store) |
-| Linux | `Benthic-<version>-linux.AppImage` | `build.linux.target` `AppImage` (the Flatpak goes to Flathub) |
+| Windows | `/desktop/latest/windows` | `/desktop/Benthic-<version>-win.exe` |
+| macOS | `/desktop/latest/mac` | `/desktop/Benthic-<version>-mac.dmg` |
+| Linux | `/desktop/latest/linux` | `/desktop/Benthic-<version>-linux.AppImage` |
 
-`electron-builder` names its files after `productName` (« Benthic Log … »), and `desktop/package.json` sets no `artifactName`: rename the three files to these names when uploading. For a release:
+- **Names:** `desktop/package.json` sets `artifactName` for `nsis`, `dmg` and `appImage`, so electron-builder writes these names itself. Its `publish` setting (generic provider, `https://downloads.benthicdivelog.app/desktop`) makes it write the update files `latest.yml`, `latest-mac.yml` and `latest-linux.yml` (version, file, size, sha512), which electron-updater will read too (to-do #337). The Microsoft Store (appx), the Mac App Store (mas) and Flatpak packages go through their stores, not through these addresses.
+- **Redirects:** the downloads Worker (`desktop/downloads-worker`, routed on `/desktop/latest/*` only) reads the system's update file in the bucket and answers 302 to the installer it names (cached 60 s). Everything else on the domain is the bucket itself. No release yet: 404.
+- **Publishing:** `node desktop/scripts/publish-installers.mjs [folder] [--dry-run]` uploads, for the version of `app/package.json`, every installer and `.blockmap` found in the folder (`build/desktop/dist` by default) to `desktop/` (cached a year: a versioned name never changes), then the update files last (never cached), so a fixed address only moves once its installer is there. It refuses an update file of another version. Former versions stay in the bucket (electron-updater's partial downloads use their `.blockmap`).
+- The page `/download` still shows the version and the sizes from `DESKTOP_RELEASE` in `build.mjs`; reading them from the update files instead waits for its mock-up (to-do #338).
+- macOS: one `dmg` name for both architectures; the published one must be universal or Apple silicon (to decide with the signed build, to-do #337).
 
-1. Build the installers (`npm run dist` in `desktop/`, on each system).
-2. Upload them, renamed, under `desktop/<version>/`, for example `npx wrangler r2 object put benthic-downloads/desktop/1.0.0/Benthic-1.0.0-mac.dmg --file <the .dmg> --remote`.
-3. In `build.mjs`, set `DESKTOP_RELEASE.version` to the release's version, the three sizes in megabytes, and `placeholder: false`; rebuild and deploy the site.
+**Once, in Cloudflare** (not done yet):
+1. **R2** → **Create bucket** `benthic-downloads`; its **Settings** → **Public access** → **Custom Domains** → **Connect domain** → `downloads.benthicdivelog.app`.
+2. Deploy the Worker: `npx wrangler login`, then `npx wrangler deploy` in `desktop/downloads-worker` (its `wrangler.toml` holds the route and the bucket binding).
+3. For the uploads, `npx wrangler login` on the machine that publishes (or `CLOUDFLARE_API_TOKEN` with R2 write access and `CLOUDFLARE_ACCOUNT_ID`).
 
-Former versions stay in the bucket; the pages only link to the version in `DESKTOP_RELEASE`.
+**For a release:** build the packages on each system (`npm run dist` in `desktop/`), gather them in one folder with their `latest*.yml`, run `publish-installers.mjs` with `--dry-run`, then without. The server's purchase e-mail links (`BUREAU_DOWNLOAD_*_URL` in benthic-server's `.env.production`) are the fixed addresses too.
 
 ## Store badges
 
