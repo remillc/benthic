@@ -798,7 +798,8 @@ class BenthicCorePlugin : Plugin() {
         )
     }
 
-    /** The device's data key for the sensitive items (section 11.5 of the architecture): base64, or "" when there is none. */
+    /** The device's data keys for the sensitive items (section 11.5 of the architecture): base64 (one key, or the JSON keyring of
+     *  lib/secret-box.js), or "" when there is none. */
     @PluginMethod
     fun dataKeyRead(call: PluginCall) {
         call.resolve(JSObject().put("key", dataKeyFile.read().orEmpty()))
@@ -807,7 +808,7 @@ class BenthicCorePlugin : Plugin() {
     @PluginMethod
     fun dataKeyWrite(call: PluginCall) {
         val key = call.getString("key").orEmpty()
-        if (!Regex("[A-Za-z0-9+/=]{16,128}").matches(key)) {
+        if (!Regex("[A-Za-z0-9+/=]{16,16384}").matches(key)) {
             call.reject("BAD_ARGUMENT", "BAD_ARGUMENT")
             return
         }

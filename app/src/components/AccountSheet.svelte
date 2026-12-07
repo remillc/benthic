@@ -17,6 +17,7 @@
   import { t } from '../lib/i18n.js';
   import { accountLock } from '../lib/locked-data.svelte.js';
   import { layout, ios, desktopApp } from '../lib/layout.svelte.js';
+  import { choiceWaiting } from '../lib/account-sync-flows.svelte.js';
   import { isRelease } from '../lib/edition.js';
   import { devAccounts } from '../lib/dev-switch.js';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
@@ -34,6 +35,9 @@
   const initial = $derived((fullName || email) ? (fullName || email).trim().charAt(0).toLocaleUpperCase() : '');
   const accountName = $derived(fullName || email || t('menu.noAccount'));
   const accountEmail = $derived(fullName ? email : '');
+  // Android tablet (android-tablette-compte-autre-choix-attente-paysage, task 2026-12-06-520): the paused sync, right under the
+  // account and before « Gérer le compte ».
+  const pausedFirst = $derived(layout.rail && !ios && !desktopApp && choiceWaiting() && !logbook.loading && !logbook.error);
   const accountLine = $derived(
     t(logbook.email ? (logbook.mode === 'git' ? (logbook.benthicPlus ? 'menu.serverDives' : 'menu.gitDives') : 'menu.cloudDives') : 'menu.localDives', { n: logbook.dives.length }),
   );
@@ -340,11 +344,13 @@
           <span class="bc-account-sheet--line">{accountLine}</span>
         </span>
       </div>
-      <div class="bc-account-sheet--manage">
-        <button type="button" class="bc-outlined-button" onclick={manage}>{t('nav.manageAccount')}</button>
-      </div>
+      {#if !pausedFirst}
+        <div class="bc-account-sheet--manage">
+          <button type="button" class="bc-outlined-button" onclick={manage}>{t('nav.manageAccount')}</button>
+        </div>
+      {/if}
       {#if !logbook.loading && !logbook.error}
-        <div class="bc-account-sheet--divider"></div>
+        {#if !pausedFirst}<div class="bc-account-sheet--divider"></div>{/if}
         <div class="bc-account-sheet--sync">
           {#if logbook.syncFailure}
             <SyncFailureRow />
@@ -355,6 +361,11 @@
                  what sync does by itself: no « Synchroniser » button (task 2026-11-23-356). -->
             <SyncStatus sync={logbook.sync} pending={logbook.pending} progress={logbook.syncProgress} live={false} detail={layout.rail ? 'inline' : true} />
           {/if}
+        </div>
+      {/if}
+      {#if pausedFirst}
+        <div class="bc-account-sheet--manage">
+          <button type="button" class="bc-outlined-button" onclick={manage}>{t('nav.manageAccount')}</button>
         </div>
       {/if}
     </div>

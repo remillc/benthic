@@ -28,6 +28,8 @@ export const OFFLINE_RETRY_MS = [15000, 30000, 60000, 120000, 300000];
  * @property {string[]} unsealed files withheld until their sensitive data is sealed
  * @property {boolean} joinNeeded this device has data and the account has data: the join step must run before anything is sent
  * @property {boolean} differentAccount this device last synced with another account: nothing is sent
+ * @property {string} otherEmail with `differentAccount`: that account's e-mail address, '' when unknown (task 2026-12-06-520)
+ * @property {number} unsentItems with `differentAccount`: the account items changed here and not sent to that account yet
  * @property {boolean} keyMissing the account has a data key that this device does not hold (the unlock dialog, the locked look)
  * @property {string[]} orphaned sealed items under a key nobody holds any more, on a device that holds the account key (the dialog that offers to erase them)
  * @property {boolean} hasRecovery the account has a recovery key (`keys/recovery.json`)
@@ -44,6 +46,8 @@ export const initialState = () => ({
   unsealed: [],
   joinNeeded: false,
   differentAccount: false,
+  otherEmail: '',
+  unsentItems: 0,
   keyMissing: false,
   orphaned: [],
   hasRecovery: false,
@@ -160,6 +164,8 @@ export function createAccountSyncRunner({ engine, state, allowed, afterRun, hasP
       case 'differentAccount':
         state.status = 'idle';
         state.differentAccount = true;
+        state.otherEmail = result.otherEmail ?? '';
+        state.unsentItems = result.unsentItems ?? 0;
         break;
       case 'noSession':
         state.status = 'idle';

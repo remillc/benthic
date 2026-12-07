@@ -17,7 +17,7 @@ const now = () => new Date((tick += 1000));
 
 const boxOf = (byte) => {
   const key = toBase64(new Uint8Array(32).fill(byte));
-  return createSecretBox({ read: async () => key, write: async () => { throw new Error('unexpected key write'); } });
+  return createSecretBox(fixedKeeper(key));
 };
 
 /**
@@ -426,6 +426,7 @@ test('a piece the account deleted is not brought back by a joining device; what 
 import { computerPieceId } from '../../app/src/lib/computer-pieces.js';
 import { suitPieceId } from '../../app/src/lib/suit-pieces.js';
 import { isAutoPiece } from '../../app/src/lib/auto-pieces.js';
+import { fixedKeeper } from './key-keeper.mjs';
 
 /** What a cleared device does after signing in, before its first sync: makes the pieces of its logbook's computers. */
 const autoComputer = (d, model, serial = '', name = model) =>

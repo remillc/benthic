@@ -9884,7 +9884,7 @@ Christian decided this on 6 December 2026: the specification is for developers, 
 
 Done in « Document the .benthic format as an open specification and link it from the site (task 519) ».
 
-## [ ] 2026-12-06-520 Another Benthic+ account on a device that already synced: choose whose data to keep
+## [x] 2026-12-06-520 Another Benthic+ account on a device that already synced: choose whose data to keep
 
 Christian asked for this on 6 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
 
@@ -9910,7 +9910,9 @@ Christian asked for this on 6 December 2026. Work in `main`. Interface work: ope
 - [ ] After « Fermer », the account sheet shows « Synchronisation en pause » and « Choisir » reopens the dialog.
 - [ ] The five devices match the mock-ups, both languages.
 
-## [ ] 2026-12-06-521 A new recovery key when the old one is lost (TODO #322)
+Done in « Account: choose whose data to keep, and a new recovery key (tasks 520, 521) ». The dialog, the snackbar and the paused line match the mock-ups on the five devices in both languages (tests/visual/account-520.json); the real-device checks are left to Christian.
+
+## [x] 2026-12-06-521 A new recovery key when the old one is lost (TODO #322)
 
 Christian asked for this on 6 December 2026 (to-do #322) and approved the mock-ups the same day. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups: canvas Téléphone `compte-android-cle`, `compte-android-cle-confirmer`, `compte-ios-cle`, `compte-ios-cle-confirmer`; canvas Tablette `android-tablette-compte-cle-paysage`, `android-tablette-compte-cle-confirmer-paysage`, `tablette-compte-cle`, `tablette-compte-cle-confirmer`; canvas Bureau `bureau-compte-cle`, `bureau-compte-cle-confirmer`.
 
@@ -9925,6 +9927,8 @@ Today « Créer une clé de secours » is offered only when the account has none
 **Check (tick in your report):**
 - [ ] On a real device: create a new key, then on another device « Saisir ma clé de secours » accepts the new key and refuses the old one.
 - [ ] The five devices match the mock-ups.
+
+Done in « Account: choose whose data to keep, and a new recovery key (tasks 520, 521) ». The section and the confirmation match the mock-ups on the five devices (tests/visual/account-521.json); the real-device check is left to Christian.
 
 ## [x] 2026-12-06-522 benthic-server: send variants of the sign-in code e-mail, to find what Gmail recognises
 

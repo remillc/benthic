@@ -125,6 +125,19 @@ test('the states the screens read: join needed, a different account, conflicts, 
   other.runner.trigger('start');
   await other.c.advance(0);
   assert.equal(other.state.differentAccount, true);
+  assert.equal(other.state.otherEmail, '', 'an account synced before its address was kept is « un autre compte »');
+  assert.equal(other.state.unsentItems, 0);
+  other.runner.trigger('edit');
+  await other.c.advance(EDIT_DELAY_MS);
+  assert.equal(other.c.pending(), 0, 'nothing runs by itself while the choice waits (« Synchronisation en pause »)');
+  assert.equal(other.state.differentAccount, true, 'the choice stays pending until the diver makes it');
+
+  // Task 2026-12-06-520: the dialog names the other account and counts what was not sent to it.
+  const named = setup({ results: [{ status: 'differentAccount', otherEmail: 'marc@example.com', unsentItems: 3 }] });
+  named.runner.trigger('start');
+  await named.c.advance(0);
+  assert.equal(named.state.otherEmail, 'marc@example.com');
+  assert.equal(named.state.unsentItems, 3);
 
   const done = setup({ results: [{ status: 'synced', received: 2, conflicts: [{ path: 'gear/a.json', keys: ['note'] }], locked: ['profile/diver.json'], unsealed: ['x.json'], pullOnly: true }] });
   done.runner.trigger('start');

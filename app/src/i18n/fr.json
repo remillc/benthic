@@ -1852,6 +1852,11 @@
       "signOut": "Se déconnecter",
       "signOutText": "Le carnet reste sur cet appareil",
       "signOutTextIphone": "Le carnet reste sur cet iPhone",
+      "recovery": "Clé de secours",
+      "recoveryNew": "Créer une nouvelle clé de secours",
+      "recoveryNewText": "Si vous avez perdu l’ancienne",
+      "recoveryFirst": "Créer une clé de secours",
+      "recoveryFirstText": "Pour ouvrir vos informations chiffrées sans autre appareil.",
       "delete": "Supprimer le compte",
       "deleteSupporting": "Supprime le compte et les données gardées sur le serveur",
       "deleteTitle": "Supprimer le compte ?",
@@ -3121,7 +3126,7 @@
       "Voyages : chaque voyage du carnet dans Profil, avec photo de couverture, carte des sites (noms au zoom), souvenirs, organisation, documents et numéros d’urgence sur place.",
       "Benthic+ dans l’App Store et Google Play : abonnement sur iPhone, iPad et Android avec votre compte du magasin ; liste des fonctions à jour, avec Voyages, kits d’équipement, sous-vêtements, informations chiffrées et signature par un buddy.",
       "Benthic Bureau : nouveaux écrans de départ pour se connecter et choisir entre Benthic Bureau et Benthic+, page « Votre forfait », avis quand l’ordinateur est hors ligne, et téléchargement des plongées en Bluetooth, avec code d’appairage.",
-      "Compte : connexion avec Google (Android, iPhone, iPad, ordinateur) et avec Apple (Android, ordinateur), avec le compte de votre abonnement ; un seul nom pour votre compte, facultatif ; réglages identiques sur tous vos appareils ; changement de langue immédiat ; bouton du compte plus grand sur téléphone ; explication dans Mon profil pour recevoir la clé des informations chiffrées ; bouton du compte sur « Aucun carnet sur votre compte », sans retour en arrière ; écran de la clé des informations chiffrées affiché à la connexion.",
+      "Compte : connexion avec Google (Android, iPhone, iPad, ordinateur) et avec Apple (Android, ordinateur), avec le compte de votre abonnement ; un seul nom pour votre compte, facultatif ; réglages identiques sur tous vos appareils ; changement de langue immédiat ; bouton du compte plus grand sur téléphone ; explication dans Mon profil pour recevoir la clé des informations chiffrées ; bouton du compte sur « Aucun carnet sur votre compte », sans retour en arrière ; écran de la clé des informations chiffrées affiché à la connexion ; un autre compte sur un appareil déjà synchronisé : choix des données à garder ; nouvelle clé de secours si vous avez perdu l’ancienne.",
       "Plongée : lest suggéré d’après la plongée précédente ; combinaison facultative et sous-vêtements sans limite ; horloge de l’ordinateur de plongée mise à l’heure après chaque téléchargement ; fusion des ordinateurs en double dans Profil › Équipement (Benthic+) ; « Remettre en service » dans le menu ⋮ d’une pièce retirée ; pièces retirées dans la sélection multiple ; menus ⋮ qui s’ouvrent à chaque toucher ; l’année du carnet s’écrit « 2026 » sur iPhone ; fiche d’urgence : bouton Partager sans cadre, icône de réglages et liens vers les informations à modifier  ; carte mondiale sans la ligne des sources des sites, maintenant dans À propos; téléchargement en cours redessiné, avec le temps restant et le nom de l’ordinateur de plongée.",
       "Planificateur : date et heure d’une nouvelle plongée sur tous les appareils ; liste des plongées de départ plus rapide ; modèle de décompression sur une seule ligne ; axe du temps sous le profil ; « Annuler la simplification » dans le menu.",
       "iPhone et iPad : bandeau bleu en tête de Carnet, Sites, Statistiques et Outils sur iPhone, avec le mois en cours qui reste visible en faisant défiler le carnet, la liste des sites en volet sur la carte et des icônes blanches dans la barre d’état ; bouton retour d’iOS sur chaque page et formulaires en listes iOS ; planificateur dans Outils sur iPad ; téléchargement depuis l’ordinateur de plongée en Bluetooth ; lecture du manomètre par photo.",
@@ -7447,6 +7452,13 @@
       "errorWrong": "Cette clé ne déverrouille pas ce compte.",
       "failed": "Opération impossible. Réessayez."
     },
+    "renew": {
+      "title": "Créer une nouvelle clé de secours ?",
+      "text": "L’ancienne clé cessera de fonctionner. La nouvelle ne s’affiche qu’une fois : préparez de quoi la noter.",
+      "cancel": "Annuler",
+      "create": "Créer la clé",
+      "failed": "La nouvelle clé n’a pas été créée : l’ancienne fonctionne toujours."
+    },
     "join": {
       "title": "Jumeler cet appareil",
       "recognised": "Reconnues",
@@ -7503,10 +7515,43 @@
     "itemProfile": "Le profil",
     "itemSettings": "Un réglage",
     "different": {
-      "title": "Un autre compte",
-      "text": "Cet appareil a été synchronisé avec un autre compte. « Utiliser ce compte » y ajoute les données de cet appareil ; « Garder séparé » n’envoie rien.",
-      "keep": "Garder séparé",
-      "use": "Utiliser ce compte"
+      "title": "Données d’un autre compte",
+      "text": "L’équipement, le profil, les brevets et les réglages de cet appareil viennent de {other}. Les plongées ne changent pas.",
+      "textUnknown": "L’équipement, le profil, les brevets et les réglages de cet appareil viennent d’un autre compte. Les plongées ne changent pas.",
+      "textIos": "L’équipement, le profil, les brevets et les réglages de cet appareil viennent de {other}. Prendre les données de {account} les remplace. Le compte {other} garde les siennes. Les plongées ne changent pas.",
+      "textIosUnknown": "L’équipement, le profil, les brevets et les réglages de cet appareil viennent d’un autre compte. Prendre les données de {account} les remplace. L’autre compte garde les siennes. Les plongées ne changent pas.",
+      "unsentTitle": {
+        "one": "{n} modification non envoyée",
+        "other": "{n} modifications non envoyées"
+      },
+      "unsentText": {
+        "one": "Elle n’existe que sur cet appareil.",
+        "other": "Elles n’existent que sur cet appareil."
+      },
+      "unsentIos": {
+        "one": "La modification non envoyée n’existe que sur cet appareil. Prendre les données l’efface. Ajouter l’envoie à {account}.",
+        "other": "Les {n} modifications non envoyées n’existent que sur cet appareil. Prendre les données les efface. Ajouter les envoie à {account}."
+      },
+      "take": "Prendre les données de {account}",
+      "takeText": "Elles remplacent celles de cet appareil. Le compte {other} garde les siennes.",
+      "takeTextUnknown": "Elles remplacent celles de cet appareil. L’autre compte garde les siennes.",
+      "takeLost": {
+        "one": "La modification est perdue.",
+        "other": "Les {n} modifications sont perdues."
+      },
+      "add": "Ajouter ces données à {account}",
+      "addText": "Vous confirmez ensuite les pièces qui se ressemblent.",
+      "addSent": {
+        "one": "La modification va à {account}.",
+        "other": "Les {n} modifications vont à {account}."
+      },
+      "close": "Fermer",
+      "taken": "Données de {email} en place",
+      "offline": "Serveur injoignable : rien n’a changé sur cet appareil.",
+      "failed": "Les données n’ont pas pu être prises : rien n’a changé sur cet appareil.",
+      "paused": "Synchronisation en pause",
+      "pausedText": "Choisissez les données à garder sur cet appareil.",
+      "choose": "Choisir"
     }
   }
 }

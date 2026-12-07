@@ -6,7 +6,8 @@
   // dialogs: they own no route, so nothing here touches the router.
   import { onMount, untrack } from 'svelte';
   import EncryptedDataStep from './EncryptedDataStep.svelte';
-  import AccountDifferentDialog from './AccountDifferentDialog.svelte';
+  import AccountOtherDataDialog from './AccountOtherDataDialog.svelte';
+  import RecoveryKeyRenewDialog from './RecoveryKeyRenewDialog.svelte';
   import PairRequestDialog from './PairRequestDialog.svelte';
   import OrphanedDataDialog from './OrphanedDataDialog.svelte';
   import PairMismatchDialog from './PairMismatchDialog.svelte';
@@ -173,6 +174,8 @@
     <PairedDialog onclose={flows.closeScreen} lines={flow.joinedLines} title={t('accountSync.join.doneTitle')} />
   {:else if flow.screen === 'offer'}
     <RecoveryKeyOffer busy={flow.busy} oncreate={() => void flows.makeRecoveryKey()} onlater={flows.postponeRecoveryKey} />
+  {:else if flow.screen === 'renew'}
+    <RecoveryKeyRenewDialog busy={flow.busy} oncreate={() => void flows.makeNewRecoveryKey(true)} oncancel={flows.closeScreen} />
   {:else if flow.screen === 'show'}
     <RecoveryKeyShow recoveryKey={flow.recoveryKey} oncopy={(text) => void flows.copyRecoveryKey(text)} ondone={flows.doneWithRecoveryKey} />
   {:else if flow.screen === 'startOver'}
@@ -182,6 +185,14 @@
   {:else if flow.screen === 'orphans'}
     <OrphanedDataDialog busy={flow.busy} onerase={() => void flows.eraseOrphansNow()} onlater={flows.closeScreen} />
   {:else if flow.screen === 'different'}
-    <AccountDifferentDialog onuse={() => void flows.useThisAccount()} onkeep={flows.closeScreen} />
+    <AccountOtherDataDialog
+      account={benthicPlusAccount.email ?? ''}
+      other={accountSync.otherEmail}
+      unsent={accountSync.unsentItems}
+      busy={flow.busy}
+      ontake={() => void flows.takeThisAccount()}
+      onadd={() => void flows.useThisAccount()}
+      onclose={flows.putAsideChoice}
+    />
   {/if}
 {/if}

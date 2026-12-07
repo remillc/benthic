@@ -8,6 +8,7 @@ import { createInventory, emptyEquipment, undersuitIdsOf } from '../../app/src/l
 import { createProfile, emptyInfo } from '../../app/src/lib/profile.js';
 import { createAccountSync, isSyncedPath, workingCopyName } from '../../app/src/lib/account-sync.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
+import { fixedKeeper } from './key-keeper.mjs';
 
 let tick = Date.UTC(2026, 10, 23, 8, 0, 0);
 /** One clock for every device, so that « later » is the order of the calls. */
@@ -16,7 +17,7 @@ const now = () => new Date((tick += 1000));
 /** @param {number} byte @param {{ hadKey?: boolean }} [o] */
 function boxFor(byte, { hadKey = false } = {}) {
   const key = byte ? toBase64(new Uint8Array(32).fill(byte)) : '';
-  return createSecretBox({ read: async () => key, write: async () => { throw new Error('unexpected key write'); }, hadKey: async () => hadKey });
+  return createSecretBox(fixedKeeper(key, { hadKey }));
 }
 
 /** A device: a store, the app's own writers over it, the sync engine, and a fake core on the shared remote. */

@@ -23,6 +23,7 @@ import {
   syncSettings,
 } from '../../app/src/lib/settings-sync.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
+import { fixedKeeper } from './key-keeper.mjs';
 
 let tick = Date.UTC(2026, 10, 30, 8, 0, 0);
 /** Every device reads one clock that moves forward at each read: a later change always has a later time. */
@@ -37,7 +38,7 @@ function device(remote, name, held = {}) {
   const core = new FakeBgit({ remote, name });
   const store = createFileStore(memoryBackend());
   const key = toBase64(new Uint8Array(32).fill(7));
-  const box = createSecretBox({ read: async () => key, write: async () => { throw new Error('unexpected key write'); }, hadKey: async () => false });
+  const box = createSecretBox(fixedKeeper(key));
   const settings = { values: { ...(held.values ?? {}) }, setAt: { ...(held.setAt ?? {}) } };
   const local = {
     state: () => ({ values: { ...settings.values }, setAt: { ...settings.setAt } }),

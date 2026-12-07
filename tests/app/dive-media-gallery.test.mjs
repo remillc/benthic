@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
 import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
+import { fixedKeeper } from './key-keeper.mjs';
 import { createAccountSync } from '../../app/src/lib/account-sync.js';
 import { depthAtOffset, itemsOf, mediaPathOf, mergeMediaFile, offsetInDive, takenLocalIso, withItems, withoutItems } from '../../app/src/lib/dive-media.js';
 import { countsText, cloudLine } from '../../app/src/lib/dive-media-text.js';
@@ -19,13 +20,7 @@ function device(remote, name) {
   const core = new FakeBgit({ remote, name });
   const store = createFileStore(memoryBackend());
   const key = toBase64(new Uint8Array(32).fill(7));
-  const box = createSecretBox({
-    read: async () => key,
-    write: async () => {
-      throw new Error('no key write');
-    },
-    hadKey: async () => false,
-  });
+  const box = createSecretBox(fixedKeeper(key));
   const sync = createAccountSync({ core, store, box, now });
   return { core, store, sync };
 }

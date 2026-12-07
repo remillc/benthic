@@ -110,7 +110,38 @@ desktop only the `main` logbook window syncs account data.
     kept even then.
 - Before the first push: `media/` → `gear-photos/`; clear `dateOfBirth`/`fullName` move into `enc` (#136); every existing
   file is added to `meta/pending.json`.
-- Signing in to a different account on a device that synced (`meta/sync.json accountKey` differs): ask; never upload silently.
+- Signing in to a different account on a device that synced (`meta/sync.json accountKey` differs): ask; never upload silently
+  (« Another account on a device that already synced » below).
+
+### Another account on a device that already synced (task 2026-12-06-520)
+
+The device synced its account data with account A, and the diver signs in to account B (a lent tablet, a shared device, one
+person with two accounts). The dives are not concerned. The run stops before anything is read from or sent to either account
+and reports `differentAccount`, with `otherEmail` (A's address, '' when unknown) and `unsentItems` (the account items changed
+here and not sent to A). Nothing runs by itself until the diver chooses (`account-sync-runner.js`).
+
+- **A's address.** Each successful run writes the signed-in address in `meta/sync.json` (`email`, beside `accountKey`; never
+  synced). A device synced before 6 December 2026 has none: the dialog then says « d’un autre compte » / « L’autre compte garde
+  les siennes. ».
+- **The count of unsent changes** (`pendingItemCount`): one per synced file waiting in `meta/pending.json` (a piece, a kit, a
+  maintenance task, a certification, the profile, the settings file…), never the commits (`unsent()`). The note shows only when
+  it is not zero.
+- **« Données d’un autre compte »** (`AccountOtherDataDialog`; Android, Android tablet and desktop: a Material 3 dialog with two
+  action cards and « Fermer »; iPhone: an action sheet; iPad: an alert with stacked buttons; mock-ups `compte-autre-*`):
+  - **« Prendre les données de B »** (the main choice; on iOS red when changes would be lost): `takeAccount()` in the engine
+    clones B's branch into a fresh working copy first; only then, in one store transaction that checks nothing was edited
+    meanwhile, every synced file B does not hold is removed, every file B holds is written, the synced paths leave
+    `meta/pending.json` (the changes made for A are lost, as the dialog says) and `meta/sync.json` names B. Nothing is written
+    to A or to B; offline nothing changes here. The settings of B's copy then apply as they are (`takenSettings`: B's keys
+    with B's times, a key only this device changed goes back to its default and leaves `bc.settingsSetAt`, so it is not sent
+    to B). Sealed items under B's key follow the usual unlock flow when this device does not hold it. Then the snackbar
+    « Données de B en place ».
+  - **« Ajouter ces données à B »** (the former « Utiliser ce compte »): `forgetLastAccount`, then the join step
+    (« Jumeler cet appareil ») as before; the unsent changes go to B with the join.
+  - **Closing** (« Fermer », Back, the scrim) leaves the choice pending: every account sheet's sync line reads « Synchronisation en
+    pause » / « Choisissez les données à garder sur cet appareil. » with « Choisir », which reopens the dialog (`choiceWaiting`,
+    `chooseAgain`; `compte-autre-choix-attente-*`); the iPad sidebar's account row says « Synchronisation en pause ». There is
+    no « Garder séparé » any more.
 
 ## The data key on a second device
 
@@ -237,6 +268,44 @@ strongly at the first sync, not forced.
   are lost.
 - Bug fixed on the way: Android must never replace an unreadable data key silently (exclude `data-key.bin` from backups
   or treat an unreadable key as missing).
+
+#### The keys of several accounts on one device (task 2026-12-06-520, follow-up)
+
+- The secure storage holds a keyring, not one key: the base64 of `{ v: 2, device, keys: { [kid]: base64 }, tied: { [kid]:
+  accountId } }` (`accountId`: the repository key of the account). `persistAccountKey` adds the key and makes it the
+  device key; the keys of other accounts stay, so taking account B's key never removes account A's, and back on A its key is
+  found. A lone key tied to no account is still written as the 32 bytes older versions read. The native `dataKeyWrite`
+  accepts up to 16 384 characters for this.
+- Older devices: the single key reads as the device key; the first run after the update records it as the key of the account
+  in `meta/sync.json` (the account it last synced with) before anything else.
+- `readKeyState` records the account key of the signed-in account as tied to it. `createAccountKey` (an account without a
+  key) uses the device key only when it is tied to no other account; otherwise a new key is made for this account, so that
+  nothing sealed for another account opens with its key. Local items sealed under the other account's key are sealed again
+  with the new key (`resealHeld`) only when the diver chose « Ajouter ces données à … ».
+- `setAccountKid` with another account's key drops the adopted key that sealed for the previous account.
+
+#### A new recovery key (task 2026-12-06-521, to-do #322)
+
+« Gérer le compte » has a « Clé de secours » section between « Vos données » and « Supprimer le compte » (mock-ups
+`compte-android-cle`, `compte-ios-cle`, `android-tablette-compte-cle-paysage`, `tablette-compte-cle`, `bureau-compte-cle`).
+
+- The row shows only on a device that holds the account key (`heldAccountKey()`), and not while the encrypted data are
+  locked (`accountSync.keyMissing`). It reads « Créer une nouvelle clé de secours » / « Si vous avez perdu l’ancienne » when
+  the working copy holds `keys/recovery.json`, else « Créer une clé de secours » / « Pour ouvrir vos informations chiffrées
+  sans autre appareil. ».
+- With a key on the account, a confirmation first (`RecoveryKeyRenewDialog`; mock-ups `*-cle-confirmer*`): « Créer une
+  nouvelle clé de secours ? », « Annuler » / « Créer la clé ». Without one, the key is made at once.
+- `renewRecoveryKey` (`app/src/lib/recovery-key-renew.js`): fetch the keys (offline: nothing is made), make the key, commit
+  `keys/recovery.json` and push it with `keysOnly` (nothing of the diver's data is read or sent). The key is shown
+  (`RecoveryKeyShow`, once) only when the push succeeded. The old key stops working at that moment: the file it unwrapped is
+  replaced.
+- A push that reports an error: the server is asked first (`keyFileOnServer`: pull, no commit left to push, the file is the
+  new one). When it holds the new file, the push did arrive: the key is shown as above. Otherwise the previous file is committed back (or the new one deleted when there was none), so whatever a later
+  push sends ends on the file the server had; nothing is shown and a snackbar says the key was not made. The first-time offer
+  (`RecoveryKeyOffer`) goes through the same path, so a key nobody saw never reaches the server.
+- Limit: git history keeps the old `keys/recovery.json`. Benthic only ever reads the current file, but someone holding the
+  old key and a copy of the repository could still unwrap the account key from history. Only a new account key (the
+  start-over) removes that.
 
 ### Items nobody can open any more (« orphaned »)
 
@@ -508,7 +577,8 @@ Not components:
 ### Wiring (done on 23 November 2026)
 
 `components/AccountSyncHost.svelte`, mounted once in `App.svelte` (`isRelease` only), picks the screen due from the sync state, one at a
-time and in this order: another account (`AccountDifferentDialog`, new, « Garder séparé » / « Utiliser ce compte » = `forgetLastAccount`),
+time and in this order: another account (`AccountOtherDataDialog`, task 2026-12-06-520: « Prendre les données de … » = `takeAccountData`,
+« Ajouter ces données à … » = `forgetLastAccount`, « Fermer » leaves « Synchronisation en pause » on the account sheets),
 the missing key (nothing: the encrypted-data step opens only at the first launch and from the locked card or Compte), the join (`JoinSummaryDialog`, only when the key is held: a device that
 must be paired first is paired first; it opens by itself **once per device and account**, decided on 1 December 2026: the device store's
 `bc.joinAsked` lists the e-mails of the accounts it was shown for, so « Annuler » survives restarts and syncs; while the join waits, the sync

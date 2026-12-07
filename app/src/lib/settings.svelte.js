@@ -485,8 +485,10 @@ export function onSettingsApplied(listener) {
 /**
  * Takes the values another device set (lib/settings-sync.js, syncSettings): the app's settings, the text size and the
  * core's preferences, with the other device's times, so that nothing here counts as a new change and nothing is sent
- * back. A new language applies at once, as when the diver picks it here (lib/settings-account.js, applyLanguage).
- * @param {Record<string, { at: string, present: boolean, value?: unknown }>} incoming
+ * back. A new language applies at once, as when the diver picks it here (lib/settings-account.js, applyLanguage). An entry with
+ * `forget` (lib/settings-sync.js, takenSettings) goes back to its default and leaves `setAt`: the device no longer counts it as
+ * the diver's change.
+ * @param {Record<string, { at: string, present: boolean, value?: unknown, forget?: boolean }>} incoming
  */
 export async function applyIncomingSettings(incoming) {
   /** @type {Record<string, unknown>} */
@@ -513,7 +515,8 @@ export async function applyIncomingSettings(incoming) {
       unset.push(name);
       delete (/** @type {any} */ (storedCore))[name];
     }
-    setAt[key] = entry.at;
+    if (entry.forget) delete setAt[key];
+    else setAt[key] = entry.at;
     applied.push(key);
   }
   if (unset.length) {
