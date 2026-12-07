@@ -109,8 +109,9 @@
       <span class="bc-section-band--placeholder">{summary}</span>
     {:else}
       <!-- The parts are cut at « · » with a space or a no-break space around it; the « · » keeps to the part before it (no-break
-           space), so a line can only break after it. -->
-      {#each summary.split(/\s·\s/) as part, i (i)}{#if i}<span class="bc-section-band--sep">{'\u00A0· '}</span>{/if}<span class="bc-section-band--part">{part}</span>{/each}
+           space), so a line can only break after it. A newline starts a line of its own (the empty logbook: « Mon carnet · sur
+           cette tablette » / « Aucune plongée »): cut there first, so no part holds two lines. -->
+      {#each summary.split('\n') as line, l (l)}{#if l}<br />{/if}{#each line.split(/\s·\s/) as part, i (i)}{#if i}<span class="bc-section-band--sep">{'\u00A0· '}</span>{/if}<span class="bc-section-band--part">{part}</span>{/each}{/each}
     {/if}
   </p>
 {/snippet}

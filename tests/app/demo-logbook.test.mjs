@@ -66,6 +66,18 @@ test('the demo is never opened on top of a logbook of the diver\'s own', async (
   assert.equal(await demoAvailable({ deviceLogExists: async () => { throw new Error('x'); } }), false);
 });
 
+test('the link and the opening use the same test: a device logbook with no dive gets the sample', () => {
+  // The link was shown for an empty device logbook (left after signing out of an account) while the opening refused
+  // any device logbook, so « Le carnet d'exemple n'a pas pu être ouvert. » showed.
+  const source = src('lib/demo.svelte.js');
+  const open = source.slice(source.indexOf('export function tryDemo'), source.indexOf('export const demoBannerShown'));
+  assert.match(open, /deviceLogExists: deviceLogHasDives/);
+  assert.match(open, /start: startSample/);
+  const start = source.slice(source.indexOf('async function startSample'), source.indexOf('export function tryDemo'));
+  assert.match(start, /if \(await deviceLogExists\(\)\) await BenthicCore\.importSample\(\);/);
+  assert.match(start, /return startWithoutAccount\(\);/);
+});
+
 test('checking for a demo does not load a different logbook into the core', () => {
   const demo = src('lib/demo.svelte.js');
   assert.match(demo, /BenthicCore\.deviceLog\(\{ action: 'exists' \}\)/);
@@ -147,8 +159,9 @@ test('nothing from the demo is synced or kept: no account, no device dives offer
   assert.match(logbook, /export async function importDeviceDives\(\) \{\s*if \(storedDemo\(deviceStore\)\) throw/);
   // The automatic sync only runs with an account (persistChanges), and the demo has none.
   assert.match(logbook, /if \(logbook\.email && autoSyncing\(\) && !choiceHeld\) syncTimer/);
-  // The demo opens the device's own logbook, with no account: startWithoutAccount.
-  assert.match(src('lib/demo.svelte.js'), /start: startWithoutAccount/);
+  // The demo opens the device's own logbook, with no account: startWithoutAccount (through startSample).
+  assert.match(src('lib/demo.svelte.js'), /start: startSample/);
+  assert.match(src('lib/demo.svelte.js'), /async function startSample\(\) \{[^}]*return startWithoutAccount\(\);/);
   // The routes that start an account open the exit dialog while the demo is on.
   const app = src('App.svelte');
   for (const route of ['/account/sign-in', '/account/create', '/account/import', '/account/git']) {
