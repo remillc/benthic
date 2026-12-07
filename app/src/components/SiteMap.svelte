@@ -35,7 +35,7 @@
    *   matching?: Set<number>|null,
    *   onlocate?: () => void,
    *   overlay?: import('svelte').Snippet<[boolean]>,
-   *   points?: { n: number, latUdeg: number, lonUdeg: number }[],
+   *   points?: { n: number, name?: string, latUdeg: number, lonUdeg: number }[],
    *   muted?: boolean,
    *   label?: string,
    *   names?: 'always'|'fewInFullScreen'|'never'|'atZoom'|'atZoomOrFewInFullScreen',
@@ -451,6 +451,13 @@
       el.className = linked ? 'bc-site-map--point bc-site-map--point-linked' : 'bc-site-map--point';
       el.setAttribute('aria-hidden', 'true');
       el.textContent = numbers.format(p.n);
+      // The site's name beside the number, shown with the other names (`names`: from `namesFromZoom` on a trip's map).
+      if (p.name) {
+        const text = document.createElement('span');
+        text.className = 'bc-site-map--point-name';
+        text.textContent = p.name;
+        el.append(text);
+      }
       return new maplibregl.Marker({ element: el }).setLngLat(lngLat(p)).addTo(/** @type {import('maplibre-gl').Map} */ (map));
     });
     drawLink();
@@ -1085,6 +1092,28 @@
     }
     :global(.bc-site-map--point.bc-site-map--point-linked) {
       background: var(--bc-trip-route);
+    }
+
+    :global(.bc-site-map--point-name) {
+      position: absolute;
+      left: 26px;
+      top: -1px;
+      max-width: 180px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 500;
+      text-align: left;
+      font-family: var(--f7-font-family);
+      color: var(--bc-text);
+      -webkit-text-stroke: 4px var(--bc-surface);
+      paint-order: stroke fill;
+      pointer-events: none;
+    }
+    .bc-site-map:not(:global(.bc-site-map--names-on)) :global(.bc-site-map--point-name) {
+      display: none;
     }
 
     :global(.bc-site-map--point) {

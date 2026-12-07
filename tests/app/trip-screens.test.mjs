@@ -77,3 +77,12 @@ test('every lazy() route loads one page only', () => {
   const bad = app.split('\n').flatMap((line) => line.split('lazy(').slice(1)).filter((part) => (part.match(/import\(/g) ?? []).length > 1);
   assert.deepEqual(bad, []);
 });
+
+// Christian asked on 7 December 2026: the trip map's numbered points show their site's name from the zoom where the Sites
+// map shows names.
+test('the trip map names its points from the names zoom', () => {
+  assert.match(src('pages/Trip.svelte'), /<SiteMap bind:this=\{map\} \{points\} linked names="atZoom"/);
+  const map = src('components/SiteMap.svelte');
+  assert.match(map, /text\.className = 'bc-site-map--point-name'/);
+  assert.match(map, /\.bc-site-map:not\(:global\(\.bc-site-map--names-on\)\) :global\(\.bc-site-map--point-name\)/);
+});
