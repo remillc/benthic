@@ -465,6 +465,10 @@
     --bc-tile-teal: #DDF0EE;
     --bc-tile-teal-icon: #1D6B63;
     --bc-trip-return: #1D6B63;
+    /* « J’y retournerais » in editing (task 2026-12-07-530): the toggle on (tonal fill) and off (outline, grey text). */
+    --bc-trip-return-container: #DDF0EE;
+    --bc-trip-return-off-line: #75787C;
+    --bc-trip-return-off-text: #4B4A47;
     --bc-trip-star: #E8B23A;
     --bc-trip-star-line: #B4790F;
     --bc-trip-cover: linear-gradient(180deg, #7FD3E0 0%, #0E7C9E 45%, #0A4F6E 100%);
@@ -755,6 +759,9 @@
     --bc-tile-teal: #1C3A37;
     --bc-tile-teal-icon: #7FCFC4;
     --bc-trip-return: #7FCFC4;
+    --bc-trip-return-container: #1C3A37;
+    --bc-trip-return-off-line: #8E9196;
+    --bc-trip-return-off-text: #B5B8BC;
     --bc-trip-star: #E8B23A;
     --bc-trip-star-line: #B4790F;
     --bc-trip-cover: linear-gradient(180deg, #4E9FB0 0%, #0B5E78 45%, #073A52 100%);

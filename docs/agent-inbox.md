@@ -10068,7 +10068,7 @@ Christian decided this on 6 December 2026. With task 528, the apps send error re
 - [ ] Identical errors from several installations show as one row with the right counts; « Voir les N » lists them.
 - [ ] The sheet matches `admin-erreurs-detail`; old reports without the new fields still open.
 
-## [ ] 2026-12-07-530 Correction to task 523: full editing screen on large screens, thumbs-up for « J’y retournerais »
+## [x] 2026-12-07-530 Correction to task 523: full editing screen on large screens, thumbs-up for « J’y retournerais »
 
 Christian decided this on 7 December 2026, after task 523 was sent. If task 523 is already built, change it; if not, build it this way.
 
@@ -10080,5 +10080,7 @@ Christian decided this on 7 December 2026, after task 523 was sent. If task 523 
 4. Update `docs/ui-specification.md` (« Trip ») and copy the boards into `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] On Android tablet, iPad and desktop, « Modifier » opens a full screen in the detail pane with every field, in two columns.
-- [ ] « J’y retournerais » shows the thumb in the trip screen, and is a toggle button with the thumb in editing, on the five devices, read out as a pressed or not pressed button.
+- [x] On Android tablet, iPad and desktop, « Modifier » opens a full screen in the detail pane with every field, in two columns.
+- [x] « J’y retournerais » shows the thumb in the trip screen, and is a toggle button with the thumb in editing, on the five devices, read out as a pressed or not pressed button.
+
+Done in « Trips: the editing screen in the detail pane on large screens, a thumb up for « J’y retournerais » » (the boards copied from the live canvases; `tests/app/trip-screens.test.mjs`; the wide boards of `tests/visual/trips-523.json` now tell the app it is in landscape). Checked side by side with the boards in the browser harness on the five layouts (Android phone, iPhone, Android tablet, iPad, desktop), not on real devices nor with a screen reader (the buttons carry `aria-pressed`); the differences from the mock-ups left for Christian are in the report.

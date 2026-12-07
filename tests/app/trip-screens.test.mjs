@@ -86,3 +86,41 @@ test('the trip map names its points from the names zoom', () => {
   assert.match(map, /text\.className = 'bc-site-map--point-name'/);
   assert.match(map, /\.bc-site-map:not\(:global\(\.bc-site-map--names-on\)\) :global\(\.bc-site-map--point-name\)/);
 });
+
+// Task 530 (7 December 2026): on a wide screen (Android tablet, iPad, desktop) the trip's editing is a screen in the profile's
+// detail pane, in two columns, with every field of the phone; « J’y retournerais » is a toggle button with a thumb up.
+test('task 530: the wide editing screen takes the detail pane, in two columns, and asks before unsaved changes are lost', () => {
+  const edit = src('pages/TripEdit.svelte');
+  assert.match(edit, /<ProfileFrame section="trips" bar="main">/);
+  assert.doesNotMatch(edit, /bar="dialog"/);
+  // The two columns: cover, Lieu, Photos, Organisation on the left; Souvenirs, Sur place, Sécurité, Notes on the right.
+  const wide = edit.slice(edit.indexOf('<div class="bc-trip-edit--wide"'));
+  const [left, right] = wide.split('<div class="bc-trip-edit--column">').slice(1, 3);
+  for (const s of ['coverBlock', 'mdPlace', 'mdPhotos', 'mdOrganisation', 'iosPlace', 'iosPhotos', 'iosOrganisation']) assert.match(left, new RegExp(`@render ${s}\(\)`));
+  for (const s of ['mdMemories', 'mdOnSite', 'mdSafety', 'mdNotes', 'iosMemories', 'iosOnSite', 'iosSafety', 'iosNotes']) assert.match(right, new RegExp(`@render ${s}\(\)`));
+  // The phone renders the same sections in one column: every field is on both.
+  assert.match(edit, /\{@render mdPlace\(\)\}\{@render mdPhotos\(\)\}\{@render mdOrganisation\(\)\}\{@render mdMemories\(\)\}\{@render mdOnSite\(\)\}\{@render mdSafety\(\)\}\{@render mdNotes\(\)\}/);
+  assert.match(edit, /\{@render iosPlace\(\)\}\{@render iosPhotos\(\)\}\{@render iosOrganisation\(\)\}\{@render iosMemories\(\)\}\{@render iosOnSite\(\)\}\{@render iosSafety\(\)\}\{@render iosNotes\(\)\}/);
+  // The × (iPad: « Annuler ») stays in the pane's bar and goes through the leave guard.
+  assert.match(src('components/ProfileFrame.svelte'), /\.bc-trip-edit--pane-close\)\)\)/);
+  assert.match(edit, /<LeaveGuard bind:this=\{guard\} noun="trip"/);
+  assert.equal((edit.match(/onclick=\{\(e\) => \(e\.preventDefault\(\), guard\?\.attempt\(\)\)\}/g) ?? []).length, 2);
+  assert.ok(has(fr, 'leave.text.trip') && has(en, 'leave.text.trip'));
+});
+
+test('task 530: « J’y retournerais » shows a thumb up, and is a toggle button (aria-pressed) in editing', () => {
+  assert.match(src('pages/Trip.svelte'), /<span class="bc-trip--return"><Icon name="thumbUp" size=\{18\} \/>\{t\('trips\.wouldReturn'\)\}<\/span>/);
+  const edit = src('pages/TripEdit.svelte');
+  assert.doesNotMatch(edit, /SwitchField/);
+  // Android and desktop: the pill with the words; iPhone and iPad: a round button named by the words.
+  assert.match(edit, /<button type="button" class="bc-trip-edit--return" aria-pressed=\{wouldReturn\} onclick=\{\(\) => \(wouldReturn = !wouldReturn\)\}>\s*<Icon name="thumbUp" size=\{20\} \/>\{t\('trips\.wouldReturn'\)\}/);
+  assert.match(edit, /<button type="button" class="bc-trip-edit--return-round" aria-pressed=\{wouldReturn\} aria-label=\{t\('trips\.wouldReturn'\)\}/);
+  const pill = edit.match(/\.bc-trip-edit--return \{[^]*?\n {4}\}/)?.[0] ?? '';
+  assert.match(pill, /height: 40px;/);
+  assert.match(pill, /background: var\(--bc-trip-return-container\);/);
+  assert.match(edit.match(/\.bc-trip-edit--return-round \{[^]*?\n {4}\}/)?.[0] ?? '', /width: 36px;\s*height: 36px;/);
+  // The colours, light and dark.
+  const theme = src('theme.css');
+  assert.match(theme, /--bc-trip-return: #1D6B63;\n(.*\n)?\s*--bc-trip-return-container: #DDF0EE;\n\s*--bc-trip-return-off-line: #75787C;\n\s*--bc-trip-return-off-text: #4B4A47;/);
+  assert.match(theme, /--bc-trip-return: #7FCFC4;\n\s*--bc-trip-return-container: #1C3A37;/);
+});

@@ -3,7 +3,9 @@
   // « Modifier le voyage » (task 2026-12-06-523; docs/mockups/profil-voyage-modifier-android.dc.html, ios-profil-voyage-modifier,
   // android-tablette-profil-voyage-modifier-paysage, tablette-profil-voyage-modifier, bureau-profil-voyage-modifier). Android:
   // a full-screen form with X and « Enregistrer »; iPhone and iPad: grouped rows with « Annuler » and « OK »; wide in the
-  // profile: a centred dialog over the panes. « Lieu » and « Notes » are the logbook's trip (each change one undoable step, as
+  // profile (Android tablet, iPad, desktop; task 2026-12-07-530): a screen in the detail pane, the profile list beside it, the
+  // fields in two columns. « J’y retournerais » is a toggle button with a thumb up (aria-pressed). Leaving with unsaved
+  // changes asks first (LeaveGuard). « Lieu » and « Notes » are the logbook's trip (each change one undoable step, as
   // before); every other field is the trip's Benthic file. Photos added here go to the trip's own photos at once (as the dive
   // photos); documents are sealed when the form is saved.
   import { onMount } from 'svelte';
@@ -15,7 +17,7 @@
   import DateField from '../components/DateField.svelte';
   import DatePickerDialog from '../components/DatePickerDialog.svelte';
   import { formatFieldDate, partsOf, isoOf } from '../lib/profile-format.js';
-  import SwitchField from '../components/SwitchField.svelte';
+  import LeaveGuard from '../components/LeaveGuard.svelte';
   import StarsInput from '../components/StarsInput.svelte';
   import TripDocTile from '../components/TripDocTile.svelte';
   import TripCoverSheet from '../components/TripCoverSheet.svelte';
@@ -32,6 +34,7 @@
   import { zoneOptions } from '../lib/trip-text.js';
   import { mediaState } from '../lib/dive-media.svelte.js';
   import { gear } from '../lib/inventory.svelte.js';
+  import { isDirty } from '../lib/leave-guard.js';
 
   /** @type {{ f7route: { params: { id: string } }, f7router: any }} */
   let { f7route, f7router } = $props();
@@ -80,7 +83,21 @@
     loadProfile();
     const detail = await BenthicCore.getTrip({ tripId }).catch(() => null);
     notes = startNotes = detail?.notes ?? '';
+    opened = snapshot();
   });
+
+  /** The values the form compares to know whether something changed (lib/leave-guard.js). */
+  const snapshot = () => ({
+    location, notes, region, country, kind, centre, centreContact, accommodation, arrivesOn, leavesOn, timeZone, wildlife, favoriteDiveId,
+    rating, wouldReturn, companions, certificationId, rentedGear, documents: documents.map((d) => d.hash), added: added.map((d) => d.key),
+    emergencyNumber, chamber, insuranceLine, coverHash,
+  });
+  /** Taken once the notes are read (the only value loaded after opening). @type {ReturnType<typeof snapshot>|null} */
+  let opened = $state(null);
+  /** @type {any} */
+  let guard = $state();
+  const dirty = () => !!opened && isDirty(opened, snapshot());
+  const leave = () => f7router.back();
 
   const order = $derived(!!(arrivesOn && leavesOn && leavesOn < arrivesOn));
   const canSave = $derived(!!trip && !saving && !order);
@@ -238,6 +255,7 @@
           files: added.map(({ bytes, mime, name }) => ({ bytes, mime, name })),
         });
       }
+      opened = snapshot();
       showSnackbar(t('trips.edit.saved'));
       f7router.back();
     } catch (e) {
@@ -335,130 +353,202 @@
   </button>
 {/snippet}
 
-{#snippet iosForm()}
-  <div class="bc-trip-edit--ios">
-    {@render coverBlock()}
-    <h2 class="bc-trip-edit--ios-title">{t('trips.edit.place')}</h2>
-    <div class="bc-trip-edit--ios-group">
-      {@render iosText(t('trips.edit.place'), location, (v) => (location = v))}
-      {@render iosText(t('trips.edit.region'), region, (v) => (region = v))}
-      {@render iosSelect(t('trips.edit.country'), country, countries, (v) => (country = v))}
-    </div>
-    <p class="bc-trip-edit--ios-note">{t('trips.edit.placeHelperIos')}</p>
-    {#if photosOn}
-      <h2 class="bc-trip-edit--ios-title">{t('trips.edit.tripPhotos')}</h2>
-      <div class="bc-trip-edit--ios-group bc-trip-edit--ios-pad">{@render photosBlock()}</div>
-      <p class="bc-trip-edit--ios-note">{t('trips.edit.tripPhotosHelper')}</p>
-    {/if}
-    <h2 class="bc-trip-edit--ios-title">{t('trips.organisation')}</h2>
-    <div class="bc-trip-edit--ios-group">
-      {@render iosSelect(t('trips.edit.kindIos'), kind, kinds, (v) => (kind = v))}
-      {@render iosText(t('trips.edit.centreIos'), centre, (v) => (centre = v))}
-      {@render iosText(t('trips.edit.contactIos'), centreContact, (v) => (centreContact = v), t('trips.edit.contactHint'))}
-      {@render iosText(t('trips.accommodation'), accommodation, (v) => (accommodation = v))}
-      {@render iosDate(t('trips.edit.arrives'), arrivesOn, 'arrives')}
-      {@render iosDate(t('trips.edit.leaves'), leavesOn, 'leaves')}
-      {@render iosSelect(t('trips.edit.timeZone'), timeZone, zones, (v) => (timeZone = v))}
-    </div>
-    {#if order}<p class="bc-trip-edit--ios-note bc-trip-edit--error" role="alert">{t('trips.edit.order')}</p>{/if}
-    <h2 class="bc-trip-edit--ios-title">{t('trips.memories')}</h2>
-    <div class="bc-trip-edit--ios-group">
-      <div class="bc-trip-edit--ios-block"><span class="bc-trip-edit--ios-sub">{t('trips.wildlife')}</span>{@render chipsEditor('wildlife')}</div>
-      {@render iosSelect(t('trips.favorite'), favoriteDiveId, dives, (v) => (favoriteDiveId = v))}
-      <div class="bc-trip-edit--ios-row"><span class="bc-trip-edit--ios-label">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} /></span></div>
-      <div class="bc-trip-edit--ios-row bc-trip-edit--ios-switch"><SwitchField label={t('trips.wouldReturn')} bind:checked={wouldReturn} /></div>
-      <div class="bc-trip-edit--ios-block"><span class="bc-trip-edit--ios-sub">{t('trips.companions')}</span>{@render chipsEditor('companions')}</div>
-    </div>
-    <h2 class="bc-trip-edit--ios-title">{t('trips.onSite')}</h2>
-    <div class="bc-trip-edit--ios-group">
-      {@render iosSelect(t('trips.certs'), certificationId, certs, (v) => (certificationId = v))}
-      {@render iosText(t('trips.rented'), rentedGear, (v) => (rentedGear = v))}
-      <div class="bc-trip-edit--ios-block"><span class="bc-trip-edit--ios-sub">{t('trips.documents')}</span>{@render documentsBlock()}</div>
-    </div>
-    <h2 class="bc-trip-edit--ios-title">{t('trips.safety')}</h2>
-    <div class="bc-trip-edit--ios-group">
-      {@render iosText(t('trips.edit.emergencyNumberIos'), emergencyNumber, (v) => (emergencyNumber = v))}
-      {@render iosText(t('trips.chamber'), chamber, (v) => (chamber = v))}
-      {@render iosText(t('trips.edit.insuranceIos'), insuranceLine, (v) => (insuranceLine = v))}
-    </div>
-    <h2 class="bc-trip-edit--ios-title">{t('trips.notes')}</h2>
-    <div class="bc-trip-edit--ios-group">
-      <textarea class="bc-trip-edit--ios-notes" bind:value={notes} aria-label={t('trips.notes')} rows="3"></textarea>
+<!-- « J’y retournerais » (task 2026-12-07-530): a toggle button with a thumb up. Android and desktop: a tonal pill with the
+     words; iPhone and iPad: a round button at the end of the row, the row keeps the words. -->
+{#snippet returnPill()}
+  <div class="bc-trip-edit--return-row">
+    <button type="button" class="bc-trip-edit--return" aria-pressed={wouldReturn} onclick={() => (wouldReturn = !wouldReturn)}>
+      <Icon name="thumbUp" size={20} />{t('trips.wouldReturn')}
+    </button>
+  </div>
+{/snippet}
+
+{#snippet returnRound()}
+  <div class="bc-trip-edit--ios-row">
+    <span class="bc-trip-edit--ios-label bc-trip-edit--ios-grow">{t('trips.wouldReturn')}</span>
+    <button type="button" class="bc-trip-edit--return-round" aria-pressed={wouldReturn} aria-label={t('trips.wouldReturn')} onclick={() => (wouldReturn = !wouldReturn)}>
+      <Icon name="thumbUp" size={20} />
+    </button>
+  </div>
+{/snippet}
+
+<!-- iPhone and iPad: grouped rows, one snippet per section (the iPad's two columns put them side by side). -->
+{#snippet iosPlace()}
+  <h2 class="bc-trip-edit--ios-title">{t('trips.edit.place')}</h2>
+  <div class="bc-trip-edit--ios-group">
+    {@render iosText(t('trips.edit.place'), location, (v) => (location = v))}
+    {@render iosText(t('trips.edit.region'), region, (v) => (region = v))}
+    {@render iosSelect(t('trips.edit.country'), country, countries, (v) => (country = v))}
+  </div>
+  <p class="bc-trip-edit--ios-note">{t('trips.edit.placeHelperIos')}</p>
+{/snippet}
+
+{#snippet iosPhotos()}
+  {#if photosOn}
+    <h2 class="bc-trip-edit--ios-title">{t('trips.edit.tripPhotos')}</h2>
+    <div class="bc-trip-edit--ios-group bc-trip-edit--ios-pad">{@render photosBlock()}</div>
+    <p class="bc-trip-edit--ios-note">{t('trips.edit.tripPhotosHelper')}</p>
+  {/if}
+{/snippet}
+
+{#snippet iosOrganisation()}
+  <h2 class="bc-trip-edit--ios-title">{t('trips.organisation')}</h2>
+  <div class="bc-trip-edit--ios-group">
+    {@render iosSelect(t('trips.edit.kindIos'), kind, kinds, (v) => (kind = v))}
+    {@render iosText(t('trips.edit.centreIos'), centre, (v) => (centre = v))}
+    {@render iosText(t('trips.edit.contactIos'), centreContact, (v) => (centreContact = v), t('trips.edit.contactHint'))}
+    {@render iosText(t('trips.accommodation'), accommodation, (v) => (accommodation = v))}
+    {@render iosDate(t('trips.edit.arrives'), arrivesOn, 'arrives')}
+    {@render iosDate(t('trips.edit.leaves'), leavesOn, 'leaves')}
+    {@render iosSelect(t('trips.edit.timeZone'), timeZone, zones, (v) => (timeZone = v))}
+  </div>
+  {#if order}<p class="bc-trip-edit--ios-note bc-trip-edit--error" role="alert">{t('trips.edit.order')}</p>{/if}
+{/snippet}
+
+{#snippet iosMemories()}
+  <h2 class="bc-trip-edit--ios-title">{t('trips.memories')}</h2>
+  <div class="bc-trip-edit--ios-group">
+    <div class="bc-trip-edit--ios-block"><span class="bc-trip-edit--ios-sub">{t('trips.wildlife')}</span>{@render chipsEditor('wildlife')}</div>
+    {@render iosSelect(t('trips.favorite'), favoriteDiveId, dives, (v) => (favoriteDiveId = v))}
+    <div class="bc-trip-edit--ios-row"><span class="bc-trip-edit--ios-label">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} /></span></div>
+    {@render returnRound()}
+    <div class="bc-trip-edit--ios-block"><span class="bc-trip-edit--ios-sub">{t('trips.companions')}</span>{@render chipsEditor('companions')}</div>
+  </div>
+{/snippet}
+
+{#snippet iosOnSite()}
+  <h2 class="bc-trip-edit--ios-title">{t('trips.onSite')}</h2>
+  <div class="bc-trip-edit--ios-group">
+    {@render iosSelect(t('trips.certs'), certificationId, certs, (v) => (certificationId = v))}
+    {@render iosText(t('trips.rented'), rentedGear, (v) => (rentedGear = v))}
+    <div class="bc-trip-edit--ios-block"><span class="bc-trip-edit--ios-sub">{t('trips.documents')}</span>{@render documentsBlock()}</div>
+  </div>
+{/snippet}
+
+{#snippet iosSafety()}
+  <h2 class="bc-trip-edit--ios-title">{t('trips.safety')}</h2>
+  <div class="bc-trip-edit--ios-group">
+    {@render iosText(t('trips.edit.emergencyNumberIos'), emergencyNumber, (v) => (emergencyNumber = v))}
+    {@render iosText(t('trips.chamber'), chamber, (v) => (chamber = v))}
+    {@render iosText(t('trips.edit.insuranceIos'), insuranceLine, (v) => (insuranceLine = v))}
+  </div>
+{/snippet}
+
+{#snippet iosNotes()}
+  <h2 class="bc-trip-edit--ios-title">{t('trips.notes')}</h2>
+  <div class="bc-trip-edit--ios-group">
+    <textarea class="bc-trip-edit--ios-notes" bind:value={notes} aria-label={t('trips.notes')} rows="3"></textarea>
+  </div>
+{/snippet}
+
+<!-- Android and desktop: filled fields under section titles, one snippet per section. -->
+{#snippet mdPlace()}
+  <h2 class="bc-trip-edit--title">{t('trips.edit.place')}</h2>
+  <div class="bc-trip-edit--fields">
+    <TextField label={t('trips.edit.place')} bind:value={location} supporting={t('trips.edit.placeHelper')} />
+    <!-- Wide (bureau- and tablette-profil-voyage-modifier): Région and Pays side by side. -->
+    <div class:bc-trip-edit--pair={inProfile}>
+      <TextField label={t('trips.edit.region')} bind:value={region} />
+      <SelectField label={t('trips.edit.country')} bind:value={country} options={countries} searchLabel={t('trips.edit.countrySearch')} />
     </div>
   </div>
 {/snippet}
 
-{#snippet mdForm()}
-  <div class="bc-trip-edit--md">
-    {#if !inProfile}<h1 class="bc-trip-edit--heading">{t('trips.edit.title')}</h1>{/if}
-    {@render coverBlock()}
-    <h2 class="bc-trip-edit--title">{t('trips.edit.place')}</h2>
-    <div class="bc-trip-edit--fields">
-      <TextField label={t('trips.edit.place')} bind:value={location} supporting={t('trips.edit.placeHelper')} />
-      <!-- Wide (bureau- and tablette-profil-voyage-modifier): Région and Pays side by side. -->
-      <div class:bc-trip-edit--pair={inProfile}>
-        <TextField label={t('trips.edit.region')} bind:value={region} />
-        <SelectField label={t('trips.edit.country')} bind:value={country} options={countries} searchLabel={t('trips.edit.countrySearch')} />
-      </div>
+{#snippet mdPhotos()}
+  {#if photosOn}
+    <h2 class="bc-trip-edit--title">{t('trips.edit.tripPhotos')}</h2>
+    {@render photosBlock()}
+    <p class="bc-trip-edit--helper">{t('trips.edit.tripPhotosHelper')}</p>
+  {/if}
+{/snippet}
+
+{#snippet mdOrganisation()}
+  <h2 class="bc-trip-edit--title">{t('trips.organisation')}</h2>
+  <div class="bc-trip-edit--fields">
+    <SelectField label={t('trips.edit.kind')} bind:value={kind} options={kinds} />
+    <TextField label={t('trips.edit.centre')} bind:value={centre} />
+    <TextField label={t('trips.edit.contact')} bind:value={centreContact} supporting={centreContact ? '' : t('trips.edit.contactHint')} />
+    <TextField label={t('trips.accommodation')} bind:value={accommodation} />
+    <div class="bc-trip-edit--pair">
+      <DateField label={t('trips.edit.arrives')} bind:value={arrivesOn} minYear={1950} maxYear={year + 5} />
+      <DateField label={t('trips.edit.leaves')} bind:value={leavesOn} minYear={1950} maxYear={year + 5} supporting={order ? t('trips.edit.order') : ''} />
     </div>
-    {#if photosOn}
-      <h2 class="bc-trip-edit--title">{t('trips.edit.tripPhotos')}</h2>
-      {@render photosBlock()}
-      <p class="bc-trip-edit--helper">{t('trips.edit.tripPhotosHelper')}</p>
-    {/if}
-    <h2 class="bc-trip-edit--title">{t('trips.organisation')}</h2>
-    <div class="bc-trip-edit--fields">
-      <SelectField label={t('trips.edit.kind')} bind:value={kind} options={kinds} />
-      <TextField label={t('trips.edit.centre')} bind:value={centre} />
-      <TextField label={t('trips.edit.contact')} bind:value={centreContact} supporting={centreContact ? '' : t('trips.edit.contactHint')} />
-      <TextField label={t('trips.accommodation')} bind:value={accommodation} />
-      <div class="bc-trip-edit--pair">
-        <DateField label={t('trips.edit.arrives')} bind:value={arrivesOn} minYear={1950} maxYear={year + 5} />
-        <DateField label={t('trips.edit.leaves')} bind:value={leavesOn} minYear={1950} maxYear={year + 5} supporting={order ? t('trips.edit.order') : ''} />
-      </div>
-      <SelectField label={t('trips.edit.timeZone')} bind:value={timeZone} options={zones} searchLabel={t('trips.edit.timeZoneSearch')} supporting={t('trips.edit.timeZoneHelper')} />
-    </div>
-    <h2 class="bc-trip-edit--title">{t('trips.memories')}</h2>
-    <div class="bc-trip-edit--fields">
-      <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.wildlife')}</span>{@render chipsEditor('wildlife')}</div>
-      <SelectField label={t('trips.favorite')} bind:value={favoriteDiveId} options={dives} />
-      <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} /></span></div>
-      <SwitchField label={t('trips.wouldReturn')} bind:checked={wouldReturn} />
-      <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.companions')}</span>{@render chipsEditor('companions')}</div>
-    </div>
-    <h2 class="bc-trip-edit--title">{t('trips.onSite')}</h2>
-    <div class="bc-trip-edit--fields">
-      <SelectField label={t('trips.certs')} bind:value={certificationId} options={certs} />
-      <TextField label={t('trips.rented')} bind:value={rentedGear} />
-      <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.documents')}</span>{@render documentsBlock()}</div>
-    </div>
-    <h2 class="bc-trip-edit--title">{t('trips.safety')}</h2>
-    <div class="bc-trip-edit--fields">
-      <TextField label={t('trips.edit.emergencyNumber')} bind:value={emergencyNumber} />
-      <TextField label={t('trips.chamber')} bind:value={chamber} />
-      <TextField label={t('trips.insuranceLine')} bind:value={insuranceLine} />
-    </div>
-    <h2 class="bc-trip-edit--title">{t('trips.notes')}</h2>
-    <div class="bc-trip-edit--fields">
-      <TextField label={t('trips.notes')} bind:value={notes} multiline />
-    </div>
+    <SelectField label={t('trips.edit.timeZone')} bind:value={timeZone} options={zones} searchLabel={t('trips.edit.timeZoneSearch')} supporting={t('trips.edit.timeZoneHelper')} />
+  </div>
+{/snippet}
+
+{#snippet mdMemories()}
+  <h2 class="bc-trip-edit--title">{t('trips.memories')}</h2>
+  <div class="bc-trip-edit--fields">
+    <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.wildlife')}</span>{@render chipsEditor('wildlife')}</div>
+    <SelectField label={t('trips.favorite')} bind:value={favoriteDiveId} options={dives} />
+    <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} /></span></div>
+    {@render returnPill()}
+    <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.companions')}</span>{@render chipsEditor('companions')}</div>
+  </div>
+{/snippet}
+
+{#snippet mdOnSite()}
+  <h2 class="bc-trip-edit--title">{t('trips.onSite')}</h2>
+  <div class="bc-trip-edit--fields">
+    <SelectField label={t('trips.certs')} bind:value={certificationId} options={certs} />
+    <TextField label={t('trips.rented')} bind:value={rentedGear} />
+    <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.documents')}</span>{@render documentsBlock()}</div>
+  </div>
+{/snippet}
+
+{#snippet mdSafety()}
+  <h2 class="bc-trip-edit--title">{t('trips.safety')}</h2>
+  <div class="bc-trip-edit--fields">
+    <TextField label={t('trips.edit.emergencyNumber')} bind:value={emergencyNumber} />
+    <TextField label={t('trips.chamber')} bind:value={chamber} />
+    <TextField label={t('trips.insuranceLine')} bind:value={insuranceLine} />
+  </div>
+{/snippet}
+
+{#snippet mdNotes()}
+  <h2 class="bc-trip-edit--title">{t('trips.notes')}</h2>
+  <div class="bc-trip-edit--fields">
+    <TextField label={t('trips.notes')} bind:value={notes} multiline supporting={t('trips.edit.placeHelper')} />
   </div>
 {/snippet}
 
 {#snippet body()}
   {#if trip}
-    {#if ios}{@render iosForm()}{:else}{@render mdForm()}{/if}
+    {#if inProfile}
+      <!-- Wide: two columns in the detail pane (bureau-, android-tablette- and tablette-profil-voyage-modifier). -->
+      <div class="bc-trip-edit--wide" class:bc-trip-edit--ios={ios} class:bc-trip-edit--md={!ios}>
+        <div class="bc-trip-edit--column">
+          {@render coverBlock()}
+          {#if ios}{@render iosPlace()}{@render iosPhotos()}{@render iosOrganisation()}{:else}{@render mdPlace()}{@render mdPhotos()}{@render mdOrganisation()}{/if}
+        </div>
+        <div class="bc-trip-edit--column">
+          {#if ios}{@render iosMemories()}{@render iosOnSite()}{@render iosSafety()}{@render iosNotes()}{:else}{@render mdMemories()}{@render mdOnSite()}{@render mdSafety()}{@render mdNotes()}{/if}
+        </div>
+      </div>
+    {:else if ios}
+      <div class="bc-trip-edit--ios">
+        {@render coverBlock()}
+        {@render iosPlace()}{@render iosPhotos()}{@render iosOrganisation()}{@render iosMemories()}{@render iosOnSite()}{@render iosSafety()}{@render iosNotes()}
+      </div>
+    {:else}
+      <div class="bc-trip-edit--md">
+        <h1 class="bc-trip-edit--heading">{t('trips.edit.title')}</h1>
+        {@render coverBlock()}
+        {@render mdPlace()}{@render mdPhotos()}{@render mdOrganisation()}{@render mdMemories()}{@render mdOnSite()}{@render mdSafety()}{@render mdNotes()}
+      </div>
+    {/if}
     <div class="bc-trip-edit--bottom"></div>
   {/if}
 {/snippet}
 
-<Page class="bc-trip-edit{ios ? ' bc-trip-edit--sheet' : ''}">
+<Page class="bc-trip-edit{ios ? ' bc-trip-edit--sheet' : ''}{inProfile ? ' bc-trip-edit--in-pane' : ''}">
   <Navbar>
     {#snippet left()}
       {#if ios}
-        <a href="#cancel" class="link external" role="button" onclick={(e) => (e.preventDefault(), f7router.back())}>{t('trips.edit.cancel')}</a>
+        <a href="#cancel" class="link external bc-trip-edit--pane-close" role="button" onclick={(e) => (e.preventDefault(), guard?.attempt())}>{t('trips.edit.cancel')}</a>
       {:else}
-        <a href="#close" class="link icon-only external" role="button" onclick={(e) => (e.preventDefault(), f7router.back())}>
+        <a href="#close" class="link icon-only external bc-trip-edit--pane-close" role="button" onclick={(e) => (e.preventDefault(), guard?.attempt())}>
           <Icon name="close" /><span class="bc-sr-only">{t('trips.edit.close')}</span>
         </a>
       {/if}
@@ -473,10 +563,11 @@
     {/snippet}
   </Navbar>
   {#if inProfile}
-    <ProfileFrame section="trips" bar="dialog" size="l">{@render body()}</ProfileFrame>
+    <ProfileFrame section="trips" bar="main">{@render body()}</ProfileFrame>
   {:else}
     {@render body()}
   {/if}
+  <LeaveGuard bind:this={guard} noun="trip" {dirty} save={() => save()} {leave} canSave={() => canSave} />
 </Page>
 
 <input bind:this={photoInput} class="bc-trip-edit--file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true" onchange={addPhotos} />
@@ -586,6 +677,17 @@
       font-weight: 500;
     }
 
+    /* A section's first field sits 8 px under its title (profil-voyage-modifier-android, bureau-profil-voyage-modifier). */
+    .bc-trip-edit--title + .bc-trip-edit--fields > :global(:first-child) {
+      margin-top: 0;
+    }
+
+    /* Android and desktop: the first star lines up with the words above it (its 48 px touch target stays). */
+    .bc-trip-edit--md .bc-trip-edit--stars {
+      display: block;
+      margin-inline-start: -11px;
+    }
+
     .bc-trip-edit--title {
       margin: 20px 32px 8px;
       font-size: 14px;
@@ -604,8 +706,128 @@
       margin: 8px 16px;
     }
 
-    .bc-trip-edit--md :global(.bc-switch-field) {
-      margin: 0 16px;
+    /* « J’y retournerais », Android and desktop: a tonal pill when on, outlined when off (40 px high). */
+    .bc-trip-edit--return-row {
+      margin: 8px 16px;
+      display: flex;
+    }
+
+    .bc-trip-edit--return {
+      flex: none;
+      width: auto;
+      box-sizing: border-box;
+      height: 40px;
+      padding: 0 16px 0 12px;
+      border: 1px solid var(--bc-trip-return-off-line);
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: none;
+      color: var(--bc-trip-return-off-text);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+
+      &[aria-pressed='true'] {
+        border-color: transparent;
+        background: var(--bc-trip-return-container);
+        color: var(--bc-trip-return);
+      }
+    }
+
+    /* iPhone and iPad: a 36 px round button with the thumb, filled when on, empty when off. */
+    .bc-trip-edit--return-round {
+      box-sizing: border-box;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 1px solid var(--bc-trip-return-off-line);
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      color: var(--bc-trip-return-off-text);
+
+      &[aria-pressed='true'] {
+        border-color: transparent;
+        background: var(--bc-trip-return-container);
+        color: var(--bc-trip-return);
+      }
+
+      :global(svg) {
+        color: inherit;
+      }
+    }
+
+    .bc-trip-edit--ios-label.bc-trip-edit--ios-grow {
+      flex: 1;
+    }
+
+    /* iPhone and iPad: the stars at the end of the « Note » row (ios-profil-voyage-modifier). */
+    .bc-trip-edit--ios-row .bc-trip-edit--stars {
+      margin-inline-start: auto;
+      margin-inline-end: -9px;
+    }
+
+    /* Wide (in the profile's detail pane): two columns; the fields fill each column, 12 px between the fields of a pair. */
+    .bc-trip-edit--wide {
+      --bc-field-margin: 0px;
+      padding: 24px 24px 0;
+
+      .bc-trip-edit--pair {
+        column-gap: 12px;
+      }
+
+      .bc-trip-edit--block,
+      .bc-trip-edit--return-row {
+        margin-inline: 0;
+      }
+
+      .bc-trip-edit--photos {
+        padding: 0;
+      }
+
+      .bc-trip-edit--helper {
+        margin-inline: 0;
+      }
+
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 32px;
+      align-items: start;
+
+      .bc-trip-edit--column {
+        min-width: 0;
+
+        .bc-trip-edit--cover {
+          margin: 0;
+          height: 200px;
+        }
+
+        > .bc-trip-edit--title,
+        > .bc-trip-edit--ios-title {
+          margin-inline: 4px;
+        }
+
+        > :first-child {
+          margin-top: 0;
+        }
+
+        .bc-trip-edit--ios-title,
+        .bc-trip-edit--ios-note {
+          margin-inline: 16px;
+        }
+
+        .bc-trip-edit--ios-group {
+          margin-inline: 0;
+        }
+      }
+    }
+
+    .bc-trip-edit--wide.bc-trip-edit--ios {
+      padding-top: 24px;
     }
 
     .bc-trip-edit--stars :global(path.bc-stars-input--filled) {
@@ -835,12 +1057,6 @@
       flex-direction: column;
       align-items: stretch;
       gap: 8px;
-    }
-
-    .bc-trip-edit--ios-switch :global(.bc-switch-field) {
-      flex: 1;
-      min-height: 46px;
-      padding: 0;
     }
 
     .bc-trip-edit--ios-button {

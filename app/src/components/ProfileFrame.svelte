@@ -174,7 +174,7 @@
         --bc-pf-nav-width: 350px;
       }
     }
-    :global(.page:has(.bc-pf--bar-main) > .navbar .left:not(:has(.bc-profile-info--cancel-edit, .bc-piece-edit--pane-back, .bc-computer-edit--pane-back))) {
+    :global(.page:has(.bc-pf--bar-main) > .navbar .left:not(:has(.bc-profile-info--cancel-edit, .bc-piece-edit--pane-back, .bc-computer-edit--pane-back, .bc-trip-edit--pane-close))) {
       display: none;
     }
     :global(.page:has(.bc-pf--bar-main) > .navbar .title) {

@@ -468,7 +468,7 @@
                 </span>
               {/if}
             </span>
-            {#if file.wouldReturn}<span class="bc-trip--return">{t('trips.wouldReturn')}</span>{/if}
+            {#if file.wouldReturn}<span class="bc-trip--return"><Icon name="thumbUp" size={18} />{t('trips.wouldReturn')}</span>{/if}
           </div>
         {/if}
         {#if file.companions?.length}
@@ -1066,6 +1066,9 @@
     }
 
     .bc-trip--return {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 14px;
       line-height: 20px;
       font-weight: 600;
