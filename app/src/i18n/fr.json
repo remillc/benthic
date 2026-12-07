@@ -3159,7 +3159,7 @@
       "iPhone et iPad : bandeau bleu en tête de Carnet, Sites, Statistiques et Outils sur iPhone, avec le mois en cours qui reste visible en faisant défiler le carnet, la liste des sites en volet sur la carte et des icônes blanches dans la barre d’état ; bouton retour d’iOS sur chaque page et formulaires en listes iOS ; planificateur dans Outils sur iPad ; téléchargement depuis l’ordinateur de plongée en Bluetooth ; lecture du manomètre par photo.",
       "Tablettes Android : un seul volet à la fois sur les petites tablettes ; profil du planificateur plus grand.",
       "Réglages : harmonisation de la présentation des boutons segmentés sur tous les appareils ; rapports d’erreurs envoyés tout seuls, seulement avec votre accord (désactivés au départ), à choisir au premier lancement, dans les conditions de Benthic+ ou dans Réglages › Avancé ; plus de fenêtre après une erreur.",
-      "Carnet : case « Tout sélectionner » pendant la sélection, et résumé du carnet masqué ; « Importer un carnet… » à la place de « Ouvrir un autre carnet » dans le menu du carnet ; confirmation avant de remplacer un carnet qui a des plongées."
+      "Carnet : case « Tout sélectionner » pendant la sélection, et résumé du carnet masqué ; « Importer un carnet… » à la place de « Ouvrir un autre carnet » dans le menu du carnet ; confirmation avant de remplacer un carnet qui a des plongées ; carnet vide plus simple, sans dessin, avec une carte blanche sur tablette et iPad."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",

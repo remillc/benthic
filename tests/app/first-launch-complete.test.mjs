@@ -360,14 +360,10 @@ test('the empty logbook menu: rename, new and import enter the first launch, exp
   for (const lang of ['fr', 'en']) for (const k of ['menuRename', 'menuNew', 'menuImport', 'menuReplaces', 'menuExport', 'menuExportNone']) assert.ok(langs[lang].welcomeSteps[k], `${lang}: ${k}`);
 });
 
-test('the empty logbook profile is 724 dp wide in landscape and 624 dp in portrait, inside the pane', () => {
+test('the tablet empty logbook has no profile drawing (task 2026-12-07-546) and its column fills the pane in portrait', () => {
   const empty = read('components/ReleaseEmptyLogbook.svelte');
-  // --bc-rail-room: the rail's width beside the views, none on iPad, whose sidebar is folded (task 2026-12-01-470).
-  assert.match(empty, /width: min\(724px, calc\(100vw - var\(--bc-rail-room, 96px\) - var\(--f7-page-master-width, 340px\) - 96px\)\)/);
-  assert.match(empty, /width: min\(624px, calc\(100vw - var\(--bc-rail-room, 96px\) - 80px\)\)/);
+  assert.doesNotMatch(empty, /DecorativeProfile|bc-release-empty--profile/);
   assert.match(empty, /@media \(orientation: portrait\)/);
-  // Landscape on 1 280 dp: 1 280 - 96 - 360 = 824 dp of pane, 50 dp on each side of 724. Portrait on 800 dp: 704, 40 each side.
-  assert.ok((1280 - 96 - 360 - 724) / 2 >= 48 && (800 - 96 - 624) / 2 >= 40);
   // The list pane takes the whole width in portrait while the column is alone.
   assert.match(read('App.svelte'), /:has\(\.bc-release-empty\)\) \{\s*--f7-page-master-width: 100%;/);
 });

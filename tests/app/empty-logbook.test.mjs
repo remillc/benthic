@@ -1,17 +1,19 @@
-// The empty logbook (task 2026-11-15-204): the profile, the title, the large
-// pair button and the three option cards, read from the page's source and the
-// translation files (the page itself needs Framework7 and a WebView).
+// The empty logbook (task 2026-11-15-204): the title, the large pair button and
+// the three option cards, read from the page's source and the translation files
+// (the page itself needs Framework7 and a WebView). No drawing above the title
+// since task 2026-12-07-546.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
 const root = new URL('../../app/src/', import.meta.url);
 const page = readFileSync(new URL('pages/Logbook.svelte', root), 'utf8');
+const release = readFileSync(new URL('components/ReleaseEmptyLogbook.svelte', root), 'utf8');
 const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(readFileSync(new URL(`i18n/${l}.json`, root), 'utf8'))]));
 const empty = page.slice(page.indexOf('<div class="bc-logbook--empty">'), page.indexOf('{:else if results && results.length === 0}'));
 
-test('the empty logbook shows the profile, the title, the pair button and the options', () => {
-  assert.match(empty, /<DecorativeProfile trace/);
+test('the empty logbook shows the title, the pair button and the options', () => {
+  assert.match(empty, /^<div class="bc-logbook--empty">\s*<h2 class="bc-state-title bc-logbook--empty-title">/);
   assert.match(empty, /logbook\.emptyTitle/);
   assert.match(empty, /bc-logbook--empty-pair/);
   assert.match(empty, /<Icon name="diveComputer"[^>]*\/>\{t\('logbook\.emptyDownload'\)\}/);
@@ -27,10 +29,30 @@ test('the three cards are import, divelogs.de and manual entry, opening the old 
   assert.match(page, /if \(key === 'import'\) fileInput\?\.click\(\)/);
 });
 
-test('the illustration is ignored by TalkBack and the old note is gone', () => {
-  assert.match(empty, /bc-logbook--empty-illustration" aria-hidden="true"/);
-  assert.doesNotMatch(page, /emptyNote/);
+test('task 546: no profile drawing on the phone or the tablet, and the old note is gone', () => {
+  assert.doesNotMatch(empty, /DecorativeProfile|bc-logbook--empty-illustration|bc-logbook--empty-bubble/);
+  assert.doesNotMatch(page, /DecorativeProfile|emptyNote/);
+  assert.doesNotMatch(release, /DecorativeProfile|bc-release-empty--profile/);
+  assert.match(release, /<div class="bc-release-empty--column">\s*<h2 class="bc-release-empty--title">/);
   for (const l of Object.values(langs)) assert.equal(l.logbook.emptyNote, undefined);
+});
+
+test('task 546: on tablets the empty list area is a white card 12 dp from every edge, 16 dp corners (12 pt on iPad)', () => {
+  assert.match(page, /\{#if releaseEmpty\}[\s\S]{0,200}<div class="bc-logbook--empty-card" aria-hidden="true"><\/div>\s*<ReleaseEmptyLogbook/);
+  const css = page.slice(page.indexOf('.bc-logbook--empty-card {'));
+  assert.match(css, /^\.bc-logbook--empty-card \{\s*flex: 1 0 auto;\s*margin: 12px;\s*border-radius: 16px;\s*background: var\(--bc-surface\);\s*:global\(\.ios\) & \{\s*border-radius: 12px;/);
+  assert.match(page, /:global\(\.page-content:has\(> \.bc-logbook--empty-card\)\) \{\s*display: flex;\s*flex-direction: column;/);
+});
+
+test('task 546: the iPad empty logbook has no search field and the look of ipad-carnet-vide', () => {
+  assert.match(page, /const hasSearch = \$derived\(logbook\.dives\.length > 0 \|\| logbook\.loading\)/);
+  const ios = release.slice(release.indexOf(':global(.ios) {'));
+  assert.match(ios, /\.bc-release-empty--title \{\s*font-size: 28px;\s*line-height: 34px;\s*font-weight: 700;/);
+  assert.match(ios, /\.bc-release-empty--download \{\s*height: 50px;\s*border-radius: 14px;/);
+  assert.match(ios, /\.bc-release-empty--paper \{\s*margin-top: 16px;\s*border-radius: 12px;/);
+  assert.match(ios, /\.bc-release-empty--tile \{\s*width: 36px;\s*height: 36px;/);
+  // The empty pane's own page keeps the column (the last dive deleted).
+  assert.match(release, /:global\(\.view-master-detail:has\(\.page-master-detail:not\(\.bc-pane-empty\)\)\) \.bc-release-empty \{\s*display: none;/);
 });
 
 test('every text of the screen exists in French and English', () => {
