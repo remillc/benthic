@@ -177,9 +177,13 @@ test('« Continuer avec Apple »: a fresh nonce, its SHA-256 to Apple, the token
   for (const lang of ['fr', 'en']) assert.ok(langs[lang].benthicPlus.providerFailed, `${lang}: providerFailed`);
 });
 
-test('the logbook download bar follows its count and is full before the next screen (1 December 2026)', async () => {
+// 7 December 2026: the bar of 1 December followed the core's score (« 80 sur 80 », not a count of dives) and then stood
+// still while a 1300-dive logbook was written and read. The download now follows the objects received, the copy on the
+// device has its own indeterminate bar (lib/server-download-progress.js), and every step is done before the next screen.
+test('the logbook download follows the objects received, the copy runs after it, and every step is done before the next screen', async () => {
   const { readFileSync } = await import('node:fs');
   const source = readFileSync(new URL('../../app/src/components/FirstLaunchServer.svelte', import.meta.url), 'utf8');
-  assert.match(source, /const counted = d\.total \? 0\.15 \+ 0\.75 \* Math\.min\(1, d\.done \/ d\.total\) : 0;/);
-  assert.match(source, /d\.fraction = 1;\s*\n\s*await new Promise\(\(resolve\) => setTimeout\(resolve, 300\)\);[\s\S]*?Object\.assign\(flow\.plus\.counts, opened\.counts\);/);
+  assert.match(source, /<LinearWavyProgress value=\{d\.progress\.received\}/);
+  assert.match(source, /<LinearWavyProgress indeterminate /);
+  assert.match(source, /d\.progress = downloadFinished\(\);\s*\n\s*await new Promise\(\(resolve\) => setTimeout\(resolve, 300\)\);[\s\S]*?Object\.assign\(flow\.plus\.counts, opened\.counts\);/);
 });
