@@ -11,6 +11,7 @@
 //   build/site/compatible-dive-computers.html  /compatible-dive-computers  compatibility: the dive computers and file formats Benthic reads (fr: /fr/ordinateurs-compatibles)
 //   build/site/privacy.html             /privacy       privacy policy
 //   build/site/terms.html               /terms         Benthic+ terms of use
+//   build/site/sale-terms.html          /sale-terms    terms of sale and refund of Benthic Bureau (fr: /fr/conditions-de-vente)
 //   build/site/fr/...                   the same pages in French
 //   build/site/_redirects               the former addresses of the policy; the app's links to open.html
 //   build/site/_headers                 application/json for the two .well-known files
@@ -264,7 +265,7 @@ const languages = {
       other: 'Version française',
       otherShort: 'Français',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Help' },
-      footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', source: 'Source code', write: 'Write to us' },
+      footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', saleTerms: 'Terms of sale', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
       price: { plus: 'US$14.99', plusPer: 'a year ($1.25 a month)', bureau: 'US$29.99', once: 'once' },
       home: {
@@ -337,7 +338,6 @@ const languages = {
         trustPaddle: 'Secure payment by Paddle, our reseller. Your card is never sent to Benthic.',
         trustAccount: 'Your account is created with the purchase: sign in to the app with this email.',
         trustTerms: 'Terms of sale and refund',
-        termsAnchor: 'sale',
         errorTitle: 'The payment form doesn’t show',
         errorText: 'A content blocker or the internet connection may be stopping it. Turn off the blocker for this site, check the connection, then try again.',
         retry: 'Try again',
@@ -506,6 +506,11 @@ const languages = {
         heading: 'Benthic+ terms of use',
         description: 'The terms of the Benthic+ subscription: your logbook, your encrypted data and the shared map of dive sites.',
       },
+      saleTerms: {
+        title: 'Benthic Bureau terms of sale',
+        heading: 'Terms of sale',
+        description: 'Buying Benthic Bureau: what you buy, the payment through Paddle and the 30-day refund.',
+      },
       sourceLink: 'Source code',
       open: {
         title: 'Open in Benthic',
@@ -523,7 +528,7 @@ const languages = {
       other: 'English version',
       otherShort: 'English',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Aide' },
-      footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', source: 'Code source', write: 'Nous écrire' },
+      footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', saleTerms: 'Conditions de vente', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
       price: { plus: '14,99 $ US', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $ US', once: 'une fois' },
       home: {
@@ -596,7 +601,6 @@ const languages = {
         trustPaddle: 'Paiement sécurisé par Paddle, notre revendeur. Votre carte n’est jamais envoyée à Benthic.',
         trustAccount: 'Votre compte est créé avec l’achat : connectez-vous dans l’app avec ce courriel.',
         trustTerms: 'Conditions de vente et de remboursement',
-        termsAnchor: 'vente',
         errorTitle: 'Le formulaire de paiement ne s’affiche pas',
         errorText: 'Un bloqueur de contenu ou la connexion Internet l’empêche peut-être. Désactivez le bloqueur pour ce site, vérifiez la connexion, puis réessayez.',
         retry: 'Réessayer',
@@ -765,6 +769,11 @@ const languages = {
         heading: 'Conditions d’utilisation de Benthic+',
         description: 'Les conditions de l’abonnement Benthic+ : votre carnet, vos données chiffrées et la carte commune des sites de plongée.',
       },
+      saleTerms: {
+        title: 'Conditions de vente de Benthic Bureau',
+        heading: 'Conditions de vente',
+        description: 'L’achat de Benthic Bureau : ce que vous achetez, le paiement par Paddle et le remboursement sous 30 jours.',
+      },
       sourceLink: 'Code source',
       open: {
         title: 'Ouvrir dans Benthic',
@@ -798,6 +807,7 @@ const PATHS = {
   download: { en: 'download', fr: 'telecharger' },
   privacy: { en: 'privacy', fr: 'privacy' },
   terms: { en: 'terms', fr: 'terms' },
+  saleTerms: { en: 'sale-terms', fr: 'conditions-de-vente' },
   compatible: { en: 'compatible-dive-computers', fr: 'ordinateurs-compatibles' },
 };
 /** @param {string} lang @param {keyof typeof PATHS} key */
@@ -840,6 +850,7 @@ function siteFooter(lang, key) {
   <span class="bc-site-footer--copyright">© ${new Date().getFullYear()} Benthic</span>
   <a${current('privacy')} href="${href(lang, 'privacy')}">${f.privacy}</a>
   <a${current('terms')} href="${href(lang, 'terms')}">${f.terms}</a>
+  <a${current('saleTerms')} href="${href(lang, 'saleTerms')}">${f.saleTerms}</a>
   <a href="${SOURCE}">${f.source}</a>
   <a href="mailto:${SUPPORT}">${f.write}</a>
 </footer>`;
@@ -1016,7 +1027,7 @@ function buyBody(lang) {
     <div class="bc-buy-trust">
       <p>${BUY_TRUST_ICONS.lock}<span>${b.trustPaddle}</span></p>
       <p>${BUY_TRUST_ICONS.person}<span>${b.trustAccount}</span></p>
-      <p>${BUY_TRUST_ICONS.document}<a href="${href(lang, 'terms')}#${b.termsAnchor}">${b.trustTerms}</a></p>
+      <p>${BUY_TRUST_ICONS.document}<a href="${href(lang, 'saleTerms')}">${b.trustTerms}</a></p>
     </div>
   </div>
 </div>
@@ -1433,7 +1444,7 @@ function formatsSection(lang) {
  * current section marked while scrolling) beside the text in a white card. The text is the app's own file, unchanged
  * but for the ids of its headings, its update date moved to the head, and « En bref » (the privacy policy's first h2
  * and its list) in a box.
- * @param {string} lang @param {'privacy'|'terms'} key @param {string} html the source, without its leading comment
+ * @param {string} lang @param {'privacy'|'terms'|'saleTerms'} key @param {string} html the source, without its leading comment
  */
 function legalBody(lang, key, html) {
   const l = languages[lang];
@@ -1484,6 +1495,7 @@ ${text}
  * the « Palier 5 m » label at their places.
  */
 const HEAD_PROFILES = {
+  saleTerms: { d: 'M0 18 L60 18 L110 150 L160 160 L220 140 L270 120 L330 112 L380 96 L430 86 L470 70 L520 66 L565 30 L620 18', depth: [160, 160, '24 m'], stop: [430, 60] },
   help: { d: 'M0 18 L40 18 L110 168 L150 176 L185 162 L215 180 L250 170 L290 186 L330 172 L370 150 L400 118 L430 96 L470 92 L490 70 L540 66 L560 30 L620 18', depth: [248, 160, '24 m'], stop: [474, 58] },
   compatible: { d: 'M0 18 L40 18 L80 140 L130 146 L160 120 L210 126 L240 96 L300 100 L340 130 L380 126 L430 84 L480 78 L520 62 L560 58 L585 26 L620 18', depth: [86, 170, '18 m'], stop: [462, 54] },
   privacy: { d: 'M0 18 L40 18 L90 110 L140 120 L200 104 L260 116 L320 100 L380 92 L430 80 L470 76 L500 60 L550 58 L575 26 L620 18', depth: [196, 140, '12 m'], stop: [440, 52] },
@@ -1780,6 +1792,8 @@ for (const lang of codes) {
   await writePage(lang, 'privacy', page(lang, 'privacy', { title: l.privacy.title, description: l.privacy.description }, legalBody(lang, 'privacy', content(policy)), { layout: 'full' }));
   const terms = await readFile(join(root, 'app', 'public', 'terms', `${lang}.html`), 'utf8');
   await writePage(lang, 'terms', page(lang, 'terms', { title: l.terms.title, description: l.terms.description }, legalBody(lang, 'terms', content(terms)), { layout: 'full' }));
+  const saleTerms = await readFile(join(root, 'site', 'sale-terms', `${lang}.html`), 'utf8');
+  await writePage(lang, 'saleTerms', page(lang, 'saleTerms', { title: l.saleTerms.title, description: l.saleTerms.description }, legalBody(lang, 'saleTerms', content(saleTerms)), { layout: 'full' }));
   await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { layout: 'full' }));
   await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', layout: 'full' }));
   await writePage(lang, 'buy', page(lang, 'buy', { title: l.buy.title, description: l.buy.description }, buyBody(lang), { current: 'desktop', layout: 'wide', mainClass: 'bc-buy', noindex: true }));
