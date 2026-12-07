@@ -1064,9 +1064,7 @@
         .create({
           title: d.title,
           // Two paragraphs, as the mock-ups set them (the texts are the app's own, escaped).
-          content: `<div class="dialog-text">${d.text.split('
-
-').map((x) => `<p>${escapeHtml(x)}</p>`).join('')}</div>`,
+          content: `<div class="dialog-text">${d.text.split('\n\n').map((x) => `<p>${escapeHtml(x)}</p>`).join('')}</div>`,
           verticalButtons: d.vertical,
           cssClass: 'bc-replace-logbook',
           buttons: d.buttons.map((b) => ({ text: b.text, bold: b.bold, cssClass: b.danger ? 'bc-dialog-danger' : undefined, onClick: () => resolve(b.value) })),
