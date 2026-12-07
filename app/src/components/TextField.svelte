@@ -32,10 +32,12 @@
    *   compact?: boolean,
    *   onkeydown?: (e: KeyboardEvent) => void,
    *   combobox?: { listId: string, expanded: boolean, activeId: string }|null,
+   *   placeholder?: string,
    * }}
    * keepTrailing: the trailing content stays beside the error icon.
    * compact: the box is as wide as a typed date, not the form (the helper text keeps the full width).
    * combobox: the field drives a list of suggestions (components/SuggestField.svelte): its ARIA combobox attributes.
+   * placeholder: a hint inside the empty field; the label then stays small above it (the trip's « Site Web ou contact »).
    * warning: the helper text is a warning (alarm colour and a triangle) and the field is not in error.
    */
   let {
@@ -56,13 +58,14 @@
     compact = false,
     onkeydown,
     combobox = null,
+    placeholder = '',
   } = $props();
 
   let focused = $state(false);
   /** @type {HTMLInputElement|HTMLTextAreaElement|undefined} */
   let input = $state();
   const id = `bc-field-${Math.random().toString(36).slice(2, 9)}`;
-  const floated = $derived(focused || !!value);
+  const floated = $derived(focused || !!value || !!placeholder);
 </script>
 
 <div class="bc-text-field bc-text-field--field" class:bc-text-field--focused={focused} class:bc-text-field--invalid={invalid} class:bc-text-field--floated={floated} class:bc-text-field--multiline={multiline} class:bc-text-field--compact={compact} class:disabled>
@@ -81,6 +84,7 @@
           {inputmode}
           {autocomplete}
           {disabled}
+          placeholder={placeholder || undefined}
           bind:value
           {onchange}
           {oninput}
@@ -216,6 +220,11 @@
       font-size: 16px;
       line-height: 24px;
       font-variant-numeric: tabular-nums;
+    }
+
+    input::placeholder {
+      color: var(--bc-field-placeholder);
+      opacity: 1;
     }
 
     textarea {

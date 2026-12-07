@@ -124,3 +124,40 @@ test('task 530: « J’y retournerais » shows a thumb up, and is a toggle butto
   assert.match(theme, /--bc-trip-return: #1D6B63;\n(.*\n)?\s*--bc-trip-return-container: #DDF0EE;\n\s*--bc-trip-return-off-line: #75787C;\n\s*--bc-trip-return-off-text: #4B4A47;/);
   assert.match(theme, /--bc-trip-return: #7FCFC4;\n\s*--bc-trip-return-container: #1C3A37;/);
 });
+
+// Christian's decisions of 7 December 2026 on the differences left by task 530: the editing screen follows its boards.
+test('task 530, follow-up: stars, dates, contact hint, iOS bar and chips as the boards draw them', () => {
+  const edit = src('pages/TripEdit.svelte');
+  // Stars: 32 px, 36 px apart on Android and the desktop; 26 px, 28 px apart on iOS.
+  assert.match(edit, /<StarsInput value=\{rating\} label=\{t\('trips\.rating'\)\} onchange=\{\(v\) => \(rating = v\)\} size=\{32\} step=\{36\} \/>/);
+  assert.match(edit, /<StarsInput value=\{rating\} label=\{t\('trips\.rating'\)\} onchange=\{\(v\) => \(rating = v\)\} size=\{26\} step=\{28\} \/>/);
+  assert.match(src('components/StarsInput.svelte'), /width: var\(--bc-stars-step\);/);
+  // Arrival and departure: 2026-03-11, no calendar icon.
+  assert.equal((edit.match(/<DateField [^>]*\bplain\b/g) ?? []).length, 2);
+  assert.match(src('components/DateField.svelte'), /value \? \(plain \? value : formatFieldDate\(value\)\) : placeholder/);
+  assert.match(src('components/ButtonField.svelte'), /\{#if !bare\}<span class="bc-button-field--arrow">/);
+  assert.match(edit, /<span class="bc-trip-edit--ios-input">\{value\}<\/span>/);
+  // « Site Web ou contact »: the label above, the hint inside the field; « courriel » in French.
+  assert.match(edit, /<TextField label=\{t\('trips\.edit\.contact'\)\} bind:value=\{centreContact\} placeholder=\{t\('trips\.edit\.contactHint'\)\} \/>/);
+  assert.match(src('components/TextField.svelte'), /const floated = \$derived\(focused \|\| !!value \|\| !!placeholder\);/);
+  assert.equal(fr.trips.edit.contactHint, 'Site Web, courriel ou téléphone');
+  assert.equal(fr.trips.edit.contactHintIos, 'Site Web, courriel, téléphone');
+  assert.ok(has(en, 'trips.edit.contactHintIos'));
+  // iPhone and iPad: a flat bar, plain blue words, a line under it.
+  assert.match(edit, /:global\(html\.ios \.bc-trip-edit--sheet > \.navbar \.navbar-bg\) \{\s*background: var\(--bc-ios-bar\);\s*border-bottom: 0\.5px solid var\(--bc-separator\);/);
+  assert.match(edit, /:global\(html\.ios \.bc-trip-edit--sheet > \.navbar :is\(\.left, \.right\)\) \{\s*background: none;\s*box-shadow: none;/);
+  // iOS chips: no ×; a tap offers « Retirer » in an action sheet.
+  assert.match(edit, /\{#if ios\}\s*<!--[^>]*-->\s*<button type="button" class="bc-trip-edit--chip" aria-haspopup="menu" onclick=\{\(\) => askRemoveChip\(which, c\)\}>\{c\}<\/button>/);
+  assert.match(edit, /confirmActionSheet\(\{ text: c, action: t\('trips\.edit\.remove', \{ name: c \}\), onConfirm: \(\) => removeChip\(which, c\) \}\)/);
+});
+
+test('task 530, follow-up: the iPad profile list and the pane titles at the boards’ height', () => {
+  const nav = src('components/ProfileNav.svelte');
+  assert.match(nav, /class:bc-profile-nav--ipad=\{onIpad\}/);
+  assert.match(nav, /\{onIpad \? t\('tabs\.profile'\) : t\('gear\.profile\.home'\)\}/);
+  assert.match(nav, /\{#if !onIpad\}<BenthicPlusChip onLight \/>\{\/if\}/);
+  assert.match(nav, /\{#if !onIpad\}<h2 class="bc-profile-nav--section">/);
+  assert.match(nav, /\.bc-profile-nav--on,\s*\.bc-profile-nav--on:hover \{\s*background: var\(--bc-ipad-profile-on\);/);
+  assert.match(nav, /\.bc-profile-nav--head \{[^}]*height: 66px;\s*margin-top: 8px;/);
+  assert.match(src('pages/TripEdit.svelte'), /:global\(html:not\(\.ios\) \.page\.bc-trip-edit--in-pane > \.navbar\) \{\s*translate: 0 10px;/);
+});

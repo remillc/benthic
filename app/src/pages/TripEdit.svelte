@@ -16,7 +16,7 @@
   import SelectField from '../components/SelectField.svelte';
   import DateField from '../components/DateField.svelte';
   import DatePickerDialog from '../components/DatePickerDialog.svelte';
-  import { formatFieldDate, partsOf, isoOf } from '../lib/profile-format.js';
+  import { partsOf, isoOf } from '../lib/profile-format.js';
   import LeaveGuard from '../components/LeaveGuard.svelte';
   import StarsInput from '../components/StarsInput.svelte';
   import TripDocTile from '../components/TripDocTile.svelte';
@@ -25,6 +25,7 @@
   import { profileWide } from '../lib/profile-frame.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { confirmActionSheet } from '../lib/dialogs.js';
   import { tripChange } from '../lib/logbook.svelte.js';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
   import { kindLabel, documentTitle } from '../lib/documents-text.js';
@@ -211,6 +212,15 @@
       addingCompanion = false;
     }
   }
+  /** @param {'wildlife'|'companions'} which @param {string} c */
+  function removeChip(which, c) {
+    if (which === 'wildlife') wildlife = wildlife.filter((x) => x !== c);
+    else companions = companions.filter((x) => x !== c);
+  }
+  /** iOS: the chip has no ×; a tap asks in an action sheet. @param {'wildlife'|'companions'} which @param {string} c */
+  function askRemoveChip(which, c) {
+    confirmActionSheet({ text: c, action: t('trips.edit.remove', { name: c }), onConfirm: () => removeChip(which, c) });
+  }
   /** @param {KeyboardEvent} e @param {'wildlife'|'companions'} which */
   function chipKey(e, which) {
     if (e.key === 'Enter') {
@@ -285,10 +295,15 @@
   {@const adding = which === 'wildlife' ? addingWildlife : addingCompanion}
   <div class="bc-trip-edit--chips">
     {#each list as c (c)}
-      <span class="bc-trip-edit--chip">
-        {c}
-        <button type="button" aria-label={t('trips.edit.remove', { name: c })} onclick={() => (which === 'wildlife' ? (wildlife = wildlife.filter((x) => x !== c)) : (companions = companions.filter((x) => x !== c)))}><Icon name="close" size={16} /></button>
-      </span>
+      {#if ios}
+        <!-- iPhone and iPad: a plain pill (ios-profil-voyage-modifier); a tap offers « Retirer » in an action sheet. -->
+        <button type="button" class="bc-trip-edit--chip" aria-haspopup="menu" onclick={() => askRemoveChip(which, c)}>{c}</button>
+      {:else}
+        <span class="bc-trip-edit--chip">
+          {c}
+          <button type="button" aria-label={t('trips.edit.remove', { name: c })} onclick={() => removeChip(which, c)}><Icon name="close" size={16} /></button>
+        </span>
+      {/if}
     {/each}
     {#if adding}
       {#if which === 'wildlife'}
@@ -349,7 +364,8 @@
 {#snippet iosDate(/** @type {string} */ label, /** @type {string} */ value, /** @type {'arrives'|'leaves'} */ which)}
   <button type="button" class="bc-trip-edit--ios-row bc-trip-edit--ios-button" onclick={() => (picking = which)}>
     <span class="bc-trip-edit--ios-label">{label}</span>
-    <span class="bc-trip-edit--ios-input">{value ? formatFieldDate(value) : ''}</span>
+    <!-- The date as the mock-ups write it (2026-03-11), as on Android and the desktop. -->
+    <span class="bc-trip-edit--ios-input">{value}</span>
   </button>
 {/snippet}
 
@@ -396,7 +412,7 @@
   <div class="bc-trip-edit--ios-group">
     {@render iosSelect(t('trips.edit.kindIos'), kind, kinds, (v) => (kind = v))}
     {@render iosText(t('trips.edit.centreIos'), centre, (v) => (centre = v))}
-    {@render iosText(t('trips.edit.contactIos'), centreContact, (v) => (centreContact = v), t('trips.edit.contactHint'))}
+    {@render iosText(t('trips.edit.contactIos'), centreContact, (v) => (centreContact = v), t('trips.edit.contactHintIos'))}
     {@render iosText(t('trips.accommodation'), accommodation, (v) => (accommodation = v))}
     {@render iosDate(t('trips.edit.arrives'), arrivesOn, 'arrives')}
     {@render iosDate(t('trips.edit.leaves'), leavesOn, 'leaves')}
@@ -410,7 +426,7 @@
   <div class="bc-trip-edit--ios-group">
     <div class="bc-trip-edit--ios-block"><span class="bc-trip-edit--ios-sub">{t('trips.wildlife')}</span>{@render chipsEditor('wildlife')}</div>
     {@render iosSelect(t('trips.favorite'), favoriteDiveId, dives, (v) => (favoriteDiveId = v))}
-    <div class="bc-trip-edit--ios-row"><span class="bc-trip-edit--ios-label">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} /></span></div>
+    <div class="bc-trip-edit--ios-row"><span class="bc-trip-edit--ios-label">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} size={26} step={28} /></span></div>
     {@render returnRound()}
     <div class="bc-trip-edit--ios-block"><span class="bc-trip-edit--ios-sub">{t('trips.companions')}</span>{@render chipsEditor('companions')}</div>
   </div>
@@ -467,11 +483,11 @@
   <div class="bc-trip-edit--fields">
     <SelectField label={t('trips.edit.kind')} bind:value={kind} options={kinds} />
     <TextField label={t('trips.edit.centre')} bind:value={centre} />
-    <TextField label={t('trips.edit.contact')} bind:value={centreContact} supporting={centreContact ? '' : t('trips.edit.contactHint')} />
+    <TextField label={t('trips.edit.contact')} bind:value={centreContact} placeholder={t('trips.edit.contactHint')} />
     <TextField label={t('trips.accommodation')} bind:value={accommodation} />
     <div class="bc-trip-edit--pair">
-      <DateField label={t('trips.edit.arrives')} bind:value={arrivesOn} minYear={1950} maxYear={year + 5} />
-      <DateField label={t('trips.edit.leaves')} bind:value={leavesOn} minYear={1950} maxYear={year + 5} supporting={order ? t('trips.edit.order') : ''} />
+      <DateField label={t('trips.edit.arrives')} bind:value={arrivesOn} minYear={1950} maxYear={year + 5} plain />
+      <DateField label={t('trips.edit.leaves')} bind:value={leavesOn} minYear={1950} maxYear={year + 5} plain supporting={order ? t('trips.edit.order') : ''} />
     </div>
     <SelectField label={t('trips.edit.timeZone')} bind:value={timeZone} options={zones} searchLabel={t('trips.edit.timeZoneSearch')} supporting={t('trips.edit.timeZoneHelper')} />
   </div>
@@ -482,7 +498,7 @@
   <div class="bc-trip-edit--fields">
     <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.wildlife')}</span>{@render chipsEditor('wildlife')}</div>
     <SelectField label={t('trips.favorite')} bind:value={favoriteDiveId} options={dives} />
-    <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} /></span></div>
+    <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.rating')}</span><span class="bc-trip-edit--stars"><StarsInput value={rating} label={t('trips.rating')} onchange={(v) => (rating = v)} size={32} step={36} /></span></div>
     {@render returnPill()}
     <div class="bc-trip-edit--block"><span class="bc-trip-edit--sub">{t('trips.companions')}</span>{@render chipsEditor('companions')}</div>
   </div>
@@ -613,6 +629,35 @@
       display: none;
     }
 
+    /* iPhone and iPad (task 2026-12-07-530, ios- and tablette-profil-voyage-modifier): a flat bar with plain blue « Annuler »
+       and « OK », no glass, a line under it. The iPhone's bar has its light grey; in the iPad's pane it is the page's colour. */
+    :global(html.ios .bc-trip-edit--sheet > .navbar .navbar-bg) {
+      background: var(--bc-ios-bar);
+      border-bottom: 0.5px solid var(--bc-separator);
+    }
+    :global(html.ios .bc-trip-edit--sheet.bc-trip-edit--in-pane > .navbar .navbar-bg) {
+      background: var(--bc-background);
+    }
+    :global(html.ios .bc-trip-edit--sheet > .navbar .navbar-bg::before),
+    :global(html.ios .bc-trip-edit--sheet > .navbar .navbar-bg::after) {
+      display: none;
+    }
+    :global(html.ios .bc-trip-edit--sheet > .navbar .navbar-inner) {
+      padding-bottom: 0;
+      padding-top: var(--f7-safe-area-top);
+    }
+    :global(html.ios .bc-trip-edit--sheet > .navbar :is(.left, .right)) {
+      background: none;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    :global(html.ios .bc-trip-edit--sheet > .navbar :is(.left, .right) a.link) {
+      padding: 0;
+      color: var(--bc-secondary);
+      font-size: 17px;
+    }
+
     .bc-trip-edit--save {
       height: 40px;
       margin-inline-end: 8px;
@@ -685,7 +730,7 @@
     /* Android and desktop: the first star lines up with the words above it (its 48 px touch target stays). */
     .bc-trip-edit--md .bc-trip-edit--stars {
       display: block;
-      margin-inline-start: -11px;
+      margin-inline-start: -2px;
     }
 
     .bc-trip-edit--title {
@@ -768,7 +813,7 @@
     /* iPhone and iPad: the stars at the end of the « Note » row (ios-profil-voyage-modifier). */
     .bc-trip-edit--ios-row .bc-trip-edit--stars {
       margin-inline-start: auto;
-      margin-inline-end: -9px;
+      margin-inline-end: -1px;
     }
 
     /* Wide (in the profile's detail pane): two columns; the fields fill each column, 12 px between the fields of a pair. */
@@ -828,6 +873,15 @@
 
     .bc-trip-edit--wide.bc-trip-edit--ios {
       padding-top: 24px;
+    }
+
+    /* Android tablet and desktop: the pane's bar 10 px lower, its title level with the profile's (android-tablette- and
+       bureau-profil-voyage-modifier); the cover 20 px under it. */
+    :global(html:not(.ios) .page.bc-trip-edit--in-pane > .navbar) {
+      translate: 0 10px;
+    }
+    .bc-trip-edit--wide.bc-trip-edit--md {
+      padding-top: 20px;
     }
 
     .bc-trip-edit--stars :global(path.bc-stars-input--filled) {
@@ -988,13 +1042,21 @@
 
       /* iOS: the chips are filled pills. */
       .bc-trip-edit--chip {
+        height: 30px;
+        padding: 0 12px;
         border: none;
-        border-radius: 16px;
+        border-radius: 15px;
         background: var(--bc-trip-doc);
+        color: var(--bc-text);
+        font: inherit;
+        font-size: 15px;
       }
 
       .bc-trip-edit--chip-add {
-        border-radius: 16px;
+        height: 30px;
+        border-radius: 15px;
+        font-size: 15px;
+        font-weight: 600;
       }
 
       .bc-trip-edit--cover-button {

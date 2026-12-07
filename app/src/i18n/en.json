@@ -107,6 +107,7 @@
       "contact": "Website or contact",
       "contactIos": "Contact",
       "contactHint": "Website, email or phone",
+      "contactHintIos": "Website, email, phone",
       "accommodation": "Accommodation",
       "arrives": "Arrival",
       "leaves": "Departure",

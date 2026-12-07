@@ -250,7 +250,8 @@ for (const e of entries) {
     const tab = await open(width, height, d.mobile, false, d.desktop, { theme: e.theme ?? d.theme, scale: d.scale, platform: e.platform, query: e.query, access: e.access });
     try {
       // The system bars a mock-up draws (status bar): the same room at the top of the app.
-      if (d.inset) await tab.run((px) => { document.documentElement.style.setProperty('--f7-safe-area-top', `${px}px`); return 1; }, d.inset);
+      // --bc-safe-top too: the app's own panes (the profile's, ProfileFrame) read it, as on the device where both are the same.
+      if (d.inset) await tab.run((px) => { document.documentElement.style.setProperty('--f7-safe-area-top', `${px}px`); document.documentElement.style.setProperty('--bc-safe-top', `${px}px`); return 1; }, d.inset);
       await setUp(tab, e, e.device);
       let y = 0;
       if (e.crop) {

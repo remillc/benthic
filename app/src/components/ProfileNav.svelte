@@ -1,7 +1,9 @@
 <script>
   // @ts-check
   // The left pane of The Profil section on a wide screen (tasks 2026-11-18-275 and 277): the diver
-  // (avatar, name, Benthic+ chip) and the four entries; the chosen one is lit.
+  // (avatar, name, Benthic+ chip) and the four entries; the chosen one is lit. iPad (task 2026-12-07-530, tablette-profil-*):
+  // the iOS list, a large « Profil », the diver's card without the chip, no section heading, plain icons and the chosen row
+  // filled.
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import { gear, loadInventory, visibleGear, overdueBadge, hasActiveMaintenance, maintenanceSections } from '../lib/inventory.svelte.js';
@@ -12,7 +14,7 @@
   import { diver, loadProfile } from '../lib/profile.svelte.js';
   import { diverName } from '../lib/diver-name.svelte.js';
   import { PROFILE_SECTIONS, showProfilePath, heroOf, readHero } from '../lib/profile-frame.js';
-  import { profileWindow } from '../lib/layout.svelte.js';
+  import { profileWindow, ipad } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
   import { documentsLine } from '../lib/documents-text.js';
   import { accountLock } from '../lib/locked-data.svelte.js';
@@ -23,6 +25,7 @@
 
   /** @type {{ section: keyof typeof PROFILE_SECTIONS }} */
   let { section } = $props();
+  const onIpad = $derived(ipad());
 
   onMount(() => {
     if (!diver.ready) loadProfile().catch((e) => console.error('Reading the profile', e));
@@ -56,21 +59,21 @@
   ]);
 </script>
 
-<nav class="bc-profile-nav" aria-label={t('gear.profile.title')}>
+<nav class="bc-profile-nav" class:bc-profile-nav--ipad={onIpad} aria-label={t('gear.profile.title')}>
   <div class="bc-profile-nav--head">
     <!-- iPad (task 2026-12-01-470): the button of the folded sidebar, before the title. -->
     <MenuButton />
-    <h1 class="bc-profile-nav--title">{t('gear.profile.home')}</h1>
+    <h1 class="bc-profile-nav--title">{onIpad ? t('tabs.profile') : t('gear.profile.home')}</h1>
   </div>
   <div class="bc-profile-nav--hero">
     <span class="bc-profile-nav--initial" aria-hidden="true">{initial}</span>
     <span class="bc-profile-nav--who">
       <span class="bc-profile-nav--name">{name}</span>
       <span class="bc-profile-nav--line">{divesLine}</span>
-      <BenthicPlusChip onLight />
+      {#if !onIpad}<BenthicPlusChip onLight />{/if}
     </span>
   </div>
-  <h2 class="bc-profile-nav--section">{t('gear.profile.keep')}</h2>
+  {#if !onIpad}<h2 class="bc-profile-nav--section">{t('gear.profile.keep')}</h2>{/if}
   <div class="bc-profile-nav--list">
     {#each entries as e (e.id)}
       {#if (e.id !== 'maintenance' || hasActiveMaintenance()) && (e.id !== 'trips' || !profileWindow)}
@@ -105,12 +108,14 @@
       background: var(--bc-background);
       border-right: 1px solid var(--bc-separator);
     }
+    /* The title's middle 41 px under the top of the pane, as the Android tablet and desktop boards draw it (task 2026-12-07-530). */
     .bc-profile-nav--head {
       flex: none;
       display: flex;
       align-items: center;
       gap: 8px;
-      height: 64px;
+      height: 66px;
+      margin-top: 8px;
       padding: 0 12px;
     }
     /* iPad: the sidebar button as a glass circle, as in the bars. */
@@ -258,6 +263,81 @@
       color: #FFFFFF;
       font-size: 13px;
       font-weight: 600;
+    }
+    /* iPad: the iOS list of tablette-profil-voyage (340 px, 12 px sides, rows 52 px high with 10 px corners). */
+    .bc-profile-nav--ipad {
+      padding: 0 12px 16px;
+      background: var(--bc-ipad-profile-list);
+      border-right: 0.5px solid var(--bc-separator);
+
+      .bc-profile-nav--head {
+        height: auto;
+        margin: 24px 0 12px;
+        padding: 0 8px;
+      }
+      .bc-profile-nav--title {
+        font-size: 34px;
+        line-height: 41px;
+        font-weight: 700;
+      }
+      .bc-profile-nav--hero {
+        margin: 0 0 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        gap: 12px;
+      }
+      .bc-profile-nav--initial {
+        width: 44px;
+        height: 44px;
+        border-radius: 22px;
+        font-size: 20px;
+      }
+      .bc-profile-nav--name {
+        font-size: 17px;
+      }
+      .bc-profile-nav--line,
+      .bc-profile-nav--supporting {
+        color: var(--bc-ios-secondary-label);
+        font-size: 13px;
+      }
+      .bc-profile-nav--list {
+        gap: 2px;
+      }
+      .bc-profile-nav--row {
+        min-height: 52px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        &:hover {
+          background: none;
+        }
+      }
+      .bc-profile-nav--tile {
+        width: 22px;
+        height: 22px;
+        border-radius: 0;
+        background: none;
+        color: var(--bc-secondary);
+      }
+      .bc-profile-nav--label {
+        font-size: 17px;
+        font-weight: 400;
+      }
+      .bc-profile-nav--supporting.bc-profile-nav--late {
+        color: var(--bc-late);
+      }
+      .bc-profile-nav--on,
+      .bc-profile-nav--on:hover {
+        background: var(--bc-ipad-profile-on);
+        color: var(--bc-on-ipad-profile-on);
+
+        .bc-profile-nav--tile {
+          color: var(--bc-on-ipad-profile-on);
+        }
+        .bc-profile-nav--supporting,
+        .bc-profile-nav--encrypted {
+          color: var(--bc-on-ipad-profile-on-2);
+        }
+      }
     }
     .bc-profile-nav--encrypted {
       display: flex;
