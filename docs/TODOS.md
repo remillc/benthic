@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 335
+Next number: 336
 
 ## List
 
@@ -79,3 +79,4 @@ Next number: 335
 - #332 [interface] Grandes tablettes, Carnet : élargir de 20 % la première colonne, celle de la liste des plongées (6 déc. 2026).
 - #333 [bureau] L’installateur Windows installe dans %LOCALAPPDATA%/Programs/benthic-desktop (nom technique du paquet) : le dossier doit s’appeler « Benthic Log » (electron-builder : productName/nsis, sans casser les installations existantes ni l’identité du paquet appx) (6 déc. 2026).
 - #334 [bureau] Ne pas écrire de rapport de plantage quand un processus enfant d’Electron (GPU, utilitaire) se termine pendant la fermeture de l’app ou par un arrêt forcé (ex. « GPU process gone: crashed (143) », desktop/main.cjs, child-process-gone) ; garder les vrais plantages (6 déc. 2026).
+- #335 [design] Téléphone Android, Carnet : la maquette du menu ⋮ (android-carnet-menu, android-carnet-menu-gratuit) n’a ni « Renommer le carnet » ni « Exporter le carnet », et aucune autre maquette du téléphone ne les place ailleurs. Les redessiner dans ce menu (ou ailleurs) ; en attendant, l’app les garde dans le menu (tâche 535, 7 déc. 2026). Même question pour Filtrer, Renuméroter et Ordinateurs du carnet, absents de ios-carnet-menu et des menus des tablettes et de l’iPad.
