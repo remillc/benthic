@@ -10211,3 +10211,16 @@ Christian decided this on 7 December 2026. Work in `main`. Text only.
 
 **Check (tick in your report):**
 - [ ] « Exporter mes données » on the account sheet of phone, tablet, iPhone, iPad and desktop; no « Télécharger mes données » left in `fr.json` nor « Download my data » in `en.json`.
+
+## [ ] 2026-12-07-537 E-mail step: clearer line under the address field
+
+Christian decided this on 7 December 2026. Work in `main`. Text only.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-serveur-courriel`, `android-tablette-serveur-courriel-paysage`, `bureau-serveur-courriel`, `bureau-serveur-courriel-macos`.
+
+1. `fr.json`: `emailHelp` « Sans compte à cette adresse, il est créé avec le code. » → « Pas encore de compte ? Le code vous en crée un. »; `emailHelpDesktop` « Sans compte à cette adresse, on vous présentera nos forfaits. » → « Pas encore de compte ? Nous vous présenterons nos forfaits. » (non-breaking space before « ? »).
+2. `en.json`: `emailHelp` → « No account yet? The code creates one for you. »; `emailHelpDesktop` → « No account yet? We’ll show you our plans. »
+3. `docs/ui-specification.md` follows.
+
+**Check (tick in your report):**
+- [ ] The new lines under the e-mail field on phone, tablet, iPhone, iPad and desktop, in French and English.
