@@ -10097,3 +10097,17 @@ Christian decided this on 7 December 2026: the console's logo looked too much li
 **Check (tick in your report):**
 - [ ] The tab, the sign-in card, the tablet top bar and the phone drawer show the shield; the favicon reads at 16 px.
 - [ ] Installed on Android, iPhone and desktop, the console's icon is the white shield on blue, unlike Benthic's.
+
+## [ ] 2026-12-07-532 benthic-server: « Accorder un accès », the choices as selectable lists
+
+Christian decided this on 7 December 2026. In the console's « Accorder un accès » dialog (Comptes), the « Droit » and « Raison » radio buttons become selectable lists. Work in the private repository **benthic-server**, committed there; tick this task here.
+
+**Mock-ups** (canvas « Benthic — Site web · Administration »): `admin-comptes-accorder`, `tab-admin-comptes-accorder`, `tel-admin-comptes-accorder`.
+
+1. Each group is a list in a white frame (border `#E3E1DC`, corners 16 px), rows 48 px high, separated by 1 px `#ECEAE4`. One row per choice; the whole row is the touch target.
+2. The chosen row: background `#D4E2F2`, text `#114477` in semibold, a check mark (20 px, `#114477`) at the left before the text. Other rows: no check, the same 20 px space kept so the texts line up.
+3. Still one choice per group: `role="radiogroup"` with `role="radio"` rows and `aria-checked`, arrow keys move the choice, as a radio group.
+4. « Autre » keeps its text field under the list (12 px above it). Nothing else changes in the dialog.
+
+**Check (tick in your report):**
+- [ ] On desktop, tablet and phone, the two groups look like the mock-ups, and the keyboard and a screen reader handle them as radio groups.
