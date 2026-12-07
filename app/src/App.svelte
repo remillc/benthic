@@ -266,7 +266,9 @@
     // same screen, without the master-detail routing of the Logbook, which
     // would put a second Logbook in the history.
     { path: '/dives/:id', component: DiveDetail },
-    { path: '/trips/:id', ...lazy(() => (isRelease ? import('./pages/Trip.svelte') : import('./pages/TripAlpha.svelte'))) },
+    // One import() per lazy(): Vite attaches the CSS of only one chunk to an expression holding two imports, and the
+    // release trip screen was shown without its styles.
+    { path: '/trips/:id', ...(isRelease ? lazy(() => import('./pages/Trip.svelte')) : lazy(() => import('./pages/TripAlpha.svelte'))) },
     ...(isRelease ? [{ path: '/trips/:id/edit', ...lazy(() => import('./pages/TripEdit.svelte')) }] : []),
     { path: '/trips/:trip/dives/:id', component: DiveDetail },
     // Planned dives, and a saved plan reopened.
