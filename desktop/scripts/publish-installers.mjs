@@ -30,7 +30,7 @@ const TYPES = {
   '.zip': 'application/zip',
   '.AppImage': 'application/vnd.appimage',
   '.blockmap': 'application/octet-stream',
-  '.yml': 'text/yaml; charset=utf-8',
+  '.yml': 'text/yaml;charset=utf-8',
 };
 const v = version.replace(/\./g, String.raw`\.`);
 const installer = new RegExp(String.raw`^Benthic-${v}-(win|mac|linux)\.(exe|dmg|zip|AppImage)(\.blockmap)?$`);
@@ -65,7 +65,8 @@ function put(name, cacheControl) {
 }
 
 // Versioned files never change: cached for a year. Update files change with each release: never cached.
-for (const n of files) put(n, 'public, max-age=31536000, immutable');
+// No spaces in these values: on Windows the command goes through the shell, which would split them.
+for (const n of files) put(n, 'public,max-age=31536000,immutable');
 for (const n of feedFiles) put(n, 'no-cache');
 console.log(`Version ${version}: ${files.length} file(s) and ${feedFiles.length} update file(s)${dryRun ? ' (dry run, nothing sent)' : ' published'}.`);
 if (!feedFiles.length) console.log('Warning: no latest*.yml found: the fixed addresses still point to the former release.');
