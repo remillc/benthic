@@ -10138,3 +10138,37 @@ Christian decided this on 7 December 2026. Work in `main`. Interface work: open 
 **Check (tick in your report):**
 - [ ] On the Android tablet and iPad in landscape, the offer shows « Déjà abonné ? » under « S’abonner » with nothing overlapping.
 - [ ] In « Tout ce qui est inclus », the left panel stays still while the right column scrolls to the subscription block, which matches the offer's.
+
+## [ ] 2026-12-07-534 The join runs by itself, and « jumeler » gives way to clearer words
+
+Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
+
+**Why.** « Jumeler » named two different steps: getting the account key (access to the encrypted data) and joining the equipment a device already had with the account's. Divers read both as the same thing. Worse, « Annuler » on the join summary stopped the whole sync of the device (`status: 'joinNeeded'`), and only a small line in Compte said so.
+
+**Mock-ups** (copied into `docs/mockups/`):
+- Join: canvas Téléphone `sync-premier-envoi-android`; Tablette `android-tablette-sync-premier-envoi-paysage`; Bureau `bureau-sync-premier-envoi`. The boards `*-premier-envoi-jumele*` are removed.
+- Access wording: `android-btplus-jumeler`, `sync-verrouille-*`, `sync-deverrouiller-*`, `sync-jumele-*`, `sync-acces-*` (all three canvases), `ios-sync-acces-verrouille`, `android-tablette-profil-compte-verrouille-paysage`, `bureau-profil-compte-verrouille`.
+- The old QR pairing boards (`sync-jumeler-confirmer-android`, `sync-jumeler-montrer-android`) are removed; nothing in the code reads a QR any more.
+
+1. **The join runs by itself.** When the device holds the key and both sides have data, the engine joins at once, with no question and no « En attente » state. The rules of `account-join.js` do not change: exact matches merge field by field, new items are added, what the account deleted or retired stays so, automatic pieces never override.
+2. **Ambiguous matches stay two pieces.** The default becomes « Deux pièces » (`defaultChoice: 'separate'` or its equivalent): a wrong split only duplicates and the diver can merge from the piece's sheet (« Fusionner avec … »); a wrong merge mixes two histories without anyone noticing. The same for certifications.
+3. **Then one modal dialog, « Équipement réuni »**, once, after the join's commit:
+   - « L’équipement de cet appareil est maintenant dans votre compte et se synchronise avec vos autres appareils : {n} pièces reconnues, {m} ajoutées. »
+   - only when there are ambiguous ones: « {k} pièces semblables sont gardées séparément. Si c’est la même pièce, fusionnez-les depuis leur fiche dans Équipement. » (singular forms too);
+   - one button, « OK ». No undo.
+   - When nothing was recognised nor added (no counts to give), no dialog.
+4. **Remove** the summary with its « Même pièce | Deux pièces » cards and « Annuler » (`JoinSummaryDialog`), `bc.joinAsked`, `joinWaiting` and `openJoin`, and the « En attente : jumeler cet appareil » line of the account sheets and the iPad sidebar.
+5. **New wording for the access to the encrypted data** (`fr.json`, and the same changes in `en.json`):
+   - « Jumeler cet appareil » → « Déverrouiller vos données » (the account sheet's row while locked, the screen's title, the button of the locked card);
+   - « Appareil jumelé » (the new device, once the key is adopted) → « Données déverrouillées »;
+   - « appareil(s) jumelé(s) » → « appareil(s) autorisé(s) » everywhere (« Vos appareils autorisés », « Demander l’accès à un appareil autorisé », « Aucun appareil autorisé n’a répondu à temps… », « …plus aucun appareil autorisé ni votre clé de secours… », « un appareil déjà autorisé doit vous donner accès »);
+   - « Verrouillé : jumelez cet appareil » → « Verrouillé : demandez l’accès »;
+   - « Pour les lire ici, jumelez cet appareil avec un appareil déjà jumelé, ou saisissez votre clé de secours. » → « Pour les lire ici, demandez l’accès à un appareil déjà autorisé, ou saisissez votre clé de secours. »;
+   - « vous pourrez jumeler plus tard depuis Compte » → « vous pourrez déverrouiller vos données plus tard depuis Compte ».
+   « Jumeler » stays only for Bluetooth dive computers, where it is the right word.
+6. Update `docs/account-sync.md` (join section, screens section, the open question on the default, which is now answered) and `docs/ui-specification.md`.
+
+**Check (tick in your report):**
+- [ ] A device with its own equipment signs in to an account that has data: the sync goes on without a question, then « Équipement réuni » shows once with the right counts; ambiguous pieces are two pieces.
+- [ ] No « jumel » left in `fr.json` outside Bluetooth; the same in `en.json` with the English words.
+- [ ] Tests of `account-join.js` and the sync flows updated (no `joinNeeded` wait, default « separate »).
