@@ -10078,7 +10078,7 @@ Christian decided this on 6 December 2026. With task 528, the apps send error re
 
 Done in « Error reports: task 528 fields, fingerprint and per-installation limit; grouped in the console » (benthic-server, branch `feature/error-reports-grouped-529`, not merged). Not ticked: old reports open (tested), but the sheet keeps small differences from the mock-up for Christian to accept (screenshots side by side in `docs/console-shots/529-erreurs/compare` of benthic-server). `utcOffset` is read as minutes east of UTC (UTC−5 = -300) and `diveComputer` as `{ model, firmware }` (a text is taken as the model): task 528 should send them so. Unknown fields are now refused (400), unlike `docs/architecture.md` 11.9 (« ignored »), which task 528 updates.
 
-## [ ] 2026-12-07-530 Correction to task 523: full editing screen on large screens, thumbs-up for « J’y retournerais »
+## [x] 2026-12-07-530 Correction to task 523: full editing screen on large screens, thumbs-up for « J’y retournerais »
 
 Christian decided this on 7 December 2026, after task 523 was sent. If task 523 is already built, change it; if not, build it this way.
 
@@ -10090,8 +10090,12 @@ Christian decided this on 7 December 2026, after task 523 was sent. If task 523 
 4. Update `docs/ui-specification.md` (« Trip ») and copy the boards into `docs/mockups/`.
 
 **Check (tick in your report):**
-- [ ] On Android tablet, iPad and desktop, « Modifier » opens a full screen in the detail pane with every field, in two columns.
-- [ ] « J’y retournerais » shows the thumb in the trip screen, and is a toggle button with the thumb in editing, on the five devices, read out as a pressed or not pressed button.
+- [x] On Android tablet, iPad and desktop, « Modifier » opens a full screen in the detail pane with every field, in two columns.
+- [x] « J’y retournerais » shows the thumb in the trip screen, and is a toggle button with the thumb in editing, on the five devices, read out as a pressed or not pressed button.
+
+Done in « Trips: the editing screen in the detail pane on large screens, a thumb up for « J’y retournerais » » (the boards copied from the live canvases; `tests/app/trip-screens.test.mjs`; the wide boards of `tests/visual/trips-523.json` now tell the app it is in landscape). Checked side by side with the boards in the browser harness on the five layouts (Android phone, iPhone, Android tablet, iPad, desktop), not on real devices nor with a screen reader (the buttons carry `aria-pressed`); the differences from the mock-ups left for Christian are in the report.
+
+Follow-up (Christian's decisions of 7 December 2026 on those differences), done in « Trips: the editing screen follows its boards (stars, dates, contact hint, iOS bar and chips), the iPad profile list »: stars 36 px apart, dates as 2026-03-11 without icon, the contact hint inside the field with « courriel », the flat iOS bar, iOS chips without × (a tap offers « Retirer »), the iOS profile list on iPad, the profile title and the pane bar at the boards' height. Kept: the iOS off state with its grey outline, the off and dark colours. Not run, at Christian's request: no unit, e2e or visual run for this follow-up.
 
 ## [x] 2026-12-07-531 benthic-server: the console's new logo, a shield in Benthic blue
 

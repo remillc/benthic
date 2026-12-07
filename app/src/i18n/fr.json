@@ -106,7 +106,8 @@
       "centreIos": "Centre ou bateau",
       "contact": "Site Web ou contact",
       "contactIos": "Contact",
-      "contactHint": "Site Web, e-mail ou téléphone",
+      "contactHint": "Site Web, courriel ou téléphone",
+      "contactHintIos": "Site Web, courriel, téléphone",
       "accommodation": "Hébergement",
       "arrives": "Arrivée",
       "leaves": "Départ",
@@ -3125,7 +3126,7 @@
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
-      "Voyages : chaque voyage du carnet dans Profil, avec photo de couverture, carte des sites (noms au zoom), souvenirs, organisation, documents et numéros d’urgence sur place.",
+      "Voyages : chaque voyage du carnet dans Profil, avec photo de couverture, carte des sites (noms au zoom), souvenirs, organisation, documents et numéros d’urgence sur place ; modification sur deux colonnes sur tablette et ordinateur.",
       "Benthic+ dans l’App Store et Google Play : abonnement sur iPhone, iPad et Android avec votre compte du magasin ; liste des fonctions à jour, avec Voyages, kits d’équipement, sous-vêtements, informations chiffrées et signature par un buddy ; offre et liste complète redessinées sur tablette et iPad.",
       "Benthic Bureau : nouveaux écrans de départ pour se connecter et choisir entre Benthic Bureau et Benthic+, page « Votre forfait », avis quand l’ordinateur est hors ligne, et téléchargement des plongées en Bluetooth, avec code d’appairage.",
       "Compte : connexion avec Google (Android, iPhone, iPad, ordinateur) et avec Apple (Android, ordinateur), avec le compte de votre abonnement ; un seul nom pour votre compte, facultatif ; réglages identiques sur tous vos appareils ; changement de langue immédiat ; bouton du compte plus grand sur téléphone ; explication dans Mon profil pour recevoir la clé des informations chiffrées ; bouton du compte sur « Aucun carnet sur votre compte », sans retour en arrière ; écran de la clé des informations chiffrées affiché à la connexion ; un autre compte sur un appareil déjà synchronisé : choix des données à garder ; nouvelle clé de secours si vous avez perdu l’ancienne ; premier téléchargement du carnet : pourcentage reçu, puis copie sur l’appareil suivie jusqu’à la fin ; « Exporter mes données » dans Compte ; phrase plus claire sous le champ courriel ; au premier lancement, « Abonnement Benthic+ » sur « Se connecter » et titre « Version gratuite » au-dessus des deux autres choix.",
@@ -3257,7 +3258,8 @@
       "computer": "Les changements apportés à cet ordinateur seront perdus.",
       "filter": "Les changements apportés à ce filtre seront perdus.",
       "site": "Les changements apportés à ce site seront perdus.",
-      "statistic": "Les changements apportés à cette statistique seront perdus."
+      "statistic": "Les changements apportés à cette statistique seront perdus.",
+      "trip": "Les changements apportés à ce voyage seront perdus."
     }
   },
   "plan": {

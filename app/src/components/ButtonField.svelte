@@ -15,10 +15,12 @@
    *   onclick?: () => void,
    *   supporting?: string,
    *   icon?: 'calendar'|'clock',
+   *   bare?: boolean,
    * }}
    * icon: the trailing icon of a date or a time field (24 dp).
+   * bare: no trailing icon at all (the trip's arrival and departure dates, as its mock-ups draw them).
    */
-  let { label, value, onclick, supporting = '', icon } = $props();
+  let { label, value, onclick, supporting = '', icon, bare = false } = $props();
 </script>
 
 <div class="bc-button-field bc-button-field--field">
@@ -26,7 +28,7 @@
     <button type="button" class="bc-button-field--box" {onclick}>
       <span class="bc-button-field--label">{label}</span>
       <span class="bc-button-field--value">{value}</span>
-      <span class="bc-button-field--arrow"><Icon name={icon && !ios ? icon : ios ? 'expand' : 'chevron'} /></span>
+      {#if !bare}<span class="bc-button-field--arrow"><Icon name={icon && !ios ? icon : ios ? 'expand' : 'chevron'} /></span>{/if}
     </button>
   {:else}
     <div class="bc-button-field--box bc-button-field--readonly">
