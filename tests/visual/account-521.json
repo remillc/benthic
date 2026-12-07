@@ -1,0 +1,362 @@
+[
+  {
+    "name": "compte-android-cle",
+    "mockup": "docs/mockups/compte-android-cle.dc.html",
+    "device": "phone",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      }
+    ]
+  },
+  {
+    "name": "compte-android-cle-confirmer",
+    "mockup": "docs/mockups/compte-android-cle-confirmer.dc.html",
+    "device": "phone",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      },
+      {
+        "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>{m.askNewRecoveryKey(true);return 1})"
+      },
+      {
+        "wait": 900
+      }
+    ]
+  },
+  {
+    "name": "compte-ios-cle",
+    "mockup": "docs/mockups/compte-ios-cle.dc.html",
+    "device": "iphone",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      }
+    ]
+  },
+  {
+    "name": "compte-ios-cle-confirmer",
+    "mockup": "docs/mockups/compte-ios-cle-confirmer.dc.html",
+    "device": "iphone",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      },
+      {
+        "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>{m.askNewRecoveryKey(true);return 1})"
+      },
+      {
+        "wait": 900
+      }
+    ]
+  },
+  {
+    "name": "android-tablette-compte-cle-paysage",
+    "mockup": "docs/mockups/android-tablette-compte-cle-paysage.dc.html",
+    "device": "tablet",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      }
+    ]
+  },
+  {
+    "name": "android-tablette-compte-cle-confirmer-paysage",
+    "mockup": "docs/mockups/android-tablette-compte-cle-confirmer-paysage.dc.html",
+    "device": "tablet",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      },
+      {
+        "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>{m.askNewRecoveryKey(true);return 1})"
+      },
+      {
+        "wait": 900
+      }
+    ]
+  },
+  {
+    "name": "tablette-compte-cle",
+    "mockup": "docs/mockups/tablette-compte-cle.dc.html",
+    "device": "ipad",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      }
+    ]
+  },
+  {
+    "name": "tablette-compte-cle-confirmer",
+    "mockup": "docs/mockups/tablette-compte-cle-confirmer.dc.html",
+    "device": "ipad",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      },
+      {
+        "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>{m.askNewRecoveryKey(true);return 1})"
+      },
+      {
+        "wait": 900
+      }
+    ]
+  },
+  {
+    "name": "bureau-compte-cle",
+    "mockup": "docs/mockups/bureau-compte-cle.dc.html",
+    "device": "desktop",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      }
+    ]
+  },
+  {
+    "name": "bureau-compte-cle-confirmer",
+    "mockup": "docs/mockups/bureau-compte-cle-confirmer.dc.html",
+    "device": "desktop",
+    "route": "/",
+    "direct": true,
+    "setup": [
+      {
+        "eval": "(async()=>{await import(\"/src/lib/benthic-plus-state.svelte.js\");window.__benthicPlusAccount({signedIn:true,subscribed:true,email:\"vous@exemple.com\"});await new Promise(r=>setTimeout(r,300));return 1})()"
+      },
+      {
+        "wait": 800
+      },
+      {
+        "eval": "(async()=>{const p=await import(\"/src/lib/profile.svelte.js\");const b=new Uint8Array(32);crypto.getRandomValues(b);await p.accountDataDeps().box.adoptAccountKey(btoa(String.fromCharCode(...b)));(await import(\"/src/lib/account-sync.svelte.js\")).accountSync.hasRecovery=true;return 1})()"
+      },
+      {
+        "wait": 300
+      },
+      {
+        "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>{m.openManageAccount();return 1})"
+      },
+      {
+        "wait": 1800
+      },
+      {
+        "eval": "(()=>{for(const el of document.querySelectorAll(\".bc-account-manage--recovery-key\")){el.scrollIntoView({block:\"center\"})}return document.querySelectorAll(\".bc-account-manage--recovery-key\").length})()"
+      },
+      {
+        "wait": 600
+      },
+      {
+        "eval": "import(\"/src/lib/account-sync-flows.svelte.js\").then(m=>{m.askNewRecoveryKey(true);return 1})"
+      },
+      {
+        "wait": 900
+      }
+    ]
+  }
+]

@@ -24,7 +24,7 @@ import { loadTrips, scheduleTripReconcile } from './trips.svelte.js';
 import { startToIdMap } from './dive-id-migration.js';
 import { sideWindow } from './layout.svelte.js';
 import { refreshMedia } from './dive-media.svelte.js';
-import { syncSettingsCopy } from './settings-account.js';
+import { syncSettingsCopy, takeAccountSettings } from './settings-account.js';
 
 /**
  * What the screens read: `status` (idle, syncing, synced, offline, error), `locked` (sealed items waiting for the data
@@ -56,7 +56,7 @@ function build() {
   const { store, box, profile } = accountDataDeps();
   const core = /** @type {any} */ (BenthicCore);
   // A date of birth still in clear is sealed before anything leaves the device (the engine calls this before each pass).
-  const engine = createAccountSync({ core, store, box, sealClear: () => profile.migrateBirthDate(), diveIds: () => startToIdMap(logbook.dives) });
+  const engine = createAccountSync({ core, store, box, sealClear: () => profile.migrateBirthDate(), diveIds: () => startToIdMap(logbook.dives), accountEmail: () => benthicPlusAccount.email ?? '' });
   syncEngine = engine;
   // The settings (docs/account-sync.md, « Settings »): the account's copy is brought up to date before each run, so that
   // what is sent is current, and what another device set is applied after it.
@@ -241,8 +241,34 @@ export async function applyJoin(resolutions = []) {
 }
 
 /**
- * The diver answered « use this account » or « keep the other » after `differentAccount`: forget the device's last sync so the
- * join step decides what happens to the data (the screen of task 338 asks first).
+ * « Prendre les données de … » (task 2026-12-06-520): the device's account data become the signed-in account's, fetched from
+ * the server (lib/account-sync.js, takeAccount); the account's settings apply as they are; the screens read everything again
+ * and the sync goes on. Nothing is written to the other account. Rejects (nothing changed here) when the server cannot be reached.
+ * @returns {Promise<import('./account-sync.js').SyncResult>}
+ */
+export async function takeAccountData() {
+  const { engine, runner: r } = build();
+  const result = await engine.takeAccount();
+  r.record(result);
+  accountSync.differentAccount = false;
+  accountSync.joinNeeded = false;
+  accountSync.otherEmail = '';
+  accountSync.unsentItems = 0;
+  try {
+    await takeAccountSettings();
+  } catch (e) {
+    console.error('Settings of the account taken', e);
+  }
+  await Promise.all([loadInventory(), loadProfile(), reloadValidations()]);
+  reloadTrips();
+  refreshMedia();
+  r.resolved();
+  return result;
+}
+
+/**
+ * « Ajouter ces données à … » after `differentAccount` (task 2026-12-06-520), or the join that found nothing to join: forget the
+ * device's last sync so that the join step decides what happens to the data.
  */
 export async function forgetLastAccount() {
   const { store } = accountDataDeps();

@@ -159,6 +159,13 @@
     --bc-ios-alert-pressed: rgb(0 0 0 / 0.08);
     /* The dim behind every iOS alert (task 2026-12-02-479): black at 20 %, in both themes. */
     --bc-ios-alert-scrim: rgb(0 0 0 / 0.2);
+    /* « Données d’un autre compte » (task 2026-12-06-520; compte-autre-*): the iOS destructive button, the note about changes not
+       sent and the account sheets' « Synchronisation en pause » line (pending container), the outline of the second choice card
+       and the warning line on the blue main card (#FFD9B3 on #114477: 7.6:1). */
+    --bc-ios-destructive: #D70015;
+    --bc-pending-container: #FBE7D3;
+    --bc-choice-card-line: #C9C8C3;
+    --bc-on-secondary-warning: #FFD9B3;
     /* The flat navigation bar of the iPhone Réglages subpages (ios-reglages-*): its background; the line under it is --bc-separator. */
     --bc-ios-bar: #F9F9F7;
     --bc-on-secondary-container: #0B2440;
@@ -842,6 +849,11 @@
     --bc-ios-alert-line: #545458;
     --bc-ios-alert-pressed: rgb(255 255 255 / 0.1);
     --bc-ios-bar: #1C1D1F;
+    --bc-ios-destructive: #FF6961;
+    --bc-pending-container: #3A2A1C;
+    --bc-choice-card-line: #45474B;
+    /* On the light blue main card of dark mode (#8FB6E6): a dark rust, 6.1:1. */
+    --bc-on-secondary-warning: #5A2600;
     --bc-on-secondary-container: #D4E2F2;
     --bc-alpha-badge: #1E3552;
     --bc-on-alpha-badge: #D4E2F2;

@@ -1852,6 +1852,11 @@
       "signOut": "Sign out",
       "signOutText": "The logbook stays on this device",
       "signOutTextIphone": "The logbook stays on this iPhone",
+      "recovery": "Recovery key",
+      "recoveryNew": "Create a new recovery key",
+      "recoveryNewText": "If you lost the old one",
+      "recoveryFirst": "Create a recovery key",
+      "recoveryFirstText": "To open your encrypted information without another device.",
       "delete": "Delete the account",
       "deleteSupporting": "Deletes the account and the data kept on the server",
       "deleteTitle": "Delete the account?",
@@ -3121,7 +3126,7 @@
       "Trips: every logbook trip in Profile, with a cover photo, a map of the sites (names when zoomed in), memories, organisation, documents and local emergency numbers.",
       "Benthic+ in the App Store and Google Play: subscribe on iPhone, iPad and Android with your store account.",
       "Benthic Bureau: new start screens to sign in and choose between Benthic Bureau and Benthic+, a “Your plan” page, a notice when the computer is offline, and dive downloads over Bluetooth, with pairing codes.",
-      "Account: sign in with Google (Android, iPhone, iPad, computer) and with Apple (Android, computer), with the account of your subscription; one optional name for your account; the same settings on all your devices; language changes apply at once; a larger account button on phones; an explanation in My profile of how to receive the key to your encrypted information; the account button on « No logbook on your account », with no way back; the encrypted-information key screen shown at sign-in.",
+      "Account: sign in with Google (Android, iPhone, iPad, computer) and with Apple (Android, computer), with the account of your subscription; one optional name for your account; the same settings on all your devices; language changes apply at once; a larger account button on phones; an explanation in My profile of how to receive the key to your encrypted information; the account button on « No logbook on your account », with no way back; the encrypted-information key screen shown at sign-in; another account on a device that already synced: choose which data to keep; a new recovery key if you lost the old one.",
       "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+); « Put back in service » in the ⋮ menu of a retired piece; retired pieces in the multiple selection; ⋮ menus open on every tap; the logbook year reads « 2026 » on iPhone; emergency sheet: Share button without a frame, a settings icon and links to the information to change; world map without the site sources line, now in About; download in progress redrawn, with the time left and the dive computer’s name.",
       "Planner: date and time of a new dive on every device; faster starting-dive list; decompression model on one row; time axis under the profile; “Undo simplification” in the menu.",
       "iPhone and iPad: the blue header band on Logbook, Sites, Statistics and Tools on iPhone, with the current month kept in view while scrolling the logbook, the site list as a sheet over the map and white status bar icons; iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth; reading the gauge from a photo.",
@@ -7435,6 +7440,13 @@
       "errorWrong": "This key does not unlock this account.",
       "failed": "Could not finish. Try again."
     },
+    "renew": {
+      "title": "Create a new recovery key?",
+      "text": "The old key will stop working. The new one is shown only once: have something ready to write it down.",
+      "cancel": "Cancel",
+      "create": "Create the key",
+      "failed": "The new key was not created: the old one still works."
+    },
     "join": {
       "title": "Pair this device",
       "recognised": "Recognised",
@@ -7491,10 +7503,43 @@
     "itemProfile": "The profile",
     "itemSettings": "A setting",
     "different": {
-      "title": "Another account",
-      "text": "This device last synced with another account. “Use this account” adds this device’s data to it; “Keep separate” sends nothing.",
-      "keep": "Keep separate",
-      "use": "Use this account"
+      "title": "Data from another account",
+      "text": "The gear, profile, certifications and settings on this device come from {other}. Dives don’t change.",
+      "textUnknown": "The gear, profile, certifications and settings on this device come from another account. Dives don’t change.",
+      "textIos": "The gear, profile, certifications and settings on this device come from {other}. Using the data of {account} replaces them. The account {other} keeps its own. Dives don’t change.",
+      "textIosUnknown": "The gear, profile, certifications and settings on this device come from another account. Using the data of {account} replaces them. The other account keeps its own. Dives don’t change.",
+      "unsentTitle": {
+        "one": "{n} change not sent",
+        "other": "{n} changes not sent"
+      },
+      "unsentText": {
+        "one": "It exists only on this device.",
+        "other": "They exist only on this device."
+      },
+      "unsentIos": {
+        "one": "The unsent change exists only on this device. Using the data deletes it. Adding sends it to {account}.",
+        "other": "The {n} unsent changes exist only on this device. Using the data deletes them. Adding sends them to {account}."
+      },
+      "take": "Use the data of {account}",
+      "takeText": "It replaces the data on this device. The account {other} keeps its own.",
+      "takeTextUnknown": "It replaces the data on this device. The other account keeps its own.",
+      "takeLost": {
+        "one": "The change is lost.",
+        "other": "The {n} changes are lost."
+      },
+      "add": "Add this data to {account}",
+      "addText": "You then confirm the pieces that look alike.",
+      "addSent": {
+        "one": "The change goes to {account}.",
+        "other": "The {n} changes go to {account}."
+      },
+      "close": "Close",
+      "taken": "{email} data now on this device",
+      "offline": "Server out of reach: nothing changed on this device.",
+      "failed": "The data could not be taken: nothing changed on this device.",
+      "paused": "Sync paused",
+      "pausedText": "Choose which data to keep on this device.",
+      "choose": "Choose"
     }
   }
 }

@@ -5,7 +5,7 @@
 // (lib/account-sync.svelte.js) calls `syncSettingsCopy` before each run, so that the copy it sends is current, and after
 // each run that received something, so that what another device set is applied here. Without Benthic+ the copy stays in
 // the device's store and nothing sends it: the settings stay on the device, as before.
-import { syncSettings } from './settings-sync.js';
+import { SETTINGS_PATH, syncSettings, takenSettings } from './settings-sync.js';
 import { accountDataDeps } from './profile.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
 import { applyIncomingSettings, applyLanguage, localSettingsState, onSettingsApplied, settings } from './settings.svelte.js';
@@ -19,6 +19,21 @@ let queue = Promise.resolve();
  */
 export function syncSettingsCopy() {
   const next = queue.then(() => syncSettings({ store: accountDataDeps().store, local: { state: localSettingsState, apply: applyIncomingSettings } }));
+  queue = next.catch(() => {});
+  return next;
+}
+
+/**
+ * « Prendre les données de … » (task 2026-12-06-520): the account's copy, just taken from the server, becomes the device's
+ * settings as it is (lib/settings-sync.js, takenSettings); nothing of this device's own choices is sent afterwards.
+ * @returns {Promise<string[]>} the keys applied
+ */
+export function takeAccountSettings() {
+  const next = queue.then(async () => {
+    const incoming = takenSettings(localSettingsState(), await accountDataDeps().store.read(SETTINGS_PATH));
+    if (Object.keys(incoming).length) await applyIncomingSettings(incoming);
+    return Object.keys(incoming);
+  });
   queue = next.catch(() => {});
   return next;
 }

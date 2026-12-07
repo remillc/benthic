@@ -7,7 +7,8 @@
   import { t } from '../lib/i18n.js';
   import { formatShortAgo, formatTimeOfDay } from '../lib/format.js';
   import { useClock } from '../lib/clock.svelte.js';
-  import { joinWaiting, openJoin } from '../lib/account-sync-flows.svelte.js';
+  import { chooseAgain, choiceWaiting, joinWaiting, openJoin } from '../lib/account-sync-flows.svelte.js';
+  import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { navigation, closeSidebar } from '../lib/navigation.svelte.js';
 
   /**
@@ -30,6 +31,8 @@
    * `'inline'` puts it on one line (« Synchronisé il y a 2 min, automatiquement », the tablet sheet's third line).
    * While « Jumeler cet appareil » waits for the diver (Christian's decision of 1 December 2026), the account sheets' line says
    * so (« En attente : jumeler cet appareil ») and a touch opens the join again; the dialog opens by itself only once.
+   * While « Données d’un autre compte » waits for the diver (task 2026-12-06-520), the line reads « Synchronisation en pause » with
+   * « Choisir », which reopens the dialog (compte-autre-choix-attente-*).
    */
   let { sync, live = true, pending = 0, progress = null, steady = false, detail = false } = $props();
 
@@ -68,6 +71,17 @@
   });
   // The account's data waits for the join: on the account sheets only, never while a sync runs.
   const join = $derived(!!detail && sync !== 'syncing' && joinWaiting());
+  // The account's data wait for the diver's choice between two accounts: on the account sheets only, whatever the logbook does.
+  const paused = $derived(!!detail && choiceWaiting());
+  // The look of the paused line (compte-autre-choix-attente-*): a plain row on the phones and the iPad, a tinted box on the
+  // Android tablet, a tinted band on the desktop.
+  const pausedLook = $derived(desktopApp ? 'band' : !ios && !layout.phone ? 'box' : 'row');
+  /** « Choisir »: the sheet closes, the dialog opens again. */
+  function choose() {
+    navigation.accountOpen = false;
+    closeSidebar();
+    chooseAgain();
+  }
   /** The sheet closes, the join's dialog opens in its place. */
   function pair() {
     navigation.accountOpen = false;
@@ -76,14 +90,23 @@
   }
   /** The second line of the account sheets: the changes that wait, else the time of the last check of the server. */
   const second = $derived.by(() => {
-    if (!detail || sync === 'syncing' || join) return '';
+    if (!detail || sync === 'syncing' || join || paused) return '';
     if (waiting) return detail === true ? t('sync.autoWaiting') : '';
     return sync === 'cloud' && logbook.lastCheck ? t('sync.lastCheck', { time: formatTimeOfDay(logbook.lastCheck) }) : '';
   });
 </script>
 
-<div class="bc-sync-status" class:bc-sync-status--pending={state.pending || join} class:bc-sync-status--steady={steady} role={live ? 'status' : undefined}>
-  {#if join}
+<div class="bc-sync-status" class:bc-sync-status--pending={state.pending || join} class:bc-sync-status--steady={steady} class:bc-sync-status--paused-host={paused} role={live ? 'status' : undefined}>
+  {#if paused}
+    <div class="bc-sync-status--paused bc-sync-status--paused-{pausedLook}">
+      <svg class="bc-sync-status--paused-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6 9.5 4.25 4.25 0 0 0 7 18z" /></svg>
+      <span class="bc-sync-status--paused-texts">
+        <span class="bc-sync-status--paused-title">{t('accountSync.different.paused')}</span>
+        <span class="bc-sync-status--paused-text">{t('accountSync.different.pausedText')}</span>
+      </span>
+      <button type="button" class="bc-sync-status--choose" data-action="choose" onclick={choose}>{t('accountSync.different.choose')}</button>
+    </div>
+  {:else if join}
     <button type="button" class="bc-sync-status--line bc-sync-status--join" onclick={pair}>
       <Icon name="link" size={18} />
       <span>{t('accountSync.join.waiting')}</span>
@@ -165,6 +188,117 @@
         outline-offset: 2px;
         border-radius: 4px;
       }
+    }
+
+    /* « Synchronisation en pause » (compte-autre-choix-attente-*): the cloud in the tertiary colour, the title in the pending colour,
+       « Choisir » filled on Android and the desktop, a plain link on iOS. */
+    .bc-sync-status--paused-host {
+      padding: 0;
+    }
+
+    .bc-sync-status--paused {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+    }
+
+    .bc-sync-status--paused-box {
+      margin: 0 12px 12px;
+      padding: 12px;
+      border-radius: 16px;
+      background: var(--bc-pending-container);
+    }
+
+    .bc-sync-status--paused-band {
+      min-height: 56px;
+      box-sizing: border-box;
+      gap: 10px;
+      padding: 10px 12px 10px 16px;
+      background: var(--bc-pending-container);
+    }
+
+    .bc-sync-status--paused-icon {
+      flex: none;
+      fill: none;
+      stroke: var(--bc-tertiary);
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .bc-sync-status--paused-texts {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bc-sync-status--paused-title {
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--bc-pending);
+    }
+
+    .bc-sync-status--paused-text {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-sync-status--choose {
+      flex: none;
+      width: auto;
+      display: inline-flex;
+      align-items: center;
+      height: 36px;
+      margin: 0;
+      padding: 0 16px;
+      border: none;
+      border-radius: 18px;
+      background: var(--bc-secondary);
+      color: var(--bc-on-secondary);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-secondary);
+        outline-offset: 2px;
+      }
+    }
+
+    .bc-sync-status--paused-band .bc-sync-status--choose {
+      height: 32px;
+      border-radius: 16px;
+    }
+
+    :global(.ios) .bc-sync-status--paused {
+      padding: 11px 16px;
+    }
+
+    :global(.ios) .bc-sync-status--paused-title {
+      font-size: 15px;
+      line-height: 20px;
+    }
+
+    :global(.ios) .bc-sync-status--paused-text {
+      font-size: 13px;
+      line-height: 16px;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios) .bc-sync-status--choose {
+      height: auto;
+      padding: 0;
+      border-radius: 0;
+      background: none;
+      color: var(--bc-secondary);
+      font-size: 17px;
+      font-weight: 400;
     }
 
     .bc-sync-status--percent {

@@ -125,7 +125,8 @@ const screens = [
   'LockedLine',
   'LockedProfile',
   'StartOverDialog',
-  'AccountDifferentDialog',
+  'AccountOtherDataDialog',
+  'RecoveryKeyRenewDialog',
   'NotifyAskDialog',
 ].map((n) => [`components/${n}.svelte`, readFileSync(new URL(`components/${n}.svelte`, app), 'utf8')]);
 const libs = ['lib/two-device-notice.js', 'lib/device-name.js', 'lib/access-request-notify.js', 'lib/account-sync-screens.js'].map((f) => [f, readFileSync(new URL(f, app), 'utf8')]);

@@ -38,6 +38,9 @@ export const KEYS_PREFIX = 'keys/';
 /** @param {unknown} path */
 export const isKeyPath = (path) => typeof path === 'string' && path.startsWith(KEYS_PREFIX) && path.endsWith('.json') && !path.includes('..');
 
+/** The list of the paths changed here and not sent yet (lib/file-store.js). */
+const PENDING_PATH = 'meta/pending.json';
+
 /** Folders whose files carry a sealed `enc` block (docs/architecture.md, 11.5). */
 const SEALED = ['profile/', 'certifications/'];
 
@@ -88,7 +91,18 @@ export const codeOf = (e) => String(/** @type {any} */ (e)?.code ?? /** @type {a
  * @property {string[]} [orphaned] sealed items (`profile/diver.json`, `certifications/*`) under a key that neither the account nor this device holds, on a device that holds the account key: no pairing can open them
  * @property {boolean} [retry] an edit made during the run, or a rejected push, is left for the next run
  * @property {string} [error] the core's error code
+ * @property {number} [removed] `takeAccount`: the account files dropped from this device
+ * @property {string} [otherEmail] `differentAccount`: the e-mail address of the account this device last synced with, '' when unknown
+ * @property {number} [unsentItems] `differentAccount`: the account items changed here and not sent yet (`pendingItemCount`)
  */
+
+/**
+ * The account items changed on this device and not sent yet, as the diver counts them (task 2026-12-06-520): one per file
+ * waiting in `meta/pending.json` under a synced folder (a piece, a kit, a maintenance task, a certification, the profile, the
+ * settings…), never the commits (`unsent`). A path twice counts once; `meta/` and the key files never count.
+ * @param {Iterable<string>} paths
+ */
+export const pendingItemCount = (paths) => new Set([...paths].filter(isSyncedPath)).size;
 
 /**
  * @typedef {Object} AccountSyncDeps
@@ -99,6 +113,8 @@ export const codeOf = (e) => String(/** @type {any} */ (e)?.code ?? /** @type {a
  * @property {() => Promise<unknown>} [sealClear] seals what still holds clear sensitive data (the profile's date of birth); called before each pass, once the account key is known, so that a first push sends the profile
  * @property {string} [authorName]
  * @property {string} [authorEmail]
+ * @property {() => string} [accountEmail] the e-mail address of the signed-in account, kept in `meta/sync.json` at each successful run so that
+ *   a later « Données d’un autre compte » can name the account this device last synced with (task 2026-12-06-520)
  * @property {() => Map<string, string>} [diveIds] start time -> Benthic id of the dives of the logbook (lib/dive-id-migration.js `startToIdMap`); the clean-up pass turns the references that still hold a start time into the id
  */
 
@@ -267,7 +283,7 @@ function mergeDiveEquipment(base, ours, theirs) {
  * Creates the engine.
  * @param {AccountSyncDeps} deps
  */
-export function createAccountSync({ core, store, box, now = () => new Date(), sealClear, authorName, authorEmail, diveIds = () => new Map() }) {
+export function createAccountSync({ core, store, box, now = () => new Date(), sealClear, authorName, authorEmail, diveIds = () => new Map(), accountEmail = () => '' }) {
   const stamp = () => now().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const author = { ...(authorName ? { authorName } : {}), ...(authorEmail ? { authorEmail } : {}) };
 
@@ -749,7 +765,11 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       console.warn('Rewriting the ids as short ids', e);
     }
     const syncState = await store.read('meta/sync.json');
-    if (syncState?.accountKey && syncState.accountKey !== accountKey) return { status: 'differentAccount' };
+    if (syncState?.accountKey && syncState.accountKey !== accountKey) {
+      // Nothing is read from or sent to either account: the diver chooses first (« Données d’un autre compte »).
+      const unsentItems = pendingItemCount((await store.snapshotPending()).map(([path]) => path));
+      return { status: 'differentAccount', otherEmail: typeof syncState.email === 'string' ? syncState.email : '', unsentItems };
+    }
     const pullOnly = !!(await store.read('meta/state.json'))?.readOnlyFrom;
 
     /** @type {Set<string>} */ const lockedPaths = new Set();
@@ -894,7 +914,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
         received += applied.received;
         if (!applied.deferred.length) {
           // 8. The head this device has applied.
-          await store.write('meta/sync.json', { format: 1, accountKey, head: head ?? '', syncedAt: stamp(), seeded: true, prefixes: [...SYNCED_PREFIXES] });
+          await store.write('meta/sync.json', syncMeta(accountKey, head, syncState));
           return {
             status: 'synced',
             pullOnly,
@@ -923,6 +943,22 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       if (code === 'REFUSED' || code === 'BAD_CREDENTIALS') return { status: 'refused', error: code };
       return { status: 'error', error: code || 'GIT_ERROR', sent };
     }
+  }
+
+  /**
+   * What `meta/sync.json` holds after a run: the account, the head applied, and the account's e-mail address (the signed-in
+   * one, else the one already kept for this account).
+   * @param {string} accountKey @param {string|null} head @param {any} syncState
+   */
+  function syncMeta(accountKey, head, syncState) {
+    let email = '';
+    try {
+      email = String(accountEmail() ?? '').trim();
+    } catch {
+      email = '';
+    }
+    if (!email && syncState?.accountKey === accountKey && typeof syncState.email === 'string') email = syncState.email;
+    return { format: 1, accountKey, head: head ?? '', syncedAt: stamp(), seeded: true, prefixes: [...SYNCED_PREFIXES], ...(email ? { email } : {}) };
   }
 
   /** @param {Map<string, string[]>} map */
@@ -1152,6 +1188,70 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       }
       if (writes.length || removes.length) await store.trackedBatch({ writes, removes });
       return paths.length;
+    },
+    /**
+     * « Prendre les données de … » (task 2026-12-06-520): this device last synced with another account, and the diver takes the
+     * signed-in account's data instead. The account's branch is fetched first, from a fresh working copy; only then, in one
+     * transaction, the device's account data become the account's (every synced file the account does not hold is removed,
+     * every file it holds is written), the pending account changes are dropped (they were made for the other account), and
+     * `meta/sync.json` names the signed-in account. Nothing is written to either account, and the dives are not touched.
+     * Offline or on any failure before that transaction nothing here changes (it rejects with the core's code).
+     * @returns {Promise<SyncResult>} `synced` with `received` (files written) and `removed` (files dropped here); `keyMissing` when the account's key is not held here
+     */
+    takeAccount() {
+      const next = queue.then(async () => {
+        const { access, dir } = await session();
+        const accountKey = repositoryKey(access.repositoryUrl);
+        const gitAccess = { dir, username: access.username, token: access.token, branch: BRANCH };
+        // A fresh copy: nothing of an earlier, unfinished run (a join that was not confirmed) is kept or sent.
+        let present = true;
+        try {
+          await core.bgitHead({ dir, branch: BRANCH });
+        } catch (e) {
+          if (codeOf(e) !== 'NO_WORKING_COPY') throw e;
+          present = false;
+        }
+        if (present) await core.bgitRemove({ dir });
+        await core.bgitClone({ ...gitAccess, url: access.repositoryUrl });
+        const keys = await readKeyState(dir);
+        const head = (await core.bgitHead({ dir, branch: BRANCH })).head ?? null;
+        const remotePaths = (await core.bgitFiles({ dir })).files.filter(isSyncedPath);
+        const { texts } = remotePaths.length ? await core.bgitRead({ dir, paths: remotePaths }) : { texts: [] };
+        /** @type {[string, unknown][]} */
+        const writes = [];
+        remotePaths.forEach((path, i) => {
+          const text = texts[i];
+          if (text == null) return;
+          try {
+            writes.push([path, JSON.parse(text)]);
+          } catch {
+            // Unreadable on the server: not copied here, as a run would not.
+          }
+        });
+        const there = new Set(writes.map(([path]) => path));
+        for (let tries = 0; tries < 3; tries++) {
+          const local = await localSyncedPaths();
+          const pendingText = (await store.readSnapshot(PENDING_PATH)).text;
+          const pending = pendingText == null ? { format: 1, paths: [] } : JSON.parse(pendingText);
+          /** @type {[string, string|null][]} */
+          const expected = [[PENDING_PATH, pendingText]];
+          for (const path of local) expected.push([path, await localText(store, path)]);
+          const removes = local.filter((path) => !there.has(path));
+          // Only the account's own pending paths go: anything else waiting keeps waiting.
+          const keep = (Array.isArray(pending.paths) ? pending.paths : []).filter((/** @type {unknown} */ p) => typeof p === 'string' && !isSyncedPath(p));
+          const done = await store.batchIfUnchanged(expected, {
+            writes: [...writes, [PENDING_PATH, { ...pending, format: 1, paths: keep }], ['meta/sync.json', syncMeta(accountKey, head, null)]],
+            removes,
+          });
+          if (done) {
+            return /** @type {SyncResult} */ ({ status: 'synced', sent: 0, received: writes.length, removed: removes.length, head, keyMissing: keys.keyMissing, hasRecovery: !!keys.recovery, conflicts: [], locked: [], unsealed: [] });
+          }
+          // An edit landed between the read and the write: read again.
+        }
+        throw new Error('LOCAL_CHANGED');
+      });
+      queue = next.catch(() => {});
+      return next;
     },
     /** The commits not sent yet (offline queue). @returns {Promise<number>} */
     async unsent() {

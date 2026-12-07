@@ -163,6 +163,32 @@ export function reconcileSettings(local, file) {
 }
 
 /**
+ * « Prendre les données de … » (task 2026-12-06-520): the device takes the account's settings as they are, whatever their
+ * times. Every synced key of the account's copy is taken with its own time; a synced key the device changed and the account
+ * never did goes back to its default and is forgotten (`forget`), so that the next merge does not send another account's
+ * choice. The settings that stay on each device are not touched.
+ * @param {SettingsState} local the device's settings
+ * @param {any} file the account's copy, or null
+ * @returns {Record<string, { at: string, present: boolean, value?: unknown, forget?: boolean }>} for `applyIncomingSettings`
+ */
+export function takenSettings(local, file) {
+  const account = stateOf(file);
+  /** @type {Record<string, { at: string, present: boolean, value?: unknown, forget?: boolean }>} */
+  const incoming = {};
+  for (const key of Object.keys(account.setAt)) {
+    if (!isSyncedSetting(key)) continue;
+    const theirs = entry(account, key);
+    if (sameEntry(theirs, entry(local, key))) continue;
+    incoming[key] = has(account.values, key) ? { at: theirs.at, present: true, value: account.values[key] } : { at: theirs.at, present: false };
+  }
+  for (const key of Object.keys(local.setAt)) {
+    if (!isSyncedSetting(key) || has(account.setAt, key)) continue;
+    incoming[key] = { at: '', present: false, forget: true };
+  }
+  return incoming;
+}
+
+/**
  * The keys whose value differs between two snapshots of one scope (`app` or `core`): a key added, removed or changed.
  * @param {string} scope @param {Record<string, unknown>} before @param {Record<string, unknown>} after
  * @returns {string[]} `<scope>.<name>`, synced keys only
