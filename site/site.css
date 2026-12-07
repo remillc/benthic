@@ -1069,7 +1069,8 @@ main.bc-site-wide:has(.bc-thanks) {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px 18px;
+  margin: 24px 0 20px; /* task 542 */
+  padding: 18px 20px;
   border-radius: 14px;
   background: var(--bc-background);
   overflow-wrap: anywhere;
@@ -1080,10 +1081,20 @@ main.bc-site-wide:has(.bc-thanks) {
   color: var(--bc-accent);
 }
 
+/* « Un problème ? » on the left, the order number on the right; on a narrow phone the number wraps, still on the right (task 542). */
 .bc-thanks--problem {
   margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
   font-size: 15px;
   color: var(--bc-text-2);
+}
+
+.bc-thanks--problem [data-order] {
+  margin-left: auto;
+  text-align: right;
 }
 
 /* --- Comparison (task 491, docs/mockups/site-comparer.dc.html) --- */

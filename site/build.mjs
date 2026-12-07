@@ -355,7 +355,7 @@ const languages = {
         code: 'You will get a code by email. No password to remember.',
         problem: (write) => `A problem? ${write}.`,
         others: (a, b) => `Download for ${a} or ${b}`,
-        order: (n) => ` Order no. ${n}.`,
+        order: (n) => `Order no. ${n}`,
       },
       compare: {
         title: 'Benthic, Benthic Bureau or Benthic+: compare',
@@ -618,7 +618,7 @@ const languages = {
         code: 'Vous recevrez un code par courriel. Aucun mot de passe à retenir.',
         problem: (write) => `Un problème ? ${write}.`,
         others: (a, b) => `Télécharger pour ${a} ou ${b}`,
-        order: (n) => ` Commande n° ${n}.`,
+        order: (n) => `Commande n° ${n}`,
       },
       compare: {
         title: 'Benthic, Benthic Bureau ou Benthic+ : comparer',
@@ -1581,7 +1581,7 @@ function thanksBody(lang) {
         <div class="bc-thanks--address" data-with-email hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 7l9 6 9-6" fill="none" stroke="currentColor" stroke-width="2"/></svg><strong data-email></strong></div>
         <p class="bc-thanks--code">${t.code}</p>`)}
   </div>
-  <p class="bc-thanks--problem">${t.problem(write)}<span data-order hidden></span></p>
+  <p class="bc-thanks--problem"><span>${t.problem(write)}</span><span data-order hidden></span></p>
 </div>
 <script>
 (function () {
