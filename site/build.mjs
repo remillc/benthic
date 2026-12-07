@@ -125,15 +125,17 @@ const PADDLE_CHECKOUT_SETTINGS = {
  * site has no dark mode). The colours are the site's (--bc-* in site/site.css).
  */
 const PADDLE_STYLING = {
+  // As set in the Sandbox on 7 December 2026 (and to set again in the live account: docs/paddle-go-live.md).
   theme: 'light',
-  primaryButton: { background: '#1F2124', text: '#FFFFFF', border: 'none', hoverBackground: '#4A4D52', height: '48px', borderRadius: '24px' },
-  secondaryButton: { background: '#FFFFFF', text: '#1F2124', border: '#75787C', hoverBackground: '#F4F4F2' },
-  link: { color: '#1F5C99', hoverColor: '#114477' },
-  focus: { color: '#1F5C99', width: '2px' },
-  field: { background: '#FFFFFF', border: '#75787C', text: '#1F2124', placeholder: '#75787C', borderRadius: '8px' },
-  label: { color: '#4A4D52', position: 'above the field', fontSize: '14px' },
-  error: { text: '#8C1D18', background: '#FBE9E7', invalidFieldBorder: '#B3261E', invalidFieldBorderWidth: '2px' },
-  font: { family: 'Source Sans 3 if Paddle offers it, otherwise the system font', fontSize: '16px', labelFontSize: '14px' },
+  overall: { maxWidth: '500px' },
+  font: { family: 'Lato (Paddle does not offer Source Sans 3)', fontSize: '16px' },
+  primaryButton: { height: '48px', borderRadius: '24px', background: '#1F2124', hoverBackground: '#4A4D52', text: '#FFFFFF', hoverText: '#FFFFFF' },
+  secondaryButton: { height: '48px', borderRadius: '24px', border: '#75787C', hoverBorder: '#1F2124', hoverText: '#1F2124', fontSize: '16px' },
+  label: { position: 'top', fontSize: '14px', color: '#4A4D52' },
+  field: { height: '48px', borderRadius: '8px', border: '#75787C', shadow: 'none', fontSize: '16px' },
+  focus: { color: '#1F5C99', shadow: '#D4E2F2' },
+  paymentMethodSelector: { color: '#1F5C99' },
+  messages: { fontSize: '14px', borderRadius: '8px' },
 };
 
 // --- Links that open the app (decided on 13 November 2026) -----------------------
