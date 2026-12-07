@@ -10251,3 +10251,16 @@ Task 534, point 5, pointed at old access mock-ups (`sync-verrouille-*`, `sync-de
 
 **Check (tick in your report):**
 - [ ] The encrypted-data screens are unchanged from `docs/mockups-release/`; no « jumel… » left in the French and English UI outside Bluetooth.
+
+## [ ] 2026-12-07-540 Dive detail on phones: « Site » and « Coordonnées » on two lines in the map section
+
+Christian decided this on 7 December 2026. Work in `main`. Phones only (Android and iPhone); tablet and desktop keep the two columns.
+
+**Mock-ups** (copied into `docs/mockups/`): `detail3-ios`, `detail3-ios-sombre` (whole page, the map section is at the bottom), `detail3-android`, `detail3-android-sombre`, `detail3-android-curseur`.
+
+1. Under the map, the « Site » field (name, chevron to the site) and the « Coordonnées » field (value, copy button at the end) each take the full width, one under the other (12 px apart), instead of side by side. A site name and the coordinates do not both fit on a phone.
+2. « Ouvrir dans Maps » stays under them.
+3. Light and dark themes alike.
+
+**Check (tick in your report):**
+- [ ] On Android and iPhone, the map section shows « Site » above « Coordonnées », each full width; a long site name and the coordinates are not truncated; tablet and desktop unchanged.
