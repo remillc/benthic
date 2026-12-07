@@ -10212,7 +10212,7 @@ Christian decided this on 7 December 2026. Work in `main`. Text only.
 **Check (tick in your report):**
 - [ ] « Exporter mes données » on the account sheet of phone, tablet, iPhone, iPad and desktop; no « Télécharger mes données » left in `fr.json` nor « Download my data » in `en.json`.
 
-## [ ] 2026-12-07-537 E-mail step: clearer line under the address field
+## [x] 2026-12-07-537 E-mail step: clearer line under the address field
 
 Christian decided this on 7 December 2026. Work in `main`. Text only.
 
