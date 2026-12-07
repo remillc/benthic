@@ -2547,3 +2547,452 @@ main.bc-site-wide:has(.bc-thanks) {
     padding: 28px 24px;
   }
 }
+
+/* --- Purchase page of Benthic Bureau (task 541, docs/mockups/site-bureau-achat*.dc.html, site-m-bureau-achat*) ---
+   Our summary and trust lines around Paddle's inline checkout; Paddle draws everything inside its frame. */
+
+main.bc-buy {
+  max-width: 1040px;
+}
+
+.bc-buy--intro {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 640px;
+}
+
+.bc-buy--eyebrow {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  color: var(--bc-accent);
+}
+
+.bc-buy--intro h1 {
+  margin: 0;
+  font-family: var(--bc-title-font);
+  font-size: 40px;
+  line-height: 46px;
+}
+
+.bc-buy--lead {
+  margin: 0;
+  font-size: 18px;
+  line-height: 26px;
+  color: var(--bc-text-2);
+}
+
+.bc-buy--layout {
+  margin-top: 32px;
+  display: flex;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.bc-buy--checkout {
+  flex: 0 0 500px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bc-buy--aside {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bc-buy--step {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bc-text-2);
+}
+
+.bc-buy--step strong {
+  color: var(--bc-text);
+}
+
+/* The order summary */
+.bc-buy-summary {
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  border-radius: 20px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bc-buy-summary--title {
+  margin: 0;
+  font-family: var(--bc-title-font);
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.bc-buy-summary--product {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.bc-buy-summary--product svg,
+.bc-buy-summary--head svg {
+  flex: none;
+}
+
+.bc-buy-summary--name {
+  font-weight: 600;
+  font-size: 17px;
+  line-height: 22px;
+}
+
+.bc-buy-summary--sub {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bc-text-2);
+}
+
+/* On a computer the details are part of the summary's column; the phone's header line is not shown. */
+.bc-buy-summary--details {
+  display: contents;
+}
+
+.bc-buy-summary--head,
+.bc-buy-summary--phone-sub {
+  display: none;
+}
+
+.bc-buy-summary--list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.bc-buy-summary--list li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.bc-buy-summary--list svg {
+  flex: none;
+  margin-top: 3px;
+  color: var(--bc-success);
+}
+
+.bc-buy-summary--rows {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--bc-separator);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.bc-buy-summary--rows dt {
+  color: var(--bc-text-2);
+}
+
+.bc-buy-summary--rows dd {
+  margin: 0;
+  padding-left: 16px;
+  text-align: right;
+}
+
+.bc-buy-summary--pending {
+  color: var(--bc-text-2);
+  font-style: italic;
+}
+
+.bc-buy-summary--rows .bc-buy-summary--total {
+  padding-top: 10px;
+  border-top: 1px solid var(--bc-separator);
+  font-weight: 700;
+  color: var(--bc-text);
+  font-size: 17px;
+}
+
+.bc-buy-summary--note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--bc-text-2);
+}
+
+.bc-buy-summary--toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--bc-accent);
+  cursor: pointer;
+}
+
+.bc-buy-summary--closed .bc-buy-summary--toggle svg {
+  transform: rotate(180deg);
+}
+
+/* The trust lines */
+.bc-buy-trust {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 4px;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--bc-text-2);
+}
+
+.bc-buy-trust p {
+  margin: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.bc-buy-trust svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--bc-text-2);
+}
+
+.bc-buy-trust a {
+  color: var(--bc-accent);
+}
+
+/* The frame's area: our loading drawing, then Paddle's frame (its class is PADDLE_CHECKOUT_SETTINGS.frameTarget). */
+.bc-buy-frame {
+  position: relative;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  border-radius: 12px;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.bc-buy-frame--ready {
+  padding: 0;
+  overflow: hidden;
+}
+
+.bc-buy-paddle--waiting {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.bc-buy-loading {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bc-buy-loading--group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.bc-buy-loading--skel {
+  height: 44px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #EEF0F2, #F6F7F8, #EEF0F2);
+}
+
+.bc-buy-loading--skel.bc-buy-loading--label {
+  height: 12px;
+  width: 30%;
+  border-radius: 4px;
+}
+
+.bc-buy-loading--center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 0 4px;
+  text-align: center;
+  color: var(--bc-text-2);
+  font-size: 15px;
+  line-height: 22px;
+}
+
+.bc-buy-loading--spinner {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid var(--bc-accent-soft);
+  border-top-color: var(--bc-accent);
+  box-sizing: border-box;
+  animation: bc-buy-spin 0.9s linear infinite;
+}
+
+@keyframes bc-buy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bc-buy-loading--spinner {
+    animation-duration: 2.7s;
+  }
+}
+
+/* The error card, in place of the frame */
+.bc-buy-error {
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  border-radius: 12px;
+  padding: 28px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.bc-buy-error--icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 22px;
+  background: #FBE9E7;
+  color: #B3261E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bc-buy-error h2 {
+  margin: 0;
+  font-family: var(--bc-title-font);
+  font-size: 20px;
+  line-height: 26px;
+}
+
+.bc-buy-error p {
+  margin: 0;
+  color: var(--bc-text-2);
+}
+
+.bc-buy-error--actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 4px;
+}
+
+.bc-buy-error--retry {
+  border: 0;
+  cursor: pointer;
+}
+
+.bc-buy-error p.bc-buy-error--address {
+  font-size: 14px;
+}
+
+/* One column: the summary (folding), then the frame, then the trust lines. */
+@media (max-width: 900px) {
+  main.bc-buy {
+    padding: 28px 20px 48px;
+  }
+
+  .bc-buy--intro h1 {
+    font-size: 32px;
+    line-height: 38px;
+  }
+
+  .bc-buy--lead {
+    font-size: 17px;
+    line-height: 24px;
+  }
+
+  .bc-buy--layout {
+    margin-top: 20px;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+
+  .bc-buy--aside {
+    display: contents;
+  }
+
+  .bc-buy-summary {
+    order: 1;
+    padding: 18px;
+    gap: 12px;
+  }
+
+  .bc-buy--checkout {
+    order: 2;
+    flex: none;
+  }
+
+  .bc-buy-trust {
+    order: 3;
+  }
+
+  .bc-buy-frame {
+    padding: 18px 16px;
+  }
+
+  .bc-buy-frame--ready {
+    padding: 0;
+  }
+
+  .bc-buy-summary--title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bc-buy-summary--product,
+  .bc-buy-summary--list {
+    display: none;
+  }
+
+  .bc-buy-summary--head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .bc-buy-summary--head .bc-buy-summary--name {
+    flex: 1;
+  }
+
+  .bc-buy-summary--head .bc-buy-summary--sub {
+    display: block;
+    font-weight: 400;
+  }
+
+  .bc-buy-summary--phone-sub {
+    display: block;
+  }
+
+  .bc-buy-summary--closed .bc-buy-summary--details {
+    display: none;
+  }
+}

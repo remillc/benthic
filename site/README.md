@@ -1,6 +1,6 @@
 # Public web pages
 
-The pages of benthicdivelog.app, one folder per language: the home page, Benthic Bureau (with Paddle's checkout), its thank-you page, the comparison of Benthic, Benthic Bureau and Benthic+, the download page of Benthic Bureau, Help, the privacy policy and the Benthic+ terms of use (tasks 486, 489, 491, 492). The mock-ups are the canvas « Benthic — Site public », copied in `docs/mockups/site-*.dc.html` (computer, 1440 px) and `site-m-*.dc.html` (phone, 390 px), with their sizes in `docs/mockups/site-canvas.json`; the canvas is drawn with this folder's `site.css` and `build.mjs`'s markup, so a page and its mock-up differ only where the canvas was changed. Every page has the same header (Benthic, Benthic Bureau, Benthic+, Help, the other language) and footer (privacy policy, terms, source code, « Write to us » = `mailto:support@benthicdivelog.app`). Up to 720 px wide the header's links wrap under the name and the pages are one column, as the phone mock-ups draw them.
+The pages of benthicdivelog.app, one folder per language: the home page, Benthic Bureau, its purchase page (Paddle's checkout) and its thank-you page, the comparison of Benthic, Benthic Bureau and Benthic+, the download page of Benthic Bureau, Help, the privacy policy and the Benthic+ terms of use (tasks 486, 489, 491, 492, 541). The mock-ups are the canvas « Benthic — Site public », copied in `docs/mockups/site-*.dc.html` (computer, 1440 px) and `site-m-*.dc.html` (phone, 390 px), with their sizes in `docs/mockups/site-canvas.json`; the canvas is drawn with this folder's `site.css` and `build.mjs`'s markup, so a page and its mock-up differ only where the canvas was changed. Every page has the same header (Benthic, Benthic Bureau, Benthic+, Help, the other language) and footer (privacy policy, terms, source code, « Write to us » = `mailto:support@benthicdivelog.app`). Up to 720 px wide the header's links wrap under the name and the pages are one column, as the phone mock-ups draw them.
 
 - **Sources:** `app/public/privacy/en.html` and `fr.html` (the privacy policy; the app shows them in About → Privacy policy), `app/public/terms/en.html` and `fr.html` (the Benthic+ terms of use; the app shows them from « Avant de commencer »). The app and the web pages never differ: edit only these files. On the site they are shown in the site's look (task 507): `build.mjs` moves the update date (`bc-about-text--updated`) to the head, gives each `h2` an id for « Sur cette page », and puts the policy's « En bref » in a box; the app's About keeps its own look.
 - **Build:** `node site/build.mjs` writes `build/site/` (not in git): the pages, the body font (the app's Source Sans 3, `app/src/fonts`) and the app's logo, `site.css`, the store badges (`site/badges/`, see its README), the pictures of the app (`site/images/`, below) and `_redirects`. It prints a warning for each placeholder still in `build.mjs`.
@@ -13,6 +13,7 @@ The pages of benthicdivelog.app, one folder per language: the home page, Benthic
 | `build/site/privacy.html`, `fr/privacy.html` | `https://benthicdivelog.app/privacy`, `https://benthicdivelog.app/fr/privacy` |
 | `build/site/terms.html`, `fr/terms.html` | `https://benthicdivelog.app/terms`, `https://benthicdivelog.app/fr/terms` |
 | `build/site/desktop.html`, `fr/bureau.html` | `https://benthicdivelog.app/desktop`, `https://benthicdivelog.app/fr/bureau` |
+| `build/site/desktop/buy.html`, `fr/bureau/achat.html` | `https://benthicdivelog.app/desktop/buy`, `https://benthicdivelog.app/fr/bureau/achat` (not indexed) |
 | `build/site/desktop/thanks.html`, `fr/bureau/merci.html` | `https://benthicdivelog.app/desktop/thanks`, `https://benthicdivelog.app/fr/bureau/merci` (not indexed) |
 | `build/site/compare.html`, `fr/comparer.html` | `https://benthicdivelog.app/compare`, `https://benthicdivelog.app/fr/comparer` |
 | `build/site/help.html`, `fr/aide.html` | `https://benthicdivelog.app/help`, `https://benthicdivelog.app/fr/aide` |
@@ -69,7 +70,7 @@ The badges are the official artwork of Apple and Google, in `site/badges/` (see 
 
 ## Paddle checkout (Benthic Bureau)
 
-« Acheter Benthic Bureau » (Benthic Bureau's page and the comparison) opens Paddle's overlay checkout (Paddle.js v2). The build reads its settings from the environment, never from the code:
+« Acheter Benthic Bureau » (Benthic Bureau's page, its banner included, and the comparison) is a plain link to the purchase page, `/desktop/buy` or `/fr/bureau/achat` (task 541). That page draws the order summary and the trust lines; Paddle's inline checkout (Paddle Billing, Paddle.js v2, multi-page: contact details, then payment) draws only its form, in a frame. How the checkout is opened is `PADDLE_CHECKOUT_SETTINGS` in `build.mjs`; the summary follows Paddle's events (`checkout.loaded`, `checkout.customer.created` / `updated` / `removed` with the totals of the buyer's country, `checkout.payment.initiated` / `failed`, `checkout.completed`). If Paddle's script or frame does not load within about 15 s, the page shows an error card with « Réessayer ». The build reads its settings from the environment, never from the code:
 
 | Variable | Value |
 | --- | --- |
@@ -81,7 +82,11 @@ The badges are the official artwork of Apple and Google, in `site/badges/` (see 
 PADDLE_CLIENT_TOKEN=test_… PADDLE_PRICE_ID=pri_… node site/build.mjs
 ```
 
-Without them the button leads to the download page and the build warns. When the purchase completes (`checkout.completed`), the page sends the buyer to the thank-you page with `?email=` (the address given at checkout) and `?order=` (Paddle's transaction id). Opened without them, the thank-you page leaves out the address lines. Paddle must allow the site's domain: Paddle → **Checkout** → **Checkout settings** → default payment link / approved domains.
+Without them the button leads to the download page, the purchase page shows its error card, and the build warns. When the purchase completes (`checkout.completed`), the page sends the buyer to the thank-you page with `?email=` (the address given at checkout) and `?order=` (Paddle's transaction id). Opened without them, the thank-you page leaves out the address lines. Paddle must allow the site's domain: Paddle → **Checkout** → **Checkout settings** → default payment link / approved domains.
+
+**Paddle's styling** (light theme, primary button #1F2124, fields, links, errors, font) is `PADDLE_STYLING` in `build.mjs`: the values to write to Paddle's checkout styling (dashboard **Checkout** → **Checkout settings**, or Paddle's API). Nothing reads it at run time; keep it and Paddle's settings the same.
+
+**Pictures of the purchase page:** `tests/visual/site-purchase.mjs` captures the six states of the page next to their mock-ups, on a computer and a phone; it answers Paddle's script with `tests/visual/paddle-stub.js` (never published), so no Paddle account is needed. Build first with any Paddle values (`PADDLE_CLIENT_TOKEN=test_stub PADDLE_PRICE_ID=pri_stub node site/build.mjs`).
 
 ## Links that open the app
 

@@ -10273,7 +10273,7 @@ Christian decided this on 7 December 2026. Work in `main`. Phones only (Android 
 **Check (tick in your report):**
 - [ ] On Android and iPhone, the map section shows « Site » above « Coordonnées », each full width; a long site name and the coordinates are not truncated; tablet and desktop unchanged.
 
-## [ ] 2026-12-07-541 Benthic Desktop purchase page with Paddle's inline checkout
+## [x] 2026-12-07-541 Benthic Desktop purchase page with Paddle's inline checkout
 
 Christian decided this on 7 December 2026. Work in `main`. « Acheter Benthic Bureau » no longer opens Paddle's overlay on top of the site: it opens our own purchase page, where Paddle shows only its payment form, embedded in a frame (inline checkout, Paddle Billing). The server does not change: purchase, account creation and e-mail stay the same.
 

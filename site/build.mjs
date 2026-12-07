@@ -2,7 +2,8 @@
 // build/site/ (not in git), ready to be published on Cloudflare Pages. English, the default
 // language, is at the root (decided on 5 December 2026); every other language has its folder:
 //   build/site/index.html               /              home page
-//   build/site/desktop.html             /desktop       Benthic Bureau, with Paddle's checkout (fr: /fr/bureau)
+//   build/site/desktop.html             /desktop       Benthic Bureau, its buy buttons lead to /desktop/buy (fr: /fr/bureau)
+//   build/site/desktop/buy.html         /desktop/buy   the purchase, Paddle's inline checkout (fr: /fr/bureau/achat)
 //   build/site/desktop/thanks.html      /desktop/thanks  after the purchase (fr: /fr/bureau/merci)
 //   build/site/compare.html             /compare       Benthic, Benthic Bureau and Benthic+ compared (fr: /fr/comparer)
 //   build/site/download.html            /download      the installers of Benthic Bureau (fr: /fr/telecharger)
@@ -86,10 +87,11 @@ const STORES = {
   googlePlay: 'https://play.google.com/store/apps/details?id=app.benthicdivelog', // PLACEHOLDER until published
 };
 
-// --- Paddle checkout (task 486) ---------------------------------------------------------
+// --- Paddle checkout (tasks 486 and 541) -------------------------------------------------
 /**
- * Benthic Bureau is sold through Paddle's overlay checkout (Paddle.js). The client-side token
- * and the price id come from the build's environment, never from this file:
+ * Benthic Bureau is sold through Paddle's inline checkout (Paddle Billing, Paddle.js v2), embedded
+ * in our own purchase page (/desktop/buy, /fr/bureau/achat; task 541). The client-side token and
+ * the price id come from the build's environment, never from this file:
  *   PADDLE_CLIENT_TOKEN  the client-side token (Paddle > Developer tools > Authentication)
  *   PADDLE_PRICE_ID      the price of Benthic Bureau (pri_…)
  *   PADDLE_ENVIRONMENT   sandbox (the default) or production
@@ -101,6 +103,40 @@ const PADDLE = {
   environment: process.env.PADDLE_ENVIRONMENT === 'production' ? 'production' : 'sandbox',
 };
 const paddleReady = Boolean(PADDLE.token && PADDLE.priceId);
+/**
+ * How the purchase page opens Paddle's inline checkout (Paddle.Checkout.open, `settings`).
+ * Multi-page: the contact details first, then the payment, so the buyer sees the taxes and the
+ * total in our summary before typing a card. The inline checkout draws only its form: the order
+ * summary is ours (buyBody). The frame takes the column's width (500 px on a computer, the
+ * content's width on a phone, never under Paddle's 286 px minimum) and Paddle sizes its height
+ * to its content; 450 is Paddle's recommended starting height.
+ */
+const PADDLE_CHECKOUT_SETTINGS = {
+  displayMode: 'inline',
+  variant: 'multi-page',
+  frameTarget: 'bc-buy-paddle',
+  frameInitialHeight: '450',
+  frameStyle: 'width: 100%; min-width: 286px; background-color: transparent; border: none;',
+  theme: 'light',
+};
+/**
+ * The look of Paddle's checkout (task 541, point 7): the values Christian writes to Paddle's
+ * checkout styling (dashboard: Checkout > Checkout settings > Styling, or the same settings
+ * through Paddle's API), kept here so that they stay in the repository. Nothing reads this
+ * object at run time: Paddle applies its stored styling to the frame. Light theme only (the
+ * site has no dark mode). The colours are the site's (--bc-* in site/site.css).
+ */
+const PADDLE_STYLING = {
+  theme: 'light',
+  primaryButton: { background: '#1F2124', text: '#FFFFFF', border: 'none', hoverBackground: '#4A4D52', height: '48px', borderRadius: '24px' },
+  secondaryButton: { background: '#FFFFFF', text: '#1F2124', border: '#75787C', hoverBackground: '#F4F4F2' },
+  link: { color: '#1F5C99', hoverColor: '#114477' },
+  focus: { color: '#1F5C99', width: '2px' },
+  field: { background: '#FFFFFF', border: '#75787C', text: '#1F2124', placeholder: '#75787C', borderRadius: '8px' },
+  label: { color: '#4A4D52', position: 'above the field', fontSize: '14px' },
+  error: { text: '#8C1D18', background: '#FBE9E7', invalidFieldBorder: '#B3261E', invalidFieldBorderWidth: '2px' },
+  font: { family: 'Source Sans 3 if Paddle offers it, otherwise the system font', fontSize: '16px', labelFontSize: '14px' },
+};
 
 // --- Links that open the app (decided on 13 November 2026) -----------------------
 /** The Android package and the iOS bundle identifier of the app. */
@@ -280,6 +316,34 @@ const languages = {
           ['Is my dive computer compatible?', (/** @type {string} */ link) => `Benthic Bureau reads most dive computers, over USB or Bluetooth, thanks to the libdivecomputer library. Look for yours in the ${link}.`],
         ],
         compatibleLink: 'list of compatible dive computers',
+      },
+      buy: {
+        title: 'Buy Benthic Bureau',
+        description: 'Buy Benthic Bureau: a one-time purchase, no subscription, for Windows, macOS and Linux.',
+        eyebrow: 'Benthic Bureau',
+        heading: 'Buy Benthic Bureau',
+        lead: 'One-time purchase, no subscription. Windows, macOS and Linux.',
+        step1: ['Step 1 of 2', 'Your details'],
+        step2: ['Step 2 of 2', 'Payment'],
+        loading: 'Loading the payment form…',
+        summary: 'Your order',
+        productSub: 'One-time purchase · no subscription',
+        items: ['Windows, macOS and Linux', 'On all your computers', 'Your logbook stays on your computer'],
+        price: 'Price',
+        taxes: 'Taxes',
+        total: 'Total',
+        taxesPending: 'Calculated at the next step',
+        plusTaxes: (/** @type {string} */ p) => `${p} + taxes`,
+        converted: 'Price converted to your currency for your country.',
+        show: 'Details',
+        hide: 'Hide',
+        trustPaddle: 'Secure payment by Paddle, our reseller. Your card is never sent to Benthic.',
+        trustAccount: 'Your account is created with the purchase: sign in to the app with this email.',
+        trustTerms: 'Terms of sale and refund',
+        termsAnchor: 'sale',
+        errorTitle: 'The payment form doesn’t show',
+        errorText: 'A content blocker or the internet connection may be stopping it. Turn off the blocker for this site, check the connection, then try again.',
+        retry: 'Try again',
       },
       thanks: {
         title: 'Thank you: Benthic Bureau is yours',
@@ -512,6 +576,34 @@ const languages = {
         ],
         compatibleLink: 'liste des ordinateurs compatibles',
       },
+      buy: {
+        title: 'Acheter Benthic Bureau',
+        description: 'Achetez Benthic Bureau : achat unique, sans abonnement, pour Windows, macOS et Linux.',
+        eyebrow: 'Benthic Bureau',
+        heading: 'Acheter Benthic Bureau',
+        lead: 'Achat unique, sans abonnement. Windows, macOS et Linux.',
+        step1: ['Étape 1 sur 2', 'Vos coordonnées'],
+        step2: ['Étape 2 sur 2', 'Paiement'],
+        loading: 'Chargement du formulaire de paiement…',
+        summary: 'Votre commande',
+        productSub: 'Achat unique · sans abonnement',
+        items: ['Windows, macOS et Linux', 'Sur tous vos ordinateurs', 'Votre carnet reste sur votre ordinateur'],
+        price: 'Prix',
+        taxes: 'Taxes',
+        total: 'Total',
+        taxesPending: 'Calculées à l’étape suivante',
+        plusTaxes: (/** @type {string} */ p) => `${p} + taxes`,
+        converted: 'Prix converti dans votre devise selon votre pays.',
+        show: 'Détails',
+        hide: 'Masquer',
+        trustPaddle: 'Paiement sécurisé par Paddle, notre revendeur. Votre carte n’est jamais envoyée à Benthic.',
+        trustAccount: 'Votre compte est créé avec l’achat : connectez-vous dans l’app avec ce courriel.',
+        trustTerms: 'Conditions de vente et de remboursement',
+        termsAnchor: 'vente',
+        errorTitle: 'Le formulaire de paiement ne s’affiche pas',
+        errorText: 'Un bloqueur de contenu ou la connexion Internet l’empêche peut-être. Désactivez le bloqueur pour ce site, vérifiez la connexion, puis réessayez.',
+        retry: 'Réessayer',
+      },
       thanks: {
         title: 'Merci : Benthic Bureau est à vous',
         description: 'Téléchargez Benthic Bureau et connectez-vous avec le courriel de votre achat.',
@@ -702,6 +794,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, 
 const PATHS = {
   home: { en: '', fr: '' },
   desktop: { en: 'desktop', fr: 'bureau' },
+  buy: { en: 'desktop/buy', fr: 'bureau/achat' },
   thanks: { en: 'desktop/thanks', fr: 'bureau/merci' },
   compare: { en: 'compare', fr: 'comparer' },
   help: { en: 'help', fr: 'aide' },
@@ -760,11 +853,13 @@ function siteFooter(lang, key) {
  * @param {keyof typeof PATHS} key the page
  * @param {{ title: string, description: string, heading?: string }} p
  * @param {string} body
- * @param {{ current?: string, layout?: 'wide'|'full', head?: string, noindex?: boolean }} [o] the nav entry to mark;
- *   layout: wide = a centred column without the white sheet, full = the body brings its whole layout
+ * @param {{ current?: string, layout?: 'wide'|'full', mainClass?: string, head?: string, noindex?: boolean }} [o] the nav entry to mark;
+ *   layout: wide = a centred column without the white sheet, full = the body brings its whole layout; mainClass: one
+ *   more class on <main> (the page's own)
  */
 function page(lang, key, p, body, o = {}) {
-  const cls = o.layout ? ` class="bc-site-${o.layout}"` : '';
+  const classes = [o.layout ? `bc-site-${o.layout}` : '', o.mainClass ?? ''].filter(Boolean).join(' ');
+  const cls = classes ? ` class="${classes}"` : '';
   return `<!doctype html>
 <html lang="${lang}">
 <head>
@@ -850,45 +945,215 @@ function desktopShot(lang) {
   </div>`;
 }
 
+/** The address of a « Buy Benthic Bureau » link: the purchase page, or the download page when the build has no Paddle settings. @param {string} lang */
+const buyLink = (lang) => `href="${href(lang, paddleReady ? 'buy' : 'download')}"`;
+
+const BUY_CHECK = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const BUY_LOGO = MARK_ICON().replace('width="24" height="24"', 'width="40" height="40"');
+const BUY_TRUST_ICONS = {
+  lock: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  person: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  document: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z M14 3v4h4 M10 12h5 M10 16h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>',
+};
+const BUY_ALERT = '<svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="M12 7v6 M12 17h.01" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>';
+const BUY_CHEVRON = '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
 /**
- * Paddle's overlay checkout (task 486): every link marked data-paddle-buy opens it; when the
- * purchase completes, the buyer lands on the thank-you page with the e-mail used at checkout
- * and the transaction id. Nothing is added when the build has no Paddle settings: the links
- * then keep their address (the download page).
+ * The purchase page of Benthic Bureau (task 541, docs/mockups/site-bureau-achat*.dc.html and site-m-bureau-achat*):
+ * our order summary and trust lines around Paddle's inline checkout (PADDLE_CHECKOUT_SETTINGS). Its states follow
+ * Paddle's events: loading (until checkout.loaded, or the error after about 15 s), contact details (step 1), payment
+ * (step 2, after checkout.customer.created), the payment in progress and a declined card (Paddle's own, in its frame),
+ * and the error card when Paddle's script or frame does not load. checkout.completed opens the thank-you page of the
+ * same language with ?email= and ?order=, as the overlay did (task 486).
  * @param {string} lang
  */
-function paddleHead(lang) {
-  if (!paddleReady) return '';
-  const settings = JSON.stringify({ token: PADDLE.token, priceId: PADDLE.priceId, sandbox: PADDLE.environment === 'sandbox', locale: lang, thanks: href(lang, 'thanks') });
-  return `<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+function buyBody(lang) {
+  const l = languages[lang];
+  const b = l.buy;
+  const base = l.price.bureau;
+  const cfg = {
+    token: PADDLE.token,
+    priceId: PADDLE.priceId,
+    sandbox: PADDLE.environment === 'sandbox',
+    settings: { ...PADDLE_CHECKOUT_SETTINGS, locale: lang },
+    thanks: href(lang, 'thanks'),
+    lang,
+    nb: NB,
+    timeout: 15000,
+    texts: { step1: b.step1, step2: b.step2, show: b.show, hide: b.hide, price: base, total: b.plusTaxes(base), pending: b.taxesPending },
+  };
+  const loadingField = '<div class="bc-buy-loading--group"><div class="bc-buy-loading--skel bc-buy-loading--label"></div><div class="bc-buy-loading--skel"></div></div>';
+  return `<div class="bc-buy--intro"><span class="bc-buy--eyebrow">${b.eyebrow}</span><h1>${b.heading}</h1><p class="bc-buy--lead">${b.lead}</p></div>
+<div class="bc-buy--layout">
+  <div class="bc-buy--checkout">
+    <p class="bc-buy--step" hidden><strong></strong>${NB}· <span></span></p>
+    <div class="bc-buy-frame" aria-busy="true">
+      <div class="bc-buy-loading">
+        ${loadingField}
+        ${loadingField}
+        ${loadingField}
+        <div class="bc-buy-loading--center"><span class="bc-buy-loading--spinner" aria-hidden="true"></span><span role="status">${b.loading}</span></div>
+      </div>
+      <div class="${PADDLE_CHECKOUT_SETTINGS.frameTarget} ${PADDLE_CHECKOUT_SETTINGS.frameTarget}--waiting"></div>
+    </div>
+    <div class="bc-buy-error" role="alert" hidden>
+      <span class="bc-buy-error--icon">${BUY_ALERT}</span>
+      <h2>${b.errorTitle}</h2>
+      <p>${b.errorText}</p>
+      <div class="bc-buy-error--actions"><button type="button" class="bc-site-button bc-buy-error--retry">${b.retry}</button><a class="bc-site-button bc-site-button--outlined" href="mailto:${SUPPORT}">${l.footer.write}</a></div>
+      <p class="bc-buy-error--address">${SUPPORT}</p>
+    </div>
+  </div>
+  <div class="bc-buy--aside">
+    <section class="bc-buy-summary bc-buy-summary--closed" aria-labelledby="bc-buy-summary-title">
+      <h2 class="bc-buy-summary--title" id="bc-buy-summary-title">${b.summary}</h2>
+      <div class="bc-buy-summary--head">${BUY_LOGO}<span class="bc-buy-summary--name">Benthic Bureau<span class="bc-buy-summary--sub" data-buy="head-total">${cfg.texts.total}</span></span><button type="button" class="bc-buy-summary--toggle" aria-expanded="false" aria-controls="bc-buy-summary-details"><span>${b.show}</span>${BUY_CHEVRON}</button></div>
+      <div class="bc-buy-summary--product">${BUY_LOGO}<div><div class="bc-buy-summary--name">Benthic Bureau</div><div class="bc-buy-summary--sub">${b.productSub}</div></div></div>
+      <div class="bc-buy-summary--details" id="bc-buy-summary-details">
+        <span class="bc-buy-summary--sub bc-buy-summary--phone-sub">${b.productSub}</span>
+        <ul class="bc-buy-summary--list">${b.items.map((i) => `<li>${BUY_CHECK}${i}</li>`).join('')}</ul>
+        <dl class="bc-buy-summary--rows"><dt>${b.price}</dt><dd data-buy="price">${base}</dd><dt>${b.taxes}</dt><dd class="bc-buy-summary--pending" data-buy="tax">${b.taxesPending}</dd><dt class="bc-buy-summary--total">${b.total}</dt><dd class="bc-buy-summary--total" data-buy="total">${cfg.texts.total}</dd></dl>
+        <p class="bc-buy-summary--note" hidden>${b.converted}</p>
+      </div>
+    </section>
+    <div class="bc-buy-trust">
+      <p>${BUY_TRUST_ICONS.lock}<span>${b.trustPaddle}</span></p>
+      <p>${BUY_TRUST_ICONS.person}<span>${b.trustAccount}</span></p>
+      <p>${BUY_TRUST_ICONS.document}<a href="${href(lang, 'terms')}#${b.termsAnchor}">${b.trustTerms}</a></p>
+    </div>
+  </div>
+</div>
 <script>
-document.addEventListener('DOMContentLoaded', function () {
-  var cfg = ${settings};
-  if (!window.Paddle) return;
-  if (cfg.sandbox) Paddle.Environment.set('sandbox');
-  Paddle.Initialize({
-    token: cfg.token,
-    eventCallback: function (e) {
-      if (e.name !== 'checkout.completed') return;
-      var d = e.data || {}, q = new URLSearchParams();
-      if (d.customer && d.customer.email) q.set('email', d.customer.email);
-      if (d.transaction_id) q.set('order', d.transaction_id);
-      Paddle.Checkout.close();
-      location.href = cfg.thanks + (q.toString() ? '?' + q : '');
-    },
-  });
-  document.querySelectorAll('[data-paddle-buy]').forEach(function (a) {
-    a.addEventListener('click', function (ev) {
-      ev.preventDefault();
-      Paddle.Checkout.open({ items: [{ priceId: cfg.priceId, quantity: 1 }], settings: { displayMode: 'overlay', locale: cfg.locale, theme: 'light' } });
-    });
-  });
-});
-</script>
-`;
+(function () {
+  var cfg = ${JSON.stringify(cfg)}, t = cfg.texts;
+  var $ = function (sel) { return document.querySelector(sel); };
+  var step = $('.bc-buy--step'), frame = $('.bc-buy-frame'), loading = $('.bc-buy-loading'), target = $('.' + cfg.settings.frameTarget);
+  var error = $('.bc-buy-error'), summary = $('.bc-buy-summary'), toggle = $('.bc-buy-summary--toggle'), note = $('.bc-buy-summary--note');
+  var field = function (name) { return $('[data-buy="' + name + '"]'); };
+  var timer = 0, initialized = false;
+
+  // An amount in the buyer's currency, written for the page's language: dollars as the site writes them
+  // (« 41,99 $ CA », « CA$41.99 »), other currencies as the browser writes them.
+  function money(amount, code) {
+    var digits = new Intl.NumberFormat(cfg.lang, { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits;
+    if (/^(USD|CAD|AUD|NZD|SGD|HKD|MXN)$/.test(code)) {
+      var n = new Intl.NumberFormat(cfg.lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
+      return cfg.lang === 'fr' ? n + cfg.nb + '$' + cfg.nb + code.slice(0, 2) : code.slice(0, 2) + '$' + n;
+    }
+    return new Intl.NumberFormat(cfg.lang, { style: 'currency', currency: code }).format(amount);
+  }
+  function setStep(n) {
+    step.hidden = !n;
+    if (!n) return;
+    var s = n === 1 ? t.step1 : t.step2;
+    step.querySelector('strong').textContent = s[0];
+    step.querySelector('span').textContent = s[1];
+  }
+  // The summary folds on a phone (site.css); on a computer it is always open.
+  function setOpen(open) {
+    summary.classList.toggle('bc-buy-summary--closed', !open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.querySelector('span').textContent = open ? t.hide : t.show;
+  }
+  toggle.addEventListener('click', function () { setOpen(toggle.getAttribute('aria-expanded') !== 'true'); });
+  // Before the buyer's country is known: the price in US dollars, taxes to come.
+  function resetTotals() {
+    field('price').textContent = t.price;
+    field('tax').textContent = t.pending;
+    field('tax').classList.add('bc-buy-summary--pending');
+    field('total').textContent = field('head-total').textContent = t.total;
+    note.hidden = true;
+  }
+  // Paddle's totals for the buyer's country (numbers in the currency's main unit).
+  function showTotals(d) {
+    var country = d && d.customer && d.customer.address && d.customer.address.country_code;
+    if (!country || !d.totals || !d.currency_code) return;
+    field('price').textContent = money(d.totals.subtotal, d.currency_code);
+    field('tax').textContent = money(d.totals.tax, d.currency_code);
+    field('tax').classList.remove('bc-buy-summary--pending');
+    field('total').textContent = field('head-total').textContent = money(d.totals.total, d.currency_code);
+    note.hidden = d.currency_code === 'USD';
+  }
+  function showLoading() {
+    clearTimeout(timer);
+    error.hidden = true;
+    frame.hidden = false;
+    frame.setAttribute('aria-busy', 'true');
+    frame.classList.remove('bc-buy-frame--ready');
+    loading.hidden = false;
+    target.classList.add(cfg.settings.frameTarget + '--waiting');
+    setStep(0);
+    setOpen(false);
+    resetTotals();
+    timer = setTimeout(fail, cfg.timeout);
+  }
+  // Paddle's script or frame did not load: our card in place of the frame; the summary stays, without taxes.
+  function fail() {
+    clearTimeout(timer);
+    try { if (window.Paddle) Paddle.Checkout.close(); } catch (e) {}
+    target.innerHTML = '';
+    frame.hidden = true;
+    error.hidden = false;
+    setStep(0);
+    setOpen(false);
+    resetTotals();
+  }
+  function ready() {
+    clearTimeout(timer);
+    loading.hidden = true;
+    target.classList.remove(cfg.settings.frameTarget + '--waiting');
+    frame.classList.add('bc-buy-frame--ready');
+    frame.setAttribute('aria-busy', 'false');
+    setStep(1);
+    setOpen(true);
+  }
+  function onEvent(e) {
+    var d = (e && e.data) || {};
+    switch (e && e.name) {
+      case 'checkout.loaded': ready(); showTotals(d); break;
+      case 'checkout.customer.created': case 'checkout.customer.updated': setStep(2); setOpen(true); showTotals(d); break;
+      case 'checkout.customer.removed': setStep(1); setOpen(true); resetTotals(); break;
+      case 'checkout.items.updated': case 'checkout.updated': showTotals(d); break;
+      // The payment in progress and a declined card are drawn by Paddle in its frame: the page only folds its summary.
+      case 'checkout.payment.initiated': frame.setAttribute('aria-busy', 'true'); setOpen(false); break;
+      case 'checkout.payment.failed': case 'checkout.payment.error': frame.setAttribute('aria-busy', 'false'); break;
+      case 'checkout.error': if (loading.hidden === false) fail(); break;
+      case 'checkout.completed':
+        var q = new URLSearchParams();
+        if (d.customer && d.customer.email) q.set('email', d.customer.email);
+        if (d.transaction_id) q.set('order', d.transaction_id);
+        location.href = cfg.thanks + (q.toString() ? '?' + q : '');
+        break;
+    }
+  }
+  function open() {
+    try {
+      if (!initialized) {
+        if (cfg.sandbox) Paddle.Environment.set('sandbox');
+        Paddle.Initialize({ token: cfg.token, eventCallback: onEvent });
+        initialized = true;
+      }
+      target.innerHTML = '';
+      Paddle.Checkout.open({ items: [{ priceId: cfg.priceId, quantity: 1 }], settings: cfg.settings });
+    } catch (e) {
+      fail();
+    }
+  }
+  function load() {
+    showLoading();
+    if (!cfg.token || !cfg.priceId) return fail();
+    if (window.Paddle) return open();
+    var s = document.createElement('script');
+    s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+    s.onload = function () { if (window.Paddle) open(); else fail(); };
+    s.onerror = function () { s.remove(); fail(); };
+    document.head.appendChild(s);
+  }
+  $('.bc-buy-error--retry').addEventListener('click', load);
+  load();
+})();
+</script>`;
 }
-/** The attributes of a « Buy Benthic Bureau » link. @param {string} lang */
-const buyLink = (lang) => `href="${href(lang, 'download')}" data-paddle-buy`;
 
 // --- The pages --------------------------------------------------------------------------
 
@@ -1519,9 +1784,10 @@ for (const lang of codes) {
   const terms = await readFile(join(root, 'app', 'public', 'terms', `${lang}.html`), 'utf8');
   await writePage(lang, 'terms', page(lang, 'terms', { title: l.terms.title, description: l.terms.description }, legalBody(lang, 'terms', content(terms)), { layout: 'full' }));
   await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { layout: 'full' }));
-  await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', layout: 'full', head: paddleHead(lang) }));
+  await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', layout: 'full' }));
+  await writePage(lang, 'buy', page(lang, 'buy', { title: l.buy.title, description: l.buy.description }, buyBody(lang), { current: 'desktop', layout: 'wide', mainClass: 'bc-buy', noindex: true }));
   await writePage(lang, 'thanks', page(lang, 'thanks', { title: l.thanks.title, description: l.thanks.description }, thanksBody(lang), { current: 'desktop', layout: 'wide', noindex: true }));
-  await writePage(lang, 'compare', page(lang, 'compare', { title: l.compare.title, description: l.compare.description }, compareBody(lang), { current: 'compare', layout: 'full', head: paddleHead(lang) }));
+  await writePage(lang, 'compare', page(lang, 'compare', { title: l.compare.title, description: l.compare.description }, compareBody(lang), { current: 'compare', layout: 'full' }));
   await writePage(lang, 'download', page(lang, 'download', l.download, downloadBody(lang), { current: 'desktop', layout: 'wide' }));
   await writePage(lang, 'compatible', page(lang, 'compatible', { title: l.compatible.title, description: l.compatible.description }, compatibleBody(lang), { layout: 'full' }));
   await writePage(lang, 'help', page(lang, 'help', { title: l.help.title, description: l.help.description }, helpBody(lang), { current: 'help', layout: 'full' }));
@@ -1658,7 +1924,7 @@ for (const file of await htmlFiles(out)) {
 console.log(`Built ${pages + 2} pages in ${out}`);
 if (DESKTOP_RELEASE.placeholder) console.log(`Warning: DESKTOP_RELEASE holds placeholders: the installers are linked under ${DOWNLOADS}/desktop/${DESKTOP_RELEASE.version}/, without sizes.`);
 if (STORES.placeholder) console.log('Warning: STORES holds placeholders: the store badges do not lead to the published apps yet.');
-if (!paddleReady) console.log('Warning: PADDLE_CLIENT_TOKEN or PADDLE_PRICE_ID is not set: « Acheter Benthic Bureau » leads to the download page.');
+if (!paddleReady) console.log('Warning: PADDLE_CLIENT_TOKEN or PADDLE_PRICE_ID is not set: « Acheter Benthic Bureau » leads to the download page (the purchase page shows its error card).');
 else console.log(`Paddle: ${PADDLE.environment}.`);
 if (APPLE_TEAM_ID === 'TEAMID') console.log('Warning: APPLE_TEAM_ID is still the placeholder TEAMID: iOS Universal Links will not work.');
 if (!RELEASE_FINGERPRINTS.length) console.log('Warning: no release fingerprint in RELEASE_FINGERPRINTS: only debug builds verify the Android App Links.');
