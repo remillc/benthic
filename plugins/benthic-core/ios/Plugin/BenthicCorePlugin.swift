@@ -1205,14 +1205,15 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         ])
     }
 
-    /// The device's data key for the sensitive items (section 11.5 of the architecture): base64, or "" when there is none.
+    /// The device's data keys for the sensitive items (section 11.5 of the architecture): base64 (one key, or the JSON keyring of
+    /// lib/secret-box.js), or "" when there is none.
     @objc func dataKeyRead(_ call: CAPPluginCall) {
         call.resolve(["key": KeychainText(account: "data-key").read() ?? ""])
     }
 
     @objc func dataKeyWrite(_ call: CAPPluginCall) {
         let key = call.getString("key") ?? ""
-        guard key.count >= 16, key.count <= 128, key.range(of: "^[A-Za-z0-9+/=]+$", options: .regularExpression) != nil else {
+        guard key.count >= 16, key.count <= 16384, key.range(of: "^[A-Za-z0-9+/=]+$", options: .regularExpression) != nil else {
             call.reject("BAD_ARGUMENT", "BAD_ARGUMENT")
             return
         }

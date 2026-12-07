@@ -158,3 +158,41 @@ test('the « Clé de secours » row: only on a device that holds the account key
   assert.equal(recoveryRow({ ...base, keyMissing: true }), '');
   assert.equal(recoveryRow({ ...base, signedIn: false }), '');
 });
+
+test('a push that reached the server but reported an error: the server is asked, the new key is kept and shown', async () => {
+  const d = await syncedDevice();
+  try {
+    const old = await renewRecoveryKey(d.deps);
+    // The server takes the push, the answer is lost on the way.
+    const push = d.core.bgitPush.bind(d.core);
+    d.core.bgitPush = async (/** @type {any} */ o) => {
+      await push(o);
+      throw Object.assign(new Error('UNREACHABLE'), { code: 'UNREACHABLE' });
+    };
+    const made = await renewRecoveryKey({ ...d.deps, onServer: (path, json) => d.sync.keyFileOnServer(path, json) });
+    d.core.bgitPush = push;
+    assert.deepEqual(await recoverAccountKey(made.recoveryKey, d.serverFile()), d.account, 'the key shown is the one the server holds');
+    await assert.rejects(recoverAccountKey(old.recoveryKey, d.serverFile()), /RECOVERY_KEY_WRONG/);
+    // Nothing was put back: the next sync leaves the new file.
+    assert.equal((await d.sync.run()).status, 'synced');
+    assert.deepEqual(await recoverAccountKey(made.recoveryKey, d.serverFile()), d.account);
+  } finally {
+    d.cleanup();
+  }
+});
+
+test('a push that did not reach the server: the server is asked, then the old file is put back', async () => {
+  const d = await syncedDevice();
+  try {
+    const old = await renewRecoveryKey(d.deps);
+    d.core.before.bgitPush = offline;
+    let asked = 0;
+    await assert.rejects(renewRecoveryKey({ ...d.deps, onServer: (path, json) => (asked++, d.sync.keyFileOnServer(path, json)) }));
+    delete d.core.before.bgitPush;
+    assert.equal(asked, 1);
+    assert.equal((await d.sync.run()).status, 'synced');
+    assert.deepEqual(await recoverAccountKey(old.recoveryKey, d.serverFile()), d.account);
+  } finally {
+    d.cleanup();
+  }
+});

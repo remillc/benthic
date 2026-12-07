@@ -198,6 +198,11 @@ export function commitPairingFiles(changes) {
   return build().engine.commitKeyFiles({ ...changes, keysOnly: true });
 }
 
+/** Whether the server holds the key file `path` with exactly `json` (a push that reported an error may have reached it). @param {string} path @param {any} json */
+export function keyFileOnServer(path, json) {
+  return build().engine.keyFileOnServer(path, json);
+}
+
 /** Every path of the account's working copy (the start-over lists what to drop). */
 export function listAccountPaths() {
   return build().engine.paths();

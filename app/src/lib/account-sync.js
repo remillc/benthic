@@ -554,6 +554,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     if (kid) {
       box.setAccountKid(kid);
       keyMissing = !(await box.hasKey(kid));
+      // The key is this account's: never offered to another account as its key (createAccountKey).
+      if (!keyMissing && currentAccountId) await box.tie(kid, currentAccountId);
     }
     return {
       kid,
@@ -566,22 +568,40 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
   }
 
   /**
+   * Records the device key as the key of `accountId` when no account was recorded for it yet (a key kept by an older version).
+   * @param {string} accountId
+   */
+  async function tieDeviceKey(accountId) {
+    let kid = null;
+    try {
+      kid = await box.deviceKid();
+    } catch (e) {
+      console.warn('Reading the device key', e);
+    }
+    if (kid && !(await box.tiedAccount(kid))) await box.tie(kid, accountId);
+  }
+
+  /**
    * The first push of a device to a server that has no account key yet: this device's own key becomes the account key
-   * (nothing is re-sealed), or a new one is made when the device has none. `keys/account.json` is committed, with the data.
+   * (nothing is re-sealed) unless it is already another account's, or a new one is made when the device has none or when it is. `keys/account.json` is committed, with the data.
    * A key the device made once and lost is never replaced silently.
    * @param {string} dir
    * @returns {Promise<string|null>} the account key's id, or null when none could be set
    */
   async function createAccountKey(dir) {
     let kid = await box.deviceKid();
-    if (!kid) {
-      if (await box.hadKey()) return null;
+    const tiedTo = kid ? await box.tiedAccount(kid) : null;
+    // A key that already seals another account's data is never this account's key: a new one is made for it, so that
+    // nothing of the other account can be opened with this account's key.
+    if (!kid || (tiedTo && tiedTo !== currentAccountId)) {
+      if (!kid && (await box.hadKey())) return null;
       const made = await newAccountKey();
       await box.adoptAccountKey(made.key);
       await box.persistAccountKey();
       kid = made.kid;
     }
     box.setAccountKid(kid);
+    if (currentAccountId) await box.tie(kid, currentAccountId);
     const file = accountKeyFile(kid);
     await core.bgitWrite({ dir, files: [{ path: file.path, text: sortedJson(file.json) }] });
     await core.bgitCommit({ dir, paths: [file.path], message: 'Benthic: account key', ...author });
@@ -722,6 +742,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     if (missing.length) await markAllPending(missing);
   }
 
+  /** The repository key of the account signed in, as the last run or session read it (the keyring's account ids). */
+  let currentAccountId = '';
   /** @type {Promise<unknown>} */
   let queue = Promise.resolve();
 
@@ -756,6 +778,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     }
     if (!access?.repositoryUrl || !access.token) return { status: 'noSession' };
     const accountKey = repositoryKey(access.repositoryUrl);
+    currentAccountId = accountKey;
     const dir = workingCopyName(access.repositoryUrl);
     const gitAccess = { dir, username: access.username, token: access.token, branch: BRANCH };
 
@@ -765,6 +788,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       console.warn('Rewriting the ids as short ids', e);
     }
     const syncState = await store.read('meta/sync.json');
+    // Devices from before the keyring: the device key is the key of the account it last synced with.
+    if (syncState?.accountKey) await tieDeviceKey(syncState.accountKey);
     if (syncState?.accountKey && syncState.accountKey !== accountKey) {
       // Nothing is read from or sent to either account: the diver chooses first (« Données d’un autre compte »).
       const unsentItems = pendingItemCount((await store.snapshotPending()).map(([path]) => path));
@@ -1085,6 +1110,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
   async function session() {
     const access = await core.serverSessionAccess();
     if (!access?.repositoryUrl || !access.token) throw new Error('NOT_SIGNED_IN');
+    currentAccountId = repositoryKey(access.repositoryUrl);
     return { access, dir: workingCopyName(access.repositoryUrl) };
   }
 
@@ -1157,6 +1183,29 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
         if (!present) await core.bgitClone({ ...gitAccess, url: access.repositoryUrl });
         else await core.bgitPull({ ...gitAccess, ...author });
         return readKeyState(dir);
+      });
+      queue = next.catch(() => {});
+      return next;
+    },
+    /**
+     * Whether the server holds the key file `path` with exactly `json` (a push that reported an error may have reached it):
+     * the working copy is pulled, then its commits must all be on the server and the file must be the one given. Offline or
+     * any doubt: false.
+     * @param {string} path @param {any} json @returns {Promise<boolean>}
+     */
+    keyFileOnServer(path, json) {
+      if (!isKeyPath(path)) return Promise.reject(new Error('BAD_PATH'));
+      const next = queue.then(async () => {
+        const { access, dir } = await session();
+        try {
+          await core.bgitPull({ dir, username: access.username, token: access.token, branch: BRANCH, ...author });
+        } catch {
+          return false;
+        }
+        const { ahead } = await core.bgitUnpushed({ dir, branch: BRANCH });
+        if (ahead !== 0) return false;
+        const { texts } = await core.bgitRead({ dir, paths: [path] });
+        return texts[0] != null && texts[0] === sortedJson(json);
       });
       queue = next.catch(() => {});
       return next;

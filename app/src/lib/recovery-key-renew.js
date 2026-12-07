@@ -29,12 +29,13 @@ export function recoveryRow({ signedIn, keyHeld, keyMissing, hasRecovery }) {
  *   account: { key: string, kid: string },
  *   fetchKeys: () => Promise<{ recovery: any }>,
  *   commitKeyFiles: (changes: KeyChanges) => Promise<KeyResult>,
+ *   onServer?: (path: string, json: any) => Promise<boolean>,
  *   create?: typeof createRecoveryKey,
  * }} deps
  * @returns {Promise<{ recoveryKey: string, replaced: boolean }>} the key to show once; `replaced`: an older key stopped working
  * @throws the fetch's error (offline: nothing changed), or the push's status or error code once the previous file is back
  */
-export async function renewRecoveryKey({ account, fetchKeys, commitKeyFiles, create = createRecoveryKey }) {
+export async function renewRecoveryKey({ account, fetchKeys, commitKeyFiles, onServer = async () => false, create = createRecoveryKey }) {
   // The server's file as it is now: the one to put back if the new one cannot be sent.
   const before = (await fetchKeys()).recovery ?? null;
   const made = await create(account);
@@ -46,6 +47,15 @@ export async function renewRecoveryKey({ account, fetchKeys, commitKeyFiles, cre
     result = { status: 'error', error: /** @type {any} */ (e)?.message || 'GIT_ERROR' };
   }
   if (result.status === 'synced') return { recoveryKey: made.recoveryKey, replaced: !!before };
+  // A push can reach the server and still report an error (the answer lost on the way): the server is asked first, and the
+  // new key is kept when it holds the new file. Rolling back then would leave the diver with a key that no longer works.
+  let arrived = false;
+  try {
+    arrived = await onServer(made.file.path, made.file.json);
+  } catch (e) {
+    console.warn('Checking the recovery key on the server', /** @type {any} */ (e)?.message ?? e);
+  }
+  if (arrived) return { recoveryKey: made.recoveryKey, replaced: !!before };
   // Not sent (offline, refused): the commit would go up with a later push. Put the previous file back in a second commit, so
   // that whatever reaches the server ends on the file it already had.
   try {

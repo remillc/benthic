@@ -33,6 +33,7 @@ import {
   forgetLastAccount,
   listAccountPaths,
   fetchAccountKeys,
+  keyFileOnServer,
   readAccountKeys,
   syncAccountNow,
   takeAccountData,
@@ -573,7 +574,7 @@ export async function makeNewRecoveryKey(replacing) {
   if (!account) return closeScreen();
   accountFlow.busy = true;
   try {
-    const made = await renewRecoveryKey({ account, fetchKeys: fetchAccountKeys, commitKeyFiles: commitPairingFiles });
+    const made = await renewRecoveryKey({ account, fetchKeys: fetchAccountKeys, commitKeyFiles: commitPairingFiles, onServer: keyFileOnServer });
     accountSync.hasRecovery = true;
     accountFlow.recoveryKey = made.recoveryKey;
     open('show');

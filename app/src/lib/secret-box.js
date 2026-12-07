@@ -11,7 +11,10 @@
 /** @typedef {{ v: 1, alg: 'A256GCM', kid: string, nonce: string, ct: string }} SealedBlock */
 
 /**
- * Where the device keeps its key: base64 of 32 bytes, '' when it has none.
+ * Where the device keeps its keys, '' when it has none. Since task 2026-12-06-520 the text is the base64 of a JSON keyring
+ * `{ v: 2, device, keys: { [kid]: base64 }, tied: { [kid]: accountId } }`, so that the key of one account is never
+ * overwritten by another's; a text that decodes to 32 bytes is the single key of older versions (read as the keyring
+ * `{ device: kid, keys: { kid } }`, rewritten as v2 at the next change).
  * @typedef {Object} KeyKeeper
  * @property {() => Promise<string>} read
  * @property {(key: string) => Promise<void>} write
@@ -58,6 +61,31 @@ export function createSecretBox(keeper) {
   let sealKid = null;
   /** @type {Promise<{ kid: string }>|null} */
   let loaded = null;
+  /**
+   * The keys kept in the secure storage, as last read or written: the device key (the one that seals when the account has
+   * none), every account key this device held, and the account each key was published for.
+   * @type {{ device: string, keys: Map<string, Uint8Array>, tied: Map<string, string> }|null}
+   */
+  let stored = null;
+  /** @type {Promise<void>} */
+  let saving = Promise.resolve();
+
+  /** Writes `stored` back (v2), one write at a time. */
+  const save = () => {
+    const next = saving.then(async () => {
+      if (!stored) return;
+      // One key tied to no account: written as older versions wrote it, so that they still read it.
+      if (stored.keys.size === 1 && !stored.tied.size) {
+        await keeper.write(toBase64(/** @type {Uint8Array} */ (stored.keys.get(stored.device))));
+        return;
+      }
+      const keys = Object.fromEntries([...stored.keys].map(([kid, raw]) => [kid, toBase64(raw)]));
+      const json = { v: 2, device: stored.device, keys, tied: Object.fromEntries(stored.tied) };
+      await keeper.write(toBase64(enc.encode(JSON.stringify(json))));
+    });
+    saving = next.catch(() => {});
+    return next;
+  };
 
   /** @param {Uint8Array} raw */
   const hold = async (raw) => {
@@ -69,18 +97,42 @@ export function createSecretBox(keeper) {
   /** Reads the device key into the ring; makes one only when `create` and the account has none. @param {boolean} create */
   const load = (create) =>
     (loaded ??= (async () => {
-      let text = await keeper.read();
-      let raw = text ? fromBase64(text) : new Uint8Array(0);
-      if (text && raw.length !== 32) throw new Error('INVALID_DATA_KEY');
-      if (!text) {
-        // An unreadable key is never replaced silently: a new key would make every sealed item unreadable for good.
-        if (!create || accountKid || (keeper.hadKey && (await keeper.hadKey()))) throw new Error('MISSING_DATA_KEY');
-        raw = crypto.getRandomValues(new Uint8Array(32));
-        text = toBase64(raw);
-        await keeper.write(text);
-        await keeper.markKey?.();
+      const text = await keeper.read();
+      if (text) {
+        const bytes = fromBase64(text);
+        if (bytes.length === 32) {
+          // The single key of older versions: kept as the device key, tied to no account until the sync engine says which.
+          const kid = await hold(bytes);
+          stored = { device: kid, keys: new Map([[kid, bytes.slice()]]), tied: new Map() };
+          return { kid };
+        }
+        /** @type {any} */
+        let json;
+        try {
+          json = JSON.parse(dec.decode(bytes));
+        } catch {
+          throw new Error('INVALID_DATA_KEY');
+        }
+        if (json?.v !== 2 || !json.keys || typeof json.keys !== 'object' || typeof json.device !== 'string' || !(json.device in json.keys)) throw new Error('INVALID_DATA_KEY');
+        /** @type {Map<string, Uint8Array>} */
+        const keys = new Map();
+        for (const [kid, b64] of Object.entries(json.keys)) {
+          const raw = fromBase64(String(b64));
+          if (raw.length !== 32 || (await hold(raw)) !== kid) throw new Error('INVALID_DATA_KEY');
+          keys.set(kid, raw.slice());
+        }
+        const tied = new Map(Object.entries(json.tied ?? {}).filter(([kid, account]) => keys.has(kid) && typeof account === 'string'));
+        stored = { device: json.device, keys, tied };
+        return { kid: json.device };
       }
-      return { kid: await hold(raw) };
+      // An unreadable key is never replaced silently: a new key would make every sealed item unreadable for good.
+      if (!create || accountKid || (keeper.hadKey && (await keeper.hadKey()))) throw new Error('MISSING_DATA_KEY');
+      const raw = crypto.getRandomValues(new Uint8Array(32));
+      const kid = await hold(raw);
+      stored = { device: kid, keys: new Map([[kid, raw.slice()]]), tied: new Map() };
+      await save();
+      await keeper.markKey?.();
+      return { kid };
     })().catch((e) => {
       loaded = null;
       throw e;
@@ -169,6 +221,27 @@ export function createSecretBox(keeper) {
     /** Says which key the account uses (`keys/account.json`): from then on no key is made here. @param {string|null} kid */
     setAccountKid(kid) {
       accountKid = kid;
+      // Another account (or none): the key adopted for the previous one no longer seals.
+      if (sealKid && sealKid !== kid) sealKid = null;
+    },
+
+    /**
+     * Records that `kid` is the account key of `accountId` (the repository's key): from then on it is never offered as another
+     * account's key (`tiedAccount`). Only keys kept in the secure storage are recorded.
+     * @param {string} kid @param {string} accountId
+     */
+    async tie(kid, accountId) {
+      if (!kid || !accountId) return;
+      await ensure(kid);
+      if (!stored?.keys.has(kid) || stored.tied.get(kid) === accountId) return;
+      stored.tied.set(kid, accountId);
+      await save();
+    },
+
+    /** The account `kid` was published for, or null (a key never used as an account key). @param {string} kid */
+    async tiedAccount(kid) {
+      await ensure(kid);
+      return stored?.tied.get(kid) ?? null;
     },
 
     /** The account key's id, or null. */
@@ -232,11 +305,26 @@ export function createSecretBox(keeper) {
       return entry ? toBase64(entry.raw) : null;
     },
 
-    /** Makes the account key the device's own key in the secure storage (call after the local items are re-sealed). */
+    /**
+     * Makes the account key the device's own key in the secure storage (call after the local items are re-sealed). The keys of
+     * other accounts kept on this device stay in the keyring.
+     */
     async persistAccountKey() {
-      const text = await box.accountKeyBase64();
-      if (!text) throw new Error('MISSING_DATA_KEY');
-      await keeper.write(text);
+      const kid = sealKid ?? accountKid;
+      const entry = kid ? (await ensure(kid), ring.get(kid)) : undefined;
+      if (!kid || !entry) throw new Error('MISSING_DATA_KEY');
+      try {
+        await load(false);
+      } catch (e) {
+        // No key kept yet (or a lost one): the keyring starts with this key. An unreadable keyring is never overwritten.
+        if (/** @type {Error} */ (e).message !== 'MISSING_DATA_KEY') throw e;
+      }
+      // The other keys stay: another account's key is never overwritten.
+      stored ??= { device: kid, keys: new Map(), tied: new Map() };
+      stored.keys.set(kid, entry.raw.slice());
+      stored.device = kid;
+      loaded = Promise.resolve({ kid });
+      await save();
       await keeper.markKey?.();
     },
 
@@ -255,3 +343,17 @@ export function createSecretBox(keeper) {
 }
 
 /** @typedef {ReturnType<typeof createSecretBox>} SecretBox */
+
+/**
+ * What a keeper's text holds, without importing a key (tests and checks): the device key's id, every key in base64 by id and
+ * the account each one was published for. The single key of older versions reads as `{ legacy }`.
+ * @param {string} text
+ * @returns {{ device: string|null, keys: Record<string, string>, tied: Record<string, string>, legacy?: string }}
+ */
+export function keyringOf(text) {
+  if (!text) return { device: null, keys: {}, tied: {} };
+  const bytes = fromBase64(text);
+  if (bytes.length === 32) return { device: null, keys: {}, tied: {}, legacy: text };
+  const json = JSON.parse(dec.decode(bytes));
+  return { device: json.device ?? null, keys: json.keys ?? {}, tied: json.tied ?? {} };
+}

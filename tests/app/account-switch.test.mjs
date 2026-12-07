@@ -5,7 +5,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
-import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
+import { createSecretBox, keyringOf, toBase64 } from '../../app/src/lib/secret-box.js';
+import { createProfile, emptyInfo } from '../../app/src/lib/profile.js';
+import { repositoryKey } from '../../app/src/lib/server-logbook.js';
 import { createInventory } from '../../app/src/lib/inventory.js';
 import { createAccountSync, isSyncedPath, pendingItemCount } from '../../app/src/lib/account-sync.js';
 import { takenSettings } from '../../app/src/lib/settings-sync.js';
@@ -19,9 +21,15 @@ const URL_B = 'https://server.example/b/log.git';
 
 /** @param {number} byte */
 const boxFor = (byte) => {
-  let key = toBase64(new Uint8Array(32).fill(byte));
-  return createSecretBox({ read: async () => key, write: async (k) => void (key = k), hadKey: async () => true });
+  const keeper = keeperFor(byte);
+  return Object.assign(createSecretBox(keeper), { keeper });
 };
+
+/** A keeper that keeps what is written (the secure storage). @param {number} byte */
+function keeperFor(byte) {
+  let key = toBase64(new Uint8Array(32).fill(byte));
+  return { read: async () => key, write: async (/** @type {string} */ k) => void (key = k), hadKey: async () => true, text: () => key };
+}
 
 /**
  * A device signed in to one account at a time: `signIn(remote, url, email)` points its core and its e-mail at another account,
@@ -262,4 +270,120 @@ test('the settings of the account taken apply as they are; this device’s own c
   assert.deepEqual(incoming['core.gfLow'], { at: '', present: false, forget: true });
   assert.equal(incoming['app.mediaPhotos'], undefined, 'a setting of this device alone stays');
   assert.deepEqual(takenSettings({ values: { 'app.theme': 'light' }, setAt: { 'app.theme': '2026-11-01T00:00:00.000Z' } }, file)['app.theme'], undefined, 'nothing to do when they agree');
+});
+
+// ---- The keys of two accounts on one device (follow-up of task 2026-12-06-520) ----
+
+test('a device key kept by an older version is recorded as the key of the account it last synced with, unchanged', async () => {
+  const s = await twoAccounts();
+  try {
+    const kidA = await s.tablet.box.deviceKid();
+    // What an older version kept: the single key, nothing recorded.
+    const legacy = toBase64(new Uint8Array(32).fill(7));
+    let current = legacy;
+    const older = createSecretBox({ read: async () => current, write: async (k) => void (current = k), hadKey: async () => true });
+    const sync = createAccountSync({ core: s.tablet.core, store: s.tablet.store, box: older, now, accountEmail: () => 'vous@example.com' });
+    s.tablet.signIn(s.remoteB, URL_B, 'vous@example.com');
+    assert.equal((await sync.run()).status, 'differentAccount');
+    const ring = keyringOf(current);
+    assert.equal(ring.device, kidA);
+    assert.equal(ring.keys[kidA], legacy, 'the same key, kept');
+    assert.equal(ring.tied[kidA], repositoryKey(URL_A), 'recorded as A’s');
+  } finally {
+    s.cleanup();
+  }
+});
+
+test('taking B’s key never overwrites A’s: both stay on the device, and back on A its sealed data open and seal with A’s key', async () => {
+  const s = await twoAccounts();
+  try {
+    const profileA = createProfile(s.tablet.store, s.tablet.box, { now });
+    const info = emptyInfo();
+    info.bloodGroup = 'AB+';
+    await profileA.saveInfo(info);
+    assert.equal((await s.tablet.sync.run()).status, 'synced');
+    const kidA = /** @type {string} */ (await s.tablet.box.deviceKid());
+    const sealedA = JSON.parse(s.remoteA.files()['profile/diver.json']).enc;
+    assert.equal(sealedA.kid, kidA);
+
+    // B: take its data, then receive its key (as pairing or the recovery key do).
+    s.tablet.signIn(s.remoteB, URL_B, 'vous@example.com');
+    assert.equal((await s.tablet.sync.run()).status, 'differentAccount');
+    const taken = await s.tablet.sync.takeAccount();
+    assert.equal(taken.keyMissing, true);
+    const keyB = /** @type {string} */ (await s.other.box.accountKeyBase64());
+    const kidB = await s.tablet.box.adoptAccountKey(keyB);
+    await s.tablet.box.persistAccountKey();
+    assert.notEqual(kidB, kidA);
+    const ring = keyringOf(s.tablet.box.keeper.text());
+    assert.equal(ring.device, kidB);
+    assert.equal(ring.keys[kidA], toBase64(new Uint8Array(32).fill(7)), 'A’s key is still kept');
+    assert.ok(ring.keys[kidB]);
+
+    // After a restart (a new box over the same storage), back to A.
+    const box = createSecretBox(s.tablet.box.keeper);
+    const sync = createAccountSync({ core: s.tablet.core, store: s.tablet.store, box, now, accountEmail: () => 'marc@example.com' });
+    s.tablet.signIn(s.remoteA, URL_A, 'marc@example.com');
+    assert.equal((await sync.run()).status, 'differentAccount');
+    const back = await sync.takeAccount();
+    assert.equal(back.keyMissing, false, 'A’s key is found');
+    assert.equal(box.getAccountKid(), kidA);
+    assert.deepEqual(await box.open(sealedA, { id: 'profile', format: 1 }).then((v) => v.bloodGroup), 'AB+');
+    const again = await box.seal({ x: 1 }, { id: 'x', format: 1 });
+    assert.equal(again.kid, kidA, 'A’s data are sealed with A’s key, not B’s');
+  } finally {
+    s.cleanup();
+  }
+});
+
+test('an account without a key never gets another account’s key: B gets a new one, A’s data stay closed to it', async () => {
+  const remoteA = new FakeRemote();
+  const remoteB = new FakeRemote();
+  const tablet = device(remoteA, URL_A, 'marc@example.com', 'tablet');
+  try {
+    const profile = createProfile(tablet.store, tablet.box, { now });
+    const info = emptyInfo();
+    info.bloodGroup = 'AB+';
+    await profile.saveInfo(info);
+    assert.equal((await tablet.sync.run()).status, 'synced');
+    const kidA = JSON.parse(remoteA.files()['keys/account.json']).kid;
+    assert.equal(kidA, await tablet.box.deviceKid(), 'A took the device’s own key');
+    const sealedA = JSON.parse(remoteA.files()['profile/diver.json']).enc;
+
+    // B is new and empty. « Ajouter ces données à B »: the device's data go to B.
+    tablet.signIn(remoteB, URL_B, 'vous@example.com');
+    assert.equal((await tablet.sync.run()).status, 'differentAccount');
+    await tablet.store.remove('meta/sync.json');
+    assert.equal((await tablet.sync.run()).status, 'synced');
+    const kidB = JSON.parse(remoteB.files()['keys/account.json']).kid;
+    assert.notEqual(kidB, kidA, 'B got a key of its own');
+    assert.equal(JSON.parse(remoteB.files()['profile/diver.json']).enc.kid, kidB, 'what went to B is sealed with B’s key');
+
+    // B's key alone (another device of B) cannot open A's sealed data.
+    const keyB = keyringOf(tablet.box.keeper.text()).keys[kidB];
+    assert.ok(keyB);
+    const onlyB = createSecretBox({ read: async () => keyB, write: async () => {}, hadKey: async () => true });
+    await assert.rejects(onlyB.open(sealedA, { id: 'profile', format: 1 }), /MISSING_DATA_KEY/);
+    // This device keeps both, each recorded with its account.
+    const ring = keyringOf(tablet.box.keeper.text());
+    assert.equal(ring.tied[kidA], repositoryKey(URL_A));
+    assert.equal(ring.tied[kidB], repositoryKey(URL_B));
+  } finally {
+    tablet.core.dispose();
+    remoteA.dispose();
+    remoteB.dispose();
+  }
+});
+
+test('a device key never tied to an account becomes the first account’s key, as before', async () => {
+  const remote = new FakeRemote();
+  const fresh = device(remote, URL_A, 'marc@example.com', 'fresh', 5);
+  try {
+    await fresh.inventory.saveGear({ name: 'Lampe', type: 'light' });
+    assert.equal((await fresh.sync.run()).status, 'synced');
+    assert.equal(JSON.parse(remote.files()['keys/account.json']).kid, await fresh.box.deviceKid());
+  } finally {
+    fresh.core.dispose();
+    remote.dispose();
+  }
 });

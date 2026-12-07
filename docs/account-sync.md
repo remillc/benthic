@@ -269,6 +269,21 @@ strongly at the first sync, not forced.
 - Bug fixed on the way: Android must never replace an unreadable data key silently (exclude `data-key.bin` from backups
   or treat an unreadable key as missing).
 
+#### The keys of several accounts on one device (task 2026-12-06-520, follow-up)
+
+- The secure storage holds a keyring, not one key: the base64 of `{ v: 2, device, keys: { [kid]: base64 }, tied: { [kid]:
+  accountId } }` (`accountId`: the repository key of the account). `persistAccountKey` adds the key and makes it the
+  device key; the keys of other accounts stay, so taking account B's key never removes account A's, and back on A its key is
+  found. A lone key tied to no account is still written as the 32 bytes older versions read. The native `dataKeyWrite`
+  accepts up to 16 384 characters for this.
+- Older devices: the single key reads as the device key; the first run after the update records it as the key of the account
+  in `meta/sync.json` (the account it last synced with) before anything else.
+- `readKeyState` records the account key of the signed-in account as tied to it. `createAccountKey` (an account without a
+  key) uses the device key only when it is tied to no other account; otherwise a new key is made for this account, so that
+  nothing sealed for another account opens with its key. Local items sealed under the other account's key are sealed again
+  with the new key (`resealHeld`) only when the diver chose « Ajouter ces données à … ».
+- `setAccountKid` with another account's key drops the adopted key that sealed for the previous account.
+
 #### A new recovery key (task 2026-12-06-521, to-do #322)
 
 « Gérer le compte » has a « Clé de secours » section between « Vos données » and « Supprimer le compte » (mock-ups
@@ -284,7 +299,8 @@ strongly at the first sync, not forced.
   `keys/recovery.json` and push it with `keysOnly` (nothing of the diver's data is read or sent). The key is shown
   (`RecoveryKeyShow`, once) only when the push succeeded. The old key stops working at that moment: the file it unwrapped is
   replaced.
-- A push that fails: the previous file is committed back (or the new one deleted when there was none), so whatever a later
+- A push that reports an error: the server is asked first (`keyFileOnServer`: pull, no commit left to push, the file is the
+  new one). When it holds the new file, the push did arrive: the key is shown as above. Otherwise the previous file is committed back (or the new one deleted when there was none), so whatever a later
   push sends ends on the file the server had; nothing is shown and a snackbar says the key was not made. The first-time offer
   (`RecoveryKeyOffer`) goes through the same path, so a key nobody saw never reaches the server.
 - Limit: git history keeps the old `keys/recovery.json`. Benthic only ever reads the current file, but someone holding the

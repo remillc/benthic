@@ -8,7 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
-import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
+import { keyringOf, createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
 import { createProfile, emptyInfo } from '../../app/src/lib/profile.js';
 import { createAccountSync } from '../../app/src/lib/account-sync.js';
 import { createAccessRequest } from '../../app/src/lib/account-keys.js';
@@ -74,7 +74,10 @@ test('approval on a device without a working copy: it clones, asks, is approved,
     const held = await finishPairing(request, answer.json, doors(p));
     assert.equal(held.kid, account.kid);
     assert.equal(p.box.getAccountKid(), account.kid);
-    assert.deepEqual(p.writes, [account.key], 'the account key became the device key');
+    // The keeper holds a keyring since task 2026-12-06-520: the account key is its device key, the device's own key stays in it.
+    assert.equal(p.writes.length, 1);
+    const ring = keyringOf(p.writes[0]);
+    assert.equal(ring.keys[/** @type {string} */ (ring.device)], account.key, 'the account key became the device key');
     assert.equal((await p.store.read('profile/diver.json')).enc.kid, account.kid, 'the local profile is sealed with the account key');
     assert.equal((await p.profile.readInfo()).fullName, 'Phone Diver');
     assert.equal(remote.files()[request.answerPath], undefined, 'the answer is deleted on the server');
