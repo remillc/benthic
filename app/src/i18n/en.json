@@ -2064,6 +2064,7 @@
     "keptGit": "Git repository",
     "keptCloud": "Cloud",
     "keptDevice": "on this tablet",
+    "keptDeviceIpad": "on this iPad",
     "bandNoDives": "No dives",
     "connectHint": "The service’s sign-in page opens.\nYou come back here afterwards.",
     "connecting": "Connecting…",

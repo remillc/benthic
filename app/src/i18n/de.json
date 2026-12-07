@@ -2092,6 +2092,7 @@
     "keptGit": "Git-Repository",
     "keptCloud": "Cloud",
     "keptDevice": "auf diesem Tablet",
+    "keptDeviceIpad": "auf diesem iPad",
     "bandNoDives": "Keine Tauchgänge",
     "connectHint": "Die Anmeldeseite des Dienstes öffnet sich.\nDanach kommst du hierher zurück.",
     "connecting": "Verbindung läuft …",
