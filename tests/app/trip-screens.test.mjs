@@ -14,7 +14,7 @@ const has = (dict, key) => key.split('.').reduce((o, k) => (o && typeof o === 'o
 test('routes: the list in the profile, the trip (release: the new screen) and its edit screen', () => {
   const app = src('App.svelte');
   assert.match(app, /path: '\/profile\/trips\/', \.\.\.lazy\(\(\) => import\('\.\/pages\/Trips\.svelte'\)\)/);
-  assert.match(app, /path: '\/trips\/:id', \.\.\.lazy\(\(\) => \(isRelease \? import\('\.\/pages\/Trip\.svelte'\) : import\('\.\/pages\/TripAlpha\.svelte'\)\)\)/);
+  assert.match(app, /path: '\/trips\/:id', \.\.\.\(isRelease \? lazy\(\(\) => import\('\.\/pages\/Trip\.svelte'\)\) : lazy\(\(\) => import\('\.\/pages\/TripAlpha\.svelte'\)\)\)/);
   assert.match(app, /path: '\/trips\/:id\/edit', \.\.\.lazy\(\(\) => import\('\.\/pages\/TripEdit\.svelte'\)\)/);
 });
 
@@ -67,4 +67,13 @@ test('every translation key of the trip screens exists in French and in English'
   for (const k of ['trips.kinds.cruise', 'trips.kinds.centre', 'trips.kinds.shore', 'trips.kinds.expedition']) keys.add(k);
   const missing = [...keys].filter((k) => !has(fr, k) || !has(en, k));
   assert.deepEqual(missing, []);
+});
+
+// A lazy() whose function holds two import() (a condition between two pages) gets the CSS of only one of them in a
+// production build: the release trip screen showed without its styles (7 December 2026).
+test('every lazy() route loads one page only', () => {
+  const app = src('App.svelte');
+  // Each lazy( up to the next one on its line.
+  const bad = app.split('\n').flatMap((line) => line.split('lazy(').slice(1)).filter((part) => (part.match(/import\(/g) ?? []).length > 1);
+  assert.deepEqual(bad, []);
 });
