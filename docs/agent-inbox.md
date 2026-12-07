@@ -10052,7 +10052,7 @@ Christian decided this on 6 December 2026. The « Une erreur s’est produite »
 - [ ] Turning the switch off deletes the waiting reports; turning it on again gives a new `installId`.
 - [ ] `scrub()` tests still pass and a report holds none of the forbidden data.
 
-## [ ] 2026-12-06-529 benthic-server: richer error reports, grouped in the console (follow-up to task 528)
+## [x] 2026-12-06-529 benthic-server: richer error reports, grouped in the console (follow-up to task 528)
 
 Christian decided this on 6 December 2026. With task 528, the apps send error reports on their own, with the diver's consent, and with more fields. Work in the private repository **benthic-server**, committed there; tick this task here.
 
@@ -10064,9 +10064,11 @@ Christian decided this on 6 December 2026. With task 528, the apps send error re
 4. Purge (180 days) unchanged. Update `docs/console.md`, `docs/production.md` if needed, and the tests (`scripts/`).
 
 **Check (tick in your report):**
-- [ ] Reports with the new fields are stored; a report with an unknown field or too many from one installation is refused.
-- [ ] Identical errors from several installations show as one row with the right counts; « Voir les N » lists them.
+- [x] Reports with the new fields are stored; a report with an unknown field or too many from one installation is refused.
+- [x] Identical errors from several installations show as one row with the right counts; « Voir les N » lists them.
 - [ ] The sheet matches `admin-erreurs-detail`; old reports without the new fields still open.
+
+Done in « Error reports: task 528 fields, fingerprint and per-installation limit; grouped in the console » (benthic-server, branch `feature/error-reports-grouped-529`, not merged). Not ticked: old reports open (tested), but the sheet keeps small differences from the mock-up for Christian to accept (screenshots side by side in `docs/console-shots/529-erreurs/compare` of benthic-server). `utcOffset` is read as minutes east of UTC (UTC−5 = -300) and `diveComputer` as `{ model, firmware }` (a text is taken as the model): task 528 should send them so. Unknown fields are now refused (400), unlike `docs/architecture.md` 11.9 (« ignored »), which task 528 updates.
 
 ## [ ] 2026-12-07-530 Correction to task 523: full editing screen on large screens, thumbs-up for « J’y retournerais »
 
