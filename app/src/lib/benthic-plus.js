@@ -48,6 +48,15 @@ export const BENEFITS = /** @type {const} */ ([
   { key: 'certifications', icon: 'idCard', tone: 'violet' },
 ]);
 
+/**
+ * The full-width cards under the four tiles of the offer, in order: « Rappels d’entretien », then « Voyages » (task 2026-12-06-527,
+ * android-btplus-offre, ios-btplus-offre), each on its soft colour with its icon on a white square.
+ */
+export const WIDE_BENEFITS = /** @type {const} */ ([
+  { key: 'maintenance', icon: 'wrench', phoneIcon: 'offerBell', tone: 'maintenance' },
+  { key: 'trips', icon: 'foldedMap', phoneIcon: 'foldedMap', tone: 'teal' },
+]);
+
 /** The three rows of « Ce qui est activé ». */
 export const ACTIVATED = /** @type {const} */ (['sync', 'backup', 'gearCertifications']);
 
@@ -72,28 +81,36 @@ export function summaryRows(c) {
  * « Tout ce qui est inclus » (task 2026-11-19-295): the rows of each group, with their icon and soft colour. A row whose
  * feature is not built yet carries `built: false` and is not listed (`includedGroups`): the screen never promises
  * what the app cannot do. Turn `built` on when the feature ships.
- * @typedef {{ key: string, icon: string, tone: 'blue'|'green'|'amber'|'violet'|'red', built: boolean }} IncludedRow
+ * @typedef {{ key: string, icon: string, tone: 'blue'|'green'|'amber'|'violet'|'red'|'teal', built: boolean }} IncludedRow
  */
+// Icons and tones as android-btplus-complet and ios-btplus-complet draw them (task 2026-12-06-518).
 export const INCLUDED = /** @type {{ key: string, rows: IncludedRow[] }[]} */ ([
   {
     key: 'carnet',
     rows: [
-      { key: 'sync', icon: 'sync', tone: 'blue', built: true },
-      { key: 'backup', icon: 'cloudDownload', tone: 'green', built: true },
+      { key: 'sync', icon: 'syncArrows', tone: 'blue', built: true },
+      { key: 'backup', icon: 'offerBackup', tone: 'green', built: true },
+      // Task 2026-12-06-518 (TODO #314): certifications, documents and the emergency card are sealed with the account key.
+      { key: 'encrypted', icon: 'encryptedLock', tone: 'blue', built: true },
       { key: 'restore', icon: 'history', tone: 'blue', built: true },
       { key: 'media', icon: 'image', tone: 'violet', built: false },
       // Apple Santé and Garmin Connect on iPhone and iPad, Garmin Connect alone elsewhere (`includedTitleKey`, task 2026-12-03-488).
       { key: 'watchImport', icon: 'wristComputer', tone: 'violet', built: true },
-      { key: 'desktop', icon: 'desktop', tone: 'blue', built: true },
+      { key: 'desktop', icon: 'monitor', tone: 'blue', built: true },
     ],
   },
   {
     key: 'profile',
     rows: [
-      { key: 'gear', icon: 'briefcase', tone: 'amber', built: true },
-      { key: 'maintenance', icon: 'wrench', tone: 'red', built: true },
-      { key: 'certifications', icon: 'idCard', tone: 'violet', built: true },
-      { key: 'info', icon: 'account', tone: 'blue', built: true },
+      { key: 'gear', icon: 'offerGear', tone: 'amber', built: true },
+      // Task 2026-12-06-518: kits, and what a dive used beyond the standard types (undergarments, other pieces).
+      { key: 'kits', icon: 'kitLayers', tone: 'amber', built: true },
+      { key: 'otherGear', icon: 'undergarment', tone: 'amber', built: true },
+      { key: 'maintenance', icon: 'offerBell', tone: 'red', built: true },
+      { key: 'certifications', icon: 'offerCert', tone: 'violet', built: true },
+      { key: 'info', icon: 'person', tone: 'blue', built: true },
+      // Task 2026-12-06-527: the trips of the profile (task 523).
+      { key: 'trips', icon: 'foldedMap', tone: 'teal', built: true },
       { key: 'gasAnalysis', icon: 'blender', tone: 'green', built: false },
       { key: 'gaugePhoto', icon: 'camera', tone: 'amber', built: true },
     ],
@@ -101,14 +118,15 @@ export const INCLUDED = /** @type {{ key: string, rows: IncludedRow[] }[]} */ ([
   {
     key: 'sites',
     rows: [
-      { key: 'divers', icon: 'sites', tone: 'blue', built: true },
+      { key: 'divers', icon: 'sites', tone: 'red', built: true },
     ],
   },
   {
     key: 'friends',
     rows: [
-      { key: 'verified', icon: 'checkCircle', tone: 'green', built: false },
-      { key: 'publicProfile', icon: 'qr', tone: 'blue', built: false },
+      // The dive signatures of tasks 2026-11-24-382 to 387 (Benthic+): built. « Profil public » was never built and left the
+      // list with task 2026-12-06-518.
+      { key: 'verified', icon: 'shieldCheck', tone: 'green', built: true },
     ],
   },
 ]);

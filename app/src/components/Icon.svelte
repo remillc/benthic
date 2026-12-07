@@ -6,7 +6,7 @@
 
   /**
    * @type {{
-   *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'suitcase'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'keyTilted'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell'|'bluetoothLock'|'bluetoothCrossed',
+   *   name: 'cloudOutline'|'person'|'logbook'|'sites'|'profile'|'pinOff'|'statistics'|'tools'|'plus'|'copy'|'check'|'checkCircle'|'offline'|'device'|'computer'|'desktop'|'expand'|'settings'|'edit'|'more'|'moreCircle'|'ellipsis'|'plan'|'menu'|'sync'|'close'|'download'|'file'|'account'|'personAdd'|'login'|'logout'|'wristComputer'|'cloud'|'warning'|'lock'|'blank'|'locate'|'fullscreen'|'exitFullscreen'|'place'|'search'|'git'|'openInNew'|'filter'|'info'|'error'|'visibility'|'visibilityOff'|'refresh'|'delete'|'chevron'|'bluetooth'|'bluetoothOff'|'merge'|'split'|'ungroup'|'remove'|'arrowRight'|'arrowBack'|'arrowUp'|'arrowDown'|'undo'|'redo'|'renumber'|'tripRemove'|'mail'|'desaturation'|'depthGauge'|'bestMix'|'blender'|'tune'|'simplifyProfile'|'share'|'image'|'document'|'map'|'calendar'|'clock'|'keyboard'|'camera'|'link'|'lightbulb'|'plane'|'qr'|'cloudUpload'|'tablet'|'folderDownload'|'server'|'upload'|'globe'|'trip'|'suitcase'|'export'|'columns'|'idCard'|'briefcase'|'phone'|'cloudDownload'|'plusMark'|'bell'|'history'|'trash'|'book'|'cloudCheck'|'archive'|'wrench'|'notebook'|'seal'|'key'|'folder'|'people'|'star'|'tag'|'waves'|'directions'|'flag'|'addLocation'|'shieldCheck'|'handset'|'keyLine'|'keyTilted'|'padlock'|'tick'|'chevronLine'|'cart'|'sampleBook'|'wifiOff'|'monitor'|'monitorPlus'|'renew'|'syncArrows'|'backupShield'|'cylinderTag'|'certCard'|'offerBackup'|'offerGear'|'offerCert'|'offerBell'|'bluetoothLock'|'bluetoothCrossed'|'encryptedLock'|'kitLayers'|'undergarment'|'foldedMap',
    *   size?: number,
    *   weight?: number,
    * }}
@@ -44,6 +44,13 @@
     desktop: 'M4 5h16v10H4zM2 19h20',
     // A suitcase: add to a trip.
     trip: 'M9 7V5h6v2M4 7h16v12H4zM4 12h16',
+    // Task 2026-12-06-518 (android-btplus-complet, ios-btplus-complet): the new rows of « Tout ce qui est inclus », as the mock-ups
+    // draw them: a padlock (end-to-end encrypted information), two stacked layers (kits), a shirt (undergarment and other
+    // equipment); task 527: a folded map (« Voyages », in the list and on the offer).
+    encryptedLock: 'M7 10.5h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V7.5a4 4 0 0 1 8 0v3',
+    kitLayers: 'M12 3l9 5-9 5-9-5zM3 13l9 5 9-5',
+    undergarment: 'M8 3l4 2.5L16 3l5 4-3 3.5-2-1.5V21H8V9l-2 1.5L3 7z',
+    foldedMap: 'M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5zM9 4v13.5M15 6.5V20',
     // A suitcase on its end: « Voyages » in the profile (task 2026-12-06-523, profil-voyages-ligne-android.dc.html).
     suitcase: 'M7.5 7h9A2.5 2.5 0 0 1 19 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17.5v-8A2.5 2.5 0 0 1 7.5 7zM9 7V4.5h6V7M9 11v5M15 11v5',
     // An open notebook: « Ouvrir un autre carnet » (docs/mockups/android-tablette-carnet-menu-paysage.dc.html).

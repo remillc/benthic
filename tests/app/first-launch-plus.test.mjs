@@ -77,14 +77,27 @@ test('the name steps end with « Créer le carnet » and « Importer le carnet �
 });
 
 // Task 2026-11-19-309, point 4: the tile no longer names the battery (task 308 dropped it) but the vest, the piece that does need a yearly check.
-test('the offer has a full-width « Service reminders » tile under the four tiles, in the maintenance colours', () => {
+test('the offer has full-width « Service reminders » and « Trips » tiles under the four tiles, in their colours', async () => {
+  const { WIDE_BENEFITS } = await import('../../app/src/lib/benthic-plus.js');
   const plus = read('components/FirstLaunchBenthicPlus.svelte');
   const css = read('theme.css');
   const offer = plus.slice(plus.indexOf("{:else if step === 'benthicPlusOffer'}"), plus.indexOf("{:else if step === 'benthicPlusReady'}"));
-  assert.ok(offer.indexOf('bc-plus--cards') < offer.indexOf('bc-plus--card-maintenance'));
-  assert.ok(offer.indexOf('bc-plus--card-maintenance') < offer.indexOf('priceBlock'));
+  // The full-width cards come after the four tiles and before the price; « Voyages » after « Rappels d’entretien » (task 2026-12-06-527).
+  assert.ok(offer.indexOf('bc-plus--cards') < offer.indexOf('{#each WIDE_BENEFITS as b'));
+  assert.ok(offer.indexOf('{#each WIDE_BENEFITS as b') < offer.indexOf('priceBlock'));
+  assert.match(offer, /class="bc-plus--card bc-plus--card-\{b\.tone\} bc-plus--card-wide"/);
   // The phone draws a bell (task 498), the tablet and desktop keep the wrench.
-  assert.match(offer, /name=\{phoneOffer \? 'offerBell' : 'wrench'\}/);
+  assert.match(offer, /name=\{phoneOffer \? b\.phoneIcon : b\.icon\}/);
+  assert.deepEqual(WIDE_BENEFITS.map((b) => [b.key, b.tone, b.icon, b.phoneIcon]), [['maintenance', 'maintenance', 'wrench', 'offerBell'], ['trips', 'teal', 'foldedMap', 'foldedMap']]);
+  assert.match(plus, /\.bc-plus--card-teal \{\s*background: var\(--bc-plus-teal\);\s*--bc-plus-tone: var\(--bc-plus-teal-icon\);/);
+  assert.match(css, /--bc-plus-teal: #DDEEF0;\s*--bc-plus-teal-icon: #0F5F6B;/);
+  assert.equal(langs.fr.benthicPlus.offer.trips, 'Voyages');
+  assert.equal(langs.fr.benthicPlus.offer.tripsText, 'Photos, souvenirs et documents de chaque voyage.');
+  assert.equal(langs.en.benthicPlus.offer.trips, 'Trips');
+  assert.equal(langs.en.benthicPlus.offer.tripsText, 'Photos, memories and documents for each trip.');
+  // Task 2026-12-06-518: the tile « Brevets et documents ».
+  assert.equal(langs.fr.benthicPlus.offer.certifications, 'Brevets et documents');
+  assert.equal(langs.fr.benthicPlus.offer.certificationsText, 'Vos cartes et documents, toujours sur vous.');
   assert.match(plus, /\.bc-plus--card-maintenance \{\s*background: var\(--bc-maintenance\);/);
   assert.equal(langs.fr.benthicPlus.offer.maintenance, 'Rappels d’entretien');
   assert.equal(langs.fr.benthicPlus.offer.maintenanceText, 'Détendeur, bouteille, veste : prévenu 30 jours avant l’échéance.');
@@ -112,7 +125,8 @@ test('the list shows only the features that are built, in the four groups of the
   assert.deepEqual(INCLUDED.map((g) => g.key), ['carnet', 'profile', 'sites', 'friends']);
   const shown = includedGroups();
   assert.ok(shown.every((g) => g.rows.length > 0 && g.rows.every((r) => r.built)));
-  assert.ok(!shown.some((g) => g.key === 'friends'), 'nothing of « Avec vos compagnons » is built yet: the group is dropped');
+  // Task 2026-12-06-518: the dive signatures (tasks 382 to 387) are built, so « Avec vos buddies » shows, with that row alone.
+  assert.deepEqual(shown.find((g) => g.key === 'friends')?.rows.map((r) => r.key), ['verified']);
   for (const lang of ['fr', 'en']) {
     const all = langs[lang].benthicPlus.all;
     for (const g of INCLUDED) {
@@ -131,16 +145,40 @@ test('the list shows only the features that are built, in the four groups of the
   assert.equal(fr[includedTitleKey('watchImport', true)], 'Importation d’Apple Santé et de Garmin Connect');
   assert.equal(fr[includedTitleKey('watchImport', false)], 'Importation de Garmin Connect');
   assert.equal(fr.watchImportText, 'Les plongées de votre montre, ajoutées à votre carnet.');
-  assert.equal(fr.info, 'Profil du plongeur');
+  // Task 2026-12-06-518 (TODO #314): the names decided on « Découvrir Benthic+ ».
+  assert.equal(fr.info, 'Fiche d’urgence');
   assert.equal(fr.gear, 'Inventaire de l’équipement et entretiens');
+  assert.equal(fr.gearText, 'Vos bouteilles, ordinateurs et détendeurs à vous, pas seulement les types standards.');
+  assert.equal(fr.certifications, 'Brevets et documents');
+  assert.equal(fr.friends, 'Avec vos buddies');
   assert.equal(fr.gaugePhoto, 'Lecture du manomètre par photo');
   assert.equal(fr.divers, 'Carte mondiale des sites de plongée');
   assert.equal(fr.diversText, 'Y compris les sites notés par les autres plongeurs.');
-  assert.equal(fr.verified, 'Validation d’une plongée par un compagnon');
+  assert.equal(fr.verified, 'Signature par un buddy de plongée');
+  assert.equal(fr.verifiedText, 'Un buddy ou un moniteur signe votre plongée, vérifiable plus tard.');
+  const en = langs.en.benthicPlus.all;
+  assert.deepEqual([en.verified, en.friends, en.certifications, en.info, en.encrypted, en.kits, en.otherGear, en.trips],
+    ['Signed by a dive buddy', 'With your buddies', 'Certifications and documents', 'Emergency card', 'End-to-end encrypted information', 'Equipment kits', 'Undergarment and other equipment', 'Trips']);
+  // The new rows, where the mock-ups put them (android-btplus-complet, ios-btplus-complet): « Informations chiffrées de bout en bout »
+  // after « Sauvegardé », the kits and « Sous-vêtement et autre équipement » after the inventory, « Voyages » (task 527) after the
+  // emergency card; « Profil public » is gone (never built).
+  assert.deepEqual(carnet.slice(0, 3), ['sync', 'backup', 'encrypted']);
+  const profile = INCLUDED.find((g) => g.key === 'profile').rows.map((r) => r.key);
+  assert.deepEqual(profile, ['gear', 'kits', 'otherGear', 'maintenance', 'certifications', 'info', 'trips', 'gasAnalysis', 'gaugePhoto']);
+  assert.equal(INCLUDED.find((g) => g.key === 'profile').rows.find((r) => r.key === 'trips').tone, 'teal');
+  assert.equal(fr.encryptedText, 'Brevets, documents et fiche d’urgence chiffrés : personne d’autre ne peut les lire.');
+  assert.equal(fr.kitsText, 'Votre équipement regroupé par type de plongée, ajouté en un geste.');
+  assert.equal(fr.otherGearText, 'Ce que vous portiez à chaque plongée, noté avec elle.');
+  assert.equal(fr.trips, 'Voyages');
+  assert.equal(fr.tripsText, 'Chaque voyage avec sa couverture, ses souvenirs, ses documents et ses numéros d’urgence sur place.');
+  for (const lang of ['fr', 'en']) {
+    assert.equal(langs[lang].benthicPlus.all.publicProfile, undefined);
+    assert.equal(langs[lang].benthicPlus.all.publicProfileText, undefined);
+  }
   assert.equal(includedTitleKey('gear', true), 'gear');
   const keys = INCLUDED.flatMap((g) => g.rows.map((r) => r.key));
   assert.ok(!keys.includes('buddies') && !keys.some((k) => /offline/i.test(k)));
-  assert.deepEqual(INCLUDED.find((g) => g.key === 'friends').rows.map((r) => r.key), ['verified', 'publicProfile']);
+  assert.deepEqual(INCLUDED.find((g) => g.key === 'friends').rows.map((r) => r.key), ['verified']);
   assert.equal(langs.fr.benthicPlus.offer.pill, 'L’offre Benthic+');
   assert.equal(langs.fr.benthicPlus.offer.lead, 'Votre carnet à l’abri, sur tous vos appareils.');
   assert.equal(langs.fr.benthicPlus.offer.seeAll, 'Voir tout ce qui est inclus');
@@ -149,7 +187,7 @@ test('the list shows only the features that are built, in the four groups of the
 test('the offer has the new price block, the « see all » link and 48 dp buttons', () => {
   const plus = read('components/FirstLaunchBenthicPlus.svelte');
   const offer = plus.slice(plus.indexOf("{:else if step === 'benthicPlusOffer'}"), plus.indexOf("{:else if step === 'benthicPlusAll'}"));
-  assert.ok(offer.indexOf('bc-plus--card-maintenance') < offer.indexOf('bc-plus--see-all'));
+  assert.ok(offer.indexOf('WIDE_BENEFITS') < offer.indexOf('bc-plus--see-all'));
   assert.ok(offer.indexOf('bc-plus--see-all') < offer.indexOf('priceBlock'));
   assert.match(plus, /.bc-plus--see-all {[^}]*height: 48px;/s);
   assert.match(plus, /.bc-plus--text-centre {[^}]*height: 48px;/s);

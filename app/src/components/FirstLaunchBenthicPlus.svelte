@@ -22,7 +22,7 @@
   import { flow, go, goBack, goDownload, goOffer } from '../lib/first-launch.svelte.js';
   import { offerShowsSignIn } from '../lib/first-launch-steps.js';
   import { devAccounts } from '../lib/dev-switch.js';
-  import { ACTIVATED, BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
+  import { ACTIVATED, BENEFITS, WIDE_BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
   import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle, storePrice } from '../lib/benthic-plus-billing.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { appleBridge, googleBridge, providerConfig, signInPlatform } from '../lib/provider-config.js';
@@ -430,13 +430,16 @@
         </div>
       {/each}
     </div>
-    <div class="bc-plus--card bc-plus--card-maintenance bc-plus--card-wide">
-      <span class="bc-plus--card-icon"><Icon name={phoneOffer ? 'offerBell' : 'wrench'} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
-      <span class="bc-plus--card-body">
-        <span class="bc-plus--card-title">{t('benthicPlus.offer.maintenance')}</span>
-        <span class="bc-plus--card-text">{t('benthicPlus.offer.maintenanceText')}</span>
-      </span>
-    </div>
+    <!-- The full-width cards: « Rappels d’entretien », then « Voyages » (task 2026-12-06-527). -->
+    {#each WIDE_BENEFITS as b (b.key)}
+      <div class="bc-plus--card bc-plus--card-{b.tone} bc-plus--card-wide">
+        <span class="bc-plus--card-icon"><Icon name={phoneOffer ? b.phoneIcon : b.icon} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
+        <span class="bc-plus--card-body">
+          <span class="bc-plus--card-title">{t(`benthicPlus.offer.${b.key}`)}</span>
+          <span class="bc-plus--card-text">{t(`benthicPlus.offer.${b.key}Text`)}</span>
+        </span>
+      </div>
+    {/each}
     <!-- « Voir tout ce qui est inclus » (task 2026-11-19-295): opens the list of everything the subscription includes. -->
     <button type="button" class="bc-plus--see-all" onclick={() => go('all')}>{t('benthicPlus.offer.seeAll')}<Icon name="chevron" size={22} weight={2.2} /></button>
     {@render priceBlock()}
@@ -990,6 +993,11 @@
       --bc-plus-tone: var(--bc-maintenance-icon);
     }
 
+    .bc-plus--card-teal {
+      background: var(--bc-plus-teal);
+      --bc-plus-tone: var(--bc-plus-teal-icon);
+    }
+
     /* Full width under the four tiles: the icon beside the two lines. */
     .bc-plus--card-wide {
       flex-direction: row;
@@ -1447,6 +1455,11 @@
     .bc-plus-all--tile-red {
       background: var(--bc-maintenance);
       color: var(--bc-maintenance-icon);
+    }
+
+    .bc-plus-all--tile-teal {
+      background: var(--bc-plus-teal);
+      color: var(--bc-plus-teal-icon);
     }
 
     .bc-plus-all--texts {

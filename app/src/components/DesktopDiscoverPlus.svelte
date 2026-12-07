@@ -26,8 +26,8 @@
     ['certCard', 'violet', 'certifications'],
   ]);
 
-  /** « Et aussi », in the order of the task. */
-  const MORE = ['kits', 'otherGear', 'emergency', 'encrypted', 'media', 'garmin', 'gasAnalysis', 'gaugePhoto', 'sitesMap', 'buddySignature', 'desktopApp'];
+  /** « Et aussi », in the order of the task; « Voyages » after « Fiche d’urgence » (task 2026-12-06-527). */
+  const MORE = ['kits', 'otherGear', 'emergency', 'trips', 'encrypted', 'media', 'garmin', 'gasAnalysis', 'gaugePhoto', 'sitesMap', 'buddySignature', 'desktopApp'];
 
   /** « Déjà abonné ? Se connecter » is hidden when a Benthic Bureau account is already signed in (decision of 4 December 2026). */
   const signedIn = $derived(access.signedIn);

@@ -1,0 +1,336 @@
+[
+ {
+  "name": "android-btplus-offre",
+  "mockup": "docs/mockups/android-btplus-offre.dc.html",
+  "device": "phone",
+  "route": "/",
+  "setup": [
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   }
+  ]
+ },
+ {
+  "name": "android-btplus-offre-en",
+  "note": "English (the mock-up is French)",
+  "mockup": "docs/mockups/android-btplus-offre.dc.html",
+  "device": "phone",
+  "route": "/",
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   }
+  ]
+ },
+ {
+  "name": "android-btplus-complet",
+  "mockup": "docs/mockups/android-btplus-complet.dc.html",
+  "device": "phone",
+  "route": "/",
+  "setup": [
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   }
+  ]
+ },
+ {
+  "name": "android-btplus-complet-en",
+  "note": "English (the mock-up is French)",
+  "mockup": "docs/mockups/android-btplus-complet.dc.html",
+  "device": "phone",
+  "route": "/",
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   }
+  ]
+ },
+ {
+  "name": "ios-btplus-offre",
+  "mockup": "docs/mockups/ios-btplus-offre.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "setup": [
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   }
+  ]
+ },
+ {
+  "name": "ios-btplus-offre-en",
+  "note": "English (the mock-up is French)",
+  "mockup": "docs/mockups/ios-btplus-offre.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   }
+  ]
+ },
+ {
+  "name": "ios-btplus-complet",
+  "mockup": "docs/mockups/ios-btplus-complet.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "setup": [
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   }
+  ]
+ },
+ {
+  "name": "ios-btplus-complet-en",
+  "note": "English (the mock-up is French)",
+  "mockup": "docs/mockups/ios-btplus-complet.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   }
+  ]
+ },
+ {
+  "name": "tablet-btplus-offre",
+  "mockup": "docs/mockups/android-tablette-btplus-offre-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   }
+  ]
+ },
+ {
+  "name": "tablet-btplus-complet",
+  "mockup": "docs/mockups/android-tablette-btplus-complet-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "click": ".page-current .bc-account-avatar, .bc-account-avatar"
+   },
+   {
+    "click": ".bc-account-sheet a, .bc-account-sheet button",
+    "text": "abonner|Subscribe|Benthic+"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   }
+  ]
+ },
+ {
+  "name": "ipad-btplus-offre",
+  "note": "iPad follows the Android tablet board",
+  "mockup": "docs/mockups/android-tablette-btplus-offre-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.navigation.accountOpen = true; return 1; })"
+   },
+   {
+    "click": "button, a",
+    "text": "^S.abonner$"
+   }
+  ]
+ },
+ {
+  "name": "ipad-btplus-complet",
+  "note": "iPad follows the Android tablet board",
+  "mockup": "docs/mockups/android-tablette-btplus-complet-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.navigation.accountOpen = true; return 1; })"
+   },
+   {
+    "click": "button, a",
+    "text": "^S.abonner$"
+   },
+   {
+    "click": "a, button",
+    "text": "inclus|included"
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-fr",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-en",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Discover"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-macos-fr",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "platform": "darwin",
+  "chrome": 60,
+  "setup": [
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Découvrir"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "bureau-decouvrir-btplus-macos-en",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  },
+  "platform": "darwin",
+  "chrome": 60,
+  "setup": [
+   {
+    "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
+   },
+   {
+    "wait": 400
+   },
+   {
+    "click": ".bc-first-launch--text-button",
+    "text": "Discover"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ }
+]

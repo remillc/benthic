@@ -9838,7 +9838,7 @@ Christian decided this on 5 December 2026. Work in `main`, in `site/`. Mock-ups:
 
 Done in « Site, Aide: the app’s light rays on the contact box (task 517) ».
 
-## [ ] 2026-12-06-518 The Benthic+ feature list, everywhere (TODO #314)
+## [x] 2026-12-06-518 The Benthic+ feature list, everywhere (TODO #314)
 
 Christian decided this on 4 December 2026 on « Découvrir Benthic+ » (canvas Bureau, `bureau-decouvrir-btplus`), and approved carrying it everywhere on 6 December. Work in `main`. Interface work: open the mock-ups first and compare before merging. Mock-ups: canvas Téléphone `android-btplus-complet`, `ios-btplus-complet`, `android-btplus-offre`, `ios-btplus-offre`; canvas Tablette `android-tablette-btplus-complet-paysage`, `android-tablette-btplus-offre-paysage`; canvas Site public `site-comparer`, `site-m-comparer`. The iPad screens follow the tablet.
 
@@ -9857,6 +9857,8 @@ Christian decided this on 4 December 2026 on « Découvrir Benthic+ » (canvas B
 
 **Check (tick in your report):**
 - [ ] The list, the offer and the comparison table match the mock-ups, both languages; « Profil public » appears nowhere any more.
+
+Done in « Benthic+ feature list: new names and rows, trips, everywhere (tasks 518, 527) », with task 527. Not ticked: « Profil public » is gone everywhere and the phones match their boards, but « Photos et vidéos » and « Analyses de gaz » stay hidden (not built, `built: false`), the tablet keeps its older layout differences, and « Voyages » is on the tablet offer, the desktop « Et aussi » and the site table although their boards do not draw it (task 527): listed in the report, for Christian. « Signature par un buddy de plongée » now shows (the dive signatures of tasks 382 to 387 are built).
 
 ## [x] 2026-12-06-519 The .benthic format: an open specification, linked from the site
 
@@ -10007,7 +10009,7 @@ In your report, give the command Christian runs on the production host, for Fren
 
 Done in « Add --via postmark and --app-dir to the code e-mail variants script » (benthic-server).
 
-## [ ] 2026-12-06-527 Correction to task 518: « Voyages » in the Benthic+ feature list
+## [x] 2026-12-06-527 Correction to task 518: « Voyages » in the Benthic+ feature list
 
 Christian decided this on 6 December 2026: the trips of task 523 are a selling point of Benthic+. Add them to the feature list of task 518 (TODO #314), wherever that list shows. If task 518 is already done, add the row now; if not, include it in that work.
 
@@ -10021,6 +10023,8 @@ Christian decided this on 6 December 2026: the trips of task 523 are a selling p
 **Check (tick in your report):**
 - [ ] The offer and the full list show « Voyages » on Android and iPhone, as on the mock-ups, in both languages.
 - [ ] The other places that show the list (tablets, desktop, site if covered) have it too.
+
+Done in « Benthic+ feature list: new names and rows, trips, everywhere (tasks 518, 527) ». Point 4: the profile's « Voyages » row already follows the rule of « Équipement » (shown on every edition, no Benthic+ gate on those rows); nothing changed. Checks left for Christian: the offer and the list match `android-btplus-*` and `ios-btplus-*` (tests/visual/benthic-plus-518.json); the tablet, desktop and site boards do not draw « Voyages » yet.
 
 ## [ ] 2026-12-06-528 Error reports: no more dialog, sent on their own with the diver's consent, richer metadata (task #102 follow-up)
 
