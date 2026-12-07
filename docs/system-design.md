@@ -170,7 +170,7 @@ Files: [`docs/brand/`](brand/).
 
 **Long totals of time (decided on 10 November 2026).** A total of time under water (statistics key figures, "Par …" and "Mes statistiques" rows, any sum of dive durations) under 24 hours keeps hours and minutes ("11 h 26"). From 24 hours it is written in days and hours, without minutes: "80 j 16 h" in French, "80 d 16 h" in English (keys in the translation files), never "1936 h 02". A single dive duration does not change (see the dive duration format above).
 
-**Text selection (decided on 1 December 2026).** As in a native app, the interface's text cannot be selected: a tap or a long press on a button, a title, a label or a row never selects its words (`html` in `theme.css`, layer `bc.base`, with `-webkit-touch-callout: none` for iOS). Text fields stay selectable, and so does text the diver may want to copy, marked with the class `bc-selectable` (the contents of an error report); the recovery key selects as a whole.
+**Text selection (decided on 1 December 2026).** As in a native app, the interface's text cannot be selected: a tap or a long press on a button, a title, a label or a row never selects its words (`html` in `theme.css`, layer `bc.base`, with `-webkit-touch-callout: none` for iOS). Text fields stay selectable, and so does text the diver may want to copy, marked with the class `bc-selectable`; the recovery key selects as a whole.
 
 ## 7. Layout and navigation
 

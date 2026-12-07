@@ -1,0 +1,64 @@
+[
+ {
+  "mockup": "docs/mockups/reglages-avance-android.dc.html",
+  "device": "phone",
+  "route": "/settings/advanced"
+ },
+ {
+  "mockup": "docs/mockups/ios-reglages-avance.dc.html",
+  "device": "iphone",
+  "route": "/settings/advanced"
+ },
+ {
+  "name": "reglages-avance-tablette",
+  "mockup": "docs/mockups/android-tablette-reglages-avance-paysage.dc.html",
+  "device": "tablet",
+  "route": "/settings/advanced",
+  "note": "no board draws the new row on a tablet: the phone's row in the tablet's column"
+ },
+ {
+  "name": "reglages-avance-ipad",
+  "mockup": "docs/mockups/android-tablette-reglages-avance-paysage.dc.html",
+  "device": "ipad",
+  "route": "/settings/advanced",
+  "note": "no iPad board: the iPhone's group in the iPad's column"
+ },
+ {
+  "name": "reglages-avance-bureau",
+  "mockup": "docs/mockups/bureau-reglages-avance.dc.html",
+  "device": "desktop",
+  "route": "/settings/",
+  "category": "advanced",
+  "note": "no board draws the new card on the desktop: a « Confidentialité » card above « Avancé »"
+ },
+ {
+  "mockup": "docs/mockups/btplus-conditions-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "eval": "import('/src/lib/shared-sites.svelte.js').then((m) => { m.sharedSites.termsOpen = true; })" },
+   { "wait": 1200 }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-premier-lancement-production.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })" },
+   { "wait": 1500 }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/ios-premier-lancement-production.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })" },
+   { "wait": 1500 }
+  ]
+ }
+]

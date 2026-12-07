@@ -13,6 +13,7 @@
   import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import ReleaseChoiceRow from './ReleaseChoiceRow.svelte';
+  import ErrorReportConsent from './ErrorReportConsent.svelte';
   import ReleaseField from './ReleaseField.svelte';
   import WelcomeHelpLink from './WelcomeHelpLink.svelte';
   import RecentLogbooks from './RecentLogbooks.svelte';
@@ -1059,6 +1060,8 @@
             <button type="button" class="bc-first-launch--text-button bc-first-launch--text-button-quiet" onclick={() => go('discover')}>{t('welcomeSteps.discoverPlus')}</button>
           </div>
           {@render dropLine()}
+          <!-- Task 2026-12-06-528: the error reports' consent, unchecked, under « Découvrir Benthic+ » (android-/ios-premier-lancement-production). -->
+          <ErrorReportConsent />
         {:else if step === 'new' || step === 'importNew'}
           {@render nameStep()}
         {:else if step === 'cloudService'}

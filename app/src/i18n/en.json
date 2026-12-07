@@ -1319,6 +1319,9 @@
     },
     "advanced": {
       "resetText": "Goes back to the default values for every setting of this device",
+      "iosNote": "Goes back to the default values for every setting of this device. Planning parameters and trip grouping are not changed.",
+      "privacy": "Privacy",
+      "deviceSettings": "Settings on this device",
       "reset": "Reset all settings",
       "resetTitle": "Reset all settings?",
       "resetConfirm": "The settings of this device go back to their default values: units, display, logbook. Your dives, sites, account and list of cylinders do not change, nor do the planner settings and trip grouping.",
@@ -2754,16 +2757,11 @@
     "ok": "OK",
     "cancel": "Cancel"
   },
-  "errorReport": {
-    "title": "An error occurred",
-    "titleCrash": "The app stopped",
-    "text": "This report helps fix the error. It contains no dive, site, name or account.",
-    "contents": "Report contents",
-    "send": "Send",
-    "sending": "Sending…",
-    "decline": "Don’t send",
-    "later": "Later",
-    "offline": "No connection. The report is kept and will be offered again."
+  "errorReports": {
+    "label": "Send error reports",
+    "firstLaunchHelp": "A report goes out on its own when the app crashes. Never your dives, your sites or your name.",
+    "help": "When the app crashes, a report goes to Benthic on its own to help us fix the error. Never your dives, your sites or your name.",
+    "changeLater": "You can change your mind in Settings."
   },
   "common": {
     "back": "Back",
@@ -3126,7 +3124,7 @@
       "Planner: date and time of a new dive on every device; faster starting-dive list; decompression model on one row; time axis under the profile; “Undo simplification” in the menu.",
       "iPhone and iPad: the blue header band on Logbook, Sites, Statistics and Tools on iPhone, with the current month kept in view while scrolling the logbook, the site list as a sheet over the map and white status bar icons; iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth; reading the gauge from a photo.",
       "Android tablets: one pane at a time on small tablets; taller planner profile.",
-      "Settings: segmented buttons now look the same on every device.",
+      "Settings: segmented buttons now look the same on every device; error reports sent on their own, only with your consent (off at first), chosen on the first screen, in the Benthic+ conditions or in Settings › Advanced; no more window after an error.",
       "Logbook: a “Select all” box while selecting, and the logbook summary hidden."
     ],
     "source": "Source code",

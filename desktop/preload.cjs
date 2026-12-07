@@ -140,6 +140,7 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   crash: {
     pending: () => invoke('bc:crash', 'pending'),
     clear: () => invoke('bc:crash', 'clear'),
+    deviceInfo: () => invoke('bc:crash', 'deviceInfo'),
   },
   placesSearch: (options) => invoke('bc:placesSearch', options),
   /** Several logbooks (task 2026-11-15-173): one window per logbook; windows.cjs answers. */

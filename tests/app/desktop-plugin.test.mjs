@@ -472,14 +472,16 @@ test('helpers: paths, file addresses, env files', () => {
   assert.deepEqual(parseEnv('# c\nA=1\r\n\nB=x=y\nbad'), { A: '1', B: 'x=y' });
 });
 
-test('error reports: the crash the main process saved is offered, then cleared', async () => {
+test('error reports: the crash the main process saved is read, then cleared; the device information', async () => {
   let saved = '{"message":"Main process: Error: boom"}';
-  bridge.crash = { pending: async () => saved, clear: async () => { saved = ''; } };
+  bridge.crash = { pending: async () => saved, clear: async () => { saved = ''; }, deviceInfo: async () => ({ memoryFree: 1, memoryTotal: 2, storageFree: 3 }) };
+  assert.deepEqual(await plugin.reportDeviceInfo(), { memoryFree: 1, memoryTotal: 2, storageFree: 3 });
   assert.deepEqual(await plugin.pendingCrashReport(), { json: '{"message":"Main process: Error: boom"}' });
   await plugin.clearCrashReport();
   assert.deepEqual(await plugin.pendingCrashReport(), { json: '' });
   delete bridge.crash;
   assert.deepEqual(await plugin.pendingCrashReport(), { json: '' });
+  assert.deepEqual(await plugin.reportDeviceInfo(), {});
 });
 
 test('Bluetooth through Web Bluetooth: status, scan reports, the download request, progress', async () => {

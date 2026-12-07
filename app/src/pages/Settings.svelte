@@ -67,6 +67,7 @@
   import NotifyRefusedBanner from '../components/NotifyRefusedBanner.svelte';
   import { pushState, refreshPushPermission } from '../lib/push-notifications.svelte.js';
   import { escapeHtml } from '../lib/html.js';
+  import { reportConsent, setReportConsent } from '../lib/error-reports.svelte.js';
 
   /** @typedef {import('benthic-core').CorePrefValues} CorePrefValues */
   /** @typedef {{ value: string, label: string, example?: string, short?: string }} Option */
@@ -867,8 +868,11 @@
         computers.some((c) => matches({ label: `${c.vendor} ${c.product}` }, t('settings.groups.download')))),
   );
   const advancedShown = $derived(!query || matches({ label: t('settings.advanced.reset'), text: t('settings.advanced.resetText') }, t('settings.groups.advanced')));
+  /** « Envoyer les rapports d’erreurs » (task 2026-12-06-528; reglages-avance-android, ios-reglages-avance): off until the diver turns it on. */
+  const consentRow = $derived({ kind: /** @type {const} */ ('switch'), id: 'errorReports', label: t('errorReports.label'), text: t('errorReports.help'), checked: reportConsent.on, set: setReportConsent });
+  const privacyShown = $derived(!query || matches(consentRow, t('settings.advanced.privacy')));
   const decoWarningShown = $derived(shown.find((g) => g.id === 'deco')?.rows.length);
-  const nothingShown = $derived(!shown.some((g) => g.rows.length) && !unitsShown && !computersShown && !advancedShown);
+  const nothingShown = $derived(!shown.some((g) => g.rows.length) && !unitsShown && !computersShown && !advancedShown && !privacyShown);
 
   /** @param {string} id */
   const group = (id) => /** @type {{ id: string, title: string, rows: Row[] }} */ (shown.find((g) => g.id === id));
@@ -1180,6 +1184,9 @@
             }
           : null;
       // bureau-reglages-avance: a titled card, « Réinitialiser… » on its row, the note under the card.
+      // « Confidentialité »: the error reports' switch, as on the phones (task 2026-12-06-528).
+      case 'privacy':
+        return { title: t('settings.advanced.privacy'), rows: [consentRow] };
       case 'reset':
         return { title: t('settings.groups.advanced'), rows: [{ kind: 'reset', id: 'reset', label: t('settings.advanced.reset'), text: t('desktopSettings.advanced.resetText') }], aside: t('desktopSettings.advanced.note') };
       // Équipement (task 2026-11-19-287, bureau-reglages-equipement): the cylinders added to new dives, then the
@@ -1888,15 +1895,35 @@
     {/if}
   {/if}
 
-  {#if inPage('advanced') && advancedShown}
+  {#if inPage('advanced') && (advancedShown || privacyShown)}
     {#if !section}<h2 class="bc-settings--title">{t('settings.groups.advanced')}</h2>{/if}
-    <div class="bc-settings--surface">
-      <p class="bc-settings--action-text">{t('settings.advanced.resetText')}</p>
-      <div class="bc-settings--action">
-        <button type="button" class="bc-outlined-button" onclick={confirmReset}>{t('settings.advanced.reset')}</button>
-      </div>
+  {/if}
+  {#if inPage('advanced') && privacyShown}
+    <!-- « Confidentialité » (task 2026-12-06-528): Android, a heading in the secondary colour and the helper in the row
+         (reglages-avance-android); iPhone and iPad, the group's title above it and the helper as its footer (ios-reglages-avance). -->
+    <h3 class="bc-settings--group-heading">{t('settings.advanced.privacy')}</h3>
+    <div class="bc-settings--surface bc-settings--privacy" role="list">
+      <div role="listitem">{@render rowView(ios ? { ...consentRow, text: '' } : consentRow)}</div>
     </div>
-    <p class="bc-settings--note">{t('settings.advanced.note')}</p>
+    {#if ios}<p class="bc-settings--note bc-settings--privacy-note">{consentRow.text}</p>{/if}
+  {/if}
+  {#if inPage('advanced') && advancedShown}
+    {#if !ios && privacyShown}<h3 class="bc-settings--group-heading bc-settings--group-heading-next">{t('settings.advanced.deviceSettings')}</h3>{/if}
+    {#if ios}
+      <!-- ios-reglages-avance: a red row, what it does in the footer. -->
+      <div class="bc-settings--surface" class:bc-settings--after-note={privacyShown}>
+        <button type="button" class="bc-settings--row bc-settings--destructive" onclick={confirmReset}>{t('settings.advanced.reset')}</button>
+      </div>
+      <p class="bc-settings--note">{t('settings.advanced.iosNote')}</p>
+    {:else}
+      <div class="bc-settings--surface">
+        <p class="bc-settings--action-text">{t('settings.advanced.resetText')}</p>
+        <div class="bc-settings--action">
+          <button type="button" class="bc-outlined-button" onclick={confirmReset}>{t('settings.advanced.reset')}</button>
+        </div>
+      </div>
+      <p class="bc-settings--note">{t('settings.advanced.note')}</p>
+    {/if}
   {/if}
 
   {#if !section && nothingShown}<p class="bc-settings--note bc-settings--empty">{t('settings.noResult', { text: search.trim() })}</p>{/if}
@@ -1959,6 +1986,35 @@
 
     :global(.ios .bc-settings .bc-settings--note) {
       margin: 6px 32px 0;
+    }
+
+    /* ios-reglages-avance: « CONFIDENTIALITÉ » as the other groups' titles, its footer, then « Réinitialiser… » 34 pt below. */
+    :global(.ios .bc-settings .bc-settings--group-heading) {
+      margin: 0;
+      padding: 22px 32px 6px;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 400;
+      text-transform: uppercase;
+      color: var(--bc-ios-secondary-label);
+    }
+
+    :global(.ios .bc-settings .bc-settings--after-note) {
+      margin-top: 34px;
+    }
+
+    /* iPad: the heading on the centred column's footers. */
+    @media (min-width: 768px) {
+      :global(.ios .bc-settings .page-content .bc-settings--group-heading) {
+        padding-inline: max(32px, calc((100% - 600px) / 2 + 32px));
+      }
+    }
+
+    :global(.ios .bc-settings .bc-settings--destructive) {
+      justify-content: center;
+      font-size: 17px;
+      line-height: 22px;
+      color: var(--bc-alarm);
     }
 
     :global(.ios .bc-settings .bc-settings--value) {
@@ -2393,6 +2449,41 @@
     }
 
     /* An overline on the page background, above a card (task 2026-11-12-51). */
+    /* A group's heading inside a section page (reglages-avance-android: « Confidentialité », « Réglages de cet appareil »). */
+    .bc-settings--group-heading {
+      margin: 0 20px 8px;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--bc-secondary);
+    }
+
+    .bc-settings--group-heading-next {
+      margin-top: 24px;
+    }
+
+    /* The error reports' row: 12 px above and below, 16 px between the texts and the switch, a 14 px helper (reglages-avance-android). */
+    :global(.md) .bc-settings--privacy {
+      .bc-settings--row {
+        padding: 12px 16px;
+        gap: 16px;
+      }
+
+      .bc-settings--texts {
+        gap: 2px;
+      }
+
+      .bc-settings--label {
+        font-size: 16px;
+        line-height: 24px;
+      }
+
+      .bc-settings--supporting {
+        font-size: 14px;
+        line-height: 20px;
+      }
+    }
+
     .bc-settings--overline {
       margin: 16px 32px 8px;
       font-size: 14px;
@@ -2479,6 +2570,11 @@
 
       .bc-settings--note {
         margin-inline: 0;
+      }
+
+      .bc-settings--group-heading {
+        margin-inline: 0;
+        padding-inline: max(20px, calc((100% - 600px) / 2 + 20px));
       }
     }
 

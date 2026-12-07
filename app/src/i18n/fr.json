@@ -1319,6 +1319,9 @@
     },
     "advanced": {
       "resetText": "Revient aux valeurs par défaut pour tous les réglages de cet appareil",
+      "iosNote": "Revient aux valeurs par défaut pour tous les réglages de cet appareil. Les paramètres de planification et le regroupement en voyages ne sont pas modifiés.",
+      "privacy": "Confidentialité",
+      "deviceSettings": "Réglages de cet appareil",
       "reset": "Réinitialiser tous les réglages",
       "resetTitle": "Réinitialiser tous les réglages ?",
       "resetConfirm": "Les réglages de cet appareil reviennent à leurs valeurs par défaut : unités, affichage, carnet. Vos plongées, vos sites, votre compte et votre liste de bouteilles ne changent pas, ni les paramètres du planificateur et le regroupement en voyages.",
@@ -2754,16 +2757,11 @@
     "ok": "OK",
     "cancel": "Annuler"
   },
-  "errorReport": {
-    "title": "Une erreur s’est produite",
-    "titleCrash": "L’app s’est arrêtée",
-    "text": "Ce rapport sert à corriger l’erreur. Il ne contient ni plongée, ni site, ni nom, ni compte.",
-    "contents": "Contenu du rapport",
-    "send": "Envoyer",
-    "sending": "Envoi…",
-    "decline": "Ne pas envoyer",
-    "later": "Plus tard",
-    "offline": "Pas de connexion. Le rapport est gardé et vous sera proposé de nouveau."
+  "errorReports": {
+    "label": "Envoyer les rapports d’erreurs",
+    "firstLaunchHelp": "Un rapport part tout seul quand l’app plante. Jamais vos plongées, vos sites ni votre nom.",
+    "help": "Quand l’app plante, un rapport part tout seul vers Benthic pour nous aider à corriger l’erreur. Jamais vos plongées, vos sites ni votre nom.",
+    "changeLater": "Vous pourrez changer d’avis dans les Réglages."
   },
   "common": {
     "back": "Retour",
@@ -3126,7 +3124,7 @@
       "Planificateur : date et heure d’une nouvelle plongée sur tous les appareils ; liste des plongées de départ plus rapide ; modèle de décompression sur une seule ligne ; axe du temps sous le profil ; « Annuler la simplification » dans le menu.",
       "iPhone et iPad : bandeau bleu en tête de Carnet, Sites, Statistiques et Outils sur iPhone, avec le mois en cours qui reste visible en faisant défiler le carnet, la liste des sites en volet sur la carte et des icônes blanches dans la barre d’état ; bouton retour d’iOS sur chaque page et formulaires en listes iOS ; planificateur dans Outils sur iPad ; téléchargement depuis l’ordinateur de plongée en Bluetooth ; lecture du manomètre par photo.",
       "Tablettes Android : un seul volet à la fois sur les petites tablettes ; profil du planificateur plus grand.",
-      "Réglages : harmonisation de la présentation des boutons segmentés sur tous les appareils.",
+      "Réglages : harmonisation de la présentation des boutons segmentés sur tous les appareils ; rapports d’erreurs envoyés tout seuls, seulement avec votre accord (désactivés au départ), à choisir au premier lancement, dans les conditions de Benthic+ ou dans Réglages › Avancé ; plus de fenêtre après une erreur.",
       "Carnet : case « Tout sélectionner » pendant la sélection, et résumé du carnet masqué."
     ],
     "source": "Code source",

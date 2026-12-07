@@ -1102,6 +1102,11 @@ export class BenthicCoreDesktop extends WebPlugin {
     await this.bridge.crash?.clear?.();
   }
 
+  /** What an error report says of the computer (task 2026-12-06-528): the main process reads it (crash-reports.cjs, deviceInfo). */
+  async reportDeviceInfo() {
+    return (await this.bridge.crash?.deviceInfo?.()) ?? {};
+  }
+
   /** No mobile data on a desktop: online means connected. */
   async networkStatus() {
     return { wifi: globalThis.navigator?.onLine !== false };

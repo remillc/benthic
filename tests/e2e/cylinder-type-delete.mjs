@@ -30,7 +30,8 @@ export async function cylinderTypeDeleteFlows(h) {
   await tab.run(() => { /** @type {HTMLElement} */ (document.querySelector('.bc-desktop-settings--category[data-category="equipment"]')).click(); return 1; });
   await waitFor(() => document.querySelectorAll('.bc-desktop-cylinder-types--row').length > 0);
   await sleep(300);
-  // What goes wrong is read from the page: every error it logs or throws, and the error report sheet.
+  // What goes wrong is read from the page: every error it logs or throws, and a sheet left open (error reports had one
+  // until task 2026-12-06-528; they are now sent with no screen).
   await tab.run(() => {
     const w = /** @type {any} */ (window);
     w.__deleteErrors = [];
@@ -40,13 +41,13 @@ export async function cylinderTypeDeleteFlows(h) {
     window.addEventListener('unhandledrejection', (e) => w.__deleteErrors.push(`${e.reason?.message ?? e.reason}`));
     return 1;
   });
-  const reportAtStart = await tab.run(() => !!document.querySelector('.bc-error-report.modal-in'));
+  const reportAtStart = await tab.run(() => !!document.querySelector('.sheet-modal.modal-in'));
   const state = () => tab.run(() => ({
     route: document.querySelector('.views > .view.tab-active')?.f7View?.router.currentRoute.url ?? '',
     rows: [...document.querySelectorAll('.bc-desktop-cylinder-types--row')].map((r) => r.textContent?.trim() ?? ''),
     dialogs: document.querySelectorAll('.bc-desktop-cylinder-type').length,
     confirms: document.querySelectorAll('.bc-desktop-cylinder-type--confirm').length,
-    reportOpen: !!document.querySelector('.bc-error-report.modal-in'),
+    reportOpen: !!document.querySelector('.sheet-modal.modal-in'),
     errors: /** @type {any} */ (window).__deleteErrors.filter((/** @type {string} */ e) => !/start-up choice/.test(e)),
   }));
   /** @param {string} start the beginning of the row's text */

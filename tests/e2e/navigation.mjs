@@ -1019,55 +1019,32 @@ async function phoneFlows() {
   // The Undo message of the save stays 6 s over the screen: wait for it to go before the next flow.
   for (let i = 0; i < 60 && (await tab.run(() => !!document.querySelector('.toast.bc-undo-toast'))); i++) await sleep(200);
 
-  console.log(' error report sheet over the Download page and over the logbook');
+  console.log(' a forced error over the Download page and over the logbook: no screen, the page stays usable');
   for (const where of ['/download', '/']) {
     if (where !== '/') {
       await tab.run((r) => { document.querySelector('.view-main').f7View.router.navigate(r); }, where);
       await settled(tab, 'download opened', { route: where });
     }
-    // A forced error: the report sheet opens, both buttons answer, and the page is usable afterwards.
-    // At most three offers per session: decline over both pages, and « Envoyer » once over the Download page (no server
-    // answers in this test: the sheet then shows « Plus tard », which closes it).
-    for (const [button, label] of where === '/' ? [['.bc-error-report--secondary', 'decline']] : [['.bc-error-report--secondary', 'decline'], ['.bc-error-report--primary', 'send']]) {
-      await tab.run((n) => window.dispatchEvent(new ErrorEvent('error', { error: new Error(`forced report ${n}`), message: `forced report ${n}` })), `${where}-${label}-${Date.now()}`);
-      let up = false;
-      for (let i = 0; i < 25 && !up; i++) {
-        await sleep(200);
-        up = await tab.run(() => !!document.querySelector('.bc-error-report.modal-in'));
-      }
-      checks++;
-      if (!up) {
-        failures.push({ label: `report sheet over ${where}`, problems: ['the sheet did not open'] });
-        console.log(`  FAIL report sheet over ${where}: not opened`);
-        continue;
-      }
-      await sleep(500);
-      const box = await boxOf(tab, (sel) => {
-        const r = document.querySelector(sel)?.getBoundingClientRect();
-        return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
-      }, button);
-      if (box) await tab.tapAt(box.x, box.y);
-      if (label === 'send') {
-        await sleep(1500);
-        if (await tab.run(() => !!document.querySelector('.bc-error-report.modal-in'))) {
-          const later = await boxOf(tab, () => {
-            const r = document.querySelector('.bc-error-report--secondary')?.getBoundingClientRect();
-            return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
-          });
-          if (later) await tab.tapAt(later.x, later.y);
-        }
-      }
-      let closed = false;
-      for (let i = 0; i < 25 && !closed; i++) {
-        await sleep(200);
-        closed = await tab.run(() => !document.querySelector('.bc-error-report.modal-in') && !document.querySelector('.sheet-backdrop-in'));
-      }
-      checks++;
-      if (!closed) {
-        failures.push({ label: `report sheet over ${where}`, problems: [`« ${label} » did not close the sheet`] });
-        console.log(`  FAIL report sheet over ${where}: ${label} does not close it`);
-      } else console.log(`  ok   report sheet over ${where}: ${label} closes it`);
-    }
+    // Error reports have no dialog since task 2026-12-06-528: a forced error, with the consent on (the report is sent in the
+    // background; no server answers in this test, so it waits), opens no sheet and leaves the page as it was.
+    await tab.run(async () => (await import('/src/lib/error-reports.svelte.js')).setReportConsent(true));
+    await tab.run((n) => window.dispatchEvent(new ErrorEvent('error', { error: new Error(`forced report ${n}`), message: `forced report ${n}` })), `${where}-${Date.now()}`);
+    await sleep(1500);
+    const after = await tab.run(() => ({
+      sheet: !!document.querySelector('.sheet-modal.modal-in, .dialog.modal-in') || !!document.querySelector('.sheet-backdrop-in'),
+      route: document.querySelector('.view-main')?.f7View?.router?.currentRoute?.path ?? '',
+      // The browser cannot reach the server (no CORS): the report waits in the queue, with the fields of the contract.
+      queued: JSON.parse(localStorage.getItem('CapacitorStorage.bc.errorReports') ?? '[]').find((r) => /forced report/.test(r.message)) ?? null,
+    }));
+    await tab.run(async () => (await import('/src/lib/error-reports.svelte.js')).setReportConsent(false));
+    const forgotten = await tab.run(() => localStorage.getItem('CapacitorStorage.bc.errorReports') === null && localStorage.getItem('CapacitorStorage.bc.errorReports.install') === null);
+    const missing = ['installId', 'buildCommit', 'coreVersion', 'locale', 'utcOffset', 'sessionSeconds', 'plan', 'diveCount', 'crashesLast30Days'].filter((k) => after.queued?.[k] === undefined);
+    checks++;
+    if (after.sheet || after.route !== where || !after.queued || missing.length || !forgotten) {
+      const problems = [after.sheet ? 'a sheet or a dialog opened' : '', after.route !== where ? `the route became ${after.route}` : '', !after.queued ? 'no report kept' : '', missing.length ? `fields missing: ${missing.join(', ')}` : '', !forgotten ? 'consent off did not forget the reports' : ''].filter(Boolean);
+      failures.push({ label: `forced error over ${where}`, problems });
+      console.log(`  FAIL forced error over ${where}: ${problems.join('; ')}`);
+    } else console.log(`  ok   forced error over ${where}: no screen, the page stays, the report waits with its fields, consent off forgets it`);
     if (where !== '/') {
       await hardwareBack(tab);
       await settled(tab, 'back from the download page', { route: '/' });

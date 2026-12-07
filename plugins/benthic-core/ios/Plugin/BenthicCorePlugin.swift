@@ -93,6 +93,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "placesSearch", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "pendingCrashReport", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearCrashReport", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "reportDeviceInfo", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "networkStatus", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "contrastLevel", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "cancelConflictResolution", returnType: CAPPluginReturnPromise),
@@ -1600,6 +1601,11 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func clearCrashReport(_ call: CAPPluginCall) {
         CrashReporter.clear()
         call.resolve()
+    }
+
+    /// Error reports (task 2026-12-06-528): memory, free storage and install time, for the web layer's report.
+    @objc func reportDeviceInfo(_ call: CAPPluginCall) {
+        call.resolve(CrashReporter.deviceInfo())
     }
 
     @objc func networkStatus(_ call: CAPPluginCall) {

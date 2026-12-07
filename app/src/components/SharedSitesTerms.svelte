@@ -7,6 +7,7 @@
   // start. A full-screen popup on a phone, a dialog from the tablet's width.
   import { Popup, Page, Navbar, Link } from 'framework7-svelte';
   import Icon from './Icon.svelte';
+  import ErrorReportConsent from './ErrorReportConsent.svelte';
   import { currentLanguage, t } from '../lib/i18n.js';
   const language = $derived(currentLanguage());
   import { showSnackbar } from '../lib/snackbar.js';
@@ -70,6 +71,8 @@
             </li>
           {/each}
         </ul>
+        <!-- Task 2026-12-06-528 (btplus-conditions-android): the error reports' consent as it stands; « J’accepte » works either way. -->
+        <ErrorReportConsent card />
         <button type="button" class="bc-shared-terms--read" onclick={() => (full = true)}>{t('sharedSites.terms.readAll')}</button>
       </div>
       <div class="bc-shared-terms--actions">
@@ -138,9 +141,12 @@
         color: var(--bc-text);
       }
     }
+    /* 12 px under the card above, on the left (btplus-conditions-android). */
     .bc-shared-terms--read {
-      margin: 16px 24px 0;
+      display: block;
+      margin: 0 24px;
       padding: 12px 0;
+      text-align: start;
       border: none;
       background: none;
       font: inherit;
@@ -157,8 +163,11 @@
       bottom: calc(32px + var(--f7-safe-area-bottom, 0px));
       z-index: 1;
     }
+    /* A 56 px pill (btplus-conditions-android). */
     .bc-shared-terms--accept {
       width: 100%;
+      height: 56px;
+      border-radius: 28px;
       gap: 8px;
       --f7-button-fill-bg-color: var(--bc-secondary);
       --f7-button-fill-text-color: var(--bc-on-secondary);

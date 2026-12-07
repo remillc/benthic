@@ -6,7 +6,8 @@ import Framework7 from './framework7.js';
 import Framework7Svelte, { f7 } from 'framework7-svelte';
 import App from './App.svelte';
 import { mark, observePaints } from './lib/perf.js';
-import { boot } from './lib/logbook.svelte.js';
+import { boot, logbook } from './lib/logbook.svelte.js';
+import { benthicPlusSubscriber } from './lib/benthic-plus-state.svelte.js';
 import { noteFirstOpen } from './lib/review-prompt.js';
 import { releaseLaunchScreen } from './lib/launch.js';
 import { deviceStore } from './lib/device-store.js';
@@ -25,8 +26,10 @@ if (!sideWindow) noteFirstOpen();
 deviceStore.removeItem('bc.paperGrain');
 if (!sideWindow) boot();
 installRippleFix();
-// Error reports (task #102): the catchers start with the app; a report is only ever offered, never sent without a tap.
+// Error reports (task #102): the catchers start with the app; a report is sent on its own, only with the diver's consent
+// (task 2026-12-06-528). The plan and the number of dives are all it says of the account and the logbook.
 startErrorReports({
+  app: () => ({ plan: benthicPlusSubscriber() ? 'plus' : 'free', diveCount: logbook.dives.length }),
   route: () => {
     try {
       return f7.views.main?.router?.currentRoute?.path ?? '';

@@ -23,7 +23,7 @@ const { createCloudService, loadClients } = require('./cloud.cjs');
 const { createProviderSignIn, setupProviderSignIn, loadSignInClient } = require('./provider-sign-in.cjs');
 const { createNetworkMonitor } = require('./network.cjs');
 const { createNotifier } = require('./notifications.cjs');
-const { createCrashStore } = require('./crash-reports.cjs');
+const { createCrashStore, deviceInfo, isCrashWorthReport } = require('./crash-reports.cjs');
 const { isBrokenPipe, guardProcessPipes, safeWrite } = require('./process-errors.cjs');
 const { createAppUrlCheck, lockNavigation, guardIpc } = require('./web-security.cjs');
 
@@ -78,7 +78,8 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else fs.rmSync(path.join(app.getPath('userData'), 'sample'), { recursive: true, force: true });
 
 // Error reports (task #102): exceptions of this process and renderer or helper processes that died are saved to a file;
-// the interface offers the report at the next launch (crash-reports.cjs). Nothing is sent from here.
+// the interface sends the report at the next launch with the diver's consent, else forgets it (crash-reports.cjs). Nothing
+// is sent from here.
 const crashes = createCrashStore({
   dir: app.getPath('userData'),
   osVersion: `${process.platform} ${process.getSystemVersion?.() ?? ''}`.trim(),
@@ -96,11 +97,15 @@ process.on('unhandledRejection', (reason) => {
   crashes.write('Main process rejection', reason);
   try { safeWrite(process.stderr, `[desktop] Unhandled rejection ${reason?.stack || reason}\n`); } catch {}
 });
+// While the app quits, Electron ends its child processes: what they report then is no crash (to-do #334).
+let quitting = false;
+app.on('before-quit', () => { quitting = true; });
+app.on('will-quit', () => { quitting = true; });
 app.on('render-process-gone', (_event, _contents, details) => {
-  if (details.reason !== 'clean-exit' && details.reason !== 'killed') crashes.write('Window process gone', `${details.reason} (${details.exitCode})`);
+  if (isCrashWorthReport(details, quitting)) crashes.write('Window process gone', `${details.reason} (${details.exitCode})`);
 });
 app.on('child-process-gone', (_event, details) => {
-  if (details.reason !== 'clean-exit' && details.reason !== 'killed') crashes.write(`${details.type} process gone`, `${details.reason} (${details.exitCode})`);
+  if (isCrashWorthReport(details, quitting)) crashes.write(`${details.type} process gone`, `${details.reason} (${details.exitCode})`);
 });
 
 /** @type {ReturnType<typeof createWindowManager>|null} */
@@ -341,6 +346,7 @@ app.whenReady().then(async () => {
   });
   ipcMain.handle('bc:crash', (_event, op) => {
     if (op === 'clear') crashes.clear();
+    if (op === 'deviceInfo') return { ok: true, value: deviceInfo({ dir: app.getPath('userData') }) };
     return { ok: true, value: op === 'pending' ? crashes.pending() : true };
   });
   ipcMain.handle('bc:profileAvailable', (_event, on) => {

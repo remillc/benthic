@@ -912,8 +912,13 @@ export function withWaterType(result) {
  *   One undoable step (benthic.h).
  * @property {() => Promise<{json: string}>} pendingCrashReport
  *   Error reports (task #102): the crash that Kotlin or Swift code saved before the app died, as JSON text
- *   `{ occurredAt, osVersion, device, message, stack }`, or an empty `json` when there is none. Nothing is sent.
- * @property {() => Promise<void>} clearCrashReport forgets the saved crash (after the user answered)
+ *   `{ occurredAt, osVersion, device, message, stack }`, or an empty `json` when there is none. Nothing is sent from here:
+ *   the web layer sends it with the diver's consent, or forgets it (task 2026-12-06-528).
+ * @property {() => Promise<void>} clearCrashReport forgets the saved crash (once the web layer took it)
+ * @property {() => Promise<{memoryFree?: number, memoryTotal?: number, storageFree?: number, installedAt?: number}>} reportDeviceInfo
+ *   What an error report says of the device (task 2026-12-06-528), each value only when the platform gives it: free and total
+ *   memory and free storage where the app keeps its data, in bytes; `installedAt`, when the app was installed (ms since
+ *   1970), so that a new installation gets a new report id even when the system's backup brought the settings back.
  * @property {() => Promise<{wifi: boolean}>} networkStatus whether the device is on Wi-Fi or Ethernet
  * @property {() => Promise<{level: number}>} contrastLevel
  *   The system contrast level: Android 14+ UiModeManager.getContrast() (0 by default, up to 1),
@@ -1363,6 +1368,7 @@ export const BenthicCore = {
   },
   pendingCrashReport: () => native.pendingCrashReport(),
   clearCrashReport: () => native.clearCrashReport(),
+  reportDeviceInfo: () => native.reportDeviceInfo(),
   networkStatus: () => native.networkStatus(),
   contrastLevel: () => native.contrastLevel(),
   placesSearch: (options) => native.placesSearch(options),
