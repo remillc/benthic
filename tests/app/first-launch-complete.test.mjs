@@ -318,11 +318,14 @@ test('« Nouveau carnet » and « Importer un carnet… » replace the open logb
 test('the full logbook menu: the same block on tablets and iPhone, the two items at the end on the Android phone (task 2026-12-07-535)', () => {
   const page = read('pages/Logbook.svelte');
   const menu = page.slice(page.indexOf('<Popover class="bc-menu bc-logbook-menu"'), page.indexOf('{#if exporting}'));
-  const block = menu.slice(menu.indexOf('{#if logbookBlock && !selecting}'), menu.indexOf('{#if logbook.dives.length}\n      <MenuItem icon="filter"'));
+  const block = menu.slice(menu.indexOf('{#if logbookBlock && !selecting}'), menu.indexOf('{#if logbook.dives.length && !(iphoneMenu && !selecting)}'));
   const order = ['menuNew', 'menuImport', 'menuExport'].map((k) => block.indexOf(`welcomeSteps.${k}'`));
   assert.ok(order.every((i) => i > 0) && [...order].sort((a, b) => a - b).join() === order.join(), 'new, import, then export');
   assert.match(page, /const logbookBlock = \$derived\(tabletMenu \|\| \(!desktopApp && theme\.ios\)\);/);
   assert.match(page, /const androidPhoneMenu = \$derived\(!desktopApp && !logbookBlock\);/);
+  // iPhone: only the block of ios-carnet-menu (no Filtrer, Renuméroter or Ordinateurs outside a selection).
+  assert.match(page, /const iphoneMenu = \$derived\(!desktopApp && theme\.ios && layout\.phone\);/);
+  assert.match(menu, /\{#if logbook\.dives\.length && !\(iphoneMenu && !selecting\)\}\s*<MenuItem icon="filter"/);
   const phone = menu.slice(menu.indexOf('{#if androidPhoneMenu && !selecting}'));
   assert.ok(phone.indexOf("welcomeSteps.menuNew'") > 0 && phone.indexOf("welcomeSteps.menuImport'") > phone.indexOf("welcomeSteps.menuNew'"));
   // « Remplace « Mon carnet » » under both, when the logbook has dives; shown on a phone too (twoLines).
