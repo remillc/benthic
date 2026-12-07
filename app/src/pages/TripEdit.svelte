@@ -875,13 +875,9 @@
       padding-top: 24px;
     }
 
-    /* Android tablet and desktop: the pane's bar 10 px lower, its title level with the profile's (android-tablette- and
-       bureau-profil-voyage-modifier); the cover 20 px under it. */
-    :global(html:not(.ios) .page.bc-trip-edit--in-pane > .navbar) {
-      translate: 0 10px;
-    }
+    /* Android tablet and desktop: the pane's bar sits 10 px lower (ProfileFrame); the cover 20 px under it. */
     .bc-trip-edit--wide.bc-trip-edit--md {
-      padding-top: 20px;
+      padding-top: 10px;
     }
 
     .bc-trip-edit--stars :global(path.bc-stars-input--filled) {

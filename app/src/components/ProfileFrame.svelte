@@ -180,6 +180,14 @@
     :global(.page:has(.bc-pf--bar-main) > .navbar .title) {
       margin-inline-start: 16px;
     }
+    /* Android tablet and desktop: the pane's bar 10 px lower, its title level with the profile's (task 2026-12-07-530, the
+       android-tablette- and bureau-profil-* boards); the pane's content moves down with it. */
+    :global(html:not(.ios) .page:has(.bc-pf--bar-main) > .navbar) {
+      translate: 0 10px;
+    }
+    :global(html:not(.ios)) .bc-pf--padded {
+      padding-top: calc(var(--f7-navbar-height, 56px) + 10px);
+    }
     :global(.page:has(.bc-pf--bar-dialog) > .navbar) {
       --f7-safe-area-top: 0px;
       left: calc(50% - min(640px, 92%) / 2);

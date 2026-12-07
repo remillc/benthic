@@ -159,5 +159,8 @@ test('task 530, follow-up: the iPad profile list and the pane titles at the boar
   assert.match(nav, /\{#if !onIpad\}<h2 class="bc-profile-nav--section">/);
   assert.match(nav, /\.bc-profile-nav--on,\s*\.bc-profile-nav--on:hover \{\s*background: var\(--bc-ipad-profile-on\);/);
   assert.match(nav, /\.bc-profile-nav--head \{[^}]*height: 66px;\s*margin-top: 8px;/);
-  assert.match(src('pages/TripEdit.svelte'), /:global\(html:not\(\.ios\) \.page\.bc-trip-edit--in-pane > \.navbar\) \{\s*translate: 0 10px;/);
+  // Every profile pane bar (gear editing, the trip's editing…), Android tablet and desktop.
+  const frame = src('components/ProfileFrame.svelte');
+  assert.match(frame, /:global\(html:not\(\.ios\) \.page:has\(\.bc-pf--bar-main\) > \.navbar\) \{\s*translate: 0 10px;/);
+  assert.match(frame, /:global\(html:not\(\.ios\)\) \.bc-pf--padded \{\s*padding-top: calc\(var\(--f7-navbar-height, 56px\) \+ 10px\);/);
 });
