@@ -60,8 +60,8 @@ Decided on 4 and 7 December 2026: the installers are served from a public Cloudf
 - The page `/download` still shows the version and the sizes from `DESKTOP_RELEASE` in `build.mjs`; reading them from the update files instead waits for its mock-up (to-do #338).
 - macOS: one `dmg` name for both architectures; the published one must be universal or Apple silicon (to decide with the signed build, to-do #337).
 
-**Once, in Cloudflare** (not done yet):
-1. **R2** → **Create bucket** `benthic-downloads`; its **Settings** → **Public access** → **Custom Domains** → **Connect domain** → `downloads.benthicdivelog.app`.
+**Once, in Cloudflare:**
+1. Done on 4 December 2026: the R2 bucket `benthic-downloads`, connected to `downloads.benthicdivelog.app` (Custom Domains, active).
 2. Deploy the Worker: `npx wrangler login`, then `npx wrangler deploy` in `desktop/downloads-worker` (its `wrangler.toml` holds the route and the bucket binding).
 3. For the uploads, `npx wrangler login` on the machine that publishes (or `CLOUDFLARE_API_TOKEN` with R2 write access and `CLOUDFLARE_ACCOUNT_ID`).
 
