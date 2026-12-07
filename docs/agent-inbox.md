@@ -10351,7 +10351,7 @@ Christian decided this on 7 December 2026. Work in `main`. Empty logbook only (`
 - [ ] The iPad empty logbook matches `ipad-carnet-vide`, with no search field.
 - [ ] `tests/app/empty-logbook.test.mjs` still passes (updated if it checked the drawing).
 
-## [ ] 2026-12-07-547 Account menu on tablet and desktop: same look as on the phone
+## [x] 2026-12-07-547 Account menu on tablet and desktop: same look as on the phone
 
 Christian decided this on 7 December 2026. Work in `main`. The account menu (« Compte, réglages et à propos », opened from the avatar) follows on tablet and desktop the look it already has on the phone (`nav-compte-gratuit-android`). The phone does not change. Christian's tablet already shows the white boxes; check the rest.
 

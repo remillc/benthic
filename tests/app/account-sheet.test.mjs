@@ -89,7 +89,7 @@ test('the Compte button stays for a free diver: named « Compte, réglages et à
 // --- The free sheet's routes ---
 
 test('free sheet: « S’abonner » opens the offer, « Se connecter » opens the sign-in screen, both Benthic+ rows open the offer', () => {
-  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content">'));
+  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'));
   const free = android.slice(android.indexOf('{#if free}'), android.indexOf('{:else}\n    <div class="bc-account-sheet--card bc-account-sheet--identity">'));
   assert.match(free, /bc-account-sheet--subscribe" onclick=\{\(\) => plus\('offer'\)\}/);
   assert.match(free, /bc-account-sheet--sign-in" onclick=\{\(\) => plus\('signIn'\)\}/);
@@ -181,7 +181,7 @@ test('the Profil badge is red with white text, hidden at 0, and labelled with th
 });
 
 test('Android phone: the ✕ of the sheet is on the right at the logo’s height, none on the left', () => {
-  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content">'));
+  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'));
   const head = android.slice(android.indexOf('<div class="bc-account-sheet--head">'), android.indexOf('{#if free}'));
   assert.ok(head.indexOf('bc-account-sheet--brand') < head.indexOf('bc-account-sheet--close'), 'the cross comes after the logo');
   assert.equal([...head.matchAll(/bc-account-sheet--close/g)].length, 1);
@@ -365,7 +365,7 @@ test('the free sheet opens the offer for both Benthic+ rows; the subscriber shee
   assert.doesNotMatch(desktopSheet, /leaveTo\(openProfile\)/);
   assert.match(read('lib/navigation.svelte.js'), /export function openBackup\(\) \{\s*if \(layout\.desktop\) navigation\.backupOpen = true;\s*else openOver\('\/account\/backup'\);/);
   // The subscriber's entries carry no chip, whatever the platform; the history icon and the new texts are on all three sheets.
-  for (const [name, source] of [['Android', sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content">'))], ['iPhone', sheet.slice(0, sheet.indexOf('<div class="bc-account-sheet--content">'))], ['desktop', desktopSheet]]) {
+  for (const [name, source] of [['Android', sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'))], ['iPhone', sheet.slice(0, sheet.indexOf('<div class="bc-account-sheet--content"'))], ['desktop', desktopSheet]]) {
     const at = source.indexOf("t('account.sheet.backup')");
     const profileAt = source.lastIndexOf("t('gear.profile.title')", at + 2000) >= 0 && source.indexOf("t('gear.profile.title')", at - 1500) >= 0 ? source.indexOf("t('gear.profile.title')", at - 1500) : at;
     const rows = source.slice(Math.min(at, profileAt) - 400, Math.max(at, profileAt) + 400);
@@ -507,6 +507,34 @@ test('the iPhone free sheet follows ios-compte-gratuit: disc, icons, « + Benthi
   assert.match(sheet, /\.bc-account-sheet--subscribe \{\s*width: 100%;\s*height: 44px;\s*padding: 0 16px;\s*border-radius: 12px;\s*background: var\(--bc-secondary\);/);
   assert.match(read('theme.css'), /--bc-account-free-avatar: #6E6D69;/);
   // The Android free sheet keeps its icons and chip.
-  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content">'));
+  const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'));
   assert.ok(android.includes('<Icon name="cloudDownload" />') && android.includes('<Icon name="briefcase" />') && !android.includes('onSheet ios'));
+});
+
+// Task 2026-12-07-547 (android-tablette-compte-gratuit-paysage, android-tablette-carnet-vide-compte-paysage,
+// bureau-compte-gratuit): the account menu on tablets and the desktop takes the phone's look. The header centred over a
+// 40 px « × », three white boxes with 16 px corners on the menu's grey, a full-width line between two items of a box.
+test('tablet and desktop: the free account menu has the header, three white boxes and lines inside boxes 2 and 3', () => {
+  const theme = read('theme.css');
+  assert.match(theme, /--bc-account-menu-divider: #E3E1DC;/);
+  // Tablet: the phone's sheet, made wide by the rail; the phone keeps its own sizes.
+  assert.match(sheet, /<div class="bc-account-sheet--content" class:bc-account-sheet--wide=\{layout\.rail\}>/);
+  const wide = sheet.slice(sheet.indexOf('.bc-account-sheet--content.bc-account-sheet--wide {'));
+  assert.match(wide, /\.bc-account-sheet--logo \{\s*width: 28px;\s*height: 28px;/);
+  assert.match(wide, /\.bc-account-sheet--title \{\s*font-size: 20px;\s*line-height: 28px;\s*font-weight: 600;/);
+  assert.match(wide, /\.bc-account-sheet--close \{\s*justify-self: end;\s*width: 40px;\s*height: 40px;/);
+  assert.match(wide, /\.bc-account-sheet--card \{\s*margin: 0 12px;\s*padding: 4px 0;\s*border-radius: 16px;/);
+  assert.match(wide, /background: var\(--bc-account-menu-divider\);/);
+  // Desktop: the free variant is its own menu.
+  const menu = desktopSheet.slice(desktopSheet.indexOf('{:else if navigation.accountOpen && free}'), desktopSheet.indexOf('{:else if navigation.accountOpen}\n'));
+  assert.match(menu, /bc-desktop-account--menu-head[\s\S]*bc-desktop-account--menu-title[\s\S]*bc-desktop-account--close" onclick=\{close\}/);
+  assert.equal([...menu.matchAll(/<div class="bc-desktop-account--box">/g)].length, 3, 'three boxes');
+  assert.ok(menu.indexOf("t('account.free.sync')") < menu.indexOf("t('settings.title')"));
+  assert.ok(!menu.includes('bc-desktop-account--divider'), 'no line between the boxes');
+  assert.match(desktopSheet, /\.bc-desktop-account--box \{\s*margin: 0 12px;\s*padding: 4px 0;\s*border-radius: 16px;/);
+  assert.match(desktopSheet, /& \+ \.bc-desktop-account--row \{\s*border-top: 1px solid var\(--bc-account-menu-divider\);/);
+  assert.match(desktopSheet, /\.bc-desktop-account--menu \{[^}]*background: var\(--bc-drawer\);/);
+  // The empty logbook says « Aucune plongée ».
+  assert.equal(langs.fr.welcomeSteps.bandNoDives, 'Aucune plongée');
+  for (const source of [sheet, menu]) assert.match(source, /logbook\.dives\.length \? t\('logbook\.count', \{ n: logbook\.dives\.length \}\) : t\('welcomeSteps\.bandNoDives'\)/);
 });
