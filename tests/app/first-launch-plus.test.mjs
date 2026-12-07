@@ -86,15 +86,16 @@ test('the offer has full-width « Service reminders » and « Trips » tiles und
   assert.ok(offer.indexOf('bc-plus--cards') < offer.indexOf('{#each WIDE_BENEFITS as b'));
   assert.ok(offer.indexOf('{#each WIDE_BENEFITS as b') < offer.indexOf('priceBlock'));
   assert.match(offer, /class="bc-plus--card bc-plus--card-\{b\.tone\} bc-plus--card-wide"/);
-  // A tablet (1280 × 800): tighter wide cards and the price beside « S’abonner », so that the button stays in view with « Voyages » added.
   assert.match(offer, /<div class="bc-plus--wide-cards">\s*\{#each WIDE_BENEFITS as b/);
-  assert.match(offer, /<div class="bc-plus--buy">\s*\{@render priceBlock\(\)\}\s*<button type="button" class="bc-plus--primary" onclick=\{subscribe\}>/);
-  assert.match(plus, /\.bc-plus--buy \{\s*display: contents;/);
-  // Sticky, as the list's footer: in the iPad's narrower column the cards scroll under it and « S’abonner » stays in view.
-  assert.match(plus, /\.bc-plus--buy \{\s*position: sticky;\s*bottom: 0;\s*z-index: 1;\s*display: grid;\s*grid-template-columns: 1fr auto;/);
-  assert.match(plus, /\.bc-plus--wide-cards \.bc-plus--card-wide \{\s*padding: 12px 16px;/);
-  // The phone draws a bell (task 498), the tablet and desktop keep the wrench.
-  assert.match(offer, /name=\{phoneOffer \? b\.phoneIcon : b\.icon\}/);
+  // A phone: the price, then « S’abonner ». A tablet and an iPad (task 2026-12-07-533, android-tablette-btplus-offre-paysage): the
+  // subscription block shared with « Tout ce qui est inclus », the cards 12 × 16 dp with the icon beside their lines.
+  assert.match(offer, /\{:else\}\s*\{@render priceBlock\(\)\}\s*<button type="button" class="bc-plus--primary" onclick=\{subscribe\}>/);
+  assert.match(offer, /\{#if tablet\}[\s\S]*?<BenthicPlusSubscribe price=\{offerPrice\} onsubscribe=\{subscribe\} onsignin=\{signInLink\} onwithout=\{withoutSubscribing\} onrestore=\{ios \? restore : null\} \/>/);
+  assert.match(plus, /\.bc-plus--screen\.bc-plus--screen-tablet \{\s*gap: 0;\s*padding-bottom: 0;/);
+  assert.match(plus, /\.bc-plus--card \{\s*flex-direction: row;\s*align-items: center;\s*gap: 16px;\s*padding: 12px 16px;/);
+  // The phone and the tablet draw a bell (tasks 498, 533), the desktop keeps the wrench.
+  assert.match(offer, /name=\{drawnIcons \? b\.phoneIcon : b\.icon\}/);
+  assert.match(plus, /const drawnIcons = \$derived\(!desktopApp\);/);
   assert.deepEqual(WIDE_BENEFITS.map((b) => [b.key, b.tone, b.icon, b.phoneIcon]), [['maintenance', 'maintenance', 'wrench', 'offerBell'], ['trips', 'teal', 'foldedMap', 'foldedMap']]);
   assert.match(plus, /\.bc-plus--card-teal \{\s*background: var\(--bc-plus-teal\);\s*--bc-plus-tone: var\(--bc-plus-teal-icon\);/);
   assert.match(css, /--bc-plus-teal: #DDEEF0;\s*--bc-plus-teal-icon: #0F5F6B;/);
@@ -212,15 +213,30 @@ test('the offer has the new price block, the « see all » link and 48 dp button
   assert.match(plus, /@container bc-plus-all \(max-width: 439\.98px\) \{\s*display: flex;/);
 });
 
-test('« Tout ce qui est inclus »: « Continuer sans abonnement » under « S’abonner », no « Toujours gratuit » note, no gap before the price', () => {
+test('« Tout ce qui est inclus »: « Continuer sans abonnement » under « S’abonner », « Toujours gratuit » where the boards draw it, no gap before the price', () => {
   const plus = read('components/FirstLaunchBenthicPlus.svelte');
   const all = plus.slice(plus.indexOf("{:else if step === 'benthicPlusAll'}"), plus.indexOf("{:else if step === 'benthicPlusReady'}"));
-  assert.doesNotMatch(all, /all\.free|bc-plus-all--free/);
-  assert.ok(all.indexOf("t('benthicPlus.offer.subscribe')") < all.indexOf('bc-plus-all--without'));
+  // A phone: the sticky footer, without the note in it.
+  const phone = all.slice(all.indexOf('{#if !tablet}\n      <div class="bc-plus-all--footer">'));
+  assert.doesNotMatch(phone, /alwaysFree|bc-plus-all--free/);
+  // « Toujours gratuit » closes the list on the tablets, the iPad and the iPhone (Christian's decision of 7 December 2026, task
+  // 2026-12-07-533: ios-btplus-complet draws it), not on the Android phone, whose board android-btplus-complet does not.
+  assert.match(all, /\{#if tablet \|\| kind === 'iphone'\}\s*<!--[^>]*-->\s*<p class="bc-plus-all--free">\{t\('benthicPlus\.all\.alwaysFree'\)\}<\/p>\s*\{\/if\}/);
+  assert.ok(phone.indexOf("t('benthicPlus.offer.subscribe')") < phone.indexOf('bc-plus-all--without'));
   assert.match(all, /class="bc-plus-all--without" onclick=\{onwithout\}>\{t\('benthicPlus.offer.without'\)\}/);
   assert.equal(langs.fr.benthicPlus.offer.without, 'Continuer sans abonnement');
   assert.equal(langs.fr.benthicPlus.all.free, undefined);
   assert.equal(langs.en.benthicPlus.all.free, undefined);
+  // A tablet and an iPad (task 2026-12-07-533, android-tablette-btplus-complet-paysage): the whole column scrolls to « Toujours
+  // gratuit » and the offer's subscription block, the same component; no sticky footer.
+  assert.match(all, /\{#if tablet\}\s*<!--[^>]*-->\s*<div class="bc-plus-all--subscribe">\s*<BenthicPlusSubscribe /);
+  assert.equal(langs.fr.benthicPlus.all.alwaysFree, 'Toujours gratuit, sans abonnement : le téléchargement des ordinateurs de plongée, le planificateur, les outils de gaz, les statistiques et l’exportation du carnet.');
+  assert.ok(langs.en.benthicPlus.all.alwaysFree);
+  assert.match(plus, /\.bc-plus-all--subscribe \{\s*box-sizing: border-box;\s*width: 100%;\s*max-width: 520px;\s*margin: 0 auto;\s*padding: 16px 0 40px;/);
+  const block = read('components/BenthicPlusSubscribe.svelte');
+  assert.match(block, /\.bc-plus-subscribe--primary \{\s*height: 56px;\s*margin-top: 8px;/);
+  assert.match(block, /\.bc-plus-subscribe--already \{[^}]*min-height: 44px;/);
+  assert.match(block, /\.bc-plus-subscribe--without \{[^}]*height: 44px;/);
   assert.match(plus, /.bc-plus-all--without {[^}]*height: 40px;[^}]*color: var\(--bc-release-link\);[^}]*font-size: 14px;[^}]*font-weight: 600;/s);
   const footer = plus.slice(plus.indexOf('.bc-plus-all--footer {'), plus.indexOf('.bc-plus-all--footer {') + 200);
   assert.match(footer, /margin-top: 16px;/);

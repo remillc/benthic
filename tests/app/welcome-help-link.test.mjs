@@ -56,9 +56,15 @@ test('Android phone: the link ends the page, 12 dp under the git link and 20 dp 
   assert.match(welcome, /:global\(\.bc-welcome-start--phone\) & \{\s*min-height: 0;\s*padding: 6px 12px;\s*margin-bottom: 6px;/);
 });
 
-test('tablet: the link stays pinned 28 dp above the bottom edge, iOS keeps its placement', () => {
+test('tablet: the link is a 48 dp row pinned 4 dp above the bottom edge, iOS keeps its placement', () => {
   const link = src('components/WelcomeHelpLink.svelte');
-  assert.match(link, /@media \(min-width: 768px\) \{\s*position: absolute;[\s\S]*?bottom: calc\(var\(--f7-safe-area-bottom\) \+ 28px\);/);
+  // Christian's decision of 7 December 2026 (task 2026-12-07-533): every tablet welcome screen follows android-tablette-btplus-offre-paysage,
+  // a 48 dp row, 14/20, 4 dp above the bottom (it was 28 dp above it, 31 dp high).
+  assert.match(link, /@media \(min-width: 768px\) \{\s*position: absolute;\s*left: var\(--bc-help-link-left, 50%\);\s*bottom: calc\(var\(--f7-safe-area-bottom\) \+ 4px\);\s*height: 48px;\s*margin: 0;\s*padding: 0 12px;\s*border-radius: 24px;\s*gap: 8px;\s*line-height: 20px;/);
+  // The desktop keeps its own link (28 dp above the bottom, 6 × 12 padding).
+  assert.match(link, /:global\(html\.bc-desktop-app \.bc-welcome-help-link\) \{\s*position: absolute;\s*left: var\(--bc-help-link-left, 50%\);\s*bottom: 28px;\s*height: auto;\s*margin: 0;\s*padding: 6px 12px;/);
+  const steps = src('components/FirstLaunchSteps.svelte');
+  assert.match(steps, /\.bc-first-launch\.bc-first-launch--plus-offer \{\s*padding: 40px 64px 56px;\s*\}/);
   const welcome = src('pages/WelcomeStart.svelte');
   const ios = welcome.slice(welcome.indexOf('{:else}'));
   assert.match(ios, /<\/a>\s*<WelcomeHelpLink \/>\s*\{\/if\}/);

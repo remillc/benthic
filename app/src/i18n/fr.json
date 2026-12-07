@@ -3124,7 +3124,7 @@
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
       "Voyages : chaque voyage du carnet dans Profil, avec photo de couverture, carte des sites (noms au zoom), souvenirs, organisation, documents et numéros d’urgence sur place.",
-      "Benthic+ dans l’App Store et Google Play : abonnement sur iPhone, iPad et Android avec votre compte du magasin ; liste des fonctions à jour, avec Voyages, kits d’équipement, sous-vêtements, informations chiffrées et signature par un buddy.",
+      "Benthic+ dans l’App Store et Google Play : abonnement sur iPhone, iPad et Android avec votre compte du magasin ; liste des fonctions à jour, avec Voyages, kits d’équipement, sous-vêtements, informations chiffrées et signature par un buddy ; offre et liste complète redessinées sur tablette et iPad.",
       "Benthic Bureau : nouveaux écrans de départ pour se connecter et choisir entre Benthic Bureau et Benthic+, page « Votre forfait », avis quand l’ordinateur est hors ligne, et téléchargement des plongées en Bluetooth, avec code d’appairage.",
       "Compte : connexion avec Google (Android, iPhone, iPad, ordinateur) et avec Apple (Android, ordinateur), avec le compte de votre abonnement ; un seul nom pour votre compte, facultatif ; réglages identiques sur tous vos appareils ; changement de langue immédiat ; bouton du compte plus grand sur téléphone ; explication dans Mon profil pour recevoir la clé des informations chiffrées ; bouton du compte sur « Aucun carnet sur votre compte », sans retour en arrière ; écran de la clé des informations chiffrées affiché à la connexion ; un autre compte sur un appareil déjà synchronisé : choix des données à garder ; nouvelle clé de secours si vous avez perdu l’ancienne ; premier téléchargement du carnet : pourcentage reçu, puis copie sur l’appareil suivie jusqu’à la fin ; « Exporter mes données » dans Compte ; phrase plus claire sous le champ courriel.",
       "Plongée : lest suggéré d’après la plongée précédente ; combinaison facultative et sous-vêtements sans limite ; horloge de l’ordinateur de plongée mise à l’heure après chaque téléchargement ; fusion des ordinateurs en double dans Profil › Équipement (Benthic+) ; « Remettre en service » dans le menu ⋮ d’une pièce retirée ; pièces retirées dans la sélection multiple ; menus ⋮ qui s’ouvrent à chaque toucher ; l’année du carnet s’écrit « 2026 » sur iPhone ; fiche d’urgence : bouton Partager sans cadre, icône de réglages et liens vers les informations à modifier  ; carte mondiale sans la ligne des sources des sites, maintenant dans À propos; téléchargement en cours redessiné, avec le temps restant et le nom de l’ordinateur de plongée.",
@@ -5820,7 +5820,7 @@
     "sampleDesktop": "Essayer avec un carnet d’exemple"
     },
     "offer": {
-      "title": "Votre carnet, partout et en sécurité",
+      "title": "Votre carnet,\npartout et en sécurité",
       "pill": "L’offre Benthic+",
       "lead": "Votre carnet à l’abri, sur tous vos appareils.",
       "seeAll": "Voir tout ce qui est inclus",
@@ -5896,7 +5896,8 @@
       "divers": "Carte mondiale des sites de plongée",
       "diversText": "Y compris les sites notés par les autres plongeurs.",
       "verified": "Signature par un buddy de plongée",
-      "verifiedText": "Un buddy ou un moniteur signe votre plongée, vérifiable plus tard."
+      "verifiedText": "Un buddy ou un moniteur signe votre plongée, vérifiable plus tard.",
+      "alwaysFree": "Toujours gratuit, sans abonnement : le téléchargement des ordinateurs de plongée, le planificateur, les outils de gaz, les statistiques et l’exportation du carnet."
     },
     "ready": {
       "title": "Votre carnet est prêt",

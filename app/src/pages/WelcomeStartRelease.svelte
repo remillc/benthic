@@ -51,14 +51,14 @@
   {#if plusPanel}
     <BenthicPlusPanel centered />
   {:else if offerPanel}
-    <div class="bc-welcome-release--chip"><BenthicPlusChip label={t('benthicPlus.offer.pill')} /></div>
+    <div class="bc-welcome-release--chip"><BenthicPlusChip label={t('benthicPlus.offer.pill')} large sparkle /></div>
     <h1 class="bc-welcome-release--headline bc-welcome-release--headline-offer">{t('benthicPlus.offer.title')}</h1>
-    <p class="bc-welcome-release--intro">{t('benthicPlus.offer.lead')}</p>
+    <p class="bc-welcome-release--intro bc-welcome-release--intro-offer">{t('benthicPlus.offer.lead')}</p>
   {:else}
     <h1 class="bc-welcome-release--headline">{t('welcomeRelease.headline')}</h1>
     <p class="bc-welcome-release--intro">{t('welcomeRelease.intro')}</p>
   {/if}
-  {#if !plusPanel}<div class="bc-welcome-release--profile"><ReleaseProfile /></div>{/if}
+  {#if !plusPanel}<div class="bc-welcome-release--profile" class:bc-welcome-release--profile-offer={offerPanel}><ReleaseProfile /></div>{/if}
 {/snippet}
 
 <Page class="bc-welcome-release" noToolbar>
@@ -185,6 +185,32 @@
       flex: 1;
       min-height: 120px;
       margin: 42px 0 96px;
+    }
+
+    /* The offer's panel in landscape (task 2026-12-07-533, android-tablette-btplus-offre-paysage): the chip 196 dp from the top, the
+       title 16 dp under it with its line break, the lead 18/28 16 dp under the title, then the profile, 588 × 300 on a 700 dp panel,
+       24 dp under the lead (its dot and chips placed by components/ReleaseProfile.svelte). */
+    @media (orientation: landscape) and (min-width: 768px) {
+      .bc-welcome-release--chip {
+        margin-top: 32px;
+      }
+
+      .bc-welcome-release--headline-offer {
+        margin-top: 16px;
+      }
+
+      .bc-welcome-release--intro-offer {
+        margin-top: 16px;
+        font-size: 18px;
+        line-height: 28px;
+      }
+
+      .bc-welcome-release--profile-offer {
+        flex: none;
+        height: 300px;
+        min-height: 0;
+        margin: 24px 0 0;
+      }
     }
 
     /* Portrait: the panel across the top (640 dp, 540 dp from the second step on: a compact hero), the steps

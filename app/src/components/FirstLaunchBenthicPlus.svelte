@@ -10,6 +10,7 @@
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
+  import BenthicPlusSubscribe from './BenthicPlusSubscribe.svelte';
   import FirstLaunchRays from './FirstLaunchRays.svelte';
   import BrandLockup from './BrandLockup.svelte';
   import { BAND_PROFILE as BAND_CURVE } from '../lib/band-profile.js';
@@ -52,6 +53,8 @@
   /** The tiles' icons on the phone: the mock-ups' own drawings. */
   const PHONE_ICON = /** @type {Record<string, string>} */ ({ sync: 'syncArrows', backup: 'offerBackup', gear: 'offerGear', certifications: 'offerCert' });
   const offerBack = $derived(step === 'benthicPlusOffer' && layout.narrow && !desktopApp);
+  /** The offer's tiles draw the mock-ups' own icons on a phone and a tablet (android-tablette-btplus-offre-paysage); the desktop keeps its own. */
+  const drawnIcons = $derived(!desktopApp);
 
   // The encrypted-data step ends with « Continuer » (the key arrived), « Plus tard » or the start over: the first launch goes on to
   // « Votre carnet est prêt », as before (inbox task 2026-12-01-466, decision of 1 December 2026).
@@ -300,6 +303,14 @@
     }
   }
 
+  /** « Continuer sans abonnement »: nothing kept for the account a sign-in sent to the offer, then back to the first step. */
+  function withoutSubscribing() {
+    rememberOfferSession(null);
+    onwithout();
+  }
+  /** « Déjà abonné ? Se connecter », except right after a sign-in, where the diver is already in (task 2026-11-18-281). */
+  const signInLink = $derived(offerShowsSignIn(flow.stack) ? () => go('signIn') : null);
+
   /** The store's price of Benthic+ (« 14,99 $ US » in the store's currency), else the offer's own text. */
   let storeDisplayPrice = $state(/** @type {string|null} */ (null));
   let priceAsked = false;
@@ -416,13 +427,13 @@
     <button type="button" class="bc-plus--text bc-plus--text-link" onclick={onwithout}>{t('benthicPlus.connect.without')}</button>
   {/if}
 {:else if step === 'benthicPlusOffer'}
-  <div class="bc-plus--screen bc-plus--screen-offer" class:bc-plus--screen-ios={ios}>
+  <div class="bc-plus--screen bc-plus--screen-offer" class:bc-plus--screen-ios={ios} class:bc-plus--screen-tablet={tablet}>
     <!-- A tablet's blue panel (pages/WelcomeStartRelease.svelte) carries the chip, the title and the lead: the hero is the phone's. -->
     {#if layout.narrow || desktopApp}{@render hero('offer')}{/if}
     <div class="bc-plus--cards">
       {#each BENEFITS as b (b.key)}
         <div class="bc-plus--card bc-plus--card-{b.tone}">
-          <span class="bc-plus--card-icon"><Icon name={phoneOffer ? (PHONE_ICON[b.key] ?? b.icon) : b.icon} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
+          <span class="bc-plus--card-icon"><Icon name={drawnIcons ? (PHONE_ICON[b.key] ?? b.icon) : b.icon} size={24} weight={drawnIcons ? 2 : 1.9} /></span>
           <span class="bc-plus--card-copy">
             <span class="bc-plus--card-title">{t(`benthicPlus.offer.${b.key}`)}</span>
             <span class="bc-plus--card-text">{t(`benthicPlus.offer.${b.key}Text`)}</span>
@@ -434,7 +445,7 @@
     <div class="bc-plus--wide-cards">
       {#each WIDE_BENEFITS as b (b.key)}
         <div class="bc-plus--card bc-plus--card-{b.tone} bc-plus--card-wide">
-          <span class="bc-plus--card-icon"><Icon name={phoneOffer ? b.phoneIcon : b.icon} size={24} weight={phoneOffer ? 2 : 1.9} /></span>
+          <span class="bc-plus--card-icon"><Icon name={drawnIcons ? b.phoneIcon : b.icon} size={24} weight={drawnIcons ? 2 : 1.9} /></span>
           <span class="bc-plus--card-body">
             <span class="bc-plus--card-title">{t(`benthicPlus.offer.${b.key}`)}</span>
             <span class="bc-plus--card-text">{t(`benthicPlus.offer.${b.key}Text`)}</span>
@@ -444,33 +455,33 @@
     </div>
     <!-- « Voir tout ce qui est inclus » (task 2026-11-19-295): opens the list of everything the subscription includes. -->
     <button type="button" class="bc-plus--see-all" onclick={() => go('all')}>{t('benthicPlus.offer.seeAll')}<Icon name="chevron" size={22} weight={2.2} /></button>
-    <!-- A tablet: the price and « S’abonner » on one row, as in the footer of « Tout ce qui est inclus », so that the button stays in
-         view at 1280 × 800 with « Voyages » added (task 2026-12-06-527). A phone keeps them one under the other. -->
-    <div class="bc-plus--buy">
+    {#if tablet}
+      <!-- A tablet and an iPad (task 2026-12-07-533): the subscription block shared with the end of « Tout ce qui est inclus ». -->
+      <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} />
+    {:else}
       {@render priceBlock()}
       <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
-    </div>
-    {#if ios && !phoneOffer}
-      <!-- App Store requirements (task 289): restoring purchases, and the terms of the automatic renewal. -->
-      <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={restore}>{t('benthicPlus.offer.restore')}</button>
-      <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: offerPrice })}</p>
-    {/if}
-    <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={() => { rememberOfferSession(null); onwithout(); }}>{t('benthicPlus.offer.without')}</button>
-    <p class="bc-plus--no-account">{t('benthicPlus.offer.noAccount')}</p>
-    {#if ios && phoneOffer}
-      <!-- iPhone (ios-btplus-offre): the renewal terms with « Restaurer les achats » as a link at their end, between « Aucun compte n'est créé » and « Déjà abonné ? ». -->
-      <p class="bc-plus--terms bc-plus--terms-phone">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button></p>
-    {/if}
-    {#if offerShowsSignIn(flow.stack)}
-      <!-- « Déjà abonné ? Se connecter » (task 2026-11-18-281): hidden right after a sign-in, where the diver is already in.
-           On a tablet it sits at the top right, on the row of « Retour » (task 2026-11-19-295). -->
-      <p class="bc-plus--already" class:bc-plus--already-top={!layout.narrow && !desktopApp}>{t('benthicPlus.offer.already')} <button type="button" class="bc-plus--link" onclick={() => go('signIn')}>{t('benthicPlus.offer.signIn')}</button></p>
+      {#if ios && !phoneOffer}
+        <!-- App Store requirements (task 289): restoring purchases, and the terms of the automatic renewal. -->
+        <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={restore}>{t('benthicPlus.offer.restore')}</button>
+        <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: offerPrice })}</p>
+      {/if}
+      <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={() => { rememberOfferSession(null); onwithout(); }}>{t('benthicPlus.offer.without')}</button>
+      <p class="bc-plus--no-account">{t('benthicPlus.offer.noAccount')}</p>
+      {#if ios && phoneOffer}
+        <!-- iPhone (ios-btplus-offre): the renewal terms with « Restaurer les achats » as a link at their end, between « Aucun compte n'est créé » and « Déjà abonné ? ». -->
+        <p class="bc-plus--terms bc-plus--terms-phone">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button></p>
+      {/if}
+      {#if offerShowsSignIn(flow.stack)}
+        <!-- « Déjà abonné ? Se connecter » (task 2026-11-18-281): hidden right after a sign-in, where the diver is already in. -->
+        <p class="bc-plus--already">{t('benthicPlus.offer.already')} <button type="button" class="bc-plus--link" onclick={() => go('signIn')}>{t('benthicPlus.offer.signIn')}</button></p>
+      {/if}
     {/if}
   </div>
 {:else if step === 'benthicPlusAll'}
   <!-- « Tout ce qui est inclus » (task 2026-11-19-295; mock-ups android-odplus-complet, ios-odplus-complet and
        android-tablette-odplus-complet-paysage): the rows of each group, then the price footer that stays at the bottom. -->
-  <div class="bc-plus-all" class:bc-plus-all--ios={kind === 'iphone'}>
+  <div class="bc-plus-all" class:bc-plus-all--ios={kind === 'iphone'} class:bc-plus-all--tablet={tablet}>
     <div class="bc-plus-all--bar">
       <button type="button" class="bc-plus-all--back" aria-label={t('welcomeSteps.back')} onclick={goBack}>
         {#if kind === 'iphone'}
@@ -483,7 +494,7 @@
     </div>
     {#if kind === 'iphone'}<h1 class="bc-plus-all--title bc-plus-all--title-large">{t('benthicPlus.all.title')}</h1>{/if}
     <div class="bc-plus-all--body">
-      <BenthicPlusChip onSheet />
+      {#if !tablet}<BenthicPlusChip onSheet />{/if}
       <p class="bc-plus-all--subtitle">{t('benthicPlus.all.subtitle')}</p>
       {#each includedGroups() as group (group.key)}
         <h2 class="bc-plus-all--group">{t(`benthicPlus.all.${group.key}`)}</h2>
@@ -499,12 +510,24 @@
           {/each}
         </ul>
       {/each}
+      {#if tablet || kind === 'iphone'}
+        <!-- « Toujours gratuit »: the tablets, the iPad and the iPhone draw it (task 2026-12-07-533, ios-btplus-complet); the Android phone's board does not. -->
+        <p class="bc-plus-all--free">{t('benthicPlus.all.alwaysFree')}</p>
+      {/if}
+      {#if tablet}
+        <!-- A tablet and an iPad (task 2026-12-07-533): the whole column scrolls to the offer's subscription block. -->
+        <div class="bc-plus-all--subscribe">
+          <BenthicPlusSubscribe price={offerPrice} onsubscribe={subscribe} onsignin={signInLink} onwithout={withoutSubscribing} onrestore={ios ? restore : null} />
+        </div>
+      {/if}
     </div>
-    <div class="bc-plus-all--footer">
-      {@render priceBlock()}
-      <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
-      <button type="button" class="bc-plus-all--without" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>
-    </div>
+    {#if !tablet}
+      <div class="bc-plus-all--footer">
+        {@render priceBlock()}
+        <button type="button" class="bc-plus--primary" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
+        <button type="button" class="bc-plus-all--without" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>
+      </div>
+    {/if}
   </div>
 {:else if step === 'benthicPlusReady'}
   <div class="bc-plus--screen" class:bc-plus--screen-ready={tablet}>
@@ -798,14 +821,6 @@
       color: var(--bc-text-2);
     }
 
-    /* A tablet: « Déjà abonné ? Se connecter » sits at the top right, on the row of « Retour » (task 2026-11-19-295). */
-    .bc-plus--already-top {
-      position: absolute;
-      top: -52px;
-      right: 0;
-      min-height: 40px;
-    }
-
     .bc-plus--link {
       width: auto;
       min-height: 48px;
@@ -1069,55 +1084,29 @@
       gap: 8px;
     }
 
-    .bc-plus--buy {
-      display: contents;
-    }
+    /* A tablet and an iPad (task 2026-12-07-533; android-tablette-btplus-offre-paysage): the cards 12 × 16 dp, the icon beside its two
+       lines, 8 dp between the blocks; the subscription block (components/BenthicPlusSubscribe.svelte) ends the column. */
+    .bc-plus--screen.bc-plus--screen-tablet {
+      gap: 0;
+      padding-bottom: 0;
 
-    @media (min-width: 768px) {
-      /* A tablet: the full-width cards a little tighter, and the price beside « S'abonner » (task 2026-12-06-527). */
-      .bc-plus--wide-cards .bc-plus--card-wide {
+      .bc-plus--wide-cards,
+      .bc-plus--see-all {
+        margin-top: 8px;
+      }
+
+      .bc-plus--card {
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
         padding: 12px 16px;
       }
 
-      /* Sticky, as the footer of « Tout ce qui est inclus »: in a short or narrow column (the iPad's) « S'abonner » stays in view
-         while the cards scroll under it; on a 1280 × 800 tablet it already sits in place. */
-      .bc-plus--buy {
-        position: sticky;
-        bottom: 0;
-        z-index: 1;
-        display: grid;
-        grid-template-columns: 1fr auto;
-        align-items: center;
-        gap: 16px;
-        margin: 8px 0 4px;
-        padding: 8px 0;
-        background: var(--bc-background);
-
-        .bc-plus--price-per {
-          white-space: nowrap;
-        }
-
-        .bc-plus--price {
-          margin: 0;
-        }
-
-        /* Its label's width, so that the price keeps one line per item in the iPad's narrower column. */
-        .bc-plus--primary {
-          width: auto;
-          padding: 0 32px;
-        }
-      }
-
-      .bc-plus--cards .bc-plus--card {
-        flex-direction: row;
-        align-items: flex-start;
-        gap: 12px;
-      }
-
-      .bc-plus--card-copy {
+      .bc-plus--card-copy,
+      .bc-plus--card-body {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 0;
         min-width: 0;
       }
     }
@@ -1621,6 +1610,69 @@
           }
         }
       }
+    }
+
+    /* « Tout ce qui est inclus » on a tablet and an iPad (task 2026-12-07-533; android-tablette-btplus-complet-paysage): the column
+       scrolls as one (components/FirstLaunchSteps.svelte), the header 64 dp under the status bar, the list 64 dp from the panel and
+       48 dp from the edge, then « Toujours gratuit » and the offer's subscription block. */
+    .bc-plus-all.bc-plus-all--tablet {
+      max-width: none;
+      min-height: 0;
+
+      .bc-plus-all--bar {
+        flex: none;
+        box-sizing: border-box;
+        height: 64px;
+        min-height: 0;
+        margin: max(var(--f7-safe-area-top, 0px), 24px) 0 0;
+        padding: 0 24px 0 16px;
+        gap: 4px;
+      }
+
+      .bc-plus-all--back {
+        width: 48px;
+        min-width: 48px;
+        padding: 0;
+      }
+
+      .bc-plus-all--title {
+        font-size: 24px;
+        line-height: 32px;
+        font-weight: 400;
+      }
+
+      .bc-plus-all--body {
+        align-items: stretch;
+        padding: 0 48px 0 64px;
+      }
+
+      .bc-plus-all--subtitle {
+        margin: 0 4px;
+      }
+
+      /* The board's dividers are rows of their own, 1 dp high, between the rows. */
+      .bc-plus-all--row + .bc-plus-all--row {
+        margin-top: 1px;
+
+        &::before {
+          top: -1px;
+        }
+      }
+    }
+
+    .bc-plus-all--free {
+      margin: 20px 4px 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-plus-all--subscribe {
+      box-sizing: border-box;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 16px 0 40px;
     }
 
     /* Phone: the hero is edge to edge from the top of the page (the first launch's band is hidden for these steps). */

@@ -125,8 +125,15 @@ test('the offer’s « Déjà abonné ? Se connecter » opens « Se connecter ou
   assert.match(offer, /bc-plus--link" onclick=\{\(\) => go\('signIn'\)\}/);
   assert.equal(langs.fr.benthicPlus.offer.already, 'Déjà abonné ?');
   assert.equal(langs.fr.benthicPlus.offer.signIn, 'Se connecter');
-  // The offer's order: « Aucun compte n’est créé. » then the line.
-  assert.ok(offer.indexOf("benthicPlus.offer.noAccount") < offer.indexOf('offerShowsSignIn(flow.stack)'));
+  // The phone offer's order: « Aucun compte n’est créé. » then the line.
+  const markup = offer.slice(offer.indexOf("{:else if step === 'benthicPlusOffer'}"));
+  assert.ok(markup.indexOf("benthicPlus.offer.noAccount") < markup.indexOf('{#if offerShowsSignIn(flow.stack)}'));
+  // A tablet and an iPad (task 2026-12-07-533): the shared subscription block, the line right under « S’abonner », hidden the same way.
+  assert.match(offer, /const signInLink = \$derived\(offerShowsSignIn\(flow\.stack\) \? \(\) => go\('signIn'\) : null\);/);
+  const block = read('components/BenthicPlusSubscribe.svelte');
+  assert.ok(block.indexOf("benthicPlus.offer.subscribe") < block.indexOf("benthicPlus.offer.already"));
+  assert.ok(block.indexOf("benthicPlus.offer.already") < block.indexOf("benthicPlus.offer.without"));
+  assert.match(block, /\{#if onsignin\}/);
 });
 
 test('tablet and desktop: « Continuer sans compte » is centred across the 440 px of the three buttons', () => {
@@ -326,7 +333,14 @@ test('the subscriber sheet shows the round « + » chip after the name, read « 
 test('the tablet offer: the blue panel carries the chip, title and lead; the phone hero stays on phones; Retour except right after a sign-in', () => {
   const release = read('pages/WelcomeStartRelease.svelte');
   const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(release, /offerPanel\b[\s\S]*<BenthicPlusChip label=\{t\('benthicPlus\.offer\.pill'\)\} \/>[\s\S]*t\('benthicPlus\.offer\.title'\)[\s\S]*t\('benthicPlus\.offer\.lead'\)/);
+  // The board's chip (task 2026-12-07-533, android-tablette-btplus-offre-paysage): 28 dp high, the four-pointed star.
+  assert.match(release, /offerPanel\b[\s\S]*<BenthicPlusChip label=\{t\('benthicPlus\.offer\.pill'\)\} large sparkle \/>[\s\S]*t\('benthicPlus\.offer\.title'\)[\s\S]*t\('benthicPlus\.offer\.lead'\)/);
+  // The panel's layout in landscape: the chip 32 dp under the lockup, the title 16 dp under it with its line break, the lead 18/28,
+  // then the 300 dp profile 24 dp under the lead.
+  assert.match(release, /\.bc-welcome-release--intro-offer \{\s*margin-top: 16px;\s*font-size: 18px;\s*line-height: 28px;/);
+  assert.match(release, /\.bc-welcome-release--profile-offer \{\s*flex: none;\s*height: 300px;\s*min-height: 0;\s*margin: 24px 0 0;/);
+  assert.equal(langs.fr.benthicPlus.offer.title, 'Votre carnet,\npartout et en sécurité');
+  assert.equal(langs.en.benthicPlus.offer.title, 'Your logbook,\neverywhere and safe');
   assert.match(offer, /\{#if layout\.narrow \|\| desktopApp\}\{@render hero\('offer'\)\}\{\/if\}/);
   assert.match(steps, /tabletOfferBack = \$derived\(step === 'benthicPlusOffer' && !layout\.narrow && !desktopApp && offerShowsSignIn\(flow\.stack\)\)/);
   assert.equal(hasBack('benthicPlusOffer', true), false, 'the phone offer keeps no Retour');
