@@ -259,7 +259,7 @@ test('deleting the account asks first; the server is called only after the confi
   await assert.rejects(() => refused.deleteAccount('tok'), { code: 'UNREACHABLE' }, 'a server without the route: the account is not deleted');
 });
 
-test('« Télécharger mes données » is a seam until the full export (to-do #57) exists: it says so', async () => {
+test('« Exporter mes données » is a seam until the full export (to-do #57) exists: it says so', async () => {
   const { downloadMyData } = await import('../../app/src/lib/benthic-plus-account.js').catch(() => ({ downloadMyData: null }));
   // The module imports the native plugin; in node it may not load: the source then says the same thing.
   const src = read('lib/benthic-plus-account.js');

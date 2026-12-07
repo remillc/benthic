@@ -10200,7 +10200,7 @@ Christian decided this on 7 December 2026. Work in `main`. Interface work: open 
 - [ ] With dives, both actions ask first, with the right text for a device logbook and for Benthic+; with an empty logbook, they go straight on.
 - [ ] Benthic+: after « Remplacer », « Sauvegarde et restauration » shows the previous version and restoring it brings the old logbook back on every device.
 
-## [ ] 2026-12-07-536 Compte: « Télécharger mes données » becomes « Exporter mes données »
+## [x] 2026-12-07-536 Compte: « Télécharger mes données » becomes « Exporter mes données »
 
 Christian decided this on 7 December 2026. Work in `main`. Text only.
 

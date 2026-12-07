@@ -612,7 +612,7 @@ test('the archive is named after the logbook, with the .benthic extension', () =
   assert.equal(exportFileName(''), 'benthic.benthic');
 });
 
-test('the archive written for a named logbook is a .benthic ZIP with the layout of « Télécharger mes données »', async () => {
+test('the archive written for a named logbook is a .benthic ZIP with the layout of « Exporter mes données »', async () => {
   const dir = tempDir();
   try {
     const { deps } = await fixture();

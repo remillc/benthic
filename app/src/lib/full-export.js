@@ -1,5 +1,5 @@
 // @ts-check
-// « Télécharger mes données » (task 2026-11-18-57): the full export, the diver's own copy of everything. The engine
+// « Exporter mes données » (task 2026-11-18-57): the full export, the diver's own copy of everything. The engine
 // only; the screens (account, warning, progress) call it. Decided on 18 November 2026:
 //  - a ZIP archive in open formats, written chunk by chunk to a file in the app's cache (or the desktop's temp
 //    folder), never held in memory and never written anywhere public;

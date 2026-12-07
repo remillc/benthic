@@ -73,7 +73,7 @@
       const day = localDay();
       const entry = windowLogbook();
       if (format === 'benthic') {
-        // The archive of « Télécharger mes données » (lib/full-export.js), named after the logbook.
+        // The archive of « Exporter mes données » (lib/full-export.js), named after the logbook.
         const { buildExport, deliverExport } = await import('../lib/full-export.js');
         const { file } = await buildExport({ withMedia, logbookName: entry ? displayName(entry, t) : '' });
         const result = await deliverExport(file);

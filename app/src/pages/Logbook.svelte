@@ -467,7 +467,7 @@
   async function exportFromSheet(format, anonymize, showName = true, withMedia = true) {
     try {
       if (format === 'benthic') {
-        // The archive of « Télécharger mes données » (lib/full-export.js), through the share sheet.
+        // The archive of « Exporter mes données » (lib/full-export.js), through the share sheet.
         const { buildExport, deliverExport } = await import('../lib/full-export.js');
         const { file } = await buildExport({ withMedia, logbookName: getLogbookName() || t('welcomeSteps.defaultName') });
         await deliverExport(file);
