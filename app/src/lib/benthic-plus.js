@@ -93,7 +93,8 @@ export const INCLUDED = /** @type {{ key: string, rows: IncludedRow[] }[]} */ ([
       // Task 2026-12-06-518 (TODO #314): certifications, documents and the emergency card are sealed with the account key.
       { key: 'encrypted', icon: 'encryptedLock', tone: 'blue', built: true },
       { key: 'restore', icon: 'history', tone: 'blue', built: true },
-      { key: 'media', icon: 'image', tone: 'violet', built: false },
+      // Media sync (task 2026-11-23-359, lib/media-sync.js): Benthic+ only, within the account's 10 GiB.
+      { key: 'media', icon: 'photo', tone: 'violet', built: true },
       // Apple Santé and Garmin Connect on iPhone and iPad, Garmin Connect alone elsewhere (`includedTitleKey`, task 2026-12-03-488).
       { key: 'watchImport', icon: 'wristComputer', tone: 'violet', built: true },
       { key: 'desktop', icon: 'monitor', tone: 'blue', built: true },
@@ -111,7 +112,8 @@ export const INCLUDED = /** @type {{ key: string, rows: IncludedRow[] }[]} */ ([
       { key: 'info', icon: 'person', tone: 'blue', built: true },
       // Task 2026-12-06-527: the trips of the profile (task 523).
       { key: 'trips', icon: 'foldedMap', tone: 'teal', built: true },
-      { key: 'gasAnalysis', icon: 'blender', tone: 'green', built: false },
+      // The mix of each cylinder, recorded with the dive (Christian's decision of 7 December 2026, task 518).
+      { key: 'gasAnalysis', icon: 'gasCylinder', tone: 'green', built: true },
       { key: 'gaugePhoto', icon: 'camera', tone: 'amber', built: true },
     ],
   },

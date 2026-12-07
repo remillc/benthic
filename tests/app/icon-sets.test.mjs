@@ -17,9 +17,9 @@ function table(start, end) {
 const paths = table('const paths = {', '\n  };');
 const symbols = table('const symbols = {', '\n  };');
 
-const DRAWINGS = ['account', 'bestMix', 'blank', 'blender', 'computer', 'depthGauge', 'desktop', 'diveComputer', 'folderDownload', 'git', 'logbook', 'notebook', 'plan', 'plusMark', 'simplifyProfile', 'trip', 'tripRemove', 'ungroup', 'wristComputer', 'shieldCheck', 'handset', 'keyLine', 'padlock', 'tick', 'chevronLine', 'cart', 'sampleBook', 'wifiOff', 'monitor', 'monitorPlus', 'renew', 'syncArrows', 'backupShield', 'cylinderTag', 'certCard', 'cloudOutline', 'person', 'offerBackup', 'offerGear', 'offerCert', 'offerBell', 'keyTilted', 'bluetoothLock', 'bluetoothCrossed', 'suitcase', 'encryptedLock', 'kitLayers', 'undergarment', 'foldedMap'];
+const DRAWINGS = ['account', 'bestMix', 'blank', 'blender', 'computer', 'depthGauge', 'desktop', 'diveComputer', 'folderDownload', 'git', 'logbook', 'notebook', 'plan', 'plusMark', 'simplifyProfile', 'trip', 'tripRemove', 'ungroup', 'wristComputer', 'shieldCheck', 'handset', 'keyLine', 'padlock', 'tick', 'chevronLine', 'cart', 'sampleBook', 'wifiOff', 'monitor', 'monitorPlus', 'renew', 'syncArrows', 'backupShield', 'cylinderTag', 'certCard', 'cloudOutline', 'person', 'offerBackup', 'offerGear', 'offerCert', 'offerBell', 'keyTilted', 'bluetoothLock', 'bluetoothCrossed', 'suitcase', 'encryptedLock', 'kitLayers', 'undergarment', 'foldedMap', 'photo', 'gasCylinder'];
 
-test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399; the six drawings of the encrypted-data step by task 466; ellipsis by task 468; cart, sampleBook, wifiOff, monitor, monitorPlus and renew by task 483; syncArrows, backupShield, cylinderTag and certCard by task 493; cloudOutline and person for the iPhone free account sheet; offerBackup, offerGear, offerCert and offerBell by task 498; keyTilted by task 500; bluetoothLock and bluetoothCrossed by task 501; suitcase by task 523; encryptedLock, kitLayers, undergarment and foldedMap by tasks 518 and 527)', () => {
+test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender is a drawing since task 365; people, star, tag and waves added by task 376; directions by task 398; flag and addLocation by task 399; the six drawings of the encrypted-data step by task 466; ellipsis by task 468; cart, sampleBook, wifiOff, monitor, monitorPlus and renew by task 483; syncArrows, backupShield, cylinderTag and certCard by task 493; cloudOutline and person for the iPhone free account sheet; offerBackup, offerGear, offerCert and offerBell by task 498; keyTilted by task 500; bluetoothLock and bluetoothCrossed by task 501; suitcase by task 523; encryptedLock, kitLayers, undergarment, foldedMap, photo and gasCylinder by tasks 518 and 527)', () => {
   // 96 Material Symbols glyphs, plus `ellipsis` (task 468): the iOS « Plus d’options » drawn as SF Symbols draws it, three filled
   // dots, so it sits on the same filled 960 grid rather than with the stroked drawings.
   assert.equal(Object.keys(symbols).filter((k) => k !== 'ellipsis').length, 96);
@@ -33,8 +33,8 @@ test('96 keys are Material Symbols glyphs, the others Benthic drawings (blender 
   // Task 500: the recovery key's tile of the locked « Mon profil » (keyTilted), as *-chiffre-verrouille draw it.
   // Task 501: the desktop pairing code's Bluetooth with a padlock and crossed-out Bluetooth (bluetoothLock, bluetoothCrossed), as bureau-telechargement-code*.dc.html draw them.
   // Task 523: the suitcase of « Voyages » in the profile, as profil-voyages-ligne-android draws it.
-  // Tasks 518 and 527: the new rows of « Tout ce qui est inclus » (encryptedLock, kitLayers, undergarment, foldedMap), as android-btplus-complet draws them.
-  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 48);
+  // Tasks 518 and 527: the new rows of « Tout ce qui est inclus » (encryptedLock, kitLayers, undergarment, foldedMap, photo, gasCylinder), as android-btplus-complet draws them.
+  assert.equal(Object.keys(paths).filter((k) => k !== 'blank').length, 50);
   for (const k of Object.keys(symbols)) assert.ok(!(k in paths), `${k} is in both tables`);
   assert.ok(!('blender' in symbols));
   assert.match(paths.blender, /^M13\.5 10a3\.5 3\.5 0 0 1 7 0v9\.5/);

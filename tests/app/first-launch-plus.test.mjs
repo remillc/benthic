@@ -86,6 +86,13 @@ test('the offer has full-width « Service reminders » and « Trips » tiles und
   assert.ok(offer.indexOf('bc-plus--cards') < offer.indexOf('{#each WIDE_BENEFITS as b'));
   assert.ok(offer.indexOf('{#each WIDE_BENEFITS as b') < offer.indexOf('priceBlock'));
   assert.match(offer, /class="bc-plus--card bc-plus--card-\{b\.tone\} bc-plus--card-wide"/);
+  // A tablet (1280 × 800): tighter wide cards and the price beside « S’abonner », so that the button stays in view with « Voyages » added.
+  assert.match(offer, /<div class="bc-plus--wide-cards">\s*\{#each WIDE_BENEFITS as b/);
+  assert.match(offer, /<div class="bc-plus--buy">\s*\{@render priceBlock\(\)\}\s*<button type="button" class="bc-plus--primary" onclick=\{subscribe\}>/);
+  assert.match(plus, /\.bc-plus--buy \{\s*display: contents;/);
+  // Sticky, as the list's footer: in the iPad's narrower column the cards scroll under it and « S’abonner » stays in view.
+  assert.match(plus, /\.bc-plus--buy \{\s*position: sticky;\s*bottom: 0;\s*z-index: 1;\s*display: grid;\s*grid-template-columns: 1fr auto;/);
+  assert.match(plus, /\.bc-plus--wide-cards \.bc-plus--card-wide \{\s*padding: 12px 16px;/);
   // The phone draws a bell (task 498), the tablet and desktop keep the wrench.
   assert.match(offer, /name=\{phoneOffer \? b\.phoneIcon : b\.icon\}/);
   assert.deepEqual(WIDE_BENEFITS.map((b) => [b.key, b.tone, b.icon, b.phoneIcon]), [['maintenance', 'maintenance', 'wrench', 'offerBell'], ['trips', 'teal', 'foldedMap', 'foldedMap']]);
@@ -141,6 +148,12 @@ test('the list shows only the features that are built, in the four groups of the
   const { includedTitleKey } = await import('../../app/src/lib/benthic-plus.js');
   const carnet = INCLUDED.find((g) => g.key === 'carnet').rows.map((r) => r.key);
   assert.equal(carnet.indexOf('watchImport'), carnet.indexOf('media') + 1);
+  // Media sync is built (task 2026-11-23-359): « Photos et vidéos » shows. « Analyses de gaz » shows too: the mix of each
+  // cylinder is recorded with the dive (Christian's decision of 7 December 2026).
+  assert.ok(shown.find((g) => g.key === 'carnet').rows.some((r) => r.key === 'media'));
+  assert.ok(shown.find((g) => g.key === 'profile').rows.some((r) => r.key === 'gasAnalysis'));
+  assert.ok(INCLUDED.every((g) => g.rows.every((r) => r.built)), 'every row of the list is built now');
+  assert.equal(langs.fr.benthicPlus.all.mediaText, 'Elles suivent vos plongées sur tous vos appareils, jusqu’à 10 Go.');
   const fr = langs.fr.benthicPlus.all;
   assert.equal(fr[includedTitleKey('watchImport', true)], 'Importation d’Apple Santé et de Garmin Connect');
   assert.equal(fr[includedTitleKey('watchImport', false)], 'Importation de Garmin Connect');
@@ -194,6 +207,9 @@ test('the offer has the new price block, the « see all » link and 48 dp button
   assert.match(plus, /.bc-plus--price {[^}]*align-items: center;/s, 'plain centred text, not a card');
   assert.doesNotMatch(plus.slice(plus.indexOf('.bc-plus--price {'), plus.indexOf('.bc-plus--price-label')), /background/);
   assert.match(plus, /.bc-plus-all--footer {[^}]*position: sticky;[^}]*bottom: 0;/s);
+  // The iPad's narrow list column stacks the price and « S’abonner » rather than cutting the button.
+  assert.match(plus, /container: bc-plus-all \/ inline-size;/);
+  assert.match(plus, /@container bc-plus-all \(max-width: 439\.98px\) \{\s*display: flex;/);
 });
 
 test('« Tout ce qui est inclus »: « Continuer sans abonnement » under « S’abonner », no « Toujours gratuit » note, no gap before the price', () => {
