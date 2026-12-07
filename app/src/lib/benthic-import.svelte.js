@@ -108,11 +108,12 @@ function deviceMedia() {
  *   fileName: string,
  *   overlay?: boolean,
  *   applyLogbook: (logbook: { path: string, dives: number }|null) => Promise<unknown>,
- * }} options `applyLogbook` is the existing path that makes the logbook (the new device logbook, or `replaceDeviceLogbook`)
+ *   logbookOnly?: boolean,
+ * }} options `logbookOnly`: without the file's Benthic data (importBenthic); `applyLogbook` is the existing path that makes the logbook (the new device logbook, or `replaceDeviceLogbook`)
  * @returns {Promise<{ dives: number, files: number, skipped: number }>}
  * @throws {BenthicImportError} INCOMPLETE, CANCELLED, BAD_LOGBOOK, TOO_NEW, FAILED: nothing was changed
  */
-export async function runBenthicImport(inspection, { fileName, overlay = false, applyLogbook }) {
+export async function runBenthicImport(inspection, { fileName, overlay = false, applyLogbook, logbookOnly = false }) {
   if (benthicRun.active) throw new BenthicImportError('FAILED');
   controller = new AbortController();
   Object.assign(benthicRun, {
@@ -137,6 +138,7 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
       { core: BenthicCore, store, box, applyLogbook, media: deviceMedia() },
       {
         signal: controller.signal,
+        logbookOnly,
         onProgress: (p) => {
           if (p.phase !== benthicRun.phase) {
             if (benthicRun.phase === 'verify') benthicRun.verified = true;
@@ -151,8 +153,10 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
     );
     benthicRun.verified = true;
     // The screens that read the store show what came in.
-    await Promise.all([loadInventory(), loadProfile(), loadTrips()]).catch(() => {});
-    signalAccountData('edit');
+    if (!logbookOnly) {
+      await Promise.all([loadInventory(), loadProfile(), loadTrips()]).catch(() => {});
+      signalAccountData('edit');
+    }
     return result;
   } finally {
     benthicRun.active = false;

@@ -35,6 +35,7 @@ import { signalAccountData } from './account-sync-signal.js';
 import { signOutPush } from './push-notifications.svelte.js';
 import { assignMissingIds, idsLookIncomplete, noteIdsList, useDives } from './dive-id.js';
 import { newId } from './short-id.js';
+import { replaceLogbookContents } from './replace-logbook.js';
 import { desktopReadOnly } from './desktop-access.svelte.js';
 import { onSessionEnded, reportDevice } from './device-session.js';
 
@@ -1147,6 +1148,25 @@ export async function replaceDeviceLogbook(name, data, fileName) {
     // Not fatal.
   }
   return logbook.dives.length;
+}
+
+/**
+ * « Nouveau carnet » and « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): the open logbook is replaced in
+ * place, on this device or in the Benthic+ account (one more commit of its repository, the previous version kept by
+ * « Sauvegarde et restauration »; the account's other data is not touched). See replaceLogbookContents.
+ * @param {(() => Promise<unknown>)|null} bring the import into the emptied logbook; null for an empty logbook
+ * @returns {Promise<number>} the dives of the new logbook
+ */
+export async function replaceOpenLogbook(bring) {
+  clearTimeout(syncTimer);
+  try {
+    return await replaceLogbookContents({ core: BenthicCore, bring, save: persistChanges });
+  } finally {
+    logbook.dives = await BenthicCore.listLoadedDives();
+    logbook.sitesVersion++;
+    invalidateCoreCache();
+    undoCleared();
+  }
 }
 
 /** Every dive and every site of the open logbook is removed (the core's undoable steps; the caller drops the history). */

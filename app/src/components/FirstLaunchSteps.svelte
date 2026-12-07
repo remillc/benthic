@@ -42,7 +42,7 @@
   import { summariseImport, summariseScan, summaryText } from '../lib/import-summary.js';
   import { scanBlob, scanLogbook, stageFile } from '../lib/staged-file.js';
   import { CLOUD_SERVICES, ICLOUD_SERVICE, cloudServices, cloudComing, createDeviceLogbook, downloadedFile, readImportFile } from '../lib/release-welcome.js';
-  import { logbook, startWithoutAccount, removeSample, importFile, importData, importCsvFile, accountReady } from '../lib/logbook.svelte.js';
+  import { logbook, startWithoutAccount, removeSample, importFile, importData, importCsvFile, accountReady, replaceOpenLogbook } from '../lib/logbook.svelte.js';
   import { deviceStore } from '../lib/device-store.js';
   import { importProgress } from '../lib/import-progress.svelte.js';
   import { isCancelled } from '../lib/import-progress.js';
@@ -362,10 +362,30 @@
     await createInWindow({ where: 'git', ...access }, step === 'git' ? sanitiseLogbookName(flow.name) : nameFromGitUrl(access.url, t('welcomeSteps.defaultName')));
   }
 
+  /**
+   * « Nouveau carnet » and « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): « Créer le carnet » or
+   * « Importer le carnet » replaces the open logbook in place, on this device or in the Benthic+ account (one more version of
+   * its repository). The name is kept once the logbook is in place.
+   */
+  async function replaceFromMenu() {
+    busy = true;
+    try {
+      await replaceOpenLogbook(importer());
+      rememberName();
+      logbook.welcome = false;
+      resetFlow();
+    } catch (e) {
+      failed(e);
+    } finally {
+      busy = false;
+    }
+  }
+
   /** « Seulement sur cette tablette »: the logbook is created on the device and opened, no extra screen. */
   async function createOnDevice() {
     if (busy) return;
     if (flow.source?.kind === 'benthic' && !windowTakes) return void runBenthicNew();
+    if (flow.replace && !windowTakes) return void replaceFromMenu();
     busy = true;
     if (windowTakes) {
       try {
@@ -412,10 +432,21 @@
     if (source?.kind !== 'benthic' || busy) return;
     busy = true;
     go('benthic');
+    // From the logbook's menu the open logbook is replaced; the Benthic+ account keeps its equipment, certifications and
+    // profile: only the file's logbook is taken (task 2026-12-07-535).
+    const replacing = flow.replace;
     try {
       const result = await runBenthicImport(source.inspection, {
         fileName: source.file.name,
+        logbookOnly: replacing && logbook.benthicPlus,
         applyLogbook: async (staged) => {
+          if (replacing) {
+            // A file without a logbook leaves the dives alone.
+            if (staged) await replaceOpenLogbook(() => importData('logbook.ssrf', { path: staged.path }));
+            rememberName();
+            logbook.welcome = false;
+            return;
+          }
           rememberName();
           await createDeviceLogbook(
             {
@@ -660,6 +691,17 @@
       flow.source = { kind: 'benthic', file: { name: shared.name }, stagedPath: shared.path, inspection, name, summary: { dives: inspection.counts.dives, sites: inspection.counts.sites, firstYear: null, lastYear: null } };
       flow.name = name;
       go('file');
+    });
+  });
+
+  // « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): the file the diver picked there, read as on the import
+  // step, then « Nouveau carnet » with its summary.
+  $effect(() => {
+    const file = flow.menuFile;
+    if (!file || busy) return;
+    untrack(() => {
+      flow.menuFile = null;
+      void bring([file]);
     });
   });
 

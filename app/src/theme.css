@@ -3215,3 +3215,22 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
 .md :is(.bc-settings, .bc-settings-bailout, .bc-cylinder-types, .bc-cylinder-type, .bc-weight-types, .bc-weight-type, .bc-logbook-computers, .bc-logbook-computer) {
   --f7-navbar-title-font-weight: 500;
 }
+
+/*
+ * « Remplacer le carnet ? » (task 2026-12-07-535, mock-ups android-carnet-remplacer and android-tablette-carnet-remplacer-paysage):
+ * two paragraphs; on Android the buttons stay in a row and « Remplacer » goes to the next line when the row is too narrow.
+ */
+.dialog.bc-replace-logbook .dialog-text p {
+  margin: 0;
+}
+
+.dialog.bc-replace-logbook .dialog-text p + p {
+  margin-top: 12px;
+}
+
+.md .dialog.bc-replace-logbook .dialog-buttons {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  height: auto;
+  row-gap: 8px;
+}

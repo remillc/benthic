@@ -31,6 +31,10 @@ export const flow = $state({
   stack: /** @type {Step[]} */ (['start']),
   /** Where the first launch was entered from: `'menu'` is the logbook's menu (it can be left), '' the first start. */
   origin: /** @type {''|'menu'} */ (''),
+  /** Entered from « Nouveau carnet » or « Importer un carnet… » of the logbook's menu: the end replaces the open logbook. */
+  replace: false,
+  /** The file picked by « Importer un carnet… », read once the import step is on screen. @type {File|null} */
+  menuFile: /** @type {File|null} */ (null),
   /** The desktop app's sign-in screen « Benthic sur ordinateur demande un compte Benthic+ » (task 2026-11-27-414): the Benthic+ connect step with its own texts. */
   desktopAccess: false,
   /** The screen to show again when the first launch is left from its first step: the account sheet that opened it. */
@@ -181,19 +185,25 @@ export function importIsRead(source) {
 }
 
 /**
- * « Ouvrir un autre carnet » and « Nouveau carnet » of the logbook's menu: the first launch opens at that step,
- * with a « Retour » on its first screen that leaves it.
- * @param {'open'|'new'|'offer'|'signIn'|'move'} first
+ * The logbook's menu and the account sheet: the first launch opens at that step, with a « Retour » on its first screen that
+ * leaves it. « Nouveau carnet » and « Importer un carnet… » (task 2026-12-07-535) replace the open logbook at the end
+ * (`replace`); « Importer un carnet… » brings the file the diver picked (`file`), read as on the import step.
+ * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'} first
+ * @param {{ replace?: boolean, file?: File|null }} [options]
  */
-export function enterFromMenu(first) {
+export function enterFromMenu(first, { replace = false, file = null } = {}) {
   resetFlow();
   flow.origin = 'menu';
   flow.stack = menuEntry(first);
+  flow.replace = replace;
+  flow.menuFile = file;
 }
 
 /** Forgets what was typed or brought (the first launch closes, or the diver starts over). */
 export function resetFlow() {
   flow.origin = '';
+  flow.replace = false;
+  flow.menuFile = null;
   flow.returnTo = '';
   flow.fromPlanSheet = false;
   flow.reopenPlanSheet = false;

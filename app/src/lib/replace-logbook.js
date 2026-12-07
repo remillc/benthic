@@ -133,3 +133,109 @@ export async function replacementFromFile(core, file) {
     several: inside.count > 1 ? { count: inside.count, main: logbookLabel(main.name) } : null,
   };
 }
+
+// --- « Nouveau carnet » and « Importer un carnet… » of the logbook's menu (task 2026-12-07-535) ---------------------------
+
+/**
+ * What « Remplacer le carnet ? » says before the logbook's menu replaces the open logbook: nothing when it has no dives (both
+ * actions go straight on); the text of a logbook kept on this device only (it will be lost); or the text of the Benthic+
+ * logbook (replaced on every device, the previous version stays in « Sauvegarde et restauration »).
+ * @param {{ email?: string, benthicPlus?: boolean, repository?: string, dives: number }} open
+ * @returns {''|'device'|'plus'}
+ */
+export function replaceQuestion(open) {
+  if (!open.dives) return '';
+  // An account's logbook (only the alpha opens a cloud or git one) is a git repository too: its versions are kept.
+  return replaceEligibility(open) === 'ok' ? 'device' : 'plus';
+}
+
+/**
+ * The dialog « Remplacer le carnet ? » as keys and values, for f7.dialog. Android: « Annuler », « Exporter d’abord », then
+ * « Remplacer » in the error colour; iOS: an alert with its buttons stacked, « Exporter d’abord », « Remplacer »
+ * (destructive), « Annuler » in bold. The Benthic+ logbook has no « Exporter d’abord ».
+ * @param {{ kind: 'device'|'plus', name: string, n: number, device: 'phone'|'tablet'|'iphone'|'ipad', ios: boolean }} o
+ * @param {(key: string, params?: Record<string, unknown>) => string} t
+ * @returns {{ title: string, text: string, vertical: boolean, buttons: { text: string, value: 'cancel'|'export'|'replace', bold?: boolean, danger?: boolean }[] }}
+ */
+export function replaceDialog(o, t) {
+  const suffix = { phone: 'Phone', tablet: 'Tablet', iphone: 'Iphone', ipad: 'Ipad' }[o.device];
+  const device = o.kind === 'device';
+  const text = device
+    ? [t(`welcomeSteps.menuReplace.device${suffix}`, { name: o.name, n: o.n }), t('welcomeSteps.menuReplace.deviceHint')]
+    : [t('welcomeSteps.menuReplace.plus', { name: o.name }), t('welcomeSteps.menuReplace.plusHint')];
+  /** @type {{ text: string, value: 'cancel'|'export'|'replace', bold?: boolean, danger?: boolean }} */
+  const cancel = { text: t('dialog.cancel'), value: 'cancel' };
+  const exportFirst = /** @type {const} */ ({ text: t('welcomeSteps.menuReplace.exportFirst'), value: 'export' });
+  const replace = /** @type {const} */ ({ text: t('welcomeSteps.menuReplace.action'), value: 'replace', danger: true });
+  const buttons = o.ios
+    ? [...(device ? [exportFirst] : []), replace, { ...cancel, bold: true }]
+    : [cancel, ...(device ? [exportFirst] : []), replace];
+  return { title: t('welcomeSteps.menuReplace.title'), text: text.join('\n\n'), vertical: o.ios && buttons.length > 2, buttons };
+}
+
+/**
+ * Asks « Remplacer le carnet ? » until the diver replaces or cancels: « Exporter d’abord » opens « Exporter le carnet » and the
+ * question comes back once it is closed. Resolves at once with true when the logbook has no dives.
+ * @param {{ kind: ''|'device'|'plus', ask: () => Promise<'cancel'|'export'|'replace'>, exportFirst: () => Promise<unknown> }} deps
+ * @returns {Promise<boolean>} true: go on and replace
+ */
+export async function confirmReplace(deps) {
+  if (!deps.kind) return true;
+  for (;;) {
+    const answer = await deps.ask();
+    if (answer === 'replace') return true;
+    if (answer === 'cancel') return false;
+    await deps.exportFirst();
+  }
+}
+
+/**
+ * @typedef {Object} ContentsCore the core calls a replacement needs (plugins/benthic-core)
+ * @property {() => Promise<{ id: number }[]>} listLoadedDives
+ * @property {(o: { ids: number[], format: 'ssrf', anonymize: boolean, name: string, stage: boolean }) => Promise<{ path?: string }>} exportDives
+ * @property {(o: { ids: number[] }) => Promise<unknown>} deleteDive
+ * @property {(o: { kind: 'list' }) => Promise<unknown>} siteQuery
+ * @property {(o: { action: 'delete', uuids: number[] }) => Promise<unknown>} siteAction
+ * @property {(o: { name: string, path: string }) => Promise<unknown>} importDives
+ * @property {(o: { path: string }) => Promise<unknown>} discardImport
+ */
+
+/** Every dive and every site of the open logbook is removed (the core's steps; nothing is saved here). @param {ContentsCore} core */
+export async function wipeLogbook(core) {
+  const ids = (await core.listLoadedDives()).map((d) => d.id);
+  if (ids.length) await core.deleteDive({ ids });
+  const sites = /** @type {{ uuid: number }[]} */ (await core.siteQuery({ kind: 'list' }));
+  if (sites.length) await core.siteAction({ action: 'delete', uuids: sites.map((x) => x.uuid) });
+}
+
+/**
+ * The open logbook replaced in place: its dives and sites removed, then what `bring` imports (nothing for « Nouveau carnet »),
+ * then one save. The logbook stays where it is: on this device, or in the Benthic+ account's repository, where the save is one
+ * more commit over the previous version (« Sauvegarde et restauration » lists it and brings it back), and the account's
+ * other data (equipment, certifications, profile: the `benthic` branch) is not touched. If the import fails, the logbook is put
+ * back from a copy the core wrote first, and the error is thrown.
+ * @param {{ core: ContentsCore, bring: (() => Promise<unknown>)|null, save: () => Promise<unknown> }} deps `bring` imports into
+ *   the open logbook (it may save itself: the first save then holds the removal and the new dives together); `save` saves
+ *   and sends like any change
+ * @returns {Promise<number>} the dives of the new logbook
+ */
+export async function replaceLogbookContents({ core, bring, save }) {
+  const ids = (await core.listLoadedDives()).map((d) => d.id);
+  const backup = ids.length ? ((await core.exportDives({ ids, format: 'ssrf', anonymize: false, name: 'replaced-logbook.ssrf', stage: true })).path ?? '') : '';
+  await wipeLogbook(core);
+  let dives = 0;
+  try {
+    if (bring) {
+      await bring();
+      dives = (await core.listLoadedDives()).length;
+      if (!dives) throw new Error('NO_DIVES');
+    } else await save();
+  } catch (e) {
+    await wipeLogbook(core);
+    if (backup) await core.importDives({ name: 'replaced-logbook.ssrf', path: backup });
+    await save();
+    throw e;
+  }
+  if (backup) await core.discardImport({ path: backup }).catch(() => {});
+  return dives;
+}

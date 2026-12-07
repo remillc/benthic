@@ -57,7 +57,7 @@
     photo: 'M5 5h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zM10.6 10a1.6 1.6 0 1 0-3.2 0 1.6 1.6 0 1 0 3.2 0M3 17l5-5 4 4 3-3 6 6',
     // A suitcase on its end: « Voyages » in the profile (task 2026-12-06-523, profil-voyages-ligne-android.dc.html).
     suitcase: 'M7.5 7h9A2.5 2.5 0 0 1 19 9.5v8a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 5 17.5v-8A2.5 2.5 0 0 1 7.5 7zM9 7V4.5h6V7M9 11v5M15 11v5',
-    // An open notebook: « Ouvrir un autre carnet » (docs/mockups/android-tablette-carnet-menu-paysage.dc.html).
+    // An open notebook, as the first launch's mock-ups draw it (it was « Ouvrir un autre carnet » until task 2026-12-07-535).
     notebook: 'M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5zM5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3',
     // The iPhone free account sheet (ios-compte-gratuit.dc.html): a plain cloud and a head over shoulders, as the mock-up draws them.
     cloudOutline: 'M7 19h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 10.1 4.5 4.5 0 0 0 7 19z',

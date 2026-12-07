@@ -51,9 +51,12 @@ test('« notebook » stays the open notebook of its mock-up', () => {
   for (const sp of split(icons.notebook)) assert.ok(mockPaths.has(sp), `notebook: ${sp}`);
 });
 
-test('« Entretien » is a spanner and « Ouvrir un autre carnet » an open notebook', () => {
+test('« Entretien » is a spanner; « Nouveau carnet » a plus and « Importer un carnet… » the tray arrow (task 2026-12-07-535)', () => {
   assert.match(read('app/src/components/ProfileNav.svelte'), /id: 'maintenance', icon: 'wrench'/);
-  assert.match(read('app/src/pages/Logbook.svelte'), /<MenuItem icon="notebook" text=\{t\('welcomeSteps\.menuOpenOther'\)\}/);
+  const page = read('app/src/pages/Logbook.svelte');
+  assert.match(page, /<MenuItem icon="plus" text=\{t\('welcomeSteps\.menuNew'\)\}/);
+  assert.match(page, /<MenuItem icon="download" text=\{t\('welcomeSteps\.menuImport'\)\}/);
+  assert.doesNotMatch(page, /menuOpenOther/);
 });
 
 // Task 2026-11-30-453: the ankle weight's leg is stroked and its roll is the one solid part, filled with the stroke colour;

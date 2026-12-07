@@ -77,3 +77,14 @@ export function importAccept(platform) {
   const all = new Set(['.ssrf', '.xml', '.benthic', '.zip', '.csv', '.tsv', ...IMPORT_FORMATS.flatMap((f) => f.extensions)]);
   return [...all].join(',');
 }
+
+/**
+ * The `accept` of « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): a whole logbook, a `.benthic` or a
+ * `.ssrf` file. Android leaves it out (it greys out a file whose extension has no MIME type, as a `.benthic`): the file is
+ * then read as on the first launch's import step.
+ * @param {string} platform `Capacitor.getPlatform()`
+ * @returns {string|undefined}
+ */
+export function logbookAccept(platform) {
+  return platform === 'android' ? undefined : '.benthic,.ssrf';
+}

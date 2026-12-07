@@ -10173,7 +10173,7 @@ Christian decided this on 7 December 2026. Work in `main`. Interface work: open 
 - [ ] No « jumel » left in `fr.json` outside Bluetooth; the same in `en.json` with the English words.
 - [ ] Tests of `account-join.js` and the sync flows updated (no `joinNeeded` wait, default « separate »).
 
-## [ ] 2026-12-07-535 Logbook menu: « Ouvrir un autre carnet » goes, « Importer un carnet… » comes, and replacing the logbook asks first
+## [x] 2026-12-07-535 Logbook menu: « Ouvrir un autre carnet » goes, « Importer un carnet… » comes, and replacing the logbook asks first
 
 Christian decided this on 7 December 2026. Work in `main`. Interface work: open the mock-ups first and compare before merging.
 

@@ -11,7 +11,8 @@
    * `link`: a route to open; otherwise `onclick` runs.
    * `destructive`: in the alarm colour on iOS (Human Interface Guidelines).
    * `disabled`: shown at 38 % and does nothing; `supporting` is the line under its label that
-   * says why (« Seulement des plongées qui se suivent… »).
+   * says why (« Seulement des plongées qui se suivent… »). It shows in a media list (the menu's `mediaList`), or always
+   * with `twoLines` (« Remplace « Mon carnet » » under « Nouveau carnet » on a phone, task 2026-12-07-535).
    * @type {{
    *   icon: import('svelte').ComponentProps<typeof Icon>['name'],
    *   text: string,
@@ -20,9 +21,10 @@
    *   destructive?: boolean,
    *   disabled?: boolean,
    *   supporting?: string,
+   *   twoLines?: boolean,
    * }}
    */
-  let { icon, text, link = '#', onclick = undefined, destructive = false, disabled = false, supporting = '' } = $props();
+  let { icon, text, link = '#', onclick = undefined, destructive = false, disabled = false, supporting = '', twoLines = false } = $props();
 </script>
 
 {#snippet leading()}<Icon name={icon} weight={2} />{/snippet}
@@ -34,6 +36,7 @@
   popoverClose={!disabled}
   title={text}
   text={supporting || undefined}
+  mediaItem={twoLines && !!supporting}
   class="bc-menu-item {destructive ? 'bc-menu-item--destructive' : ''} {disabled ? 'bc-menu-item--disabled' : ''}"
   onClick={disabled ? undefined : onclick}
   aria-disabled={disabled ? 'true' : undefined}

@@ -284,6 +284,8 @@ test('the new texts exist in French and English', () => {
 test('the logbook menu opens the first launch at its step, and its first screen can be left', () => {
   assert.deepEqual(menuEntry('open'), ['start', 'open']);
   assert.deepEqual(menuEntry('new'), ['start', 'new']);
+  assert.deepEqual(menuEntry('import'), ['start', 'import']);
+  assert.deepEqual(forward(menuEntry('import'), 'file'), ['start', 'import', 'importNew']);
   assert.ok(!hasBack('start'));
   assert.ok(hasBack('start', true));
   assert.ok(!hasBack('importProgress', true));
@@ -294,31 +296,65 @@ test('the logbook menu opens the first launch at its step, and its first screen 
   // Opened from the account sheet, leaving shows the sheet again.
   assert.match(steps, /resetFlow\(\);\s*if \(toAccount\) navigation\.accountOpen = true;/);
   const state = read('lib/first-launch.svelte.js');
-  assert.match(state, /export function enterFromMenu\(first\) \{\s*resetFlow\(\);\s*flow\.origin = 'menu';/);
-  assert.match(state, /export function resetFlow\(\) \{\s*flow\.origin = '';/);
+  assert.match(state, /export function enterFromMenu\(first, \{ replace = false, file = null \} = \{\}\) \{\s*resetFlow\(\);\s*flow\.origin = 'menu';/);
+  assert.match(state, /export function resetFlow\(\) \{\s*flow\.origin = '';\s*flow\.replace = false;\s*flow\.menuFile = null;/);
 });
 
-test('the empty logbook menu: rename says « coming », open and new enter the first launch, export is off', () => {
+test('« Nouveau carnet » and « Importer un carnet… » replace the open logbook at the end of the first launch (task 2026-12-07-535)', () => {
+  const steps = read('components/FirstLaunchSteps.svelte');
+  // « Créer le carnet » and « Importer le carnet » replace in place; a .benthic file too, without the account's data on Benthic+.
+  assert.match(steps, /if \(flow\.replace && !windowTakes\) return void replaceFromMenu\(\);/);
+  assert.match(steps, /async function replaceFromMenu\(\) \{[\s\S]*?await replaceOpenLogbook\(importer\(\)\);\s*rememberName\(\);/);
+  assert.match(steps, /logbookOnly: replacing && logbook\.benthicPlus,/);
+  assert.match(steps, /if \(staged\) await replaceOpenLogbook\(\(\) => importData\('logbook\.ssrf', \{ path: staged\.path \}\)\);/);
+  // The file picked in the menu is read as on the import step.
+  assert.match(steps, /const file = flow\.menuFile;\s*if \(!file \|\| busy\) return;\s*untrack\(\(\) => \{\s*flow\.menuFile = null;\s*void bring\(\[file\]\);/);
+  const page = read('pages/Logbook.svelte');
+  assert.match(page, /async function importLogbook\(\) \{\s*if \(!\(await replaceAsked\(\)\)\) return;\s*logbookFileInput\?\.click\(\);/);
+  assert.match(page, /enterFromMenu\('import', \{ replace: true, file \}\);\s*logbook\.welcome = true;/);
+  assert.match(page, /accept=\{logbookAccept\(Capacitor\.getPlatform\(\)\)\}/);
+});
+
+test('the full logbook menu: the same block on tablets and iPhone, the two items at the end on the Android phone (task 2026-12-07-535)', () => {
+  const page = read('pages/Logbook.svelte');
+  const menu = page.slice(page.indexOf('<Popover class="bc-menu bc-logbook-menu"'), page.indexOf('{#if exporting}'));
+  const block = menu.slice(menu.indexOf('{#if logbookBlock && !selecting}'), menu.indexOf('{#if logbook.dives.length}\n      <MenuItem icon="filter"'));
+  const order = ['menuNew', 'menuImport', 'menuExport'].map((k) => block.indexOf(`welcomeSteps.${k}'`));
+  assert.ok(order.every((i) => i > 0) && [...order].sort((a, b) => a - b).join() === order.join(), 'new, import, then export');
+  assert.match(page, /const logbookBlock = \$derived\(tabletMenu \|\| \(!desktopApp && theme\.ios\)\);/);
+  assert.match(page, /const androidPhoneMenu = \$derived\(!desktopApp && !logbookBlock\);/);
+  const phone = menu.slice(menu.indexOf('{#if androidPhoneMenu && !selecting}'));
+  assert.ok(phone.indexOf("welcomeSteps.menuNew'") > 0 && phone.indexOf("welcomeSteps.menuImport'") > phone.indexOf("welcomeSteps.menuNew'"));
+  // « Remplace « Mon carnet » » under both, when the logbook has dives; shown on a phone too (twoLines).
+  assert.equal((menu.match(/supporting=\{replacesLine\} twoLines/g) ?? []).length, 4);
+  assert.match(page, /const replacesLine = \$derived\(replaceKind \? t\('welcomeSteps\.menuReplaces'/);
+  assert.equal(langs.fr.welcomeSteps.menuReplaces, 'Remplace « {name} »');
+  assert.equal(langs.en.welcomeSteps.menuReplaces, 'Replaces “{name}”');
+});
+
+test('the empty logbook menu: rename, new and import enter the first launch, export is off (task 2026-12-07-535)', () => {
   const page = read('pages/Logbook.svelte');
   const menu = page.slice(page.indexOf('bc-logbook-empty-menu" backdrop'), page.indexOf('Overflow menu: Filter'));
-  const order = ['menuRename', 'menuOpenOther', 'menuNew', 'menuExport'];
+  const order = ['menuRename', 'menuNew', 'menuImport', 'menuExport'];
   const at = order.map((k) => menu.indexOf(`welcomeSteps.${k}'`));
   assert.ok(at.every((i) => i > 0) && [...at].sort((a, b) => a - b).join() === at.join(), 'the four items, in the mock-up’s order');
   assert.doesNotMatch(menu, /menuMove/, 'no « Changer d’endroit » (task 298)');
   assert.match(menu, /welcomeSteps\.menuExportNone'\)\} disabled/);
-  assert.match(menu, /onclick=\{\(\) => openFirstLaunch\('open'\)\}/);
-  assert.match(menu, /onclick=\{\(\) => openFirstLaunch\('new'\)\}/);
+  assert.match(menu, /welcomeSteps\.menuNew'\)\} onclick=\{newLogbook\}/);
+  assert.match(menu, /welcomeSteps\.menuImport'\)\} onclick=\{importLogbook\}/);
+  assert.doesNotMatch(page, /menuOpenOther|openFirstLaunch/, '« Ouvrir un autre carnet » is gone');
   assert.doesNotMatch(menu, /logbookSettings|menuSettings|Réglages du carnet/);
-  assert.match(page, /function openFirstLaunch\(first\) \{\s*enterFromMenu\(first\);\s*logbook\.welcome = true;/);
+  assert.match(page, /async function newLogbook\(\) \{\s*if \(!\(await replaceAsked\(\)\)\) return;\s*enterFromMenu\('new', \{ replace: true \}\);\s*logbook\.welcome = true;/);
   // Only the release tablet's empty logbook has it.
   assert.match(page, /\{#if releaseEmpty\}\s*<!-- The empty logbook of the release edition/);
   const fr = langs.fr.welcomeSteps;
   assert.equal(fr.menuRename, 'Renommer le carnet');
-  assert.equal(fr.menuOpenOther, 'Ouvrir un autre carnet');
+  assert.equal(fr.menuOpenOther, undefined);
   assert.equal(fr.menuNew, 'Nouveau carnet');
+  assert.equal(fr.menuImport, 'Importer un carnet…');
   assert.equal(fr.menuExport, 'Exporter le carnet');
   assert.equal(fr.menuExportNone, 'Aucune plongée à exporter');
-  for (const lang of ['fr', 'en']) for (const k of ['menuRename', 'menuOpenOther', 'menuNew', 'menuExport', 'menuExportNone']) assert.ok(langs[lang].welcomeSteps[k], `${lang}: ${k}`);
+  for (const lang of ['fr', 'en']) for (const k of ['menuRename', 'menuNew', 'menuImport', 'menuReplaces', 'menuExport', 'menuExportNone']) assert.ok(langs[lang].welcomeSteps[k], `${lang}: ${k}`);
 });
 
 test('the empty logbook profile is 724 dp wide in landscape and 624 dp in portrait, inside the pane', () => {

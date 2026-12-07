@@ -461,13 +461,16 @@ export async function writeData(store, data) {
  * The whole import of an inspected file. Verify, stage, then write; see the top of the file.
  * @param {Inspection} inspection
  * @param {ImportDeps} deps
- * @param {{ onProgress?: (p: ImportProgress) => void, signal?: AbortSignal, skipVerify?: boolean }} [options]
+ * @param {{ onProgress?: (p: ImportProgress) => void, signal?: AbortSignal, skipVerify?: boolean, logbookOnly?: boolean }} [options]
+ *   `logbookOnly`: the file's logbook and its photos and videos are taken, its Benthic data is left out (the Benthic+
+ *   logbook replaced from « Importer un carnet… » keeps the account's equipment, certifications and profile, task 2026-12-07-535)
  * @returns {Promise<{ dives: number, files: number, skipped: number }>}
  * @throws {BenthicImportError} INCOMPLETE (nothing imported), CANCELLED, BAD_LOGBOOK, FAILED (the cause is `cause`); nothing changed in any case
  */
-export async function importBenthic(inspection, deps, { onProgress, signal, skipVerify = false } = {}) {
+export async function importBenthic(inspection, deps, { onProgress, signal, skipVerify = false, logbookOnly = false } = {}) {
   const { core, store, box, now } = deps;
-  const { counts, files } = inspection;
+  const { counts } = inspection;
+  const files = logbookOnly ? inspection.files.filter((f) => !f.path.startsWith(DATA)) : inspection.files;
   /** @type {string[]} */
   const staged = [];
   /** @type {(() => Promise<void>)|null} */
@@ -513,7 +516,7 @@ export async function importBenthic(inspection, deps, { onProgress, signal, skip
     phase = 'data';
     let done = 0;
     report(0, dataBytes);
-    const data = await stageData(inspection, { box, now }, { onBytes: (n) => report((done += n), dataBytes), signal });
+    const data = logbookOnly ? null : await stageData(inspection, { box, now }, { onBytes: (n) => report((done += n), dataBytes), signal });
     checkSignal(signal);
 
     // Step 4: the photos and videos, when the device keeps them.
@@ -547,12 +550,12 @@ export async function importBenthic(inspection, deps, { onProgress, signal, skip
     // Everything is staged and sound: the writes. Not cancellable from here.
     phase = 'write';
     report(0, 1);
-    undoStore = await writeData(store, data);
+    if (data) undoStore = await writeData(store, data);
     try {
       await deps.applyLogbook(logbook);
       await deps.media?.finish();
     } catch (e) {
-      await undoStore().catch(() => {});
+      await undoStore?.().catch(() => {});
       undoStore = null;
       throw e;
     }

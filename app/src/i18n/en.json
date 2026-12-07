@@ -2092,13 +2092,38 @@
     },
     "resume": "Resume",
     "menuRename": "Rename the logbook",
-    "menuOpenOther": "Open another logbook",
     "menuNew": "New logbook",
     "menuExport": "Export the logbook",
     "menuExportNone": "No dives to export",
     "menuExportCount": {
       "one": "The only dive",
       "other": "The {n} dives"
+    },
+    "menuImport": "Import a logbook…",
+    "menuReplaces": "Replaces “{name}”",
+    "menuReplace": {
+      "title": "Replace the logbook?",
+      "devicePhone": {
+        "one": "“{name}” and its dive are kept only on this phone. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this phone. The new logbook replaces them, and they will be lost."
+      },
+      "deviceTablet": {
+        "one": "“{name}” and its dive are kept only on this tablet. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this tablet. The new logbook replaces them, and they will be lost."
+      },
+      "deviceIphone": {
+        "one": "“{name}” and its dive are kept only on this iPhone. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this iPhone. The new logbook replaces them, and they will be lost."
+      },
+      "deviceIpad": {
+        "one": "“{name}” and its dive are kept only on this iPad. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this iPad. The new logbook replaces them, and they will be lost."
+      },
+      "deviceHint": "Export them first to find them again later.",
+      "plus": "“{name}” is the logbook of your Benthic+ account: it will be replaced on all your devices. Your equipment, certifications and profile do not change.",
+      "plusHint": "You can go back to the old logbook from Backup and restore.",
+      "exportFirst": "Export first",
+      "action": "Replace"
     },
     "cloudSoon": "The cloud is coming in a later version.",
     "signInTitle": "Sign in",
@@ -3132,7 +3157,7 @@
       "iPhone and iPad: the blue header band on Logbook, Sites, Statistics and Tools on iPhone, with the current month kept in view while scrolling the logbook, the site list as a sheet over the map and white status bar icons; iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth; reading the gauge from a photo.",
       "Android tablets: one pane at a time on small tablets; taller planner profile.",
       "Settings: segmented buttons now look the same on every device.",
-      "Logbook: a “Select all” box while selecting, and the logbook summary hidden."
+      "Logbook: a “Select all” box while selecting, and the logbook summary hidden; “Import a logbook…” instead of “Open another logbook” in the logbook menu; a confirmation before replacing a logbook that has dives."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

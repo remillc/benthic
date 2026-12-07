@@ -39,7 +39,7 @@
   import RenameLogbook from '../components/RenameLogbook.svelte';
   import ExportSheet from '../components/ExportSheet.svelte';
   import { exportDives } from '../lib/share.js';
-  import { replaceEligibility, replacementFromFile } from '../lib/replace-logbook.js';
+  import { replaceEligibility, replacementFromFile, replaceQuestion, replaceDialog, confirmReplace } from '../lib/replace-logbook.js';
   import { benthicProblemDialog, startBenthicReplace, startReplace } from '../lib/replace-logbook-ui.js';
   import { isBenthicFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
   import { importErrorKey } from '../lib/deep-link.js';
@@ -73,7 +73,7 @@
   import { isCancelled } from '../lib/import-progress.js';
   import { longPressFeedback } from '../lib/haptics.js';
   import { Capacitor } from '@capacitor/core';
-  import { importAccept } from '../lib/import-formats.js';
+  import { importAccept, logbookAccept } from '../lib/import-formats.js';
   import { BenthicCore } from 'benthic-core';
 
   /** @typedef {import('benthic-core').Dive} Dive */
@@ -1023,6 +1023,13 @@
    */
   /** The logbook's menu on a tablet: its name and the logbook-level commands (not the desktop's, which has its own menus). */
   const tabletMenu = $derived(!layout.phone && !desktopApp);
+  /**
+   * The logbook's own commands as a block at the top of the menu (Renommer, Nouveau carnet, Importer un carnet…, Exporter le
+   * carnet): tablets and iPhone (mock-ups android-tablette-carnet-menu-paysage, ipad-carnet-menu, ios-carnet-menu). The Android
+   * phone keeps its order and gets the two new items at the end (android-carnet-menu).
+   */
+  const logbookBlock = $derived(tabletMenu || (!desktopApp && theme.ios));
+  const androidPhoneMenu = $derived(!desktopApp && !logbookBlock);
   const releaseEmpty = $derived(isRelease && layout.split && !logbook.loading && !logbook.error && logbook.dives.length === 0);
 
   let renaming = $state(false);
@@ -1040,12 +1047,74 @@
   }
 
   /**
-   * « Ouvrir un autre carnet » and « Nouveau carnet »: the first launch opens at its step; « Retour » on its first
-   * screen leaves it.
-   * @param {'open'|'new'} first
+   * « Nouveau carnet » and « Importer un carnet… » (task 2026-12-07-535): the open logbook is replaced at the end. With dives,
+   * « Remplacer le carnet ? » asks first (a logbook of this device is lost, the Benthic+ one is replaced on every device);
+   * an empty logbook goes straight on. Not in the desktop app, which keeps several logbooks.
    */
-  function openFirstLaunch(first) {
-    enterFromMenu(first);
+  const replaceKind = $derived(replaceQuestion({ email: logbook.email, benthicPlus: logbook.benthicPlus, repository: logbook.repository, dives: logbook.dives.length }));
+  /** « Remplace « Mon carnet » » under both items, when the logbook has dives. */
+  const replacesLine = $derived(replaceKind ? t('welcomeSteps.menuReplaces', { name: logbookName || t('welcomeSteps.defaultName') }) : '');
+
+  /** @param {'device'|'plus'} kind @returns {Promise<'cancel'|'export'|'replace'>} */
+  function askReplace(kind) {
+    const device = iphone() ? 'iphone' : ipad() ? 'ipad' : layout.phone ? 'phone' : 'tablet';
+    const d = replaceDialog({ kind, name: logbookName || t('welcomeSteps.defaultName'), n: logbook.dives.length, device, ios: theme.ios }, t);
+    return new Promise((resolve) => {
+      f7.dialog
+        .create({
+          title: d.title,
+          // Two paragraphs, as the mock-ups set them (the texts are the app's own, escaped).
+          content: `<div class="dialog-text">${d.text.split('
+
+').map((x) => `<p>${escapeHtml(x)}</p>`).join('')}</div>`,
+          verticalButtons: d.vertical,
+          cssClass: 'bc-replace-logbook',
+          buttons: d.buttons.map((b) => ({ text: b.text, bold: b.bold, cssClass: b.danger ? 'bc-dialog-danger' : undefined, onClick: () => resolve(b.value) })),
+        })
+        .open();
+    });
+  }
+
+  /** @param {string} x */
+  const escapeHtml = (x) => x.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c] ?? c);
+
+  /** Called when « Exporter le carnet » opened by « Exporter d’abord » is closed. @type {(() => void)|null} */
+  let exportClosed = null;
+  /** « Exporter d’abord »: « Exporter le carnet », then « Remplacer le carnet ? » again once it is closed. */
+  function exportFirst() {
+    return new Promise((resolve) => {
+      exportClosed = () => resolve(undefined);
+      exportWhole = true;
+      exporting = true;
+    });
+  }
+
+  /** @returns {Promise<boolean>} */
+  function replaceAsked() {
+    const kind = replaceKind;
+    return confirmReplace({ kind, ask: () => askReplace(kind || 'device'), exportFirst });
+  }
+
+  /** « Nouveau carnet »: the name step of the first launch; « Créer le carnet » replaces the open logbook with an empty one. */
+  async function newLogbook() {
+    if (!(await replaceAsked())) return;
+    enterFromMenu('new', { replace: true });
+    logbook.welcome = true;
+  }
+
+  /** @type {HTMLInputElement|undefined} */
+  let logbookFileInput = $state();
+  /** « Importer un carnet… »: the file picker for a .benthic or .ssrf file, then the first launch's import of a whole logbook. */
+  async function importLogbook() {
+    if (!(await replaceAsked())) return;
+    logbookFileInput?.click();
+  }
+
+  function logbookFileChosen() {
+    const file = logbookFileInput?.files?.[0];
+    if (logbookFileInput) logbookFileInput.value = '';
+    if (!file) return;
+    enterFromMenu('import', { replace: true, file });
     logbook.welcome = true;
   }
 
@@ -1647,8 +1716,8 @@
         <li class="bc-menu-label">{emptyBand.split('\n')[0]}</li>
         <MenuItem icon="edit" text={t('welcomeSteps.menuRename')} onclick={() => (renaming = true)} />
         <li class="bc-menu-divider" role="separator"></li>
-        <MenuItem icon="notebook" text={t('welcomeSteps.menuOpenOther')} onclick={() => openFirstLaunch('open')} />
-        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} onclick={() => openFirstLaunch('new')} />
+        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} onclick={newLogbook} />
+        <MenuItem icon="download" text={t('welcomeSteps.menuImport')} onclick={importLogbook} />
         <li class="bc-menu-divider" role="separator"></li>
         <MenuItem icon="upload" text={t('welcomeSteps.menuExport')} supporting={t('welcomeSteps.menuExportNone')} disabled />
       </List>
@@ -1676,10 +1745,11 @@
       {#if !desktopApp && !selecting}
         <MenuItem icon="edit" text={t('welcomeSteps.menuRename')} onclick={() => (renaming = true)} />
       {/if}
-      {#if tabletMenu && !selecting}
+      {#if logbookBlock && !selecting}
+        <!-- Task 2026-12-07-535 (tablets, iPhone): « Nouveau carnet » and « Importer un carnet… » replace the open logbook. -->
         <li class="bc-menu-divider" role="separator"></li>
-        <MenuItem icon="notebook" text={t('welcomeSteps.menuOpenOther')} onclick={() => openFirstLaunch('open')} />
-        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} onclick={() => openFirstLaunch('new')} />
+        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} supporting={replacesLine} twoLines onclick={newLogbook} />
+        <MenuItem icon="download" text={t('welcomeSteps.menuImport')} supporting={replacesLine} twoLines onclick={importLogbook} />
         <li class="bc-menu-divider" role="separator"></li>
         <MenuItem
           icon="upload"
@@ -1715,7 +1785,7 @@
         <MenuItem icon="renumber" text={t('logbook.menuRenumber')} onclick={() => (renumbering = true)} />
         <!-- Benthic+: the computers are pieces of Profil › Équipement, which settles their duplicates (task 2026-12-03-481). -->
         {#if !isSubscriber()}<MenuItem icon="computer" text={t('settings.logbookComputers.title')} link="/settings/computers/" />{/if}
-        {#if !tabletMenu}<MenuItem icon="upload" text={t('welcomeSteps.menuExport')} supporting={!logbook.dives.length ? t('welcomeSteps.menuExportNone') : ''} disabled={logbook.loading || !!logbook.error || !logbook.dives.length} onclick={() => ((exportWhole = true), (exporting = true))} />{/if}
+        {#if !logbookBlock}<MenuItem icon="upload" text={t('welcomeSteps.menuExport')} supporting={!logbook.dives.length ? t('welcomeSteps.menuExportNone') : ''} disabled={logbook.loading || !!logbook.error || !logbook.dives.length} onclick={() => ((exportWhole = true), (exporting = true))} />{/if}
       {:else}
         <MenuItem icon="renumber" text={t('logbook.menuRenumberChecked', { n: checkedCount })} onclick={() => (renumbering = true)} />
         {#if checkedCount === 1}
@@ -1752,11 +1822,23 @@
         {/if}
       {/if}
       {/if}
+      {#if androidPhoneMenu && !selecting}
+        <!-- The Android phone (task 2026-12-07-535, mock-up android-carnet-menu): the two items after the others. -->
+        <li class="bc-menu-divider" role="separator"></li>
+        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} supporting={replacesLine} twoLines onclick={newLogbook} />
+        <MenuItem icon="download" text={t('welcomeSteps.menuImport')} supporting={replacesLine} twoLines onclick={importLogbook} />
+      {/if}
     </List>
   </Popover>
 
   {#if exporting}
-    <ExportSheet count={exportWhole ? logbook.dives.length : checkedCount} ids={exportWhole ? logbook.dives.map((d) => d.id) : checkedIds} whole={exportWhole} logbookName={logbookName || t('welcomeSteps.defaultName')} onexport={exportFromSheet} onclose={() => ((exporting = false), (exportWhole = false))} />
+    <ExportSheet count={exportWhole ? logbook.dives.length : checkedCount} ids={exportWhole ? logbook.dives.map((d) => d.id) : checkedIds} whole={exportWhole} logbookName={logbookName || t('welcomeSteps.defaultName')} onexport={exportFromSheet} onclose={() => {
+      exporting = false;
+      exportWhole = false;
+      const after = exportClosed;
+      exportClosed = null;
+      after?.();
+    }} />
   {/if}
 
   {#if !logbook.loading && !logbook.error && rows.length}
@@ -1835,6 +1917,8 @@
 
   <!-- The file picker of "Import a file" (hidden; any file: the core tells what it can read). -->
   <input type="file" multiple accept={importAccept(Capacitor.getPlatform())} class="bc-sr-only" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
+  <!-- « Importer un carnet… » of the logbook's menu: one .benthic or .ssrf file. -->
+  <input type="file" accept={logbookAccept(Capacitor.getPlatform())} class="bc-sr-only bc-logbook--logbook-file" tabindex="-1" aria-hidden="true" bind:this={logbookFileInput} onchange={logbookFileChosen} />
   {#if csv}
     <CsvImportDialog file={csv.file} companion={csv.companion} onclose={() => (csv = null)} onconfirm={csvConfirmed} onfail={csvFailed} />
   {/if}
