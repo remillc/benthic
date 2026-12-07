@@ -1030,6 +1030,8 @@
    */
   const logbookBlock = $derived(tabletMenu || (!desktopApp && theme.ios));
   const androidPhoneMenu = $derived(!desktopApp && !logbookBlock);
+  /** iPhone (Christian, 7 December 2026: the mock-up wins): the menu is only the block of ios-carnet-menu, no Filtrer, Renuméroter or Ordinateurs. */
+  const iphoneMenu = $derived(!desktopApp && theme.ios && layout.phone);
   const releaseEmpty = $derived(isRelease && layout.split && !logbook.loading && !logbook.error && logbook.dives.length === 0);
 
   let renaming = $state(false);
@@ -1753,12 +1755,13 @@
           icon="upload"
           text={t('welcomeSteps.menuExport')}
           supporting={logbook.dives.length ? t('welcomeSteps.menuExportCount', { n: logbook.dives.length }) : t('welcomeSteps.menuExportNone')}
+          twoLines
           disabled={logbook.loading || !!logbook.error || !logbook.dives.length}
           onclick={() => ((exportWhole = true), (exporting = true))}
         />
-        {#if logbook.dives.length}<li class="bc-menu-divider" role="separator"></li>{/if}
+        {#if logbook.dives.length && !iphoneMenu}<li class="bc-menu-divider" role="separator"></li>{/if}
       {/if}
-      {#if logbook.dives.length}
+      {#if logbook.dives.length && !(iphoneMenu && !selecting)}
       <MenuItem icon="filter" text={t(filtered ? 'logbook.menuFilterOn' : 'logbook.menuFilter')} link="/filter" />
       {#if selecting && checkedCount >= 2}
         <MenuItem icon="edit" text={t('multiDive.menuEdit')} onclick={editChecked} />
