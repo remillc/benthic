@@ -26,6 +26,21 @@ test('the three choices come in the order of the mock-up, « Se connecter » fir
   assert.equal(langs.fr.welcomeSteps.discoverPlus, 'Découvrir Benthic+');
 });
 
+test('« Abonnement Benthic+ » on « Se connecter », « Version gratuite » heads the two other choices (task 2026-12-07-538)', () => {
+  const start = steps.slice(steps.indexOf("{:else if step === 'start'}"), steps.indexOf("step === 'new' || step === 'importNew'"));
+  assert.match(start, /<ReleaseChoiceRow main prominent plus plusLabel=\{t\('welcomeSteps\.signInChip'\)\}/);
+  assert.match(row, /<BenthicPlusChip label=\{plusLabel\} \/>/);
+  const heading = start.indexOf('<h2 class="bc-first-launch--free-heading"');
+  assert.ok(heading > start.indexOf('welcomeSteps.signInTitle') && heading < start.indexOf('welcomeSteps.localTitle'), String(heading));
+  assert.match(start, /class:bc-first-launch--free-heading-ios=\{iphone\}>\{t\('welcomeSteps\.freeHeading'\)\}<\/h2>/);
+  assert.match(steps, /\.bc-first-launch--free-heading \{\s+margin: 8px 0 -4px 4px;\s+font-size: 14px;\s+line-height: 20px;\s+font-weight: 600;\s+color: var\(--bc-text-2\);/);
+  assert.match(steps, /\.bc-first-launch--free-heading-ios \{\s+margin-left: 16px;/);
+  assert.equal(langs.fr.welcomeSteps.signInChip, 'Abonnement Benthic+');
+  assert.equal(langs.en.welcomeSteps.signInChip, 'Benthic+ subscription');
+  assert.equal(langs.fr.welcomeSteps.freeHeading, 'Version gratuite');
+  assert.equal(langs.en.welcomeSteps.freeHeading, 'Free version');
+});
+
 test('the two text buttons are centred, 40 dp high, 12 dp padding, 8 dp apart, 16 dp above and below', () => {
   const css = steps.slice(steps.indexOf(':global(.bc-first-launch--text-buttons) {'));
   assert.match(css, /(?::global\(\.bc-first-launch--text-buttons\)|\.bc-first-launch--text-buttons) \{[^}]*align-self: center;[^}]*gap: 8px;[^}]*margin: 16px 0;/);

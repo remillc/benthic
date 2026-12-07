@@ -17,6 +17,7 @@
    *   prominent?: boolean,
    *   dense?: boolean,
    *   plus?: boolean,
+   *   plusLabel?: string,
    *   disabled?: boolean,
    *   dimmed?: boolean,
    *   href?: string,
@@ -26,15 +27,16 @@
    * }}
    * `href`: a page outside Benthic (task 2026-12-03-483, « Acheter Benthic Bureau »): the row is a link, with the « Ouvre une autre
    * app » mark in place of the chevron. `dimmed`: shown but inactive (the activation screen offline); `trailing: 'none'`: no chevron
-   * (a row that only tells, « Renouveler Benthic+ » on the phone or tablet).
+   * (a row that only tells, « Renouveler Benthic+ » on the phone or tablet). `plusLabel`: the chip's text when it is not « Benthic+ »
+   * (« Abonnement Benthic+ » on « Se connecter », task 2026-12-07-538).
    */
-  let { icon, title, help = '', main = false, compact = false, prominent = false, dense = false, plus = false, disabled = false, dimmed = false, href = '', trailing = 'chevron', class: extra = '', onclick } = $props();
+  let { icon, title, help = '', main = false, compact = false, prominent = false, dense = false, plus = false, plusLabel = '', disabled = false, dimmed = false, href = '', trailing = 'chevron', class: extra = '', onclick } = $props();
 </script>
 
 {#snippet content()}
   <span class="bc-release-row--tile"><Icon name={/** @type {any} */ (icon)} size={24} /></span>
   <span class="bc-release-row--text">
-    {#if plus}<span class="bc-release-row--plus"><BenthicPlusChip /></span>{/if}
+    {#if plus}<span class="bc-release-row--plus"><BenthicPlusChip label={plusLabel} /></span>{/if}
     <span class="bc-release-row--title">{title}</span>
     {#if help}<span class="bc-release-row--help">{help}</span>{/if}
   </span>
