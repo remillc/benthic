@@ -10333,3 +10333,20 @@ Christian decided this on 7 December 2026, from a screenshot of `/fr/bureau/merc
 **Check (tick in your report):**
 - [ ] The e-mail block has 24 px above and 20 px below it, padding 18 px 20 px, on desktop and phone.
 - [ ] « Commande n° … » is aligned on the right of the line (on its own line, on the right, when it does not fit on the phone); without an order number the line is unchanged.
+
+## [ ] 2026-12-07-546 Empty logbook: no profile drawing, white card under the header on tablets, iPad mock-up
+
+Christian decided this on 7 December 2026. Work in `main`. Empty logbook only (`ReleaseEmptyLogbook.svelte` and the page that holds it).
+
+**Mock-ups** (copied into `docs/mockups/`): `android-etat-vide` (phone), `android-tablette-carnet-vide-paysage`, `android-tablette-carnet-vide-menu-paysage` (Android tablet), and the new `ipad-carnet-vide` (iPad). `ios-etat-vide` and the desktop mock-ups are unchanged.
+
+1. **No drawing.** The empty-dive-profile drawing above « Aucune plongée pour l'instant » is gone, on the phone and on the tablet. On the phone the title starts 24 px under the header's wave; on the tablet the title, the « Télécharger mes plongées » button and the three choices are centred alone in the right pane.
+2. **Tablets, left column.** Under the blue « Carnet » header, the empty list area is a white card (`#FFFFFF`), 12 px margin on every side, corners 16 px on Android and 12 px on iPad, filling the column's height. Nothing inside.
+3. **iPad.** Same content as the Android tablet, in the iPad style of the other iPad screens: header « Carnet », « Mon carnet · sur cet iPad », « Aucune plongée », no search field while the logbook is empty; right pane: « Aucune plongée pour l'instant » (28 px, bold), the sentence, the black « Télécharger mes plongées » button (50 px, corners 14 px), then a white grouped list (corners 12 px) with « Importer un fichier », « Télécharger depuis divelogs.de », « Noter une plongée à la main », each with its blue icon tile, subtitle and chevron.
+4. Texts unchanged (existing keys).
+
+**Check (tick in your report):**
+- [ ] No profile drawing in the empty logbook, phone and tablet.
+- [ ] On the Android tablet and on iPad, the empty left column shows the white rounded card under the header.
+- [ ] The iPad empty logbook matches `ipad-carnet-vide`, with no search field.
+- [ ] `tests/app/empty-logbook.test.mjs` still passes (updated if it checked the drawing).
