@@ -4142,7 +4142,29 @@
     "cylinder": "Flasche",
     "gas": "Gas",
     "footer": "Blatt erstellt mit Benthic am {date}",
-    "exportPrefix": "Benthic-{n}-Tauchgaenge"
+    "exportPrefix": "Benthic-{n}-Tauchgaenge",
+    "file": "Datei",
+    "fileText": ".benthic, UDDF, .ssrf oder CSV",
+    "formatTitle": "Format wählen",
+    "back": "Zurück",
+    "formats": {
+      "benthic": "Alles, mit Fotos und Ausrüstung, für Benthic",
+      "uddf": "Für ein anderes Tauchlogbuch",
+      "ssrf": "Für freie Logbücher, die dieses Format lesen",
+      "csv": "Übersicht und Profil, für eine Tabelle"
+    },
+    "csv": {
+      "date": "Datum",
+      "time": "Uhrzeit",
+      "site": "Tauchplatz",
+      "maxDepth": "Max. Tiefe ({unit})",
+      "duration": "Dauer (min)",
+      "gases": "Gase",
+      "waterTemperature": "Wassertemperatur ({unit})",
+      "sampleTime": "Zeit (s)",
+      "depth": "Tiefe ({unit})",
+      "temperature": "Temperatur ({unit})"
+    }
   },
   "export": {
     "title": {

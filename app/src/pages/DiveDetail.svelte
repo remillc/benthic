@@ -35,7 +35,7 @@
   import QrShare from '../components/QrShare.svelte';
   import { qrSummary } from '../lib/qr-send.js';
   import SiteHeaderImage from '../components/SiteHeaderImage.svelte';
-  import { sharePdf, shareSummary, shareTitle } from '../lib/share.js';
+  import { shareDiveFile, sharePdf, shareSummary, shareTitle } from '../lib/share.js';
   import { filter } from '../lib/filter.svelte.js';
   import { horizontalSwipe, swipeGoesThrough, settle } from '../lib/swipe.js';
   import Stars from '../components/Stars.svelte';
@@ -644,7 +644,7 @@
 
   let sharing = $state(false);
   let qrSharing = $state(false);
-  /** @param {'pdf'|'summary'} kind */
+  /** @param {'pdf'|'summary'|`file:${import('../lib/dive-file.js').DiveFileFormat}`} kind */
   async function share(kind) {
     sharing = false;
     if (!dive) return;
@@ -652,7 +652,8 @@
     const svg = /** @type {SVGSVGElement|null} */ (document.querySelector('.page-current .bc-dive-profile--profile .bc-dive-profile--frame svg'));
     try {
       if (kind === 'pdf') await sharePdf(dive, prefs, svg);
-      else await shareSummary(dive, prefs, svg);
+      else if (kind === 'summary') await shareSummary(dive, prefs, svg);
+      else await shareDiveFile(dive, /** @type {import('../lib/dive-file.js').DiveFileFormat} */ (kind.slice(5)), prefs);
     } catch (e) {
       // Closing the system's share sheet without choosing is not an error.
       const message = String(/** @type {any} */ (e)?.message ?? '');
@@ -1145,7 +1146,7 @@
 </Page>
 
 {#if sharing}
-  <ShareSheet onpdf={() => share('pdf')} onsummary={() => share('summary')} onqr={() => ((sharing = false), (qrSharing = true))} onclose={() => (sharing = false)} />
+  <ShareSheet onfile={(format) => share(`file:${format}`)} fileSubtitle={dive ? qrSummary(dive, prefs) : ''} onpdf={() => share('pdf')} onsummary={() => share('summary')} onqr={() => ((sharing = false), (qrSharing = true))} onclose={() => (sharing = false)} />
 {/if}
 
 {#if qrSharing && dive}

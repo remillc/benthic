@@ -1,0 +1,201 @@
+// SPDX-License-Identifier: GPL-2.0
+// « Partager › Fichier » of one dive (task 2026-12-08-556) with the real core (benthic-host over stdio): the .ssrf, the UDDF
+// and the .benthic file of one dive of the sample logbook, each imported on a fresh host, give that one dive back: same date,
+// duration, depths, site, gases and profile. The pure parts (the sheet, the CSV, what the .benthic holds) are
+// tests/app/dive-file-share.test.mjs. Skipped without the host:
+//
+//   BENTHIC_HOST=<host binary>  [BENTHIC_HOST_ARGS='["-d","Ubuntu","-e","/home/me/benthic-host"]']
+//   [BENTHIC_SAMPLE=<a .ssrf, as the host sees it>]  [BENTHIC_XSLT=<Subsurface's xslt folder, for the UDDF import>]
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
+import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
+import { createSecretBox } from '../../app/src/lib/secret-box.js';
+import { buildExport } from '../../app/src/lib/full-export.js';
+import { importBenthic, inspectBenthic } from '../../app/src/lib/benthic-import.js';
+import { blobSource } from '../../app/src/lib/zip-read.js';
+import { readChunks } from '../../app/src/lib/staged-file.js';
+import { diveExportDeps } from '../../app/src/lib/dive-file.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const hostCommand = process.env.BENTHIC_HOST || '';
+const hostArgs = process.env.BENTHIC_HOST_ARGS ? JSON.parse(process.env.BENTHIC_HOST_ARGS) : [];
+const sample = process.env.BENTHIC_SAMPLE || path.join(root, 'third_party/subsurface/dives/SampleDivesV2.ssrf');
+const xslt = path.resolve(process.env.BENTHIC_XSLT || path.join(root, 'third_party/subsurface/xslt'));
+const skip = !hostCommand ? 'BENTHIC_HOST is not set' : !hostArgs.length && !existsSync(hostCommand) ? `no host binary at ${hostCommand}` : !process.env.BENTHIC_SAMPLE && !existsSync(sample) ? `no sample log at ${sample}` : false;
+const FIXED = new Date('2026-12-08T10:30:00Z');
+
+function startHost() {
+  const child = spawn(hostCommand, hostArgs, { stdio: ['pipe', 'pipe', 'inherit'] });
+  const pending = new Map();
+  let nextId = 1;
+  createInterface({ input: child.stdout }).on('line', (line) => {
+    let m;
+    try {
+      m = JSON.parse(line);
+    } catch {
+      return;
+    }
+    if (m.event) return;
+    const waiting = pending.get(m.id);
+    if (!waiting) return;
+    pending.delete(m.id);
+    if ('error' in m) waiting.reject(new Error(m.error));
+    else waiting.resolve(m.result);
+  });
+  const exited = new Promise((resolve) => child.on('close', resolve));
+  return {
+    call(method, args) {
+      const id = nextId++;
+      return new Promise((resolve, reject) => {
+        pending.set(id, { resolve, reject: (e) => reject(new Error(`${method}: ${e.message}`)) });
+        child.stdin.write(`${JSON.stringify({ id, method, args })}\n`);
+      });
+    },
+    close() {
+      child.stdin.end();
+      return exited;
+    },
+  };
+}
+
+/** What makes the dive the same dive: its facts, its site, its gases and its profile. */
+const essence = (d) => ({
+  date: d.date,
+  durationSeconds: d.durationSeconds,
+  maxDepthMm: d.maxDepthMm,
+  meanDepthMm: d.meanDepthMm,
+  waterTempMk: d.waterTempMk,
+  site: d.site,
+  siteCoordinates: d.siteCoordinates,
+  divemode: d.divemode,
+  gases: d.cylinders.filter((c) => c.used).map((c) => [c.o2Permille, c.hePermille]),
+  times: d.samples.timeSeconds,
+  depths: d.samples.depthMm,
+});
+
+describe('one dive shared as a file, imported again by the real core', { skip }, () => {
+  const dir = skip ? '' : mkdtempSync(path.join(tmpdir(), 'bc-dive-file-'));
+  let source;
+  /** @type {any} */
+  let original;
+  const repo = (name) => `${path.join(dir, name).replace(/\\/g, '/')}/carnet[main]`;
+  const loaded = async (host) => JSON.parse(await host.call('listLoadedDives', {}));
+  const detail = async (host, id) => JSON.parse(await host.call('getDive', { id }));
+
+  /** A fresh host with the file imported: its one dive. */
+  async function importedOn(name, file) {
+    const host = startHost();
+    try {
+      await host.call('init', { home: path.join(dir, name) });
+      if (existsSync(xslt)) await host.call('setXsltDir', { dir: xslt });
+      await host.call('importFile', { source: file, repo: repo(name) });
+      const dives = await loaded(host);
+      assert.equal(dives.length, 1, `${name}: one dive`);
+      return await detail(host, dives[0].id);
+    } finally {
+      await host.close();
+    }
+  }
+
+  before(async () => {
+    source = startHost();
+    await source.call('init', { home: path.join(dir, 'source') });
+    if (existsSync(xslt)) await source.call('setXsltDir', { dir: xslt });
+    await source.call('importFile', { source: sample, repo: repo('source') });
+    const dives = await loaded(source);
+    // A dive with a site and a profile.
+    for (const d of dives) {
+      const full = await detail(source, d.id);
+      if (full.site && full.samples.timeSeconds.length > 10 && full.cylinders.some((c) => c.used)) {
+        original = full;
+        break;
+      }
+    }
+    assert.ok(original, 'a dive with a site and a profile in the sample');
+  });
+
+  after(async () => {
+    await source?.close();
+    if (dir) rmSync(dir, { recursive: true, force: true });
+  });
+
+  // The UDDF stylesheets include another one (xsl:include): under a Windows drive path the core's stylesheet loader
+  // (core/compat/qthelper_compat.cpp, get_stylesheet_doc) takes the resolved « F:/…/commonTemplates.xsl » for a relative
+  // name and puts the folder before it again, so the UDDF export fails on a Windows host. Reported with task 556; not
+  // a test of the share itself.
+  const uddfSkip = process.platform === 'win32' && !hostArgs.length ? 'UDDF stylesheets cannot be loaded by the Windows host (xsl:include under a drive path)' : false;
+  for (const format of ['ssrf', 'uddf']) {
+    test(`.${format}: the file holds the one dive, and imports as the same dive`, { skip: format === 'uddf' && uddfSkip }, async () => {
+      const file = path.join(dir, `Benthic-plongee.${format}`);
+      await source.call('exportDives', { ids: [original.id], format, anonymize: false, path: file });
+      const text = readFileSync(file, 'utf8');
+      assert.equal((text.match(/<dive /g) ?? []).length, 1);
+      if (format === 'ssrf') assert.equal((text.match(/<site /g) ?? []).length, 1, 'the dive’s site only');
+      assert.deepEqual(essence(await importedOn(`target-${format}`, file)), essence(original));
+    });
+  }
+
+  test('.benthic: the archive of the one dive imports as the same dive', async () => {
+    const store = createFileStore(memoryBackend());
+    const core = {
+      async readFileChunk({ path: at, offset, length }) {
+        const all = readFileSync(at);
+        return { data: all.subarray(offset, offset + Math.min(length, 4 * 1024 * 1024)).toString('base64'), size: all.length };
+      },
+      async discardImport({ path: at }) {
+        rmSync(at, { force: true });
+      },
+    };
+    const openFile = async (name) => {
+      const file = path.join(dir, name);
+      writeFileSync(file, '');
+      return { write: async (b) => appendFileSync(file, b), close: async () => ({ name, path: file, size: statSync(file).size }), abort: async () => rmSync(file, { force: true }) };
+    };
+    const deps = await diveExportDeps({ store, appVersion: '0.3.0', now: () => FIXED, openFile }, original, async () => {
+      const file = path.join(dir, 'dive-logbook.ssrf');
+      await source.call('exportDives', { ids: [original.id], format: 'ssrf', anonymize: false, path: file });
+      const size = statSync(file).size;
+      return { size, chunks: () => readChunks(core, file, size), dispose: async () => rmSync(file, { force: true }) };
+    });
+    const { file } = await buildExport({ fileName: 'Benthic-plongee.benthic', scope: 'dive' }, deps);
+    const inspection = await inspectBenthic(blobSource(new Blob([readFileSync(file.path)])));
+    assert.equal(inspection.counts.dives, 1);
+
+    // The import stages the logbook through the plugin's calls; here, files of the test.
+    let n = 0;
+    const fresh = createFileStore(memoryBackend());
+    let key = '';
+    const box = createSecretBox({ read: async () => key, write: async (k) => void (key = k) });
+    let staged = '';
+    await importBenthic(inspection, {
+      core: {
+        ...core,
+        async stageImport({ name, data, path: at, append }) {
+          const bytes = Buffer.from(data, 'base64');
+          if (append) {
+            appendFileSync(at, bytes);
+            return { path: at };
+          }
+          const f = path.join(dir, `import-${++n}-${name}`);
+          writeFileSync(f, bytes);
+          return { path: f };
+        },
+        importCount: async () => ({ dives: 1 }),
+      },
+      store: fresh,
+      box,
+      now: () => FIXED,
+      applyLogbook: async (l) => {
+        staged = path.join(dir, 'received.ssrf');
+        writeFileSync(staged, readFileSync(l.path));
+      },
+    });
+    assert.deepEqual(essence(await importedOn('target-benthic', staged)), essence(original));
+  });
+});

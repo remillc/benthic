@@ -431,6 +431,39 @@ export async function sharePdf(dive, prefs, svg) {
   await Share.share({ title: shareTitle(dive), files: [uri], dialogTitle: t('share.title') });
 }
 
+/**
+ * « Fichier » (task 2026-12-08-556): the dive as a file in the chosen format (lib/dive-file.js), then the system's share
+ * sheet; the desktop's save dialog on the desktop.
+ * @param {DiveDetail} dive @param {import('./dive-file.js').DiveFileFormat} format @param {Prefs} prefs
+ */
+export async function shareDiveFile(dive, format, prefs) {
+  const { diveCsv, diveExportDeps, diveFileName, FORMAT_EXTENSIONS, FORMAT_MIME } = await import('./dive-file.js');
+  const name = diveFileName(dive, t('share.filePrefix'), FORMAT_EXTENSIONS[format]);
+  const desktop = !!(/** @type {any} */ (globalThis).window?.benthicDesktop);
+  if (format === 'benthic') {
+    const { buildExport, defaultDeps, deliverExport, openStagedLogbook } = await import('./full-export.js');
+    const base = await defaultDeps();
+    const deps = await diveExportDeps(base, dive, () => openStagedLogbook(BenthicCore, [dive.id]));
+    const { file } = await buildExport({ fileName: name, scope: 'dive' }, deps);
+    await deliverExport(file);
+    return;
+  }
+  let uri;
+  if (format === 'csv') {
+    const bytes = new TextEncoder().encode(diveCsv(dive, prefs, t));
+    const { toBase64 } = await import('./zip-fit.js');
+    ({ uri } = await BenthicCore.writeShareFile({ name, base64: toBase64(bytes) }));
+  } else {
+    ({ uri } = await BenthicCore.exportDives({ ids: [dive.id], format, anonymize: false, name }));
+  }
+  if (desktop) {
+    await /** @type {any} */ (window).benthicDesktop.saveAs({ path: uri, name });
+    return;
+  }
+  await BenthicCore.grantShareFile({ uri, mime: FORMAT_MIME[format] });
+  await Share.share({ title: shareTitle(dive), files: [uri], dialogTitle: t('share.title') });
+}
+
 // --- A plan (spec, "Planner, redesigned", "Partager le plan") -----------------
 
 /** @typedef {import('benthic-core').PlanResult} PlanResult */

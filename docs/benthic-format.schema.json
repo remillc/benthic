@@ -27,6 +27,7 @@
         "app": { "const": "Benthic" },
         "appVersion": { "type": "string" },
         "exportedAt": { "type": "string", "format": "date-time" },
+        "scope": { "enum": ["dive"] },
         "withMedia": { "type": "boolean" },
         "containsSensitive": { "type": "boolean" },
         "sensitiveInClear": { "type": "boolean" },

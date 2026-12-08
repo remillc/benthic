@@ -116,6 +116,7 @@ The manifest is JSON (section 6 for the encoding). It lists every file of the ar
 | `app` | string | Always `"Benthic"`. The import refuses a manifest where it is anything else. |
 | `appVersion` | string | The Benthic version that wrote the file (`MAJOR.MINOR.PATCH`, possibly with a pre-release). Informational. |
 | `exportedAt` | string | The instant of the export, ISO 8601 in UTC with milliseconds (`2026-12-06T15:00:00.000Z`). |
+| `scope` | string, optional | `"dive"`: one dive shared from its page (« Partager › Fichier »). The logbook holds that dive and its site; `benthic/` holds only what the dive used (its equipment record, those pieces, its kit and the kit's pieces, their photos); no profile, certification, trip or settings. Absent in a full export. |
 | `withMedia` | boolean | The diver asked for the photos and videos. It does not say that any is in the file: look at `dive-media/` and `skipped`. |
 | `containsSensitive` | boolean | `true` when the archive holds the profile or any certification or document (even if their fields are empty). Those are written in clear (section 8). |
 | `sensitiveInClear` | boolean | Always the same value as `containsSensitive`. The import treats the file as sensitive when either is `true`. |
