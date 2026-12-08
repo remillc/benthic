@@ -10367,7 +10367,7 @@ Christian decided this on 7 December 2026. Work in `main`. The account menu (« 
 - [ ] Three white rounded boxes on `#F0F0EE`, lines between the two items of boxes 2 and 3.
 - [ ] Phone unchanged.
 
-## [ ] 2026-12-07-548 Sites with no site and no dive: white card under the header on tablets
+## [x] 2026-12-07-548 Sites with no site and no dive: white card under the header on tablets
 
 Christian decided this on 7 December 2026, from his tablet. Work in `main`. Sites page only, when the logbook has no site and no dive.
 
