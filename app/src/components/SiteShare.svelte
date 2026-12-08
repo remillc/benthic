@@ -19,8 +19,8 @@
   /** The sheet's step: the three options, or the formats; then the QR screen. */
   let step = $state(/** @type {'options'|'formats'|'qr'|'closed'} */ ('options'));
 
-  /** Icons of the format rows (Icon.svelte), close to the mock-up's: a book, a pin, a globe, a table, a document. */
-  const FORMAT_ICONS = { uddf: 'book', gpx: 'place', kml: 'globe', csv: 'columns', geojson: 'document' };
+  /** Icons of the format rows (Icon.svelte), as android-tablette-site-partage-fichier-paysage draws them: a bound book, a pin, a globe, a table, code marks. */
+  const FORMAT_ICONS = { uddf: 'benthicFile', gpx: 'pinLine', kml: 'globeLine', csv: 'table', geojson: 'codeMarks' };
 
   /** @param {() => Promise<void>} run */
   async function share(run) {
@@ -39,8 +39,8 @@
 
   const options = $derived([
     { id: 'pdf', icon: 'pdf', title: t('share.pdf'), text: t('siteShare.pdfText'), onclick: () => share(() => shareSitePdf(site, logbook.prefs)) },
-    { id: 'qr', icon: 'qr', title: t('share.qr'), text: t('share.qrText'), onclick: () => (step = 'qr') },
-    { id: 'file', icon: 'download', title: t('siteShare.file'), text: t('siteShare.fileText'), onclick: () => (step = 'formats') },
+    { id: 'qr', icon: 'qrRounded', title: t('share.qr'), text: t('share.qrText'), onclick: () => (step = 'qr') },
+    { id: 'file', icon: 'fileDownload', title: t('siteShare.file'), text: t('siteShare.fileText'), onclick: () => (step = 'formats') },
   ]);
 
   const formats = $derived(

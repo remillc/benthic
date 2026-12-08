@@ -120,9 +120,21 @@ function fileName(dive, ext) {
   return `${t('share.filePrefix')}${dive.number ? `-${dive.number}` : ''}-${day}.${ext}`;
 }
 
-/** "Résumé et image". @param {DiveDetail} dive @param {Prefs} prefs @param {SVGSVGElement|null} svg */
+/** The desktop's bridge (desktop/preload.cjs), on the desktop only. @returns {any} */
+const desktopBridge = () => /** @type {any} */ (globalThis).window?.benthicDesktop ?? null;
+
+/**
+ * "Résumé et image": the system's share sheet; on the desktop (bureau-partage.dc.html), the text and the profile image
+ * copied to the clipboard. Resolves true when they were copied.
+ * @param {DiveDetail} dive @param {Prefs} prefs @param {SVGSVGElement|null} svg @returns {Promise<boolean>}
+ */
 export async function shareSummary(dive, prefs, svg) {
   const text = summaryText(dive, prefs);
+  const desktop = desktopBridge();
+  if (desktop?.clipboard) {
+    await desktop.clipboard.write({ text, png: svg ? await profilePng(svg) : '' });
+    return true;
+  }
   /** @type {string[]} */
   const files = [];
   if (svg) {
@@ -131,6 +143,7 @@ export async function shareSummary(dive, prefs, svg) {
     files.push(uri);
   }
   await Share.share({ title: shareTitle(dive), text, files, dialogTitle: t('share.title') });
+  return false;
 }
 
 /** The subject of a mail: the site, else "Plongée n° 5". @param {DiveDetail} dive */
@@ -415,9 +428,14 @@ export async function diverNameFor(anonymize, show) {
   }
 }
 
-/** "Fiche PDF". @param {DiveDetail} dive @param {Prefs} prefs @param {SVGSVGElement|null} svg */
+/** "Fiche PDF": the system's share sheet; the save dialog on the desktop. @param {DiveDetail} dive @param {Prefs} prefs @param {SVGSVGElement|null} svg */
 export async function sharePdf(dive, prefs, svg) {
-  const { uri } = await BenthicCore.htmlToPdf({ html: sheetHtml(dive, prefs, svg, false, await validationItems(dive), await diverNameFor(false, true)), name: fileName(dive, 'pdf'), letter: letterPaper() });
+  const name = fileName(dive, 'pdf');
+  const { uri } = await BenthicCore.htmlToPdf({ html: sheetHtml(dive, prefs, svg, false, await validationItems(dive), await diverNameFor(false, true)), name, letter: letterPaper() });
+  if (desktopBridge()) {
+    await desktopBridge().saveAs({ path: uri, name });
+    return;
+  }
   await BenthicCore.grantShareFile({ uri, mime: 'application/pdf' });
   await Share.share({ title: shareTitle(dive), files: [uri], dialogTitle: t('share.title') });
 }

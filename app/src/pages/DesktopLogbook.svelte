@@ -574,6 +574,16 @@
   /** The dives the signing dialog is open for (« Faire signer… »), or null. */
   let validating = $state(/** @type {number[]|null} */ (null));
 
+  /**
+   * « Partager »: one selected dive opens the share sheet of its detail pane (bureau-partage.dc.html; DiveDetail.svelte
+   * listens to bc-desktop-share and takes the event); several dives, or no pane showing the dive, open the export dialog.
+   */
+  function shareSelected() {
+    const ids = desk.selection.ids;
+    if (ids.length === 1 && !window.dispatchEvent(new CustomEvent('bc-desktop-share', { detail: ids[0], cancelable: true }))) return;
+    exporting = true;
+  }
+
   /** @param {string} key */
   function act(key) {
     if (readOnly && WRITE_COMMANDS.has(key)) return;
@@ -585,7 +595,8 @@
     else if (key === 'sign' && benthicPlusSubscriber() && desk.selection.ids.length > 1 && desk.selection.ids.length <= MAX_SIGNED) validating = [...desk.selection.ids];
     else if (key === 'renumberFrom' && desk.selection.ids.length === 1) renumberFrom = desk.selection.ids[0];
     else if (key === 'copy') copySelected();
-    else if (key === 'export' || key === 'share') exporting = true;
+    else if (key === 'share') shareSelected();
+    else if (key === 'export') exporting = true;
     else if (key === 'addToTrip') choosingTrip = true;
   }
 
@@ -998,9 +1009,7 @@
         if (desk.selection.ids.length) choosingTrip = true;
         return true;
       case 'share':
-        // Task 194: the system's share sheet on Windows and macOS once the bridge has one; until
-        // then, and on Linux, the export dialog.
-        exporting = true;
+        shareSelected();
         return true;
       case 'undo':
       case 'redo':
