@@ -10646,7 +10646,7 @@ Christian decided this on 8 December 2026. Work in `main`. `components/DesktopDi
 - [ ] At 1440 × 980 and at a large window, the band, the pill and the button match the mock-up; nothing overlaps the chips or the question link.
 - [ ] Prices read « 14,99 $ US » (French) and « $14.99 USD » (English).
 
-## [ ] 2026-12-08-564 Desktop logbook table: trips as rounded groups, year headings in the list (as on the Android tablet)
+## [x] 2026-12-08-564 Desktop logbook table: trips as rounded groups, year headings in the list (as on the Android tablet)
 
 Christian decided this on 8 December 2026. Work in `main`. `pages/DesktopLogbook.svelte` (and its styles) only; light and dark.
 
@@ -10665,3 +10665,5 @@ Christian decided this on 8 December 2026. Work in `main`. `pages/DesktopLogbook
 - [ ] `bureau-carnet-profil-droite` and `bureau-maj-avis-sombre` match, light and dark: rounded blocks, folded and open trips, one heading per year.
 - [ ] Scrolling a long logbook (300 dives): no jump, the selected row is scrolled into view correctly, the header stays on top.
 - [ ] Sorted by depth: no headings, the blocks still follow the trips.
+
+Done in « Desktop logbook: rounded blocks for trips and runs of dives, year headings among the rows (task 564) ». The rows come from `blockRows` (lib/desktop-table.js), which reuses the tablet's rule, now `markCards` in lib/logbook-cards.js; rows are 48 px as in the mock-ups (they were 50), a block after another adds 8 px, a heading 44 px; `scrollForStop` shows a year's heading with its first row. Pictures: `tests/visual/logbook-groups-564.json`. Checked in the app with 300 generated dives: the drawn rows sit where the offsets say at every scroll position, ↑ ↓ through all 300 keep the selected row in view, headings are skipped.

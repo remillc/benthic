@@ -309,7 +309,7 @@ export async function desktopSkeletonFlows(h) {
     };
   });
   expect('desktop skeleton: the greyed rows have the real table’s columns', { same: JSON.stringify(real.filter(Boolean)) }, { same: JSON.stringify(skeleton.columns) });
-  expect('desktop skeleton: 16 rows of 50 px with their bars, announced as loading', { rows: 16, height: 50, bars: true, busy: 'true', cells: real.filter(Boolean).length }, {
+  expect('desktop skeleton: 16 rows of 48 px (the row height since task 564) with their bars, announced as loading', { rows: 16, height: 48, bars: true, busy: 'true', cells: real.filter(Boolean).length }, {
     rows: skeleton.rows,
     height: skeleton.height,
     bars: skeleton.bars > 16,

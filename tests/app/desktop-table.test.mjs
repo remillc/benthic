@@ -315,26 +315,72 @@ test('tableRows marks the dive that closes a trip card', async () => {
   assert.deepEqual(rows.filter((r) => r.type === 'dive').map((r) => [r.dive.id, r.inTrip, !!r.last]), [[3, true, false], [2, true, true], [1, false, false]]);
 });
 
-test('the year line follows the first visible dive and counts the year', async () => {
-  const { yearCounts, yearLineAt, rowOffsets, tableRows, DEFAULT_SORT, showsYearLine, windowRange, BODY_TOP, BODY_TOP_YEAR, ROW_HEIGHT } = await import('../../app/src/lib/desktop-table.js');
-  const dives = [];
-  for (let i = 0; i < 3; i++) dives.push({ id: 10 - i, number: 10 - i, date: `2026-0${3 - i}-01T10:00:00`, trip: null });
-  for (let i = 0; i < 4; i++) dives.push({ id: 6 - i, number: 6 - i, date: `2013-02-0${4 - i}T10:00:00`, trip: { id: 1, location: '' } });
-  const rows = tableRows(dives, DEFAULT_SORT, {});
-  const counts = yearCounts(dives);
-  assert.equal(counts.get('2026'), 3);
-  const o = rowOffsets(rows);
-  assert.deepEqual(yearLineAt(rows, o, 0, counts), { year: '2026', count: 3 });
-  assert.deepEqual(yearLineAt(rows, o, 2 * ROW_HEIGHT + 10, counts), { year: '2026', count: 3 });
-  // The trip row reaches the top: its first dive's year.
-  assert.deepEqual(yearLineAt(rows, o, 3 * ROW_HEIGHT, counts), { year: '2013', count: 4 });
-  assert.equal(yearLineAt([], new Float64Array(1), 0, counts), null);
-  assert.equal(showsYearLine({ key: 'date', descending: true }), true);
-  assert.equal(showsYearLine({ key: 'maxDepth', descending: true }), false);
-  // The window starts later when the year line makes the sticky area taller.
-  const big = rowOffsets(Array.from({ length: 500 }, () => ({ type: 'dive' })));
-  assert.ok(windowRange(big, 5000, 800, BODY_TOP_YEAR).start <= windowRange(big, 5000, 800, BODY_TOP).start);
-  assert.equal(BODY_TOP_YEAR - BODY_TOP, 32);
+test('blocks and year headings (task 2026-12-08-564): the tablet card rule, a heading before the first block of each year', async () => {
+  const { blockRows, tableRows, DEFAULT_SORT, showsYears } = await import('../../app/src/lib/desktop-table.js');
+  const d = (id, date, tripId = 0) => ({ id, number: id, date, trip: tripId ? { id: tripId, location: '' } : null });
+  // 2026: two dives, a trip of two, one dive; 2025: two dives (the run crosses the year: two blocks); 2013: a trip.
+  const dives = [
+    d(10, '2026-03-01T10:00:00'),
+    d(9, '2026-02-01T10:00:00'),
+    d(8, '2026-01-20T10:00:00', 7),
+    d(7, '2026-01-19T10:00:00', 7),
+    d(6, '2026-01-10T10:00:00'),
+    d(5, '2025-12-01T10:00:00'),
+    d(4, '2025-11-01T10:00:00'),
+    d(3, '2013-02-03T10:00:00', 1),
+    d(2, '2013-02-02T10:00:00', 1),
+  ];
+  const label = (r) => (r.type === 'year' ? `y${r.year}` : r.type === 'trip' ? `t${r.id}` : r.dive.id);
+  const flags = (r) => (r.type === 'year' ? '' : `${r.cardFirst ? 'F' : ''}${r.cardLast ? 'L' : ''}${r.gapBefore ? 'G' : ''}`);
+  const rows = blockRows(tableRows(dives, DEFAULT_SORT, {}), DEFAULT_SORT);
+  assert.deepEqual(rows.map(label), ['y2026', 10, 9, 't7', 8, 7, 6, 'y2025', 5, 4, 'y2013', 't1', 3, 2]);
+  assert.deepEqual(rows.map(flags), ['', 'F', 'L', 'FG', '', 'L', 'FLG', '', 'F', 'L', '', 'F', '', 'L']);
+  // The dives of an open trip share its block; the dives around it are other blocks.
+  assert.equal(rows[3].card, rows[5].card);
+  assert.notEqual(rows[2].card, rows[6].card);
+  // Folded: the trip's row is the whole block.
+  const folded = blockRows(tableRows(dives, DEFAULT_SORT, { 7: true, 1: true }), DEFAULT_SORT);
+  assert.deepEqual(folded.map(label), ['y2026', 10, 9, 't7', 6, 'y2025', 5, 4, 'y2013', 't1']);
+  assert.deepEqual(folded.map(flags), ['', 'F', 'L', 'FLG', 'FLG', '', 'F', 'L', '', 'FL']);
+  // By number, the headings stay; by another column, none, and the dives form one block that starts under the titles.
+  assert.equal(showsYears({ key: 'number', descending: true }), true);
+  assert.equal(showsYears({ key: 'maxDepth', descending: true }), false);
+  const depth = { key: 'maxDepth', descending: true };
+  const flat = blockRows(tableRows(dives, depth, {}), depth);
+  assert.equal(flat.filter((r) => r.type === 'year').length, 0);
+  assert.deepEqual(flat.map(flags), ['FG', '', '', '', '', '', '', '', 'L']);
+  // Heading keys are unique even when a year comes back (numbers out of date order).
+  const odd = [d(3, '2026-01-01T10:00:00'), d(2, '2025-01-01T10:00:00'), d(1, '2026-02-01T10:00:00')];
+  const byNumber = { key: 'number', descending: true };
+  const keys = blockRows(tableRows(odd, byNumber, {}), byNumber).filter((r) => r.type === 'year').map((r) => r.key);
+  assert.equal(new Set(keys).size, keys.length);
+});
+
+test('a year heading is never a stop: ↑ ↓ and Shift ranges pass over it', async () => {
+  const { blockRows, tableRows, DEFAULT_SORT, rowOffsets, scrollForRow } = await import('../../app/src/lib/desktop-table.js');
+  const d = (id, date, tripId = 0) => ({ id, number: id, date, trip: tripId ? { id: tripId, location: '' } : null });
+  const dives = [d(5, '2026-01-02T10:00:00'), d(4, '2025-12-01T10:00:00', 7), d(3, '2025-11-30T10:00:00', 7), d(2, '2024-05-01T10:00:00'), d(1, '2024-04-01T10:00:00')];
+  for (const collapsed of [{}, { 7: true }]) {
+    const rows = blockRows(tableRows(dives, DEFAULT_SORT, collapsed), DEFAULT_SORT);
+    assert.equal(rows.filter((r) => r.type === 'year').length, 3);
+    assert.deepEqual(rowDiveIds(rows), collapsed[7] ? [5, 2, 1] : [5, 4, 3, 2, 1]);
+    // From the last dive of 2026, ↓ crosses the 2025 heading to the trip; from the trip ↑ crosses it back.
+    assert.deepEqual(stepStop(rows, { dive: 5 }, 1), { trip: 7 });
+    assert.deepEqual(stepStop(rows, { trip: 7 }, -1), { dive: 5 });
+    // Past the trip, across the 2024 heading.
+    const after = collapsed[7] ? { trip: 7 } : { dive: 3 };
+    assert.deepEqual(stepStop(rows, after, 1), { dive: 2 });
+    assert.deepEqual(stepStop(rows, { dive: 2 }, -1), after);
+    // With nothing current, the first stop is a dive, not the heading above it.
+    assert.deepEqual(stepStop(rows, null, 1), { dive: 5 });
+    // Shift ranges walk the dives only.
+    assert.deepEqual(clickSelect({ ids: [5], anchor: 5, focus: 5 }, 2, { shift: true }, rowDiveIds(rows)).ids, collapsed[7] ? [5, 2] : [5, 4, 3, 2]);
+    // The offsets count the headings and the gaps: the 2024 dive's row sits below both.
+    const o = rowOffsets(rows);
+    const i = rows.findIndex((r) => r.type === 'dive' && r.dive.id === 2);
+    assert.equal(o[i], rows.slice(0, i).reduce((h, r) => h + (r.type === 'year' ? 44 : 48 + (r.gapBefore ? 8 : 0)), 0));
+    assert.equal(scrollForRow(o, i, 0, 100) > 0, true);
+  }
 });
 
 test('the Date column reads « lun. 14 sept. 2026 » with the weekday', async () => {

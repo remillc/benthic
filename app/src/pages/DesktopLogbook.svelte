@@ -80,12 +80,9 @@
     EMPTY_SELECTION,
     rowOffsets,
     windowRange,
-    scrollForRow,
+    scrollForStop,
     BODY_TOP,
-    BODY_TOP_YEAR,
-    showsYearLine,
-    yearCounts,
-    yearLineAt,
+    blockRows,
   } from '../lib/desktop-table.js';
   import { formatDepth, formatDate, formatTemperature, formatSac, formatMinutes, depthValue, formatWeekdayDate, formatTimeOfDay } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
@@ -169,7 +166,8 @@
     return '3em';
   }
   const sorted = $derived(sortDives(listed, desk.extras, desk.sort));
-  const rows = $derived(tableRows(sorted, desk.sort, desk.collapsed));
+  // The rows in blocks, with a heading per year when they follow the dates (task 2026-12-08-564).
+  const rows = $derived(blockRows(tableRows(sorted, desk.sort, desk.collapsed), desk.sort));
   const order = $derived(rowDiveIds(rows));
   const selected = $derived(new Set(desk.selection.ids));
   const summaryLines = $derived(logbookSummaryLines(logbook.dives));
@@ -189,11 +187,7 @@
   }
   let viewHeight = $state(0);
   const offsets = $derived(rowOffsets(rows));
-  // The sticky year line sits under the header when the rows follow the dates (task 2026-11-18-279).
-  const yearLineShown = $derived(showsYearLine(desk.sort));
-  const bodyTop = $derived(yearLineShown ? BODY_TOP_YEAR : BODY_TOP);
-  const counts = $derived(yearCounts(sorted));
-  const yearLine = $derived(yearLineShown ? yearLineAt(rows, offsets, scrollTop, counts) : null);
+  const bodyTop = BODY_TOP;
   const win = $derived(windowRange(offsets, scrollTop, viewHeight, bodyTop));
   const windowStart = $derived(win.start);
   const windowEnd = $derived(win.end);
@@ -210,7 +204,7 @@
   /** Scrolls the table so its row `i` is fully in view. */
   function scrollToRow(/** @type {number} */ i) {
     if (!tableEl || i < 0) return;
-    tableEl.scrollTop = scrollForRow(offsets, i, tableEl.scrollTop, tableEl.clientHeight, bodyTop);
+    tableEl.scrollTop = scrollForStop(rows, offsets, i, tableEl.scrollTop, tableEl.clientHeight, bodyTop);
     scrollTop = tableEl.scrollTop;
   }
 
@@ -1269,7 +1263,7 @@
         <p class="bc-desktop-logbook--drop-note">{t('desktop.dropNote')}</p>
       </div>
     {:else}
-      <div class="bc-desktop-logbook--scroll bc-list-paper bc-list-paper--desktop bc-list-ripple-host" data-bc-scroll class:bc-desktop-logbook--scroll-bar-hover={barHover} class:bc-desktop-logbook--keys={keys} bind:this={tableEl} onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)} onpointermove={trackBar} onpointerleave={() => (barHover = false)}>
+      <div class="bc-desktop-logbook--scroll bc-list-paper--desktop bc-list-ripple-host" data-bc-scroll class:bc-desktop-logbook--scroll-bar-hover={barHover} class:bc-desktop-logbook--keys={keys} bind:this={tableEl} onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)} onpointermove={trackBar} onpointerleave={() => (barHover = false)}>
         <table class="bc-desktop-logbook--table" style={tableStyle} aria-multiselectable="true" aria-rowcount={rows.length + 1}>
           <thead>
             <tr aria-rowindex="1">
@@ -1307,21 +1301,18 @@
                 </th>
               {/each}
             </tr>
-            {#if yearLineShown}
-              <!-- The year and dive count of the first visible dive; sticky under the header. Decorative: the rows say the rest. -->
-              <tr class="bc-desktop-logbook--year-row" aria-hidden="true">
-                <th class="bc-desktop-logbook--year" colspan={columnsNow.length}>
-                  {#if yearLine}<span class="bc-desktop-logbook--year-title">{t('desktop.yearLine', { year: yearLine.year, dives: t('trip.dives', { n: yearLine.count }) })}</span>{/if}
-                </th>
-              </tr>
-            {/if}
           </thead>
           <tbody>
             {#if padTop}<tr class="bc-desktop-logbook--pad" aria-hidden="true"><td colspan={columnsNow.length} style:height="{padTop}px"></td></tr>{/if}
-            {#each visibleRows as row, at (row.type === 'trip' ? `t${row.id}` : `d${row.dive.id}`)}
-              {#if row.type === 'trip'}
+            {#each visibleRows as row, at (row.type === 'year' ? row.key : row.type === 'trip' ? `t${row.id}` : `d${row.dive.id}`)}
+              {#if row.type === 'year'}
+                <!-- A year's heading (task 2026-12-08-564): scrolls with the rows; no stop for the keyboard or a click. -->
+                <tr class="bc-desktop-logbook--year-row" aria-rowindex={windowStart + at + 2}>
+                  <th class="bc-desktop-logbook--year" scope="rowgroup" colspan={columnsNow.length}>{row.year}</th>
+                </tr>
+              {:else if row.type === 'trip'}
                 {@const text = tripText(row)}
-                <tr class="bc-desktop-logbook--trip bc-list-trow" class:bc-desktop-logbook--folded={!row.expanded} class:bc-list-trow--selected={desk.trip === row.id} class:bc-desktop-logbook--trip-selected={desk.trip === row.id} class:bc-list-trow--focus={keys && desk.trip === row.id} aria-rowindex={windowStart + at + 2}>
+                <tr class="bc-desktop-logbook--trip bc-list-trow" class:bc-desktop-logbook--card-first={row.cardFirst} class:bc-desktop-logbook--card-last={row.cardLast} class:bc-desktop-logbook--gap={row.gapBefore} class:bc-desktop-logbook--folded={!row.expanded} class:bc-list-trow--selected={desk.trip === row.id} class:bc-desktop-logbook--trip-selected={desk.trip === row.id} class:bc-list-trow--focus={keys && desk.trip === row.id} aria-rowindex={windowStart + at + 2}>
                   <td colspan={columnsNow.length}>
                     <button
                       type="button"
@@ -1353,6 +1344,9 @@
                 <tr
                   class="bc-desktop-logbook--row bc-list-trow"
                   class:bc-desktop-logbook--in-trip={row.inTrip}
+                  class:bc-desktop-logbook--card-first={row.cardFirst}
+                  class:bc-desktop-logbook--card-last={row.cardLast}
+                  class:bc-desktop-logbook--gap={row.gapBefore}
                   class:bc-desktop-logbook--trip-end={row.inTrip && row.last}
                   class:bc-desktop-logbook--selected={selected.has(dive.id)}
                   class:bc-list-trow--selected={selected.has(dive.id)}
@@ -1627,7 +1621,7 @@
       }
       &::-webkit-scrollbar-track {
         background: transparent;
-        margin-top: 38px;
+        margin-top: 36px;
       }
       &::-webkit-scrollbar-thumb {
         border: 3px solid transparent;
@@ -1643,8 +1637,9 @@
         background: transparent;
       }
     }
-    /* The table (tasks 2026-11-15-193 and 2026-11-29-436): the rows touch on the white paper (the scroll area, bc-list-paper), a 1 px
-       line under each; the states are the shared bc-list-trow ones (theme.css). */
+    /* The table (tasks 2026-11-15-193, 2026-11-29-436 and 2026-12-08-564): the rows sit in white blocks with 16 px corners, as
+       on the tablet; each run of dives outside trips is a block, each trip another, 8 px apart, the pane's background between
+       them; a 1 px line under each row but the last of a block. The states are the shared bc-list-trow ones (theme.css). */
     .bc-desktop-logbook--table {
       width: 100%;
       border-collapse: separate;
@@ -1658,6 +1653,7 @@
       top: 0;
       z-index: 1;
       height: 36px;
+      box-sizing: border-box;
       padding: 0;
       background: var(--bc-surface);
       /* The column titles stay at the top of the paper; the line under them is inside the 36 px. */
@@ -1667,20 +1663,65 @@
       text-align: start;
       color: var(--bc-text-2);
     }
-    /* The sticky year line (task 2026-11-18-279): under the header, on grey (Christian's decision of 2 December 2026); the
-       rows pass under both. */
+    /* The column titles' row has 16 px corners and stays on top of the blocks. */
+    .bc-desktop-logbook--head:first-child {
+      border-radius: 16px 0 0 16px;
+    }
+    .bc-desktop-logbook--head:last-child {
+      border-radius: 0 16px 16px 0;
+    }
+    .bc-desktop-logbook--head:first-child:last-child {
+      border-radius: 16px;
+    }
+    /* A year's heading, the tablet's style: 16 px above, 8 px below, aligned with the N° column; it scrolls with the rows. */
     .bc-desktop-logbook--year {
-      position: sticky;
-      top: 36px;
-      z-index: 1;
-      height: 30px;
-      padding: 0 10px;
-      background: var(--bc-surface-container-high);
-      box-shadow: inset 0 -1px 0 var(--bc-table-divider);
-      font-size: 13px;
+      height: 44px;
+      box-sizing: border-box;
+      padding: 16px 10px 8px;
+      font-size: 14px;
+      line-height: 20px;
       font-weight: 600;
       text-align: start;
       color: var(--bc-text-2);
+      cursor: default;
+    }
+    /* The blocks: a row's cells are white (a trip's row pale blue), at the lowest weight so that the selection wins. */
+    :where(.bc-desktop-logbook--row, .bc-desktop-logbook--trip) > td {
+      background-color: var(--bc-surface);
+      background-clip: padding-box;
+    }
+    :where(.bc-desktop-logbook--trip) > td {
+      background-color: var(--bc-desktop-trip-row);
+    }
+    /* The 8 px between two blocks: a transparent edge above the row that opens the second (the vertical radius adds it). */
+    .bc-desktop-logbook--row.bc-desktop-logbook--gap,
+    .bc-desktop-logbook--trip.bc-desktop-logbook--gap {
+      height: 56px;
+      & > td {
+        border-top: 8px solid transparent;
+      }
+    }
+    .bc-desktop-logbook--card-first > td:first-child {
+      border-top-left-radius: 16px;
+    }
+    .bc-desktop-logbook--card-first > td:last-child {
+      border-top-right-radius: 16px;
+    }
+    .bc-desktop-logbook--card-first.bc-desktop-logbook--gap > td:first-child {
+      border-top-left-radius: 16px 24px;
+    }
+    .bc-desktop-logbook--card-first.bc-desktop-logbook--gap > td:last-child {
+      border-top-right-radius: 16px 24px;
+    }
+    /* The table's class first: this wins over the rows' and trips' own separator. */
+    .bc-desktop-logbook--table .bc-desktop-logbook--card-last > td {
+      border-bottom: 0;
+      &:first-child {
+        border-bottom-left-radius: 16px;
+      }
+      &:last-child {
+        border-bottom-right-radius: 16px;
+      }
     }
     .bc-desktop-logbook--plain button {
       cursor: default;
@@ -1756,7 +1797,7 @@
       font-variant-numeric: tabular-nums;
     }
     .bc-desktop-logbook--row {
-      height: 50px;
+      height: 48px;
       cursor: pointer;
       & td {
         padding: 0 10px;
@@ -1825,18 +1866,15 @@
     .bc-desktop-logbook--buddy {
       margin-inline-end: 8px;
     }
-    /* The windowing counts on these heights (ROW_HEIGHT and TRIP_HEIGHT in the script). An open trip's header is pale blue
-       (--bc-trip-header, the same layers as a row); a folded trip is a plain row. */
+    /* The windowing counts on these heights (ROW_HEIGHT, TRIP_HEIGHT, BLOCK_GAP and YEAR_HEIGHT in lib/desktop-table.js). A trip's
+       row is pale blue, open or folded (--bc-desktop-trip-row, the same layers as a row); folded, it is the whole block. */
     .bc-desktop-logbook--trip {
-      height: 50px;
+      height: 48px;
       & td {
         padding: 0;
-        background: var(--bc-trip-header);
+        overflow: hidden;
         border-bottom: 1px solid var(--bc-table-divider);
       }
-    }
-    .bc-desktop-logbook--folded td {
-      background: none;
     }
     .bc-desktop-logbook--pad td {
       padding: 0;
@@ -1846,15 +1884,18 @@
       align-items: center;
       gap: 8px;
       width: 100%;
-      height: 48px;
+      height: 47px;
       padding: 0 16px;
       border: 0;
-      border-radius: inherit;
+      border-radius: 0;
       background: none;
       font: inherit;
       color: var(--bc-text);
       text-align: start;
       cursor: pointer;
+    }
+    .bc-desktop-logbook--trip.bc-desktop-logbook--card-last button {
+      height: 48px;
     }
     .bc-desktop-logbook--trip-icon {
       display: inline-flex;

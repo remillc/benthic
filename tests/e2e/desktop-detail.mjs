@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
 // Desktop logbook and dive detail (tasks 2026-11-23-374, 375 and 376), run by tests/e2e/navigation.mjs (`--detail-only`).
-//  - 374: a closed trip row is 48 px with the dive rows' 1 px line; a line above and below it; the row after an open trip's
-//    card is separated from it; no double line.
+//  - 374, as changed by task 2026-12-08-564: a closed trip row is a block of its own (48 px, 8 px from the block above, 16 px
+//    corners, no line under it); an open trip's last dive closes its block; the row after it opens another; no double line.
 //  - 375: no white block outside the chart's card in the right pane, also after a drag of the splitter.
 //  - 376: the Informations tab as five cards (added below).
 // With BC_SHOTS=<folder> the screens are also saved as screenshots, for a visual check.
@@ -37,7 +37,8 @@ export async function desktopDetailFlows(h) {
   // Two dives, the third and fourth of the list, become a trip.
   await tab.run(async () => {
     const lb = await import('/src/lib/logbook.svelte.js');
-    const ids = [...document.querySelectorAll('.bc-desktop-logbook--row')].slice(2, 4).map((r) => Number(r.getAttribute('data-dive')));
+    // Two dives inside the first year (task 2026-12-08-564: a year heading would come between the trip and the dive after it).
+    const ids = [...document.querySelectorAll('.bc-desktop-logbook--row')].slice(1, 3).map((r) => Number(r.getAttribute('data-dive')));
     await lb.tripChange({ action: 'create', diveIds: ids });
     return 1;
   });
@@ -87,8 +88,10 @@ export async function desktopDetailFlows(h) {
     state = await lines();
   }
   if (process.env.BC_SHOTS) await shot(tab, 'detail-374-closed');
-  expect('a closed trip row is 50 px high with a line above (the dive before) and below it, no radius', { folded: true, height: 50, above: true, below: true, radius: '0px' }, { folded: state.folded, height: state.height, above: state.before.bottom, below: state.trip.bottom, radius: state.radius });
-  expect('the dive after a closed trip has no line above it (no double line)', { top: false }, { top: state.after.top });
+  // Task 2026-12-08-564: a folded trip is a block of its own, 8 px below the block before it (a transparent 8 px edge on its
+  // cells, so 56 px with it), 16 px corners, no line under it nor under the last dive of the block above.
+  expect('a closed trip row is its own block: 48 px plus the 8 px gap, 16 px corners, no line above or below it', { folded: true, height: 56, above: false, below: false, radius: '16px 24px' }, { folded: state.folded, height: state.height, above: state.before.bottom, below: state.trip.bottom, radius: state.radius });
+  expect('the dive after a closed trip opens another block (no line above it)', { top: false }, { top: state.after.top });
 
   await toggle();
   await sleep(300);
@@ -103,8 +106,8 @@ export async function desktopDetailFlows(h) {
     };
     return { end: end >= 0, endBottom: cell(all[end])?.bottom, afterTop: cell(all[end + 1])?.top, afterHeight: Math.round(all[end + 1]?.getBoundingClientRect().height ?? 0), headerHeight: Math.round(all.find((r) => r.classList.contains('bc-desktop-logbook--trip'))?.getBoundingClientRect().height ?? 0) };
   });
-  expect('an open trip: its header is 50 px; the last dive of the trip has the 1 px line under it and the row after it none above it (50 px, no double line)', { end: true, endBottom: 1, afterTop: 0, afterHeight: 50, headerHeight: 50 }, rows);
-  expect('an open trip keeps its dives on the white paper', { rows: true }, { rows: state.after.height === 50 });
+  expect('an open trip: its header is 48 px plus the 8 px gap; its last dive closes the block (no line under it), the row after it opens another 8 px below', { end: true, endBottom: 0, afterTop: 8, afterHeight: 56, headerHeight: 56 }, rows);
+  expect('an open trip keeps its dives in its white block', { rows: true }, { rows: state.after.height === 48 });
   await toggle();
   await sleep(300);
 
