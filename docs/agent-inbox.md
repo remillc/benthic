@@ -10591,3 +10591,15 @@ Christian decided this on 8 December 2026. Work in `main`. `site/` only.
 **Check (tick in your report):**
 - [ ] The three home widths match their mock-ups (badges in both cards, arrow).
 - [ ] No price without « US » left on any page, French and English, except the monthly price.
+
+## [ ] 2026-12-08-561 Site, English pages: « $14.99 USD », not « US$14.99 » (corrects 560)
+
+Christian decided this on 8 December 2026. Work in `main`. `site/` only. This corrects item 2 of task 560 for English; French stays « 14,99 $ US » and « 29,99 $ US ».
+
+1. English pages write prices as « $14.99 USD » and « $29.99 USD » (no space after « $ », a non-breaking space before « USD »): `price.plus`, `price.bureau`, the Benthic Bureau page's description (`build.mjs`, around lines 272 and 294) and any other English string with « US$ ».
+2. « a year ($1.25 a month) » stays as it is, without « USD ».
+3. The purchase page's `money()` (around line 1046), English branch: dollars are written the same way, « $41.99 CAD », « $14.99 USD », instead of « CA$41.99 ». French is unchanged (« 41,99 $ CA »).
+
+**Check (tick in your report):**
+- [ ] No « US$ » or « CA$ » left on the English pages.
+- [ ] The French pages are unchanged.
