@@ -8,48 +8,35 @@ in fewer words.
 
 ## [0.6.1] - 2026-12-08
 
-Everything since 0.5.0 (4 December 2026). 0.6.0 went only to testers, without a release of its
-own; its changes are listed here.
+Everything since 0.6.0 (6 December 2026).
 
 ### Added
 
 - **German and Spanish:** the app follows the device language, or the language chosen in
   Settings.
-- **Trips:** every trip of the logbook in Profile, with a cover photo, a map of its sites,
-  memories, organisation, documents and the local emergency numbers; editing in two columns on
-  tablets and computers.
-- **Benthic+ in Google Play and the App Store:** subscribe on Android, iPhone and iPad with your
-  store account; the offer and its full list of features redrawn, with trips, equipment kits,
-  undergarments, encrypted information and buddy signatures.
-- **Sign in with Google** (Android, iPhone, iPad, computer) and **with Apple** (Android,
-  computer), with the account of your subscription.
-- **Benthic Bureau:** start screens to sign in and choose between Benthic Bureau and Benthic+,
-  a « Votre forfait » page, a notice when the computer has been offline too long, and dive
-  computer downloads over Bluetooth with pairing codes.
+- **Benthic+ offer:** an updated list of features, with trips, equipment kits, undergarments,
+  encrypted information and buddy signatures; the offer and the full list redrawn on tablets
+  and iPad.
 - **Account:** choose which data to keep when another account signs in on a device that already
   synced; a new recovery key when the old one is lost; « Exporter mes données »; a device's
-  equipment joins the account's on its own, with an « Équipement combiné » summary.
-- **Dive:** weight suggested from the previous dive; an optional suit and any number of
-  undergarments; the dive computer's clock set after each download; duplicate computers merged
-  in Profile › Equipment (Benthic+).
-- **Logbook:** « Tout sélectionner » while selecting; « Scanner un code QR » in the empty
-  logbook; a confirmation before replacing a logbook that has dives.
-- **iPhone and iPad:** the blue header band, the site list as a sheet over the map, dive
-  computer downloads over Bluetooth, reading a gauge from a photo, the planner in Tools on iPad.
-- **Error reports** sent on their own, only with your consent (off at first).
+  equipment joins the account's on its own, with an « Équipement combiné » summary; the first
+  logbook download shows the percentage received, then the copy to the device.
+- **Trips:** names on the map when zoomed in; editing in two columns on tablets and computers.
+- **Logbook:** « Scanner un code QR » in the empty logbook; a confirmation before replacing a
+  logbook that has dives.
+- **Error reports** sent on their own, only with your consent (off at first), chosen on the
+  first screen, in the Benthic+ conditions or in Settings › Advanced.
 
 ### Changed
 
-- The account menu on tablets and computers is laid out as on phones; a larger account button
-  on phones.
+- The account menu on tablets and computers is laid out as on phones.
 - The empty logbook has no drawing; on tablets and iPad, the empty logbook and the empty Sites
   use a white card.
 - « Importer un carnet… » replaces « Ouvrir un autre carnet » in the logbook menu.
+- First launch: « Abonnement Benthic+ » on « Se connecter » and a « Version gratuite » heading;
+  a clearer line under the e-mail field.
+- A dive's map on phones: the site and the coordinates one under the other.
 - Sharing a dive: orange icons, no « Lien » option.
-- Planner: date and time of a new dive on every device, the decompression model on one row,
-  the time axis under the profile, « Annuler la simplification » in the menu.
-- The download in progress shows the time left and the dive computer's name.
-- Segmented buttons look the same on every device.
 
 ### Fixed
 
@@ -58,6 +45,48 @@ own; its changes are listed here.
   sign-in settings.
 - Importing a .benthic file on Android is about four times faster, with progress shown at every
   step.
+- The logbook name follows the account between devices.
+
+## [0.6.0] - 2026-12-06
+
+Everything since 0.5.0 (4 December 2026).
+
+### Added
+
+- **Trips:** every trip of the logbook in Profile, with a cover photo, a map of its sites,
+  memories, organisation, documents and the local emergency numbers.
+- **Benthic+ in Google Play and the App Store:** subscribe on Android, iPhone and iPad with your
+  store account.
+- **Sign in with Google** (Android, iPhone, iPad, computer) and **with Apple** (Android,
+  computer), with the account of your subscription.
+- **Benthic Bureau:** start screens to sign in and choose between Benthic Bureau and Benthic+,
+  a « Votre forfait » page, a notice when the computer has been offline too long, and dive
+  computer downloads over Bluetooth with pairing codes.
+- **Account:** one optional name; the same settings on all your devices; a language change
+  applies at once; the key to your encrypted information explained in My profile and shown at
+  sign-in.
+- **Dive:** weight suggested from the previous dive; an optional suit and any number of
+  undergarments; the dive computer's clock set after each download; duplicate computers merged
+  in Profile › Equipment (Benthic+); « Remettre en service » in the ⋮ menu of a retired piece.
+- **Logbook:** « Tout sélectionner » while selecting.
+- **iPhone and iPad:** the blue header band on iPhone, with the current month kept in view; the
+  site list as a sheet over the map; the iOS back button on every page and forms as iOS lists;
+  dive computer downloads over Bluetooth; reading a gauge from a photo; the planner in Tools on
+  iPad.
+
+### Changed
+
+- Planner: date and time of a new dive on every device, a faster starting-dive list, the
+  decompression model on one row, the time axis under the profile, « Annuler la
+  simplification » in the menu.
+- The download in progress shows the time left and the dive computer's name.
+- Android tablets: one pane at a time on small tablets; a taller planner profile.
+- Segmented buttons look the same on every device; a larger account button on phones.
+- Emergency sheet: Share without a frame, a settings icon and links to the information to
+  change. The site sources line of the world map moved to About.
+
+### Fixed
+
 - ⋮ menus open on every tap; the logbook year reads « 2026 », never « 2 026 ».
 - Every text the interface shows as HTML is escaped, and the app and the desktop windows have a
   Content-Security-Policy.
