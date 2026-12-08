@@ -317,6 +317,11 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
     gap: 8px 20px;
   }
 
+  /* When the links take the whole row (Spanish), the language menu wraps to the right, so its list stays on screen. */
+  .bc-site-language {
+    margin-left: auto;
+  }
+
   .bc-site-footer {
     padding: 24px 20px 40px;
   }
