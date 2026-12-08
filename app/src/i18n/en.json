@@ -2458,6 +2458,7 @@
   },
   "sites": {
     "title": "Sites",
+    "bandEmpty": "No sites · no dives",
     "map": "Map of the sites",
     "noName": "No name",
     "newSite": "New site",
@@ -3160,7 +3161,7 @@
       "iPhone and iPad: the blue header band on Logbook, Sites, Statistics and Tools on iPhone, with the current month kept in view while scrolling the logbook, the site list as a sheet over the map and white status bar icons; iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth; reading the gauge from a photo.",
       "Android tablets: one pane at a time on small tablets; taller planner profile.",
       "Settings: segmented buttons now look the same on every device; error reports sent on their own, only with your consent (off at first), chosen on the first screen, in the Benthic+ conditions or in Settings › Advanced; no more window after an error.",
-      "Logbook: a “Select all” box while selecting, and the logbook summary hidden; “Import a logbook…” instead of “Open another logbook” in the logbook menu; a confirmation before replacing a logbook that has dives; a simpler empty logbook, with no drawing and a white card on tablets and iPad."
+      "Logbook: a “Select all” box while selecting, and the logbook summary hidden; “Import a logbook…” instead of “Open another logbook” in the logbook menu; a confirmation before replacing a logbook that has dives; a simpler empty logbook, with no drawing and a white card on tablets and iPad; empty Sites on tablets: a white card and the world map."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

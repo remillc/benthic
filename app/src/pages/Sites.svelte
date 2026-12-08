@@ -69,6 +69,11 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
   });
   const located = $derived(used.filter((s) => s.hasLocation));
   const diveCount = $derived(used.reduce((n, s) => n + s.dives, 0));
+  /**
+   * Android tablet with no site and no dive (mock-up android-tablette-sites-vide-paysage): « Aucun site · aucune plongée » in
+   * the band, no search, a white card under it, and the world map on the right with its « + ».
+   */
+  const emptyTablet = $derived(!layout.narrow && !ios && sites.length === 0 && logbook.dives.length === 0);
 
   // The search (spec, "Sites, search open and its animation"): open, it takes
   // the top bar; the sites that match stay on the map and in the list.
@@ -531,7 +536,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
 </script>
 
 {#snippet mapBlock(/** @type {string} */ height)}
-  {#if located.length || canCommon}
+  {#if located.length || canCommon || emptyTablet}
     <div class="bc-sites--map" class:bc-sites--map-sheet={sheet} class:bc-sites--card-open={!!selectedSite} class:bc-sites--shared-card-open={!selectedSite && !!baseSelected} class:bc-sites--no-fab={common}>
       <!-- Full screen keeps the pins and its own locate button. A tapped pin shows its card;
            several under the finger open a sheet. The world map shows names from zoom 13. -->
@@ -597,7 +602,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     summaryKey={finding}
     tall={folding || ipad()}
     title={t('sites.title')}
-    summary={common ? '' : searchCount || (used.length ? [t('band.sites', { n: used.length }), t('band.dives', { n: diveCount })].join(' · ') : '')}
+    summary={common ? '' : emptyTablet ? t('sites.bandEmpty') : searchCount || (used.length ? [t('band.sites', { n: used.length }), t('band.dives', { n: diveCount })].join(' · ') : '')}
   >
     {#if folding}<div class="bc-folding-search--slot"></div>{/if}
     <!-- iPad (task 2026-12-01-470, tablette-sites): the search field in the blue header; it opens the search. -->
@@ -769,10 +774,10 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       <!-- Selecting: no FAB. -->
     {:else}
       <!-- Tablet (spec, section 3): the list on the left, the map on the right. -->
-      <div class="bc-sites--split" class:ios>
+      <div class="bc-sites--split" class:ios class:bc-sites--split-empty={emptyTablet}>
         <div class="bc-sites--list-pane" style="width: {listWidth + (ios ? 0 : 20)}px">
           <!-- Like the Carnet: the band tops the list pane, the map stays beside it. -->
-          <div class="bc-sites--scroll" data-bc-scroll>{@render band(false)}{@render panel()}</div>
+          <div class="bc-sites--scroll" data-bc-scroll>{@render band(false)}{#if !emptyTablet}{@render panel()}{/if}{#if emptyTablet}<div class="bc-sites--empty-card" aria-hidden="true"></div>{/if}</div>
         </div>
         <div class="bc-sites--map-pane">{@render mapBlock('100%')}{#if !selection.length && !common}{@render fab()}{/if}</div>
       </div>
@@ -814,7 +819,7 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
     <NavRight>
       {#if fold}
         {#if folding}<span class="bc-folding-search--target" aria-hidden="true"></span>{/if}
-      {:else if !ipad()}
+      {:else if !ipad() && !emptyTablet}
         <Link iconOnly onClick={openSearch}><Icon name="search" /><span class="bc-sr-only">{t('sites.search')}</span></Link>
       {/if}
       {#if !theme.ios}<AccountAvatar />{/if}
@@ -904,6 +909,29 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       flex: 1;
       padding-top: calc(var(--f7-navbar-height) + var(--f7-safe-area-top));
       overflow-y: auto;
+    }
+
+    /* No site and no dive (android-tablette-sites-vide-paysage): an empty white card under the band, filling the column. */
+    .bc-sites--scroll:has(> .bc-sites--empty-card) {
+      display: flex;
+      flex-direction: column;
+
+      & > :global(*) {
+        flex-shrink: 0;
+      }
+    }
+
+    .bc-sites--empty-card {
+      flex: 1 0 auto;
+      margin: 12px 12px calc(12px + var(--bc-safe-bottom));
+      border-radius: 16px;
+      background: var(--bc-surface);
+    }
+
+    /* The empty map is a card 16 dp clear of the status bar too (android-tablette-sites-vide-paysage). */
+    .bc-sites--split.bc-sites--split-empty:not(.ios) .bc-sites--map-pane {
+      margin-top: calc(16px + var(--f7-safe-area-top));
+      border-radius: 16px;
     }
 
     .bc-sites--map-pane {
