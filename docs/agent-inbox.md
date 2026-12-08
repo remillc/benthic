@@ -10487,3 +10487,25 @@ Christian decided this on 8 December 2026. Work in `main`. Completes task 554: w
 - [ ] A site received by QR code appears in the receiver's sites.
 - [ ] Without coordinates, the three map formats are disabled with their reason.
 - [ ] Tests for each exporter.
+
+## [ ] 2026-12-08-556 Share a dive: « Fichier » (.benthic, UDDF, .ssrf, CSV)
+
+Christian decided this on 8 December 2026. Work in `main`. The dive share sheet (`ShareSheet.svelte`), every device. Builds on 553 (tertiary icons, no « Lien »).
+
+**Mock-ups** (copied into `docs/mockups/`): `partage-android` (phone), `android-tablette-partage-paysage` (tablet), `bureau-partage` (desktop), and the new `android-tablette-partage-fichier-paysage` (format step).
+
+1. **New first option « Fichier »**, above « Fiche PDF »: file icon with a down arrow, subtitle « .benthic, UDDF, .ssrf ou CSV ». Order: Fichier, Fiche PDF, Résumé et image, Code QR.
+2. **Step « Choisir le format »** in the same sheet, back arrow, then the system share sheet with the file:
+   - .benthic — « Tout, photos et équipement compris, pour Benthic »: this one dive in Benthic's own format (reuse the logbook export, limited to the dive and what it refers to);
+   - UDDF — « Pour un autre carnet de plongée »;
+   - .ssrf — « Pour les carnets libres qui lisent ce format » (the XML logbook format; never name Subsurface in the UI);
+   - CSV — « Résumé et profil, pour un tableur »: a summary row (date, time, site, max depth, duration, gases, water temperature) and the profile samples (time, depth, temperature), as two files in a .zip or one file with two sections — your choice, say which.
+   File name: « Benthic-plongee-{n}-{date} » with the format's extension (`filePrefix`).
+3. Each exported file re-imports in Benthic with the same dive (round trip), except what CSV cannot hold.
+4. New keys in FR, EN, DE, ES.
+
+**Check (tick in your report):**
+- [ ] « Fichier » is the first option on every device; it leads to the four formats.
+- [ ] .benthic, UDDF and .ssrf files re-import as the same dive; CSV opens in a spreadsheet.
+- [ ] Subsurface is not named anywhere in the UI.
+- [ ] Tests for each exporter.
