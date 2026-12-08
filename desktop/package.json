@@ -56,6 +56,13 @@
       {
         "from": "../build/desktop/stage/SampleDivesV2.ssrf",
         "to": "SampleDivesV2.ssrf"
+      },
+      {
+        "from": "../build/desktop/stage",
+        "to": ".",
+        "filter": [
+          "oauth-clients.local.json"
+        ]
       }
     ],
     "fileAssociations": [

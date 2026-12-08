@@ -2,7 +2,7 @@
 // Gathers what the desktop app ships, in build/desktop/stage/: the interface (app/dist,
 // built without the development switches of app/.env.local), the core's helper for this
 // system (native/desktop/build.sh), Subsurface's XSLT stylesheets, its sample logbook and the translations
-// read by the macOS menu bar.
+// read by the macOS menu bar, and the OAuth clients (stage-oauth-clients.cjs).
 //   node scripts/prepare.cjs [target]   target: win-x64, linux-x64, mac-arm64, mac-x64
 'use strict';
 
@@ -46,4 +46,7 @@ for (const name of fs.readdirSync(xslt).filter((n) => /\.xslt?$/.test(n))) fs.co
 fs.copyFileSync(path.join(root, 'core', 'sample', 'SampleLogbook.ssrf'), path.join(stage, 'SampleDivesV2.ssrf'));
 
 for (const lang of ['fr', 'en', 'de', 'es']) fs.copyFileSync(path.join(root, 'app', 'src', 'i18n', `${lang}.json`), path.join(stage, 'i18n', `${lang}.json`));
+
+// The OAuth clients (Google sign-in, the personal clouds), git-ignored: packaged next to the resources (stage-oauth-clients.cjs).
+require('./stage-oauth-clients.cjs').stageOAuthClients({ root, stage });
 console.log(`staged ${target} in ${stage}`);

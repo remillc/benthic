@@ -10,6 +10,7 @@
 #   - app/android/app/src/debug/assets/dev-ca.pem      the local stack's certificate authority (debug builds)
 #   - build/android/{jniLibs,assets}                   the native core (native/build-android.sh)
 #   - build/desktop/win-x64/bin                        the desktop core's helper (native/desktop/build.sh)
+#   - desktop/oauth-clients.local.json                 the desktop's OAuth clients (Google sign-in, the personal clouds)
 #   - third_party/subsurface/xslt                      read by the desktop stage (submodule not checked out)
 set -euo pipefail
 export MSYS_NO_PATHCONV=1
@@ -35,4 +36,5 @@ copy app/android/app/src/debug/assets/dev-ca.pem
 copy build/android/jniLibs
 copy build/android/assets
 copy build/desktop/win-x64/bin
+copy desktop/oauth-clients.local.json
 [ -d "$here/third_party/subsurface/xslt" ] || copy third_party/subsurface/xslt
