@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
 import { createSecretBox } from '../../app/src/lib/secret-box.js';
 import { buildExport } from '../../app/src/lib/full-export.js';
-import { importBenthic, inspectBenthic } from '../../app/src/lib/benthic-import.js';
+import { importBenthic, importDiveFile, inspectBenthic, isDiveFile } from '../../app/src/lib/benthic-import.js';
 import { blobSource } from '../../app/src/lib/zip-read.js';
 import { readChunks } from '../../app/src/lib/staged-file.js';
 import { diveExportDeps } from '../../app/src/lib/dive-file.js';
@@ -197,5 +197,71 @@ describe('one dive shared as a file, imported again by the real core', { skip },
       },
     });
     assert.deepEqual(essence(await importedOn('target-benthic', staged)), essence(original));
+  });
+
+  test('.benthic, opened on a logbook that already has dives: those dives stay and the one dive is added, once', async () => {
+    const all = await loaded(source);
+    const others = all.filter((d) => d.id !== original.id);
+    // The receiving logbook: every other dive of the sample.
+    const host = startHost();
+    try {
+      await host.call('init', { home: path.join(dir, 'receiver') });
+      if (existsSync(xslt)) await host.call('setXsltDir', { dir: xslt });
+      const othersFile = path.join(dir, 'others.ssrf');
+      await source.call('exportDives', { ids: others.map((d) => d.id), format: 'ssrf', anonymize: false, path: othersFile });
+      await host.call('importFile', { source: othersFile, repo: repo('receiver') });
+      const before = await loaded(host);
+      assert.equal(before.length, others.length);
+
+      // The dive's file, as the share writes it.
+      const store = createFileStore(memoryBackend());
+      const reader = {
+        async readFileChunk({ path: at, offset, length }) {
+          const bytes = readFileSync(at);
+          return { data: bytes.subarray(offset, offset + Math.min(length, 4 * 1024 * 1024)).toString('base64'), size: bytes.length };
+        },
+      };
+      const openFile = async (name) => {
+        const file = path.join(dir, name);
+        writeFileSync(file, '');
+        return { write: async (b) => appendFileSync(file, b), close: async () => ({ name, path: file, size: statSync(file).size }), abort: async () => rmSync(file, { force: true }) };
+      };
+      const deps = await diveExportDeps({ store, appVersion: '0.3.0', now: () => FIXED, openFile }, original, async () => {
+        const file = path.join(dir, 'one-dive.ssrf');
+        await source.call('exportDives', { ids: [original.id], format: 'ssrf', anonymize: false, path: file });
+        const size = statSync(file).size;
+        return { size, chunks: () => readChunks(reader, file, size), dispose: async () => rmSync(file, { force: true }) };
+      });
+      const { file } = await buildExport({ fileName: 'Benthic-plongee-add.benthic', scope: 'dive' }, deps);
+      const bytes = readFileSync(file.path);
+
+      const receiver = createFileStore(memoryBackend());
+      let key = '';
+      const box = createSecretBox({ read: async () => key, write: async (k) => void (key = k) });
+      let n = 0;
+      // The app's path: the dive's logbook through the existing dive import of the open logbook.
+      const importLogbook = async (ssrf) => {
+        const at = path.join(dir, `received-${++n}.ssrf`);
+        writeFileSync(at, ssrf);
+        const count = (await loaded(host)).length;
+        await host.call('importDives', { file: at, source: 'Benthic-plongee-add.ssrf' });
+        return (await loaded(host)).length - count;
+      };
+      const inspection = await inspectBenthic(blobSource(new Blob([bytes])));
+      assert.ok(isDiveFile(inspection));
+      await importDiveFile(inspection, { store: receiver, box, now: () => FIXED, importLogbook });
+      const after = await loaded(host);
+      assert.equal(after.length, before.length + 1);
+      const dateOf = (d) => d.date;
+      for (const d of before) assert.ok(after.some((x) => dateOf(x) === dateOf(d)), `kept ${d.date}`);
+      const added = after.find((x) => !before.some((d) => dateOf(d) === dateOf(x)));
+      assert.deepEqual(essence(await detail(host, added.id)), essence(original));
+
+      // Opened again: the core's merge does not add it twice; the import says so as for any file (NO_NEW_DIVES).
+      await assert.rejects(importDiveFile(await inspectBenthic(blobSource(new Blob([bytes]))), { store: receiver, box, now: () => FIXED, importLogbook }), /NO_NEW_DIVES/);
+      assert.equal((await loaded(host)).length, before.length + 1);
+    } finally {
+      await host.close();
+    }
   });
 });

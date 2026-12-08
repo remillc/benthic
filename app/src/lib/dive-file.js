@@ -3,7 +3,8 @@
 // system's share sheet (the desktop's save dialog for the .benthic archive).
 //   .benthic  the full export (lib/full-export.js) limited to this dive and what it refers to: the logbook holds this dive
 //             and its site; the Benthic data holds what the dive used (its equipment record, those pieces, its kit and the
-//             kit's pieces, their photos). No diver profile, no certifications, no trips, no settings of the device;
+//             kit's pieces, their photos) and the list of its photos and videos (`media/`), whose files go in `dive-media/`
+//             with their thumbnails. No diver profile, no certifications, no trips, no settings of the device;
 //   UDDF      the core's export of this one dive;
 //   .ssrf     the same, in the XML logbook format;
 //   CSV       one file in two sections (decided here): a header row and one summary row (date, time, site, maximum
@@ -12,6 +13,7 @@
 // Pure parts first (the tests run them), then the share itself.
 import { diveKeyOf, recordKey, undersuitIdsOf } from './inventory.js';
 import { formatGas } from './format.js';
+import { itemsOf, mediaPathOf } from './dive-media.js';
 
 /** @typedef {import('benthic-core').DiveDetail} DiveDetail */
 /** @typedef {import('benthic-core').Prefs} Prefs */
@@ -39,17 +41,20 @@ export function diveFileName(dive, prefix, ext) {
 }
 
 /**
- * The files of the Benthic data a dive refers to: its equipment record, the pieces it used, its kit and the kit's pieces,
- * and the photos of those pieces. Paths of the store, sorted.
+ * The files of the Benthic data a dive refers to: the list of its photos and videos, its equipment record, the pieces it
+ * used, its kit and the kit's pieces, and the photos of those pieces. Paths of the store, sorted.
  * @param {FileStore} store @param {{ date: string, benthicId?: string }} dive
  * @returns {Promise<string[]>}
  */
 export async function diveDataPaths(store, dive) {
   const key = diveKeyOf(dive);
-  const record = (await store.readAll('dive-equipment/')).find((/** @type {any} */ r) => recordKey(r.diveKey) === key);
-  if (!record) return [];
   /** @type {Set<string>} */
-  const paths = new Set([`dive-equipment/${record.id}.json`]);
+  const paths = new Set();
+  const media = mediaPathOf(key);
+  if (itemsOf(await store.read(media)).length) paths.add(media);
+  const record = (await store.readAll('dive-equipment/')).find((/** @type {any} */ r) => recordKey(r.diveKey) === key);
+  if (!record) return [...paths].sort();
+  paths.add(`dive-equipment/${record.id}.json`);
   /** @type {Set<string>} */
   const gear = new Set([record.suitGearId, ...undersuitIdsOf(record), ...(record.gearIds ?? [])].filter((id) => typeof id === 'string' && id));
   if (record.kitId) {
@@ -95,10 +100,13 @@ export function scopedStore(store, paths) {
  * @param {{ store: FileStore, appVersion: string, openFile: import('./full-export.js').ExportDeps['openFile'], now?: () => Date }} base
  * @param {{ id: number, date: string, benthicId?: string, site?: string }} dive
  * @param {() => Promise<import('./full-export.js').LogbookFile|null>} openLogbook the core's .ssrf of this dive (openStagedLogbook)
+ * @param {() => Promise<import('./full-export.js').MediaItem[]>} [media] the dive's photos and videos and their thumbnails (diveMediaObjects)
  * @returns {Promise<import('./full-export.js').ExportDeps>}
  */
-export async function diveExportDeps(base, dive, openLogbook) {
+export async function diveExportDeps(base, dive, openLogbook, media) {
   return {
+    mediaRefs: true,
+    media,
     store: scopedStore(base.store, await diveDataPaths(base.store, dive)),
     profile: null,
     appVersion: base.appVersion,
@@ -163,4 +171,24 @@ export function diveCsv(dive, prefs, t) {
   const { timeSeconds, depthMm, temperatureMk } = dive.samples;
   timeSeconds.forEach((s, i) => rows.push(line([s, depthOf(depthMm[i] ?? 0, prefs), temperatureMk ? temperatureOf(temperatureMk[i] ?? 0, prefs) : ''])));
   return `﻿${rows.join('\r\n')}\r\n`;
+}
+
+// --- Photos and videos ----------------------------------------------------------------------------------------------
+
+const MEDIA_EXTENSIONS = /** @type {Record<string, string>} */ ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/heic': 'heic', 'image/heif': 'heif', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v' });
+
+/**
+ * The objects of a dive's photos and videos to put in its file: each original and each thumbnail, once, named by its hash
+ * (« <hash>.jpg »): the import keeps them under the hash of their content, the same.
+ * @param {FileStore} store @param {{ date: string, benthicId?: string }} dive
+ * @returns {Promise<{ hash: string, mime: string, size: number, name: string, thumb: boolean }[]>}
+ */
+export async function diveMediaObjects(store, dive) {
+  /** @type {Map<string, { hash: string, mime: string, size: number, name: string, thumb: boolean }>} */
+  const out = new Map();
+  for (const item of itemsOf(await store.read(mediaPathOf(diveKeyOf(dive))))) {
+    if (!out.has(item.hash)) out.set(item.hash, { hash: item.hash, mime: item.mime, size: Number(item.size) || 0, name: `${item.hash}.${MEDIA_EXTENSIONS[item.mime] ?? 'bin'}`, thumb: false });
+    if (item.thumb && !out.has(item.thumb)) out.set(item.thumb, { hash: item.thumb, mime: 'image/jpeg', size: 0, name: `${item.thumb}.jpg`, thumb: true });
+  }
+  return [...out.values()];
 }

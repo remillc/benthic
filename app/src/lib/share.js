@@ -437,14 +437,14 @@ export async function sharePdf(dive, prefs, svg) {
  * @param {DiveDetail} dive @param {import('./dive-file.js').DiveFileFormat} format @param {Prefs} prefs
  */
 export async function shareDiveFile(dive, format, prefs) {
-  const { diveCsv, diveExportDeps, diveFileName, FORMAT_EXTENSIONS, FORMAT_MIME } = await import('./dive-file.js');
+  const { diveCsv, diveExportDeps, diveFileName, diveMediaObjects, FORMAT_EXTENSIONS, FORMAT_MIME } = await import('./dive-file.js');
   const name = diveFileName(dive, t('share.filePrefix'), FORMAT_EXTENSIONS[format]);
   const desktop = !!(/** @type {any} */ (globalThis).window?.benthicDesktop);
   if (format === 'benthic') {
     const { buildExport, defaultDeps, deliverExport, openStagedLogbook } = await import('./full-export.js');
     const base = await defaultDeps();
-    const deps = await diveExportDeps(base, dive, () => openStagedLogbook(BenthicCore, [dive.id]));
-    const { file } = await buildExport({ fileName: name, scope: 'dive' }, deps);
+    const deps = await diveExportDeps(base, dive, () => openStagedLogbook(BenthicCore, [dive.id]), () => diveMedia(base.store, dive, diveMediaObjects));
+    const { file } = await buildExport({ fileName: name, scope: 'dive', withMedia: true }, deps);
     await deliverExport(file);
     return;
   }
@@ -462,6 +462,49 @@ export async function shareDiveFile(dive, format, prefs) {
   }
   await BenthicCore.grantShareFile({ uri, mime: FORMAT_MIME[format] });
   await Share.share({ title: shareTitle(dive), files: [uri], dialogTitle: t('share.title') });
+}
+
+/**
+ * The photos and videos of a dive for its .benthic file: each original and thumbnail read from the device's media folder; an
+ * original kept only on the Benthic server is downloaded first, and left out (`skipped` in the manifest) when it cannot be.
+ * @param {import('./file-store.js').FileStore} store @param {DiveDetail} dive
+ * @param {typeof import('./dive-file.js').diveMediaObjects} objectsOf
+ * @returns {Promise<import('./full-export.js').MediaItem[]>}
+ */
+async function diveMedia(store, dive, objectsOf) {
+  const objects = await objectsOf(store, dive);
+  if (!objects.length) return [];
+  const core = /** @type {any} */ (BenthicCore);
+  const { mediaSrc, openOriginal } = await import('./dive-media.svelte.js');
+  /** @type {import('./full-export.js').MediaItem[]} */
+  const out = [];
+  for (const o of objects) {
+    let stat = await core.mediaStat({ hash: o.hash }).catch(() => null);
+    if (!stat?.exists && !o.thumb) {
+      try {
+        await openOriginal(/** @type {any} */ ({ hash: o.hash, mime: o.mime }));
+        stat = await core.mediaStat({ hash: o.hash }).catch(() => null);
+      } catch {
+        // Offline, or not on the server: left out.
+      }
+    }
+    const src = stat?.exists ? mediaSrc({ hash: o.hash, path: stat.path, mime: o.mime }) : '';
+    out.push({
+      name: o.name,
+      size: stat?.exists ? Number(stat.size) : o.size,
+      onDevice: !!stat?.exists,
+      ...(src
+        ? {
+            open: async function* () {
+              const blob = await (await fetch(src)).blob();
+              const piece = 3 * 1024 * 1024;
+              for (let at = 0; at < blob.size; at += piece) yield new Uint8Array(await blob.slice(at, at + piece).arrayBuffer());
+            },
+          }
+        : {}),
+    });
+  }
+  return out;
 }
 
 // --- A plan (spec, "Planner, redesigned", "Partager le plan") -----------------

@@ -95,6 +95,8 @@ const enc = new TextEncoder();
  * @property {() => Promise<MediaItem[]>} [media] the originals of the dives; none when missing
  * @property {(name: string) => Promise<SinkFile>} openFile where the archive is written
  * @property {import('./trip-store.js').TripStore} [trips] the trip files, to open their documents; copied as stored when missing
+ * @property {boolean} [mediaRefs] the store's `media/` reference files are copied as stored (one dive shared as a file, whose
+ *   originals go in `dive-media/`: lib/dive-file.js)
  */
 
 /**
@@ -140,7 +142,7 @@ export async function collectData(deps) {
 
   // What the logbook format keeps in clear: copied as stored (unknown fields included).
   for (const path of await store.list('')) {
-    if (HANDLED_APART.some((p) => path.startsWith(p)) || (deps.trips && path.startsWith('trips/'))) continue;
+    if ((HANDLED_APART.some((p) => path.startsWith(p)) && !(deps.mediaRefs && path.startsWith('media/'))) || (deps.trips && path.startsWith('trips/'))) continue;
     const value = await store.read(path);
     if (value == null) continue;
     const area = { gear: 'gear', kits: 'kits', maintenance: 'maintenance', 'dive-equipment': 'diveEquipment' }[path.split('/')[0]] ?? 'other';
@@ -327,6 +329,8 @@ manifest.json              every file of this archive with its size and its SHA-
 logbook/logbook.ssrf       the dive and its site, in the XML logbook format
 benthic/                 what the dive used, as JSON: its equipment record, those pieces, its kit
 benthic/gear-photos/     the photos of those pieces
+benthic/media/           the list of the dive's photos and videos
+dive-media/                the dive's photos and videos (and their thumbnails), named by the hash of their content
 
 The format is open. Specification: ${FORMAT_SPEC_URL}
 `;

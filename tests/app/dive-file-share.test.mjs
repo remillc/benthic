@@ -11,10 +11,9 @@ import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js'
 import { createSecretBox, toBase64 } from '../../app/src/lib/secret-box.js';
 import { createProfile } from '../../app/src/lib/profile.js';
 import { buildExport } from '../../app/src/lib/full-export.js';
-import { importBenthic, inspectBenthic } from '../../app/src/lib/benthic-import.js';
+import { importDiveFile, inspectBenthic, isDiveFile } from '../../app/src/lib/benthic-import.js';
 import { blobSource } from '../../app/src/lib/zip-read.js';
-import { DIVE_FILE_FORMATS, diveCsv, diveDataPaths, diveExportDeps, diveFileName } from '../../app/src/lib/dive-file.js';
-import { fakeStagedCore } from './fake-staged-core.mjs';
+import { DIVE_FILE_FORMATS, diveCsv, diveDataPaths, diveExportDeps, diveFileName, diveMediaObjects } from '../../app/src/lib/dive-file.js';
 
 const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8');
 const FIXED = new Date('2026-12-08T10:30:00Z');
@@ -192,20 +191,27 @@ async function sourceDevice() {
   await store.write('gear-photos/p1.json', { format: 1, id: 'p1', createdAt: 'x', dataUrl: `data:image/jpeg;base64,${toBase64(jpeg(300, 1))}` });
   await store.write('gear-photos/p9.json', { format: 1, id: 'p9', createdAt: 'x', dataUrl: `data:image/jpeg;base64,${toBase64(jpeg(300, 2))}` });
   await store.write('trips/t1.json', { format: 1, id: 't1', name: 'NZ' });
+  await store.write('media/abcdefghjk.json', { format: 1, diveId: 'abcdefghjk', items: [{ hash: PHOTO, mime: 'image/jpeg', size: 500, takenAt: '2014-04-02T10:20:00Z', caption: '', thumb: THUMB }] });
+  await store.write('media/zzzzzzzzzz.json', { format: 1, diveId: 'zzzzzzzzzz', items: [{ hash: 'c'.repeat(64), mime: 'image/jpeg', size: 9, takenAt: '2014-04-03T10:20:00Z', caption: '', thumb: '' }] });
   await profile.saveInfo({ fullName: 'Sam Diver', dateOfBirth: '1980-05-17', emergency: { name: 'Alex', relation: 'Sister', phone: { country: 'CA', number: '5145551234' } }, bloodGroup: 'O+' });
   await profile.saveCertification({ agency: 'padi', level: 'Advanced', number: 'A1', issuedOn: '2019-06-01', photos: { front: jpeg(900, 3) } });
   return d;
 }
 
+const PHOTO = 'a'.repeat(64);
+const THUMB = 'b'.repeat(64);
+/** The media folder of the sending device: the original and its thumbnail. */
+const OBJECTS = { [PHOTO]: jpeg(500, 7), [THUMB]: jpeg(60, 8) };
+
 const theDive = { id: 7, date: '2014-04-02T10:00:00', benthicId: 'abcdefghjk', site: 'Lake Coleridge' };
 
-test('.benthic: what the dive refers to is its record, the pieces it used, its kit and the kit’s pieces, their photos', async () => {
+test('.benthic: what the dive refers to is its photo list, its record, the pieces it used, its kit and the kit’s pieces, their photos', async () => {
   const src = await sourceDevice();
-  assert.deepEqual(await diveDataPaths(src.store, theDive), ['dive-equipment/e1.json', 'gear-photos/p1.json', 'gear/g1.json', 'gear/g2.json', 'gear/g3.json', 'gear/g4.json', 'kits/k1.json']);
+  assert.deepEqual(await diveDataPaths(src.store, theDive), ['dive-equipment/e1.json', 'gear-photos/p1.json', 'gear/g1.json', 'gear/g2.json', 'gear/g3.json', 'gear/g4.json', 'kits/k1.json', 'media/abcdefghjk.json']);
   assert.deepEqual(await diveDataPaths(src.store, { ...theDive, benthicId: 'nnnnnnnnnn' }), []);
 });
 
-test('.benthic: the file holds the one dive and what it used, nothing personal, and re-imports with the same data', async () => {
+test('.benthic: the file holds the one dive, what it used and its photos, nothing personal; opened, it is ADDED to a logbook that keeps its dives and records', async () => {
   const dir = mkdtempSync(path.join(tmpdir(), 'bc-dive-file-'));
   try {
     const src = await sourceDevice();
@@ -216,8 +222,17 @@ test('.benthic: the file holds the one dive and what it used, nothing personal, 
         yield logbook;
       },
       dispose: async () => {},
-    }));
-    const { file, manifest } = await buildExport({ fileName: 'Benthic-plongee-5-2014-04-02.benthic', scope: 'dive' }, deps);
+    }), async () =>
+      (await diveMediaObjects(src.store, theDive)).map((o) => ({
+        name: o.name,
+        size: OBJECTS[o.hash].length,
+        onDevice: true,
+        open: async function* () {
+          yield OBJECTS[o.hash];
+        },
+      })),
+    );
+    const { file, manifest } = await buildExport({ fileName: 'Benthic-plongee-5-2014-04-02.benthic', scope: 'dive', withMedia: true }, deps);
     assert.equal(file.name, 'Benthic-plongee-5-2014-04-02.benthic');
     assert.equal(manifest.scope, 'dive');
     assert.equal(manifest.dives, 1);
@@ -232,32 +247,64 @@ test('.benthic: the file holds the one dive and what it used, nothing personal, 
       'benthic/gear/g3.json',
       'benthic/gear/g4.json',
       'benthic/kits/k1.json',
+      'benthic/media/abcdefghjk.json',
     ]);
+    assert.deepEqual(paths.filter((p) => p.startsWith('dive-media/')).sort(), [`dive-media/${PHOTO}.jpg`, `dive-media/${THUMB}.jpg`]);
     assert.ok(paths.includes('logbook/logbook.ssrf'));
     assert.ok(!paths.some((p) => /profile|certifications|settings|trips|maintenance/.test(p)), paths.join(' '));
 
-    // Read back on a fresh device: the dive's logbook and the same records.
+    // Opened on a device whose logbook already has dives and its own records: the dive is ADDED (never a replacement), the
+    // device's dives and records stay as they were, the new records and photos come in.
     const bytes = readFileSync(file.path);
     const inspection = await inspectBenthic(blobSource(new Blob([bytes])));
+    assert.ok(isDiveFile(inspection));
     assert.equal(inspection.counts.dives, 1);
-    assert.equal(inspection.counts.gear, 4);
-    assert.equal(inspection.counts.profile, false);
-    assert.equal(inspection.counts.certifications, 0);
-    const fresh = device();
-    const staging = fakeStagedCore();
-    const core = { ...staging.core, importCount: async ({ path: p }) => ({ dives: (staging.text(p).match(/<dive /g) ?? []).length }) };
-    let applied = '';
-    const result = await importBenthic(inspection, { core, store: fresh.store, box: fresh.box, now: () => FIXED, applyLogbook: async (l) => void (applied = staging.text(l.path)) });
+    const receiver = device();
+    await receiver.store.write('gear/g1.json', { format: 1, id: 'g1', name: 'My own regulator', type: 'regulator' });
+    await receiver.store.write('gear/r1.json', { format: 1, id: 'r1', name: 'Mask', type: 'mask' });
+    // The logbook of the receiving device, and the core's merge as it behaves: a dive already there is not added twice.
+    const shown = ['2013-02-02 08:21', '2013-02-03 09:10'];
+    const importLogbook = async (/** @type {Uint8Array} */ ssrf) => {
+      const text = new TextDecoder().decode(ssrf);
+      let added = 0;
+      for (const m of text.matchAll(/<dive [^>]*date="([^"]+)" time="(\d\d:\d\d)/g)) {
+        const key = `${m[1]} ${m[2]}`;
+        if (!shown.includes(key)) shown.push(key), added++;
+      }
+      return added;
+    };
+    const kept = new Map();
+    const media = {
+      async put(name, chunks) {
+        const parts = [];
+        for await (const c of chunks) parts.push(...c);
+        kept.set(name, Uint8Array.from(parts));
+        return { undo: async () => {} };
+      },
+      finish: async () => {},
+      discard: async () => kept.clear(),
+    };
+    const result = await importDiveFile(inspection, { store: receiver.store, box: receiver.box, now: () => FIXED, importLogbook, media });
     assert.equal(result.dives, 1);
-    assert.equal(applied, ONE_DIVE);
-    for (const p of ['dive-equipment/e1.json', 'gear/g1.json', 'gear/g2.json', 'gear/g3.json', 'gear/g4.json', 'kits/k1.json']) {
-      const before = await src.store.read(p);
-      const after = await fresh.store.read(p);
-      for (const [k, v] of Object.entries(before)) if (k !== 'updatedAt') assert.deepEqual(after[k], v, `${p} ${k}`);
-    }
-    assert.equal(await fresh.store.read('gear/g9.json'), null);
-    assert.equal(await fresh.store.read('kits/k9.json'), null);
-    assert.equal((await fresh.profile.readInfo()).fullName, '');
+    assert.deepEqual(shown, ['2013-02-02 08:21', '2013-02-03 09:10', '2014-04-02 10:00']);
+    assert.equal((await receiver.store.read('gear/g1.json')).name, 'My own regulator', 'an existing record is never overwritten');
+    assert.equal((await receiver.store.read('gear/r1.json')).name, 'Mask');
+    for (const p of ['dive-equipment/e1.json', 'gear/g2.json', 'gear/g3.json', 'gear/g4.json', 'kits/k1.json', 'gear-photos/p1.json']) assert.ok(await receiver.store.read(p), p);
+    assert.deepEqual((await receiver.store.read('media/abcdefghjk.json')).items.map((i) => i.hash), [PHOTO]);
+    assert.deepEqual([...kept.keys()].sort(), [`${PHOTO}.jpg`, `${THUMB}.jpg`]);
+    assert.deepEqual(kept.get(`${PHOTO}.jpg`), OBJECTS[PHOTO]);
+    assert.equal(await receiver.store.read('gear/g9.json'), null);
+    assert.equal(await receiver.store.read('media/zzzzzzzzzz.json'), null);
+    assert.equal((await receiver.profile.readInfo()).fullName, '', 'nothing personal');
+    assert.deepEqual(await receiver.store.list('trips/'), []);
+
+    // Opened a second time: the dive is already there, nothing is added and the records stay.
+    const before = JSON.stringify(await receiver.store.read('dive-equipment/e1.json'));
+    const again = await importDiveFile(await inspectBenthic(blobSource(new Blob([bytes]))), { store: receiver.store, box: receiver.box, now: () => FIXED, importLogbook, media });
+    assert.equal(again.dives, 0);
+    assert.deepEqual(again.records, []);
+    assert.equal(shown.length, 3);
+    assert.equal(JSON.stringify(await receiver.store.read('dive-equipment/e1.json')), before);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
