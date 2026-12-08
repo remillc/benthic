@@ -1,6 +1,7 @@
 /**
  * The public site's address of a page, in the app's language (task 2026-12-08-559).
- * The site has English at its root and French under /fr/ (`languages` in site/build.mjs);
+ * The site has English at its root, French under /fr/, German under /de/ and Spanish under /es/
+ * (`languages` in site/build.mjs);
  * a language the site does not have yet gets the English page. Adding a site language
  * is one entry in SITE_PAGES.
  */
@@ -11,6 +12,8 @@ const SITE = 'https://benthicdivelog.app';
 const SITE_PAGES = {
   en: { home: '/', desktop: '/desktop' },
   fr: { home: '/fr/', desktop: '/fr/bureau' },
+  de: { home: '/de/', desktop: '/de/desktop' },
+  es: { home: '/es/', desktop: '/es/escritorio' },
 };
 
 /**
