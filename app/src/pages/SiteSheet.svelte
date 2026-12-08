@@ -9,9 +9,7 @@
   import { Page, Navbar, Link, List, Popover, f7, theme } from 'framework7-svelte';
   import FloatingToolbar from '../components/FloatingToolbar.svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
-  import ShareSheet from '../components/ShareSheet.svelte';
-  import { shareLink } from '../lib/share.js';
-  import { siteLink } from '../lib/deep-link.js';
+  import SiteShare from '../components/SiteShare.svelte';
   import MenuItem from '../components/MenuItem.svelte';
   import { layout } from '../lib/layout.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
@@ -49,21 +47,8 @@
   let choosingOther = $state(false);
   let others = $state(/** @type {{ uuid: number, name: string, dives: number }[]} */ ([]));
 
-  /** "Share" open: the sheet, then the system's share sheet (one row for now: the link). */
+  /** « Partager le site » open (components/SiteShare.svelte, task 2026-12-08-555). */
   let sharing = $state(false);
-
-  async function shareSiteLink() {
-    sharing = false;
-    if (!site) return;
-    try {
-      await shareLink(siteLink(site.uuid), site.name || t('sites.title'));
-    } catch (e) {
-      // Closing the system's share sheet without choosing is not an error.
-      if (/cancel/i.test(String(/** @type {any} */ (e)?.message ?? ''))) return;
-      console.error('Share a site', e);
-      showSnackbar(t('share.siteFailed'));
-    }
-  }
 
   function edit() {
     f7router.navigate(`/sites/${uuid}/edit`);
@@ -284,11 +269,8 @@
   {/snippet}
 </Page>
 
-{#if sharing}
-  <ShareSheet
-    rows={[{ id: 'link', icon: 'link', title: t('share.link'), text: t('share.siteLinkText'), onclick: shareSiteLink }]}
-    onclose={() => (sharing = false)}
-  />
+{#if sharing && site}
+  <SiteShare {site} onclose={() => (sharing = false)} />
 {/if}
 
 <style>

@@ -21,13 +21,15 @@
 
   /**
    * @type {{
-   *   id: number,
-   *   kind: 'd'|'p',
+   *   id?: number,
+   *   kind: 'd'|'p'|'s',
    *   summary: string,
    *   onclose: () => void,
+   *   codes?: () => Promise<string[]>,
    * }}
+   * codes: the texts of the codes when they are not a dive or plan of the logbook (a site, task 2026-12-08-555).
    */
-  let { id, kind, summary, onclose } = $props();
+  let { id = 0, kind, summary, onclose, codes: load = undefined } = $props();
 
   /** @type {{size: number, d: string}[]} */
   let codes = $state([]);
@@ -42,7 +44,7 @@
   onMount(async () => {
     BenthicCore.keepScreenAwake({ on: true }).catch((e) => console.error('Keep the screen awake', e));
     try {
-      const texts = await transferOf(id, kind);
+      const texts = load ? await load() : await transferOf(id, /** @type {'d'|'p'} */ (kind));
       codes = texts.map(qrPath);
       if (texts.length > 1) timer = setInterval(() => (shown = (shown + 1) % codes.length), 1000 / RATE);
     } catch (e) {

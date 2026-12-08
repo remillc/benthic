@@ -19,21 +19,25 @@
    * The texts of the rows default to those of a dive. `rows` replaces the two rows with any
    * number (sharing a plan, task 2026-11-12-76): an icon (a name of Icon.svelte, or 'pdf'),
    * the title and supporting text, `disabled` for a row that cannot be chosen now, and
-   * `title` as the sheet's own title when it is not "Partager".
+   * `title` as the sheet's own title when it is not "Partager". `subtitle`: a line under the title (the site and its
+   * coordinates); `onback`: a back arrow before the title (a second step, « Choisir le format »; task 2026-12-08-555).
    * @type {{
    *   onpdf?: () => void, onsummary?: () => void, onclose: () => void, pdfText?: string, summaryLabel?: string, summaryText?: string,
-   *   heading?: string, onqr?: () => void,
+   *   heading?: string, onqr?: () => void, subtitle?: string, onback?: () => void,
    *   rows?: { id: string, icon: string, title: string, text: string, disabled?: boolean, onclick: () => void }[],
    * }}
    */
-  let { onpdf, onsummary, onclose, pdfText = t('share.pdfText'), summaryLabel = t('share.summary'), summaryText = t('share.summaryText'), heading = t('share.title'), rows = undefined, onqr = undefined } = $props();
+  let { onpdf, onsummary, onclose, pdfText = t('share.pdfText'), summaryLabel = t('share.summary'), summaryText = t('share.summaryText'), heading = t('share.title'), rows = undefined, onqr = undefined, subtitle = '', onback = undefined } = $props();
 </script>
 
 <Sheet opened swipeToClose backdrop class="bc-share-sheet bc-bottom-dialog" style="height: auto" onSheetClosed={onclose}>
   <div class="bc-share-sheet--sheet" role="dialog" aria-labelledby="bc-share-title">
     <div class="bc-share-sheet--handle" aria-hidden="true"></div>
     <DialogHandle {onclose} />
-    <DialogTitle id="bc-share-title" class="bc-share-sheet--title" title={heading} {onclose} />
+    <DialogTitle id="bc-share-title" class="bc-share-sheet--title" title={heading} {onclose}>
+      {#if onback}<button type="button" class="bc-share-sheet--back" aria-label={t('common.back')} onclick={onback}><Icon name="arrowBack" size={24} /></button>{/if}
+    </DialogTitle>
+    {#if subtitle}<p class="bc-share-sheet--subtitle bc-value">{subtitle}</p>{/if}
     {#if rows}
       {#each rows as row (row.id)}
         <button type="button" class="bc-share-sheet--row" class:bc-share-sheet--disabled={row.disabled} disabled={row.disabled} onclick={row.onclick}>
@@ -103,6 +107,30 @@
       line-height: 28px;
       font-weight: 400;
       color: var(--bc-text);
+    }
+
+    /* The back arrow of a second step, before the title (DialogTitle puts it after the text: moved first). */
+    .bc-share-sheet--back {
+      order: -1;
+      flex: none;
+      width: 40px;
+      height: 40px;
+      margin: -8px 0 -8px -8px;
+      padding: 0;
+      border: none;
+      border-radius: 20px;
+      background: none;
+      color: var(--bc-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bc-share-sheet--subtitle {
+      margin: -4px 24px 8px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
     }
 
     .bc-share-sheet--row {

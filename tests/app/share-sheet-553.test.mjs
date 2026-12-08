@@ -12,9 +12,7 @@ test('the dive share sheet offers no link', () => {
   for (const l of ['fr', 'en', 'de', 'es']) assert.equal(JSON.parse(read(`app/src/i18n/${l}.json`)).share.linkText, undefined, l);
 });
 
-test('a site is still shared by its link', () => {
-  assert.match(read('app/src/pages/SiteSheet.svelte'), /shareLink\(siteLink\(site\.uuid\)/);
-});
+// Task 2026-12-08-554 removed the site's « Lien » too: tests/app/site-share.test.mjs checks the site's sheet.
 
 test('the icon circles use the tertiary container and text, in light and dark', () => {
   const css = read('app/src/theme.css');

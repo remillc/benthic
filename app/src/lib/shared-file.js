@@ -24,6 +24,7 @@ import { isCancelled } from './import-progress.js';
 import { hasBenthicManifest, isBenthicName } from './benthic-import.js';
 import { stagedSource } from './zip-read.js';
 import { MAX_SITES_FILE, readAllBytes, scanIsSitesOnly, scanLogbook, stageBytes, stagedHead } from './staged-file.js';
+import { isUddfSitesOnly, readUddfSites } from './site-uddf.js';
 
 /** The largest old-format file (`<dives>` root) whose dangling site references are cleaned in memory. */
 const MAX_REWRITE_FILE = 48 * 1024 * 1024;
@@ -500,6 +501,53 @@ async function handleStaged(deps, staged, replaced, keep, wait) {
   /** @type {import('./staged-file.js').LogbookScan|null} */
   let scan = null;
 
+  /**
+   * A file of sites and no dive (Subsurface's sites file, or a UDDF file of sites): its sites are merged into the open
+   * logbook, after the question. @param {SharedSite[]} sites
+   * @returns {Promise<'refused'|'confirm-sites'>}
+   */
+  const offerSites = async (sites) => {
+    if (!sites.length) {
+      deps.refuse('link.fileEmpty', { name: label });
+      return 'refused';
+    }
+    if (deps.welcome()) {
+      deps.refuse('link.sitesFirstLaunch', { name: label });
+      return 'refused';
+    }
+    // The file is read: it is not needed any more (the sites are in memory).
+    await core.discardImport({ path: current.path }).catch(() => {});
+    // The sites go to the open logbook, named in the question: never to one the diver did not choose.
+    progress?.pause();
+    wait();
+    deps.confirm({ textKey: 'link.sitesText', values: { name: label, n: sites.length, logbook: deps.logbookName?.() ?? '' }, actionKey: 'link.sitesAction' }, async () => {
+      try {
+        // The file's sites are remembered first: a dives file shared next finds them even if this merge adds nothing.
+        deps.keep(remember(deps.remembered(), sites.filter((site) => site.uuid > 0)));
+        const plan = planSitesMerge(sites, await deps.listSites());
+        if (!plan.add.length && !plan.complete.length) {
+          deps.notify('link.sitesNothing');
+          return;
+        }
+        progress?.phase('import', plan.add.length + plan.complete.length);
+        const done = await applySitesMerge(plan, deps.siteChange, progress?.reporter('import'));
+        deps.notify('link.sitesDone', { added: done.added, completed: done.completed, present: plan.present });
+      } catch (e) {
+        console.error('Add shared sites', e);
+        deps.refuse('link.sitesFailed');
+      } finally {
+        over();
+      }
+    }, over);
+    return 'confirm-sites';
+  };
+
+  // A UDDF file of sites and no dive (« Partager le site », « Fichier », UDDF): the core would add nothing from it.
+  if (/\.uddf$/i.test(name) && current.size <= MAX_SITES_FILE) {
+    const text = new TextDecoder().decode(await readAllBytes(core, current.path, current.size));
+    if (isUddfSitesOnly(text)) return offerSites(readUddfSites(text));
+  }
+
   if (isXml) {
     scan = await scanLogbook(core, current.path, current.size, checking && ((done, total) => checking(done, total)));
     if (scanIsSitesOnly(scan)) {
@@ -507,40 +555,7 @@ async function handleStaged(deps, staged, replaced, keep, wait) {
         deps.refuse('link.fileNotLogbook', { name: label });
         return 'refused';
       }
-      const sites = readSites(new TextDecoder().decode(await readAllBytes(core, current.path, current.size)));
-      if (!sites.length) {
-        deps.refuse('link.fileEmpty', { name: label });
-        return 'refused';
-      }
-      if (deps.welcome()) {
-        deps.refuse('link.sitesFirstLaunch', { name: label });
-        return 'refused';
-      }
-      // The file is read: it is not needed any more (the sites are in memory).
-      await core.discardImport({ path: current.path }).catch(() => {});
-      // The sites go to the open logbook, named in the question: never to one the diver did not choose.
-      progress?.pause();
-      wait();
-      deps.confirm({ textKey: 'link.sitesText', values: { name: label, n: sites.length, logbook: deps.logbookName?.() ?? '' }, actionKey: 'link.sitesAction' }, async () => {
-        try {
-          // The file's sites are remembered first: a dives file shared next finds them even if this merge adds nothing.
-          deps.keep(remember(deps.remembered(), sites));
-          const plan = planSitesMerge(sites, await deps.listSites());
-          if (!plan.add.length && !plan.complete.length) {
-            deps.notify('link.sitesNothing');
-            return;
-          }
-          progress?.phase('import', plan.add.length + plan.complete.length);
-          const done = await applySitesMerge(plan, deps.siteChange, progress?.reporter('import'));
-          deps.notify('link.sitesDone', { added: done.added, completed: done.completed, present: plan.present });
-        } catch (e) {
-          console.error('Add shared sites', e);
-          deps.refuse('link.sitesFailed');
-        } finally {
-          over();
-        }
-      }, over);
-      return 'confirm-sites';
+      return offerSites(readSites(new TextDecoder().decode(await readAllBytes(core, current.path, current.size))));
     }
     const fixed = await completeStagedSites(core, current, scan, deps.remembered());
     if (fixed.tooBig) {

@@ -2,7 +2,7 @@
 // files are imported (app/src/lib/deep-link.js).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkSharedFile, diveLink, importErrorKey, isSubsurfaceXml, parseLink, siteLink } from '../../app/src/lib/deep-link.js';
+import { checkSharedFile, diveLink, importErrorKey, isSubsurfaceXml, parseLink } from '../../app/src/lib/deep-link.js';
 
 test('both forms of an address mean the same thing', () => {
   for (const [custom, https] of [
@@ -27,7 +27,8 @@ test('the links the app shares come back as the same dive and site', () => {
   assert.equal(link, 'https://benthicdivelog.app/dives/at/20121105T101500');
   assert.equal(parseLink(link ?? '').kind, 'dive');
   assert.equal(diveLink('garbage'), null);
-  assert.deepEqual(parseLink(siteLink(305419896)), { kind: 'site', uuid: 305419896 });
+  // A site link shared before task 2026-12-08-554 removed « Lien » still opens the site.
+  assert.deepEqual(parseLink('https://benthicdivelog.app/sites/305419896'), { kind: 'site', uuid: 305419896 });
 });
 
 test('sites, tools, planner and sections', () => {
