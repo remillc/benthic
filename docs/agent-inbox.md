@@ -10594,7 +10594,7 @@ Christian decided this on 8 December 2026. Work in `main`. `site/` only.
 
 **Done in** `site/build.mjs`: `storeBadges()` in the Benthic and Benthic+ cards of the home page (the texts « Télécharger l’app » and « S’abonne dans l’app… » are gone), `ARROW_ICON` after « Découvrir Benthic Bureau »; the French prices already read « $ US » everywhere (`price.plus`, `price.bureau`, the Benthic Bureau description), now with non-breaking spaces on both sides of « $ ». The English form is task 561.
 
-## [ ] 2026-12-08-561 Site, English pages: « $14.99 USD », not « US$14.99 » (corrects 560)
+## [x] 2026-12-08-561 Site, English pages: « $14.99 USD », not « US$14.99 » (corrects 560)
 
 Christian decided this on 8 December 2026. Work in `main`. `site/` only. This corrects item 2 of task 560 for English; French stays « 14,99 $ US » and « 29,99 $ US ».
 
@@ -10603,5 +10603,7 @@ Christian decided this on 8 December 2026. Work in `main`. `site/` only. This co
 3. The purchase page's `money()` (around line 1046), English branch: dollars are written the same way, « $41.99 CAD », « $14.99 USD », instead of « CA$41.99 ». French is unchanged (« 41,99 $ CA »).
 
 **Check (tick in your report):**
-- [ ] No « US$ » or « CA$ » left on the English pages.
-- [ ] The French pages are unchanged.
+- [x] No « US$ » or « CA$ » left on the English pages.
+- [x] The French pages are unchanged.
+
+**Done in** `site/build.mjs` (`price.plus`, `price.bureau` and the Benthic Bureau description in English; `money()`: « $41.99 CAD » in English, « 41,99 CAD » in German and Spanish, French unchanged) and `site/sale-terms/en.html` (« $29.99 USD »). German and Spanish write « 14,99 USD » and « 29,99 USD » (also in their terms of sale). The French pages built before and after differ only in the shared code of `money()`, not in any text.

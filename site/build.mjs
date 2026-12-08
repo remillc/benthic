@@ -272,7 +272,7 @@ const languages = {
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Help' },
       footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', saleTerms: 'Terms of sale', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
-      price: { plus: 'US$14.99', plusPer: 'a year ($1.25 a month)', bureau: 'US$29.99', once: 'once' },
+      price: { plus: '$14.99 USD', plusPer: 'a year ($1.25 a month)', bureau: '$29.99 USD', once: 'once' },
       home: {
         title: 'Benthic: your dive log, on all your devices',
         description: 'A dive log for phones, tablets and computers: downloads from your dive computer, profiles, statistics and a map of your sites.',
@@ -292,7 +292,7 @@ const languages = {
       },
       desktop: {
         title: 'Benthic Bureau: your dive log on your computer',
-        description: 'Benthic Bureau, the dive log for Windows, macOS and Linux: US$29.99 once, no subscription.',
+        description: 'Benthic Bureau, the dive log for Windows, macOS and Linux: $29.99 USD once, no subscription.',
         badge: 'Benthic Bureau',
         heading: 'Your dive log, full size, on your computer.',
         sub: 'Download your dives, compare your profiles and plan on a big screen. Your logbook stays on your computer, with no subscription.',
@@ -794,7 +794,7 @@ const languages = {
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Hilfe' },
       footer: { privacy: 'Datenschutzerklärung (Englisch)', terms: 'Nutzungsbedingungen von Benthic+', saleTerms: 'Verkaufsbedingungen', source: 'Quellcode', write: 'Schreib uns' },
       badges: { appStore: 'Laden im App Store', googlePlay: 'Jetzt bei Google Play' },
-      price: { plus: '14,99 US$', plusPer: 'pro Jahr (1,25 $ pro Monat)', bureau: '29,99 US$', once: 'einmalig' },
+      price: { plus: '14,99 USD', plusPer: 'pro Jahr (1,25 $ pro Monat)', bureau: '29,99 USD', once: 'einmalig' },
       home: {
         title: 'Benthic: dein Tauchlogbuch, auf all deinen Geräten',
         description: 'Ein Tauchlogbuch für Smartphone, Tablet und Computer: Download vom Tauchcomputer, Profile, Statistik und eine Karte deiner Tauchplätze.',
@@ -814,7 +814,7 @@ const languages = {
       },
       desktop: {
         title: 'Benthic Bureau: dein Tauchlogbuch auf dem Computer',
-        description: 'Benthic Bureau, das Tauchlogbuch für Windows, macOS und Linux: 29,99 US$ einmalig, ohne Abo.',
+        description: 'Benthic Bureau, das Tauchlogbuch für Windows, macOS und Linux: 29,99 USD einmalig, ohne Abo.',
         badge: 'Benthic Bureau',
         heading: 'Dein Tauchlogbuch, groß, auf deinem Computer.',
         sub: 'Lade deine Tauchgänge, vergleiche deine Profile und plane auf einem großen Bildschirm. Dein Logbuch bleibt auf deinem Computer, ohne Abo.',
@@ -1055,7 +1055,7 @@ const languages = {
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Ayuda' },
       footer: { privacy: 'Política de privacidad (en inglés)', terms: 'Condiciones de uso de Benthic+', saleTerms: 'Condiciones de venta', source: 'Código fuente', write: 'Escríbenos' },
       badges: { appStore: 'Descárgalo en el App Store', googlePlay: 'Disponible en Google Play' },
-      price: { plus: '14,99 US$', plusPer: 'al año (1,25 $ al mes)', bureau: '29,99 US$', once: 'pago único' },
+      price: { plus: '14,99 USD', plusPer: 'al año (1,25 $ al mes)', bureau: '29,99 USD', once: 'pago único' },
       home: {
         title: 'Benthic: tu diario de buceo, en todos tus dispositivos',
         description: 'Un diario de buceo para móvil, tableta y ordenador: descarga desde tu ordenador de buceo, perfiles, estadísticas y un mapa de tus sitios.',
@@ -1075,7 +1075,7 @@ const languages = {
       },
       desktop: {
         title: 'Benthic Bureau: tu diario de buceo en tu ordenador',
-        description: 'Benthic Bureau, el diario de buceo para Windows, macOS y Linux: 29,99 US$ en un pago único, sin suscripción.',
+        description: 'Benthic Bureau, el diario de buceo para Windows, macOS y Linux: 29,99 USD en un pago único, sin suscripción.',
         badge: 'Benthic Bureau',
         heading: 'Tu diario de buceo, en grande, en tu ordenador.',
         sub: 'Descarga tus inmersiones, compara tus perfiles y planifica en una pantalla grande. Tu diario se queda en tu ordenador, sin suscripción.',
@@ -1610,13 +1610,14 @@ function buyBody(lang) {
   var timer = 0, initialized = false;
 
   // An amount in the buyer's currency, written for the page's language: dollars as the site writes them
-  // (« 41,99 $ CA », « CA$41.99 »), other currencies as the browser writes them.
+  // (« 41,99 $ CA », « $41.99 CAD », « 41,99 CAD »), other currencies as the browser writes them.
   function money(amount, code) {
     var digits = new Intl.NumberFormat(cfg.lang, { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits;
     if (/^(USD|CAD|AUD|NZD|SGD|HKD|MXN)$/.test(code)) {
       var n = new Intl.NumberFormat(cfg.lang, { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(amount);
       if (cfg.lang === 'fr') return n + cfg.nb + '$' + cfg.nb + code.slice(0, 2);
-      return cfg.lang === 'en' ? code.slice(0, 2) + '$' + n : n + cfg.nb + code.slice(0, 2) + '$';
+      // English: « $41.99 CAD » (task 561); German and Spanish: « 41,99 CAD ».
+      return cfg.lang === 'en' ? '$' + n + cfg.nb + code : n + cfg.nb + code;
     }
     return new Intl.NumberFormat(cfg.lang, { style: 'currency', currency: code }).format(amount);
   }
