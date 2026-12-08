@@ -81,7 +81,9 @@ export async function listsPaperFlows(h) {
     const a = await read(tab, selector, row);
     const b = await read(tab, selector, other);
     expect(name('a 1 px line separates the touching rows'), { line: '1px ' + separator }, { line: desktop ? a.cellBorder : b.borderTop });
-    expect(name('the list sits on white paper'), { white: true, radius: desktop ? '16px' : true }, { white: a.paperBackground === WHITE || b.paperBackground === WHITE || a.background === WHITE, radius: desktop ? a.paperRadius : true });
+    // The desktop logbook has no paper since task 2026-12-08-564: its rows sit in white blocks (checked above).
+    if (!o.blocks) expect(name('the list sits on white paper'), { white: true, radius: desktop ? '16px' : true }, { white: a.paperBackground === WHITE || b.paperBackground === WHITE || a.background === WHITE, radius: desktop ? a.paperRadius : true });
+    else expect(name('the rows sit in white blocks'), { white: true }, { white: a.background === WHITE || b.background === WHITE });
     // Mouse: nothing at rest, then hover.
     await mouse(tab, 'mouseMoved', 5, 5);
     await sleep(350);
@@ -234,16 +236,22 @@ export async function listsPaperFlows(h) {
   const deskPaper = await tab.run(() => {
     const scroll = document.querySelector('.bc-desktop-logbook--scroll');
     const head = scroll?.querySelector('th.bc-desktop-logbook--head');
-    const year = scroll?.querySelector('th.bc-desktop-logbook--year');
+    const year = scroll?.querySelector('thead .bc-desktop-logbook--year');
+    const heading = scroll?.querySelector('tbody th.bc-desktop-logbook--year');
+    const first = scroll?.querySelector('tr.bc-desktop-logbook--row:not(.bc-list-trow--selected) td');
     const trip = scroll?.querySelector('tr.bc-desktop-logbook--trip:not(.bc-desktop-logbook--folded) td');
     return {
-      paper: scroll ? getComputedStyle(scroll).backgroundColor + ' ' + getComputedStyle(scroll).borderTopLeftRadius : '',
-      head: head ? getComputedStyle(head).backgroundColor + ' ' + getComputedStyle(head).position : '',
-      year: year ? getComputedStyle(year).backgroundColor : '',
+      paper: scroll ? getComputedStyle(scroll).backgroundColor : '',
+      head: head ? getComputedStyle(head).backgroundColor + ' ' + getComputedStyle(head).position + ' ' + getComputedStyle(head).borderTopLeftRadius : '',
+      block: first ? getComputedStyle(first).backgroundColor : '',
+      stickyYear: !!year,
+      heading: heading ? getComputedStyle(heading).position + ' ' + getComputedStyle(heading).fontSize : '',
       trip: trip ? getComputedStyle(trip).backgroundColor : 'rgb(230, 238, 247)',
     };
   });
-  expect('desktop logbook: white paper of 16 px corners, sticky column titles on it, the sticky year line on grey (Christian, 2 December 2026)', { paper: 'rgb(255, 255, 255) 16px', head: 'rgb(255, 255, 255) sticky', year: 'rgb(235, 234, 229)' }, deskPaper);
+  // Task 2026-12-08-564: no white sheet, white blocks with 16 px corners; the column titles' row rounded and sticky; year headings
+  // among the rows instead of the sticky year line.
+  expect('desktop logbook: blocks on the pane, sticky rounded column titles, year headings that scroll', { paper: 'rgba(0, 0, 0, 0)', head: 'rgb(255, 255, 255) sticky 16px', block: 'rgb(255, 255, 255)', stickyYear: false, heading: 'static 14px' }, { paper: deskPaper.paper, head: deskPaper.head, block: deskPaper.block, stickyYear: deskPaper.stickyYear, heading: deskPaper.heading });
   expect('desktop logbook: an open trip header is #E6EEF7', { trip: 'rgb(230, 238, 247)' }, { trip: deskPaper.trip });
   const clickRow = async (selector, index) => {
     const at = await read(tab, selector, index);
@@ -251,7 +259,7 @@ export async function listsPaperFlows(h) {
     await mouse(tab, 'mouseReleased', at.x, at.y);
     await sleep(600);
   };
-  await guarded('desktop logbook', () => states({ label: 'desktop logbook', tab, selector: 'tr.bc-desktop-logbook--row', row: 1, other: 3, desktop: true, select: () => clickRow('tr.bc-desktop-logbook--row', 1) }));
+  await guarded('desktop logbook', () => states({ label: 'desktop logbook', tab, selector: 'tr.bc-desktop-logbook--row', row: 1, other: 3, desktop: true, blocks: true, select: () => clickRow('tr.bc-desktop-logbook--row', 1) }));
   await tapText(tab, '^\\s*Sites\\s*$', 'body');
   await sleep(2500);
   const sitesPaper = await tab.run(() => {

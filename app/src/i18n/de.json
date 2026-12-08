@@ -3186,7 +3186,7 @@
       "Konto: Melden Sie sich mit Google oder Apple an, mit dem Konto Ihres Abos. Sie können Ihrem Konto einen Namen geben und Ihre Daten exportieren. Ihre Einstellungen folgen Ihnen auf alle Geräte.",
       "Verschlüsselte Informationen: Mein Profil erklärt, wie Sie ihren Schlüssel erhalten. Sie können einen neuen Wiederherstellungsschlüssel erstellen, wenn Sie den alten verloren haben.",
       "Synchronisierung: Meldet sich ein anderes Konto auf einem bereits synchronisierten Gerät an, wählen Sie, welche Daten bleiben. Der erste Download des Logbuchs zeigt seinen Fortschritt bis zum Ende.",
-      "Benthic Bureau: Neue Bildschirme helfen Ihnen, sich anzumelden und zwischen Benthic Bureau und Benthic+ zu wählen. Die Seite „Ihr Tarif“ zeigt Ihren Tarif. Sie können Ihre Tauchgänge per Bluetooth herunterladen. Die von der Website heruntergeladene Version aktualisiert sich selbst: Der Hinweis „Update bereit“ informiert Sie, und „Über“ zeigt den Status. Das Fenster „Über“ ist größer und zeigt seine Links in zwei Spalten. Mit der Tastatur halten die Pfeiltasten im Logbuch auch bei Reisen; Leertaste oder Eingabetaste öffnet oder schließt die Reise.",
+      "Benthic Bureau: Neue Bildschirme helfen Ihnen, sich anzumelden und zwischen Benthic Bureau und Benthic+ zu wählen. Die Seite „Ihr Tarif“ zeigt Ihren Tarif. Sie können Ihre Tauchgänge per Bluetooth herunterladen. Die von der Website heruntergeladene Version aktualisiert sich selbst: Der Hinweis „Update bereit“ informiert Sie, und „Über“ zeigt den Status. Das Fenster „Über“ ist größer und zeigt seine Links in zwei Spalten. Mit der Tastatur halten die Pfeiltasten im Logbuch auch bei Reisen; Leertaste oder Eingabetaste öffnet oder schließt die Reise. Im Logbuch bilden Reisen abgerundete Blöcke, und jedes Jahr hat eine eigene Überschrift.",
       "Teilen: Sie können einen Tauchgang als .benthic-, UDDF-, .ssrf- oder CSV-Datei senden und einen Tauchplatz als PDF-Blatt, QR-Code oder UDDF-, GPX-, KML-, CSV- oder GeoJSON-Datei. Ein als .benthic-Datei erhaltener Tauchgang kommt in Ihr Logbuch.",
       "QR-Code: Der Code passt jetzt auf den Bildschirm und seine Codes wechseln schneller. Im leeren Logbuch können Sie einen QR-Code scannen.",
       "Ausrüstung: Sie können einen Anzug und beliebig viele Unterziehanzüge eintragen. Doppelte Tauchcomputer führen Sie unter Profil › Ausrüstung zusammen (Benthic+).",
@@ -5505,7 +5505,6 @@
     "recentDivesLine": "Diese Tauchgänge fließen in die Berechnung ein. Anklicken zum Öffnen."
   },
   "desktop": {
-    "yearLine": "{year} · {dives}",
     "dateTime": "{date} · {time}",
     "noSite": "Tauchplatz offen",
     "selected": {

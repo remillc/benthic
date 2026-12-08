@@ -25,10 +25,13 @@ test('the desktop logbook list is one component: the only table of dives, used b
   }
 });
 
-test('the list: weekday in the date, one sticky year line, no Profile column by default', () => {
+test('the list: weekday in the date, year headings among the rows (no sticky year line), no Profile column by default', () => {
   const page = read('app/src/pages/DesktopLogbook.svelte');
-  assert.match(page, /bc-desktop-logbook--year-row/);
+  // Task 2026-12-08-564: one heading row per year, drawn in the body with the rows, not in the sticky header.
   assert.equal((page.match(/bc-desktop-logbook--year-row"/g) ?? []).length, 1);
+  const head = page.match(/<thead>[\s\S]*?<\/thead>/g)?.at(-1) ?? '';
+  assert.doesNotMatch(head, /bc-desktop-logbook--year/);
+  assert.doesNotMatch(page, /desktop\.yearLine/);
   assert.match(read('app/src/lib/desktop-table.js'), /key: 'profile'[^}]*defaultShown: false/);
 });
 
