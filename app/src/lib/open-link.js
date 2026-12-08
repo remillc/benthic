@@ -209,6 +209,13 @@ export async function openDiveById(id) {
   /** @type {any} */ (view?.router).navigate(diveUrlOfCore(id), { reloadDetail: true });
 }
 
+/** Opens a site's sheet (after a site received by QR code). @param {number} uuid */
+export async function openSiteById(uuid) {
+  clearOverlays();
+  const view = await freshView('sites');
+  /** @type {any} */ (view?.router).navigate(`/sites/${uuid}`);
+}
+
 /** Opens the list of planned dives (after a plan received by QR code). */
 export async function openPlans() {
   clearOverlays();

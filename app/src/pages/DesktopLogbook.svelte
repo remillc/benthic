@@ -30,6 +30,8 @@
   import RenumberDialog from '../components/RenumberDialog.svelte';
   import RenumberFromDialog from '../components/RenumberFromDialog.svelte';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { importSitesUddf } from '../lib/site-receive.js';
+  import { siteChange } from '../lib/sites.svelte.js';
   import { offerUndo } from '../lib/undo.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { importErrorKey } from '../lib/deep-link.js';
@@ -804,6 +806,23 @@
     else f7router.navigate('/add/download');
   }
 
+  /**
+   * A UDDF file of sites and no dive (a site shared by « Partager le site », task 2026-12-08-555): its sites join the
+   * logbook's, as a shared sites file. True when the file was one.
+   * @param {File} file
+   */
+  async function importedSites(file) {
+    try {
+      const done = await importSitesUddf(file, { listSites: () => BenthicCore.siteQuery({ kind: 'list' }), siteChange });
+      if (!done) return false;
+      showSnackbar(done.added || done.completed ? t('link.sitesDone', done) : t('link.sitesNothing'));
+    } catch (e) {
+      console.error('Import a sites file', e);
+      showSnackbar(t('link.sitesFailed'));
+    }
+    return true;
+  }
+
   /** @param {File} file */
   async function importOne(file) {
     // A .benthic file (the full export): « Remplacer ce carnet ? », then the progress (task 2026-11-23-360).
@@ -815,6 +834,7 @@
       }
       return;
     }
+    if (await importedSites(file)) return;
     try {
       const n = await importFile(file);
       offerUndo(t('logbook.importedFrom', { n, name: file.name }));

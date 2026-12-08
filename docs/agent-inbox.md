@@ -10450,7 +10450,7 @@ Christian decided this on 8 December 2026. Work in `main`. The dive share sheet 
 - [ ] Icon tiles and icons use the tertiary tokens, in light and dark themes.
 - [ ] Nothing else that used the link code stopped working.
 
-## [ ] 2026-12-08-554 Clarifies 553: no link option for sites either
+## [x] 2026-12-08-554 Clarifies 553: no link option for sites either
 
 Christian decided this on 8 December 2026. Work in `main`. Clarifies point 2 of task 553.
 
@@ -10461,7 +10461,7 @@ Christian decided this on 8 December 2026. Work in `main`. Clarifies point 2 of 
 - [ ] Sharing a site offers no « Lien » option, on every device.
 - [ ] Your report lists what happens to links already sent.
 
-## [ ] 2026-12-08-555 Share a site: PDF sheet, QR code, or a file (UDDF, GPX, KML, CSV, GeoJSON)
+## [x] 2026-12-08-555 Share a site: PDF sheet, QR code, or a file (UDDF, GPX, KML, CSV, GeoJSON)
 
 Christian decided this on 8 December 2026. Work in `main`. Completes task 554: with « Lien » gone, sharing a site (`SiteSheet.svelte`) offers three options. Every device.
 
@@ -10510,7 +10510,7 @@ Christian decided this on 8 December 2026. Work in `main`. The dive share sheet 
 - [ ] Subsurface is not named anywhere in the UI.
 - [ ] Tests for each exporter.
 
-## [ ] 2026-12-08-557 Code QR subtitle: « Pour un compagnon à proximité qui a Benthic »
+## [x] 2026-12-08-557 Code QR subtitle: « Pour un compagnon à proximité qui a Benthic »
 
 Christian decided this on 8 December 2026. Work in `main`. Text only.
 

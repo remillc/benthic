@@ -54,7 +54,7 @@ import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
 /**
- * The full-screen camera that reads the QR codes of a dive or a plan shared by another phone
+ * The full-screen camera that reads the QR codes of a dive, a plan or a site shared by another phone
  * (inbox task 2026-11-13-102; mock-up scanner-qr-android). Opened by BenthicCorePlugin.qrScan
  * with every visible text in the "options" JSON (the app's translation files stay the only
  * place of texts). Ends with {action: "cancelled"} or {action: "done", codes: [...]}, the raw
@@ -267,7 +267,7 @@ class QrScanActivity : AppCompatActivity() {
             hintText.setTextColor(0xFFE3E1DC.toInt())
             return
         }
-        val kindName = if (kind == "p") str("kindPlan") else str("kindDive")
+        val kindName = when (kind) { "p" -> str("kindPlan"); "s" -> str("kindSite"); else -> str("kindDive") }
         kindText.visibility = View.VISIBLE
         kindText.text = if (label.isEmpty()) kindName else "$kindName · $label"
         val n = codes.size
@@ -355,7 +355,7 @@ class QrScanActivity : AppCompatActivity() {
         val transfer = parts[2]
         val index = parts[3].toIntOrNull()
         val total = parts[4].toIntOrNull()
-        if ((kind != "d" && kind != "p") || !TRANSFER.matches(transfer) || !CRC.matches(parts[5])) return null
+        if ((kind != "d" && kind != "p" && kind != "s") || !TRANSFER.matches(transfer) || !CRC.matches(parts[5])) return null
         if (index == null || total == null || index < 1 || total < 1 || index > total || total > 999) return null
         if (!BASE64URL.matches(parts[6]) || !BASE64URL.matches(parts[7])) return null
         val label = try {

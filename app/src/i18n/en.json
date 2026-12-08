@@ -3157,7 +3157,7 @@
       "Benthic+ in the App Store and Google Play: subscribe on iPhone, iPad and Android with your store account; an updated feature list, with trips, equipment kits, undergarments, encrypted information and dive buddy signatures; the offer and the full list redrawn on tablets and iPad.",
       "Benthic Bureau: new start screens to sign in and choose between Benthic Bureau and Benthic+, a “Your plan” page, a notice when the computer is offline, and dive downloads over Bluetooth, with pairing codes.",
       "Account: sign in with Google (Android, iPhone, iPad, computer) and with Apple (Android, computer), with the account of your subscription; one optional name for your account; the same settings on all your devices; language changes apply at once; a larger account button on phones; an explanation in My profile of how to receive the key to your encrypted information; the account button on « No logbook on your account », with no way back; the encrypted-information key screen shown at sign-in; another account on a device that already synced: choose which data to keep; a new recovery key if you lost the old one; first logbook download: the percentage received, then the copy to the device followed to the end; « Export my data » in Account; a clearer line under the e-mail field; on first launch, « Benthic+ subscription » on « Sign in » and a « Free version » heading above the two other choices; a device’s equipment joins your account’s without a question, with an « Equipment combined » summary; the account menu on tablets and computers laid out as on phones.",
-      "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+); « Put back in service » in the ⋮ menu of a retired piece; retired pieces in the multiple selection; ⋮ menus open on every tap; the logbook year reads « 2026 » on iPhone; emergency card: Share button without a frame, a settings icon and links to the information to change; world map without the site sources line, now in About; download in progress redrawn, with the time left and the dive computer’s name; a dive’s map on phones: site and coordinates one under the other; sharing a dive: orange icons, no “Link” option.",
+      "Dive: weight suggested from your previous dive; optional suit and any number of undergarments; dive computer clock set after each download; duplicate computers merged in Profile › Equipment (Benthic+); « Put back in service » in the ⋮ menu of a retired piece; retired pieces in the multiple selection; ⋮ menus open on every tap; the logbook year reads « 2026 » on iPhone; emergency card: Share button without a frame, a settings icon and links to the information to change; world map without the site sources line, now in About; download in progress redrawn, with the time left and the dive computer’s name; a dive’s map on phones: site and coordinates one under the other; sharing a dive or a site: orange icons, no “Link” option; a site is shared as a PDF sheet, a QR code or a UDDF, GPX, KML, CSV or GeoJSON file.",
       "Planner: date and time of a new dive on every device; faster starting-dive list; decompression model on one row; time axis under the profile; “Undo simplification” in the menu.",
       "iPhone and iPad: the blue header band on Logbook, Sites, Statistics and Tools on iPhone, with the current month kept in view while scrolling the logbook, the site list as a sheet over the map and white status bar icons; iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth; reading the gauge from a photo.",
       "Android tablets: one pane at a time on small tablets; taller planner profile.",
@@ -4100,10 +4100,8 @@
     "summary": "Summary and image",
     "summaryText": "A short text and the profile image",
     "failed": "The dive could not be shared.",
-    "link": "Link",
     "qr": "QR code",
-    "qrText": "For a companion who has Benthic, without internet",
-    "siteLinkText": "A web address that opens this site in Benthic",
+    "qrText": "For a nearby companion who has Benthic",
     "siteFailed": "The site could not be shared.",
     "filePrefix": "Benthic-dive",
     "sheetNumber": "Dive no. {number}",
@@ -4115,6 +4113,36 @@
     "gas": "Gas",
     "footer": "Sheet made with Benthic on {date}",
     "exportPrefix": "Benthic-{n}-dives"
+  },
+  "siteShare": {
+    "title": "Share site",
+    "pdfText": "One page: map, coordinates, depths and dives",
+    "file": "File",
+    "fileText": "UDDF, GPX, KML, CSV or GeoJSON",
+    "formatTitle": "Choose a format",
+    "formatTexts": {
+      "uddf": "For another dive log",
+      "gpx": "For a GPS or a navigation app",
+      "kml": "For virtual globes and online maps",
+      "csv": "For a spreadsheet",
+      "geojson": "For web maps and GIS tools"
+    },
+    "noCoordinates": "This site has no coordinates",
+    "sheetOver": "Dive site",
+    "depths": "Depths",
+    "depthRange": "{min} to {max}",
+    "dives": "Dives",
+    "columnNumber": "No.",
+    "columnDate": "Date",
+    "columnDepth": "Max. depth",
+    "columnDuration": "Duration",
+    "formats": {
+      "uddf": "UDDF",
+      "gpx": "GPX",
+      "kml": "KML",
+      "csv": "CSV",
+      "geojson": "GeoJSON"
+    }
   },
   "export": {
     "title": {
@@ -4404,7 +4432,12 @@
     "corrupt": "The codes could not be put together. Scan them again.",
     "unreadable": "The codes do not hold a dive.",
     "addedDive": "Dive added",
-    "addedPlan": "Plan added to the planned dives"
+    "addedPlan": "Plan added to the planned dives",
+    "kindSite": "Site",
+    "addedSite": "Site added: {name}",
+    "sitePresent": "“{name}” is already in your sites",
+    "unreadableSite": "The codes hold no site.",
+    "addSiteFailed": "The site could not be added."
   },
   "planShare": {
     "slate": "Slate for the water",
@@ -4418,7 +4451,7 @@
     "textText": "Levels, stops, gases and volumes",
     "ssrfFailed": "The logbook file could not be created.",
     "qr": "QR code",
-    "qrText": "For a companion who has Benthic, without internet"
+    "qrText": "For a nearby companion who has Benthic"
   },
   "slate": {
     "title": "Slate for the water",

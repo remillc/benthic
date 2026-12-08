@@ -85,6 +85,7 @@ export function withWaterType(result) {
  * @property {string} hintFirst shown before the first code: what to point the camera at
  * @property {string} kindDive "Plongée" (the panel reads "Plongée · <site>")
  * @property {string} kindPlan "Plan"
+ * @property {string} [kindSite] "Site" (a site shared from its sheet, task 2026-12-08-555)
  * @property {string} progress "{n} codes lus sur {total}": with the placeholders {n} and {total}
  * @property {string} progressOne "1 code lu sur {total}"
  * @property {string} progressBar accessible name of the segmented bar
