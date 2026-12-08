@@ -10628,3 +10628,18 @@ Christian decided this on 8 December 2026. Work in `main`. Desktop « À propos 
 **Check (tick in your report):**
 - [ ] The dialog matches `bureau-apropos` and the nine `bureau-maj-apropos-*`, light and dark.
 - [ ] No « Par » line, and the up-to-date line has one sentence, in FR, EN, DE and ES.
+
+## [ ] 2026-12-08-563 Desktop « Découvrir Benthic+ »: « Benthic+ » pill above the price, « Déjà abonné ? Se connecter » under the blue band
+
+Christian decided this on 8 December 2026. Work in `main`. `components/DesktopDiscoverPlus.svelte` only.
+
+**Mock-up** (updated in `docs/mockups/`): `bureau-decouvrir-btplus`.
+
+1. **Pill above the price:** in the blue band, a « ✦ Benthic+ » pill above « 14,99 $ US » (the sparkle of the « L’offre Benthic+ » badge, 12 px; 26 px high, white text 13 px bold, `rgba(255,255,255,0.16)` fill, 1 px `rgba(255,255,255,0.28)` border, 4 px below it). New key `discoverPlus.planName` « Benthic+ » (the same in every language).
+2. **No « Benthic Bureau inclus » pill:** the pill `bureauIncluded` (« Benthic Bureau inclus, une valeur de 29,99 $ US ») goes away from the band; remove the key. The « L’app de bureau incluse » chip in « Et aussi » stays.
+3. **« Déjà abonné ? Se connecter » leaves the band:** centred under the band, 14 px below it, as an outlined button: 40 px high, 20 px radius, 1 px `#C8C6BF` border, no fill, text `#12406E` 15 px semi-bold. The band keeps the price on the left and « Abonnez-vous dans l’app Benthic… » on the right (right column 230 px).
+4. « Une question ? À propos et contact » stays under it. The screen keeps its current chips (« Voyages » included, which the mock-up does not show) and its layout at other window sizes: the mock-up is drawn at 1440 × 980 only to fit the button.
+
+**Check (tick in your report):**
+- [ ] At 1440 × 980 and at a large window, the band, the pill and the button match the mock-up; nothing overlaps the chips or the question link.
+- [ ] Prices read « 14,99 $ US » (French) and « $14.99 USD » (English).
