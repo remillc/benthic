@@ -95,6 +95,8 @@ BENTHIC_HOST=build/desktop/win-x64/bin/benthic-host.exe node --import ./tests/ap
 
 The same file holds the client of « Continuer avec Google » (`desktop/provider-sign-in.cjs`, system browser and loopback with PKCE): `{ "googleSignIn": { "clientId": "...", "clientSecret": "..." } }`; without it the button answers « not available ». « Continuer avec Apple » on the desktop needs `VITE_APPLE_SERVICES_ID` (app/README.md, "Sign in with Google and Apple"). Test: `node --test tests/desktop/provider-sign-in.test.mjs`.
 
+A packaged app reads the file next to its resources: `scripts/prepare.cjs` stages it (`scripts/stage-oauth-clients.cjs`, from `BC_OAUTH_CLIENTS_JSON` when set, else `desktop/oauth-clients.local.json`) and electron-builder copies it there (`extraResources`). A build without it prints a WARNING, and in it « Continuer avec Google », Google Drive, OneDrive and Dropbox answer « not available ». The macOS packages of the desktop workflow take it from the repository secret `DESKTOP_OAUTH_CLIENTS` (the file's content). Test: `node --test tests/desktop/stage-oauth-clients.test.mjs`.
+
 A service missing from the file shows "Pas encore disponible" and cannot be chosen. Tests: `node --test tests/desktop/cloud.test.mjs` (a fake OAuth server and fake providers; no real account), `tests/desktop/startup.test.mjs` (« Ouvrir au démarrage »).
 
 ### Hover audit

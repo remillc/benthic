@@ -22,6 +22,8 @@ const GOOGLE = { auth: 'https://accounts.google.com/o/oauth2/v2/auth', token: 'h
 const APPLE_AUTH = 'https://appleid.apple.com/auth/authorize';
 const SIGN_IN_TIMEOUT_MS = 5 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 30 * 1000;
+/** How long the loopback listener stays once the browser's answer came: the time for the browser to read its page. */
+const CLOSE_GRACE_MS = 2000;
 
 const base64url = (/** @type {Buffer} */ buffer) => buffer.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const random = (/** @type {number} */ bytes) => base64url(crypto.randomBytes(bytes));
@@ -103,13 +105,23 @@ function createProviderSignIn({ openExternal, googleClient, fetchImpl = fetch, e
         }
         const ok = !!wanted && url.searchParams.get('state') === wanted;
         response.writeHead(ok ? 200 : 400, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Referrer-Policy': 'no-referrer' }).end(donePage(ok));
-        if (ok) resolveQuery(url.searchParams);
+        if (ok) {
+          wanted = '';
+          resolveQuery(url.searchParams);
+        }
       });
       const timer = setTimeout(() => rejectQuery(new Error('cancelled')), timeoutMs);
-      const close = () => {
+      // `close(true)` once the answer came: the listener stays a moment, so that the browser reads its « Signed in » page
+      // (closing at once reset the connection under it, and the browser showed an error instead). Nothing more is taken: the
+      // state was used. A cancelled or timed-out wait closes at once.
+      const close = (/** @type {boolean} */ answered = false) => {
         clearTimeout(timer);
-        server.close();
-        server.closeAllConnections?.();
+        const end = () => {
+          server.close();
+          server.closeAllConnections?.();
+        };
+        if (answered) setTimeout(end, CLOSE_GRACE_MS).unref();
+        else end();
       };
       server.once('error', rejectListening);
       server.listen(0, '127.0.0.1', () => {
@@ -125,19 +137,22 @@ function createProviderSignIn({ openExternal, googleClient, fetchImpl = fetch, e
 
   /**
    * Opens `page`, waits for the browser's return and gives its query; null when the wait was cancelled or timed out.
-   * @param {{ cancel: () => void, close: () => void, result: Promise<URLSearchParams> }} listener @param {string} page
+   * @param {{ cancel: () => void, close: (answered?: boolean) => void, result: Promise<URLSearchParams> }} listener @param {string} page
    */
   async function browserReturn(listener, page) {
     waiting?.cancel();
     waiting = { cancel: listener.cancel };
+    let answered = false;
     try {
       await openExternal(page);
-      return await listener.result;
+      const query = await listener.result;
+      answered = true;
+      return query;
     } catch (e) {
       if (/** @type {any} */ (e)?.message === 'cancelled') return null;
       throw e;
     } finally {
-      listener.close();
+      listener.close(answered);
       waiting = null;
     }
   }

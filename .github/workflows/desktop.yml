@@ -121,6 +121,10 @@ jobs:
           npm ci --prefix app
           npm ci --prefix desktop
       - name: Stage the app
+        # The OAuth clients (« Continuer avec Google », the personal clouds): the repository secret DESKTOP_OAUTH_CLIENTS holds
+        # the content of desktop/oauth-clients.local.json (desktop/scripts/stage-oauth-clients.cjs); without it the build warns.
+        env:
+          BC_OAUTH_CLIENTS_JSON: ${{ secrets.DESKTOP_OAUTH_CLIENTS }}
         run: node desktop/scripts/prepare.cjs mac-${{ matrix.arch }}
       - name: Package an unsigned .dmg
         working-directory: desktop
