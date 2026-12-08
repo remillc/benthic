@@ -1340,7 +1340,7 @@
     <p class="bc-sr-only" aria-live="polite">{announce}</p>
   </div>
 
-  <input type="file" class="bc-sr-only" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
+  <input type="file" class="bc-sr-only bc-logbook--import-file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
   {#if logbook.dives.length && !navigation.over && !readOnly}<FabMenu choices={addChoices} onchoose={choose} />{/if}
   {#if moreAt}
     <DesktopContextMenu x={moreAt.x} y={moreAt.y} heading="" entries={moreEntries} onchoose={moreChoose} onclose={() => (moreAt = null)} />

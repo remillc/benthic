@@ -46,6 +46,7 @@
   import CsvImportDialog from '../components/CsvImportDialog.svelte';
   import { pickCsvFiles } from '../lib/csv-import.js';
   import { guardedAdd } from '../lib/demo.svelte.js';
+  import { camera } from '../lib/camera.svelte.js';
   import { logbook, loadLogbook, importFiles, importCsvFile, undoLastChange, reopenConflict, deleteDives, mergeDives, tripChange, isSubscriber } from '../lib/logbook.svelte.js';
   import { canMerge, mergeErrorKey } from '../lib/multi-dive.js';
   import { conflictDiveCount } from '../lib/conflict-choices.js';
@@ -1300,11 +1301,13 @@
   /**
    * The empty logbook (task 2026-11-15-204): the dive computer has its own
    * large button; these are the other ways to add dives.
-   * @type {{ key: string, icon: 'download'|'cloud'|'edit', text: string, note: string }[]}
+   * « Scanner un code QR » (task 2026-12-08-552) only where the device has a camera.
+   * @type {{ key: string, icon: 'download'|'cloud'|'edit'|'qr', text: string, note: string }[]}
    */
   const emptyChoices = $derived([
     { key: 'import', icon: 'download', text: t('logbook.emptyImport'), note: t('logbook.emptyImportNote') },
     { key: 'divelogs', icon: 'cloud', text: t('logbook.emptyDivelogs'), note: t('logbook.emptyDivelogsNote') },
+    ...(camera.present && !desktopApp ? [{ key: 'scan', icon: /** @type {'qr'} */ ('qr'), text: t('logbook.addScan'), note: t('logbook.emptyScanNote') }] : []),
     { key: 'manual', icon: 'edit', text: t('logbook.emptyManual'), note: t('logbook.emptyManualNote') },
   ]);
 
@@ -1907,7 +1910,7 @@
   {/if}
 
   <!-- The file picker of "Import a file" (hidden; any file: the core tells what it can read). -->
-  <input type="file" multiple accept={importAccept(Capacitor.getPlatform())} class="bc-sr-only" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
+  <input type="file" multiple accept={importAccept(Capacitor.getPlatform())} class="bc-sr-only bc-logbook--import-file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
   <!-- « Importer un carnet… » of the logbook's menu: one .benthic or .ssrf file. -->
   <input type="file" accept={logbookAccept(Capacitor.getPlatform())} class="bc-sr-only bc-logbook--logbook-file" tabindex="-1" aria-hidden="true" bind:this={logbookFileInput} onchange={logbookFileChosen} />
   {#if csv}

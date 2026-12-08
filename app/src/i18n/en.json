@@ -493,10 +493,11 @@
     "emptyDivelogs": "Download from divelogs.de",
     "emptyOthers": "Other ways to add dives",
     "emptyImport": "Import a file",
-    "emptyImportNote": ".ssrf, .xml and other logbooks",
+    "emptyImportNote": ".benthic, .ssrf, .xml and other logbooks",
     "emptyDivelogsNote": "With your divelogs.de username",
     "emptyManual": "Log a dive by hand",
     "emptyManualNote": "Date, depth and time are enough",
+    "emptyScanNote": "A dive shared by a buddy",
     "noFilterResults": "No dive matches the filter.",
     "imported": {
       "one": "{n} dive imported",
@@ -3161,7 +3162,7 @@
       "iPhone and iPad: the blue header band on Logbook, Sites, Statistics and Tools on iPhone, with the current month kept in view while scrolling the logbook, the site list as a sheet over the map and white status bar icons; iOS back button on every page and forms as iOS lists; planner in Tools on iPad; dive computer downloads over Bluetooth; reading the gauge from a photo.",
       "Android tablets: one pane at a time on small tablets; taller planner profile.",
       "Settings: segmented buttons now look the same on every device; error reports sent on their own, only with your consent (off at first), chosen on the first screen, in the Benthic+ conditions or in Settings › Advanced; no more window after an error.",
-      "Logbook: a “Select all” box while selecting, and the logbook summary hidden; “Import a logbook…” instead of “Open another logbook” in the logbook menu; a confirmation before replacing a logbook that has dives; a simpler empty logbook, with no drawing and a white card on tablets and iPad; empty Sites on tablets: a white card and the world map; much faster import of a .benthic file on Android."
+      "Logbook: a “Select all” box while selecting, and the logbook summary hidden; “Import a logbook…” instead of “Open another logbook” in the logbook menu; a confirmation before replacing a logbook that has dives; a simpler empty logbook, with no drawing and a white card on tablets and iPad; empty Sites on tablets: a white card and the world map; much faster import of a .benthic file on Android; “Scan a QR code” in the empty logbook."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
@@ -7110,9 +7111,13 @@
     },
     "replace": {
       "title": "Replace this logbook?",
-      "text": "This device keeps one logbook only. “{logbook}” ({dives}) leaves this device and is replaced by “{file}”: {contents}.",
-      "personal": "The personal information in the file will be encrypted on this device.",
-      "personalDesktop": "The personal information in the file will be encrypted on this computer.",
+      "text": "“{file}” will replace “{logbook}” on this device. It brings {contents}. {removed}",
+      "removed": {
+        "one": "The dive of “{logbook}” will be removed from this device.",
+        "other": "The {n} dives of “{logbook}” will be removed from this device."
+      },
+      "personal": "Benthic encrypts the personal information in the file on this device.",
+      "personalDesktop": "Benthic encrypts the personal information in the file on this computer.",
       "equipment": "the equipment",
       "profile": "the profile",
       "certs": "the certifications",
