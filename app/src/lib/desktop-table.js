@@ -269,7 +269,28 @@ export function tableRows(sorted, sort, collapsed) {
   return rows;
 }
 
-/** The dives of the rows, in their order: what ↑ ↓ and Shift+click walk through. */
+/** @typedef {{trip: number|string}|{dive: number}} Stop */
+
+/**
+ * The row ↑ or ↓ goes to (without Shift): every trip row and every dive row is a stop, as a click
+ * reaches it. Past an open trip comes its first dive; past a closed one, the dive after it.
+ * With nothing current, the first row. At either end, the same row.
+ * @param {TableRow[]} rows
+ * @param {Stop|null} current
+ * @param {1|-1} step
+ * @returns {Stop|null}
+ */
+export function stepStop(rows, current, step) {
+  /** @type {Stop[]} */
+  const stops = rows.map((r) => (r.type === 'trip' ? { trip: r.id } : { dive: r.dive.id }));
+  if (!stops.length) return null;
+  const at = !current
+    ? -1
+    : stops.findIndex((s) => ('trip' in current ? 'trip' in s && s.trip === current.trip : 'dive' in s && s.dive === current.dive));
+  return stops[at < 0 ? 0 : Math.min(stops.length - 1, Math.max(0, at + step))];
+}
+
+/** The dives of the rows, in their order: what Shift+↑ ↓ and Shift+click walk through. */
 export const rowDiveIds = (/** @type {TableRow[]} */ rows) => rows.flatMap((r) => (r.type === 'dive' ? [r.dive.id] : []));
 
 /** @typedef {{ids: number[], anchor: number|null, focus: number|null}} Selection */

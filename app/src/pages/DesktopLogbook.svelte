@@ -61,6 +61,7 @@
     rowDiveIds,
     clickSelect,
     stepSelect,
+    stepStop,
     keepSelection,
     contextMenuEntries,
     MAX_SIGNED,
@@ -202,8 +203,13 @@
 
   /** Scrolls the table so the row of dive `id` is fully in view; computed from the row heights, so it works for rows not drawn. */
   function scrollToDive(/** @type {number|null} */ id) {
-    if (!tableEl || id == null) return;
-    const i = rows.findIndex((r) => r.type === 'dive' && r.dive.id === id);
+    if (id == null) return;
+    scrollToRow(rows.findIndex((r) => r.type === 'dive' && r.dive.id === id));
+  }
+
+  /** Scrolls the table so its row `i` is fully in view. */
+  function scrollToRow(/** @type {number} */ i) {
+    if (!tableEl || i < 0) return;
     tableEl.scrollTop = scrollForRow(offsets, i, tableEl.scrollTop, tableEl.clientHeight, bodyTop);
     scrollTop = tableEl.scrollTop;
   }
@@ -1056,8 +1062,31 @@
       else if (!typing && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         e.preventDefault();
         keys = true;
-        desk.selection = stepSelect(desk.selection, e.key === 'ArrowDown' ? 1 : -1, order, e.shiftKey);
+        const step = e.key === 'ArrowDown' ? 1 : -1;
+        // Without Shift, a trip row is a stop too, as a click reaches it; Shift grows the range of dives.
+        const next = e.shiftKey
+          ? null
+          : stepStop(rows, desk.trip !== null ? { trip: desk.trip } : desk.selection.focus === null ? null : { dive: desk.selection.focus }, step);
+        if (next && 'trip' in next) {
+          desk.trip = next.trip;
+          scrollToRow(rows.findIndex((r) => r.type === 'trip' && r.id === next.trip));
+          return;
+        }
+        desk.selection = next ? { ids: [next.dive], anchor: next.dive, focus: next.dive } : stepSelect(desk.selection, step, order, e.shiftKey);
         revealFocus();
+        return;
+      } else if (
+        !typing &&
+        !modKey &&
+        desk.trip !== null &&
+        (e.key === 'Enter' || e.key === ' ') &&
+        e.target instanceof Node &&
+        (e.target === document.body || !!tableEl?.contains(e.target))
+      ) {
+        // The trip row reached by the keyboard or a click: Espace or Entrée opens or closes it.
+        e.preventDefault();
+        const id = desk.trip;
+        desk.collapsed = { ...desk.collapsed, [id]: !desk.collapsed[id] };
         return;
       } else if (typing && e.key === 'Escape' && e.target === searchField) {
         // Narrow header: a first Échap empties the field, the next one closes it.
@@ -1292,7 +1321,7 @@
             {#each visibleRows as row, at (row.type === 'trip' ? `t${row.id}` : `d${row.dive.id}`)}
               {#if row.type === 'trip'}
                 {@const text = tripText(row)}
-                <tr class="bc-desktop-logbook--trip bc-list-trow" class:bc-desktop-logbook--folded={!row.expanded} class:bc-list-trow--selected={desk.trip === row.id} class:bc-desktop-logbook--trip-selected={desk.trip === row.id} aria-rowindex={windowStart + at + 2}>
+                <tr class="bc-desktop-logbook--trip bc-list-trow" class:bc-desktop-logbook--folded={!row.expanded} class:bc-list-trow--selected={desk.trip === row.id} class:bc-desktop-logbook--trip-selected={desk.trip === row.id} class:bc-list-trow--focus={keys && desk.trip === row.id} aria-rowindex={windowStart + at + 2}>
                   <td colspan={columnsNow.length}>
                     <button
                       type="button"
@@ -1300,7 +1329,10 @@
                       onclick={(e) => {
                         // The chevron folds the trip; the rest of the row opens its page beside the table (task 2026-11-19-297).
                         if (/** @type {HTMLElement} */ (e.target).closest('.bc-desktop-logbook--chevron')) desk.collapsed = { ...desk.collapsed, [row.id]: row.expanded };
-                        else desk.trip = row.id;
+                        else {
+                          keys = false;
+                          desk.trip = row.id;
+                        }
                       }}
                       onkeydown={(e) => {
                         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
@@ -1324,7 +1356,7 @@
                   class:bc-desktop-logbook--trip-end={row.inTrip && row.last}
                   class:bc-desktop-logbook--selected={selected.has(dive.id)}
                   class:bc-list-trow--selected={selected.has(dive.id)}
-                  class:bc-list-trow--focus={keys && desk.selection.focus === dive.id}
+                  class:bc-list-trow--focus={keys && desk.trip === null && desk.selection.focus === dive.id}
                   class:bc-desktop-logbook--focus={desk.selection.focus === dive.id}
                   aria-selected={selected.has(dive.id)}
                   aria-rowindex={windowStart + at + 2}
