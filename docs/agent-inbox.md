@@ -10419,3 +10419,19 @@ Christian decided this on 8 December 2026. Work in `main`. Follows task 549: the
 
 **Check (tick in your report):**
 - [ ] On both phones, the empty logbook lists « .benthic » first and never names Subsurface.
+
+## [ ] 2026-12-08-552 Empty logbook: « Scanner un code QR » under divelogs.de
+
+Christian decided this on 8 December 2026. Work in `main`. Empty logbook, phones and tablets (not the desktop).
+
+**Mock-ups** (copied into `docs/mockups/`): `android-etat-vide`, `ios-etat-vide`, `android-tablette-carnet-vide-paysage`, `android-tablette-carnet-vide-menu-paysage`, `android-tablette-carnet-vide-compte-paysage`, `ipad-carnet-vide`.
+
+1. In the list of ways to start, a new row under « Télécharger depuis divelogs.de » and above « Noter une plongée à la main »: QR icon in the same blue tile, « Scanner un code QR », subtitle « Une plongée partagée par un compagnon » (no subtitle on iPhone, like the other rows there), chevron.
+2. It opens the existing QR scan screen (the one titled « Scanner un code QR », used to receive a dive a companion shares by QR code). A received dive lands in the logbook as it does today.
+3. Only where the device has a camera; hide the row otherwise.
+4. New key for the subtitle in FR, EN, DE, ES; reuse the existing title key.
+
+**Check (tick in your report):**
+- [ ] The row appears under divelogs.de on the phone, tablet and iPad empty logbooks, and not on the desktop.
+- [ ] It opens the QR scan screen; a scanned dive appears in the logbook.
+- [ ] Without a camera, the row is hidden.
