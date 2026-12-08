@@ -6,6 +6,14 @@ All notable changes to Benthic are listed here, newest first. The format follows
 each release; the app's own "What's new" list (About) describes the current version
 in fewer words.
 
+## [0.6.1] - 2026-12-08
+
+### Fixed
+
+- **Benthic Bureau on Windows:** « Continuer avec Google » and the personal clouds (Google
+  Drive, OneDrive, Dropbox) work in the installed app; the 0.6.0 installer lacked their
+  sign-in settings.
+
 ## [0.5.0] - 2026-12-04
 
 Everything since 0.4.0 (29 November 2026).
