@@ -10609,3 +10609,20 @@ Christian decided this on 8 December 2026. Work in `main`. `site/` only. This co
 - [x] The French pages are unchanged.
 
 **Done in** `site/build.mjs` (`price.plus`, `price.bureau` and the Benthic Bureau description in English; `money()`: « $41.99 CAD » in English, « 41,99 CAD » in German and Spanish, French unchanged) and `site/sale-terms/en.html` (« $29.99 USD »). German and Spanish write « 14,99 USD » and « 29,99 USD » (also in their terms of sale). The French pages built before and after differ only in the shared code of `money()`, not in any text.
+
+## [ ] 2026-12-08-562 Desktop « À propos »: official logo centred, no « Par … », more space; one sentence under « Benthic est à jour » (corrects 558)
+
+Christian decided this on 8 December 2026. Work in `main`. Desktop « À propos » dialog only (Windows, macOS, Linux; light and dark).
+
+**Mock-ups** (updated in `docs/mockups/`): `bureau-apropos` and the nine `bureau-maj-apropos-*`.
+
+1. **Logo:** the official logo with its relief (`app/public/logo-light.svg`, the same drawing in dark mode), 56 px, in place of the flat wave on a gradient disc.
+2. **Logo and name centred** in the dialog: the logo, « Benthic » and the version line form one group, centred horizontally.
+3. **No author:** the line under « Benthic » reads « Version 0.1.0 » only; « · Par Christian Rémillard » goes away (the copyright line at the bottom stays).
+4. **Spacing:** 40 px above the logo group and 36 px below it (so 56 px from the title and 52 px to the update card); 40 px above and 40 px below the « Voir sur GitHub » / « Site Web » buttons.
+5. **Update line, up to date** (corrects 558): the second line is « Vérifié il y a {durée}. » only; « Benthic vérifie au démarrage, puis toutes les heures. » goes away (« Vérifié à l’instant » under a minute stays).
+6. The dialog still fits in a 900 px high window; if it would not (smaller window, larger text), it scrolls inside its frame and its buttons stay reachable.
+
+**Check (tick in your report):**
+- [ ] The dialog matches `bureau-apropos` and the nine `bureau-maj-apropos-*`, light and dark.
+- [ ] No « Par » line, and the up-to-date line has one sentence, in FR, EN, DE and ES.
