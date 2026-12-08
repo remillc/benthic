@@ -231,7 +231,11 @@
       order,
     );
     untrack(() => {
-      if (kept.ids.length !== desk.selection.ids.length) desk.selection = kept;
+      if (kept.ids.length !== desk.selection.ids.length) {
+        desk.selection = kept;
+        // A trip folded over its selected dive: the trip row stays the current row, its page stays in the pane.
+        if (desk.trip !== null) followed = desk.selection;
+      }
     });
   });
 
@@ -1061,11 +1065,15 @@
         const next = e.shiftKey
           ? null
           : stepStop(rows, desk.trip !== null ? { trip: desk.trip } : desk.selection.focus === null ? null : { dive: desk.selection.focus }, step);
+        // The pane's effect runs after the key: the trip and the selection it follows are set here, so that a next key,
+        // pressed before it runs, starts from this row.
         if (next && 'trip' in next) {
           desk.trip = next.trip;
+          followed = desk.selection;
           scrollToRow(rows.findIndex((r) => r.type === 'trip' && r.id === next.trip));
           return;
         }
+        desk.trip = null;
         desk.selection = next ? { ids: [next.dive], anchor: next.dive, focus: next.dive } : stepSelect(desk.selection, step, order, e.shiftKey);
         revealFocus();
         return;
