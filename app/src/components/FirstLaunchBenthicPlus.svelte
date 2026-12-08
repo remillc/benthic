@@ -24,7 +24,7 @@
   import { offerShowsSignIn } from '../lib/first-launch-steps.js';
   import { devAccounts } from '../lib/dev-switch.js';
   import { ACTIVATED, BENEFITS, WIDE_BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
-  import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle, storePrice } from '../lib/benthic-plus-billing.js';
+  import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { appleBridge, googleBridge, providerConfig, signInPlatform } from '../lib/provider-config.js';
   import { openSample } from '../lib/desktop-sample.js';
@@ -311,15 +311,8 @@
   /** « Déjà abonné ? Se connecter », except right after a sign-in, where the diver is already in (task 2026-11-18-281). */
   const signInLink = $derived(offerShowsSignIn(flow.stack) ? () => go('signIn') : null);
 
-  /** The store's price of Benthic+ (« 14,99 $ US » in the store's currency), else the offer's own text. */
-  let storeDisplayPrice = $state(/** @type {string|null} */ (null));
-  let priceAsked = false;
-  $effect(() => {
-    if (priceAsked || !storeHere || (step !== 'benthicPlusOffer' && step !== 'benthicPlusAll')) return;
-    priceAsked = true;
-    storePrice(BenthicCore).then((price) => { storeDisplayPrice = price; });
-  });
-  const offerPrice = $derived(storeDisplayPrice ?? t('benthicPlus.offer.price'));
+  /** The price of Benthic+ is the app's own text, « 14,99 $ US », never the store's (Christian, 8 December 2026). */
+  const offerPrice = $derived(t('benthicPlus.offer.price'));
 
   // Development builds only: the purchase is inert, so « Bienvenue dans Benthic+ » is reached from the console with
   // `__benthicPlus.purchased()`. The branch is dropped from a production build (`import.meta.env.DEV` is a constant).

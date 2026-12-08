@@ -5788,9 +5788,9 @@
       "title": "Aucun forfait actif",
       "ended": "{email} · Votre abonnement Benthic+ a pris fin le {date}.",
       "renew": "Renouveler Benthic+",
-      "renewAppStore": "14,99 $ (1,25 $ par mois) dans l’App Store",
-      "renewGooglePlay": "14,99 $ (1,25 $ par mois) dans Google Play",
-      "renewDevice": "14,99 $ (1,25 $ par mois), sur votre téléphone ou votre tablette",
+      "renewAppStore": "14,99 $ US (1,25 $ par mois) dans l’App Store",
+      "renewGooglePlay": "14,99 $ US (1,25 $ par mois) dans Google Play",
+      "renewDevice": "14,99 $ US (1,25 $ par mois), sur votre téléphone ou votre tablette",
       "sampleHelp": "Votre propre carnet demande un forfait.",
       "otherAccount": "Utiliser un autre compte",
       "dataKept": "Vos données Benthic+ (équipement, brevets) restent en lecture seule jusqu’au {date}, puis sont supprimées. Renouvelez pour les garder."
