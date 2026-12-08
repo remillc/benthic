@@ -1,11 +1,11 @@
 <script>
   // @ts-check
   // "Partager" (docs/mockups/partage-android.dc.html; spec, section 4,
-  // "Dive detail"): an MD3 modal bottom sheet over the dive detail, with two
-  // rows of 72 dp, each icon in a 40 dp circle of the water's top colour:
-  // the one-page PDF sheet, or a short text with the profile image, then, when
-  // `onlink` is given, the https link that opens the dive in the app (deep
-  // links, 13 November 2026). The system's share sheet follows.
+  // "Dive detail"): an MD3 modal bottom sheet over the dive detail, with rows of
+  // 72 dp, each icon in a 40 dp circle of the tertiary container (task 2026-12-08-553):
+  // the one-page PDF sheet, a short text with the profile image, and the QR code.
+  // The link that opened the dive in the app is no longer offered (task 553).
+  // The system's share sheet follows.
   import { Sheet } from 'framework7-svelte';
   import DialogHandle from './DialogHandle.svelte';
   import DialogTitle from './DialogTitle.svelte';
@@ -22,11 +22,11 @@
    * `title` as the sheet's own title when it is not "Partager".
    * @type {{
    *   onpdf?: () => void, onsummary?: () => void, onclose: () => void, pdfText?: string, summaryLabel?: string, summaryText?: string,
-   *   heading?: string, onlink?: () => void, linkText?: string, onqr?: () => void,
+   *   heading?: string, onqr?: () => void,
    *   rows?: { id: string, icon: string, title: string, text: string, disabled?: boolean, onclick: () => void }[],
    * }}
    */
-  let { onpdf, onsummary, onclose, pdfText = t('share.pdfText'), summaryLabel = t('share.summary'), summaryText = t('share.summaryText'), heading = t('share.title'), rows = undefined, onlink = undefined, linkText = t('share.linkText'), onqr = undefined } = $props();
+  let { onpdf, onsummary, onclose, pdfText = t('share.pdfText'), summaryLabel = t('share.summary'), summaryText = t('share.summaryText'), heading = t('share.title'), rows = undefined, onqr = undefined } = $props();
 </script>
 
 <Sheet opened swipeToClose backdrop class="bc-share-sheet bc-bottom-dialog" style="height: auto" onSheetClosed={onclose}>
@@ -59,12 +59,6 @@
       <span class="bc-share-sheet--circle" aria-hidden="true"><Icon name="image" size={22} weight={2} /></span>
       <span class="bc-share-sheet--texts"><span class="bc-share-sheet--headline">{summaryLabel}</span><span class="bc-share-sheet--supporting">{summaryText}</span></span>
     </button>
-    {#if onlink}
-      <button type="button" class="bc-share-sheet--row" onclick={onlink}>
-        <span class="bc-share-sheet--circle" aria-hidden="true"><Icon name="link" size={22} weight={2} /></span>
-        <span class="bc-share-sheet--texts"><span class="bc-share-sheet--headline">{t('share.link')}</span><span class="bc-share-sheet--supporting">{linkText}</span></span>
-      </button>
-    {/if}
     {#if onqr}
       <button type="button" class="bc-share-sheet--row" onclick={onqr}>
         <span class="bc-share-sheet--circle" aria-hidden="true"><Icon name="qr" size={22} weight={2} /></span>
@@ -125,7 +119,7 @@
       gap: 16px;
     }
 
-    /* The icon in a 40 dp circle of the water's top colour. */
+    /* The icon in a 40 dp circle of the tertiary container, the icon in the tertiary text colour (task 553). */
     .bc-share-sheet--circle {
       flex: none;
       width: 40px;

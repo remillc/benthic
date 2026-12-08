@@ -10436,7 +10436,7 @@ Christian decided this on 8 December 2026. Work in `main`. Empty logbook, phones
 - [ ] It opens the QR scan screen; a scanned dive appears in the logbook.
 - [ ] Without a camera, the row is hidden.
 
-## [ ] 2026-12-08-553 « Partager la plongée »: tertiary icons, no « Lien » option
+## [x] 2026-12-08-553 « Partager la plongée »: tertiary icons, no « Lien » option
 
 Christian decided this on 8 December 2026. Work in `main`. The dive share sheet (`ShareSheet.svelte`), every device.
 
