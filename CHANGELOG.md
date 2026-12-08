@@ -62,8 +62,8 @@ Everything since 0.5.0 (4 December 2026).
 - **Benthic Bureau:** start screens to sign in and choose between Benthic Bureau and Benthic+,
   a « Votre forfait » page, a notice when the computer has been offline too long, and dive
   computer downloads over Bluetooth with pairing codes.
-- **Account:** one optional name; the same settings on all your devices; a language change
-  applies at once; the key to your encrypted information explained in My profile and shown at
+- **Languages:** a language change applies at once, without a restart.
+- **Account:** one optional name; the same settings on all your devices; the key to your encrypted information explained in My profile and shown at
   sign-in.
 - **Dive:** weight suggested from the previous dive; an optional suit and any number of
   undergarments; the dive computer's clock set after each download; duplicate computers merged
