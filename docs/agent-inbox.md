@@ -10380,3 +10380,58 @@ Christian decided this on 7 December 2026, from his tablet. Work in `main`. Site
 **Check (tick in your report):**
 - [ ] With no site and no dive, the Sites list column shows the white rounded card under the header, on the Android tablet and on iPad.
 - [ ] The map and its « + » button are unchanged.
+
+## [ ] 2026-12-08-549 Empty logbook: « .benthic » first in « Importer un fichier »
+
+Christian decided this on 8 December 2026. Work in `main`. Text only.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-carnet-vide-paysage`, `android-tablette-carnet-vide-menu-paysage`, `android-tablette-carnet-vide-compte-paysage`, `ipad-carnet-vide`.
+
+1. Under « Importer un fichier » in the empty logbook, the subtitle lists Benthic's own format first: « .benthic, .ssrf, .xml et autres carnets » (EN « .benthic, .ssrf, .xml and other logbooks »; DE and ES likewise, extensions first, unchanged). Same key on every device, phone included.
+
+**Check (tick in your report):**
+- [ ] The subtitle starts with « .benthic » in every language and on every device.
+
+## [ ] 2026-12-08-550 « Remplacer ce carnet ? » (.benthic file): clearer text
+
+Christian decided this on 8 December 2026. Work in `main`. Text only, in the dialog shown before a `.benthic` file replaces the logbook on this device.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-carnet-remplacer-benthic-paysage`, `android-carnet-remplacer-benthic`.
+
+1. Body, replacing « Cet appareil ne garde qu'un carnet. « Mon carnet » (105 plongées) quitte cet appareil et est remplacé par… »:
+   « «  {new} » remplacera « {current} » sur cet appareil. Il apporte {dives} plongées, l'équipement, le profil, les brevets et {size} de photos et vidéos. Les {currentDives} plongées de « {current} » seront retirées de cet appareil. »
+   Keep the existing rules for what is listed (equipment, profile, certifications, media only when the file has them) and for the plural forms.
+2. Second paragraph: « Benthic chiffre les informations personnelles du fichier sur cet appareil. » (instead of « Les informations personnelles du fichier seront chiffrées sur cet appareil. »).
+3. EN, DE, ES follow with the same meaning and keys.
+
+**Check (tick in your report):**
+- [ ] The dialog shows the new two paragraphs, with the real names and counts, in every language.
+- [ ] Items the file does not hold are left out of the list, as before.
+
+## [ ] 2026-12-08-551 Empty logbook on phones: « .benthic » first (follows 549)
+
+Christian decided this on 8 December 2026. Work in `main`. Follows task 549: the phone mock-ups now show the same text.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-etat-vide`, `ios-etat-vide`.
+
+1. Android phone: « .benthic, .ssrf, .xml et autres carnets » under « Importer un fichier » (key `emptyImportNote`, done in 549).
+2. iPhone, if the app shows this sentence in its empty logbook: « Les fichiers .benthic, .ssrf, .xml, de divelogs.de et d'autres carnets s'importent ici. » No mention of Subsurface. If the iPhone uses the same layout and key as Android, nothing more to do: say so in your report.
+
+**Check (tick in your report):**
+- [ ] On both phones, the empty logbook lists « .benthic » first and never names Subsurface.
+
+## [ ] 2026-12-08-552 Empty logbook: « Scanner un code QR » under divelogs.de
+
+Christian decided this on 8 December 2026. Work in `main`. Empty logbook, phones and tablets (not the desktop).
+
+**Mock-ups** (copied into `docs/mockups/`): `android-etat-vide`, `ios-etat-vide`, `android-tablette-carnet-vide-paysage`, `android-tablette-carnet-vide-menu-paysage`, `android-tablette-carnet-vide-compte-paysage`, `ipad-carnet-vide`.
+
+1. In the list of ways to start, a new row under « Télécharger depuis divelogs.de » and above « Noter une plongée à la main »: QR icon in the same blue tile, « Scanner un code QR », subtitle « Une plongée partagée par un compagnon » (no subtitle on iPhone, like the other rows there), chevron.
+2. It opens the existing QR scan screen (the one titled « Scanner un code QR », used to receive a dive a companion shares by QR code). A received dive lands in the logbook as it does today.
+3. Only where the device has a camera; hide the row otherwise.
+4. New key for the subtitle in FR, EN, DE, ES; reuse the existing title key.
+
+**Check (tick in your report):**
+- [ ] The row appears under divelogs.de on the phone, tablet and iPad empty logbooks, and not on the desktop.
+- [ ] It opens the QR scan screen; a scanned dive appears in the logbook.
+- [ ] Without a camera, the row is hidden.
