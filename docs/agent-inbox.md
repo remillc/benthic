@@ -10366,3 +10366,17 @@ Christian decided this on 7 December 2026. Work in `main`. The account menu (« 
 - [ ] Tablet and desktop: logo and « Benthic » centred at the top, « × » closes the menu.
 - [ ] Three white rounded boxes on `#F0F0EE`, lines between the two items of boxes 2 and 3.
 - [ ] Phone unchanged.
+
+## [ ] 2026-12-07-548 Sites with no site and no dive: white card under the header on tablets
+
+Christian decided this on 7 December 2026, from his tablet. Work in `main`. Sites page only, when the logbook has no site and no dive.
+
+**Mock-up** (copied into `docs/mockups/`): `android-tablette-sites-vide-paysage` (new).
+
+1. Same treatment as the empty logbook (task 546): under the blue « Sites » header (« Aucun site · aucune plongée »), the empty list area is a white card (`#FFFFFF`), 12 px margin on every side, corners 16 px on Android (12 px on iPad), filling the column's height. Nothing inside.
+2. The map on the right stays as it is (no marker), with its « + » button.
+3. The subtitle uses the existing count wording; add a key for « Aucun site · aucune plongée » only if none exists.
+
+**Check (tick in your report):**
+- [ ] With no site and no dive, the Sites list column shows the white rounded card under the header, on the Android tablet and on iPad.
+- [ ] The map and its « + » button are unchanged.
