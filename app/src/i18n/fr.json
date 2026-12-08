@@ -3158,14 +3158,14 @@
       "Compte : connectez-vous avec Google ou Apple, avec le compte de votre abonnement. Vous pouvez donner un nom à votre compte et exporter vos données. Vos réglages vous suivent sur tous vos appareils.",
       "Informations chiffrées : Mon profil explique comment recevoir leur clé. Vous pouvez créer une nouvelle clé de secours si vous avez perdu l’ancienne.",
       "Synchronisation : quand un autre compte se connecte sur un appareil déjà synchronisé, vous choisissez les données à garder. Le premier téléchargement du carnet montre sa progression jusqu’à la fin.",
-      "Benthic Bureau : de nouveaux écrans vous aident à vous connecter et à choisir entre Benthic Bureau et Benthic+. La page « Votre forfait » montre votre offre. Vous pouvez télécharger vos plongées en Bluetooth. La version téléchargée sur le site se met à jour toute seule : l’avis « Mise à jour prête » vous prévient, et À propos montre son état.",
+      "Benthic Bureau : de nouveaux écrans vous aident à vous connecter et à choisir entre Benthic Bureau et Benthic+. La page « Votre forfait » montre votre offre. Vous pouvez télécharger vos plongées en Bluetooth. La version téléchargée sur le site se met à jour toute seule : l’avis « Mise à jour prête » vous prévient, et À propos montre son état. La fenêtre À propos est plus grande, avec ses liens sur deux colonnes.",
       "Partage : vous pouvez envoyer une plongée en fichier .benthic, UDDF, .ssrf ou CSV, et un site en fiche PDF, en code QR ou en fichier UDDF, GPX, KML, CSV ou GeoJSON. Une plongée reçue en fichier .benthic s’ajoute à votre carnet.",
       "Code QR : le code tient maintenant à l’écran et ses codes défilent plus vite. Vous pouvez scanner un code QR depuis le carnet vide.",
       "Équipement : vous pouvez noter une combinaison et autant de sous-vêtements que vous voulez. Vous pouvez fusionner les ordinateurs de plongée en double dans Profil › Équipement (Benthic+).",
       "Plongée : Benthic suggère le lest d’après la plongée précédente. Il remet l’horloge de l’ordinateur de plongée à l’heure après chaque téléchargement. Le téléchargement en cours montre le temps restant.",
       "Planificateur : vous pouvez choisir la date et l’heure d’une nouvelle plongée sur tous les appareils. La liste des plongées de départ s’ouvre plus vite.",
       "iPhone et iPad : un bandeau bleu coiffe les pages principales sur iPhone. Vous pouvez télécharger vos plongées en Bluetooth et lire le manomètre sur une photo. Le planificateur est dans Outils sur iPad.",
-      "Tablettes Android : les petites tablettes montrent un seul volet à la fois.",
+      "Tablettes Android : les petites tablettes montrent un seul volet à la fois. En paysage, À propos présente ses liens sur deux colonnes.",
       "Rapports d’erreurs : Benthic peut les envoyer tout seul, si vous l’acceptez. C’est désactivé au départ.",
       "Carnet : vous pouvez tout sélectionner d’un coup. Benthic demande confirmation avant de remplacer un carnet qui a des plongées. L’import d’un fichier .benthic va beaucoup plus vite sur Android.",
       "Corrections : les menus ⋮ ne s’ouvraient pas toujours ; ils s’ouvrent maintenant à chaque toucher. L’année du carnet s’écrivait « 2 026 » sur iPhone ; elle s’écrit maintenant « 2026 »."
@@ -5869,6 +5869,41 @@
       "onDevice": "Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte.",
       "signIn": "Déjà abonné ? Se connecter",
       "appStore": "S’abonner dans l’App Store"
+    }
+  },
+  "desktopUpdates": {
+    "notice": {
+      "ready": "La version {version} de Benthic est prête. Elle s’installe au prochain démarrage.",
+      "readyAdmin": "La version {version} de Benthic est prête. Windows demandera l’autorisation d’un administrateur pour l’installer.",
+      "later": "Plus tard"
+    },
+    "restart": "Redémarrer maintenant",
+    "checkNow": "Rechercher maintenant",
+    "retry": "Réessayer",
+    "current": {
+      "title": "Benthic est à jour",
+      "text": "Vérifié {ago}. Benthic vérifie au démarrage, puis toutes les heures.",
+      "textNow": "Vérifié à l’instant. Benthic vérifie au démarrage, puis toutes les heures."
+    },
+    "checking": {
+      "title": "Recherche d’une mise à jour…",
+      "text": "Dernière vérification {ago}.",
+      "textNow": "Dernière vérification à l’instant."
+    },
+    "downloading": {
+      "title": "Téléchargement de la version {version}",
+      "text": "{percent} % · {done} Mo sur {total} Mo. Vous pouvez continuer à travailler."
+    },
+    "ready": {
+      "title": "La version {version} est prête",
+      "text": "Elle s’installe au prochain démarrage de Benthic.",
+      "textAdmin": "Benthic est installé pour tous les utilisateurs : Windows demandera l’autorisation d’un administrateur."
+    },
+    "failed": {
+      "title": "La mise à jour a échoué",
+      "check": "Benthic n’a pas pu vérifier les mises à jour. Votre version actuelle fonctionne toujours.",
+      "download": "Benthic n’a pas pu télécharger la version {version}. Votre version actuelle fonctionne toujours.",
+      "install": "Benthic n’a pas pu installer la version {version}. Votre version actuelle fonctionne toujours."
     }
   },
   "desktopAccess": {
