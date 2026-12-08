@@ -10391,3 +10391,19 @@ Christian decided this on 8 December 2026. Work in `main`. Text only.
 
 **Check (tick in your report):**
 - [ ] The subtitle starts with « .benthic » in every language and on every device.
+
+## [ ] 2026-12-08-550 « Remplacer ce carnet ? » (.benthic file): clearer text
+
+Christian decided this on 8 December 2026. Work in `main`. Text only, in the dialog shown before a `.benthic` file replaces the logbook on this device.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-carnet-remplacer-benthic-paysage`, `android-carnet-remplacer-benthic`.
+
+1. Body, replacing « Cet appareil ne garde qu'un carnet. « Mon carnet » (105 plongées) quitte cet appareil et est remplacé par… »:
+   « «  {new} » remplacera « {current} » sur cet appareil. Il apporte {dives} plongées, l'équipement, le profil, les brevets et {size} de photos et vidéos. Les {currentDives} plongées de « {current} » seront retirées de cet appareil. »
+   Keep the existing rules for what is listed (equipment, profile, certifications, media only when the file has them) and for the plural forms.
+2. Second paragraph: « Benthic chiffre les informations personnelles du fichier sur cet appareil. » (instead of « Les informations personnelles du fichier seront chiffrées sur cet appareil. »).
+3. EN, DE, ES follow with the same meaning and keys.
+
+**Check (tick in your report):**
+- [ ] The dialog shows the new two paragraphs, with the real names and counts, in every language.
+- [ ] Items the file does not hold are left out of the list, as before.
