@@ -709,8 +709,8 @@
     --bc-on-pin: #FFFFFF;
     --bc-temperature: var(--bc-tertiary);
     /* Share sheet and sync error screens: decorative icon circle, sand with an ink icon. */
-    --bc-share-circle: #FBE3B2;
-    --bc-share-icon: #1F2124;
+    --bc-share-circle: var(--bc-tertiary-container);
+    --bc-share-icon: var(--bc-tertiary-text);
     --bc-block: var(--bc-surface);
     --bc-on-block: var(--bc-text);
     --bc-trace-block: var(--bc-trace);
@@ -1133,8 +1133,8 @@
     --bc-pin: #BFD6F0;
     --bc-on-pin: #121314;
     --bc-temperature: var(--bc-tertiary);
-    --bc-share-circle: #4A3216;
-    --bc-share-icon: #F4F4F2;
+    --bc-share-circle: var(--bc-tertiary-container);
+    --bc-share-icon: var(--bc-tertiary-text);
     --bc-block: var(--bc-surface);
     --bc-tint: var(--bc-surface-2);
     --bc-on-tint: var(--bc-text);
