@@ -10460,3 +10460,30 @@ Christian decided this on 8 December 2026. Work in `main`. Clarifies point 2 of 
 **Check (tick in your report):**
 - [ ] Sharing a site offers no « Lien » option, on every device.
 - [ ] Your report lists what happens to links already sent.
+
+## [ ] 2026-12-08-555 Share a site: PDF sheet, QR code, or a file (UDDF, GPX, KML, CSV, GeoJSON)
+
+Christian decided this on 8 December 2026. Work in `main`. Completes task 554: with « Lien » gone, sharing a site (`SiteSheet.svelte`) offers three options. Every device.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-site-partage-paysage` (the sheet), `android-tablette-site-partage-fichier-paysage` (the format step); also `android-tablette-partage-paysage` and `bureau-partage`, where the PDF icon is now the app's own « picture_as_pdf » glyph.
+
+1. **Sheet « Partager le site »**, subtitle « {site} · {lat}, {lon} », same look as the dive share sheet (tertiary icons):
+   - « Fiche PDF » — « Une page : carte, coordonnées, profondeurs et plongées »: a one-page PDF of the site (map, coordinates, depths, list of its dives).
+   - « Code QR » — « Pour un compagnon qui a Benthic, sans internet »: the site sent through the existing QR transfer; the receiver adds it to their sites (or merges it with the same site). The QR code carries dives only today: extend the payload to a site.
+   - « Fichier » — « UDDF, GPX, KML, CSV ou GeoJSON »: opens the next step.
+2. **Step « Choisir le format »** in the same sheet, with a back arrow, one row per format, then the system share sheet with the file:
+   - UDDF — « Pour un autre carnet de plongée » (the site as a UDDF divesite);
+   - GPX — « Pour un GPS ou une app de navigation » (one waypoint: name, position, description);
+   - KML — « Pour les globes virtuels et cartes en ligne » (one placemark);
+   - CSV — « Pour un tableur » (one row: name, latitude, longitude, depths, country, notes; header row; UTF-8);
+   - GeoJSON — « Pour les cartes web et les outils SIG » (one Point feature with the same properties).
+   File name: the site's name, cleaned, with the format's extension.
+3. A site without coordinates: GPX, KML and GeoJSON are disabled with « Ce site n'a pas de coordonnées »; PDF, QR, UDDF and CSV stay.
+4. New keys in FR, EN, DE, ES. The PDF icon in every share sheet stays the app's « picture_as_pdf » glyph.
+
+**Check (tick in your report):**
+- [ ] Sharing a site shows « Fiche PDF », « Code QR », « Fichier »; no « Lien ».
+- [ ] « Fichier » leads to the five formats; each produces a valid file (GPX and KML open in a mapping app, GeoJSON validates, CSV opens in a spreadsheet, UDDF re-imports in Benthic).
+- [ ] A site received by QR code appears in the receiver's sites.
+- [ ] Without coordinates, the three map formats are disabled with their reason.
+- [ ] Tests for each exporter.
