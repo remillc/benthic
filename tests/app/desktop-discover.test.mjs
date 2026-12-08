@@ -35,9 +35,9 @@ test('the page: the pill, the title on one line, four tiles, « Et aussi » in o
   assert.match(page, /\['syncArrows', 'blue', 'sync'\],\s*\['backupShield', 'teal', 'backup'\],\s*\['cylinderTag', 'amber', 'gear'\],\s*\['certCard', 'violet', 'certifications'\]/);
   // Task 2026-12-06-527: « Voyages » after « Fiche d’urgence ».
   assert.match(page, /const MORE = \['kits', 'otherGear', 'emergency', 'trips', 'encrypted', 'media', 'garmin', 'gasAnalysis', 'gaugePhoto', 'sitesMap', 'buddySignature', 'desktopApp'\];/);
-  // macOS: the App Store, with the « opens another app » mark, and the sign-in link under it; else the phone or tablet line in the
-  // card and, under the card (task 2026-12-08-563), the outlined sign-in button.
-  assert.match(page, /\{#if desktopMac\}[\s\S]*?href=\{BENTHIC_PLUS_APP_STORE\}[\s\S]*?\{t\(k\('appStore'\)\)\}<ExternalMark[\s\S]*?go\('signIn'\)[\s\S]*?\{:else\}[\s\S]*?\{t\(k\('onDevice'\)\)\}<\/span>\s*<\/div>\s*\{\/if\}\s*<\/div>\s*\{#if !desktopMac && !signedIn\}<button type="button" class="bc-desktop-discover--sign-in" onclick=\{\(\) => go\('signIn'\)\}>/);
+  // macOS: the App Store, with the « opens another app » mark; else the phone or tablet line in the card. Under the card, on
+  // every platform (task 2026-12-08-563, macOS too since Christian's choice of 8 December 2026), the outlined sign-in button.
+  assert.match(page, /\{#if desktopMac\}[\s\S]*?href=\{BENTHIC_PLUS_APP_STORE\}[\s\S]*?\{t\(k\('appStore'\)\)\}<ExternalMark size=\{18\} \/><\/a>\s*<\/div>\s*\{:else\}[\s\S]*?\{t\(k\('onDevice'\)\)\}<\/span>\s*<\/div>\s*\{\/if\}\s*<\/div>\s*\{#if !signedIn\}<button type="button" class="bc-desktop-discover--sign-in" onclick=\{\(\) => go\('signIn'\)\}>/);
   // Task 2026-12-08-563: « ✦ Benthic+ » above the price; no « Benthic Bureau inclus » pill in the card.
   assert.match(page, /<span class="bc-desktop-discover--plan">[\s\S]*?\{t\(k\('planName'\)\)\}\s*<\/span>\s*<span class="bc-desktop-discover--price-line">/);
   assert.doesNotMatch(page, /bureauIncluded/);
@@ -79,7 +79,7 @@ test('« Retour » and Escape show « Votre forfait » again when the page came 
   // The system Back and Escape do what « Retour » does on this page.
   assert.match(steps, /action\.kind === 'without'\) desktopOffer \? back\(\) : withoutAccount\(\);/);
   assert.match(steps, /e\.key !== 'Escape'[^\n]*!desktopOffer[^\n]*\n\s*back\(\);/);
-  // « Déjà abonné ? Se connecter » is hidden for an account already signed in, on both platforms.
-  assert.equal(page.match(/\{#if (?:!desktopMac && )?!signedIn\}/g)?.length, 2);
+  // « Déjà abonné ? Se connecter », one button on every platform, is hidden for an account already signed in.
+  assert.equal(page.match(/\{#if !signedIn\}/g)?.length, 1);
   assert.match(page, /const signedIn = \$derived\(access\.signedIn\);/);
 });
