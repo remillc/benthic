@@ -10569,3 +10569,17 @@ Today `app/src/pages/About.svelte` always opens `https://benthicdivelog.app/`. T
 - [x] `desktop-access.js` gives the same addresses as before.
 
 **Done in** `app/src/lib/site-address.js` (`siteUrl(language, page)`, one table of the site's languages and pages), used by `About.svelte` and `desktop-access.js`; tests in `tests/app/site-address.test.mjs`.
+
+## [ ] 2026-12-08-560 Site: store badges in the home cards, prices in « $ US », arrow on « Découvrir Benthic Bureau »
+
+Christian decided this on 8 December 2026. Work in `main`. `site/` only.
+
+**Mock-ups** (updated in `docs/mockups/`): `site-accueil`, `site-accueil-large`, `site-m-accueil`, `site-bureau`, `site-m-bureau`, `site-comparer`, `site-m-comparer`.
+
+1. **Home, « Choisissez votre Benthic »:** in the Benthic card, the outlined button « Télécharger l’app » (`#apps`) is replaced by the App Store and Google Play badges; in the Benthic+ card, the note « S’abonne dans l’app, sur Google Play ou l’App Store. » is replaced by the same badges. Use `bc-store-badges` (not `--inline`), so they are 12 px apart; they wrap under each other when the card is too narrow (phone). Badges in the page's language, as in the hero.
+2. **Prices:** everywhere the site shows « 14,99 $ » or « 29,99 $ » as a price, it reads « 14,99 $ US » and « 29,99 $ US » (non-breaking spaces). « 1,25 $ par mois » stays without « US ». English pages: « US$14.99 » and « US$29.99 », « $1.25 a month » unchanged. `build.mjs` already has « $ US » in some strings: check every page (home, Benthic Bureau with its hero price, Compare), not only the shared strings.
+3. **« Découvrir Benthic Bureau »** (home, Benthic Bureau card): an arrow after the text, `M5 12h14 M13 6l6 6-6 6`, 20 px, `currentColor`, in the button's 8 px gap.
+
+**Check (tick in your report):**
+- [ ] The three home widths match their mock-ups (badges in both cards, arrow).
+- [ ] No price without « US » left on any page, French and English, except the monthly price.
