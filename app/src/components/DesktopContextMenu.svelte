@@ -34,6 +34,17 @@
     });
   });
 
+  // A press anywhere outside the menu closes it, also where the scrim does not reach: the scrim sits in the page's stacking
+  // context, under the navigation rail and the band above the window.
+  $effect(() => {
+    /** @param {PointerEvent} e */
+    const outside = (e) => {
+      if (menu && e.target instanceof Node && !menu.contains(e.target)) onclose();
+    };
+    window.addEventListener('pointerdown', outside, true);
+    return () => window.removeEventListener('pointerdown', outside, true);
+  });
+
   /** @param {KeyboardEvent} e */
   function keydown(e) {
     const items = /** @type {HTMLElement[]} */ ([...(menu?.querySelectorAll('.bc-context-menu--item:not(:disabled)') ?? [])]);
@@ -60,7 +71,6 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
   class="bc-context-menu--scrim"
-  onpointerdown={(e) => e.target === e.currentTarget && onclose()}
   oncontextmenu={(e) => {
     e.preventDefault();
     onclose();

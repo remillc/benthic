@@ -3036,9 +3036,12 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
 
 /* The band about the right to the desktop app (components/DesktopAccessBanner.svelte) is fixed at the top of the window: the app starts under it. */
 @layer bc.components {
+  /* Moved down with `top`, not a margin: the margin went through #app to the body, which then overflowed by the band's
+     height and scrolled the whole window by it. */
   html.bc-has-access-banner .framework7-root {
+    position: relative;
+    top: var(--bc-access-banner-h, 0px);
     height: calc(100% - var(--bc-access-banner-h, 0px));
-    margin-top: var(--bc-access-banner-h, 0px);
   }
 
   html.bc-has-access-banner .bc-nav-rail {
