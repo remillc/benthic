@@ -172,7 +172,13 @@
 <!-- The card layout (bureau-apropos, bureau-maj-apropos-*): the desktop dialog and the Android tablet in landscape. -->
 {#snippet cards()}
   <div class="bc-about-card">
-    {#if dialog}<h2 class="bc-about-card--title">{t('desktopSettings.about')}</h2>{/if}
+    {#if dialog}
+      <!-- The title, and an « x » at its right (Christian, 8 December 2026), besides « Fermer » at the bottom. -->
+      <div class="bc-about-card--title-row">
+        <h2 class="bc-about-card--title">{t('desktopSettings.about')}</h2>
+        <button type="button" class="popup-close bc-about-card--x" aria-label={t('nav.close')}><Icon name="close" /></button>
+      </div>
+    {/if}
     <div class="bc-about-card--id">
       <span class="bc-about-card--disc" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M5 13q3.5-3 7 0t7 0" /></svg></span>
       <span class="bc-about-card--name">
@@ -488,8 +494,40 @@
       box-sizing: border-box;
     }
 
-    .bc-about-card--title {
+    .bc-about-card--title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
       margin: 0 0 16px;
+    }
+
+    .bc-about-card--x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      margin: -4px -8px -4px 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: var(--bc-text-2);
+      cursor: pointer;
+    }
+
+    .bc-about-card--x:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+    }
+
+    .bc-about-card--x:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    .bc-about-card--title {
+      margin: 0;
       font-size: 24px;
       line-height: 32px;
       font-weight: 400;
