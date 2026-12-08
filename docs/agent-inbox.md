@@ -10449,3 +10449,14 @@ Christian decided this on 8 December 2026. Work in `main`. The dive share sheet 
 - [ ] The share sheet shows three options, no « Lien », on every device.
 - [ ] Icon tiles and icons use the tertiary tokens, in light and dark themes.
 - [ ] Nothing else that used the link code stopped working.
+
+## [ ] 2026-12-08-554 Clarifies 553: no link option for sites either
+
+Christian decided this on 8 December 2026. Work in `main`. Clarifies point 2 of task 553.
+
+1. Removing sharing by link applies to sites too: when a site is shared, the sheet no longer offers « Lien » (« Une adresse web qui ouvre ce site dans Benthic »). Remove `siteLinkText` and any code used only by it.
+2. Incoming links that open a dive or a site in Benthic (links already sent) keep working, unless they depend only on the removed option; say in your report what you kept or removed.
+
+**Check (tick in your report):**
+- [ ] Sharing a site offers no « Lien » option, on every device.
+- [ ] Your report lists what happens to links already sent.
