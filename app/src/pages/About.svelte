@@ -180,10 +180,11 @@
       </div>
     {/if}
     <div class="bc-about-card--id">
-      <span class="bc-about-card--disc" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M5 13q3.5-3 7 0t7 0" /></svg></span>
+      <!-- Task 2026-12-08-562: the official logo with its relief, the same drawing in dark mode. -->
+      <img class="bc-about-card--logo" src="logo-light.svg" alt="" width="56" height="56" />
       <span class="bc-about-card--name">
         <b>Benthic</b>
-        <span class="bc-about-card--version bc-value">{[version, t('about.author', { name: AUTHOR })].filter(Boolean).join(' · ')}</span>
+        <span class="bc-about-card--version bc-value">{version}</span>
       </span>
     </div>
 
@@ -534,28 +535,21 @@
       color: var(--bc-text);
     }
 
+    /* Task 2026-12-08-562: the logo, the name and the version centred as one group; 40 dp above (56 dp from the title)
+       and 36 dp below (52 dp to the update card). */
     .bc-about-card--id {
       display: flex;
       align-items: center;
+      justify-content: center;
       gap: 14px;
+      margin: 40px 0 36px;
     }
 
-    .bc-about-card--disc {
+    .bc-about-card--logo {
+      display: block;
+      flex: none;
       width: 56px;
       height: 56px;
-      flex: none;
-      border-radius: 28px;
-      background: var(--bc-about-disc);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      path {
-        fill: none;
-        stroke: var(--bc-about-wave);
-        stroke-width: 2.2;
-        stroke-linecap: round;
-      }
     }
 
     .bc-about-card--name {
@@ -579,12 +573,13 @@
       margin: 16px 0 0;
     }
 
+    /* Task 2026-12-08-562: 40 dp above and below « Voir sur GitHub » / « Site Web ». */
     .bc-about-card .bc-about--free-actions {
-      margin-top: 16px;
+      margin: 40px 0;
     }
 
     .bc-about-card--groups {
-      margin-top: 16px;
+      margin-top: 0;
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 12px;

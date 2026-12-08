@@ -6149,8 +6149,8 @@
     "retry": "Reintentar",
     "current": {
       "title": "Benthic está actualizado",
-      "text": "Comprobado {ago}. Benthic comprueba al iniciar y luego cada hora.",
-      "textNow": "Comprobado ahora mismo. Benthic comprueba al iniciar y luego cada hora."
+      "text": "Comprobado {ago}.",
+      "textNow": "Comprobado ahora mismo."
     },
     "checking": {
       "title": "Buscando una actualización…",

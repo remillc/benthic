@@ -5932,8 +5932,8 @@
     "retry": "Erneut versuchen",
     "current": {
       "title": "Benthic ist auf dem neuesten Stand",
-      "text": "Geprüft {ago}. Benthic prüft beim Start und dann jede Stunde.",
-      "textNow": "Gerade geprüft. Benthic prüft beim Start und dann jede Stunde."
+      "text": "Geprüft {ago}.",
+      "textNow": "Gerade geprüft."
     },
     "checking": {
       "title": "Suche nach einem Update…",
