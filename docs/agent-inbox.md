@@ -10407,3 +10407,15 @@ Christian decided this on 8 December 2026. Work in `main`. Text only, in the dia
 **Check (tick in your report):**
 - [ ] The dialog shows the new two paragraphs, with the real names and counts, in every language.
 - [ ] Items the file does not hold are left out of the list, as before.
+
+## [ ] 2026-12-08-551 Empty logbook on phones: « .benthic » first (follows 549)
+
+Christian decided this on 8 December 2026. Work in `main`. Follows task 549: the phone mock-ups now show the same text.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-etat-vide`, `ios-etat-vide`.
+
+1. Android phone: « .benthic, .ssrf, .xml et autres carnets » under « Importer un fichier » (key `emptyImportNote`, done in 549).
+2. iPhone, if the app shows this sentence in its empty logbook: « Les fichiers .benthic, .ssrf, .xml, de divelogs.de et d'autres carnets s'importent ici. » No mention of Subsurface. If the iPhone uses the same layout and key as Android, nothing more to do: say so in your report.
+
+**Check (tick in your report):**
+- [ ] On both phones, the empty logbook lists « .benthic » first and never names Subsurface.
