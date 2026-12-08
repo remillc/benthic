@@ -10525,7 +10525,7 @@ Christian decided this on 8 December 2026. Work in `main`. Text only.
 - [ ] The new subtitle shows in the dive, site and plan share sheets, on every device.
 - [ ] No « sans internet » / « without internet » left in these keys.
 
-## [ ] 2026-12-08-558 Desktop updates: electron-updater, the « Mise à jour prête » notice and the version line in « À propos » (to-dos #336 and #337)
+## [x] 2026-12-08-558 Desktop updates: electron-updater, the « Mise à jour prête » notice and the version line in « À propos » (to-dos #336 and #337)
 
 Christian decided this on 7 December 2026 (docs/architecture.md section 10, « Updates ») and approved the mock-ups on 8 December 2026. Work in `main`. Desktop app only.
 
@@ -10553,3 +10553,5 @@ What cannot be done yet (R2 bucket and the downloads domain not created, no macO
 - [ ] The five states of « À propos », light and dark, compared with the mock-ups.
 - [ ] Store and development builds never check and show no update line.
 - [ ] Tests for the state machine (check, download, ready, failure, retry).
+
+Done in « Desktop: update the downloaded packages with electron-updater, the « Mise à jour prête » notice and the version line in « À propos » (task 558) ». `desktop/updates.cjs` (which builds check, the state machine, `bc:updates`), `components/DesktopUpdateLine.svelte` and `DesktopUpdateNotice.svelte`, texts in `lib/desktop-updates.js`; tests `tests/desktop/updates.test.mjs` and `tests/app/desktop-updates.test.mjs`; pictures `tests/visual/desktop-updates-558.json`. Checked on Windows with NSIS test builds of another app id served from a local generic server: 0.0.1 found 0.0.2, downloaded it, showed the notice; « Plus tard », then quitting installed 0.0.2; in 0.0.2, « Rechercher maintenant » found 0.0.3 and « Redémarrer maintenant » installed it and started it again; with the server stopped, the failed check. Two texts the mock-ups do not have: the failed installation (« Benthic n’a pas pu installer la version {version}. ») and « Vérifié à l’instant » under a minute. Left for the first real release: build and publish the Windows installer of the next version with its `latest.yml` (an installed 0.6.1 has no updater: it never updates itself, the diver installs the next version once by hand); the per-machine (administrator) path was not tried with a real UAC prompt; macOS needs the Developer ID signature and notarisation, and the choice of one universal or Apple-silicon build (the CI's x64 and arm64 jobs write the same names and two `latest-mac.yml`); Linux needs an AppImage build and its `latest-linux.yml`.

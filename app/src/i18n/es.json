@@ -6132,6 +6132,41 @@
       "appStore": "Suscribirse en el App Store"
     }
   },
+  "desktopUpdates": {
+    "notice": {
+      "ready": "La versión {version} de Benthic está lista. Se instala en el próximo inicio.",
+      "readyAdmin": "La versión {version} de Benthic está lista. Windows pedirá el permiso de un administrador para instalarla.",
+      "later": "Más tarde"
+    },
+    "restart": "Reiniciar ahora",
+    "checkNow": "Buscar ahora",
+    "retry": "Reintentar",
+    "current": {
+      "title": "Benthic está actualizado",
+      "text": "Comprobado {ago}. Benthic comprueba al iniciar y luego cada hora.",
+      "textNow": "Comprobado ahora mismo. Benthic comprueba al iniciar y luego cada hora."
+    },
+    "checking": {
+      "title": "Buscando una actualización…",
+      "text": "Última comprobación {ago}.",
+      "textNow": "Última comprobación ahora mismo."
+    },
+    "downloading": {
+      "title": "Descargando la versión {version}",
+      "text": "{percent} % · {done} MB de {total} MB. Puede seguir trabajando."
+    },
+    "ready": {
+      "title": "La versión {version} está lista",
+      "text": "Se instala en el próximo inicio de Benthic.",
+      "textAdmin": "Benthic está instalado para todos los usuarios: Windows pedirá el permiso de un administrador."
+    },
+    "failed": {
+      "title": "La actualización falló",
+      "check": "Benthic no pudo buscar actualizaciones. Su versión actual sigue funcionando.",
+      "download": "Benthic no pudo descargar la versión {version}. Su versión actual sigue funcionando.",
+      "install": "Benthic no pudo instalar la versión {version}. Su versión actual sigue funcionando."
+    }
+  },
   "desktopAccess": {
     "warning": {
       "text": "Benthic no ha podido verificar tu cuenta desde hace {days} días.",

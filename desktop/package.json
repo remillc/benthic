@@ -17,6 +17,9 @@
     "electron": "^39.2.4",
     "electron-builder": "^26.0.12"
   },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
+  },
   "build": {
     "appId": "app.benthicdivelog",
     "productName": "Benthic Log",
@@ -98,8 +101,10 @@
     "mac": {
       "target": [
         "dmg",
+        "zip",
         "mas"
       ],
+      "artifactName": "Benthic-${version}-mac.${ext}",
       "category": "public.app-category.sports",
       "icon": "resources/icon.png"
     },
@@ -125,6 +130,9 @@
         "url": "https://downloads.benthicdivelog.app/desktop"
       }
     ],
+    "mas": {
+      "artifactName": "Benthic-${version}-mas.${ext}"
+    },
     "dmg": {
       "artifactName": "Benthic-${version}-mac.${ext}"
     },

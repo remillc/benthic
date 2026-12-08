@@ -26,6 +26,7 @@ const { createNotifier } = require('./notifications.cjs');
 const { createCrashStore, deviceInfo, isCrashWorthReport } = require('./crash-reports.cjs');
 const { isBrokenPipe, guardProcessPipes, safeWrite } = require('./process-errors.cjs');
 const { createAppUrlCheck, lockNavigation, guardIpc } = require('./web-security.cjs');
+const { setupUpdates } = require('./updates.cjs');
 
 guardProcessPipes(process);
 
@@ -345,6 +346,8 @@ app.whenReady().then(async () => {
       return { ok: false, error: String(e && e.message ? e.message : e) };
     }
   });
+  // Updates of the packages downloaded after a purchase (updates.cjs, task 2026-12-08-558): never in a store package nor in development.
+  const updates = setupUpdates({ ipcMain, app, BrowserWindow, log: (text) => console.error('[updates]', text) });
   ipcMain.handle('bc:crash', (_event, op) => {
     if (op === 'clear') crashes.clear();
     if (op === 'deviceInfo') return { ok: true, value: deviceInfo({ dir: app.getPath('userData') }) };
@@ -400,11 +403,13 @@ app.whenReady().then(async () => {
     () => {
       handingOver = false;
       for (const file of pendingFiles.splice(0)) openRequestedFile(file);
+      updates.start();
     },
     (e) => {
       console.error('[desktop] Opening the logbooks', e.message);
       windows.openMain();
       handingOver = false;
+      updates.start();
     },
   );
   app.on('activate', () => {

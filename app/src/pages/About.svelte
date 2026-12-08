@@ -20,6 +20,7 @@
   import { t } from '../lib/i18n.js';
   import { BenthicCore } from 'benthic-core';
   import { traceLines } from '../lib/nav-trace.js';
+  import DesktopUpdateLine from '../components/DesktopUpdateLine.svelte';
 
   /**
    * Desktop app (task 2026-11-15-202): « À propos d'Benthic » opens as a dialog over the section
@@ -168,6 +169,10 @@
     {#if !dialog}<p class="bc-about--tagline">{t('about.tagline')}</p>{/if}
     <p class="bc-about--author">{t('about.author', { name: AUTHOR })}</p>
   </header>
+
+  <!-- The desktop's version line (task 2026-12-08-558, bureau-maj-apropos-*): up to date, checking, downloading, ready or failed;
+       nothing in a store package nor in a development build. -->
+  {#if dialog}<DesktopUpdateLine />{/if}
 
   <!-- « Libre, et votre carnet aussi » (task 2026-11-14-142, to-do #57): the app's code is open and
        the logbook stays the diver's. The licence itself is named below, in « Licences ». -->

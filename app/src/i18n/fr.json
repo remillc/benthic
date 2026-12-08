@@ -3155,7 +3155,7 @@
       "Langues : allemand et espagnol, selon la langue de l’appareil ou dans les réglages.",
       "Voyages : chaque voyage du carnet dans Profil, avec photo de couverture, carte des sites (noms au zoom), souvenirs, organisation, documents et numéros d’urgence sur place ; modification sur deux colonnes sur tablette et ordinateur.",
       "Benthic+ dans l’App Store et Google Play : abonnement sur iPhone, iPad et Android avec votre compte du magasin ; liste des fonctions à jour, avec Voyages, kits d’équipement, sous-vêtements, informations chiffrées et signature par un buddy ; offre et liste complète redessinées sur tablette et iPad.",
-      "Benthic Bureau : nouveaux écrans de départ pour se connecter et choisir entre Benthic Bureau et Benthic+, page « Votre forfait », avis quand l’ordinateur est hors ligne, et téléchargement des plongées en Bluetooth, avec code d’appairage.",
+      "Benthic Bureau : nouveaux écrans de départ pour se connecter et choisir entre Benthic Bureau et Benthic+, page « Votre forfait », avis quand l’ordinateur est hors ligne, téléchargement des plongées en Bluetooth, avec code d’appairage, et mises à jour automatiques de la version téléchargée sur le site, avec l’avis « Mise à jour prête » et leur état dans À propos.",
       "Compte : connexion avec Google (Android, iPhone, iPad, ordinateur) et avec Apple (Android, ordinateur), avec le compte de votre abonnement ; un seul nom pour votre compte, facultatif ; réglages identiques sur tous vos appareils ; changement de langue immédiat ; bouton du compte plus grand sur téléphone ; explication dans Mon profil pour recevoir la clé des informations chiffrées ; bouton du compte sur « Aucun carnet sur votre compte », sans retour en arrière ; écran de la clé des informations chiffrées affiché à la connexion ; un autre compte sur un appareil déjà synchronisé : choix des données à garder ; nouvelle clé de secours si vous avez perdu l’ancienne ; premier téléchargement du carnet : pourcentage reçu, puis copie sur l’appareil suivie jusqu’à la fin ; « Exporter mes données » dans Compte ; phrase plus claire sous le champ courriel ; au premier lancement, « Abonnement Benthic+ » sur « Se connecter » et titre « Version gratuite » au-dessus des deux autres choix ; l’équipement d’un appareil rejoint celui du compte sans question, avec un résumé « Équipement réuni » ; menu du compte sur tablette et ordinateur présenté comme sur téléphone.",
       "Plongée : lest suggéré d’après la plongée précédente ; combinaison facultative et sous-vêtements sans limite ; horloge de l’ordinateur de plongée mise à l’heure après chaque téléchargement ; fusion des ordinateurs en double dans Profil › Équipement (Benthic+) ; « Remettre en service » dans le menu ⋮ d’une pièce retirée ; pièces retirées dans la sélection multiple ; menus ⋮ qui s’ouvrent à chaque toucher ; l’année du carnet s’écrit « 2026 » sur iPhone ; fiche d’urgence : bouton Partager sans cadre, icône de réglages et liens vers les informations à modifier  ; carte mondiale sans la ligne des sources des sites, maintenant dans À propos; téléchargement en cours redessiné, avec le temps restant et le nom de l’ordinateur de plongée ; carte d’une plongée sur téléphone : site et coordonnées l’un sous l’autre ; partage d’une plongée ou d’un site : icônes orangées, sans l’option « Lien », fenêtre redessinée sur tablette et sur ordinateur ; partage par code QR : tient à l’écran sans défilement, en fenêtre du bas sur tablette et sur ordinateur, codes plus rapides ; « Partager » sur ordinateur ouvre ces options (résumé et image copiés dans le presse-papiers) ; un site se partage en fiche PDF, en code QR ou en fichier UDDF, GPX, KML, CSV ou GeoJSON, une plongée en fichier .benthic, UDDF, .ssrf ou CSV.",
       "Planificateur : date et heure d’une nouvelle plongée sur tous les appareils ; liste des plongées de départ plus rapide ; modèle de décompression sur une seule ligne ; axe du temps sous le profil ; « Annuler la simplification » dans le menu.",
@@ -5863,6 +5863,41 @@
       "onDevice": "Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte.",
       "signIn": "Déjà abonné ? Se connecter",
       "appStore": "S’abonner dans l’App Store"
+    }
+  },
+  "desktopUpdates": {
+    "notice": {
+      "ready": "La version {version} de Benthic est prête. Elle s’installe au prochain démarrage.",
+      "readyAdmin": "La version {version} de Benthic est prête. Windows demandera l’autorisation d’un administrateur pour l’installer.",
+      "later": "Plus tard"
+    },
+    "restart": "Redémarrer maintenant",
+    "checkNow": "Rechercher maintenant",
+    "retry": "Réessayer",
+    "current": {
+      "title": "Benthic est à jour",
+      "text": "Vérifié {ago}. Benthic vérifie au démarrage, puis toutes les heures.",
+      "textNow": "Vérifié à l’instant. Benthic vérifie au démarrage, puis toutes les heures."
+    },
+    "checking": {
+      "title": "Recherche d’une mise à jour…",
+      "text": "Dernière vérification {ago}.",
+      "textNow": "Dernière vérification à l’instant."
+    },
+    "downloading": {
+      "title": "Téléchargement de la version {version}",
+      "text": "{percent} % · {done} Mo sur {total} Mo. Vous pouvez continuer à travailler."
+    },
+    "ready": {
+      "title": "La version {version} est prête",
+      "text": "Elle s’installe au prochain démarrage de Benthic.",
+      "textAdmin": "Benthic est installé pour tous les utilisateurs : Windows demandera l’autorisation d’un administrateur."
+    },
+    "failed": {
+      "title": "La mise à jour a échoué",
+      "check": "Benthic n’a pas pu vérifier les mises à jour. Votre version actuelle fonctionne toujours.",
+      "download": "Benthic n’a pas pu télécharger la version {version}. Votre version actuelle fonctionne toujours.",
+      "install": "Benthic n’a pas pu installer la version {version}. Votre version actuelle fonctionne toujours."
     }
   },
   "desktopAccess": {

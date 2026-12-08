@@ -5915,6 +5915,41 @@
       "appStore": "Im App Store abonnieren"
     }
   },
+  "desktopUpdates": {
+    "notice": {
+      "ready": "Benthic {version} ist bereit. Die Version wird beim nächsten Start installiert.",
+      "readyAdmin": "Benthic {version} ist bereit. Windows fragt für die Installation nach der Erlaubnis eines Administrators.",
+      "later": "Später"
+    },
+    "restart": "Jetzt neu starten",
+    "checkNow": "Jetzt suchen",
+    "retry": "Erneut versuchen",
+    "current": {
+      "title": "Benthic ist auf dem neuesten Stand",
+      "text": "Geprüft {ago}. Benthic prüft beim Start und dann jede Stunde.",
+      "textNow": "Gerade geprüft. Benthic prüft beim Start und dann jede Stunde."
+    },
+    "checking": {
+      "title": "Suche nach einem Update…",
+      "text": "Zuletzt geprüft {ago}.",
+      "textNow": "Zuletzt geprüft: gerade eben."
+    },
+    "downloading": {
+      "title": "Version {version} wird heruntergeladen",
+      "text": "{percent} % · {done} MB von {total} MB. Sie können weiterarbeiten."
+    },
+    "ready": {
+      "title": "Version {version} ist bereit",
+      "text": "Sie wird beim nächsten Start von Benthic installiert.",
+      "textAdmin": "Benthic ist für alle Benutzer installiert: Windows fragt nach der Erlaubnis eines Administrators."
+    },
+    "failed": {
+      "title": "Das Update ist fehlgeschlagen",
+      "check": "Benthic konnte nicht nach Updates suchen. Ihre aktuelle Version funktioniert weiterhin.",
+      "download": "Benthic konnte Version {version} nicht herunterladen. Ihre aktuelle Version funktioniert weiterhin.",
+      "install": "Benthic konnte Version {version} nicht installieren. Ihre aktuelle Version funktioniert weiterhin."
+    }
+  },
   "desktopAccess": {
     "warning": {
       "text": "Benthic konnte dein Konto seit {days} Tagen nicht prüfen.",

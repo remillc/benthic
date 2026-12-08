@@ -419,6 +419,20 @@
     --bc-on-pairing-disabled: #8F8D86;
     --bc-pairing-disc: #D4E2F2;
     --bc-on-pairing-disc: #114477;
+    /* The desktop's version line in « À propos » (task 2026-12-08-558, bureau-maj-apropos-*): the disc and icon of each state,
+       the spinner's track, the download bar. */
+    --bc-update-current-disc: #DCEFE2;
+    --bc-update-current-icon: #1E6B3A;
+    --bc-update-progress-disc: #E6EEF7;
+    --bc-update-progress-icon: #1F5C99;
+    --bc-update-spinner-track: #C9D7E8;
+    --bc-update-download-icon: #1F5C99;
+    --bc-update-bar-track: #D4E2F2;
+    --bc-update-bar-fill: #1F5C99;
+    --bc-update-ready-disc: #FBE3B2;
+    --bc-update-ready-icon: #9A4400;
+    --bc-update-failed-disc: #FDE2E0;
+    --bc-update-failed-icon: #C62828;
     /* The window without a logbook (task 2026-11-16-242): the filled action of its dialog, the blue of the panel. */
     /* The Bluetooth states of the download (task 2026-11-23-351 and 353): the disc behind the white icon, and the filled button. Fixed, light and dark. */
     --bc-bluetooth-disc: #1F5C99;
@@ -869,6 +883,20 @@
     --bc-on-pairing-disabled: #7A7D82;
     --bc-pairing-disc: #1E3552;
     --bc-on-pairing-disc: #BFD6F0;
+    /* The desktop's version line (task 2026-12-08-558): downloading and ready as their dark mock-ups; the other states in the same
+       manner (a dark tint of the state's colour, a light icon on it). */
+    --bc-update-current-disc: #1F3A28;
+    --bc-update-current-icon: #8FD3A4;
+    --bc-update-progress-disc: #1E3552;
+    --bc-update-progress-icon: #8FB6E6;
+    --bc-update-spinner-track: #2E4A6B;
+    --bc-update-download-icon: #1F5C99;
+    --bc-update-bar-track: #1E3552;
+    --bc-update-bar-fill: #8FB6E6;
+    --bc-update-ready-disc: #43301B;
+    --bc-update-ready-icon: #E8B46E;
+    --bc-update-failed-disc: #3F2423;
+    --bc-update-failed-icon: #FF8A80;
     /* The window without a logbook (task 2026-11-16-242). */
     --bc-start-fill: #7FB0E6;
     --bc-on-start-fill: #0C2A4A;
