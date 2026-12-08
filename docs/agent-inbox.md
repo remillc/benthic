@@ -10524,3 +10524,32 @@ Christian decided this on 8 December 2026. Work in `main`. Text only.
 **Check (tick in your report):**
 - [ ] The new subtitle shows in the dive, site and plan share sheets, on every device.
 - [ ] No « sans internet » / « without internet » left in these keys.
+
+## [ ] 2026-12-08-558 Desktop updates: electron-updater, the « Mise à jour prête » notice and the version line in « À propos » (to-dos #336 and #337)
+
+Christian decided this on 7 December 2026 (docs/architecture.md section 10, « Updates ») and approved the mock-ups on 8 December 2026. Work in `main`. Desktop app only.
+
+**Mock-ups** (copied into `docs/mockups/`, canvas Bureau, group « Mises à jour »):
+- the notice: `bureau-maj-avis` (Windows, Linux), `bureau-maj-avis-sombre`, `bureau-maj-avis-admin` (Windows, install for all users), `bureau-maj-avis-macos`, `bureau-maj-avis-macos-sombre`;
+- « À propos »: `bureau-maj-apropos-a-jour`, `-recherche`, `-telechargement`, `-prete`, `-echec`, `-prete-admin`, `-telechargement-sombre`, `-prete-macos`, `-prete-macos-sombre`.
+
+1. **electron-updater** (to-do #337, as written there and in architecture.md section 10): `generic` provider on https://downloads.benthicdivelog.app; a `zip` target beside the `dmg` on macOS; the `latest*.yml` files published with the installers (site/README.md). Check at start-up, then every hour; download in the background (sha512 checked); `autoInstallOnAppQuit`. Store packages never check (`process.windowsStore`, `process.mas`, `FLATPAK_ID`), and neither does a development build: there, show no update line in « À propos ».
+2. **The notice « Mise à jour prête »**, when a download is ready: the desktop snackbar (as `bureau-sync-deux-appareils`), bottom centre, 640 px wide, it stays until the diver answers. Text « La version {version} de Benthic est prête. Elle s’installe au prochain démarrage. » Buttons « Plus tard » (closes it; the update still installs when Benthic quits) and « Redémarrer maintenant » (`quitAndInstall`). Shown once per downloaded version.
+3. **Administrator rights (Windows):** when Benthic was installed for all users (NSIS per-machine), the text becomes « La version {version} de Benthic est prête. Windows demandera l’autorisation d’un administrateur pour l’installer. » and « Redémarrer maintenant » carries the shield icon. If the elevation is refused, the version line shows the failure state (5).
+4. **The version line in « À propos »**: a white card under « Benthic, Version … », one state at a time:
+   - up to date: green check, « Benthic est à jour », « Vérifié il y a {durée}. Benthic vérifie au démarrage, puis toutes les heures. », text button « Rechercher maintenant »;
+   - checking: spinner, « Recherche d’une mise à jour… », « Dernière vérification il y a {durée}. »;
+   - downloading: download icon, « Téléchargement de la version {version} », « {n} % · {x} Mo sur {y} Mo. Vous pouvez continuer à travailler. » and a progress bar;
+   - ready: tertiary disc with the restart arrow, « La version {version} est prête », « Elle s’installe au prochain démarrage de Benthic. », filled button « Redémarrer maintenant » (with the shield and the administrator line « Benthic est installé pour tous les utilisateurs : Windows demandera l’autorisation d’un administrateur. » in case 3);
+   - failed: red disc, « La mise à jour a échoué », « Benthic n’a pas pu télécharger la version {version}. Votre version actuelle fonctionne toujours. », tonal button « Réessayer ». A failed check (no network) uses the same state with « Benthic n’a pas pu vérifier les mises à jour. Votre version actuelle fonctionne toujours. »
+5. Light and dark themes with the app's tokens (the dark mock-ups show the result); same on Windows, macOS and Linux.
+6. New keys in FR, EN, DE, ES. Never name the provider or the update server in the UI.
+7. Close to-dos #336 and #337 in `docs/TODOS.md`; update architecture.md section 10 (« not built yet » goes away).
+
+What cannot be done yet (R2 bucket and the downloads domain not created, no macOS Developer ID): build and test against a local `generic` server (a folder served on localhost with a higher version), and say in the done note what is left for the first real release.
+
+**Check (tick in your report):**
+- [ ] A local test server with a higher version: check, background download, the notice, « Plus tard », then install on quit; and « Redémarrer maintenant ».
+- [ ] The five states of « À propos », light and dark, compared with the mock-ups.
+- [ ] Store and development builds never check and show no update line.
+- [ ] Tests for the state machine (check, download, ready, failure, retry).
