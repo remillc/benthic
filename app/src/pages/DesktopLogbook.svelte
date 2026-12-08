@@ -81,6 +81,7 @@
     rowOffsets,
     windowRange,
     scrollForStop,
+    pinnedYear,
     BODY_TOP,
     blockRows,
   } from '../lib/desktop-table.js';
@@ -194,6 +195,8 @@
   const visibleRows = $derived(rows.slice(windowStart, windowEnd));
   const padTop = $derived(win.padTop);
   const padBottom = $derived(win.padBottom);
+  /** The year pinned under the column titles while the rows scroll, pushed up by the next one (as a sticky section title). */
+  const pinned = $derived(pinnedYear(rows, offsets, scrollTop));
 
   /** Scrolls the table so the row of dive `id` is fully in view; computed from the row heights, so it works for rows not drawn. */
   function scrollToDive(/** @type {number|null} */ id) {
@@ -1272,6 +1275,13 @@
       </div>
     {:else}
       <div class="bc-desktop-logbook--scroll bc-list-paper--desktop bc-list-ripple-host" data-bc-scroll class:bc-desktop-logbook--scroll-bar-hover={barHover} class:bc-desktop-logbook--keys={keys} bind:this={tableEl} onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)} onpointermove={trackBar} onpointerleave={() => (barHover = false)}>
+        {#if pinned}
+          <!-- The current year stays at the top while the rows scroll; the next year's heading pushes it up. A copy of the
+               heading in the rows (read by a screen reader there), so hidden from it here. -->
+          <div class="bc-desktop-logbook--pinned" aria-hidden="true" style:transform={pinned.shift ? `translateY(${pinned.shift}px)` : undefined}>
+            <span class="bc-desktop-logbook--pinned-year">{pinned.year}</span>
+          </div>
+        {/if}
         <table class="bc-desktop-logbook--table" style={tableStyle} aria-multiselectable="true" aria-rowcount={rows.length + 1}>
           <thead>
             <tr aria-rowindex="1">
@@ -1314,7 +1324,7 @@
             {#if padTop}<tr class="bc-desktop-logbook--pad" aria-hidden="true"><td colspan={columnsNow.length} style:height="{padTop}px"></td></tr>{/if}
             {#each visibleRows as row, at (row.type === 'year' ? row.key : row.type === 'trip' ? `t${row.id}` : `d${row.dive.id}`)}
               {#if row.type === 'year'}
-                <!-- A year's heading (task 2026-12-08-564): scrolls with the rows; no stop for the keyboard or a click. -->
+                <!-- A year's heading (task 2026-12-08-564): scrolls with the rows, its year then stays pinned above them; no stop for the keyboard or a click. -->
                 <tr class="bc-desktop-logbook--year-row" aria-rowindex={windowStart + at + 2}>
                   <th class="bc-desktop-logbook--year" scope="rowgroup" colspan={columnsNow.length}>{row.year}</th>
                 </tr>
@@ -1681,7 +1691,7 @@
     .bc-desktop-logbook--head:first-child:last-child {
       border-radius: 16px;
     }
-    /* A year's heading, the tablet's style: 16 px above, 8 px below, aligned with the N° column; it scrolls with the rows. */
+    /* A year's heading, the tablet's style: 16 px above, 8 px below, aligned with the N° column; it scrolls with the rows, and a copy stays pinned at the top (.bc-desktop-logbook--pinned). */
     .bc-desktop-logbook--year {
       height: 44px;
       box-sizing: border-box;
@@ -1692,6 +1702,28 @@
       text-align: start;
       color: var(--bc-text-2);
       cursor: default;
+    }
+    /* The pinned year (a sticky section title): the in-row heading's box and text, on the pane's background so that the rows
+       pass under it, below the column titles. It also fills behind the titles, so that no row shows at their round corners.
+       It takes no room in the flow (negative margin); the table draws over nothing of it but the titles. */
+    .bc-desktop-logbook--pinned {
+      position: sticky;
+      top: 0;
+      left: 0;
+      z-index: 1;
+      height: calc(36px + 44px);
+      margin-bottom: calc(-36px - 44px);
+      box-sizing: border-box;
+      padding: calc(36px + 16px) 10px 8px;
+      background: var(--bc-background);
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--bc-text-2);
+      cursor: default;
+    }
+    .bc-desktop-logbook--pinned-year {
+      display: block;
     }
     /* The blocks: a row's cells are white (a trip's row pale blue), at the lowest weight so that the selection wins. */
     :where(.bc-desktop-logbook--row, .bc-desktop-logbook--trip) > td {
