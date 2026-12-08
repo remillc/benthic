@@ -260,7 +260,7 @@ export async function benthicImportFlows(h) {
     // The harness logbook (the sample dives) is what the file replaces; the file's dives are dated sixty years on.
     const before = await tab.run(async () => (await import('/src/lib/logbook.svelte.js')).logbook.dives.length);
     expect(`${label}: the logbook has ${before} dives before`, { ok: before > 0 }, { ok: before > 0 });
-    await pickFile(tab, 'input[type=file]', good);
+    await pickFile(tab, 'input.bc-logbook--import-file', good);
     const dialog = '.dialog.modal-in';
     expect(`${label}: « Remplacer ce carnet ? » opens`, { ok: true }, { ok: await waitFor(tab, () => !!document.querySelector('.dialog.modal-in')) });
     const said = await bodyText(tab, dialog);
@@ -269,7 +269,7 @@ export async function benthicImportFlows(h) {
       { title: true, count: true, file: true, contents: true, personal: true, export: true, cancel: true, replace: true },
       {
         title: text('benthicImport.replace.title').test(said),
-        count: new RegExp("[0-9]+ (plongées?|dives?)[)] (quitte|leaves)").test(said),
+        count: new RegExp("(Les [0-9]+ plongées de|The [0-9]+ dives of|La plongée de|The dive of) ").test(said),
         file: said.includes('Mon carnet.benthic'),
         contents: new RegExp(`${diveCount} (plongées|dives), (l’équipement|the equipment), (le profil|the profile)`).test(said),
         personal: text('benthicImport.replace.personal').test(said) || text('benthicImport.replace.personalDesktop').test(said),
@@ -285,8 +285,10 @@ export async function benthicImportFlows(h) {
     const kept = await tab.run(async () => (await import('/src/lib/logbook.svelte.js')).logbook.dives.length);
     expect(`${label}: « Annuler » keeps the logbook`, { dives: before }, { dives: kept });
     // « Remplacer »: the progress, then the new logbook.
-    await pickFile(tab, 'input[type=file]', good);
+    await pickFile(tab, 'input.bc-logbook--import-file', good);
     await waitFor(tab, () => !!document.querySelector('.dialog.modal-in'));
+    // The dialog's opening animation moves its buttons: « Remplacer » is tapped once it stands still.
+    await sleep(500);
     await hold(tab);
     await tapText(tab, text('replace.action').source.replace(/^\(|\)$/g, ''), dialog);
     expect(`${label}: the progress opens over the logbook`, { ok: true }, { ok: await waitFor(tab, () => !!document.querySelector('.bc-benthic-overlay') && /(tous intacts|all intact)/.test(document.querySelector('.bc-benthic-overlay')?.innerText ?? '')) });

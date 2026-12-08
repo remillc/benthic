@@ -10381,7 +10381,7 @@ Christian decided this on 7 December 2026, from his tablet. Work in `main`. Site
 - [ ] With no site and no dive, the Sites list column shows the white rounded card under the header, on the Android tablet and on iPad.
 - [ ] The map and its « + » button are unchanged.
 
-## [ ] 2026-12-08-549 Empty logbook: « .benthic » first in « Importer un fichier »
+## [x] 2026-12-08-549 Empty logbook: « .benthic » first in « Importer un fichier »
 
 Christian decided this on 8 December 2026. Work in `main`. Text only.
 
@@ -10392,7 +10392,7 @@ Christian decided this on 8 December 2026. Work in `main`. Text only.
 **Check (tick in your report):**
 - [ ] The subtitle starts with « .benthic » in every language and on every device.
 
-## [ ] 2026-12-08-550 « Remplacer ce carnet ? » (.benthic file): clearer text
+## [x] 2026-12-08-550 « Remplacer ce carnet ? » (.benthic file): clearer text
 
 Christian decided this on 8 December 2026. Work in `main`. Text only, in the dialog shown before a `.benthic` file replaces the logbook on this device.
 
@@ -10408,7 +10408,7 @@ Christian decided this on 8 December 2026. Work in `main`. Text only, in the dia
 - [ ] The dialog shows the new two paragraphs, with the real names and counts, in every language.
 - [ ] Items the file does not hold are left out of the list, as before.
 
-## [ ] 2026-12-08-551 Empty logbook on phones: « .benthic » first (follows 549)
+## [x] 2026-12-08-551 Empty logbook on phones: « .benthic » first (follows 549)
 
 Christian decided this on 8 December 2026. Work in `main`. Follows task 549: the phone mock-ups now show the same text.
 

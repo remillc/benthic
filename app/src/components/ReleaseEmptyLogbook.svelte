@@ -13,7 +13,7 @@
   /**
    * @type {{
    *   downloadRoute: string,
-   *   choices: { key: string, icon: 'download'|'cloud'|'edit', text: string, note: string }[],
+   *   choices: { key: string, icon: 'download'|'cloud'|'edit'|'qr', text: string, note: string }[],
    *   routes: Record<string, string>,
    *   onchoose: (key: string) => void,
    * }}

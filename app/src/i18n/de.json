@@ -493,10 +493,11 @@
     "emptyDivelogs": "Von divelogs.de laden",
     "emptyOthers": "Weitere Wege, Tauchgänge hinzuzufügen",
     "emptyImport": "Datei importieren",
-    "emptyImportNote": ".ssrf, .xml und andere Logbücher",
+    "emptyImportNote": ".benthic, .ssrf, .xml und andere Logbücher",
     "emptyDivelogsNote": "Mit deinem divelogs.de-Benutzernamen",
     "emptyManual": "Tauchgang von Hand eintragen",
     "emptyManualNote": "Datum, Tiefe und Dauer genügen",
+    "emptyScanNote": "Ein Tauchgang, den ein Buddy teilt",
     "noFilterResults": "Kein Tauchgang passt zum Filter.",
     "imported": {
       "one": "{n} Tauchgang importiert",
@@ -3189,7 +3190,7 @@
       "iPhone und iPad: blaues Kopfband auf Logbuch, Tauchplätze, Statistik und Werkzeuge auf dem iPhone, mit dem aktuellen Monat im Blick beim Scrollen im Logbuch, die Tauchplatzliste als Sheet über der Karte und weiße Symbole in der Statusleiste; iOS-Zurück-Button auf jeder Seite und Formulare als iOS-Listen; Planer in Werkzeuge auf dem iPad; Tauchcomputer-Download per Bluetooth; Manometer per Foto ablesen.",
       "Android-Tablets: jeweils ein Bereich auf kleinen Tablets; höheres Planerprofil.",
       "Einstellungen: segmentierte Buttons sehen auf allen Geräten gleich aus; Fehlerberichte werden automatisch gesendet, nur mit deiner Zustimmung (zunächst aus), wählbar auf dem ersten Bildschirm, in den Benthic+-Bedingungen oder unter Einstellungen › Erweitert; kein Fenster mehr nach einem Fehler.",
-      "Logbuch: ein Kästchen „Alle auswählen“ bei der Auswahl, und die Logbuchzusammenfassung ausgeblendet; „Logbuch importieren…“ statt „Anderes Logbuch öffnen“ im Logbuchmenü; eine Bestätigung vor dem Ersetzen eines Logbuchs mit Tauchgängen; ein einfacheres leeres Logbuch, ohne Zeichnung und mit einer weißen Karte auf Tablets und iPad; leere Tauchplätze auf Tablets: weiße Karte und Weltkarte; viel schnellerer Import einer .benthic-Datei unter Android."
+      "Logbuch: ein Kästchen „Alle auswählen“ bei der Auswahl, und die Logbuchzusammenfassung ausgeblendet; „Logbuch importieren…“ statt „Anderes Logbuch öffnen“ im Logbuchmenü; eine Bestätigung vor dem Ersetzen eines Logbuchs mit Tauchgängen; ein einfacheres leeres Logbuch, ohne Zeichnung und mit einer weißen Karte auf Tablets und iPad; leere Tauchplätze auf Tablets: weiße Karte und Weltkarte; viel schnellerer Import einer .benthic-Datei unter Android; „QR-Code scannen“ im leeren Logbuch."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
@@ -7201,9 +7202,13 @@
     },
     "replace": {
       "title": "Dieses Logbuch ersetzen?",
-      "text": "Dieses Gerät speichert nur ein Logbuch. „{logbook}“ ({dives}) wird von diesem Gerät entfernt und durch „{file}“ ersetzt: {contents}.",
-      "personal": "Die persönlichen Daten der Datei werden auf diesem Gerät verschlüsselt.",
-      "personalDesktop": "Die persönlichen Daten der Datei werden auf diesem Computer verschlüsselt.",
+      "text": "„{file}“ ersetzt „{logbook}“ auf diesem Gerät. Die Datei bringt {contents}. {removed}",
+      "removed": {
+        "one": "Der Tauchgang von „{logbook}“ wird von diesem Gerät entfernt.",
+        "other": "Die {n} Tauchgänge von „{logbook}“ werden von diesem Gerät entfernt."
+      },
+      "personal": "Benthic verschlüsselt die persönlichen Daten der Datei auf diesem Gerät.",
+      "personalDesktop": "Benthic verschlüsselt die persönlichen Daten der Datei auf diesem Computer.",
       "equipment": "die Ausrüstung",
       "profile": "das Profil",
       "certs": "die Brevets",

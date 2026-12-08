@@ -113,10 +113,10 @@ test('no new HTML sink appears outside the files read for it', () => {
   // {@html}: static icons, the app's own policy and terms files, and the escaped plan slate.
   assert.deepEqual(users(/\{@html\s/), ['components/AccountManage.svelte', 'components/FirstLaunchBenthicPlus.svelte', 'components/PlanSlate.svelte', 'components/SharedSitesTerms.svelte', 'pages/About.svelte', 'pages/AboutText.svelte', 'pages/Settings.svelte']);
   // A dialog's or popover's `content` is raw HTML.
-  assert.deepEqual(users(/\bcontent:\s*[`'"]/), ['lib/account-name.js', 'lib/popup-menu.js', 'pages/Download.svelte', 'pages/Logbook.svelte', 'pages/Settings.svelte']);
+  assert.deepEqual(users(/\bcontent:\s*[`'"]/), ['lib/account-name.js', 'lib/popup-menu.js', 'lib/replace-logbook-ui.js', 'pages/Download.svelte', 'pages/Logbook.svelte', 'pages/Settings.svelte']);
   assert.deepEqual(users(/f7\.(dialog|popover|actions)\.create\(\{[^\n]*\bcontent[,\s}]/), ['pages/Account.svelte']);
   // trustedHtml(): markup of the app whose values are escaped.
   assert.deepEqual(users(/\btrustedHtml\(/), ['lib/action-sheet.js', 'lib/f7-html-guard.js', 'lib/html.js', 'pages/Account.svelte']);
   // No local copy of an escaping function that could drift: the dialogs and menus use lib/html.js.
-  for (const path of ['lib/action-sheet.js', 'lib/popup-menu.js', 'pages/Account.svelte']) assert.doesNotMatch(read(path), /const escape(Html)? = /, path);
+  for (const path of ['lib/action-sheet.js', 'lib/popup-menu.js', 'lib/replace-logbook-ui.js', 'pages/Account.svelte']) assert.doesNotMatch(read(path), /const escape(Html)? = /, path);
 });

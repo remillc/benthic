@@ -3249,11 +3249,13 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
  * « Remplacer le carnet ? » (task 2026-12-07-535, mock-ups android-carnet-remplacer and android-tablette-carnet-remplacer-paysage):
  * two paragraphs; on Android the buttons stay in a row and « Remplacer » goes to the next line when the row is too narrow.
  */
-.dialog.bc-replace-logbook .dialog-text p {
+.dialog.bc-replace-logbook .dialog-text p,
+.dialog.bc-replace-paragraphs .dialog-text p {
   margin: 0;
 }
 
-.dialog.bc-replace-logbook .dialog-text p + p {
+.dialog.bc-replace-logbook .dialog-text p + p,
+.dialog.bc-replace-paragraphs .dialog-text p + p {
   margin-top: 12px;
 }
 

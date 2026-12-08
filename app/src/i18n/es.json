@@ -525,10 +525,11 @@
     "emptyDivelogs": "Descargar de divelogs.de",
     "emptyOthers": "Otras formas de añadir inmersiones",
     "emptyImport": "Importar un archivo",
-    "emptyImportNote": ".ssrf, .xml y otros diarios",
+    "emptyImportNote": ".benthic, .ssrf, .xml y otros diarios",
     "emptyDivelogsNote": "Con tu nombre de usuario de divelogs.de",
     "emptyManual": "Registrar una inmersión a mano",
     "emptyManualNote": "Bastan la fecha, la profundidad y la duración",
+    "emptyScanNote": "Una inmersión compartida por un compañero",
     "noFilterResults": "Ninguna inmersión coincide con el filtro.",
     "imported": {
       "one": "{n} inmersión importada",
@@ -3355,7 +3356,7 @@
       "iPhone e iPad: banda de encabezado azul en Diario, Sitios, Estadísticas y Herramientas en iPhone, con el mes actual a la vista al desplazar el diario, la lista de sitios como panel sobre el mapa e iconos blancos en la barra de estado; botón atrás de iOS en cada página y formularios como listas de iOS; planificador en Herramientas en iPad; descarga del ordenador de buceo por Bluetooth; lectura del manómetro por foto.",
       "Tabletas Android: un solo panel a la vez en tabletas pequeñas; perfil del planificador más alto.",
       "Ajustes: los botones segmentados se ven igual en todos los dispositivos; informes de errores enviados automáticamente, solo con tu consentimiento (desactivados al inicio), a elegir en la primera pantalla, en las condiciones de Benthic+ o en Ajustes › Avanzado; ya no hay ventana tras un error.",
-      "Diario: una casilla «Seleccionar todo» al seleccionar, y el resumen del diario oculto; «Importar un diario…» en lugar de «Abrir otro diario» en el menú del diario; una confirmación antes de reemplazar un diario que tiene inmersiones; un diario vacío más sencillo, sin dibujo y con una tarjeta blanca en tabletas e iPad; Sitios vacíos en tabletas: tarjeta blanca y mapa del mundo; importación mucho más rápida de un archivo .benthic en Android."
+      "Diario: una casilla «Seleccionar todo» al seleccionar, y el resumen del diario oculto; «Importar un diario…» en lugar de «Abrir otro diario» en el menú del diario; una confirmación antes de reemplazar un diario que tiene inmersiones; un diario vacío más sencillo, sin dibujo y con una tarjeta blanca en tabletas e iPad; Sitios vacíos en tabletas: tarjeta blanca y mapa del mundo; importación mucho más rápida de un archivo .benthic en Android; «Escanear un código QR» en el diario vacío."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",
@@ -7478,9 +7479,13 @@
     },
     "replace": {
       "title": "¿Reemplazar este diario?",
-      "text": "Este dispositivo guarda un solo diario. “{logbook}” ({dives}) se quita de este dispositivo y se reemplaza por “{file}”: {contents}.",
-      "personal": "La información personal del archivo se cifrará en este dispositivo.",
-      "personalDesktop": "La información personal del archivo se cifrará en esta computadora.",
+      "text": "“{file}” reemplazará a “{logbook}” en este dispositivo. Trae {contents}. {removed}",
+      "removed": {
+        "one": "La inmersión de “{logbook}” se quitará de este dispositivo.",
+        "other": "Las {n} inmersiones de “{logbook}” se quitarán de este dispositivo."
+      },
+      "personal": "Benthic cifra la información personal del archivo en este dispositivo.",
+      "personalDesktop": "Benthic cifra la información personal del archivo en esta computadora.",
       "equipment": "el equipo",
       "profile": "el perfil",
       "certs": "las certificaciones",

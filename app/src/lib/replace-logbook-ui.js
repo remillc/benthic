@@ -2,6 +2,7 @@
 // The dialogs of « Remplacer ce carnet » (decided on 18 November 2026) and the export it offers first. The flow
 // itself is lib/replace-logbook.js; the core call is replaceDeviceLogbook (lib/logbook.svelte.js).
 import { getLogbookName } from './settings.svelte.js';
+import { escapeHtml } from './html.js';
 import { f7 } from 'framework7-svelte';
 import { Share } from '@capacitor/share';
 import { BenthicCore } from 'benthic-core';
@@ -51,7 +52,9 @@ function ask(o) {
     f7.dialog
       .create({
         title: o.title,
-        text: o.text,
+        // One paragraph per blank line (the mock-ups of « Remplacer ce carnet ? » show two), escaped: names come from files.
+        content: `<div class="dialog-text">${o.text.split('\n\n').map((p) => `<p>${escapeHtml(p)}</p>`).join('')}</div>`,
+        cssClass: 'bc-replace-paragraphs',
         verticalButtons: o.buttons.length > 2,
         buttons: o.buttons.map((b) => ({ text: b.text, bold: b.bold, onClick: () => resolve(b.value) })),
       })
@@ -176,7 +179,7 @@ export async function startBenthicReplace(file, inspection) {
           await ask({
             title: t('benthicImport.replace.title'),
             text: [
-              t('benthicImport.replace.text', { logbook: current, dives: t('welcomeSteps.summaryDives', { n: logbook.dives.length }), file: file.name, contents }),
+              t('benthicImport.replace.text', { logbook: current, file: file.name, contents, removed: t('benthicImport.replace.removed', { n: logbook.dives.length, logbook: current }) }),
               inspection.sensitive ? personal : '',
               pending > 0 ? t('replace.pending', { n: pending }) : '',
               exported ? t('replace.exported') : '',
