@@ -1,30 +1,48 @@
-<!-- Politique de confidentialité de Benthic, en français. Source unique :
-     l'app l'affiche (À propos), site/build.mjs en fait la page web publique.
-     Seulement du HTML de contenu : titres h2, paragraphes, listes, liens. -->
-<p class="bc-about-text--updated">Mise à jour le 7 décembre 2026</p>
+<!-- Benthic privacy policy, in French. Single source: the app shows it
+     (About), site/build.mjs turns it into the public web page.
+     Content HTML only: h2 headings, paragraphs, lists, links. -->
+<p class="bc-about-text--updated">Mise à jour le 8 décembre 2026</p>
 
 <p>Benthic est un carnet de plongée libre et gratuit (licence GNU GPL version 2), développé par Christian Rémillard. Cette page dit quelles données l'application utilise, où elles vont et comment les effacer.</p>
 
 <h2>En bref</h2>
 <ul>
-  <li>Sans abonnement Benthic+, il n'y a pas de compte Benthic&nbsp;: le développeur ne reçoit aucune de vos données.</li>
   <li>Pas de publicité, pas de mesure d'audience, pas de traceur.</li>
-  <li>Votre carnet reste sur votre appareil, et dans votre compte du cloud Subsurface si vous en utilisez un.</li>
-  <li>Vos photos restent sur votre appareil.</li>
+  <li>Sans abonnement Benthic+, votre carnet, vos photos et vos vidéos restent sur votre appareil.</li>
+  <li>Avec Benthic+, votre carnet, vos photos et vos vidéos sont gardés sur le serveur Benthic, dans l'Union européenne, et synchronisés avec vos autres appareils.</li>
+  <li>Vos informations de santé et vos documents sont chiffrés sur votre appareil&nbsp;: le serveur Benthic ne peut pas les lire.</li>
 </ul>
 
 <h2>Sur votre appareil</h2>
-<p>Le carnet (plongées, sites, matériel, notes), vos réglages et les références de vos photos sont enregistrés dans l'espace privé de l'application. Sans compte, rien d'autre n'en sort, sauf ce que décrit «&nbsp;Services en ligne&nbsp;» plus bas.</p>
+<p>Le carnet (plongées, sites, matériel, notes), votre profil, vos réglages et les photos et vidéos de vos plongées sont enregistrés dans l'espace privé de l'application. Sans compte, rien n'en sort, sauf ce que décrivent «&nbsp;Services en ligne&nbsp;» et «&nbsp;Rapports d'erreurs&nbsp;» plus bas.</p>
+<p>Votre date de naissance, votre groupe sanguin, votre contact d'urgence, vos brevets et vos documents (cartes, assurance, certificat médical) sont chiffrés avec une clé créée sur l'appareil. Cette clé et votre connexion au compte sont gardées dans le stockage sécurisé du système&nbsp;: Android Keystore sur Android, le trousseau d'Apple sur iPhone, iPad et Mac, le stockage chiffré du système sur Windows et Linux.</p>
 
-<h2>Avec un compte Subsurface</h2>
-<p>Si vous vous connectez à un compte du cloud Subsurface, ou en créez un, votre carnet est synchronisé avec les serveurs du projet <a class="external" href="https://subsurface-divelog.org" target="_blank" rel="noopener">Subsurface</a> (ssrf-cloud-*.subsurface-divelog.org). Ce service n'est pas exploité par Benthic&nbsp;: ses propres conditions s'appliquent. Le carnet y est enregistré comme le fait Subsurface&nbsp;; les photos n'y sont pas envoyées, seulement leur référence.</p>
-<p>Votre adresse courriel et votre mot de passe sont gardés sur l'appareil, chiffrés par le système (Android Keystore), pour synchroniser sans les redemander. Ils ne sont envoyés qu'aux serveurs Subsurface.</p>
+<h2>Votre compte Benthic</h2>
+<p>Un compte Benthic sert à Benthic+ et à Benthic Bureau. Pour vous connecter, vous utilisez un code reçu par courriel, votre compte Google ou votre compte Apple. Avec Google ou Apple, Benthic reçoit votre adresse courriel, un identifiant de ce compte et, s'il est fourni, votre nom&nbsp;; jamais votre mot de passe.</p>
+<p>Le serveur Benthic garde l'adresse courriel du compte, votre nom si vous en donnez un, la méthode de connexion et l'état de votre abonnement ou de votre achat (magasin, date de renouvellement, prix). Pour bloquer les abus, il garde deux jours l'adresse IP d'une demande de code. Votre appareil garde la connexion dans son stockage sécurisé, pour ne pas vous la redemander.</p>
+<p>Le paiement passe par Google Play, l'App Store ou, pour Benthic Bureau, Paddle.com. Votre carte n'est jamais envoyée à Benthic.</p>
+<p>Un compte sans Benthic+ ne contient que votre adresse courriel, votre nom si vous en donnez un et, s'il y a lieu, votre achat de Benthic Bureau. Votre carnet reste sur votre appareil.</p>
+
+<h2>Avec Benthic+</h2>
+<p>Avec un abonnement Benthic+, le serveur Benthic garde et synchronise entre vos appareils&nbsp;:</p>
+<ul>
+  <li>le carnet&nbsp;: plongées, profils de plongée, sites, voyages, bouteilles, compagnons, notes&nbsp;;</li>
+  <li>votre matériel, vos ensembles, l'entretien, les analyses de gaz et les photos du matériel et des factures&nbsp;;</li>
+  <li>votre profil, vos brevets, vos documents et les validations de vos plongées&nbsp;;</li>
+  <li>vos réglages&nbsp;;</li>
+  <li>les photos et les vidéos de vos plongées, en version originale, dans l'espace de stockage du compte (10&nbsp;Go).</li>
+</ul>
+<p>Vos informations de santé, vos brevets et vos documents arrivent sur le serveur déjà chiffrés&nbsp;: ni le serveur ni ses administrateurs ne peuvent les lire. Le reste, photos et vidéos comprises, n'est pas chiffré par l'application&nbsp;: il est protégé pendant le transfert et réservé à votre compte, mais le serveur peut le lire. Seuls les administrateurs du service Benthic y ont accès, pour faire fonctionner et sauvegarder le service. Benthic ne transmet ces données à personne, sauf ce que décrit «&nbsp;Carte mondiale des sites&nbsp;» plus bas.</p>
+<p>Les serveurs de Benthic sont dans l'Union européenne&nbsp;: en Allemagne pour le compte et le carnet, dans l'Union européenne pour les photos, les vidéos et les sauvegardes. Vos données sont donc gardées hors du Québec et du Canada. Des prestataires hébergent le service, gardent les sauvegardes et envoient les courriels&nbsp;; ils n'utilisent vos données que pour ce service.</p>
+<p>Le serveur garde l'historique des versions de votre carnet&nbsp;: une plongée modifiée ou supprimée peut être remise tant que le compte existe. Une photo ou une vidéo supprimée est gardée 90&nbsp;jours, puis effacée. Les sauvegardes du serveur sont chiffrées et gardées 30&nbsp;jours au plus.</p>
+<p>Un nouvel appareil reçoit la clé de vos informations chiffrées de l'un de vos appareils, quand vous l'autorisez, ou de votre clé de récupération. Cette clé ne passe par le serveur que chiffrée. Le nom du nouvel appareil est gardé dans votre compte, et il est envoyé à vos autres appareils par le service de notifications de Google ou d'Apple si vous permettez les notifications. Pour ces notifications, le serveur garde un jeton de notification de chaque appareil, supprimé quand l'appareil se déconnecte.</p>
+<p>Quand votre abonnement Benthic+ prend fin, le carnet, les photos et les vidéos gardés sur le serveur sont supprimés 30&nbsp;jours après la fin. Un courriel vous prévient 14&nbsp;jours avant. Renouveler avant cette date annule la suppression. Le carnet sur vos appareils n'est pas touché. Votre compte est supprimé en même temps, sauf si vous avez acheté Benthic Bureau.</p>
 
 <h2>Validation d'une plongée (Benthic+)</h2>
-<p>Quand un compagnon ou un moniteur valide une plongée, son nom, son rôle, son numéro de moniteur (s'il en donne un) et sa signature sont gardés dans votre carnet, avec la plongée. Avec un code QR, le serveur Benthic+ transmet la confirmation&nbsp;: le code, un résumé de la plongée (date, site, profondeur, durée) et le nom, le rôle et le numéro de moniteur du signataire n'y restent que le temps de la livrer, dix jours au plus, puis sont effacés. La signature dessinée sur l'écran n'est jamais envoyée au serveur. Vous pouvez retirer une validation à tout moment&nbsp;: elle est alors effacée de votre carnet. Il n'y a pas d'écran de consentement&nbsp;: le signataire voit ce qui est gardé avant de signer ou de confirmer.</p>
+<p>Quand un compagnon ou un moniteur valide une plongée, son nom, son rôle, son numéro de moniteur (s'il en donne un) et sa signature sont gardés dans votre carnet, avec la plongée, et synchronisés avec le reste du carnet. Avec un code QR, le serveur Benthic+ transmet la confirmation&nbsp;: le code, un résumé de la plongée (date, site, profondeur, durée) et le nom, le rôle et le numéro de moniteur du signataire n'y restent que le temps de la livrer, dix jours au plus, puis sont effacés. Le code QR ne transmet jamais la signature dessinée. Vous pouvez retirer une validation à tout moment&nbsp;: elle est alors effacée de votre carnet. Il n'y a pas d'écran de consentement&nbsp;: le signataire voit ce qui est gardé avant de signer ou de confirmer.</p>
 
 <h2>Fiche d'urgence (Benthic+)</h2>
-<p>La fiche d'urgence montre votre nom, et, si vous les avez activés dans «&nbsp;Contenu de la fiche&nbsp;», votre date de naissance, votre groupe sanguin, votre contact d'urgence, votre assurance de plongée et votre certificat médical. Ces informations proviennent de votre profil, gardé chiffré avec le reste de votre compte Benthic+. La fiche contient des données de santé&nbsp;: vous seul pouvez la partager, en image ou en PDF, et l'application vous le rappelle avant l'envoi. Benthic ne l'envoie à personne.</p>
+<p>La fiche d'urgence montre votre nom, et, si vous les avez activés dans «&nbsp;Contenu de la fiche&nbsp;», votre date de naissance, votre groupe sanguin, votre contact d'urgence, votre assurance de plongée et votre certificat médical. Le nom vient de votre compte&nbsp;; le reste vient de votre profil et de vos documents, chiffrés sur votre appareil. La fiche contient des données de santé&nbsp;: vous seul pouvez la partager, en image ou en PDF, et l'application vous le rappelle avant l'envoi. Benthic ne l'envoie à personne.</p>
 
 <h2>Carte mondiale des sites (Benthic+)</h2>
 <p>La base géographique commune est publiée sous la licence ouverte ODbL&nbsp;: elle contient les noms, positions, pays, régions et types d'eau des sites, mais pas les statistiques de plongée ni les contributions individuelles des carnets. D'autres personnes peuvent en conserver et réutiliser des copies, qui ne peuvent pas être rappelées après la suppression d'un site ou d'un compte.</p>
@@ -35,34 +53,40 @@
   <li><strong>Cartes</strong>&nbsp;: les fonds de carte viennent d'<a class="external" href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (tiles.openfreemap.org), à partir des données d'<a class="external" href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a>. Comme pour tout site web, ce service voit votre adresse IP et la zone de carte affichée. Les cartes des sites de votre carnet sont préparées à l'avance, en Wi-Fi&nbsp;: ce service voit donc la zone de chacun de ces sites, même si vous ne l'affichez pas.</li>
   <li><strong>Pays, région et ville d'un site</strong>&nbsp;: la position d'un site est envoyée au service <a class="external" href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a> d'<a class="external" href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a> (nominatim.openstreetmap.org) pour trouver son pays, sa région et sa ville. Hors ligne, une carte intégrée, moins précise, est utilisée à la place.</li>
   <li><strong>Recherche d'un lieu sur la carte</strong>&nbsp;: le nom que vous cherchez est envoyé à Nominatim seulement quand vous lancez la recherche. Le nom d'une zone de carte peut aussi être proposé à partir de sa position, envoyée à ce même service.</li>
-  <li><strong><a class="external" href="https://www.divelogs.de" target="_blank" rel="noopener">divelogs.de</a></strong>&nbsp;: seulement si vous choisissez d'importer votre carnet divelogs.de en créant un compte. Vos identifiants divelogs.de sont envoyés à divelogs.de pour cet import, puis oubliés&nbsp;: ils ne sont jamais enregistrés.</li>
+  <li><strong>Images des ordinateurs de plongée</strong>&nbsp;: l'image du modèle de votre ordinateur de plongée est téléchargée du serveur Benthic, même sans compte. Le serveur voit votre adresse IP et le modèle demandé.</li>
+  <li><strong><a class="external" href="https://www.divelogs.de" target="_blank" rel="noopener">divelogs.de</a></strong>&nbsp;: seulement si vous choisissez d'importer votre carnet divelogs.de ou d'y envoyer des plongées. Vos identifiants divelogs.de sont envoyés à divelogs.de pour cette opération, puis oubliés&nbsp;: ils ne sont jamais enregistrés.</li>
 </ul>
 
 <h2>Autorisations</h2>
 <ul>
   <li><strong>Position</strong>&nbsp;: pour centrer la carte sur vous et placer un site. Elle n'est enregistrée que si vous l'utilisez pour un site. Les versions d'Android antérieures à la 12 l'exigent aussi pour rechercher un ordinateur de plongée en Bluetooth.</li>
-  <li><strong>Bluetooth</strong>&nbsp;: pour télécharger les plongées de votre ordinateur de plongée.</li>
+  <li><strong>Bluetooth et USB</strong>&nbsp;: pour télécharger les plongées de votre ordinateur de plongée.</li>
+  <li><strong>Appareil photo</strong>&nbsp;: pour lire la pression sur un manomètre, numériser une carte de brevet et lire le code QR d'une plongée ou d'un plan. Le texte est lu sur l'appareil.</li>
+  <li><strong>Santé (iPhone)</strong>&nbsp;: pour importer les plongées enregistrées par une Apple Watch Ultra (heure, profondeur, température). Benthic n'écrit rien dans Santé.</li>
+  <li><strong>Notifications</strong>&nbsp;: pour les rappels d'entretien, d'échéance des documents et d'attente avant un vol, et pour les demandes d'accès d'un nouvel appareil.</li>
   <li><strong>Internet</strong>&nbsp;: pour la synchronisation et les services ci-dessus.</li>
 </ul>
 
 <h2>Signaler un problème</h2>
-<p>«&nbsp;Question / signaler un problème&nbsp;», dans À propos, ouvre votre application de courriel avec un message vers <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a>, qui contient des informations techniques&nbsp;: version de Benthic, système et modèle de l'appareil, langue, unités, avec ou sans compte, nombre de plongées, dernière synchronisation et dernière erreur. Vous voyez ce message et décidez de l'envoyer ou non.</p>
+<p>«&nbsp;Question / signaler un problème&nbsp;», dans À propos, ouvre votre application de courriel avec un message vers <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a>, qui contient des informations techniques&nbsp;: version de Benthic, système et modèle de l'appareil, langue, unités, avec ou sans compte, nombre de plongées, dernière synchronisation, dernière erreur et derniers écrans ouverts. Vous voyez ce message et décidez de l'envoyer ou non.</p>
 
 <h2>Rapports d'erreurs</h2>
 <p>Les rapports d'erreurs sont désactivés tant que vous ne les activez pas&nbsp;: la case «&nbsp;Envoyer les rapports d’erreurs&nbsp;» au premier écran et dans les conditions de Benthic+, ou l'interrupteur dans Réglages › Avancé. S'ils sont activés, quand l'app plante ou détecte une erreur, un rapport part tout seul vers le serveur de Benthic, sans aucun écran, pour nous aider à corriger l'erreur. Sinon, rien n'est envoyé et rien n'est gardé. Sans connexion, un rapport attend sur l'appareil (cinq au plus) et part quand le réseau revient. La même erreur est envoyée au plus une fois toutes les 10 minutes. Pour arrêter, désactivez l'interrupteur dans Réglages › Avancé&nbsp;: les rapports en attente sont supprimés aussitôt.</p>
 <p>Un rapport contient&nbsp;: la version, l'édition et la compilation de Benthic, la version de son cœur de calcul, la plateforme, la version du système et le modèle de l'appareil, la langue et le fuseau horaire de l'app, la mémoire libre et totale et l'espace libre de l'appareil, depuis combien de temps l'app était ouverte, la formule (gratuite ou Benthic+), le nombre de plongées du carnet (un nombre seulement), le modèle et le micrologiciel de l'ordinateur de plongée pour une erreur pendant un téléchargement, le nombre de plantages de l'app sur cet appareil dans les 30 derniers jours, le message d'erreur et sa trace technique, la page de l'app qui était ouverte (par exemple «&nbsp;/dive/42&nbsp;») et les dernières lignes du journal de l'app. Il porte aussi un identifiant aléatoire créé sur cet appareil pour les seuls rapports d'erreurs&nbsp;: il n'est pas lié à votre compte, et un nouveau est créé si vous réinstallez l'app ou si vous désactivez puis réactivez les rapports. Avant l'envoi, les adresses de courriel, les jetons, les coordonnées et les noms d'utilisateur dans les chemins de fichiers en sont retirés. Il ne contient aucune plongée, aucun site, aucun nom, aucun coéquipier, aucune adresse de courriel, aucun identifiant de compte, aucune position et aucun jeton. Il est envoyé au serveur de Benthic sans compte, conservé 180 jours, puis supprimé.</p>
 
-<h2>Appareils connectés à votre compte (Benthic+)</h2>
-<p>Quand vous vous connectez à un compte Benthic, et à chaque synchronisation, l'app indique au serveur Benthic ce qu'est l'appareil : son type (téléphone, tablette ou ordinateur), son système et sa version (par exemple « Android 15 »), son modèle (par exemple « Pixel 8 » ; aucun sur un ordinateur), la version et l'édition de Benthic, et l'heure de sa dernière synchronisation. Rien d'autre : ni le nom que vous avez donné à l'appareil, ni un identifiant du matériel, ni rien de votre carnet. Un appareil sans compte n'envoie rien.</p>
-<p>Ces informations sont conservées pour que le soutien puisse voir quels appareils sont connectés à un compte et, si vous le demandez, en déconnecter un : à sa prochaine synchronisation, l'appareil vous demande de vous reconnecter, et son carnet reste dessus. Seuls les administrateurs du service Benthic peuvent les voir. Elles sont supprimées quand l'appareil se déconnecte, quand sa session expire ou quand vous supprimez votre compte.</p>
+<h2>Appareils connectés à votre compte</h2>
+<p>Quand vous vous connectez à un compte Benthic, et à chaque synchronisation, l'app indique au serveur Benthic ce qu'est l'appareil&nbsp;: son type (téléphone, tablette ou ordinateur), son système et sa version (par exemple «&nbsp;Android 15&nbsp;»), son modèle (par exemple «&nbsp;Pixel 8&nbsp;»&nbsp;; aucun sur un ordinateur), la version et l'édition de Benthic, et l'heure de sa dernière synchronisation. Rien d'autre&nbsp;: ni le nom que vous avez donné à l'appareil, ni un identifiant du matériel, ni rien de votre carnet. Un appareil sans compte n'envoie rien.</p>
+<p>Ces informations sont conservées pour que le soutien puisse voir quels appareils sont connectés à un compte et, si vous le demandez, en déconnecter un&nbsp;: à sa prochaine synchronisation, l'appareil vous demande de vous reconnecter, et son carnet reste dessus. Seuls les administrateurs du service Benthic peuvent les voir. Elles sont supprimées quand l'appareil se déconnecte ou quand vous supprimez votre compte.</p>
+<p>Quand votre compte se connecte sur un nouveau type d'appareil, le serveur vous envoie un courriel. Pour cela, il garde le type, le système et le modèle des appareils déjà utilisés, même après leur déconnexion, jusqu'à la suppression du compte.</p>
 
 <h2>Effacer vos données</h2>
 <ul>
   <li>Désinstaller Benthic efface tout ce qu'il a enregistré sur l'appareil.</li>
-  <li>«&nbsp;Supprimer le compte&nbsp;», dans Compte, supprime votre compte et votre carnet du cloud Subsurface.</li>
+  <li>«&nbsp;Supprimer le compte&nbsp;», dans «&nbsp;Gérer le compte&nbsp;», supprime aussitôt votre compte, tout l'historique du carnet (les plongées supprimées comprises), les photos et les vidéos gardés sur le serveur, et vos contributions à la carte mondiale. Le carnet reste sur votre appareil. L'abonnement n'est pas résilié&nbsp;: résiliez-le dans Google Play ou l'App Store. Les sauvegardes du serveur sont effacées dans les 30&nbsp;jours.</li>
+  <li>Sans l'application, demandez la suppression de votre compte à <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a>, depuis l'adresse courriel du compte.</li>
   <li>Si vous créez un compte sans jamais vous abonner à Benthic+ ni acheter Benthic Bureau, le compte et son adresse courriel sont supprimés 30 jours après sa création, sauf si vous l'avez utilisé dans les 30 derniers jours.</li>
   <li>Si votre achat de Benthic Bureau est remboursé, votre compte et son adresse courriel sont supprimés 90 jours après le remboursement, sauf si vous êtes abonné à Benthic+.</li>
 </ul>
 
 <h2>Contact</h2>
-<p>Pour toute question sur cette politique&nbsp;: <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a>.</p>
+<p>Le responsable de la protection des renseignements personnels est Christian Rémillard. Pour toute question sur cette politique, ou pour obtenir, corriger ou supprimer vos données&nbsp;: <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a>.</p>

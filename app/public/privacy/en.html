@@ -1,30 +1,48 @@
 <!-- Benthic privacy policy, in English. Single source: the app shows it
      (About), site/build.mjs turns it into the public web page.
      Content HTML only: h2 headings, paragraphs, lists, links. -->
-<p class="bc-about-text--updated">Updated on 7 December 2026</p>
+<p class="bc-about-text--updated">Updated on 8 December 2026</p>
 
 <p>Benthic is a free and open-source dive log (GNU GPL version 2), developed by Christian Rémillard. This page says which data the app uses, where it goes and how to erase it.</p>
 
 <h2>In short</h2>
 <ul>
-  <li>Without a Benthic+ subscription, there is no Benthic account: the developer receives none of your data.</li>
   <li>No advertising, no analytics, no trackers.</li>
-  <li>Your logbook stays on your device, and in your Subsurface cloud account if you use one.</li>
-  <li>Your photos stay on your device.</li>
+  <li>Without a Benthic+ subscription, your logbook, photos and videos stay on your device.</li>
+  <li>With Benthic+, your logbook, photos and videos are kept on the Benthic server, in the European Union, and synced with your other devices.</li>
+  <li>Your health information and your documents are encrypted on your device: the Benthic server cannot read them.</li>
 </ul>
 
 <h2>On your device</h2>
-<p>The logbook (dives, sites, equipment, notes), your settings and the references to your photos are stored in the app's private storage. Without an account, nothing else leaves it, except what "Online services" below describes.</p>
+<p>The logbook (dives, sites, equipment, notes), your profile, your settings and the photos and videos of your dives are stored in the app's private storage. Without an account, nothing leaves it, except what "Online services" and "Error reports" below describe.</p>
+<p>Your date of birth, blood type, emergency contact, certifications and documents (cards, insurance, medical certificate) are encrypted with a key made on the device. This key and your sign-in to the account are kept in the system's secure storage: Android Keystore on Android, Apple's keychain on iPhone, iPad and Mac, the system's encrypted storage on Windows and Linux.</p>
 
-<h2>With a Subsurface account</h2>
-<p>If you sign in to a Subsurface cloud account, or create one, your logbook is synced with the servers of the <a class="external" href="https://subsurface-divelog.org" target="_blank" rel="noopener">Subsurface</a> project (ssrf-cloud-*.subsurface-divelog.org). This service is not run by Benthic: its own terms apply. The logbook is stored there the way Subsurface stores it; photos are not sent, only their reference.</p>
-<p>Your email address and password are kept on the device, encrypted by the system (Android Keystore), so that syncing does not ask for them again. They are only sent to the Subsurface servers.</p>
+<h2>Your Benthic account</h2>
+<p>A Benthic account is used for Benthic+ and Benthic Bureau. To sign in, you use a code sent by email, your Google account or your Apple account. With Google or Apple, Benthic receives your email address, an identifier of that account and, if it is given, your name; never your password.</p>
+<p>The Benthic server keeps the account's email address, your name if you give one, the sign-in method and the state of your subscription or purchase (store, renewal date, price). To block abuse, it keeps the IP address of a code request for two days. Your device keeps the sign-in in its secure storage, so that it does not ask for it again.</p>
+<p>Payment goes through Google Play, the App Store or, for Benthic Bureau, Paddle.com. Your card is never sent to Benthic.</p>
+<p>An account without Benthic+ holds only your email address, your name if you give one and, where relevant, your Benthic Bureau purchase. Your logbook stays on your device.</p>
+
+<h2>With Benthic+</h2>
+<p>With a Benthic+ subscription, the Benthic server keeps and syncs between your devices:</p>
+<ul>
+  <li>the logbook: dives, dive profiles, sites, trips, cylinders, buddies, notes;</li>
+  <li>your equipment, kits, maintenance, gas analyses and the photos of equipment and invoices;</li>
+  <li>your profile, certifications, documents and the validations of your dives;</li>
+  <li>your settings;</li>
+  <li>the photos and videos of your dives, as originals, in the account's storage (10&nbsp;GB).</li>
+</ul>
+<p>Your health information, certifications and documents reach the server already encrypted: neither the server nor its administrators can read them. The rest, photos and videos included, is not encrypted by the app: it is protected in transit and reserved to your account, but the server can read it. Only the administrators of the Benthic service have access to it, to run and back up the service. Benthic passes this data to no one, except what "World map of sites" below describes.</p>
+<p>Benthic's servers are in the European Union: in Germany for the account and the logbook, in the European Union for photos, videos and backups. Your data is therefore kept outside Quebec and Canada. Service providers host the service, keep the backups and send the emails; they use your data only for this service.</p>
+<p>The server keeps the version history of your logbook: a dive that was changed or deleted can be brought back as long as the account exists. A deleted photo or video is kept for 90 days, then erased. The server's backups are encrypted and kept for 30 days at most.</p>
+<p>A new device receives the key to your encrypted information from one of your devices, when you allow it, or from your recovery key. This key only passes through the server encrypted. The new device's name is kept in your account, and it is sent to your other devices by Google's or Apple's notification service if you allow notifications. For these notifications, the server keeps a notification token for each device, deleted when the device signs out.</p>
+<p>When your Benthic+ subscription ends, the logbook, photos and videos kept on the server are deleted 30 days after the end. An email warns you 14 days before. Renewing before that date cancels the deletion. The logbook on your devices is not touched. Your account is deleted at the same time, unless you bought Benthic Bureau.</p>
 
 <h2>Dive validation (Benthic+)</h2>
-<p>When a buddy or an instructor validates a dive, their name, role, instructor number (if they give one) and signature are kept in your logbook, with the dive. With a QR code, the Benthic+ server passes the confirmation along: the code, a summary of the dive (date, site, depth, duration) and the signer's name, role and instructor number stay there only until it is delivered, ten days at most, then are erased. A signature drawn on the screen is never sent to the server. You can remove a validation at any time: it is then erased from your logbook. There is no consent screen: the signer sees what is kept before signing or confirming.</p>
+<p>When a buddy or an instructor validates a dive, their name, role, instructor number (if they give one) and signature are kept in your logbook, with the dive, and synced with the rest of the logbook. With a QR code, the Benthic+ server passes the confirmation along: the code, a summary of the dive (date, site, depth, duration) and the signer's name, role and instructor number stay there only until it is delivered, ten days at most, then are erased. The QR code never carries the drawn signature. You can remove a validation at any time: it is then erased from your logbook. There is no consent screen: the signer sees what is kept before signing or confirming.</p>
 
 <h2>Emergency sheet (Benthic+)</h2>
-<p>The emergency sheet shows your name and, if you turned them on in "Sheet content", your date of birth, blood type, emergency contact, diving insurance and medical certificate. This information comes from your profile, kept encrypted with the rest of your Benthic+ account. The sheet contains health data: only you can share it, as an image or a PDF, and the app reminds you before sending. Benthic does not send it to anyone.</p>
+<p>The emergency sheet shows your name and, if you turned them on in "Sheet content", your date of birth, blood type, emergency contact, diving insurance and medical certificate. The name comes from your account; the rest comes from your profile and documents, encrypted on your device. The sheet contains health data: only you can share it, as an image or a PDF, and the app reminds you before sending. Benthic does not send it to anyone.</p>
 
 <h2>World map of sites (Benthic+)</h2>
 <p>The shared geographic base is published under the open ODbL licence: it contains site names, positions, countries, regions and water types, but not dive statistics or individual logbook contributions. Others can keep and reuse copies that cannot be recalled after a site or an account is deleted.</p>
@@ -35,34 +53,40 @@
   <li><strong>Maps</strong>: the base maps come from <a class="external" href="https://openfreemap.org" target="_blank" rel="noopener">OpenFreeMap</a> (tiles.openfreemap.org), built from <a class="external" href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a> data. As with any website, this service sees your IP address and the area of the map shown. The maps of the sites in your logbook are prepared ahead, on Wi-Fi: this service therefore sees the area of each of these sites, even if you do not display it.</li>
   <li><strong>Country, region and city of a site</strong>: the position of a site is sent to <a class="external" href="https://www.openstreetmap.org" target="_blank" rel="noopener">OpenStreetMap</a>'s <a class="external" href="https://nominatim.org" target="_blank" rel="noopener">Nominatim</a> service (nominatim.openstreetmap.org) to find its country, region and city. Offline, a built-in, less precise map is used instead.</li>
   <li><strong>Searching for a place on the map</strong>: the name you search for is sent to Nominatim only when you start the search. A map area's name can also be suggested from its position, sent to the same service.</li>
-  <li><strong><a class="external" href="https://www.divelogs.de" target="_blank" rel="noopener">divelogs.de</a></strong>: only if you choose to import your divelogs.de logbook when creating an account. Your divelogs.de credentials are sent to divelogs.de for this import, then forgotten: they are never stored.</li>
+  <li><strong>Pictures of dive computers</strong>: the picture of your dive computer's model is downloaded from the Benthic server, even without an account. The server sees your IP address and the model asked for.</li>
+  <li><strong><a class="external" href="https://www.divelogs.de" target="_blank" rel="noopener">divelogs.de</a></strong>: only if you choose to import your divelogs.de logbook or to send dives to it. Your divelogs.de credentials are sent to divelogs.de for this, then forgotten: they are never stored.</li>
 </ul>
 
 <h2>Permissions</h2>
 <ul>
   <li><strong>Location</strong>: to centre the map on you and to place a site. It is only stored if you use it for a site. Android versions before 12 also require it to search for a dive computer over Bluetooth.</li>
-  <li><strong>Bluetooth</strong>: to download the dives from your dive computer.</li>
+  <li><strong>Bluetooth and USB</strong>: to download the dives from your dive computer.</li>
+  <li><strong>Camera</strong>: to read the pressure on a gauge, scan a certification card and read the QR code of a dive or a plan. The text is read on the device.</li>
+  <li><strong>Health (iPhone)</strong>: to import the dives recorded by an Apple Watch Ultra (time, depth, temperature). Benthic writes nothing to Health.</li>
+  <li><strong>Notifications</strong>: for reminders of maintenance, document expiry and the wait before flying, and for the access requests of a new device.</li>
   <li><strong>Internet</strong>: for syncing and the services above.</li>
 </ul>
 
 <h2>Reporting a problem</h2>
-<p>"Question / report a problem", in About, opens your email app with a message to <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a> that contains technical details: Benthic version, system and model of the device, language, units, with or without an account, number of dives, last sync and last error. You see this message and decide whether to send it.</p>
+<p>"Question / report a problem", in About, opens your email app with a message to <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a> that contains technical details: Benthic version, system and model of the device, language, units, with or without an account, number of dives, last sync, last error and the last screens opened. You see this message and decide whether to send it.</p>
 
 <h2>Error reports</h2>
 <p>Error reports are off until you turn them on: the box "Send error reports" on the first screen and in the Benthic+ conditions, or the switch in Settings › Advanced. With it on, when the app crashes or catches an error, a report goes to the Benthic server on its own, with no screen, so that we can fix the error. Without it, nothing is sent and nothing is kept. Offline, a report waits on the device (at most five) and goes when the network is back. The same error is sent at most once every 10 minutes. To stop, turn the switch off in Settings › Advanced: the reports waiting are deleted at once.</p>
 <p>A report contains: the Benthic version, edition and build, the version of its dive computer core, the platform, system version and model of the device, the language and time zone of the app, the free and total memory and the free storage of the device, how long the app had been open, the plan (free or Benthic+), the number of dives in the logbook (a number only), the model and firmware of the dive computer for an error while downloading, how many crashes the app had on this device in the last 30 days, the error message and its technical trace, the page of the app that was open (for example "/dive/42") and the last lines of the app's own log. It also carries a random identifier made on this device for error reports only: it is not tied to your account, and a new one is made when you reinstall the app or turn the reports off and on again. Before it is sent, e-mail addresses, tokens, coordinates and user names in file paths are removed from it. It contains no dive, no site, no name, no buddy, no e-mail address, no account identifier, no position and no token. It is sent to the Benthic server without any account, kept for 180 days, then deleted.</p>
 
-<h2>Devices signed in to your account (Benthic+)</h2>
+<h2>Devices signed in to your account</h2>
 <p>When you sign in to a Benthic account, and at each sync, the app tells the Benthic server what the device is: its type (phone, tablet or computer), its system and version (for example "Android 15"), its model (for example "Pixel 8"; none on a computer), the version and edition of Benthic, and the time of its last sync. Nothing else: not the name you gave the device, not an identifier of the hardware, nothing from your logbook. A device without an account sends nothing.</p>
-<p>This is kept so that support can see which devices are signed in to an account and, if you ask, sign one out: the next time that device syncs, it asks you to sign in again, and its logbook stays on it. Only the administrators of the Benthic service can see it. It is removed when the device signs out, when its session expires, or when you delete your account.</p>
+<p>This is kept so that support can see which devices are signed in to an account and, if you ask, sign one out: the next time that device syncs, it asks you to sign in again, and its logbook stays on it. Only the administrators of the Benthic service can see it. It is removed when the device signs out or when you delete your account.</p>
+<p>When your account signs in on a new kind of device, the server sends you an email. For this, it keeps the type, system and model of the devices already used, even after they sign out, until the account is deleted.</p>
 
 <h2>Erasing your data</h2>
 <ul>
   <li>Uninstalling Benthic erases everything it stored on the device.</li>
-  <li>"Delete account", in Account, deletes your account and your logbook from the Subsurface cloud.</li>
+  <li>"Delete the account", in "Manage the account", deletes at once your account, the whole history of the logbook (deleted dives included), the photos and videos kept on the server, and your contributions to the world map. The logbook stays on your device. The subscription is not cancelled: cancel it in Google Play or the App Store. The server's backups are erased within 30 days.</li>
+  <li>Without the app, ask for the deletion of your account at <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a>, from the account's email address.</li>
   <li>If you create an account and never subscribe to Benthic+ or buy Benthic Bureau, the account and its e-mail address are deleted 30 days after it was created, unless you used it in the last 30 days.</li>
   <li>If your purchase of Benthic Bureau is refunded, your account and its e-mail address are deleted 90 days after the refund, unless you subscribe to Benthic+.</li>
 </ul>
 
 <h2>Contact</h2>
-<p>For any question about this policy: <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a>.</p>
+<p>The person in charge of the protection of personal information is Christian Rémillard. For any question about this policy, or to get, correct or delete your data: <a class="external" href="mailto:support@benthicdivelog.app">support@benthicdivelog.app</a>.</p>
