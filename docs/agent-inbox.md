@@ -10643,3 +10643,23 @@ Christian decided this on 8 December 2026. Work in `main`. `components/DesktopDi
 **Check (tick in your report):**
 - [ ] At 1440 × 980 and at a large window, the band, the pill and the button match the mock-up; nothing overlaps the chips or the question link.
 - [ ] Prices read « 14,99 $ US » (French) and « $14.99 USD » (English).
+
+## [ ] 2026-12-08-564 Desktop logbook table: trips as rounded groups, year headings in the list (as on the Android tablet)
+
+Christian decided this on 8 December 2026. Work in `main`. `pages/DesktopLogbook.svelte` (and its styles) only; light and dark.
+
+**Mock-ups** (updated in `docs/mockups/`): every desktop board with the logbook table, starting with `bureau-carnet-profil-droite`, `bureau-carnet-exemple`, `bureau-voyage` and `bureau-maj-avis-sombre` (dark). Their dates now run from 2023 to 2025 only; that is sample data, nothing to code.
+
+1. **Groups instead of one sheet:** the table body no longer sits on one white sheet. Each run of ordinary dives is a white block with 16 px rounded corners; each trip is its own block with 16 px rounded corners, 8 px from the blocks around it. The table background shows between blocks. The same rule as the tablet list (`lib/logbook-cards.js`: `cardFirst`, `cardLast`, `gapBefore`).
+2. **Folded trip:** its row is the whole block, `#E6EEF7` fill (dark `#1E3552`), no bottom border.
+3. **Open trip:** its row on top, its dives under it, all in one white block (dark `#1C1D1F`); the last dive has no bottom border.
+4. **Last row of every block:** no bottom border. The rows inside a block keep their 1 px separators (`#E3E1DC`, dark `#3A3C40`).
+5. **Year headings in the list:** when the table follows the dates (the cases where the sticky year line shows today), a heading with the year alone sits before the first block of each year, the tablet's style: 14 px, 20 px line height, semi-bold, `#4B4A47` (dark `#B5B8BC`), 16 px above, 8 px below, aligned with the « N° » column. It scrolls with the rows. A year's blocks end at the heading: a run of dives that crosses two years is two blocks.
+6. **No sticky year line:** the « 2026 · 3 plongées » line under the header goes away, with its count (`desktop.yearLine` unused: remove it in every language). Sorted by another column: no headings, as today.
+7. **Header:** the column header row keeps its white fill and gets 16 px rounded corners; it stays sticky over the blocks.
+8. Selection, the keyboard, the right-click menu, Shift/Ctrl ranges, the virtual scrolling (row offsets now count the headings and gaps) and `scrollToRow` keep working; a heading is never a stop for the keyboard or a click.
+
+**Check (tick in your report):**
+- [ ] `bureau-carnet-profil-droite` and `bureau-maj-avis-sombre` match, light and dark: rounded blocks, folded and open trips, one heading per year.
+- [ ] Scrolling a long logbook (300 dives): no jump, the selected row is scrolled into view correctly, the header stays on top.
+- [ ] Sorted by depth: no headings, the blocks still follow the trips.
