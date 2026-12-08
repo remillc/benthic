@@ -81,10 +81,14 @@
     rowOffsets,
     windowRange,
     scrollForStop,
-    pinnedYear,
     BODY_TOP,
     blockRows,
+    bandCollapse,
+    rowMonths,
+    bandMonth,
   } from '../lib/desktop-table.js';
+  import { monthYearLabel } from '../lib/carnet-months.js';
+  import { currentLocale } from '../lib/format.js';
   import { formatDepth, formatDate, formatTemperature, formatSac, formatMinutes, depthValue, formatWeekdayDate, formatTimeOfDay } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
   import { BenthicCore } from 'benthic-core';
@@ -188,15 +192,33 @@
   }
   let viewHeight = $state(0);
   const offsets = $derived(rowOffsets(rows));
-  const bodyTop = BODY_TOP;
+
+  // --- The blue band follows the scroll, as the Android tablet's (BandBackdrop, Logbook.svelte's stickyMonth): it rises
+  // until it is BAND_COLLAPSED high, its counts rise and fade out, and the month of the rows under the column titles fades
+  // in. The header keeps its full height drawn but takes only the collapsed one in the layout: the table's top starts
+  // under it, with a spacer of `travel` px above the column titles, so that the band and the rows rise together.
+  /** The band's full height, measured. */
+  let bandHeight = $state(0);
+  /** The table is on screen (not the loading, empty or error states): only it scrolls under the band. */
+  const tableShown = $derived(!logbook.loading && !logbook.error && logbook.dives.length > 0);
+  const band = $derived(bandCollapse(tableShown ? bandHeight : 0, tableShown ? scrollTop : 0));
+  const travel = $derived(band.travel);
+  const months = $derived(rowMonths(rows, desk.sort));
+  const monthShown = $derived(months ? bandMonth(months.months, offsets, scrollTop - travel) : null);
+  const bandLine = $derived.by(() => {
+    if (!monthShown || !months) return null;
+    const label = monthYearLabel(Number(monthShown.slice(0, 4)), Number(monthShown.slice(5, 7)), currentLocale());
+    return { label, count: t('band.dives', { n: months.counts.get(monthShown) ?? 0 }) };
+  });
+
+  /** From the scroll area's top to the first row: the spacer and the column titles. */
+  const bodyTop = $derived(BODY_TOP + travel);
   const win = $derived(windowRange(offsets, scrollTop, viewHeight, bodyTop));
   const windowStart = $derived(win.start);
   const windowEnd = $derived(win.end);
   const visibleRows = $derived(rows.slice(windowStart, windowEnd));
   const padTop = $derived(win.padTop);
   const padBottom = $derived(win.padBottom);
-  /** The year pinned under the column titles while the rows scroll, pushed up by the next one (as a sticky section title). */
-  const pinned = $derived(pinnedYear(rows, offsets, scrollTop));
 
   /** Scrolls the table so the row of dive `id` is fully in view; computed from the row heights, so it works for rows not drawn. */
   function scrollToDive(/** @type {number|null} */ id) {
@@ -207,7 +229,8 @@
   /** Scrolls the table so its row `i` is fully in view. */
   function scrollToRow(/** @type {number} */ i) {
     if (!tableEl || i < 0) return;
-    tableEl.scrollTop = scrollForStop(rows, offsets, i, tableEl.scrollTop, tableEl.clientHeight, bodyTop);
+    // The spacer above the column titles scrolls away: counted from under it, the titles are the only cover.
+    tableEl.scrollTop = scrollForStop(rows, offsets, i, tableEl.scrollTop - travel, tableEl.clientHeight) + travel;
     scrollTop = tableEl.scrollTop;
   }
 
@@ -930,7 +953,10 @@
   $effect(() => {
     if (!barEl) return;
     const element = barEl;
-    const measure = () => (barWidth = element.clientWidth);
+    const measure = () => {
+      barWidth = element.clientWidth;
+      bandHeight = element.offsetHeight;
+    };
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(element);
@@ -1179,7 +1205,8 @@
 <Page class="bc-desktop-logbook" pageContent={false}>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="bc-desktop-logbook--frame" bind:this={pageEl} oncontextmenu={areaMenu}>
-    <DesktopHeader class="bc-desktop-logbook--bar{narrow ? ' bc-desktop-logbook--narrow' : ''}{fieldOpen ? ' bc-desktop-logbook--searching' : ''}" bind:el={barEl} sync>
+    <div class="bc-desktop-logbook--top" style:margin-bottom={travel ? `${-travel}px` : undefined} style:--bc-band-rise="{band.rise}px">
+    <DesktopHeader class="bc-desktop-logbook--bar{narrow ? ' bc-desktop-logbook--narrow' : ''}{fieldOpen ? ' bc-desktop-logbook--searching' : ''}" bind:el={barEl} sync collapse={band} month={bandLine}>
       <!-- The list column's own header (task 2026-11-15-192): the title, the count on one line under it. -->
       <div class="bc-desktop-logbook--titles">
         <!-- The sample logbook (task 2026-12-03-483) has no logbook selector: it is not one of the diver's logbooks. -->
@@ -1225,6 +1252,7 @@
     </DesktopHeader>
 
     <FlightBanner />
+    </div>
 
     {#if logbook.loading}
       <!-- Loading: greyed bars in the table's own columns and row height, as the phone's list does (pages/Logbook.svelte), so
@@ -1275,13 +1303,8 @@
       </div>
     {:else}
       <div class="bc-desktop-logbook--scroll bc-list-paper--desktop bc-list-ripple-host" data-bc-scroll class:bc-desktop-logbook--scroll-bar-hover={barHover} class:bc-desktop-logbook--keys={keys} bind:this={tableEl} onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)} onpointermove={trackBar} onpointerleave={() => (barHover = false)}>
-        {#if pinned}
-          <!-- The current year stays at the top while the rows scroll; the next year's heading pushes it up. A copy of the
-               heading in the rows (read by a screen reader there), so hidden from it here. -->
-          <div class="bc-desktop-logbook--pinned" aria-hidden="true" style:transform={pinned.shift ? `translateY(${pinned.shift}px)` : undefined}>
-            <span class="bc-desktop-logbook--pinned-year">{pinned.year}</span>
-          </div>
-        {/if}
+        <!-- The room the band takes before it collapses (see bandCollapse): it scrolls away as the band rises. -->
+        {#if travel}<div class="bc-desktop-logbook--band-room" aria-hidden="true" style:height="{travel}px"></div>{/if}
         <table class="bc-desktop-logbook--table" style={tableStyle} aria-multiselectable="true" aria-rowcount={rows.length + 1}>
           <thead>
             <tr aria-rowindex="1">
@@ -1324,7 +1347,7 @@
             {#if padTop}<tr class="bc-desktop-logbook--pad" aria-hidden="true"><td colspan={columnsNow.length} style:height="{padTop}px"></td></tr>{/if}
             {#each visibleRows as row, at (row.type === 'year' ? row.key : row.type === 'trip' ? `t${row.id}` : `d${row.dive.id}`)}
               {#if row.type === 'year'}
-                <!-- A year's heading (task 2026-12-08-564): scrolls with the rows, its year then stays pinned above them; no stop for the keyboard or a click. -->
+                <!-- A year's heading (task 2026-12-08-564): scrolls with the rows; no stop for the keyboard or a click. -->
                 <tr class="bc-desktop-logbook--year-row" aria-rowindex={windowStart + at + 2}>
                   <th class="bc-desktop-logbook--year" scope="rowgroup" colspan={columnsNow.length}>{row.year}</th>
                 </tr>
@@ -1474,6 +1497,16 @@
       flex-direction: column;
       height: 100%;
       background: var(--bc-background);
+    }
+    /* The band and the flight banner, above the table that scrolls under them (see bandCollapse); the banner rises with the
+       band's bottom. */
+    .bc-desktop-logbook--top {
+      position: relative;
+      z-index: 2;
+      flex: none;
+      & > :global(.bc-flight-banner) {
+        translate: 0 calc(-1 * var(--bc-band-rise, 0px));
+      }
     }
     .bc-desktop-logbook--titles {
       /* Fluid layout: the title and the search field share what the buttons leave; neither pushes a button out. */
@@ -1691,7 +1724,7 @@
     .bc-desktop-logbook--head:first-child:last-child {
       border-radius: 16px;
     }
-    /* A year's heading, the tablet's style: 16 px above, 8 px below, aligned with the N° column; it scrolls with the rows, and a copy stays pinned at the top (.bc-desktop-logbook--pinned). */
+    /* A year's heading, the tablet's style: 16 px above, 8 px below, aligned with the N° column; it scrolls with the rows. */
     .bc-desktop-logbook--year {
       height: 44px;
       box-sizing: border-box;
@@ -1702,28 +1735,6 @@
       text-align: start;
       color: var(--bc-text-2);
       cursor: default;
-    }
-    /* The pinned year (a sticky section title): the in-row heading's box and text, on the pane's background so that the rows
-       pass under it, below the column titles. It also fills behind the titles, so that no row shows at their round corners.
-       It takes no room in the flow (negative margin); the table draws over nothing of it but the titles. */
-    .bc-desktop-logbook--pinned {
-      position: sticky;
-      top: 0;
-      left: 0;
-      z-index: 1;
-      height: calc(36px + 44px);
-      margin-bottom: calc(-36px - 44px);
-      box-sizing: border-box;
-      padding: calc(36px + 16px) 10px 8px;
-      background: var(--bc-background);
-      font-size: 14px;
-      line-height: 20px;
-      font-weight: 600;
-      color: var(--bc-text-2);
-      cursor: default;
-    }
-    .bc-desktop-logbook--pinned-year {
-      display: block;
     }
     /* The blocks: a row's cells are white (a trip's row pale blue), at the lowest weight so that the selection wins. */
     :where(.bc-desktop-logbook--row, .bc-desktop-logbook--trip) > td {

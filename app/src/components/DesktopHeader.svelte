@@ -5,18 +5,36 @@
   // The page passes its own title, search field and buttons as children, in the shared classes below
   // (`bc-desktop-header--title`, `--summary`, `--search`, `--icon-button`, `--action`): white on the band, the search on white.
   // Réglages, the diver's profile, the first launch and the logbook chooser have no such header.
+  // `collapse` (the logbook): the band follows its list's scroll as the Android tablet's (BandBackdrop): it rises, the
+  // summary rises and fades out, and `month`, the month of the rows at the top, fades in above the faint profile.
 
-  /** @type {{ class?: string, el?: HTMLElement|undefined, sync?: boolean, children?: import('svelte').Snippet }} */
+  /**
+   * @type {{ class?: string, el?: HTMLElement|undefined, sync?: boolean, collapse?: { rise: number, textOpacity: number, textShift: number, monthOpacity: number }, month?: { label: string, count: string }|null, children?: import('svelte').Snippet }}
+   */
   import SectionBand from './SectionBand.svelte';
   import SyncProfileLine from './SyncProfileLine.svelte';
-  let { class: extra = '', el = $bindable(), sync = false, children } = $props();
+  let { class: extra = '', el = $bindable(), sync = false, collapse, month = null, children } = $props();
 </script>
 
-<header class="bc-desktop-header {extra}" bind:this={el}>
+<header
+  class="bc-desktop-header {extra}"
+  class:bc-desktop-header--collapsing={!!collapse}
+  bind:this={el}
+  style:--bc-band-rise={collapse ? `${collapse.rise}px` : undefined}
+  style:--bc-band-text-opacity={collapse ? String(collapse.textOpacity) : undefined}
+  style:--bc-band-text-shift={collapse ? `${collapse.textShift}px` : undefined}
+  style:--bc-band-month-opacity={collapse ? String(collapse.monthOpacity) : undefined}
+>
   <SectionBand desktop>
     <div class="bc-desktop-header--row">
       {@render children?.()}
     </div>
+    {#if month}
+      <div class="bc-desktop-header--month-line" role="heading" aria-level="2">
+        <span class="bc-desktop-header--month">{month.label}</span>
+        <span class="bc-desktop-header--month-count">{month.count}</span>
+      </div>
+    {/if}
     <!-- The exchange with the server at start: the line on the band's faint profile (task 2026-11-23-340). -->
     {#if sync}<SyncProfileLine />{/if}
   </SectionBand>
@@ -40,6 +58,52 @@
       gap: 12px;
       min-height: 64px;
       padding: 8px 0 0;
+    }
+
+    /* Collapsing with the list (the tablet's BandBackdrop): the band is cut `--bc-band-rise` px above its bottom, its faint
+       profile, sync line and wave rise with that bottom; the gradient stays still. */
+    .bc-desktop-header--collapsing :global(.bc-section-band--band) {
+      clip-path: inset(0 0 var(--bc-band-rise, 0px) 0);
+    }
+
+    .bc-desktop-header--collapsing :global(:is(.bc-section-band--profile, .bc-section-band--wave, .bc-sync-line)) {
+      translate: 0 calc(-1 * var(--bc-band-rise, 0px));
+    }
+
+    /* The summary leaves as on the tablet: it rises with the rows and fades out as the month arrives. */
+    .bc-desktop-header--collapsing :global(.bc-desktop-header--summary) {
+      opacity: var(--bc-band-text-opacity, 1);
+      translate: 0 calc(-1 * var(--bc-band-text-shift, 0px));
+    }
+
+    /* The month of the rows at the top (the tablet's .bc-band-backdrop--heading): 38 px above the band's bottom, clear of
+       the faint profile. */
+    .bc-desktop-header--month-line {
+      position: absolute;
+      left: 16px;
+      right: 24px;
+      bottom: calc(38px + var(--bc-band-rise, 0px));
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-on-band);
+      opacity: var(--bc-band-month-opacity, 0);
+      pointer-events: none;
+    }
+
+    .bc-desktop-header--month {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .bc-desktop-header--month-count {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     /* The parts the pages put in the row. Specific enough to win over a page's own class on the same element. */
