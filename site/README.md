@@ -1,24 +1,27 @@
 # Public web pages
 
-The pages of benthicdivelog.app, one folder per language: the home page, Benthic Bureau, its purchase page (Paddle's checkout) and its thank-you page, the comparison of Benthic, Benthic Bureau and Benthic+, the download page of Benthic Bureau, Help, the privacy policy, the Benthic+ terms of use and the terms of sale of Benthic Bureau (tasks 486, 489, 491, 492, 541). The terms of sale (`site/sale-terms/<language>.html`, `/sale-terms` and `/fr/conditions-de-vente`, decided on 7 December 2026) are a page of their own, in the look of the other legal pages, so that the Benthic+ terms the server asks to accept do not change; the purchase page links to them, and Paddle needs them to verify the live account. The mock-ups are the canvas « Benthic — Site public », copied in `docs/mockups/site-*.dc.html` (computer, 1440 px) and `site-m-*.dc.html` (phone, 390 px), with their sizes in `docs/mockups/site-canvas.json`; the canvas is drawn with this folder's `site.css` and `build.mjs`'s markup, so a page and its mock-up differ only where the canvas was changed. Every page has the same header (Benthic, Benthic Bureau, Benthic+, Help, the other language) and footer (privacy policy, terms, source code, « Write to us » = `mailto:support@benthicdivelog.app`). Up to 720 px wide the header's links wrap under the name and the pages are one column, as the phone mock-ups draw them.
+The pages of benthicdivelog.app, one folder per language: the home page, Benthic Bureau, its purchase page (Paddle's checkout) and its thank-you page, the comparison of Benthic, Benthic Bureau and Benthic+, the download page of Benthic Bureau, Help, the privacy policy, the Benthic+ terms of use and the terms of sale of Benthic Bureau (tasks 486, 489, 491, 492, 541). The terms of sale (`site/sale-terms/<language>.html`, `/sale-terms`, `/fr/conditions-de-vente`, `/de/verkaufsbedingungen`, `/es/condiciones-de-venta`, decided on 7 December 2026) are a page of their own, in the look of the other legal pages, so that the Benthic+ terms the server asks to accept do not change; the purchase page links to them, and Paddle needs them to verify the live account. The mock-ups are the canvas « Benthic — Site public », copied in `docs/mockups/site-*.dc.html` (computer, 1440 px) and `site-m-*.dc.html` (phone, 390 px), with their sizes in `docs/mockups/site-canvas.json`; the canvas is drawn with this folder's `site.css` and `build.mjs`'s markup, so a page and its mock-up differ only where the canvas was changed. Every page has the same header (Benthic, Benthic Bureau, Benthic+, Help, the language menu) and footer (privacy policy, terms, source code, « Write to us » = `mailto:support@benthicdivelog.app`). The language menu (added with German and Spanish on 8 December 2026; no mock-up draws it) is a `<details>` element: the current language, then the list of the four languages, each in its own language, leading to the same page; it works without JavaScript, and a small script closes it on Escape or a click outside. Up to 720 px wide the header's links wrap under the name and the pages are one column, as the phone mock-ups draw them.
 
 - **Sources:** `app/public/privacy/en.html` and `fr.html` (the privacy policy; the app shows them in About → Privacy policy), `app/public/terms/en.html` and `fr.html` (the Benthic+ terms of use; the app shows them from « Avant de commencer »). The app and the web pages never differ: edit only these files. On the site they are shown in the site's look (task 507): `build.mjs` moves the update date (`bc-about-text--updated`) to the head, gives each `h2` an id for « Sur cette page », and puts the policy's « En bref » in a box; the app's About keeps its own look.
 - **Build:** `node site/build.mjs` writes `build/site/` (not in git): the pages, the body font (the app's Source Sans 3, `app/src/fonts`) and the app's logo, `site.css`, the store badges (`site/badges/`, see its README), the pictures of the app (`site/images/`, below) and `_redirects`. It prints a warning for each placeholder still in `build.mjs`.
-- **Adding a language:** add it to `languages` in `site/build.mjs`; the app must have its policy and translation files.
+- **Languages:** English (the root), French (`/fr/`), German (`/de/`) and Spanish (`/es/`, 8 December 2026).
+- **Adding a language:** add it to `languages` and to each row of `PATHS` in `site/build.mjs`, with its terms (`app/public/terms/<language>.html`), its terms of sale (`site/sale-terms/<language>.html`), the app's pictures (below) and its store badges (`site/badges/`); the app must have its translation file. A language without its own privacy policy (`app/public/privacy/<language>.html`) links to the English one: German and Spanish do for now (the policy is being rewritten), and the build makes no `/de/privacy` or `/es/privacy`. A language without its official badges shows the English ones, with a warning.
 
-| Page | Address once published |
+Addresses are on `https://benthicdivelog.app`; the folders of `build/site` follow them (`de/vergleich.html` is `/de/vergleich`).
+
+| Page | Address once published (en, fr, de, es) |
 | --- | --- |
-| `build/site/index.html` | `https://benthicdivelog.app/`, sends the visitor to their language |
-| `build/site/index.html`, `fr/index.html` | `https://benthicdivelog.app/`, `https://benthicdivelog.app/fr/` |
-| `build/site/privacy.html`, `fr/privacy.html` | `https://benthicdivelog.app/privacy`, `https://benthicdivelog.app/fr/privacy` |
-| `build/site/terms.html`, `fr/terms.html` | `https://benthicdivelog.app/terms`, `https://benthicdivelog.app/fr/terms` |
-| `build/site/desktop.html`, `fr/bureau.html` | `https://benthicdivelog.app/desktop`, `https://benthicdivelog.app/fr/bureau` |
-| `build/site/desktop/buy.html`, `fr/bureau/achat.html` | `https://benthicdivelog.app/desktop/buy`, `https://benthicdivelog.app/fr/bureau/achat` (not indexed) |
-| `build/site/desktop/thanks.html`, `fr/bureau/merci.html` | `https://benthicdivelog.app/desktop/thanks`, `https://benthicdivelog.app/fr/bureau/merci` (not indexed) |
-| `build/site/compare.html`, `fr/comparer.html` | `https://benthicdivelog.app/compare`, `https://benthicdivelog.app/fr/comparer` |
-| `build/site/help.html`, `fr/aide.html` | `https://benthicdivelog.app/help`, `https://benthicdivelog.app/fr/aide` |
-| `build/site/download.html`, `fr/telecharger.html` | `https://benthicdivelog.app/download`, `https://benthicdivelog.app/fr/telecharger` |
-| `build/site/compatible-dive-computers.html`, `fr/ordinateurs-compatibles.html` | `https://benthicdivelog.app/compatible-dive-computers`, `https://benthicdivelog.app/fr/ordinateurs-compatibles` (task 506: built from `data/dive-computer-images/catalog.json`, the pictures from `https://api.benthicdivelog.app/v1/dc-images/128/`) |
+| `build/site/404.html` | any unknown address: links to the four languages |
+| `build/site/index.html`, `fr/index.html`, … | `/`, `/fr/`, `/de/`, `/es/` |
+| `build/site/privacy.html`, `fr/privacy.html` | `/privacy`, `/fr/privacy` (German and Spanish link to `/privacy`) |
+| `build/site/terms.html`, `fr/terms.html` | `/terms`, `/fr/terms`, `/de/terms`, `/es/terms` |
+| `build/site/desktop.html`, `fr/bureau.html` | `/desktop`, `/fr/bureau`, `/de/desktop`, `/es/escritorio` |
+| `build/site/desktop/buy.html`, `fr/bureau/achat.html` | `/desktop/buy`, `/fr/bureau/achat`, `/de/desktop/kaufen`, `/es/escritorio/comprar` (not indexed) |
+| `build/site/desktop/thanks.html`, `fr/bureau/merci.html` | `/desktop/thanks`, `/fr/bureau/merci`, `/de/desktop/danke`, `/es/escritorio/gracias` (not indexed) |
+| `build/site/compare.html`, `fr/comparer.html` | `/compare`, `/fr/comparer`, `/de/vergleich`, `/es/comparar` |
+| `build/site/help.html`, `fr/aide.html` | `/help`, `/fr/aide`, `/de/hilfe`, `/es/ayuda` |
+| `build/site/download.html`, `fr/telecharger.html` | `/download`, `/fr/telecharger`, `/de/download`, `/es/descargar` |
+| `build/site/compatible-dive-computers.html`, `fr/ordinateurs-compatibles.html` | `/compatible-dive-computers`, `/fr/ordinateurs-compatibles`, `/de/kompatible-tauchcomputer`, `/es/ordenadores-compatibles` (task 506: built from `data/dive-computer-images/catalog.json`, the pictures from `https://api.benthicdivelog.app/v1/dc-images/128/`) |
 
 `desktop.html` sits beside the folder `desktop/` (and `bureau.html` beside `bureau/`): after the first deployment, check that `/desktop` and `/fr/bureau` answer 200 without a redirect to a trailing slash.
 
@@ -33,7 +36,7 @@ The hero of the home page shows Benthic on an Android tablet, in a dark frame (t
 ```sh
 tools/dev/worktree-setup.sh          # in a worktree: the core host of the desktop build
 (cd app && npm ci)
-node site/screenshots/capture.mjs    # --lang fr,en by default
+node site/screenshots/capture.mjs    # --lang fr,en by default; --lang de,es for German and Spanish
 ```
 
 It runs the app's development build in headless Chrome as `tests/e2e/navigation.mjs` does (it needs `CHROME` and `BENTHIC_HOST`, see that file; `BC_E2E_PORT` if 5541 is taken) with the core's sample logbook, at the size of a 2000 × 1200 tablet (1500 × 900 CSS pixels at 4/3, Material look), without the development switches (route badge, performance overlay, development accounts). For each language it sets the app's language, selects the dive « Lock 23 » in the logbook (the list beside the dive's details) and keeps the box below Android's status bar and above its buttons (2000 × 968). It writes `site/images/tablet-<language>-1400.webp` and `-700.webp` (`srcset`; each under 150 KB, printed) with ImageMagick 7 (`magick`). Commit the pictures; `build.mjs` copies them.
