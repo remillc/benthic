@@ -4,6 +4,7 @@
 // the component (components/DesktopLogbookTable.svelte) formats and draws.
 
 import { markCards } from './logbook-cards.js';
+import { monthKey } from './carnet-months.js';
 
 /**
  * The extra values of a dive for the table (the core's dive_columns, benthic.h).
@@ -614,21 +615,19 @@ export function windowRange(offsets, scrollTop, viewHeight, bodyTop = BODY_TOP) 
  * @param {number} scrollTop
  * @param {number} viewHeight
  * @param {number} [bodyTop] from the top of the table to the first row (the sticky column titles' height)
- * @param {number} [cover] what else stays on top under the column titles (the pinned year heading's height)
  */
-export function scrollForRow(offsets, index, scrollTop, viewHeight, bodyTop = BODY_TOP, cover = 0) {
+export function scrollForRow(offsets, index, scrollTop, viewHeight, bodyTop = BODY_TOP) {
   if (index < 0 || index >= offsets.length - 1) return scrollTop;
   const top = bodyTop + offsets[index];
   const bottom = top + (offsets[index + 1] - offsets[index]);
-  const head = bodyTop + cover;
+  const head = bodyTop;
   if (top - head < scrollTop) return Math.max(0, top - head);
   if (bottom > scrollTop + viewHeight) return bottom - viewHeight;
   return scrollTop;
 }
 
 /**
- * The same for a row of the table: the first row of a year brings its heading into view with it. When the rows have year
- * headings, one of them always covers the top YEAR_HEIGHT px under the column titles (pinnedYear): a row goes below it.
+ * The same for a row of the table: the first row of a year brings its heading into view with it.
  * @param {{type: string}[]} rows from blockRows
  * @param {Float64Array} offsets from rowOffsets
  * @param {number} index
@@ -637,43 +636,97 @@ export function scrollForRow(offsets, index, scrollTop, viewHeight, bodyTop = BO
  * @param {number} [bodyTop]
  */
 export function scrollForStop(rows, offsets, index, scrollTop, viewHeight, bodyTop = BODY_TOP) {
-  const cover = rows[0]?.type === 'year' ? YEAR_HEIGHT : 0;
   const above = rows[index - 1]?.type === 'year' ? scrollForRow(offsets, index - 1, scrollTop, viewHeight, bodyTop) : scrollTop;
-  return scrollForRow(offsets, index, above, viewHeight, bodyTop, cover);
-}
-
-/**
- * The year heading pinned under the column titles, as a sticky section title: the year of the rows at the top of the view,
- * once its own heading has scrolled under the titles; the next year's heading pushes it up as it arrives (`shift`, 0 to
- * -YEAR_HEIGHT px). Null at the very top, where the first heading is in its place, and when the rows have no headings.
- * The heading rows may lie outside the drawn window: this works from the offsets alone.
- * @param {{type: string, year?: string}[]} rows from blockRows
- * @param {Float64Array} offsets from rowOffsets
- * @param {number} scrollTop
- * @returns {{year: string, shift: number}|null}
- */
-export function pinnedYear(rows, offsets, scrollTop) {
-  // In row coordinates, the line under the column titles is the scroll position itself (the rows start BODY_TOP down).
-  const y = scrollTop;
-  if (rows[0]?.type !== 'year' || y <= 0) return null;
-  /** @type {{type: string, year?: string}|null} */
-  let current = null;
-  let next = Infinity;
-  for (let i = rowAt(offsets, y); i >= 0; i--) {
-    if (rows[i]?.type === 'year' && offsets[i] <= y) {
-      current = rows[i];
-      break;
-    }
-  }
-  if (!current) return null;
-  for (let i = rowAt(offsets, y) + 1; i < rows.length && offsets[i] < y + YEAR_HEIGHT; i++) {
-    if (rows[i].type === 'year') {
-      next = offsets[i];
-      break;
-    }
-  }
-  return { year: current.year ?? '', shift: Math.min(0, next - y - YEAR_HEIGHT) };
+  return scrollForRow(offsets, index, above, viewHeight, bodyTop);
 }
 
 /** The rows follow the dates (or the numbers, which follow them): the table shows a heading per year. @param {Sort} sort */
 export const showsYears = (sort) => sort.key === 'date' || sort.key === 'number';
+
+// --- The blue band while the table scrolls, as the Android tablet's (components/BandBackdrop.svelte) ---------------------
+
+/**
+ * The band once collapsed: its top padding (4), the title row (8 + 64, the tablet's bar) and the tablet's collapsed band
+ * under the bar (64: the month line, the faint profile and the wave).
+ */
+export const BAND_COLLAPSED = 4 + 8 + 64 + 64;
+/** As on the tablet: over how many px the band's texts fade out and the month fades in. */
+export const BAND_FADE = 40;
+
+/**
+ * The band at a scroll position, with the tablet's figures: it rises with the rows (`rise`, 1 px per px) until it is
+ * BAND_COLLAPSED high; its counts rise with the rows too and fade out while the month fades in, both over BAND_FADE px
+ * centred on the end of the rise (never before the top). `travel` is how far it can rise.
+ * @param {number} height the band's full height (px)
+ * @param {number} scrollTop
+ * @returns {{travel: number, rise: number, textOpacity: number, textShift: number, monthOpacity: number}}
+ */
+export function bandCollapse(height, scrollTop) {
+  const clamp = (/** @type {number} */ v) => Math.min(1, Math.max(0, v));
+  const travel = Math.max(0, Math.round(height) - BAND_COLLAPSED);
+  const top = Math.max(0, scrollTop);
+  // The tablet's band rises far more than BAND_FADE / 2: there the fade never starts before the scroll does. Here it may,
+  // so it starts at 0 at the earliest (the counts are whole at the top).
+  const start = Math.max(0, travel - BAND_FADE / 2);
+  const end = travel + BAND_FADE / 2;
+  return {
+    travel,
+    rise: Math.min(top, travel),
+    textOpacity: clamp((end - top) / (end - start)),
+    // Once faded out, the counts stop rising: they stay inside the band.
+    textShift: Math.min(top, end),
+    monthOpacity: clamp((top - start) / (end - start)),
+  };
+}
+
+/**
+ * The month of each row ("2025-08", lib/carnet-months.js monthKey) and the dive count of each month, as the tablet groups
+ * them (groupByMonth): a trip belongs to the month of its oldest dive, with all its dives; its dives' rows, to that month
+ * too; a year heading, to the row after it. Sorted by a column other than the date or the number, the rows follow no month:
+ * null.
+ * @param {TableRow[]} rows from blockRows
+ * @param {Sort} sort
+ * @returns {{months: string[], counts: Map<string, number>}|null}
+ */
+export function rowMonths(rows, sort) {
+  if (!showsYears(sort)) return null;
+  /** @type {string[]} */
+  const months = new Array(rows.length).fill('');
+  /** @type {Map<string, number>} */
+  const counts = new Map();
+  const add = (/** @type {string} */ key, /** @type {number} */ n) => {
+    if (key) counts.set(key, (counts.get(key) ?? 0) + n);
+  };
+  let trip = '';
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i];
+    if (row.type === 'trip') {
+      const oldest = row.dives.reduce((a, d) => (d.date < a ? d.date : a), row.dives[0]?.date ?? '');
+      trip = monthKey(oldest);
+      months[i] = trip;
+      add(trip, row.dives.length);
+    } else if (row.type === 'dive') {
+      if (row.inTrip) months[i] = trip;
+      else {
+        months[i] = monthKey(row.dive.date);
+        add(months[i], 1);
+      }
+    }
+  }
+  for (let i = rows.length - 2; i >= 0; i--) if (rows[i].type === 'year') months[i] = months[i + 1];
+  return { months, counts };
+}
+
+/**
+ * The month shown in the band (the tablet's stickyMonth): the month of the row at the line under the column titles, once the
+ * band is collapsed and the first row has passed that line; null before.
+ * @param {string[]} months from rowMonths
+ * @param {Float64Array} offsets from rowOffsets
+ * @param {number} y the line, in px from the first row's top: the scroll position less the band's travel
+ * @returns {string|null}
+ */
+export function bandMonth(months, offsets, y) {
+  if (!months.length || y <= 0) return null;
+  const i = Math.min(rowAt(offsets, y), months.length - 1);
+  return months[i] || null;
+}

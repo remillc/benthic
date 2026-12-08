@@ -2,7 +2,7 @@
 // are 48 px with their separator inside, a block that follows another is 8 px taller, and the table adds nothing around a spacer.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ROW_HEIGHT, TRIP_HEIGHT, BODY_TOP, BLOCK_GAP, YEAR_HEIGHT, OVERSCAN, rowOffsets, rowAt, windowRange, scrollForRow, scrollForStop, pinnedYear } from '../../app/src/lib/desktop-table.js';
+import { ROW_HEIGHT, TRIP_HEIGHT, BODY_TOP, BLOCK_GAP, YEAR_HEIGHT, OVERSCAN, rowOffsets, rowAt, windowRange, scrollForRow, scrollForStop } from '../../app/src/lib/desktop-table.js';
 
 const dives = (n) => Array.from({ length: n }, () => ({ type: 'dive' }));
 
@@ -78,49 +78,9 @@ test('scrollForStop brings a year heading into view with the first row of its ye
   const o = rowOffsets(rows);
   // Going up to the first dive of the second year: its heading shows above it.
   assert.equal(scrollForStop(rows, o, 4, 1000, 300), o[3]);
-  // A row inside a year: its own heading plays no part, but the pinned year covers the top 44 px under the titles.
-  assert.equal(scrollForStop(rows, o, 5, 1000, 300), o[5] - YEAR_HEIGHT);
+  // A row inside a year: the heading plays no part.
+  assert.equal(scrollForStop(rows, o, 5, 1000, 300), o[5]);
   // Going down to it: the row's bottom lands on the view's bottom, its heading above it in view.
   const down = scrollForStop(rows, o, 4, 0, 120);
   assert.equal(down, BODY_TOP + o[5] - 120);
-});
-
-test('a row goes below the pinned year heading, and fully in view, when the rows have headings', () => {
-  const rows = [{ type: 'year' }, ...dives(40)];
-  const o = rowOffsets(rows);
-  // Row 20 above the view: its top lands under the titles and the 44 px heading.
-  assert.equal(scrollForStop(rows, o, 20, 5000, 400), o[20] - YEAR_HEIGHT);
-  // Already below the heading: left alone; partly under it: brought down.
-  assert.equal(scrollForStop(rows, o, 20, o[20] - YEAR_HEIGHT, 400), o[20] - YEAR_HEIGHT);
-  assert.equal(scrollForStop(rows, o, 20, o[20] - YEAR_HEIGHT + 1, 400), o[20] - YEAR_HEIGHT);
-  // No headings (sorted by depth): nothing pinned, nothing covered.
-  const flat = dives(40);
-  assert.equal(scrollForStop(flat, rowOffsets(flat), 20, 5000, 400), 20 * ROW_HEIGHT);
-});
-
-test('pinnedYear: the year at the top once its heading is under the titles, pushed up by the next one', () => {
-  const rows = [{ type: 'year', year: '2026' }, ...dives(10), { type: 'year', year: '2025' }, ...dives(10)];
-  const o = rowOffsets(rows);
-  const next = o[11];
-  // At the very top the first heading is in its place: nothing pinned.
-  assert.equal(pinnedYear(rows, o, 0), null);
-  assert.deepEqual(pinnedYear(rows, o, 1), { year: '2026', shift: 0 });
-  assert.deepEqual(pinnedYear(rows, o, 200), { year: '2026', shift: 0 });
-  // The 2025 heading 44 px under the titles touches the pinned one; 10 px further, it has pushed it 10 px up.
-  assert.deepEqual(pinnedYear(rows, o, next - YEAR_HEIGHT), { year: '2026', shift: 0 });
-  assert.deepEqual(pinnedYear(rows, o, next - YEAR_HEIGHT + 10), { year: '2026', shift: -10 });
-  assert.deepEqual(pinnedYear(rows, o, next - 1), { year: '2026', shift: -(YEAR_HEIGHT - 1) });
-  // Its heading at the top: 2025 is pinned, in the same place.
-  assert.deepEqual(pinnedYear(rows, o, next), { year: '2025', shift: 0 });
-  assert.deepEqual(pinnedYear(rows, o, next + 300), { year: '2025', shift: 0 });
-  // No headings: nothing pinned.
-  assert.equal(pinnedYear(dives(30), rowOffsets(dives(30)), 500), null);
-  assert.equal(pinnedYear([], rowOffsets([]), 500), null);
-});
-
-test('pinnedYear works from the offsets: the heading may be far outside the drawn window', () => {
-  const rows = [{ type: 'year', year: '2024' }, ...dives(3000)];
-  const o = rowOffsets(rows);
-  assert.deepEqual(pinnedYear(rows, o, o[2500]), { year: '2024', shift: 0 });
-  assert.ok(windowRange(o, o[2500], 800).start > OVERSCAN);
 });

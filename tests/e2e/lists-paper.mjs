@@ -253,28 +253,37 @@ export async function listsPaperFlows(h) {
   // among the rows instead of the sticky year line.
   expect('desktop logbook: blocks on the pane, sticky rounded column titles, year headings that scroll', { paper: 'rgba(0, 0, 0, 0)', head: 'rgb(255, 255, 255) sticky 16px', block: 'rgb(255, 255, 255)', stickyYear: false, heading: 'static 14px' }, { paper: deskPaper.paper, head: deskPaper.head, block: deskPaper.block, stickyYear: deskPaper.stickyYear, heading: deskPaper.heading });
   expect('desktop logbook: an open trip header is #E6EEF7', { trip: 'rgb(230, 238, 247)' }, { trip: deskPaper.trip });
-  // The year stays at the top while the rows scroll, under the column titles, on the pane's background (sticky years).
-  const pinned = await tab.run(async () => {
+  // The blue band follows the scroll as the Android tablet's: it rises, its counts fade out and the month of the rows under
+  // the column titles fades in (lib/desktop-table.js bandCollapse, bandMonth); the year headings scroll with the rows.
+  const bandScroll = await tab.run(async () => {
     const scroll = document.querySelector('.bc-desktop-logbook--scroll');
+    const band = document.querySelector('.bc-desktop-logbook--bar .bc-section-band--band');
+    const summary = document.querySelector('.bc-desktop-logbook--summary');
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-    const top0 = !!scroll.querySelector('.bc-desktop-logbook--pinned');
+    // The band's visible bottom: its wave's (drawn 1 px past it), which rises with it.
+    const bottom = () => Math.round(band.querySelector('.bc-section-band--wave').getBoundingClientRect().bottom) - 1;
+    const atTop = { month: !!document.querySelector('.bc-desktop-header--month-line'), summary: getComputedStyle(summary).opacity, bottom: bottom() };
     scroll.scrollTop = 200;
     await sleep(300);
-    const el = scroll.querySelector('.bc-desktop-logbook--pinned');
-    const head = scroll.querySelector('th.bc-desktop-logbook--head');
+    const line = document.querySelector('.bc-desktop-header--month-line');
     const out = {
-      atTop: top0,
-      year: el?.textContent.trim() ?? '',
-      // 16 px under the titles, less what the next year's heading pushes it up (its transform).
-      yearBelowTitles: el ? Math.round(el.querySelector('.bc-desktop-logbook--pinned-year').getBoundingClientRect().top - head.getBoundingClientRect().bottom - (new DOMMatrix(getComputedStyle(el).transform).m42 || 0)) : -1,
-      background: el ? getComputedStyle(el).backgroundColor === getComputedStyle(document.querySelector('.bc-desktop-logbook--frame')).backgroundColor : false,
-      titlesOnTop: document.elementFromPoint(head.getBoundingClientRect().left + 40, head.getBoundingClientRect().top + 10)?.closest('th') === head,
+      atTop: atTop.month,
+      summaryAtTop: atTop.summary,
+      month: line?.querySelector('.bc-desktop-header--month')?.textContent.trim() ?? '',
+      // The count is written with a no-break space.
+      count: line?.querySelector('.bc-desktop-header--month-count')?.textContent.trim().replace(/\s/g, ' ') ?? '',
+      monthOpacity: line ? getComputedStyle(line).opacity : '',
+      summary: getComputedStyle(summary).opacity,
+      // The band is BAND_COLLAPSED (140) px high once risen, from the top of its header.
+      collapsed: bottom() - Math.round(document.querySelector('.bc-desktop-logbook--bar').getBoundingClientRect().top),
+      rose: atTop.bottom - bottom() > 0,
+      yearScrolls: getComputedStyle(document.querySelector('.bc-desktop-logbook--year')).position,
     };
     scroll.scrollTop = 0;
     await sleep(300);
     return out;
   });
-  expect('desktop logbook: the year pinned under the column titles while scrolling', { atTop: false, year: '2026', yearBelowTitles: 16, background: true, titlesOnTop: true }, pinned);
+  expect('desktop logbook: scrolled, the band collapses and shows the month of the top rows', { atTop: false, summaryAtTop: '1', month: 'Janvier 2026', count: '3 plongées', monthOpacity: '1', summary: '0', collapsed: 140, rose: true, yearScrolls: 'static' }, bandScroll);
   const clickRow = async (selector, index) => {
     const at = await read(tab, selector, index);
     await mouse(tab, 'mousePressed', at.x, at.y);
