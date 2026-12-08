@@ -3352,14 +3352,14 @@
       "Cuenta: inicie sesión con Google o Apple, con la cuenta de su suscripción. Puede dar un nombre a su cuenta y exportar sus datos. Sus ajustes le siguen en todos sus dispositivos.",
       "Información cifrada: Mi perfil explica cómo recibir su clave. Puede crear una nueva clave de recuperación si perdió la anterior.",
       "Sincronización: cuando otra cuenta inicia sesión en un dispositivo ya sincronizado, usted elige qué datos conservar. La primera descarga del diario muestra su progreso hasta el final.",
-      "Benthic Bureau: nuevas pantallas le ayudan a iniciar sesión y a elegir entre Benthic Bureau y Benthic+. La página «Su plan» muestra su plan. Puede descargar sus inmersiones por Bluetooth.",
+      "Benthic Bureau: nuevas pantallas le ayudan a iniciar sesión y a elegir entre Benthic Bureau y Benthic+. La página «Su plan» muestra su plan. Puede descargar sus inmersiones por Bluetooth. La versión descargada del sitio web se actualiza sola: el aviso «Actualización lista» le avisa, y Acerca de muestra su estado. La ventana Acerca de es más grande y muestra sus enlaces en dos columnas.",
       "Compartir: puede enviar una inmersión como archivo .benthic, UDDF, .ssrf o CSV, y un sitio como ficha PDF, código QR o archivo UDDF, GPX, KML, CSV o GeoJSON. Una inmersión recibida en un archivo .benthic se añade a su diario.",
       "Código QR: el código ahora cabe en la pantalla y sus códigos cambian más rápido. Puede escanear un código QR desde el diario vacío.",
       "Equipo: puede anotar un traje y todas las prendas interiores que quiera. Puede fusionar los ordenadores de buceo duplicados en Perfil › Equipo (Benthic+).",
       "Inmersión: Benthic sugiere el lastre según la inmersión anterior. Pone en hora el reloj del ordenador de buceo después de cada descarga. La descarga en curso muestra el tiempo restante.",
       "Planificador: puede elegir la fecha y la hora de una nueva inmersión en todos los dispositivos. La lista de inmersiones de partida se abre más rápido.",
       "iPhone y iPad: una banda azul encabeza las páginas principales en iPhone. Puede descargar sus inmersiones por Bluetooth y leer el manómetro en una foto. El planificador está en Herramientas en iPad.",
-      "Tabletas Android: las tabletas pequeñas muestran un solo panel a la vez.",
+      "Tabletas Android: las tabletas pequeñas muestran un solo panel a la vez. En horizontal, Acerca de muestra sus enlaces en dos columnas.",
       "Informes de errores: Benthic puede enviarlos por sí mismo, si usted lo acepta. Está desactivado al principio.",
       "Diario: puede seleccionarlo todo de una vez. Benthic pide confirmación antes de reemplazar un diario que tiene inmersiones. La importación de un archivo .benthic es mucho más rápida en Android.",
       "Correcciones: los menús ⋮ no siempre se abrían; ahora se abren con cada toque. El año del diario aparecía como «2 026» en iPhone; ahora aparece como «2026»."
@@ -6136,6 +6136,41 @@
       "onDevice": "Suscríbete en la app Benthic del teléfono o la tableta, desde Cuenta.",
       "signIn": "¿Ya estás suscrito? Inicia sesión",
       "appStore": "Suscribirse en el App Store"
+    }
+  },
+  "desktopUpdates": {
+    "notice": {
+      "ready": "La versión {version} de Benthic está lista. Se instala en el próximo inicio.",
+      "readyAdmin": "La versión {version} de Benthic está lista. Windows pedirá el permiso de un administrador para instalarla.",
+      "later": "Más tarde"
+    },
+    "restart": "Reiniciar ahora",
+    "checkNow": "Buscar ahora",
+    "retry": "Reintentar",
+    "current": {
+      "title": "Benthic está actualizado",
+      "text": "Comprobado {ago}. Benthic comprueba al iniciar y luego cada hora.",
+      "textNow": "Comprobado ahora mismo. Benthic comprueba al iniciar y luego cada hora."
+    },
+    "checking": {
+      "title": "Buscando una actualización…",
+      "text": "Última comprobación {ago}.",
+      "textNow": "Última comprobación ahora mismo."
+    },
+    "downloading": {
+      "title": "Descargando la versión {version}",
+      "text": "{percent} % · {done} MB de {total} MB. Puede seguir trabajando."
+    },
+    "ready": {
+      "title": "La versión {version} está lista",
+      "text": "Se instala en el próximo inicio de Benthic.",
+      "textAdmin": "Benthic está instalado para todos los usuarios: Windows pedirá el permiso de un administrador."
+    },
+    "failed": {
+      "title": "La actualización falló",
+      "check": "Benthic no pudo buscar actualizaciones. Su versión actual sigue funcionando.",
+      "download": "Benthic no pudo descargar la versión {version}. Su versión actual sigue funcionando.",
+      "install": "Benthic no pudo instalar la versión {version}. Su versión actual sigue funcionando."
     }
   },
   "desktopAccess": {

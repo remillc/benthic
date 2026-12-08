@@ -142,6 +142,21 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
     clear: () => invoke('bc:crash', 'clear'),
     deviceInfo: () => invoke('bc:crash', 'deviceInfo'),
   },
+  /** Updates (updates.cjs): the state ({ status: 'off' } in a store package or in development), « Rechercher maintenant »,
+   *  « Réessayer », « Plus tard » on the notice, « Redémarrer maintenant »; `onChange(cb)` gives each new state. */
+  updates: {
+    state: () => invoke('bc:updates', 'state'),
+    check: () => invoke('bc:updates', 'check'),
+    retry: () => invoke('bc:updates', 'retry'),
+    answerNotice: () => invoke('bc:updates', 'answerNotice'),
+    restart: () => invoke('bc:updates', 'restart'),
+    onChange(callback) {
+      if (typeof callback !== 'function') return () => {};
+      const listener = (_event, state) => callback(state);
+      ipcRenderer.on('bc:updates', listener);
+      return () => ipcRenderer.removeListener('bc:updates', listener);
+    },
+  },
   placesSearch: (options) => invoke('bc:placesSearch', options),
   /** Several logbooks (task 2026-11-15-173): one window per logbook; windows.cjs answers. */
   logbooks: {

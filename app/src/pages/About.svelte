@@ -21,12 +21,21 @@
   import { siteUrl } from '../lib/site-address.js';
   import { BenthicCore } from 'benthic-core';
   import { traceLines } from '../lib/nav-trace.js';
+  import DesktopUpdateLine from '../components/DesktopUpdateLine.svelte';
 
   /**
    * Desktop app (task 2026-11-15-202): « À propos d'Benthic » opens as a dialog over the section
    * (a popup, App.svelte), from the ⋮ menus; its subpages open inside the dialog.
    */
   const dialog = layout.desktop;
+
+  /**
+   * The card layout of the mock-up « À propos, Benthic est à jour · bureau » (bureau-maj-apropos-a-jour.dc.html): the app's
+   * disc beside its name, one paragraph, the two buttons, the rows in two white cards side by side, the credit. The desktop
+   * dialog uses it, and so does the Android tablet in landscape (8 December 2026), in its page and without the update card;
+   * the phones, iOS and the tablet in portrait keep the list layout.
+   */
+  const card = $derived(dialog || (!ios && !layout.phone && layout.rail && !layout.portrait));
 
   /** The author's name: a proper name, not translated. */
   const AUTHOR = 'Christian Rémillard';
@@ -138,64 +147,64 @@
       rows: [{ key: 'privacy', text: t('about.privacyPolicy'), sub: t('about.privacyText'), href: '/about/privacy' }],
     },
   ]);
+
+  /**
+   * The card layout's two cards, side by side and without titles (bureau-maj-apropos-a-jour): the project on the left; the
+   * licences and the privacy policy on the right, its row named « Confidentialité » over « Politique de confidentialité ».
+   */
+  const cardGroups = $derived([
+    groups[0],
+    {
+      title: groups[1].title,
+      rows: [...groups[1].rows, { key: 'privacy', text: t('about.privacy'), sub: t('about.privacyPolicy'), href: '/about/privacy' }],
+    },
+  ]);
 </script>
 
-{#snippet aboutPage()}
-<Page data-bc-scroll class="bc-about" onPageBeforeIn={() => (navigation.page = 'about')} onPageBeforeOut={() => (navigation.page = '')}>
-  <Navbar title={t('about.title')}>
-    {#snippet left()}
-      {#if dialog}
-        <Link popupClose iconOnly>
-          <Icon name="close" />
-          <span class="bc-sr-only">{t('nav.close')}</span>
-        </Link>
-      {:else if (!layout.rail && !bottomNav()) || ipad()}
-        <!-- iPad (task 2026-12-01-470): a section like Réglages, the button of the folded sidebar and no back arrow. -->
-        <MenuButton />
-      {:else}
-        <!-- iPhone (ios-apropos, task 479): « ‹ Réglages ». -->
-        <BackLink label={t('settings.title')} name={t('detail.back')} />
-      {/if}
-    {/snippet}
-  </Navbar>
+<!-- « Voir sur GitHub » and « Site Web »: both layouts. -->
+{#snippet freeActions()}
+  <div class="bc-about--free-actions">
+    <a href={LINKS.source} class="external bc-tonal-button" target="_blank" rel="noopener"><span class="bc-about--free-icon bc-about--free-github" aria-hidden="true">{@html githubMark}</span>{t('about.free.github')}<ExternalMark size={ios ? 17 : 16} /></a>
+    <a href={siteUrl(currentLanguage())} class="external bc-outlined-button" target="_blank" rel="noopener" aria-label={`${t('about.free.websiteLabel')}, ${t('common.opensAnotherApp')}`}><span class="bc-about--free-icon" aria-hidden="true"><Icon name="globe" size={20} weight={2} /></span>{t('about.free.website')}<ExternalMark size={ios ? 17 : 16} /></a>
+  </div>
+{/snippet}
 
-  <header class="bc-about--head">
-    <!-- The simple logo with relief, the same drawing in light and dark mode. -->
-    <img class="bc-about--logo bc-about--light" src="logo-light.svg" alt="" width="112" height="112" />
-    <img class="bc-about--logo dark" src="logo-dark.svg" alt="" width="112" height="112" />
-    <h1>Benthic</h1>
-    {#if version}<p class="bc-about--version bc-value">{version}</p>{/if}
-    {#if !dialog}<p class="bc-about--tagline">{t('about.tagline')}</p>{/if}
-    <p class="bc-about--author">{t('about.author', { name: AUTHOR })}</p>
-  </header>
-
-  <!-- « Libre, et votre carnet aussi » (task 2026-11-14-142, to-do #57): the app's code is open and
-       the logbook stays the diver's. The licence itself is named below, in « Licences ». -->
-  <!-- Task 2026-11-19-296: the desktop dialog has one paragraph and no title (the app is paid there, so it never says « gratuit »);
-       the phone and the tablet have the block « Libre, et votre carnet aussi ». -->
-  <section class="bc-about--free" class:bc-about--free-desktop={dialog} aria-labelledby={dialog ? undefined : 'bc-about-free-title'} aria-label={dialog ? t('about.free.title') : undefined}>
+<!-- The card layout (bureau-apropos, bureau-maj-apropos-*): the desktop dialog and the Android tablet in landscape. -->
+{#snippet cards()}
+  <div class="bc-about-card">
     {#if dialog}
-      <p>{t('about.desktopText')}</p>
-    {:else}
-      <h2 id="bc-about-free-title" class="bc-about--free-title">{t('about.free.title')}</h2>
-      <p>{t('about.free.code')}</p>
-      <p>{t('about.free.logbook')}</p>
+      <!-- The title, and an « x » at its right (Christian, 8 December 2026), besides « Fermer » at the bottom. -->
+      <div class="bc-about-card--title-row">
+        <h2 class="bc-about-card--title">{t('desktopSettings.about')}</h2>
+        <button type="button" class="popup-close bc-about-card--x" aria-label={t('nav.close')}><Icon name="close" /></button>
+      </div>
     {/if}
-    <div class="bc-about--free-actions">
-      <a href={LINKS.source} class="external bc-tonal-button" target="_blank" rel="noopener"><span class="bc-about--free-icon bc-about--free-github" aria-hidden="true">{@html githubMark}</span>{t('about.free.github')}<ExternalMark size={ios ? 17 : 16} /></a>
-      <a href={siteUrl(currentLanguage())} class="external bc-outlined-button" target="_blank" rel="noopener" aria-label={`${t('about.free.websiteLabel')}, ${t('common.opensAnotherApp')}`}><span class="bc-about--free-icon" aria-hidden="true"><Icon name="globe" size={20} weight={2} /></span>{t('about.free.website')}<ExternalMark size={ios ? 17 : 16} /></a>
+    <div class="bc-about-card--id">
+      <span class="bc-about-card--disc" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M5 13q3.5-3 7 0t7 0" /></svg></span>
+      <span class="bc-about-card--name">
+        <b>Benthic</b>
+        <span class="bc-about-card--version bc-value">{[version, t('about.author', { name: AUTHOR })].filter(Boolean).join(' · ')}</span>
+      </span>
     </div>
-  </section>
 
-  {#each groups as group (group.title)}
-    <h2 class="block-title bc-section-title">{group.title}</h2>
-    <nav class="list list-strong inset list-dividers" aria-label={group.title}>
-      <ul>
-        {#each group.rows as row (row.key)}
-          <li>
+    <!-- The desktop's version line (task 2026-12-08-558, bureau-maj-apropos-*): up to date, checking, downloading, ready or failed;
+         nothing in a store package nor in a development build, nor on a tablet. -->
+    {#if dialog}<DesktopUpdateLine />{/if}
+
+    <!-- Task 2026-11-19-296: one paragraph and no title; the desktop app is paid, so its text never says « gratuit »; the
+         tablet's says what the phone's block « Libre, et votre carnet aussi » says. -->
+    <section class="bc-about--free-desktop" aria-label={t('about.free.title')}>
+      <p>{dialog ? t('about.desktopText') : `${t('about.tagline')} ${t('about.free.code')} ${t('about.free.logbook')}`}</p>
+      {@render freeActions()}
+    </section>
+
+    <div class="bc-about-card--groups">
+      {#each cardGroups as group (group.title)}
+        <nav class="bc-about-card--group" aria-label={group.title}>
+          {#each group.rows as row (row.key)}
             <a
               href={row.href}
-              class="item-link item-content {row.external || row.mail ? 'external no-chevron' : ''}"
+              class="bc-about-card--row {row.external || row.mail ? 'external' : ''}"
               target={row.external ? '_blank' : undefined}
               rel={row.external ? 'noopener' : undefined}
               onclick={row.onclick
@@ -205,25 +214,111 @@
                   }
                 : undefined}
             >
-              <div class="item-inner">
-                <div class="item-title">
-                  {row.text}
-                  {#if row.sub}<div class="item-footer">{row.sub}</div>{/if}
-                </div>
+              <span class="bc-about-card--row-text">
+                <span class="bc-about-card--row-title">{row.text}</span>
+                {#if row.sub}<span class="bc-about-card--row-sub" title={row.sub}>{row.sub}</span>{/if}
+              </span>
+              <span class="bc-about-card--row-after">
                 {#if row.external}
-                  <div class="item-after"><ExternalMark size={ios ? 16 : dialog ? 18 : 24} row /></div>
-                {:else if row.mail}
-                  <div class="item-after"><Icon name="mail" size={24} /><span class="bc-sr-only">{t('about.opensMail')}</span></div>
+                  <ExternalMark size={18} row />
+                {:else}
+                  <Icon name="chevronLine" size={20} weight={2} />
+                  {#if row.mail}<span class="bc-sr-only">{t('about.opensMail')}</span>{/if}
                 {/if}
-              </div>
+              </span>
             </a>
-          </li>
-        {/each}
-      </ul>
-    </nav>
-  {/each}
+          {/each}
+        </nav>
+      {/each}
+    </div>
 
-  <p class="bc-about--credit">{t('about.copyright', { year: '2026', name: AUTHOR })} {t('about.credit')}</p>
+    <p class="bc-about-card--credit">{t('about.copyright', { year: '2026', name: AUTHOR })} {t('about.credit')}</p>
+
+    {#if dialog}
+      <div class="bc-about-card--actions">
+        <button type="button" class="popup-close bc-about-card--close">{t('nav.close')}</button>
+      </div>
+    {/if}
+  </div>
+{/snippet}
+
+{#snippet aboutPage()}
+<Page data-bc-scroll class="bc-about {card ? 'bc-about--cards' : ''}" onPageBeforeIn={() => (navigation.page = 'about')} onPageBeforeOut={() => (navigation.page = '')}>
+  <!-- The desktop dialog has its own title and its « Fermer » at the bottom (bureau-maj-apropos-a-jour), no bar. -->
+  {#if !dialog}
+    <Navbar title={t('about.title')}>
+      {#snippet left()}
+        {#if (!layout.rail && !bottomNav()) || ipad()}
+          <!-- iPad (task 2026-12-01-470): a section like Réglages, the button of the folded sidebar and no back arrow. -->
+          <MenuButton />
+        {:else}
+          <!-- iPhone (ios-apropos, task 479): « ‹ Réglages ». -->
+          <BackLink label={t('settings.title')} name={t('detail.back')} />
+        {/if}
+      {/snippet}
+    </Navbar>
+  {/if}
+
+  {#if card}
+    {@render cards()}
+  {:else}
+    <header class="bc-about--head">
+      <!-- The simple logo with relief, the same drawing in light and dark mode. -->
+      <img class="bc-about--logo bc-about--light" src="logo-light.svg" alt="" width="112" height="112" />
+      <img class="bc-about--logo dark" src="logo-dark.svg" alt="" width="112" height="112" />
+      <h1>Benthic</h1>
+      {#if version}<p class="bc-about--version bc-value">{version}</p>{/if}
+      <p class="bc-about--tagline">{t('about.tagline')}</p>
+      <p class="bc-about--author">{t('about.author', { name: AUTHOR })}</p>
+    </header>
+
+    <!-- « Libre, et votre carnet aussi » (task 2026-11-14-142, to-do #57): the app's code is open and
+         the logbook stays the diver's. The licence itself is named below, in « Licences ». -->
+    <section class="bc-about--free" aria-labelledby="bc-about-free-title">
+      <h2 id="bc-about-free-title" class="bc-about--free-title">{t('about.free.title')}</h2>
+      <p>{t('about.free.code')}</p>
+      <p>{t('about.free.logbook')}</p>
+      {@render freeActions()}
+    </section>
+
+    {#each groups as group (group.title)}
+      <h2 class="block-title bc-section-title">{group.title}</h2>
+      <nav class="list list-strong inset list-dividers" aria-label={group.title}>
+        <ul>
+          {#each group.rows as row (row.key)}
+            <li>
+              <a
+                href={row.href}
+                class="item-link item-content {row.external || row.mail ? 'external no-chevron' : ''}"
+                target={row.external ? '_blank' : undefined}
+                rel={row.external ? 'noopener' : undefined}
+                onclick={row.onclick
+                  ? (e) => {
+                      e.preventDefault();
+                      row.onclick?.();
+                    }
+                  : undefined}
+              >
+                <div class="item-inner">
+                  <div class="item-title">
+                    {row.text}
+                    {#if row.sub}<div class="item-footer">{row.sub}</div>{/if}
+                  </div>
+                  {#if row.external}
+                    <div class="item-after"><ExternalMark size={ios ? 16 : 24} row /></div>
+                  {:else if row.mail}
+                    <div class="item-after"><Icon name="mail" size={24} /><span class="bc-sr-only">{t('about.opensMail')}</span></div>
+                  {/if}
+                </div>
+              </a>
+            </li>
+          {/each}
+        </ul>
+      </nav>
+    {/each}
+
+    <p class="bc-about--credit">{t('about.copyright', { year: '2026', name: AUTHOR })} {t('about.credit')}</p>
+  {/if}
 </Page>
 {/snippet}
 
@@ -322,9 +417,276 @@
       }
     }
 
+    /* The card layout's paragraph and buttons, on the dialog's background (bureau-maj-apropos-a-jour): 14/20 grey, then the
+       two buttons 40 dp high, 20 dp of padding, 14 px semibold. */
+    .bc-about--free-desktop {
+      p {
+        margin: 12px 0 0;
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--bc-text-2);
+      }
+    }
+
     .bc-about--free-desktop .bc-about--free-actions {
       a {
         height: 40px;
+        padding: 0 20px;
+        border-radius: 20px;
+        font-size: 14px;
+      }
+    }
+
+    /* The desktop dialog (bureau-maj-apropos-a-jour): 760 dp wide, as tall as its content and centred, 28 dp corners,
+       24 dp of padding, the app's background. Its subpages (Nouveautés, Licence…) open inside it at the same size. */
+    :global(.popup.bc-about-dialog) {
+      --f7-popup-tablet-width: 760px;
+      width: 760px;
+      height: auto;
+      max-height: calc(100% - 48px);
+      margin-left: -380px;
+      margin-top: 0;
+      translate: 0 -50%;
+      border-radius: 28px;
+      background: var(--bc-background);
+      box-shadow: 0 8px 28px rgb(0 0 0 / 0.25);
+      display: flex;
+      flex-direction: column;
+    }
+
+    :global(.popup.bc-about-dialog.modal-in) {
+      display: flex;
+    }
+
+    :global(.popup.bc-about-dialog > .view) {
+      position: relative;
+      height: auto;
+      min-height: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* The About page itself sets the dialog's height; the subpages lie over it. */
+    :global(.popup.bc-about-dialog .page.bc-about) {
+      position: relative;
+      height: auto;
+      min-height: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background: var(--bc-background);
+    }
+
+    :global(.popup.bc-about-dialog .page.bc-about > .page-content) {
+      position: relative;
+      height: auto;
+      max-height: calc(100vh - 48px);
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    /* The Android tablet in landscape: the same column, 760 dp wide, centred in the page. */
+    :global(.page.bc-about--cards:not(.popup .page)) .bc-about-card {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 24px;
+      box-sizing: border-box;
+    }
+
+    .bc-about-card--title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 16px;
+    }
+
+    .bc-about-card--x {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      margin: -4px -8px -4px 0;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: var(--bc-text-2);
+      cursor: pointer;
+    }
+
+    .bc-about-card--x:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+    }
+
+    .bc-about-card--x:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 2px;
+    }
+
+    .bc-about-card--title {
+      margin: 0;
+      font-size: 24px;
+      line-height: 32px;
+      font-weight: 400;
+      color: var(--bc-text);
+    }
+
+    .bc-about-card--id {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .bc-about-card--disc {
+      width: 56px;
+      height: 56px;
+      flex: none;
+      border-radius: 28px;
+      background: var(--bc-about-disc);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      path {
+        fill: none;
+        stroke: var(--bc-about-wave);
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+    }
+
+    .bc-about-card--name {
+      display: flex;
+      flex-direction: column;
+      color: var(--bc-text);
+
+      b {
+        font-size: 20px;
+        font-weight: 600;
+      }
+    }
+
+    .bc-about-card--version {
+      font-size: 14px;
+      color: var(--bc-text-2);
+    }
+
+    /* The update card of task 558 (DesktopUpdateLine) lines up with the dialog's content. */
+    .bc-about-card :global(.bc-update-line) {
+      margin: 16px 0 0;
+    }
+
+    .bc-about-card .bc-about--free-actions {
+      margin-top: 16px;
+    }
+
+    .bc-about-card--groups {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      align-items: start;
+    }
+
+    .bc-about-card--group {
+      border-radius: 16px;
+      background: var(--bc-surface);
+      overflow: hidden;
+    }
+
+    .bc-about-card--row {
+      position: relative;
+      min-height: 56px;
+      padding: 8px 16px;
+      box-sizing: border-box;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      color: var(--bc-text);
+      text-decoration: none;
+
+      & + &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 16px;
+        right: 0;
+        height: 1px;
+        background: var(--bc-about-row-divider);
+      }
+
+      &:hover {
+        background: color-mix(in srgb, currentColor 6%, transparent);
+      }
+    }
+
+    .bc-about-card--row-text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bc-about-card--row-title {
+      font-size: 15px;
+      line-height: 20px;
+      color: var(--bc-text);
+    }
+
+    /* One line each, as the mock-up's « Subsurface, libdivecomputer… »: the full text is the row's tooltip. */
+    .bc-about-card--row-title,
+    .bc-about-card--row-sub {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .bc-about-card--row-sub {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-about-card--row-after {
+      flex: none;
+      display: flex;
+      color: var(--bc-text-2);
+    }
+
+    .bc-about-card--credit {
+      margin: 14px 0 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-about-card--actions {
+      margin-top: 24px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .bc-about-card--close {
+      width: auto;
+      height: 40px;
+      margin: 0;
+      padding: 0 12px;
+      border: none;
+      border-radius: 20px;
+      background: none;
+      color: var(--bc-dialog-link);
+      font: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+
+      &:hover {
+        background: color-mix(in srgb, currentColor 8%, transparent);
       }
     }
 

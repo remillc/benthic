@@ -51,3 +51,16 @@ test('« Tout ce qui est inclus » has its subtitle, 16/24 grey', () => {
   assert.match(plus, /\.bc-plus-all--subtitle \{[^}]*font-size: 16px;\s*line-height: 24px;\s*color: var\(--bc-text-2\);/s);
   assert.equal(langs.fr.benthicPlus.all.subtitle, 'Tout ce qui est inclus dans l’offre Benthic+.');
 });
+
+test('the desktop dialog and the Android tablet in landscape use the card layout of bureau-maj-apropos-a-jour; the update card is the desktop’s', () => {
+  assert.match(about, /const card = \$derived\(dialog \|\| \(!ios && !layout\.phone && layout\.rail && !layout\.portrait\)\);/);
+  assert.match(about, /\{#if card\}\s*\{@render cards\(\)\}/);
+  // The dialog: its own title with an « x » at its right, no bar, « Fermer » at the bottom right; 760 dp wide, as tall as its content.
+  assert.match(about, /\{#if dialog\}\s*<!--[^]*?-->\s*<div class="bc-about-card--title-row">\s*<h2 class="bc-about-card--title">\{t\('desktopSettings\.about'\)\}<\/h2>\s*<button type="button" class="popup-close bc-about-card--x" aria-label=\{t\('nav\.close'\)\}>/);
+  assert.match(about, /\{#if !dialog\}\s*<Navbar/);
+  assert.match(about, /class="popup-close bc-about-card--close">\{t\('nav\.close'\)\}/);
+  assert.match(about, /:global\(\.popup\.bc-about-dialog\) \{[^}]*width: 760px;[^}]*height: auto;/s);
+  // The rows: two white cards side by side, one line each.
+  assert.match(about, /\.bc-about-card--groups \{[^}]*grid-template-columns: 1fr 1fr;/s);
+  assert.equal(langs.fr.desktopSettings.about, 'À propos de Benthic');
+});

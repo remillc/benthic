@@ -66,6 +66,8 @@
   import BenthicImportOverlay from './components/BenthicImportOverlay.svelte';
   import Welcome from './components/Welcome.svelte';
   import DemoHost from './components/DemoHost.svelte';
+  import DesktopUpdateNotice from './components/DesktopUpdateNotice.svelte';
+  import { watchUpdates } from './lib/desktop-updates.svelte.js';
   import { accountGuard } from './lib/demo.svelte.js';
   import { layout, ios, listWidth, masterDetailWidth, bottomNav, ipad, desktopApp, desktopMac, settingsWindow, profileWindow, sideWindow } from './lib/layout.svelte.js';
   import { deviceStore } from './lib/device-store.js';
@@ -504,6 +506,7 @@
   });
 
   onMount(() => {
+    if (desktopApp) watchUpdates();
     applyMotionTokens();
     // The Benthic+ account of the device (signed in, subscribed), whatever the place of the logbook.
     void loadBenthicPlusAccount();
@@ -608,6 +611,8 @@
   <!-- Desktop: a window with no logbook shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228); the new-logbook dialog opens from the selector and the menu bar (task 2026-11-15-173). -->
   {#if desktopApp && (noLogbook || activationScreen(false) !== '')}{#if isRelease}<DesktopFirstLaunch />{:else}<DesktopLogbookStart />{/if}{/if}
   {#if desktopApp && !sideWindow}<DesktopAccessBanner />{/if}
+  <!-- « Mise à jour prête » (task 2026-12-08-558): the downloaded packages only, never a store package (desktop/updates.cjs). -->
+  {#if desktopApp && !sideWindow}<DesktopUpdateNotice />{/if}
   {#if desktopApp && logbooks.dialog}{#await import('./components/DesktopNewLogbook.svelte') then { default: DesktopNewLogbook }}<DesktopNewLogbook onclose={() => (logbooks.dialog = false)} />{/await}{/if}
   {#if desktopApp && logbooks.renameDialog && logbooks.current}{#await import('./components/RenameLogbook.svelte') then { default: RenameLogbook }}<RenameLogbook initialName={displayName(logbooks.current, t)} onsave={renameLogbook} onclose={() => (logbooks.renameDialog = false)} />{/await}{/if}
   <Views tabs class="safe-areas {layout.rail ? 'bc-tablet' : ''}" style="--f7-page-master-width: {listWidth}px; --bc-no-dive: '{t('tablet.noDive')}'">
