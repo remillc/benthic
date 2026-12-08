@@ -10629,7 +10629,9 @@ Christian decided this on 8 December 2026. Work in `main`. Desktop « À propos 
 - [ ] The dialog matches `bureau-apropos` and the nine `bureau-maj-apropos-*`, light and dark.
 - [ ] No « Par » line, and the up-to-date line has one sentence, in FR, EN, DE and ES.
 
-## [ ] 2026-12-08-563 Desktop « Découvrir Benthic+ »: « Benthic+ » pill above the price, « Déjà abonné ? Se connecter » under the blue band
+## [x] 2026-12-08-563 Desktop « Découvrir Benthic+ »: « Benthic+ » pill above the price, « Déjà abonné ? Se connecter » under the blue band
+
+Done in « Desktop Discover Benthic+: Benthic+ pill above the price, sign-in under the card (task 563) ».
 
 Christian decided this on 8 December 2026. Work in `main`. `components/DesktopDiscoverPlus.svelte` only.
 

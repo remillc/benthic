@@ -7,7 +7,7 @@
   // and of the offline activation opens it, and « Retour » (components/FirstLaunchSteps.svelte) goes back to where it came from.
   // Benthic+ is sold in the stores only, never on the web: on Windows and Linux the price card sends the diver to the app on their
   // phone or tablet; on a Mac it opens Benthic+ in the App Store. « Déjà abonné ? Se connecter » opens « Se connecter ou créer un
-  // compte ». The price is the translations' (as on the mobile offer, components/FirstLaunchBenthicPlus.svelte) until a store
+  // compte »: under the card on Windows and Linux (task 2026-12-08-563), in it on a Mac. The price is the translations' (as on the mobile offer, components/FirstLaunchBenthicPlus.svelte) until a store
   // price can be read on the computer. The product keeps its name « Benthic Bureau » in English too (task 494).
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import ExternalMark from './ExternalMark.svelte';
@@ -62,12 +62,14 @@
   <div class="bc-desktop-discover--price">
     <span class="bc-desktop-discover--price-light" aria-hidden="true"></span>
     <div class="bc-desktop-discover--price-texts">
+      <span class="bc-desktop-discover--plan">
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 6.6L21 11l-6.8 2.4L12 20l-2.2-6.6L3 11l6.8-2.4z" fill="currentColor" /></svg>{t(k('planName'))}
+      </span>
       <span class="bc-desktop-discover--price-line">
         <span class="bc-desktop-discover--price-amount">{t(k('price'))}</span>
         <span class="bc-desktop-discover--price-per">{t(k('per'))}</span>
       </span>
       <span class="bc-desktop-discover--price-detail">{t(k('priceDetail'), { monthly: t(k('monthly')) })}</span>
-      <span class="bc-desktop-discover--price-bureau">{t(k('bureauIncluded'))}</span>
     </div>
     {#if desktopMac}
       <div class="bc-desktop-discover--subscribe">
@@ -77,10 +79,10 @@
     {:else}
       <div class="bc-desktop-discover--subscribe">
         <span class="bc-desktop-discover--on-device">{t(k('onDevice'))}</span>
-        {#if !signedIn}<button type="button" class="bc-desktop-discover--button" onclick={() => go('signIn')}>{t(k('signIn'))}</button>{/if}
       </div>
     {/if}
   </div>
+  {#if !desktopMac && !signedIn}<button type="button" class="bc-desktop-discover--sign-in" onclick={() => go('signIn')}>{t(k('signIn'))}</button>{/if}
 </div>
 
 <style>
@@ -288,20 +290,33 @@
       color: var(--bc-discover-on-card-soft);
     }
 
-    .bc-desktop-discover--price-bureau {
+    /* « ✦ Benthic+ » above the price (task 2026-12-08-563). */
+    .bc-desktop-discover--plan {
       align-self: flex-start;
-      margin-top: 4px;
-      padding: 4px 10px;
-      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-sizing: border-box;
+      height: 26px;
+      margin-bottom: 4px;
+      padding: 0 11px 0 8px;
+      border: 1px solid var(--bc-discover-card-pill-line);
+      border-radius: 13px;
       background: var(--bc-discover-card-pill);
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+
+      svg {
+        flex: none;
+      }
     }
 
     .bc-desktop-discover--subscribe {
       position: relative;
       flex: none;
-      width: 260px;
+      width: 230px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -315,6 +330,33 @@
     .bc-desktop-discover--on-device {
       font-size: 14px;
       line-height: 20px;
+    }
+
+    /* Windows and Linux: « Déjà abonné ? Se connecter » under the card, centred, outlined (task 2026-12-08-563). */
+    .bc-desktop-discover--sign-in {
+      align-self: center;
+      box-sizing: border-box;
+      width: auto;
+      height: 40px;
+      margin: 14px 0 0;
+      padding: 0 20px;
+      border: 1px solid var(--bc-discover-sign-in-line);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: none;
+      color: var(--bc-discover-on-sign-in);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-discover-on-sign-in);
+        outline-offset: 2px;
+      }
     }
 
     .bc-desktop-discover--button {

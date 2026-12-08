@@ -35,8 +35,12 @@ test('the page: the pill, the title on one line, four tiles, « Et aussi » in o
   assert.match(page, /\['syncArrows', 'blue', 'sync'\],\s*\['backupShield', 'teal', 'backup'\],\s*\['cylinderTag', 'amber', 'gear'\],\s*\['certCard', 'violet', 'certifications'\]/);
   // Task 2026-12-06-527: « Voyages » after « Fiche d’urgence ».
   assert.match(page, /const MORE = \['kits', 'otherGear', 'emergency', 'trips', 'encrypted', 'media', 'garmin', 'gasAnalysis', 'gaugePhoto', 'sitesMap', 'buddySignature', 'desktopApp'\];/);
-  // macOS: the App Store, with the « opens another app » mark, and the sign-in link under it; else the phone or tablet line and the sign-in button.
-  assert.match(page, /\{#if desktopMac\}[\s\S]*?href=\{BENTHIC_PLUS_APP_STORE\}[\s\S]*?\{t\(k\('appStore'\)\)\}<ExternalMark[\s\S]*?go\('signIn'\)[\s\S]*?\{:else\}[\s\S]*?\{t\(k\('onDevice'\)\)\}[\s\S]*?go\('signIn'\)/);
+  // macOS: the App Store, with the « opens another app » mark, and the sign-in link under it; else the phone or tablet line in the
+  // card and, under the card (task 2026-12-08-563), the outlined sign-in button.
+  assert.match(page, /\{#if desktopMac\}[\s\S]*?href=\{BENTHIC_PLUS_APP_STORE\}[\s\S]*?\{t\(k\('appStore'\)\)\}<ExternalMark[\s\S]*?go\('signIn'\)[\s\S]*?\{:else\}[\s\S]*?\{t\(k\('onDevice'\)\)\}<\/span>\s*<\/div>\s*\{\/if\}\s*<\/div>\s*\{#if !desktopMac && !signedIn\}<button type="button" class="bc-desktop-discover--sign-in" onclick=\{\(\) => go\('signIn'\)\}>/);
+  // Task 2026-12-08-563: « ✦ Benthic+ » above the price; no « Benthic Bureau inclus » pill in the card.
+  assert.match(page, /<span class="bc-desktop-discover--plan">[\s\S]*?\{t\(k\('planName'\)\)\}\s*<\/span>\s*<span class="bc-desktop-discover--price-line">/);
+  assert.doesNotMatch(page, /bureauIncluded/);
   assert.match(BENTHIC_PLUS_APP_STORE, /^https:\/\/apps\.apple\.com\/app\//);
   // No colour written in the component.
   assert.doesNotMatch(page, /#[0-9A-Fa-f]{3,8}\b|rgb\(/);
@@ -51,14 +55,16 @@ test('the texts, French and English: « Benthic Bureau » in both, never « Bent
   assert.deepEqual([fr.sync, fr.backup, fr.gear, fr.certifications], ['Synchronisé', 'Sauvegardé', 'Équipement et entretiens', 'Brevets et documents']);
   // 5 December 2026 (Christian's decision on the comparison): « US » stays after the amount, as on the mobile offer.
   assert.equal(fr.price, '14,99 $ US');
-  assert.equal(en.price, '$14.99 US'); // « US » after the price (Christian, 8 December 2026)
-  assert.equal(fr.bureauIncluded, 'Benthic Bureau inclus, une valeur de 29,99 $ US');
+  // Task 2026-12-08-563 (after 561, the site's English pages): « USD » after the English price.
+  assert.equal(en.price, '$14.99 USD');
+  assert.equal(fr.planName, 'Benthic+');
+  assert.equal(en.planName, 'Benthic+');
+  assert.equal(fr.bureauIncluded, undefined); // the « Benthic Bureau inclus » pill went away (task 2026-12-08-563)
   assert.equal(fr.onDevice, 'Abonnez-vous dans l’app Benthic sur votre téléphone ou votre tablette, depuis Compte.');
   assert.equal(fr.signIn, 'Déjà abonné ? Se connecter');
   assert.equal(fr.appStore, 'S’abonner dans l’App Store');
   assert.equal(en.pill, 'The Benthic+ offer');
   assert.equal(en.title, 'Your logbook, everywhere and safe.');
-  assert.match(en.bureauIncluded, /Benthic Bureau/);
   assert.deepEqual(Object.keys(en), Object.keys(fr));
   for (const text of [...Object.values(fr), ...Object.values(en)]) assert.doesNotMatch(text, /Benthic Desktop/);
 });
@@ -74,6 +80,6 @@ test('« Retour » and Escape show « Votre forfait » again when the page came 
   assert.match(steps, /action\.kind === 'without'\) desktopOffer \? back\(\) : withoutAccount\(\);/);
   assert.match(steps, /e\.key !== 'Escape'[^\n]*!desktopOffer[^\n]*\n\s*back\(\);/);
   // « Déjà abonné ? Se connecter » is hidden for an account already signed in, on both platforms.
-  assert.equal(page.match(/\{#if !signedIn\}/g)?.length, 2);
+  assert.equal(page.match(/\{#if (?:!desktopMac && )?!signedIn\}/g)?.length, 2);
   assert.match(page, /const signedIn = \$derived\(access\.signedIn\);/);
 });
