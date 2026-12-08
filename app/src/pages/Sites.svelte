@@ -70,10 +70,10 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
   const located = $derived(used.filter((s) => s.hasLocation));
   const diveCount = $derived(used.reduce((n, s) => n + s.dives, 0));
   /**
-   * Android tablet with no site and no dive (mock-up android-tablette-sites-vide-paysage): « Aucun site · aucune plongée » in
+   * Tablet (Android and iPad) with no site and no dive (mock-up android-tablette-sites-vide-paysage, task 2026-12-07-548): « Aucun site · aucune plongée » in
    * the band, no search, a white card under it, and the world map on the right with its « + ».
    */
-  const emptyTablet = $derived(!layout.narrow && !ios && sites.length === 0 && logbook.dives.length === 0);
+  const emptyTablet = $derived(!layout.narrow && sites.length === 0 && logbook.dives.length === 0);
 
   // The search (spec, "Sites, search open and its animation"): open, it takes
   // the top bar; the sites that match stay on the map and in the list.
@@ -926,6 +926,10 @@ import FoldingSearch from '../components/FoldingSearch.svelte';
       margin: 12px 12px calc(12px + var(--bc-safe-bottom));
       border-radius: 16px;
       background: var(--bc-surface);
+
+      :global(.ios) & {
+        border-radius: 12px;
+      }
     }
 
     /* The empty map is a card 16 dp clear of the status bar too (android-tablette-sites-vide-paysage). */
