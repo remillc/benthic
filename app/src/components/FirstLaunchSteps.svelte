@@ -1389,11 +1389,14 @@
         grid-template: minmax(0, 1fr) / 1fr;
       }
 
+      /* A window too short for the column (the sign-in button under the card, task 2026-12-08-563): the column scrolls above
+         the help link instead of running under it. */
       .bc-first-launch--step {
         align-self: stretch;
         height: 100%;
         min-height: 0;
         margin-block: 0;
+        overflow-y: auto;
       }
 
       .bc-first-launch--back {

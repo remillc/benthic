@@ -74,7 +74,6 @@
     {#if desktopMac}
       <div class="bc-desktop-discover--subscribe">
         <a class="bc-desktop-discover--button bc-desktop-discover--button-store external" href={BENTHIC_PLUS_APP_STORE} target="_blank" rel="noopener noreferrer">{t(k('appStore'))}<ExternalMark size={18} /></a>
-        {#if !signedIn}<button type="button" class="bc-desktop-discover--sign-in-link" onclick={() => go('signIn')}>{t(k('signIn'))}</button>{/if}
       </div>
     {:else}
       <div class="bc-desktop-discover--subscribe">
@@ -82,7 +81,7 @@
       </div>
     {/if}
   </div>
-  {#if !desktopMac && !signedIn}<button type="button" class="bc-desktop-discover--sign-in" onclick={() => go('signIn')}>{t(k('signIn'))}</button>{/if}
+  {#if !signedIn}<button type="button" class="bc-desktop-discover--sign-in" onclick={() => go('signIn')}>{t(k('signIn'))}</button>{/if}
 </div>
 
 <style>
@@ -332,7 +331,7 @@
       line-height: 20px;
     }
 
-    /* Windows and Linux: « Déjà abonné ? Se connecter » under the card, centred, outlined (task 2026-12-08-563). */
+    /* Every platform (macOS too, Christian, 8 December 2026): « Déjà abonné ? Se connecter » under the card, centred, outlined (task 2026-12-08-563). */
     .bc-desktop-discover--sign-in {
       align-self: center;
       box-sizing: border-box;
@@ -395,22 +394,5 @@
       white-space: nowrap;
     }
 
-    .bc-desktop-discover--sign-in-link {
-      height: 36px;
-      margin: 0;
-      padding: 0;
-      border: 0;
-      background: none;
-      color: var(--bc-discover-on-card);
-      font: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-
-      &:focus-visible {
-        outline: 2px solid var(--bc-discover-on-card);
-        border-radius: 18px;
-      }
-    }
   }
 </style>
