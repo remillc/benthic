@@ -4102,7 +4102,7 @@
     "failed": "La plongée n’a pas pu être partagée.",
     "link": "Lien",
     "qr": "Code QR",
-    "qrText": "Pour un compagnon qui a Benthic, sans internet",
+    "qrText": "Pour un compagnon à proximité qui a Benthic",
     "siteLinkText": "Une adresse web qui ouvre ce site dans Benthic",
     "siteFailed": "Le site n’a pas pu être partagé.",
     "filePrefix": "Benthic-plongee",
@@ -4418,7 +4418,7 @@
     "textText": "Niveaux, paliers, gaz et volumes",
     "ssrfFailed": "Le fichier de carnet n’a pas pu être créé.",
     "qr": "Code QR",
-    "qrText": "Pour un compagnon qui a Benthic, sans internet"
+    "qrText": "Pour un compagnon à proximité qui a Benthic"
   },
   "slate": {
     "title": "Ardoise pour l’eau",

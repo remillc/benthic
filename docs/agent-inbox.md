@@ -10510,7 +10510,7 @@ Christian decided this on 8 December 2026. Work in `main`. The dive share sheet 
 - [ ] Subsurface is not named anywhere in the UI.
 - [ ] Tests for each exporter.
 
-## [ ] 2026-12-08-557 Code QR subtitle: « Pour un compagnon à proximité qui a Benthic »
+## [x] 2026-12-08-557 Code QR subtitle: « Pour un compagnon à proximité qui a Benthic »
 
 Christian decided this on 8 December 2026. Work in `main`. Text only.
 

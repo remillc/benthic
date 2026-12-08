@@ -4316,7 +4316,7 @@
     "failed": "No se pudo compartir la inmersión.",
     "link": "Enlace",
     "qr": "Código QR",
-    "qrText": "Para un compañero que tenga Benthic, sin internet",
+    "qrText": "Para un compañero cercano que tiene Benthic",
     "siteLinkText": "Una dirección web que abre este sitio en Benthic",
     "siteFailed": "No se pudo compartir el sitio.",
     "filePrefix": "Benthic-inmersion",
@@ -4640,7 +4640,7 @@
     "textText": "Niveles, paradas, gases y volúmenes",
     "ssrfFailed": "No se pudo crear el archivo de diario.",
     "qr": "Código QR",
-    "qrText": "Para un compañero que tenga Benthic, sin internet"
+    "qrText": "Para un compañero cercano que tiene Benthic"
   },
   "slate": {
     "title": "Pizarra para el agua",

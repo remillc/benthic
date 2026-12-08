@@ -4130,7 +4130,7 @@
     "failed": "Der Tauchgang konnte nicht geteilt werden.",
     "link": "Link",
     "qr": "QR-Code",
-    "qrText": "Für Tauchpartner mit Benthic, ohne Internet",
+    "qrText": "Für Tauchpartner in der Nähe mit Benthic",
     "siteLinkText": "Eine Webadresse, die diesen Tauchplatz in Benthic öffnet",
     "siteFailed": "Der Tauchplatz konnte nicht geteilt werden.",
     "filePrefix": "Benthic-Tauchgang",
@@ -4446,7 +4446,7 @@
     "textText": "Stufen, Stopps, Gase und Volumen",
     "ssrfFailed": "Die Logbuchdatei konnte nicht erstellt werden.",
     "qr": "QR-Code",
-    "qrText": "Für Tauchpartner mit Benthic, ohne Internet"
+    "qrText": "Für Tauchpartner in der Nähe mit Benthic"
   },
   "slate": {
     "title": "Tafel fürs Wasser",

@@ -4102,7 +4102,7 @@
     "failed": "The dive could not be shared.",
     "link": "Link",
     "qr": "QR code",
-    "qrText": "For a companion who has Benthic, without internet",
+    "qrText": "For a nearby companion who has Benthic",
     "siteLinkText": "A web address that opens this site in Benthic",
     "siteFailed": "The site could not be shared.",
     "filePrefix": "Benthic-dive",
@@ -4418,7 +4418,7 @@
     "textText": "Levels, stops, gases and volumes",
     "ssrfFailed": "The logbook file could not be created.",
     "qr": "QR code",
-    "qrText": "For a companion who has Benthic, without internet"
+    "qrText": "For a nearby companion who has Benthic"
   },
   "slate": {
     "title": "Slate for the water",
