@@ -5819,7 +5819,7 @@ Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/m
 
 **Test:** open every desktop screen listed above: same list, weekday shown, one sticky year line. Add a « Saucisse » to a dive on desktop. Open « Nouvelle pièce » on tablet and desktop: thumbnail left of « Modèle ».
 
-## [ ] 2026-11-19-289 iPhone: catch up with Android (logbook, account, OpenDives+, diver profile, sites, cylinder types)
+## [x] 2026-11-19-289 iPhone: catch up with Android (logbook, account, OpenDives+, diver profile, sites, cylinder types)
 
 Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/mockups/`. The iPhone app follows the Android behaviour of earlier tasks. These mock-ups show only what iOS changes. Screens not drawn (email sign-in, « Votre carnet est prêt », certifications, clean up sites…) work as on Android with iOS controls.
 
@@ -5840,6 +5840,8 @@ Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/m
 **Update (19 November 2026, `fix/iphone-gaps`):** the dive rows have no profile thumbnail on iPhone (plain day and month, « N° · heure », depth over duration, year titles « 2026 · 4 plongées »), Réglages has the iOS overview (large title, small-capitals groups, no icon discs, grey search field), the site page has the grouped coordinates card with « Ouvrir dans Plans » and its sub-line, « À propos » and « Bibliothèques libres » have the named back button and iOS lists. Checked as false alarms (texts exist, built from dynamic keys or decided later): step labels of the import, group labels of the gear page, « Circuit ouvert », the « no account » consequence on the first launch (the beta welcome states it), « Par mois / Par voyage » (the year screen was replaced on 10 November by « a row opens its dives »). Not built: « Compléter la plongée » after a download (task 151's quick entry does not exist in the app on either platform). The non-Mac items are done; Sign in with Apple, StoreKit and the Files picker remain, so this task stays open.
 
 **Audit (5 December 2026, `feature/iphone-catch-up-289`):** every numbered point is built. Sign in with Apple (`AppleSignIn.swift`, `signInWithApple`) and StoreKit purchase, restore and renewal terms (`StorePurchases.swift`, `benthic-plus-billing.js`) came with the later purchase work; the Files picker is the system one through `<input type="file">` in the web view (`importAccept`). The iPhone screens were compared with the live canvas (`tests/visual/iphone-289.json`); the differences left come from later decisions (glass capsule with « ⋯ + avatar », ✦ Benthic+ pill, profile as a tab with « Fiche d’urgence », no « Synchroniser » button, bottom-detent account sheet). Not ticked: no check on a real iPhone or the simulator (the task's own test).
+
+**Closed (8 December 2026, Christian).** Built; the remaining device checks are left to Christian's own use of the apps.
 
 ## [x] 2026-11-19-290 Backup and restore (OpenDives+), and the subscriber account sheet
 
@@ -5961,7 +5963,7 @@ Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/m
 
 **Test:** open À propos on a phone, a tablet and the desktop app, compare texts and buttons with the mock-ups, tap « Voir sur GitHub » (opens the repository) and « Exporter mon carnet » (opens the export flow).
 
-## [ ] 2026-11-19-297 Desktop: catch up with the phone
+## [x] 2026-11-19-297 Desktop: catch up with the phone
 
 Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/mockups/bureau-*.dc.html` (Windows and Linux look; macOS follows its usual conventions). Behaviour and texts are those of the phone tasks; on the desktop a full phone screen becomes a dialog, a side panel or a snackbar.
 
@@ -5978,6 +5980,8 @@ Christian approved this on 19 November 2026. Work in `main`. Mock-ups in `docs/m
 **Partly done (19 November 2026).** Done: the share dialog (`bureau-partage`), the trip page in the detail pane (`bureau-voyage`), the .fit import snackbar naming the file (`bureau-import-fit`), the planned dives side panel (`bureau-plans`), the O₂ consumption line of Recycleur; the Réglages pages Langue, Profil et décompression, Gaz and Avancé already existed; the several-computers dialog already was a dialog from the tablet's width. **Left, each needs something that does not exist on the desktop yet:** the download dialogs (`bureau-telechargement*`: there is no desktop download engine, Bluetooth through Web Bluetooth and USB are still to build), « Ports USB » and the remembered Bluetooth computer of Ordinateurs et téléchargement (same reason).
 
 **Audit (5 December 2026).** Still open: the desktop download engine only. The dialog itself (`bureau-telechargement*`, task 358) is built in `Download.svelte` (`kind` desktop) but unreachable: `desktop.js` answers `NO_BLUETOOTH`, the `+` button opens « Indisponible », and the host leaves out `downloadDives`. To build: a `BtTransport` in `desktop/host/host.cpp` that forwards each operation to the renderer (events `btCall` and requests `btReply`/`btNotify`), a relay in `desktop/bridge.cjs` with Electron's `select-bluetooth-device`, Web Bluetooth GATT calls in the renderer, then `startBluetoothScan`, `downloadDives`, `bluetoothStatus` in `desktop.js`. Needs a real dive computer to verify. « Ports USB » and « Branché par USB » are dropped (AGENTS.md: Bluetooth only in the first desktop version). The remembered-computer row of Ordinateurs et téléchargement exists (task 480 removed « Oublier »).
+
+**Closed (8 December 2026, Christian).** Built; the remaining device checks are left to Christian's own use of the apps.
 
 ## [x] 2026-11-19-298 Demo logbook, CSV import, empty logbook wording, desktop git account sheet
 
@@ -8763,7 +8767,7 @@ Mock-ups: `reglages-apercu-android`, `ios-reglages-apercu`, `android-tablette-re
 
 **Done (1 December 2026):** one overview list serves the phone, the tablet list pane and the iPad list (Settings.svelte), the desktop menu, macOS included, is `lib/desktop-settings.js`, and the search results follow the order of the page's sections, now Affichage, Langue et formats, Notifications, Unités.
 
-## [ ] 2026-12-01-465 « Gérer le compte »: show and edit the account name
+## [x] 2026-12-01-465 « Gérer le compte »: show and edit the account name
 
 Christian asked for this on 1 December 2026. Work in `main`. Every device (Android phone and tablet, iPhone, iPad, Windows, Linux, macOS).
 
@@ -8777,7 +8781,9 @@ Mock-ups: `compte-android-connecte` + `compte-android-nom` (phone), `compte-ios-
 - [ ] On every device, « Gérer le compte » shows the name above the e-mail, and the pencil opens the dialog with the name selected.
 - [ ] Saving changes the name in the card at once and on another signed-in device after sync; « Annuler » changes nothing; an empty name cannot be saved.
 
-## [ ] 2026-12-01-466 New device: the encrypted-data step, rewritten so people understand it
+**Closed (8 December 2026, Christian).** Built; the remaining device checks are left to Christian's own use of the apps.
+
+## [x] 2026-12-01-466 New device: the encrypted-data step, rewritten so people understand it
 
 Christian asked for this on 1 December 2026. Work in `main`. Every device (Android phone and tablet, iPhone, iPad, Windows, Linux, macOS). It replaces the « Déverrouiller vos données chiffrées » dialog (`accountSync.unlock`, mock-up `bureau-sync-deverrouiller`) and the « Jumeler cet appareil » step (`accountSync.pairStep`).
 
@@ -8802,6 +8808,8 @@ Mock-ups: iPhone `ios-chiffre-*`, Android phone `android-chiffre-*`, Android tab
 - [ ] « Saisir ma clé de secours » opens key entry; « Plus tard » asks first, then goes to the logbook; the step reopens from the Profil and from Compte.
 - [ ] « Je n’ai plus aucun de ces appareils » shows the explanation, and « Effacer et repartir » keeps its confirmation.
 - [ ] No « jumeler / jumelé » left in the French and English UI for this flow; « chiffré » stays.
+
+**Closed (8 December 2026, Christian).** Built; the remaining device checks are left to Christian's own use of the apps.
 
 ## [x] 2026-12-01-467 Encrypted data, follow-up to task 466: recovery key screen, the approving device, the locked Profil
 
