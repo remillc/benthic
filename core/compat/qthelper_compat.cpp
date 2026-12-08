@@ -19,6 +19,7 @@
 #include "core/string-format.h"
 #include "core/units.h"
 #include "core/xmlparams.h"
+#include <cctype>
 #include <fstream>
 #include "core/file.h"
 #include "commands/command.h"
@@ -200,9 +201,14 @@ std::string xslt_dir = SUBSURFACE_SOURCE "/xslt/";
 
 static xmlDocPtr get_stylesheet_doc(const xmlChar *uri, xmlDictPtr, int, void *, xsltLoadType)
 {
-	// A stylesheet's xsl:include comes resolved against its own path: absolute.
+	// A stylesheet's xsl:include comes resolved against its own path: absolute. On Windows that path
+	// starts with a drive (« F:/… », « F:\… ») or is a UNC path (« \\server\… »), not with « / ».
 	std::string name = (const char *)uri;
-	std::string filename = name.rfind('/', 0) == 0 ? name : benthic_compat::xslt_dir + name;
+	if (name.rfind("file:///", 0) == 0)
+		name = name.substr(name.size() > 10 && name[9] == ':' ? 8 : 7);
+	bool absolute = !name.empty() && (name[0] == '/' || name[0] == '\\' ||
+		(name.size() > 2 && std::isalpha((unsigned char)name[0]) && name[1] == ':' && (name[2] == '/' || name[2] == '\\')));
+	std::string filename = absolute ? name : benthic_compat::xslt_dir + name;
 	return xmlParseFile(filename.c_str());
 }
 
