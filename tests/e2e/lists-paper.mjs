@@ -253,6 +253,28 @@ export async function listsPaperFlows(h) {
   // among the rows instead of the sticky year line.
   expect('desktop logbook: blocks on the pane, sticky rounded column titles, year headings that scroll', { paper: 'rgba(0, 0, 0, 0)', head: 'rgb(255, 255, 255) sticky 16px', block: 'rgb(255, 255, 255)', stickyYear: false, heading: 'static 14px' }, { paper: deskPaper.paper, head: deskPaper.head, block: deskPaper.block, stickyYear: deskPaper.stickyYear, heading: deskPaper.heading });
   expect('desktop logbook: an open trip header is #E6EEF7', { trip: 'rgb(230, 238, 247)' }, { trip: deskPaper.trip });
+  // The year stays at the top while the rows scroll, under the column titles, on the pane's background (sticky years).
+  const pinned = await tab.run(async () => {
+    const scroll = document.querySelector('.bc-desktop-logbook--scroll');
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const top0 = !!scroll.querySelector('.bc-desktop-logbook--pinned');
+    scroll.scrollTop = 200;
+    await sleep(300);
+    const el = scroll.querySelector('.bc-desktop-logbook--pinned');
+    const head = scroll.querySelector('th.bc-desktop-logbook--head');
+    const out = {
+      atTop: top0,
+      year: el?.textContent.trim() ?? '',
+      // 16 px under the titles, less what the next year's heading pushes it up (its transform).
+      yearBelowTitles: el ? Math.round(el.querySelector('.bc-desktop-logbook--pinned-year').getBoundingClientRect().top - head.getBoundingClientRect().bottom - (new DOMMatrix(getComputedStyle(el).transform).m42 || 0)) : -1,
+      background: el ? getComputedStyle(el).backgroundColor === getComputedStyle(document.querySelector('.bc-desktop-logbook--frame')).backgroundColor : false,
+      titlesOnTop: document.elementFromPoint(head.getBoundingClientRect().left + 40, head.getBoundingClientRect().top + 10)?.closest('th') === head,
+    };
+    scroll.scrollTop = 0;
+    await sleep(300);
+    return out;
+  });
+  expect('desktop logbook: the year pinned under the column titles while scrolling', { atTop: false, year: '2026', yearBelowTitles: 16, background: true, titlesOnTop: true }, pinned);
   const clickRow = async (selector, index) => {
     const at = await read(tab, selector, index);
     await mouse(tab, 'mousePressed', at.x, at.y);

@@ -614,19 +614,21 @@ export function windowRange(offsets, scrollTop, viewHeight, bodyTop = BODY_TOP) 
  * @param {number} scrollTop
  * @param {number} viewHeight
  * @param {number} [bodyTop] from the top of the table to the first row (the sticky column titles' height)
+ * @param {number} [cover] what else stays on top under the column titles (the pinned year heading's height)
  */
-export function scrollForRow(offsets, index, scrollTop, viewHeight, bodyTop = BODY_TOP) {
+export function scrollForRow(offsets, index, scrollTop, viewHeight, bodyTop = BODY_TOP, cover = 0) {
   if (index < 0 || index >= offsets.length - 1) return scrollTop;
   const top = bodyTop + offsets[index];
   const bottom = top + (offsets[index + 1] - offsets[index]);
-  const head = bodyTop;
+  const head = bodyTop + cover;
   if (top - head < scrollTop) return Math.max(0, top - head);
   if (bottom > scrollTop + viewHeight) return bottom - viewHeight;
   return scrollTop;
 }
 
 /**
- * The same for a row of the table: the first row of a year brings its heading into view with it.
+ * The same for a row of the table: the first row of a year brings its heading into view with it. When the rows have year
+ * headings, one of them always covers the top YEAR_HEIGHT px under the column titles (pinnedYear): a row goes below it.
  * @param {{type: string}[]} rows from blockRows
  * @param {Float64Array} offsets from rowOffsets
  * @param {number} index
@@ -635,8 +637,42 @@ export function scrollForRow(offsets, index, scrollTop, viewHeight, bodyTop = BO
  * @param {number} [bodyTop]
  */
 export function scrollForStop(rows, offsets, index, scrollTop, viewHeight, bodyTop = BODY_TOP) {
+  const cover = rows[0]?.type === 'year' ? YEAR_HEIGHT : 0;
   const above = rows[index - 1]?.type === 'year' ? scrollForRow(offsets, index - 1, scrollTop, viewHeight, bodyTop) : scrollTop;
-  return scrollForRow(offsets, index, above, viewHeight, bodyTop);
+  return scrollForRow(offsets, index, above, viewHeight, bodyTop, cover);
+}
+
+/**
+ * The year heading pinned under the column titles, as a sticky section title: the year of the rows at the top of the view,
+ * once its own heading has scrolled under the titles; the next year's heading pushes it up as it arrives (`shift`, 0 to
+ * -YEAR_HEIGHT px). Null at the very top, where the first heading is in its place, and when the rows have no headings.
+ * The heading rows may lie outside the drawn window: this works from the offsets alone.
+ * @param {{type: string, year?: string}[]} rows from blockRows
+ * @param {Float64Array} offsets from rowOffsets
+ * @param {number} scrollTop
+ * @returns {{year: string, shift: number}|null}
+ */
+export function pinnedYear(rows, offsets, scrollTop) {
+  // In row coordinates, the line under the column titles is the scroll position itself (the rows start BODY_TOP down).
+  const y = scrollTop;
+  if (rows[0]?.type !== 'year' || y <= 0) return null;
+  /** @type {{type: string, year?: string}|null} */
+  let current = null;
+  let next = Infinity;
+  for (let i = rowAt(offsets, y); i >= 0; i--) {
+    if (rows[i]?.type === 'year' && offsets[i] <= y) {
+      current = rows[i];
+      break;
+    }
+  }
+  if (!current) return null;
+  for (let i = rowAt(offsets, y) + 1; i < rows.length && offsets[i] < y + YEAR_HEIGHT; i++) {
+    if (rows[i].type === 'year') {
+      next = offsets[i];
+      break;
+    }
+  }
+  return { year: current.year ?? '', shift: Math.min(0, next - y - YEAR_HEIGHT) };
 }
 
 /** The rows follow the dates (or the numbers, which follow them): the table shows a heading per year. @param {Sort} sort */
