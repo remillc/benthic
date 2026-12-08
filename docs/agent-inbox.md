@@ -10554,7 +10554,7 @@ What cannot be done yet (R2 bucket and the downloads domain not created, no macO
 - [ ] Store and development builds never check and show no update line.
 - [ ] Tests for the state machine (check, download, ready, failure, retry).
 
-## [ ] 2026-12-08-559 « Site Web » in « À propos » follows the app's language
+## [x] 2026-12-08-559 « Site Web » in « À propos » follows the app's language
 
 Christian decided this on 8 December 2026. Work in `main`. No visible change, no mock-up.
 
@@ -10565,5 +10565,7 @@ Today `app/src/pages/About.svelte` always opens `https://benthicdivelog.app/`. T
 3. Tests: fr, fr-CA, en, de, es.
 
 **Check (tick in your report):**
-- [ ] In French, « Site Web » opens `https://benthicdivelog.app/fr/`; in English, German and Spanish, `https://benthicdivelog.app/`.
-- [ ] `desktop-access.js` gives the same addresses as before.
+- [x] In French, « Site Web » opens `https://benthicdivelog.app/fr/`; in English, German and Spanish, `https://benthicdivelog.app/`.
+- [x] `desktop-access.js` gives the same addresses as before.
+
+**Done in** `app/src/lib/site-address.js` (`siteUrl(language, page)`, one table of the site's languages and pages), used by `About.svelte` and `desktop-access.js`; tests in `tests/app/site-address.test.mjs`.

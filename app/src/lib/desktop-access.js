@@ -1,3 +1,4 @@
+import { siteUrl } from './site-address.js';
 // @ts-check
 // Who may use the desktop app (tasks 2026-11-27-414, 416 and 2026-12-03-483). The desktop app has no licence key: signing in to a Benthic
 // account that holds the right unlocks it (Benthic+, the annual subscription, or Benthic Bureau, the one-time web purchase with no end date;
@@ -149,7 +150,7 @@ export function remembered(store) {
 export function purchaseUrl(configured, language = 'en') {
   const url = typeof configured === 'string' ? configured.trim() : '';
   if (/^https:\/\//.test(url)) return url;
-  return String(language).toLowerCase().startsWith('fr') ? 'https://benthicdivelog.app/fr/bureau' : 'https://benthicdivelog.app/desktop';
+  return siteUrl(language, 'desktop');
 }
 
 /**

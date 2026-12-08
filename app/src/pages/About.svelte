@@ -17,7 +17,8 @@
   import Icon from '../components/Icon.svelte';
   import ExternalMark from '../components/ExternalMark.svelte';
   import githubMark from '../assets/brands/github-invertocat.svg?raw';
-  import { t } from '../lib/i18n.js';
+  import { t, currentLanguage } from '../lib/i18n.js';
+  import { siteUrl } from '../lib/site-address.js';
   import { BenthicCore } from 'benthic-core';
   import { traceLines } from '../lib/nav-trace.js';
 
@@ -41,7 +42,6 @@
     osm: 'https://www.openstreetmap.org/copyright',
     geonames: 'https://www.geonames.org/about.html',
     diveSites: 'https://github.com/opendiving/opendiving-commons#sources',
-    website: 'https://benthicdivelog.app/',
   };
 
   /**
@@ -183,7 +183,7 @@
     {/if}
     <div class="bc-about--free-actions">
       <a href={LINKS.source} class="external bc-tonal-button" target="_blank" rel="noopener"><span class="bc-about--free-icon bc-about--free-github" aria-hidden="true">{@html githubMark}</span>{t('about.free.github')}<ExternalMark size={ios ? 17 : 16} /></a>
-      <a href={LINKS.website} class="external bc-outlined-button" target="_blank" rel="noopener" aria-label={`${t('about.free.websiteLabel')}, ${t('common.opensAnotherApp')}`}><span class="bc-about--free-icon" aria-hidden="true"><Icon name="globe" size={20} weight={2} /></span>{t('about.free.website')}<ExternalMark size={ios ? 17 : 16} /></a>
+      <a href={siteUrl(currentLanguage())} class="external bc-outlined-button" target="_blank" rel="noopener" aria-label={`${t('about.free.websiteLabel')}, ${t('common.opensAnotherApp')}`}><span class="bc-about--free-icon" aria-hidden="true"><Icon name="globe" size={20} weight={2} /></span>{t('about.free.website')}<ExternalMark size={ios ? 17 : 16} /></a>
     </div>
   </section>
 

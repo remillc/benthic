@@ -31,8 +31,9 @@ test('the About texts are the ones of the task, and no text names the logbook fi
 test('the two buttons carry a 20 dp icon 8 dp from the text; the GitHub mark is the supplied file, in the ink colour', () => {
   assert.match(about, /import githubMark from '\.\.\/assets\/brands\/github-invertocat\.svg\?raw'/);
   assert.match(about, /<Icon name="globe" size=\{20\}/);
-  assert.match(about, /href=\{LINKS\.website\}[^>]*aria-label=\{`\$\{t\('about\.free\.websiteLabel'\)\}, \$\{t\('common\.opensAnotherApp'\)\}`\}/);
-  assert.match(about, /website: 'https:\/\/benthicdivelog\.app\/'/);
+  assert.match(about, /href=\{siteUrl\(currentLanguage\(\)\)\}[^>]*aria-label=\{`\$\{t\('about\.free\.websiteLabel'\)\}, \$\{t\('common\.opensAnotherApp'\)\}`\}/);
+  // The address follows the app's language (task 559): checked in site-address.test.mjs.
+  assert.match(about, /import \{ siteUrl \} from '\.\.\/lib\/site-address\.js'/);
   assert.match(about, /\.bc-about--free-actions \{[^}]*flex-direction: row;[^}]*flex-wrap: wrap;[^}]*justify-content: center;[^}]*gap: 12px;/s);
   assert.match(about, /height: 48px;[^}]*gap: 8px;/s);
   assert.match(about, /\.bc-about--free-desktop \.bc-about--free-actions \{[^}]*a \{\s*height: 40px;/s);
