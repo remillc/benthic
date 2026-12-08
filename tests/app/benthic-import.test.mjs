@@ -460,7 +460,9 @@ test('the rows of « Ce que le fichier contient » come from the manifest, only 
   assert.equal(sizeText(340 * 1024 * 1024, t), '340 Mo');
   // The steps of the list and where each stands.
   assert.deepEqual(progressSteps('logbook', { dives: true, media: true }).map((s) => `${s.key}:${s.state}`), ['verify:done', 'logbook:current', 'data:waiting', 'media:waiting']);
-  assert.deepEqual(progressSteps('write', { dives: false, media: false }).map((s) => `${s.key}:${s.state}`), ['verify:done', 'data:done']);
+  // While the logbook is written, the last step stays current (8 December 2026: every step checked for 13 s looked stuck).
+  assert.deepEqual(progressSteps('write', { dives: false, media: false }).map((s) => `${s.key}:${s.state}`), ['verify:done', 'data:current']);
+  assert.deepEqual(progressSteps('write', { dives: true, media: true }).map((s) => `${s.key}:${s.state}`), ['verify:done', 'logbook:done', 'data:done', 'media:current']);
 });
 
 test('the texts exist in French and English and the screens are wired (the interface the tests read)', () => {
@@ -481,4 +483,25 @@ test('the texts exist in French and English and the screens are wired (the inter
   assert.match(read('app/src/pages/DesktopLogbook.svelte'), /startBenthicReplace/);
   assert.match(read('app/src/lib/first-launch-steps.js'), /'importNew:benthic': 'importBenthic'/);
   assert.match(read('app/src/App.svelte'), /<BenthicImportOverlay \/>/);
+});
+
+test('a picked file is read once into memory, then every read is made there (8 December 2026)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = readFileSync(new URL('../../app/src/lib/benthic-import.svelte.js', import.meta.url), 'utf8');
+  assert.match(src, /file\.size <= MEMORY_COPY_LIMIT\) return inspectBenthic\(bytesSource\(new Uint8Array\(await file\.arrayBuffer\(\)\)\)\)/);
+  const { bytesSource } = await import('../../app/src/lib/zip-read.js');
+  const source = bytesSource(new Uint8Array([1, 2, 3, 4, 5]));
+  assert.equal(source.size, 5);
+  assert.deepEqual([...(await source.read(1, 3))], [2, 3, 4]);
+  assert.deepEqual([...(await source.read(3, 10))], [4, 5]);
+});
+
+test('toBase64 gives the same text with the platform encoder and by hand', async () => {
+  const { toBase64 } = await import('../../app/src/lib/zip-fit.js');
+  const bytes = new Uint8Array(100000).map((_, i) => (i * 37) & 255);
+  const byHand = Buffer.from(bytes).toString('base64');
+  assert.equal(toBase64(bytes), byHand);
+  const plain = new Uint8Array(bytes);
+  Object.defineProperty(plain, 'toBase64', { value: undefined });
+  assert.equal(toBase64(plain), byHand);
 });

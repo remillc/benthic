@@ -10,7 +10,14 @@ import { loadInventory } from './inventory.svelte.js';
 import { loadTrips } from './trips.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
 import { BenthicImportError, importBenthic, inspectBenthic, isBenthicFile, isBenthicName } from './benthic-import.js';
-import { blobSource } from './zip-read.js';
+import { blobSource, bytesSource } from './zip-read.js';
+
+/**
+ * The largest picked file read into memory once. Each read of a picked file on Android goes back through its provider (Google
+ * Drive, Files): about 2 s a read whatever its size, so a file of 6 MB with 44 entries took 2 min 30 s to verify and stage
+ * on a Galaxy Tab (8 December 2026). An export without videos stays far below; a bigger file is read where it is.
+ */
+export const MEMORY_COPY_LIMIT = 128 * 1024 * 1024;
 
 export { isBenthicFile, isBenthicName };
 
@@ -48,13 +55,14 @@ export function cancelBenthicRun() {
 }
 
 /**
- * A `.benthic` file the diver picked, read for « Nouveau carnet » or the replace dialog: its end and its manifest, nothing
- * more (fast, whatever the size).
+ * A `.benthic` file the diver picked, read for « Nouveau carnet » or the replace dialog: its end and its manifest. A file up to
+ * MEMORY_COPY_LIMIT is first read into memory in one pass, and every later read (the checks, the logbook, the data) is made there.
  * @param {File} file
  * @returns {Promise<import('./benthic-import.js').Inspection>}
  * @throws {BenthicImportError}
  */
-export function openBenthicFile(file) {
+export async function openBenthicFile(file) {
+  if (file.size <= MEMORY_COPY_LIMIT) return inspectBenthic(bytesSource(new Uint8Array(await file.arrayBuffer())));
   return inspectBenthic(blobSource(file));
 }
 

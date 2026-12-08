@@ -67,7 +67,9 @@ export const exportDay = (exportedAt) => {
 };
 
 /**
- * The steps of the progress list and where each stands, from the phase the engine is in.
+ * The steps of the progress list and where each stands, from the phase the engine is in. While the engine writes (`write`, the
+ * logbook replaced by the core: 13 s for 1 359 dives on a Galaxy Tab, 8 December 2026), the last step stays current, so the
+ * list never shows every step done while the import still runs.
  * @param {'verify'|'logbook'|'data'|'media'|'write'} phase
  * @param {{ media: boolean, dives: boolean }} has the parts the file has (a part it lacks is not listed)
  * @returns {{ key: 'verify'|'logbook'|'data'|'media', state: 'done'|'current'|'waiting' }[]}
@@ -76,8 +78,9 @@ export function progressSteps(phase, has) {
   const order = /** @type {const} */ (['verify', 'logbook', 'data', 'media', 'write']);
   const at = order.indexOf(phase);
   const keys = /** @type {('verify'|'logbook'|'data'|'media')[]} */ (['verify', ...(has.dives ? ['logbook'] : []), 'data', ...(has.media ? ['media'] : [])]);
-  return keys.map((key) => {
+  return keys.map((key, i) => {
     const index = order.indexOf(key);
+    if (phase === 'write' && i === keys.length - 1) return { key, state: 'current' };
     return { key, state: index < at ? 'done' : index === at ? 'current' : 'waiting' };
   });
 }

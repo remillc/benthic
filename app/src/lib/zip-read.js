@@ -23,8 +23,11 @@ import { createSha256 } from './zip-stream.js';
 
 /** The size of one read of an entry's bytes. */
 export const READ_CHUNK = 1024 * 1024;
-/** An entry up to this size is hashed with the platform's SHA-256 (one buffer); a bigger one is hashed as it streams. */
-const WHOLE_HASH_LIMIT = 32 * 1024 * 1024;
+/**
+ * An entry up to this size is hashed with the platform's SHA-256 (one buffer); a bigger one is hashed as it streams. The
+ * platform's is about twenty times faster: on a Galaxy Tab, 50 MB in 0.09 s against 2 s in JavaScript (8 December 2026).
+ */
+const WHOLE_HASH_LIMIT = 64 * 1024 * 1024;
 
 // Size caps (security assessment F6): a crafted archive must not make the app allocate, or write to the cache, what its
 // headers announce. The largest real `.benthic` file is a full export: the logbook (a logbook of thousands of dives
@@ -47,6 +50,11 @@ export class ZipError extends Error {
     super(detail ? `${code}:${detail}` : code);
     this.code = code;
   }
+}
+
+/** Bytes in memory. @param {Uint8Array} bytes @returns {ByteSource} */
+export function bytesSource(bytes) {
+  return { size: bytes.length, read: async (offset, length) => bytes.subarray(offset, Math.min(bytes.length, offset + length)) };
 }
 
 /** @param {Blob} blob @returns {ByteSource} */
