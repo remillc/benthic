@@ -5882,8 +5882,8 @@
     "retry": "Try again",
     "current": {
       "title": "Benthic is up to date",
-      "text": "Checked {ago}. Benthic checks at start-up, then every hour.",
-      "textNow": "Checked just now. Benthic checks at start-up, then every hour."
+      "text": "Checked {ago}.",
+      "textNow": "Checked just now."
     },
     "checking": {
       "title": "Checking for an update…",

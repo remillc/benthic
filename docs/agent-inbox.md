@@ -10610,7 +10610,9 @@ Christian decided this on 8 December 2026. Work in `main`. `site/` only. This co
 
 **Done in** `site/build.mjs` (`price.plus`, `price.bureau` and the Benthic Bureau description in English; `money()`: « $41.99 CAD » in English, « 41,99 CAD » in German and Spanish, French unchanged) and `site/sale-terms/en.html` (« $29.99 USD »). German and Spanish write « 14,99 USD » and « 29,99 USD » (also in their terms of sale). The French pages built before and after differ only in the shared code of `money()`, not in any text.
 
-## [ ] 2026-12-08-562 Desktop « À propos »: official logo centred, no « Par … », more space; one sentence under « Benthic est à jour » (corrects 558)
+## [x] 2026-12-08-562 Desktop « À propos »: official logo centred, no « Par … », more space; one sentence under « Benthic est à jour » (corrects 558)
+
+Done in Desktop About: official logo centred, no author line, more space, one sentence when up to date (task 562)
 
 Christian decided this on 8 December 2026. Work in `main`. Desktop « À propos » dialog only (Windows, macOS, Linux; light and dark).
 

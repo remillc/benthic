@@ -5882,8 +5882,8 @@
     "retry": "Réessayer",
     "current": {
       "title": "Benthic est à jour",
-      "text": "Vérifié {ago}. Benthic vérifie au démarrage, puis toutes les heures.",
-      "textNow": "Vérifié à l’instant. Benthic vérifie au démarrage, puis toutes les heures."
+      "text": "Vérifié {ago}.",
+      "textNow": "Vérifié à l’instant."
     },
     "checking": {
       "title": "Recherche d’une mise à jour…",

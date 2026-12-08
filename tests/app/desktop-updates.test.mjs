@@ -32,9 +32,9 @@ test('up to date: « Benthic est à jour », when it was checked, « Rechercher 
   const l = line({ status: 'current', checkedAt: now - 12 * 60000 });
   assert.equal(l.kind, 'current');
   assert.equal(l.title, 'Benthic est à jour');
-  assert.equal(l.text, 'Vérifié il y a 12 minutes. Benthic vérifie au démarrage, puis toutes les heures.');
+  assert.equal(l.text, 'Vérifié il y a 12 minutes.');
   assert.deepEqual(l.action, { op: 'check', label: 'Rechercher maintenant', style: 'text', shield: false });
-  assert.equal(line({ status: 'current', checkedAt: now - 5000 }).text, 'Vérifié à l’instant. Benthic vérifie au démarrage, puis toutes les heures.');
+  assert.equal(line({ status: 'current', checkedAt: now - 5000 }).text, 'Vérifié à l’instant.');
 });
 
 test('checking: the spinner, « Dernière vérification il y a … », no action', () => {
