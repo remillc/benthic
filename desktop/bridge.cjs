@@ -48,8 +48,9 @@
 //                            notifications.onClick(cb) gives a clicked one's `extra` back (sync, returns an unsubscribe)
 //   htmlToPdf({html, name, letter})   renders a page to a PDF in <temp>/share: resolves { path }
 //   saveAs({path, name})     the system's save dialog for a file of <temp>/share: resolves { saved, path }
-//   clipboard.write({text, dives})   the system clipboard gets the plain text; the dives' Subsurface XML is
-//                            kept by the main process with it (task 2026-11-15-178)
+//   clipboard.write({text, dives, png})   the system clipboard gets the plain text; the dives' Subsurface XML is
+//                            kept by the main process with it (task 2026-11-15-178); `png` (base64): an image put on
+//                            the clipboard with the text (« Résumé et image » of the share sheet)
 //   clipboard.read()         resolves { text, dives }: the plain text, and the dives' XML while the clipboard
 //                            still holds the text copied with them ('' otherwise)
 //   server.request({method, url, headers, body})   release edition: one call to the Benthic server, https or
@@ -1248,8 +1249,11 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
       if (action === 'write') {
         const text = String(options?.text ?? '');
         const dives = String(options?.dives ?? '');
-        if (text.length + dives.length > CLIPBOARD_LIMIT) throw new Error('BAD_ARGUMENT: too much to copy');
-        clipboard.writeText(text);
+        const png = String(options?.png ?? '');
+        if (text.length + dives.length + png.length > CLIPBOARD_LIMIT) throw new Error('BAD_ARGUMENT: too much to copy');
+        // The text and the image together: one write, since each write replaces what the clipboard held.
+        if (png) clipboard.write({ text, image: electron_().nativeImage.createFromBuffer(Buffer.from(png, 'base64')) });
+        else clipboard.writeText(text);
         copied = { text: clipboard.readText(), dives };
         return { ok: true, value: true };
       }

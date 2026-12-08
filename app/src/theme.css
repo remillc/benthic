@@ -711,6 +711,16 @@
     /* Share sheet and sync error screens: decorative icon circle, sand with an ink icon. */
     --bc-share-circle: var(--bc-tertiary-container);
     --bc-share-icon: var(--bc-tertiary-text);
+    /* The share sheet on a tablet and a desktop (android-tablette-partage-paysage, bureau-partage): the sheet, its white card
+       of rows, the dividers (a warmer one on the desktop), the drag handle. */
+    --bc-share-sheet: var(--bc-background);
+    --bc-share-card: var(--bc-surface);
+    --bc-share-divider: #ECECEA;
+    --bc-share-divider-desktop: #ECEAE4;
+    --bc-share-handle: #79747E;
+    /* The phone's share sheet (partage-android): its own sheet colour and handle. */
+    --bc-share-sheet-phone: #F7F7F5;
+    --bc-share-handle-phone: #75787C;
     --bc-block: var(--bc-surface);
     --bc-on-block: var(--bc-text);
     --bc-trace-block: var(--bc-trace);
@@ -1135,6 +1145,13 @@
     --bc-temperature: var(--bc-tertiary);
     --bc-share-circle: var(--bc-tertiary-container);
     --bc-share-icon: var(--bc-tertiary-text);
+    --bc-share-sheet: var(--bc-dialog);
+    --bc-share-card: var(--bc-surface);
+    --bc-share-divider: #2E3033;
+    --bc-share-divider-desktop: #2E3033;
+    --bc-share-handle: #938F99;
+    --bc-share-sheet-phone: var(--bc-dialog);
+    --bc-share-handle-phone: #8E9196;
     --bc-block: var(--bc-surface);
     --bc-tint: var(--bc-surface-2);
     --bc-on-tint: var(--bc-text);

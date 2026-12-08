@@ -26,8 +26,8 @@ test('« Fichier » is the first option of the dive share sheet, before « Fiche
   const file = sheet.indexOf("t('share.file')");
   assert.ok(file > 0);
   assert.ok(file < sheet.indexOf("t('share.pdf')"));
-  assert.ok(sheet.indexOf("t('share.pdf')") < sheet.indexOf('{summaryLabel}'));
-  assert.ok(sheet.indexOf('{summaryLabel}') < sheet.indexOf("t('share.qr')"));
+  assert.ok(sheet.indexOf("t('share.pdf')") < sheet.indexOf('title: summaryLabel'));
+  assert.ok(sheet.indexOf('title: summaryLabel') < sheet.indexOf("t('share.qr')"));
   assert.match(read('app/src/pages/DiveDetail.svelte'), /<ShareSheet onfile=\{\(format\) => share\(`file:\$\{format\}`\)\}/);
 });
 

@@ -649,10 +649,15 @@
     sharing = false;
     if (!dive) return;
     // The profile chart of this page (the current one in its view).
-    const svg = /** @type {SVGSVGElement|null} */ (document.querySelector('.page-current .bc-dive-profile--profile .bc-dive-profile--frame svg'));
+    // The desktop's detail pane may not be the view's current page: then the one profile on screen.
+    const frame = '.bc-dive-profile--profile .bc-dive-profile--frame svg';
+    const svg = /** @type {SVGSVGElement|null} */ (document.querySelector(`.page-current ${frame}`) ?? (desk ? document.querySelector(frame) : null));
     try {
       if (kind === 'pdf') await sharePdf(dive, prefs, svg);
-      else if (kind === 'summary') await shareSummary(dive, prefs, svg);
+      else if (kind === 'summary') {
+        // The desktop copies the summary and the image to the clipboard (bureau-partage.dc.html).
+        if (await shareSummary(dive, prefs, svg)) showSnackbar(t('share.summaryCopied'));
+      }
       else await shareDiveFile(dive, /** @type {import('../lib/dive-file.js').DiveFileFormat} */ (kind.slice(5)), prefs);
     } catch (e) {
       // Closing the system's share sheet without choosing is not an error.
@@ -836,6 +841,19 @@
   function deskCommand(command) {
     window.dispatchEvent(new CustomEvent('bc-desktop-command', { detail: command }));
   }
+  // « Partager » of the Carnet (its menu, the list's context menu, the Mac's menu bar) opens this pane's share sheet when
+  // it shows the one selected dive (bureau-partage.dc.html); the Carnet falls back to the export dialog otherwise.
+  $effect(() => {
+    if (!desk || preview) return;
+    /** @param {Event} e */
+    const open = (e) => {
+      if (!dive || /** @type {CustomEvent<number>} */ (e).detail !== dive.id) return;
+      e.preventDefault();
+      sharing = true;
+    };
+    window.addEventListener('bc-desktop-share', open);
+    return () => window.removeEventListener('bc-desktop-share', open);
+  });
   $effect(() => {
     if (!desk || preview) return;
     /** @param {KeyboardEvent} e */
@@ -1021,7 +1039,7 @@
         {#if benthicPlusSubscriber()}
           <button type="button" class="bc-dive-detail--desk-action" aria-label={t('validation.menuOne')} title={t('desktopDetail.validate')} onclick={startValidation}><Icon name="seal" size={22} /></button>
         {/if}
-        <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.share')} title={t('desktopDetail.share')} onclick={() => deskCommand('share')}><Icon name="share" size={22} /></button>
+        <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.share')} title={t('desktopDetail.share')} onclick={() => (sharing = true)}><Icon name="share" size={22} /></button>
         <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.export')} title="{t('desktopDetail.export')} ({desktopMac ? '⇧⌘E' : 'Ctrl+Maj+E'})" onclick={() => deskCommand('export')}><Icon name="export" size={22} /></button>
         <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.delete')} title="{t('desktopDetail.delete')} ({desktopMac ? '⌫' : 'Suppr'})" onclick={() => deskCommand('delete')}><Icon name="delete" size={22} /></button>
       </header>
@@ -1146,7 +1164,9 @@
 </Page>
 
 {#if sharing}
-  <ShareSheet onfile={(format) => share(`file:${format}`)} fileSubtitle={dive ? qrSummary(dive, prefs) : ''} onpdf={() => share('pdf')} onsummary={() => share('summary')} onqr={() => ((sharing = false), (qrSharing = true))} onclose={() => (sharing = false)} />
+  <!-- The phone's sheet is titled « Partager » (partage-android); the tablet's and the desktop's name the dive, with its
+       line under the title, and the desktop says where each option goes (bureau-partage). -->
+  <ShareSheet onfile={(format) => share(`file:${format}`)} fileSubtitle={dive ? qrSummary(dive, prefs) : ''} heading={layout.phone ? t('share.title') : dive?.number ? t('share.diveTitle', { number: String(dive.number) }) : t('share.diveTitlePlain')} subtitle={!layout.phone && dive ? qrSummary(dive, prefs) : ''} pdfText={desk ? t('share.pdfTextDesktop') : undefined} summaryText={desk ? t('share.summaryTextDesktop') : undefined} qrText={desk ? t('share.qrTextDesktop') : undefined} onpdf={() => share('pdf')} onsummary={() => share('summary')} onqr={() => ((sharing = false), (qrSharing = true))} onclose={() => (sharing = false)} />
 {/if}
 
 {#if qrSharing && dive}
