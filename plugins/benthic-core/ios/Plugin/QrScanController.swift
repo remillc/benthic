@@ -2,7 +2,7 @@
 import AVFoundation
 import UIKit
 
-/// The full-screen camera that reads the QR codes of a dive or a plan shared from another
+/// The full-screen camera that reads the QR codes of a dive, a plan or a site shared from another
 /// phone (inbox task 2026-11-13-102), the iOS counterpart of QrScanActivity.kt: the same
 /// header (app/src/lib/qr-transfer.js: OD1~kind~transfer~index~total~crc~label~data), the same
 /// panel (what is read, "N codes lus sur M", the segmented bar, the hint), the same texts from
@@ -203,7 +203,7 @@ final class QrScanController: UIViewController, AVCaptureMetadataOutputObjectsDe
     /// The same rules as parseChunk in qr-transfer.js.
     private func parseHeader(_ text: String) -> Header? {
         let parts = text.components(separatedBy: "~")
-        guard parts.count == 8, parts[0] == "OD1", parts[1] == "d" || parts[1] == "p",
+        guard parts.count == 8, parts[0] == "OD1", ["d", "p", "s"].contains(parts[1]),
               parts[2].range(of: "^[0-9a-z]{6}$", options: .regularExpression) != nil,
               parts[5].range(of: "^[0-9a-f]{8}$", options: .regularExpression) != nil,
               let index = Int(parts[3]), let total = Int(parts[4]), index >= 1, total >= 1, index <= total, total <= 999,
@@ -279,7 +279,7 @@ final class QrScanController: UIViewController, AVCaptureMetadataOutputObjectsDe
             hintLabel.text = text("hintFirst")
             return
         }
-        let name = kind == "p" ? text("kindPlan") : text("kindDive")
+        let name = kind == "p" ? text("kindPlan") : kind == "s" ? text("kindSite") : text("kindDive")
         kindLabel.isHidden = false
         kindLabel.text = label.isEmpty ? name : "\(name) · \(label)"
         progressLabel.isHidden = false

@@ -3351,7 +3351,7 @@
       "Benthic+ en App Store y Google Play: suscripción en iPhone, iPad y Android con tu cuenta de la tienda; lista de funciones actualizada, con viajes, kits de equipo, ropa interior de buceo, información cifrada y firmas de compañeros de buceo; oferta y lista completa rediseñadas en tabletas e iPad.",
       "Benthic Bureau: nuevas pantallas de inicio para iniciar sesión y elegir entre Benthic Bureau y Benthic+, página «Tu plan», un aviso cuando el ordenador está sin conexión y descarga de inmersiones por Bluetooth, con códigos de emparejamiento.",
       "Cuenta: inicio de sesión con Google (Android, iPhone, iPad, ordenador) y con Apple (Android, ordenador), con la cuenta de tu suscripción; un nombre opcional para tu cuenta; los mismos ajustes en todos tus dispositivos; el cambio de idioma se aplica al instante; botón de cuenta más grande en teléfonos; una explicación en Mi perfil de cómo recibir la clave de tu información cifrada; botón de cuenta en «Ningún diario en tu cuenta», sin vuelta atrás; pantalla de la clave de información cifrada al iniciar sesión; otra cuenta en un dispositivo ya sincronizado: elegir qué datos conservar; nueva clave de recuperación si perdiste la anterior; primera descarga del diario: porcentaje recibido y luego la copia al dispositivo seguida hasta el final; «Exportar mis datos» en Cuenta; una línea más clara bajo el campo de correo; en el primer inicio, «Suscripción Benthic+» en «Iniciar sesión» y un título «Versión gratuita» sobre las otras dos opciones; el equipo de un dispositivo se une al de tu cuenta sin preguntar, con un resumen «Equipo combinado»; menú de la cuenta en tableta y ordenador como en el teléfono.",
-      "Inmersión: lastre sugerido a partir de la inmersión anterior; traje opcional y cualquier número de prendas interiores; reloj del ordenador de buceo puesto en hora tras cada descarga; ordenadores duplicados fusionados en Perfil › Equipo (Benthic+); «Volver a poner en servicio» en el menú ⋮ de una pieza retirada; piezas retiradas en la selección múltiple; los menús ⋮ se abren en cada toque; el año del diario se lee «2026» en iPhone; ficha de emergencia: botón Compartir sin marco, un icono de ajustes y enlaces a la información por cambiar; mapa del mundo sin la línea de fuentes de sitios, ahora en Acerca de; descarga en curso rediseñada, con el tiempo restante y el nombre del ordenador de buceo; mapa de una inmersión en teléfonos: sitio y coordenadas uno bajo el otro; compartir una inmersión: iconos naranjas, sin la opción «Enlace».",
+      "Inmersión: lastre sugerido a partir de la inmersión anterior; traje opcional y cualquier número de prendas interiores; reloj del ordenador de buceo puesto en hora tras cada descarga; ordenadores duplicados fusionados en Perfil › Equipo (Benthic+); «Volver a poner en servicio» en el menú ⋮ de una pieza retirada; piezas retiradas en la selección múltiple; los menús ⋮ se abren en cada toque; el año del diario se lee «2026» en iPhone; ficha de emergencia: botón Compartir sin marco, un icono de ajustes y enlaces a la información por cambiar; mapa del mundo sin la línea de fuentes de sitios, ahora en Acerca de; descarga en curso rediseñada, con el tiempo restante y el nombre del ordenador de buceo; mapa de una inmersión en teléfonos: sitio y coordenadas uno bajo el otro; compartir una inmersión o un sitio: iconos naranjas, sin la opción «Enlace»; un sitio se comparte como ficha PDF, código QR o archivo UDDF, GPX, KML, CSV o GeoJSON.",
       "Planificador: fecha y hora de una inmersión nueva en todos los dispositivos; lista de inmersiones de partida más rápida; modelo de descompresión en una fila; eje de tiempo bajo el perfil; «Deshacer la simplificación» en el menú.",
       "iPhone e iPad: banda de encabezado azul en Diario, Sitios, Estadísticas y Herramientas en iPhone, con el mes actual a la vista al desplazar el diario, la lista de sitios como panel sobre el mapa e iconos blancos en la barra de estado; botón atrás de iOS en cada página y formularios como listas de iOS; planificador en Herramientas en iPad; descarga del ordenador de buceo por Bluetooth; lectura del manómetro por foto.",
       "Tabletas Android: un solo panel a la vez en tabletas pequeñas; perfil del planificador más alto.",
@@ -4314,10 +4314,8 @@
     "summary": "Resumen e imagen",
     "summaryText": "Un texto breve y la imagen del perfil",
     "failed": "No se pudo compartir la inmersión.",
-    "link": "Enlace",
     "qr": "Código QR",
-    "qrText": "Para un compañero que tenga Benthic, sin internet",
-    "siteLinkText": "Una dirección web que abre este sitio en Benthic",
+    "qrText": "Para un compañero cercano que tiene Benthic",
     "siteFailed": "No se pudo compartir el sitio.",
     "filePrefix": "Benthic-inmersion",
     "sheetNumber": "Inmersión n.º {number}",
@@ -4332,7 +4330,6 @@
     "file": "Archivo",
     "fileText": ".benthic, UDDF, .ssrf o CSV",
     "formatTitle": "Elegir el formato",
-    "back": "Atrás",
     "formats": {
       "benthic": "Todo, con fotos y equipo, para Benthic",
       "uddf": "Para otro diario de buceo",
@@ -4350,6 +4347,36 @@
       "sampleTime": "Tiempo (s)",
       "depth": "Profundidad ({unit})",
       "temperature": "Temperatura ({unit})"
+    }
+  },
+  "siteShare": {
+    "title": "Compartir el sitio",
+    "pdfText": "Una página: mapa, coordenadas, profundidades e inmersiones",
+    "file": "Archivo",
+    "fileText": "UDDF, GPX, KML, CSV o GeoJSON",
+    "formatTitle": "Elegir el formato",
+    "formatTexts": {
+      "uddf": "Para otro diario de buceo",
+      "gpx": "Para un GPS o una app de navegación",
+      "kml": "Para globos virtuales y mapas en línea",
+      "csv": "Para una hoja de cálculo",
+      "geojson": "Para mapas web y herramientas SIG"
+    },
+    "noCoordinates": "Este sitio no tiene coordenadas",
+    "sheetOver": "Sitio de buceo",
+    "depths": "Profundidades",
+    "depthRange": "{min} a {max}",
+    "dives": "Inmersiones",
+    "columnNumber": "N.º",
+    "columnDate": "Fecha",
+    "columnDepth": "Prof. máx.",
+    "columnDuration": "Duración",
+    "formats": {
+      "uddf": "UDDF",
+      "gpx": "GPX",
+      "kml": "KML",
+      "csv": "CSV",
+      "geojson": "GeoJSON"
     }
   },
   "export": {
@@ -4648,7 +4675,12 @@
     "corrupt": "No se pudieron unir los códigos. Escanéalos de nuevo.",
     "unreadable": "Los códigos no contienen ninguna inmersión.",
     "addedDive": "Inmersión añadida",
-    "addedPlan": "Plan añadido a las inmersiones planificadas"
+    "addedPlan": "Plan añadido a las inmersiones planificadas",
+    "kindSite": "Sitio",
+    "addedSite": "Sitio añadido: {name}",
+    "sitePresent": "«{name}» ya está en tus sitios",
+    "unreadableSite": "Los códigos no contienen ningún sitio.",
+    "addSiteFailed": "No se pudo añadir el sitio."
   },
   "planShare": {
     "slate": "Pizarra para el agua",
@@ -4662,7 +4694,7 @@
     "textText": "Niveles, paradas, gases y volúmenes",
     "ssrfFailed": "No se pudo crear el archivo de diario.",
     "qr": "Código QR",
-    "qrText": "Para un compañero que tenga Benthic, sin internet"
+    "qrText": "Para un compañero cercano que tiene Benthic"
   },
   "slate": {
     "title": "Pizarra para el agua",

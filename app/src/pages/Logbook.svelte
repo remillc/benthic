@@ -10,6 +10,8 @@
   import { currentDiveId, currentDiveIds, onDiveIdsRenumbered } from '../lib/dive-ids.js';
   import { Page, Navbar, NavRight, Link, Searchbar, List, ListItem, Block, Button, Popover, f7, theme } from 'framework7-svelte';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { importSitesUddf } from '../lib/site-receive.js';
+  import { siteChange } from '../lib/sites.svelte.js';
   import SyncStatus from '../components/SyncStatus.svelte';
   import SyncFailureRow from '../components/SyncFailureRow.svelte';
   import SyncPill from '../components/SyncPill.svelte';
@@ -1417,6 +1419,23 @@
     return true;
   }
 
+  /**
+   * A UDDF file of sites and no dive (a site shared by « Partager le site », task 2026-12-08-555): its sites join the
+   * logbook's, as a shared sites file. True when the file was one.
+   * @param {File} file
+   */
+  async function importedSites(file) {
+    try {
+      const done = await importSitesUddf(file, { listSites: () => BenthicCore.siteQuery({ kind: 'list' }), siteChange });
+      if (!done) return false;
+      showSnackbar(done.added || done.completed ? t('link.sitesDone', done) : t('link.sitesNothing'));
+    } catch (e) {
+      console.error('Import a sites file', e);
+      showSnackbar(t('link.sitesFailed'));
+    }
+    return true;
+  }
+
   async function fileChosen() {
     // Several files at once (a Suunto .json and its .fit are read as one dive); a .csv opens the CSV dialog.
     const files = Array.from(fileInput?.files ?? []);
@@ -1459,6 +1478,7 @@
       await startBenthicReplace(files[0], inspection);
       return;
     }
+    if (files.length === 1 && (await importedSites(files[0]))) return;
     // A phone or a tablet keeps one logbook: a Subsurface logbook file can also replace the open one.
     if (files.length === 1 && logbook.dives.length && (await offerReplace(files[0]))) return;
     importing = true;

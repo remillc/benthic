@@ -125,19 +125,28 @@ describe('one dive shared as a file, imported again by the real core', { skip },
     if (dir) rmSync(dir, { recursive: true, force: true });
   });
 
-  // The UDDF stylesheets include another one (xsl:include): under a Windows drive path the core's stylesheet loader
-  // (core/compat/qthelper_compat.cpp, get_stylesheet_doc) takes the resolved « F:/…/commonTemplates.xsl » for a relative
-  // name and puts the folder before it again, so the UDDF export fails on a Windows host. Reported with task 556; not
-  // a test of the share itself.
-  const uddfSkip = process.platform === 'win32' && !hostArgs.length ? 'UDDF stylesheets cannot be loaded by the Windows host (xsl:include under a drive path)' : false;
   for (const format of ['ssrf', 'uddf']) {
-    test(`.${format}: the file holds the one dive, and imports as the same dive`, { skip: format === 'uddf' && uddfSkip }, async () => {
+    test(`.${format}: the file holds the one dive, and imports as the same dive`, async () => {
       const file = path.join(dir, `Benthic-plongee.${format}`);
       await source.call('exportDives', { ids: [original.id], format, anonymize: false, path: file });
       const text = readFileSync(file, 'utf8');
       assert.equal((text.match(/<dive /g) ?? []).length, 1);
       if (format === 'ssrf') assert.equal((text.match(/<site /g) ?? []).length, 1, 'the dive’s site only');
-      assert.deepEqual(essence(await importedOn(`target-${format}`, file)), essence(original));
+      const expected = essence(original);
+      if (format === 'uddf') {
+        // UDDF loses the dive's water temperature, in Subsurface's own code (never modified).
+        // save-xml.cpp writes it as <divecomputer><temperature water=…>, and <divetemperature
+        // water=…> only when it differs from the computer's. uddf-export.xslt (line 720) reads
+        // only temperature/@water|divetemperature/@water at the <dive> level, so it finds
+        // nothing and writes no <lowesttemperature> (the air temperature, line 342, does look
+        // under divecomputer/). On import, dive.cpp (fixup_dc_temp) then takes the lowest
+        // sample temperature as the water temperature. So the expected value is that lowest
+        // sample temperature, and the file must indeed have no <lowesttemperature>.
+        assert.doesNotMatch(text, /<lowesttemperature>/);
+        const temps = (original.samples.temperatureMk ?? []).filter((t) => t > 0);
+        expected.waterTempMk = temps.length ? Math.min(...temps) : 0;
+      }
+      assert.deepEqual(essence(await importedOn(`target-${format}`, file)), expected);
     });
   }
 

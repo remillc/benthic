@@ -3185,7 +3185,7 @@
       "Benthic+ im App Store und bei Google Play: Abo auf iPhone, iPad und Android mit deinem Store-Konto; aktualisierte Funktionsliste mit Reisen, Ausrüstungssets, Unterzieher, verschlüsselten Informationen und Unterschriften von Tauchpartnern; Angebot und volle Liste auf Tablets und iPad neu gestaltet.",
       "Benthic Bureau: neue Startbildschirme zum Anmelden und zur Wahl zwischen Benthic Bureau und Benthic+, Seite „Dein Tarif“, ein Hinweis bei Offline-Computer und Tauchgang-Download per Bluetooth mit Kopplungscodes.",
       "Konto: Anmeldung mit Google (Android, iPhone, iPad, Computer) und mit Apple (Android, Computer), mit dem Konto deines Abos; ein optionaler Name für dein Konto; dieselben Einstellungen auf allen Geräten; Sprachwechsel sofort wirksam; größerer Konto-Button auf Telefonen; eine Erklärung in Mein Profil, wie du den Schlüssel für verschlüsselte Informationen erhältst; Konto-Button auf „Kein Logbuch in deinem Konto“, ohne Weg zurück; Schlüsselbildschirm für verschlüsselte Informationen bei der Anmeldung; anderes Konto auf einem bereits synchronisierten Gerät: Wahl der zu behaltenden Daten; neuer Wiederherstellungsschlüssel bei Verlust des alten; erster Logbuch-Download: empfangener Prozentsatz, dann das Kopieren aufs Gerät bis zum Ende verfolgt; „Meine Daten exportieren“ im Konto; klarere Zeile unter dem E-Mail-Feld; beim ersten Start „Benthic+ Abo“ unter „Anmelden“ und die Überschrift „Kostenlose Version“ über den beiden anderen Optionen; die Ausrüstung eines Geräts wird ohne Rückfrage mit der des Kontos vereint, mit der Zusammenfassung „Ausrüstung vereint“; Kontomenü auf Tablet und Computer wie auf dem Smartphone.",
-      "Tauchgang: Blei aus dem vorigen Tauchgang vorgeschlagen; optionaler Anzug und beliebig viele Unterzieher; Tauchcomputer-Uhr nach jedem Download gestellt; doppelte Computer zusammengeführt in Profil › Ausrüstung (Benthic+); „Wieder in Betrieb nehmen“ im ⋮-Menü eines ausgemusterten Teils; ausgemusterte Teile in der Mehrfachauswahl; ⋮-Menüs öffnen sich bei jedem Tippen; das Logbuchjahr lautet „2026“ auf dem iPhone; Notfallkarte: Teilen-Button ohne Rahmen, ein Einstellungssymbol und Links zu den zu ändernden Angaben; Weltkarte ohne Zeile mit den Tauchplatzquellen, jetzt unter Über; laufender Download neu gestaltet, mit Restzeit und Name des Tauchcomputers; Karte eines Tauchgangs auf Telefonen: Tauchplatz und Koordinaten untereinander; Tauchgang teilen: orange Symbole, ohne die Option „Link“.",
+      "Tauchgang: Blei aus dem vorigen Tauchgang vorgeschlagen; optionaler Anzug und beliebig viele Unterzieher; Tauchcomputer-Uhr nach jedem Download gestellt; doppelte Computer zusammengeführt in Profil › Ausrüstung (Benthic+); „Wieder in Betrieb nehmen“ im ⋮-Menü eines ausgemusterten Teils; ausgemusterte Teile in der Mehrfachauswahl; ⋮-Menüs öffnen sich bei jedem Tippen; das Logbuchjahr lautet „2026“ auf dem iPhone; Notfallkarte: Teilen-Button ohne Rahmen, ein Einstellungssymbol und Links zu den zu ändernden Angaben; Weltkarte ohne Zeile mit den Tauchplatzquellen, jetzt unter Über; laufender Download neu gestaltet, mit Restzeit und Name des Tauchcomputers; Karte eines Tauchgangs auf Telefonen: Tauchplatz und Koordinaten untereinander; Tauchgang oder Tauchplatz teilen: orange Symbole, ohne die Option „Link“; ein Tauchplatz wird als PDF-Blatt, QR-Code oder UDDF-, GPX-, KML-, CSV- oder GeoJSON-Datei geteilt.",
       "Planer: Datum und Uhrzeit eines neuen Tauchgangs auf allen Geräten; schnellere Liste der Starttauchgänge; Dekompressionsmodell in einer Zeile; Zeitachse unter dem Profil; „Vereinfachung rückgängig“ im Menü.",
       "iPhone und iPad: blaues Kopfband auf Logbuch, Tauchplätze, Statistik und Werkzeuge auf dem iPhone, mit dem aktuellen Monat im Blick beim Scrollen im Logbuch, die Tauchplatzliste als Sheet über der Karte und weiße Symbole in der Statusleiste; iOS-Zurück-Button auf jeder Seite und Formulare als iOS-Listen; Planer in Werkzeuge auf dem iPad; Tauchcomputer-Download per Bluetooth; Manometer per Foto ablesen.",
       "Android-Tablets: jeweils ein Bereich auf kleinen Tablets; höheres Planerprofil.",
@@ -4128,10 +4128,8 @@
     "summary": "Zusammenfassung und Bild",
     "summaryText": "Ein kurzer Text und das Profilbild",
     "failed": "Der Tauchgang konnte nicht geteilt werden.",
-    "link": "Link",
     "qr": "QR-Code",
-    "qrText": "Für Tauchpartner mit Benthic, ohne Internet",
-    "siteLinkText": "Eine Webadresse, die diesen Tauchplatz in Benthic öffnet",
+    "qrText": "Für Tauchpartner in der Nähe mit Benthic",
     "siteFailed": "Der Tauchplatz konnte nicht geteilt werden.",
     "filePrefix": "Benthic-Tauchgang",
     "sheetNumber": "Tauchgang Nr. {number}",
@@ -4146,7 +4144,6 @@
     "file": "Datei",
     "fileText": ".benthic, UDDF, .ssrf oder CSV",
     "formatTitle": "Format wählen",
-    "back": "Zurück",
     "formats": {
       "benthic": "Alles, mit Fotos und Ausrüstung, für Benthic",
       "uddf": "Für ein anderes Tauchlogbuch",
@@ -4164,6 +4161,36 @@
       "sampleTime": "Zeit (s)",
       "depth": "Tiefe ({unit})",
       "temperature": "Temperatur ({unit})"
+    }
+  },
+  "siteShare": {
+    "title": "Tauchplatz teilen",
+    "pdfText": "Eine Seite: Karte, Koordinaten, Tiefen und Tauchgänge",
+    "file": "Datei",
+    "fileText": "UDDF, GPX, KML, CSV oder GeoJSON",
+    "formatTitle": "Format wählen",
+    "formatTexts": {
+      "uddf": "Für ein anderes Logbuch",
+      "gpx": "Für ein GPS oder eine Navi-App",
+      "kml": "Für virtuelle Globen und Online-Karten",
+      "csv": "Für eine Tabellenkalkulation",
+      "geojson": "Für Webkarten und GIS-Werkzeuge"
+    },
+    "noCoordinates": "Dieser Tauchplatz hat keine Koordinaten",
+    "sheetOver": "Tauchplatz",
+    "depths": "Tiefen",
+    "depthRange": "{min} bis {max}",
+    "dives": "Tauchgänge",
+    "columnNumber": "Nr.",
+    "columnDate": "Datum",
+    "columnDepth": "Max. Tiefe",
+    "columnDuration": "Dauer",
+    "formats": {
+      "uddf": "UDDF",
+      "gpx": "GPX",
+      "kml": "KML",
+      "csv": "CSV",
+      "geojson": "GeoJSON"
     }
   },
   "export": {
@@ -4454,7 +4481,12 @@
     "corrupt": "Die Codes konnten nicht zusammengesetzt werden. Erneut scannen.",
     "unreadable": "Die Codes enthalten keinen Tauchgang.",
     "addedDive": "Tauchgang hinzugefügt",
-    "addedPlan": "Plan zu den geplanten Tauchgängen hinzugefügt"
+    "addedPlan": "Plan zu den geplanten Tauchgängen hinzugefügt",
+    "kindSite": "Tauchplatz",
+    "addedSite": "Tauchplatz hinzugefügt: {name}",
+    "sitePresent": "„{name}“ ist schon in deinen Tauchplätzen",
+    "unreadableSite": "Die Codes enthalten keinen Tauchplatz.",
+    "addSiteFailed": "Der Tauchplatz konnte nicht hinzugefügt werden."
   },
   "planShare": {
     "slate": "Tafel fürs Wasser",
@@ -4468,7 +4500,7 @@
     "textText": "Stufen, Stopps, Gase und Volumen",
     "ssrfFailed": "Die Logbuchdatei konnte nicht erstellt werden.",
     "qr": "QR-Code",
-    "qrText": "Für Tauchpartner mit Benthic, ohne Internet"
+    "qrText": "Für Tauchpartner in der Nähe mit Benthic"
   },
   "slate": {
     "title": "Tafel fürs Wasser",

@@ -1,16 +1,16 @@
 // @ts-check
-// Sharing a dive or a plan by QR code, phone to phone, without a network
+// Sharing a dive, a plan or a site by QR code, phone to phone, without a network
 // (inbox task 2026-11-13-102). Pure functions: the screens (QrShare.svelte, the
-// received dive) and the native scanner (QrScanActivity.kt, which counts the codes
+// received dive) and the native scanners (QrScanActivity.kt, QrScanController.swift, which count the codes
 // with the same header) rely on this format.
 //
-// A transfer is the core's .ssrf XML of one dive or one plan, compressed (raw
+// A transfer is the core's .ssrf XML of one dive or one plan, or a <divesites> document with one site, compressed (raw
 // deflate) and cut into chunks; each chunk is one QR code, a text of printable ASCII:
 //
 //   OD1~<kind>~<transfer>~<index>~<total>~<crc>~<label>~<data>
 //
 // - OD1: the magic and the format version (a later, incompatible format says OD2);
-// - kind: "d" a dive, "p" a plan;
+// - kind: "d" a dive, "p" a plan, "s" a site (task 2026-12-08-555);
 // - transfer: an id of 6 characters [0-9a-z], the same on every chunk of one transfer;
 // - index: 1 to total; total: the number of chunks;
 // - crc: CRC-32 of the whole compressed stream, 8 hex digits (checks the assembly);
@@ -20,7 +20,7 @@
 // - data: base64url of this chunk's slice of the compressed stream.
 //
 // "~" never appears in base64url, so the header splits on it. Keep the scanner's header
-// parsing (QrScanActivity.parseChunk) in line with parseChunk below.
+// parsing (QrScanActivity.parseHeader, QrScanController.parseHeader) in line with parseChunk below.
 
 export const QR_MAGIC = 'OD1';
 /**
@@ -39,7 +39,7 @@ export const LABEL_MAX = 40;
  */
 export const MAX_TRANSFER_BYTES = 16 * 1024 * 1024;
 
-/** @typedef {'d'|'p'} TransferKind a dive, a plan */
+/** @typedef {'d'|'p'|'s'} TransferKind a dive, a plan, a site */
 
 /**
  * @typedef {Object} Chunk
@@ -167,9 +167,9 @@ export function parseChunk(text) {
   const total = Number(n);
   const bytes = fromBase64Url(data);
   const label = fromBase64Url(head);
-  if ((kind !== 'd' && kind !== 'p') || !/^[0-9a-z]{6}$/.test(transfer) || !/^[0-9a-f]{8}$/.test(crc)) return { ok: false, reason: 'foreign' };
+  if (!['d', 'p', 's'].includes(kind) || !/^[0-9a-z]{6}$/.test(transfer) || !/^[0-9a-f]{8}$/.test(crc)) return { ok: false, reason: 'foreign' };
   if (!Number.isInteger(index) || !Number.isInteger(total) || index < 1 || total < 1 || index > total || total > 999 || !bytes || !label) return { ok: false, reason: 'foreign' };
-  return { ok: true, chunk: { kind, transfer, index, total, crc, label: new TextDecoder().decode(label), bytes } };
+  return { ok: true, chunk: { kind: /** @type {TransferKind} */ (kind), transfer, index, total, crc, label: new TextDecoder().decode(label), bytes } };
 }
 
 /**

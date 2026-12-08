@@ -6,7 +6,8 @@
   // the one-page PDF sheet, a short text with the profile image, and the QR code.
   // The link that opened the dive in the app is no longer offered (task 553).
   // « Fichier » first (task 2026-12-08-556, android-tablette-partage-fichier-paysage.dc.html): it opens the step
-  // « Choisir le format » in the same sheet, with a back arrow; a format then goes to `onfile`.
+  // « Choisir le format » in the same sheet (the rows, subtitle and back arrow of the site's format step, task 555); a format
+  // then goes to `onfile`.
   // The system's share sheet follows.
   import { Sheet } from 'framework7-svelte';
   import DialogHandle from './DialogHandle.svelte';
@@ -22,42 +23,38 @@
    * The texts of the rows default to those of a dive. `rows` replaces the two rows with any
    * number (sharing a plan, task 2026-11-12-76): an icon (a name of Icon.svelte, or 'pdf'),
    * the title and supporting text, `disabled` for a row that cannot be chosen now, and
-   * `title` as the sheet's own title when it is not "Partager".
+   * `title` as the sheet's own title when it is not "Partager". `subtitle`: a line under the title (the site and its
+   * coordinates); `onback`: a back arrow before the title (a second step, « Choisir le format »; task 2026-12-08-555).
    * @type {{
    *   onpdf?: () => void, onsummary?: () => void, onclose: () => void, pdfText?: string, summaryLabel?: string, summaryText?: string,
-   *   heading?: string, onqr?: () => void,
+   *   heading?: string, onqr?: () => void, subtitle?: string, onback?: () => void,
    *   onfile?: (format: import('../lib/dive-file.js').DiveFileFormat) => void, fileSubtitle?: string,
    *   rows?: { id: string, icon: string, title: string, text: string, disabled?: boolean, onclick: () => void }[],
    * }}
    */
-  let { onpdf, onsummary, onclose, pdfText = t('share.pdfText'), summaryLabel = t('share.summary'), summaryText = t('share.summaryText'), heading = t('share.title'), rows = undefined, onqr = undefined, onfile = undefined, fileSubtitle = '' } = $props();
+  let { onpdf, onsummary, onclose, pdfText = t('share.pdfText'), summaryLabel = t('share.summary'), summaryText = t('share.summaryText'), heading = t('share.title'), rows = undefined, onqr = undefined, subtitle = '', onback = undefined, onfile = undefined, fileSubtitle = '' } = $props();
 
-  /** The step shown: the options, or « Choisir le format » after « Fichier ». */
+  /** The step shown: the options, or « Choisir le format » after « Fichier » (task 556). */
   let step = $state(/** @type {'options'|'format'} */ ('options'));
-  /** The icon of each format. @type {Record<string, any>} */
+  /** The icon of each format. @type {Record<string, string>} */
   const FORMAT_ICONS = { benthic: 'benthicFile', uddf: 'swapArrows', ssrf: 'fileCode', csv: 'table' };
+  const fileStep = $derived(step === 'format');
+  const shownRows = $derived(
+    fileStep ? DIVE_FILE_FORMATS.map((f) => ({ id: f, icon: FORMAT_ICONS[f], title: FORMAT_NAMES[f], text: t(`share.formats.${f}`), disabled: false, onclick: () => onfile?.(f) })) : rows,
+  );
+  const shownBack = $derived(fileStep ? () => (step = 'options') : onback);
 </script>
 
 <Sheet opened swipeToClose backdrop class="bc-share-sheet bc-bottom-dialog" style="height: auto" onSheetClosed={onclose}>
   <div class="bc-share-sheet--sheet" role="dialog" aria-labelledby="bc-share-title">
     <div class="bc-share-sheet--handle" aria-hidden="true"></div>
     <DialogHandle {onclose} />
-    {#if step === 'format'}
-      <div class="bc-share-sheet--step">
-        <button type="button" class="bc-share-sheet--back" aria-label={t('share.back')} onclick={() => (step = 'options')}><Icon name="arrowBack" size={24} /></button>
-        <DialogTitle id="bc-share-title" class="bc-share-sheet--title bc-share-sheet--step-title" title={t('share.formatTitle')} {onclose} />
-      </div>
-      {#if fileSubtitle}<p class="bc-share-sheet--subtitle">{fileSubtitle}</p>{/if}
-      {#each DIVE_FILE_FORMATS as format (format)}
-        <button type="button" class="bc-share-sheet--row bc-share-sheet--format" onclick={() => onfile?.(format)}>
-          <span class="bc-share-sheet--circle" aria-hidden="true"><Icon name={FORMAT_ICONS[format]} size={22} weight={2} /></span>
-          <span class="bc-share-sheet--texts"><span class="bc-share-sheet--headline">{FORMAT_NAMES[format]}</span><span class="bc-share-sheet--supporting">{t(`share.formats.${format}`)}</span></span>
-        </button>
-      {/each}
-    {:else}
-    <DialogTitle id="bc-share-title" class="bc-share-sheet--title" title={heading} {onclose} />
-    {#if rows}
-      {#each rows as row (row.id)}
+    <DialogTitle id="bc-share-title" class="bc-share-sheet--title" title={fileStep ? t('share.formatTitle') : heading} {onclose}>
+      {#if shownBack}<button type="button" class="bc-share-sheet--back" aria-label={t('common.back')} onclick={shownBack}><Icon name="arrowBack" size={24} /></button>{/if}
+    </DialogTitle>
+    {#if fileStep ? fileSubtitle : subtitle}<p class="bc-share-sheet--subtitle bc-value">{fileStep ? fileSubtitle : subtitle}</p>{/if}
+    {#if shownRows}
+      {#each shownRows as row (row.id)}
         <button type="button" class="bc-share-sheet--row" class:bc-share-sheet--disabled={row.disabled} disabled={row.disabled} onclick={row.onclick}>
           <span class="bc-share-sheet--circle" aria-hidden="true">
             {#if row.icon === 'pdf'}
@@ -92,7 +89,6 @@
         <span class="bc-share-sheet--circle" aria-hidden="true"><Icon name="qr" size={22} weight={2} /></span>
         <span class="bc-share-sheet--texts"><span class="bc-share-sheet--headline">{t('share.qr')}</span><span class="bc-share-sheet--supporting">{t('share.qrText')}</span></span>
       </button>
-    {/if}
     {/if}
     {/if}
   </div>
@@ -134,24 +130,13 @@
       color: var(--bc-text);
     }
 
-    /* « Choisir le format »: the back arrow before the title (task 556). */
-    .bc-share-sheet--step {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      margin: 0 0 8px 12px;
-    }
-
-    :global(.bc-share-sheet--step-title.bc-share-sheet--title) {
-      flex: 1;
-      min-width: 0;
-      margin: 0 24px 0 0;
-    }
-
+    /* The back arrow of a second step, before the title (DialogTitle puts it after the text: moved first). */
     .bc-share-sheet--back {
+      order: -1;
       flex: none;
       width: 40px;
       height: 40px;
+      margin: -8px 0 -8px -8px;
       padding: 0;
       border: none;
       border-radius: 20px;
@@ -163,7 +148,7 @@
     }
 
     .bc-share-sheet--subtitle {
-      margin: 0 24px 8px;
+      margin: -4px 24px 8px;
       font-size: 14px;
       line-height: 20px;
       color: var(--bc-text-2);
