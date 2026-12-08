@@ -10380,3 +10380,14 @@ Christian decided this on 7 December 2026, from his tablet. Work in `main`. Site
 **Check (tick in your report):**
 - [ ] With no site and no dive, the Sites list column shows the white rounded card under the header, on the Android tablet and on iPad.
 - [ ] The map and its « + » button are unchanged.
+
+## [ ] 2026-12-08-549 Empty logbook: « .benthic » first in « Importer un fichier »
+
+Christian decided this on 8 December 2026. Work in `main`. Text only.
+
+**Mock-ups** (copied into `docs/mockups/`): `android-tablette-carnet-vide-paysage`, `android-tablette-carnet-vide-menu-paysage`, `android-tablette-carnet-vide-compte-paysage`, `ipad-carnet-vide`.
+
+1. Under « Importer un fichier » in the empty logbook, the subtitle lists Benthic's own format first: « .benthic, .ssrf, .xml et autres carnets » (EN « .benthic, .ssrf, .xml and other logbooks »; DE and ES likewise, extensions first, unchanged). Same key on every device, phone included.
+
+**Check (tick in your report):**
+- [ ] The subtitle starts with « .benthic » in every language and on every device.
