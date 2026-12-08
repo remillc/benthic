@@ -9,4 +9,6 @@ The official badges of the App Store and Google Play, used as they are (task 491
 | `google-play-fr.svg` | Google, `GooglePlayBadge/Badge_GetItOnGP_frca_Digital_Fullcolor_GooglePlay.svg` |
 | `google-play-en.svg` | Google, `GooglePlayBadge/Badge_GetItOnGP_enus_Digital_Fullcolor_GooglePlay.svg` |
 
+German and Spanish have no badges here yet: `build.mjs` shows the English ones for them and warns. Add `app-store-de.svg`, `google-play-de.svg`, `app-store-es.svg` and `google-play-es.svg` from Apple's and Google's archives (DE and ES folders) to show theirs.
+
 A new language takes the matching country folder of Apple's archive (black lockup, SVG) and the matching file of Google's, named `app-store-<language>.svg` and `google-play-<language>.svg`. The store addresses the badges link to are in `STORES`, in `site/build.mjs`.

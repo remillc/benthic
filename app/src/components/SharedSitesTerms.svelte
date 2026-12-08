@@ -21,7 +21,8 @@
     if (!full || text) return;
     /** @param {string} lang */
     const read = (lang) => fetch(`terms/${lang}.html`).then((r) => (r.ok ? r.text() : Promise.reject(r.status)));
-    read(language.startsWith('fr') ? 'fr' : 'en')
+    // The terms exist in en, fr, de and es (fr-CA reads fr); any other language reads English.
+    read(language.slice(0, 2))
       .catch(() => read('en'))
       .then((html) => (text = html))
       .catch((e) => console.error('Terms', e));
