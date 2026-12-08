@@ -223,7 +223,7 @@
     "wait": 600
    },
    {
-    "click": ".bc-desktop-discover--button"
+    "click": ".bc-desktop-discover--sign-in"
    },
    {
     "wait": 600
