@@ -4326,7 +4326,28 @@
     "cylinder": "Botella",
     "gas": "Gas",
     "footer": "Hoja creada con Benthic el {date}",
-    "exportPrefix": "Benthic-{n}-inmersiones"
+    "exportPrefix": "Benthic-{n}-inmersiones",
+    "file": "Archivo",
+    "fileText": ".benthic, UDDF, .ssrf o CSV",
+    "formatTitle": "Elegir el formato",
+    "formats": {
+      "benthic": "Todo, con fotos y equipo, para Benthic",
+      "uddf": "Para otro diario de buceo",
+      "ssrf": "Para Subsurface, sin equipo ni perfil",
+      "csv": "Resumen y perfil, para una hoja de cálculo"
+    },
+    "csv": {
+      "date": "Fecha",
+      "time": "Hora",
+      "site": "Sitio",
+      "maxDepth": "Profundidad máx. ({unit})",
+      "duration": "Duración (min)",
+      "gases": "Gases",
+      "waterTemperature": "Temperatura del agua ({unit})",
+      "sampleTime": "Tiempo (s)",
+      "depth": "Profundidad ({unit})",
+      "temperature": "Temperatura ({unit})"
+    }
   },
   "siteShare": {
     "title": "Compartir el sitio",

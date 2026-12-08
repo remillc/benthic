@@ -121,3 +121,40 @@ test('a ZIP without the manifest is not taken for a .benthic file', async () => 
   assert.equal(log.first.length, 0);
 });
 
+
+// Task 2026-12-08-556: one dive shared as a .benthic file (`scope: "dive"`) is ADDED to the open logbook: the merge question of a
+// dives file, then the dive's import and its records; never « Remplacer ce carnet ? ».
+test('a dive file is added to the open logbook, never offered as a replacement', async () => {
+  const DIVE = { counts: { dives: 1, sites: 1 }, files: [], manifest: { scope: 'dive' } };
+  const ssrf = new TextEncoder().encode('<divelog><dives><dive number="5"/></dives></divelog>');
+  const { deps, log, staging } = fake({ name: 'Benthic-plongee-5-2014-04-02.benthic', openBenthic: async () => DIVE });
+  const calls = [];
+  deps.readDiveFile = async (inspection) => {
+    assert.equal(inspection, DIVE);
+    return { logbook: ssrf, commit: async () => void calls.push('commit') };
+  };
+  deps.importData = async (name, payload) => {
+    calls.push(['import', name, staging.text(payload.path)]);
+    return 1;
+  };
+  deps.imported = (n) => calls.push(['imported', n]);
+  /** @type {(() => Promise<void>)|null} */
+  let run = null;
+  deps.confirm = (o, onRun) => {
+    log.confirms.push(o);
+    run = onRun;
+  };
+  assert.equal(await openSharedFile(deps, 'content://x/1'), 'confirm-dives');
+  assert.equal(log.replaced.length, 0);
+  assert.equal(log.confirms[0].textKey, 'link.fileText');
+  await run?.();
+  assert.deepEqual(calls, [['import', 'Benthic-plongee-5-2014-04-02.ssrf', new TextDecoder().decode(ssrf)], 'commit', ['imported', 1]]);
+});
+
+test('before the first launch, a dive file still goes to the first-launch import', async () => {
+  const DIVE = { counts: { dives: 1, sites: 1 }, files: [], manifest: { scope: 'dive' } };
+  const { deps, log } = fake({ welcome: true, openBenthic: async () => DIVE });
+  deps.readDiveFile = async () => assert.fail('not read here');
+  assert.equal(await openSharedFile(deps, 'content://x/1'), 'first-launch');
+  assert.equal(log.first.length, 1);
+});

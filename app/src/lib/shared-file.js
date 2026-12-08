@@ -21,7 +21,7 @@
 import { logbookLabel, logbooksInFile } from './replace-logbook.js';
 import { isZipName, MAX_ZIP_BYTES } from './zip-fit.js';
 import { isCancelled } from './import-progress.js';
-import { hasBenthicManifest, isBenthicName } from './benthic-import.js';
+import { hasBenthicManifest, isBenthicName, isDiveFile } from './benthic-import.js';
 import { stagedSource } from './zip-read.js';
 import { MAX_SITES_FILE, readAllBytes, scanIsSitesOnly, scanLogbook, stageBytes, stagedHead } from './staged-file.js';
 import { isUddfSitesOnly, readUddfSites } from './site-uddf.js';
@@ -366,6 +366,9 @@ export async function completeStagedSites(core, staged, scan, remembered) {
  * @property {(staged: import('./staged-file.js').StagedFile, inspection: import('./benthic-import.js').Inspection) => void} [toFirstLaunchBenthic]
  *   hands the .benthic file to « Importer un carnet »; the first launch deletes the staged copy
  * @property {(file: { name: string }, inspection: import('./benthic-import.js').Inspection) => Promise<unknown>} [replaceBenthic] « Remplacer ce carnet ? » (startBenthicReplace)
+ * @property {(inspection: import('./benthic-import.js').Inspection) => Promise<{ logbook: Uint8Array, commit: () => Promise<void> }>} [readDiveFile]
+ *   one dive shared as a .benthic file (task 2026-12-08-556): read and verified; `commit` writes its equipment records once its
+ *   dive was imported. Without it a dive file is taken as any .benthic file
  * @property {(name: string, data: StagedPayload) => Promise<void>} [newLogbook] creates a logbook from the file, keeps the open one untouched
  * @property {() => boolean} [canCreateLogbook] false when this device holds one logbook at a time (a phone)
  * @property {() => 'ok'|'server'|'account'} [replaceEligibility] whether the open logbook may be replaced (a phone or a
@@ -460,6 +463,44 @@ async function handleStaged(deps, staged, replaced, keep, wait) {
       over();
       deps.benthicProblem?.(label, e);
       return 'refused';
+    }
+    // One dive shared from its page (task 2026-12-08-556): ADDED to the open logbook like a dives file (the same question, the
+    // core's merge of duplicates and sites), never « Remplacer ce carnet ? ». Before the first launch it takes the usual path.
+    if (!deps.welcome() && deps.readDiveFile && isDiveFile(inspection)) {
+      /** @type {{ logbook: Uint8Array, commit: () => Promise<void> }} */
+      let dive;
+      try {
+        dive = await deps.readDiveFile(inspection);
+      } catch (e) {
+        if (isCancelled(e)) throw e;
+        over();
+        deps.benthicProblem?.(label, e);
+        return 'refused';
+      }
+      const name = `${label.replace(/\.benthic$/i, '') || 'Benthic'}.ssrf`;
+      const next = await stageBytes(core, name, dive.logbook);
+      await core.discardImport({ path: staged.path }).catch(() => {});
+      replaced(next);
+      keep();
+      const discard = () => core.discardImport({ path: next.path }).then(over, over);
+      progress?.pause();
+      wait();
+      deps.confirm(
+        { textKey: 'link.fileText', values: { name: label }, actionKey: 'link.fileAction' },
+        async () => {
+          try {
+            const added = await deps.importData(name, { path: next.path });
+            await dive.commit();
+            deps.imported(added);
+          } catch (e) {
+            if (!isCancelled(e)) deps.importFailed(e);
+          } finally {
+            await discard();
+          }
+        },
+        () => void discard(),
+      );
+      return 'confirm-dives';
     }
     over();
     if (deps.welcome()) {

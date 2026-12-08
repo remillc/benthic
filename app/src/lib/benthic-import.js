@@ -572,3 +572,102 @@ export async function importBenthic(inspection, deps, { onProgress, signal, skip
 
 /** A `.benthic` file the diver picked, opened: the file card and the counts. @param {Blob} file */
 export const inspectBenthicFile = (file) => inspectBenthic(blobSource(file));
+
+// --- One dive shared as a file (task 2026-12-08-556) ----------------------------------------------------------------
+// A `.benthic` file whose manifest says `scope: "dive"` (lib/dive-file.js) holds one dive and what it used. It is ADDED to the
+// open logbook, never offered as a replacement (decided by Christian on 8 December 2026): its logbook goes through the
+// existing dive import (the core's merge: a dive already in the logbook is not added twice, the same site is reused), and
+// its equipment records are written only where the store has no file of that path (the receiver's records are never
+// overwritten).
+
+/** Whether an inspected file is one dive shared from its page. @param {Inspection} inspection */
+export const isDiveFile = (inspection) => inspection?.manifest?.scope === 'dive';
+
+/** The folders a dive file may add to the store (`media/`: the list of the dive's photos and videos). */
+const DIVE_FOLDERS = ['gear/', 'kits/', 'dive-equipment/', 'gear-photos/', 'media/'];
+
+/**
+ * Reads a dive file, verified as a whole first: the logbook's bytes (one dive: small), the records it brings (equipment, the
+ * list of the dive's photos and videos) and the entries of those photos and videos (`dive-media/`).
+ * @param {Inspection} inspection
+ * @param {{ box: import('./secret-box.js').SecretBox, now?: () => Date }} deps
+ * @returns {Promise<{ logbook: Uint8Array, data: StagedData, media: import('./zip-read.js').ZipEntry[] }>}
+ * @throws {BenthicImportError} INCOMPLETE, BAD_LOGBOOK
+ */
+export async function readDiveFile(inspection, deps) {
+  await verifyBenthic(inspection);
+  const entry = inspection.entries.get('logbook/logbook.ssrf');
+  if (!entry) throw new BenthicImportError('BAD_LOGBOOK');
+  const logbook = await readEntry(inspection.source, entry);
+  const data = await stageData(inspection, deps);
+  const writes = data.writes.filter(([p]) => DIVE_FOLDERS.some((f) => p.startsWith(f)));
+  for (const { path } of inspection.files) {
+    const m = /^benthic\/(media\/[^/]+\.json)$/.exec(path);
+    const entry = m && inspection.entries.get(path);
+    if (m && entry) writes.push([m[1], JSON.parse(new TextDecoder().decode(await readEntry(inspection.source, entry)))]);
+  }
+  const media = inspection.files.filter((f) => f.path.startsWith('dive-media/') && !f.path.includes('..')).map((f) => inspection.entries.get(f.path)).filter((e) => !!e);
+  return { logbook, data: { ...data, writes, replaces: [] }, media: /** @type {import('./zip-read.js').ZipEntry[]} */ (media) };
+}
+
+/**
+ * Writes the records of a dive file that the store does not have yet, in one tracked transaction; an existing file of the
+ * same path is left as it is.
+ * @param {import('./file-store.js').FileStore} store
+ * @param {StagedData} data
+ * @returns {Promise<string[]>} the paths written
+ */
+export async function addDiveData(store, data) {
+  /** @type {[string, unknown][]} */
+  const writes = [];
+  // A dive that already has its equipment record here (the same dive, already in the logbook) keeps it.
+  const keyOf = (/** @type {any} */ r) => r?.diveKey?.benthicId ?? r?.diveKey?.start ?? '';
+  const known = new Set((await store.readAll('dive-equipment/')).map(keyOf).filter(Boolean));
+  for (const [path, value] of data.writes) {
+    if (!DIVE_FOLDERS.some((f) => path.startsWith(f)) || (await store.read(path)) != null) continue;
+    if (path.startsWith('dive-equipment/') && known.has(keyOf(value))) continue;
+    writes.push([path, value]);
+  }
+  if (writes.length) await store.trackedBatch({ writes, removes: [] });
+  return writes.map(([p]) => p);
+}
+
+/**
+ * The whole addition of a dive file: read and verified, its logbook through `importLogbook` (the existing dive import, which
+ * returns the number of dives added), then its new records. Nothing is written to the store when the import fails.
+ * @param {Inspection} inspection
+ * @param {{ store: import('./file-store.js').FileStore, box: import('./secret-box.js').SecretBox, now?: () => Date, importLogbook: (bytes: Uint8Array) => Promise<number>, media?: MediaDeps }} deps
+ *   `media`: the device's media folder; without it the photos and videos and their list are left out
+ * @returns {Promise<{ dives: number, records: string[], media: number }>}
+ */
+export async function importDiveFile(inspection, deps) {
+  const read = await readDiveFile(inspection, deps);
+  const dives = await deps.importLogbook(read.logbook);
+  return { dives, ...(await addDiveFileData(inspection, read, deps)) };
+}
+
+/**
+ * After the dive was imported: its photos and videos kept in the device's media folder (under the hash of their content),
+ * then the records the store does not have yet.
+ * @param {Inspection} inspection
+ * @param {{ data: StagedData, media: import('./zip-read.js').ZipEntry[] }} read what readDiveFile gave
+ * @param {{ store: import('./file-store.js').FileStore, media?: MediaDeps }} deps
+ * @returns {Promise<{ records: string[], media: number }>}
+ */
+export async function addDiveFileData(inspection, read, deps) {
+  let media = 0;
+  let data = read.data;
+  if (deps.media && read.media.length) {
+    try {
+      for (const entry of read.media) await deps.media.put(entry.name.slice('dive-media/'.length), entryChunks(inspection.source, entry), entry.size);
+      await deps.media.finish();
+      media = read.media.length;
+    } catch (e) {
+      await deps.media.discard().catch(() => {});
+      throw e;
+    }
+  }
+  // The list of photos and videos is written only where their files were kept.
+  if (!deps.media) data = { ...data, writes: data.writes.filter(([p]) => !p.startsWith('media/')) };
+  return { records: await addDiveData(deps.store, data), media };
+}

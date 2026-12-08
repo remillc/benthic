@@ -10488,7 +10488,9 @@ Christian decided this on 8 December 2026. Work in `main`. Completes task 554: w
 - [ ] Without coordinates, the three map formats are disabled with their reason.
 - [ ] Tests for each exporter.
 
-## [ ] 2026-12-08-556 Share a dive: « Fichier » (.benthic, UDDF, .ssrf, CSV)
+## [x] 2026-12-08-556 Share a dive: « Fichier » (.benthic, UDDF, .ssrf, CSV)
+
+Done in « Share a dive as a file: .benthic, UDDF, .ssrf or CSV (task 556) ».
 
 Christian decided this on 8 December 2026. Work in `main`. The dive share sheet (`ShareSheet.svelte`), every device. Builds on 553 (tertiary icons, no « Lien »).
 

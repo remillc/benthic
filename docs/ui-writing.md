@@ -51,6 +51,7 @@ Do not add "saved", "stored", "kept" or advice the diver did not ask for when th
 The app is Benthic. Mention Subsurface only where the diver must know it to act (file format names, the Subsurface cloud account). Never as a comparison or an explanation.
 
 - Christian's correction: « Arrête d'évoquer SS. Ce n'est pas utile. »
+- The .ssrf file format may be named with Subsurface, the program that reads it: « Pour Subsurface » beside a .ssrf file, in an export or a share (decided on 8 December 2026).
 
 ### 7. Short labels, plain verbs
 

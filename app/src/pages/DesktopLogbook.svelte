@@ -37,7 +37,8 @@
   import { importErrorKey } from '../lib/deep-link.js';
   import { logbook, loadLogbook, importFile, importData, undoLastChange, deleteDives, tripChange, mergeDives, isSubscriber } from '../lib/logbook.svelte.js';
   import { benthicProblemDialog, startBenthicReplace } from '../lib/replace-logbook-ui.js';
-  import { isBenthicFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { addDiveFile, isBenthicFile, isDiveFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { BenthicImportError } from '../lib/benthic-import.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
   import ValidationDialog from '../components/ValidationDialog.svelte';
   import { canMerge, mergeErrorKey } from '../lib/multi-dive.js';
@@ -828,9 +829,20 @@
     // A .benthic file (the full export): « Remplacer ce carnet ? », then the progress (task 2026-11-23-360).
     if (await isBenthicFile(file)) {
       try {
-        await startBenthicReplace(file, await openBenthicFile(file));
+        const inspection = await openBenthicFile(file);
+        // One dive shared from its page (task 2026-12-08-556): added to this logbook, never a replacement.
+        if (isDiveFile(inspection)) {
+          const { dives } = await addDiveFile(inspection, file.name);
+          offerUndo(t('logbook.importedFrom', { n: dives, name: file.name }));
+        } else await startBenthicReplace(file, inspection);
       } catch (e) {
-        benthicProblemDialog(file.name, e);
+        if (e instanceof BenthicImportError) benthicProblemDialog(file.name, e);
+        else {
+          // The dive import's own answers (already in the logbook: « importNothingNew »), as for any file.
+          const code = String(/** @type {any} */ (e)?.message ?? '');
+          console.error('Import a dive file', code);
+          f7.dialog.create({ title: t('logbook.importTitle'), text: t(importErrorKey(code)), buttons: [{ text: t('dialog.ok') }] }).open();
+        }
       }
       return;
     }

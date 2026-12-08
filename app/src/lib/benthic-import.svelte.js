@@ -9,7 +9,7 @@ import { loadProfile } from './profile.svelte.js';
 import { loadInventory } from './inventory.svelte.js';
 import { loadTrips } from './trips.svelte.js';
 import { signalAccountData } from './account-sync-signal.js';
-import { BenthicImportError, importBenthic, inspectBenthic, isBenthicFile, isBenthicName } from './benthic-import.js';
+import { BenthicImportError, importBenthic, importDiveFile, inspectBenthic, isBenthicFile, isBenthicName, isDiveFile, readDiveFile, addDiveFileData } from './benthic-import.js';
 import { blobSource, bytesSource } from './zip-read.js';
 
 /**
@@ -19,7 +19,46 @@ import { blobSource, bytesSource } from './zip-read.js';
  */
 export const MEMORY_COPY_LIMIT = 128 * 1024 * 1024;
 
-export { isBenthicFile, isBenthicName };
+export { isBenthicFile, isBenthicName, isDiveFile };
+
+/** The name the dive file's logbook is imported under: « Benthic-plongee-5-2014-04-02.ssrf ». @param {string} fileName */
+const ssrfName = (fileName) => `${String(fileName || 'Benthic').replace(/\.benthic$/i, '')}.ssrf`;
+
+/** The screens that read the store show the records and the photos a dive file added. @param {{ records: string[], media: number }} added */
+async function showRecords({ records, media }) {
+  if (media || records.some((p) => p.startsWith('media/'))) (await import('./dive-media.svelte.js')).refreshMedia();
+  if (!records.length) return;
+  await loadInventory().catch(() => {});
+  signalAccountData('edit');
+}
+
+/**
+ * One dive shared as a `.benthic` file (task 2026-12-08-556), added to the open logbook through the existing dive import
+ * (« Importer un fichier »: its progress line, its merge of duplicates and sites); then its equipment records that this device
+ * does not have. Never a replacement of the logbook.
+ * @param {import('./benthic-import.js').Inspection} inspection
+ * @param {string} fileName
+ * @returns {Promise<{ dives: number, records: string[], media: number }>} the dives added
+ */
+export async function addDiveFile(inspection, fileName) {
+  const { store, box } = services();
+  const { importFile } = await import('./logbook.svelte.js');
+  const result = await importDiveFile(inspection, { store, box, media: deviceMedia(), importLogbook: (bytes) => importFile(new File([/** @type {BlobPart} */ (bytes)], ssrfName(fileName))) });
+  await showRecords(result);
+  return result;
+}
+
+/**
+ * The same for a dive file shared with the app (lib/shared-file.js), whose import is confirmed first: the file read and
+ * verified now, its records written by `commit` once the dives were imported.
+ * @param {import('./benthic-import.js').Inspection} inspection
+ * @returns {Promise<{ logbook: Uint8Array, commit: () => Promise<void> }>}
+ */
+export async function readSharedDiveFile(inspection) {
+  const { store, box } = services();
+  const read = await readDiveFile(inspection, { box });
+  return { logbook: read.logbook, commit: async () => showRecords(await addDiveFileData(inspection, read, { store, media: deviceMedia() })) };
+}
 
 /**
  * What the screens read. `phase` is the engine's; `active` while a run goes on.
@@ -79,9 +118,9 @@ export function openBenthicSource(source) {
 /**
  * The media hook of the device: the plugin's media folder (`mediaAdopt`, the dive media sync). `put` stages each original in the
  * cache in pieces, `finish` adopts them into the media folder under the hash of their content, `discard` deletes what was
- * staged. A plugin without `mediaAdopt` gives none: the originals are then verified and counted and not kept. The file carries
- * the originals only, not the dives' reference files (the export does not write them), so an adopted original is not attached
- * to a dive.
+ * staged. A plugin without `mediaAdopt` gives none: the originals are then verified and counted and not kept. The full export
+ * carries the originals only, not the dives' reference files, so an adopted original is not attached to a dive; one dive shared
+ * as a file carries its reference file too (`media/`), written by addDiveFileData.
  * @returns {import('./benthic-import.js').MediaDeps|undefined}
  */
 function deviceMedia() {

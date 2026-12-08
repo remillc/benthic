@@ -5,12 +5,16 @@
   // 72 dp, each icon in a 40 dp circle of the tertiary container (task 2026-12-08-553):
   // the one-page PDF sheet, a short text with the profile image, and the QR code.
   // The link that opened the dive in the app is no longer offered (task 553).
+  // « Fichier » first (task 2026-12-08-556, android-tablette-partage-fichier-paysage.dc.html): it opens the step
+  // « Choisir le format » in the same sheet (the rows, subtitle and back arrow of the site's format step, task 555); a format
+  // then goes to `onfile`.
   // The system's share sheet follows.
   import { Sheet } from 'framework7-svelte';
   import DialogHandle from './DialogHandle.svelte';
   import DialogTitle from './DialogTitle.svelte';
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
+  import { DIVE_FILE_FORMATS, FORMAT_NAMES } from '../lib/dive-file.js';
 
   /** An icon name of Icon.svelte, from a row's text. @param {string} name @returns {any} */
   const iconName = (name) => name;
@@ -24,22 +28,33 @@
    * @type {{
    *   onpdf?: () => void, onsummary?: () => void, onclose: () => void, pdfText?: string, summaryLabel?: string, summaryText?: string,
    *   heading?: string, onqr?: () => void, subtitle?: string, onback?: () => void,
+   *   onfile?: (format: import('../lib/dive-file.js').DiveFileFormat) => void, fileSubtitle?: string,
    *   rows?: { id: string, icon: string, title: string, text: string, disabled?: boolean, onclick: () => void }[],
    * }}
    */
-  let { onpdf, onsummary, onclose, pdfText = t('share.pdfText'), summaryLabel = t('share.summary'), summaryText = t('share.summaryText'), heading = t('share.title'), rows = undefined, onqr = undefined, subtitle = '', onback = undefined } = $props();
+  let { onpdf, onsummary, onclose, pdfText = t('share.pdfText'), summaryLabel = t('share.summary'), summaryText = t('share.summaryText'), heading = t('share.title'), rows = undefined, onqr = undefined, subtitle = '', onback = undefined, onfile = undefined, fileSubtitle = '' } = $props();
+
+  /** The step shown: the options, or « Choisir le format » after « Fichier » (task 556). */
+  let step = $state(/** @type {'options'|'format'} */ ('options'));
+  /** The icon of each format. @type {Record<string, string>} */
+  const FORMAT_ICONS = { benthic: 'benthicFile', uddf: 'swapArrows', ssrf: 'fileCode', csv: 'table' };
+  const fileStep = $derived(step === 'format');
+  const shownRows = $derived(
+    fileStep ? DIVE_FILE_FORMATS.map((f) => ({ id: f, icon: FORMAT_ICONS[f], title: FORMAT_NAMES[f], text: t(`share.formats.${f}`), disabled: false, onclick: () => onfile?.(f) })) : rows,
+  );
+  const shownBack = $derived(fileStep ? () => (step = 'options') : onback);
 </script>
 
 <Sheet opened swipeToClose backdrop class="bc-share-sheet bc-bottom-dialog" style="height: auto" onSheetClosed={onclose}>
   <div class="bc-share-sheet--sheet" role="dialog" aria-labelledby="bc-share-title">
     <div class="bc-share-sheet--handle" aria-hidden="true"></div>
     <DialogHandle {onclose} />
-    <DialogTitle id="bc-share-title" class="bc-share-sheet--title" title={heading} {onclose}>
-      {#if onback}<button type="button" class="bc-share-sheet--back" aria-label={t('common.back')} onclick={onback}><Icon name="arrowBack" size={24} /></button>{/if}
+    <DialogTitle id="bc-share-title" class="bc-share-sheet--title" title={fileStep ? t('share.formatTitle') : heading} {onclose}>
+      {#if shownBack}<button type="button" class="bc-share-sheet--back" aria-label={t('common.back')} onclick={shownBack}><Icon name="arrowBack" size={24} /></button>{/if}
     </DialogTitle>
-    {#if subtitle}<p class="bc-share-sheet--subtitle bc-value">{subtitle}</p>{/if}
-    {#if rows}
-      {#each rows as row (row.id)}
+    {#if fileStep ? fileSubtitle : subtitle}<p class="bc-share-sheet--subtitle bc-value">{fileStep ? fileSubtitle : subtitle}</p>{/if}
+    {#if shownRows}
+      {#each shownRows as row (row.id)}
         <button type="button" class="bc-share-sheet--row" class:bc-share-sheet--disabled={row.disabled} disabled={row.disabled} onclick={row.onclick}>
           <span class="bc-share-sheet--circle" aria-hidden="true">
             {#if row.icon === 'pdf'}
@@ -52,6 +67,12 @@
         </button>
       {/each}
     {:else}
+    {#if onfile}
+      <button type="button" class="bc-share-sheet--row bc-share-sheet--file" onclick={() => (step = 'format')}>
+        <span class="bc-share-sheet--circle" aria-hidden="true"><Icon name="fileDownload" size={22} weight={2} /></span>
+        <span class="bc-share-sheet--texts"><span class="bc-share-sheet--headline">{t('share.file')}</span><span class="bc-share-sheet--supporting">{t('share.fileText')}</span></span>
+      </button>
+    {/if}
     <button type="button" class="bc-share-sheet--row" onclick={onpdf}>
       <span class="bc-share-sheet--circle" aria-hidden="true">
         <!-- Material Symbols "picture_as_pdf": a filled glyph, unlike the line icons of Icon.svelte. -->

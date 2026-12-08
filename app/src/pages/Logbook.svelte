@@ -43,7 +43,8 @@
   import { exportDives } from '../lib/share.js';
   import { replaceEligibility, replacementFromFile, replaceQuestion, replaceDialog, confirmReplace } from '../lib/replace-logbook.js';
   import { benthicProblemDialog, startBenthicReplace, startReplace } from '../lib/replace-logbook-ui.js';
-  import { isBenthicFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { addDiveFile, isBenthicFile, isDiveFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { BenthicImportError } from '../lib/benthic-import.js';
   import { importErrorKey } from '../lib/deep-link.js';
   import CsvImportDialog from '../components/CsvImportDialog.svelte';
   import { pickCsvFiles } from '../lib/csv-import.js';
@@ -1452,6 +1453,26 @@
         inspection = await openBenthicFile(files[0]);
       } catch (e) {
         benthicProblemDialog(files[0].name, e);
+        return;
+      }
+      // One dive shared from its page (task 2026-12-08-556): added to this logbook, never a replacement.
+      if (isDiveFile(inspection)) {
+        importing = true;
+        try {
+          const { dives } = await addDiveFile(inspection, files[0].name);
+          offerUndo(t('logbook.imported', { n: dives }));
+        } catch (e) {
+          if (isCancelled(e)) showSnackbar(t('importFlow.cancelled'));
+          else if (e instanceof BenthicImportError) benthicProblemDialog(files[0].name, e);
+          else {
+            // The dive import's own answers (already in the logbook: « importNothingNew »), as for any file.
+            const code = String(/** @type {any} */ (e)?.message ?? '');
+            console.error('Import a dive file', code);
+            f7.dialog.create({ title: t('logbook.importTitle'), text: t(importErrorKey(code)), buttons: [{ text: t('dialog.ok') }] }).open();
+          }
+        } finally {
+          importing = false;
+        }
         return;
       }
       await startBenthicReplace(files[0], inspection);
