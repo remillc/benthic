@@ -14,6 +14,7 @@ import {
   rowDiveIds,
   clickSelect,
   stepSelect,
+  stepStop,
   keepSelection,
   contextMenuEntries,
   emptyAreaMenuEntries,
@@ -341,4 +342,20 @@ test('the Date column reads « lun. 14 sept. 2026 » with the weekday', async ()
   const text = formatWeekdayDate('2026-09-14T10:15:00');
   assert.match(text, /^\p{L}+\.? /u);
   assert.match(text, /2026/);
+});
+
+test('↑ ↓ stop on a trip row; past it, the trip\'s first dive when open, the dive after it when closed', () => {
+  const dive = (id) => ({ type: 'dive', dive: { id } });
+  const open = [dive(1), { type: 'trip', id: 7, expanded: true }, dive(2), dive(3), dive(4)];
+  const closed = [dive(1), { type: 'trip', id: 7, expanded: false }, dive(4)];
+  assert.deepEqual(stepStop(open, { dive: 1 }, 1), { trip: 7 });
+  assert.deepEqual(stepStop(open, { trip: 7 }, 1), { dive: 2 });
+  assert.deepEqual(stepStop(open, { dive: 2 }, -1), { trip: 7 });
+  assert.deepEqual(stepStop(closed, { dive: 1 }, 1), { trip: 7 });
+  assert.deepEqual(stepStop(closed, { trip: 7 }, 1), { dive: 4 });
+  assert.deepEqual(stepStop(closed, { dive: 4 }, -1), { trip: 7 });
+  assert.deepEqual(stepStop(closed, { trip: 7 }, -1), { dive: 1 });
+  assert.deepEqual(stepStop(closed, null, 1), { dive: 1 });
+  assert.deepEqual(stepStop(closed, { dive: 4 }, 1), { dive: 4 });
+  assert.equal(stepStop([], null, 1), null);
 });
