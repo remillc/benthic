@@ -10435,3 +10435,17 @@ Christian decided this on 8 December 2026. Work in `main`. Empty logbook, phones
 - [ ] The row appears under divelogs.de on the phone, tablet and iPad empty logbooks, and not on the desktop.
 - [ ] It opens the QR scan screen; a scanned dive appears in the logbook.
 - [ ] Without a camera, the row is hidden.
+
+## [ ] 2026-12-08-553 « Partager la plongée »: tertiary icons, no « Lien » option
+
+Christian decided this on 8 December 2026. Work in `main`. The dive share sheet (`ShareSheet.svelte`), every device.
+
+**Mock-ups** (copied into `docs/mockups/`): `partage-android` (phone), `android-tablette-partage-paysage` (tablet), `bureau-partage` (desktop).
+
+1. **Icons in tertiary colour.** Each option's icon tile uses `--bc-tertiary-container` (`#FBE3B2` light), the icon `--bc-tertiary-text` (`#9A4400` light); dark theme from the same tokens. Phone, tablet, iPad, desktop.
+2. **Remove sharing by link.** Christian's note: take out the « Lien » option from the share sheet. Only « Fiche PDF », « Résumé et image » and « Code QR » remain, as in the mock-ups. Remove the code and strings used only by that option; keep anything shared with other features (for example links that open Benthic).
+
+**Check (tick in your report):**
+- [ ] The share sheet shows three options, no « Lien », on every device.
+- [ ] Icon tiles and icons use the tertiary tokens, in light and dark themes.
+- [ ] Nothing else that used the link code stopped working.
