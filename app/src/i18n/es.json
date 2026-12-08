@@ -4636,6 +4636,8 @@
     "imageLabel": "Código QR {n} de {total}",
     "helpDive": "En el otro teléfono, abre Benthic, toca “+” y luego “Escanear un código QR”. Los códigos pasan solos. Mantén esta pantalla frente a la cámara hasta el final.",
     "helpPlan": "En el otro teléfono, abre Benthic, toca “+” y luego “Escanear un código QR”. Mantén esta pantalla frente a la cámara.",
+    "helpDiveDevice": "En el otro dispositivo, abre Benthic, toca “+” y luego “Escanear un código QR”. Los códigos pasan solos. Mantén esta pantalla frente a la cámara hasta el final.",
+    "helpPlanDevice": "En el otro dispositivo, abre Benthic, toca “+” y luego “Escanear un código QR”. Mantén esta pantalla frente a la cámara.",
     "done": "Listo",
     "preparing": "Preparando los códigos…",
     "failed": "No se pudieron crear los códigos QR.",

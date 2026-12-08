@@ -4442,6 +4442,8 @@
     "imageLabel": "QR-Code {n} von {total}",
     "helpDive": "Auf dem anderen Telefon Benthic öffnen, „+“ antippen, dann „QR-Code scannen“. Die Codes laufen von selbst durch. Diesen Bildschirm bis zum Ende vor die Kamera halten.",
     "helpPlan": "Auf dem anderen Telefon Benthic öffnen, „+“ antippen, dann „QR-Code scannen“. Diesen Bildschirm vor die Kamera halten.",
+    "helpDiveDevice": "Auf dem anderen Gerät Benthic öffnen, „+“ antippen, dann „QR-Code scannen“. Die Codes laufen von selbst durch. Diesen Bildschirm bis zum Ende vor die Kamera halten.",
+    "helpPlanDevice": "Auf dem anderen Gerät Benthic öffnen, „+“ antippen, dann „QR-Code scannen“. Diesen Bildschirm vor die Kamera halten.",
     "done": "Fertig",
     "preparing": "Codes werden vorbereitet…",
     "failed": "Die QR-Codes konnten nicht erstellt werden.",

@@ -99,13 +99,15 @@
 
 <style>
   @layer bc.components {
+    /* The sheet frame (padding, handle, title, subtitle, actions) is global: QrShare.svelte draws its tablet and desktop
+       sheet with the same classes (android-tablette-partage-qr-paysage). */
     :global(.bc-share-sheet) {
       border-radius: 28px 28px 0 0;
       background: var(--bc-share-sheet-phone);
       overflow: hidden;
     }
 
-    .bc-share-sheet--sheet {
+    :global(.bc-share-sheet--sheet) {
       padding: 0 0 calc(24px + var(--f7-safe-area-bottom, 0px));
     }
 
@@ -142,7 +144,7 @@
       justify-content: center;
     }
 
-    .bc-share-sheet--subtitle {
+    :global(.bc-share-sheet--subtitle) {
       margin: -4px 24px 8px;
       font-size: 14px;
       line-height: 20px;
@@ -200,7 +202,7 @@
     /* The phone's sheet has no dividers, no chevrons and no « Annuler » (partage-android). */
     .bc-share-sheet--divider,
     .bc-share-sheet--chevron,
-    .bc-share-sheet--actions {
+    :global(.bc-share-sheet--actions) {
       display: none;
     }
 
@@ -220,7 +222,7 @@
         --bc-share-divider: var(--bc-share-divider-desktop);
       }
 
-      .bc-share-sheet--sheet {
+      :global(.bc-share-sheet--sheet) {
         padding: 24px 24px calc(24px + var(--f7-safe-area-bottom, 0px));
       }
 
@@ -229,22 +231,22 @@
       }
 
       /* The handle: a 48 x 20 target, 12 px from the top, 8 px above the title. */
-      .bc-share-sheet--sheet :global(.bc-dialog-head) {
+      :global(.bc-share-sheet--sheet .bc-dialog-head) {
         margin: -12px 0 8px;
       }
 
-      .bc-share-sheet--sheet :global(.bc-dialog-handle) {
+      :global(.bc-share-sheet--sheet .bc-dialog-handle) {
         width: 48px;
         height: 20px;
         margin: 0 auto;
       }
 
-      .bc-share-sheet--sheet :global(.bc-dialog-handle--bar) {
+      :global(.bc-share-sheet--sheet .bc-dialog-handle--bar) {
         background: var(--bc-share-handle);
         opacity: 1;
       }
 
-      .bc-share-sheet--sheet :global(.bc-share-sheet--title) {
+      :global(.bc-share-sheet--sheet .bc-share-sheet--title) {
         margin: 0 0 16px;
         gap: 8px;
         font-size: 24px;
@@ -256,11 +258,11 @@
         margin: 0 0 0 -8px;
       }
 
-      .bc-share-sheet--sheet :global(.bc-dialog-title--close) {
+      :global(.bc-share-sheet--sheet .bc-dialog-title--close) {
         display: none;
       }
 
-      .bc-share-sheet--subtitle {
+      :global(.bc-share-sheet--subtitle) {
         margin: 0;
       }
 
@@ -314,7 +316,7 @@
         color: var(--bc-text-2);
       }
 
-      .bc-share-sheet--actions {
+      :global(.bc-share-sheet--actions) {
         display: flex;
         justify-content: flex-end;
         gap: 8px;
@@ -322,12 +324,12 @@
       }
 
       /* At the right end (margin, since the sheet's own rules may centre its content). */
-      .bc-share-sheet--cancel {
+      :global(.bc-share-sheet--cancel) {
         width: auto;
         margin-left: auto;
       }
 
-      .bc-share-sheet--cancel {
+      :global(.bc-share-sheet--cancel) {
         height: 40px;
         padding: 0 12px;
         border: none;

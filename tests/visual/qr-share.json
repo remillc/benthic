@@ -1,0 +1,112 @@
+[
+ {
+  "mockup": "docs/mockups/partage-qr-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "name": "partage-qr-android",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a[href^=\"/dives/\"]')].filter(e=>e.getClientRects().length);const a=rows.find(e=>/Coleridge/.test(e.textContent))||rows[0];a.click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const inView=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0;};const b=[...document.querySelectorAll('.page-current [data-popover^=\"#dive-menu-\"], .page-current a[data-popover^=\"#dive-menu-\"]')].filter(inView).pop()||[...document.querySelectorAll('[data-popover^=\"#dive-menu-\"]')].filter(inView).pop();b.click();await new Promise(r=>setTimeout(r,700));const m=[...document.querySelectorAll('.popover.modal-in .bc-menu-item')].find(e=>/Partager/.test(e.textContent));(m.querySelector('.item-link, .item-content')||m).click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const r=[...document.querySelectorAll('.bc-share-sheet .bc-share-sheet--row')].find(e=>/QR/.test(e.textContent));r.click();await new Promise(r=>setTimeout(r,2500));})()"
+   },
+   {
+    "eval": "(()=>{const s=document.querySelector('.sheet-modal.bc-qr-share.modal-in');const p=document.querySelector('.popup.bc-qr-share.modal-in .page-content');const el=s||p;if(!el)return 'no dialog';const r=el.getBoundingClientRect();const card=document.querySelector('.bc-qr-share--card')?.getBoundingClientRect();return {window:innerWidth+'x'+innerHeight,kind:s?'sheet':'popup',scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),card:card&&Math.round(card.width),counter:document.querySelector('.bc-qr-share--counter')?.textContent};})()",
+    "wait": 100
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/partage-qr-android.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "name": "partage-qr-iphone",
+  "direct": true,
+  "note": "no iPhone mock-up: the Android phone one",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a[href^=\"/dives/\"]')].filter(e=>e.getClientRects().length);const a=rows.find(e=>/Coleridge/.test(e.textContent))||rows[0];a.click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const inView=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0;};const b=[...document.querySelectorAll('.page-current [data-popover^=\"#dive-menu-\"], .page-current a[data-popover^=\"#dive-menu-\"]')].filter(inView).pop()||[...document.querySelectorAll('[data-popover^=\"#dive-menu-\"]')].filter(inView).pop();b.click();await new Promise(r=>setTimeout(r,700));const m=[...document.querySelectorAll('.popover.modal-in .bc-menu-item')].find(e=>/Partager/.test(e.textContent));(m.querySelector('.item-link, .item-content')||m).click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const r=[...document.querySelectorAll('.bc-share-sheet .bc-share-sheet--row')].find(e=>/QR/.test(e.textContent));r.click();await new Promise(r=>setTimeout(r,2500));})()"
+   },
+   {
+    "eval": "(()=>{const s=document.querySelector('.sheet-modal.bc-qr-share.modal-in');const p=document.querySelector('.popup.bc-qr-share.modal-in .page-content');const el=s||p;if(!el)return 'no dialog';const r=el.getBoundingClientRect();const card=document.querySelector('.bc-qr-share--card')?.getBoundingClientRect();return {window:innerWidth+'x'+innerHeight,kind:s?'sheet':'popup',scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),card:card&&Math.round(card.width),counter:document.querySelector('.bc-qr-share--counter')?.textContent};})()",
+    "wait": 100
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-partage-qr-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "name": "android-tablette-partage-qr-paysage",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a[href^=\"/dives/\"]')].filter(e=>e.getClientRects().length);const a=rows.find(e=>/Coleridge/.test(e.textContent))||rows[0];a.click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const inView=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0;};const b=[...document.querySelectorAll('.page-current [data-popover^=\"#dive-menu-\"], .page-current a[data-popover^=\"#dive-menu-\"]')].filter(inView).pop()||[...document.querySelectorAll('[data-popover^=\"#dive-menu-\"]')].filter(inView).pop();b.click();await new Promise(r=>setTimeout(r,700));const m=[...document.querySelectorAll('.popover.modal-in .bc-menu-item')].find(e=>/Partager/.test(e.textContent));(m.querySelector('.item-link, .item-content')||m).click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const r=[...document.querySelectorAll('.bc-share-sheet .bc-share-sheet--row')].find(e=>/QR/.test(e.textContent));r.click();await new Promise(r=>setTimeout(r,2500));})()"
+   },
+   {
+    "eval": "(()=>{const s=document.querySelector('.sheet-modal.bc-qr-share.modal-in');const p=document.querySelector('.popup.bc-qr-share.modal-in .page-content');const el=s||p;if(!el)return 'no dialog';const r=el.getBoundingClientRect();const card=document.querySelector('.bc-qr-share--card')?.getBoundingClientRect();return {window:innerWidth+'x'+innerHeight,kind:s?'sheet':'popup',scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),card:card&&Math.round(card.width),counter:document.querySelector('.bc-qr-share--counter')?.textContent};})()",
+    "wait": 100
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-partage-qr-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "name": "ipad-partage-qr",
+  "direct": true,
+  "note": "no iPad mock-up: the Android tablet one",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));const rows=[...document.querySelectorAll('a[href^=\"/dives/\"]')].filter(e=>e.getClientRects().length);const a=rows.find(e=>/Coleridge/.test(e.textContent))||rows[0];a.click();await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const inView=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.left>=0&&r.right<=innerWidth&&r.top>=0;};const b=[...document.querySelectorAll('.page-current [data-popover^=\"#dive-menu-\"], .page-current a[data-popover^=\"#dive-menu-\"]')].filter(inView).pop()||[...document.querySelectorAll('[data-popover^=\"#dive-menu-\"]')].filter(inView).pop();b.click();await new Promise(r=>setTimeout(r,700));const m=[...document.querySelectorAll('.popover.modal-in .bc-menu-item')].find(e=>/Partager/.test(e.textContent));(m.querySelector('.item-link, .item-content')||m).click();await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "eval": "(async()=>{const r=[...document.querySelectorAll('.bc-share-sheet .bc-share-sheet--row')].find(e=>/QR/.test(e.textContent));r.click();await new Promise(r=>setTimeout(r,2500));})()"
+   },
+   {
+    "eval": "(()=>{const s=document.querySelector('.sheet-modal.bc-qr-share.modal-in');const p=document.querySelector('.popup.bc-qr-share.modal-in .page-content');const el=s||p;if(!el)return 'no dialog';const r=el.getBoundingClientRect();const card=document.querySelector('.bc-qr-share--card')?.getBoundingClientRect();return {window:innerWidth+'x'+innerHeight,kind:s?'sheet':'popup',scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),card:card&&Math.round(card.width),counter:document.querySelector('.bc-qr-share--counter')?.textContent};})()",
+    "wait": 100
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-partage-qr-paysage.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "name": "bureau-partage-qr",
+  "direct": true,
+  "note": "no desktop mock-up: the tablet sheet, as the share sheet",
+  "setup": [
+   {
+    "eval": "(async()=>{const row=[...document.querySelectorAll('.bc-desktop-logbook--row')].find(e=>/Coleridge/.test(e.textContent))||document.querySelector('.bc-desktop-logbook--row');row?.click();await new Promise(r=>setTimeout(r,1500));const b=[...document.querySelectorAll('.bc-dive-detail--desk-action')].find(e=>/artag/.test(e.getAttribute('aria-label')||''));b.click();await new Promise(r=>setTimeout(r,1200));})()"
+   },
+   {
+    "eval": "(async()=>{const r=[...document.querySelectorAll('.bc-share-sheet .bc-share-sheet--row')].find(e=>/QR/.test(e.textContent));r.click();await new Promise(r=>setTimeout(r,2500));})()"
+   },
+   {
+    "eval": "(()=>{const s=document.querySelector('.sheet-modal.bc-qr-share.modal-in');const p=document.querySelector('.popup.bc-qr-share.modal-in .page-content');const el=s||p;if(!el)return 'no dialog';const r=el.getBoundingClientRect();const card=document.querySelector('.bc-qr-share--card')?.getBoundingClientRect();return {window:innerWidth+'x'+innerHeight,kind:s?'sheet':'popup',scrollHeight:el.scrollHeight,clientHeight:el.clientHeight,top:Math.round(r.top),bottom:Math.round(r.bottom),width:Math.round(r.width),card:card&&Math.round(card.width),counter:document.querySelector('.bc-qr-share--counter')?.textContent};})()",
+    "wait": 100
+   }
+  ]
+ }
+]
