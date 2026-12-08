@@ -4150,7 +4150,7 @@
     "formats": {
       "benthic": "Alles, mit Fotos und Ausrüstung, für Benthic",
       "uddf": "Für ein anderes Tauchlogbuch",
-      "ssrf": "Für freie Logbücher, die dieses Format lesen",
+      "ssrf": "Für Subsurface, ohne Ausrüstung und Profil",
       "csv": "Übersicht und Profil, für eine Tabelle"
     },
     "csv": {

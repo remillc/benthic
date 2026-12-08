@@ -4336,7 +4336,7 @@
     "formats": {
       "benthic": "Todo, con fotos y equipo, para Benthic",
       "uddf": "Para otro diario de buceo",
-      "ssrf": "Para diarios libres que leen este formato",
+      "ssrf": "Para Subsurface, sin equipo ni perfil",
       "csv": "Resumen y perfil, para una hoja de cálculo"
     },
     "csv": {

@@ -4122,7 +4122,7 @@
     "formats": {
       "benthic": "Tout, photos et équipement compris, pour Benthic",
       "uddf": "Pour un autre carnet de plongée",
-      "ssrf": "Pour les carnets libres qui lisent ce format",
+      "ssrf": "Pour Subsurface, sans l’équipement ni le profil",
       "csv": "Résumé et profil, pour un tableur"
     },
     "csv": {

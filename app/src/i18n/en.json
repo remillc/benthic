@@ -4122,7 +4122,7 @@
     "formats": {
       "benthic": "Everything, photos and gear included, for Benthic",
       "uddf": "For another dive log",
-      "ssrf": "For open logbooks that read this format",
+      "ssrf": "For Subsurface, without gear or profile",
       "csv": "Summary and profile, for a spreadsheet"
     },
     "csv": {

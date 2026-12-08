@@ -39,13 +39,16 @@ test('the step « Choisir le format » has a back arrow and the four formats, in
   assert.deepEqual([...DIVE_FILE_FORMATS], ['benthic', 'uddf', 'ssrf', 'csv']);
 });
 
-test('the new texts exist in every language and never name Subsurface', () => {
+test('the new texts exist in every language; only the .ssrf row names Subsurface', () => {
   for (const l of LANGS) {
     const share = JSON.parse(read(`app/src/i18n/${l}.json`)).share;
     for (const k of ['file', 'fileText', 'formatTitle', 'back']) assert.equal(typeof share[k], 'string', `${l} ${k}`);
     for (const f of DIVE_FILE_FORMATS) assert.equal(typeof share.formats[f], 'string', `${l} formats.${f}`);
     for (const k of ['date', 'time', 'site', 'maxDepth', 'duration', 'gases', 'waterTemperature', 'sampleTime', 'depth', 'temperature']) assert.equal(typeof share.csv[k], 'string', `${l} csv.${k}`);
-    assert.doesNotMatch(JSON.stringify({ file: share.file, fileText: share.fileText, formatTitle: share.formatTitle, formats: share.formats, csv: share.csv }), /subsurface/i, l);
+    // The .ssrf row may name Subsurface, the program that reads it (docs/ui-writing.md, section 6, 8 December 2026); no other text.
+    assert.match(share.formats.ssrf, /Subsurface/, l);
+    const { ssrf: _ssrf, ...otherFormats } = share.formats;
+    assert.doesNotMatch(JSON.stringify({ file: share.file, fileText: share.fileText, formatTitle: share.formatTitle, back: share.back, formats: otherFormats, csv: share.csv }), /subsurface/i, l);
   }
 });
 
