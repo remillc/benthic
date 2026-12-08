@@ -48,7 +48,7 @@
     </div>
     {#if step.state === 'current'}
       <div class="bc-benthic-steps--bar">
-        <LinearWavyProgress value={benthicRun.fraction} label={title(step.key)} />
+        <LinearWavyProgress value={benthicRun.fraction} indeterminate={benthicRun.phase === 'write'} label={title(step.key)} />
       </div>
     {/if}
   {/each}
