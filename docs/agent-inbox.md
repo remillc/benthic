@@ -10420,7 +10420,7 @@ Christian decided this on 8 December 2026. Work in `main`. Follows task 549: the
 **Check (tick in your report):**
 - [ ] On both phones, the empty logbook lists « .benthic » first and never names Subsurface.
 
-## [ ] 2026-12-08-552 Empty logbook: « Scanner un code QR » under divelogs.de
+## [x] 2026-12-08-552 Empty logbook: « Scanner un code QR » under divelogs.de
 
 Christian decided this on 8 December 2026. Work in `main`. Empty logbook, phones and tablets (not the desktop).
 
