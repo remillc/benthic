@@ -10578,7 +10578,7 @@ Today `app/src/pages/About.svelte` always opens `https://benthicdivelog.app/`. T
 
 **Done in** `app/src/lib/site-address.js` (`siteUrl(language, page)`, one table of the site's languages and pages), used by `About.svelte` and `desktop-access.js`; tests in `tests/app/site-address.test.mjs`.
 
-## [ ] 2026-12-08-560 Site: store badges in the home cards, prices in « $ US », arrow on « Découvrir Benthic Bureau »
+## [x] 2026-12-08-560 Site: store badges in the home cards, prices in « $ US », arrow on « Découvrir Benthic Bureau »
 
 Christian decided this on 8 December 2026. Work in `main`. `site/` only.
 
@@ -10589,8 +10589,10 @@ Christian decided this on 8 December 2026. Work in `main`. `site/` only.
 3. **« Découvrir Benthic Bureau »** (home, Benthic Bureau card): an arrow after the text, `M5 12h14 M13 6l6 6-6 6`, 20 px, `currentColor`, in the button's 8 px gap.
 
 **Check (tick in your report):**
-- [ ] The three home widths match their mock-ups (badges in both cards, arrow).
-- [ ] No price without « US » left on any page, French and English, except the monthly price.
+- [x] The three home widths match their mock-ups (badges in both cards, arrow).
+- [x] No price without « US » left on any page, French and English, except the monthly price.
+
+**Done in** `site/build.mjs`: `storeBadges()` in the Benthic and Benthic+ cards of the home page (the texts « Télécharger l’app » and « S’abonne dans l’app… » are gone), `ARROW_ICON` after « Découvrir Benthic Bureau »; the French prices already read « $ US » everywhere (`price.plus`, `price.bureau`, the Benthic Bureau description), now with non-breaking spaces on both sides of « $ ». The English form is task 561.
 
 ## [ ] 2026-12-08-561 Site, English pages: « $14.99 USD », not « US$14.99 » (corrects 560)
 

@@ -285,10 +285,8 @@ const languages = {
         compareLink: 'Compare Benthic and Benthic+',
         free: 'Free',
         freeItems: ['Phone and tablet, Android and iPhone', 'Downloads from your dive computer', 'Planner, gas tools and statistics', 'Your logbook, kept on the device'],
-        getApp: 'Get the app',
         mostComplete: 'The most complete',
         plusItems: ['All of Benthic, plus the desktop app', 'Sync between devices and automatic backup', 'Equipment, services and certifications', 'Service notifications'],
-        plusNote: 'Subscribe in the app, on Google Play or the App Store.',
         bureauItems: ['The desktop app: Windows, macOS and Linux', 'Your logbook, kept on your computer', 'Logbook export and import', 'No subscription'],
         discover: 'Discover Benthic Bureau',
       },
@@ -535,7 +533,7 @@ const languages = {
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Aide' },
       footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', saleTerms: 'Conditions de vente', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
-      price: { plus: '14,99 $ US', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $ US', once: 'une fois' },
+      price: { plus: '14,99 $ US', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $ US', once: 'une fois' },
       home: {
         title: 'Benthic : votre carnet de plongée, sur tous vos appareils',
         description: 'Un carnet de plongée pour téléphone, tablette et ordinateur : téléchargement depuis votre ordinateur de plongée, profils, statistiques et carte de vos sites.',
@@ -548,16 +546,14 @@ const languages = {
         compareLink: 'Comparer Benthic et Benthic+',
         free: 'Gratuit',
         freeItems: ['Téléphone et tablette, Android et iPhone', 'Téléchargement depuis votre ordinateur de plongée', 'Planificateur, outils de gaz et statistiques', 'Votre carnet, gardé sur l’appareil'],
-        getApp: 'Télécharger l’app',
         mostComplete: 'Le plus complet',
         plusItems: ['Tout Benthic, plus l’app de bureau', 'Synchro entre appareils et sauvegarde automatique', 'Équipement, entretiens et brevets', 'Notifications d’entretien'],
-        plusNote: 'S’abonne dans l’app, sur Google Play ou l’App Store.',
         bureauItems: ['L’app de bureau : Windows, macOS et Linux', 'Votre carnet, gardé sur votre ordinateur', 'Exportation et importation de carnets', 'Aucun abonnement'],
         discover: 'Découvrir Benthic Bureau',
       },
       desktop: {
         title: 'Benthic Bureau : votre carnet de plongée sur votre ordinateur',
-        description: 'Benthic Bureau, le carnet de plongée pour Windows, macOS et Linux : 29,99 $ US une fois, sans abonnement.',
+        description: 'Benthic Bureau, le carnet de plongée pour Windows, macOS et Linux : 29,99 $ US une fois, sans abonnement.',
         badge: 'Benthic Bureau',
         heading: 'Votre carnet de plongée, en grand, sur votre ordinateur.',
         sub: 'Téléchargez vos plongées, comparez vos profils et planifiez sur un grand écran. Votre carnet reste sur votre ordinateur, sans abonnement.',
@@ -811,10 +807,8 @@ const languages = {
         compareLink: 'Benthic und Benthic+ vergleichen',
         free: 'Kostenlos',
         freeItems: ['Smartphone und Tablet, Android und iPhone', 'Download vom Tauchcomputer', 'Planer, Gas-Tools und Statistik', 'Dein Logbuch, auf dem Gerät gespeichert'],
-        getApp: 'App laden',
         mostComplete: 'Am vollständigsten',
         plusItems: ['Alles von Benthic, plus die Desktop-App', 'Sync zwischen Geräten und automatische Sicherung', 'Ausrüstung, Wartung und Brevets', 'Hinweise zur Wartung'],
-        plusNote: 'Abo in der App, über Google Play oder den App Store.',
         bureauItems: ['Die Desktop-App: Windows, macOS und Linux', 'Dein Logbuch, auf deinem Computer gespeichert', 'Export und Import von Logbüchern', 'Kein Abo'],
         discover: 'Benthic Bureau entdecken',
       },
@@ -1074,10 +1068,8 @@ const languages = {
         compareLink: 'Comparar Benthic y Benthic+',
         free: 'Gratis',
         freeItems: ['Móvil y tableta, Android y iPhone', 'Descarga desde tu ordenador de buceo', 'Planificador, herramientas de gas y estadísticas', 'Tu diario, guardado en el dispositivo'],
-        getApp: 'Descargar la app',
         mostComplete: 'El más completo',
         plusItems: ['Todo Benthic, más la app de escritorio', 'Sincronización entre dispositivos y copia de seguridad automática', 'Equipo, mantenimiento y certificaciones', 'Avisos de mantenimiento'],
-        plusNote: 'Suscríbete en la app, con Google Play o el App Store.',
         bureauItems: ['La app de escritorio: Windows, macOS y Linux', 'Tu diario, guardado en tu ordenador', 'Exportación e importación de diarios', 'Sin suscripción'],
         discover: 'Descubrir Benthic Bureau',
       },
@@ -1458,6 +1450,8 @@ ${LANGUAGE_MENU_SCRIPT}
 // --- Shared pieces --------------------------------------------------------------------
 
 const DOWNLOAD_ICON = '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11 M7 10l5 5 5-5 M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+/** The arrow after « Découvrir Benthic Bureau » on the home page (task 560). */
+const ARROW_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14 M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const CHECK_ICON = '<svg class="bc-site-check" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 /** The Benthic mark drawn on the comparison's plan cards. @param {boolean} [outlined] white ring (on blue) */
 const MARK_ICON = (outlined) =>
@@ -1764,20 +1758,20 @@ function homeBody(lang) {
       <h3>Benthic</h3>
       <p class="bc-plan-card--price"><strong>${h.free}</strong></p>
       ${checkList(h.freeItems)}
-      <div class="bc-plan-card--action"><a class="bc-site-button bc-site-button--outlined" href="#apps">${h.getApp}</a></div>
+      <div class="bc-plan-card--action">${storeBadges(lang)}</div>
     </div>
     <div class="bc-plan-card bc-plan-card--featured">
       <span class="bc-plan-card--mark">${h.mostComplete}</span>
       <h3>Benthic+</h3>
       <p class="bc-plan-card--price"><strong>${l.price.plus}</strong> <span>${l.price.plusPer}</span></p>
       ${checkList(h.plusItems)}
-      <div class="bc-plan-card--action"><span class="bc-plan-card--note">${h.plusNote}</span></div>
+      <div class="bc-plan-card--action">${storeBadges(lang)}</div>
     </div>
     <div class="bc-plan-card">
       <h3>Benthic Bureau</h3>
       <p class="bc-plan-card--price"><strong>${l.price.bureau}</strong> <span>${l.price.once}</span></p>
       ${checkList(h.bureauItems)}
-      <div class="bc-plan-card--action"><a class="bc-site-button" href="${href(lang, 'desktop')}">${h.discover}</a></div>
+      <div class="bc-plan-card--action"><a class="bc-site-button" href="${href(lang, 'desktop')}">${h.discover}${ARROW_ICON}</a></div>
     </div>
   </div>
 </section>`;
