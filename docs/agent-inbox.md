@@ -10509,3 +10509,16 @@ Christian decided this on 8 December 2026. Work in `main`. The dive share sheet 
 - [ ] .benthic, UDDF and .ssrf files re-import as the same dive; CSV opens in a spreadsheet.
 - [ ] Subsurface is not named anywhere in the UI.
 - [ ] Tests for each exporter.
+
+## [ ] 2026-12-08-557 Code QR subtitle: « Pour un compagnon à proximité qui a Benthic »
+
+Christian decided this on 8 December 2026. Work in `main`. Text only.
+
+**Mock-ups** (copied into `docs/mockups/`): `partage-android`, `android-tablette-partage-paysage`, `bureau-partage` (dive), `android-tablette-site-partage-paysage` (site), `android-planificateur-partage` (plan).
+
+1. The « Code QR » subtitle becomes « Pour un compagnon à proximité qui a Benthic » (drop « , sans internet »). Keys `share.qrText` and `planShare.qrText`, and the site share's QR subtitle from 555 if it has its own key.
+2. FR and fr-CA as above; EN « For a nearby companion who has Benthic »; DE « Für Tauchpartner in der Nähe mit Benthic »; ES « Para un compañero cercano que tiene Benthic ».
+
+**Check (tick in your report):**
+- [ ] The new subtitle shows in the dive, site and plan share sheets, on every device.
+- [ ] No « sans internet » / « without internet » left in these keys.
