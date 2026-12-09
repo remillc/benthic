@@ -9,12 +9,21 @@
 //   - feature-<lang>.png           1024 × 500, no transparency: the logo, the name and the site's headline, rendered from a
 //                                  small HTML page in headless Chrome (the theme's ink, white and ocean-night blue);
 //   - phone-<lang>-<n>.png         1236 × 2472 (412 × 824 CSS pixels at 3, ratio 2:1), the Android phone look (Material):
-//                                  1 the logbook, 2 a dive's details with its profile (« Lock 23 »), 3 the statistics,
-//                                  4 the planner's result (30 m for 30 min on air), 5 the gas tools (best mix);
+//                                  1 the logbook, 2 the Kinghorn dive's details with its profile (temperature, tissues and
+//                                  ceiling on), 3 its Équipement (the kit, the computer, the suit), 4 the service reminders
+//                                  (« Entretien », the regulator overdue), 5 the statistics, 6 the planner's result (30 m for
+//                                  30 min on air), 7 the gas tools (best mix);
 //   - tablet7-<lang>-<n>.png       1920 × 1200 (1280 × 800 dp at 1.5), and tablet10-<lang>-<n>.png 2560 × 1600 (the same
 //                                  1280 × 800 dp at 2), the Android tablet look with two panes (from 840 × 680 dp, so not
-//                                  960 × 600): 1 the logbook with a dive's details beside it, 2 the statistics with the
-//                                  « dives per year » chart in the pane, 3 the planner (30 m for 30 min on air) and its result.
+//                                  960 × 600): 1 the logbook with the Kinghorn dive beside it, 2 its Équipement tab, 3 the
+//                                  service reminders with the cylinder's inspection due next month opened beside them, 4 the statistics with the
+//                                  « dives per year » chart in the pane, 5 the planner (30 m for 30 min on air) and its result.
+//   - service-overdue-<device>-<lang>.png (device: phone, tablet7, tablet10) and service-soon-phone-<lang>.png, outside the
+//                                  set, for reference: the overdue reminder opened (in red), and on the phone the one due
+//                                  soon (each reminder's own page).
+// No enlarged profile: the app enlarges it only in the desktop layout (DiveDetail.svelte, `onenlarge`).
+// The equipment is Benthic+: the app runs as a Benthic+ account (the harness's `plus`) and seedEquipment() writes the pieces,
+// the kit and the reminders into its inventory before the pictures.
 // Google's rules: each side 320–3840 px, the long side at most twice the short one, each file under 8 MB (printed).
 //
 // It runs the app as tests/e2e/navigation.mjs runs it (imported for its harness: the development server, the core host
@@ -140,44 +149,66 @@ function fontFaces(base) {
 @font-face { font-family: 'Source Sans 3'; font-weight: 600; src: url('${base}/source-sans-3-latin-600-normal.woff2') format('woff2'); }`;
 }
 
-/** phone-<lang>-<n>.png: five screens of the Android phone look. */
+/** phone-<lang>-<n>.png: seven screens of the Android phone look. */
 async function phone(lang) {
   const { width, height, scale } = PHONE;
-  const tab = await openTab(width, height, true, false, false, { theme: 'md', scale });
+  const tab = await openTab(width, height, true, false, false, { theme: 'md', scale, plus: true });
   const save = (n) => capture(tab, `phone-${lang}-${n}`, width, height);
   try {
     await setLanguage(tab, lang);
     await waitFor(tab, () => document.querySelectorAll('.bc-dive-row--link').length > 3);
+    await seedEquipment(tab, lang);
     await sleep(800);
     await save(1);
     await openDive(tab);
     await save(2);
-    await backToList(tab);
-    await toTab(tab, 'statistics');
+    await toEquipmentTab(tab, true);
     await save(3);
-    await toPlanner(tab, true);
+    await backToList(tab);
+    await toMaintenance(tab);
     await save(4);
-    await toGasTool(tab);
+    // Two pictures to choose from (not in the numbered set): the overdue reminder's page and the one due soon.
+    await openReminder(tab, 0);
+    await capture(tab, `service-overdue-phone-${lang}`, width, height);
+    await backToReminders(tab);
+    await openReminder(tab, 1);
+    await capture(tab, `service-soon-phone-${lang}`, width, height);
+    await backToReminders(tab);
+    await toTab(tab, 'statistics');
     await save(5);
+    await toPlanner(tab, true);
+    await save(6);
+    await toGasTool(tab);
+    await save(7);
   } finally {
     tab.ws.close();
   }
 }
 
-/** tablet<size>-<lang>-<n>.png: three screens of the Android tablet look. */
+/** tablet<size>-<lang>-<n>.png: five screens of the Android tablet look. */
 async function tablet(lang, { name, width, height, scale }) {
-  const tab = await openTab(width, height, false, false, false, { theme: 'md', scale });
+  const tab = await openTab(width, height, false, false, false, { theme: 'md', scale, plus: true });
   const save = (n) => capture(tab, `${name}-${lang}-${n}`, width, height);
   try {
     await setLanguage(tab, lang);
     await waitFor(tab, () => document.querySelectorAll('.bc-dive-row--link').length > 3);
+    await seedEquipment(tab, lang);
     await openDive(tab);
     await save(1);
+    await toEquipmentTab(tab, false);
+    await save(2);
+    await toMaintenance(tab);
+    // The reminders with one opened beside them: the overdue one (an extra picture, for reference), then the one due soon
+    // (the cylinder's inspection next month), the set's.
+    await openReminder(tab, 0);
+    await capture(tab, `service-overdue-${name}-${lang}`, width, height);
+    await openReminder(tab, 1);
+    await save(3);
     await toTab(tab, 'statistics');
     await openChart(tab);
-    await save(2);
+    await save(4);
     await toPlanner(tab);
-    await save(3);
+    await save(5);
   } finally {
     tab.ws.close();
   }
@@ -190,7 +221,7 @@ function storeLogbook() {
   const sample = readFileSync(path.join(root, 'core/sample/SampleLogbook.ssrf'), 'utf8');
   const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min`;
   // The depth (m) at each turn of the dive: descent to the bow, along the deck, the stern, then the stops.
-  const END = 2280; // 38 min: with the core's padding after the surface the axis ends at 40 min, so the profile fills the width.
+  const END = 2280; // 38 min: the profile's time axis ends at the exit.
   const plan = [[0, 0], [150, 24], [240, 27.4], [540, 28.6], [900, 26.8], [1260, 28.1], [1500, 25.2], [1620, 21],
     [1740, 12], [1800, 6], [1980, 6], [2010, 3], [2220, 3], [END, 0]];
   const at = (t) => {
@@ -217,6 +248,7 @@ function storeLogbook() {
   <buddy>Alex</buddy>
   <cylinder size='11.094 l' workpressure='206.843 bar' description='AL80' start='207.0 bar' end='52.0 bar' />
   <divecomputer model='Sample'>
+  <extradata key='Serial' value='41A07F' />
   <depth max='${max.toFixed(2)} m' mean='${(sum / (END / 10 + 1)).toFixed(2)} m' />
   <temperature water='20.5 C' />
   <water salinity='1000 g/l' />
@@ -229,6 +261,75 @@ ${samples}  </divecomputer>
   const file = path.join(tmpdir(), 'benthic-store-logbook.ssrf');
   writeFileSync(file, log);
   return file;
+}
+
+// --- The store's equipment (Benthic+) ----------------------------------------------------------------------------
+
+/** The pieces, the kit and the reminders, per language (the diver's own names, never translated by the app). */
+function gearNames(lang) {
+  return {
+    en: { kit: 'Lake / fresh water', regulator: 'Cold-water regulator', bcd: 'Backplate and wing', suit: 'Trilaminate drysuit', undersuit: 'Fleece undersuit', computer: 'Wrist computer', light: 'Primary light', cylinder: 'AL80 cylinder' },
+    fr: { kit: 'Lac / eau douce', regulator: 'Détendeur eau froide', bcd: 'Plaque et wing', suit: 'Étanche trilaminé', undersuit: 'Sous-vêtement polaire', computer: 'Ordinateur poignet', light: 'Lampe principale', cylinder: 'Bouteille AL80' },
+  }[lang];
+}
+
+/**
+ * Writes, in the app's own inventory (lib/inventory.svelte.js over IndexedDB, as « Mon profil › Équipement » does), the
+ * diver's pieces, the kit worn on the Kinghorn dive and four service reminders: the regulator's yearly service three weeks
+ * overdue (« En retard »), the cylinder's visual inspection due next month (« Bientôt »), the others up to date. What an earlier run left (the other language) is removed first.
+ */
+async function seedEquipment(tab, lang) {
+  await tab.run(async ([names, today]) => {
+    const { change, inventoryApi, loadInventory } = await import('/src/lib/inventory.svelte.js');
+    const { diveKeyOf } = await import('/src/lib/inventory.js');
+    const { logbook } = await import('/src/lib/logbook.svelte.js');
+    const { saveDiveChanges } = await import('/src/lib/logbook.svelte.js');
+    const { computerChange } = await import('/src/lib/dive-computers.js');
+    const inv = inventoryApi();
+    const old = [];
+    for (const folder of ['gear/', 'kits/', 'maintenance/', 'dive-equipment/']) old.push(...(await inv.store.list(folder)));
+    if (old.length) await inv.store.trackedBatch({ removes: old });
+    const shift = (months, days = 0) => {
+      const d = new Date(today);
+      d.setMonth(d.getMonth() + months);
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    };
+    await change(async (inv) => {
+      const piece = (type, name, purchasedOn, details) => inv.saveGear({ type, name, purchasedOn, ...(details ? { details } : {}) });
+      const regulator = await piece('regulator', names.regulator, '2023-04-15');
+      const bcd = await piece('bcd', names.bcd, '2023-04-15');
+      const suit = await piece('suit', names.suit, '2024-05-02', { suitType: 'dry' });
+      const undersuit = await piece('undersuit', names.undersuit, '2024-05-02');
+      // The computer is the Kinghorn dive's own (its serial number in the store's logbook), named as the diver named it.
+      const computer = await inv.saveGear({ type: 'computer', name: names.computer, purchasedOn: '2022-06-10', computerModel: 'Sample', computerSerial: '41A07F' });
+      const light = await piece('light', names.light, '2025-03-20');
+      const cylinder = await piece('cylinder', names.cylinder, '2021-07-01');
+      const kit = await inv.saveKit({ name: names.kit, gearIds: [regulator.id, bcd.id, suit.id, undersuit.id, computer.id, light.id] });
+      const dive = logbook.dives.find((d) => /Kinghorn/.test(d.site ?? ''));
+      await inv.saveDiveEquipment(diveKeyOf(dive), { suitGearId: suit.id, undersuitGearIds: [undersuit.id], gearIds: [regulator.id, bcd.id, light.id], adhoc: [], kitId: kit.id });
+      // The regulator: serviced a year and three weeks ago, every 12 months: overdue by three weeks (« En retard », in red).
+      const reg = await inv.noteMaintenance({ gearId: regulator.id, task: 'service' }, { kind: 'service', doneOn: shift(-12, -21) });
+      await inv.saveMaintenance({ id: reg.id, gearId: regulator.id, task: 'service', intervalMonths: 12, intervalDives: null });
+      const seals = await inv.noteMaintenance({ gearId: suit.id, task: 'seals' }, { kind: 'service', doneOn: shift(-5) });
+      await inv.saveMaintenance({ id: seals.id, gearId: suit.id, task: 'seals', intervalMonths: 24, intervalDives: null });
+      const bcdCheck = await inv.noteMaintenance({ gearId: bcd.id, task: 'inspection' }, { kind: 'inspection', doneOn: shift(-4) });
+      await inv.saveMaintenance({ id: bcdCheck.id, gearId: bcd.id, task: 'inspection', intervalMonths: 12, intervalDives: null });
+      // The cylinder: inspected every year, last 11 months ago: due next month (« Bientôt »).
+      const visual = await inv.noteMaintenance({ gearId: cylinder.id, task: 'inspection' }, { kind: 'inspection', doneOn: shift(-11) });
+      await inv.saveMaintenance({ id: visual.id, gearId: cylinder.id, task: 'inspection', intervalMonths: 12, intervalDives: null });
+    });
+    // The dive's suit is the logbook's own text (what Subsurface reads), the piece's name; its computer gets the diver's name.
+    await computerChange({ action: 'rename', model: 'Sample', serial: '41A07F', value: names.computer });
+    const dive = logbook.dives.find((d) => /Kinghorn/.test(d.site ?? ''));
+    if (dive.suit !== names.suit) await saveDiveChanges(dive.id, { suit: names.suit });
+    // The dives read before keep the old name: in the core's cache (lib/core-cache.js) and among the preloaded details.
+    (await import('/src/lib/core-cache.js')).invalidateCoreCache();
+    (await import('/src/lib/dive-preload.js')).forgetAllDives();
+    await loadInventory();
+    return 1;
+  }, [gearNames(lang), new Date().toISOString().slice(0, 10)]);
+  await sleep(1000);
 }
 
 // --- Steps in the app ---------------------------------------------------------------------------------------------
@@ -258,16 +359,98 @@ async function openDive(tab) {
   });
   await waitFor(tab, () => !!document.querySelector('.page-current svg path, .page-current canvas'), undefined, 'the dive profile');
   await sleep(1000);
-  // The layers are remembered for the session: a second call (the tablet) finds them on and leaves them.
-  await tab.run(() => {
+  // The layers are remembered for the session and shared by every profile on the page (the tablet also draws the dives a
+  // swipe leads to): each layer is tapped once, in one profile, then read again until all are on.
+  const layers = (click) => {
+    let off = 0;
+    const tapped = new Set();
     for (const button of document.querySelectorAll('.bc-dive-profile--filter')) {
       if (!button.getClientRects().length) continue;
-      const on = /^(Temp.|Tissu|Tissue|Plafond|Ceiling)/.test(button.textContent?.trim() ?? '');
-      if (on && button.getAttribute('aria-pressed') !== 'true') /** @type {HTMLElement} */ (button).click();
+      const label = button.textContent?.trim() ?? '';
+      const want = /^(Temp.|Tissu|Tissue|Plafond|Ceiling)/.test(label);
+      if (want && button.getAttribute('aria-pressed') !== 'true') {
+        off++;
+        if (click && !tapped.has(label)) {
+          tapped.add(label);
+          /** @type {HTMLElement} */ (button).click();
+        }
+      }
     }
+    return off;
+  };
+  for (let i = 0; i < 6 && (await tab.run(layers, true)); i++) await sleep(1000);
+  await sleep(1500);
+  if (await tab.run(layers, false)) throw new Error('the profile layers did not stay on');
+}
+
+/** The dive's Équipement: on the phone its group scrolled under the tab row, on the tablet its tab. */
+async function toEquipmentTab(tab, phone) {
+  await tab.run(() => {
+    const b = [...document.querySelectorAll('.page-current [role="tab"][data-tab="equipment"], .bc-dive-detail [role="tab"][data-tab="equipment"]')].find((x) => x.getBoundingClientRect().width > 0);
+    /** @type {HTMLElement} */ (b).click();
     return 1;
   });
-  await sleep(1500);
+  await sleep(phone ? 1500 : 1200);
+  // The tablet's pane: the Kit card brought up just under the tab row, which stays at the top of the pane.
+  if (!phone) {
+    await tab.run(() => {
+      const row = [...document.querySelectorAll('.bc-dive-detail [role="tab"][data-tab="equipment"]')].find((x) => x.getBoundingClientRect().width > 0);
+      const kit = [...document.querySelectorAll('.bc-dive-detail [data-card="kit"]')].find((x) => x.getBoundingClientRect().width > 0);
+      const content = row.closest('.page-content');
+      content.scrollTop += kit.getBoundingClientRect().top - content.getBoundingClientRect().top - row.parentElement.getBoundingClientRect().height - 12;
+      // Once scrolled the page's bar and the tab row stick at the top: measured again, the card placed under them.
+      content.scrollTop += kit.getBoundingClientRect().top - row.parentElement.getBoundingClientRect().bottom - 12;
+      return 1;
+    });
+    await sleep(1000);
+  }
+}
+
+/** The service reminders: the Profile view (Benthic+), then its « Entretien » row, tapped again until the list shows. */
+async function toMaintenance(tab) {
+  await toTab(tab, 'profile');
+  const shown = () => [...document.querySelectorAll('.bc-maintenance-list--figures, .bc-maintenance-page--figures')].some((n) => n.getClientRects().length);
+  for (let attempt = 0; attempt < 6 && !(await tab.run(shown)); attempt++) {
+    await tab.run((n) => {
+      // The phone's row (a link), the tablet's (a button with the amber tile), else the tablet's « Entretien » card at the top
+      // of the equipment beside it, turn about.
+      const rows = [...document.querySelectorAll('a.bc-profile--row[href="/profile/maintenance/"], .bc-profile-nav--row')].filter((r) => r.getClientRects().length && (r.matches('a') || r.querySelector('.bc-profile-nav--tile-amber')));
+      const card = [...document.querySelectorAll('.bc-gear-list--upkeep')].find((r) => r.getClientRects().length);
+      const target = n % 2 && card ? card : rows[0] ?? card;
+      /** @type {HTMLElement|undefined} */ (target)?.click();
+      return 1;
+    }, attempt);
+    await sleep(2500);
+  }
+  if (!(await tab.run(shown))) {
+    const { data } = await tab.send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(path.join(outDir, 'maintenance-failed.png'), Buffer.from(data, 'base64'));
+    throw new Error('the reminders did not open');
+  }
+  await sleep(2000);
+}
+
+/**
+ * Opens one reminder of the list: `index` 0 is the overdue one (the list's first), 1 the one due soon. On the tablet it opens
+ * in the pane beside the list; on the phone as its own page.
+ */
+async function openReminder(tab, index) {
+  await tab.run((i) => {
+    const rows = [...document.querySelectorAll('.bc-maintenance-list--row, .page-current .bc-maintenance-page--row')].filter((n) => n.getClientRects().length);
+    /** @type {HTMLElement} */ (rows[i]).click();
+    return 1;
+  }, index);
+  await sleep(2000);
+}
+
+/** Back from a reminder's page to the list, on the phone. */
+async function backToReminders(tab) {
+  await tab.run(() => {
+    document.querySelector('#view-profile').f7View.router.back();
+    return 1;
+  });
+  await waitFor(tab, () => [...document.querySelectorAll('.page-current .bc-maintenance-page--row')].some((n) => n.getClientRects().length), undefined, 'the reminders');
+  await sleep(1000);
 }
 
 /** Shows one of the main views (logbook, statistics, tools), as a tap on the navigation bar or the rail does. */
@@ -279,11 +462,16 @@ async function toTab(tab, which) {
 /** The tablet's statistics: the first chart card (dives per year) opened larger in the pane beside the list. */
 async function openChart(tab) {
   await waitFor(tab, () => !!document.querySelector('.page-master a.bc-statistics--chart-link'), undefined, 'the chart cards');
-  await tab.run(() => {
-    /** @type {HTMLElement} */ (document.querySelector('.page-master a.bc-statistics--chart-link')).click();
-    return 1;
-  });
-  await waitFor(tab, () => !!document.querySelector('.bc-statistics-chart .bc-bar-chart--value'), undefined, 'the chart in the pane');
+  // Tapped again while the pane stays empty (a page change still running drops it, lib/router-guard.js).
+  const shown = () => !!document.querySelector('.bc-statistics-chart .bc-bar-chart--value');
+  for (let attempt = 0; attempt < 4 && !(await tab.run(shown)); attempt++) {
+    await tab.run(() => {
+      /** @type {HTMLElement} */ (document.querySelector('.page-master a.bc-statistics--chart-link')).click();
+      return 1;
+    });
+    await sleep(2500);
+  }
+  await waitFor(tab, shown, undefined, 'the chart in the pane');
   await sleep(1500);
 }
 
@@ -347,11 +535,28 @@ async function toPlanner(tab, scroll = false) {
 /** The gas tools: best mix. */
 async function toGasTool(tab) {
   await toTab(tab, 'tools');
+  // Back to the Tools home first (the planner left on top refuses the change at times), then the tool; asked again while the
+  // router drops it (a page change still running, lib/router-guard.js).
   await tab.run(() => {
-    document.querySelector('#view-tools').f7View.router.navigate('/tools/best-mix');
+    const router = document.querySelector('#view-tools').f7View.router;
+    if (router.history.length > 1) router.back();
     return 1;
   });
-  await sleep(2500);
+  await waitFor(tab, () => document.querySelector('#view-tools').f7View.router.history.length <= 1, undefined, 'the Tools home');
+  await sleep(1000);
+  const shown = () => !!document.querySelector('#view-tools .page-current.bc-gas-best-mix');
+  for (let attempt = 0; attempt < 4 && !(await tab.run(shown)); attempt++) {
+    await tab.run(() => {
+      document.querySelector('#view-tools').f7View.router.navigate('/tools/best-mix');
+      return 1;
+    });
+    await sleep(2500);
+  }
+  if (!(await tab.run(shown))) {
+    const { data } = await tab.send('Page.captureScreenshot', { format: 'png' });
+    writeFileSync(path.join(outDir, 'best-mix-failed.png'), Buffer.from(data, 'base64'));
+    throw new Error('the best mix tool did not open: ' + (await tab.run(() => document.querySelector('#view-tools').f7View.router.history.join(' > '))));
+  }
 }
 
 // --- Files --------------------------------------------------------------------------------------------------------
