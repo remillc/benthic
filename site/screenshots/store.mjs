@@ -4,9 +4,9 @@
 //   node site/screenshots/store.mjs [--lang en,fr] [--only icon|feature|phone|tablet]
 //
 // It writes into build/store/ (not in git):
-//   - icon-512.png                 512 × 512, 32-bit PNG, square full bleed (Google applies its own mask), from
-//                                  docs/brand/benthic-icon-light-fullbleed.svg;
-//   - feature-<lang>.png           1024 × 500, no transparency: the logo, the name and the site's headline, rendered from a
+//   - icon-512.png                 512 × 512, 32-bit PNG with transparent corners: the Benthic logo, the wave on its round
+//                                  badge (docs/brand/benthic-logo-1024.png);
+//   - feature-<lang>.png           1024 × 500, no transparency: the round logo, the name and the site's headline, rendered from a
 //                                  small HTML page in headless Chrome (the theme's ink, white and ocean-night blue);
 //   - phone-<lang>-<n>.png         1236 × 2472 (412 × 824 CSS pixels at 3, ratio 2:1), the Android phone look (Material):
 //                                  1 the logbook, 2 the Kinghorn dive's details with its profile (temperature, tissues and
