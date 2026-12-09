@@ -11,16 +11,16 @@
 //   - phone-<lang>-<n>.png         1236 × 2472 (412 × 824 CSS pixels at 3, ratio 2:1), the Android phone look (Material):
 //                                  1 the logbook, 2 the Kinghorn dive's details with its profile (temperature, tissues and
 //                                  ceiling on), 3 its Équipement (the kit, the computer, the suit), 4 the service reminders
-//                                  (« Entretien », the regulator overdue), 5 the statistics, 6 the planner's result (30 m for
+//                                  (« Entretien »: the cylinder's inspection due next month, its own page), 5 the statistics, 6 the planner's result (30 m for
 //                                  30 min on air), 7 the gas tools (best mix);
 //   - tablet7-<lang>-<n>.png       1920 × 1200 (1280 × 800 dp at 1.5), and tablet10-<lang>-<n>.png 2560 × 1600 (the same
 //                                  1280 × 800 dp at 2), the Android tablet look with two panes (from 840 × 680 dp, so not
 //                                  960 × 600): 1 the logbook with the Kinghorn dive beside it, 2 its Équipement tab, 3 the
 //                                  service reminders with the cylinder's inspection due next month opened beside them, 4 the statistics with the
 //                                  « dives per year » chart in the pane, 5 the planner (30 m for 30 min on air) and its result.
-//   - service-overdue-<device>-<lang>.png (device: phone, tablet7, tablet10) and service-soon-phone-<lang>.png, outside the
-//                                  set, for reference: the overdue reminder opened (in red), and on the phone the one due
-//                                  soon (each reminder's own page).
+//   - service-overdue-<device>-<lang>.png (device: phone, tablet7, tablet10) and service-list-phone-<lang>.png, outside the
+//                                  set, for reference: the overdue reminder opened (in red), and on the phone the list of
+//                                  reminders (one overdue, one due soon).
 // No enlarged profile: the app enlarges it only in the desktop layout (DiveDetail.svelte, `onenlarge`).
 // The equipment is Benthic+: the app runs as a Benthic+ account (the harness's `plus`) and seedEquipment() writes the pieces,
 // the kit and the reminders into its inventory before the pictures.
@@ -166,13 +166,14 @@ async function phone(lang) {
     await save(3);
     await backToList(tab);
     await toMaintenance(tab);
-    await save(4);
-    // Two pictures to choose from (not in the numbered set): the overdue reminder's page and the one due soon.
+    // For reference (not in the numbered set): the list of reminders and the overdue reminder's page.
+    await capture(tab, `service-list-phone-${lang}`, width, height);
     await openReminder(tab, 0);
     await capture(tab, `service-overdue-phone-${lang}`, width, height);
     await backToReminders(tab);
+    // 4: the cylinder's inspection due next month, its own page (Christian's choice over the overdue one).
     await openReminder(tab, 1);
-    await capture(tab, `service-soon-phone-${lang}`, width, height);
+    await save(4);
     await backToReminders(tab);
     await toTab(tab, 'statistics');
     await save(5);
