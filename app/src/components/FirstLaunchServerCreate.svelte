@@ -47,8 +47,6 @@
   /** @type {HTMLInputElement|undefined} */
   let fileInput = $state();
   let cancelled = false;
-  /** What « Réessayer » repeats. @type {(() => void)|null} */
-  let retry = null;
   /** The stage of the upload: bringing the dives in (reading the file), then sending them. */
   let stage = $state(/** @type {'importing'|'sending'} */ ('sending'));
   /** How far the push is (0 to 1), from the core's git messages, and the objects counted so far. */
@@ -156,7 +154,8 @@
     } catch (e) {
       // Nothing was created: « Serveur injoignable » (a refusal only says so in a snackbar).
       if (failedToCreate(e)) {
-        retry = () => {
+        // Kept in the flow: each step mounts this component anew ({#key step}), so a local would be lost on « Serveur injoignable ».
+        c.retry = () => {
           goReplace('createName');
           void createBlank();
         };
@@ -226,7 +225,7 @@
     if (c.deviceReady || code === 'REFUSED' || code === 'FAILED') {
       goReplace('createInterrupted');
     } else {
-      retry = () => goReplace('createSend');
+      c.retry = () => goReplace('createSend');
       goReplace('createOffline');
     }
   }
@@ -256,8 +255,8 @@
   }
 
   function again() {
-    const action = retry;
-    retry = null;
+    const action = c.retry;
+    c.retry = null;
     if (action) action();
   }
 

@@ -81,9 +81,10 @@ export const flow = $state({
    *   deviceLogbook: { name: string, dives: number }|null,
    *   deviceReady: boolean,
    *   fresh: boolean,
+   *   retry: (() => void)|null,
    * }}
    */
-  create: { source: '', file: null, name: '', total: 0, done: 0, deviceLogbook: null, deviceReady: false, fresh: false },
+  create: { source: '', file: null, name: '', total: 0, done: 0, deviceLogbook: null, deviceReady: false, fresh: false, retry: null },
   /** The signed-in account of the Benthic+ screens: the address shown on « Votre carnet est prêt » and the counts. */
   plus: { email: '', counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } },
   /** The cloud account connected (idea #74: always empty until the cloud is built). */
@@ -219,7 +220,7 @@ export function resetFlow() {
   Object.assign(flow.server, { email: '', emailError: false, code: '', error: '', resendAt: 0, lockedUntil: 0 });
   flow.found = [];
   flow.source = null;
-  Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, deviceLogbook: null, deviceReady: false, fresh: false });
+  Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, deviceLogbook: null, deviceReady: false, fresh: false, retry: null });
   Object.assign(flow.plus, { email: '', counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } });
   Object.assign(flow.divelogs, { user: '', password: '', total: 0, done: 0, phase: 'download', error: '', interrupted: false, progress: newDownloadProgress() });
 }
