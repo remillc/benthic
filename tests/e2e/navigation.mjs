@@ -2,7 +2,7 @@
 // Navigation e2e in a real browser (Chromium headless, driven through the DevTools protocol, no dependency).
 //
 //   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--profile-times-only|--rating-stars-only] [--keep]
-//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--desktop-settings-only] [--keep]
+//   node tests/e2e/navigation.mjs [--delete-only|--tablet-only|--phone-only|--gestures-only|--regressions-only|--monkey-only|--export-only|--divelogs-only|--desktop-only|--computer-photo-only|--units-only|--profile-section-only|--profile-insets-only|--gear-add-only|--gear-type-dialog-only|--gear-dates-only|--gear-delete-only|--gear-selection-only|--gear-pane-edit-only|--maintenance-entry-only|--profile-info-widths-only|--profile-layers-only|--sync-line-only|--dive-renumber-only|--dive-media-only|--download-only|--certs-fab-only|--cert-agencies-only|--settings-computers-only|--long-press-only|--equipment-only|--computer-duplicates-only|--benthic-import-only|--list-header-only|--multi-dive-only|--dive-tabs-only|--access-only|--new-site-only|--detail-only|--no-monkey|--cylinder-types-only|--desktop-settings-only|--settings-leave-only] [--keep]
 //
 // It starts the app's development server (app/vite.e2e.config.js, port BC_E2E_PORT, default 5541) and opens the
 // app at 390x844 (phone, Material look) and at 1280x800 (tablet), with the sample logbook of the core. After each
@@ -3930,6 +3930,152 @@ async function accountSettingsFlows(expect) {
 }
 
 /**
+ * Christian's report of 9 December 2026 (Android tablet): Réglages › Unités, a unit changed, then Réglages' back arrow. The
+ * right column went empty and the app froze: the router's Back from the Account view, with Réglages as its list and Unités
+ * beside it, removed both pages and left the view with no current page. Back from Réglages now returns to where the diver
+ * was before opening it (lib/navigation.svelte.js, leaveSettings). Each case changes a unit and puts it back, then leaves
+ * Réglages with its arrow or the Back key, and checks the screen shown, the Account view and the trace.
+ */
+async function settingsLeaveFlows(expect) {
+  const events = (tab) => tab.run(async () => (await import('/src/lib/nav-trace.js')).traceEvents().filter((e) => e.type === 'broken' || e.type === 'repair').map((e) => `${e.type} ${e.detail}`).join(' | '));
+  const path = (u) => String(u ?? '').replace(/\?.*$/, '');
+  const shown = (tab) =>
+    tab.run(() => {
+      const view = document.querySelector('.views > .view.tab-active');
+      return { view: view?.id, route: String(view?.f7View?.router?.currentRoute?.url ?? '').replace(/\?.*$/, '') };
+    });
+  const account = (tab) =>
+    tab.run(() => {
+      const view = document.querySelector('#view-account');
+      const router = view.f7View.router;
+      const pages = [...view.querySelectorAll(':scope > .page')];
+      return { history: router.history.map((u) => u.replace(/\?.*$/, '')).join(' '), current: pages.filter((p) => p.classList.contains('page-current')).length, masters: pages.filter((p) => p.classList.contains('page-master')).length };
+    });
+  /** Taps the back arrow of a page of the view on screen: the Réglages list (`page-master`) or the page on top. */
+  const tapArrow = async (tab, which) => {
+    const box = await tab.run((which) => {
+      const view = document.querySelector('.views > .view.tab-active');
+      const page = which === 'master' ? view.querySelector(':scope > .page-master') : [...view.querySelectorAll(':scope > .page-current')].pop();
+      const a = [...(page?.querySelectorAll('.navbar .left a') ?? [])].find((e) => e.getClientRects().length && e.querySelector('.icon-back'));
+      const r = a?.getBoundingClientRect();
+      return r ? { x: r.x + r.width / 2, y: r.y + r.height / 2 } : null;
+    }, which);
+    if (!box) throw new Error(`no back arrow on the ${which} page`);
+    await tab.tapAt(box.x, box.y);
+  };
+  /** Opens Unités, changes the unit system, then puts it back (the next flows read the usual units). */
+  const changeUnits = async (tab, label) => {
+    await tab.run(() => {
+      const view = document.querySelector('.views > .view.tab-active');
+      const a = [...view.querySelectorAll('a')].find((e) => e.getAttribute('href') === '/settings/units' && e.getClientRects().length);
+      if (a) a.click();
+      else view.f7View.router.navigate('/settings/units');
+      return 1;
+    });
+    await atRest(tab);
+    await waitIn(tab, () => !!document.querySelector('.views > .view.tab-active > .page-current [role="radio"][aria-checked="false"]'));
+    const changed = await tab.run(async () => {
+      const page = [...document.querySelectorAll('.views > .view.tab-active > .page-current')].pop();
+      const radios = [...page.querySelectorAll('[role="radiogroup"]')][0]?.querySelectorAll('[role="radio"]') ?? [];
+      const before = [...radios].find((r) => r.getAttribute('aria-checked') === 'true');
+      const other = [...radios].find((r) => r.getAttribute('aria-checked') === 'false');
+      if (!before || !other) return false;
+      other.click();
+      await new Promise((r) => setTimeout(r, 600));
+      const after = [...radios].find((r) => r.getAttribute('aria-checked') === 'true');
+      before.click();
+      await new Promise((r) => setTimeout(r, 600));
+      return after === other;
+    });
+    expect(`${label}: a unit changed in Unités`, { changed: true }, { changed });
+  };
+  const opened = (tab) => tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openSettings(); return 1; });
+  const dismiss = async (tab) => {
+    for (let i = 0; i < 3 && (await tab.run(() => !!document.querySelector('.modal-in'))); i++) await hardwareBack(tab), await sleep(500);
+  };
+
+  // --- Android tablet: Réglages is the list of the Account view, Unités beside it -----------------------------------
+  for (const [label, width, from, how] of [
+    ['Android tablet 1280x800, from a dive, arrow', 1280, 'dive', 'arrow'],
+    ['Samsung SM-P613 1340x800, from a dive, arrow', 1340, 'dive', 'arrow'],
+    ['Android tablet 1280x800, from Sites, arrow', 1280, 'sites', 'arrow'],
+    ['Android tablet 1280x800, from Sites, Back key', 1280, 'sites', 'key'],
+  ]) {
+    console.log(`Réglages › Unités, then Back: ${label}`);
+    const tab = await openTab(width, 800, false, false, false, { theme: 'md' });
+    await sleep(1500);
+    await dismiss(tab);
+    if (from === 'dive') {
+      await tapDive(tab);
+      await atRest(tab);
+    } else await tab.run((s) => document.querySelector(`.bc-nav-rail--item[href="#${s}"], [href="#${s}"]`)?.click(), from);
+    await sleep(900);
+    const before = await shown(tab);
+    await opened(tab);
+    await atRest(tab);
+    await sleep(600);
+    await changeUnits(tab, label);
+    await settled(tab, `${label}: Unités beside Réglages`, { split: true, route: '/settings/units', setup: true });
+    if (how === 'arrow') await tapArrow(tab, 'master');
+    else await hardwareBack(tab);
+    await sleep(1500);
+    await atRest(tab);
+    expect(`${label}: back where the diver was`, before, await shown(tab));
+    expect(`${label}: the app found nothing broken and repaired nothing`, { events: '' }, { events: await events(tab) });
+    await settled(tab, `${label}: the screen shown is sound`, { split: true, route: before.route });
+    if (how === 'arrow') expect(`${label}: Réglages is closed, the Account view on its first screen`, { history: '/account', current: 1 }, await account(tab));
+    // Réglages opens again, once: closed by the arrow, on its first subpage; left with the Back key, which keeps the Account
+    // view as it was (accountSettingsFlows), on Unités.
+    const subpage = how === 'arrow' ? '/settings/display' : '/settings/units';
+    await opened(tab);
+    await atRest(tab);
+    await sleep(900);
+    expect(`${label}: Réglages opens again`, { history: `/account /settings/ ${subpage}`, current: 1, masters: 1 }, await account(tab));
+    await settled(tab, `${label}: Réglages opened again is sound`, { split: true, route: subpage });
+    tab.ws.close();
+  }
+
+  // --- Phones: Réglages is a page over the section ------------------------------------------------------------------
+  for (const [label, theme] of [
+    ['Android phone 390x844', 'md'],
+    ['iPhone 390x844', 'ios'],
+  ]) {
+    console.log(`Réglages over a dive, Unités, then Back: ${label}`);
+    const tab = await openTab(390, 844, true, false, false, { theme });
+    await sleep(1500);
+    await dismiss(tab);
+    // A page that is not the section's first one: a dive.
+    await tapDive(tab);
+    await atRest(tab);
+    await sleep(600);
+    const before = await shown(tab);
+    expect(`${label}: a dive is shown`, { dive: true }, { dive: /^\/dives\//.test(before.route) });
+    await opened(tab);
+    await atRest(tab);
+    await changeUnits(tab, label);
+    await settled(tab, `${label}: Unités`, { route: '/settings/units', setup: true });
+    await tapArrow(tab, 'top');
+    await atRest(tab);
+    await settled(tab, `${label}: Unités' arrow leads to Réglages`, { route: '/settings/' });
+    if (theme === 'md') {
+      // iPhone: Réglages' overview has the ☰ button (it is in the side menu), no arrow.
+      await tapArrow(tab, 'top');
+      await atRest(tab);
+      await sleep(400);
+      expect(`${label}: Réglages' arrow leads back to the dive`, before, await shown(tab));
+      await settled(tab, `${label}: the dive is sound`, { route: before.route });
+    } else {
+      await hardwareBack(tab);
+      await atRest(tab);
+      await sleep(400);
+      expect(`${label}: Back leads back to the dive`, before, await shown(tab));
+    }
+    expect(`${label}: the app found nothing broken and repaired nothing`, { events: '' }, { events: await events(tab) });
+    tab.ws.close();
+  }
+}
+
+/**
  * The harness for another script (tests/visual/compare.mjs): the same development server, core host, sample logbook and
  * Chrome as the flows. `cleanup` stops them.
  */
@@ -3941,7 +4087,7 @@ const blocks = [];
 // Imported by another script (tests/visual/compare.mjs): the harness above is set up, no flow runs.
 if (isMain) {
   try {
-    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-suit-only', '--weight-suggestion-only', '--equipment-columns-only', '--planner-ipad-only', '--ios-bar-only', '--tools-offer-only', '--computer-duplicates-only'];
+    const ONLY = ['--delete-only', '--monkey-only', '--gestures-only', '--regressions-only', '--export-only', '--divelogs-only', '--desktop-only', '--computer-photo-only', '--units-only', '--profile-section-only', '--cold-profile-only', '--account-back-only', '--profile-insets-only', '--gear-add-only', '--gear-type-dialog-only', '--gear-dates-only', '--piece-segments-only', '--piece-menu-only', '--new-piece-back-only', '--gear-delete-only', '--gear-selection-only', '--maintenance-entry-only', '--profile-info-widths-only', '--profile-layers-only', '--sync-line-only', '--sync-state-only', '--encrypted-only', '--external-links-only', '--dive-renumber-only', '--dive-media-only', '--download-only', '--certs-fab-only', '--cert-agencies-only', '--settings-computers-only', '--long-press-only', '--equipment-only', '--benthic-import-only', '--list-header-only', '--desktop-header-only', '--site-card-only', '--bottom-dialogs-only', '--cylinder-types-only', '--detail-only', '--multi-dive-only', '--dive-tabs-only', '--access-only', '--stats-pane-only', '--profile-times-only', '--segmented-only', '--lists-paper-only', '--account-menu-only', '--tools-home-only', '--tools-buttons-only', '--tools-pane-only', '--gear-pane-edit-only', '--date-fields-only', '--live-language-only', '--piece-mockups-only', '--choice-menu-only', '--new-site-only', '--site-edit-only', '--cylinder-type-delete-only', '--menu-reset-only', '--desktop-settings-only', '--settings-back-only', '--account-settings-only', '--settings-leave-only', '--one-name-only', '--rating-stars-only', '--tablet-panes-only', '--ipad-reading-only', '--dive-suit-only', '--weight-suggestion-only', '--equipment-columns-only', '--planner-ipad-only', '--ios-bar-only', '--tools-offer-only', '--computer-duplicates-only'];
     const fixed = !ONLY.some((flag) => args.has(flag));
     const [phoneOnly, tabletOnly, welcomeOnly] = ['--phone-only', '--tablet-only', '--welcome-only'].map((flag) => args.has(flag));
     /** One check: every key of `want` has that value in `got`. */
@@ -3987,6 +4133,7 @@ if (isMain) {
       ['account back', '--account-back-only', 25, !phoneOnly && !welcomeOnly, () => accountBackFlows(expect)],
       // Réglages from the account sheet over a dive, on a tablet (error report of 1 December 2026).
       ['account settings', '--account-settings-only', 30, !phoneOnly && !welcomeOnly, () => accountSettingsFlows(expect)],
+      ['settings leave', '--settings-leave-only', 40, !welcomeOnly, () => settingsLeaveFlows(expect)],
       ['profile insets', '--profile-insets-only', 19, !phoneOnly && !welcomeOnly, () => profileInsetsFlows(expect)],
       ['profile info', '--profile-info-widths-only', 20, true, () => profileInfoWidthsFlows(expect)],
       ['maintenance entry', '--maintenance-entry-only', 15, true, () => maintenanceEntryFlows(expect)],

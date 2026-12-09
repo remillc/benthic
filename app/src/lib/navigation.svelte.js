@@ -254,6 +254,14 @@ export async function chooseSection(section) {
 let over = null;
 
 /**
+ * The section Réglages was opened over when it opened in the Account view (a tablet): its back arrow and the Back key
+ * show that section again (Christian's report of 9 December 2026). Null when Réglages was opened from the Account
+ * section itself, or once another section was chosen by hand.
+ * @type {Section|null}
+ */
+let settingsFrom = null;
+
+/**
  * Opens Settings or About over the current section. On a tablet, a section
  * with a list and a detail (Logbook, Statistics, Tools) would show it beside
  * its list: it opens full width in the Account section instead.
@@ -272,6 +280,7 @@ export function openOver(path, options) {
   if (view?.el?.classList.contains('view-master-detail') || (layout.split && path === '/settings/' && view?.el?.id !== 'view-account')) {
     const from = navigation.section;
     over = path !== '/settings/' && from !== 'account' ? { url: path, section: from } : null;
+    if (path === '/settings/') settingsFrom = from !== 'account' ? from : null;
     showSection('account');
     view = f7.views.get('#view-account');
   }
@@ -352,6 +361,44 @@ export function openSettings() {
   openOver('/settings/');
 }
 
+/**
+ * Whether a view shows Réglages as the list of its list-and-detail pair (a tablet's Account view).
+ * @param {any} view a Framework7 view
+ */
+const settingsInPane = (view) => view?.el?.id === 'view-account' && masterInView(view, '/settings/');
+
+/**
+ * The section the Back key shows when it leaves the Account view: the one Réglages was opened over, when the view shows
+ * Réglages (a tablet), else null (the dispatcher then shows the Logbook).
+ * @param {any} view a Framework7 view
+ * @returns {Section|null}
+ */
+export function settingsReturn(view) {
+  return settingsInPane(view) ? settingsFrom : null;
+}
+
+/**
+ * The back arrow of Réglages' overview: back to where the diver was before opening Réglages. On a tablet Réglages is the
+ * list of the Account view, beside a subpage; the router's Back from there removed the subpage and the list together and
+ * left the view with no current page (an empty right column, then the view reloaded: Christian's report of 9 December
+ * 2026). Réglages closes as when a section is chosen (the first screen loaded again, through the guard), then the section
+ * it was opened over shows again. Elsewhere Réglages is a page over the section: one page back.
+ * @param {any} router the router of Réglages' page
+ * @returns {Promise<void>} settled once the screen under Réglages is shown
+ */
+export async function leaveSettings(router) {
+  const view = router?.view;
+  if (!settingsInPane(view)) {
+    router?.back();
+    return;
+  }
+  const section = settingsFrom;
+  settingsFrom = null;
+  trace('over-return', section ?? 'account');
+  await closeOverPages(view);
+  if (section) showSection(section);
+}
+
 /** About opens over the current section, from the side menu or the tablet navigation. */
 export function openAbout() {
   // Desktop app: a dialog over the section (task 2026-11-15-202), whatever the view.
@@ -366,6 +413,7 @@ export function trackSection() {
     if (allSections.includes(section)) navigation.section = section;
     // Another section chosen by hand: Back from the page opened over no longer leads back there.
     if (over && section !== 'account') over = null;
+    if (settingsFrom && section !== 'account') settingsFrom = null;
     updateAtRoot();
   });
   // Back from a page opened over another section (`over`): that section shows again as the page leaves.

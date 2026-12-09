@@ -3196,7 +3196,7 @@
       "Android-Tablets: Kleine Tablets zeigen einen Bereich auf einmal. Im Querformat zeigt „Über“ seine Links in zwei Spalten.",
       "Fehlerberichte: Benthic kann sie selbst senden, wenn Sie zustimmen. Anfangs ist das aus.",
       "Logbuch: Sie können alles auf einmal auswählen. Benthic fragt nach, bevor es ein Logbuch mit Tauchgängen ersetzt. Der Import einer .benthic-Datei geht auf Android viel schneller.",
-      "Korrekturen: ⋮-Menüs öffneten sich nicht immer; jetzt öffnen sie sich bei jeder Berührung. Das Jahr im Logbuch stand auf dem iPhone als „2 026“; jetzt steht dort „2026“."
+      "Korrekturen: ⋮-Menüs öffneten sich nicht immer; jetzt öffnen sie sich bei jeder Berührung. Das Jahr im Logbuch stand auf dem iPhone als „2 026“; jetzt steht dort „2026“. Auf Android-Tablets ließ der Zurück-Pfeil der Einstellungen die rechte Spalte leer; jetzt führt er zu dem Bildschirm zurück, von dem aus Sie sie geöffnet haben."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",

@@ -3168,7 +3168,7 @@
       "Android tablets: small tablets show one pane at a time. In landscape, About shows its links in two columns.",
       "Error reports: Benthic can send them on its own, if you agree. It is off at first.",
       "Logbook: you can select everything at once. Benthic asks before replacing a logbook that has dives. Importing a .benthic file is much faster on Android.",
-      "Fixes: ⋮ menus did not always open; they now open on every tap. The logbook year read “2 026” on iPhone; it now reads “2026”."
+      "Fixes: ⋮ menus did not always open; they now open on every tap. The logbook year read “2 026” on iPhone; it now reads “2026”. On Android tablets, the back arrow of Settings left the right column empty; it now takes you back to the screen you opened them from."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
