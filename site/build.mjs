@@ -1484,7 +1484,7 @@ function storeBadges(lang, cls = '') {
 
 /**
  * The language of a store badge's artwork: the official badge of the language when site/badges has it, else English
- * (German and Spanish wait for their official files, see site/badges/README.md).
+ * (a new language waits for its official files, see site/badges/README.md).
  * @param {string} lang
  */
 function badgeLang(lang) {
