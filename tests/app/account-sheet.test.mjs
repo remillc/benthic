@@ -227,7 +227,7 @@ test('a Benthic+ given by hand in the console is not shown as a store subscripti
   });
   assert.deepEqual(subscriptionDisplay(granted, false), { kind: 'grant', reason: 'beta', endsOn: '2035-12-01' });
   assert.deepEqual(subscriptionDisplay(granted, true), { kind: 'grant', reason: 'beta', endsOn: '2035-12-01' }, 'the same on iPhone and iPad');
-  for (const reason of ['partner', 'gesture', 'other']) {
+  for (const reason of ['customer', 'partner', 'gesture', 'other']) {
     assert.equal(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualUntil: '2027-01-01', manualReason: reason } }, false).reason, reason);
   }
   // A server deployed before manualReason: still a grant, « Accès accordé »; an unknown reason too.
@@ -255,7 +255,7 @@ test('a Benthic+ given by hand in the console is not shown as a store subscripti
   assert.equal(langs.fr.account.manage.grantNote, 'Accordé par Benthic. Rien à payer.');
   for (const lang of ['en', 'de', 'es']) {
     const m = JSON.parse(read(`i18n/${lang}.json`)).account.manage;
-    assert.ok(m.grant.beta && m.grant.partner && m.grant.gesture && m.grant.other && m.grantUntil.includes('{date}') && m.grantNote && m.deleteTextGranted, lang);
+    assert.ok(m.grant.beta && m.grant.customer && m.grant.partner && m.grant.gesture && m.grant.other && m.grantUntil.includes('{date}') && m.grantNote && m.deleteTextGranted, lang);
     assert.ok(!m.deleteTextGranted.includes('{store}'), lang);
   }
 });
