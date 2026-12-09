@@ -1,23 +1,26 @@
 <script>
   // @ts-check
-  // « Envoyer les rapports d’erreurs » as a checkbox (task 2026-12-06-528): on the first launch under « Découvrir Benthic+ »
-  // (android-premier-lancement-production, ios-premier-lancement-production: `compact`, its short helper) and in the
-  // Benthic+ conditions (btplus-conditions-android: a card, the long helper). Unchecked until the diver checks it (Quebec's
+  // « Envoyer les rapports d’erreurs » as a checkbox (task 2026-12-06-528), in two places only since task 2026-12-09-565:
+  // the Benthic+ conditions (btplus-conditions-android: a card, the long helper) and the free version's terms
+  // (*-gratuit-conditions*); no longer on the first screen. Unchecked until the diver checks it (Quebec's
   // Law 25, art. 9.1); the choice is saved at once, whatever the diver does next. Réglages › Avancé has the same choice as
-  // a switch.
+  // a switch. The free version's terms (task 2026-12-09-566, FreeTermsDialog) bind `checked` instead: the box is only kept
+  // when the diver accepts, so « Refuser » keeps nothing. `plain`: the card's texts without the card (the tablet's dialog).
   import { ios } from '../lib/layout.svelte.js';
   import { t } from '../lib/i18n.js';
   import { reportConsent, setReportConsent } from '../lib/error-reports.svelte.js';
 
-  /** @type {{ card?: boolean }} */
-  let { card = false } = $props();
+  /** @type {{ card?: boolean, plain?: boolean, checked?: boolean }} */
+  let { card = false, plain = false, checked = $bindable() } = $props();
+  /** Bound by the parent: the box is the parent's value, saved by the parent. */
+  const held = checked !== undefined;
   const id = `bc-error-report-consent-${Math.random().toString(36).slice(2, 8)}`;
-  const help = $derived(card ? `${t('errorReports.help')} ${t('errorReports.changeLater')}` : t('errorReports.firstLaunchHelp'));
+  const help = $derived(card || plain ? `${t('errorReports.help')} ${t('errorReports.changeLater')}` : t('errorReports.firstLaunchHelp'));
 </script>
 
-<label class="bc-error-report-consent" class:bc-error-report-consent--card={card} class:bc-error-report-consent--ios={ios}>
+<label class="bc-error-report-consent" class:bc-error-report-consent--card={card} class:bc-error-report-consent--plain={plain} class:bc-error-report-consent--ios={ios}>
   <span class="bc-error-report-consent--box">
-    <input type="checkbox" checked={reportConsent.on} aria-describedby={id} onchange={(e) => setReportConsent(e.currentTarget.checked)} />
+    <input type="checkbox" checked={held ? checked : reportConsent.on} aria-describedby={id} onchange={(e) => (held ? (checked = e.currentTarget.checked) : setReportConsent(e.currentTarget.checked))} />
   </span>
   <span class="bc-error-report-consent--texts">
     <span class="bc-error-report-consent--label">{t('errorReports.label')}</span>
@@ -43,6 +46,12 @@
       padding: 12px 16px 12px 4px;
       border-radius: 20px;
       background: var(--bc-surface);
+    }
+
+    .bc-error-report-consent--plain {
+      align-items: flex-start;
+      margin: 0;
+      padding: 4px 0;
     }
 
     .bc-error-report-consent--box {
@@ -103,7 +112,8 @@
       flex-direction: column;
     }
 
-    .bc-error-report-consent--card .bc-error-report-consent--texts {
+    .bc-error-report-consent--card .bc-error-report-consent--texts,
+    .bc-error-report-consent--plain .bc-error-report-consent--texts {
       gap: 2px;
       padding-top: 12px;
     }
@@ -121,12 +131,14 @@
       color: var(--bc-text-2);
     }
 
-    .bc-error-report-consent--card .bc-error-report-consent--label {
+    .bc-error-report-consent--card .bc-error-report-consent--label,
+    .bc-error-report-consent--plain .bc-error-report-consent--label {
       font-size: 16px;
       line-height: 24px;
     }
 
-    .bc-error-report-consent--card .bc-error-report-consent--help {
+    .bc-error-report-consent--card .bc-error-report-consent--help,
+    .bc-error-report-consent--plain .bc-error-report-consent--help {
       font-size: 14px;
       line-height: 20px;
     }

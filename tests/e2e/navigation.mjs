@@ -440,6 +440,8 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
       if (welcome) {
         localStorage.removeItem('CapacitorStorage.bc.welcomeBeta');
         localStorage.removeItem('CapacitorStorage.bc.welcome');
+        // A new install: the free version's terms not accepted yet (task 2026-12-09-565).
+        localStorage.removeItem('CapacitorStorage.bc.freeTerms.accepted');
       } else {
         localStorage.setItem('CapacitorStorage.bc.welcomeBeta', 'done');
         localStorage.setItem('CapacitorStorage.bc.welcome', 'done');
@@ -1214,6 +1216,29 @@ async function welcomeFlows() {
     ['New logbook / Commencer un carnet', '^\s*(Start a logbook|Commencer un carnet)', 'new'],
     ['Sign in or create an account', '(Sign in|Se connecter)', 'benthicPlusConnect'],
   ];
+  // The free version's terms (tasks 2026-12-09-565, 566): the first free choice opens them; the system Back is « Refuser »
+  // (the first step stays, nothing kept); « J’accepte » goes on to the step, and they do not open again.
+  const termsOpen = () => tab.run(() => !!document.querySelector('.bc-free-terms.modal-in'));
+  const termsCheck = async (label, expected) => {
+    checks++;
+    if ((await termsOpen()) !== expected) failures.push({ label, problems: [`free version terms ${expected ? 'not open' : 'still open'}`] });
+  };
+  await welcomeTap(cases[0][1]);
+  await sleep(400);
+  await termsCheck('« Importer un carnet » opens the free version terms', true);
+  await hardwareBack(tab);
+  await sleep(400);
+  await termsCheck('Back on the free version terms closes them (« Refuser »)', false);
+  await expectStep(tab, 'free version terms refused: the first step stays', 'start');
+  await welcomeTap(cases[0][1]);
+  await sleep(400);
+  await termsCheck('chosen again: the free version terms open again', true);
+  await tapText(tab, '^\\s*(I accept the terms|J’accepte les conditions)', '.bc-free-terms.modal-in');
+  await sleep(400);
+  await termsCheck('« J’accepte » closes the free version terms', false);
+  await expectStep(tab, 'terms accepted: « Importer un carnet » opens', 'import');
+  await hardwareBack(tab);
+  await expectStep(tab, 'terms accepted: Back returns to the first step', 'start');
   for (const [name, pattern, step] of cases) {
     await welcomeTap(pattern).catch(async (e) => { console.log(await tab.run(() => [...document.querySelectorAll('.bc-welcome.modal-in button, .bc-welcome.modal-in a')].map((b) => b.textContent.trim().slice(0, 30) + '@' + Math.round(b.getBoundingClientRect().y)).join(' | '))); throw e; });
     await expectStep(tab, `${name}: opens`, step);

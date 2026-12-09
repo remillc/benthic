@@ -255,6 +255,14 @@
     --bc-activation-offline-line: #F0D49A;
     --bc-activation-offline-icon: #7A4F01;
     --bc-first-done: #1E6B3A;
+    /* The free version terms (task 2026-12-09-565, *-gratuit-conditions* mock-ups): the accent of the dots, the link and
+       the buttons, the dialog on a tablet, its dividers and scrim. */
+    --bc-free-terms-accent: #114477;
+    --bc-on-free-terms-accent: #FFFFFF;
+    --bc-free-terms-dialog: #FFFFFF;
+    --bc-free-terms-divider: #ECECEA;
+    --bc-free-terms-scrim: rgb(0 0 0 / 0.4);
+    --bc-free-terms-shadow: 0 12px 40px rgb(0 0 0 / 0.25);
     /* The encrypted-data step of a new device (task 2026-12-01-466; *-chiffre-* and tablette-protege-* mock-ups): the badges
        (pale blue shield and phone, pale green check, pale amber padlock), the texts in the system greys, « Effacer et repartir » red. */
     --bc-encrypted-badge: var(--bc-secondary-container);
@@ -991,6 +999,11 @@
     --bc-activation-offline-line: #5A4520;
     --bc-activation-offline-icon: #E5B04A;
     --bc-first-done: #4FA874;
+    --bc-free-terms-accent: #BFD6F0;
+    --bc-on-free-terms-accent: #0E2A47;
+    --bc-free-terms-dialog: #1C1D1F;
+    --bc-free-terms-divider: #3A3C40;
+    --bc-free-terms-scrim: rgb(0 0 0 / 0.55);
     --bc-encrypted-done-badge: #1D3A2A;
     --bc-encrypted-done-icon: #7FCB9C;
     --bc-encrypted-lost-badge: #43361F;

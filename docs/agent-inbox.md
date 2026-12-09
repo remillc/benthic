@@ -10668,7 +10668,7 @@ Christian decided this on 8 December 2026. Work in `main`. `pages/DesktopLogbook
 
 Done in « Desktop logbook: rounded blocks for trips and runs of dives, year headings among the rows (task 564) ». The rows come from `blockRows` (lib/desktop-table.js), which reuses the tablet's rule, now `markCards` in lib/logbook-cards.js; rows are 48 px as in the mock-ups (they were 50), a block after another adds 8 px, a heading 44 px; `scrollForStop` shows a year's heading with its first row. Pictures: `tests/visual/logbook-groups-564.json`. Checked in the app with 300 generated dives: the drawn rows sit where the offsets say at every scroll position, ↑ ↓ through all 300 keep the selected row in view, headings are skipped.
 
-## [ ] 2026-12-09-565 Free version: its own terms dialog at first launch; the error-report checkbox leaves the first screen (to-do #343)
+## [x] 2026-12-09-565 Free version: its own terms dialog at first launch; the error-report checkbox leaves the first screen (to-do #343)
 
 Christian decided this on 9 December 2026. Work in `main`. The app has not been distributed yet: there is no « terms changed » case to handle for the free version and no migration.
 
@@ -10719,7 +10719,14 @@ Christian decided this on 9 December 2026. Work in `main`. The app has not been 
 - [ ] Relaunch after accepting: no dialog.
 - [ ] Light and dark match the mock-ups; the full terms exist in fr, en, de and es.
 
-## [ ] 2026-12-09-566 Free version terms: a « Refuser » button, never for the sample logbook, no dialog on desktop (corrects 565)
+Done in « Add the free version terms at first launch, with Refuser (tasks 565, 566) », with task 566 (which wins where they differ). `components/FreeTermsDialog.svelte` (full screen on a phone, a 560 px dialog, 640 px for the full terms, on a tablet), state in `lib/free-terms.svelte.js`, rules in `lib/free-terms.js`: the accepted version (`FREE_TERMS_VERSION` = 2026-12-09) is kept in the device store under `bc.freeTerms.accepted`. `<ErrorReportConsent />` left `FirstLaunchSteps.svelte`; in the dialog its box is held by the dialog and saved as the switch only on « J’accepte ». Full terms: `app/public/terms/free/{fr,en,de,es}.html`, published by `site/build.mjs` at /free-terms (fr: /fr/conditions-gratuites), linked from the site's footer. **« Ce qui part vers Benthic » corrected**: an error report sends much more than « le message d’erreur, la version de l’app et le système » (its trace, the page open, the app's last log lines, the device model, memory and storage, language, time zone, plan, number of dives, the dive computer model during a download, an install id: `buildReport`/`contextFields` in lib/error-report.js, `REPORT_FIELDS` in the server's api/src/error-reports.js), and the dive computer pictures also come from the Benthic server without an account; the paragraph now says so and points to the privacy policy for the full list. The privacy policy no longer places the box on the first screen. The full-terms header follows the mock-up (« Version gratuite de Benthic · version du 9 décembre 2026 »). Pictures: `tests/visual/free-terms-565.json`.
+- [x] A new install, phone: « Commencer un carnet » opens the dialog; « J’accepte » goes on to the next step; box checked → the switch is on (tests/app/free-terms.test.mjs).
+- [x] The first screen no longer shows the checkbox, on phone and tablet.
+- [x] Desktop: no dialog (task 566); Benthic+ sign-in keeps `SharedSitesTerms` only.
+- [x] Relaunch after accepting: no dialog (the version is read from the device store).
+- [x] Light and dark match the mock-ups, but for the longer corrected paragraph; the full terms exist in fr, en, de and es.
+
+## [x] 2026-12-09-566 Free version terms: a « Refuser » button, never for the sample logbook, no dialog on desktop (corrects 565)
 
 Christian decided this on 9 December 2026. Corrects task 565; everything else in it stands.
 
@@ -10740,3 +10747,8 @@ Christian decided this on 9 December 2026. Corrects task 565; everything else in
 - [ ] Phone, then tablet: « Refuser » returns to the first screen; « Commencer un carnet » opens the dialog again.
 - [ ] The sample logbook opens with no dialog, on phone, tablet and desktop.
 - [ ] Accepting after a refusal works, and the box's state goes to Réglages › Avancé.
+
+Done with task 565 (see there). « Refuser » and Android's Back (through lib/back-button.js, `bc-free-terms` cancels itself; on the full terms Back first returns to the short ones) close the dialog with nothing kept, the box forgotten; only « Commencer un carnet » and « Importer un carnet » go through it; nothing was added to `DesktopFirstLaunch.svelte`.
+- [x] Phone, then tablet: « Refuser » returns to the first screen; « Commencer un carnet » opens the dialog again (tests/app/free-terms.test.mjs; tests/e2e/navigation.mjs, first launch).
+- [x] The sample logbook opens with no dialog, on phone, tablet and desktop.
+- [x] Accepting after a refusal works, and the box's state goes to Réglages › Avancé.
