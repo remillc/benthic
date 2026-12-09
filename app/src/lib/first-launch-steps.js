@@ -15,9 +15,10 @@
 //   open → server → serverCode → serverDownload (the Benthic server, tasks 2026-11-16-259 and 260; its
 //     e-mail step is `server`; « Le serveur ne répond pas » is `serverOffline`, over the step that failed)
 //   start → signIn → benthicPlusConnect (« Se connecter ou créer un compte ») → email → server → serverCode → a subscribed
-//     account: serverDownload → benthicPlusReady (« Votre carnet est prêt »), or createChoice when the account holds no
-//     logbook (task 2026-11-17-266: createChoice → createName | createSend → createInterrupted | createOffline);
-//     any other account: benthicPlusOffer
+//     account: serverDownload → benthicPlusReady (« Votre carnet est prêt »), or createSend when the account holds no
+//     logbook (9 December 2026: no choice screen any more; the device's logbook is sent, or an empty one is created, see
+//     lib/server-create.js; createSend → createInterrupted | createOffline); any other account: benthicPlusOffer
+//   The desktop window's « Commencer un carnet sur cet ordinateur » (Benthic+) opens createName (→ createOffline).
 //   start → discover → benthicPlusOffer (« Benthic+, l'offre ») → welcome → benthicPlusWelcome (after a purchase) → benthicPlusReady
 //   benthicPlusOffer → benthicPlusAll (« Tout ce qui est inclus », task 2026-11-19-295): « Retour » returns to the offer.
 //   Both entries (`signIn`, `discover`) are the choices of the first step; « Continuer sans compte » and
@@ -32,7 +33,7 @@
  *   |'open'|'openCloudService'|'openCloudConnect'|'openCloudConnected'|'openChoose'|'openWebdav'|'openGit'
  *   |'server'|'serverCode'|'serverOffline'|'serverDownload'
  *   |'benthicPlusConnect'|'benthicPlusOffer'|'benthicPlusAll'|'benthicPlusReady'|'benthicPlusWelcome'|'benthicPlusPair'
- *   |'createChoice'|'createName'|'createSend'|'createInterrupted'|'createOffline'} Step
+ *   |'createName'|'createSend'|'createInterrupted'|'createOffline'} Step
  */
 
 /** The steps that hold the name field: the pencil of the later steps goes back to the last of them. */
@@ -78,8 +79,6 @@ const FORWARD = {
   // A device without the account's data key (task 2026-11-23-348): the pairing step comes before « Votre carnet est prêt ».
   'serverDownload:pair': 'benthicPlusPair',
   'benthicPlusPair:ready': 'benthicPlusReady',
-  'createChoice:blank': 'createName',
-  'createChoice:send': 'createSend',
   'createName:offline': 'createOffline',
   'openCloudService:service': 'openCloudConnect',
   'openCloudService:webdav': 'openWebdav',
@@ -166,22 +165,18 @@ export function hasLogbookTitle(step) {
  * « Importer un carnet… »): it leaves the first launch and the logbook stays as it was.
  * @param {Step} step
  * @param {boolean} [leavable] the first launch can be left
- * @param {Step[]} [stack] the steps so far (« Aucun carnet sur votre compte » keeps « Retour » only where it leaves)
  */
-export function hasBack(step, leavable = false, stack = []) {
+export function hasBack(step, leavable = false) {
   if (step === 'start') return leavable;
-  // « Aucun carnet sur votre compte » (5 December 2026): signed in, nothing to go back to; « Retour » only where it leaves the
-  // first launch (entered from the account sheet, « Envoyer le carnet de cet appareil »).
-  if (step === 'createChoice') return leavesFirstLaunch(stack, leavable);
   return !NO_BACK.includes(step);
 }
 
 /**
  * The steps with no « Retour »: a running import or download (they have « Annuler »), the upload and its two stops
- * (« Annuler l'envoi », « Reprendre l'envoi », « Revenir à l'accueil »), and the end of the Benthic+ screens, which
- * leave through their own buttons, and « Aucun carnet sur votre compte » after a sign-in (see hasBack).
+ * (« Ne pas attendre », « Reprendre l'envoi », « Revenir à l'accueil »), and the end of the Benthic+ screens, which
+ * leave through their own buttons.
  */
-const NO_BACK = /** @type {Step[]} */ (['importProgress', 'importBenthic', 'serverDownload', 'createChoice', 'createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair']);
+const NO_BACK = /** @type {Step[]} */ (['importProgress', 'importBenthic', 'serverDownload', 'createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair']);
 
 /**
  * What the system Back (Android back key and gesture, predictive back; the iOS left-edge swipe) does on a step. It does
@@ -189,7 +184,7 @@ const NO_BACK = /** @type {Step[]} */ (['importProgress', 'importBenthic', 'serv
  *   - the first step leaves the first launch when it was entered from the logbook's menu, else sends the app to the
  *     background (the first launch cannot be dismissed);
  *   - a step with a « Retour » goes one step back (the stack already cuts the steps that must not be re-entered: after an
- *     e-mail code the stack holds the address step, never the spent code step, see `enterCreate` and `enterOffer`);
+ *     e-mail code the stack holds the address step, never the spent code step, see `enterSend` and `enterOffer`);
  *   - a running import, download or upload presses its own « Annuler » (`cancel`);
  *   - the offer presses « Continuer sans abonnement » (`without`: back to the first step, nothing was created);
  *   - the end screens (purchase done, health, ready) and the stops of an upload do nothing (`ignore`): what was
@@ -217,13 +212,13 @@ const CANCEL_BUTTON = /** @type {Record<string, string>} */ ({
 });
 
 /**
- * A signed-in account that holds no logbook: « Aucun carnet sur votre compte ». No « Retour » and no system Back (the
- * account is signed in; the account avatar in the header opens the account sheet, which signs out).
+ * A signed-in account that holds no logbook (9 December 2026): the upload starts at once, over the address step (the device's
+ * logbook, or an empty one; lib/server-create.js). No « Retour »; the system Back presses « Ne pas attendre ».
  * @param {Step[]} stack
  * @returns {Step[]}
  */
-export function enterCreate(stack) {
-  return [...cutAtServer(stack), 'createChoice'];
+export function enterSend(stack) {
+  return [...cutAtServer(stack), 'createSend'];
 }
 
 /**
@@ -243,7 +238,7 @@ function cutAtServer(stack) {
 
 /**
  * Development only (simulated Google sign-in): a subscribed account goes straight to the download, over the address step so
- * that « Retour » from « Aucun carnet sur votre compte » leaves for it, as after an e-mail code.
+ * that the steps after it sit over the address step, as after an e-mail code.
  * @param {Step[]} stack
  * @returns {Step[]}
  */
@@ -267,12 +262,13 @@ export function replaceTop(stack, step) {
  * The stack of the first launch entered from the logbook's menu: « Nouveau carnet » opens the name step, « Importer un
  * carnet… » the import step (the file is picked first, task 2026-12-07-535), both above the first screen. `open` (« Ouvrir mon
  * carnet Benthic ») is no longer reached from the menu; it stays for a later merge. The free account sheet (task 2026-11-18-281)
- * opens the offer (« S'abonner ») or « Se connecter ou créer un compte » (« Se connecter »).
+ * opens the offer (« S'abonner ») or « Se connecter ou créer un compte » (« Se connecter »). « Envoyer le carnet au serveur »
+ * (`move`) starts the upload of the device's logbook (lib/open-offer.svelte.js).
  * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'} first
  * @returns {Step[]}
  */
 export function menuEntry(first) {
-  if (first === 'move') return ['start', 'createChoice'];
+  if (first === 'move') return ['start', 'createSend'];
   if (first === 'offer') return ['start', 'benthicPlusOffer'];
   if (first === 'signIn') return ['start', 'benthicPlusConnect'];
   return ['start', first];
@@ -294,7 +290,7 @@ export function offerShowsSignIn(stack) {
  * @param {boolean} fromMenu
  */
 export function leavesFirstLaunch(stack, fromMenu) {
-  return fromMenu && stack.length <= 2 && stack[0] === 'start' && (stack[1] === 'benthicPlusOffer' || stack[1] === 'benthicPlusConnect' || stack[1] === 'createChoice');
+  return fromMenu && stack.length <= 2 && stack[0] === 'start' && (stack[1] === 'benthicPlusOffer' || stack[1] === 'benthicPlusConnect');
 }
 
 /**

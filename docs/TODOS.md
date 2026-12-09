@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 347
+Next number: 348
 
 ## List
 
@@ -88,3 +88,4 @@ Next number: 347
 - #344 [design] Offre Benthic+ (après la connexion, téléphone, tablette, iPad) : retirer « Aucun compte n’est créé. » des maquettes (le compte est créé dès la connexion), et donner au bas de l’écran une marge sous le dernier élément (sur la tablette Android en paysage, il touchait le bord). Le code est fait (9 déc. 2026) ; adapter les maquettes. Demandé par Christian le 9 déc. 2026.
 - #345 [design] « Importer un carnet » (premier lancement, téléphone, tablette, iPad) : retirer « D’où viennent vos plongées ? » sous le titre dans les maquettes de docs/mockups-release (13 fichiers la contiennent). Le code est fait (9 déc. 2026) ; adapter les maquettes. Demandé par Christian le 9 déc. 2026.
 - #346 [design] Carte d’un fichier .benthic (« Nouveau carnet », progression, remplacement ; bureau-importer-benthic-*) : le logo seul, sans tuile ; sous « Ce que le fichier contient », la première ligne se lit « 312 plongées et 48 sites », sans compte à droite. Le code est fait (9 déc. 2026) ; adapter les maquettes. Demandé par Christian le 9 déc. 2026.
+- #347 [design] Après la connexion à Benthic+ : retirer « Aucun carnet sur votre compte » des maquettes (téléphone, tablette, iPad, bureau ; android-serveur-creer-choix*, android-tablette-serveur-creer-choix-*, bureau-serveur-creer-choix*). L’app décide seule : le carnet de l’appareil est envoyé, ou un carnet vide est créé (le code est fait, 9 déc. 2026). Dessiner l’écran posé quand le serveur et l’appareil ont chacun un carnet : « Quel carnet gardez-vous ? », avec ce que devient celui qui est écarté (gardé en copie sur l’appareil, ou effacé) ; Christian tranche dans la séance de design. Demandé par Christian le 9 déc. 2026.

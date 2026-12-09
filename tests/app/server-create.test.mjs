@@ -1,45 +1,72 @@
 // Creating a logbook on the Benthic server and the Benthic+ screens (tasks 2026-11-17-265 and 266): the format
-// writer, the upload and its resume after a cut connection, the choices, where an account goes after the code, the
+// writer, the upload and its resume after a cut connection, what follows when the account holds no logbook, where an account goes after the code, the
 // inert billing seams, the steps and their order, and the texts. The screens are read from their source.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createChoices } from '../../app/src/lib/server-create.js';
+import { afterServerLookup, readDeviceLogbook } from '../../app/src/lib/server-create.js';
 import { afterSignIn, summaryRows } from '../../app/src/lib/benthic-plus.js';
 import { purchaseSubscription, signInWithApple, signInWithGoogle } from '../../app/src/lib/benthic-plus-billing.js';
-import { back, enterCreate, enterOffer, forward, hasBack, replaceTop, systemBack } from '../../app/src/lib/first-launch-steps.js';
+import { back, enterOffer, enterSend, forward, hasBack, leavesFirstLaunch, menuEntry, replaceTop, systemBack } from '../../app/src/lib/first-launch-steps.js';
 
 const root = new URL('../../app/src/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`))]));
 
-// --- The choices and the steps -----------------------------------------------------------------------------
+// --- What follows the sign-in, and the steps ------------------------------------------------------------------
 
-test('the third choice appears only when a logbook exists on the device', () => {
-  assert.deepEqual(createChoices(null), ['blank', 'import']);
-  assert.deepEqual(createChoices(undefined), ['blank', 'import']);
-  assert.deepEqual(createChoices({ name: 'Mon carnet', dives: 312 }), ['blank', 'import', 'device']);
-  const source = read('components/FirstLaunchServerCreate.svelte');
-  assert.match(source, /\{:else if c\.deviceLogbook\}/);
-  assert.match(source, /serverCreate\.sendTitle/);
+// Christian, 9 December 2026: « Aucun carnet sur votre compte » is gone; the app decides by itself.
+test('after a sign-in the app decides: send the device’s logbook, create an empty one, or download the server’s', () => {
+  // 1. Nothing on the server, dives on the device: the device's logbook is sent.
+  assert.equal(afterServerLookup({ serverHasLogbook: false, deviceDives: 312 }), 'send');
+  assert.equal(afterServerLookup({ serverHasLogbook: false, deviceDives: 1 }), 'send');
+  // 2. Nothing on the server, no logbook on the device or one without dives: an empty logbook on the server.
+  assert.equal(afterServerLookup({ serverHasLogbook: false, deviceDives: 0 }), 'blank');
+  // 3. A logbook on the server, none on the device: it is downloaded, as before.
+  assert.equal(afterServerLookup({ serverHasLogbook: true, deviceDives: 0 }), 'download');
+  // 4. Both hold a logbook: unchanged (the download) until the screen that asks which one to keep (to-do #347).
+  assert.equal(afterServerLookup({ serverHasLogbook: true, deviceDives: 312 }), 'download');
+});
+
+test('the device’s logbook is read with its name and its number of dives, null when there is none', async () => {
+  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}, {}, {}] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 3 });
+  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 0 });
+  assert.equal(await readDeviceLogbook({ listDives: async () => ({ exists: false, dives: [] }) }, 'Mon carnet'), null);
+  assert.equal(await readDeviceLogbook({ listDives: async () => { throw new Error('no core'); } }, 'Mon carnet'), null);
+});
+
+test('no choice screen: a sign-in without a logbook on the server goes straight to the upload', () => {
+  const server = read('components/FirstLaunchServer.svelte');
+  assert.match(server, /if \(!activationNoLogbook\(\)\) \{[\s\S]*?goServerLogbook\(device\);/);
+  assert.doesNotMatch(server, /goCreate/);
+  const flow = read('lib/first-launch.svelte.js');
+  assert.match(flow, /source: send \? 'device' : 'blank'/);
+  const screen = read('components/FirstLaunchServerCreate.svelte');
+  assert.doesNotMatch(screen, /createChoice|ReleaseChoiceRow/);
+  assert.match(screen, /await createServerLogbook\(BenthicCore, access, \{ source: 'blank' \}\);/);
+  // « Envoyer le carnet au serveur » (the backup screen) starts the same upload.
+  assert.match(read('lib/open-offer.svelte.js'), /enterFromMenu\('move'\);\s*prepareServerLogbook\(device\);/);
+  for (const lang of ['fr', 'en']) for (const key of ['title', 'lead', 'blankTitle', 'importTitle', 'sendTitle', 'sendHelp']) assert.equal(langs[lang].serverCreate[key], undefined, `${lang}: ${key}`);
 });
 
 test('the creation steps follow the mock-ups and the upload has no « Retour »', () => {
   let stack = ['start', 'server', 'serverCode', 'serverDownload'];
-  stack = enterCreate(stack);
-  assert.deepEqual(stack, ['start', 'server', 'createChoice']);
+  stack = enterSend(stack);
+  assert.deepEqual(stack, ['start', 'server', 'createSend']);
   assert.deepEqual(back(stack), ['start', 'server']);
-  assert.deepEqual(forward(stack, 'blank'), [...stack, 'createName']);
-  assert.deepEqual(forward(stack, 'send'), [...stack, 'createSend']);
-  assert.deepEqual(forward([...stack, 'createName'], 'offline').at(-1), 'createOffline');
-  assert.deepEqual(replaceTop([...stack, 'createSend'], 'createInterrupted'), [...stack, 'createInterrupted']);
-  for (const step of ['createChoice', 'createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome']) assert.equal(hasBack(step), false, step);
+  assert.deepEqual(forward(['start', 'createName'], 'offline').at(-1), 'createOffline');
+  assert.deepEqual(replaceTop(stack, 'createInterrupted'), ['start', 'server', 'createInterrupted']);
+  for (const step of ['createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome']) assert.equal(hasBack(step), false, step);
   for (const step of ['createName', 'benthicPlusConnect', 'server']) assert.equal(hasBack(step), true, step);
-  // « Aucun carnet sur votre compte » (5 December 2026): no « Retour » after a sign-in; from the account sheet it is the way out.
-  assert.equal(hasBack('createChoice', false, stack), false);
-  assert.equal(hasBack('createChoice', true, ['start', 'createChoice']), true);
-  assert.equal(systemBack(stack, false).kind, 'ignore');
-  assert.equal(systemBack(['start', 'createChoice'], true).kind, 'leave');
+  // The system Back presses « Ne pas attendre », after a sign-in and from the account sheet alike.
+  assert.equal(systemBack(stack, false).kind, 'cancel');
+  assert.deepEqual(menuEntry('move'), ['start', 'createSend']);
+  assert.equal(leavesFirstLaunch(menuEntry('move'), true), false);
+  assert.equal(systemBack(menuEntry('move'), true).kind, 'cancel');
+  // « Ne pas attendre » before anything was sent: the first launch closes when it came from a menu, else its first step.
+  const steps = read('components/FirstLaunchSteps.svelte');
+  assert.match(steps, /function serverStopped\(\) \{\s*logbook\.welcomeHold = false;\s*if \(flow\.origin === 'menu'\) leave\(\);\s*else goBackTo\('start'\);/);
+  assert.match(read('components/FirstLaunchServerCreate.svelte'), /if \(c\.deviceReady\) onlater\(\);\s*else onstop\(\);/);
 });
 
 test('the two entries of the first step, and the way of the offer', () => {
@@ -120,9 +147,9 @@ test('no development address in the screens of the release edition', () => {
 test('every text of the new screens is in fr and en, and the price is the one of the task', () => {
   for (const lang of ['fr', 'en']) {
     const c = langs[lang];
-    for (const base of ['sendTitle', 'nameHelp', 'safe', 'created', 'offlineHelp', 'interruptedHelp']) for (const s of ['', 'Phone', 'Iphone', 'Desktop']) assert.ok(`${base}${s}` in c.serverCreate, `${lang}: ${base}${s}`);
+    for (const base of ['nameHelp', 'safe', 'created', 'offlineHelp', 'interruptedHelp']) for (const s of ['', 'Phone', 'Iphone', 'Desktop']) assert.ok(`${base}${s}` in c.serverCreate, `${lang}: ${base}${s}`);
     for (const s of ['', 'Phone', 'Iphone', 'Desktop']) assert.ok(`lead${s}` in c.benthicPlus.ready, `${lang}: ready lead${s}`);
-    for (const key of ['sendHelp', 'sendingName']) assert.equal(typeof c.serverCreate[key], 'object', `${lang}: ${key} is a plural`);
+    for (const key of ['sendingName']) assert.equal(typeof c.serverCreate[key], 'object', `${lang}: ${key} is a plural`);
     assert.ok(c.serverSteps.backHome);
     assert.ok(!('title' in c.serverSteps), 'no « Serveur Benthic » overline text');
   }
