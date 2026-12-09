@@ -20,7 +20,7 @@
   import { gear, loadInventory, change } from '../lib/inventory.svelte.js';
   import { entryProblems } from '../lib/inventory.js';
   import { todayIso, nextDueAfter, parseStamp } from '../lib/maintenance.js';
-  import { taskLabel } from '../lib/maintenance-text.js';
+  import { taskInline } from '../lib/maintenance-text.js';
   import { photoToDataUrl } from '../lib/photo.js';
   import { dateHint, formatDate, readTypedDate, typedDate } from '../lib/format.js';
   import { liveError } from '../lib/live-validation.svelte.js';
@@ -116,7 +116,7 @@
 
   <ReadOnlyNotice />
 
-  <p class="bc-maintenance-note--what">{[piece?.name ?? '', item ? taskLabel(item).toLocaleLowerCase() : ''].filter(Boolean).join(' · ')}</p>
+  <p class="bc-maintenance-note--what">{[piece?.name ?? '', item ? taskInline(item) : ''].filter(Boolean).join(' · ')}</p>
 
   <div class="bc-maintenance-note--fields">
     <h2 class="bc-maintenance-note--group" id="bc-note-kind">{t('maintenance.note.type')}</h2>
