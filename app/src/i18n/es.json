@@ -3364,7 +3364,7 @@
       "Versión gratuita: sus condiciones de uso aparecen antes de empezar o importar un diario, con el botón «Rechazar». Allí elige si se envían los informes de errores.",
       "Benthic Bureau: la versión descargada del sitio web se actualiza sola; el aviso «Actualización lista» le avisa, y Acerca de muestra su estado. En el diario, los viajes forman bloques redondeados, cada año tiene su propio título y la banda azul muestra el mes al desplazarse. Con el teclado, las flechas también pasan por los viajes; Espacio o Intro abre o cierra el viaje. En «Descubrir Benthic+», «¿Ya estás suscrito? Inicia sesión» está bajo el precio.",
       "Tabletas Android: en horizontal, Acerca de muestra sus enlaces en dos columnas.",
-      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto."
+      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",
@@ -6245,7 +6245,6 @@
       "priceDetail": "son $1.25 al mes",
       "subscribe": "Suscribirse",
       "without": "Continuar sin suscribirse",
-      "noAccount": "No se crea ninguna cuenta.",
       "restore": "Restaurar compras",
       "termsPhone": "Pagado con tu cuenta de Apple. Se renueva automáticamente; cancela en el App Store al menos 24 h antes del fin del periodo.",
       "terms": "La suscripción se renueva automáticamente cada año a {price}, salvo que se cancele al menos 24 horas antes del fin del periodo. El pago se carga a tu cuenta de Apple al confirmar la compra. Gestiona o cancela la suscripción en Ajustes › tu nombre › Suscripciones.",

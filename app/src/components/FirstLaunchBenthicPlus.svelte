@@ -460,9 +460,8 @@
         <p class="bc-plus--terms">{t('benthicPlus.offer.terms', { price: offerPrice })}</p>
       {/if}
       <button type="button" class="bc-plus--text bc-plus--text-centre" onclick={() => { rememberOfferSession(null); onwithout(); }}>{t('benthicPlus.offer.without')}</button>
-      <p class="bc-plus--no-account">{t('benthicPlus.offer.noAccount')}</p>
       {#if ios && phoneOffer}
-        <!-- iPhone (ios-btplus-offre): the renewal terms with « Restaurer les achats » as a link at their end, between « Aucun compte n'est créé » and « Déjà abonné ? ». -->
+        <!-- iPhone (ios-btplus-offre): the renewal terms with « Restaurer les achats » as a link at their end, between « Continuer sans abonnement » and « Déjà abonné ? ». -->
         <p class="bc-plus--terms bc-plus--terms-phone">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus--terms-link" onclick={restore}>{t('benthicPlus.offer.restore')}</button></p>
       {/if}
       {#if offerShowsSignIn(flow.stack)}
@@ -790,14 +789,6 @@
       &:disabled {
         opacity: 0.6;
       }
-    }
-
-    .bc-plus--no-account {
-      margin: 0;
-      text-align: center;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
     }
 
     /* « Déjà abonné ? Se connecter »: grey text, the link underlined in the main blue (task 2026-11-18-281). */
@@ -1815,11 +1806,6 @@
           font-weight: 500;
           line-height: 20px;
           color: var(--bc-text-2);
-        }
-
-        .bc-plus--no-account {
-          font-size: 13px;
-          line-height: 16px;
         }
 
         .bc-plus--terms-phone {

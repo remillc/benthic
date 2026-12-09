@@ -1367,10 +1367,12 @@
     }
 
     /* The Benthic+ offer on a tablet and an iPad (task 2026-12-07-533; android-tablette-btplus-offre-paysage): 40 dp above the
-       column, 56 dp below it (the help link's 48 dp row sits 4 dp above the foot, as on every tablet step). Landscape: the board's. */
+       column, 56 dp below it (the help link's 48 dp row sits 4 dp above the foot, as on every tablet step). Landscape: the board's.
+       The foot is the system bar's top: the help link stands on --f7-safe-area-bottom (components/WelcomeHelpLink.svelte), so the
+       column does too, else a navigation bar or a home indicator lays the link over the column's last line. */
     @media (orientation: landscape) {
       .bc-first-launch.bc-first-launch--plus-offer {
-        padding: 40px 64px 56px;
+        padding: 40px 64px calc(56px + var(--f7-safe-area-bottom, 0px));
       }
     }
 

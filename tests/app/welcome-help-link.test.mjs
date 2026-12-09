@@ -64,7 +64,9 @@ test('tablet: the link is a 48 dp row pinned 4 dp above the bottom edge, iOS kee
   // The desktop keeps its own link (28 dp above the bottom, 6 × 12 padding).
   assert.match(link, /:global\(html\.bc-desktop-app \.bc-welcome-help-link\) \{\s*position: absolute;\s*left: var\(--bc-help-link-left, 50%\);\s*bottom: 28px;\s*height: auto;\s*margin: 0;\s*padding: 6px 12px;/);
   const steps = src('components/FirstLaunchSteps.svelte');
-  assert.match(steps, /\.bc-first-launch\.bc-first-launch--plus-offer \{\s*padding: 40px 64px 56px;\s*\}/);
+  // 56 dp under the offer's column, above the system bar like the help link (Christian, 9 December 2026: on a tablet with a
+  // navigation bar, the link lay over the column's last line).
+  assert.match(steps, /\.bc-first-launch\.bc-first-launch--plus-offer \{\s*padding: 40px 64px calc\(56px \+ var\(--f7-safe-area-bottom, 0px\)\);\s*\}/);
   const welcome = src('pages/WelcomeStart.svelte');
   const ios = welcome.slice(welcome.indexOf('{:else}'));
   assert.match(ios, /<\/a>\s*<WelcomeHelpLink \/>\s*\{\/if\}/);
