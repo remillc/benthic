@@ -67,7 +67,7 @@
   import ValidationDialog from '../components/ValidationDialog.svelte';
   import DiveDetailSkeleton from '../components/DiveDetailSkeleton.svelte';
   import { deviceStore } from '../lib/device-store.js';
-  import { readTab, saveTab, stepTab, DETAIL_TABS } from '../lib/detail-tab.js';
+  import { firstTab, saveTab, stepTab, DETAIL_TABS } from '../lib/detail-tab.js';
   import { hasRecordedValues } from '../lib/desktop-edit.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { startup } from '../lib/startup.svelte.js';
@@ -805,8 +805,11 @@
    */
   const reading = $derived(ipad() && !desk);
   const selectionMenuActive = $derived(layout.split && !desk && !f7route.params.trip && logbook.checkedDiveIds.length > 0);
-  /** The last tab chosen is kept for the next dive and the next session (task 2026-11-15-191). */
-  let tab = $state(readTab(deviceStore));
+  /**
+   * The desktop keeps the last tab chosen for the next dive and the next session (task 2026-11-15-191); a tablet opens
+   * each dive on Informations (detail-tab.js). Back to the same dive keeps its tab: its page is still there.
+   */
+  let tab = $state(firstTab(deviceStore, layout.desktop));
   const deskTabs = DETAIL_TABS;
   /** iPhone (task 2026-11-24-387): a segmented control « Infos, Équipement, Gaz, Notes, Carte » instead of the Material tabs. */
   const iosPhone = $derived(theme.ios && layout.phone);
@@ -815,7 +818,7 @@
   /** @param {import('../lib/detail-tab.js').DetailTab} key */
   function chooseTab(key) {
     tab = key;
-    saveTab(deviceStore, key);
+    if (desk) saveTab(deviceStore, key);
   }
   /** The key figures: Prof. max, Durée, Prof. moy., Temp., Gaz, Consommation (those known). */
   const deskFigures = $derived.by(() => {
@@ -879,7 +882,7 @@
 
 
   // --- Tablet and phone (tasks 2026-11-24-382, 386 and 387): the desktop's tabs and cards, edited in place. A tablet shows the
-  // tab chosen (kept like the desktop's); a phone is one page of five groups, the tab row sticks under the top bar, a tap on a
+  // tab chosen (each dive opens on Informations); a phone is one page of five groups, the tab row sticks under the top bar, a tap on a
   // tab scrolls to its group and the tab of the group in view is the selected one.
   /** The dive's trip, as the Informations tab's Conditions card names it. */
   const tripText = $derived(trip ? trip.location || t('trip.startingOn', { date: formatDate(logbook.dives.filter((d) => d.trip?.id === trip.id).map((d) => d.date).sort()[0]) }) : '');

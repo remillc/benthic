@@ -18,7 +18,7 @@ import {
   withoutItem,
 } from '../../app/src/lib/desktop-edit.js';
 import { DEFAULT_LAYERS, LAYER_KEY, readLayers, saveLayers, setLayer } from '../../app/src/lib/profile-layers.js';
-import { TAB_KEY, readTab, saveTab, stepTab } from '../../app/src/lib/detail-tab.js';
+import { TAB_KEY, readTab, saveTab, stepTab, firstTab } from '../../app/src/lib/detail-tab.js';
 
 const metric = { length: 'm', temperature: 'C', pressure: 'bar', volume: 'l', weight: 'kg' };
 const imperial = { length: 'ft', temperature: 'F', pressure: 'psi', volume: 'cuft', weight: 'lbs' };
@@ -215,6 +215,18 @@ test('the detail tab last chosen is kept; ← → wrap round the five tabs', () 
   assert.equal(stepTab('info', 'ArrowRight'), 'equipment');
   assert.equal(stepTab('info', 'ArrowLeft'), 'map');
   assert.equal(stepTab('map', 'ArrowRight'), 'info');
+});
+
+test('a dive opened on a tablet starts on Informations; the desktop keeps the last tab chosen', () => {
+  const store = memory();
+  saveTab(store, 'gas');
+  assert.equal(firstTab(store, true), 'gas');
+  assert.equal(firstTab(store, false), 'info');
+  const page = readFileSync(new URL('../../app/src/pages/DiveDetail.svelte', import.meta.url), 'utf8');
+  assert.match(page, /let tab = \$state\(firstTab\(deviceStore, layout\.desktop\)\)/);
+  // Only the desktop writes the tab chosen: a tablet never changes the desktop's.
+  assert.match(page, /if \(desk\) saveTab\(deviceStore, key\)/);
+  assert.doesNotMatch(page, /readTab\(/);
 });
 
 test('two sites of the same name show once in the site sheet and the suggestions (Svelte keys them by name)', () => {
