@@ -48,7 +48,7 @@
 <style>
   @layer bc.components {
     :global(.popup.bc-account-manage-dialog) {
-      --f7-popup-tablet-width: min(800px, calc(100vw - 48px));
+      --f7-popup-tablet-width: min(920px, calc(100vw - 48px));
       --f7-popup-tablet-height: 640px;
       background: var(--bc-background);
       max-height: calc(100vh - 32px);
@@ -93,7 +93,7 @@
 
     /* iPad: 13 pt corners on the grouped background, a 56 pt bar with the title centred and « OK » on the right. */
     :global(.popup.bc-account-manage-dialog.bc-account-manage-dialog--ios) {
-      --f7-popup-tablet-width: min(760px, calc(100vw - 48px));
+      --f7-popup-tablet-width: min(880px, calc(100vw - 48px));
       --f7-popup-tablet-border-radius: 13px;
       border-radius: 13px;
       box-shadow: 0 10px 40px rgb(0 0 0 / 0.2);
