@@ -17,6 +17,7 @@ import { backThroughGuard } from './leave-guard.js';
 import { welcomeBack } from './first-launch-back.js';
 import { trace } from './nav-trace.js';
 import { isBusy } from './router-guard.js';
+import { settingsReturn } from './navigation.svelte.js';
 
 /** @typedef {'system'|'escape'|'test'} BackSource */
 
@@ -191,7 +192,9 @@ function dispatch(layersOnly) {
       trace('back-ignored', `${view.el?.id?.replace(/^view-/, '') ?? 'view'} changing`);
       return 'busy';
     }
-    f7.tab.show('#view-logbook');
+    // Réglages opened over another section (a tablet's Account view): that section shows again, where the diver was.
+    const from = settingsReturn(view);
+    f7.tab.show(`#view-${from ?? 'logbook'}`);
     return 'logbook';
   }
   return minimize();

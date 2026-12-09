@@ -30,7 +30,7 @@
   import ButtonGroup from '../components/ButtonGroup.svelte';
   import MenuButton from '../components/MenuButton.svelte';
   import { layout, ios, ipad, bottomNav, desktopApp, desktopMac } from '../lib/layout.svelte.js';
-  import { navigation } from '../lib/navigation.svelte.js';
+  import { navigation, leaveSettings } from '../lib/navigation.svelte.js';
   import WheelDialog from '../components/WheelDialog.svelte';
   import { t, tIfExists, deviceLanguage, currentLocale } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
@@ -1692,7 +1692,8 @@
         <!-- ios-reglages-langue and ios-reglages-profil-deco (a long title) draw the chevron alone; every other subpage « ‹ Réglages ». -->
         <BackLink label={section === 'language' || section === 'decompression' ? '' : t('settings.title')} name={t('detail.back')} />
       {:else}
-        <Link back iconOnly>
+        <!-- Back to where the diver was before opening Réglages (lib/navigation.svelte.js, leaveSettings). -->
+        <Link iconOnly onClick={() => void leaveSettings(f7router)}>
           <i class="icon icon-back"></i>
           <span class="bc-sr-only">{t('detail.back')}</span>
         </Link>
