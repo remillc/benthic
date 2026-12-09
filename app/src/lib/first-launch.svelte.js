@@ -67,6 +67,8 @@ export const flow = $state({
     error: /** @type {''|'WRONG_CODE'|'CODE_EXPIRED'|'TOO_MANY_ATTEMPTS'} */ (''),
     resendAt: 0,
     lockedUntil: 0,
+    /** What « Réessayer » of « Le serveur ne répond pas » repeats; here because each step mounts its screen anew. */
+    retry: /** @type {(() => Promise<void>)|null} */ (null),
   },
   /**
    * Creating a logbook on the Benthic server (task 2026-11-17-266). `source` is what is sent: the logbook already on
@@ -217,7 +219,7 @@ export function resetFlow() {
   flow.connection = 'idle';
   flow.gitProblem = '';
   Object.assign(flow.webdav, { url: '', user: '', password: '', error: '' });
-  Object.assign(flow.server, { email: '', emailError: false, code: '', error: '', resendAt: 0, lockedUntil: 0 });
+  Object.assign(flow.server, { email: '', emailError: false, code: '', error: '', resendAt: 0, lockedUntil: 0, retry: null });
   flow.found = [];
   flow.source = null;
   Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, deviceLogbook: null, deviceReady: false, fresh: false, retry: null });

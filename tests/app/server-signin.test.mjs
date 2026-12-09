@@ -261,7 +261,8 @@ test('the Android debug build allows clear text to the development server only; 
 
 test('the session goes to the plugin\'s secure storage, never to the device store or localStorage', () => {
   const server = read('components/FirstLaunchServer.svelte');
-  assert.match(server, /BenthicCore\.serverSessionSave/);
+  assert.match(server, /await saveServerSession\(session\)/);
+  assert.match(read('lib/benthic-plus-state.svelte.js'), /BenthicCore\.serverSessionSave/);
   for (const file of ['components/FirstLaunchServer.svelte', 'lib/server-api.js', 'lib/server-logbook.js', 'lib/server-transport.js', 'lib/server-signin.js']) {
     assert.doesNotMatch(read(file), /localStorage|deviceStore|device-store|sessionStorage/, file);
   }

@@ -28,7 +28,7 @@ import { importProgress } from './import-progress.svelte.js';
 import { importPayload } from './import-files.js';
 import { isRelease } from './edition.js';
 import { sheetVariant } from './account-sheet.js';
-import { loadBenthicPlusAccount, benthicPlusAccount, benthicPlusSubscriber, setBenthicPlusAccount } from './benthic-plus-state.svelte.js';
+import { loadBenthicPlusAccount, benthicPlusAccount, benthicPlusSubscriber, endDroppedSession, savedSessionToken, setBenthicPlusAccount } from './benthic-plus-state.svelte.js';
 import { isIgnoredCloudAccount } from './subsurface-cloud.js';
 import { isServerRepository } from './server-logbook.js';
 import { signalAccountData } from './account-sync-signal.js';
@@ -1072,6 +1072,8 @@ export async function signOut({ deleteCopy = false } = {}) {
   if (logbook.benthicPlus || benthicPlusAccount.signedIn) {
     // The server ends the session and drops this device's push tokens (never waited for long, never fatal).
     await signOutPush();
+    // Also when no push token was sent (the push client ends the session only then): the console must not list this device any more.
+    await endDroppedSession(await savedSessionToken());
     await BenthicCore.serverSessionClear();
   }
   setBenthicPlusAccount({ signedIn: false });

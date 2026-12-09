@@ -31,7 +31,7 @@
   import { activationSignIn } from '../lib/desktop-activation.js';
   import { BenthicCore } from 'benthic-core';
   import { Capacitor } from '@capacitor/core';
-  import { benthicPlusAccount, keepFreeSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
+  import { benthicPlusAccount, endDroppedSession, keepFreeSession, saveServerSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { createServerApi } from '../lib/server-api.js';
   import { serverTransport } from '../lib/server-transport.js';
   import { serverUrl } from '../lib/server-url.js';
@@ -149,14 +149,7 @@
         goOffer();
         return;
       }
-      await BenthicCore.serverSessionSave({
-        email: session.user.email,
-        sessionToken: session.sessionToken,
-        repositoryUrl: session.repository.url,
-        branch: session.repository.branch || 'main',
-        gitUsername: session.git.username,
-        gitToken: session.git.token,
-      });
+      await saveServerSession(session);
       goDownload();
     } catch (e) {
       console.error(`${name} sign-in on the server`, e);
@@ -282,14 +275,7 @@
       const session = answer.session ?? offerSessionOf();
       try {
         if (session?.repository && session.git) {
-          await BenthicCore.serverSessionSave({
-            email: session.user.email,
-            sessionToken: session.sessionToken,
-            repositoryUrl: session.repository.url,
-            branch: session.repository.branch || 'main',
-            gitUsername: session.git.username,
-            gitToken: session.git.token,
-          });
+          await saveServerSession(session);
           purchasedSession = true;
         } else if (!session && benthicPlusAccount.signedIn) purchasedSession = true;
       } catch (e) {
@@ -305,6 +291,9 @@
 
   /** « Continuer sans abonnement »: nothing kept for the account a sign-in sent to the offer, then back to the first step. */
   function withoutSubscribing() {
+    // The sign-in's session is not kept on this device (unless it is the saved one of an ended subscription): end it on the server.
+    const offer = offerSessionOf();
+    if (offer && !benthicPlusAccount.signedIn) void endDroppedSession(offer.sessionToken);
     rememberOfferSession(null);
     onwithout();
   }

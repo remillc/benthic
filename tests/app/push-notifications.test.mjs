@@ -256,7 +256,7 @@ test('the account flows register after the device record, remove when unpaired, 
   assert.match(flows, /open: \(id\) => void wantRequest\(id\)/);
   assert.match(flows, /!known\.has\(r\.id\) && hidden && !pushClient\.registered\(\)/);
   const logbook = read('lib/logbook.svelte.js');
-  assert.match(logbook, /await signOutPush\(\);\s*\n\s*await BenthicCore\.serverSessionClear\(\)/);
+  assert.match(logbook, /await signOutPush\(\);\s*\n(?:\s*\/\/.*\n)?\s*await endDroppedSession\(await savedSessionToken\(\)\);\s*\n\s*await BenthicCore\.serverSessionClear\(\)/);
 });
 
 // « Vos appareils » left Réglages › Notifications (task 2026-11-30-459 and every notifications mock-up: a row that cannot be
