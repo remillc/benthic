@@ -118,7 +118,8 @@ function findHost() {
 const chromePath = findChrome();
 const hostPath = findHost();
 const stage = findFirst([process.env.BENTHIC_STAGE, path.join(root, 'build/desktop/stage'), 'F:/projets/benthic/build/desktop/stage']);
-const sample = findFirst([path.join(root, 'core/sample/SampleLogbook.ssrf'), path.join(stage || '', 'SampleDivesV2.ssrf')]);
+// BENTHIC_SAMPLE: another logbook to load (site/screenshots/store.mjs adds a dive to the sample one).
+const sample = findFirst([process.env.BENTHIC_SAMPLE, path.join(root, 'core/sample/SampleLogbook.ssrf'), path.join(stage || '', 'SampleDivesV2.ssrf')]);
 if (!chromePath || !hostPath || !sample) {
   console.log(`navigation e2e skipped: ${!chromePath ? 'no Chrome (set CHROME)' : !hostPath ? 'no core host (set BENTHIC_HOST)' : 'no sample log'}`);
   process.exit(2);

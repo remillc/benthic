@@ -58,6 +58,9 @@ const FONT_STACK = "'Source Sans 3', Roboto, system-ui, sans-serif";
 process.env.VITE_SHOW_ROUTE = '';
 process.env.VITE_SHOW_PERF = '';
 process.env.VITE_DEV_ACCOUNTS = '';
+// The sample logbook plus one dive made for the store: a decompression dive on the Kinghorn wreck, the newest of the
+// logbook, so that its profile shows the temperature, the tissues and the ceiling. The shipped sample is unchanged.
+process.env.BENTHIC_SAMPLE = storeLogbook();
 const { openTab, blankTab, sleep, cleanup } = await import('../../tests/e2e/navigation.mjs');
 
 try {
@@ -72,11 +75,11 @@ process.exit(0);
 
 // --- The pictures -------------------------------------------------------------------------------------------------
 
-/** icon-512.png: the full-bleed light icon drawn by Chrome at 512 px, written as a 32-bit PNG (RGBA). */
+/** icon-512.png: the Benthic logo, the wave on a round badge (docs/brand/benthic-logo-1024.png), at 512 px, as a
+ * 32-bit PNG (RGBA) with its transparent corners. */
 async function icon() {
-  const svg = readFileSync(path.join(root, 'docs/brand/benthic-icon-light-fullbleed.svg'), 'utf8').replace(/width="108" height="108"/, 'width="512" height="512"');
-  const file = await render('icon-512', 512, 512, `<!DOCTYPE html><html><head><style>html, body { margin: 0; } svg { display: block; }</style></head><body>${svg}</body></html>`);
-  magick([file, '-strip', 'PNG32:' + file]);
+  const file = path.join(outDir, 'icon-512.png');
+  magick([path.join(root, 'docs/brand/benthic-logo-1024.png'), '-filter', 'Lanczos', '-resize', '512x512', '-strip', 'PNG32:' + file]);
   report(file);
 }
 
@@ -180,6 +183,54 @@ async function tablet(lang, { name, width, height, scale }) {
   }
 }
 
+// --- The store's logbook -----------------------------------------------------------------------------------------
+
+/** Writes the sample logbook with the Kinghorn dive added, in the temporary folder, and returns its path. */
+function storeLogbook() {
+  const sample = readFileSync(path.join(root, 'core/sample/SampleLogbook.ssrf'), 'utf8');
+  const mmss = (t) => `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')} min`;
+  // The depth (m) at each turn of the dive: descent to the bow, along the deck, the stern, then the stops.
+  const END = 2280; // 38 min: with the core's padding after the surface the axis ends at 40 min, so the profile fills the width.
+  const plan = [[0, 0], [150, 24], [240, 27.4], [540, 28.6], [900, 26.8], [1260, 28.1], [1500, 25.2], [1620, 21],
+    [1740, 12], [1800, 6], [1980, 6], [2010, 3], [2220, 3], [END, 0]];
+  const at = (t) => {
+    const i = plan.findIndex(([pt]) => pt >= t);
+    if (i <= 0) return plan[Math.max(0, i)][1];
+    const [t0, d0] = plan[i - 1], [t1, d1] = plan[i];
+    return d0 + ((d1 - d0) * (t - t0)) / (t1 - t0);
+  };
+  let seed = 41;
+  const wobble = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296 - 0.5) * 0.5;
+  let samples = '';
+  let temp = 23;
+  let sum = 0;
+  let max = 0;
+  for (let t = 0; t <= END; t += 10) {
+    const depth = t === 0 || t === END ? 0 : Math.max(0, at(t) + (at(t) > 4 && at(t) < 22 ? 0 : wobble()));
+    // The St. Lawrence in August: 23 °C at the surface, 20.5 °C on the wreck, read by a sensor that lags (3 min).
+    temp += (23 - Math.min(2.5, depth * 0.09) - temp) * (10 / 180);
+    sum += depth;
+    max = Math.max(max, depth);
+    samples += `  <sample time='${mmss(t)}' depth='${depth.toFixed(2)} m'${t % 60 === 0 ? ` temp='${temp.toFixed(1)} C'` : ''} />\n`;
+  }
+  const dive = `<dive number='41' divesiteid='a1b20009' date='2026-08-22' time='10:15:00' duration='${mmss(END)}'>
+  <buddy>Alex</buddy>
+  <cylinder size='11.094 l' workpressure='206.843 bar' description='AL80' start='207.0 bar' end='52.0 bar' />
+  <divecomputer model='Sample'>
+  <depth max='${max.toFixed(2)} m' mean='${(sum / (END / 10 + 1)).toFixed(2)} m' />
+  <temperature water='20.5 C' />
+  <water salinity='1000 g/l' />
+${samples}  </divecomputer>
+</dive>
+`;
+  const log = sample
+    .replace('</divesites>', "<site uuid='a1b20009' name='Kinghorn' gps='44.3800 -75.9300'>\n</site>\n</divesites>")
+    .replace('</dives>', `${dive}</dives>`);
+  const file = path.join(tmpdir(), 'benthic-store-logbook.ssrf');
+  writeFileSync(file, log);
+  return file;
+}
+
 // --- Steps in the app ---------------------------------------------------------------------------------------------
 
 async function setLanguage(tab, lang) {
@@ -196,15 +247,26 @@ async function waitFor(tab, check, arg, label = 'a condition') {
   throw new Error(`timed out waiting for ${label}`);
 }
 
-/** Opens the sample logbook's dive « Lock 23 » (else the first one) and waits for its profile. */
+/** Opens the store's dive « Kinghorn » (else the first one), waits for its profile and turns on its temperature,
+ * tissues and ceiling layers. */
 async function openDive(tab) {
   await tab.run(() => {
     const rows = [...document.querySelectorAll('.bc-dive-row--link')].filter((n) => n.getClientRects().length);
-    const row = rows.find((n) => /Lock 23/.test(n.textContent ?? '')) ?? rows[0];
+    const row = rows.find((n) => /Kinghorn/.test(n.textContent ?? '')) ?? rows[0];
     /** @type {HTMLElement} */ (row).click();
     return 1;
   });
   await waitFor(tab, () => !!document.querySelector('.page-current svg path, .page-current canvas'), undefined, 'the dive profile');
+  await sleep(1000);
+  // The layers are remembered for the session: a second call (the tablet) finds them on and leaves them.
+  await tab.run(() => {
+    for (const button of document.querySelectorAll('.bc-dive-profile--filter')) {
+      if (!button.getClientRects().length) continue;
+      const on = /^(Temp.|Tissu|Tissue|Plafond|Ceiling)/.test(button.textContent?.trim() ?? '');
+      if (on && button.getAttribute('aria-pressed') !== 'true') /** @type {HTMLElement} */ (button).click();
+    }
+    return 1;
+  });
   await sleep(1500);
 }
 
