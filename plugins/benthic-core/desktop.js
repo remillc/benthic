@@ -45,7 +45,7 @@ export function sampleWindow() {
   const g = /** @type {any} */ (globalThis);
   return !!g.benthicDesktop && new URLSearchParams(g.location?.search ?? '').has('sample');
 }
-const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY']);
+const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY', 'LOCAL_COPY_EXISTS', 'NO_REPOSITORY']);
 
 /** The separator a path uses (Windows paths come with backslashes). @param {string} p */
 const separator = (p) => (p.includes('\\') && !p.includes('/') ? '\\' : '/');

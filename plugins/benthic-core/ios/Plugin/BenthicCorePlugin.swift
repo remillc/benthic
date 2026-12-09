@@ -1336,6 +1336,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 }
                 let known: Set<String> = [
                     "BAD_ADDRESS", "BAD_CREDENTIALS", "BAD_BRANCH", "DENIED", "NO_LOG", "CREATE_FAILED", "LOG_EXISTS", "NOT_EMPTY",
+                    "LOCAL_COPY_EXISTS", "NO_REPOSITORY",
                 ]
                 let final = known.contains(code) ? code : "NETWORK"
                 call.reject(final, final)
