@@ -706,7 +706,8 @@ export function withWaterType(result) {
  *   Connects the logbook to the repository (an empty token keeps the stored one): checks the
  *   branch on the server, creates it when `empty` says the repository holds no reference,
  *   then stores the access (Android Keystore). Rejects with BAD_ADDRESS, BAD_CREDENTIALS,
- *   BAD_BRANCH, DENIED, NETWORK, NO_LOG, CREATE_FAILED, LOG_EXISTS, NOT_EMPTY; the previous
+ *   BAD_BRANCH, DENIED, NETWORK, NO_LOG, CREATE_FAILED, LOG_EXISTS, NOT_EMPTY, LOCAL_COPY_EXISTS (a local
+ *   copy that could not be moved aside), NO_REPOSITORY; the previous
  *   access is then set again. signOut forgets it and erases the token.
  * @property {() => Promise<{exists: boolean, head: string}>} probeCloud
  *   Head of the log branch on the server, network only; may run during a load.

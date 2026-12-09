@@ -70,6 +70,8 @@ export function asServerError(e) {
   const code = String(/** @type {any} */ (e)?.code ?? /** @type {any} */ (e)?.message ?? '');
   if (code === 'DENIED' || code === 'BAD_CREDENTIALS') return new ServerLogbookError('REFUSED');
   if (code === 'NOT_EMPTY' || code === 'LOG_EXISTS') return new ServerLogbookError('NOT_EMPTY');
+  // A local copy the core could not move aside is a failure on the device, never the server's silence.
+  if (code === 'LOCAL_COPY_EXISTS' || code === 'NO_REPOSITORY') return new ServerLogbookError('FAILED');
   if (code === 'NETWORK' || code === 'UNREACHABLE' || code === 'BAD_ADDRESS') return new ServerLogbookError('UNREACHABLE');
   return new ServerLogbookError('FAILED');
 }

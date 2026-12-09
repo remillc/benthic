@@ -1523,10 +1523,7 @@ int git_create_log(std::string &json, std::string &error)
 		return -1;
 	}
 	std::error_code ec;
-	if (std::filesystem::exists(info.localdir, ec)) {
-		error = "LOCAL_COPY_EXISTS";
-		return -1;
-	}
+	const bool local_copy = std::filesystem::exists(info.localdir, ec);
 	// Never create anything unless the server says, now, that it holds no
 	// reference at all (a push of the first branch cannot overwrite anything).
 	CheckResult state;
@@ -1542,6 +1539,26 @@ int git_create_log(std::string &json, std::string &error)
 			has_branch = has_branch || b == branch;
 		error = has_branch ? "LOG_EXISTS" : "NOT_EMPTY";
 		return -1;
+	}
+	// A local copy of a repository the server now holds empty is stale: it
+	// belongs to a repository that was deleted and made again at the same
+	// address (a Benthic account deleted, then created again with the same
+	// e-mail address, gets the same repository). Opening it would push its old
+	// history into the new repository; it is moved aside, never deleted, next
+	// to the other local copies (the core's cloud cache directory), as
+	// "<localdir>.stale-<UTC time>". It may hold the only copy of the deleted
+	// account's dives, so nothing removes it afterwards (the app's data being
+	// cleared or the app uninstalled does).
+	if (local_copy) {
+		const std::time_t now = std::time(nullptr);
+		char stamp[32];
+		std::strftime(stamp, sizeof(stamp), "%Y%m%dT%H%M%SZ", std::gmtime(&now));
+		const std::string aside = info.localdir + ".stale-" + stamp;
+		std::filesystem::rename(info.localdir, aside, ec);
+		if (ec) {
+			error = "LOCAL_COPY_EXISTS: the stale local copy could not be moved aside: " + ec.message();
+			return -1;
+		}
 	}
 	// No local copy: the core clones, finds no branch and creates it with an
 	// empty commit pushed to the server (create_and_push_remote).

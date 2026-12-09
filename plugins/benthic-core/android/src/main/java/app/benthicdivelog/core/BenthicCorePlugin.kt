@@ -940,7 +940,7 @@ class BenthicCorePlugin : Plugin() {
                 e.message?.contains("Credentials rejected") == true -> "DENIED"
                 else -> e.message.orEmpty().substringBefore(':').ifEmpty { "CORE_ERROR" }
             }
-            val known = setOf("BAD_ADDRESS", "BAD_CREDENTIALS", "BAD_BRANCH", "DENIED", "NO_LOG", "CREATE_FAILED", "LOG_EXISTS", "NOT_EMPTY")
+            val known = setOf("BAD_ADDRESS", "BAD_CREDENTIALS", "BAD_BRANCH", "DENIED", "NO_LOG", "CREATE_FAILED", "LOG_EXISTS", "NOT_EMPTY", "LOCAL_COPY_EXISTS", "NO_REPOSITORY")
             val final = if (code in known) code else "NETWORK"
             Log.i(TAG, "gitConnect: $final")
             call.reject(final, final)
