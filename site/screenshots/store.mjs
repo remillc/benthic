@@ -106,7 +106,7 @@ async function render(name, width, height, html) {
   }
 }
 
-/** The feature graphic's page: the blue band of the app's header, the icon, the name and the headline. */
+/** The feature graphic's page: the blue band of the app's header with its light rays, the icon, the name and the headline. */
 function featureHtml(lang) {
   const iconSvg = readFileSync(path.join(root, 'docs/brand/benthic-icon-light-fullbleed.svg'), 'utf8');
   const font = pathToFileURL(path.join(root, 'docs/brand/fonts')).href;
@@ -114,17 +114,22 @@ function featureHtml(lang) {
 ${fontFaces(font)}
 html, body { margin: 0; width: 1024px; height: 500px; overflow: hidden; }
 /* The site's hero (site/site.css, --bc-hero): the brand's ocean-night blue. */
-body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%); color: #FFFFFF; font-family: ${FONT_STACK}; display: flex; align-items: center; justify-content: center; }
-.bc-store-feature { display: flex; align-items: center; gap: 48px; padding: 0 96px; }
+body { background: linear-gradient(180deg, #2A6FB0 0%, #1F5C99 30%, #0C3866 100%); color: #FFFFFF; font-family: ${FONT_STACK}; display: flex; align-items: center; justify-content: center; position: relative; }
+/* The site's light rays (site/build.mjs, HELP_RAYS; site/site.css, .bc-help-contact--rays): the app's drawing scaled by
+   the width / 390 from the top left, the sun far beyond the top right corner, blurred 2 px, fading out at 65 %. */
+.bc-store-feature--rays { position: absolute; inset: 0; width: 100%; height: 100%; filter: blur(2px); mask-image: linear-gradient(180deg, #000 0, transparent 65%); }
+.bc-store-feature { display: flex; align-items: center; gap: 48px; padding: 0 96px; position: relative; }
 .bc-store-feature--icon { width: 168px; height: 168px; border-radius: 38px; overflow: hidden; flex: none; box-shadow: 0 0 0 2px rgba(255,255,255,.14); }
 .bc-store-feature--icon svg { width: 100%; height: 100%; display: block; }
 .bc-store-feature--name { font-family: 'Outfit', ${FONT_STACK}; font-size: 72px; font-weight: 600; letter-spacing: -0.5px; margin: 0 0 14px; line-height: 1; }
 .bc-store-feature--headline { font-size: 32px; font-weight: 400; line-height: 1.25; margin: 0; max-width: 560px; color: #E3ECF6; }
-</style></head><body><div class="bc-store-feature">
+</style></head><body>${rays()}<div class="bc-store-feature">
 <div class="bc-store-feature--icon">${iconSvg}</div>
 <div><p class="bc-store-feature--name">Benthic</p><p class="bc-store-feature--headline">${HEADLINE[lang]}</p></div>
 </div></body></html>`;
 }
+/** The rays, copied from site/build.mjs (HELP_RAYS). */
+function rays() { return '<svg class="bc-store-feature--rays" aria-hidden="true" viewBox="0 0 390 1000" preserveAspectRatio="xMinYMin slice"><g fill="#fff"><polygon points="760,-900 -414,1000 -591.6,1000" fill-opacity="0.05"/><polygon points="760,-900 -190,1000 -290.4,1000" fill-opacity="0.045"/><polygon points="760,-900 72.6,1000 -112.8,1000" fill-opacity="0.06"/><polygon points="760,-900 188.5,1000 10.8,1000" fill-opacity="0.05"/></g></svg>'; }
 /** The brand's fonts (docs/brand/fonts): Outfit for the wordmark, Source Sans 3 for the text. @param {string} base */
 function fontFaces(base) {
   return `@font-face { font-family: 'Outfit'; font-weight: 100 900; src: url('${base}/outfit-latin-variable.woff2') format('woff2'); }
