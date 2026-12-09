@@ -3187,7 +3187,7 @@
       "Kostenlose Version: Ihre Nutzungsbedingungen erscheinen, bevor Sie ein Logbuch beginnen oder importieren, mit der Schaltfläche „Ablehnen“. Dort wählen Sie, ob Fehlerberichte gesendet werden.",
       "Benthic Bureau: Die von der Website heruntergeladene Version aktualisiert sich selbst; der Hinweis „Update bereit“ informiert Sie, und „Über“ zeigt den Status. Im Logbuch bilden Reisen abgerundete Blöcke, jedes Jahr hat eine eigene Überschrift, und das blaue Band zeigt beim Scrollen den Monat. Mit der Tastatur halten die Pfeiltasten auch bei Reisen; Leertaste oder Eingabetaste öffnet oder schließt die Reise. In „Benthic+ entdecken“ steht „Schon abonniert? Anmelden“ unter dem Preis.",
       "Android-Tablets: Im Querformat zeigt „Über“ seine Links in zwei Spalten.",
-      "Korrekturen: Das Tauchprofil endet beim Ausstieg, ohne leeren Streifen. Auf Android-Tablets führt der Zurück-Pfeil der Einstellungen zu dem Bildschirm zurück, von dem aus Sie sie geöffnet haben. Jeder Tauchgang öffnet sich auf Tablets und Computern auf „Informationen“. Das Beispiel-Logbuch öffnet sich auch, wenn das Logbuch des Geräts leer ist. Unter Windows funktioniert der UDDF-Export von Benthic Bureau. Der Preis von Benthic+ steht als „14,99 US-$“. Statt „Open Circuit“ steht dort „Offenes System“, und Wartungsaufgaben beginnen groß. Auf Android-Tablets im Querformat scrollen die Bedingungen von Benthic+ als ein Block, und die Schaltfläche bleibt unter dem Text. Auf Tablets behält das Benthic+-Angebot einen Rand unter seiner letzten Schaltfläche. „Erneut versuchen“ startet die Anmeldung oder das Senden an den Benthic-Server nach einer Unterbrechung neu. „Logbuch importieren“ hat keine Frage mehr unter dem Titel und keine Zeilen „Logbuch der vorigen Version“."
+      "Korrekturen: Das Tauchprofil endet beim Ausstieg, ohne leeren Streifen. Auf Android-Tablets führt der Zurück-Pfeil der Einstellungen zu dem Bildschirm zurück, von dem aus Sie sie geöffnet haben. Jeder Tauchgang öffnet sich auf Tablets und Computern auf „Informationen“. Das Beispiel-Logbuch öffnet sich auch, wenn das Logbuch des Geräts leer ist. Unter Windows funktioniert der UDDF-Export von Benthic Bureau. Der Preis von Benthic+ steht als „14,99 US-$“. Statt „Open Circuit“ steht dort „Offenes System“, und Wartungsaufgaben beginnen groß. Auf Android-Tablets im Querformat scrollen die Bedingungen von Benthic+ als ein Block, und die Schaltfläche bleibt unter dem Text. Auf Tablets behält das Benthic+-Angebot einen Rand unter seiner letzten Schaltfläche. „Erneut versuchen“ startet die Anmeldung oder das Senden an den Benthic-Server nach einer Unterbrechung neu. „Logbuch importieren“ hat keine Frage mehr unter dem Titel und keine Zeilen „Logbuch der vorigen Version“. Die Karte einer .benthic-Datei zeigt das Logo ohne Rahmen. Ihr Inhalt lautet „100 Tauchgänge und 28 Tauchplätze“."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
@@ -7226,7 +7226,7 @@
   "benthicImport": {
     "fileCardDetail": "Vollständiger Benthic-Export, {date}",
     "contentsTitle": "Inhalt der Datei",
-    "rowDives": "Tauchgänge und Tauchplätze",
+    "rowDivesSites": "{dives} und {sites}",
     "rowEquipment": "Ausrüstung, Sets und Wartung",
     "rowProfile": "Profil, Brevets und Dokumente",
     "rowMedia": "Fotos und Videos der Tauchgänge",

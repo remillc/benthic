@@ -27,7 +27,10 @@ export function contentsRows(counts, t, format = (n) => String(n)) {
   /** @type {{ key: 'dives'|'equipment'|'profile'|'media', title: string, value: string }[]} */
   const rows = [];
   if (counts.dives > 0) {
-    rows.push({ key: 'dives', title: t('benthicImport.rowDives'), value: counts.sites ? `${format(counts.dives)} · ${format(counts.sites)}` : format(counts.dives) });
+    // « 100 plongées et 28 sites » as one sentence, no count on the right (Christian, 9 December 2026).
+    const dives = t('welcomeSteps.summaryDives', { n: counts.dives });
+    const title = counts.sites ? t('benthicImport.rowDivesSites', { dives, sites: t('welcomeSteps.summarySites', { n: counts.sites }) }) : dives;
+    rows.push({ key: 'dives', title, value: '' });
   }
   if (counts.gear || counts.kits || counts.maintenance) {
     const parts = [counts.gear ? t('benthicImport.pieces', { n: counts.gear }) : '', counts.kits ? t('benthicImport.kits', { n: counts.kits }) : ''].filter(Boolean);

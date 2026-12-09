@@ -448,7 +448,7 @@ test('the rows of « Ce que le fichier contient » come from the manifest, only 
   assert.deepEqual(
     contentsRows(counts, t).map((r) => [r.title, r.value]),
     [
-      ['Plongées et sites', '312 · 48'],
+      ['312 plongées et 48 sites', ''],
       ['Équipement, kits et entretien', '14 pièces · 2 kits'],
       ['Profil, brevets et documents', '3 brevets'],
       ['Photos et vidéos des plongées', '1.2 Go'],
