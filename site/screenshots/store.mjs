@@ -13,12 +13,11 @@
 //                                  ceiling on), 3 its Équipement (the kit, the computer, the suit), 4 the service reminders
 //                                  (« Entretien »: the cylinder's inspection due next month, its own page), 5 the statistics, 6 the planner's result (30 m for
 //                                  30 min on air), 7 the gas tools (best mix);
-//   - tablet7-<lang>-<n>.png       1920 × 1200 (1280 × 800 dp at 1.5), and tablet10-<lang>-<n>.png 2560 × 1600 (the same
-//                                  1280 × 800 dp at 2), the Android tablet look with two panes (from 840 × 680 dp, so not
-//                                  960 × 600): 1 the logbook with the Kinghorn dive beside it, 2 its Équipement tab, 3 the
+//   - tablet10-<lang>-<n>.png      2560 × 1600 (1280 × 800 dp at 2), the Android tablet look with two panes. No 7-inch
+//                                  set: a 7-inch tablet is under the two panes' 840 × 680 dp, and Google does not require it: 1 the logbook with the Kinghorn dive beside it, 2 its Équipement tab, 3 the
 //                                  service reminders with the cylinder's inspection due next month opened beside them, 4 the statistics with the
 //                                  « dives per year » chart in the pane, 5 the planner (30 m for 30 min on air) and its result.
-//   - service-overdue-<device>-<lang>.png (device: phone, tablet7, tablet10) and service-list-phone-<lang>.png, outside the
+//   - service-overdue-<device>-<lang>.png (device: phone, tablet10) and service-list-phone-<lang>.png, outside the
 //                                  set, for reference: the overdue reminder opened (in red), and on the phone the list of
 //                                  reminders (one overdue, one due soon).
 // No enlarged profile: the app enlarges it only in the desktop layout (DiveDetail.svelte, `onenlarge`).
@@ -53,7 +52,6 @@ mkdirSync(outDir, { recursive: true });
 
 const PHONE = { width: 412, height: 824, scale: 3 };
 const TABLETS = [
-  { name: 'tablet7', width: 1280, height: 800, scale: 1.5 },
   { name: 'tablet10', width: 1280, height: 800, scale: 2 },
 ];
 /** The site's headline, per language (site/build.mjs). */
