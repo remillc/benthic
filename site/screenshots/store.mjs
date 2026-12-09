@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0
-// The Google Play listing's graphics of Benthic Dive Log (app.benthicdivelog), made from the real app, in English and French.
+// The Google Play listing's graphics of Benthic Dive Log (app.benthicdivelog), made from the real app, in English, French, German and Spanish.
 //
-//   node site/screenshots/store.mjs [--lang en,fr] [--only icon|feature|phone|tablet]
+//   node site/screenshots/store.mjs [--lang en,fr,de,es] [--only icon|feature|phone|tablet]
 //
 // It writes into build/store/ (not in git):
 //   - icon-512.png                 512 × 512, 32-bit PNG with transparent corners: the Benthic logo, the wave on its round
@@ -58,6 +58,8 @@ const TABLETS = [
 const HEADLINE = {
   en: 'Your dive log, on all your devices.',
   fr: 'Votre carnet de plongée, sur tous vos appareils.',
+  de: 'Dein Tauchlogbuch, auf all deinen Geräten.',
+  es: 'Tu diario de buceo, en todos tus dispositivos.',
 };
 const FONT_STACK = "'Source Sans 3', Roboto, system-ui, sans-serif";
 
@@ -268,6 +270,8 @@ ${samples}  </divecomputer>
 function gearNames(lang) {
   return {
     en: { kit: 'Lake / fresh water', regulator: 'Cold-water regulator', bcd: 'Backplate and wing', suit: 'Trilaminate drysuit', undersuit: 'Fleece undersuit', computer: 'Wrist computer', light: 'Primary light', cylinder: 'AL80 cylinder' },
+    de: { kit: 'See / Süßwasser', regulator: 'Kaltwasser-Atemregler', bcd: 'Backplate und Wing', suit: 'Trilaminat-Trockenanzug', undersuit: 'Fleece-Unterzieher', computer: 'Handgelenk-Computer', light: 'Hauptlampe', cylinder: 'AL80-Flasche' },
+    es: { kit: 'Lago / agua dulce', regulator: 'Regulador de agua fría', bcd: 'Placa y wing', suit: 'Traje seco trilaminado', undersuit: 'Ropa interior polar', computer: 'Ordenador de muñeca', light: 'Foco principal', cylinder: 'Botella AL80' },
     fr: { kit: 'Lac / eau douce', regulator: 'Détendeur eau froide', bcd: 'Plaque et wing', suit: 'Étanche trilaminé', undersuit: 'Sous-vêtement polaire', computer: 'Ordinateur poignet', light: 'Lampe principale', cylinder: 'Bouteille AL80' },
   }[lang];
 }
@@ -366,7 +370,7 @@ async function openDive(tab) {
     for (const button of document.querySelectorAll('.bc-dive-profile--filter')) {
       if (!button.getClientRects().length) continue;
       const label = button.textContent?.trim() ?? '';
-      const want = /^(Temp.|Tissu|Tissue|Plafond|Ceiling)/.test(label);
+      const want = /^(Temp|Tissu|Tissue|Plafond|Ceiling|Gewebe|Deckelung|Tejidos|Techo)/.test(label);
       if (want && button.getAttribute('aria-pressed') !== 'true') {
         off++;
         if (click && !tapped.has(label)) {
