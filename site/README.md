@@ -43,6 +43,18 @@ It runs the app's development build in headless Chrome as `tests/e2e/navigation.
 
 The same script makes Benthic Bureau's picture (task 505): the desktop layout (`?desktop=1`, Windows) in a 1440 × 900 window at twice the pixels, the sample logbook with the dive « Lock 23 » selected (the list on the left, its details and profile on the right). It writes `site/images/desktop-<language>-1200.webp` and `-600.webp`. `--only tablet` or `--only desktop` makes one of the two. A new site language: run the script with `--lang <code>` once the app speaks it.
 
+## Google Play listing graphics
+
+The store listing's graphics of Benthic Dive Log are made from the app by `site/screenshots/store.mjs`, in English and French; the listing's texts are in `docs/store-listing.md`.
+
+```sh
+tools/dev/worktree-setup.sh          # in a worktree: the core host of the desktop build
+(cd app && npm ci)
+node site/screenshots/store.mjs      # --lang en,fr by default; --only icon|feature|phone|tablet
+```
+
+It uses the same harness as `capture.mjs` (`CHROME`, `BENTHIC_HOST`, the sample logbook, no development switches) and writes into `build/store/` (not in git): `icon-512.png` (512 × 512, RGBA, the full-bleed light icon), `feature-<lang>.png` (1024 × 500, no alpha: the icon, the wordmark and the site's headline on the hero blue), five phone screenshots `phone-<lang>-<n>.png` (1236 × 2472, Material phone look: logbook, a dive's details, statistics, the planner's result, best mix) and three screenshots per tablet size, `tablet7-<lang>-<n>.png` (1920 × 1200) and `tablet10-<lang>-<n>.png` (2560 × 1600), both 1280 × 800 dp with two panes (logbook with a dive, statistics with a chart, planner). It prints each file's size; Google wants each side within 320–3840 px, the long side at most twice the short one, and files under 8 MB. No map screen: CDP screenshots do not draw the WebGL maps.
+
 ## Download page
 
 The version and the sizes of the installers are in one place: `DESKTOP_RELEASE` in `build.mjs`; the addresses are built from that version by `installerUrl()` (see below). No release carries desktop installers yet, so it holds placeholders (the app's version, no size) and the build prints a warning; set `placeholder: false` once they are filled. The visitor's system is found by a small inline script (`navigator.userAgentData.platform`, else the user agent): its card comes first, the two others below. Without JavaScript, or on a phone or tablet, the three systems are equal cards. The thank-you page uses the same addresses and puts the visitor's system first, filled.
