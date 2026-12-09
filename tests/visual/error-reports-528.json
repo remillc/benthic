@@ -42,6 +42,32 @@
   ]
  },
  {
+  "name": "btplus-conditions-tablette",
+  "mockup": "docs/mockups/android-tablette-gratuit-conditions-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "wait": 1500 },
+   { "eval": "import('/src/lib/shared-sites.svelte.js').then((m) => { m.sharedSites.termsOpen = true; })" },
+   { "wait": 1200 }
+  ],
+  "note": "no board draws the Benthic+ terms on a tablet: the frame of the free version's terms dialog"
+ },
+ {
+  "name": "btplus-conditions-ipad",
+  "mockup": "docs/mockups/android-tablette-gratuit-conditions-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "wait": 1500 },
+   { "eval": "import('/src/lib/shared-sites.svelte.js').then((m) => { m.sharedSites.termsOpen = true; })" },
+   { "wait": 1200 }
+  ],
+  "note": "no board draws the Benthic+ terms on an iPad: the frame of the free version's terms dialog"
+ },
+ {
   "mockup": "docs/mockups/android-premier-lancement-production.dc.html",
   "device": "phone",
   "route": "/",
