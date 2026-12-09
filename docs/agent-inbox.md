@@ -10718,3 +10718,25 @@ Christian decided this on 9 December 2026. Work in `main`. The app has not been 
 - [ ] Desktop: « Essayer avec un carnet d’exemple » opens the dialog first. Benthic+ sign-in still shows its own dialog only.
 - [ ] Relaunch after accepting: no dialog.
 - [ ] Light and dark match the mock-ups; the full terms exist in fr, en, de and es.
+
+## [ ] 2026-12-09-566 Free version terms: a « Refuser » button, never for the sample logbook, no dialog on desktop (corrects 565)
+
+Christian decided this on 9 December 2026. Corrects task 565; everything else in it stands.
+
+**Mock-ups** (updated in `docs/mockups/`):
+- phone: `android-gratuit-conditions`, `ios-gratuit-conditions`;
+- tablet: `android-tablette-gratuit-conditions-paysage`, `android-tablette-gratuit-conditions-completes-paysage`;
+- each with its `-sombre` board. The `bureau-gratuit-conditions*` boards are removed.
+
+1. **« Refuser »:** a text button, in the accent colour, with no fill.
+   - Phone: under « J’accepte les conditions », 48 px high.
+   - Tablet: to the left of « J’accepte », in the dialog and on the full terms page.
+
+   It closes the dialog and returns to the first screen, where the person can still sign in to Benthic+ or « Découvrir Benthic+ ». Nothing is saved, and the box's state is not kept. The dialog opens again the next time the free version is chosen. Android's Back does the same as « Refuser ».
+2. **Sample logbook:** « Essayer avec un carnet d’exemple » never opens the dialog, on any device. Only « Commencer un carnet » and « Importer un carnet » do.
+3. **Desktop:** no free-version terms dialog at all (its only way in without an account is the sample logbook). Undo whatever 565 added to `DesktopFirstLaunch.svelte` for it.
+
+**Check (tick in your report):**
+- [ ] Phone, then tablet: « Refuser » returns to the first screen; « Commencer un carnet » opens the dialog again.
+- [ ] The sample logbook opens with no dialog, on phone, tablet and desktop.
+- [ ] Accepting after a refusal works, and the box's state goes to Réglages › Avancé.
