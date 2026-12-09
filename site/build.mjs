@@ -11,6 +11,7 @@
 //   build/site/compatible-dive-computers.html  /compatible-dive-computers  compatibility: the dive computers and file formats Benthic reads (fr: /fr/ordinateurs-compatibles)
 //   build/site/privacy.html             /privacy       privacy policy
 //   build/site/terms.html               /terms         Benthic+ terms of use
+//   build/site/free-terms.html          /free-terms    terms of use of the free version (fr: /fr/conditions-gratuites)
 //   build/site/sale-terms.html          /sale-terms    terms of sale and refund of Benthic Bureau (fr: /fr/conditions-de-vente)
 //   build/site/fr/, de/, es/            the same pages in French, German and Spanish (addresses: PATHS)
 //   build/site/_redirects               the former addresses of the policy; the app's links to open.html
@@ -270,7 +271,7 @@ const languages = {
       name: 'English',
       languageLabel: 'Language',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Help' },
-      footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', saleTerms: 'Terms of sale', source: 'Source code', write: 'Write to us' },
+      footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', freeTerms: 'Free version terms of use', saleTerms: 'Terms of sale', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
       price: { plus: '$14.99 US', plusPer: 'a year ($1.25 a month)', bureau: '$29.99 US', once: 'once' },
       home: {
@@ -509,6 +510,11 @@ const languages = {
         heading: 'Benthic+ terms of use',
         description: 'The terms of the Benthic+ subscription: your logbook, your encrypted data and the shared map of dive sites.',
       },
+      freeTerms: {
+        title: 'Terms of use of the free version',
+        heading: 'Terms of use of the free version',
+        description: 'The terms of the free version of Benthic: free software, your logbook stays with you, what goes to Benthic, no warranty.',
+      },
       saleTerms: {
         title: 'Benthic Bureau terms of sale',
         heading: 'Terms of sale',
@@ -531,7 +537,7 @@ const languages = {
       name: 'Français',
       languageLabel: 'Langue',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Aide' },
-      footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', saleTerms: 'Conditions de vente', source: 'Code source', write: 'Nous écrire' },
+      footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', freeTerms: 'Conditions de la version gratuite', saleTerms: 'Conditions de vente', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
       price: { plus: '14,99 $ US', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $ US', once: 'une fois' },
       home: {
@@ -770,6 +776,11 @@ const languages = {
         heading: 'Conditions d’utilisation de Benthic+',
         description: 'Les conditions de l’abonnement Benthic+ : votre carnet, vos données chiffrées et la carte commune des sites de plongée.',
       },
+      freeTerms: {
+        title: 'Conditions d’utilisation de la version gratuite',
+        heading: 'Conditions d’utilisation de la version gratuite',
+        description: 'Les conditions de la version gratuite de Benthic : un logiciel libre, votre carnet reste à vous, ce qui part vers Benthic, sans garantie.',
+      },
       saleTerms: {
         title: 'Conditions de vente de Benthic Bureau',
         heading: 'Conditions de vente',
@@ -792,7 +803,7 @@ const languages = {
       name: 'Deutsch',
       languageLabel: 'Sprache',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Hilfe' },
-      footer: { privacy: 'Datenschutzerklärung (Englisch)', terms: 'Nutzungsbedingungen von Benthic+', saleTerms: 'Verkaufsbedingungen', source: 'Quellcode', write: 'Schreib uns' },
+      footer: { privacy: 'Datenschutzerklärung (Englisch)', terms: 'Nutzungsbedingungen von Benthic+', freeTerms: 'Bedingungen der kostenlosen Version', saleTerms: 'Verkaufsbedingungen', source: 'Quellcode', write: 'Schreib uns' },
       badges: { appStore: 'Laden im App Store', googlePlay: 'Jetzt bei Google Play' },
       price: { plus: '$14.99 US', plusPer: 'pro Jahr ($1.25 pro Monat)', bureau: '$29.99 US', once: 'einmalig' },
       home: {
@@ -1031,6 +1042,11 @@ const languages = {
         heading: 'Nutzungsbedingungen von Benthic+',
         description: 'Die Bedingungen des Abos Benthic+: dein Logbuch, deine verschlüsselten Daten und die gemeinsame Karte der Tauchplätze.',
       },
+      freeTerms: {
+        title: 'Nutzungsbedingungen der kostenlosen Version',
+        heading: 'Nutzungsbedingungen der kostenlosen Version',
+        description: 'Die Bedingungen der kostenlosen Version von Benthic: freie Software, dein Logbuch bleibt bei dir, was an Benthic geht, keine Gewährleistung.',
+      },
       saleTerms: {
         title: 'Verkaufsbedingungen von Benthic Bureau',
         heading: 'Verkaufsbedingungen',
@@ -1053,7 +1069,7 @@ const languages = {
       name: 'Español',
       languageLabel: 'Idioma',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', help: 'Ayuda' },
-      footer: { privacy: 'Política de privacidad (en inglés)', terms: 'Condiciones de uso de Benthic+', saleTerms: 'Condiciones de venta', source: 'Código fuente', write: 'Escríbenos' },
+      footer: { privacy: 'Política de privacidad (en inglés)', terms: 'Condiciones de uso de Benthic+', freeTerms: 'Condiciones de la versión gratuita', saleTerms: 'Condiciones de venta', source: 'Código fuente', write: 'Escríbenos' },
       badges: { appStore: 'Descárgalo en el App Store', googlePlay: 'Disponible en Google Play' },
       price: { plus: '$14.99 US', plusPer: 'al año ($1.25 al mes)', bureau: '$29.99 US', once: 'pago único' },
       home: {
@@ -1292,6 +1308,11 @@ const languages = {
         heading: 'Condiciones de uso de Benthic+',
         description: 'Las condiciones de la suscripción Benthic+: tu diario, tus datos cifrados y el mapa compartido de sitios de buceo.',
       },
+      freeTerms: {
+        title: 'Condiciones de uso de la versión gratuita',
+        heading: 'Condiciones de uso de la versión gratuita',
+        description: 'Las condiciones de la versión gratuita de Benthic: software libre, tu diario sigue siendo tuyo, lo que va a Benthic, sin garantía.',
+      },
       saleTerms: {
         title: 'Condiciones de venta de Benthic Bureau',
         heading: 'Condiciones de venta',
@@ -1332,6 +1353,7 @@ const PATHS = {
   download: { en: 'download', fr: 'telecharger', de: 'download', es: 'descargar' },
   privacy: { en: 'privacy', fr: 'privacy', de: 'privacy', es: 'privacy' },
   terms: { en: 'terms', fr: 'terms', de: 'terms', es: 'terms' },
+  freeTerms: { en: 'free-terms', fr: 'conditions-gratuites', de: 'kostenlos-bedingungen', es: 'condiciones-gratuitas' },
   saleTerms: { en: 'sale-terms', fr: 'conditions-de-vente', de: 'verkaufsbedingungen', es: 'condiciones-de-venta' },
   compatible: { en: 'compatible-dive-computers', fr: 'ordinateurs-compatibles', de: 'kompatible-tauchcomputer', es: 'ordenadores-compatibles' },
 };
@@ -1405,6 +1427,7 @@ function siteFooter(lang, key) {
   return `<footer class="bc-site-footer">
   <span class="bc-site-footer--copyright">© ${new Date().getFullYear()} Benthic</span>
   <a${current('privacy')} href="${href(lang, 'privacy')}">${f.privacy}</a>
+  <a${current('freeTerms')} href="${href(lang, 'freeTerms')}">${f.freeTerms}</a>
   <a${current('terms')} href="${href(lang, 'terms')}">${f.terms}</a>
   <a${current('saleTerms')} href="${href(lang, 'saleTerms')}">${f.saleTerms}</a>
   <a href="${SOURCE}">${f.source}</a>
@@ -2015,7 +2038,7 @@ function formatsSection(lang) {
  * current section marked while scrolling) beside the text in a white card. The text is the app's own file, unchanged
  * but for the ids of its headings, its update date moved to the head, and « En bref » (the privacy policy's first h2
  * and its list) in a box.
- * @param {string} lang @param {'privacy'|'terms'|'saleTerms'} key @param {string} html the source, without its leading comment
+ * @param {string} lang @param {'privacy'|'terms'|'freeTerms'|'saleTerms'} key @param {string} html the source, without its leading comment
  */
 function legalBody(lang, key, html) {
   const l = languages[lang];
@@ -2071,6 +2094,7 @@ const HEAD_PROFILES = {
   compatible: { d: 'M0 18 L40 18 L80 140 L130 146 L160 120 L210 126 L240 96 L300 100 L340 130 L380 126 L430 84 L480 78 L520 62 L560 58 L585 26 L620 18', depth: [86, 170, '18 m'], stop: [462, 54] },
   privacy: { d: 'M0 18 L40 18 L90 110 L140 120 L200 104 L260 116 L320 100 L380 92 L430 80 L470 76 L500 60 L550 58 L575 26 L620 18', depth: [196, 140, '12 m'], stop: [440, 52] },
   terms: { d: 'M0 18 L50 18 L120 186 L170 190 L210 150 L260 128 L320 120 L370 98 L420 92 L460 74 L520 70 L560 34 L620 18', depth: [132, 180, '32 m'], stop: [420, 64] },
+  freeTerms: { d: 'M0 18 L50 18 L100 130 L150 138 L200 120 L260 112 L320 100 L370 90 L420 84 L460 70 L520 66 L560 30 L620 18', depth: [140, 150, '15 m'], stop: [430, 60] },
 };
 
 /**
@@ -2366,6 +2390,9 @@ for (const lang of codes) {
   }
   const terms = await readFile(join(root, 'app', 'public', 'terms', `${lang}.html`), 'utf8');
   await writePage(lang, 'terms', page(lang, 'terms', { title: l.terms.title, description: l.terms.description }, legalBody(lang, 'terms', content(terms)), { layout: 'full' }));
+  // The terms of the free version (task 2026-12-09-565): app/public/terms/free/<language>.html.
+  const freeTerms = await readFile(join(root, 'app', 'public', 'terms', 'free', `${lang}.html`), 'utf8');
+  await writePage(lang, 'freeTerms', page(lang, 'freeTerms', { title: l.freeTerms.title, description: l.freeTerms.description }, legalBody(lang, 'freeTerms', content(freeTerms)), { layout: 'full' }));
   const saleTerms = await readFile(join(root, 'site', 'sale-terms', `${lang}.html`), 'utf8');
   await writePage(lang, 'saleTerms', page(lang, 'saleTerms', { title: l.saleTerms.title, description: l.saleTerms.description }, legalBody(lang, 'saleTerms', content(saleTerms)), { layout: 'full' }));
   await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { layout: 'full' }));

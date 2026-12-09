@@ -2984,6 +2984,20 @@
     "help": "Cuando la app falla, se envía un informe a Benthic automáticamente para ayudarnos a corregir el error. Nunca tus inmersiones, tus sitios ni tu nombre.",
     "changeLater": "Puedes cambiarlo en Ajustes."
   },
+  "freeTerms": {
+    "title": "Antes de empezar",
+    "lead": "Las condiciones de uso de Benthic, en breve.",
+    "freeTitle": "Software libre",
+    "freeText": "Benthic se publica bajo la licencia GPL. Su código fuente es público.",
+    "yoursTitle": "Tu diario sigue siendo tuyo",
+    "yoursText": "Se guarda en este dispositivo, o en la nube que elijas. Tus inmersiones nunca pasan por Benthic.",
+    "warrantyTitle": "Sin garantía",
+    "warrantyText": "Benthic se ofrece tal cual. No sustituye a tu ordenador de buceo ni a tu formación.",
+    "readAll": "Leer las condiciones completas",
+    "fullTitle": "Condiciones de uso",
+    "accept": "Acepto las condiciones",
+    "refuse": "Rechazar"
+  },
   "common": {
     "back": "Atrás",
     "opensAnotherApp": "Abre otra app"
@@ -3360,7 +3374,7 @@
       "Planificador: puede elegir la fecha y la hora de una nueva inmersión en todos los dispositivos. La lista de inmersiones de partida se abre más rápido.",
       "iPhone y iPad: una banda azul encabeza las páginas principales en iPhone. Puede descargar sus inmersiones por Bluetooth y leer el manómetro en una foto. El planificador está en Herramientas en iPad.",
       "Tabletas Android: las tabletas pequeñas muestran un solo panel a la vez. En horizontal, Acerca de muestra sus enlaces en dos columnas.",
-      "Informes de errores: Benthic puede enviarlos por sí mismo, si usted lo acepta. Está desactivado al principio.",
+      "Informes de errores: Benthic puede enviarlos por sí mismo, si usted lo acepta. Está desactivado al principio. La versión gratuita tiene sus propias condiciones de uso: las acepta antes de empezar o importar un diario, y allí elige si se envían los informes.",
       "Diario: puede seleccionarlo todo de una vez. Benthic pide confirmación antes de reemplazar un diario que tiene inmersiones. La importación de un archivo .benthic es mucho más rápida en Android.",
       "Correcciones: los menús ⋮ no siempre se abrían; ahora se abren con cada toque. El año del diario aparecía como «2 026» en iPhone; ahora aparece como «2026»."
     ],

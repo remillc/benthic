@@ -1,0 +1,341 @@
+[
+ {
+  "mockup": "docs/mockups/android-gratuit-conditions.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-gratuit-conditions-sombre.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-gratuit-conditions-completes.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "click": ".bc-free-terms--read"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-gratuit-conditions-completes-sombre.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "click": ".bc-free-terms--read"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/ios-gratuit-conditions.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/ios-gratuit-conditions-sombre.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/ios-gratuit-conditions-completes.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "click": ".bc-free-terms--read"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/ios-gratuit-conditions-completes-sombre.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "click": ".bc-free-terms--read"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-gratuit-conditions-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-gratuit-conditions-paysage-sombre.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-gratuit-conditions-completes-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "click": ".bc-free-terms--read"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-gratuit-conditions-completes-paysage-sombre.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/free-terms.svelte.js').then((m) => { m.freeTerms.open = true; })"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "click": ".bc-free-terms--read"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "mockup": "docs/mockups/android-premier-lancement-production.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   }
+  ],
+  "note": "the first screen without the error reports box"
+ },
+ {
+  "mockup": "docs/mockups/ios-premier-lancement-production.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   }
+  ],
+  "note": "the first screen without the error reports box"
+ },
+ {
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/logbook.svelte.js').then((m) => { m.logbook.welcome = true; })"
+   },
+   {
+    "wait": 1500
+   }
+  ],
+  "note": "the first screen without the error reports box"
+ }
+]

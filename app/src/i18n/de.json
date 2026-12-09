@@ -2827,6 +2827,20 @@
     "help": "Bei einem Absturz der App geht automatisch ein Bericht an Benthic, damit wir den Fehler beheben können. Nie Tauchgänge, Tauchplätze oder Name.",
     "changeLater": "Das lässt sich in den Einstellungen ändern."
   },
+  "freeTerms": {
+    "title": "Vor dem Start",
+    "lead": "Die Nutzungsbedingungen von Benthic in Kürze.",
+    "freeTitle": "Freie Software",
+    "freeText": "Benthic ist unter der GPL-Lizenz veröffentlicht. Der Quellcode ist öffentlich.",
+    "yoursTitle": "Das Logbuch bleibt deins",
+    "yoursText": "Es wird auf diesem Gerät gespeichert oder in der gewählten Cloud. Deine Tauchgänge gehen nie über Benthic.",
+    "warrantyTitle": "Ohne Gewährleistung",
+    "warrantyText": "Benthic wird bereitgestellt, wie es ist. Es ersetzt weder deinen Tauchcomputer noch deine Ausbildung.",
+    "readAll": "Vollständige Bedingungen lesen",
+    "fullTitle": "Nutzungsbedingungen",
+    "accept": "Ich akzeptiere die Bedingungen",
+    "refuse": "Ablehnen"
+  },
   "common": {
     "back": "Zurück",
     "opensAnotherApp": "Öffnet eine andere App"
@@ -3194,7 +3208,7 @@
       "Planer: Sie können Datum und Uhrzeit eines neuen Tauchgangs auf allen Geräten wählen. Die Liste der Ausgangstauchgänge öffnet sich schneller.",
       "iPhone und iPad: Ein blaues Band schmückt die Hauptseiten auf dem iPhone. Sie können Ihre Tauchgänge per Bluetooth herunterladen und das Finimeter von einem Foto ablesen. Der Planer steht auf dem iPad unter Werkzeuge.",
       "Android-Tablets: Kleine Tablets zeigen einen Bereich auf einmal. Im Querformat zeigt „Über“ seine Links in zwei Spalten.",
-      "Fehlerberichte: Benthic kann sie selbst senden, wenn Sie zustimmen. Anfangs ist das aus.",
+      "Fehlerberichte: Benthic kann sie selbst senden, wenn Sie zustimmen. Anfangs ist das aus. Die kostenlose Version hat eigene Nutzungsbedingungen: Sie akzeptieren sie, bevor Sie ein Logbuch beginnen oder importieren, und wählen dort, ob Berichte gesendet werden.",
       "Logbuch: Sie können alles auf einmal auswählen. Benthic fragt nach, bevor es ein Logbuch mit Tauchgängen ersetzt. Der Import einer .benthic-Datei geht auf Android viel schneller.",
       "Korrekturen: ⋮-Menüs öffneten sich nicht immer; jetzt öffnen sie sich bei jeder Berührung. Das Jahr im Logbuch stand auf dem iPhone als „2 026“; jetzt steht dort „2026“."
     ],

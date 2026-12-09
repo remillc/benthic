@@ -14,7 +14,8 @@
   import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import ReleaseChoiceRow from './ReleaseChoiceRow.svelte';
-  import ErrorReportConsent from './ErrorReportConsent.svelte';
+  import FreeTermsDialog from './FreeTermsDialog.svelte';
+  import { freeTerms, withFreeTerms } from '../lib/free-terms.svelte.js';
   import ReleaseField from './ReleaseField.svelte';
   import WelcomeHelpLink from './WelcomeHelpLink.svelte';
   import RecentLogbooks from './RecentLogbooks.svelte';
@@ -1099,8 +1100,8 @@
             <ReleaseChoiceRow main prominent plus plusLabel={t('welcomeSteps.signInChip')} dense={denseRows} icon="login" title={t('welcomeSteps.signInTitle')} help={t('welcomeSteps.signInHelp')} onclick={() => go('signIn')} />
             <!-- Task 2026-12-07-538: « Version gratuite » heads the two choices without an account. -->
             <h2 class="bc-first-launch--free-heading" class:bc-first-launch--free-heading-ios={iphone}>{t('welcomeSteps.freeHeading')}</h2>
-            <ReleaseChoiceRow dense={denseRows} icon={deviceIcon} title={t(deviceKey('welcomeSteps.localTitle', kind))} help={t('welcomeSteps.localHelp')} onclick={() => go('create')} />
-            <ReleaseChoiceRow dense={denseRows} icon="upload" title={t('welcomeSteps.importTitle')} help={t('welcomeSteps.importStartHelp')} onclick={() => go('import')} />
+            <ReleaseChoiceRow dense={denseRows} icon={deviceIcon} title={t(deviceKey('welcomeSteps.localTitle', kind))} help={t('welcomeSteps.localHelp')} onclick={() => withFreeTerms(() => go('create'))} />
+            <ReleaseChoiceRow dense={denseRows} icon="upload" title={t('welcomeSteps.importTitle')} help={t('welcomeSteps.importStartHelp')} onclick={() => withFreeTerms(() => go('import'))} />
           </nav>
           <div class="bc-first-launch--text-buttons">
             {#if demoOffered}
@@ -1109,8 +1110,6 @@
             <button type="button" class="bc-first-launch--text-button" onclick={() => go('discover')}>{t('welcomeSteps.discoverPlus')}</button>
           </div>
           {@render dropLine()}
-          <!-- Task 2026-12-06-528: the error reports' consent, unchecked, under « Découvrir Benthic+ » (android-/ios-premier-lancement-production). -->
-          <ErrorReportConsent />
         {:else if step === 'new' || step === 'importNew'}
           {@render nameStep()}
         {:else if step === 'cloudService'}
@@ -1247,6 +1246,9 @@
   <!-- Task 2026-11-15-219: pinned 28 dp above the bottom of the column on every step, so that it does not move. -->
   {#if !tabletPlusAll}<WelcomeHelpLink />{/if}
 </div>
+
+<!-- The free version's terms (tasks 2026-12-09-565, 566): over the first screen, after « Commencer un carnet » or « Importer un carnet »; never on the desktop app, never for the sample logbook. -->
+{#if freeTerms.open}<FreeTermsDialog />{/if}
 
 <style>
   @layer bc.components {

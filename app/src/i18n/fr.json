@@ -2799,6 +2799,20 @@
     "help": "Quand l’app plante, un rapport part tout seul vers Benthic pour nous aider à corriger l’erreur. Jamais vos plongées, vos sites ni votre nom.",
     "changeLater": "Vous pourrez changer d’avis dans les Réglages."
   },
+  "freeTerms": {
+    "title": "Avant de commencer",
+    "lead": "Les conditions d’utilisation de Benthic, en bref.",
+    "freeTitle": "Un logiciel libre",
+    "freeText": "Benthic est publié sous la licence GPL. Son code source est public.",
+    "yoursTitle": "Votre carnet reste à vous",
+    "yoursText": "Il est gardé sur cet appareil, ou dans le nuage que vous choisissez. Vos plongées ne passent jamais par Benthic.",
+    "warrantyTitle": "Sans garantie",
+    "warrantyText": "Benthic est fourni tel quel. Il ne remplace ni votre ordinateur de plongée ni votre formation.",
+    "readAll": "Lire les conditions complètes",
+    "fullTitle": "Conditions d’utilisation",
+    "accept": "J’accepte les conditions",
+    "refuse": "Refuser"
+  },
   "common": {
     "back": "Retour",
     "opensAnotherApp": "Ouvre une autre app"
@@ -3166,7 +3180,7 @@
       "Planificateur : vous pouvez choisir la date et l’heure d’une nouvelle plongée sur tous les appareils. La liste des plongées de départ s’ouvre plus vite.",
       "iPhone et iPad : un bandeau bleu coiffe les pages principales sur iPhone. Vous pouvez télécharger vos plongées en Bluetooth et lire le manomètre sur une photo. Le planificateur est dans Outils sur iPad.",
       "Tablettes Android : les petites tablettes montrent un seul volet à la fois. En paysage, À propos présente ses liens sur deux colonnes.",
-      "Rapports d’erreurs : Benthic peut les envoyer tout seul, si vous l’acceptez. C’est désactivé au départ.",
+      "Rapports d’erreurs : Benthic peut les envoyer tout seul, si vous l’acceptez. C’est désactivé au départ. La version gratuite a ses conditions d’utilisation : vous les acceptez avant de commencer ou d’importer un carnet, et vous y choisissez d’envoyer ou non les rapports.",
       "Carnet : vous pouvez tout sélectionner d’un coup. Benthic demande confirmation avant de remplacer un carnet qui a des plongées. L’import d’un fichier .benthic va beaucoup plus vite sur Android.",
       "Corrections : les menus ⋮ ne s’ouvraient pas toujours ; ils s’ouvrent maintenant à chaque toucher. L’année du carnet s’écrivait « 2 026 » sur iPhone ; elle s’écrit maintenant « 2026 »."
     ],

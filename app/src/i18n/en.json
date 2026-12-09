@@ -2799,6 +2799,20 @@
     "help": "When the app crashes, a report goes to Benthic on its own to help us fix the error. Never your dives, your sites or your name.",
     "changeLater": "You can change your mind in Settings."
   },
+  "freeTerms": {
+    "title": "Before you start",
+    "lead": "The Benthic terms of use, in short.",
+    "freeTitle": "Free software",
+    "freeText": "Benthic is published under the GPL license. Its source code is public.",
+    "yoursTitle": "Your logbook stays yours",
+    "yoursText": "It is kept on this device, or in the cloud you choose. Your dives never go through Benthic.",
+    "warrantyTitle": "No warranty",
+    "warrantyText": "Benthic is provided as is. It replaces neither your dive computer nor your training.",
+    "readAll": "Read the full terms",
+    "fullTitle": "Terms of use",
+    "accept": "I accept the terms",
+    "refuse": "Decline"
+  },
   "common": {
     "back": "Back",
     "opensAnotherApp": "Opens another app"
@@ -3166,7 +3180,7 @@
       "Planner: you can choose the date and time of a new dive on every device. The list of starting dives opens faster.",
       "iPhone and iPad: a blue band tops the main pages on iPhone. You can download your dives over Bluetooth and read your gauge from a photo. The planner is in Tools on iPad.",
       "Android tablets: small tablets show one pane at a time. In landscape, About shows its links in two columns.",
-      "Error reports: Benthic can send them on its own, if you agree. It is off at first.",
+      "Error reports: Benthic can send them on its own, if you agree. It is off at first. The free version has its own terms of use: you accept them before you start or import a logbook, and choose there whether to send reports.",
       "Logbook: you can select everything at once. Benthic asks before replacing a logbook that has dives. Importing a .benthic file is much faster on Android.",
       "Fixes: ⋮ menus did not always open; they now open on every tap. The logbook year read “2 026” on iPhone; it now reads “2026”."
     ],

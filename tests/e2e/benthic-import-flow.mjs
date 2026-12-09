@@ -158,6 +158,9 @@ export async function benthicImportFlows(h) {
     const tag = label.replace(/ /g, '-');
     await clearDevice(tab);
     await tapText(tab, text('welcomeSteps.importTitle').source.replace(/^\(|\)$/g, ''), welcome);
+    // Phone and tablet: the free version's terms come first, once per browser profile (task 2026-12-09-565).
+    await sleep(400);
+    if (await tab.run(() => !!document.querySelector('.bc-free-terms.modal-in'))) await tapText(tab, text('freeTerms.accept').source, '.bc-free-terms.modal-in');
     await waitFor(tab, () => document.querySelector('.bc-welcome.modal-in [data-step]')?.getAttribute('data-step') === 'import');
     expect(`${label}: « Importer un carnet » opens`, { step: 'import' }, { step: await step(tab) });
 
