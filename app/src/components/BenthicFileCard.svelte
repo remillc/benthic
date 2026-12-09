@@ -10,7 +10,7 @@
 </script>
 
 <div class="bc-benthic-file-card">
-  <span class="bc-benthic-file-card--logo"><img src="logo-light.svg" alt="" width="32" height="32" /></span>
+  <img class="bc-benthic-file-card--logo" src="logo-light.svg" alt="" width="40" height="40" />
   <span class="bc-benthic-file-card--text">
     <span class="bc-benthic-file-card--name">{name}</span>
     {#if exportedAt}<span class="bc-benthic-file-card--detail">{t('benthicImport.fileCardDetail', { date: exportDay(exportedAt) })}</span>{/if}
@@ -29,15 +29,12 @@
       background: var(--bc-surface);
     }
 
+    /* The logo alone, no tile (Christian, 9 December 2026). */
     .bc-benthic-file-card--logo {
       flex: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: var(--bc-release-panel, #0f3a63);
+      display: block;
+      width: 40px;
+      height: 40px;
     }
 
     .bc-benthic-file-card--text {

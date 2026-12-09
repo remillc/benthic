@@ -21,7 +21,7 @@
     {#each rows as row (row.key)}
       <li class="bc-benthic-contents--row" data-row={row.key}>
         <span class="bc-benthic-contents--label">{row.title}</span>
-        <span class="bc-benthic-contents--value">{row.value}</span>
+        {#if row.value}<span class="bc-benthic-contents--value">{row.value}</span>{/if}
       </li>
     {/each}
   </ul>
