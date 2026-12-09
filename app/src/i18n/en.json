@@ -3170,7 +3170,7 @@
       "Free version: its terms of use appear before you start or import a logbook, with a “Decline” button. You choose there whether to send error reports.",
       "Benthic Bureau: the version downloaded from the website updates itself; an “Update ready” notice tells you, and About shows its status. In the logbook, trips form rounded blocks, each year has its own heading, and the blue band shows the month while you scroll. With the keyboard, the arrow keys stop on trips too; Space or Enter opens or closes the trip. In “Discover Benthic+”, “Already subscribed? Sign in” is under the price.",
       "Android tablets: in landscape, About shows its links in two columns.",
-      "Fixes: the dive profile ends at the exit, with no empty band. On Android tablets, the back arrow of Settings takes you back to the screen you opened them from. Every dive opens on Information, on tablets and computers. The sample logbook also opens when the device logbook is empty. On Windows, Benthic Bureau’s UDDF export works. The Benthic+ price reads “$14.99 US”."
+      "Fixes: the dive profile ends at the exit, with no empty band. On Android tablets, the back arrow of Settings takes you back to the screen you opened them from. Every dive opens on Information, on tablets and computers. The sample logbook also opens when the device logbook is empty. On Windows, Benthic Bureau’s UDDF export works. The Benthic+ price reads “$14.99 US”. On tablets, the Benthic+ offer keeps a margin below its last button."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
@@ -5977,7 +5977,6 @@
       "priceDetail": "that is $1.25 a month",
       "subscribe": "Subscribe",
       "without": "Continue without subscribing",
-      "noAccount": "No account is created.",
       "restore": "Restore purchases",
       "termsPhone": "Paid with your Apple account. Renews automatically; cancel in the App Store at least 24 hours before the end of the period.",
       "terms": "The subscription renews automatically every year at {price}, unless it is cancelled at least 24 hours before the end of the period. Payment is charged to your Apple account when you confirm the purchase. You manage or cancel the subscription in Settings › your name › Subscriptions.",

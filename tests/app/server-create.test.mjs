@@ -132,7 +132,8 @@ test('every text of the new screens is in fr and en, and the price is the one of
   assert.equal(langs.fr.benthicPlus.offer.cancelAnytime, 'Résiliable en tout temps');
   assert.equal(langs.fr.benthicPlus.offer.subscribe, 'S’abonner');
   assert.equal(langs.fr.benthicPlus.offer.without, 'Continuer sans abonnement');
-  assert.equal(langs.fr.benthicPlus.offer.noAccount, 'Aucun compte n’est créé.');
+  // « Aucun compte n’est créé. » left the offer (Christian, 9 December 2026).
+  for (const lang of Object.keys(langs)) assert.equal(langs[lang].benthicPlus.offer.noAccount, undefined, lang);
   assert.equal(langs.fr.benthicPlus.welcome.title, 'Bienvenue dans Benthic+ !');
   assert.equal(langs.fr.serverSteps.backHome, 'Revenir à l’accueil');
 });

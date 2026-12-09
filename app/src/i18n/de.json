@@ -3198,7 +3198,7 @@
       "Kostenlose Version: Ihre Nutzungsbedingungen erscheinen, bevor Sie ein Logbuch beginnen oder importieren, mit der Schaltfläche „Ablehnen“. Dort wählen Sie, ob Fehlerberichte gesendet werden.",
       "Benthic Bureau: Die von der Website heruntergeladene Version aktualisiert sich selbst; der Hinweis „Update bereit“ informiert Sie, und „Über“ zeigt den Status. Im Logbuch bilden Reisen abgerundete Blöcke, jedes Jahr hat eine eigene Überschrift, und das blaue Band zeigt beim Scrollen den Monat. Mit der Tastatur halten die Pfeiltasten auch bei Reisen; Leertaste oder Eingabetaste öffnet oder schließt die Reise. In „Benthic+ entdecken“ steht „Schon abonniert? Anmelden“ unter dem Preis.",
       "Android-Tablets: Im Querformat zeigt „Über“ seine Links in zwei Spalten.",
-      "Korrekturen: Das Tauchprofil endet beim Ausstieg, ohne leeren Streifen. Auf Android-Tablets führt der Zurück-Pfeil der Einstellungen zu dem Bildschirm zurück, von dem aus Sie sie geöffnet haben. Jeder Tauchgang öffnet sich auf Tablets und Computern auf „Informationen“. Das Beispiel-Logbuch öffnet sich auch, wenn das Logbuch des Geräts leer ist. Unter Windows funktioniert der UDDF-Export von Benthic Bureau. Der Preis von Benthic+ steht als „14,99 US-$“. Statt „Open Circuit“ steht dort „Offenes System“, und Wartungsaufgaben beginnen groß."
+      "Korrekturen: Das Tauchprofil endet beim Ausstieg, ohne leeren Streifen. Auf Android-Tablets führt der Zurück-Pfeil der Einstellungen zu dem Bildschirm zurück, von dem aus Sie sie geöffnet haben. Jeder Tauchgang öffnet sich auf Tablets und Computern auf „Informationen“. Das Beispiel-Logbuch öffnet sich auch, wenn das Logbuch des Geräts leer ist. Unter Windows funktioniert der UDDF-Export von Benthic Bureau. Der Preis von Benthic+ steht als „14,99 US-$“. Statt „Open Circuit“ steht dort „Offenes System“, und Wartungsaufgaben beginnen groß. Auf Tablets behält das Benthic+-Angebot einen Rand unter seiner letzten Schaltfläche."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
@@ -6027,7 +6027,6 @@
       "priceDetail": "das sind $1.25 im Monat",
       "subscribe": "Abonnieren",
       "without": "Ohne Abo fortfahren",
-      "noAccount": "Es wird kein Konto erstellt.",
       "restore": "Käufe wiederherstellen",
       "termsPhone": "Bezahlt mit deiner Apple-ID. Verlängert sich automatisch; im App Store mindestens 24 Std. vor Ende des Zeitraums kündigen.",
       "terms": "Das Abo verlängert sich jedes Jahr automatisch zu {price}, außer es wird mindestens 24 Stunden vor Ende des Zeitraums gekündigt. Die Zahlung wird bei Kaufbestätigung deiner Apple-ID belastet. Das Abo verwaltest oder kündigst du unter Einstellungen › dein Name › Abos.",

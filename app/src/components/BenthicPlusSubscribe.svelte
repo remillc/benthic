@@ -1,9 +1,9 @@
 <script>
   // @ts-check
   // The subscription block of Benthic+ on a tablet and an iPad (task 2026-12-07-533; mock-ups android-tablette-btplus-offre-paysage and
-  // android-tablette-btplus-complet-paysage): the price, « S’abonner », « Déjà abonné ? Se connecter », « Continuer sans abonnement »
-  // and « Aucun compte n’est créé. », centred. One component for the offer and the end of « Tout ce qui est inclus ». The phones keep
-  // their own blocks (components/FirstLaunchBenthicPlus.svelte).
+  // android-tablette-btplus-complet-paysage): the price, « S’abonner », « Déjà abonné ? Se connecter » and « Continuer sans abonnement »,
+  // centred; no « Aucun compte n’est créé. » line (Christian, 9 December 2026). One component for the offer and the end of « Tout ce
+  // qui est inclus ». The phones keep their own blocks (components/FirstLaunchBenthicPlus.svelte).
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
 
@@ -31,7 +31,6 @@
     <p class="bc-plus-subscribe--already">{t('benthicPlus.offer.already')}&nbsp;<button type="button" class="bc-plus-subscribe--link" onclick={onsignin}>{t('benthicPlus.offer.signIn')}</button></p>
   {/if}
   <button type="button" class="bc-plus-subscribe--without" onclick={onwithout}>{t('benthicPlus.offer.without')}</button>
-  <p class="bc-plus-subscribe--no-account">{t('benthicPlus.offer.noAccount')}</p>
   {#if onrestore}
     <!-- App Store requirements (task 289): the renewal terms and « Restaurer les achats », as on the iPhone. -->
     <p class="bc-plus-subscribe--terms">{t('benthicPlus.offer.termsPhone')} <button type="button" class="bc-plus-subscribe--terms-link" onclick={onrestore}>{t('benthicPlus.offer.restore')}</button></p>
@@ -182,13 +181,6 @@
       &:focus-visible {
         outline: 2px solid var(--bc-release-row-main);
       }
-    }
-
-    .bc-plus-subscribe--no-account {
-      margin: 0;
-      font-size: 13px;
-      line-height: 16px;
-      color: var(--bc-text-2);
     }
 
     .bc-plus-subscribe--terms {
