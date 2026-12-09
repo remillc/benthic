@@ -356,6 +356,23 @@ test('blocks and year headings (task 2026-12-08-564): the tablet card rule, a he
   assert.equal(new Set(keys).size, keys.length);
 });
 
+test('a year heading right after a trip keeps the trip block\'s 8 px under it, open or folded (mock-ups of task 564)', async () => {
+  const { blockRows, tableRows, DEFAULT_SORT, rowOffsets, YEAR_HEIGHT, BLOCK_GAP } = await import('../../app/src/lib/desktop-table.js');
+  const d = (id, date, tripId = 0) => ({ id, number: id, date, trip: tripId ? { id: tripId, location: '' } : null });
+  // 2026: a trip of two; 2025: one dive, then 2024 after a dive outside trips.
+  const dives = [d(4, '2026-01-20T10:00:00', 7), d(3, '2026-01-19T10:00:00', 7), d(2, '2025-05-01T10:00:00'), d(1, '2024-05-01T10:00:00')];
+  for (const collapsed of [{}, { 7: true }]) {
+    const rows = blockRows(tableRows(dives, DEFAULT_SORT, collapsed), DEFAULT_SORT);
+    const years = rows.filter((r) => r.type === 'year');
+    assert.deepEqual(years.map((r) => [r.year, !!r.afterTrip]), [['2026', false], ['2025', true], ['2024', false]]);
+    const o = rowOffsets(rows);
+    const at = rows.findIndex((r) => r.type === 'year' && r.year === '2025');
+    assert.equal(o[at + 1] - o[at], YEAR_HEIGHT + BLOCK_GAP);
+    const later = rows.findIndex((r) => r.type === 'year' && r.year === '2024');
+    assert.equal(o[later + 1] - o[later], YEAR_HEIGHT);
+  }
+});
+
 test('a year heading is never a stop: ↑ ↓ and Shift ranges pass over it', async () => {
   const { blockRows, tableRows, DEFAULT_SORT, rowOffsets, scrollForRow } = await import('../../app/src/lib/desktop-table.js');
   const d = (id, date, tripId = 0) => ({ id, number: id, date, trip: tripId ? { id: tripId, location: '' } : null });
@@ -375,10 +392,12 @@ test('a year heading is never a stop: ↑ ↓ and Shift ranges pass over it', as
     assert.deepEqual(stepStop(rows, null, 1), { dive: 5 });
     // Shift ranges walk the dives only.
     assert.deepEqual(clickSelect({ ids: [5], anchor: 5, focus: 5 }, 2, { shift: true }, rowDiveIds(rows)).ids, collapsed[7] ? [5, 2] : [5, 4, 3, 2]);
-    // The offsets count the headings and the gaps: the 2024 dive's row sits below both.
+    // The offsets count the headings and the gaps: the 2024 dive's row sits below both. The 2024 heading follows the trip,
+    // so it is 8 px taller (the trip block's 8 px under it, as the mock-ups draw it).
     const o = rowOffsets(rows);
     const i = rows.findIndex((r) => r.type === 'dive' && r.dive.id === 2);
-    assert.equal(o[i], rows.slice(0, i).reduce((h, r) => h + (r.type === 'year' ? 44 : 48 + (r.gapBefore ? 8 : 0)), 0));
+    assert.equal(rows[i - 1].afterTrip, true);
+    assert.equal(o[i], rows.slice(0, i).reduce((h, r) => h + (r.type === 'year' ? 44 + (r.afterTrip ? 8 : 0) : 48 + (r.gapBefore ? 8 : 0)), 0));
     assert.equal(scrollForRow(o, i, 0, 100) > 0, true);
   }
 });

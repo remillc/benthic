@@ -1348,7 +1348,7 @@
             {#each visibleRows as row, at (row.type === 'year' ? row.key : row.type === 'trip' ? `t${row.id}` : `d${row.dive.id}`)}
               {#if row.type === 'year'}
                 <!-- A year's heading (task 2026-12-08-564): scrolls with the rows; no stop for the keyboard or a click. -->
-                <tr class="bc-desktop-logbook--year-row" aria-rowindex={windowStart + at + 2}>
+                <tr class="bc-desktop-logbook--year-row" class:bc-desktop-logbook--after-trip={row.afterTrip} aria-rowindex={windowStart + at + 2}>
                   <th class="bc-desktop-logbook--year" scope="rowgroup" colspan={columnsNow.length}>{row.year}</th>
                 </tr>
               {:else if row.type === 'trip'}
@@ -1373,8 +1373,9 @@
                         }
                       }}
                     >
-                      <span class="bc-desktop-logbook--chevron" class:bc-desktop-logbook--open={row.expanded} aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span>
-                      <span class="bc-desktop-logbook--trip-icon" aria-hidden="true"><Icon name="trip" size={16} /></span>
+                      <!-- The mock-ups' chevron: down when folded, up when open; their suitcase, in the secondary blue. -->
+                      <span class="bc-desktop-logbook--chevron" class:bc-desktop-logbook--open={row.expanded} aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d={row.expanded ? 'M6 15l6-6 6 6' : 'M6 9l6 6 6-6'}></path></svg></span>
+                      <span class="bc-desktop-logbook--trip-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 8h16v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 19z"></path><path d="M9 8V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V8"></path></svg></span>
                       <span class="bc-desktop-logbook--trip-title">{text.title}</span>
                       <span class="bc-desktop-logbook--trip-range"> · {text.range}</span>
                     </button>
@@ -1736,6 +1737,11 @@
       color: var(--bc-text-2);
       cursor: default;
     }
+    /* Right after a trip: the trip block's 8 px under it, then the heading's 16 px (BLOCK_GAP in rowOffsets). */
+    .bc-desktop-logbook--after-trip .bc-desktop-logbook--year {
+      height: 52px;
+      padding-top: 24px;
+    }
     /* The blocks: a row's cells are white (a trip's row pale blue), at the lowest weight so that the selection wins. */
     :where(.bc-desktop-logbook--row, .bc-desktop-logbook--trip) > td {
       background-color: var(--bc-surface);
@@ -1855,8 +1861,8 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        /* A 1 dp divider under each dive (task 2026-11-22-328), inside the 48 dp. */
-        border-bottom: 1px solid var(--bc-table-divider);
+        /* A 1 dp divider under each dive (task 2026-11-22-328), inside the 48 dp; the trip rows and the titles keep theirs. */
+        border-bottom: 1px solid var(--bc-desktop-dive-divider);
 
         &[data-col='number'] {
           font-weight: 600;
@@ -1933,10 +1939,10 @@
     .bc-desktop-logbook--trip button {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       width: 100%;
       height: 47px;
-      padding: 0 16px;
+      padding: 0 12px;
       border: 0;
       border-radius: 0;
       background: none;
@@ -1948,21 +1954,27 @@
     .bc-desktop-logbook--trip.bc-desktop-logbook--card-last button {
       height: 48px;
     }
-    .bc-desktop-logbook--trip-icon {
-      display: inline-flex;
-      color: var(--bc-text-2);
-    }
+    /* The mock-ups' chevron and suitcase: 18 px, 2 px round strokes; the suitcase in the secondary blue. */
+    .bc-desktop-logbook--trip-icon,
     .bc-desktop-logbook--chevron {
       display: inline-flex;
-      color: var(--bc-text-2);
-      transform: rotate(-90deg);
-      transition: transform 150ms;
+      flex: none;
+      & svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
     }
-    .bc-desktop-logbook--open {
-      transform: none;
+    .bc-desktop-logbook--trip-icon {
+      color: var(--bc-secondary);
+    }
+    .bc-desktop-logbook--chevron {
+      color: var(--bc-text-2);
     }
     .bc-desktop-logbook--trip-title {
-      font-weight: 500;
+      font-weight: 600;
     }
     .bc-desktop-logbook--trip-range {
       color: var(--bc-text-2);
