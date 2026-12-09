@@ -1842,6 +1842,14 @@
       "storeNote": "Google Play gère votre abonnement : mode de paiement, reçus et renouvellement automatique.",
       "storeNoteDesktop": "Google Play gère votre abonnement, sur le téléphone qui a servi à l’achat : mode de paiement, reçus et renouvellement automatique.",
       "storeNoteApple": "L’App Store gère votre abonnement : mode de paiement, reçus et renouvellement automatique, dans Réglages › votre nom › Abonnements.",
+      "grant": {
+        "beta": "Accès bêta-testeur",
+        "partner": "Accès partenaire",
+        "gesture": "Accès offert",
+        "other": "Accès accordé"
+      },
+      "grantUntil": "Jusqu’au {date}",
+      "grantNote": "Accordé par Benthic. Rien à payer.",
       "space": "Espace",
       "photosVideos": "Photos et vidéos",
       "sizeMb": "{value} Mo",
@@ -1866,6 +1874,7 @@
       "deleteSupporting": "Supprime le compte et les données gardées sur le serveur",
       "deleteTitle": "Supprimer le compte ?",
       "deleteText": "Le compte, tout l’historique du carnet (les plongées supprimées comprises), les photos et les vidéos gardés sur le serveur sont supprimés, sans retour possible. Le carnet reste sur cet appareil. L’abonnement n’est pas résilié : résiliez-le dans {store}.",
+      "deleteTextGranted": "Le compte, tout l’historique du carnet (les plongées supprimées comprises), les photos et les vidéos gardés sur le serveur sont supprimés, sans retour possible. Le carnet reste sur cet appareil.",
       "deleteConfirm": "Supprimer le compte",
       "deleteFailed": "Le compte n’a pas pu être supprimé. Réessayez plus tard.",
       "deleted": "Compte supprimé"
@@ -3160,7 +3169,7 @@
       "Benthic Bureau : la version téléchargée sur le site se met à jour toute seule ; l’avis « Mise à jour prête » vous prévient, et À propos montre son état. Dans le carnet, les voyages forment des blocs arrondis, chaque année a son intertitre et le bandeau bleu montre le mois pendant le défilement. Au clavier, les flèches passent aussi par les voyages ; Espace ou Entrée ouvre ou ferme le voyage. Dans « Découvrir Benthic+ », « Déjà abonné ? Se connecter » est sous le prix.",
       "Tablettes Android : en paysage, À propos présente ses liens sur deux colonnes.",
       "Benthic+ : à la connexion, le carnet de l’appareil est envoyé sans écran de choix ; sans plongée sur l’appareil, un carnet vide est créé.",
-      "Corrections : le profil d’une plongée se termine à la sortie, sans bande vide. Sur tablette Android, la flèche de retour des Réglages ramène à l’écran d’où vous les avez ouverts. Chaque plongée s’ouvre sur Informations, sur tablette et sur ordinateur. Le carnet d’exemple s’ouvre aussi quand le carnet de l’appareil est vide. Sous Windows, l’export UDDF de Benthic Bureau fonctionne. Le prix de Benthic+ s’écrit « 14,99 $ US ». Un entretien en retard affiche « Prévue le ». Sur tablette Android en paysage, les conditions de Benthic+ défilent d’un seul bloc et le bouton reste sous le texte. Sur tablette, l’offre Benthic+ garde une marge sous son dernier bouton. « Réessayer » relance la connexion ou l’envoi au serveur Benthic après une coupure. « Importer un carnet » n’a plus de question sous son titre ni de lignes « Carnet de la version précédente ». La carte d’un fichier .benthic montre le logo sans encadré. Son contenu se lit « 100 plongées et 28 sites ». Un compte recréé avec la même adresse peut de nouveau envoyer son carnet."
+      "Corrections : le profil d’une plongée se termine à la sortie, sans bande vide. Sur tablette Android, la flèche de retour des Réglages ramène à l’écran d’où vous les avez ouverts. Chaque plongée s’ouvre sur Informations, sur tablette et sur ordinateur. Le carnet d’exemple s’ouvre aussi quand le carnet de l’appareil est vide. Sous Windows, l’export UDDF de Benthic Bureau fonctionne. Le prix de Benthic+ s’écrit « 14,99 $ US ». Un entretien en retard affiche « Prévue le ». Sur tablette Android en paysage, les conditions de Benthic+ défilent d’un seul bloc et le bouton reste sous le texte. Sur tablette, l’offre Benthic+ garde une marge sous son dernier bouton. « Réessayer » relance la connexion ou l’envoi au serveur Benthic après une coupure. « Importer un carnet » n’a plus de question sous son titre ni de lignes « Carnet de la version précédente ». La carte d’un fichier .benthic montre le logo sans encadré. Son contenu se lit « 100 plongées et 28 sites ». Un compte recréé avec la même adresse peut de nouveau envoyer son carnet. Un accès accordé par Benthic ne s’affiche plus comme un abonnement Google Play. Sur tablette, une longue adresse ne déborde plus de « Gérer le compte »."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",

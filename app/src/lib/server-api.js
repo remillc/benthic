@@ -70,7 +70,8 @@ export function errorFromResponse(status, body) {
  *   signInMethod?: 'google'|'apple'|'email',
  *   subscription?: { subscribed?: boolean, store?: 'google'|'apple', price?: string, renewsOn?: string },
  *   storage?: { usedBytes?: number, limitBytes?: number },
- *   benthicPlus?: { active: boolean, endsOn?: string, endedOn?: string, storeName?: 'apple'|'google', dataDeletedOn?: string },
+ *   benthicPlus?: { active: boolean, endsOn?: string, endedOn?: string, storeName?: 'apple'|'google', dataDeletedOn?: string,
+ *     store?: boolean, manualUntil?: string, manualReason?: string },
  *   benthicDesktop?: { purchased: boolean, purchasedOn?: string },
  *   desktopAccess?: { granted: boolean, source?: 'benthic_plus'|'benthic_desktop' },
  * }} AccountOverview
@@ -140,6 +141,10 @@ export function overviewOf(r) {
     // Task 2026-12-03-483: the store of a running store subscription, and the day an ended one's data is deleted.
     if (plus.storeName === 'apple' || plus.storeName === 'google') out.benthicPlus.storeName = plus.storeName;
     if (day(plus.dataDeletedOn)) out.benthicPlus.dataDeletedOn = day(plus.dataDeletedOn);
+    // A hand grant of the console (benthic-server, docs/desktop-access.md): `store` false, the grant's end and its reason.
+    if (typeof plus.store === 'boolean') out.benthicPlus.store = plus.store;
+    if (day(plus.manualUntil)) out.benthicPlus.manualUntil = day(plus.manualUntil);
+    if (typeof plus.manualReason === 'string' && /^[a-z_]{1,20}$/.test(plus.manualReason)) out.benthicPlus.manualReason = plus.manualReason;
   }
   const desktop = r?.benthicDesktop;
   if (desktop && typeof desktop === 'object' && typeof desktop.purchased === 'boolean') {

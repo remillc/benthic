@@ -1842,6 +1842,14 @@
       "storeNote": "Google Play manages your subscription: payment method, receipts and automatic renewal.",
       "storeNoteDesktop": "Google Play manages your subscription, on the phone used to buy it: payment method, receipts and automatic renewal.",
       "storeNoteApple": "The App Store manages your subscription: payment method, receipts and automatic renewal, in Settings › your name › Subscriptions.",
+      "grant": {
+        "beta": "Beta tester access",
+        "partner": "Partner access",
+        "gesture": "Complimentary access",
+        "other": "Granted access"
+      },
+      "grantUntil": "Until {date}",
+      "grantNote": "Granted by Benthic. Nothing to pay.",
       "space": "Space",
       "photosVideos": "Photos and videos",
       "sizeMb": "{value} MB",
@@ -1866,6 +1874,7 @@
       "deleteSupporting": "Deletes the account and the data kept on the server",
       "deleteTitle": "Delete the account?",
       "deleteText": "The account, the whole history of the logbook (deleted dives included), and the photos and videos kept on the server are deleted and cannot be recovered. The logbook stays on this device. The subscription is not cancelled: cancel it in {store}.",
+      "deleteTextGranted": "The account, the whole history of the logbook (deleted dives included), and the photos and videos kept on the server are deleted and cannot be recovered. The logbook stays on this device.",
       "deleteConfirm": "Delete the account",
       "deleteFailed": "The account could not be deleted. Try again later.",
       "deleted": "Account deleted"
@@ -3160,7 +3169,7 @@
       "Benthic Bureau: the version downloaded from the website updates itself; an “Update ready” notice tells you, and About shows its status. In the logbook, trips form rounded blocks, each year has its own heading, and the blue band shows the month while you scroll. With the keyboard, the arrow keys stop on trips too; Space or Enter opens or closes the trip. In “Discover Benthic+”, “Already subscribed? Sign in” is under the price.",
       "Android tablets: in landscape, About shows its links in two columns.",
       "Benthic+: when you sign in, the device’s logbook is sent with no choice screen; with no dive on the device, an empty logbook is created.",
-      "Fixes: the dive profile ends at the exit, with no empty band. On Android tablets, the back arrow of Settings takes you back to the screen you opened them from. Every dive opens on Information, on tablets and computers. The sample logbook also opens when the device logbook is empty. On Windows, Benthic Bureau’s UDDF export works. The Benthic+ price reads “$14.99 US”. On Android tablets in landscape, the Benthic+ terms scroll as one block and the button stays below the text. On tablets, the Benthic+ offer keeps a margin below its last button. “Try again” restarts the sign-in or the upload to the Benthic server after a cut. “Import a logbook” no longer has a question under its title or “Previous version’s logbook” rows. The card of a .benthic file shows the logo without a frame. Its contents read “100 dives and 28 sites”. An account created again with the same address can send its logbook again."
+      "Fixes: the dive profile ends at the exit, with no empty band. On Android tablets, the back arrow of Settings takes you back to the screen you opened them from. Every dive opens on Information, on tablets and computers. The sample logbook also opens when the device logbook is empty. On Windows, Benthic Bureau’s UDDF export works. The Benthic+ price reads “$14.99 US”. On Android tablets in landscape, the Benthic+ terms scroll as one block and the button stays below the text. On tablets, the Benthic+ offer keeps a margin below its last button. “Try again” restarts the sign-in or the upload to the Benthic server after a cut. “Import a logbook” no longer has a question under its title or “Previous version’s logbook” rows. The card of a .benthic file shows the logo without a frame. Its contents read “100 dives and 28 sites”. An account created again with the same address can send its logbook again. Access granted by Benthic no longer shows as a Google Play subscription. On tablets, a long address no longer overflows « Manage the account »."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

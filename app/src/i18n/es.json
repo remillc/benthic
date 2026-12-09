@@ -1975,6 +1975,14 @@
       "storeNote": "Google Play gestiona la suscripción: método de pago, recibos y renovación automática.",
       "storeNoteDesktop": "Google Play gestiona la suscripción, en el teléfono usado para comprarla: método de pago, recibos y renovación automática.",
       "storeNoteApple": "La App Store gestiona la suscripción: método de pago, recibos y renovación automática, en Ajustes › nombre › Suscripciones.",
+      "grant": {
+        "beta": "Acceso de beta tester",
+        "partner": "Acceso de socio",
+        "gesture": "Acceso de regalo",
+        "other": "Acceso concedido"
+      },
+      "grantUntil": "Hasta el {date}",
+      "grantNote": "Concedido por Benthic. No hay nada que pagar.",
       "space": "Espacio",
       "photosVideos": "Fotos y vídeos",
       "sizeMb": "{value} MB",
@@ -1999,6 +2007,7 @@
       "deleteSupporting": "Elimina la cuenta y los datos guardados en el servidor",
       "deleteTitle": "¿Eliminar la cuenta?",
       "deleteText": "La cuenta, todo el historial del diario (incluidas las inmersiones eliminadas) y las fotos y vídeos guardados en el servidor se eliminan y no se pueden recuperar. El diario sigue en este dispositivo. La suscripción no se cancela: cancelarla en {store}.",
+      "deleteTextGranted": "La cuenta, todo el historial del diario (incluidas las inmersiones eliminadas) y las fotos y vídeos guardados en el servidor se eliminan y no se pueden recuperar. El diario sigue en este dispositivo.",
       "deleteConfirm": "Eliminar la cuenta",
       "deleteFailed": "No se pudo eliminar la cuenta. Reintentar más tarde.",
       "deleted": "Cuenta eliminada"
@@ -3352,7 +3361,7 @@
       "Benthic Bureau: la versión descargada del sitio web se actualiza sola; el aviso «Actualización lista» le avisa, y Acerca de muestra su estado. En el diario, los viajes forman bloques redondeados, cada año tiene su propio título y la banda azul muestra el mes al desplazarse. Con el teclado, las flechas también pasan por los viajes; Espacio o Intro abre o cierra el viaje. En «Descubrir Benthic+», «¿Ya estás suscrito? Inicia sesión» está bajo el precio.",
       "Tabletas Android: en horizontal, Acerca de muestra sus enlaces en dos columnas.",
       "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección; sin inmersiones en el dispositivo, se crea un diario vacío.",
-      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte. «Importar un diario» ya no tiene una pregunta bajo el título ni filas «Diario de la versión anterior». La tarjeta de un archivo .benthic muestra el logo sin marco. Su contenido dice «100 inmersiones y 28 sitios». Una cuenta creada de nuevo con la misma dirección puede volver a enviar su diario."
+      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte. «Importar un diario» ya no tiene una pregunta bajo el título ni filas «Diario de la versión anterior». La tarjeta de un archivo .benthic muestra el logo sin marco. Su contenido dice «100 inmersiones y 28 sitios». Una cuenta creada de nuevo con la misma dirección puede volver a enviar su diario. Un acceso concedido por Benthic ya no aparece como una suscripción de Google Play. En tabletas, una dirección larga ya no desborda « Gestionar la cuenta »."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",

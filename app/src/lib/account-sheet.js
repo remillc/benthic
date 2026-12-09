@@ -67,6 +67,30 @@ export function subscriptionStore(subscription, ios) {
   return ios ? 'apple' : 'google';
 }
 
+/** The reasons of a hand grant of the console (benthic-server, console/accounts.js REASONS); any other is « Accès accordé ». */
+export const GRANT_REASONS = Object.freeze(['beta', 'partner', 'gesture', 'other']);
+
+/**
+ * What « Abonnement » of « Gérer le compte » shows. A store subscription: its price, renewal and store, and « Gérer dans … ».
+ * A Benthic+ given by hand in the console (`benthicPlus.store` false with a grant end, benthic-server docs/desktop-access.md): the
+ * grant's title by its reason and its end date, no price, no store. A store subscription keeps its display even when a grant also
+ * runs; an answer without these fields (an older server) is a store subscription, as before.
+ * @param {import('./server-api.js').AccountOverview|null|undefined} overview
+ * @param {boolean} ios
+ * @returns {{ kind: 'store', store: 'google'|'apple', price: string, renewsOn: string }
+ *   | { kind: 'grant', reason: 'beta'|'partner'|'gesture'|'other', endsOn: string }}
+ *   `price`: '' when the server does not say (the screen shows the offer's price); `renewsOn`, `endsOn`: 'YYYY-MM-DD' or ''.
+ */
+export function subscriptionDisplay(overview, ios) {
+  const plus = overview?.benthicPlus;
+  if (plus?.active === true && plus.store === false && !plus.storeName && (plus.manualUntil || plus.manualReason)) {
+    const reason = GRANT_REASONS.includes(plus.manualReason ?? '') ? /** @type {'beta'|'partner'|'gesture'|'other'} */ (plus.manualReason) : 'other';
+    return { kind: 'grant', reason, endsOn: plus.manualUntil ?? '' };
+  }
+  const sub = overview?.subscription;
+  return { kind: 'store', store: subscriptionStore(sub, ios), price: sub?.price ?? '', renewsOn: sub?.renewsOn ?? '' };
+}
+
 /** The photo and video space of a Benthic+ account: 10 Go, counted in 2^30 bytes as the server does (its quota is 10 GiB). */
 export const SPACE_LIMIT_BYTES = 10 * 1024 ** 3;
 

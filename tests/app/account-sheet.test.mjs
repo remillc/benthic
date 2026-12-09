@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolveBenthicPlusAccount, isSubscribed } from '../../app/src/lib/benthic-plus-state.js';
 import { formatStorageSize } from '../../app/src/lib/storage-format.js';
-import { accountEmail, sheetVariant, profileRow, storeSubscriptionsUrl, subscriptionStore, spaceUse, SPACE_LIMIT_BYTES } from '../../app/src/lib/account-sheet.js';
+import { accountEmail, sheetVariant, profileRow, storeSubscriptionsUrl, subscriptionDisplay, subscriptionStore, spaceUse, SPACE_LIMIT_BYTES } from '../../app/src/lib/account-sheet.js';
 import { forward, menuEntry, enterOffer, back, hasBack, leavesFirstLaunch, offerShowsSignIn } from '../../app/src/lib/first-launch-steps.js';
 import { evaluate, overdueCount, todayIso } from '../../app/src/lib/maintenance.js';
 import { createServerApi, overviewOf } from '../../app/src/lib/server-api.js';
@@ -217,6 +217,53 @@ test('the store link: Google Play’s subscription page for this app, the App St
   assert.ok(!/cancelSubscription|updatePayment|purchaseSubscription/i.test(manage));
   assert.equal(langs.fr.account.manage.manageGooglePlay, 'Gérer dans Google Play');
   assert.equal(langs.en.account.manage.manageGooglePlay, 'Manage in Google Play');
+});
+
+test('a Benthic+ given by hand in the console is not shown as a store subscription', () => {
+  // The account of 9 December 2026: no store subscription, a « Bêta-testeur » grant to 1 December 2035 (benthic-server's answer).
+  const granted = overviewOf({
+    subscription: { subscribed: true, store: null, renewsOn: '2035-12-01' },
+    benthicPlus: { active: true, endsOn: '2035-12-01', endedOn: null, manualUntil: '2035-12-01', manualReason: 'beta', store: false, storeName: null },
+  });
+  assert.deepEqual(subscriptionDisplay(granted, false), { kind: 'grant', reason: 'beta', endsOn: '2035-12-01' });
+  assert.deepEqual(subscriptionDisplay(granted, true), { kind: 'grant', reason: 'beta', endsOn: '2035-12-01' }, 'the same on iPhone and iPad');
+  for (const reason of ['partner', 'gesture', 'other']) {
+    assert.equal(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualUntil: '2027-01-01', manualReason: reason } }, false).reason, reason);
+  }
+  // A server deployed before manualReason: still a grant, « Accès accordé »; an unknown reason too.
+  assert.deepEqual(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualUntil: '2027-01-01' } }, false), { kind: 'grant', reason: 'other', endsOn: '2027-01-01' });
+  assert.equal(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualUntil: '2027-01-01', manualReason: 'staff' } }, false).reason, 'other');
+  assert.deepEqual(subscriptionDisplay({ benthicPlus: { active: true, store: false, manualReason: 'beta' } }, false), { kind: 'grant', reason: 'beta', endsOn: '' }, 'no end date: the line is left out');
+  // A store subscription keeps today's display, even with a grant running beside it; an older answer is a store subscription.
+  const bought = { subscription: { subscribed: true, store: 'google', price: '14,99 $ US', renewsOn: '2027-11-18' }, benthicPlus: { active: true, store: true, storeName: 'google', manualUntil: '2035-12-01', manualReason: 'beta' } };
+  assert.deepEqual(subscriptionDisplay(bought, false), { kind: 'store', store: 'google', price: '14,99 $ US', renewsOn: '2027-11-18' });
+  assert.deepEqual(subscriptionDisplay({ subscription: { subscribed: true, renewsOn: '2027-11-18' } }, true), { kind: 'store', store: 'apple', price: '', renewsOn: '2027-11-18' });
+  assert.deepEqual(subscriptionDisplay(null, false), { kind: 'store', store: 'google', price: '', renewsOn: '' });
+  assert.equal(subscriptionDisplay({ benthicPlus: { active: false, store: false, manualReason: 'beta' } }, false).kind, 'store', 'not active: not a grant');
+
+  // The screen: no price, no store, no « Gérer dans … » for a grant; its own note; a deletion text without a store.
+  assert.match(manage, /const plan = \$derived\(subscriptionDisplay\(overview, ios\)\)/);
+  assert.match(manage, /\{#if plan\.kind === 'grant'\}[\s\S]*account\.manage\.grant\.\$\{plan\.reason\}[\s\S]*\{#if plan\.endsOn\}[\s\S]*account\.manage\.grantUntil[\s\S]*\{:else\}[\s\S]*account\.manage\.perYear/);
+  assert.match(manage, /\{#if !granted\}\s*<a class="bc-account-manage--store external"/);
+  assert.match(manage, /granted \? 'account\.manage\.grantNote'/);
+  assert.match(manage, /granted \? t\('account\.manage\.deleteTextGranted'\)/);
+  assert.equal(langs.fr.account.manage.grant.beta, 'Accès bêta-testeur');
+  assert.equal(langs.fr.account.manage.grant.partner, 'Accès partenaire');
+  assert.equal(langs.fr.account.manage.grant.gesture, 'Accès offert');
+  assert.equal(langs.fr.account.manage.grant.other, 'Accès accordé');
+  assert.equal(langs.fr.account.manage.grantUntil, 'Jusqu’au {date}');
+  assert.equal(langs.fr.account.manage.grantNote, 'Accordé par Benthic. Rien à payer.');
+  for (const lang of ['en', 'de', 'es']) {
+    const m = JSON.parse(read(`i18n/${lang}.json`)).account.manage;
+    assert.ok(m.grant.beta && m.grant.partner && m.grant.gesture && m.grant.other && m.grantUntil.includes('{date}') && m.grantNote && m.deleteTextGranted, lang);
+    assert.ok(!m.deleteTextGranted.includes('{store}'), lang);
+  }
+});
+
+test('on a tablet, « Gérer le compte » keeps two equal columns: a long e-mail is cut, not widening its column', () => {
+  assert.match(manage, /\.bc-account-manage--columns \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\);/);
+  assert.match(manage, /\.bc-account-manage--column \{\s*min-width: 0;/);
+  assert.match(manage, /\.bc-account-manage--email \{[^}]*white-space: nowrap;\s*overflow: hidden;\s*text-overflow: ellipsis;/);
 });
 
 test('the photo space is 10 GB and shows its use; unknown use is a placeholder, never a number', () => {
