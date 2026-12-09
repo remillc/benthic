@@ -187,3 +187,11 @@ test('the logbook download follows the objects received, the copy runs after it,
   assert.match(source, /<LinearWavyProgress indeterminate /);
   assert.match(source, /d\.progress = downloadFinished\(\);\s*\n\s*await new Promise\(\(resolve\) => setTimeout\(resolve, 300\)\);[\s\S]*?Object\.assign\(flow\.plus\.counts, opened\.counts\);/);
 });
+
+test('« Réessayer » keeps what it repeats in the flow, since each step mounts the screen anew', () => {
+  assert.match(read('components/FirstLaunchSteps.svelte'), /\{#key step\}/);
+  const screen = read('components/FirstLaunchServerCreate.svelte');
+  assert.doesNotMatch(screen, /^\s*let retry\b/m);
+  assert.match(screen, /c\.retry = \(\) => goReplace\('createSend'\)/);
+  assert.match(screen, /const action = c\.retry;/);
+});
