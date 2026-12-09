@@ -1,7 +1,8 @@
 // @ts-check
 // The tab of the desktop detail pane that was last chosen (task 2026-11-15-191): kept when another
 // dive is selected and between sessions, in the settings of this computer (device-store.js,
-// key `bc.detailTab`).
+// key `bc.detailTab`). Tablets (Android and iPad) do not keep it: each dive they open starts on
+// Informations (bug reported on 9 December 2026); the phone is one page of groups and always starts at the top.
 
 export const TAB_KEY = 'bc.detailTab';
 export const DETAIL_TABS = /** @type {const} */ (['info', 'equipment', 'gas', 'notes', 'map']);
@@ -11,6 +12,15 @@ export const DETAIL_TABS = /** @type {const} */ (['info', 'equipment', 'gas', 'n
 export function readTab(store) {
   const raw = store.getItem(TAB_KEY);
   return /** @type {readonly string[]} */ (DETAIL_TABS).includes(/** @type {string} */ (raw)) ? /** @type {DetailTab} */ (raw) : 'info';
+}
+
+/**
+ * The tab a newly opened dive starts on: the one last chosen on the desktop layout, Informations elsewhere.
+ * @param {{ getItem: (key: string) => string|null }} store @param {boolean} desktop
+ * @returns {DetailTab}
+ */
+export function firstTab(store, desktop) {
+  return desktop ? readTab(store) : 'info';
 }
 
 /** @param {{ setItem: (key: string, value: string) => void }} store @param {DetailTab} tab */
