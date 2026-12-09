@@ -756,6 +756,8 @@
     --bc-trip-header: #E6EEF7;
     /* The desktop logbook's trip row, open or folded (task 2026-12-08-564). */
     --bc-desktop-trip-row: #E6EEF7;
+    /* The line between two dives of the desktop logbook; dark: #2E3033, as the mock-ups (bureau-maj-avis-sombre). */
+    --bc-desktop-dive-divider: var(--bc-table-divider);
     /* The hint pill under the download's progress ring (task 2026-12-05-515), the date block's pair. */
     --bc-download-hint: var(--bc-date-block);
     --bc-on-download-hint: var(--bc-on-date-block);
@@ -1204,6 +1206,7 @@
     --bc-on-date-block: var(--bc-secondary);
     --bc-trip-header: #1B2E45;
     --bc-desktop-trip-row: #1E3552;
+    --bc-desktop-dive-divider: #2E3033;
     --bc-profile-chip: #2E3033;
     --bc-drawer: var(--f7-md-surface-1);
     --bc-account-menu-divider: #3A3C40;

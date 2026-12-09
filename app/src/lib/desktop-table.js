@@ -237,7 +237,7 @@ export function sortDives(dives, extras, sort) {
 /**
  * @typedef {({type: 'dive', dive: import('benthic-core').Dive, inTrip: boolean, last?: boolean}
  *   | {type: 'trip', id: number, location: string, dives: import('benthic-core').Dive[], expanded: boolean}
- *   | {type: 'year', year: string, key: string}) & CardFlags} TableRow
+ *   | {type: 'year', year: string, key: string, afterTrip?: boolean}) & CardFlags} TableRow
  */
 
 /**
@@ -319,6 +319,12 @@ export function blockRows(rows, sort) {
     out.push({ ...row, card });
   }
   markCards(out, (r) => r.type === 'year');
+  // A trip's block keeps its 8 px under it before a year heading too, as the mock-ups draw it (24 px above the year).
+  for (let i = 1; i < out.length; i++) {
+    const row = out[i];
+    const before = out[i - 1];
+    if (row.type === 'year' && (before.type === 'trip' || (before.type === 'dive' && before.inTrip))) row.afterTrip = true;
+  }
   const first = out[0];
   if (first && first.type !== 'year') first.gapBefore = true;
   return out;
@@ -556,15 +562,18 @@ export const OVERSCAN = 10;
 
 /**
  * Where each row starts, in px from the first row's top; one more entry holds the total height. A row that opens a block
- * after another (`gapBefore`) is taller by the gap, which it draws above itself.
- * @param {{type: string, gapBefore?: boolean}[]} rows
+ * after another (`gapBefore`) is taller by the gap, which it draws above itself; so is a year heading right after a trip
+ * (`afterTrip`).
+ * @param {{type: string, gapBefore?: boolean, afterTrip?: boolean}[]} rows
  * @returns {Float64Array}
  */
 export function rowOffsets(rows) {
   const out = new Float64Array(rows.length + 1);
   for (let i = 0; i < rows.length; i++) {
     const row = rows[i];
-    const height = row.type === 'year' ? YEAR_HEIGHT : (row.type === 'trip' ? TRIP_HEIGHT : ROW_HEIGHT) + (row.gapBefore ? BLOCK_GAP : 0);
+    const height = row.type === 'year'
+      ? YEAR_HEIGHT + (row.afterTrip ? BLOCK_GAP : 0)
+      : (row.type === 'trip' ? TRIP_HEIGHT : ROW_HEIGHT) + (row.gapBefore ? BLOCK_GAP : 0);
     out[i + 1] = out[i] + height;
   }
   return out;
