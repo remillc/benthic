@@ -6,12 +6,19 @@ All notable changes to Benthic are listed here, newest first. The format follows
 each release; the app's own "What's new" list (About) describes the current version
 in fewer words.
 
-## [0.6.2] - 2026-12-09
+## [0.7.0] - 2026-12-09
 
-Everything since 0.6.1 (8 December 2026).
+Everything since 0.6.1 (8 December 2026). The sharing below was merged after the 0.6.1 tag:
+it ships in this version.
 
 ### Added
 
+- **Sharing:** a dive as a .benthic, UDDF, .ssrf or CSV file; a site as a PDF sheet, a QR code
+  (« Pour un compagnon à proximité qui a Benthic ») or a UDDF, GPX, KML, CSV or GeoJSON file; a
+  one-dive .benthic file received is added to the open logbook with its photos. The share sheets
+  follow their mock-ups on tablets and the desktop.
+- **Benthic Bureau updates:** the version downloaded from the website updates itself, with an
+  « Mise à jour prête » notice; About shows the update state.
 - **Free version terms:** shown at first launch and before importing a logbook, with
   « Refuser »; they hold the choice to send error reports or not.
 
