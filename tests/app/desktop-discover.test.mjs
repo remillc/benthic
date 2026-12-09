@@ -55,8 +55,8 @@ test('the texts, French and English: « Benthic Bureau » in both, never « Bent
   assert.deepEqual([fr.sync, fr.backup, fr.gear, fr.certifications], ['Synchronisé', 'Sauvegardé', 'Équipement et entretiens', 'Brevets et documents']);
   // 5 December 2026 (Christian's decision on the comparison): « US » stays after the amount, as on the mobile offer.
   assert.equal(fr.price, '14,99 $ US');
-  // Task 2026-12-08-563 (after 561, the site's English pages): « USD » after the English price.
-  assert.equal(en.price, '$14.99 USD');
+  // Christian's decision of 9 December 2026: « $14.99 US », as the app writes it elsewhere (it was « USD » after task 563).
+  assert.equal(en.price, '$14.99 US');
   assert.equal(fr.planName, 'Benthic+');
   assert.equal(en.planName, 'Benthic+');
   assert.equal(fr.bureauIncluded, undefined); // the « Benthic Bureau inclus » pill went away (task 2026-12-08-563)
