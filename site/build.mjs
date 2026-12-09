@@ -2471,7 +2471,7 @@ await write(
   '_headers',
   '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n' +
     (hasTesterSample
-      ? '\n/carnet-exemple.benthic\n  Content-Type: application/zip\n  Content-Disposition: attachment; filename="carnet-exemple.benthic"\n  X-Robots-Tag: noindex\n'
+      ? '\n/carnet-exemple.benthic\n  Content-Type: application/vnd.benthic+zip\n  Content-Disposition: attachment; filename="carnet-exemple.benthic"\n  X-Robots-Tag: noindex\n'
       : ''),
 );
 await write(
