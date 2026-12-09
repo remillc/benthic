@@ -111,6 +111,12 @@ The paths are the app's intent filters (`app/android/app/src/main/AndroidManifes
 
 Addresses follow the rule of the project: a resource (a page) has no trailing slash, a collection has one; the home page is `/`.
 
+## The testers' sample logbook
+
+`/carnet-exemple.benthic` (9 December 2026) is a sample logbook for the testers, linked from no page and never indexed (`X-Robots-Tag: noindex`, served as a download). It is made from Christian's own logbook, so it never goes into git: the build copies it from `site/private/carnet-exemple.benthic` (git-ignored) when it is there, and warns otherwise.
+
+To make it again: convert the logbook to XML (`build/poc/roundtrip "<cloud repository>[<branch>]" full.ssrf`), keep the last 100 dives with `node tools/dev/tester-sample.cjs full.ssrf sample.ssrf 100` (only their sites; buddies and guides renamed with invented first names; notes, pictures, serial numbers and computer fingerprints removed), then put `sample.ssrf` in a `.benthic` archive as `logbook/logbook.ssrf` with its `manifest.json` (format 1, its size and SHA-256, as lib/full-export.js writes it).
+
 ## Publishing on Cloudflare Pages
 
 Once, in the Cloudflare dashboard: **Workers & Pages** → **Create** → **Pages** → **Upload assets**, project name `benthic`, then **Custom domains** → `benthicdivelog.app`.

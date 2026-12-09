@@ -2434,7 +2434,19 @@ const siteIndexed = process.env.SITE_INDEX === '1';
 await write('robots.txt', siteIndexed ? 'User-agent: *\nAllow: /\n' : 'User-agent: *\nDisallow: /\n');
 if (!siteIndexed) console.warn('Warning: robots.txt forbids indexing (set SITE_INDEX=1 for the launch).');
 // The files that prove the app belongs to the site must be served as JSON, with no redirect.
-await write('_headers', '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n');
+// The testers' sample logbook (9 December 2026): site/private/carnet-exemple.benthic, git-ignored (made from a real
+// logbook, people renamed), served at /carnet-exemple.benthic as a download, never indexed and linked from no page.
+const testerSample = join(root, 'site', 'private', 'carnet-exemple.benthic');
+const hasTesterSample = existsSync(testerSample);
+if (hasTesterSample) await copyFile(testerSample, join(out, 'carnet-exemple.benthic'));
+else console.warn('Warning: no site/private/carnet-exemple.benthic: the testers\' sample logbook is not in this build.');
+await write(
+  '_headers',
+  '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n' +
+    (hasTesterSample
+      ? '\n/carnet-exemple.benthic\n  Content-Type: application/zip\n  Content-Disposition: attachment; filename="carnet-exemple.benthic"\n  X-Robots-Tag: noindex\n'
+      : ''),
+);
 await write(
   '.well-known/assetlinks.json',
   JSON.stringify(
