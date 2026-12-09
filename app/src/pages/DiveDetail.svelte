@@ -67,7 +67,7 @@
   import ValidationDialog from '../components/ValidationDialog.svelte';
   import DiveDetailSkeleton from '../components/DiveDetailSkeleton.svelte';
   import { deviceStore } from '../lib/device-store.js';
-  import { firstTab, saveTab, stepTab, DETAIL_TABS } from '../lib/detail-tab.js';
+  import { stepTab, DETAIL_TABS } from '../lib/detail-tab.js';
   import { hasRecordedValues } from '../lib/desktop-edit.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { startup } from '../lib/startup.svelte.js';
@@ -805,11 +805,8 @@
    */
   const reading = $derived(ipad() && !desk);
   const selectionMenuActive = $derived(layout.split && !desk && !f7route.params.trip && logbook.checkedDiveIds.length > 0);
-  /**
-   * The desktop keeps the last tab chosen for the next dive and the next session (task 2026-11-15-191); a tablet opens
-   * each dive on Informations (detail-tab.js). Back to the same dive keeps its tab: its page is still there.
-   */
-  let tab = $state(firstTab(deviceStore, layout.desktop));
+  /** Every dive opens on Informations, on the desktop and the tablets (Christian, 9 December 2026). */
+  let tab = $state(/** @type {import('../lib/detail-tab.js').DetailTab} */ ('info'));
   const deskTabs = DETAIL_TABS;
   /** iPhone (task 2026-11-24-387): a segmented control « Infos, Équipement, Gaz, Notes, Carte » instead of the Material tabs. */
   const iosPhone = $derived(theme.ios && layout.phone);
@@ -818,7 +815,6 @@
   /** @param {import('../lib/detail-tab.js').DetailTab} key */
   function chooseTab(key) {
     tab = key;
-    if (desk) saveTab(deviceStore, key);
   }
   /** The key figures: Prof. max, Durée, Prof. moy., Temp., Gaz, Consommation (those known). */
   const deskFigures = $derived.by(() => {
