@@ -676,7 +676,7 @@
     },
     "notes": "Notizen",
     "modes": {
-      "OC": "Open Circuit",
+      "OC": "Offenes System",
       "CCR": "CCR",
       "PSCR": "pSCR",
       "Freedive": "Freitauchen"
@@ -787,7 +787,7 @@
     "mainComputer": "Haupt-Tauchcomputer",
     "otherComputer": "Anderer Tauchcomputer",
     "computerModes": {
-      "OC": "Open Circuit",
+      "OC": "Offenes System",
       "CCR": "Rebreather",
       "PSCR": "Halbgeschlossener Rebreather",
       "Freedive": "Freitauchen"
@@ -1129,7 +1129,7 @@
       "text": "Fügt das Feld zu Tauchgang bearbeiten hinzu. Sonst behält die App den Wert des Tauchcomputers"
     },
     "defaultCylinder": {
-      "label": "Flasche, Open Circuit",
+      "label": "Flasche, offenes System",
       "text": "Wird bei von Hand erfassten Tauchgängen hinzugefügt",
       "none": "Keine",
       "noneText": "In jedem Tauchgang wählen",
@@ -3210,7 +3210,7 @@
       "Android-Tablets: Kleine Tablets zeigen einen Bereich auf einmal. Im Querformat zeigt „Über“ seine Links in zwei Spalten.",
       "Fehlerberichte: Benthic kann sie selbst senden, wenn Sie zustimmen. Anfangs ist das aus. Die kostenlose Version hat eigene Nutzungsbedingungen: Sie akzeptieren sie, bevor Sie ein Logbuch beginnen oder importieren, und wählen dort, ob Berichte gesendet werden.",
       "Logbuch: Sie können alles auf einmal auswählen. Benthic fragt nach, bevor es ein Logbuch mit Tauchgängen ersetzt. Der Import einer .benthic-Datei geht auf Android viel schneller.",
-      "Korrekturen: ⋮-Menüs öffneten sich nicht immer; jetzt öffnen sie sich bei jeder Berührung. Das Jahr im Logbuch stand auf dem iPhone als „2 026“; jetzt steht dort „2026“. Auf Android-Tablets ließ der Zurück-Pfeil der Einstellungen die rechte Spalte leer; jetzt führt er zu dem Bildschirm zurück, von dem aus Sie sie geöffnet haben. Das Tauchprofil ließ nach dem Ausstieg einen leeren Streifen; jetzt endet es beim Ausstieg."
+      "Korrekturen: ⋮-Menüs öffneten sich nicht immer; jetzt öffnen sie sich bei jeder Berührung. Das Jahr im Logbuch stand auf dem iPhone als „2 026“; jetzt steht dort „2026“. Auf Android-Tablets ließ der Zurück-Pfeil der Einstellungen die rechte Spalte leer; jetzt führt er zu dem Bildschirm zurück, von dem aus Sie sie geöffnet haben. Das Tauchprofil ließ nach dem Ausstieg einen leeren Streifen; jetzt endet es beim Ausstieg. „Open Circuit“ war nicht übersetzt und Wartungsaufgaben standen klein; jetzt steht dort „Offenes System“ und die Aufgaben beginnen groß."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
