@@ -10667,3 +10667,54 @@ Christian decided this on 8 December 2026. Work in `main`. `pages/DesktopLogbook
 - [ ] Sorted by depth: no headings, the blocks still follow the trips.
 
 Done in « Desktop logbook: rounded blocks for trips and runs of dives, year headings among the rows (task 564) ». The rows come from `blockRows` (lib/desktop-table.js), which reuses the tablet's rule, now `markCards` in lib/logbook-cards.js; rows are 48 px as in the mock-ups (they were 50), a block after another adds 8 px, a heading 44 px; `scrollForStop` shows a year's heading with its first row. Pictures: `tests/visual/logbook-groups-564.json`. Checked in the app with 300 generated dives: the drawn rows sit where the offsets say at every scroll position, ↑ ↓ through all 300 keep the selected row in view, headings are skipped.
+
+## [ ] 2026-12-09-565 Free version: its own terms dialog at first launch; the error-report checkbox leaves the first screen (to-do #343)
+
+Christian decided this on 9 December 2026. Work in `main`. The app has not been distributed yet: there is no « terms changed » case to handle for the free version and no migration.
+
+**Mock-ups** (in `docs/mockups/`, light and dark each):
+- Phone: `android-gratuit-conditions`, `android-gratuit-conditions-completes`, `ios-gratuit-conditions`, `ios-gratuit-conditions-completes`, and the first screens without the checkbox, `android-premier-lancement-production` and `ios-premier-lancement-production`.
+- Android tablet (landscape): `android-tablette-gratuit-conditions-paysage`, `android-tablette-gratuit-conditions-completes-paysage`. A dialog over the first screen.
+- Desktop: `bureau-gratuit-conditions`, `bureau-gratuit-conditions-completes`. A dialog over the activation screen.
+- The `-sombre` boards are the dark theme.
+
+1. **Where the checkbox lives:** « Envoyer les rapports d’erreurs » is in two places only, in the free version as in Benthic+: the terms dialog and Réglages › Avancé (the switch, unchanged). Remove `<ErrorReportConsent />` from `FirstLaunchSteps.svelte`.
+2. **When the dialog opens:** at first launch, as soon as the person picks the free version, before the step that follows:
+   - phone and tablet: « Commencer un carnet sur ce téléphone/cette tablette », « Importer un carnet », « Essayer avec un carnet d’exemple »;
+   - desktop: « Essayer avec un carnet d’exemple » (the only way in without an account).
+
+   Once accepted, the dialog never opens again unless the terms' version changes. Keep the accepted version on the device, with no server. « Se connecter » (Benthic+) keeps its own dialog, `SharedSitesTerms`, as it is.
+3. **The dialog**, the same template as `SharedSitesTerms`: full screen on the phone, a dialog 560 px wide on the tablet and the desktop.
+   - Title « Avant de commencer ».
+   - Lead « Les conditions d’utilisation de Benthic, en bref. »
+   - Three points:
+     - « Un logiciel libre » / « Benthic est publié sous la licence GPL. Son code source est public. »
+     - « Votre carnet reste à vous » / « Il est gardé sur cet appareil, ou dans le nuage que vous choisissez. Vos plongées ne passent jamais par Benthic. »
+     - « Sans garantie » / « Benthic est fourni tel quel. Il ne remplace ni votre ordinateur de plongée ni votre formation. »
+   - `<ErrorReportConsent card />`, unchecked by default.
+   - The link « Lire les conditions complètes ».
+   - The button « J’accepte les conditions ». It works whether the box is checked or not; its state is saved as the switch in Réglages › Avancé.
+   - No close button and no Back: the free version starts only once the terms are accepted. Android's Back leaves the dialog and returns to the first screen.
+4. **The full terms:** a page in the dialog, as in `SharedSitesTerms` (« Conditions d’utilisation », back arrow, the button at the bottom). The text is new: one file per language next to `app/public/terms/`, for example `app/public/terms/free/fr.html`. Write `fr` exactly as below, then `en`, `de` and `es` from it. Add it to `site/build.mjs` as a public page if the Benthic+ terms are there.
+
+   > Version du 9 décembre 2026 · Version gratuite de Benthic
+   >
+   > **Le logiciel.** Benthic est un logiciel libre, publié sous la licence publique générale GNU (GPL), version 2. Vous pouvez l’utiliser, l’étudier, le modifier et le redistribuer selon cette licence. Son code source est public.
+   >
+   > **Votre carnet.** Dans la version gratuite, votre carnet est gardé sur cet appareil, ou dans le nuage ou le dépôt git que vous choisissez. Il ne passe jamais par le serveur Benthic. Vous l’exportez en tout temps.
+   >
+   > **Ce qui part vers Benthic.** Rien, sauf les rapports d’erreurs si vous les acceptez : le message d’erreur, la version de l’app et le système de l’appareil. Jamais vos plongées, vos sites ni votre nom. Vous changez d’avis dans Réglages › Avancé.
+   >
+   > **Aucune garantie.** Benthic est fourni tel quel, sans aucune garantie. Il ne remplace ni votre ordinateur de plongée, ni vos tables, ni votre formation. Planifiez et plongez selon votre formation.
+   >
+   > **Quand elles changent.** Si ces conditions changent, Benthic vous les montre au lancement suivant, pour que vous les acceptiez de nouveau.
+
+   Check « Ce qui part vers Benthic » against what an error report really sends (`ErrorReportConsent`, the server's `/v1/error-reports`). If it differs, correct the text and say so in your report.
+5. **iPhone:** the same dialog with the iOS checkbox (5 px corners) and the back chevron.
+
+**Check (tick in your report):**
+- [ ] A new install, phone: « Commencer un carnet » opens the dialog. « J’accepte » goes on to the logbook's name. Box checked → the switch in Réglages › Avancé is on.
+- [ ] The first screen no longer shows the checkbox, on phone and tablet.
+- [ ] Desktop: « Essayer avec un carnet d’exemple » opens the dialog first. Benthic+ sign-in still shows its own dialog only.
+- [ ] Relaunch after accepting: no dialog.
+- [ ] Light and dark match the mock-ups; the full terms exist in fr, en, de and es.
