@@ -6,6 +6,37 @@ All notable changes to Benthic are listed here, newest first. The format follows
 each release; the app's own "What's new" list (About) describes the current version
 in fewer words.
 
+## [0.6.2] - 2026-12-09
+
+Everything since 0.6.1 (8 December 2026).
+
+### Added
+
+- **Free version terms:** shown at first launch and before importing a logbook, with
+  « Refuser »; they hold the choice to send error reports or not.
+
+### Changed
+
+- **Benthic Bureau:** About and « Découvrir Benthic+ » redrawn after their mock-ups (official
+  logo, an « x » in the title row, the Benthic+ pill above the price); the logbook in rounded
+  blocks for trips and runs of dives, with year headings that stay at the top and the month in
+  the blue band while scrolling; the keyboard moves through trips.
+- Android tablets in landscape: About shows its links in two columns.
+- The Benthic+ price is the app's own text (« 14,99 $ US », "$14.99 US"), never the store's
+  price.
+- The QR share dialog fits on the screen and its codes turn faster.
+- German: « Offenes System » for open circuit; task names keep their capital.
+- French: an overdue maintenance reads « Prévue le ».
+
+### Fixed
+
+- The dive profile ends at the exit, with no empty band after it.
+- On Android tablets, the Settings back arrow returns to the screen they were opened from,
+  never to an empty right pane.
+- Every dive opens on Informations, on tablets and on the desktop.
+- The sample logbook opens over an empty device logbook.
+- Benthic Bureau on Windows: the UDDF export works.
+
 ## [0.6.1] - 2026-12-08
 
 Everything since 0.6.0 (6 December 2026).
