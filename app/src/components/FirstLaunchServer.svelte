@@ -25,7 +25,7 @@
   import { codeScreen, formatCountdown, lockMinutes } from '../lib/server-signin.js';
   import { afterSignIn, keepsFreeSession } from '../lib/benthic-plus.js';
   import { activationNoLogbook, activationSignIn } from '../lib/desktop-activation.js';
-  import { keepFreeSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
+  import { keepFreeSession, saveServerSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { deviceKind, deviceKey } from '../lib/first-launch-phone.js';
   import { currentLanguage, t } from '../lib/i18n.js';
@@ -57,12 +57,11 @@
   const emailError = $derived(s.emailError ? t('serverSteps.invalidAddress') : emailLive.error);
 
   /** What « Réessayer » of « Le serveur ne répond pas » repeats: the call that failed, or nothing (the download restarts by itself). */
-  /** @type {(() => Promise<void>)|null} */
-  let retry = null;
 
   /** The step that failed is put back under « Le serveur ne répond pas »; « Réessayer » repeats its call. */
   function unreachable(/** @type {(() => Promise<void>)|null} */ again) {
-    retry = again;
+    // Kept in the flow: each step mounts this component anew ({#key step}), so a local would be lost on the next screen.
+    s.retry = again;
     go('offline');
   }
 
@@ -152,14 +151,8 @@
         return;
       }
       flow.plus.email = session.user.email;
-      await BenthicCore.serverSessionSave({
-        email: session.user.email,
-        sessionToken: session.sessionToken,
-        repositoryUrl: session.repository.url,
-        branch: session.repository.branch || 'main',
-        gitUsername: session.git.username,
-        gitToken: session.git.token,
-      });
+      // The session this device held before (an earlier sign-in) is ended on the server, so the console lists the device once.
+      await saveServerSession(session);
       s.code = '';
       s.error = '';
       go('session');
@@ -203,8 +196,8 @@
   // --- « Le serveur ne répond pas » -----------------------------------------------------------------------
 
   function again() {
-    const action = retry;
-    retry = null;
+    const action = s.retry;
+    s.retry = null;
     goBack();
     if (action) void action();
   }

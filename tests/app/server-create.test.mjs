@@ -64,7 +64,7 @@ test('a subscribed account goes to its logbook, any other one to the offer', () 
 test('an account without a subscription keeps nothing on the device', () => {
   const source = read('components/FirstLaunchServer.svelte');
   const offer = source.indexOf("afterSignIn(session.user, desktopApp) === 'offer'");
-  const save = source.indexOf('serverSessionSave');
+  const save = source.indexOf('saveServerSession(session)');
   assert.ok(offer > 0 && save > offer, 'the offer is chosen before the session is saved');
   assert.match(source.slice(offer, save), /goOffer\(\);\s*return;/);
 });
@@ -173,7 +173,7 @@ test('« Continuer avec Apple »: a fresh nonce, its SHA-256 to Apple, the token
   assert.match(screen, /signInWithApple\(appleBridge\(BenthicCore, platform, providerConfig\(\), serverUrl\(\)\), issueNonce\)/);
   const call = screen.indexOf('.signInApple(');
   const offer = screen.indexOf("afterSignIn(session.user, desktopApp) === 'offer'", call);
-  const save = screen.indexOf('serverSessionSave', call);
+  const save = screen.indexOf('saveServerSession(session)', call);
   assert.ok(call > 0 && offer > call && save > offer, 'the offer is chosen before the session is saved');
   for (const lang of ['fr', 'en']) assert.ok(langs[lang].benthicPlus.providerFailed, `${lang}: providerFailed`);
 });
