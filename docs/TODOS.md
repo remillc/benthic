@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 349
+Next number: 350
 
 ## List
 
@@ -90,3 +90,4 @@ Next number: 349
 - #346 [design] Carte d’un fichier .benthic (« Nouveau carnet », progression, remplacement ; bureau-importer-benthic-*) : le logo seul, sans tuile ; sous « Ce que le fichier contient », la première ligne se lit « 312 plongées et 48 sites », sans compte à droite. Le code est fait (9 déc. 2026) ; adapter les maquettes. Demandé par Christian le 9 déc. 2026.
 - #347 [design] Après la connexion à Benthic+ : retirer « Aucun carnet sur votre compte » des maquettes (téléphone, tablette, iPad, bureau ; android-serveur-creer-choix*, android-tablette-serveur-creer-choix-*, bureau-serveur-creer-choix*). L’app décide seule : le carnet de l’appareil est envoyé, ou un carnet vide est créé (le code est fait, 9 déc. 2026). Dessiner l’écran posé quand le serveur et l’appareil ont chacun un carnet : « Quel carnet gardez-vous ? », avec ce que devient celui qui est écarté (gardé en copie sur l’appareil, ou effacé) ; Christian tranche dans la séance de design. Demandé par Christian le 9 déc. 2026.
 - #348 [design] « Gérer le compte », section « Abonnement » : dessiner un accès accordé dans la console (aucune maquette ne le montre ; téléphone, tablette Android, iPhone, iPad, bureau). Ce qui est codé (approuvé par Christian le 9 déc. 2026) : la pastille « Benthic+ », puis « Accès bêta-testeur » (ou « Accès partenaire », « Accès offert », « Accès accordé » selon le motif), « Jusqu’au 1 déc. 2035 », la note « Accordé par Benthic. Rien à payer. », sans prix, sans magasin ni bouton « Gérer dans … ». Adapter les maquettes. Demandé par Christian le 9 déc. 2026.
+- #349 [serveur] Console d’administration, fiche d’un compte : aucun moyen aujourd’hui de geler un compte (connexion et synchronisation bloquées, données gardées, réversible) ni de le supprimer définitivement (compte, dépôt Forgejo, médias, sessions, adresse). Ajouter les deux actions, avec confirmation, et une trace dans le journal de la console ; maquettes de la console à faire. Demandé par Christian le 9 déc. 2026.
