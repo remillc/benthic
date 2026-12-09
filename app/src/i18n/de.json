@@ -2045,7 +2045,6 @@
     "gitTokenLink": "Zugriffstoken erstellen",
     "gitNote": "Das Repository muss leer sein. Enthält es schon ein Logbuch, nutze {link}.",
     "gitNotEmpty": "Dieses Repository enthält schon ein Logbuch.",
-    "importQuestion": "Woher stammen deine Tauchgänge?",
     "fileTitle": "Eine Datei",
     "fileHelp": "{n} Formate: .ssrf, .xml, UDDF, FIT, Suunto, Shearwater und andere Logbücher.",
     "fileUnreadable": "Diese Datei konnte nicht gelesen werden",
@@ -2171,16 +2170,6 @@
     "localTitleIphone": "Logbuch auf diesem iPhone beginnen",
     "localHelp": "Hier gespeichert, auch ohne Netz.",
     "importStartHelp": "Eine Datei von Benthic oder einer anderen App, oder divelogs.de.",
-    "alphaName": "Voriges Logbuch",
-    "alphaTitle": "Logbuch der vorigen Version",
-    "alphaHelp": {
-      "one": "1 Tauchgang, in ein neues Logbuch kopiert.",
-      "other": "{n} Tauchgänge, in ein neues Logbuch kopiert."
-    },
-    "alphaHelpDated": {
-      "one": "1 Tauchgang, zuletzt geändert am {date}, in ein neues Logbuch kopiert.",
-      "other": "{n} Tauchgänge, zuletzt geändert am {date}, in ein neues Logbuch kopiert."
-    },
     "localTitleDesktop": "Logbuch auf diesem Computer beginnen",
     "keptServer": "Benthic-Server"
   },
@@ -3198,7 +3187,7 @@
       "Kostenlose Version: Ihre Nutzungsbedingungen erscheinen, bevor Sie ein Logbuch beginnen oder importieren, mit der Schaltfläche „Ablehnen“. Dort wählen Sie, ob Fehlerberichte gesendet werden.",
       "Benthic Bureau: Die von der Website heruntergeladene Version aktualisiert sich selbst; der Hinweis „Update bereit“ informiert Sie, und „Über“ zeigt den Status. Im Logbuch bilden Reisen abgerundete Blöcke, jedes Jahr hat eine eigene Überschrift, und das blaue Band zeigt beim Scrollen den Monat. Mit der Tastatur halten die Pfeiltasten auch bei Reisen; Leertaste oder Eingabetaste öffnet oder schließt die Reise. In „Benthic+ entdecken“ steht „Schon abonniert? Anmelden“ unter dem Preis.",
       "Android-Tablets: Im Querformat zeigt „Über“ seine Links in zwei Spalten.",
-      "Korrekturen: Das Tauchprofil endet beim Ausstieg, ohne leeren Streifen. Auf Android-Tablets führt der Zurück-Pfeil der Einstellungen zu dem Bildschirm zurück, von dem aus Sie sie geöffnet haben. Jeder Tauchgang öffnet sich auf Tablets und Computern auf „Informationen“. Das Beispiel-Logbuch öffnet sich auch, wenn das Logbuch des Geräts leer ist. Unter Windows funktioniert der UDDF-Export von Benthic Bureau. Der Preis von Benthic+ steht als „14,99 US-$“. Statt „Open Circuit“ steht dort „Offenes System“, und Wartungsaufgaben beginnen groß. Auf Android-Tablets im Querformat scrollen die Bedingungen von Benthic+ als ein Block, und die Schaltfläche bleibt unter dem Text. Auf Tablets behält das Benthic+-Angebot einen Rand unter seiner letzten Schaltfläche. „Erneut versuchen“ startet die Anmeldung oder das Senden an den Benthic-Server nach einer Unterbrechung neu."
+      "Korrekturen: Das Tauchprofil endet beim Ausstieg, ohne leeren Streifen. Auf Android-Tablets führt der Zurück-Pfeil der Einstellungen zu dem Bildschirm zurück, von dem aus Sie sie geöffnet haben. Jeder Tauchgang öffnet sich auf Tablets und Computern auf „Informationen“. Das Beispiel-Logbuch öffnet sich auch, wenn das Logbuch des Geräts leer ist. Unter Windows funktioniert der UDDF-Export von Benthic Bureau. Der Preis von Benthic+ steht als „14,99 US-$“. Statt „Open Circuit“ steht dort „Offenes System“, und Wartungsaufgaben beginnen groß. Auf Android-Tablets im Querformat scrollen die Bedingungen von Benthic+ als ein Block, und die Schaltfläche bleibt unter dem Text. Auf Tablets behält das Benthic+-Angebot einen Rand unter seiner letzten Schaltfläche. „Erneut versuchen“ startet die Anmeldung oder das Senden an den Benthic-Server nach einer Unterbrechung neu. „Logbuch importieren“ hat keine Frage mehr unter dem Titel und keine Zeilen „Logbuch der vorigen Version“."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",

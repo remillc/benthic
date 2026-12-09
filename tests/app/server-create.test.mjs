@@ -196,3 +196,9 @@ test('« Réessayer » keeps what it repeats in the flow, since each step mounts
   assert.match(screen, /c\.retry = \(\) => goReplace\('createSend'\)/);
   assert.match(screen, /const action = c\.retry;/);
 });
+
+test('« Importer un carnet » has no question under its title and no row for the previous version (9 December 2026)', () => {
+  const steps = read('components/FirstLaunchSteps.svelte');
+  assert.doesNotMatch(steps, /importQuestion|alphaTitle|alphaFound|alpha-logbook/);
+  for (const l of ['fr', 'en']) assert.equal(langs[l].welcomeSteps.importQuestion, undefined);
+});

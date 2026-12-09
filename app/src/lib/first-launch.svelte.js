@@ -11,11 +11,11 @@ import { onLanguageChange, t } from './i18n.js';
 /** @typedef {import('./import-summary.js').ImportSummary} ImportSummary */
 
 /**
- * What the diver brings: a picked file (`alpha`: the alpha's logbook, read from this device), a file already staged in the
- * app's cache (`staged`: a file shared with the app, or the alpha's logbook written by the core; only its path), or the
+ * What the diver brings: a picked file, a file already staged in the
+ * app's cache (`staged`: a file shared with the app; only its path), or the
  * divelogs.de logbook downloaded into the app's cache.
- * @typedef {{ kind: 'file', file: File, name: string, summary: ImportSummary, csv?: { params: import('benthic-core').CsvParams, companion: File|null }, alpha?: boolean }
- *   | { kind: 'staged', path: string, fileName: string, name: string, summary: ImportSummary, alpha?: boolean }
+ * @typedef {{ kind: 'file', file: File, name: string, summary: ImportSummary, csv?: { params: import('benthic-core').CsvParams, companion: File|null } }
+ *   | { kind: 'staged', path: string, fileName: string, name: string, summary: ImportSummary }
  *   | { kind: 'benthic', file: { name: string }, stagedPath?: string, inspection: import('./benthic-import.js').Inspection, name: string, summary: ImportSummary }
  *   | { kind: 'divelogs', path: string, paths?: string[], name: string, summary: ImportSummary }} ImportSource
  * A resumable divelogs.de download is several files (`paths`); `path` is the first one.

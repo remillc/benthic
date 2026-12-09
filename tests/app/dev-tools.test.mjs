@@ -4,7 +4,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createDevApi } from '../../app/src/lib/dev-accounts.js';
-import { ALPHA_IMPORT_KEY } from '../../app/src/lib/alpha-logbook.js';
 import { createDevTools, accountSegments, runSegment, SUBSCRIBED_KEY, WELCOME_KEY } from '../../app/src/lib/dev-tools.js';
 import { createDevReset, resetLines, RESET_STEPS } from '../../app/src/lib/dev-reset.js';
 
@@ -103,13 +102,6 @@ test('free signed out and subscribed work from every starting state, with or wit
   }
 });
 
-test('import of the previous version: refused with NO_ALPHA when the device keeps no copy, allowed when unknown', async () => {
-  const mk = (n) => createDevTools({ api: createDevApi({ baseUrl: 'http://127.0.0.1:8080', transport: async () => ({ status: 200, text: '{}' }) }), session: { info: async () => ({ signedIn: false, email: '' }), access: async () => ({ sessionToken: '' }), save: async () => {} }, app: { signOut: async () => {}, startWithoutAccount: async () => {} }, store: { getItem: () => null, setItem() {}, removeItem() {} }, reload() {}, server: () => '', alphaFolders: n === null ? undefined : async () => n });
-  await assert.rejects(mk(0).importAlphaLogbook(), /NO_ALPHA/);
-  await mk(2).importAlphaLogbook();
-  await mk(null).importAlphaLogbook();
-});
-
 test('the pill of the account selector slides, stays still on the first render and with reduced motion', () => {
   const menu = read('components/DevToolsMenu.svelte');
   assert.match(menu, /segments-pill/);
@@ -160,15 +152,6 @@ test('replay the first launch: only the beta key, then reload', () => {
   assert.deepEqual(t.calls, []);
 });
 
-test('import the previous version’s logbook: the done mark is cleared, the first launch replays, nothing else changes', async () => {
-  const t = setup({ session: { email: 'a@benthic.test', token: 't' } });
-  t.mem.set(ALPHA_IMPORT_KEY, '1');
-  await t.tools.importAlphaLogbook();
-  assert.equal(t.mem.has(ALPHA_IMPORT_KEY), false);
-  assert.equal(t.mem.get(WELCOME_KEY), 'show');
-  assert.deepEqual(t.events, ['reload']);
-  assert.deepEqual(t.calls, []);
-});
 
 test('a server that is not local is refused before any request', async () => {
   const bad = createDevApi({ baseUrl: 'https://api.example.org', transport: async () => assert.fail('called') });

@@ -2017,7 +2017,6 @@
     "gitTokenLink": "Créer un jeton d’accès",
     "gitNote": "Le dépôt doit être vide. S’il contient déjà un carnet, passez par {link}.",
     "gitNotEmpty": "Ce dépôt contient déjà un carnet.",
-    "importQuestion": "D’où viennent vos plongées ?",
     "fileTitle": "Un fichier",
     "fileHelp": "{n} formats : .ssrf, .xml, UDDF, FIT, Suunto, Shearwater et d’autres carnets.",
     "fileUnreadable": "Ce fichier n’a pas pu être lu",
@@ -2143,16 +2142,6 @@
     "localTitleIphone": "Commencer un carnet sur cet iPhone",
     "localHelp": "Gardé ici, même sans réseau.",
     "importStartHelp": "Un fichier de Benthic ou d’une autre app, ou divelogs.de.",
-    "alphaName": "Carnet précédent",
-    "alphaTitle": "Carnet de la version précédente",
-    "alphaHelp": {
-      "one": "1 plongée, copiée dans un nouveau carnet.",
-      "other": "{n} plongées, copiées dans un nouveau carnet."
-    },
-    "alphaHelpDated": {
-      "one": "1 plongée, dernière modification le {date}, copiée dans un nouveau carnet.",
-      "other": "{n} plongées, dernière modification le {date}, copiées dans un nouveau carnet."
-    },
     "localTitleDesktop": "Commencer un carnet sur cet ordinateur",
     "keptServer": "Serveur Benthic"
   },
@@ -3170,7 +3159,7 @@
       "Version gratuite : ses conditions d’utilisation s’affichent avant de commencer ou d’importer un carnet, avec le bouton « Refuser ». Vous y choisissez d’envoyer ou non les rapports d’erreurs.",
       "Benthic Bureau : la version téléchargée sur le site se met à jour toute seule ; l’avis « Mise à jour prête » vous prévient, et À propos montre son état. Dans le carnet, les voyages forment des blocs arrondis, chaque année a son intertitre et le bandeau bleu montre le mois pendant le défilement. Au clavier, les flèches passent aussi par les voyages ; Espace ou Entrée ouvre ou ferme le voyage. Dans « Découvrir Benthic+ », « Déjà abonné ? Se connecter » est sous le prix.",
       "Tablettes Android : en paysage, À propos présente ses liens sur deux colonnes.",
-      "Corrections : le profil d’une plongée se termine à la sortie, sans bande vide. Sur tablette Android, la flèche de retour des Réglages ramène à l’écran d’où vous les avez ouverts. Chaque plongée s’ouvre sur Informations, sur tablette et sur ordinateur. Le carnet d’exemple s’ouvre aussi quand le carnet de l’appareil est vide. Sous Windows, l’export UDDF de Benthic Bureau fonctionne. Le prix de Benthic+ s’écrit « 14,99 $ US ». Un entretien en retard affiche « Prévue le ». Sur tablette Android en paysage, les conditions de Benthic+ défilent d’un seul bloc et le bouton reste sous le texte. Sur tablette, l’offre Benthic+ garde une marge sous son dernier bouton. « Réessayer » relance la connexion ou l’envoi au serveur Benthic après une coupure."
+      "Corrections : le profil d’une plongée se termine à la sortie, sans bande vide. Sur tablette Android, la flèche de retour des Réglages ramène à l’écran d’où vous les avez ouverts. Chaque plongée s’ouvre sur Informations, sur tablette et sur ordinateur. Le carnet d’exemple s’ouvre aussi quand le carnet de l’appareil est vide. Sous Windows, l’export UDDF de Benthic Bureau fonctionne. Le prix de Benthic+ s’écrit « 14,99 $ US ». Un entretien en retard affiche « Prévue le ». Sur tablette Android en paysage, les conditions de Benthic+ défilent d’un seul bloc et le bouton reste sous le texte. Sur tablette, l’offre Benthic+ garde une marge sous son dernier bouton. « Réessayer » relance la connexion ou l’envoi au serveur Benthic après une coupure. « Importer un carnet » n’a plus de question sous son titre ni de lignes « Carnet de la version précédente »."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",

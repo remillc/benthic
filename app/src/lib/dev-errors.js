@@ -51,10 +51,6 @@ const MESSAGES = /** @type {Record<string, { fr: string, en: string }>} */ ({
     fr: 'Le fichier est trop gros pour être traité. Exportez un carnet plus petit.',
     en: 'The file is too big to be handled. Export a smaller logbook.',
   },
-  NO_ALPHA: {
-    fr: 'Aucun carnet de la version précédente sur cet appareil. Il n’y a rien à importer.',
-    en: 'No logbook of the previous version on this device. There is nothing to import.',
-  },
   CANCELLED: { fr: 'Action annulée.', en: 'Action cancelled.' },
   FAILED: { fr: 'L’action a échoué. Réessayez, puis consultez la console si cela continue.', en: 'The action failed. Try again, then check the console if it keeps happening.' },
   UNIMPLEMENTED: { fr: 'Cette action n’existe pas sur cette plateforme.', en: 'This action does not exist on this platform.' },

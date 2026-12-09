@@ -4,7 +4,6 @@
 // build without VITE_DEV_ACCOUNTS=1 does not contain it. The dev routes refuse any server that is not local (dev-accounts.js).
 // Every dependency is given, so that node:test runs the actions with a fake transport and no device.
 import { createDevApi, randomTempEmail, isTempEmail } from './dev-accounts.js';
-import { ALPHA_IMPORT_KEY } from './alpha-logbook.js';
 import { BENTHIC_PLUS_SUBSCRIBED_KEY } from './benthic-plus-state.js';
 
 /** The remembered « subscribed » answer of the app (lib/benthic-plus-state.js): the fallback when the server cannot be asked (GET /v1/account). */
@@ -22,11 +21,10 @@ export const WELCOME_KEY = 'bc.welcomeBeta';
  * @property {() => void} reload the app starts again so that every screen reads the new state
  * @property {() => string} server the server's address
  * @property {() => string} [email] a fresh temporary address
- * @property {() => Promise<number>} [alphaFolders] how many logbooks of the previous version the device keeps
  */
 
 /**
- * @typedef {{ kind: 'free'|'subscribed', signedIn: boolean, subscribed: boolean, email: string, server: string, temporary: boolean, fromServer: boolean, alphaFolders: number|null }} DevState
+ * @typedef {{ kind: 'free'|'subscribed', signedIn: boolean, subscribed: boolean, email: string, server: string, temporary: boolean, fromServer: boolean }} DevState
  */
 
 /** @param {DevToolsDeps} deps */
@@ -59,14 +57,7 @@ export function createDevTools(deps) {
         // Offline or refused: the remembered flag.
       }
     }
-    let alphaFolders = null;
-    try {
-      const n = deps.alphaFolders ? await deps.alphaFolders() : null;
-      alphaFolders = Number.isInteger(n) ? n : null;
-    } catch {
-      // Not listable here (desktop, browser): unknown, the action stays enabled.
-    }
-    return { alphaFolders, fromServer, kind: subscribed ? 'subscribed' : 'free', signedIn: info.signedIn, subscribed, email: info.signedIn ? info.email : '', server: server(), temporary: info.signedIn && isTempEmail(info.email) };
+    return { fromServer, kind: subscribed ? 'subscribed' : 'free', signedIn: info.signedIn, subscribed, email: info.signedIn ? info.email : '', server: server(), temporary: info.signedIn && isTempEmail(info.email) };
   }
 
   return {
@@ -155,17 +146,6 @@ export function createDevTools(deps) {
       reload();
     },
 
-    /**
-     * « Importer le carnet de la version précédente »: the one-off import is offered again (its « done » mark is cleared)
-     * and the first launch replays; « Importer un carnet » then lists the alpha's local copies, if the device has some.
-     */
-    async importAlphaLogbook() {
-      const s = await state();
-      if (s.alphaFolders === 0) throw new Error('NO_ALPHA');
-      store.removeItem(ALPHA_IMPORT_KEY);
-      store.setItem(WELCOME_KEY, 'show');
-      reload();
-    },
   };
 }
 
@@ -207,6 +187,5 @@ export async function realDevTools() {
     // A moment later, so that the « done » message is seen before the app starts again.
     reload: () => void setTimeout(() => window.location.reload(), 900),
     server: serverUrl,
-    alphaFolders: async () => (await BenthicCore.alphaCacheList()).length,
   });
 }

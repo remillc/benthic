@@ -49,7 +49,6 @@
   import { deviceStore } from '../lib/device-store.js';
   import { importProgress } from '../lib/import-progress.svelte.js';
   import { isCancelled } from '../lib/import-progress.js';
-  import { alphaLogbookFile, findAlphaLogbooks, markAlphaImportDone } from '../lib/alpha-logbook.js';
   import { isRelease } from '../lib/edition.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { importErrorKey, isSubsurfaceXml } from '../lib/deep-link.js';
@@ -415,7 +414,6 @@
         },
         importer(),
       );
-      if (flow.source?.alpha) markAlphaImportDone(deviceStore);
       resetFlow();
     } catch (e) {
       failed(e);
@@ -559,51 +557,6 @@
     flow.name = flow.source.name;
     csv = null;
     go('file');
-  }
-
-  /**
-   * The logbooks the alpha left on this device (decided on 18 November 2026): offered once on « Importer un carnet »,
-   * read from the alpha's local copy, without the network and without an account. Empty when there is none, or once it
-   * was imported; several when the alpha synced more than one account.
-   * @type {import('../lib/alpha-logbook.js').AlphaLogbook[]}
-   */
-  let alphaFound = $state([]);
-  let alphaLooked = false;
-  $effect(() => {
-    if (step !== 'import' || alphaLooked || windowTakes) return;
-    alphaLooked = true;
-    void findAlphaLogbooks(BenthicCore, deviceStore, isRelease).then((found) => (alphaFound = found));
-  });
-
-  /** « Carnet de la version précédente »: its dives become a file in memory, then « Nouveau carnet » as for any file. */
-  /** @param {import('../lib/alpha-logbook.js').AlphaLogbook} found */
-  async function useAlphaLogbook(found) {
-    if (busy) return;
-    busy = true;
-    try {
-      const name = t('welcomeSteps.alphaName');
-      // The core writes the alpha's dives to a file in the app's cache; only its path comes back.
-      await importProgress.session(['read', 'check'], name, async () => {
-        importProgress.phase('read');
-        const staged = await alphaLogbookFile(BenthicCore, found, name);
-        let scan;
-        try {
-          importProgress.phase('check', staged.size);
-          scan = await scanLogbook(BenthicCore, staged.path, staged.size, importProgress.reporter('check'));
-        } catch (e) {
-          await BenthicCore.discardImport({ path: staged.path }).catch(() => {});
-          throw e;
-        }
-        flow.source = { kind: 'staged', path: staged.path, fileName: staged.name, name, summary: summariseScan(found.dives, scan), alpha: true };
-        flow.name = name;
-        go('file');
-      });
-    } catch (e) {
-      if (isCancelled(e)) showSnackbar(t('importFlow.cancelled'));
-      else failed(e);
-    } finally {
-      busy = false;
-    }
   }
 
   /** « Essayer avec un carnet d’exemple »: only on a device without a logbook (lib/demo.svelte.js). */
@@ -1136,7 +1089,6 @@
           <h3 class="bc-first-launch--subtitle">{t('welcomeSteps.gitStepTitle')}</h3>
           <FirstLaunchGit create router={f7router} afterConnect={afterGit} onswitch={() => go('openLink')} onconnect={windowTakes ? createGit : undefined} />
         {:else if step === 'import'}
-          <p class="bc-first-launch--lead">{t('welcomeSteps.importQuestion')}</p>
           {#if incomplete}
             <!-- A .benthic file that is incomplete (task 2026-11-23-360): nothing was imported. -->
             <div class="bc-first-launch--error" role="alert" data-error="benthic-incomplete">
@@ -1156,10 +1108,7 @@
               </span>
             </div>
           {/if}
-          <nav class="bc-first-launch--rows" aria-label={t('welcomeSteps.importQuestion')}>
-            {#each alphaFound as found (found.id)}
-              <ReleaseChoiceRow icon="logbook" title={t('welcomeSteps.alphaTitle')} help={alphaFound.length > 1 ? t('welcomeSteps.alphaHelpDated', { n: found.dives, date: formatInstantDate(found.modified * 1000) }) : t('welcomeSteps.alphaHelp', { n: found.dives })} disabled={busy} onclick={() => useAlphaLogbook(found)} />
-            {/each}
+          <nav class="bc-first-launch--rows" aria-label={t('welcomeSteps.importTitle')}>
             <ReleaseChoiceRow main icon="file" title={t('welcomeSteps.fileTitle')} help={t('welcomeSteps.fileHelp', { n: IMPORT_FORMAT_COUNT })} disabled={busy} onclick={() => fileInput?.click()} />
             <!-- Task 2026-11-16-226: the link sits right under « Un fichier », a 48 dp target 4 dp from each row. -->
             <ImportFormats />
