@@ -9,6 +9,7 @@
   import { waterBottomColor } from '../lib/water-column.js';
   import { depthUnit, depthValue, formatDepth, formatDuration, formatMinSec, formatNumber, formatPartialPressure, formatTemperature, formatTimeOfDay } from '../lib/format.js';
   import { entryExitTimes, meanLabelY } from '../lib/profile-times.js';
+  import { profileTimeAxis } from '../lib/profile-time-axis.js';
   import { tissueColor } from '../lib/tissues.js';
   import { slide } from 'svelte/transition';
   import { reducedMotion } from '../lib/reduced-motion.js';
@@ -114,27 +115,13 @@
     return text.length * 6.5;
   }
 
-  // Time axis (task 2026-11-30-456): it runs on to the next labelled tick after the end of the dive (« 80 min » for a
-  // 78-minute dive), the curve ending at its real end. Phone and tablet: a label every 20 min (10 or 5 for short dives),
-  // the last one with the unit. Desktop: every label with the unit, every 10 min (5 under 15 min). On every device a
-  // wider step (20, 30, 60, 120 min) is taken when the labels would come closer than 12 px (a long dive on a narrow
-  // chart). Minor ticks halfway.
+  // Time axis (lib/profile-time-axis.js): the plot ends at the exit, the ticks on round minutes inside it. Phone and
+  // tablet: a label every 20 min (10 or 5 for short dives), the last one with the unit. Desktop: every label with the
+  // unit, every 10 min (5 under 15 min). A wider step when the labels would come closer than 12 px. Minor ticks halfway.
   const timeTicks = $derived.by(() => {
-    const minutes = tMax / 60;
-    const usual = hover ? (minutes < 15 ? 5 : 10) : minutes >= 40 ? 20 : minutes >= 15 ? 10 : 5;
     void fontsLoaded;
-    const steps = [usual, ...[20, 30, 60, 120].filter((step) => step > usual)];
-    const major =
-      steps.find((step) => {
-        const end = Math.max(1, Math.ceil(minutes / step - 1e-9)) * step;
-        return (plotWidth * step) / end >= labelWidth(`${end}\u00A0${t('units.minutes')}`) + 12;
-      }) ?? steps[steps.length - 1];
-    const axisMinutes = Math.max(1, Math.ceil(minutes / major - 1e-9)) * major;
-    const minor = major / 2;
-    /** @type {{ m: number, major: boolean }[]} */
-    const list = [];
-    for (let m = 0; m <= axisMinutes + 1e-9; m += minor) list.push({ m, major: m % major === 0 });
-    return { list, lastMajor: axisMinutes, axisSeconds: axisMinutes * 60, everyUnit: hover };
+    const axis = profileTimeAxis({ seconds: tMax, plotWidth, rightRoom: MARGIN_RIGHT, everyUnit: hover, unit: t('units.minutes'), labelWidth });
+    return { ...axis, everyUnit: hover };
   });
 
   // Water temperature: the samples (0 where unknown) in the display unit,
@@ -186,7 +173,7 @@
   // The samples each curve draws: all of them for a short profile, else a few per pixel column
   // (lib/profile-decimate.js). Worked out again when the plot's width changes, not at each cursor move.
   /** @param {ArrayLike<number>} values @param {(i: number) => boolean} [valid] @param {(i: number) => boolean} [must] */
-  const drawn = (values, valid, must) => decimate(times, values, { width: (plotWidth * tMax) / timeTicks.axisSeconds, tMax, valid, must }) ?? times.map((_, i) => i);
+  const drawn = (values, valid, must) => decimate(times, values, { width: plotWidth, tMax, valid, must }) ?? times.map((_, i) => i);
   const switches = $derived(changesAt(samples.cylinder));
   const depthIndices = $derived.by(() => {
     const ceiling = samples.ceilingMm;
@@ -367,7 +354,8 @@
   const ends = $derived(entryExitTimes(startIso, tMax, formatTimeOfDay));
 
   // The row of entry and exit times (task 2026-11-30-456): « Entrée 10:00 » starts at the left edge of the time axis's
-  // « 0 » label, « Sortie 11:18 » ends at the right edge of its last label. Both edges are read from the rendered labels
+  // « 0 » label, « Sortie 11:23 » ends at the right edge of its last label (or at the plot's right edge, the exit, when
+  // that label sits further left). Both edges are read from the rendered labels
   // (their width depends on the font, the language and the minutes shown), again whenever the axis or the fonts change.
   /** @type {SVGSVGElement|undefined} */
   let svgEl = $state();
@@ -491,9 +479,9 @@
       {#each timeTicks.list as tick (tick.m)}
         {@const tx = x(tick.m * 60)}
         <line class="bc-dive-profile--axis" x1={tx} x2={tx} y1={MARGIN_TOP + plotHeight} y2={MARGIN_TOP + plotHeight + (tick.major ? 6 : 4)} />
-        {#if tick.major}
+        {#if tick.label}
           <text class="bc-dive-profile--tick bc-dive-profile--time-label bc-value" x={tx} y={MARGIN_TOP + plotHeight + 17} text-anchor="middle"
-            >{timeTicks.everyUnit || (tick.m === timeTicks.lastMajor && tick.m > 0) ? `${tick.m}\u00A0${t('units.minutes')}` : tick.m}</text
+            >{tick.label}</text
           >
         {/if}
       {/each}
@@ -507,10 +495,11 @@
 
       {#if ends}
         <!-- Second label row, 15 px under the axis labels: « Entrée 10:00 » from the left edge of the « 0 » label,
-             « Sortie 11:18 » to the right edge of the last time label (rowEdges, measured above). -->
+             « Sortie 11:23 » to the right edge of the last time label (rowEdges, measured above), or to the plot's right
+             edge, the exit, when that label sits further left. -->
         {@const rowY = MARGIN_TOP + plotHeight + 32}
         <text class="bc-dive-profile--tick bc-dive-profile--entry bc-value" x={rowEdges.start} y={rowY}>{`${t('profile.entry')} ${ends.entry}`}</text>
-        <text class="bc-dive-profile--tick bc-dive-profile--exit bc-value" x={rowEdges.end || MARGIN_LEFT + plotWidth} y={rowY} text-anchor="end"
+        <text class="bc-dive-profile--tick bc-dive-profile--exit bc-value" x={Math.max(rowEdges.end, MARGIN_LEFT + plotWidth)} y={rowY} text-anchor="end"
           >{`${t('profile.exit')} ${ends.exit}`}</text
         >
       {/if}
