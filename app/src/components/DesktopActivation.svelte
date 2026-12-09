@@ -24,6 +24,10 @@
   import { desktopMac } from '../lib/layout.svelte.js';
   import { formatDateChoice } from '../lib/format.js';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { readImportFile } from '../lib/release-welcome.js';
+  import { stageFile } from '../lib/staged-file.js';
+  import { nameFromFile } from '../lib/logbook-name.js';
+  import { importErrorKey } from '../lib/deep-link.js';
   import { t } from '../lib/i18n.js';
 
   const view = $derived(accountView());
@@ -56,14 +60,39 @@
     if (plan === 'bureau') return go('create');
     Object.assign(flow.create, { source: '', file: null, name: t('welcomeSteps.defaultName'), total: 0, done: 0 });
     flow.direction = 'forward';
-    flow.stack = ['start', 'createChoice', 'createName'];
+    flow.stack = ['start', 'createName'];
   }
 
-  /** « Importer un carnet »: the import of the first launch (Benthic Bureau), or the server's choices that send a file (Benthic+). */
+  /** @type {HTMLInputElement|undefined} */
+  let fileInput = $state();
+  let reading = $state(false);
+
+  /** « Importer un carnet »: the import of the first launch (Benthic Bureau), or a Subsurface file sent to the server (Benthic+). */
   function importLogbook() {
     if (plan === 'bureau') return go('import');
-    flow.direction = 'forward';
-    flow.stack = ['start', 'createChoice'];
+    fileInput?.click();
+  }
+
+  /** Benthic+: the file picked is read first without touching anything (the same check as « Importer un carnet »), then sent. */
+  async function fileChosen() {
+    const file = fileInput?.files?.[0];
+    if (fileInput) fileInput.value = '';
+    if (!file || reading) return;
+    reading = true;
+    try {
+      const dives = await readImportFile(file, {
+        stage: (f) => stageFile(BenthicCore, f),
+        count: (o) => BenthicCore.importCount(o),
+        discard: (o) => BenthicCore.discardImport(o),
+      });
+      Object.assign(flow.create, { source: 'file', file, name: nameFromFile(file.name, t('welcomeSteps.defaultName')), total: dives, done: 0, deviceReady: false });
+      flow.direction = 'forward';
+      flow.stack = ['start', 'createSend'];
+    } catch (e) {
+      showSnackbar(t(importErrorKey(String(/** @type {any} */ (e)?.message ?? ''))));
+    } finally {
+      reading = false;
+    }
   }
 
   /** « Utiliser un autre compte »: the session (if one is kept) is closed and the sign-in opens. */
@@ -94,8 +123,9 @@
   <p class="bc-desktop-activation--lead">{t('desktopPlan.plan.noLogbook')}</p>
   <nav class="bc-first-launch--rows bc-desktop-activation--rows" aria-label={t('desktopPlan.activation.title')}>
     <ReleaseChoiceRow icon="monitorPlus" title={t(desktopMac ? 'desktopPlan.plan.createMac' : 'desktopPlan.plan.create')} help={t(plan === 'bureau' ? 'desktopPlan.plan.createBureauHelp' : 'desktopPlan.plan.createPlusHelp')} onclick={create} />
-    <ReleaseChoiceRow icon="upload" title={t('desktopPlan.plan.import')} help={t('desktopPlan.plan.importHelp')} onclick={importLogbook} />
+    <ReleaseChoiceRow icon="upload" title={t('desktopPlan.plan.import')} help={t('desktopPlan.plan.importHelp')} disabled={reading} onclick={importLogbook} />
   </nav>
+  <input type="file" accept=".ssrf,.xml,text/xml,application/xml" class="bc-desktop-activation--file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
   {#if plan === 'bureau'}
     <div class="bc-first-launch--text-buttons"><button type="button" class="bc-first-launch--text-button" onclick={() => go('discover')}>{t('desktopPlan.activation.discover')}</button></div>
   {/if}
@@ -136,6 +166,14 @@
 
 <style>
   @layer bc.components {
+    .bc-desktop-activation--file {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     /* The plan line under the title (bureau-apres-connexion): no card, a thin divider below. */
     .bc-desktop-activation--plan {
       display: flex;

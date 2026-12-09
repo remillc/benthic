@@ -109,8 +109,9 @@ test('the offer and the sign-in screen are the first launch entered from the men
   assert.equal(leavesFirstLaunch(menuEntry('offer'), true), true);
   assert.equal(leavesFirstLaunch(['start', 'benthicPlusOffer', 'benthicPlusConnect'], true), false, 'from the offer, Retour returns to the offer');
   assert.equal(leavesFirstLaunch(['start', 'benthicPlusConnect'], false), false, 'never outside the menu entry');
-  assert.deepEqual(menuEntry('move'), ['start', 'createChoice'], 'sending the logbook of the device to the server');
-  assert.equal(leavesFirstLaunch(['start', 'createChoice'], true), true);
+  // « Envoyer le carnet au serveur » starts the upload at once (9 December 2026: no choice screen); its « Ne pas attendre » leaves.
+  assert.deepEqual(menuEntry('move'), ['start', 'createSend'], 'sending the logbook of the device to the server');
+  assert.equal(leavesFirstLaunch(['start', 'createSend'], true), false);
   assert.deepEqual(back(['start', 'benthicPlusOffer', 'benthicPlusConnect']), ['start', 'benthicPlusOffer']);
   const steps = read('components/FirstLaunchSteps.svelte');
   assert.match(steps, /if \(flow\.origin === 'menu'\) leave\(\);\n\s+else goBackTo\('start'\)/, '« Continuer sans compte » closes the first launch');

@@ -14,7 +14,9 @@
   import LinearWavyProgress from './LinearWavyProgress.svelte';
   import ProgressLine from './ProgressLine.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
-  import { flow, go, goBack, goBackTo, goCreate, goOffer, goReplace } from '../lib/first-launch.svelte.js';
+  import { flow, go, goBack, goBackTo, goOffer, goReplace, goServerLogbook } from '../lib/first-launch.svelte.js';
+  import { readDeviceLogbook } from '../lib/server-create.js';
+  import { getLogbookName } from '../lib/settings.svelte.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { ServerError, createServerApi, plausibleEmail } from '../lib/server-api.js';
   import { serverTransport } from '../lib/server-transport.js';
@@ -236,13 +238,16 @@
       const opened = await openServerLogbook(BenthicCore, { repositoryUrl: access.repositoryUrl, branch: access.branch, username: access.username, token: access.token }, { download: !windowTakes });
       if (cancelled) return;
       if (opened.state === 'none') {
-        // No logbook on the account: the choices that create one (task 2026-11-17-266); on the desktop app's activation screen, its
-        // plan line and the two choices (task 2026-12-03-483).
+        // No logbook on the account: on the desktop app's activation screen, its plan line and the two choices (task
+        // 2026-12-03-483). Elsewhere no choice screen (Christian, 9 December 2026; lib/server-create.js): the logbook of this
+        // device is sent when it holds dives, else an empty logbook is created on the server. The desktop window without a
+        // logbook holds none: an empty logbook, made by its main process.
         if (!activationNoLogbook()) {
-          // The session is saved: the account is signed in and subscribed from here on, so the header's avatar shows it and
-          // opens its account sheet (with « Se déconnecter ») (5 December 2026).
+          // The session is saved: the account is signed in and subscribed from here on (5 December 2026).
           if (flow.plus.email) setBenthicPlusAccount({ signedIn: true, email: flow.plus.email, subscribed: true });
-          goCreate();
+          const device = windowTakes ? null : await readDeviceLogbook(BenthicCore, getLogbookName() || t('welcomeSteps.defaultName'));
+          if (cancelled) return;
+          goServerLogbook(device);
         }
         return;
       }

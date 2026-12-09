@@ -3351,6 +3351,7 @@
       "Versión gratuita: sus condiciones de uso aparecen antes de empezar o importar un diario, con el botón «Rechazar». Allí elige si se envían los informes de errores.",
       "Benthic Bureau: la versión descargada del sitio web se actualiza sola; el aviso «Actualización lista» le avisa, y Acerca de muestra su estado. En el diario, los viajes forman bloques redondeados, cada año tiene su propio título y la banda azul muestra el mes al desplazarse. Con el teclado, las flechas también pasan por los viajes; Espacio o Intro abre o cierra el viaje. En «Descubrir Benthic+», «¿Ya estás suscrito? Inicia sesión» está bajo el precio.",
       "Tabletas Android: en horizontal, Acerca de muestra sus enlaces en dos columnas.",
+      "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección; sin inmersiones en el dispositivo, se crea un diario vacío.",
       "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte. «Importar un diario» ya no tiene una pregunta bajo el título ni filas «Diario de la versión anterior». La tarjeta de un archivo .benthic muestra el logo sin marco. Su contenido dice «100 inmersiones y 28 sitios»."
     ],
     "source": "Código fuente",
@@ -6351,21 +6352,6 @@
     }
   },
   "serverCreate": {
-    "title": "Ningún diario en tu cuenta",
-    "lead": "Tu cuenta Benthic+ está lista, pero aún no tiene ningún diario. Crea uno o envía un diario que ya tengas.",
-    "blankTitle": "Crear un diario vacío",
-    "blankHelp": "Añadirás tus inmersiones después.",
-    "importTitle": "Importar un archivo Subsurface",
-    "importHelp": "Un archivo .ssrf o .xml, añadido a tu nuevo diario.",
-    "sendTitle": "Enviar el diario de esta tableta",
-    "sendTitlePhone": "Enviar el diario de este teléfono",
-    "sendTitleIphone": "Enviar el diario de este iPhone",
-    "sendTitleDesktop": "Enviar el diario de este ordenador",
-    "sendHelp": {
-      "one": "«{name}», {n} inmersión, ya en este dispositivo.",
-      "many": "«{name}», {n} inmersiones, ya en este dispositivo.",
-      "other": "«{name}», {n} inmersiones, ya en este dispositivo."
-    },
     "nameTitle": "Nuevo diario",
     "nameHelp": "Se guardará en el servidor Benthic y en esta tableta.",
     "nameHelpPhone": "Se guardará en el servidor Benthic y en este teléfono.",

@@ -14,9 +14,7 @@
   import FirstLaunchSteps from '../components/FirstLaunchSteps.svelte';
   import BenthicPlusChip from '../components/BenthicPlusChip.svelte';
   import BenthicPlusPanel from '../components/BenthicPlusPanel.svelte';
-  import AccountAvatar from '../components/AccountAvatar.svelte';
   import { flow, currentStep } from '../lib/first-launch.svelte.js';
-  import { leavesFirstLaunch } from '../lib/first-launch-steps.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { t } from '../lib/i18n.js';
   import { layout } from '../lib/layout.svelte.js';
@@ -35,10 +33,6 @@
   /** The lockup: large on a tablet, the phone's on the first step, the Benthic+ sign-in and offer, the name alone on the other steps. */
   const lockup = $derived(lockupSize(layout, flow.stack.length <= 1, currentStep() === 'benthicPlusConnect' || offerPanel));
 
-  /** « Aucun carnet sur votre compte » after a sign-in (5 December 2026): signed in, so the header has the account avatar (the
-      account sheet, which signs out) and the step has no « Retour ». */
-  const signedInNoLogbook = $derived(currentStep() === 'createChoice' && !leavesFirstLaunch(flow.stack, flow.origin === 'menu'));
-
   // The faint profile of the section band (the same path as the app's section band), drawn at the bottom of the phone steps band.
   const BAND_PROFILE = BAND_CURVE;
 </script>
@@ -46,7 +40,6 @@
 {#snippet panelContent()}
   <div class="bc-welcome-release--top">
     <div class="bc-welcome-release--brand"><BrandLockup size={plusPanel ? 'compact' : lockup} ring /></div>
-    {#if signedInNoLogbook}<AccountAvatar always />{/if}
   </div>
   {#if plusPanel}
     <BenthicPlusPanel centered />

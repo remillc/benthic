@@ -1,12 +1,33 @@
 // @ts-check
-// « Aucun carnet sur votre compte » (task 2026-11-17-266): which choices the screen offers. Pure.
+// What follows a sign-in to Benthic+ once the server has been looked at (Christian, 9 December 2026). The screen « Aucun
+// carnet sur votre compte » and its choices are gone: the app decides by itself. Pure, apart from reading the device's logbook.
 
 /**
- * The choices, in the order of the screen: an empty logbook, a Subsurface file, and the logbook already on this
- * device when there is one (« Envoyer le carnet de … » appears only then).
- * @param {{ name: string, dives: number }|null|undefined} deviceLogbook
- * @returns {('blank'|'import'|'device')[]}
+ * The four cases:
+ *   1. no logbook on the server, a logbook with dives on this device: the device's logbook is sent (`send`);
+ *   2. no logbook on the server, none on this device (or one without dives): an empty logbook is created on the server (`blank`);
+ *   3. a logbook on the server, none on this device: it is downloaded (`download`);
+ *   4. a logbook on the server and one on this device: unchanged, the server's is downloaded (`download`) until the mock-up of
+ *      the screen that asks which logbook to keep (to-do #347).
+ * @param {{ serverHasLogbook: boolean, deviceDives: number }} state
+ * @returns {'download'|'send'|'blank'}
  */
-export function createChoices(deviceLogbook) {
-  return deviceLogbook ? ['blank', 'import', 'device'] : ['blank', 'import'];
+export function afterServerLookup({ serverHasLogbook, deviceDives }) {
+  if (serverHasLogbook) return 'download';
+  return deviceDives > 0 ? 'send' : 'blank';
+}
+
+/**
+ * The logbook on this device, its name and its number of dives; null when there is none or it cannot be read.
+ * @param {{ listDives: () => Promise<{ exists: boolean, dives: unknown[] }> }} core
+ * @param {string} name the logbook's name as the settings keep it, or the default name
+ * @returns {Promise<{ name: string, dives: number }|null>}
+ */
+export async function readDeviceLogbook(core, name) {
+  try {
+    const listed = await core.listDives();
+    return listed.exists ? { name, dives: listed.dives.length } : null;
+  } catch {
+    return null;
+  }
 }

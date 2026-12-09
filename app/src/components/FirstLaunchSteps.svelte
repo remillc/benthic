@@ -35,7 +35,6 @@
   import { isBenthicFile, openBenthicFile, runBenthicImport } from '../lib/benthic-import.svelte.js';
   import { BenthicImportError } from '../lib/benthic-import.js';
   import { flow, go, goBack, goBackTo, editName, currentStep, importIsRead, resetFlow } from '../lib/first-launch.svelte.js';
-  import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { CLOUD_CONNECTION_AVAILABLE, connectionNext } from '../lib/cloud-connection.js';
   import { hasBack, hasLogbookTitle, chooseOutcome, leavesFirstLaunch, offerShowsSignIn, systemBack } from '../lib/first-launch-steps.js';
@@ -769,7 +768,6 @@
     openChoose: 'welcomeSteps.chooseTitle',
     openWebdav: 'welcomeSteps.openTitle',
     openGit: 'welcomeSteps.openTitle',
-    createChoice: 'serverCreate.title',
     createName: 'serverCreate.nameTitle',
     createSend: 'serverCreate.sendingTitle',
   });
@@ -834,24 +832,22 @@
     resetFlow();
   }
 
+  /**
+   * « Ne pas attendre » before the logbook was made on the server, or the desktop window's creation cancelled: nothing was
+   * sent. Entered from a menu (the account sheet), the first launch closes; else back to the first step.
+   */
+  function serverStopped() {
+    logbook.welcomeHold = false;
+    if (flow.origin === 'menu') leave();
+    else goBackTo('start');
+  }
+
   /** « Continuer sans compte » and « Continuer sans abonnement »: back to the first step, nothing was created. */
   function withoutAccount() {
     // Entered from the logbook's menu (the free account sheet): nothing to go back to, the first launch closes.
     if (flow.origin === 'menu') leave();
     else goBackTo('start');
   }
-
-  // « Aucun carnet sur votre compte » after a sign-in: signing out from the header's account sheet goes back to the first step
-  // (5 December 2026).
-  let signedInHere = false;
-  $effect(() => {
-    if (step !== 'createChoice') return void (signedInHere = false);
-    if (benthicPlusAccount.signedIn) signedInHere = true;
-    else if (signedInHere && !untrack(() => leavesFirstLaunch(flow.stack, flow.origin === 'menu'))) {
-      signedInHere = false;
-      untrack(() => goBackTo('start'));
-    }
-  });
 
   /**
    * The system Back (Android key, gesture and predictive back; lib/back-button.js) and the iOS edge swipe: the same as
@@ -904,7 +900,7 @@
 </script>
 
 {#snippet backButton()}
-  {#if (hasBack(step, flow.origin === 'menu', flow.stack) && step !== 'benthicPlusAll') || tabletOfferBack || desktopOffer}
+  {#if (hasBack(step, flow.origin === 'menu') && step !== 'benthicPlusAll') || tabletOfferBack || desktopOffer}
     <button type="button" class="bc-first-launch--back" onclick={step === 'start' ? leave : back}>
       <span class="bc-first-launch--back-icon"><Icon name="chevron" size={20} weight={2.2} /></span>{t('welcomeSteps.back')}
     </button>
@@ -1181,8 +1177,8 @@
           <FirstLaunchGit create={false} router={f7router} afterConnect={async () => resetFlow()} onswitch={() => go('createLink')} onconnect={windowTakes ? createGit : undefined} />
         {:else if step === 'server' || step === 'serverCode' || step === 'serverOffline' || step === 'serverDownload'}
           <FirstLaunchServer {step} />
-        {:else if step === 'createChoice' || step === 'createName' || step === 'createSend' || step === 'createInterrupted' || step === 'createOffline'}
-          <FirstLaunchServerCreate {step} {openInWindow} onfinished={serverCreated} onlater={serverLater} />
+        {:else if step === 'createName' || step === 'createSend' || step === 'createInterrupted' || step === 'createOffline'}
+          <FirstLaunchServerCreate {step} {openInWindow} onfinished={serverCreated} onlater={serverLater} onstop={serverStopped} />
         {:else if desktopOffer}
           <DesktopDiscoverPlus />
         {:else if step === 'benthicPlusConnect' || step === 'benthicPlusOffer' || step === 'benthicPlusAll' || step === 'benthicPlusReady' || step === 'benthicPlusWelcome' || step === 'benthicPlusPair'}

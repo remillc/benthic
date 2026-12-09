@@ -3,9 +3,10 @@
 // the logbook's name, what is being imported, the cloud service. The steps and their order are in
 // first-launch-steps.js (pure); this file holds them as reactive state for the screens. The blue
 // panel does not read it: it stays as it is on every step.
-import { back, backToName, backToStep, enterCreate, enterDownload, enterOffer, forward, importRead, menuEntry, replaceTop } from './first-launch-steps.js';
+import { back, backToName, backToStep, enterDownload, enterOffer, enterSend, forward, importRead, menuEntry, replaceTop } from './first-launch-steps.js';
 import { newDownloadProgress } from './first-launch-import.js';
 import { onLanguageChange, t } from './i18n.js';
+import { afterServerLookup } from './server-create.js';
 
 /** @typedef {import('./first-launch-steps.js').Step} Step */
 /** @typedef {import('./import-summary.js').ImportSummary} ImportSummary */
@@ -72,21 +73,20 @@ export const flow = $state({
   },
   /**
    * Creating a logbook on the Benthic server (task 2026-11-17-266). `source` is what is sent: the logbook already on
-   * the device, or a Subsurface file (read by the core, then sent from it); `done` of `total` dives are on the server;
-   * `deviceLogbook` is the logbook on the device (its name and dives), null when none.
+   * the device, a Subsurface file (read by the core, then sent from it; the desktop window's « Importer un carnet »), or
+   * nothing (`blank`, an empty logbook); `done` of `total` dives are on the server.
    * @type {{
-   *   source: ''|'device'|'file',
+   *   source: ''|'device'|'file'|'blank',
    *   file: File|null,
    *   name: string,
    *   total: number,
    *   done: number,
-   *   deviceLogbook: { name: string, dives: number }|null,
    *   deviceReady: boolean,
    *   fresh: boolean,
    *   retry: (() => void)|null,
    * }}
    */
-  create: { source: '', file: null, name: '', total: 0, done: 0, deviceLogbook: null, deviceReady: false, fresh: false, retry: null },
+  create: { source: '', file: null, name: '', total: 0, done: 0, deviceReady: false, fresh: false, retry: null },
   /** The signed-in account of the Benthic+ screens: the address shown on « Votre carnet est prêt » and the counts. */
   plus: { email: '', counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } },
   /** The cloud account connected (idea #74: always empty until the cloud is built). */
@@ -137,10 +137,32 @@ export function goReplace(step) {
   flow.stack = replaceTop(flow.stack, step);
 }
 
-/** A signed-in account without a logbook: « Aucun carnet sur votre compte ». */
-export function goCreate() {
+/**
+ * What is sent when the account holds no logbook (Christian, 9 December 2026; lib/server-create.js): the device's logbook when
+ * it has dives, else an empty logbook under the default name.
+ * @param {{ name: string, dives: number }|null} device the logbook on this device
+ */
+export function prepareServerLogbook(device) {
+  const send = afterServerLookup({ serverHasLogbook: false, deviceDives: device?.dives ?? 0 }) === 'send';
+  Object.assign(flow.create, {
+    source: send ? 'device' : 'blank',
+    file: null,
+    name: send && device ? device.name : t('welcomeSteps.defaultName'),
+    total: send && device ? device.dives : 0,
+    done: 0,
+    deviceReady: false,
+    retry: null,
+  });
+}
+
+/**
+ * A signed-in account without a logbook: no choice screen, the upload starts (the device's logbook, or an empty one).
+ * @param {{ name: string, dives: number }|null} device the logbook on this device
+ */
+export function goServerLogbook(device) {
+  prepareServerLogbook(device);
   flow.direction = 'forward';
-  flow.stack = enterCreate(flow.stack);
+  flow.stack = enterSend(flow.stack);
 }
 
 /** A signed-in account without a subscription: the offer. */
@@ -222,7 +244,7 @@ export function resetFlow() {
   Object.assign(flow.server, { email: '', emailError: false, code: '', error: '', resendAt: 0, lockedUntil: 0, retry: null });
   flow.found = [];
   flow.source = null;
-  Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, deviceLogbook: null, deviceReady: false, fresh: false, retry: null });
+  Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, deviceReady: false, fresh: false, retry: null });
   Object.assign(flow.plus, { email: '', counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } });
   Object.assign(flow.divelogs, { user: '', password: '', total: 0, done: 0, phase: 'download', error: '', interrupted: false, progress: newDownloadProgress() });
 }

@@ -1,7 +1,7 @@
 // The system Back (Android key and gesture, iOS edge swipe) on the steps of the first launch (lib/first-launch-steps.js).
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { enterCreate, enterOffer, systemBack } from '../../app/src/lib/first-launch-steps.js';
+import { enterOffer, enterSend, systemBack } from '../../app/src/lib/first-launch-steps.js';
 
 test('the first step sends the app to the background, or leaves when entered from the menu', () => {
   assert.deepEqual(systemBack(['start'], false), { kind: 'minimize' });
@@ -22,7 +22,7 @@ test('from the menu, the Benthic+ screens over the first screen leave the first 
 test('running work is cancelled with its own button', () => {
   assert.equal(systemBack(['start', 'import', 'importDivelogs', 'importProgress'], false).kind, 'cancel');
   assert.equal(systemBack(['start', 'open', 'server', 'serverCode', 'serverDownload'], false).kind, 'cancel');
-  assert.equal(systemBack(['start', 'benthicPlusConnect', 'server', 'createChoice', 'createSend'], false).kind, 'cancel');
+  assert.equal(systemBack(['start', 'benthicPlusConnect', 'server', 'createSend'], false).kind, 'cancel');
 });
 
 test('the offer continues without a subscription', () => {
@@ -37,10 +37,10 @@ test('what was bought or created is not undone', () => {
 
 test('after a verified code, Back never returns to the spent code step', () => {
   const signedIn = ['start', 'benthicPlusConnect', 'server', 'serverCode'];
-  for (const stack of [enterCreate(signedIn), enterOffer(signedIn)]) {
+  for (const stack of [enterSend(signedIn), enterOffer(signedIn)]) {
     assert.ok(!stack.includes('serverCode'));
   }
-  assert.deepEqual(enterCreate(signedIn), ['start', 'benthicPlusConnect', 'server', 'createChoice']);
-  // « Aucun carnet sur votre compte » after a sign-in: the system Back does nothing (5 December 2026, Christian: signed in, nothing to go back to).
-  assert.equal(systemBack(enterCreate(signedIn), false).kind, 'ignore');
+  // No logbook on the account (9 December 2026): the upload starts at once; the system Back presses its « Ne pas attendre ».
+  assert.deepEqual(enterSend(signedIn), ['start', 'benthicPlusConnect', 'server', 'createSend']);
+  assert.equal(systemBack(enterSend(signedIn), false).kind, 'cancel');
 });
