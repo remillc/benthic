@@ -4,7 +4,9 @@
   // use of Benthic+ in short, shown once per version of the terms, before the account's sites feed the world map.
   // « Lire les conditions complètes » shows the full text (public/terms/<language>.html, also the public web page) in the
   // same popup. Back or the system gesture closes it without accepting: nothing is sent, and it comes back at the next
-  // start. A full-screen popup on a phone, a dialog from the tablet's width.
+  // start. A full-screen popup on a phone; from Framework7's tablet size (630 x 630) a dialog as high as its content, framed
+  // like the free version's terms (android-tablette-gratuit-conditions-paysage): one scrolling area, the link and the
+  // button at the end of the content, never over the text. No board draws the Benthic+ terms on a tablet.
   import { Popup, Page, Navbar, Link } from 'framework7-svelte';
   import Icon from './Icon.svelte';
   import ErrorReportConsent from './ErrorReportConsent.svelte';
@@ -74,12 +76,16 @@
         </ul>
         <!-- Task 2026-12-06-528 (btplus-conditions-android): the error reports' consent as it stands; « J’accepte » works either way. -->
         <ErrorReportConsent card />
-        <button type="button" class="bc-shared-terms--read" onclick={() => (full = true)}>{t('sharedSites.terms.readAll')}</button>
-      </div>
-      <div class="bc-shared-terms--actions">
-        <button type="button" class="button button-fill button-large bc-shared-terms--accept" disabled={busy} onclick={accept}>
-          {#if busy}<Icon name="sync" size={20} />{/if}{t('sharedSites.terms.accept')}
-        </button>
+        <!-- Phone: the link under the card, the button pinned at the bottom of the screen. Tablet: both on one row at the
+             end of the content (android-tablette-gratuit-conditions-paysage). -->
+        <div class="bc-shared-terms--foot">
+          <button type="button" class="bc-shared-terms--read" onclick={() => (full = true)}>{t('sharedSites.terms.readAll')}</button>
+          <div class="bc-shared-terms--actions">
+            <button type="button" class="button button-fill button-large bc-shared-terms--accept" disabled={busy} onclick={accept}>
+              {#if busy}<Icon name="sync" size={20} />{/if}{t('sharedSites.terms.accept')}
+            </button>
+          </div>
+        </div>
       </div>
     {/if}
   </Page>
@@ -176,6 +182,73 @@
     .bc-shared-terms--full {
       padding: 8px 24px 32px;
       line-height: 1.5;
+    }
+
+    /* Tablet and iPad (Framework7's popup becomes a dialog at this size): 560 px wide (640 for the full terms), as high
+       as its content up to the window less 24 px on each side (a column: the page and its content shrink to fit). Only the
+       page's content scrolls: the popup is clipped,
+       so focusing a control can never scroll the dialog itself under its rounded frame. */
+    @media (min-width: 630px) and (min-height: 630px) {
+      :global(.popup.bc-shared-terms:not(.popup-tablet-fullscreen)) {
+        top: 50%;
+        left: 50%;
+        width: min(560px, calc(100% - 48px));
+        height: auto;
+        max-height: calc(100% - 48px);
+        margin: 0;
+        translate: -50% -50%;
+        overflow: clip;
+        flex-direction: column;
+      }
+      /* Framework7 writes display: block on the element when it opens: only !important wins over it. */
+      :global(.popup.bc-shared-terms:not(.popup-tablet-fullscreen):is(.modal-in, .modal-out)) {
+        display: flex !important;
+      }
+      :global(.popup.bc-shared-terms:not(.popup-tablet-fullscreen):has(.bc-shared-terms--full)) {
+        width: min(640px, calc(100% - 48px));
+      }
+      :global(.popup.bc-shared-terms > .page) {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        height: auto;
+      }
+      :global(.popup.bc-shared-terms > .page > .page-content) {
+        min-height: 0;
+        height: auto;
+      }
+      :global(.popup.bc-shared-terms .bc-shared-terms--full) {
+        min-height: 240px;
+      }
+      .bc-shared-terms--body {
+        padding: 24px 0;
+      }
+      .bc-shared-terms--title {
+        font-size: 24px;
+        line-height: 32px;
+      }
+      .bc-shared-terms--foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        margin: 8px 24px 0;
+      }
+      .bc-shared-terms--read {
+        margin: 0;
+      }
+      .bc-shared-terms--actions {
+        position: static;
+      }
+      .bc-shared-terms--accept {
+        width: auto;
+        height: 40px;
+        padding: 0 24px;
+        border-radius: 20px;
+        font-size: 15px;
+        white-space: nowrap;
+      }
     }
   }
 </style>
