@@ -2017,7 +2017,6 @@
     "gitTokenLink": "Create an access token",
     "gitNote": "The repository must be empty. If it already holds a logbook, use {link}.",
     "gitNotEmpty": "This repository already holds a logbook.",
-    "importQuestion": "Where do your dives come from?",
     "fileTitle": "A file",
     "fileHelp": "{n} formats: .ssrf, .xml, UDDF, FIT, Suunto, Shearwater and other logbooks.",
     "fileUnreadable": "This file could not be read",
@@ -2143,16 +2142,6 @@
     "localTitleIphone": "Start a logbook on this iPhone",
     "localHelp": "Kept here, even without a network.",
     "importStartHelp": "A file from Benthic or another app, or divelogs.de.",
-    "alphaName": "Previous logbook",
-    "alphaTitle": "Previous version’s logbook",
-    "alphaHelp": {
-      "one": "1 dive, copied into a new logbook.",
-      "other": "{n} dives, copied into a new logbook."
-    },
-    "alphaHelpDated": {
-      "one": "1 dive, last changed {date}, copied into a new logbook.",
-      "other": "{n} dives, last changed {date}, copied into a new logbook."
-    },
     "localTitleDesktop": "Start a logbook on this computer",
     "keptServer": "Benthic server"
   },
@@ -3170,7 +3159,7 @@
       "Free version: its terms of use appear before you start or import a logbook, with a “Decline” button. You choose there whether to send error reports.",
       "Benthic Bureau: the version downloaded from the website updates itself; an “Update ready” notice tells you, and About shows its status. In the logbook, trips form rounded blocks, each year has its own heading, and the blue band shows the month while you scroll. With the keyboard, the arrow keys stop on trips too; Space or Enter opens or closes the trip. In “Discover Benthic+”, “Already subscribed? Sign in” is under the price.",
       "Android tablets: in landscape, About shows its links in two columns.",
-      "Fixes: the dive profile ends at the exit, with no empty band. On Android tablets, the back arrow of Settings takes you back to the screen you opened them from. Every dive opens on Information, on tablets and computers. The sample logbook also opens when the device logbook is empty. On Windows, Benthic Bureau’s UDDF export works. The Benthic+ price reads “$14.99 US”. On Android tablets in landscape, the Benthic+ terms scroll as one block and the button stays below the text. On tablets, the Benthic+ offer keeps a margin below its last button. “Try again” restarts the sign-in or the upload to the Benthic server after a cut."
+      "Fixes: the dive profile ends at the exit, with no empty band. On Android tablets, the back arrow of Settings takes you back to the screen you opened them from. Every dive opens on Information, on tablets and computers. The sample logbook also opens when the device logbook is empty. On Windows, Benthic Bureau’s UDDF export works. The Benthic+ price reads “$14.99 US”. On Android tablets in landscape, the Benthic+ terms scroll as one block and the button stays below the text. On tablets, the Benthic+ offer keeps a margin below its last button. “Try again” restarts the sign-in or the upload to the Benthic server after a cut. “Import a logbook” no longer has a question under its title or “Previous version’s logbook” rows."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

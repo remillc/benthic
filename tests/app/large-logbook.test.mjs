@@ -210,7 +210,7 @@ test('the paths are wired: Kotlin and Swift stream a shared file, nothing return
   assert.match(kotlin, /MAX_INLINE_FILE[^]*?TOO_BIG/);
   assert.match(kotlin, /call\.getBoolean\("stage", false\)/);
   // The web layer no longer asks for a logbook as text or base64.
-  for (const file of ['app/src/lib/alpha-logbook.js', 'app/src/lib/full-export.js', 'app/src/lib/logbook.svelte.js', 'app/src/lib/open-link.js']) {
+  for (const file of ['app/src/lib/full-export.js', 'app/src/lib/logbook.svelte.js', 'app/src/lib/open-link.js']) {
     const source = read(file);
     assert.doesNotMatch(source, /exportDives\(\{[^}]*ids: (dives|ids)[^}]*text: true/, `${file} exports a logbook as text`);
     assert.doesNotMatch(source, /readSharedFile/, `${file} reads a shared file whole`);

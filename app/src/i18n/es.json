@@ -2151,7 +2151,6 @@
     "gitTokenLink": "Crear un token de acceso",
     "gitNote": "El repositorio debe estar vacío. Si ya contiene un diario, usa {link}.",
     "gitNotEmpty": "Este repositorio ya contiene un diario.",
-    "importQuestion": "¿De dónde vienen tus inmersiones?",
     "fileTitle": "Un archivo",
     "fileHelp": "{n} formatos: .ssrf, .xml, UDDF, FIT, Suunto, Shearwater y otros diarios.",
     "fileUnreadable": "No se pudo leer este archivo",
@@ -2286,18 +2285,6 @@
     "localTitleIphone": "Empezar un diario en este iPhone",
     "localHelp": "Se guarda aquí, incluso sin red.",
     "importStartHelp": "Un archivo de Benthic o de otra app, o divelogs.de.",
-    "alphaName": "Diario anterior",
-    "alphaTitle": "Diario de la versión anterior",
-    "alphaHelp": {
-      "one": "1 inmersión, copiada en un nuevo diario.",
-      "many": "{n} inmersiones, copiadas en un nuevo diario.",
-      "other": "{n} inmersiones, copiadas en un nuevo diario."
-    },
-    "alphaHelpDated": {
-      "one": "1 inmersión, última modificación el {date}, copiada en un nuevo diario.",
-      "many": "{n} inmersiones, última modificación el {date}, copiadas en un nuevo diario.",
-      "other": "{n} inmersiones, última modificación el {date}, copiadas en un nuevo diario."
-    },
     "localTitleDesktop": "Empezar un diario en este ordenador",
     "keptServer": "Servidor Benthic"
   },
@@ -3364,7 +3351,7 @@
       "Versión gratuita: sus condiciones de uso aparecen antes de empezar o importar un diario, con el botón «Rechazar». Allí elige si se envían los informes de errores.",
       "Benthic Bureau: la versión descargada del sitio web se actualiza sola; el aviso «Actualización lista» le avisa, y Acerca de muestra su estado. En el diario, los viajes forman bloques redondeados, cada año tiene su propio título y la banda azul muestra el mes al desplazarse. Con el teclado, las flechas también pasan por los viajes; Espacio o Intro abre o cierra el viaje. En «Descubrir Benthic+», «¿Ya estás suscrito? Inicia sesión» está bajo el precio.",
       "Tabletas Android: en horizontal, Acerca de muestra sus enlaces en dos columnas.",
-      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte."
+      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte. «Importar un diario» ya no tiene una pregunta bajo el título ni filas «Diario de la versión anterior»."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",

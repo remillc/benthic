@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { devErrorText, devErrorCode, DEV_ERROR_CODES } from '../../app/src/lib/dev-errors.js';
 import { SERVER_ERRORS } from '../../app/src/lib/server-api.js';
 
-const CODES = ['NO_SESSION', 'NOT_TEMPORARY', 'NO_ALPHA', 'NOT_DEBUG', 'NOT_DEV', 'UNREACHABLE', 'NETWORK', 'BAD_ADDRESS', 'INSECURE_ADDRESS', 'REFUSED', 'REJECTED', 'TOO_BIG', 'CANCELLED', 'FAILED', ...SERVER_ERRORS];
+const CODES = ['NO_SESSION', 'NOT_TEMPORARY', 'NOT_DEBUG', 'NOT_DEV', 'UNREACHABLE', 'NETWORK', 'BAD_ADDRESS', 'INSECURE_ADDRESS', 'REFUSED', 'REJECTED', 'TOO_BIG', 'CANCELLED', 'FAILED', ...SERVER_ERRORS];
 
 test('every code the dev tools can receive has a French and an English sentence with no raw code in it', () => {
   for (const code of CODES) {

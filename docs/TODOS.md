@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 345
+Next number: 346
 
 ## List
 
@@ -86,3 +86,4 @@ Next number: 345
 - #342 [interface] Vérifier que chaque bouton de l’app a l’effet de pression de Material 3 Expressive quand on le touche (Android, téléphone et tablette). Demandé par Christian le 8 déc. 2026.
 - #343 [interface] Consentement aux rapports d’erreurs : dans la version gratuite, la case « Envoyer les rapports d’erreurs » est mal placée (aujourd’hui au premier écran ; dans Benthic+, dans les conditions de Benthic+ ; partout, l’interrupteur de Réglages › Avancé). Vérifier où elle se trouve dans la version payante, puis la mettre à deux endroits seulement, gratuit comme payant : le dialogue d’acceptation des conditions et les réglages. Demandé par Christian le 8 déc. 2026.
 - #344 [design] Offre Benthic+ (après la connexion, téléphone, tablette, iPad) : retirer « Aucun compte n’est créé. » des maquettes (le compte est créé dès la connexion), et donner au bas de l’écran une marge sous le dernier élément (sur la tablette Android en paysage, il touchait le bord). Le code est fait (9 déc. 2026) ; adapter les maquettes. Demandé par Christian le 9 déc. 2026.
+- #345 [design] « Importer un carnet » (premier lancement, téléphone, tablette, iPad) : retirer « D’où viennent vos plongées ? » sous le titre dans les maquettes de docs/mockups-release (13 fichiers la contiennent). Le code est fait (9 déc. 2026) ; adapter les maquettes. Demandé par Christian le 9 déc. 2026.
