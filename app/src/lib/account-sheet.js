@@ -68,7 +68,7 @@ export function subscriptionStore(subscription, ios) {
 }
 
 /** The reasons of a hand grant of the console (benthic-server, console/accounts.js REASONS); any other is « Accès accordé ». */
-export const GRANT_REASONS = Object.freeze(['beta', 'partner', 'gesture', 'other']);
+export const GRANT_REASONS = Object.freeze(['beta', 'customer', 'partner', 'gesture', 'other']);
 
 /**
  * What « Abonnement » of « Gérer le compte » shows. A store subscription: its price, renewal and store, and « Gérer dans … ».
@@ -78,13 +78,13 @@ export const GRANT_REASONS = Object.freeze(['beta', 'partner', 'gesture', 'other
  * @param {import('./server-api.js').AccountOverview|null|undefined} overview
  * @param {boolean} ios
  * @returns {{ kind: 'store', store: 'google'|'apple', price: string, renewsOn: string }
- *   | { kind: 'grant', reason: 'beta'|'partner'|'gesture'|'other', endsOn: string }}
+ *   | { kind: 'grant', reason: 'beta'|'customer'|'partner'|'gesture'|'other', endsOn: string }}
  *   `price`: '' when the server does not say (the screen shows the offer's price); `renewsOn`, `endsOn`: 'YYYY-MM-DD' or ''.
  */
 export function subscriptionDisplay(overview, ios) {
   const plus = overview?.benthicPlus;
   if (plus?.active === true && plus.store === false && !plus.storeName && (plus.manualUntil || plus.manualReason)) {
-    const reason = GRANT_REASONS.includes(plus.manualReason ?? '') ? /** @type {'beta'|'partner'|'gesture'|'other'} */ (plus.manualReason) : 'other';
+    const reason = GRANT_REASONS.includes(plus.manualReason ?? '') ? /** @type {'beta'|'customer'|'partner'|'gesture'|'other'} */ (plus.manualReason) : 'other';
     return { kind: 'grant', reason, endsOn: plus.manualUntil ?? '' };
   }
   const sub = overview?.subscription;

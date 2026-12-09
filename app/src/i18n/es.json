@@ -1978,6 +1978,7 @@
       "grant": {
         "beta": "Acceso de beta tester",
         "partner": "Acceso de socio",
+        "customer": "Acceso de cliente",
         "gesture": "Acceso de regalo",
         "other": "Acceso concedido"
       },

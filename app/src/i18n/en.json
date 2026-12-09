@@ -1845,6 +1845,7 @@
       "grant": {
         "beta": "Beta tester access",
         "partner": "Partner access",
+        "customer": "Customer access",
         "gesture": "Complimentary access",
         "other": "Granted access"
       },
