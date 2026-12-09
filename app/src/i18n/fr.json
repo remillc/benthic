@@ -3182,7 +3182,7 @@
       "Tablettes Android : les petites tablettes montrent un seul volet à la fois. En paysage, À propos présente ses liens sur deux colonnes.",
       "Rapports d’erreurs : Benthic peut les envoyer tout seul, si vous l’acceptez. C’est désactivé au départ. La version gratuite a ses conditions d’utilisation : vous les acceptez avant de commencer ou d’importer un carnet, et vous y choisissez d’envoyer ou non les rapports.",
       "Carnet : vous pouvez tout sélectionner d’un coup. Benthic demande confirmation avant de remplacer un carnet qui a des plongées. L’import d’un fichier .benthic va beaucoup plus vite sur Android.",
-      "Corrections : les menus ⋮ ne s’ouvraient pas toujours ; ils s’ouvrent maintenant à chaque toucher. L’année du carnet s’écrivait « 2 026 » sur iPhone ; elle s’écrit maintenant « 2026 ». Sur tablette Android, la flèche de retour des Réglages laissait la colonne de droite vide ; elle ramène maintenant à l’écran d’où vous les avez ouverts. Le profil d’une plongée laissait une bande vide après la sortie ; il se termine maintenant à la sortie."
+      "Corrections : les menus ⋮ ne s’ouvraient pas toujours ; ils s’ouvrent maintenant à chaque toucher. L’année du carnet s’écrivait « 2 026 » sur iPhone ; elle s’écrit maintenant « 2026 ». Sur tablette Android, la flèche de retour des Réglages laissait la colonne de droite vide ; elle ramène maintenant à l’écran d’où vous les avez ouverts. Le profil d’une plongée laissait une bande vide après la sortie ; il se termine maintenant à la sortie. Un entretien en retard affichait « Due le » ; il affiche maintenant « Prévue le »."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -6812,7 +6812,7 @@
       }
     },
     "line": {
-      "overdueOn": "Due le {date}",
+      "overdueOn": "Prévue le {date}",
       "overdueDives": "Les {n} plongées sont atteintes",
       "on": "Le {date}",
       "onOrDives": {
