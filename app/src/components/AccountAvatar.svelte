@@ -30,8 +30,6 @@
   const waiting = $derived(logbook.pending > 0 ? t('nav.pendingChanges', { n: logbook.pending }) : '');
   // Free version (task 2026-11-18-281): the silhouette in the same disc, named by what the sheet holds.
   const free = $derived(sheetVariant({ release: isRelease, subscriber: benthicPlusSubscriber(), email: logbook.email }) === 'free');
-  /** iPhone: the Benthic+ mark on the circle (ios-carnet, Benthic — Téléphone of 6 December 2026). */
-  const plusMark = $derived(ios && !rail && layout.phone && benthicPlusSubscriber());
   const label = $derived(
     free ? t('nav.accountLabelFree') + (waiting ? `. ${waiting}` : '') : t('nav.accountLabel', { name: who || t('menu.noAccount') }) + (waiting ? `. ${waiting}` : ''),
   );
@@ -43,8 +41,6 @@
       {#if initial}{initial}{:else}<Icon name="account" size={rail ? (desktopApp ? 38 : 44) : 30} weight={2} />{/if}
     </span>
     {#if badge}<span class="bc-account-avatar--badge bc-account-avatar--{badge}" aria-hidden="true"></span>{/if}
-    <!-- iPhone (ios-carnet): a « + » at the circle's bottom right for a Benthic+ subscriber. -->
-    {#if plusMark}<span class="bc-account-avatar--plus" aria-hidden="true">+</span>{/if}
   </button>
 {/if}
 
@@ -139,24 +135,6 @@
       }
     }
 
-    /* 16 pt pill, the band's pale blue with the ocean-night ink and a 1.5 pt rim, its centre past the circle's edge. */
-    .bc-account-avatar--plus {
-      position: absolute;
-      right: -9px;
-      bottom: -3px;
-      min-width: 16px;
-      height: 16px;
-      padding: 0 3px;
-      box-sizing: border-box;
-      border-radius: 8px;
-      background: var(--bc-on-band-2);
-      color: var(--bc-nav-avatar-ink);
-      border: 1.5px solid var(--bc-band-plus-rim);
-      font-size: 12px;
-      font-weight: 700;
-      line-height: 13px;
-      text-align: center;
-    }
 
     /* Mouse: the Material 3 hover layer, 8 % of the circle's content colour, over the circle. */
     @media (hover: hover) and (pointer: fine) {
