@@ -82,6 +82,11 @@ void send_sync_progress(const char *message)
 	emit(std::string("{\"event\":\"syncProgress\",\"data\":{\"message\":") + json_string(message ? message : "") + "}}");
 }
 
+void send_import_progress(int done, int total)
+{
+	emit("{\"event\":\"importProgress\",\"data\":{\"done\":" + std::to_string(done) + ",\"total\":" + std::to_string(total) + "}}");
+}
+
 // --- Arguments and results -----------------------------------------------------
 
 struct HostError : std::runtime_error {
@@ -561,6 +566,7 @@ void register_methods()
 		if (benthic::init())
 			fail("Cannot initialize libgit2");
 		benthic::set_sync_progress(send_sync_progress);
+		benthic::set_import_progress(send_import_progress); // the "importProgress" events
 		return NOTHING;
 	});
 	// `enabled` false stops the "syncProgress" events.

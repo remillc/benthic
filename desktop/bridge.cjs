@@ -21,7 +21,7 @@
 //                            (host.cpp); init, setCaFile and setXsltDir are not callable: the bridge
 //                            runs them before the first call and after every restart of the host.
 //   onCoreEvent(name, cb)    cb(data) for an event; returns a function that unsubscribes (sync).
-//                            Events: 'syncProgress' {message}, 'coreRestarted' {} (the host died and
+//                            Events: 'syncProgress' {message}, 'importProgress' {done, total}, 'coreRestarted' {} (the host died and
 //                            started again: the log must be loaded again), 'downloadProgress' {json},
 //                            'btRequest' {seq, op, ...} (a GATT operation of the download, web-bluetooth.js).
 //   bluetooth.scan/stop/select/ended/onEvent   the device choice of Web Bluetooth (desktop/bluetooth.cjs);

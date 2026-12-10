@@ -22,6 +22,16 @@
 #include <fstream>
 #include <iterator>
 #include <string>
+#include <utility>
+#include <vector>
+
+// The progress the core reports while a file is read: (done, total) calls in order.
+static std::vector<std::pair<int, int>> progress_calls;
+
+static void record_progress(int done, int total)
+{
+	progress_calls.emplace_back(done, total);
+}
 
 static std::string slurp(const std::string &path)
 {
@@ -83,10 +93,27 @@ int main(int argc, char **argv)
 		std::ofstream out(file, std::ios::binary);
 		out << small;
 	}
+	benthic::set_import_progress(record_progress);
 	std::string whole = read_and_save(file, dir + "/whole.ssrf", size_t(1) << 40, 0);
-	std::string pieces = read_and_save(file, dir + "/pieces.ssrf", 0, 64 * 1024);
-	std::string one = read_and_save(file, dir + "/one.ssrf", 0, size_t(1) << 40);
 	int failed = 0;
+	if (!progress_calls.empty()) {
+		printf("FAIL: a file read whole reported progress\n");
+		failed++;
+	} else {
+		printf("PASS: a file read whole reports nothing\n");
+	}
+	std::string pieces = read_and_save(file, dir + "/pieces.ssrf", 0, 64 * 1024);
+	{
+		bool ok = progress_calls.size() >= 3 && progress_calls.front().first == 0;
+		const int total = progress_calls.empty() ? 0 : progress_calls.front().second;
+		for (size_t i = 0; ok && i < progress_calls.size(); i++)
+			ok = progress_calls[i].first == static_cast<int>(i) && progress_calls[i].second == total;
+		ok = ok && progress_calls.back().first == total && progress_calls.size() == static_cast<size_t>(total) + 1;
+		printf("%s: pieces report 0..%d of %d\n", ok ? "PASS" : "FAIL", total, total);
+		failed += ok ? 0 : 1;
+	}
+	benthic::set_import_progress(nullptr);
+	std::string one = read_and_save(file, dir + "/one.ssrf", 0, size_t(1) << 40);
 	if (whole.empty()) {
 		printf("FAIL: nothing read\n");
 		failed++;

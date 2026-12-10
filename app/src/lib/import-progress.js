@@ -7,8 +7,11 @@
 // reaches 100 % at the end:
 //   copy   the file is copied into the app (bytes: native progress events, or the web layer's pieces of 3 MB)
 //   check  the file is read in windows of 2 MB (what it is, its sites and years)
-//   read   the core reads the dives to count them (first launch, the previous version's logbook): indeterminate
-//   import the core imports the dives: the core reports nothing inside the import, the segment is indeterminate
+//   read   the core reads the dives to count them (first launch, the previous version's logbook)
+//   import the core imports the dives
+// Inside read and import the core reports the pieces of a big UDDF file it has read ("importProgress" events, `piece`
+// below): the bar is determinate for those; a file read whole (small, or another format) reports nothing and the
+// segment stays indeterminate.
 //   save   the logbook is written (and synced)
 // The weights are estimates of the time each takes on a 100 MB logbook on a phone; they only shape the bar.
 
@@ -66,6 +69,7 @@ export function overallFraction(phases, phase, inside) {
  * @property {(phases: ImportPhase[], subject?: string) => void} begin starts a flow with the phases it will go through
  * @property {(name: ImportPhase, total?: number) => void} phase enters a phase (total 0: unknown); throws CANCELLED once cancelled
  * @property {(done: number, total?: number) => void} report progress of the phase; throws CANCELLED once cancelled
+ * @property {(done: number, total: number) => void} piece the core read `done` of `total` pieces of a big file: in the read and import phases only, and never throws
  * @property {(name: ImportPhase) => (done: number, total?: number) => void} reporter a report function that enters the phase on its first call
  * @property {() => void} pause hides the line while the diver answers a question; the next phase brings it back
  * @property {() => void} end the flow is over
@@ -134,6 +138,11 @@ export function createImportProgress(sink) {
       const all = total ?? state.total;
       const phase = /** @type {ImportPhase} */ (state.phase);
       set({ done, total: all, indeterminate: !(all > 0), fraction: Math.max(state.fraction, overallFraction(phases, phase, all > 0 ? done / all : 0)) });
+    },
+    piece(done, total) {
+      if (!state.active || (state.phase !== 'read' && state.phase !== 'import') || !(total > 0)) return;
+      const phase = /** @type {ImportPhase} */ (state.phase);
+      set({ done, total, indeterminate: false, fraction: Math.max(state.fraction, overallFraction(phases, phase, done / total)) });
     },
     reporter(name) {
       return (done, total) => {

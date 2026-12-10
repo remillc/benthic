@@ -144,6 +144,8 @@ export class BenthicCoreDesktop extends WebPlugin {
       this.eventsBound = true;
       // The messages of the cloud log's git work, as the Android plugin's "syncProgress" ({message}).
       bridge.onCoreEvent('syncProgress', (/** @type {any} */ data) => this.notifyListeners('syncProgress', data));
+      // The pieces of a big file read by the core, as the Android plugin's "importProgress" ({done, total}).
+      bridge.onCoreEvent('importProgress', (/** @type {any} */ data) => this.notifyListeners('importProgress', data));
       bridge.onCoreEvent('gitProgress', (/** @type {any} */ data) => this.notifyListeners('gitProgress', data));
       // The push channel's stream (bridge.cjs).
       bridge.onCoreEvent('pushStream', (/** @type {any} */ data) => this.notifyListeners('pushStream', data));

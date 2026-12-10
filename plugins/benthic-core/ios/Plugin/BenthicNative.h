@@ -20,6 +20,8 @@ NS_ASSUME_NONNULL_BEGIN
 + (void)setXsltDir:(NSString *)dir;
 /** The messages of the cloud log's git work, on the thread doing the work; nil stops them. */
 + (void)setSyncProgress:(nullable void (^)(NSString *message))handler NS_SWIFT_NAME(setSyncProgress(_:));
+/// The pieces of a big file the core reads for an import (done, total); nil stops it.
++ (void)setImportProgress:(nullable void (^)(NSInteger done, NSInteger total))handler NS_SWIFT_NAME(setImportProgress(_:));
 + (void)setCloudTestEmail:(NSString *)email NS_SWIFT_NAME(setCloudTestEmail(_:));
 
 + (BOOL)logExists:(NSString *)repo;

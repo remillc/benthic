@@ -62,6 +62,8 @@ internal object NativeCore {
     external fun sync(): String
     /** Receives the messages of the cloud log's git work (benthic.h, set_sync_progress); null stops them. */
     external fun setSyncListener(listener: DownloadListener?)
+    /** Receives {"done","total"} (pieces) while a big file is read for an import (benthic.h, set_import_progress); null stops it. */
+    external fun setImportListener(listener: DownloadListener?)
     external fun saveLocal()
     external fun listLoadedDives(includeInvalid: Boolean): String
     external fun setCloudTestEmail(email: String)

@@ -448,6 +448,14 @@ test('syncProgress and coreRestarted reach the listeners of the plugin', async (
   assert.deepEqual(seen, [['p', 'Transfer from storage (3/8)'], ['r']]);
 });
 
+test('importProgress reaches the listeners of the plugin', async () => {
+  const seen = [];
+  await plugin.bridge;
+  await plugin.addListener('importProgress', (d) => seen.push([d.done, d.total]));
+  bridge.emit('importProgress', { done: 3, total: 8 });
+  assert.deepEqual(seen, [[3, 8]]);
+});
+
 test('what a desktop cannot do: the answers the app copes with', async () => {
   assert.deepEqual(await plugin.networkStatus(), { wifi: true });
   assert.deepEqual(await plugin.contrastLevel(), { level: 0 });

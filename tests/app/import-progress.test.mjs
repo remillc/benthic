@@ -289,3 +289,49 @@ test('the sites file: one step per site, then done', async () => {
   assert.deepEqual(steps, [0, 1, 2]);
   assert.equal(progress.active, false);
 });
+
+test('pieces reported by the core make the read and import segments determinate, and only those', () => {
+  const { progress, states } = recorder();
+  progress.begin(['copy', 'read', 'check']);
+  progress.phase('copy', 100);
+  progress.piece(1, 4); // not a core phase: ignored
+  assert.equal(progress.state.done, 0);
+  progress.phase('read');
+  assert.equal(progress.state.indeterminate, true);
+  progress.piece(0, 4);
+  assert.equal(progress.state.indeterminate, false);
+  assert.equal(progress.state.total, 4);
+  const at0 = progress.state.fraction;
+  progress.piece(2, 4);
+  const at2 = progress.state.fraction;
+  progress.piece(4, 4);
+  const at4 = progress.state.fraction;
+  assert.ok(at0 < at2 && at2 < at4, `${at0} ${at2} ${at4}`);
+  assert.ok(Math.abs(at4 - overallFraction(['copy', 'read', 'check'], 'read', 1)) < 1e-9);
+  // The next phase is indeterminate again until it reports; the fraction never goes back.
+  progress.phase('check');
+  assert.ok(progress.state.fraction >= at4);
+  assert.ok(states.every((s, i) => i === 0 || s.fraction >= states[i - 1].fraction || !s.active));
+});
+
+test('a second pass over the pieces (import after read) starts the import segment from zero and never goes back overall', () => {
+  const { progress } = recorder();
+  progress.begin(['import', 'save']);
+  progress.phase('import');
+  progress.piece(3, 3);
+  const full = progress.state.fraction;
+  progress.phase('save');
+  progress.piece(1, 3); // save is not a core phase
+  assert.ok(progress.state.fraction >= full);
+  assert.equal(progress.state.total, 0);
+});
+
+test('pieces with no total, outside a flow, or after the diver cancelled do nothing and never throw', () => {
+  const { progress } = recorder();
+  progress.piece(1, 2);
+  assert.equal(progress.active, false);
+  progress.begin(['copy', 'read']);
+  progress.phase('read');
+  progress.piece(1, 0);
+  assert.equal(progress.state.indeterminate, true);
+});
