@@ -25,6 +25,7 @@
   import { formatDateChoice } from '../lib/format.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { readImportFile } from '../lib/release-welcome.js';
+  import { sendAccept } from '../lib/import-formats.js';
   import { stageFile } from '../lib/staged-file.js';
   import { nameFromFile } from '../lib/logbook-name.js';
   import { importErrorKey } from '../lib/deep-link.js';
@@ -125,7 +126,7 @@
     <ReleaseChoiceRow icon="monitorPlus" title={t(desktopMac ? 'desktopPlan.plan.createMac' : 'desktopPlan.plan.create')} help={t(plan === 'bureau' ? 'desktopPlan.plan.createBureauHelp' : 'desktopPlan.plan.createPlusHelp')} onclick={create} />
     <ReleaseChoiceRow icon="upload" title={t('desktopPlan.plan.import')} help={t('desktopPlan.plan.importHelp')} disabled={reading} onclick={importLogbook} />
   </nav>
-  <input type="file" accept=".ssrf,.xml,text/xml,application/xml" class="bc-desktop-activation--file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
+  <input type="file" accept={sendAccept()} class="bc-desktop-activation--file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
   {#if plan === 'bureau'}
     <div class="bc-first-launch--text-buttons"><button type="button" class="bc-first-launch--text-button" onclick={() => go('discover')}>{t('desktopPlan.activation.discover')}</button></div>
   {/if}

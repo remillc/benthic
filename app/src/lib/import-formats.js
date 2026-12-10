@@ -80,15 +80,23 @@ export function importAccept(platform) {
 }
 
 /**
- * The `accept` of « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): a whole logbook, a `.benthic` or a
- * `.ssrf` file; on iOS every format the import reads. Android leaves it out (it greys out a file whose extension has no MIME type, as a `.benthic`): the file is
- * then read as on the first launch's import step.
+ * The `accept` of « Importer un carnet… » of the logbook's menu (task 2026-12-07-535): the same as every other import
+ * (10 December 2026): the whole list on iOS, nothing on Android and the desktop. The file is then read as on the first
+ * launch's import step.
  * @param {string} platform `Capacitor.getPlatform()`
  * @returns {string|undefined}
  */
 export function logbookAccept(platform) {
-  if (platform === 'android') return undefined;
-  // iPhone and iPad (10 December 2026): every format the import reads, as Android allows (a .uddf was greyed out).
-  if (platform === 'ios') return importAccept(platform);
-  return '.benthic,.ssrf';
+  return importAccept(platform);
+}
+
+/**
+ * The `accept` of the desktop's « Envoyer un carnet » to a Benthic+ account (DesktopActivation): every format the import
+ * reads except `.benthic`, which that check does not read (10 December 2026).
+ * @returns {string}
+ */
+export function sendAccept() {
+  const all = new Set(['.zip', '.csv', '.tsv', ...IMPORT_FORMATS.flatMap((f) => f.extensions)]);
+  all.delete('.benthic');
+  return [...all].join(',');
 }
