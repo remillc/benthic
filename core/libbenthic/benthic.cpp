@@ -1404,6 +1404,7 @@ int check_credentials(git_credential **out, const char *, const char *, unsigned
 struct CheckResult {
 	std::string status; // see git_check()
 	std::vector<std::string> branches;
+	size_t refs = 0; // every advertised reference under refs/ (branches, tags, others)
 	bool empty = false;
 };
 
@@ -1436,6 +1437,7 @@ void check_remote(const std::string &url, const std::string &username, const std
 			if (name.compare(0, 5, "refs/") != 0)
 				continue;
 			any_ref = true;
+			result.refs++;
 			if (name.compare(0, 11, "refs/heads/") == 0)
 				result.branches.push_back(name.substr(11));
 		}
@@ -1525,7 +1527,11 @@ int git_create_log(std::string &json, std::string &error)
 	std::error_code ec;
 	const bool local_copy = std::filesystem::exists(info.localdir, ec);
 	// Never create anything unless the server says, now, that it holds no
-	// reference at all (a push of the first branch cannot overwrite anything).
+	// reference at all (a push of the first branch cannot overwrite anything),
+	// apart from Benthic's own branch `benthic` (docs/architecture.md, section
+	// 11): a sign-in writes the account key there before the first logbook is
+	// made, and pushing a new log branch cannot touch it. Any other reference
+	// still refuses.
 	CheckResult state;
 	check_remote(url.substr(0, url.rfind('[')), prefs.cloud_storage_email_encoded, prefs.cloud_storage_password, state);
 	if (state.status != "ok") {
@@ -1534,13 +1540,18 @@ int git_create_log(std::string &json, std::string &error)
 	}
 	if (!state.empty) {
 		const std::string branch = url.substr(url.rfind('[') + 1, url.size() - url.rfind('[') - 2);
-		bool has_branch = false;
-		for (const std::string &b: state.branches)
+		bool has_branch = false, other = state.refs != state.branches.size() || branch == "benthic";
+		for (const std::string &b: state.branches) {
 			has_branch = has_branch || b == branch;
-		error = has_branch ? "LOG_EXISTS" : "NOT_EMPTY";
-		return -1;
+			other = other || b != "benthic";
+		}
+		if (has_branch || other) {
+			error = has_branch ? "LOG_EXISTS" : "NOT_EMPTY";
+			return -1;
+		}
 	}
-	// A local copy of a repository the server now holds empty is stale: it
+	// A local copy of a repository the server now holds without its log
+	// branch (empty, or with Benthic's branch alone) is stale: it
 	// belongs to a repository that was deleted and made again at the same
 	// address (a Benthic account deleted, then created again with the same
 	// e-mail address, gets the same repository). Opening it would push its old

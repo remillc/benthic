@@ -13,7 +13,9 @@
 #      when the server is back;
 #   7. the fake token is nowhere: not in a local copy, not in an output;
 #   9. a repository deleted and made again empty: the stale local copy is
-#      moved aside and the logbook created; never when the server is not empty.
+#      moved aside and the logbook created; never when the server is not empty;
+#  10. a repository that holds only Benthic's branch `benthic`: the logbook is
+#      created beside it, never next to any other reference.
 # Keep the work directory on a Linux file system (under WSL, not /mnt/...).
 # usage: run-git-remote-test.sh <git-remote> <workdir>
 set -uo pipefail
@@ -164,6 +166,27 @@ rm -rf "$W/srv/again.git"; git init -q --bare -b main "$W/srv/again.git"
 git -C "$W/seed" push -q "$W/srv/again.git" other
 run h6 again4 create "$URL/again.git" someone "$TOKEN" main
 check "recreated repository with other refs: refused (NOT_EMPTY), nothing moved" "grep -q 'error=NOT_EMPTY' '$W/out/again4' && [ \"\$(stale)\" = 1 ] && [ -z \"\$(git -C '$W/srv/again.git' for-each-ref refs/heads/main)\" ]"
+# 10. The account's repository after a sign-in (10 December 2026): Benthic's branch `benthic` holds the account key,
+# the log branch is not made yet. The logbook is created beside it, the branch `benthic` is untouched, and an old copy
+# of the log is moved aside. Next to any other reference, still refused.
+git init -q --bare -b main "$W/srv/side.git"
+run h7 side1 create "$URL/side.git" someone "$TOKEN" main
+rm -rf "$W/srv/side.git"; git init -q --bare -b main "$W/srv/side.git"
+git -C "$W/seed" push -q "$W/srv/side.git" other:benthic
+SIDE=$(git -C "$W/srv/side.git" rev-parse benthic)
+run h7 side2 create "$URL/side.git" someone "$TOKEN" main
+check "benthic branch only: the logbook is created beside it" "grep -q '^json=' '$W/out/side2' && [ \"\$(git -C '$W/srv/side.git' rev-list --count main)\" = 1 ]"
+check "benthic branch only: the branch benthic is untouched" "[ \"\$(git -C '$W/srv/side.git' rev-parse benthic)\" = \"$SIDE\" ]"
+check "benthic branch only: the old copy is moved aside" "[ \"\$(find '$W/h7' -name '*.stale-*' -type d | wc -l)\" = 1 ]"
+git init -q --bare -b main "$W/srv/side2.git"
+git -C "$W/seed" push -q "$W/srv/side2.git" other:benthic main:other
+run h8 side3 create "$URL/side2.git" someone "$TOKEN" main
+check "benthic branch and another one: refused (NOT_EMPTY)" "grep -q 'error=NOT_EMPTY' '$W/out/side3' && [ -z \"\$(git -C '$W/srv/side2.git' for-each-ref refs/heads/main)\" ]"
+git init -q --bare -b main "$W/srv/side3.git"
+git -C "$W/seed" push -q "$W/srv/side3.git" other:benthic
+run h8 side4 create "$URL/side3.git" someone "$TOKEN" benthic
+check "the log branch named benthic: refused (LOG_EXISTS)" "grep -q 'error=LOG_EXISTS' '$W/out/side4'"
+
 stop_daemon
 run h6 again5 create "$URL/again.git" someone "$TOKEN" main
 check "server unreachable: refused (NETWORK), nothing moved" "grep -q 'error=NETWORK' '$W/out/again5' && [ \"\$(stale)\" = 1 ]"

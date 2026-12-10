@@ -18,6 +18,19 @@ export function afterServerLookup({ serverHasLogbook, deviceDives }) {
 }
 
 /**
+ * The screen an upload that stopped ends on (FirstLaunchServerCreate). « Serveur injoignable » (`createOffline`) only when the
+ * server did not answer before the logbook was made; a server that answered and refused (`REFUSED`, `NOT_EMPTY`) or a
+ * failure on the device (`FAILED`) is « Envoi interrompu » (`createInterrupted`), its snackbar saying why (10 December 2026:
+ * a refused creation showed « Serveur injoignable » with the server reachable).
+ * @param {'UNREACHABLE'|'REFUSED'|'NOT_EMPTY'|'FAILED'} code
+ * @param {boolean} deviceReady the logbook was already made on the server
+ * @returns {'createInterrupted'|'createOffline'}
+ */
+export function stopScreen(code, deviceReady) {
+  return deviceReady || code !== 'UNREACHABLE' ? 'createInterrupted' : 'createOffline';
+}
+
+/**
  * The logbook on this device, its name and its number of dives; null when there is none or it cannot be read.
  * @param {{ listDives: () => Promise<{ exists: boolean, dives: unknown[] }> }} core
  * @param {string} name the logbook's name as the settings keep it, or the default name
