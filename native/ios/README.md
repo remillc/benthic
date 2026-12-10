@@ -31,7 +31,7 @@ and Linux keep Mbed TLS (`core/compat/https_mbedtls.cpp`). Check:
   is `plugins/benthic-core/BenthicCore.podspec`.
 - `app/ios/` is the Capacitor iOS project (icon, launch screen, Info.plist).
 - `tests/ios/` runs the round-trip and planner tests in a simulator
-  (`run-simulator.sh`; expected round-trip result: 98 passed,
+  (`run-simulator.sh`; expected round-trip result: 100 passed,
   0 failed), starts the app (`run-app.sh`) and starts the app many times
   (`run-launches.sh`).
 

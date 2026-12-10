@@ -3,7 +3,8 @@
 // Benthic — port without Qt of the cloud helpers of Subsurface:
 //   checkcloudconnection.cpp : canReachCloudServer(), checkServer(), nextServer()
 //   qthelper.cpp             : getCloudURL(), sanitize_email()
-// Same requests, same server order, same side effects on prefs and git_local_only.
+// Same requests, same server order, same side effects on prefs and git_local_only (without the connection race
+// of cloudserverrace.cpp, see cloudServers[] below).
 // Only the HTTPS request itself is delegated to the platform (platform_https.h).
 
 #include "core/errorhelper.h"
@@ -14,7 +15,10 @@
 #include "core/subsurface-string.h"
 #include "platform_https.h"
 
+#include <QUrl>
+
 #include <cctype>
+#include <set>
 #include <string>
 
 // our own madeup API to make sure we are talking to a Subsurface cloud server
@@ -22,28 +26,22 @@
 #define HTTP_I_AM_A_TEAPOT 418
 #define MILK "Linus does not like non-fat milk"
 
+// The servers in their fixed fallback order (Subsurface's cloudServers[]). Subsurface first races them (TCP
+// connect, cloudserverrace.cpp) when cloud_base_url names one of them; Benthic does not port the race and always
+// uses this order, which is Subsurface's own behaviour when the race is not usable or has no winner.
+static const char *const cloudServers[] = { CLOUD_HOST_EU, CLOUD_HOST_US, CLOUD_HOST_E2, CLOUD_HOST_U2 };
+
+// the hosts that failed the check during the current checkServer() call
+static std::set<std::string> triedHosts;
+
 static bool nextServer()
 {
-	struct serverTried {
-		const char *server;
-		bool tried;
-	};
-	static struct serverTried cloudServers[] = {
-		{ CLOUD_HOST_EU, false },
-		{ CLOUD_HOST_US, false },
-		{ CLOUD_HOST_E2, false },
-		{ CLOUD_HOST_U2, false }
-	};
-	const char *server = nullptr;
-	for (serverTried &item: cloudServers) {
-		if (contains(prefs.cloud_base_url, item.server))
-			item.tried = true;
-		else if (item.tried == false)
-			server = item.server;
-	}
-	if (server) {
-		using namespace std::string_literals;
-		std::string base_url = "https://"s + server + "/"s;
+	// this server failed; never use it again during this check
+	triedHosts.insert(QUrl(QString::fromStdString(prefs.cloud_base_url)).host().toStdString());
+	for (const char *server: cloudServers) {
+		if (triedHosts.find(server) != triedHosts.end())
+			continue;
+		std::string base_url = std::string("https://") + server + "/";
 		report_info("failed to connect to %s next server to try: %s", prefs.cloud_base_url.c_str(), base_url.c_str());
 		prefs.cloud_base_url = std::move(base_url);
 		git_storage_update_progress("Trying different cloud server...");
@@ -57,6 +55,7 @@ static bool checkServer()
 {
 	if (verbose)
 		report_info("Checking cloud connection...");
+	triedHosts.clear();
 	std::string user_agent = subsurface_user_agent();
 	do {
 		int status = 0;

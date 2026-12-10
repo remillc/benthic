@@ -16,6 +16,16 @@ in fewer words.
   breadcrumbs), a year of cache for the fingerprinted files, and the hero picture loaded
   first. The store badges lead to the published apps (App Store and Google Play), and
   Safari offers the iPhone app on the pages about it.
+- **Subsurface core updated** (pin 258beb446 → a156ece90, 8 December 2026; its libdivecomputer
+  617ffd77e → 66c395283). Dive computer downloads: each cylinder gets the gas mix the computer
+  links to its tank; a stage cylinder logged with a closed valve starts at its full pressure;
+  the Suunto remaining bottom time is read in minutes; a reported no-decompression limit clears
+  the previous stop time; the Cressi Raffaello is in the list; fixes for the Suunto EON Steel
+  (tank count, imperial tanks), Shearwater (T3 and T4 transmitter battery, logs behind a deleted
+  dive), Aqualung i330R, i770R, Apeks DSX, Mares, OSTC, Halcyon Symbios, Pelagic and Oceanic
+  Geo Air (gas mix). Subsurface cloud: a server that fails the connection check is not tried
+  again in the same check, and the other servers are tried in a fixed order; a log counts as
+  Subsurface cloud by its server name only, never by text in its address.
 
 ## [0.7.0] - 2026-12-09
 
