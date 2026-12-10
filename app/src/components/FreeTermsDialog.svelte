@@ -324,7 +324,8 @@
       margin-top: 20px;
     }
 
-    /* Phone: the whole screen, the two buttons stacked at the bottom (android-gratuit-conditions, ios-gratuit-conditions). */
+    /* Phone: the whole screen, the two buttons stacked at the bottom (android-gratuit-conditions, ios-gratuit-conditions)
+       when the content leaves room for them, else after the content: in the flow, never pinned over the text. */
     .bc-free-terms--phone {
       display: block;
       background: var(--bc-background);
@@ -333,7 +334,9 @@
         width: 100%;
         height: 100%;
         max-height: none;
-        padding: calc(16px + var(--f7-safe-area-top, 0px)) 0 calc(152px + var(--f7-safe-area-bottom, 0px));
+        display: flex;
+        flex-direction: column;
+        padding: calc(16px + var(--f7-safe-area-top, 0px)) 0 calc(32px + var(--f7-safe-area-bottom, 0px));
         border-radius: 0;
         background: var(--bc-background);
         box-shadow: none;
@@ -373,11 +376,13 @@
         padding: 12px 0;
       }
 
+      & .bc-free-terms--surface > * {
+        flex: none;
+      }
+
       & .bc-free-terms--buttons {
-        position: fixed;
-        left: 16px;
-        right: 16px;
-        bottom: calc(32px + var(--f7-safe-area-bottom, 0px));
+        margin: auto 16px 0;
+        padding-top: 16px;
         flex-direction: column;
         gap: 8px;
       }
@@ -398,6 +403,7 @@
 
     /* Phone, the full terms: the top bar under the status bar, the text, no button. */
     .bc-free-terms--phone.bc-free-terms--full-open .bc-free-terms--surface {
+      display: block;
       padding: var(--f7-safe-area-top, 0px) 0 32px;
     }
 

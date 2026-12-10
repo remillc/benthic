@@ -76,8 +76,9 @@
         </ul>
         <!-- Task 2026-12-06-528 (btplus-conditions-android): the error reports' consent as it stands; « J’accepte » works either way. -->
         <ErrorReportConsent card />
-        <!-- Phone: the link under the card, the button pinned at the bottom of the screen. Tablet: both on one row at the
-             end of the content (android-tablette-gratuit-conditions-paysage). -->
+        <!-- Phone: the link under the card, the button at the bottom of the screen when the content leaves room for it, else
+             after the content (never over the text). Tablet: both on one row at the end of the content
+             (android-tablette-gratuit-conditions-paysage). -->
         <div class="bc-shared-terms--foot">
           <button type="button" class="bc-shared-terms--read" onclick={() => (full = true)}>{t('sharedSites.terms.readAll')}</button>
           <div class="bc-shared-terms--actions">
@@ -96,8 +97,15 @@
     :global(.bc-shared-terms) {
       --f7-page-bg-color: var(--bc-background);
     }
+    /* Phone: a column at least as high as the screen, so that the button goes to the bottom (32 px above it, as
+       btplus-conditions-android draws it) when the content is short and follows the content when it is long: in the flow,
+       never pinned over the text (iPhone, 10 December 2026). */
     .bc-shared-terms--body {
-      padding: calc(48px + var(--f7-safe-area-top, 0px)) 0 120px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      min-height: 100%;
+      padding: calc(48px + var(--f7-safe-area-top, 0px)) 0 calc(32px + var(--f7-safe-area-bottom, 0px));
     }
     .bc-shared-terms--title {
       margin: 0 24px;
@@ -148,10 +156,19 @@
         color: var(--bc-text);
       }
     }
-    /* 12 px under the card above, on the left (btplus-conditions-android). */
+    .bc-shared-terms--foot {
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      margin: 0 24px;
+    }
+    /* 12 px under the card above, on the left (btplus-conditions-android). The margin is the foot's: Framework7 gives every
+       button width: 100%, which with its own side margins made the page 24 px wider than the screen. */
     .bc-shared-terms--read {
       display: block;
-      margin: 0 24px;
+      align-self: flex-start;
+      width: auto;
+      margin: 0;
       padding: 12px 0;
       text-align: start;
       border: none;
@@ -163,12 +180,10 @@
       text-decoration: underline;
       cursor: pointer;
     }
+    /* 16 px from the screen's sides (the foot's 24 px less 8). */
     .bc-shared-terms--actions {
-      position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: calc(32px + var(--f7-safe-area-bottom, 0px));
-      z-index: 1;
+      margin: auto -8px 0;
+      padding-top: 16px;
     }
     /* A 56 px pill (btplus-conditions-android). */
     .bc-shared-terms--accept {
@@ -222,6 +237,8 @@
         min-height: 240px;
       }
       .bc-shared-terms--body {
+        display: block;
+        min-height: 0;
         padding: 24px 0;
       }
       .bc-shared-terms--title {
@@ -229,7 +246,7 @@
         line-height: 32px;
       }
       .bc-shared-terms--foot {
-        display: flex;
+        flex-direction: row;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
@@ -239,7 +256,8 @@
         margin: 0;
       }
       .bc-shared-terms--actions {
-        position: static;
+        margin: 0;
+        padding: 0;
       }
       .bc-shared-terms--accept {
         width: auto;
