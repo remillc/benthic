@@ -10844,3 +10844,23 @@ Christian decided this on 10 December 2026. Mock-ups: every `*importer*` mock-up
 - [ ] The dialog shows « Benthic » .benthic and « Subsurface » .ssrf .xml on Android, Android tablet, iPhone and desktop; no « Benthic, Subsurface » left anywhere (`grep -rn "Benthic, Subsurface"`).
 - [ ] The help line says 20 formats and starts with .benthic, in every language.
 - [ ] `tests/app/import-formats.test.mjs` passes.
+
+## [ ] 2026-12-10-571 Desktop dive detail: the header above the tabs follows the Android tablet
+
+Christian decided this on 10 December 2026. Mock-up of reference: `docs/mockups/bureau-carnet-profil-droite.dc.html` (canvas « Benthic — Bureau »); 84 other desktop mock-ups in `docs/mockups/bureau-*` now show the same header behind their dialogs and menus. Source of the layout: `docs/mockups/android-tablette-accueil-paysage.dc.html`. Only what sits above the tabs changes; the tabs and their content do not.
+
+1. **Same view as the Android tablet.** In the desktop detail pane, above the tablist, show the tablet's block: the map behind the top of the pane, the surtitle « N° {n} {weekday} {date} », the title (site name, large), the country line below, the rating stars, then the three figures « {depth} au plus profond », « {duration} sous l’eau », « {temp} eau, minimum ». Remove the former desktop header (the 170 px map strip, its own title and subtitle, the « Prof. moy. » figures).
+2. **Chart card.** The dive chart sits in the tablet's card: the hint « Survolez le profil pour lire les valeurs » on top, depth labels on the y-axis (0 m … max), the temperature axis on the right, the entry and exit times under the x-axis, then the chips (Température, Gaz, ppO₂, Plafond, Tissus). The chart fills the pane width and keeps its ratio (`width: 100%`, `height: auto`), so it never overflows when the pane is narrow.
+3. **Conditions grid** under the card, as on the tablet: Air, Eau, Pression atm., Mode, CNS, OTU. Mode shows the dive's mode (« Circuit ouvert », « Recycleur », « Recycleur semi-fermé », « Apnée »).
+4. **Actions.** The desktop keeps its action buttons (Planifier, Faire signer, Partager, Exporter, Supprimer) top right over the map, as round buttons on a translucent light background (`rgba(244,244,242,0.85)`; dark theme: `rgba(28,29,31,0.85)`), in place of the tablet's ⋮ menu.
+5. **Dark theme** uses the dark colours shown in `bureau-maj-avis-sombre`, `bureau-maj-apropos-telechargement-sombre` and the macOS dark mock-ups.
+6. Share the component with the Android tablet layout if the code allows it, so the two stay the same.
+
+`docs/mockups/bureau-carnet-profil-haut.dc.html` is no longer on the canvas; ignore it.
+
+**Check (tick each in your report):**
+- [ ] Desktop (Windows, macOS, Linux), light and dark: the header matches `bureau-carnet-profil-droite`.
+- [ ] Desktop and Android tablet landscape show the same surtitle, title, figures, chart card and grid for the same dive.
+- [ ] Narrow window (detail pane at its minimum width): the chart shrinks, nothing overflows or overlaps the action buttons.
+- [ ] Each dive mode shows its own label in the grid.
+- [ ] Screenshots of each case in the report.
