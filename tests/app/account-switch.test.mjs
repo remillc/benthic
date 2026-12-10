@@ -1,6 +1,6 @@
 // Another Benthic+ account on a device that already synced (inbox task 2026-12-06-520; docs/account-sync.md, « Another account
 // on a device that already synced »): the device names the account it last synced with, counts the changes not sent to it, and
-// « Prendre les données de … » replaces its copy with the signed-in account's without writing anything to either account.
+// « Garder seulement les données de mon compte » replaces its copy with the signed-in account's without writing anything to either account.
 // The engine (app/src/lib/account-sync.js) runs over real git (tests/app/fake-bgit.mjs): one remote per account.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -130,7 +130,7 @@ test('a device synced before the address was kept names « un autre compte »', 
   }
 });
 
-test('« Prendre les données de B » replaces this device’s account data with B’s and leaves A intact on the server', async () => {
+test('« Garder seulement les données de mon compte » replaces this device’s account data with B’s and leaves A intact on the server', async () => {
   const s = await twoAccounts();
   try {
     const filesA = s.remoteA.files();

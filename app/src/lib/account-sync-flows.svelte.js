@@ -618,7 +618,7 @@ export async function useThisAccount() {
 }
 
 /**
- * « Prendre les données de … » (task 2026-12-06-520): the device's copy of the account data is replaced by the signed-in
+ * « Garder seulement les données de mon compte » (task 2026-12-06-520): the device's copy of the account data is replaced by the signed-in
  * account's; the other account keeps its own on the server. Then « Données de … en place ». Offline or on a failure nothing is
  * changed here and the dialog stays, with a snackbar.
  */
@@ -724,7 +724,7 @@ export function modalInTheWay() {
 
 export const differentDue = () => !asked.different;
 
-/** The choice of « Données d’un autre compte » waits for the diver: the account sheets' sync line says « Synchronisation en pause ». */
+/** The choice of « Cet appareil contient déjà des données » waits for the diver: the account sheets' sync line says « Synchronisation en pause ». */
 export const choiceWaiting = () => benthicPlusAccount.signedIn && accountSync.differentAccount;
 
 /** The encrypted-data step, on its first page: only at the first launch and when the diver asks (the locked card, Compte), never by itself. */

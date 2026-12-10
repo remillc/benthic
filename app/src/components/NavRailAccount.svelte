@@ -27,7 +27,7 @@
 
   /** The second line: the sync state in a few words, or the number of dives of a logbook kept on this iPad. */
   const line = $derived.by(() => {
-    // « Données d’un autre compte » waits for a choice (task 2026-12-06-520): the popover's sync line has « Choisir ».
+    // « Cet appareil contient déjà des données » waits for a choice (task 2026-12-06-520): the popover's sync line has « Choisir ».
     if (!free && choiceWaiting()) return t('accountSync.different.paused');
     if (free || logbook.sync === 'local') return t('logbook.count', { n: logbook.dives.length });
     if (logbook.loading || logbook.error) return '';

@@ -119,7 +119,7 @@ export const pendingItemCount = (paths) => new Set([...paths].filter(isSyncedPat
  * @property {string} [authorName]
  * @property {string} [authorEmail]
  * @property {() => string} [accountEmail] the e-mail address of the signed-in account, kept in `meta/sync.json` at each successful run so that
- *   a later « Données d’un autre compte » can name the account this device last synced with (task 2026-12-06-520)
+ *   a later « Cet appareil contient déjà des données » can name the account this device last synced with (task 2026-12-06-520)
  * @property {() => Map<string, string>} [diveIds] start time -> Benthic id of the dives of the logbook (lib/dive-id-migration.js `startToIdMap`); the clean-up pass turns the references that still hold a start time into the id
  */
 
@@ -824,7 +824,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     // Devices from before the keyring: the device key is the key of the account it last synced with.
     if (syncState?.accountKey) await tieDeviceKey(syncState.accountKey);
     if (syncState?.accountKey && syncState.accountKey !== accountKey) {
-      // Nothing is read from or sent to either account: the diver chooses first (« Données d’un autre compte »).
+      // Nothing is read from or sent to either account: the diver chooses first (« Cet appareil contient déjà des données »).
       const unsentItems = pendingItemCount((await store.snapshotPending()).map(([path]) => path));
       return { status: 'differentAccount', otherEmail: typeof syncState.email === 'string' ? syncState.email : '', unsentItems };
     }
@@ -1277,7 +1277,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       return paths.length;
     },
     /**
-     * « Prendre les données de … » (task 2026-12-06-520): this device last synced with another account, and the diver takes the
+     * « Garder seulement les données de mon compte » (task 2026-12-06-520): this device last synced with another account, and the diver takes the
      * signed-in account's data instead. The account's branch is fetched first, from a fresh working copy; only then, in one
      * transaction, the device's account data become the account's (every synced file the account does not hold is removed,
      * every file it holds is written), the pending account changes are dropped (they were made for the other account), and

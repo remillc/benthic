@@ -3364,7 +3364,7 @@
       "Benthic Bureau: la versión descargada del sitio web se actualiza sola; el aviso «Actualización lista» le avisa, y Acerca de muestra su estado. En el diario, los viajes forman bloques redondeados, cada año tiene su propio título y la banda azul muestra el mes al desplazarse. Con el teclado, las flechas también pasan por los viajes; Espacio o Intro abre o cierra el viaje. En «Descubrir Benthic+», «¿Ya estás suscrito? Inicia sesión» está bajo el precio.",
       "Tabletas Android: en horizontal, Acerca de muestra sus enlaces en dos columnas.",
       "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección; sin inmersiones en el dispositivo, se crea un diario vacío. «Suscribirse» en la cuenta abre la compra en la tienda, tras iniciar sesión si hace falta. Durante las pruebas beta, «Suscribirse» muestra «No disponible durante las pruebas beta.» Cuando el dispositivo y la cuenta tienen cada uno un diario, «¿Qué diario conserva?» pregunta cuál conservar: el del dispositivo se guarda antes en un archivo .benthic visible, o sustituye al de la cuenta, cuyo diario anterior queda en Copia de seguridad y restauración.",
-      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte. «Importar un diario» ya no tiene una pregunta bajo el título ni filas «Diario de la versión anterior». La tarjeta de un archivo .benthic muestra el logo sin marco. Su contenido dice «100 inmersiones y 28 sitios». Una cuenta creada de nuevo con la misma dirección puede volver a enviar su diario. Tras iniciar sesión en Benthic+, el diario del dispositivo se envía al servidor. Cuando el servidor responde con un error, la app ya no dice que no está disponible. Un acceso concedido por Benthic ya no aparece como una suscripción de Google Play. En tabletas, una dirección larga ya no desborda « Gestionar la cuenta ». Importar un archivo cuyas inmersiones ya están todas en el diario muestra « Ninguna inmersión nueva » en lugar de un error. En iPhone, el nombre de un campo solo aparece encima del campo, y el texto escrito empieza a la izquierda. En Android, el envío del diario al servidor de Benthic muestra la barra de progreso ondulada. En teléfonos, las condiciones de Benthic+ y de la versión gratuita caben en el ancho de la pantalla, y sus botones van después del texto en lugar de taparlo. En iPhone, el nombre del diario en la parte superior de la pantalla Diario usa todo el espacio hasta los botones."
+      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte. «Importar un diario» ya no tiene una pregunta bajo el título ni filas «Diario de la versión anterior». La tarjeta de un archivo .benthic muestra el logo sin marco. Su contenido dice «100 inmersiones y 28 sitios». Una cuenta creada de nuevo con la misma dirección puede volver a enviar su diario. Tras iniciar sesión en Benthic+, el diario del dispositivo se envía al servidor. Cuando el servidor responde con un error, la app ya no dice que no está disponible. Un acceso concedido por Benthic ya no aparece como una suscripción de Google Play. En tabletas, una dirección larga ya no desborda « Gestionar la cuenta ». Importar un archivo cuyas inmersiones ya están todas en el diario muestra « Ninguna inmersión nueva » en lugar de un error. En iPhone, el nombre de un campo solo aparece encima del campo, y el texto escrito empieza a la izquierda. En Android, el envío del diario al servidor de Benthic muestra la barra de progreso ondulada. En teléfonos, las condiciones de Benthic+ y de la versión gratuita caben en el ancho de la pantalla, y sus botones van después del texto en lugar de taparlo. En iPhone, el nombre del diario en la parte superior de la pantalla Diario usa todo el espacio hasta los botones. Tras iniciar sesión en un dispositivo sincronizado con otra cuenta, «Este dispositivo ya tiene datos» nombra cada cuenta una vez y ofrece «Añadir los datos de este dispositivo a mi cuenta» o «Conservar solo los datos de mi cuenta»."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",
@@ -8039,41 +8039,20 @@
     "itemProfile": "El perfil",
     "itemSettings": "Un ajuste",
     "different": {
-      "title": "Datos de otra cuenta",
-      "text": "El equipo, el perfil, las certificaciones y los ajustes de este dispositivo vienen de {other}. Las inmersiones no cambian.",
-      "textUnknown": "El equipo, el perfil, las certificaciones y los ajustes de este dispositivo vienen de otra cuenta. Las inmersiones no cambian.",
-      "textIos": "El equipo, el perfil, las certificaciones y los ajustes de este dispositivo vienen de {other}. Usar los datos de {account} los reemplaza. La cuenta {other} conserva los suyos. Las inmersiones no cambian.",
-      "textIosUnknown": "El equipo, el perfil, las certificaciones y los ajustes de este dispositivo vienen de otra cuenta. Usar los datos de {account} los reemplaza. La otra cuenta conserva los suyos. Las inmersiones no cambian.",
-      "unsentTitle": {
-        "one": "{n} cambio sin enviar",
-        "many": "{n} cambios sin enviar",
-        "other": "{n} cambios sin enviar"
+      "title": "Este dispositivo ya tiene datos",
+      "signedIn": "Ha iniciado sesión como",
+      "device": "Los datos de este dispositivo vienen de",
+      "unknown": "otra cuenta",
+      "dives": "Sus inmersiones no cambian.",
+      "unsent": {
+        "one": "«Conservar solo los datos de mi cuenta» borra {n} cambio aún no enviado.",
+        "many": "«Conservar solo los datos de mi cuenta» borra {n} cambios aún no enviados.",
+        "other": "«Conservar solo los datos de mi cuenta» borra {n} cambios aún no enviados."
       },
-      "unsentText": {
-        "one": "Solo existe en este dispositivo.",
-        "many": "Solo existen en este dispositivo.",
-        "other": "Solo existen en este dispositivo."
-      },
-      "unsentIos": {
-        "one": "El cambio sin enviar solo existe en este dispositivo. Usar los datos lo elimina. Añadir lo envía a {account}.",
-        "many": "Los {n} cambios sin enviar solo existen en este dispositivo. Usar los datos los elimina. Añadir los envía a {account}.",
-        "other": "Los {n} cambios sin enviar solo existen en este dispositivo. Usar los datos los elimina. Añadir los envía a {account}."
-      },
-      "take": "Usar los datos de {account}",
-      "takeText": "Reemplazan los datos de este dispositivo. La cuenta {other} conserva los suyos.",
-      "takeTextUnknown": "Reemplazan los datos de este dispositivo. La otra cuenta conserva los suyos.",
-      "takeLost": {
-        "one": "El cambio se pierde.",
-        "many": "Los {n} cambios se pierden.",
-        "other": "Los {n} cambios se pierden."
-      },
-      "add": "Añadir estos datos a {account}",
-      "addText": "Después se confirman las piezas que se parecen.",
-      "addSent": {
-        "one": "El cambio va a {account}.",
-        "many": "Los {n} cambios van a {account}.",
-        "other": "Los {n} cambios van a {account}."
-      },
+      "add": "Añadir los datos de este dispositivo a mi cuenta",
+      "addText": "Los datos de su cuenta se mantienen. Después confirma las piezas que se parecen.",
+      "take": "Conservar solo los datos de mi cuenta",
+      "takeText": "Quita los datos de este dispositivo. La otra cuenta conserva los suyos.",
       "close": "Cerrar",
       "taken": "Datos de {email} ya en este dispositivo",
       "offline": "Servidor inaccesible: no cambió nada en este dispositivo.",

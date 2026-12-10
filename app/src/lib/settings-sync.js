@@ -163,7 +163,7 @@ export function reconcileSettings(local, file) {
 }
 
 /**
- * « Prendre les données de … » (task 2026-12-06-520): the device takes the account's settings as they are, whatever their
+ * « Garder seulement les données de mon compte » (task 2026-12-06-520): the device takes the account's settings as they are, whatever their
  * times. Every synced key of the account's copy is taken with its own time; a synced key the device changed and the account
  * never did goes back to its default and is forgotten (`forget`), so that the next merge does not send another account's
  * choice. The settings that stay on each device are not touched.

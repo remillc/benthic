@@ -222,7 +222,7 @@ export async function commitAccountKeyFiles(changes) {
 }
 
 /**
- * « Prendre les données de … » (task 2026-12-06-520): the device's account data become the signed-in account's, fetched from
+ * « Garder seulement les données de mon compte » (task 2026-12-06-520): the device's account data become the signed-in account's, fetched from
  * the server (lib/account-sync.js, takeAccount); the account's settings apply as they are; the screens read everything again
  * and the sync goes on. Nothing is written to the other account. Rejects (nothing changed here) when the server cannot be reached.
  * @returns {Promise<import('./account-sync.js').SyncResult>}
