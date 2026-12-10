@@ -372,10 +372,14 @@
   async function replaceFromMenu() {
     busy = true;
     try {
-      await replaceOpenLogbook(importer());
+      const imports = importer();
+      await replaceOpenLogbook(imports);
       rememberName();
       logbook.welcome = false;
+      // « Importer un carnet… » says when it is done, as the .benthic import does (Christian, 10 December 2026).
+      const name = sanitiseLogbookName(flow.name);
       resetFlow();
+      if (imports) showSnackbar(t(logbook.dives.length ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: logbook.dives.length }));
     } catch (e) {
       failed(e);
     } finally {

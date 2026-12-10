@@ -307,7 +307,9 @@ test('« Nouveau carnet » and « Importer un carnet… » replace the open logb
   const steps = read('components/FirstLaunchSteps.svelte');
   // « Créer le carnet » and « Importer le carnet » replace in place; a .benthic file too, without the account's data on Benthic+.
   assert.match(steps, /if \(flow\.replace && !windowTakes\) return void replaceFromMenu\(\);/);
-  assert.match(steps, /async function replaceFromMenu\(\) \{[\s\S]*?await replaceOpenLogbook\(importer\(\)\);\s*rememberName\(\);/);
+  assert.match(steps, /async function replaceFromMenu\(\) \{[\s\S]*?const imports = importer\(\);\s*await replaceOpenLogbook\(imports\);\s*rememberName\(\);/);
+  // « Importer un carnet… » says when it is done (10 December 2026); « Nouveau carnet » has nothing to import.
+  assert.match(steps, /if \(imports\) showSnackbar\(t\(logbook\.dives\.length \? 'benthicImport\.done' : 'benthicImport\.doneNoDives'/);
   assert.match(steps, /logbookOnly: replacing && logbook\.benthicPlus,/);
   assert.match(steps, /if \(staged\) await replaceOpenLogbook\(\(\) => importData\('logbook\.ssrf', \{ path: staged\.path \}\)\);/);
   // The file picked in the menu is read as on the import step.
