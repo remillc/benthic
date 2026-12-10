@@ -10845,7 +10845,7 @@ Christian decided this on 10 December 2026. Mock-ups: every `*importer*` mock-up
 - [x] The help line says 20 formats and starts with .benthic, in every language.
 - [x] `tests/app/import-formats.test.mjs` passes.
 
-## [ ] 2026-12-10-571 Desktop dive detail: the header above the tabs follows the Android tablet
+## [x] 2026-12-10-571 Desktop dive detail: the header above the tabs follows the Android tablet
 
 Christian decided this on 10 December 2026. Mock-up of reference: `docs/mockups/bureau-carnet-profil-droite.dc.html` (canvas « Benthic — Bureau »); 84 other desktop mock-ups in `docs/mockups/bureau-*` now show the same header behind their dialogs and menus. Source of the layout: `docs/mockups/android-tablette-accueil-paysage.dc.html`. Only what sits above the tabs changes; the tabs and their content do not.
 

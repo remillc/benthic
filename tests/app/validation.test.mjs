@@ -193,7 +193,7 @@ test('tablets and the desktop open the validation as a dialog, the phone keeps i
   // which calls startValidation. The desktop header button (between Plan and Share) stays, Benthic+ only.
   assert.doesNotMatch(detail, /text=\{t\('validation\.menuOne'\)\}\s+onclick/);
   assert.match(detail, /onsign: startValidation/);
-  const header = detail.slice(detail.indexOf('bc-dive-detail--desk-head'));
+  const header = detail.slice(detail.indexOf('bc-dive-detail--desk-actions'));
   const at = (key) => header.indexOf(key);
   assert.ok(at('desktopDetail.plan') < at('desktopDetail.validate') && at('desktopDetail.validate') < at('desktopDetail.share'));
   assert.match(detail, /\{#if benthicPlusSubscriber\(\)\}\s+<button[^\n]*desk-action[^\n]*desktopDetail\.validate/);

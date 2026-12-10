@@ -14,7 +14,7 @@
   import { slide } from 'svelte/transition';
   import { reducedMotion } from '../lib/reduced-motion.js';
   import { t } from '../lib/i18n.js';
-  import { layout, desktopMac } from '../lib/layout.svelte.js';
+  import { layout } from '../lib/layout.svelte.js';
   import { deviceStore } from '../lib/device-store.js';
   import { decimate, changesAt } from '../lib/profile-decimate.js';
   import { readLayers, saveLayers, sessionLayers, setLayer } from '../lib/profile-layers.js';
@@ -32,10 +32,11 @@
    * }}
    */
   // `hover` (desktop, task 2026-11-15-169): the mouse pointer reads the values without a press:
-  // a dashed line, a dot on the curve and a dark tooltip next to it.
-  // `onenlarge` (desktop, task 2026-11-15-194): « Agrandir le profil », a button at the end of the chips
-  // row and a double click on the profile. Desktop choices are kept between sessions; phone and tablet
-  // choices are shared between profiles until the app closes.
+  // a dashed line, a dot on the curve and a dark tooltip next to it. Otherwise the chart is the Android tablet's
+  // (task 2026-12-10-571): its hint line, axes, mean line and chips.
+  // `onenlarge` (desktop, task 2026-11-15-194): « Agrandir le profil », a double click on the profile (Ctrl+P in the
+  // detail pane). Desktop choices are kept between sessions; phone and tablet choices are shared between profiles
+  // until the app closes.
   let { samples, cylinders, divemode, maxDepthMm, durationSeconds, startIso, meanDepthMm = 0, prefs, hover = false, onenlarge = undefined } = $props();
 
   let desktopLayers = $state(readLayers(deviceStore));
@@ -51,7 +52,16 @@
   }
 
   const uid = $props.id();
-  let width = $state(320);
+  /** The frame's width, in px. */
+  let frameWidth = $state(320);
+  /**
+   * The drawing's width. Phone and tablet: the frame's. Desktop (task 2026-12-10-571, bureau-carnet-profil-droite): the
+   * Android tablet's chart (811 wide, as in android-tablette-accueil-paysage), scaled to the frame with its proportions kept,
+   * so that it never overflows a narrow pane.
+   */
+  const width = $derived(hover ? DESK_DRAW_WIDTH : frameWidth);
+  /** Frame pixels per drawing unit. */
+  const drawScale = $derived(hover ? frameWidth / DESK_DRAW_WIDTH : 1);
   let shown = $state(0);
   /**
    * Keeps the width state at the element's width. A ResizeObserver reports it after the browser has laid the page out, so
@@ -61,7 +71,7 @@
   function widthOf(node) {
     const observer = new ResizeObserver((entries) => {
       const w = Math.round(entries[entries.length - 1].contentRect.width);
-      if (w && w !== width) width = w;
+      if (w && w !== frameWidth) frameWidth = w;
       // Shown again after being hidden (a pane, a tab): the labels can be measured now.
       if (w) shown++;
     });
@@ -69,6 +79,8 @@
     return { destroy: () => observer.disconnect() };
   }
   const HEIGHT = 184;
+  /** The desktop's drawing width: the Android tablet's chart (task 2026-12-10-571). */
+  const DESK_DRAW_WIDTH = 811;
   const MARGIN_LEFT = 30;
   const MARGIN_TOP = 6;
   // Under the plot: the time axis (21), then the row of entry and exit times (16).
@@ -115,13 +127,13 @@
     return text.length * 6.5;
   }
 
-  // Time axis (lib/profile-time-axis.js): the plot ends at the exit, the ticks on round minutes inside it. Phone and
-  // tablet: a label every 20 min (10 or 5 for short dives), the last one with the unit. Desktop: every label with the
-  // unit, every 10 min (5 under 15 min). A wider step when the labels would come closer than 12 px. Minor ticks halfway.
+  // Time axis (lib/profile-time-axis.js): the plot ends at the exit, the ticks on round minutes inside it. A label every
+  // 20 min (10 or 5 for short dives), the last one with the unit; the desktop too, as the tablet (task 2026-12-10-571). A
+  // wider step when the labels would come closer than 12 px. Minor ticks halfway.
   const timeTicks = $derived.by(() => {
     void fontsLoaded;
-    const axis = profileTimeAxis({ seconds: tMax, plotWidth, rightRoom: MARGIN_RIGHT, everyUnit: hover, unit: t('units.minutes'), labelWidth });
-    return { ...axis, everyUnit: hover };
+    const axis = profileTimeAxis({ seconds: tMax, plotWidth, rightRoom: MARGIN_RIGHT, everyUnit: false, unit: t('units.minutes'), labelWidth });
+    return { ...axis, everyUnit: false };
   });
 
   // Water temperature: the samples (0 where unknown) in the display unit,
@@ -257,7 +269,7 @@
   const T_TOP = 4;
   const T_BOTTOM = 40;
   const T_GAP = 4;
-  const tissuesWidth = $derived(Math.max(10, width - 24));
+  const tissuesWidth = $derived(Math.max(10, frameWidth - 24));
   const tissueBar = $derived((tissuesWidth - 15 * T_GAP) / 16);
   const tissueValues = $derived.by(() => {
     if (!tissuesAvailable || !tissueData) return [];
@@ -305,7 +317,9 @@
   function placeCursor(e) {
     const svg = /** @type {SVGSVGElement} */ (e.currentTarget);
     const r = svg.getBoundingClientRect();
-    const s = Math.min(tMax, ((e.clientX - r.left - MARGIN_LEFT) / plotWidth) * timeTicks.axisSeconds);
+    // In the drawing's units: the desktop's chart is scaled to its frame.
+    const at = (e.clientX - r.left) * (r.width ? width / r.width : 1);
+    const s = Math.min(tMax, ((at - MARGIN_LEFT) / plotWidth) * timeTicks.axisSeconds);
     let lo = 0;
     let hi = times.length - 1;
     while (lo < hi) {
@@ -333,8 +347,8 @@
     const px = x(times[cursor]);
     const water = showTemperature && temperature && temperature.mk[cursor] > 0 ? formatTemperature(temperature.mk[cursor], prefs) : '';
     return {
-      left: px,
-      top: y(depths[cursor]),
+      left: px * drawScale,
+      top: y(depths[cursor]) * drawScale,
       flip: px > width * 0.62,
       first: `${formatMinSec(times[cursor])} · ${formatDepth(depths[cursor], prefs)}`,
       // The values of the curves turned on, as the phone's readout.
@@ -403,10 +417,11 @@
 </script>
 
 <div class="bc-dive-profile bc-dive-profile--profile bc-block no-swipeback">
-  <!-- Desktop: the tooltip under the mouse carries the values. -->
-  {#if !hover}
+  <!-- Desktop: the tooltip under the mouse carries the values; the line above keeps the hint. -->
   <div class="bc-dive-profile--readout bc-value" aria-hidden="true">
-    {#if cursor !== null}
+    {#if hover}
+      <span class="bc-dive-profile--hint">{t('profile.hintHover')}</span>
+    {:else if cursor !== null}
       <span>{t('profile.time')} <strong>{formatMinSec(times[cursor])}</strong></span>
       <span>{t('profile.depth')} <strong>{formatDepth(depths[cursor], prefs)}</strong></span>
       {#if showTemperature && temperature && temperature.mk[cursor] > 0}
@@ -425,13 +440,14 @@
       <span class="bc-dive-profile--hint">{t('profile.hint')}</span>
     {/if}
   </div>
-  {/if}
 
   <div class="bc-dive-profile--frame" use:widthOf>
     <svg
       bind:this={svgEl}
-      {width}
-      height={HEIGHT + (gasLayer ? BAND + 4 : 0)}
+      width={hover ? '100%' : width}
+      height={hover ? undefined : HEIGHT + (gasLayer ? BAND + 4 : 0)}
+      style:height={hover ? 'auto' : undefined}
+      viewBox={hover ? `0 0 ${width} ${HEIGHT + (gasLayer ? BAND + 4 : 0)}` : undefined}
       role="img"
       aria-label={description}
       onpointerdown={placeCursor}
@@ -466,11 +482,6 @@
         {#if ceilingLayer && calcCeilingEdge}
           <path d={calcCeilingEdge} class="bc-dive-profile--ceiling-line bc-dive-profile--ceiling-calc" />
         {/if}
-        {#if showMean && hover}
-          <!-- Desktop (task 2026-11-15-185): above the water, under the curves and the cursor; the label just above its left end. -->
-          <line class="bc-dive-profile--mean-desk" x1={MARGIN_LEFT} x2={x(tMax)} y1={meanY} y2={meanY} />
-          <text class="bc-dive-profile--mean-desk-label bc-value" x={MARGIN_LEFT + 4} y={meanY - 4}>{t('desktopDetail.mean', { depth: formatDepth(meanDepthMm, prefs) })}</text>
-        {/if}
         <path d={paths.line} class="bc-dive-profile--trace-outline" />
         <path d={paths.line} class="bc-dive-profile--trace" />
       {/if}
@@ -486,7 +497,7 @@
         {/if}
       {/each}
 
-      {#if showMean && !hover}
+      {#if showMean}
         <line class="bc-dive-profile--mean" x1={MARGIN_LEFT} x2={x(tMax)} y1={meanY} y2={meanY} />
         <text class="bc-dive-profile--mean-label bc-value" x={MARGIN_LEFT - 4} y={meanLabel + 3} text-anchor="end"
           >{t('profile.mean', { depth: depthValue(meanDepthMm, prefs) })}</text
@@ -583,8 +594,8 @@
       <span class="bc-dive-profile--face-off" class:bc-dive-profile--face-shown={!on} aria-hidden={on}><span class="chip-label">{label}</span></span>
     </span>
   {/snippet}
-  {#if temperatureAvailable || gasAvailable || ppo2Available || ceilingAvailable || tissuesAvailable || onenlarge}
-    <div class="bc-dive-profile--layers" class:bc-dive-profile--layers-desk={hover} role="group" aria-label={t('profile.layers')}>
+  {#if temperatureAvailable || gasAvailable || ppo2Available || ceilingAvailable || tissuesAvailable}
+    <div class="bc-dive-profile--layers" role="group" aria-label={t('profile.layers')}>
       <!-- MD3 filter chips, 48 px targets around 32 px chips (spec, section 3); the row scrolls sideways. -->
       {#if temperatureAvailable}
         <button
@@ -630,10 +641,6 @@
             {@render face(tissuesLayer, t('profile.tissues'))}
           </span>
         </button>
-      {/if}
-      {#if onenlarge}
-        <!-- « Agrandir le profil » (Ctrl+P): at the end of the row. -->
-        <button type="button" class="bc-dive-profile--enlarge" aria-label={t('desktopDetail.enlarge')} title={t('desktopDetail.enlargeTip', { shortcut: desktopMac ? '⌘P' : 'Ctrl+P' })} onclick={onenlarge}><Icon name="fullscreen" size={20} /></button>
       {/if}
     </div>
   {/if}
@@ -682,11 +689,15 @@
       padding: 8px 12px 0;
     }
 
-    /* The hint line is centred; the cursor readout stays at the start. */
+    /* The hint line is centred on a phone, at the start on a tablet and the desktop (android-tablette-accueil-paysage,
+       bureau-carnet-profil-droite); the cursor readout stays at the start. */
     .bc-dive-profile--hint {
       flex: 1;
       text-align: center;
       font-size: 12px;
+      :global(.views.bc-tablet) & {
+        text-align: start;
+      }
     }
 
     /* The chart is as wide as the screen minus the room its axis labels need:
@@ -803,52 +814,10 @@
       fill: var(--bc-text-2);
     }
 
-    /* Desktop (task 2026-11-15-185): the average depth, 1.2 dp dashes of 5 and gaps of 4 in blue. */
-    .bc-dive-profile--mean-desk {
-      stroke: var(--bc-profile-mean);
-      stroke-width: 1.2;
-      stroke-dasharray: 5 4;
-    }
-
-    .bc-dive-profile--mean-desk-label {
-      font-size: 11px;
-      fill: var(--bc-profile-mean);
-    }
-
     /* The desktop app, in the tablet layout too: no sideways scrolling a mouse cannot do. */
     :global(html.bc-desktop-app) .bc-dive-profile--layers {
       flex-wrap: wrap;
       overflow-x: visible;
-    }
-
-    .bc-dive-profile--layers.bc-dive-profile--layers-desk {
-      align-items: center;
-      padding: 4px 12px 0;
-      /* Fluid layout: in a narrow detail pane the curve buttons wrap on a second line instead of scrolling sideways. */
-      flex-wrap: wrap;
-      overflow-x: visible;
-      row-gap: 0;
-    }
-
-    .bc-dive-profile--layers-desk .bc-dive-profile--filter {
-      min-height: 40px;
-    }
-
-    .bc-dive-profile--enlarge {
-      flex: none;
-      margin-inline-start: auto;
-      display: grid;
-      place-items: center;
-      width: 36px;
-      height: 36px;
-      border: 0;
-      border-radius: 50%;
-      background: none;
-      color: var(--bc-text);
-      cursor: pointer;
-      &:hover {
-        background: color-mix(in srgb, var(--bc-text) 8%, transparent);
-      }
     }
 
     .bc-dive-profile--tick {
@@ -939,8 +908,8 @@
     /* Android tablets' one column (task 2026-12-01-472; android-petite-tablette-plongee-portrait and -paysage): compact
        outlined filter chips, 32 dp high, 8 dp corners, 12 dp inside (8 dp before the ✓ of a chosen one), the ✓ taking
        room only on a chosen chip, so that the five fit on one row from 600 dp with « Température » in full. The iPad's reading
-       style draws the same chips (task 2026-12-01-470, tablette-plongee-lecture). */
-    :global(:is(.bc-dive-detail--one-column, .bc-dive-detail--reading)) {
+       style draws the same chips (task 2026-12-01-470, tablette-plongee-lecture), the desktop too (task 2026-12-10-571). */
+    :global(:is(.bc-dive-detail--one-column, .bc-dive-detail--reading, .bc-dive-detail--desk)) {
       .bc-dive-profile--chip {
         height: 32px;
         padding: 0 12px;
@@ -976,13 +945,6 @@
           color: var(--bc-curve);
         }
       }
-    }
-
-    /* Desktop pane (task 2026-11-23-375): an unselected curve is an outlined chip, as in the mock-up (the Framework7
-       outline class never matched the component's own name, so it was drawn filled). */
-    .bc-dive-profile--layers-desk .bc-dive-profile--chip-outline {
-      background: transparent;
-      box-shadow: inset 0 0 0 1px var(--bc-chip-outline);
     }
 
     /* The two faces of a chip in one grid cell: the cell is as wide as the wider (the selected one, with its ✓); the

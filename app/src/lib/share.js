@@ -56,11 +56,15 @@ export function standaloneSvg(svg) {
   });
   // The chart only: its height without the gas band below it.
   const band = copy.querySelector('.bc-dive-profile--gas rect');
-  const w = svg.getAttribute('width') ?? String(svg.clientWidth);
-  const h = band ? String(Number(band.getAttribute('y')) - 2) : (svg.getAttribute('height') ?? String(svg.clientHeight));
+  // The desktop's chart is drawn in a viewBox and scaled to its frame (task 2026-12-10-571): its drawing size is the viewBox's.
+  const box = svg.getAttribute('viewBox')?.split(/[\s,]+/).map(Number);
+  const w = box ? String(box[2]) : (svg.getAttribute('width') ?? String(svg.clientWidth));
+  const h = band ? String(Number(band.getAttribute('y')) - 2) : box ? String(box[3]) : (svg.getAttribute('height') ?? String(svg.clientHeight));
   for (const el of copy.querySelectorAll('.bc-dive-profile--gas, .bc-dive-profile--cursor, .bc-dive-profile--cursor-halo')) el.remove();
   for (const el of [copy, ...copy.querySelectorAll('*')]) el.removeAttribute('class');
   copy.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  copy.style.removeProperty('height');
+  copy.setAttribute('width', w);
   copy.setAttribute('height', h);
   copy.setAttribute('viewBox', `0 0 ${w} ${h}`);
   return copy;

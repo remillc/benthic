@@ -125,7 +125,7 @@ export async function desktopDetailFlows(h) {
   const whites = () =>
     tab.run(() => {
       const pane = window.__live('.bc-dive-detail--desk');
-      const card = window.__live('.bc-dive-detail--desk-card').getBoundingClientRect();
+      const card = window.__live('.bc-dive-detail--desk-card .bc-dive-profile').getBoundingClientRect();
       const pr = pane.getBoundingClientRect();
       const surface = (() => {
         const probe = document.createElement('div');
@@ -146,7 +146,7 @@ export async function desktopDetailFlows(h) {
           }
         }
       }
-      return { surface, paneBg: getComputedStyle(pane).backgroundColor, paneClass: pane.className, found: [...found], cardLeft: Math.round(card.left - pr.left), cardRadius: getComputedStyle(window.__live('.bc-dive-detail--desk-card')).borderTopLeftRadius };
+      return { surface, paneBg: getComputedStyle(pane).backgroundColor, paneClass: pane.className, found: [...found], cardLeft: Math.round(card.left - pr.left), cardRadius: getComputedStyle(window.__live('.bc-dive-detail--desk-card .bc-dive-profile')).borderTopLeftRadius };
     });
   state = await whites();
   if (process.env.BC_SHOTS) await shot(tab, 'detail-375-1440');
@@ -170,7 +170,8 @@ export async function desktopDetailFlows(h) {
   const moved = await whites();
   if (process.env.BC_SHOTS) await shot(tab, 'detail-375-after-drag');
   expect('375: after a splitter drag the pane is still clean and the handle moved', { found: '', moved: true }, { found: moved.found.join(','), moved: await tab.run((x) => Math.abs(window.__live('.bc-desktop-logbook--handle').getBoundingClientRect().left - x) > 40, handle.x), was: handle.x, now: await tab.run(() => window.__live('.bc-desktop-logbook--handle').getBoundingClientRect().left) });
-  expect('375: the card has 16 px corners and a 24 px margin from the pane edge', { radius: '16px', left: 24 }, { radius: state.cardRadius, left: state.cardLeft });
+  // Task 2026-12-10-571: the card is the Android tablet's (bureau-carnet-profil-droite), 16 px from the pane edge (was 24).
+  expect('375: the card has 16 px corners and a 16 px margin from the pane edge', { radius: '16px', left: 16 }, { radius: state.cardRadius, left: state.cardLeft });
   // --- 376: the Informations tab, five cards -------------------------------------------------------------------------
   await tab.run(() => {
     /** @type {HTMLElement|null} */ (window.__live('[role="tab"][data-tab="info"]'))?.click();

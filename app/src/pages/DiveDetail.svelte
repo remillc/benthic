@@ -23,11 +23,8 @@
   import { diveKeyOf } from '../lib/inventory.js';
   import { coreIdOfParam, diveParamOf, diveUrl } from '../lib/dive-id.js';
   import { isShortId } from '../lib/short-id.js';
-  import { cylinderListed, fillLevels, gasChangeLine, gasChanges, unusedShown } from '../lib/gas-summary.js';
+  import { gasChangeLine, gasChanges } from '../lib/gas-summary.js';
   import { reducedMotion } from '../lib/reduced-motion.js';
-  import { gasName, typeHelper } from '../lib/cylinder-card.js';
-  import { typeLine } from '../lib/gas-group.js';
-  import { cylinderTypeLabel } from '../lib/cylinder-types.js';
   import MenuItem from '../components/MenuItem.svelte';
   import RenumberDiveDialog from '../components/RenumberDiveDialog.svelte';
   import RenumberFromDialog from '../components/RenumberFromDialog.svelte';
@@ -52,23 +49,18 @@
   import { currentDiveId, onDiveIdsRenumbered } from '../lib/dive-ids.js';
   import { afterStart, forgetDive, keepDive, loadDive as readDive, preloadDives, readyDive } from '../lib/dive-preload.js';
   import {
-    formatCylinderSize,
     formatDepth,
     formatDate,
     formatDiveDay,
     formatNumber,
-    formatPressure,
     formatSac,
     formatTemperature,
-    formatMinutes,
-    formatTimeOfDay,
   } from '../lib/format.js';
   import DesktopDiveFields from '../components/DesktopDiveFields.svelte';
   import ValidationDialog from '../components/ValidationDialog.svelte';
   import DiveDetailSkeleton from '../components/DiveDetailSkeleton.svelte';
   import { deviceStore } from '../lib/device-store.js';
   import { stepTab, DETAIL_TABS } from '../lib/detail-tab.js';
-  import { hasRecordedValues } from '../lib/desktop-edit.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { startup } from '../lib/startup.svelte.js';
   import { t, tIfExists } from '../lib/i18n.js';
@@ -718,56 +710,6 @@
       : '',
   );
 
-  const gasWords = $derived({
-    air: t('edit.gasName.air'),
-    oxygen: t('edit.gasName.oxygen'),
-    nitrox: t('edit.gasName.nitrox'),
-    trimix: t('edit.gasName.trimix'),
-  });
-
-  /** A pressure without its unit, to sit before the end pressure: "2 683". @param {number} mbar */
-  const pressureValue = (mbar) => formatNumber(mbar / (prefs.pressure === 'psi' ? 68.947572932 : 1000), 0);
-
-  /**
-   * The cylinders of the "Gas" card, one entry each: the gas in plain words, the
-   * use and size ("Dil2, 16 cuft HP"; the use when the cylinder has no type), the
-   * pressure from start to end in the diver's unit and the drawn levels.
-   */
-  const gasCylinders = $derived.by(() => {
-    if (!dive) return [];
-    return dive.cylinders
-      .filter((c) => cylinderListed(c, prefs.includeUnusedTanks !== false))
-      .map((c) => {
-        const unused = unusedShown(c);
-        const levels = unused ? { end: 1, start: null, hatched: !unused.pressureMbar } : fillLevels(c.startMbar, c.endMbar, c.workingPressureMbar);
-        const size = typeHelper(formatCylinderSize(c.sizeMl, c.workingPressureMbar, prefs), c.workingPressureMbar);
-        const use = c.use === 'diluent' || c.use === 'oxygen' ? t(`detail.cylinderUseNames.${c.use}`) : rebreather ? t('detail.cylinderUseNames.bailout') : '';
-        return {
-          gas: gasName(c.o2Permille, c.hePermille, gasWords),
-          use: c.use,
-          line: typeLine(cylinderTypeLabel(c.description), size, use),
-          start: c.startMbar > 0 && c.endMbar > 0 ? pressureValue(c.startMbar) : '',
-          end: c.endMbar > 0 ? formatPressure(c.endMbar, prefs) : '',
-          // An unused cylinder without pressure gets no line (Christian, 13 November 2026).
-          range: unused
-            ? unused.pressureMbar
-              ? formatPressure(unused.pressureMbar, prefs)
-              : ''
-            : c.startMbar > 0 && c.endMbar > 0
-              ? t('detail.pressureRange', { start: pressureValue(c.startMbar), end: formatPressure(c.endMbar, prefs) })
-              : c.startMbar > 0
-                ? formatPressure(c.startMbar, prefs)
-                : '',
-          ratio: levels.end,
-          startRatio: levels.start,
-          // Start and end not both known: the drawing is hatched (13 November 2026).
-          hatched: levels.hatched,
-          // No pressure at all (task 2026-11-13-84): the accessible name says so.
-          noPressure: !(c.startMbar > 0) && !(c.endMbar > 0) && !unused?.pressureMbar,
-        };
-      });
-  });
-
   /**
    * The gas changes, in one plain line: "Switch to air at 222 ft." (nothing when
    * there is none). None on a rebreather dive (Christian, 13 November 2026).
@@ -791,8 +733,8 @@
   /** SAC: only when the core computes one, never on a rebreather dive. */
   const sac = $derived(dive && !rebreather && dive.sacMlMin > 0 ? formatSac(dive.sacMlMin, prefs) : '');
 
-  // --- Desktop (task 2026-11-15-169, mock-up bureau-carnet-profil-droite): a compact header with
-  // the actions, the profile in a white card read by hovering, a row of key figures, then tabs.
+  // --- Desktop (tasks 2026-11-15-169 and 2026-12-10-571, mock-up bureau-carnet-profil-droite): the Android tablet's header,
+  // figures, profile card (read by hovering) and conditions grid, the actions as round buttons over the map, then tabs.
   const desk = $derived(layout.desktop);
   /**
    * Android tablets (task 2026-12-01-472): one column in the phone's order, as wide as the pane, in one pane or
@@ -816,20 +758,6 @@
   function chooseTab(key) {
     tab = key;
   }
-  /** The key figures: Prof. max, Durée, Prof. moy., Temp., Gaz, Consommation (those known). */
-  const deskFigures = $derived.by(() => {
-    if (!dive) return [];
-    const first = gasCylinders[0];
-    const gas = first ? [first.gas, first.start && first.end ? `${first.start} → ${first.end}` : ''].filter(Boolean).join(' · ') : '';
-    return [
-      { label: t('desktop.figure.maxDepth'), value: dive.maxDepthMm ? formatDepth(dive.maxDepthMm, prefs) : '' },
-      { label: t('desktop.figure.duration'), value: dive.durationSeconds ? formatMinutes(dive.durationSeconds) : '' },
-      { label: t('desktop.figure.meanDepth'), value: dive.meanDepthMm ? formatDepth(dive.meanDepthMm, prefs) : '' },
-      { label: t('desktop.figure.temperature'), value: dive.waterTempMk ? formatTemperature(dive.waterTempMk, prefs) : '' },
-      { label: t('desktop.figure.gas'), value: gas },
-      { label: t('desktop.figure.sac'), value: sac },
-    ].filter((x) => x.value);
-  });
   /** « Agrandir le profil »: the profile fills the pane; Échap returns. */
   let profileBig = $state(false);
   /**
@@ -1024,29 +952,21 @@
     <DiveDetailSkeleton {desk} />
   {:else}
     {#if desk}
-    <!-- The site's map behind the header, 170 dp from the top of the pane (task 2026-11-15-193). -->
-    <div class="bc-dive-detail--desk-hero">
-      {#if dive.siteCoordinates}
-        <SiteHeaderImage desk latUdeg={dive.siteCoordinates.latUdeg} lonUdeg={dive.siteCoordinates.lonUdeg} onshown={() => {}} />
+    <!-- Desktop (task 2026-12-10-571, bureau-carnet-profil-droite): the Android tablet's header; its actions, round buttons
+         over the map, top right, in place of the tablet's ⋮ menu. -->
+    <div class="bc-dive-detail--desk-actions">
+      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.plan')} title={t('desktopDetail.plan')} onclick={() => f7router.navigate(`/plan/${diveParam}`)}><Icon name="plan" size={22} /></button>
+      {#if benthicPlusSubscriber()}
+        <button type="button" class="bc-dive-detail--desk-action" aria-label={t('validation.menuOne')} title={t('desktopDetail.validate')} onclick={startValidation}><Icon name="seal" size={22} /></button>
       {/if}
-      <header class="bc-dive-detail--desk-head">
-        <div class="bc-dive-detail--desk-titles">
-          <h1 class="bc-dive-detail--desk-title">{diveNumber ? t('desktop.diveTitle', { number: diveNumber, site: dive.site || t('desktop.noSite') }) : dive.site || t('desktop.noSite')}</h1>
-          <p class="bc-dive-detail--desk-sub bc-value">{[formatDate(dive.date) + ', ' + formatTimeOfDay(dive.date), location, dive.computer].filter(Boolean).join(' · ')}</p>
-        </div>
-        <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.plan')} title={t('desktopDetail.plan')} onclick={() => f7router.navigate(`/plan/${diveParam}`)}><Icon name="plan" size={22} /></button>
-        {#if benthicPlusSubscriber()}
-          <button type="button" class="bc-dive-detail--desk-action" aria-label={t('validation.menuOne')} title={t('desktopDetail.validate')} onclick={startValidation}><Icon name="seal" size={22} /></button>
-        {/if}
-        <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.share')} title={t('desktopDetail.share')} onclick={() => (sharing = true)}><Icon name="share" size={22} /></button>
-        <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.export')} title="{t('desktopDetail.export')} ({desktopMac ? '⇧⌘E' : 'Ctrl+Maj+E'})" onclick={() => deskCommand('export')}><Icon name="export" size={22} /></button>
-        <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.delete')} title="{t('desktopDetail.delete')} ({desktopMac ? '⌫' : 'Suppr'})" onclick={() => deskCommand('delete')}><Icon name="delete" size={22} /></button>
-      </header>
+      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.share')} title={t('desktopDetail.share')} onclick={() => (sharing = true)}><Icon name="share" size={22} /></button>
+      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.export')} title="{t('desktopDetail.export')} ({desktopMac ? '⇧⌘E' : 'Ctrl+Maj+E'})" onclick={() => deskCommand('export')}><Icon name="export" size={22} /></button>
+      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.delete')} title="{t('desktopDetail.delete')} ({desktopMac ? '⌫' : 'Suppr'})" onclick={() => deskCommand('delete')}><Icon name="delete" size={22} /></button>
     </div>
-    {:else}
+    {/if}
     <div class="bc-dive-detail--hero" use:watchScroll>
       {#if dive.siteCoordinates}
-        <SiteHeaderImage latUdeg={dive.siteCoordinates.latUdeg} lonUdeg={dive.siteCoordinates.lonUdeg} onshown={(shown) => (imageShown = shown)} />
+        <SiteHeaderImage {desk} latUdeg={dive.siteCoordinates.latUdeg} lonUdeg={dive.siteCoordinates.lonUdeg} onshown={(shown) => (imageShown = shown)} />
       {/if}
     <header class="bc-dive-detail--head">
       <p class="bc-dive-detail--day bc-value">
@@ -1065,12 +985,12 @@
       {/if}
     </header>
     </div>
-    {/if}
 
     <!-- The blocks under the header: laid out as if this element were not there, except on an Android tablet's one column. -->
     <div class="bc-dive-detail--body">
-    {#if !desk}<DiveFigures {dive} {prefs} />{/if}
+    <DiveFigures {dive} {prefs} />
 
+    <!-- Desktop: « Agrandir le profil » (Ctrl+P or a double click) lifts the card over the pane. -->
     <div class:bc-dive-detail--desk-card={desk} class:bc-dive-detail--desk-big={desk && profileBig}>
     <DiveProfile
       hover={desk}
@@ -1086,31 +1006,21 @@
     />
     </div>
 
+    {#if facts.length}
+      <dl class="bc-dive-detail--facts">
+        {#each facts as fact (fact.label)}
+          <div class="bc-dive-detail--fact"><dt>{fact.label}</dt><dd class="bc-value">{fact.value}</dd></div>
+        {/each}
+      </dl>
+    {/if}
+
     {#if desk}
-      {#if deskFigures.length}
-        <dl class="bc-dive-detail--desk-figures">
-          {#each deskFigures as figure (figure.label)}
-            <div><dt>{figure.label}</dt><dd class="bc-value">{figure.value}</dd></div>
-          {/each}
-        </dl>
-      {/if}
-      {#if hasRecordedValues(dive)}
-        <p class="bc-dive-detail--desk-recorded"><Icon name="computer" size={16} />{t('desktopDetail.recorded')}</p>
-      {/if}
       <!-- svelte-ignore a11y_interactive_supports_focus -->
       <div class="bc-dive-detail--desk-tabs" role="tablist" tabindex="-1" onkeydown={tabKey}>
         {#each deskTabs as key (key)}
           <button type="button" role="tab" data-tab={key} aria-selected={tab === key} tabindex={tab === key ? 0 : -1} onclick={() => chooseTab(key)}>{t(`desktop.tab.${key}`)}</button>
         {/each}
       </div>
-    {/if}
-
-    {#if !desk && facts.length}
-      <dl class="bc-dive-detail--facts">
-        {#each facts as fact (fact.label)}
-          <div class="bc-dive-detail--fact"><dt>{fact.label}</dt><dd class="bc-value">{fact.value}</dd></div>
-        {/each}
-      </dl>
     {/if}
 
     <!-- Tablet and phone (tasks 2026-11-24-382, 386 and 387): the tabs of the desktop detail, every field edited in place.
@@ -1232,37 +1142,16 @@
     :global(.bc-dive-detail--desk > .page-content) {
       padding-top: 0;
     }
-    /* 36 dp above the title, room for the site map behind the header (task 2026-11-15-193). */
-    .bc-dive-detail--desk-hero {
+    /* The actions, round buttons on a translucent background over the map, top right (task 2026-12-10-571,
+       bureau-carnet-profil-droite): they take the place of the tablet's top bar, 60 dp, above the tablet's header. */
+    .bc-dive-detail--desk-actions {
       position: relative;
-    }
-    .bc-dive-detail--desk-head {
-      position: relative;
+      z-index: 1;
       display: flex;
-      align-items: flex-start;
+      justify-content: flex-end;
       gap: 4px;
-      padding: 36px 16px 8px 24px;
-    }
-    .bc-dive-detail--desk-titles {
-      flex: 1;
-      min-width: 0;
-    }
-    .bc-dive-detail--desk-title {
-      margin: 0;
-      font-family: var(--bc-title-font);
-      font-size: 22px;
-      font-weight: 500;
-      line-height: 28px;
-      color: var(--bc-text);
-    }
-    /* The date line stays on one line, cut with an ellipsis (task 2026-11-15-194). */
-    .bc-dive-detail--desk-sub {
-      margin: 2px 0 0;
-      font-size: 14px;
-      color: var(--bc-text-2);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      height: 52px;
+      padding: 8px 16px 0 20px;
     }
     .bc-dive-detail--desk-action {
       display: grid;
@@ -1271,20 +1160,16 @@
       height: 44px;
       border: 0;
       border-radius: 50%;
-      background: none;
+      background: var(--bc-map-action);
       color: var(--bc-text);
       cursor: pointer;
       &:hover {
-        background: color-mix(in srgb, var(--bc-text) 8%, transparent);
+        background: color-mix(in srgb, var(--bc-text) 8%, var(--bc-map-action));
       }
     }
-    /* The profile card starts over the faded bottom of the map (task 2026-11-22-331): it is drawn above it. */
+    /* The profile card is DiveProfile's own (the tablet's); this wrapper only lifts it over the pane when enlarged. */
     .bc-dive-detail--desk-card {
       position: relative;
-      margin: 8px 24px 0;
-      padding: 8px 0 12px;
-      border-radius: 16px;
-      background: var(--bc-surface);
     }
     /* « Agrandir le profil »: the card covers the pane. */
     .bc-dive-detail--desk-big {
@@ -1295,38 +1180,15 @@
       display: flex;
       flex-direction: column;
       justify-content: center;
+      border-radius: 16px;
+      background: var(--bc-surface);
       box-shadow: 0 2px 12px rgb(0 0 0 / 0.2);
-    }
-    .bc-dive-detail--desk-figures {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px 28px;
-      margin: 16px 24px 0;
-      & dt {
-        font-size: 13px;
-        color: var(--bc-text-2);
-      }
-      & dd {
-        margin: 2px 0 0;
-        font-size: 18px;
-        font-weight: 500;
-        color: var(--bc-text);
-      }
     }
     .bc-dive-detail--desk-tabs {
       display: flex;
       gap: 4px;
       margin: 20px 24px 8px;
       border-bottom: 1px solid var(--bc-separator);
-    }
-    /* Under the key figures: the dive computer's values cannot be edited (task 2026-11-15-172). */
-    .bc-dive-detail--desk-recorded {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      margin: 12px 24px 0;
-      font-size: 13px;
-      color: var(--bc-text-2);
     }
     .bc-dive-detail--desk-tabs button {
       position: relative;
