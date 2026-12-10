@@ -700,8 +700,6 @@
     --bc-band-profile-line: rgb(255 255 255 / 0.3);
     --bc-on-band: #FFFFFF;
     --bc-on-band-2: #D4E2F2;
-    /* The rim of the iPhone avatar's Benthic+ mark (AccountAvatar). */
-    --bc-band-plus-rim: #2D5E90;
     --bc-water-bottom: #5584B5;
     /* Loading indicator (Android): a blue gradient. */
     --bc-loading-indicator-top: #7199C2;
