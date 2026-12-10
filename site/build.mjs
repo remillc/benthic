@@ -15,7 +15,8 @@
 //   build/site/sale-terms.html          /sale-terms    terms of sale and refund of Benthic Bureau (fr: /fr/conditions-de-vente)
 //   build/site/fr/, de/, es/            the same pages in French, German and Spanish (addresses: PATHS)
 //   build/site/_redirects               the former addresses of the policy; the app's links to open.html
-//   build/site/_headers                 application/json for the two .well-known files
+//   build/site/_headers                 a year of cache for the fingerprinted assets; application/json for the two .well-known files
+//   build/site/robots.txt, sitemap.xml  search engines (robots forbids them until SITE_INDEX=1); the indexed pages with their hreflang
 //   build/site/open.html                the page of an app link opened without the app (every language)
 //   build/site/.well-known/             assetlinks.json (Android App Links), apple-app-site-association (iOS)
 //   build/site/assets/                  the app's body font and logo, site.css, the store badges, the pictures of the app (tablet, desktop)
@@ -79,15 +80,18 @@ function installerUrl(s) {
 
 // --- The store pages of the mobile app (task 491): the one place for them -------------
 /**
- * The addresses of the app in the stores, linked from the official badges. PLACEHOLDERS
- * until the apps are published: Google Play's is the address the package will have; the
- * App Store's needs the app's id (apps.apple.com/app/id<number>).
+ * The addresses of the app in the stores, linked from the official badges (set on 10 December 2026): Google Play's
+ * page of the package, the App Store's page of the app's Apple ID. The Apple ID also gives Safari's smart banner on
+ * iPhone and iPad (`apple-itunes-app`, see APP_BANNER_PAGES).
  */
+const APPLE_APP_ID = '6838812331';
 const STORES = {
-  placeholder: true,
-  appStore: 'https://apps.apple.com/app/id0000000000', // PLACEHOLDER
-  googlePlay: 'https://play.google.com/store/apps/details?id=app.benthicdivelog', // PLACEHOLDER until published
+  placeholder: false,
+  appStore: `https://apps.apple.com/app/id${APPLE_APP_ID}`,
+  googlePlay: 'https://play.google.com/store/apps/details?id=app.benthicdivelog',
 };
+/** The pages about the mobile app, where Safari shows its banner to install Benthic; Benthic Bureau's pages have none. */
+const APP_BANNER_PAGES = new Set(['home', 'compare', 'help', 'compatible', 'privacy', 'terms', 'freeTerms']);
 
 // --- Paddle checkout (tasks 486 and 541) -------------------------------------------------
 /**
@@ -1330,6 +1334,69 @@ const languages = {
     false,
   ),
 };
+// --- Search engines and sharing (SEO) -----------------------------------------------------
+/** The site's address: canonical links, hreflang, Open Graph, structured data and the sitemap are absolute. */
+const SITE = 'https://benthicdivelog.app';
+/**
+ * The pages search engines index, by language, as [short name, title, description]: the title (50 to 60 characters)
+ * and the meta description (140 to 160) of the page's <head>, with the brand and the language's main words (en « dive
+ * log app », fr « carnet de plongée », de « Tauchlogbuch », es « diario de buceo »), unique per page and language; the
+ * short name is the page's step in the breadcrumb (BreadcrumbList). The page's own title and description in
+ * `languages` stay what the page shows (the legal pages show their description under their title). A page left out
+ * here is not indexed and stays out of the sitemap (purchase, thank-you); the privacy policy is only in the languages
+ * that have their own (PRIVACY_LANGS). Plain, true texts (docs/ui-writing.md).
+ * @type {Record<string, Record<string, { name: string, title: string, description: string }>>}
+ */
+const SEO = Object.fromEntries(
+  Object.entries({
+    en: {
+      home: ['Benthic', 'Benthic: the dive log app for phone, tablet and computer', 'Free dive log app for iPhone and Android: downloads from your dive computer, profiles, statistics and a map of your sites. Imports Subsurface logbooks.'],
+      desktop: ['Benthic Bureau', 'Benthic Bureau: the dive log app for Windows, macOS, Linux', 'Benthic Bureau puts your dive log on your computer: download your dives, compare profiles and plan on a big screen. $29.99 US once, no subscription.'],
+      compare: ['Compare', 'Compare Benthic, Benthic Bureau and Benthic+: dive log app', 'The free Benthic dive log app, Benthic Bureau for computers and the Benthic+ subscription with sync and backup, compared feature by feature, with prices.'],
+      download: ['Download', 'Download Benthic Bureau, the dive log app for your computer', 'The installers of Benthic Bureau for Windows, macOS and Linux. Sign in with the email of your purchase or of your Benthic+ subscription to activate it.'],
+      help: ['Help', 'Benthic help: questions about the dive log app and Benthic+', 'Answers about the Benthic dive log app: getting started, importing and exporting your logbook, dive computers, Benthic Bureau and the Benthic+ subscription.'],
+      compatible: ['Compatibility', 'Benthic dive log app: compatible dive computers and files', 'The dive computers the Benthic dive log app downloads from, over Bluetooth or USB, and the files it imports: Subsurface (.ssrf, .xml), UDDF, FIT, CSV.'],
+      privacy: ['Privacy policy', 'Benthic privacy policy: the data of your dive log app', 'Which data the Benthic dive log app uses on your device, with your account and with Benthic+, where it goes, which permissions it asks and how to erase it.'],
+      terms: ['Benthic+ terms of use', 'Benthic+ terms of use: the subscription of the dive log app', 'The terms of the Benthic+ subscription of the Benthic dive log app: your logbook stays yours, your data is encrypted, and the shared map of dive sites.'],
+      freeTerms: ['Free version terms of use', 'Terms of use of Benthic, the free dive log app for mobile', 'The terms of the free Benthic dive log app for phone and tablet: free software, your logbook stays with you, what the app sends to Benthic, and no warranty.'],
+      saleTerms: ['Terms of sale', 'Benthic Bureau terms of sale: buying the desktop dive log', 'Buying Benthic Bureau, the desktop dive log app: what you buy, the payment through Paddle, the 30-day refund and how to contact us about your order.'],
+    },
+    fr: {
+      home: ['Benthic', 'Benthic : carnet de plongée pour téléphone, tablette et PC', 'Carnet de plongée gratuit pour iPhone et Android : téléchargement de l’ordinateur de plongée, profils, statistiques, carte. Importe vos carnets Subsurface.'],
+      desktop: ['Benthic Bureau', 'Benthic Bureau : carnet de plongée Windows, macOS et Linux', 'Benthic Bureau met votre carnet de plongée sur votre ordinateur : téléchargez vos plongées, comparez vos profils. 29,99 $ US une fois, sans abonnement.'],
+      compare: ['Comparer', 'Carnet de plongée : comparer Benthic, Bureau et Benthic+', 'Le carnet de plongée Benthic gratuit, Benthic Bureau pour ordinateur et l’abonnement Benthic+ avec synchronisation et sauvegarde, fonction par fonction.'],
+      download: ['Télécharger', 'Télécharger Benthic Bureau, le carnet de plongée pour PC', 'Les installateurs de Benthic Bureau pour Windows, macOS et Linux. Connectez-vous avec le courriel de votre achat ou de votre abonnement Benthic+ pour l’activer.'],
+      help: ['Aide', 'Aide Benthic : le carnet de plongée, Bureau et Benthic+', 'Réponses sur le carnet de plongée Benthic : premiers pas, import et export du carnet, ordinateurs de plongée, Benthic Bureau et l’abonnement Benthic+.'],
+      compatible: ['Compatibilité', 'Carnet de plongée Benthic : ordinateurs compatibles', 'Les ordinateurs lus par le carnet de plongée Benthic, par Bluetooth ou USB, et les fichiers qu’il importe : Subsurface (.ssrf, .xml), UDDF, FIT, CSV.'],
+      privacy: ['Politique de confidentialité', 'Confidentialité : les données du carnet de plongée Benthic', 'Les données qu’utilise le carnet de plongée Benthic sur votre appareil, avec votre compte et Benthic+, où elles vont et comment les effacer.'],
+      terms: ['Conditions d’utilisation de Benthic+', 'Conditions de Benthic+, l’abonnement du carnet de plongée', 'Les conditions de l’abonnement Benthic+ du carnet de plongée Benthic : votre carnet reste à vous, vos données sont chiffrées, et la carte commune des sites.'],
+      freeTerms: ['Conditions de la version gratuite', 'Conditions du carnet de plongée Benthic, version gratuite', 'Les conditions du carnet de plongée Benthic gratuit : un logiciel libre, votre carnet reste à vous, ce que l’app envoie à Benthic, et l’absence de garantie.'],
+      saleTerms: ['Conditions de vente', 'Conditions de vente de Benthic Bureau, carnet de plongée PC', 'L’achat de Benthic Bureau, le carnet de plongée pour ordinateur : ce que vous achetez, le paiement par Paddle, le remboursement sous 30 jours et le contact.'],
+    },
+    de: {
+      home: ['Benthic', 'Benthic: Tauchlogbuch für Smartphone, Tablet und Computer', 'Kostenloses Tauchlogbuch für iPhone und Android: Download vom Tauchcomputer, Profile, Statistik und Karte deiner Tauchplätze. Importiert Subsurface-Logbücher.'],
+      desktop: ['Benthic Bureau', 'Benthic Bureau: Tauchlogbuch für Windows, macOS und Linux', 'Benthic Bureau bringt dein Tauchlogbuch auf den Computer: Tauchgänge laden, Profile vergleichen, planen. $29.99 US einmalig, ohne Abo, für Windows, macOS.'],
+      compare: ['Vergleichen', 'Tauchlogbuch: Benthic, Bureau und Benthic+ im Vergleich', 'Das kostenlose Tauchlogbuch Benthic, Benthic Bureau für den Computer und das Abo Benthic+ mit Synchronisierung und Backup, Funktion für Funktion verglichen.'],
+      download: ['Download', 'Benthic Bureau herunterladen: Tauchlogbuch für den Computer', 'Die Installationsprogramme von Benthic Bureau für Windows, macOS und Linux. Melde dich mit der E-Mail-Adresse deines Kaufs oder deines Abos Benthic+ an.'],
+      help: ['Hilfe', 'Hilfe zu Benthic: Fragen zum Tauchlogbuch und zu Benthic+', 'Antworten zum Tauchlogbuch Benthic: erste Schritte, Import und Export des Logbuchs, Tauchcomputer, Benthic Bureau und das Abo Benthic+, kurz erklärt.'],
+      compatible: ['Kompatibilität', 'Tauchlogbuch Benthic: kompatible Tauchcomputer und Dateien', 'Die Tauchcomputer, von denen das Tauchlogbuch Benthic per Bluetooth oder USB lädt, und die Dateien, die es importiert: Subsurface (.ssrf, .xml), UDDF, FIT, CSV.'],
+      terms: ['Nutzungsbedingungen von Benthic+', 'Nutzungsbedingungen von Benthic+, dem Abo des Tauchlogbuchs', 'Die Bedingungen des Abos Benthic+ für das Tauchlogbuch Benthic: dein Logbuch gehört dir, deine Daten sind verschlüsselt, und die gemeinsame Karte der Plätze.'],
+      freeTerms: ['Bedingungen der kostenlosen Version', 'Nutzungsbedingungen des kostenlosen Tauchlogbuchs Benthic', 'Die Bedingungen des kostenlosen Tauchlogbuchs Benthic: freie Software, dein Logbuch bleibt bei dir, was die App an Benthic sendet, und keine Gewährleistung.'],
+      saleTerms: ['Verkaufsbedingungen', 'Verkaufsbedingungen von Benthic Bureau, Tauchlogbuch für PC', 'Der Kauf von Benthic Bureau, dem Tauchlogbuch für den Computer: was du kaufst, die Zahlung über Paddle, die Erstattung innerhalb von 30 Tagen und der Kontakt.'],
+    },
+    es: {
+      home: ['Benthic', 'Benthic: diario de buceo para móvil, tableta y ordenador', 'Diario de buceo gratuito para iPhone y Android: descarga del ordenador de buceo, perfiles, estadísticas y mapa de tus sitios. Importa diarios de Subsurface.'],
+      desktop: ['Benthic Bureau', 'Benthic Bureau: diario de buceo para Windows, macOS y Linux', 'Benthic Bureau lleva tu diario de buceo al ordenador: descarga inmersiones, compara perfiles y planifica. $29.99 US en un pago, sin suscripción.'],
+      compare: ['Comparar', 'Diario de buceo: compara Benthic, Benthic Bureau y Benthic+', 'El diario de buceo Benthic gratuito, Benthic Bureau para ordenador y la suscripción Benthic+ con sincronización y copia de seguridad, función por función.'],
+      download: ['Descargar', 'Descargar Benthic Bureau, el diario de buceo para ordenador', 'Los instaladores de Benthic Bureau para Windows, macOS y Linux. Inicia sesión con el correo de tu compra o de tu suscripción Benthic+ para activarlo.'],
+      help: ['Ayuda', 'Ayuda de Benthic: el diario de buceo, Bureau y Benthic+', 'Respuestas sobre el diario de buceo Benthic: primeros pasos, importar y exportar tu diario, ordenadores de buceo, Benthic Bureau y la suscripción Benthic+.'],
+      compatible: ['Compatibilidad', 'Diario de buceo Benthic: ordenadores y archivos compatibles', 'Los ordenadores de buceo que lee el diario de buceo Benthic, por Bluetooth o USB, y los archivos que importa: Subsurface (.ssrf, .xml), UDDF, FIT, CSV.'],
+      terms: ['Condiciones de uso de Benthic+', 'Condiciones de Benthic+, la suscripción del diario de buceo', 'Las condiciones de la suscripción Benthic+ del diario de buceo Benthic: tu diario es tuyo, tus datos están cifrados, y el mapa compartido de sitios de buceo.'],
+      freeTerms: ['Condiciones de la versión gratuita', 'Condiciones de uso del diario de buceo Benthic gratuito', 'Las condiciones del diario de buceo Benthic gratuito: software libre, tu diario sigue siendo tuyo, lo que la app envía a Benthic, y sin garantía de ningún tipo.'],
+      saleTerms: ['Condiciones de venta', 'Condiciones de venta de Benthic Bureau, diario de buceo', 'La compra de Benthic Bureau, el diario de buceo para ordenador: lo que compras, el pago con Paddle, el reembolso en 30 días y cómo contactarnos sobre tu pedido.'],
+    },
+  }).map(([lang, pages]) => [lang, typeset(Object.fromEntries(Object.entries(pages).map(([k, [name, title, description]]) => [k, { name, title, description }])), lang === 'fr')]),
+);
 const codes = /** @type {('en'|'fr'|'de'|'es')[]} */ (Object.keys(languages));
 /** The languages that have their own privacy policy (app/public/privacy/<language>.html); the others link to the English one. */
 const PRIVACY_LANGS = new Set(codes.filter((c) => existsSync(join(root, 'app', 'public', 'privacy', `${c}.html`))));
@@ -1367,6 +1434,65 @@ const pageLangs = (key) => (key === 'privacy' ? codes.filter((c) => PRIVACY_LANG
 /** The folder of a language: / for English (the default), /fr/ for French. @param {string} lang */
 function langRoot(lang) {
   return lang === 'en' ? '/' : `/${lang}/`;
+}
+
+// --- Search engines and sharing: the <head> of a page, the sitemap -----------------------
+/** True when a page of a language is indexed (it has its title and description in SEO). @param {string} lang @param {string} key */
+const indexed = (lang, key) => Boolean(SEO[lang]?.[key]) && pageLangs(/** @type {any} */ (key)).includes(/** @type {any} */ (lang));
+/** The absolute address of a page. @param {string} lang @param {keyof typeof PATHS} key */
+const absolute = (lang, key) => `${SITE}${href(lang, key)}`;
+/**
+ * The hreflang alternates of a page: every language it exists in (never a page the language does not have, as the
+ * privacy policy in German), and x-default on English, absolute. The sitemap repeats them.
+ * @param {keyof typeof PATHS} key @param {(lang: string, url: string) => string} [line]
+ */
+function alternates(key, line = (l, u) => `<link rel="alternate" hreflang="${l}" href="${u}">`) {
+  return [...pageLangs(key).map((c) => line(c, absolute(c, key))), line('x-default', absolute('en', key))].join('\n');
+}
+
+/** The price of Benthic Bureau as the pages show it (`price.bureau`, « $29.99 US »), for the structured data. */
+const BUREAU_PRICE = (() => {
+  const m = languages.en.price.bureau.match(/^\$(\d+\.\d{2})\s+US$/);
+  if (!m) throw new Error(`price.bureau is not « $<amount> US »: ${languages.en.price.bureau}`);
+  return m[1];
+})();
+/** An HTML text as plain text, for the structured data. @param {string} html */
+const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, NB).replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+/** The parents of a page in the breadcrumb, under the home page. @type {Record<string, string[]>} */
+const CRUMB_PARENTS = { download: ['desktop'] };
+
+/**
+ * The structured data (JSON-LD, schema.org) of an indexed page: the organization on every page; on the home page the
+ * mobile app (free); on Benthic Bureau's page the desktop app with its price; on Help the questions and answers as
+ * the page shows them (FAQPage); on every other page its breadcrumb.
+ * @param {string} lang @param {keyof typeof PATHS} key
+ */
+function structuredData(lang, key) {
+  const l = languages[lang];
+  const s = SEO[lang];
+  const organization = { '@type': 'Organization', '@id': `${SITE}/#organization`, name: 'Benthic', url: `${SITE}/`, logo: `${SITE}/assets/logo-light.svg`, email: SUPPORT, sameAs: [SOURCE] };
+  /** @type {object[]} */
+  const graph = [organization];
+  const app = (/** @type {object} */ fields) => ({ ...fields, url: absolute(lang, key), description: s[key].description, inLanguage: lang, image: `${SITE}/assets/images/og-${lang}.png`, applicationCategory: 'SportsApplication', publisher: { '@id': organization['@id'] } });
+  if (key === 'home') graph.push(app({ '@type': 'MobileApplication', name: 'Benthic', operatingSystem: 'iOS, Android', sameAs: [STORES.appStore, STORES.googlePlay], offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } }));
+  if (key === 'desktop') graph.push(app({ '@type': 'SoftwareApplication', name: 'Benthic Bureau', operatingSystem: 'Windows, macOS, Linux', offers: { '@type': 'Offer', price: BUREAU_PRICE, priceCurrency: 'USD', url: absolute(lang, 'desktop') } }));
+  if (key === 'help') {
+    const link = (/** @type {string} */ text) => text;
+    graph.push({
+      '@type': 'FAQPage',
+      url: absolute(lang, key),
+      inLanguage: lang,
+      mainEntity: l.help.topics.flatMap((/** @type {any} */ t) =>
+        t.faq.map(([q, a]) => ({ '@type': 'Question', name: plain(q), acceptedAnswer: { '@type': 'Answer', text: plain(typeof a === 'function' ? a(link) : a) } })),
+      ),
+    });
+  }
+  if (key !== 'home') {
+    const steps = ['home', ...(CRUMB_PARENTS[key] ?? []), key];
+    graph.push({ '@type': 'BreadcrumbList', itemListElement: steps.map((k, i) => ({ '@type': 'ListItem', position: i + 1, name: s[k].name, item: absolute(lang, /** @type {any} */ (k)) })) });
+  }
+  // « < » escaped: the JSON can never close its <script>.
+  return `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')}</script>\n`;
 }
 
 /**
@@ -1447,17 +1573,37 @@ function siteFooter(lang, key) {
 function page(lang, key, p, body, o = {}) {
   const classes = [o.layout ? `bc-site-${o.layout}` : '', o.mainClass ?? ''].filter(Boolean).join(' ');
   const cls = classes ? ` class="${classes}"` : '';
+  const seo = !o.noindex && indexed(lang, key) ? SEO[lang][key] : null;
+  const title = seo?.title ?? p.title;
+  const description = seo?.description ?? p.description;
+  const ogLocale = (/** @type {string} */ c) => languages[c].locale.replace('-', '_');
+  const image = `${SITE}/assets/images/og-${lang}.png`;
   return `<!doctype html>
 <html lang="${lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>${p.title}</title>
-<meta name="description" content="${p.description}">
-${o.noindex ? '<meta name="robots" content="noindex">\n' : ''}${pageLangs(key).map((c) => `<link rel="alternate" hreflang="${c}" href="${href(c, key)}">`).join('\n')}
-<link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
+<title>${title}</title>
+<meta name="description" content="${description}">
+${o.noindex ? '<meta name="robots" content="noindex">\n' : ''}${seo ? `<link rel="canonical" href="${absolute(lang, key)}">\n` : ''}${alternates(key)}
+<meta property="og:site_name" content="Benthic">
+<meta property="og:type" content="website">
+<meta property="og:title" content="${title}">
+<meta property="og:description" content="${description}">
+<meta property="og:url" content="${absolute(lang, key)}">
+<meta property="og:locale" content="${ogLocale(lang)}">
+${pageLangs(key).filter((c) => c !== lang).map((c) => `<meta property="og:locale:alternate" content="${ogLocale(c)}">\n`).join('')}<meta property="og:image" content="${image}">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="${esc(languages[lang].home.heading)}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${title}">
+<meta name="twitter:description" content="${description}">
+<meta name="twitter:image" content="${image}">
+${APP_BANNER_PAGES.has(key) ? `<meta name="apple-itunes-app" content="app-id=${APPLE_APP_ID}">\n` : ''}<link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
-${o.head ?? ''}</head>
+${seo ? structuredData(lang, key) : ''}${o.head ?? ''}</head>
 <body>
 ${siteHeader(lang, key, o.current)}
 <main${cls}>
@@ -1527,10 +1673,26 @@ ${items.map((i) => `  <li>${CHECK_ICON}<span>${i}</span></li>`).join('\n')}
  * @param {string} lang
  */
 function tabletShot(lang) {
-  const src = (/** @type {number} */ w) => `/assets/images/tablet-${lang}-${w}.webp`;
+  const h = heroPicture('tablet', lang);
   return `<div class="bc-home-shot">
-    <img class="bc-home-shot--picture" src="${src(1400)}" srcset="${src(700)} 700w, ${src(1400)} 1400w" sizes="(max-width: 720px) calc(100vw - 40px), 600px" width="1400" height="678" alt="${languages[lang].home.shotAlt}">
+    <img class="bc-home-shot--picture" src="${h.src}" srcset="${h.srcset}" sizes="${h.sizes}" width="1400" height="678" fetchpriority="high" alt="${languages[lang].home.shotAlt}">
   </div>`;
+}
+
+/**
+ * The hero picture of the home page (tablet) or of Benthic Bureau's page (desktop): its addresses, for the <img> and
+ * for the preload of the page's <head>, so the browser fetches the same file early (it is the largest paint).
+ * @param {'tablet'|'desktop'} kind @param {string} lang
+ */
+function heroPicture(kind, lang) {
+  const [small, large] = kind === 'tablet' ? [700, 1400] : [600, 1200];
+  const src = (/** @type {number} */ w) => `/assets/images/${kind}-${lang}-${w}.webp`;
+  return { src: src(large), srcset: `${src(small)} ${small}w, ${src(large)} ${large}w`, sizes: '(max-width: 720px) calc(100vw - 40px), 600px' };
+}
+/** The preload of a hero picture. @param {'tablet'|'desktop'} kind @param {string} lang */
+function heroPreload(kind, lang) {
+  const h = heroPicture(kind, lang);
+  return `<link rel="preload" as="image" type="image/webp" href="${h.src}" imagesrcset="${h.srcset}" imagesizes="${h.sizes}" fetchpriority="high">\n`;
 }
 
 /**
@@ -1539,9 +1701,9 @@ function tabletShot(lang) {
  * @param {string} lang
  */
 function desktopShot(lang) {
-  const src = (/** @type {number} */ w) => `/assets/images/desktop-${lang}-${w}.webp`;
+  const h = heroPicture('desktop', lang);
   return `<div class="bc-bureau-shot">
-    <img class="bc-bureau-shot--picture" src="${src(1200)}" srcset="${src(600)} 600w, ${src(1200)} 1200w" sizes="(max-width: 720px) calc(100vw - 40px), 600px" width="1200" height="750" alt="${languages[lang].desktop.shotAlt}">
+    <img class="bc-bureau-shot--picture" src="${h.src}" srcset="${h.srcset}" sizes="${h.sizes}" width="1200" height="750" fetchpriority="high" alt="${languages[lang].desktop.shotAlt}">
   </div>`;
 }
 
@@ -2350,8 +2512,7 @@ const chooser = `<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Benthic</title>
-${codes.map((c) => `<link rel="alternate" hreflang="${c}" href="${langRoot(c)}">`).join('\n')}
-<link rel="alternate" hreflang="x-default" href="/">
+<meta name="robots" content="noindex">
 <link rel="icon" href="/assets/logo-light.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/assets/site.css">
 </head>
@@ -2395,8 +2556,8 @@ for (const lang of codes) {
   await writePage(lang, 'freeTerms', page(lang, 'freeTerms', { title: l.freeTerms.title, description: l.freeTerms.description }, legalBody(lang, 'freeTerms', content(freeTerms)), { layout: 'full' }));
   const saleTerms = await readFile(join(root, 'site', 'sale-terms', `${lang}.html`), 'utf8');
   await writePage(lang, 'saleTerms', page(lang, 'saleTerms', { title: l.saleTerms.title, description: l.saleTerms.description }, legalBody(lang, 'saleTerms', content(saleTerms)), { layout: 'full' }));
-  await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { layout: 'full' }));
-  await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', layout: 'full' }));
+  await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { layout: 'full', head: heroPreload('tablet', lang) }));
+  await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', layout: 'full', head: heroPreload('desktop', lang) }));
   await writePage(lang, 'buy', page(lang, 'buy', { title: l.buy.title, description: l.buy.description }, buyBody(lang), { current: 'desktop', layout: 'wide', mainClass: 'bc-buy', noindex: true }));
   await writePage(lang, 'thanks', page(lang, 'thanks', { title: l.thanks.title, description: l.thanks.description }, thanksBody(lang), { current: 'desktop', layout: 'wide', noindex: true }));
   await writePage(lang, 'compare', page(lang, 'compare', { title: l.compare.title, description: l.compare.description }, compareBody(lang), { current: 'compare', layout: 'full' }));
@@ -2458,7 +2619,22 @@ await write(
 // Search engines stay out until the launch (decided on 4 December 2026): the site is published to be
 // tried, not found. SITE_INDEX=1 at build time lets them in.
 const siteIndexed = process.env.SITE_INDEX === '1';
-await write('robots.txt', siteIndexed ? 'User-agent: *\nAllow: /\n' : 'User-agent: *\nDisallow: /\n');
+await write('robots.txt', (siteIndexed ? 'User-agent: *\nAllow: /\n' : 'User-agent: *\nDisallow: /\n') + `\nSitemap: ${SITE}/sitemap.xml\n`);
+// The sitemap: every indexed page (SEO) in every language it exists in, with its hreflang alternates (x-default on
+// English). The purchase and thank-you pages, open.html and 404.html are not in it.
+await write(
+  'sitemap.xml',
+  `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+${Object.keys(PATHS)
+  .flatMap((key) => codes.filter((lang) => indexed(lang, key)).map((lang) => `<url>
+  <loc>${absolute(lang, /** @type {any} */ (key))}</loc>
+${alternates(/** @type {any} */ (key), (l, u) => `  <xhtml:link rel="alternate" hreflang="${l}" href="${u}"/>`)}
+</url>`))
+  .join('\n')}
+</urlset>
+`,
+);
 if (!siteIndexed) console.warn('Warning: robots.txt forbids indexing (set SITE_INDEX=1 for the launch).');
 // The files that prove the app belongs to the site must be served as JSON, with no redirect.
 // The testers' sample logbook (9 December 2026): site/private/carnet-exemple.benthic, git-ignored (made from a real
@@ -2469,7 +2645,10 @@ if (hasTesterSample) await copyFile(testerSample, join(out, 'carnet-exemple.bent
 else console.warn('Warning: no site/private/carnet-exemple.benthic: the testers\' sample logbook is not in this build.');
 await write(
   '_headers',
-  '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n' +
+  // Every address of an asset carries a fingerprint of its content (?v=, below), so a browser keeps it a year; the
+  // pages keep Cloudflare's default (revalidated on each visit): a Cache-Control here would be joined to that rule's.
+  '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n' +
+    '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n' +
     (hasTesterSample
       ? '\n/carnet-exemple.benthic\n  Content-Type: application/vnd.benthic+zip\n  Content-Disposition: attachment; filename="carnet-exemple.benthic"\n  X-Robots-Tag: noindex\n'
       : ''),
@@ -2501,6 +2680,8 @@ await copyFile(join(root, 'site', 'site.css'), join(out, 'assets', 'site.css'));
 await mkdir(join(out, 'assets', 'images'), { recursive: true });
 for (const lang of codes) for (const w of [700, 1400]) await copyFile(join(root, 'site', 'images', `tablet-${lang}-${w}.webp`), join(out, 'assets', 'images', `tablet-${lang}-${w}.webp`));
 for (const lang of codes) for (const w of [600, 1200]) await copyFile(join(root, 'site', 'images', `desktop-${lang}-${w}.webp`), join(out, 'assets', 'images', `desktop-${lang}-${w}.webp`));
+// The pictures of a shared page (og:image), made by site/screenshots/og-images.mjs.
+for (const lang of codes) await copyFile(join(root, 'site', 'images', `og-${lang}.png`), join(out, 'assets', 'images', `og-${lang}.png`));
 for (const lang of codes) for (const store of ['app-store', 'google-play']) await copyFile(join(root, 'site', 'badges', `${store}-${badgeLang(lang)}.svg`), join(out, 'assets', 'badges', `${store}-${lang}.svg`));
 // Every address of an asset carries a fingerprint of the file's content (?v=<10 hex>), in the pages and in the style
 // sheet: a browser that kept an older copy (assets are cached for hours) fetches the new one with the new pages

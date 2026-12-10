@@ -72,7 +72,7 @@ Decided on 4 and 7 December 2026: the installers are served from a public Cloudf
 
 ## Store badges
 
-The badges are the official artwork of Apple and Google, in `site/badges/` (see its README). The addresses they link to are in one place, `STORES` in `build.mjs`: placeholders until the apps are published (Google Play's is the address the package will have; the App Store's needs the app's id). Set `placeholder: false` once both are real.
+The badges are the official artwork of Apple and Google, in `site/badges/` (see its README). The addresses they link to are in one place, `STORES` in `build.mjs` (set on 10 December 2026): Google Play's page of the package `app.benthicdivelog` and the App Store's page of the app's Apple ID (`APPLE_APP_ID`, 6838812331). The Apple ID also gives Safari's install banner on iPhone and iPad (`<meta name="apple-itunes-app">`) on the pages about the mobile app (`APP_BANNER_PAGES`), not on Benthic Bureau's.
 
 ## Paddle checkout (Benthic Bureau)
 
@@ -116,6 +116,22 @@ Addresses follow the rule of the project: a resource (a page) has no trailing sl
 `/carnet-exemple.benthic` (9 December 2026) is a sample logbook for the testers, linked from no page and never indexed (`X-Robots-Tag: noindex`, served as a download). It is made from Christian's own logbook, so it never goes into git: the build copies it from `site/private/carnet-exemple.benthic` (git-ignored) when it is there, and warns otherwise.
 
 To make it again: convert the logbook to XML (`build/poc/roundtrip "<cloud repository>[<branch>]" full.ssrf`), keep the last 100 dives with `node tools/dev/tester-sample.cjs full.ssrf sample.ssrf 100` (only their sites; buddies and guides renamed with invented first names; notes, pictures, serial numbers and computer fingerprints removed), then put `sample.ssrf` in a `.benthic` archive as `logbook/logbook.ssrf` with its `manifest.json` (format 1, its size and SHA-256, as lib/full-export.js writes it).
+
+## Search engines and sharing (SEO)
+
+`build.mjs` writes, for every language (10 December 2026):
+
+- **Titles and descriptions:** `SEO` holds, per language and per indexed page, the title of the `<head>` (50 to 60 characters, with « Benthic » and the language's main words: en « dive log app », fr « carnet de plongée », de « Tauchlogbuch », es « diario de buceo »), its meta description (140 to 160 characters) and its short name in the breadcrumb. They are unique per page and language. The texts the page shows (`languages`) do not change: the legal pages show their own description under their title. A page missing from `SEO` (purchase, thank-you) keeps its title, is not indexed and is not in the sitemap.
+- **Addresses:** a canonical link to the page itself on every indexed page; hreflang alternates on every page, absolute (`https://benthicdivelog.app`), with `x-default` on English, and only to the languages the page exists in (the privacy policy: English and French).
+- **Sharing:** Open Graph (`og:title`, `og:description`, `og:url`, `og:type`, `og:locale` and its alternates, `og:site_name`, `og:image` 1200 × 630) and the Twitter card `summary_large_image`. The pictures are `site/images/og-<language>.png` (the hero's blue, the logo, the home page's heading and the tablet picture, in the language), made by `site/screenshots/og-images.mjs` with Chrome and ImageMagick after a build (it reads the heading in `build/site`); commit them, the build copies them.
+- **Structured data (JSON-LD):** the organization on every indexed page; `MobileApplication` (iOS, Android, free) on the home page; `SoftwareApplication` for Benthic Bureau on its page, with the price the pages show (`price.bureau`); `FAQPage` on Help, made from its questions and answers; `BreadcrumbList` on the other pages.
+- **`sitemap.xml`** lists the indexed pages with their hreflang alternates; `robots.txt` names it. `SITE_INDEX` still decides whether robots.txt lets search engines in.
+- **Cache:** every asset address carries a fingerprint (`?v=`), so `_headers` gives `/assets/*` a year (`immutable`); the pages keep Cloudflare's default (revalidated on each visit).
+- **Hero pictures:** the home page's tablet and Benthic Bureau's picture have `fetchpriority="high"` and a preload in the `<head>` with the same `imagesrcset` and `imagesizes`.
+
+**Subsurface on the site (Christian, 10 December 2026):** the public site may name Subsurface where it helps search, factually and in every language: the home page's meta description says Benthic imports Subsurface logbooks, the compatibility page's lists Subsurface files (.ssrf, .xml) among the imported formats. Never a Subsurface logo, never a word that suggests an affiliation or an endorsement; where Subsurface is named prominently on a page, add « Benthic is not affiliated with the Subsurface project ». The app's own texts still never mention Subsurface (AGENTS.md, docs/ui-writing.md).
+
+**Check:** `node site/check-seo.mjs` after a build: canonical, hreflang (absolute, x-default, every target exists), title and description lengths and uniqueness, Open Graph and its picture, JSON-LD (parses, expected types), sitemap against the pages.
 
 ## Publishing on Cloudflare Pages
 
