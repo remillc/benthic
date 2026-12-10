@@ -137,14 +137,22 @@ and reports `differentAccount`, with `otherEmail` (A's address, '' when unknown)
 here and not sent to A). Nothing runs by itself until the diver chooses (`account-sync-runner.js`).
 
 - **A's address.** Each successful run writes the signed-in address in `meta/sync.json` (`email`, beside `accountKey`; never
-  synced). A device synced before 6 December 2026 has none: the dialog then says « d’un autre compte » / « L’autre compte garde
-  les siennes. ».
+  synced). A device synced before 6 December 2026 has none: the dialog then says « Les données de cet appareil viennent de
+  un autre compte ».
 - **The count of unsent changes** (`pendingItemCount`): one per synced file waiting in `meta/pending.json` (a piece, a kit, a
   maintenance task, a certification, the profile, the settings file…), never the commits (`unsent()`). The note shows only when
   it is not zero.
-- **« Données d’un autre compte »** (`AccountOtherDataDialog`; Android, Android tablet and desktop: a Material 3 dialog with two
-  action cards and « Fermer »; iPhone: an action sheet; iPad: an alert with stacked buttons; mock-ups `compte-autre-*`):
-  - **« Prendre les données de B »** (the main choice; on iOS red when changes would be lost): `takeAccount()` in the engine
+- **« Cet appareil contient déjà des données »** (`AccountOtherDataDialog`, task 2026-12-10-569, which replaced « Données d’un
+  autre compte » of task 2026-12-06-520; iPhone: a bottom sheet with « Fermer » at the top left; iPad: a form sheet of 540 pt with
+  the same layout; Android phone: a modal bottom sheet with « Fermer » at the bottom right; Android tablet and desktop: a centred
+  Material dialog of 560 dp; mock-ups `compte-autre-*`). A card names each account once, cut in the middle when long:
+  « Vous êtes connecté à » B, « Les données de cet appareil viennent de » A; then « Vos plongées ne changent pas. », and, only
+  with unsent changes, a note « « Garder seulement les données de mon compte » efface {n} modifications pas encore envoyées. ».
+  No button carries an address.
+  - **« Ajouter les données de cet appareil à mon compte »** (the first choice; the former « Ajouter ces données à B »):
+    `forgetLastAccount`, then the next run joins by itself, as above; the unsent changes go to B with the join.
+  - **« Garder seulement les données de mon compte »** (destructive: red, a trash icon, its own line; on Android an outlined card
+    apart from the tonal first choice; the former « Prendre les données de B »): `takeAccount()` in the engine
     clones B's branch into a fresh working copy first; only then, in one store transaction that checks nothing was edited
     meanwhile, every synced file B does not hold is removed, every file B holds is written, the synced paths leave
     `meta/pending.json` (the changes made for A are lost, as the dialog says) and `meta/sync.json` names B. Nothing is written
@@ -152,8 +160,6 @@ here and not sent to A). Nothing runs by itself until the diver chooses (`accoun
     with B's times, a key only this device changed goes back to its default and leaves `bc.settingsSetAt`, so it is not sent
     to B). Sealed items under B's key follow the usual unlock flow when this device does not hold it. Then the snackbar
     « Données de B en place ».
-  - **« Ajouter ces données à B »** (the former « Utiliser ce compte »): `forgetLastAccount`, then the next run joins by
-    itself, as above; the unsent changes go to B with the join.
   - **Closing** (« Fermer », Back, the scrim) leaves the choice pending: every account sheet's sync line reads « Synchronisation en
     pause » / « Choisissez les données à garder sur cet appareil. » with « Choisir », which reopens the dialog (`choiceWaiting`,
     `chooseAgain`; `compte-autre-choix-attente-*`); the iPad sidebar's account row says « Synchronisation en pause ». There is
@@ -297,7 +303,7 @@ strongly at the first sync, not forced.
 - `readKeyState` records the account key of the signed-in account as tied to it. `createAccountKey` (an account without a
   key) uses the device key only when it is tied to no other account; otherwise a new key is made for this account, so that
   nothing sealed for another account opens with its key. Local items sealed under the other account's key are sealed again
-  with the new key (`resealHeld`) only when the diver chose « Ajouter ces données à … ».
+  with the new key (`resealHeld`) only when the diver chose « Ajouter les données de cet appareil à mon compte ».
 - `setAccountKid` with another account's key drops the adopted key that sealed for the previous account.
 
 #### A new recovery key (task 2026-12-06-521, to-do #322)
@@ -595,8 +601,8 @@ Not components:
 ### Wiring (done on 23 November 2026)
 
 `components/AccountSyncHost.svelte`, mounted once in `App.svelte` (`isRelease` only), picks the screen due from the sync state, one at a
-time and in this order: another account (`AccountOtherDataDialog`, task 2026-12-06-520: « Prendre les données de … » = `takeAccountData`,
-« Ajouter ces données à … » = `forgetLastAccount`, « Fermer » leaves « Synchronisation en pause » on the account sheets),
+time and in this order: another account (`AccountOtherDataDialog`, tasks 2026-12-06-520 and 2026-12-10-569: « Garder seulement les données de mon compte » =
+`takeAccountData`, « Ajouter les données de cet appareil à mon compte » = `forgetLastAccount`, « Fermer » leaves « Synchronisation en pause » on the account sheets),
 the missing key (nothing: the encrypted-data step opens only at the first launch and from the locked card or Compte),
 « Équipement réuni » after the sync joined by itself (`JoinedDialog`, from `accountSync.joined`, before any other question; task
 2026-12-07-534 removed the summary, `bc.joinAsked`, `joinWaiting`, `openJoin` and the « En attente » line of the account sheets

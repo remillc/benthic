@@ -29,7 +29,7 @@
    * `detail`: the account sheets (task 2026-11-23-356, part 2): there is no « Synchroniser » button, sync is automatic, so a
    * second line says so (« Automatique, dès qu’une modification est faite », or what happens to the waiting changes);
    * `'inline'` puts it on one line (« Synchronisé il y a 2 min, automatiquement », the tablet sheet's third line).
-   * While « Données d’un autre compte » waits for the diver (task 2026-12-06-520), the line reads « Synchronisation en pause » with
+   * While « Cet appareil contient déjà des données » waits for the diver (task 2026-12-06-520), the line reads « Synchronisation en pause » with
    * « Choisir », which reopens the dialog (compte-autre-choix-attente-*).
    */
   let { sync, live = true, pending = 0, progress = null, steady = false, detail = false } = $props();

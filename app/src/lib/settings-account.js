@@ -24,7 +24,7 @@ export function syncSettingsCopy() {
 }
 
 /**
- * « Prendre les données de … » (task 2026-12-06-520): the account's copy, just taken from the server, becomes the device's
+ * « Garder seulement les données de mon compte » (task 2026-12-06-520): the account's copy, just taken from the server, becomes the device's
  * settings as it is (lib/settings-sync.js, takenSettings); nothing of this device's own choices is sent afterwards.
  * @returns {Promise<string[]>} the keys applied
  */

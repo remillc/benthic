@@ -3172,7 +3172,7 @@
       "Benthic Bureau: the version downloaded from the website updates itself; an “Update ready” notice tells you, and About shows its status. In the logbook, trips form rounded blocks, each year has its own heading, and the blue band shows the month while you scroll. With the keyboard, the arrow keys stop on trips too; Space or Enter opens or closes the trip. In “Discover Benthic+”, “Already subscribed? Sign in” is under the price.",
       "Android tablets: in landscape, About shows its links in two columns.",
       "Benthic+: when you sign in, the device’s logbook is sent with no choice screen; with no dive on the device, an empty logbook is created. “Subscribe” in the account opens the purchase in the store, after signing in if needed. During the beta tests, “Subscribe” shows “Not available during the beta tests.”",
-      "Fixes: the dive profile ends at the exit, with no empty band. On Android tablets, the back arrow of Settings takes you back to the screen you opened them from. Every dive opens on Information, on tablets and computers. The sample logbook also opens when the device logbook is empty. On Windows, Benthic Bureau’s UDDF export works. The Benthic+ price reads “$14.99 US”. On Android tablets in landscape, the Benthic+ terms scroll as one block and the button stays below the text. On tablets, the Benthic+ offer keeps a margin below its last button. “Try again” restarts the sign-in or the upload to the Benthic server after a cut. “Import a logbook” no longer has a question under its title or “Previous version’s logbook” rows. The card of a .benthic file shows the logo without a frame. Its contents read “100 dives and 28 sites”. An account created again with the same address can send its logbook again. After signing in to Benthic+, the device’s logbook is sent to the server. When the server answers with an error, the app no longer says it cannot be reached. Access granted by Benthic no longer shows as a Google Play subscription. On tablets, a long address no longer overflows « Manage the account ». Importing a file whose dives are all in the logbook already shows « No new dives » instead of « Import failed ». On iPhone, the name of a field on its own shows above the field, and the text you type starts at the left. On Android, sending the logbook to the Benthic server shows the wavy progress bar. On phones, the terms of Benthic+ and of the free version fit the screen’s width, and their buttons come after the text instead of covering it. On iPhone, the logbook name at the top of the Logbook screen uses all the room up to the buttons."
+      "Fixes: the dive profile ends at the exit, with no empty band. On Android tablets, the back arrow of Settings takes you back to the screen you opened them from. Every dive opens on Information, on tablets and computers. The sample logbook also opens when the device logbook is empty. On Windows, Benthic Bureau’s UDDF export works. The Benthic+ price reads “$14.99 US”. On Android tablets in landscape, the Benthic+ terms scroll as one block and the button stays below the text. On tablets, the Benthic+ offer keeps a margin below its last button. “Try again” restarts the sign-in or the upload to the Benthic server after a cut. “Import a logbook” no longer has a question under its title or “Previous version’s logbook” rows. The card of a .benthic file shows the logo without a frame. Its contents read “100 dives and 28 sites”. An account created again with the same address can send its logbook again. After signing in to Benthic+, the device’s logbook is sent to the server. When the server answers with an error, the app no longer says it cannot be reached. Access granted by Benthic no longer shows as a Google Play subscription. On tablets, a long address no longer overflows « Manage the account ». Importing a file whose dives are all in the logbook already shows « No new dives » instead of « Import failed ». On iPhone, the name of a field on its own shows above the field, and the text you type starts at the left. On Android, sending the logbook to the Benthic server shows the wavy progress bar. On phones, the terms of Benthic+ and of the free version fit the screen’s width, and their buttons come after the text instead of covering it. On iPhone, the logbook name at the top of the Logbook screen uses all the room up to the buttons. After signing in on a device synced with another account, “This device already has data” names each account once and offers “Add this device’s data to my account” or “Keep only my account’s data”."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
@@ -7630,36 +7630,19 @@
     "itemProfile": "The profile",
     "itemSettings": "A setting",
     "different": {
-      "title": "Data from another account",
-      "text": "The gear, profile, certifications and settings on this device come from {other}. Dives don’t change.",
-      "textUnknown": "The gear, profile, certifications and settings on this device come from another account. Dives don’t change.",
-      "textIos": "The gear, profile, certifications and settings on this device come from {other}. Using the data of {account} replaces them. The account {other} keeps its own. Dives don’t change.",
-      "textIosUnknown": "The gear, profile, certifications and settings on this device come from another account. Using the data of {account} replaces them. The other account keeps its own. Dives don’t change.",
-      "unsentTitle": {
-        "one": "{n} change not sent",
-        "other": "{n} changes not sent"
+      "title": "This device already has data",
+      "signedIn": "You’re signed in as",
+      "device": "The data on this device comes from",
+      "unknown": "another account",
+      "dives": "Your dives don’t change.",
+      "unsent": {
+        "one": "“Keep only my account’s data” erases {n} change not yet sent.",
+        "other": "“Keep only my account’s data” erases {n} changes not yet sent."
       },
-      "unsentText": {
-        "one": "It exists only on this device.",
-        "other": "They exist only on this device."
-      },
-      "unsentIos": {
-        "one": "The unsent change exists only on this device. Using the data deletes it. Adding sends it to {account}.",
-        "other": "The {n} unsent changes exist only on this device. Using the data deletes them. Adding sends them to {account}."
-      },
-      "take": "Use the data of {account}",
-      "takeText": "It replaces the data on this device. The account {other} keeps its own.",
-      "takeTextUnknown": "It replaces the data on this device. The other account keeps its own.",
-      "takeLost": {
-        "one": "The change is lost.",
-        "other": "The {n} changes are lost."
-      },
-      "add": "Add this data to {account}",
-      "addText": "You then confirm the pieces that look alike.",
-      "addSent": {
-        "one": "The change goes to {account}.",
-        "other": "The {n} changes go to {account}."
-      },
+      "add": "Add this device’s data to my account",
+      "addText": "Your account’s data stays. You then confirm the items that look alike.",
+      "take": "Keep only my account’s data",
+      "takeText": "Removes the data on this device. The other account keeps its own.",
       "close": "Close",
       "taken": "{email} data now on this device",
       "offline": "Server out of reach: nothing changed on this device.",

@@ -10803,7 +10803,10 @@ The macOS look follows the other `bureau-serveur-*-macos` screens.
 - [ ] Same account signed in again on the same device: no question.
 - [ ] Tablet, iPad and desktop match their mock-ups.
 
-## [ ] 2026-12-10-569 « Cet appareil contient déjà des données »: new content and containers (replaces « Données d’un autre compte »)
+## [x] 2026-12-10-569 « Cet appareil contient déjà des données »: new content and containers (replaces « Données d’un autre compte »)
+
+Done in Rework the other-account dialog as « Cet appareil contient déjà des données » (task 569)
+
 
 Christian decided this on 10 December 2026. It replaces the dialog of task 2026-12-06-520 (`AccountOtherDataDialog`, `docs/account-sync.md` « Another account on a device that already synced »). The engine and the two actions do not change, only the dialog. Mock-ups `docs/mockups/*compte-autre*` (canvases « Benthic — Téléphone », « Benthic — Tablette », « Benthic — Bureau »).
 
