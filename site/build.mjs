@@ -2643,6 +2643,9 @@ const testerSample = join(root, 'site', 'private', 'carnet-exemple.benthic');
 const hasTesterSample = existsSync(testerSample);
 if (hasTesterSample) await copyFile(testerSample, join(out, 'carnet-exemple.benthic'));
 else console.warn('Warning: no site/private/carnet-exemple.benthic: the testers\' sample logbook is not in this build.');
+// The sample UDDF logbook (10 December 2026): site/carnet-exemple.uddf, in git (people renamed, pictures and device ids
+// removed), served at /carnet-exemple.uddf as a download, never indexed and linked from no page.
+await copyFile(join(root, 'site', 'carnet-exemple.uddf'), join(out, 'carnet-exemple.uddf'));
 await write(
   '_headers',
   // Every address of an asset carries a fingerprint of its content (?v=, below), so a browser keeps it a year; the
@@ -2651,7 +2654,8 @@ await write(
     '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n' +
     (hasTesterSample
       ? '\n/carnet-exemple.benthic\n  Content-Type: application/vnd.benthic+zip\n  Content-Disposition: attachment; filename="carnet-exemple.benthic"\n  X-Robots-Tag: noindex\n'
-      : ''),
+      : '') +
+    '\n/carnet-exemple.uddf\n  Content-Type: application/xml; charset=utf-8\n  Content-Disposition: attachment; filename="carnet-exemple.uddf"\n  X-Robots-Tag: noindex\n',
 );
 await write(
   '.well-known/assetlinks.json',
