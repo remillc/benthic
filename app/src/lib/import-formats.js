@@ -22,7 +22,8 @@ export const FORMAT_COLUMNS = /** @type {const} */ (['open', 'devices', 'logbook
 
 /** @type {ImportFormat[]} */
 export const IMPORT_FORMATS = [
-  { report: 'Subsurface log and XML', column: 'open', name: 'Benthic, Subsurface', extensions: ['.ssrf', '.xml'] },
+  { report: 'Benthic full export', column: 'open', name: 'Benthic', extensions: ['.benthic'] },
+  { report: 'Subsurface log and XML', column: 'open', name: 'Subsurface', extensions: ['.ssrf', '.xml'] },
   { report: 'UDDF 3.0 to 3.2', column: 'open', name: 'UDDF', extensions: ['.uddf'] },
   { report: 'UDDF of the APD Inspiration', column: 'open', name: 'UDDF APD Inspiration', extensions: ['.uddf'] },
   { report: 'UDCF', column: 'open', name: 'UDCF', extensions: ['.udcf'] },
@@ -74,7 +75,7 @@ export const closeFormats = (state) => void (state.formatsOpen = false);
  */
 export function importAccept(platform) {
   if (platform !== 'ios') return undefined;
-  const all = new Set(['.ssrf', '.xml', '.benthic', '.zip', '.csv', '.tsv', ...IMPORT_FORMATS.flatMap((f) => f.extensions)]);
+  const all = new Set(['.zip', '.csv', '.tsv', ...IMPORT_FORMATS.flatMap((f) => f.extensions)]);
   return [...all].join(',');
 }
 

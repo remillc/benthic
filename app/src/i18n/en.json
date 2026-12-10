@@ -2030,7 +2030,7 @@
     "gitNote": "The repository must be empty. If it already holds a logbook, use {link}.",
     "gitNotEmpty": "This repository already holds a logbook.",
     "fileTitle": "A file",
-    "fileHelp": "{n} formats: .ssrf, .xml, UDDF, FIT, Suunto, Shearwater and other logbooks.",
+    "fileHelp": "{n} formats: .benthic, .ssrf, .xml, UDDF, FIT, Suunto, Shearwater and other logbooks.",
     "fileUnreadable": "This file could not be read",
     "fileUnreadableHelp": "“{name}” is not a recognised logbook. Choose a .ssrf, .xml, UDDF or FIT file, or a file from another logbook.",
     "otherFile": "Other file",

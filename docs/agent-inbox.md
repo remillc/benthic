@@ -10832,7 +10832,7 @@ Christian decided this on 10 December 2026. It replaces the dialog of task 2026-
 - [ ] 40-character addresses on 375 × 667 and 360 dp, fr and de: nothing overlaps, no address breaks across lines, the bottom margin is there.
 - [ ] Screenshots of each case in the report.
 
-## [ ] 2026-12-10-570 « Formats acceptés »: a « Benthic » line and a « Subsurface » line
+## [x] 2026-12-10-570 « Formats acceptés »: a « Benthic » line and a « Subsurface » line
 
 Christian decided this on 10 December 2026. Mock-ups: every `*importer*` mock-up in `docs/mockups/` and `docs/mockups-release/` (canvases « Benthic — Bureau », « Benthic — Tablette », « Benthic — Téléphone 2 »). The mock-ups now follow `app/src/lib/import-formats.js`; the formats they listed that the code does not read (Liquivision, Cochran, Scubapro, MacDive, Mares, Atomic Cobalt, DiveLog) are gone. Do not add them to the code.
 
@@ -10841,9 +10841,9 @@ Christian decided this on 10 December 2026. Mock-ups: every `*importer*` mock-up
 3. The public site's « Compatibilité » page already shows the two lines; check that its list and the app's list stay the same.
 
 **Check (tick each in your report):**
-- [ ] The dialog shows « Benthic » .benthic and « Subsurface » .ssrf .xml on Android, Android tablet, iPhone and desktop; no « Benthic, Subsurface » left anywhere (`grep -rn "Benthic, Subsurface"`).
-- [ ] The help line says 20 formats and starts with .benthic, in every language.
-- [ ] `tests/app/import-formats.test.mjs` passes.
+- [x] The dialog shows « Benthic » .benthic and « Subsurface » .ssrf .xml on Android, Android tablet, iPhone and desktop; no « Benthic, Subsurface » left anywhere (`grep -rn "Benthic, Subsurface"`).
+- [x] The help line says 20 formats and starts with .benthic, in every language.
+- [x] `tests/app/import-formats.test.mjs` passes.
 
 ## [ ] 2026-12-10-571 Desktop dive detail: the header above the tabs follows the Android tablet
 
