@@ -10831,3 +10831,16 @@ Christian decided this on 10 December 2026. It replaces the dialog of task 2026-
 - [ ] The unsent-changes note shows only when the count is not zero; the unknown address reads « un autre compte ».
 - [ ] 40-character addresses on 375 × 667 and 360 dp, fr and de: nothing overlaps, no address breaks across lines, the bottom margin is there.
 - [ ] Screenshots of each case in the report.
+
+## [ ] 2026-12-10-570 « Formats acceptés »: a « Benthic » line and a « Subsurface » line
+
+Christian decided this on 10 December 2026. Mock-ups: every `*importer*` mock-up in `docs/mockups/` and `docs/mockups-release/` (canvases « Benthic — Bureau », « Benthic — Tablette », « Benthic — Téléphone 2 »). The mock-ups now follow `app/src/lib/import-formats.js`; the formats they listed that the code does not read (Liquivision, Cochran, Scubapro, MacDive, Mares, Atomic Cobalt, DiveLog) are gone. Do not add them to the code.
+
+1. In `IMPORT_FORMATS`, split the first entry: « Benthic » with `.benthic` (first line of the « Formats ouverts » column), then « Subsurface » with `.ssrf` and `.xml`. Names are product names, never translated. `.benthic` is imported already (the full-export import); add the line it needs in `docs/import-formats.md` so the test that compares the report and the list passes, and drop the special case for `.benthic` in `importAccept` if the list now covers it.
+2. The count follows: 20 formats. The help line under « Un fichier » (`firstLaunch.…fileHelp`, every language) lists `.benthic` first: « {n} formats : .benthic, .ssrf, .xml, UDDF, FIT, CSV, Suunto, Shearwater et d’autres carnets. »
+3. The public site's « Compatibilité » page already shows the two lines; check that its list and the app's list stay the same.
+
+**Check (tick each in your report):**
+- [ ] The dialog shows « Benthic » .benthic and « Subsurface » .ssrf .xml on Android, Android tablet, iPhone and desktop; no « Benthic, Subsurface » left anywhere (`grep -rn "Benthic, Subsurface"`).
+- [ ] The help line says 20 formats and starts with .benthic, in every language.
+- [ ] `tests/app/import-formats.test.mjs` passes.
