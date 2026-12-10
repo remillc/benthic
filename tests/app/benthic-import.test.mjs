@@ -350,6 +350,56 @@ test('when the logbook step fails after the store was written, the store is put 
   }
 });
 
+test('a file whose dives are all in the logbook already: « no new dive », not a failure; the rest of the file is kept (10 December 2026)', async () => {
+  // Seen on the tablet: the device's logbook already held the sample's 100 dives, « Importer un carnet » merged the same
+  // .benthic file into it, the core answered NO_NEW_DIVES and the app showed « Import impossible » over a full logbook.
+  const dir = tempDir();
+  try {
+    const src = await makeFile(dir);
+    const insp = await inspectBenthic(blobSource(new Blob([src.bytes])));
+    const dst = device('dst');
+    const t = target(dst);
+    t.deps.applyLogbook = async () => {
+      throw new Error('NO_NEW_DIVES');
+    };
+    const result = await importBenthic(insp, t.deps);
+    assert.equal(result.dives, 0);
+    assert.equal(result.nothingNew, true);
+    // The equipment the file brings is written, as for any import.
+    assert.equal((await dst.store.read('gear/g2.json'))?.name, 'Mask');
+    assert.equal(t.staging.files.size, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the dives the logbook step says it added are the ones counted (a merge adds only the new ones)', async () => {
+  const dir = tempDir();
+  try {
+    const src = await makeFile(dir);
+    const insp = await inspectBenthic(blobSource(new Blob([src.bytes])));
+    const t = target(device('dst'));
+    t.deps.applyLogbook = async () => 1;
+    const result = await importBenthic(insp, t.deps);
+    assert.equal(result.dives, 1);
+    assert.equal(result.nothingNew, false);
+    // A logbook step that says nothing (the replace) counts the file's dives.
+    const t2 = target(device('dst2'));
+    assert.equal((await importBenthic(insp, t2.deps)).dives, 3);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('the first launch counts what the merge added, and a duplicate-only import is never an error report (to-do #329)', async () => {
+  const steps = readFileSync(new URL('../../app/src/components/FirstLaunchSteps.svelte', import.meta.url), 'utf8');
+  assert.match(steps, /return createDeviceLogbook\(/);
+  assert.match(steps, /result\.nothingNew/);
+  const { isExpectedCoreMessage } = await import('../../plugins/benthic-core/core-api.js');
+  assert.ok(isExpectedCoreMessage('NO_NEW_DIVES'));
+  assert.ok(!isExpectedCoreMessage('IMPORT_FAILED'));
+});
+
 test('a logbook the core cannot read is refused before anything is written', async () => {
   const dir = tempDir();
   try {

@@ -444,7 +444,7 @@ export async function writeData(store, data) {
  * @property {import('./staged-file.js').StagedCore & { importCount: (o: { path: string }) => Promise<{ dives: number }> }} core
  * @property {import('./file-store.js').FileStore} store
  * @property {import('./secret-box.js').SecretBox} box
- * @property {(logbook: { path: string, dives: number }|null) => Promise<unknown>} applyLogbook the existing path: replaces the device's logbook or fills the new one; null when the file has no logbook
+ * @property {(logbook: { path: string, dives: number }|null) => Promise<unknown>} applyLogbook the existing path: replaces the device's logbook or fills the new one; null when the file has no logbook. A number it returns is the dives added (a merge); NO_NEW_DIVES thrown by it means every dive was there already
  * @property {MediaDeps} [media]
  * @property {() => Date} [now]
  */
@@ -464,7 +464,8 @@ export async function writeData(store, data) {
  * @param {{ onProgress?: (p: ImportProgress) => void, signal?: AbortSignal, skipVerify?: boolean, logbookOnly?: boolean }} [options]
  *   `logbookOnly`: the file's logbook and its photos and videos are taken, its Benthic data is left out (the Benthic+
  *   logbook replaced from « Importer un carnet… » keeps the account's equipment, certifications and profile, task 2026-12-07-535)
- * @returns {Promise<{ dives: number, files: number, skipped: number }>}
+ * @returns {Promise<{ dives: number, nothingNew: boolean, files: number, skipped: number }>} `dives`: the dives added; `nothingNew`: every dive of
+ *   the file was in the logbook already (nothing added, not a failure)
  * @throws {BenthicImportError} INCOMPLETE (nothing imported), CANCELLED, BAD_LOGBOOK, FAILED (the cause is `cause`); nothing changed in any case
  */
 export async function importBenthic(inspection, deps, { onProgress, signal, skipVerify = false, logbookOnly = false } = {}) {
@@ -551,8 +552,21 @@ export async function importBenthic(inspection, deps, { onProgress, signal, skip
     phase = 'write';
     report(0, 1);
     if (data) undoStore = await writeData(store, data);
+    /** @type {number} */
+    let dives = logbook?.dives ?? 0;
+    let nothingNew = false;
     try {
-      await deps.applyLogbook(logbook);
+      try {
+        // A merge into a logbook that already holds dives says how many it added.
+        const added = await deps.applyLogbook(logbook);
+        if (typeof added === 'number') dives = added;
+      } catch (e) {
+        // Every dive of the file is in the logbook already (the core's NO_NEW_DIVES): the logbook is as it was, which is the
+        // right outcome, not a failure; the rest of the file is still taken (10 December 2026).
+        if (!String(/** @type {any} */ (e)?.message ?? '').startsWith('NO_NEW_DIVES')) throw e;
+        dives = 0;
+        nothingNew = true;
+      }
       await deps.media?.finish();
     } catch (e) {
       await undoStore?.().catch(() => {});
@@ -560,7 +574,7 @@ export async function importBenthic(inspection, deps, { onProgress, signal, skip
       throw e;
     }
     report(1, 1);
-    return { dives: logbook?.dives ?? 0, files: inspection.files.length, skipped };
+    return { dives, nothingNew, files: inspection.files.length, skipped };
   } catch (e) {
     await deps.media?.discard().catch(() => {});
     if (e instanceof BenthicImportError) throw e;

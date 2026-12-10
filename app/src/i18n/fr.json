@@ -505,7 +505,7 @@
     },
     "importedFrom": {"one": "{n} plongée importée depuis « {name} »", "other": "{n} plongées importées depuis « {name} »"},
     "importTitle": "Importer un fichier",
-    "importNothingNew": "Toutes les plongées de ce fichier sont déjà dans le carnet. Aucune plongée n'a été modifiée.",
+    "importNothingNew": "Aucune nouvelle plongée : toutes celles de ce fichier sont déjà dans le carnet.",
     "importNoDives": "Ce fichier ne contient aucune plongée. Aucune plongée n'a été modifiée.",
     "importFailed": "Ce fichier n'a pas pu être lu. Les fichiers de Subsurface (.ssrf, .xml), de divelogs.de, des montres Garmin (.fit) et d'autres carnets sont acceptés. Aucune plongée n'a été modifiée.",
     "importing": "Import du fichier en cours",
@@ -3172,7 +3172,7 @@
       "Benthic Bureau : la version téléchargée sur le site se met à jour toute seule ; l’avis « Mise à jour prête » vous prévient, et À propos montre son état. Dans le carnet, les voyages forment des blocs arrondis, chaque année a son intertitre et le bandeau bleu montre le mois pendant le défilement. Au clavier, les flèches passent aussi par les voyages ; Espace ou Entrée ouvre ou ferme le voyage. Dans « Découvrir Benthic+ », « Déjà abonné ? Se connecter » est sous le prix.",
       "Tablettes Android : en paysage, À propos présente ses liens sur deux colonnes.",
       "Benthic+ : à la connexion, le carnet de l’appareil est envoyé sans écran de choix ; sans plongée sur l’appareil, un carnet vide est créé.",
-      "Corrections : le profil d’une plongée se termine à la sortie, sans bande vide. Sur tablette Android, la flèche de retour des Réglages ramène à l’écran d’où vous les avez ouverts. Chaque plongée s’ouvre sur Informations, sur tablette et sur ordinateur. Le carnet d’exemple s’ouvre aussi quand le carnet de l’appareil est vide. Sous Windows, l’export UDDF de Benthic Bureau fonctionne. Le prix de Benthic+ s’écrit « 14,99 $ US ». Un entretien en retard affiche « Prévue le ». Sur tablette Android en paysage, les conditions de Benthic+ défilent d’un seul bloc et le bouton reste sous le texte. Sur tablette, l’offre Benthic+ garde une marge sous son dernier bouton. « Réessayer » relance la connexion ou l’envoi au serveur Benthic après une coupure. « Importer un carnet » n’a plus de question sous son titre ni de lignes « Carnet de la version précédente ». La carte d’un fichier .benthic montre le logo sans encadré. Son contenu se lit « 100 plongées et 28 sites ». Un compte recréé avec la même adresse peut de nouveau envoyer son carnet. Après la connexion à Benthic+, le carnet de l’appareil est envoyé au serveur. Quand le serveur répond par une erreur, l’app ne dit plus qu’il est injoignable. Un accès accordé par Benthic ne s’affiche plus comme un abonnement Google Play. Sur tablette, une longue adresse ne déborde plus de « Gérer le compte »."
+      "Corrections : le profil d’une plongée se termine à la sortie, sans bande vide. Sur tablette Android, la flèche de retour des Réglages ramène à l’écran d’où vous les avez ouverts. Chaque plongée s’ouvre sur Informations, sur tablette et sur ordinateur. Le carnet d’exemple s’ouvre aussi quand le carnet de l’appareil est vide. Sous Windows, l’export UDDF de Benthic Bureau fonctionne. Le prix de Benthic+ s’écrit « 14,99 $ US ». Un entretien en retard affiche « Prévue le ». Sur tablette Android en paysage, les conditions de Benthic+ défilent d’un seul bloc et le bouton reste sous le texte. Sur tablette, l’offre Benthic+ garde une marge sous son dernier bouton. « Réessayer » relance la connexion ou l’envoi au serveur Benthic après une coupure. « Importer un carnet » n’a plus de question sous son titre ni de lignes « Carnet de la version précédente ». La carte d’un fichier .benthic montre le logo sans encadré. Son contenu se lit « 100 plongées et 28 sites ». Un compte recréé avec la même adresse peut de nouveau envoyer son carnet. Après la connexion à Benthic+, le carnet de l’appareil est envoyé au serveur. Quand le serveur répond par une erreur, l’app ne dit plus qu’il est injoignable. Un accès accordé par Benthic ne s’affiche plus comme un abonnement Google Play. Sur tablette, une longue adresse ne déborde plus de « Gérer le compte ». Importer un fichier dont toutes les plongées sont déjà dans le carnet affiche « Aucune nouvelle plongée » au lieu de « Import impossible »."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -7200,6 +7200,7 @@
     "cancelled": "Import annulé. Rien n’a été modifié.",
     "done": "Carnet « {name} » importé : {n} plongées.",
     "doneNoDives": "Carnet « {name} » importé.",
+    "doneNothingNew": "Aucune nouvelle plongée : toutes celles de « {name} » sont déjà dans le carnet.",
     "mediaSkipped": {
       "one": "{n} photo ou vidéo du fichier n’a pas été importée : cet appareil ne les garde pas encore.",
       "other": "{n} photos et vidéos du fichier n’ont pas été importées : cet appareil ne les garde pas encore."

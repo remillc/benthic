@@ -452,7 +452,8 @@
             return;
           }
           rememberName();
-          await createDeviceLogbook(
+          // A logbook already on this device takes the file's dives as a merge: what it added is the count (none: NO_NEW_DIVES).
+          return createDeviceLogbook(
             {
               deviceLogExists: async () => (await BenthicCore.listDives()).exists,
               start: startWithoutAccount,
@@ -466,7 +467,7 @@
       resetFlow();
       dropStaged(source);
       const name = sanitiseLogbookName(source.name);
-      showSnackbar(t(result.dives ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: result.dives }));
+      showSnackbar(t(result.nothingNew ? 'benthicImport.doneNothingNew' : result.dives ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: result.dives }));
       if (result.skipped) showSnackbar(t('benthicImport.mediaSkipped', { n: result.skipped }));
     } catch (e) {
       const code = e instanceof BenthicImportError ? e.code : 'FAILED';
