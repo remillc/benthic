@@ -280,6 +280,15 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
+     * The apps' public configuration (`GET /v1/config`, no session): `subscriptionsOpen`, whether a store purchase of Benthic+ may
+     * start (lib/subscriptions-open.js).
+     * @returns {Promise<{ subscriptionsOpen?: boolean }>}
+     */
+    async config() {
+      return call('GET', '/v1/config');
+    },
+
+    /**
      * The account's appAccountToken (`GET /v1/purchases/apple/token`): the UUID put in an App Store purchase, so that the
      * server knows which Benthic account bought it.
      * @param {string} sessionToken

@@ -25,7 +25,7 @@
   import { devAccounts } from '../lib/dev-switch.js';
   import { ACTIVATED, BENEFITS, WIDE_BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
   import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
-  import { billing, settlePurchase } from '../lib/benthic-plus-purchase.js';
+  import { billing, settlePurchase, subscriptionsOpenHere } from '../lib/benthic-plus-purchase.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { appleBridge, googleBridge, providerConfig, signInPlatform } from '../lib/provider-config.js';
   import { openSample } from '../lib/desktop-sample.js';
@@ -201,8 +201,22 @@
     }
   }
 
-  /** « S’abonner ». */
+  /**
+   * « S’abonner ». While « Abonnements ouverts » is off (lib/subscriptions-open.js, the beta tests): « Option non disponible pendant
+   * les tests bêta. » and nothing else. The desktop app sells nothing in the app and does not ask.
+   */
   async function subscribe() {
+    if (!desktopApp) {
+      if (buying) return;
+      buying = true;
+      let open = false;
+      try {
+        open = await subscriptionsOpenHere();
+      } finally {
+        buying = false;
+      }
+      if (!open) return;
+    }
     if (devAccounts) {
       // Development only: the simulated purchase of the account signed in with the simulated Google.
       const dev = await import('../lib/dev-accounts.js');

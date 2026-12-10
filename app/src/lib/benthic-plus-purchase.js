@@ -13,6 +13,23 @@ import { serverUrl } from './server-url.js';
 import { flow } from './first-launch.svelte.js';
 import { showSnackbar } from './snackbar.js';
 import { t } from './i18n.js';
+import { mayStartPurchase, refreshSubscriptionsOpen } from './subscriptions-open.js';
+
+const serverApi = () => createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
+
+/**
+ * « Abonnements ouverts » (lib/subscriptions-open.js), asked before a subscribe action starts the sign-in or the store's sheet: true
+ * to go on; false once « Option non disponible pendant les tests bêta. » is shown, and the action does nothing else.
+ * @returns {Promise<boolean>}
+ */
+export function subscriptionsOpenHere() {
+  return mayStartPurchase(serverApi(), () => showSnackbar(t('benthicPlus.subscriptionsClosed')));
+}
+
+/** At launch, on a phone or a tablet (the desktop app sells nothing in the app): the switch's state, kept on the device. */
+export function readSubscriptionsOpenAtLaunch() {
+  if (storeNameHere()) void refreshSubscriptionsOpen(serverApi());
+}
 
 /** The store: the App Store in the iPhone and iPad app, Google Play in the Android app (not a browser, not the desktop). */
 export function storeNameHere() {
@@ -35,7 +52,7 @@ export async function billing() {
       // No session on this device.
     }
   }
-  return { store, api: createServerApi({ baseUrl: serverUrl(), transport: serverTransport }), sessionToken, storeName: storeName ?? undefined };
+  return { store, api: serverApi(), sessionToken, storeName: storeName ?? undefined };
 }
 
 /**
