@@ -117,6 +117,8 @@ Addresses follow the rule of the project: a resource (a page) has no trailing sl
 
 To make it again: convert the logbook to XML (`build/poc/roundtrip "<cloud repository>[<branch>]" full.ssrf`), keep the last 100 dives with `node tools/dev/tester-sample.cjs full.ssrf sample.ssrf 100` (only their sites; buddies and guides renamed with invented first names; notes, pictures, serial numbers and computer fingerprints removed), then put `sample.ssrf` in a `.benthic` archive as `logbook/logbook.ssrf` with its `manifest.json` (format 1, its size and SHA-256, as lib/full-export.js writes it).
 
+`/carnet-exemple.uddf` (10 December 2026) is the same kind of sample as a UDDF 3.2 export of Subsurface (206 dives), linked from no page and never indexed. Unlike the `.benthic` one it is in git (`site/carnet-exemple.uddf`, 18 MB, no LFS): it was anonymised by a script (every buddy renamed with an invented name, the same everywhere, in notes too; pictures, local paths, e-mails and device ids removed; sites, GPS, profiles, gases and tanks unchanged). Never commit the original export.
+
 ## Search engines and sharing (SEO)
 
 `build.mjs` writes, for every language (10 December 2026):
