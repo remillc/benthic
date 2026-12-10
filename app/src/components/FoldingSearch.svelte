@@ -118,6 +118,8 @@
       box.style.setProperty('--bc-fold-x', `${lerp(48, 40, p)}px`);
       // The room kept in the top bar: the magnifier's, growing to the pill's with the fold.
       page.style.setProperty('--bc-fold-final-w', `${lerp(ICON_HEIGHT, finalWidth, p)}px`);
+      // iPhone: that room grows from nothing with the fold, so the title has the row while the box is in the band.
+      page.style.setProperty('--bc-fold-room', `${lerp(0, finalWidth, p)}px`);
       // The summary fades while the box rises; with reduced motion it goes with the fold.
       page.style.setProperty('--bc-summary-opacity', String(reduced ? 1 - p : Math.max(0, 1 - s / (travel * 0.45))));
       const now = p >= 0.999;

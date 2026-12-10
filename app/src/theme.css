@@ -2957,6 +2957,17 @@ html.ios.bc-bottom-nav .navbar.bc-band-bar {
       width: 48px;
       height: 48px;
     }
+
+    /* The buttons touch, as drawn: no 16 pt between two links (Framework7's iOS `a + a`). */
+    & a + a {
+      margin-left: 0;
+    }
+
+    /* The folded search box's room (FoldingSearch) opens only as the box rises to this row: while the box is in the band,
+       the title keeps that width (the logbook name was cut too early, 10 December 2026). */
+    & .bc-folding-search--target {
+      width: var(--bc-fold-room, 0px);
+    }
   }
 
   & .bc-account-avatar--circle {
