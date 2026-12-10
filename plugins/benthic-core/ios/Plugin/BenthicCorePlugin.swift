@@ -1334,11 +1334,17 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 } else if code.isEmpty {
                     code = "CORE_ERROR"
                 }
+                // NETWORK only when the server could not be reached (the core's raw libgit2 message); a server that answered
+                // with an error is SERVER_ERROR, any other failure of the core CORE_ERROR (as gitFailureCode on Android).
                 let known: Set<String> = [
                     "BAD_ADDRESS", "BAD_CREDENTIALS", "BAD_BRANCH", "DENIED", "NO_LOG", "CREATE_FAILED", "LOG_EXISTS", "NOT_EMPTY",
-                    "LOCAL_COPY_EXISTS", "NO_REPOSITORY",
+                    "LOCAL_COPY_EXISTS", "NO_REPOSITORY", "SERVER_ERROR",
                 ]
-                let final = known.contains(code) ? code : "NETWORK"
+                let isCode = code.count > 1 && code.allSatisfy { ($0 >= "A" && $0 <= "Z") || $0 == "_" }
+                let final = known.contains(code) ? code
+                    : code == "SERVER" ? "SERVER_ERROR"
+                    : code != "NETWORK" && isCode ? "CORE_ERROR"
+                    : "NETWORK"
                 call.reject(final, final)
             }
         }

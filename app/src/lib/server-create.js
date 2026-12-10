@@ -18,16 +18,17 @@ export function afterServerLookup({ serverHasLogbook, deviceDives }) {
 }
 
 /**
- * The screen an upload that stopped ends on (FirstLaunchServerCreate). « Serveur injoignable » (`createOffline`) only when the
- * server did not answer before the logbook was made; a server that answered and refused (`REFUSED`, `NOT_EMPTY`) or a
- * failure on the device (`FAILED`) is « Envoi interrompu » (`createInterrupted`), its snackbar saying why (10 December 2026:
- * a refused creation showed « Serveur injoignable » with the server reachable).
- * @param {'UNREACHABLE'|'REFUSED'|'NOT_EMPTY'|'FAILED'} code
+ * The screen an upload that stopped ends on (FirstLaunchServerCreate). After the logbook was made on the server, « Envoi
+ * interrompu » (`createInterrupted`, sending resumes later). Before: « Serveur injoignable » (`createOffline`) only when the
+ * server could not be reached; when it answered and the creation failed (`SERVER`, `NOT_EMPTY`, `REFUSED`) or the device
+ * failed (`FAILED`), « Carnet non créé » (`createFailed`) (Christian, 10 December 2026).
+ * @param {'UNREACHABLE'|'REFUSED'|'NOT_EMPTY'|'SERVER'|'FAILED'} code
  * @param {boolean} deviceReady the logbook was already made on the server
- * @returns {'createInterrupted'|'createOffline'}
+ * @returns {'createInterrupted'|'createOffline'|'createFailed'}
  */
 export function stopScreen(code, deviceReady) {
-  return deviceReady || code !== 'UNREACHABLE' ? 'createInterrupted' : 'createOffline';
+  if (deviceReady) return 'createInterrupted';
+  return code === 'UNREACHABLE' ? 'createOffline' : 'createFailed';
 }
 
 /**

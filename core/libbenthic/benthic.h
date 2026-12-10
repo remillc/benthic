@@ -268,6 +268,8 @@ int cloud_branch_status(const std::string &url, bool &exists, std::string &head,
 //   "ok"      accepted;
 //   "denied"  refused (wrong token, no right on this repository, or missing);
 //   "none"    as above.
+// "server" (either way): the server answered with an HTTP status or a reply
+// that is not git's; it was reached (git_create_log: SERVER_ERROR).
 // "branches" are the names under refs/heads/; "empty" is true when the
 // repository holds no reference at all. Errors (-1): BAD_ADDRESS (not HTTPS,
 // or holding credentials, '[', ']', spaces), BAD_CREDENTIALS.
@@ -290,7 +292,8 @@ int git_configure(const std::string &url, const std::string &username, const std
 // Benthic's own branch `benthic`: the core creates the branch with an empty
 // commit and pushes it (the one write that git_configure() allows without a
 // log on the server). Refused (LOG_EXISTS, NOT_EMPTY) when the repository
-// holds anything else, or unreachable (NETWORK).
+// holds anything else, SERVER_ERROR when the server answered with an error,
+// NETWORK only when it could not be reached.
 // Writes the same object as cloud_list_dives.
 int git_create_log(std::string &json, std::string &error);
 

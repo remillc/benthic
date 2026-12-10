@@ -17,7 +17,7 @@
 //   start → signIn → benthicPlusConnect (« Se connecter ou créer un compte ») → email → server → serverCode → a subscribed
 //     account: serverDownload → benthicPlusReady (« Votre carnet est prêt »), or createSend when the account holds no
 //     logbook (9 December 2026: no choice screen any more; the device's logbook is sent, or an empty one is created, see
-//     lib/server-create.js; createSend → createInterrupted | createOffline); any other account: benthicPlusOffer
+//     lib/server-create.js; createSend → createInterrupted | createOffline | createFailed); any other account: benthicPlusOffer
 //   The desktop window's « Commencer un carnet sur cet ordinateur » (Benthic+) opens createName (→ createOffline).
 //   start → discover → benthicPlusOffer (« Benthic+, l'offre ») → welcome → benthicPlusWelcome (after a purchase) → benthicPlusReady
 //   benthicPlusOffer → benthicPlusAll (« Tout ce qui est inclus », task 2026-11-19-295): « Retour » returns to the offer.
@@ -33,7 +33,7 @@
  *   |'open'|'openCloudService'|'openCloudConnect'|'openCloudConnected'|'openChoose'|'openWebdav'|'openGit'
  *   |'server'|'serverCode'|'serverOffline'|'serverDownload'
  *   |'benthicPlusConnect'|'benthicPlusOffer'|'benthicPlusAll'|'benthicPlusReady'|'benthicPlusWelcome'|'benthicPlusPair'
- *   |'createName'|'createSend'|'createInterrupted'|'createOffline'} Step
+ *   |'createName'|'createSend'|'createInterrupted'|'createOffline'|'createFailed'} Step
  */
 
 /** The steps that hold the name field: the pencil of the later steps goes back to the last of them. */
@@ -176,7 +176,7 @@ export function hasBack(step, leavable = false) {
  * (« Ne pas attendre », « Reprendre l'envoi », « Revenir à l'accueil »), and the end of the Benthic+ screens, which
  * leave through their own buttons.
  */
-const NO_BACK = /** @type {Step[]} */ (['importProgress', 'importBenthic', 'serverDownload', 'createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair']);
+const NO_BACK = /** @type {Step[]} */ (['importProgress', 'importBenthic', 'serverDownload', 'createSend', 'createInterrupted', 'createOffline', 'createFailed', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair']);
 
 /**
  * What the system Back (Android back key and gesture, predictive back; the iOS left-edge swipe) does on a step. It does

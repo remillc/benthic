@@ -2080,6 +2080,8 @@
     "offlineHelpPhone": "Comprobar que este teléfono tiene conexión a internet y reintentar. Si el problema continúa, puede que el servidor esté en mantenimiento.",
     "offlineHelpIphone": "Comprobar que este iPhone tiene conexión a internet y reintentar. Si el problema continúa, puede que el servidor esté en mantenimiento.",
     "offlineHelpDesktop": "Comprobar que este ordenador tiene conexión a internet y reintentar. Si el problema continúa, puede que el servidor esté en mantenimiento.",
+    "serverErrorTitle": "Error del servidor",
+    "serverErrorHelp": "El servidor Benthic respondió con un error. Reintenta. Si el problema vuelve, escríbenos.",
     "retry": "Reintentar",
     "otherPlace": "Elegir otro lugar",
     "progressConnect": "Conectando con el servidor",
@@ -3362,7 +3364,7 @@
       "Benthic Bureau: la versión descargada del sitio web se actualiza sola; el aviso «Actualización lista» le avisa, y Acerca de muestra su estado. En el diario, los viajes forman bloques redondeados, cada año tiene su propio título y la banda azul muestra el mes al desplazarse. Con el teclado, las flechas también pasan por los viajes; Espacio o Intro abre o cierra el viaje. En «Descubrir Benthic+», «¿Ya estás suscrito? Inicia sesión» está bajo el precio.",
       "Tabletas Android: en horizontal, Acerca de muestra sus enlaces en dos columnas.",
       "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección; sin inmersiones en el dispositivo, se crea un diario vacío.",
-      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte. «Importar un diario» ya no tiene una pregunta bajo el título ni filas «Diario de la versión anterior». La tarjeta de un archivo .benthic muestra el logo sin marco. Su contenido dice «100 inmersiones y 28 sitios». Una cuenta creada de nuevo con la misma dirección puede volver a enviar su diario. Tras iniciar sesión en Benthic+, el diario del dispositivo se envía al servidor. Un acceso concedido por Benthic ya no aparece como una suscripción de Google Play. En tabletas, una dirección larga ya no desborda « Gestionar la cuenta »."
+      "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte. «Importar un diario» ya no tiene una pregunta bajo el título ni filas «Diario de la versión anterior». La tarjeta de un archivo .benthic muestra el logo sin marco. Su contenido dice «100 inmersiones y 28 sitios». Una cuenta creada de nuevo con la misma dirección puede volver a enviar su diario. Tras iniciar sesión en Benthic+, el diario del dispositivo se envía al servidor. Cuando el servidor responde con un error, la app ya no dice que no está disponible. Un acceso concedido por Benthic ya no aparece como una suscripción de Google Play. En tabletas, una dirección larga ya no desborda « Gestionar la cuenta »."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",
@@ -6390,6 +6392,8 @@
     "offlineHelpIphone": "No se pudo crear el diario: el servidor Benthic no responde. Revisa la conexión de este iPhone y reintenta.",
     "offlineHelpDesktop": "No se pudo crear el diario: el servidor Benthic no responde. Revisa la conexión de este ordenador y reintenta.",
     "offlineNote": "No se creó nada.",
+    "failedTitle": "Diario no creado",
+    "failedHelp": "No se pudo crear el diario en el servidor. Reintenta. Si el problema vuelve, escríbenos.",
     "interruptedTitle": "Envío interrumpido",
     "interruptedHelp": "Se cortó la conexión. No se pierde nada: el diario completo sigue en esta tableta y el envío se reanudará donde se detuvo.",
     "interruptedHelpPhone": "Se cortó la conexión. No se pierde nada: el diario completo sigue en este teléfono y el envío se reanudará donde se detuvo.",
