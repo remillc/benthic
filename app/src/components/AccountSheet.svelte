@@ -23,6 +23,7 @@
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import { openManageAccount } from '../lib/navigation.svelte.js';
   import { openBenthicPlus } from '../lib/open-offer.svelte.js';
+  import { subscribeFromAccount } from '../lib/subscribe-direct.js';
   import { openBackup } from '../lib/navigation.svelte.js';
   import { loadProfile } from '../lib/profile.svelte.js';
   import { diverName } from '../lib/diver-name.svelte.js';
@@ -74,6 +75,20 @@
     navigation.accountOpen = false;
     closeSidebar();
     openBenthicPlus(screen, 'account');
+  }
+
+  /**
+   * « S'abonner » (Christian, 10 December 2026): straight to the subscription, not the offer: the store's purchase sheet for a
+   * signed-in account, else the e-mail sign-in first (lib/subscribe-direct.js). The Benthic+ rows still open the offer.
+   */
+  function subscribe() {
+    void subscribeFromAccount({
+      desktop: desktopApp,
+      close: () => {
+        navigation.accountOpen = false;
+        closeSidebar();
+      },
+    });
   }
 
   /**
@@ -138,7 +153,7 @@
           </span>
         </div>
         <div class="bc-account-sheet--ios-offer">
-          <button type="button" class="bc-account-sheet--subscribe" onclick={() => plus('offer')}>{t('benthicPlus.offer.subscribe')}</button>
+          <button type="button" class="bc-account-sheet--subscribe" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
           <span class="bc-account-sheet--already">{t('benthicPlus.offer.already')}&nbsp;<button type="button" class="bc-account-sheet--sign-in" onclick={() => plus('signIn')}>{t('benthicPlus.offer.signIn')}</button></span>
           {#if benthicPlusAccount.signedIn}<button type="button" class="bc-outlined-button bc-account-sheet--manage-expired" data-row="manage-expired" onclick={() => go(openManageAccount)}>{t('nav.manageAccount')}</button>{/if}
         </div>
@@ -305,7 +320,7 @@
         </span>
       </div>
       <div class="bc-account-sheet--offer">
-        <button type="button" class="bc-account-sheet--subscribe" onclick={() => plus('offer')}>{t('benthicPlus.offer.subscribe')}</button>
+        <button type="button" class="bc-account-sheet--subscribe" onclick={subscribe}>{t('benthicPlus.offer.subscribe')}</button>
         <span class="bc-account-sheet--already">{t('benthicPlus.offer.already')}&nbsp;<button type="button" class="bc-account-sheet--sign-in" onclick={() => plus('signIn')}>{t('benthicPlus.offer.signIn')}</button></span>
         {#if benthicPlusAccount.signedIn}<button type="button" class="bc-outlined-button bc-account-sheet--manage-expired" data-row="manage-expired" onclick={() => go(openManageAccount)}>{t('nav.manageAccount')}</button>{/if}
       </div>

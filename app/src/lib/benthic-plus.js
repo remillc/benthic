@@ -29,6 +29,32 @@ export function afterSignIn(user, desktop = false) {
 }
 
 /**
+ * « S'abonner » of the free account sheet (Christian, 10 December 2026): it goes straight to the subscription, never to the offer
+ * page. A Benthic+ purchase belongs to a Benthic account: a signed-in account goes to the store's purchase sheet at once
+ * (`purchase`), any other first to the e-mail sign-in (`signIn`), then to the store's sheet. The desktop app sells nothing in the
+ * app (Benthic+ is bought in a store, from a phone, a tablet or the Mac App Store): it keeps « Découvrir Benthic+ » (`offer`).
+ * @param {{ signedIn: boolean, desktop: boolean }} state
+ * @returns {'purchase'|'signIn'|'offer'}
+ */
+export function subscribeRoute({ signedIn, desktop }) {
+  if (desktop) return 'offer';
+  return signedIn ? 'purchase' : 'signIn';
+}
+
+/**
+ * Where the e-mail code leads: `afterSignIn`, except that an account without a subscription reached from « S'abonner »
+ * (`subscribing`) goes to the store's purchase sheet instead of the offer.
+ * @param {{ subscribed?: boolean, desktopAccess?: boolean }|undefined} user
+ * @param {boolean} desktop
+ * @param {boolean} subscribing
+ * @returns {'download'|'offer'|'purchase'}
+ */
+export function afterSubscribeSignIn(user, desktop, subscribing) {
+  const next = afterSignIn(user, desktop);
+  return next === 'offer' && subscribing && !desktop ? 'purchase' : next;
+}
+
+/**
  * Whether an account that goes to the offer still keeps its session on this device. Task 2026-11-17-265 keeps nothing for an
  * account that never subscribed (there is no free account); the exception (to-do #239, 29 November 2026) is an account whose
  * subscription ENDED: it stays signed in, not subscribed, so that « Gérer le compte » › « Supprimer le compte » is reachable

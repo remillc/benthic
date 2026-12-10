@@ -3,8 +3,9 @@
 // opens the offer, « Se connecter » opens « Se connecter ou créer un compte ». The first launch opens over the logbook
 // as « Nouveau carnet » does, with a way out that leaves the logbook as it was.
 import { BenthicCore } from 'benthic-core';
-import { enterFromMenu, flow, prepareServerLogbook } from './first-launch.svelte.js';
+import { enterFromMenu, flow, prepareServerLogbook, resetFlow } from './first-launch.svelte.js';
 import { logbook } from './logbook.svelte.js';
+import { navigation } from './navigation.svelte.js';
 import { readDeviceLogbook } from './server-create.js';
 import { getLogbookName } from './settings.svelte.js';
 import { t } from './i18n.js';
@@ -17,6 +18,17 @@ export function openBenthicPlus(screen, returnTo = '') {
   enterFromMenu(screen);
   flow.returnTo = returnTo;
   logbook.welcome = true;
+}
+
+/**
+ * Leaves a first launch entered from the logbook's menu or the account sheet; the logbook stays as it was. Opened from the account
+ * sheet, the sheet shows again, as it was.
+ */
+export function leaveFirstLaunch() {
+  const toAccount = flow.returnTo === 'account';
+  logbook.welcome = false;
+  resetFlow();
+  if (toAccount) navigation.accountOpen = true;
 }
 
 /**
