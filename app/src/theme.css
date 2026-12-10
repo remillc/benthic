@@ -748,6 +748,8 @@
     /* Pin on the aerial view of a site. */
     --bc-pin: #1F2124;
     --bc-on-pin: #FFFFFF;
+    /* The desktop detail's round action buttons over the site map (bureau-carnet-profil-droite). */
+    --bc-map-action: rgba(244, 244, 242, 0.85);
     --bc-temperature: var(--bc-tertiary);
     /* Share sheet and sync error screens: decorative icon circle, sand with an ink icon. */
     --bc-share-circle: var(--bc-tertiary-container);
@@ -1222,6 +1224,7 @@
     --bc-curve-chip-border-width: 0px;
     --bc-pin: #BFD6F0;
     --bc-on-pin: #121314;
+    --bc-map-action: rgba(28, 29, 31, 0.85);
     --bc-temperature: var(--bc-tertiary);
     --bc-share-circle: var(--bc-tertiary-container);
     --bc-share-icon: var(--bc-tertiary-text);

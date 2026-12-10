@@ -1,0 +1,245 @@
+[
+ {
+  "name": "desk-571-light",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "desk-571-dark",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "desk-571-mac",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "platform": "darwin",
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "desk-571-mac-dark",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "platform": "darwin",
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "desk-571-mode-ccr",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-dive-detail--desk-tabs [data-tab=\"gas\"]"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": "[data-field=\"divemode\"] button, [data-field=\"divemode\"] [role=radio]",
+    "text": "Recycleur CCR"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": ".bc-dive-detail--desk-tabs [data-tab=\"info\"]"
+   },
+   {
+    "wait": 500
+   }
+  ]
+ },
+ {
+  "name": "desk-571-mode-pscr",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-dive-detail--desk-tabs [data-tab=\"gas\"]"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": "[data-field=\"divemode\"] button, [data-field=\"divemode\"] [role=radio]",
+    "text": "Recycleur pSCR"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": ".bc-dive-detail--desk-tabs [data-tab=\"info\"]"
+   },
+   {
+    "wait": 500
+   }
+  ]
+ },
+ {
+  "name": "desk-571-mode-freedive",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "click": ".bc-dive-detail--desk-tabs [data-tab=\"gas\"]"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": "[data-field=\"divemode\"] button, [data-field=\"divemode\"] [role=radio]",
+    "text": "Apnée"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "click": ".bc-dive-detail--desk-tabs [data-tab=\"info\"]"
+   },
+   {
+    "wait": 500
+   }
+  ]
+ },
+ {
+  "name": "desk-571-narrow",
+  "mockup": "docs/mockups/bureau-carnet-profil-droite.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import('/src/lib/desktop-logbook.svelte.js').then((m) => { m.setTableWidth(5000); return 1; })"
+   },
+   {
+    "wait": 500
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "tablet-571",
+  "note": "Same dive as desk-571-light",
+  "mockup": "docs/mockups/android-tablette-accueil-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".bc-dive-row--link",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ }
+]
