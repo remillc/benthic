@@ -15,13 +15,18 @@ const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(read(`i1
 
 // 10 December 2026: the account's repository held Benthic's branch `benthic` (the account key, written at the sign-in),
 // the core refused the creation (NOT_EMPTY) and the screen said « Serveur injoignable » with the server answering.
-test('an upload the server refused ends on « Envoi interrompu », never on « Serveur injoignable »', () => {
-  assert.equal(stopScreen('NOT_EMPTY', false), 'createInterrupted');
-  assert.equal(stopScreen('REFUSED', false), 'createInterrupted');
-  assert.equal(stopScreen('FAILED', false), 'createInterrupted');
+test('an upload that stopped: « Serveur injoignable » only when the server could not be reached', () => {
   assert.equal(stopScreen('UNREACHABLE', false), 'createOffline');
-  assert.equal(stopScreen('UNREACHABLE', true), 'createInterrupted');
-  assert.match(read('components/FirstLaunchServerCreate.svelte'), /stopScreen\(code, c\.deviceReady\)/);
+  for (const code of ['NOT_EMPTY', 'REFUSED', 'SERVER', 'FAILED']) assert.equal(stopScreen(code, false), 'createFailed', code);
+  for (const code of ['UNREACHABLE', 'SERVER', 'FAILED']) assert.equal(stopScreen(code, true), 'createInterrupted', code);
+  const screen = read('components/FirstLaunchServerCreate.svelte');
+  assert.match(screen, /goReplace\(screen\)/);
+  assert.match(screen, /step === 'createFailed'[\s\S]*serverCreate\.failedTitle[\s\S]*serverCreate\.failedHelp[\s\S]*serverSteps\.backHome[\s\S]*serverSteps\.retry/);
+  for (const lang of ['fr', 'en']) {
+    assert.ok(langs[lang].serverCreate.failedTitle && langs[lang].serverCreate.failedHelp, lang);
+    assert.ok(langs[lang].serverSteps.serverErrorTitle && langs[lang].serverSteps.serverErrorHelp, lang);
+  }
+  assert.equal(langs.fr.serverCreate.failedTitle, 'Carnet non créé');
 });
 
 // --- What follows the sign-in, and the steps ------------------------------------------------------------------
@@ -67,7 +72,7 @@ test('the creation steps follow the mock-ups and the upload has no « Retour »'
   assert.deepEqual(back(stack), ['start', 'server']);
   assert.deepEqual(forward(['start', 'createName'], 'offline').at(-1), 'createOffline');
   assert.deepEqual(replaceTop(stack, 'createInterrupted'), ['start', 'server', 'createInterrupted']);
-  for (const step of ['createSend', 'createInterrupted', 'createOffline', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome']) assert.equal(hasBack(step), false, step);
+  for (const step of ['createSend', 'createInterrupted', 'createOffline', 'createFailed', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome']) assert.equal(hasBack(step), false, step);
   for (const step of ['createName', 'benthicPlusConnect', 'server']) assert.equal(hasBack(step), true, step);
   // The system Back presses « Ne pas attendre », after a sign-in and from the account sheet alike.
   assert.equal(systemBack(stack, false).kind, 'cancel');

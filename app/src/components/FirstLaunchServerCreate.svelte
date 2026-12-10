@@ -31,7 +31,7 @@
    * `onstop`: nothing was sent (« Ne pas attendre » before the logbook was made, or the desktop window's creation cancelled):
    * the first launch closes when it came from a menu, else it goes back to its first step.
    * @type {{
-   *   step: 'createName'|'createSend'|'createInterrupted'|'createOffline',
+   *   step: 'createName'|'createSend'|'createInterrupted'|'createOffline'|'createFailed',
    *   openInWindow: (file: File|null) => Promise<boolean>,
    *   onfinished: () => void,
    *   onlater: () => void,
@@ -158,13 +158,10 @@
     console.error('Sending the logbook', code);
     if (code === 'REFUSED') showSnackbar(t('serverCreate.refused'));
     else if (code === 'NOT_EMPTY') showSnackbar(t('serverCreate.notEmpty'));
-    else if (code === 'FAILED') showSnackbar(t('serverCreate.failed'));
-    if (stopScreen(code, c.deviceReady) === 'createInterrupted') {
-      goReplace('createInterrupted');
-    } else {
-      c.retry = () => goReplace('createSend');
-      goReplace('createOffline');
-    }
+    else if (code === 'FAILED' && c.deviceReady) showSnackbar(t('serverCreate.failed'));
+    const screen = stopScreen(code, c.deviceReady);
+    if (screen !== 'createInterrupted') c.retry = () => goReplace('createSend');
+    goReplace(screen);
   }
 
   $effect(() => {
@@ -237,6 +234,15 @@
   <span class="bc-server-create--tile" aria-hidden="true"><Icon name="offline" size={28} weight={1.8} /></span>
   <h2 class="bc-server-create--heading">{t('serverCreate.offlineTitle')}</h2>
   <p class="bc-server-create--lead">{t(deviceKey('serverCreate.offlineHelp', kind))} {t('serverCreate.offlineNote')}</p>
+  <div class="bc-server-create--buttons">
+    <button type="button" class="bc-server-create--text" onclick={home}>{t('serverSteps.backHome')}</button>
+    <button type="button" class="bc-server-create--action bc-server-create--action-inline" onclick={again}>{t('serverSteps.retry')}</button>
+  </div>
+{:else if step === 'createFailed'}
+  <!-- The server answered, the logbook was not made: never « Serveur injoignable » (10 December 2026). -->
+  <span class="bc-server-create--tile" aria-hidden="true"><Icon name="cloudUpload" size={28} weight={1.8} /></span>
+  <h2 class="bc-server-create--heading">{t('serverCreate.failedTitle')}</h2>
+  <p class="bc-server-create--lead">{t('serverCreate.failedHelp')}</p>
   <div class="bc-server-create--buttons">
     <button type="button" class="bc-server-create--text" onclick={home}>{t('serverSteps.backHome')}</button>
     <button type="button" class="bc-server-create--action bc-server-create--action-inline" onclick={again}>{t('serverSteps.retry')}</button>

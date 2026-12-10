@@ -45,7 +45,20 @@ export function sampleWindow() {
   const g = /** @type {any} */ (globalThis);
   return !!g.benthicDesktop && new URLSearchParams(g.location?.search ?? '').has('sample');
 }
-const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY', 'LOCAL_COPY_EXISTS', 'NO_REPOSITORY']);
+const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY', 'LOCAL_COPY_EXISTS', 'NO_REPOSITORY', 'SERVER_ERROR']);
+
+/**
+ * The code gitConnect rejects with (as gitFailureCode on Android). NETWORK only when the server could not be reached (the
+ * core's raw libgit2 message: name, connection, TLS, timeout); a server that answered with an error is SERVER_ERROR, any
+ * other failure of the core CORE_ERROR (10 December 2026: a refusal showed « Serveur injoignable »).
+ * @param {string} code the part of the core's message before its first colon
+ */
+export function gitFailureCode(code) {
+  if (KNOWN_GIT_CODES.has(code)) return code;
+  if (code === 'SERVER') return 'SERVER_ERROR';
+  if (code !== 'NETWORK' && /^[A-Z][A-Z_]+$/.test(code)) return 'CORE_ERROR';
+  return 'NETWORK';
+}
 
 /** The separator a path uses (Windows paths come with backslashes). @param {string} p */
 const separator = (p) => (p.includes('\\') && !p.includes('/') ? '\\' : '/');
@@ -593,7 +606,7 @@ export class BenthicCoreDesktop extends WebPlugin {
       await this.restoreAfterFailedGitConnect(previous);
       const message = String(e?.message ?? '');
       const code = message.includes('Credentials rejected') ? 'DENIED' : message.split(':')[0] || 'CORE_ERROR';
-      const final = KNOWN_GIT_CODES.has(code) ? code : 'NETWORK';
+      const final = gitFailureCode(code);
       throw reject(final);
     }
   }

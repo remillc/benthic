@@ -1946,6 +1946,8 @@
     "offlineHelpPhone": "Vérifiez que ce téléphone est connecté à Internet, puis réessayez. Si le problème continue, le serveur est peut-être en maintenance.",
     "offlineHelpIphone": "Vérifiez que cet iPhone est connecté à Internet, puis réessayez. Si le problème continue, le serveur est peut-être en maintenance.",
     "offlineHelpDesktop": "Vérifiez que cet ordinateur est connecté à Internet, puis réessayez. Si le problème continue, le serveur est peut-être en maintenance.",
+    "serverErrorTitle": "Erreur du serveur",
+    "serverErrorHelp": "Le serveur Benthic a répondu par une erreur. Réessayez. Si le problème revient, écrivez-nous.",
     "retry": "Réessayer",
     "otherPlace": "Choisir un autre endroit",
     "progressConnect": "Connexion au serveur",
@@ -3170,7 +3172,7 @@
       "Benthic Bureau : la version téléchargée sur le site se met à jour toute seule ; l’avis « Mise à jour prête » vous prévient, et À propos montre son état. Dans le carnet, les voyages forment des blocs arrondis, chaque année a son intertitre et le bandeau bleu montre le mois pendant le défilement. Au clavier, les flèches passent aussi par les voyages ; Espace ou Entrée ouvre ou ferme le voyage. Dans « Découvrir Benthic+ », « Déjà abonné ? Se connecter » est sous le prix.",
       "Tablettes Android : en paysage, À propos présente ses liens sur deux colonnes.",
       "Benthic+ : à la connexion, le carnet de l’appareil est envoyé sans écran de choix ; sans plongée sur l’appareil, un carnet vide est créé.",
-      "Corrections : le profil d’une plongée se termine à la sortie, sans bande vide. Sur tablette Android, la flèche de retour des Réglages ramène à l’écran d’où vous les avez ouverts. Chaque plongée s’ouvre sur Informations, sur tablette et sur ordinateur. Le carnet d’exemple s’ouvre aussi quand le carnet de l’appareil est vide. Sous Windows, l’export UDDF de Benthic Bureau fonctionne. Le prix de Benthic+ s’écrit « 14,99 $ US ». Un entretien en retard affiche « Prévue le ». Sur tablette Android en paysage, les conditions de Benthic+ défilent d’un seul bloc et le bouton reste sous le texte. Sur tablette, l’offre Benthic+ garde une marge sous son dernier bouton. « Réessayer » relance la connexion ou l’envoi au serveur Benthic après une coupure. « Importer un carnet » n’a plus de question sous son titre ni de lignes « Carnet de la version précédente ». La carte d’un fichier .benthic montre le logo sans encadré. Son contenu se lit « 100 plongées et 28 sites ». Un compte recréé avec la même adresse peut de nouveau envoyer son carnet. Après la connexion à Benthic+, le carnet de l’appareil est envoyé au serveur. Un accès accordé par Benthic ne s’affiche plus comme un abonnement Google Play. Sur tablette, une longue adresse ne déborde plus de « Gérer le compte »."
+      "Corrections : le profil d’une plongée se termine à la sortie, sans bande vide. Sur tablette Android, la flèche de retour des Réglages ramène à l’écran d’où vous les avez ouverts. Chaque plongée s’ouvre sur Informations, sur tablette et sur ordinateur. Le carnet d’exemple s’ouvre aussi quand le carnet de l’appareil est vide. Sous Windows, l’export UDDF de Benthic Bureau fonctionne. Le prix de Benthic+ s’écrit « 14,99 $ US ». Un entretien en retard affiche « Prévue le ». Sur tablette Android en paysage, les conditions de Benthic+ défilent d’un seul bloc et le bouton reste sous le texte. Sur tablette, l’offre Benthic+ garde une marge sous son dernier bouton. « Réessayer » relance la connexion ou l’envoi au serveur Benthic après une coupure. « Importer un carnet » n’a plus de question sous son titre ni de lignes « Carnet de la version précédente ». La carte d’un fichier .benthic montre le logo sans encadré. Son contenu se lit « 100 plongées et 28 sites ». Un compte recréé avec la même adresse peut de nouveau envoyer son carnet. Après la connexion à Benthic+, le carnet de l’appareil est envoyé au serveur. Quand le serveur répond par une erreur, l’app ne dit plus qu’il est injoignable. Un accès accordé par Benthic ne s’affiche plus comme un abonnement Google Play. Sur tablette, une longue adresse ne déborde plus de « Gérer le compte »."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -6123,6 +6125,8 @@
     "offlineHelpIphone": "Le carnet n’a pas pu être créé : le serveur Benthic ne répond pas. Vérifiez la connexion de cet iPhone, puis réessayez.",
     "offlineHelpDesktop": "Le carnet n’a pas pu être créé : le serveur Benthic ne répond pas. Vérifiez la connexion de cet ordinateur, puis réessayez.",
     "offlineNote": "Rien n’a été créé.",
+    "failedTitle": "Carnet non créé",
+    "failedHelp": "Le carnet n’a pas pu être créé sur le serveur. Réessayez. Si le problème revient, écrivez-nous.",
     "interruptedTitle": "Envoi interrompu",
     "interruptedHelp": "La connexion s’est coupée. Rien n’est perdu : le carnet complet est toujours sur cette tablette, et l’envoi reprendra là où il s’est arrêté.",
     "interruptedHelpPhone": "La connexion s’est coupée. Rien n’est perdu : le carnet complet est toujours sur ce téléphone, et l’envoi reprendra là où il s’est arrêté.",

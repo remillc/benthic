@@ -940,11 +940,22 @@ class BenthicCorePlugin : Plugin() {
                 e.message?.contains("Credentials rejected") == true -> "DENIED"
                 else -> e.message.orEmpty().substringBefore(':').ifEmpty { "CORE_ERROR" }
             }
-            val known = setOf("BAD_ADDRESS", "BAD_CREDENTIALS", "BAD_BRANCH", "DENIED", "NO_LOG", "CREATE_FAILED", "LOG_EXISTS", "NOT_EMPTY", "LOCAL_COPY_EXISTS", "NO_REPOSITORY")
-            val final = if (code in known) code else "NETWORK"
+            val final = gitFailureCode(code)
             Log.i(TAG, "gitConnect: $final")
             call.reject(final, final)
         }
+    }
+
+    /**
+     * The code gitConnect rejects with. NETWORK only when the server could not be reached (the core's raw libgit2 message:
+     * name, connection, TLS, timeout); a server that answered with an error is SERVER_ERROR, any other failure of the core
+     * CORE_ERROR (10 December 2026: a refusal showed « Serveur injoignable »). Same mapping in Swift and desktop.js.
+     */
+    private fun gitFailureCode(code: String): String = when {
+        code in GIT_CODES -> code
+        code == "SERVER" -> "SERVER_ERROR"
+        code != "NETWORK" && Regex("[A-Z][A-Z_]+").matches(code) -> "CORE_ERROR"
+        else -> "NETWORK"
     }
 
     /** After a refused connection: the repository (or cloud account) the device had is set again. */
@@ -2803,6 +2814,8 @@ class BenthicCorePlugin : Plugin() {
         const val CERTIFICATES_RECHECK_MS = 20_000L
         const val SAMPLE_ASSET = "SampleDivesV2.ssrf"
         const val DEV_CREDENTIALS = "cloud-dev.env"
+        /** The codes gitConnect passes on as they are. */
+        val GIT_CODES = setOf("BAD_ADDRESS", "BAD_CREDENTIALS", "BAD_BRANCH", "DENIED", "NO_LOG", "CREATE_FAILED", "LOG_EXISTS", "NOT_EMPTY", "LOCAL_COPY_EXISTS", "NO_REPOSITORY", "SERVER_ERROR")
         const val TEST_ACCOUNT = "cloud-test.env"
         const val IMPORT_PREFIX = "import-"
         const val LIBDC_LOG = "libdivecomputer.log"

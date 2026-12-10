@@ -64,6 +64,14 @@
   function unreachable(/** @type {(() => Promise<void>)|null} */ again) {
     // Kept in the flow: each step mounts this component anew ({#key step}), so a local would be lost on the next screen.
     s.retry = again;
+    s.answered = false;
+    go('offline');
+  }
+
+  /** The server answered with an error: the same screen, « Erreur du serveur », never « Le serveur ne répond pas ». */
+  function serverError(/** @type {(() => Promise<void>)|null} */ again) {
+    s.retry = again;
+    s.answered = true;
     go('offline');
   }
 
@@ -277,7 +285,8 @@
         d.refused = true;
         return;
       }
-      unreachable(null);
+      if (e instanceof ServerLogbookError && e.code !== 'UNREACHABLE') serverError(null);
+      else unreachable(null);
     } finally {
       void listener?.remove();
     }
@@ -332,8 +341,8 @@
 {:else if step === 'serverOffline'}
   <div class="bc-first-launch-server--offline">
     <span class="bc-first-launch-server--tile" aria-hidden="true"><Icon name="offline" size={28} weight={1.8} /></span>
-    <h2 class="bc-first-launch-server--heading">{t('serverSteps.offlineTitle')}</h2>
-    <p class="bc-first-launch-server--lead">{t(deviceKey('serverSteps.offlineHelp', kind))}</p>
+    <h2 class="bc-first-launch-server--heading">{t(s.answered ? 'serverSteps.serverErrorTitle' : 'serverSteps.offlineTitle')}</h2>
+    <p class="bc-first-launch-server--lead">{s.answered ? t('serverSteps.serverErrorHelp') : t(deviceKey('serverSteps.offlineHelp', kind))}</p>
     <div class="bc-first-launch-server--space"></div>
     <button type="button" class="bc-first-launch-server--action" onclick={again}>{t('serverSteps.retry')}</button>
     <button type="button" class="bc-first-launch-server--quiet bc-first-launch-server--home" onclick={home}>{t('serverSteps.backHome')}</button>

@@ -773,7 +773,7 @@
   });
 
   /** The steps that draw their own heading (the server's, the Benthic+ screens and the two stops of an upload). */
-  const OWN_HEADING = ['server', 'serverCode', 'serverDownload', 'serverOffline', 'createInterrupted', 'createOffline', 'benthicPlusConnect', 'benthicPlusOffer', 'benthicPlusAll', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair'];
+  const OWN_HEADING = ['server', 'serverCode', 'serverDownload', 'serverOffline', 'createInterrupted', 'createOffline', 'createFailed', 'benthicPlusConnect', 'benthicPlusOffer', 'benthicPlusAll', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair'];
 
   /**
    * « Ouvrir mon carnet » of « Votre carnet est prêt »: the core downloaded the logbook through the git sync (mobile), so
@@ -1177,7 +1177,7 @@
           <FirstLaunchGit create={false} router={f7router} afterConnect={async () => resetFlow()} onswitch={() => go('createLink')} onconnect={windowTakes ? createGit : undefined} />
         {:else if step === 'server' || step === 'serverCode' || step === 'serverOffline' || step === 'serverDownload'}
           <FirstLaunchServer {step} />
-        {:else if step === 'createName' || step === 'createSend' || step === 'createInterrupted' || step === 'createOffline'}
+        {:else if step === 'createName' || step === 'createSend' || step === 'createInterrupted' || step === 'createOffline' || step === 'createFailed'}
           <FirstLaunchServerCreate {step} {openInWindow} onfinished={serverCreated} onlater={serverLater} onstop={serverStopped} />
         {:else if desktopOffer}
           <DesktopDiscoverPlus />

@@ -1244,6 +1244,16 @@ static long ms_since(const std::chrono::steady_clock::time_point &start)
 	return static_cast<long>(std::chrono::duration_cast<std::chrono::milliseconds>(std::chrono::steady_clock::now() - start).count());
 }
 
+// The last libgit2 error came from a server that answered (an HTTP status or
+// reply libgit2 cannot use), not from a server that could not be reached (name,
+// connection, TLS, timeout). The app then never says the server is unreachable.
+static bool server_answered()
+{
+	const git_error *e = git_error_last();
+	return e && e->klass == GIT_ERROR_HTTP &&
+	       (strstr(e->message, "status code") || strstr(e->message, "content-type") || strstr(e->message, "redirect"));
+}
+
 int cloud_branch_status(const std::string &url, bool &exists, std::string &head, std::string &error)
 {
 	exists = false;
@@ -1291,6 +1301,8 @@ int cloud_branch_status(const std::string &url, bool &exists, std::string &head,
 		const char *message = git_error_last() ? git_error_last()->message : "";
 		if (attempts > 1 || strstr(message, "401") || strstr(message, "403") || strstr(message, "authentication"))
 			error = "AUTH: Credentials rejected by the server";
+		else if (server_answered())
+			error = std::string("SERVER: ") + message;
 		else
 			error = *message ? message : "Cannot connect";
 	}
@@ -1451,7 +1463,10 @@ void check_remote(const std::string &url, const std::string &username, const std
 		result.status = token.empty() ? "auth" : "denied";
 	} else {
 		const char *message = git_error_last() ? git_error_last()->message : "";
-		result.status = !token.empty() && (strstr(message, "401") || strstr(message, "403")) ? "denied" : "none";
+		if (!token.empty() && (strstr(message, "401") || strstr(message, "403")))
+			result.status = "denied";
+		else
+			result.status = server_answered() ? "server" : "none";
 	}
 	git_remote_free(remote);
 }
@@ -1535,7 +1550,7 @@ int git_create_log(std::string &json, std::string &error)
 	CheckResult state;
 	check_remote(url.substr(0, url.rfind('[')), prefs.cloud_storage_email_encoded, prefs.cloud_storage_password, state);
 	if (state.status != "ok") {
-		error = state.status == "denied" ? "DENIED" : "NETWORK";
+		error = state.status == "denied" ? "DENIED" : state.status == "server" ? "SERVER_ERROR" : "NETWORK";
 		return -1;
 	}
 	if (!state.empty) {
