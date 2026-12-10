@@ -93,7 +93,7 @@ tests/run-roundtrip.sh build/poc/roundtrip build/rt \
   third_party/subsurface/dives/*.xml third_party/subsurface/dives/*.ssrf
 ```
 
-The expected result is **98 passed, 0 failed** (see `poc/README.md`). Any regression must be fixed before delivering.
+The expected result is **100 passed, 0 failed** (98 until the Subsurface pin of December 2026 added two sample logs) (see `poc/README.md`). Any regression must be fixed before delivering.
 
 ### Android app
 
