@@ -1,0 +1,555 @@
+[
+ {
+  "name": "android-serveur-deux-carnets",
+  "mockup": "docs/mockups/android-serveur-deux-carnets.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-deux-carnets-compte",
+  "mockup": "docs/mockups/android-serveur-deux-carnets-compte.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"account\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-deux-carnets-compte-progres",
+  "mockup": "docs/mockups/android-serveur-deux-carnets-compte-progres.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"account\",\"pick\":\"account\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"downloads\"},\"stage\":\"download\",\"progress\":{\"step\":\"download\",\"received\":0.59},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-deux-carnets-compte-fin",
+  "mockup": "docs/mockups/android-serveur-deux-carnets-compte-fin.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"accountDone\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"downloads\"},\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-deux-carnets-appareil-progres",
+  "mockup": "docs/mockups/android-serveur-deux-carnets-appareil-progres.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"device\",\"pick\":\"device\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"send\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0.44,\"objects\":{\"n\":21,\"total\":48}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-deux-carnets-appareil-fin",
+  "mockup": "docs/mockups/android-serveur-deux-carnets-appareil-fin.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"deviceDone\",\"pick\":\"\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-serveur-deux-carnets-echec",
+  "mockup": "docs/mockups/android-serveur-deux-carnets-echec.dc.html",
+  "device": "phone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"failed\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ios-serveur-deux-carnets",
+  "mockup": "docs/mockups/ios-serveur-deux-carnets.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ios-serveur-deux-carnets-compte",
+  "mockup": "docs/mockups/ios-serveur-deux-carnets-compte.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"account\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ios-serveur-deux-carnets-compte-progres",
+  "mockup": "docs/mockups/ios-serveur-deux-carnets-compte-progres.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"account\",\"pick\":\"account\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"files\"},\"stage\":\"download\",\"progress\":{\"step\":\"download\",\"received\":0.59},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ios-serveur-deux-carnets-compte-fin",
+  "mockup": "docs/mockups/ios-serveur-deux-carnets-compte-fin.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"accountDone\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"files\"},\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ios-serveur-deux-carnets-appareil-progres",
+  "mockup": "docs/mockups/ios-serveur-deux-carnets-appareil-progres.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"device\",\"pick\":\"device\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"send\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0.44,\"objects\":{\"n\":21,\"total\":48}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ios-serveur-deux-carnets-appareil-fin",
+  "mockup": "docs/mockups/ios-serveur-deux-carnets-appareil-fin.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"deviceDone\",\"pick\":\"\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ios-serveur-deux-carnets-echec",
+  "mockup": "docs/mockups/ios-serveur-deux-carnets-echec.dc.html",
+  "device": "iphone",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"failed\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-deux-carnets-paysage",
+  "mockup": "docs/mockups/android-tablette-serveur-deux-carnets-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-deux-carnets-compte-paysage",
+  "mockup": "docs/mockups/android-tablette-serveur-deux-carnets-compte-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"account\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-deux-carnets-compte-progres-paysage",
+  "mockup": "docs/mockups/android-tablette-serveur-deux-carnets-compte-progres-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"account\",\"pick\":\"account\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"downloads\"},\"stage\":\"download\",\"progress\":{\"step\":\"download\",\"received\":0.59},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-deux-carnets-compte-fin-paysage",
+  "mockup": "docs/mockups/android-tablette-serveur-deux-carnets-compte-fin-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"accountDone\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"downloads\"},\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-deux-carnets-appareil-progres-paysage",
+  "mockup": "docs/mockups/android-tablette-serveur-deux-carnets-appareil-progres-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"device\",\"pick\":\"device\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"send\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0.44,\"objects\":{\"n\":21,\"total\":48}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-deux-carnets-appareil-fin-paysage",
+  "mockup": "docs/mockups/android-tablette-serveur-deux-carnets-appareil-fin-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"deviceDone\",\"pick\":\"\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-serveur-deux-carnets-echec-paysage",
+  "mockup": "docs/mockups/android-tablette-serveur-deux-carnets-echec-paysage.dc.html",
+  "device": "tablet",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"failed\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ipad-serveur-deux-carnets",
+  "mockup": "docs/mockups/ipad-serveur-deux-carnets.dc.html",
+  "device": "ipad",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ipad-serveur-deux-carnets-compte",
+  "mockup": "docs/mockups/ipad-serveur-deux-carnets-compte.dc.html",
+  "device": "ipad",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"account\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ipad-serveur-deux-carnets-compte-progres",
+  "mockup": "docs/mockups/ipad-serveur-deux-carnets-compte-progres.dc.html",
+  "device": "ipad",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"account\",\"pick\":\"account\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"files\"},\"stage\":\"download\",\"progress\":{\"step\":\"download\",\"received\":0.59},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ipad-serveur-deux-carnets-compte-fin",
+  "mockup": "docs/mockups/ipad-serveur-deux-carnets-compte-fin.dc.html",
+  "device": "ipad",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"accountDone\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"files\"},\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ipad-serveur-deux-carnets-appareil-progres",
+  "mockup": "docs/mockups/ipad-serveur-deux-carnets-appareil-progres.dc.html",
+  "device": "ipad",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"device\",\"pick\":\"device\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"send\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0.44,\"objects\":{\"n\":21,\"total\":48}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ipad-serveur-deux-carnets-appareil-fin",
+  "mockup": "docs/mockups/ipad-serveur-deux-carnets-appareil-fin.dc.html",
+  "device": "ipad",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"deviceDone\",\"pick\":\"\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "ipad-serveur-deux-carnets-echec",
+  "mockup": "docs/mockups/ipad-serveur-deux-carnets-echec.dc.html",
+  "device": "ipad",
+  "route": "/welcome",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"failed\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"benthicPlusConnect\",\"server\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "bureau-serveur-deux-carnets",
+  "mockup": "docs/mockups/bureau-serveur-deux-carnets.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"open\",\"server\",\"serverCode\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ],
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  }
+ },
+ {
+  "name": "bureau-serveur-deux-carnets-compte",
+  "mockup": "docs/mockups/bureau-serveur-deux-carnets-compte.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"choose\",\"pick\":\"account\",\"way\":\"\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"open\",\"server\",\"serverCode\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ],
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  }
+ },
+ {
+  "name": "bureau-serveur-deux-carnets-compte-progres",
+  "mockup": "docs/mockups/bureau-serveur-deux-carnets-compte-progres.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"account\",\"pick\":\"account\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"downloads\"},\"stage\":\"download\",\"progress\":{\"step\":\"download\",\"received\":0.59},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"open\",\"server\",\"serverCode\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ],
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  }
+ },
+ {
+  "name": "bureau-serveur-deux-carnets-compte-fin",
+  "mockup": "docs/mockups/bureau-serveur-deux-carnets-compte-fin.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"accountDone\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":{\"name\":\"Carnet du 10 déc. 2026.benthic\",\"place\":\"downloads\"},\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"open\",\"server\",\"serverCode\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ],
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  }
+ },
+ {
+  "name": "bureau-serveur-deux-carnets-appareil-progres",
+  "mockup": "docs/mockups/bureau-serveur-deux-carnets-appareil-progres.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"device\",\"pick\":\"device\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"send\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0.44,\"objects\":{\"n\":21,\"total\":48}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"open\",\"server\",\"serverCode\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ],
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  }
+ },
+ {
+  "name": "bureau-serveur-deux-carnets-appareil-fin",
+  "mockup": "docs/mockups/bureau-serveur-deux-carnets-appareil-fin.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"deviceDone\",\"pick\":\"\",\"way\":\"device\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"open\",\"server\",\"serverCode\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ],
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  }
+ },
+ {
+  "name": "bureau-serveur-deux-carnets-echec",
+  "mockup": "docs/mockups/bureau-serveur-deux-carnets-echec.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n  const url = performance.getEntriesByType(\"resource\").map((r) => r.name).find((n) => n.includes(\"core-api.js\") || n.includes(\"benthic-core\"));\n  const { BenthicCore: core } = await import(url);\n  core.addListener = async () => ({ remove: async () => undefined });\n  const { logbook } = await import(\"/src/lib/logbook.svelte.js\");\n  const { flow } = await import(\"/src/lib/first-launch.svelte.js\");\n  const iso = (days) => { const d = new Date(Date.now() - days * 86400000); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19); };\n  const s = {\"phase\":\"failed\",\"pick\":\"\",\"way\":\"account\",\"account\":{\"name\":\"Carnet\",\"dives\":312,\"sites\":64,\"lastDaysAgo\":280},\"device\":{\"name\":\"Mon carnet\",\"dives\":48,\"sites\":19,\"lastDaysAgo\":15},\"fileName\":\"Carnet du 10 déc. 2026.benthic\",\"file\":null,\"stage\":\"\",\"progress\":{\"step\":\"listing\",\"received\":0},\"sent\":0,\"objects\":{\"n\":0,\"total\":0}};\n  for (const k of [\"account\", \"device\"]) { s[k].last = iso(s[k].lastDaysAgo); delete s[k].lastDaysAgo; }\n  logbook.welcome = true;\n  flow.server.email = \"vous@exemple.com\";\n  flow.plus.email = \"vous@exemple.com\";\n  flow.two = s;\n  flow.stack = [\"start\",\"open\",\"server\",\"serverCode\",\"serverTwoLogbooks\"];\n  return 1;\n})()"
+   },
+   {
+    "wait": 1200
+   }
+  ],
+  "access": {
+   "noLogbook": true,
+   "signedIn": false
+  }
+ }
+]

@@ -155,6 +155,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "cancelDownload", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "writeShareFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "grantShareFile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saveVisibleFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "exportDives", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "htmlToPdf", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openNotificationSettings", returnType: CAPPluginReturnPromise),
@@ -749,6 +750,18 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                     return
                 }
                 call.resolve(["json": try BenthicNative.importDives(file: repo, source: "this device")])
+            case "remove":
+                // « Quel carnet gardez-vous ? », the account's (to-do #347): the web layer calls it only once the device's
+                // logbook is written to a .benthic file and the account's logbook is on the device.
+                if FileManager.default.fileExists(atPath: repoDir.path) {
+                    do {
+                        try FileManager.default.removeItem(at: repoDir)
+                    } catch {
+                        call.reject("FAILED", "FAILED")
+                        return
+                    }
+                }
+                call.resolve(["removed": exists])
             default:
                 call.reject("BAD_REQUEST", "BAD_REQUEST")
             }
@@ -2252,6 +2265,42 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                 call.resolve(["uri": file.absoluteString])
             } catch {
                 call.reject("Cannot write the file", "FAILED")
+            }
+        }
+    }
+
+    /// A file of the app's cache copied to the app's Documents folder, which the Files app shows as « Benthic »
+    /// (UIFileSharingEnabled and LSSupportsOpeningDocumentsInPlace in Info.plist; to-do #347: the device's logbook written
+    /// to a .benthic file before the account's replaces it). A taken name becomes « name (2).ext »… Resolves
+    /// { name, place: "files" }; rejects BAD_ARGUMENT or FAILED.
+    @objc func saveVisibleFile(_ call: CAPPluginCall) {
+        let source = call.getString("uri") ?? ""
+        let name = ((call.getString("name") ?? "") as NSString).lastPathComponent
+        DispatchQueue.global(qos: .userInitiated).async {
+            let fm = FileManager.default
+            let url = (source.hasPrefix("file:") ? URL(string: source) : URL(fileURLWithPath: source))?.standardizedFileURL.resolvingSymlinksInPath()
+            let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].standardizedFileURL.resolvingSymlinksInPath().path + "/"
+            let temporary = fm.temporaryDirectory.standardizedFileURL.resolvingSymlinksInPath().path + "/"
+            guard let file = url, !name.isEmpty, fm.fileExists(atPath: file.path),
+                  file.path.hasPrefix(caches) || file.path.hasPrefix(temporary) else {
+                call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+                return
+            }
+            do {
+                let documents = fm.urls(for: .documentDirectory, in: .userDomainMask)[0]
+                try fm.createDirectory(at: documents, withIntermediateDirectories: true)
+                let ext = (name as NSString).pathExtension
+                let stem = (name as NSString).deletingPathExtension
+                var chosen = name
+                var n = 2
+                while fm.fileExists(atPath: documents.appendingPathComponent(chosen).path) {
+                    chosen = ext.isEmpty ? "\(stem) (\(n))" : "\(stem) (\(n)).\(ext)"
+                    n += 1
+                }
+                try fm.copyItem(at: file, to: documents.appendingPathComponent(chosen))
+                call.resolve(["name": chosen, "place": "files"])
+            } catch {
+                call.reject("FAILED", "FAILED")
             }
         }
     }

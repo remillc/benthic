@@ -48,6 +48,7 @@
 //                            notifications.onClick(cb) gives a clicked one's `extra` back (sync, returns an unsubscribe)
 //   htmlToPdf({html, name, letter})   renders a page to a PDF in <temp>/share: resolves { path }
 //   saveAs({path, name})     the system's save dialog for a file of <temp>/share: resolves { saved, path }
+//   saveVisible({path, name})  a file of <temp> copied to the Downloads folder under a free name: resolves { name, place, path }
 //   clipboard.write({text, dives, png})   the system clipboard gets the plain text; the dives' Subsurface XML is
 //                            kept by the main process with it (task 2026-11-15-178); `png` (base64): an image put on
 //                            the clipboard with the text (« Résumé et image » of the share sheet)
@@ -1229,6 +1230,36 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
       if (chosen.canceled || !chosen.filePath) return { ok: true, value: { saved: false } };
       await fs.promises.copyFile(from, chosen.filePath);
       return { ok: true, value: { saved: true, path: chosen.filePath } };
+    } catch (e) {
+      return { ok: false, error: String(e && e.message ? e.message : e) };
+    }
+  });
+
+  // A file staged in <temp> copied to the Downloads folder (to-do #347: the device's logbook written to a .benthic file
+  // before the account's replaces it). A taken name becomes « name (2).ext »…; the file is never overwritten. Resolves
+  // { name, place: 'downloads', path }.
+  ipcMain.handle('bc:saveVisible', async (_event, options) => {
+    try {
+      const from = String(options?.path ?? '').startsWith('file:') ? require('node:url').fileURLToPath(options.path) : String(options?.path ?? '');
+      if (!allowed(from, 'temp')) throw new Error('BAD_ARGUMENT: not an allowed path');
+      const name = path.basename(String(options?.name ?? ''));
+      if (!name || name.startsWith('.')) throw new Error('BAD_ARGUMENT: no name');
+      const folder = app.getPath('downloads');
+      await fs.promises.mkdir(folder, { recursive: true });
+      const ext = path.extname(name);
+      const stem = ext ? name.slice(0, -ext.length) : name;
+      for (let n = 1; n < 1000; n++) {
+        const chosen = n === 1 ? name : `${stem} (${n})${ext}`;
+        const target = path.join(folder, chosen);
+        try {
+          // COPYFILE_EXCL: a file of that name that appeared meanwhile is never replaced.
+          await fs.promises.copyFile(from, target, fs.constants.COPYFILE_EXCL);
+          return { ok: true, value: { name: chosen, place: 'downloads', path: target } };
+        } catch (e) {
+          if (e?.code !== 'EEXIST') throw e;
+        }
+      }
+      throw new Error('FAILED: no free name');
     } catch (e) {
       return { ok: false, error: String(e && e.message ? e.message : e) };
     }

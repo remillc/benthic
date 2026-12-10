@@ -1,19 +1,22 @@
 // @ts-check
 // What follows a sign-in to Benthic+ once the server has been looked at (Christian, 9 December 2026). The screen « Aucun
-// carnet sur votre compte » and its choices are gone: the app decides by itself. Pure, apart from reading the device's logbook.
+// carnet sur votre compte » and its choices are gone: the app decides by itself, except when the account and the device
+// each hold a different logbook (10 December 2026, to-do #347). Pure, apart from reading the device's logbook.
+import { logbookSummary } from './two-logbooks.js';
 
 /**
- * The four cases:
+ * The four cases (Christian, 9 and 10 December 2026):
  *   1. no logbook on the server, a logbook with dives on this device: the device's logbook is sent (`send`);
  *   2. no logbook on the server, none on this device (or one without dives): an empty logbook is created on the server (`blank`);
- *   3. a logbook on the server, none on this device: it is downloaded (`download`);
- *   4. a logbook on the server and one on this device: unchanged, the server's is downloaded (`download`) until the mock-up of
- *      the screen that asks which logbook to keep (to-do #347).
- * @param {{ serverHasLogbook: boolean, deviceDives: number }} state
- * @returns {'download'|'send'|'blank'}
+ *   3. a logbook on the server, none on this device, one without dives, or a device logbook last synced with this same
+ *      account (`sameAccount`, lib/two-logbooks.js): the server's is downloaded and synced as before (`download`);
+ *   4. a logbook on the server and another one with dives on this device: « Quel carnet gardez-vous ? » (`choose`,
+ *      to-do #347, components/FirstLaunchTwoLogbooks.svelte).
+ * @param {{ serverHasLogbook: boolean, deviceDives: number, sameAccount?: boolean }} state
+ * @returns {'download'|'send'|'blank'|'choose'}
  */
-export function afterServerLookup({ serverHasLogbook, deviceDives }) {
-  if (serverHasLogbook) return 'download';
+export function afterServerLookup({ serverHasLogbook, deviceDives, sameAccount = false }) {
+  if (serverHasLogbook) return deviceDives > 0 && !sameAccount ? 'choose' : 'download';
   return deviceDives > 0 ? 'send' : 'blank';
 }
 
@@ -32,15 +35,16 @@ export function stopScreen(code, deviceReady) {
 }
 
 /**
- * The logbook on this device, its name and its number of dives; null when there is none or it cannot be read.
- * @param {{ listDives: () => Promise<{ exists: boolean, dives: unknown[] }> }} core
+ * The logbook on this device, its name, its number of dives and sites, and the date of its latest dive; null when there
+ * is none or it cannot be read.
+ * @param {{ listDives: () => Promise<{ exists: boolean, dives: { site?: string, date?: string }[] }> }} core
  * @param {string} name the logbook's name as the settings keep it, or the default name
- * @returns {Promise<{ name: string, dives: number }|null>}
+ * @returns {Promise<{ name: string, dives: number, sites: number, last: string }|null>}
  */
 export async function readDeviceLogbook(core, name) {
   try {
     const listed = await core.listDives();
-    return listed.exists ? { name, dives: listed.dives.length } : null;
+    return listed.exists ? { name, ...logbookSummary(listed.dives ?? []) } : null;
   } catch {
     return null;
   }

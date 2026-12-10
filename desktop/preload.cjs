@@ -101,6 +101,7 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   openProfileWindow: () => invoke('bc:profileWindow'),
   setProfileAvailable: (on) => invoke('bc:profileAvailable', !!on),
   saveAs: (options) => invoke('bc:saveAs', options),
+  saveVisible: (options) => invoke('bc:saveVisible', options),
   /** Copy and paste of dives (task 2026-11-15-178): text plus the private type application/x-benthic-dives. */
   clipboard: {
     write: (options) => invoke('bc:clipboard', 'write', options),

@@ -1736,6 +1736,16 @@ class BenthicCorePlugin : Plugin() {
                 }
                 call.resolve(JSObject().put("json", NativeCore.importDives(repo, "this device")))
             }
+            "remove" -> {
+                // « Quel carnet gardez-vous ? », the account's (to-do #347): the web layer calls it only once the device's
+                // logbook is written to a .benthic file and the account's logbook is on the device.
+                if (repoDir.exists() && !repoDir.deleteRecursively()) {
+                    call.reject("FAILED", "FAILED")
+                    return@onCoreThread
+                }
+                Log.i(TAG, "deviceLog: the device's logbook removed (it existed: $exists)")
+                call.resolve(JSObject().put("removed", exists))
+            }
             else -> call.reject("BAD_REQUEST", "BAD_REQUEST")
         }
     }
@@ -2465,6 +2475,87 @@ class BenthicCorePlugin : Plugin() {
      * readFileChunk, and imports with importDives({path}), which deletes the file. Rejects TOO_BIG above 2 GB or
      * when the device lacks the room, NOT_FOUND, FAILED. Not on the core thread: reading from Drive may be slow.
      */
+    /**
+     * A file of the app's cache copied to the Downloads folder, where the person sees it (to-do #347: the device's logbook
+     * written to a .benthic file before the account's replaces it). Android 10 and later: MediaStore, no permission; the
+     * name is made free (« name (2).ext »…) among the files the app put there, and MediaStore may still rename it when
+     * another app's file has it, so the name is read back. Android 7 to 9: the public Downloads folder (FAILED without
+     * the storage permission). Resolves { name, place: "downloads" }; rejects BAD_ARGUMENT or FAILED.
+     */
+    @PluginMethod
+    fun saveVisibleFile(call: PluginCall) {
+        val source = call.getString("uri").orEmpty()
+        val name = File(call.getString("name").orEmpty()).name
+        Thread {
+            try {
+                val file = File(Uri.parse(source).path.orEmpty()).canonicalFile
+                val cache = context.cacheDir.canonicalPath + File.separator
+                if (name.isEmpty() || !file.isFile || !file.path.startsWith(cache)) {
+                    call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+                    return@Thread
+                }
+                val saved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) saveToDownloads(file, name) else saveToDownloadsLegacy(file, name)
+                Log.i(TAG, "saveVisibleFile: ${file.length()} bytes saved in Downloads")
+                call.resolve(JSObject().put("name", saved).put("place", "downloads"))
+            } catch (e: Exception) {
+                Log.w(TAG, "saveVisibleFile: ${e.javaClass.simpleName}")
+                call.reject("FAILED", "FAILED")
+            }
+        }.start()
+    }
+
+    /** « name.ext », else « name (2).ext », « name (3).ext »… the first one `taken` does not hold. */
+    private fun freeFileName(name: String, taken: (String) -> Boolean): String {
+        if (!taken(name)) return name
+        val dot = name.lastIndexOf('.')
+        val stem = if (dot > 0) name.substring(0, dot) else name
+        val ext = if (dot > 0) name.substring(dot) else ""
+        var n = 2
+        while (taken("$stem ($n)$ext")) n++
+        return "$stem ($n)$ext"
+    }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.Q)
+    private fun saveToDownloads(file: File, name: String): String {
+        val resolver = context.contentResolver
+        val collection = android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        val column = android.provider.MediaStore.MediaColumns.DISPLAY_NAME
+        val taken = HashSet<String>()
+        resolver.query(collection, arrayOf(column), null, null, null)?.use { c ->
+            while (c.moveToNext()) c.getString(0)?.let { taken.add(it.lowercase()) }
+        }
+        val chosen = freeFileName(name) { taken.contains(it.lowercase()) }
+        // octet-stream: MediaStore keeps the « .benthic » extension (a known type would get its own).
+        val values = android.content.ContentValues().apply {
+            put(column, chosen)
+            put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/octet-stream")
+            put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val uri = resolver.insert(collection, values) ?: throw IllegalStateException("insert")
+        try {
+            val out = resolver.openOutputStream(uri) ?: throw IllegalStateException("open")
+            out.use { stream -> file.inputStream().use { it.copyTo(stream) } }
+            values.clear()
+            values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+            resolver.update(uri, values, null, null)
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)
+            throw e
+        }
+        var kept = chosen
+        resolver.query(uri, arrayOf(column), null, null, null)?.use { c -> if (c.moveToFirst()) kept = c.getString(0) ?: chosen }
+        return kept
+    }
+
+    @Suppress("DEPRECATION")
+    private fun saveToDownloadsLegacy(file: File, name: String): String {
+        val dir = android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS)
+        dir.mkdirs()
+        val chosen = freeFileName(name) { File(dir, it).exists() }
+        file.copyTo(File(dir, chosen))
+        return chosen
+    }
+
     @PluginMethod
     fun stageSharedFile(call: PluginCall) {
         val text = call.getString("uri")

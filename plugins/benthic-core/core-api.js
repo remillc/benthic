@@ -793,9 +793,10 @@ export function withWaterType(result) {
  *   turned off or signed out on the iPhone) or BAD_REQUEST (empty name). Only the iOS side has an implementation;
  *   the JavaScript calls it on an iPhone only.
  * @property {(options: {source: 'empty'|'import'|'device', path?: string}) => Promise<CloudDives & {imported: number}>} createLog
- * @property {(options: {action: 'exists'|'count'|'import'}) => Promise<any>} deviceLog
+ * @property {(options: {action: 'exists'|'count'|'import'|'remove'}) => Promise<any>} deviceLog
  *   The dives logged on this device without an account: "exists" ({exists}) checks for a logbook without loading it,
- *   "count" ({count}),
+ *   "count" ({count}), "remove" ({removed}: the device's own logbook is deleted from the app; only after it was
+ *   written to a .benthic file and the account's logbook is on the device, to-do #347),
  *   read apart; "import" adds them to the account's log, one undoable step (EditResult).
  *   First logbook of the new account (the only step that writes to it), then its
  *   credentials are stored. "import": the downloaded file, deleted afterwards.
@@ -881,6 +882,11 @@ export function withWaterType(result) {
  *   the core; `size` is then its compressed size and `deflated`, `uncompressedSize`, `crc32` (of the uncompressed bytes,
  *   a number) and `sha256` (hex, same bytes) come back too. A plugin that does not know it answers without `deflated`:
  *   the file is then plain, and the caller reads and compresses it itself.
+ * @property {(options: {uri: string, name: string}) => Promise<{name: string, place: 'downloads'|'files', path?: string}>} saveVisibleFile
+ *   A file of the app's cache (a staged export) copied where the person sees it (to-do #347): Android's Downloads folder
+ *   (MediaStore), the app's Documents folder on iOS (Files › Benthic), the Downloads folder on the desktop. `name` is the
+ *   file's name; when it is taken, « name (2).ext », « name (3).ext »… The name kept comes back. The cache file stays (the
+ *   caller deletes it). Rejects BAD_ARGUMENT (not a file of the app's cache), FAILED.
  * @property {(options: {uri: string, mime: string}) => Promise<{apps: number}>} grantShareFile
  *   Lasting read access to a shared file for the app chosen in the next share sheet (Gmail sends attachments later);
  *   Android: the file must be in the share folder (writeShareFile, exportDives, htmlToPdf, the full export).
@@ -1246,6 +1252,7 @@ export const BenthicCore = {
   async deviceLog(options) {
     const result = await native.deviceLog(options);
     if (options.action === 'exists') return { exists: result.exists };
+    if (options.action === 'remove') return { removed: result.removed === true };
     return options.action === 'count' ? { count: result.count } : JSON.parse(result.json);
   },
   async deleteAccount(options) {
@@ -1324,6 +1331,7 @@ export const BenthicCore = {
   writeShareFile: (options) => native.writeShareFile(options),
   htmlToPdf: (options) => native.htmlToPdf(options),
   grantShareFile: (options) => native.grantShareFile(options),
+  saveVisibleFile: (options) => native.saveVisibleFile(options),
   exportDives: (options) => native.exportDives(options),
   /** Desktop only: the extra columns of the logbook's table, for every listed dive. */
   async diveColumns() {

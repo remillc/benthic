@@ -93,6 +93,15 @@ export const flow = $state({
    */
   create: { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, retry: null },
   /**
+   * « Quel carnet gardez-vous ? » (to-do #347, lib/two-logbooks.js): the account and this device each hold a different
+   * logbook. `phase`: the choice, one of the two ways running, its end, or the failure. `pick`: the card picked; `way`: the
+   * way that ran last (« Réessayer » goes back to the choice with it picked). `account` and `device`: what each card says.
+   * `file`: the .benthic file the device's logbook was written to (kept by « Réessayer », never written twice). `stage`:
+   * the step of the way running; `progress`: the download's (lib/server-download-progress.js); `sent`: the push's (0 to 1)
+   * and `objects` its count.
+   */
+  two: newTwoLogbooks(),
+  /**
    * The signed-in account of the Benthic+ screens: the address shown on « Votre carnet est prêt » and the counts. `purchased`: a
    * purchase kept the account's session on the device, so « Bienvenue dans Benthic+ » goes on to its logbook (lib/benthic-plus-purchase.js).
    */
@@ -117,6 +126,38 @@ export const flow = $state({
     progress: newDownloadProgress(),
   },
 });
+
+/**
+ * The state of « Quel carnet gardez-vous ? » before anything is known.
+ * @returns {{
+ *   phase: 'choose'|'account'|'device'|'accountDone'|'deviceDone'|'failed',
+ *   pick: ''|'account'|'device',
+ *   way: ''|'account'|'device',
+ *   account: { name: string, dives: number, sites: number, last: string },
+ *   device: { name: string, dives: number, sites: number, last: string },
+ *   fileName: string,
+ *   file: { name: string, place: 'downloads'|'files' }|null,
+ *   stage: ''|'saving'|'download'|'removing'|'connect'|'send',
+ *   progress: import('./server-download-progress.js').ServerDownloadProgress,
+ *   sent: number,
+ *   objects: { n: number, total: number },
+ * }}
+ */
+export function newTwoLogbooks() {
+  return {
+    phase: 'choose',
+    pick: '',
+    way: '',
+    account: { name: '', dives: 0, sites: 0, last: '' },
+    device: { name: '', dives: 0, sites: 0, last: '' },
+    fileName: '',
+    file: null,
+    stage: '',
+    progress: { step: 'listing', received: 0 },
+    sent: 0,
+    objects: { n: 0, total: 0 },
+  };
+}
 
 /** The logbook's name as first offered (« Mon carnet »): it follows the language until the diver types another. */
 let defaultName = flow.name;
@@ -261,6 +302,7 @@ export function resetFlow() {
   flow.found = [];
   flow.source = null;
   Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, retry: null });
+  flow.two = newTwoLogbooks();
   Object.assign(flow.plus, { email: '', purchased: false, counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } });
   Object.assign(flow.divelogs, { user: '', password: '', total: 0, done: 0, phase: 'download', error: '', interrupted: false, progress: newDownloadProgress() });
 }
