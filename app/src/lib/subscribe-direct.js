@@ -6,9 +6,10 @@
 // purchase goes on to « Bienvenue dans Benthic+ », then the account's logbook (lib/server-create.js, afterServerLookup). A
 // cancelled sign-in or purchase, or a refused one (its message shown, as on the offer), goes back to the account sheet with
 // nothing kept. The desktop app sells nothing in the app: its « S’abonner » keeps « Découvrir Benthic+ » (lib/benthic-plus.js,
-// subscribeRoute).
+// subscribeRoute). While « Abonnements ouverts » is off (lib/subscriptions-open.js, the beta tests), « S’abonner » shows « Option non
+// disponible pendant les tests bêta. » and does nothing else: no sign-in, no store's sheet.
 import { offerSessionOf, purchaseSubscription, rememberOfferSession } from './benthic-plus-billing.js';
-import { billing, settlePurchase } from './benthic-plus-purchase.js';
+import { billing, settlePurchase, subscriptionsOpenHere } from './benthic-plus-purchase.js';
 import { subscribeRoute } from './benthic-plus.js';
 import { benthicPlusAccount, endDroppedSession } from './benthic-plus-state.svelte.js';
 import { enterFromMenu, flow, goWelcome } from './first-launch.svelte.js';
@@ -28,15 +29,17 @@ export async function subscribeFromAccount({ desktop, close }) {
     openBenthicPlus('offer', 'account');
     return;
   }
-  if (route === 'signIn') {
-    close();
-    openSignIn();
-    return;
-  }
-  // A signed-in account (one whose subscription ended): the store's sheet over the account sheet, which stays as it is.
   if (buying) return;
   buying = true;
   try {
+    // « Abonnements ouverts » off: its message, and nothing else.
+    if (!(await subscriptionsOpenHere())) return;
+    if (route === 'signIn') {
+      close();
+      openSignIn();
+      return;
+    }
+    // A signed-in account (one whose subscription ended): the store's sheet over the account sheet, which stays as it is.
     const outcome = await settlePurchase(await purchase());
     if (outcome === 'needsAccount') {
       // The session is no longer on this device: the sign-in first, as for an account that is not signed in.
@@ -81,7 +84,8 @@ function openSignIn() {
  * kept one of an ended subscription) and the account sheet comes back.
  */
 export async function purchaseAfterSignIn() {
-  const outcome = await settlePurchase(await purchase());
+  // Asked again: the switch may have been turned off since « S’abonner ».
+  const outcome = (await subscriptionsOpenHere()) ? await settlePurchase(await purchase()) : 'stopped';
   if (outcome === 'purchased') {
     goWelcome();
     return;

@@ -124,7 +124,7 @@ test('Google, Apple and the purchase answer « unavailable » without their brid
   // The purchase gets a store only in the iPhone, iPad and Android apps (tests/app/benthic-plus-billing.test.mjs).
   assert.match(screen, /purchaseSubscription\(await billing\(\)\)/);
   // The store and the session of a purchase: lib/benthic-plus-purchase.js, shared with « S’abonner » of the account sheet.
-  assert.match(screen, /import \{ billing, settlePurchase \} from '..\/lib\/benthic-plus-purchase.js'/);
+  assert.match(screen, /import \{ billing, settlePurchase, subscriptionsOpenHere \} from '..\/lib\/benthic-plus-purchase.js'/);
   assert.match(read('lib/benthic-plus-purchase.js'), /const store = storeName \? BenthicCore : undefined;/);
   const pkg = JSON.parse(readFileSync(new URL('../../app/package.json', import.meta.url), 'utf8'));
   assert.ok(!Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).some((d) => /billing|purchase|google-auth|apple|iap/i.test(d)));
