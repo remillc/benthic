@@ -261,6 +261,29 @@
 
     }
 
+    /* A field alone, with no row joined before or after it (the Benthic account's e-mail, a logbook's name): its label
+       is the header above the card, as on an iOS grouped list, and the value fills the row from its left edge. An
+       inline label pushed the typed text to the middle of a lone row (TestFlight 0.7.0, 10 December 2026). */
+    :global(.bc-release-field--ios:not(.bc-release-field--ios:not(.bc-release-field--noted) + .bc-release-field--ios):is(.bc-release-field--noted, :not(:has(+ .bc-release-field--ios)))) {
+      :global(.bc-release-field--box) {
+        margin-top: 24px;
+      }
+
+      :global(.bc-release-field--label) {
+        position: absolute;
+        top: -24px;
+        left: 16px;
+        width: auto;
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-release-ios-help);
+      }
+
+      &:global(.bc-release-field--error .bc-release-field--label) {
+        color: var(--bc-alarm);
+      }
+    }
+
     /* Joined rows: no gap, square inner corners and a hairline inset 16 pt from the left. The neighbours are other
        instances of this component, which Svelte cannot see: the sibling selectors are global. */
     :global(.bc-release-field--ios:not(.bc-release-field--noted):has(+ .bc-release-field--ios) .bc-release-field--box) {
