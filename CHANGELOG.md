@@ -6,6 +6,17 @@ All notable changes to Benthic are listed here, newest first. The format follows
 each release; the app's own "What's new" list (About) describes the current version
 in fewer words.
 
+## [Unreleased]
+
+### Changed
+
+- **Website, search engines and sharing:** titles and descriptions per page and language,
+  canonical links, absolute hreflang with x-default, a sitemap, Open Graph and Twitter
+  cards with a picture per language, structured data (the apps, Help's questions,
+  breadcrumbs), a year of cache for the fingerprinted files, and the hero picture loaded
+  first. The store badges lead to the published apps (App Store and Google Play), and
+  Safari offers the iPhone app on the pages about it.
+
 ## [0.7.0] - 2026-12-09
 
 Everything since 0.6.1 (8 December 2026). The sharing below was merged after the 0.6.1 tag:
