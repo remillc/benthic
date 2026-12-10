@@ -40,13 +40,14 @@ test('after a sign-in the app decides: send the device’s logbook, create an em
   assert.equal(afterServerLookup({ serverHasLogbook: false, deviceDives: 0 }), 'blank');
   // 3. A logbook on the server, none on the device: it is downloaded, as before.
   assert.equal(afterServerLookup({ serverHasLogbook: true, deviceDives: 0 }), 'download');
-  // 4. Both hold a logbook: unchanged (the download) until the screen that asks which one to keep (to-do #347).
-  assert.equal(afterServerLookup({ serverHasLogbook: true, deviceDives: 312 }), 'download');
+  // 4. Both hold a logbook: « Quel carnet gardez-vous ? » (to-do #347, 10 December 2026; tests/app/two-logbooks.test.mjs).
+  assert.equal(afterServerLookup({ serverHasLogbook: true, deviceDives: 312 }), 'choose');
 });
 
 test('the device’s logbook is read with its name and its number of dives, null when there is none', async () => {
-  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}, {}, {}] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 3 });
-  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 0 });
+  // Its sites and its latest dive too, for the card of « Quel carnet gardez-vous ? » (to-do #347).
+  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}, {}, {}] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 3, sites: 0, last: '' });
+  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 0, sites: 0, last: '' });
   assert.equal(await readDeviceLogbook({ listDives: async () => ({ exists: false, dives: [] }) }, 'Mon carnet'), null);
   assert.equal(await readDeviceLogbook({ listDives: async () => { throw new Error('no core'); } }, 'Mon carnet'), null);
 });

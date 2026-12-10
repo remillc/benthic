@@ -10753,7 +10753,7 @@ Done with task 565 (see there). « Refuser » and Android's Back (through lib/ba
 - [x] The sample logbook opens with no dialog, on phone, tablet and desktop.
 - [x] Accepting after a refusal works, and the box's state goes to Réglages › Avancé.
 
-## [ ] 2026-12-10-567 Sign-in to Benthic+: « Quel carnet gardez-vous ? » when the device and the account each have a different logbook (to-do #347)
+## [x] 2026-12-10-567 Sign-in to Benthic+: « Quel carnet gardez-vous ? » when the device and the account each have a different logbook (to-do #347)
 
 Christian decided this on 10 December 2026. Work in `main`. This replaces case 4 of `afterServerLookup` (`lib/server-create.js`), where the server's logbook is downloaded without a word.
 
@@ -10802,3 +10802,5 @@ The macOS look follows the other `bureau-serveur-*-macos` screens.
 - [ ] Cut the network during each way: the failure screen, nothing lost, « Réessayer » works.
 - [ ] Same account signed in again on the same device: no question.
 - [ ] Tablet, iPad and desktop match their mock-ups.
+
+Done in « Ask which logbook to keep when signing in to Benthic+ with two different logbooks (task 567) ». `afterServerLookup` (lib/server-create.js) returns `choose` when the server has a logbook, the device has dives and the device store key `bc.deviceLogbookAccount` (set when the device logbook is sent to or kept for an account, cleared when it is removed) does not name this account; logic in `lib/two-logbooks.js` (keepAccount: visible `.benthic` file, then download, then removal; keepDevice: adopt the device history, a new commit whose tree is the device logbook on top of the account's, a normal push, a put-back commit if the push fails) and `lib/two-logbooks-file.js`, screen in `FirstLaunchServer.svelte` (step `serverTwoLogbooks`). New native method `saveVisibleFile` (Kotlin: MediaStore Downloads; Swift: Documents, Info.plist gains UIFileSharingEnabled and LSSupportsOpeningDocumentsInPlace; desktop: Downloads) and `deviceLog` action `remove`. The old account logbook stays in the branch history: Sauvegarde et restauration lists it and restores it as a new commit. Progress bars are flat on iOS and desktop; the download step shows a percentage (the core gives no dive count). Pictures: `tests/visual/two-logbooks-567.json`.

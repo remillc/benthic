@@ -14,8 +14,14 @@
   import LinearWavyProgress from './LinearWavyProgress.svelte';
   import ProgressLine from './ProgressLine.svelte';
   import BenthicPlusChip from './BenthicPlusChip.svelte';
-  import { flow, go, goBack, goBackTo, goOffer, goReplace, goServerLogbook } from '../lib/first-launch.svelte.js';
-  import { readDeviceLogbook } from '../lib/server-create.js';
+  import { flow, go, goBack, goBackTo, goOffer, goReplace, goServerLogbook, newTwoLogbooks, resetFlow } from '../lib/first-launch.svelte.js';
+  import { afterServerLookup, readDeviceLogbook } from '../lib/server-create.js';
+  import { backupFileName, deviceLogbookAccount, failureCode, forgetDeviceAccount, keepAccount, keepDevice, logbookSummary, placeKey, rememberDeviceAccount, sameAccount } from '../lib/two-logbooks.js';
+  import { writeDeviceBackup } from '../lib/two-logbooks-file.js';
+  import { pushToServer } from '../lib/server-logbook.js';
+  import { nextProgress } from '../lib/sync-progress.js';
+  import { formatTimeAgo } from '../lib/format.js';
+  import { accountReady, signOut, startWithoutAccount } from '../lib/logbook.svelte.js';
   import { getLogbookName } from '../lib/settings.svelte.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { ServerError, createServerApi, plausibleEmail } from '../lib/server-api.js';
@@ -31,11 +37,11 @@
   import { keepFreeSession, saveServerSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
   import { deviceKind, deviceKey } from '../lib/first-launch-phone.js';
-  import { currentLanguage, t } from '../lib/i18n.js';
+  import { currentLanguage, currentLocale, t } from '../lib/i18n.js';
   import { isRelease } from '../lib/edition.js';
   import { askUnlock, probeSignInKeys } from '../lib/account-sync-flows.svelte.js';
 
-  /** @type {{ step: 'server'|'serverCode'|'serverOffline'|'serverDownload' }} */
+  /** @type {{ step: 'server'|'serverCode'|'serverOffline'|'serverDownload'|'serverTwoLogbooks' }} */
   let { step } = $props();
 
   const s = flow.server;
@@ -247,6 +253,9 @@
       listener = await BenthicCore.addListener('syncProgress', (/** @type {{ message: string }} */ { message }) => {
         d.progress = serverDownloadProgress(d.progress, message);
       });
+      // The logbook kept on this device, read before the account's is downloaded (the core then holds the account's).
+      const device = windowTakes ? null : await readDeviceLogbook(BenthicCore, getLogbookName() || t('welcomeSteps.defaultName'));
+      if (cancelled) return;
       const opened = await openServerLogbook(BenthicCore, { repositoryUrl: access.repositoryUrl, branch: access.branch, username: access.username, token: access.token }, { download: !windowTakes });
       if (cancelled) return;
       if (opened.state === 'none') {
@@ -257,8 +266,6 @@
         if (!activationNoLogbook()) {
           // The session is saved: the account is signed in and subscribed from here on (5 December 2026).
           if (flow.plus.email) setBenthicPlusAccount({ signedIn: true, email: flow.plus.email, subscribed: true });
-          const device = windowTakes ? null : await readDeviceLogbook(BenthicCore, getLogbookName() || t('welcomeSteps.defaultName'));
-          if (cancelled) return;
           goServerLogbook(device);
         }
         return;
@@ -270,6 +277,21 @@
         if (cancelled) return;
       }
       Object.assign(flow.plus.counts, opened.counts);
+      // The account and this device each hold a different logbook (to-do #347): « Quel carnet gardez-vous ? ». A device logbook
+      // last synced with this same account is not different: it is synced as before.
+      const same = sameAccount(deviceLogbookAccount(), access.repositoryUrl);
+      if (!windowTakes && device && afterServerLookup({ serverHasLogbook: true, deviceDives: device.dives, sameAccount: same }) === 'choose') {
+        const rows = (await BenthicCore.listCloudDives({ cached: true })).dives ?? [];
+        if (cancelled) return;
+        flow.two = {
+          ...newTwoLogbooks(),
+          account: { name: t('twoLogbooks.accountName'), ...logbookSummary(rows) },
+          device: { name: device.name, dives: device.dives, sites: device.sites, last: device.last },
+          fileName: backupFileName(t, currentLocale()),
+        };
+        goReplace('serverTwoLogbooks');
+        return;
+      }
       // A device without the account's data key shows the encrypted-data step, full screen, before « Votre carnet est prêt », which
       // follows once it is closed (inbox task 2026-12-01-466, every device).
       const probe = isRelease ? await probeSignInKeys() : { pairNeeded: false };
@@ -307,6 +329,143 @@
   function cancel() {
     cancelled = true;
     otherPlace();
+  }
+
+  // --- « Quel carnet gardez-vous ? » (to-do #347, lib/two-logbooks.js) ------------------------------------------------
+
+  const two = flow.two;
+  /** The device the texts name: the five forms of twoLogbooks.device (an iPad is not « cette tablette »). */
+  const twoKind = $derived(kind === 'tablet' && ios ? 'ipad' : kind);
+  const dk = (/** @type {string} */ key) => `twoLogbooks.device.${twoKind}.${key}`;
+  /** The place and the name of the file, as the cards and the ends say them. */
+  const place = $derived(t(placeKey(two.file?.place ?? (ios ? 'files' : 'downloads'))));
+  const fileShown = $derived(two.file?.name ?? two.fileName);
+  /** Android draws the Material 3 Expressive wavy indicator; iOS and the desktop the flat bar (10 December 2026). */
+  const wavy = !ios && !desktopApp;
+  const twoRows = $derived(downloadRows(two.progress));
+  let twoBusy = $state(false);
+
+  /** @param {{ dives: number, sites: number, last: string }} log */
+  function countsOf(log) {
+    return `${t('twoLogbooks.dives', { n: log.dives })} · ${t('twoLogbooks.sites', { n: log.sites })}`;
+  }
+
+  /** The way's work reads the account's access each time: « Réessayer » may come after the session was refreshed. */
+  async function accessNow() {
+    const a = await BenthicCore.serverSessionAccess();
+    return { repositoryUrl: a.repositoryUrl, branch: a.branch, username: a.username, token: a.token };
+  }
+
+  /** « Garder ce carnet »: the way of the card picked. */
+  async function keepPicked() {
+    if (twoBusy || !two.pick) return;
+    twoBusy = true;
+    two.way = two.pick;
+    /** @type {{ remove: () => Promise<void> }|null} */
+    let listener = null;
+    try {
+      const access = await accessNow();
+      if (two.pick === 'account') {
+        two.phase = 'account';
+        two.progress = DOWNLOAD_START;
+        listener = await BenthicCore.addListener('syncProgress', (/** @type {{ message: string }} */ { message }) => {
+          if (two.stage === 'download') two.progress = serverDownloadProgress(two.progress, message);
+        });
+        await keepAccount(
+          {
+            writeDeviceFile: () => writeDeviceBackup(BenthicCore, two.fileName),
+            downloadAccount: () => openServerLogbook(BenthicCore, access),
+            removeDeviceLogbook: () => BenthicCore.deviceLog({ action: 'remove' }),
+            forgetDeviceAccount: () => forgetDeviceAccount(),
+          },
+          {
+            file: two.file,
+            onStage: (stage, file) => {
+              two.stage = stage;
+              if (file) two.file = file;
+            },
+          },
+        );
+        two.progress = downloadFinished();
+        two.phase = 'accountDone';
+      } else {
+        two.phase = 'device';
+        two.sent = 0;
+        two.objects = { n: 0, total: 0 };
+        /** @type {import('../lib/sync-progress.js').SyncProgress|null} */
+        let progress = null;
+        listener = await BenthicCore.addListener('syncProgress', (/** @type {{ message: string }} */ { message }) => {
+          if (two.stage !== 'send') return;
+          progress = nextProgress(message, progress);
+          two.sent = progress?.fraction ?? two.sent;
+          const m = /\((\d+)\/(\d+)\)/.exec(message);
+          if (m && Number(m[2]) > 0) two.objects = { n: Math.min(Number(m[1]), Number(m[2])), total: Number(m[2]) };
+        });
+        await keepDevice(
+          {
+            connectAccount: () => openServerLogbook(BenthicCore, access),
+            history: (action, args) => BenthicCore.history(action, args),
+            push: () => pushToServer(BenthicCore),
+            rememberDeviceAccount: () => rememberDeviceAccount(access.repositoryUrl),
+          },
+          { onStage: (stage) => (two.stage = stage) },
+        );
+        two.phase = 'deviceDone';
+      }
+    } catch (e) {
+      // Nothing was erased (lib/two-logbooks.js): the device's logbook is still in the app; a file written stays where it is.
+      console.error('Keeping a logbook', two.way, failureCode(e));
+      two.phase = 'failed';
+    } finally {
+      twoBusy = false;
+      void listener?.remove();
+    }
+  }
+
+  /** « Réessayer »: back to the choice, the card of the way that failed picked. */
+  function twoAgain() {
+    two.pick = two.way;
+    two.stage = '';
+    two.phase = 'choose';
+  }
+
+  /**
+   * « Annuler la connexion » and « Revenir au carnet de … »: the account is signed out (the server's session ends too)
+   * and the device's logbook opens as it was.
+   */
+  async function twoSignOut() {
+    if (twoBusy) return;
+    twoBusy = true;
+    try {
+      await signOut({ deleteCopy: false });
+    } catch (e) {
+      console.error('Signing out', e);
+    }
+    try {
+      await startWithoutAccount();
+    } finally {
+      twoBusy = false;
+      resetFlow();
+    }
+  }
+
+  /** « Ouvrir le carnet »: the account's logbook opens (after the encrypted-data step when this device lacks the data key). */
+  async function twoOpen() {
+    if (twoBusy) return;
+    twoBusy = true;
+    try {
+      const probe = isRelease ? await probeSignInKeys() : { pairNeeded: false };
+      if (probe.pairNeeded) {
+        if (flow.plus.email) setBenthicPlusAccount({ signedIn: true, email: flow.plus.email, subscribed: true });
+        askUnlock();
+        go('pair');
+        return;
+      }
+      await accountReady();
+      resetFlow();
+    } finally {
+      twoBusy = false;
+    }
   }
 </script>
 
@@ -419,7 +578,146 @@
     <p class="bc-first-launch-server--help">{t('serverSteps.progressHelp')}</p>
     <button type="button" class="bc-first-launch-server--cancel" onclick={cancel}>{t('welcomeSteps.cancel')}</button>
   {/if}
+{:else if step === 'serverTwoLogbooks'}
+  {#if two.phase === 'choose'}
+    <!-- « Quel carnet gardez-vous ? » (to-do #347; mock-ups docs/mockups/*-serveur-deux-carnets*): two cards picked by a tap,
+         the account's first; under each, what becomes of the other logbook. -->
+    <div class="bc-first-launch-server--chip"><BenthicPlusChip onLight /></div>
+    <h2 class="bc-first-launch-server--heading bc-two-logbooks--heading">{t('twoLogbooks.title')}</h2>
+    <div class="bc-two-logbooks" role="radiogroup" aria-label={t('twoLogbooks.title')}>
+      {#each /** @type {const} */ (['account', 'device']) as which (which)}
+        {@const log = which === 'account' ? two.account : two.device}
+        {@const picked = two.pick === which}
+        <button type="button" role="radio" aria-checked={picked} class="bc-two-logbooks--card" class:bc-two-logbooks--picked={picked} onclick={() => (two.pick = which)}>
+          <span class="bc-two-logbooks--radio" aria-hidden="true">{#if picked}<Icon name="check" size={16} weight={2.6} />{/if}</span>
+          <span class="bc-two-logbooks--text">
+            <span class="bc-two-logbooks--label">{which === 'account' ? t('twoLogbooks.accountLabel', { email: s.email || flow.plus.email }) : t(dk('label'))}</span>
+            <span class="bc-two-logbooks--name">{log.name}</span>
+            <span class="bc-two-logbooks--counts">{countsOf(log)}{#if log.last}{' ·'}<br /><span class="bc-two-logbooks--last">{t('twoLogbooks.last', { ago: formatTimeAgo(log.last) })}</span>{/if}</span>
+            <span class="bc-two-logbooks--note">{which === 'account' ? t(dk('accountNote'), { place, file: fileShown }) : t('twoLogbooks.deviceNote')}</span>
+          </span>
+        </button>
+      {/each}
+    </div>
+    <button type="button" class="bc-first-launch-server--action bc-two-logbooks--keep" disabled={!two.pick || twoBusy} aria-busy={twoBusy} onclick={keepPicked}>{t('twoLogbooks.keep')}</button>
+    <button type="button" class="bc-first-launch-server--quiet bc-two-logbooks--cancel" disabled={twoBusy} onclick={twoSignOut}>{t('twoLogbooks.cancel')}</button>
+  {:else if two.phase === 'account' || two.phase === 'device'}
+    <div class="bc-first-launch-server--chip"><BenthicPlusChip onLight /></div>
+    <h2 class="bc-first-launch-server--heading">{t(two.phase === 'account' ? 'serverSteps.progressDownload' : 'serverCreate.sendingTitle')}</h2>
+    <div class="bc-first-launch-server--paper">
+      {#if two.phase === 'account'}
+        {@const saving = two.stage === 'saving' || two.stage === ''}
+        <div class="bc-first-launch-server--step">
+          {#if saving}
+            <span class="bc-first-launch-server--mark bc-first-launch-server--current"><span class="bc-first-launch-server--dot"></span></span>
+          {:else}
+            <span class="bc-first-launch-server--mark bc-first-launch-server--done"><Icon name="check" size={16} weight={2.6} /></span>
+          {/if}
+          <span class="bc-first-launch-server--text">
+            <span class="bc-first-launch-server--name" class:bc-first-launch-server--name-current={saving}>{t(dk('saving'))}</span>
+            {#if two.file}<span class="bc-first-launch-server--detail">{t('twoLogbooks.filePath', { place, file: two.file.name })}</span>{/if}
+          </span>
+        </div>
+        {#if saving}
+          <div class="bc-first-launch-server--bar">{@render bar(0, true, t(dk('saving')))}</div>
+        {/if}
+        {@const downloading = two.stage === 'download' && twoRows.download === 'current'}
+        <div class="bc-first-launch-server--step">
+          {#if saving}
+            <span class="bc-first-launch-server--mark"></span>
+          {:else if downloading}
+            <span class="bc-first-launch-server--mark bc-first-launch-server--current"><span class="bc-first-launch-server--dot"></span></span>
+          {:else}
+            <span class="bc-first-launch-server--mark bc-first-launch-server--done"><Icon name="check" size={16} weight={2.6} /></span>
+          {/if}
+          <span class="bc-first-launch-server--text">
+            <span class="bc-first-launch-server--name" class:bc-first-launch-server--name-current={downloading} class:bc-first-launch-server--waiting={saving}>{t('twoLogbooks.downloadStep')}</span>
+            {#if downloading}
+              <span class="bc-first-launch-server--detail">
+                {#if two.progress.step === 'download'}<ProgressLine done={Math.round(two.progress.received * 1000)} total={1000} count={t('serverSteps.progressPercent', { n: twoRows.percent })} />{:else}{t('serverSteps.progressListing')}{/if}
+              </span>
+            {/if}
+          </span>
+        </div>
+        {#if downloading}
+          <div class="bc-first-launch-server--bar">{@render bar(two.progress.received, two.progress.step !== 'download', t('twoLogbooks.downloadStep'))}</div>
+        {/if}
+        {@const copying = !saving && !downloading}
+        <div class="bc-first-launch-server--step">
+          {#if copying}
+            <span class="bc-first-launch-server--mark bc-first-launch-server--current"><span class="bc-first-launch-server--dot"></span></span>
+          {:else}
+            <span class="bc-first-launch-server--mark"></span>
+          {/if}
+          <span class="bc-first-launch-server--text">
+            <span class="bc-first-launch-server--name" class:bc-first-launch-server--name-current={copying} class:bc-first-launch-server--waiting={!copying}>{t(dk('copy'))}</span>
+          </span>
+        </div>
+        {#if copying}
+          <div class="bc-first-launch-server--bar">{@render bar(0, true, t(dk('copy')))}</div>
+        {/if}
+      {:else}
+        {@const connecting = two.stage !== 'send'}
+        <div class="bc-first-launch-server--step">
+          {#if connecting}
+            <span class="bc-first-launch-server--mark bc-first-launch-server--current"><span class="bc-first-launch-server--dot"></span></span>
+          {:else}
+            <span class="bc-first-launch-server--mark bc-first-launch-server--done"><Icon name="check" size={16} weight={2.6} /></span>
+          {/if}
+          <span class="bc-first-launch-server--text">
+            <span class="bc-first-launch-server--name" class:bc-first-launch-server--name-current={connecting}>{t('serverSteps.progressConnect')}</span>
+            <span class="bc-first-launch-server--detail">{s.email || flow.plus.email}</span>
+          </span>
+        </div>
+        <div class="bc-first-launch-server--step">
+          {#if connecting}
+            <span class="bc-first-launch-server--mark"></span>
+          {:else}
+            <span class="bc-first-launch-server--mark bc-first-launch-server--current"><span class="bc-first-launch-server--dot"></span></span>
+          {/if}
+          <span class="bc-first-launch-server--text">
+            <span class="bc-first-launch-server--name" class:bc-first-launch-server--name-current={!connecting} class:bc-first-launch-server--waiting={connecting}>{t(dk('sending'))}</span>
+            {#if !connecting && two.objects.total}
+              <span class="bc-first-launch-server--detail"><ProgressLine done={two.objects.n} total={two.objects.total} count={t('serverCreate.objects', { n: two.objects.n, total: two.objects.total })} /></span>
+            {/if}
+          </span>
+        </div>
+        {#if !connecting}
+          <div class="bc-first-launch-server--bar">{@render bar(Math.min(1, two.sent), two.sent <= 0, t(dk('sending')))}</div>
+        {/if}
+      {/if}
+    </div>
+    <p class="bc-first-launch-server--help">{t('twoLogbooks.keepOpen')}</p>
+  {:else}
+    <!-- The ends and the failure: a tile, the title, what happened, the buttons. -->
+    {@const failed = two.phase === 'failed'}
+    <div class="bc-two-logbooks--end">
+      <span class="bc-first-launch-server--tile" class:bc-two-logbooks--tile-done={!failed} aria-hidden="true"><Icon name={failed ? 'wifiOff' : 'check'} size={28} weight={failed ? 1.8 : 2.4} /></span>
+      {#if failed}
+        <h2 class="bc-first-launch-server--heading">{t('serverSteps.offlineTitle')}</h2>
+        <p class="bc-two-logbooks--lead">{t(dk('failed'))}</p>
+        <p class="bc-two-logbooks--lead">{t(dk('check'))}</p>
+        <button type="button" class="bc-first-launch-server--action bc-two-logbooks--end-action" disabled={twoBusy} onclick={twoAgain}>{t('serverSteps.retry')}</button>
+        <button type="button" class="bc-first-launch-server--quiet bc-two-logbooks--back" disabled={twoBusy} onclick={twoSignOut}>{t(dk('back'))}</button>
+      {:else}
+        <h2 class="bc-first-launch-server--heading">{t(two.phase === 'accountDone' ? 'twoLogbooks.accountDoneTitle' : 'twoLogbooks.deviceDoneTitle')}</h2>
+        <p class="bc-two-logbooks--lead">{two.phase === 'accountDone' ? t(dk('accountDone'), { place, file: fileShown }) : t(dk('deviceDone'))}</p>
+        <button type="button" class="bc-first-launch-server--action bc-two-logbooks--end-action" disabled={twoBusy} aria-busy={twoBusy} onclick={twoOpen}>{t('twoLogbooks.open')}</button>
+      {/if}
+    </div>
+  {/if}
 {/if}
+
+{#snippet bar(/** @type {number} */ value, /** @type {boolean} */ indeterminate, /** @type {string} */ label)}
+  {#if wavy}
+    <LinearWavyProgress {value} {indeterminate} {label} />
+  {:else}
+    <!-- iOS and the desktop: the flat bar (moving while nothing is counted). -->
+    <div class="bc-two-logbooks--flat" class:bc-two-logbooks--flat-moving={indeterminate} role="progressbar" aria-label={label} aria-valuemin="0" aria-valuemax="100" aria-valuenow={indeterminate ? undefined : Math.round(value * 100)}>
+      <span class="bc-two-logbooks--flat-fill" style:width={indeterminate ? '30%' : `${value * 100}%`}></span>
+    </div>
+  {/if}
+{/snippet}
 
 <style>
   @layer bc.components {
@@ -731,6 +1029,186 @@
     @media (prefers-reduced-motion: reduce) {
       .bc-first-launch-server--action {
         transition: none;
+      }
+    }
+
+    /* « Quel carnet gardez-vous ? » (to-do #347; mock-ups docs/mockups/*-serveur-deux-carnets*). */
+    .bc-first-launch-server--heading.bc-two-logbooks--heading {
+      margin-bottom: 16px;
+    }
+
+    .bc-two-logbooks {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .bc-two-logbooks--card {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      width: 100%;
+      padding: 16px;
+      border: 1px solid var(--bc-surface-container-highest);
+      border-radius: 20px;
+      background: var(--bc-surface);
+      color: var(--bc-text);
+      font: inherit;
+      text-align: start;
+      cursor: pointer;
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-release-row-main);
+        outline-offset: 2px;
+      }
+    }
+
+    /* The card picked: a 2 dp border in the selection blue (the padding keeps the content in place). */
+    .bc-two-logbooks--picked {
+      padding: 15px;
+      border: 2px solid var(--bc-release-row-main);
+      background: var(--bc-release-hero);
+    }
+
+    .bc-two-logbooks--radio {
+      flex: none;
+      box-sizing: border-box;
+      width: 24px;
+      height: 24px;
+      border: 2px solid var(--bc-release-pending);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--bc-release-on-panel);
+
+      .bc-two-logbooks--picked & {
+        border: none;
+        background: var(--bc-release-row-main);
+      }
+    }
+
+    .bc-two-logbooks--text {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .bc-two-logbooks--label {
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 600;
+      color: var(--bc-text-2);
+      overflow-wrap: anywhere;
+    }
+
+    .bc-two-logbooks--name {
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+
+    .bc-two-logbooks--counts {
+      font-size: 14px;
+      line-height: 19px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-two-logbooks--last {
+      white-space: nowrap;
+    }
+
+    .bc-two-logbooks--note {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--bc-surface-container-highest);
+      font-size: 14px;
+      line-height: 19px;
+    }
+
+    .bc-first-launch-server--action.bc-two-logbooks--keep {
+      margin-top: 0;
+    }
+
+    /* The ends and the failure: centred in the step's room, the texts centred, the buttons at the end of the line. */
+    .bc-two-logbooks--end {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+      padding-bottom: 72px;
+
+      .bc-first-launch-server--tile {
+        align-self: center;
+      }
+    }
+
+    .bc-first-launch-server--tile.bc-two-logbooks--tile-done {
+      background: var(--bc-encrypted-done-badge);
+      color: var(--bc-release-ok);
+    }
+
+    .bc-two-logbooks--lead {
+      margin: 0 0 12px;
+      font-size: 15px;
+      line-height: 21px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-first-launch-server--action.bc-two-logbooks--end-action {
+      margin-top: 8px;
+    }
+
+    /* iOS and the desktop: the flat bar of the other Benthic+ steps. */
+    .bc-two-logbooks--flat {
+      position: relative;
+      height: 8px;
+      margin: 2px 0;
+      border-radius: 4px;
+      overflow: hidden;
+      background: var(--bc-release-track);
+    }
+
+    .bc-two-logbooks--flat-fill {
+      position: absolute;
+      inset: 0 auto 0 0;
+      border-radius: 4px;
+      background: var(--bc-release-row-main);
+      transition: width 0.3s;
+    }
+
+    .bc-two-logbooks--flat-moving .bc-two-logbooks--flat-fill {
+      animation: bc-two-logbooks-move 1.4s ease-in-out infinite;
+    }
+
+    @keyframes bc-two-logbooks-move {
+      from {
+        left: -30%;
+      }
+      to {
+        left: 100%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bc-two-logbooks--flat-moving .bc-two-logbooks--flat-fill {
+        animation: none;
+        left: 0;
+      }
+    }
+
+    /* Phone: every button of these screens takes the width of the column (the mock-ups). */
+    @media (max-width: 767.98px) {
+      .bc-two-logbooks--keep,
+      .bc-two-logbooks--end-action,
+      .bc-two-logbooks--cancel,
+      .bc-two-logbooks--back {
+        align-self: stretch;
+        justify-content: center;
       }
     }
   }

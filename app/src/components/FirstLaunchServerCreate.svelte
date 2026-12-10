@@ -17,6 +17,7 @@
   import { flow, go, goBackTo, goReplace } from '../lib/first-launch.svelte.js';
   import { logbook, importFile as importLogbookFile } from '../lib/logbook.svelte.js';
   import { ServerLogbookError, createServerLogbook, pushToServer } from '../lib/server-logbook.js';
+  import { rememberDeviceAccount } from '../lib/two-logbooks.js';
   import { nextProgress } from '../lib/sync-progress.js';
   import { stopScreen } from '../lib/server-create.js';
   import { logbookFileName, sanitiseLogbookName } from '../lib/logbook-name.js';
@@ -139,7 +140,11 @@
           importFile: file ? () => importLogbookFile(file) : undefined,
           onStage: (next) => {
             stage = next;
-            if (next === 'sending') c.deviceReady = true;
+            if (next === 'sending') {
+              c.deviceReady = true;
+              // The device's logbook is now this account's (to-do #347): a later sign-in to it does not ask which one to keep.
+              if (c.source === 'device') rememberDeviceAccount(access.repositoryUrl);
+            }
           },
         });
       }

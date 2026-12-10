@@ -188,9 +188,14 @@
 			</array>
 		</dict>
 	</array>
-	<!-- The file is copied into the app (Inbox) and read once; it is not edited in place. -->
+	<!-- The app's Documents folder shows in the Files app as « Benthic » (to-do #347: the device's logbook is written
+	     there as a .benthic file before the account's replaces it). Both keys are needed for Files to list it. A file
+	     opened from another app comes as its own address (security-scoped, stageSharedFile) and is read once, never
+	     edited in place. -->
+	<key>UIFileSharingEnabled</key>
+	<true/>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
-	<false/>
+	<true/>
 	<!-- The app's iCloud Drive folder shows in the Files app as « Benthic » (task 2026-11-16-261). -->
 	<key>NSUbiquitousContainers</key>
 	<dict>

@@ -771,7 +771,7 @@
   });
 
   /** The steps that draw their own heading (the server's, the Benthic+ screens and the two stops of an upload). */
-  const OWN_HEADING = ['server', 'serverCode', 'serverDownload', 'serverOffline', 'createInterrupted', 'createOffline', 'createFailed', 'benthicPlusConnect', 'benthicPlusOffer', 'benthicPlusAll', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair'];
+  const OWN_HEADING = ['server', 'serverCode', 'serverDownload', 'serverTwoLogbooks', 'serverOffline', 'createInterrupted', 'createOffline', 'createFailed', 'benthicPlusConnect', 'benthicPlusOffer', 'benthicPlusAll', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair'];
 
   /**
    * « Ouvrir mon carnet » of « Votre carnet est prêt »: the core downloaded the logbook through the git sync (mobile), so
@@ -1173,7 +1173,7 @@
         {:else if step === 'openGit'}
           <h3 class="bc-first-launch--subtitle">{t('welcomeSteps.gitStepTitle')}</h3>
           <FirstLaunchGit create={false} router={f7router} afterConnect={async () => resetFlow()} onswitch={() => go('createLink')} onconnect={windowTakes ? createGit : undefined} />
-        {:else if step === 'server' || step === 'serverCode' || step === 'serverOffline' || step === 'serverDownload'}
+        {:else if step === 'server' || step === 'serverCode' || step === 'serverOffline' || step === 'serverDownload' || step === 'serverTwoLogbooks'}
           <FirstLaunchServer {step} />
         {:else if step === 'createName' || step === 'createSend' || step === 'createInterrupted' || step === 'createOffline' || step === 'createFailed'}
           <FirstLaunchServerCreate {step} {openInWindow} onfinished={serverCreated} onlater={serverLater} onstop={serverStopped} />
@@ -2057,6 +2057,11 @@
 
       .bc-first-launch--step {
         align-self: start;
+      }
+
+      /* The ends and the failure of « Quel carnet gardez-vous ? » are centred in the room, as in their mock-ups. */
+      .bc-first-launch--step:has(:global(.bc-two-logbooks--end)) {
+        align-self: stretch;
       }
 
       .bc-first-launch :global(.bc-welcome-help-link) {

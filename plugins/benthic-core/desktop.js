@@ -813,6 +813,13 @@ export class BenthicCoreDesktop extends WebPlugin {
       if (!exists) throw reject('NO_DIVES');
       return { json: await this.core('importDives', { file: this.repo, source: 'this device' }) };
     }
+    if (options?.action === 'remove') {
+      // « Quel carnet gardez-vous ? », the account's (to-do #347): called only once the device's logbook is written to a
+      // .benthic file and the account's logbook is on the computer.
+      const fs = this.bridge.fs;
+      if (await fs.exists({ path: this.repoDir })) await fs.removeTree({ path: this.repoDir });
+      return { removed: exists };
+    }
     throw reject('BAD_REQUEST');
   }
 
@@ -1035,6 +1042,19 @@ export class BenthicCoreDesktop extends WebPlugin {
     if (!options?.name || options.base64 == null) throw reject('Missing name or data', 'BAD_ARGUMENT');
     const { path } = await this.bridge.fs.writeFile({ area: 'share', name: options.name, base64: options.base64 });
     return { uri: fileUrl(path) };
+  }
+
+  /**
+   * A staged file copied to the Downloads folder under a free name (core-api.js, saveVisibleFile).
+   * @param {{uri?: string, name?: string}} options
+   */
+  async saveVisibleFile(options) {
+    if (!options?.uri || !options?.name) throw reject('Missing uri or name', 'BAD_ARGUMENT');
+    try {
+      return await this.bridge.saveVisible({ path: options.uri, name: options.name });
+    } catch (e) {
+      throw reject(String(/** @type {any} */ (e)?.message ?? e), /BAD_ARGUMENT/.test(String(/** @type {any} */ (e)?.message ?? e)) ? 'BAD_ARGUMENT' : 'FAILED');
+    }
   }
 
   /** There is no share sheet to grant access to on the desktop. @param {{uri?: string}} options */

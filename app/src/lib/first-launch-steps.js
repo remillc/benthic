@@ -17,7 +17,9 @@
 //   start → signIn → benthicPlusConnect (« Se connecter ou créer un compte ») → email → server → serverCode → a subscribed
 //     account: serverDownload → benthicPlusReady (« Votre carnet est prêt »), or createSend when the account holds no
 //     logbook (9 December 2026: no choice screen any more; the device's logbook is sent, or an empty one is created, see
-//     lib/server-create.js; createSend → createInterrupted | createOffline | createFailed); any other account: benthicPlusOffer
+//     lib/server-create.js; createSend → createInterrupted | createOffline | createFailed), or serverTwoLogbooks when the
+//     account and this device each hold a different logbook (« Quel carnet gardez-vous ? », to-do #347: its choice, the two
+//     ways, their ends and the failure are phases of that one step, lib/two-logbooks.js); any other account: benthicPlusOffer
 //   The desktop window's « Commencer un carnet sur cet ordinateur » (Benthic+) opens createName (→ createOffline).
 //   start → discover → benthicPlusOffer (« Benthic+, l'offre ») → welcome → benthicPlusWelcome (after a purchase) → benthicPlusReady
 //   benthicPlusOffer → benthicPlusAll (« Tout ce qui est inclus », task 2026-11-19-295): « Retour » returns to the offer.
@@ -31,7 +33,7 @@
  * @typedef {'start'|'new'|'cloudService'|'cloudConnect'|'cloudConnected'|'webdav'|'git'
  *   |'import'|'importDivelogs'|'importProgress'|'importNew'|'importBenthic'
  *   |'open'|'openCloudService'|'openCloudConnect'|'openCloudConnected'|'openChoose'|'openWebdav'|'openGit'
- *   |'server'|'serverCode'|'serverOffline'|'serverDownload'
+ *   |'server'|'serverCode'|'serverOffline'|'serverDownload'|'serverTwoLogbooks'
  *   |'benthicPlusConnect'|'benthicPlusOffer'|'benthicPlusAll'|'benthicPlusReady'|'benthicPlusWelcome'|'benthicPlusPair'
  *   |'createName'|'createSend'|'createInterrupted'|'createOffline'|'createFailed'} Step
  */
@@ -76,6 +78,7 @@ const FORWARD = {
   'benthicPlusOffer:signIn': 'benthicPlusConnect',
   'benthicPlusWelcome:next': 'benthicPlusReady',
   'serverDownload:ready': 'benthicPlusReady',
+  'serverTwoLogbooks:pair': 'benthicPlusPair',
   // A device without the account's data key (task 2026-11-23-348): the pairing step comes before « Votre carnet est prêt ».
   'serverDownload:pair': 'benthicPlusPair',
   'benthicPlusPair:ready': 'benthicPlusReady',
@@ -173,10 +176,10 @@ export function hasBack(step, leavable = false) {
 
 /**
  * The steps with no « Retour »: a running import or download (they have « Annuler »), the upload and its two stops
- * (« Ne pas attendre », « Reprendre l'envoi », « Revenir à l'accueil »), and the end of the Benthic+ screens, which
- * leave through their own buttons.
+ * (« Ne pas attendre », « Reprendre l'envoi », « Revenir à l'accueil »), « Quel carnet gardez-vous ? » (« Annuler la
+ * connexion » signs out, never a gesture), and the end of the Benthic+ screens, which leave through their own buttons.
  */
-const NO_BACK = /** @type {Step[]} */ (['importProgress', 'importBenthic', 'serverDownload', 'createSend', 'createInterrupted', 'createOffline', 'createFailed', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair']);
+const NO_BACK = /** @type {Step[]} */ (['importProgress', 'importBenthic', 'serverDownload', 'serverTwoLogbooks', 'createSend', 'createInterrupted', 'createOffline', 'createFailed', 'benthicPlusOffer', 'benthicPlusReady', 'benthicPlusWelcome', 'benthicPlusPair']);
 
 /**
  * What the system Back (Android back key and gesture, predictive back; the iOS left-edge swipe) does on a step. It does

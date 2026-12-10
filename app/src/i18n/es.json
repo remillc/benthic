@@ -3363,7 +3363,7 @@
       "Versión gratuita: sus condiciones de uso aparecen antes de empezar o importar un diario, con el botón «Rechazar». Allí elige si se envían los informes de errores.",
       "Benthic Bureau: la versión descargada del sitio web se actualiza sola; el aviso «Actualización lista» le avisa, y Acerca de muestra su estado. En el diario, los viajes forman bloques redondeados, cada año tiene su propio título y la banda azul muestra el mes al desplazarse. Con el teclado, las flechas también pasan por los viajes; Espacio o Intro abre o cierra el viaje. En «Descubrir Benthic+», «¿Ya estás suscrito? Inicia sesión» está bajo el precio.",
       "Tabletas Android: en horizontal, Acerca de muestra sus enlaces en dos columnas.",
-      "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección; sin inmersiones en el dispositivo, se crea un diario vacío. «Suscribirse» en la cuenta abre la compra en la tienda, tras iniciar sesión si hace falta. Durante las pruebas beta, «Suscribirse» muestra «No disponible durante las pruebas beta.»",
+      "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección; sin inmersiones en el dispositivo, se crea un diario vacío. «Suscribirse» en la cuenta abre la compra en la tienda, tras iniciar sesión si hace falta. Durante las pruebas beta, «Suscribirse» muestra «No disponible durante las pruebas beta.» Cuando el dispositivo y la cuenta tienen cada uno un diario, «¿Qué diario conserva?» pregunta cuál conservar: el del dispositivo se guarda antes en un archivo .benthic visible, o sustituye al de la cuenta, cuyo diario anterior queda en Copia de seguridad y restauración.",
       "Correcciones: el perfil de la inmersión termina en la salida, sin franja vacía. En tabletas Android, la flecha de volver de Ajustes le lleva a la pantalla desde la que los abrió. Cada inmersión se abre en Información, en tabletas y ordenadores. El diario de ejemplo también se abre cuando el diario del dispositivo está vacío. En Windows, la exportación UDDF de Benthic Bureau funciona. El precio de Benthic+ se escribe «14,99 US$». En tabletas Android en horizontal, las condiciones de Benthic+ se desplazan en un solo bloque y el botón queda debajo del texto. En tabletas, la oferta de Benthic+ mantiene un margen bajo su último botón. «Reintentar» vuelve a iniciar la conexión o el envío al servidor de Benthic tras un corte. «Importar un diario» ya no tiene una pregunta bajo el título ni filas «Diario de la versión anterior». La tarjeta de un archivo .benthic muestra el logo sin marco. Su contenido dice «100 inmersiones y 28 sitios». Una cuenta creada de nuevo con la misma dirección puede volver a enviar su diario. Tras iniciar sesión en Benthic+, el diario del dispositivo se envía al servidor. Cuando el servidor responde con un error, la app ya no dice que no está disponible. Un acceso concedido por Benthic ya no aparece como una suscripción de Google Play. En tabletas, una dirección larga ya no desborda « Gestionar la cuenta ». Importar un archivo cuyas inmersiones ya están todas en el diario muestra « Ninguna inmersión nueva » en lugar de un error. En iPhone, el nombre de un campo solo aparece encima del campo, y el texto escrito empieza a la izquierda. En Android, el envío del diario al servidor de Benthic muestra la barra de progreso ondulada. En teléfonos, las condiciones de Benthic+ y de la versión gratuita caben en el ancho de la pantalla, y sus botones van después del texto en lugar de taparlo. En iPhone, el nombre del diario en la parte superior de la pantalla Diario usa todo el espacio hasta los botones."
     ],
     "source": "Código fuente",
@@ -8081,6 +8081,94 @@
       "paused": "Sincronización en pausa",
       "pausedText": "Elegir qué datos conservar en este dispositivo.",
       "choose": "Elegir"
+    }
+  },
+  "twoLogbooks": {
+    "title": "¿Qué diario conserva?",
+    "accountLabel": "En su cuenta · {email}",
+    "accountName": "Diario",
+    "dives": {
+      "one": "{n} inmersión",
+      "other": "{n} inmersiones"
+    },
+    "sites": {
+      "one": "{n} sitio",
+      "other": "{n} sitios"
+    },
+    "last": "última inmersión {ago}",
+    "deviceNote": "Sustituye el diario de la cuenta. El anterior queda en el historial de la cuenta, y Copia de seguridad y restauración permite volver a él.",
+    "keep": "Conservar este diario",
+    "cancel": "Cancelar el inicio de sesión",
+    "fileName": "Diario del {date}",
+    "placeDownloads": "Descargas",
+    "placeFiles": "Archivos › Benthic",
+    "filePath": "{place} › {file}",
+    "downloadStep": "Descargando el diario de la cuenta",
+    "keepOpen": "Mantenga la app abierta hasta el final.",
+    "accountDoneTitle": "Diario de la cuenta abierto",
+    "deviceDoneTitle": "Diario enviado",
+    "open": "Abrir el diario",
+    "device": {
+      "phone": {
+        "label": "En este teléfono",
+        "accountNote": "El diario de este teléfono se guarda en {place}, como «{file}», y luego se quita de la app. Podrá volver a importarlo.",
+        "saving": "Guardando el diario de este teléfono",
+        "copy": "Copiando el diario en este teléfono",
+        "sending": "Enviando el diario de este teléfono",
+        "accountDone": "El diario de este teléfono está guardado en {place}, como «{file}». Impórtelo para volver a abrirlo.",
+        "deviceDone": "El diario de este teléfono es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
+        "failed": "No se ha borrado nada. El diario de este teléfono sigue abierto en la app.",
+        "check": "Compruebe que este teléfono está conectado a Internet y vuelva a intentarlo.",
+        "back": "Volver al diario de este teléfono"
+      },
+      "tablet": {
+        "label": "En esta tableta",
+        "accountNote": "El diario de esta tableta se guarda en {place}, como «{file}», y luego se quita de la app. Podrá volver a importarlo.",
+        "saving": "Guardando el diario de esta tableta",
+        "copy": "Copiando el diario en esta tableta",
+        "sending": "Enviando el diario de esta tableta",
+        "accountDone": "El diario de esta tableta está guardado en {place}, como «{file}». Impórtelo para volver a abrirlo.",
+        "deviceDone": "El diario de esta tableta es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
+        "failed": "No se ha borrado nada. El diario de esta tableta sigue abierto en la app.",
+        "check": "Compruebe que esta tableta está conectada a Internet y vuelva a intentarlo.",
+        "back": "Volver al diario de esta tableta"
+      },
+      "iphone": {
+        "label": "En este iPhone",
+        "accountNote": "El diario de este iPhone se guarda en {place}, como «{file}», y luego se quita de la app. Podrá volver a importarlo.",
+        "saving": "Guardando el diario de este iPhone",
+        "copy": "Copiando el diario en este iPhone",
+        "sending": "Enviando el diario de este iPhone",
+        "accountDone": "El diario de este iPhone está guardado en {place}, como «{file}». Impórtelo para volver a abrirlo.",
+        "deviceDone": "El diario de este iPhone es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
+        "failed": "No se ha borrado nada. El diario de este iPhone sigue abierto en la app.",
+        "check": "Compruebe que este iPhone está conectado a Internet y vuelva a intentarlo.",
+        "back": "Volver al diario de este iPhone"
+      },
+      "ipad": {
+        "label": "En este iPad",
+        "accountNote": "El diario de este iPad se guarda en {place}, como «{file}», y luego se quita de la app. Podrá volver a importarlo.",
+        "saving": "Guardando el diario de este iPad",
+        "copy": "Copiando el diario en este iPad",
+        "sending": "Enviando el diario de este iPad",
+        "accountDone": "El diario de este iPad está guardado en {place}, como «{file}». Impórtelo para volver a abrirlo.",
+        "deviceDone": "El diario de este iPad es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
+        "failed": "No se ha borrado nada. El diario de este iPad sigue abierto en la app.",
+        "check": "Compruebe que este iPad está conectado a Internet y vuelva a intentarlo.",
+        "back": "Volver al diario de este iPad"
+      },
+      "desktop": {
+        "label": "En este ordenador",
+        "accountNote": "El diario de este ordenador se guarda en {place}, como «{file}», y luego se quita de la app. Podrá volver a importarlo.",
+        "saving": "Guardando el diario de este ordenador",
+        "copy": "Copiando el diario en este ordenador",
+        "sending": "Enviando el diario de este ordenador",
+        "accountDone": "El diario de este ordenador está guardado en {place}, como «{file}». Impórtelo para volver a abrirlo.",
+        "deviceDone": "El diario de este ordenador es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
+        "failed": "No se ha borrado nada. El diario de este ordenador sigue abierto en la app.",
+        "check": "Compruebe que este ordenador está conectado a Internet y vuelva a intentarlo.",
+        "back": "Volver al diario de este ordenador"
+      }
     }
   }
 }
