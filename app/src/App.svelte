@@ -92,6 +92,7 @@
   import { followStatusBar } from './lib/status-bar.js';
   import { App as CapacitorApp } from '@capacitor/app';
   import { enableDialogFit } from './lib/dialog-fit.js';
+  import { enableActionsFit } from './lib/actions-fit.js';
   import { guardFramework7Html } from './lib/f7-html-guard.js';
   import { enableTopBarScroll } from './lib/top-bar.js';
   import { enableDeepLinks } from './lib/open-link.js';
@@ -523,6 +524,8 @@
     }
     // Dialog buttons stacked when they do not fit on one line (task 2026-11-14-143).
     enableDialogFit(f7);
+    // Action sheets: every choice on one line, the text a little smaller if needed (10 December 2026).
+    enableActionsFit(f7);
     f7ready(() => {
       // Navigation (docs/architecture.md, section 13): the guard on every router, the swipe back under it, the
       // pages kept in the order of the history, the trace, and the check of the page once each navigation has settled.

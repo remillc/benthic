@@ -1514,6 +1514,10 @@ html.bc-ipad .bc-band-search.searchbar {
 .ios {
   --bc-title-font: -apple-system, 'SF Pro Display', system-ui, sans-serif;
   --f7-font-family: 'Source Sans 3', -apple-system, system-ui, sans-serif;
+  /* Action sheets (10 December 2026): 18 px instead of Framework7's 20, 16 px from the sides; lib/actions-fit.js makes
+     a sheet smaller still when one of its choices does not fit on one line. */
+  --f7-actions-button-font-size: 18px;
+  --f7-actions-button-padding: 0 16px;
 }
 
 @layer bc.base {
