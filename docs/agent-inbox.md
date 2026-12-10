@@ -10752,3 +10752,53 @@ Done with task 565 (see there). « Refuser » and Android's Back (through lib/ba
 - [x] Phone, then tablet: « Refuser » returns to the first screen; « Commencer un carnet » opens the dialog again (tests/app/free-terms.test.mjs; tests/e2e/navigation.mjs, first launch).
 - [x] The sample logbook opens with no dialog, on phone, tablet and desktop.
 - [x] Accepting after a refusal works, and the box's state goes to Réglages › Avancé.
+
+## [ ] 2026-12-10-567 Sign-in to Benthic+: « Quel carnet gardez-vous ? » when the device and the account each have a different logbook (to-do #347)
+
+Christian decided this on 10 December 2026. Work in `main`. This replaces case 4 of `afterServerLookup` (`lib/server-create.js`), where the server's logbook is downloaded without a word.
+
+**Mock-ups** (in `docs/mockups/`), seven screens per device, in this order:
+- `deux-carnets`: the choice, nothing picked yet;
+- `deux-carnets-compte`: the account's logbook picked;
+- `deux-carnets-compte-progres` and `deux-carnets-compte-fin`: keeping the account's logbook;
+- `deux-carnets-appareil-progres` and `deux-carnets-appareil-fin`: keeping the device's logbook;
+- `deux-carnets-echec`: failure.
+
+The files, by device:
+- Android phone: `android-serveur-deux-carnets*`;
+- iPhone: `ios-serveur-deux-carnets*`;
+- Android tablet, landscape: `android-tablette-serveur-deux-carnets*-paysage`;
+- iPad: `ipad-serveur-deux-carnets*`;
+- desktop: `bureau-serveur-deux-carnets*`.
+
+The macOS look follows the other `bureau-serveur-*-macos` screens.
+
+1. **When:** after the server lookup, the server has a logbook and the device has one with dives, and the device's logbook is not already the account's own. A logbook last synced with this same account is not « different »: sync it as today. In every other case nothing changes: `send`, `blank`, `download`.
+2. **The screen**, in the right pane of the sign-in screens, after the code. Pill « Benthic+ », title « Quel carnet gardez-vous ? », and two cards you pick by tapping. A tick in a filled circle marks the picked card, an empty circle the other. The account's card comes first.
+   - Each card has a label: « Sur votre compte · {courriel} », or « Sur ce téléphone / cette tablette / cet ordinateur / cet iPhone / cet iPad ». Then the logbook's name. Then « {n} plongées · {n} sites · dernière plongée il y a … ».
+   - Under each card, a line says what becomes of the other logbook:
+     - account card: « Le carnet de {appareil} est enregistré dans {lieu}, sous « {fichier} », puis retiré de l’app. Vous pourrez le réimporter. »
+     - device card: « Il remplace le carnet du compte. L’ancien reste dans l’historique du compte, et Sauvegarde et restauration permet d’y revenir. »
+   - « Garder ce carnet » (filled, disabled until a card is picked) and « Annuler la connexion » (text button: signs out, and the device's logbook stays as it was).
+3. **Keep the account's logbook:**
+   - First write the device's logbook to a `.benthic` file the person can see. Android and desktop: the Téléchargements folder. iOS: Fichiers › Benthic (the app's Documents folder, visible in Files). Name it « Carnet du {date courte}.benthic », for example « Carnet du 10 déc. 2026.benthic », adding « (2) » if the name is taken.
+   - Only once the file is written, remove the device's logbook from the app. Then download the account's, as the existing « Téléchargement du carnet » does. Its steps: « Enregistrement du carnet de {appareil} » (done, with the file's place and name under it), « Téléchargement du carnet du compte » (progress), « Copie du carnet sur {appareil} ».
+   - End: « Carnet du compte ouvert ». « Le carnet de {appareil} est enregistré dans {lieu}, sous « {fichier} ». Importez-le pour le rouvrir. » Button « Ouvrir le carnet ».
+4. **Keep the device's logbook:** it replaces the account's logbook on the server.
+   - The account's old logbook stays in its history, so « Sauvegarde et restauration » can bring it back. Check that it really does, and say how in your report.
+   - Steps: « Connexion au serveur » (done), then « Envoi du carnet de {appareil} » (progress).
+   - End: « Carnet envoyé ». « Le carnet de {appareil} est maintenant celui du compte. L’ancien est dans Sauvegarde et restauration. » Button « Ouvrir le carnet ».
+5. **Failure** (server unreachable or an error during either way): nothing is erased. The device's logbook is removed only after the `.benthic` file is written and the account's logbook is fully copied. Until then it stays open in the app.
+   - Screen: « Le serveur ne répond pas ». « Rien n’a été effacé. Le carnet de {appareil} est toujours ouvert dans l’app. » « Vérifiez que {appareil} est connecté à Internet, puis réessayez. »
+   - Buttons « Réessayer » (back to the choice) and « Revenir au carnet de {appareil} » (signs out).
+   - If the `.benthic` file was already written, it stays where it is.
+6. « Réunir les deux » is not in this version.
+7. i18n: fr first, then en, de, es. Counts and dates use the app's existing formatters.
+
+**Check (tick in your report):**
+- [ ] Phone: a device logbook with 3 dives, an account with another logbook: the screen shows both. « Garder ce carnet » stays disabled until a card is picked.
+- [ ] Keep the account's: the `.benthic` file is in Téléchargements (Android) or Files › Benthic (iOS), imports back with its 3 dives, and the account's logbook opens.
+- [ ] Keep the device's: the server holds the device's logbook, and Sauvegarde et restauration lists the old one.
+- [ ] Cut the network during each way: the failure screen, nothing lost, « Réessayer » works.
+- [ ] Same account signed in again on the same device: no question.
+- [ ] Tablet, iPad and desktop match their mock-ups.
