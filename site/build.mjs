@@ -2655,7 +2655,7 @@ await write(
     (hasTesterSample
       ? '\n/carnet-exemple.benthic\n  Content-Type: application/vnd.benthic+zip\n  Content-Disposition: attachment; filename="carnet-exemple.benthic"\n  X-Robots-Tag: noindex\n'
       : '') +
-    '\n/carnet-exemple.uddf\n  Content-Type: application/xml; charset=utf-8\n  Content-Disposition: attachment; filename="carnet-exemple.uddf"\n  X-Robots-Tag: noindex\n',
+    '\n/carnet-exemple.uddf\n  Content-Type: application/octet-stream\n  Content-Disposition: attachment; filename="carnet-exemple.uddf"\n  X-Robots-Tag: noindex\n',
 );
 await write(
   '.well-known/assetlinks.json',

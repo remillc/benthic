@@ -45,6 +45,9 @@ export function logbookFileName(name, existing = []) {
   return candidate;
 }
 
+/** The extensions of the files a logbook is imported from, as nameFromFile drops them. */
+const DATA_EXTENSION = /\.(ssrf|xml|uddf|udcf|benthic|zip|csv|fit|db|sde|dld|json|txt)$/i;
+
 /**
  * The name offered for an imported file: its name without the extension (`plongees.ssrf` gives
  * `plongees`); the fallback when nothing is left.
@@ -53,7 +56,11 @@ export function logbookFileName(name, existing = []) {
  * @returns {string}
  */
 export function nameFromFile(fileName, fallback) {
-  const base = String(fileName).replace(/^.*[\\/]/, '').replace(/\.[^.]*$/, '').trim();
+  // A browser may add its own extension to a download (Safari: « carnet.uddf.xml »): the logbook formats' extensions
+  // left after the last one are dropped too.
+  let base = String(fileName).replace(/^.*[\\/]/, '').replace(/\.[^.]*$/, '');
+  while (DATA_EXTENSION.test(base)) base = base.replace(DATA_EXTENSION, '');
+  base = base.trim();
   return base || fallback;
 }
 
