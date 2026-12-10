@@ -10802,3 +10802,28 @@ The macOS look follows the other `bureau-serveur-*-macos` screens.
 - [ ] Cut the network during each way: the failure screen, nothing lost, « Réessayer » works.
 - [ ] Same account signed in again on the same device: no question.
 - [ ] Tablet, iPad and desktop match their mock-ups.
+
+## [ ] 2026-12-10-569 « Cet appareil contient déjà des données »: new content and containers (replaces « Données d’un autre compte »)
+
+Christian decided this on 10 December 2026. It replaces the dialog of task 2026-12-06-520 (`AccountOtherDataDialog`, `docs/account-sync.md` « Another account on a device that already synced »). The engine and the two actions do not change, only the dialog. Mock-ups `docs/mockups/*compte-autre*` (canvases « Benthic — Téléphone », « Benthic — Tablette », « Benthic — Bureau »).
+
+**When it shows.** The diver has just signed in to their Benthic+ account on a device that synced another account. Write the dialog from their side: they want their account; the question is what to do with what is already here.
+
+1. **Containers.** iPhone: a bottom sheet, not an action sheet (« Fermer » top left, the title below it, large, left-aligned). iPad: a form sheet of 540 pt, same layout, not an alert. Android phone: a modal bottom sheet (« Fermer » text button bottom right). Android tablet and desktop: a centred Material dialog of 560 dp. All text is left-aligned. The bottom padding is at least 16 px even when the device has no bottom safe area (iPhone SE, home button), so nothing overlaps the tab bar.
+2. **Texts (fr, en, de in the mock-ups; add every other language).**
+   - Title: « Cet appareil contient déjà des données ».
+   - A card with two rows, each a small label over an address: « Vous êtes connecté à » {signed-in address}, then « Les données de cet appareil viennent de » {previous address}, or « un autre compte » when it is unknown. Each address is written once only.
+   - Under the card: « Vos plongées ne changent pas. »
+   - Only when unsent changes exist: a note with a warning icon, « « Garder seulement les données de mon compte » efface {n} modifications pas encore envoyées. »
+   - First choice (non-destructive, with a chevron, upload icon): « Ajouter les données de cet appareil à mon compte », line below « Les données de votre compte restent. Vous confirmez ensuite les pièces qui se ressemblent. » = the former « Ajouter ces données à … ».
+   - Second choice (destructive: red label, trash icon, its own explanation line; on Android an outlined card apart from the tonal first choice, so it never relies on colour alone): « Garder seulement les données de mon compte », line below « Retire les données de cet appareil. L’autre compte garde les siennes. » = the former « Prendre les données de … ».
+   - No button carries an address.
+3. **Long addresses.** An address is cut in the middle, never at its start or its end: keep the part from the « + » tag (or the last 15 characters when there is none) and shorten the part before it with « … » (`christian.remillard… +test2@gmail.com`). Check with two addresses of 40 characters on an iPhone SE (375 × 667) and an Android phone of 360 dp, in French and German (`compte-autre-se-*-ios`, `compte-autre-long-*-android`).
+4. **Words elsewhere.** The snackbar after the second choice and the « Synchronisation en pause » line keep their behaviour; change any text that still says « Prendre » or « Données d’un autre compte » to the new words. Update `docs/account-sync.md` (the dialog description and the button names).
+
+**Check (tick each in your report):**
+- [ ] Each container matches its mock-up on iPhone (with and without home button), iPad, Android phone, Android tablet in landscape and desktop.
+- [ ] The two choices still call `takeAccount()` and the join, unchanged.
+- [ ] The unsent-changes note shows only when the count is not zero; the unknown address reads « un autre compte ».
+- [ ] 40-character addresses on 375 × 667 and 360 dp, fr and de: nothing overlaps, no address breaks across lines, the bottom margin is there.
+- [ ] Screenshots of each case in the report.
