@@ -36,6 +36,7 @@
   import { BenthicImportError } from '../lib/benthic-import.js';
   import { flow, go, goBack, goBackTo, editName, currentStep, importIsRead, resetFlow } from '../lib/first-launch.svelte.js';
   import { leaveFirstLaunch } from '../lib/open-offer.svelte.js';
+  import { goToSection } from '../lib/navigation.svelte.js';
   import { CLOUD_CONNECTION_AVAILABLE, connectionNext } from '../lib/cloud-connection.js';
   import { hasBack, hasLogbookTitle, chooseOutcome, leavesFirstLaunch, offerShowsSignIn, systemBack } from '../lib/first-launch-steps.js';
   import { setWelcomeBack, welcomeBack } from '../lib/first-launch-back.js';
@@ -405,6 +406,7 @@
     }
     try {
       rememberName();
+      const imports = importer();
       await createDeviceLogbook(
         {
           deviceLogExists: async () => (await BenthicCore.listDives()).exists,
@@ -412,9 +414,14 @@
           sampleIds: () => logbook.dives.map((d) => d.id),
           remove: removeSample,
         },
-        importer(),
+        imports,
       );
+      const name = sanitiseLogbookName(flow.name);
       resetFlow();
+      // Signed in with no logbook, the section under the first launch can be Compte: the new logbook shows, as for any import
+      // (Christian, 10 December 2026).
+      await goToSection('logbook');
+      if (imports) showSnackbar(t(logbook.dives.length ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: logbook.dives.length }));
     } catch (e) {
       failed(e);
     } finally {
@@ -467,6 +474,7 @@
       });
       resetFlow();
       dropStaged(source);
+      if (!replacing) await goToSection('logbook');
       const name = sanitiseLogbookName(source.name);
       showSnackbar(t(result.nothingNew ? 'benthicImport.doneNothingNew' : result.dives ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: result.dives }));
       if (result.skipped) showSnackbar(t('benthicImport.mediaSkipped', { n: result.skipped }));

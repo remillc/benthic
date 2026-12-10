@@ -33,6 +33,7 @@
 #include "core/filterpresettable.h"
 #include "core/subsurface-time.h"
 #include "core/file.h"
+#include "core/parse.h"
 #include "core/import-csv.h"
 #include "core/xmlparams.h"
 #include "core/fulltext.h"
@@ -53,6 +54,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <iterator>
 #include <ctime>
 #include <initializer_list>
 #include <map>
@@ -4517,9 +4519,99 @@ int import_dives_files(const std::vector<std::string> &files, const std::string 
 
 namespace internal {
 
+// A big UDDF file is read in pieces. Subsurface turns UDDF into its own XML with uddf.xslt, whose dive
+// templates look things up with `//gasdefinitions/mix[@id=...]`, `//dive_site[@id=...]` and the like for
+// every waypoint: each lookup walks the whole document, so the time grows with the square of the file
+// (206 dives, 18 MB: over 5 minutes; a tenth of it: 0.4 s). Each piece is the file's own header and
+// trailer around a few whole repetition groups, handed to the same parser, so every dive goes through the
+// same stylesheet and only the lookups get shorter. Subsurface's files are not touched.
+//
+// Files the pieces could read differently are left whole: the stylesheet counts the dives of the document
+// for the D-TWIN fallback, so a file naming D-TWIN is never cut, nor one without the plain
+// /uddf/profiledata/repetitiongroup layout.
+static size_t uddf_chunk_min_bytes = 2u << 20;
+static size_t uddf_chunk_target_bytes = 256u << 10;
+
+static bool read_uddf_in_pieces(const std::string &path, struct divelog &log, int &ret)
+{
+	std::string head;
+	std::uintmax_t size = 0;
+	{
+		std::ifstream in(path, std::ios::binary | std::ios::ate);
+		if (!in)
+			return false;
+		size = static_cast<std::uintmax_t>(in.tellg());
+		if (size < uddf_chunk_min_bytes)
+			return false;
+		in.seekg(0);
+		head.resize(4096);
+		head.resize(static_cast<size_t>(in.read(&head[0], 4096).gcount()));
+	}
+	if (head.find("http://www.streit.cc/uddf/") == std::string::npos)
+		return false;
+	std::string text;
+	{
+		std::ifstream in(path, std::ios::binary);
+		text.assign(std::istreambuf_iterator<char>(in), std::istreambuf_iterator<char>());
+	}
+	if (text.find("D-TWIN") != std::string::npos)
+		return false;
+	size_t data = text.find("<profiledata>");
+	size_t data_end = text.rfind("</profiledata>");
+	if (data == std::string::npos || data_end == std::string::npos || data_end < data)
+		return false;
+	size_t first = data + strlen("<profiledata>");
+	// The groups, each from its start tag to its end tag, with only white space between them.
+	std::vector<std::pair<size_t, size_t>> groups;
+	size_t pos = first;
+	for (;;) {
+		size_t start = text.find_first_not_of(" \t\r\n", pos);
+		if (start >= data_end)
+			break;
+		if (text.compare(start, 16, "<repetitiongroup") != 0 || !(text[start + 16] == ' ' || text[start + 16] == '>'))
+			return false;
+		size_t close = text.find("</repetitiongroup>", start);
+		size_t next = text.find("<repetitiongroup", start + 16);
+		if (close == std::string::npos || close > data_end || (next != std::string::npos && next < close))
+			return false;
+		close += strlen("</repetitiongroup>");
+		groups.emplace_back(start, close);
+		pos = close;
+	}
+	if (groups.size() < 2)
+		return false;
+
+	const std::string before = text.substr(0, first);
+	const std::string after = text.substr(data_end);
+	size_t i = 0;
+	int failures = 0, pieces = 0;
+	while (i < groups.size()) {
+		size_t j = i + 1;
+		while (j < groups.size() && groups[j].second - groups[i].first <= uddf_chunk_target_bytes)
+			j++;
+		std::string piece = before;
+		piece.append(text, groups[i].first, groups[j - 1].second - groups[i].first);
+		piece += after;
+		pieces++;
+		if (parse_xml_buffer(path.c_str(), piece.c_str(), static_cast<int>(piece.size()), &log, NULL))
+			failures++;
+		i = j;
+	}
+	ret = failures == pieces ? -1 : 0;
+	return true;
+}
+
+void set_uddf_chunking(size_t min_bytes, size_t target_bytes)
+{
+	uddf_chunk_min_bytes = min_bytes;
+	uddf_chunk_target_bytes = target_bytes;
+}
+
 bool read_import_file(const std::string &path, struct divelog &log)
 {
-	int ret = parse_file(path.c_str(), &log);
+	int ret = 0;
+	if (!read_uddf_in_pieces(path, log, ret))
+		ret = parse_file(path.c_str(), &log);
 	return ret != 0 && log.dives.empty();
 }
 

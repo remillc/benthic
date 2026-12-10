@@ -41,6 +41,10 @@ struct KeepFileAutogroup {
 // when no dive came out (task 2026-11-14-124).
 bool read_import_file(const std::string &path, struct divelog &log);
 
+// Sizes for reading a big UDDF file in pieces (edit.cpp): the smallest file cut, and the target size of a
+// piece. Tests lower them to compare a cut read with a whole one.
+void set_uddf_chunking(size_t min_bytes, size_t target_bytes);
+
 // Download from a dive computer (edit.cpp): NO_LOG or FORMAT_NEWER when the
 // log in memory cannot take changes.
 int check_writable(std::string &error);

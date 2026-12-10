@@ -372,3 +372,12 @@ test('the tablet empty logbook has no profile drawing (task 2026-12-07-546) and 
   // The list pane takes the whole width in portrait while the column is alone.
   assert.match(read('App.svelte'), /:has\(\.bc-release-empty\)\) \{\s*--f7-page-master-width: 100%;/);
 });
+
+test('the first launch\'s import lands on the logbook and says when it is done, whatever section is under it (10 December 2026)', () => {
+  const steps = read('components/FirstLaunchSteps.svelte');
+  assert.match(steps, /import \{ goToSection \} from '\.\.\/lib\/navigation\.svelte\.js';/);
+  // « Seulement sur cet appareil » / « Importer le carnet »: the logbook section, then « Carnet « … » importé: n plongées. ».
+  assert.match(steps, /const imports = importer\(\);\s*await createDeviceLogbook\([\s\S]*?imports,\s*\);\s*const name = sanitiseLogbookName\(flow\.name\);\s*resetFlow\(\);[\s\S]*?await goToSection\('logbook'\);\s*if \(imports\) showSnackbar\(t\(logbook\.dives\.length \? 'benthicImport\.done' : 'benthicImport\.doneNoDives', \{ name, n: logbook\.dives\.length \}\)\);/);
+  // A .benthic file creating the device's logbook lands there too.
+  assert.match(steps, /dropStaged\(source\);\s*if \(!replacing\) await goToSection\('logbook'\);/);
+});
