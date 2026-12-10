@@ -81,7 +81,7 @@ async function resumeBenthicImport(pending) {
       overlay: true,
       applyLogbook: (logbook) => (logbook ? importData('logbook.ssrf', { path: logbook.path }) : Promise.resolve(0)),
     });
-    showSnackbar(t(result.dives ? 'logbook.imported' : 'benthicImport.doneNoDives', { n: result.dives, name: file.name.replace(/.[^.]*$/, '') }));
+    showSnackbar(t(result.nothingNew ? 'benthicImport.doneNothingNew' : result.dives ? 'logbook.imported' : 'benthicImport.doneNoDives', { n: result.dives, name: file.name.replace(/.[^.]*$/, '') }));
   } catch (e) {
     const code = String(/** @type {any} */ (e)?.code ?? /** @type {any} */ (e)?.message ?? '');
     console.error('Importing the .benthic file into the new logbook', code);

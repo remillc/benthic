@@ -1060,13 +1060,16 @@ let coreErrorHook = null;
 /**
  * The core answers some expected states with a generic CORE_ERROR and only the message tells them apart: no account is set
  * (the beta's local logbook has none); a dive id the core no longer holds (the log was read again since the id was taken, the
- * app asks again under the dive's new id). They are never a fault, so never a report.
+ * app asks again under the dive's new id); an import that brings no new dive. They are never a fault, so never a report.
  * @param {unknown} message
  */
 export function isExpectedCoreMessage(message) {
   return (
     typeof message === 'string' &&
-    (/account not configured|repository not configured|dive not found/i.test(message) || isUnreachableCoreMessage(message))
+    (/account not configured|repository not configured|dive not found/i.test(message) ||
+      // An import whose dives are all in the logbook already, or a file without dives: an answer about the file (to-do #329).
+      /^(NO_NEW_DIVES|NO_DIVES)\b/.test(message) ||
+      isUnreachableCoreMessage(message))
   );
 }
 

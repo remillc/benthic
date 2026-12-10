@@ -157,7 +157,7 @@ function deviceMedia() {
  *   applyLogbook: (logbook: { path: string, dives: number }|null) => Promise<unknown>,
  *   logbookOnly?: boolean,
  * }} options `logbookOnly`: without the file's Benthic data (importBenthic); `applyLogbook` is the existing path that makes the logbook (the new device logbook, or `replaceDeviceLogbook`)
- * @returns {Promise<{ dives: number, files: number, skipped: number }>}
+ * @returns {Promise<{ dives: number, nothingNew: boolean, files: number, skipped: number }>}
  * @throws {BenthicImportError} INCOMPLETE, CANCELLED, BAD_LOGBOOK, TOO_NEW, FAILED: nothing was changed
  */
 export async function runBenthicImport(inspection, { fileName, overlay = false, applyLogbook, logbookOnly = false }) {
