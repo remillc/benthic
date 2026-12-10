@@ -2030,7 +2030,7 @@
     "gitNote": "Le dépôt doit être vide. S’il contient déjà un carnet, passez par {link}.",
     "gitNotEmpty": "Ce dépôt contient déjà un carnet.",
     "fileTitle": "Un fichier",
-    "fileHelp": "{n} formats : .ssrf, .xml, UDDF, FIT, Suunto, Shearwater et d’autres carnets.",
+    "fileHelp": "{n} formats : .benthic, .ssrf, .xml, UDDF, FIT, Suunto, Shearwater et d’autres carnets.",
     "fileUnreadable": "Ce fichier n’a pas pu être lu",
     "fileUnreadableHelp": "« {name} » n’est pas un carnet reconnu. Choisissez un fichier .ssrf, .xml, UDDF, FIT ou d’un autre carnet.",
     "otherFile": "Autre fichier",

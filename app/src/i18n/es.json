@@ -2164,7 +2164,7 @@
     "gitNote": "El repositorio debe estar vacío. Si ya contiene un diario, usa {link}.",
     "gitNotEmpty": "Este repositorio ya contiene un diario.",
     "fileTitle": "Un archivo",
-    "fileHelp": "{n} formatos: .ssrf, .xml, UDDF, FIT, Suunto, Shearwater y otros diarios.",
+    "fileHelp": "{n} formatos: .benthic, .ssrf, .xml, UDDF, FIT, Suunto, Shearwater y otros diarios.",
     "fileUnreadable": "No se pudo leer este archivo",
     "fileUnreadableHelp": "“{name}” no es un diario reconocido. Elige un archivo .ssrf, .xml, UDDF o FIT, o un archivo de otro diario.",
     "otherFile": "Otro archivo",

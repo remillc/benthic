@@ -22,6 +22,7 @@ Results: **works** (every dive read, a profile on each, identical to Subsurface'
 
 | Format | Extension(s) | Sample used | Result | Note |
 |---|---|---|---|---|
+| Benthic full export | `.benthic` | `tests/app/full-export.test.mjs` and `tests/app/benthic-import.test.mjs` (an archive written by the app, read back) | works | The full-export archive (docs/benthic-format.md): every dive, site and setting is read back. |
 | Subsurface log and XML | `.ssrf`, `.xml` | `SampleDivesV2.ssrf`, `TwoTimesTwo.ssrf`, `abitofeverything.ssrf`, `test1.xml` | works | 29, 4, 18 and 1 dives, a profile on each. Also covered by the 98 round-trip files. |
 | UDDF 3.0 to 3.2 | `.uddf` | `test42.uddf`, `test-uddf-ccr-3.1.uddf`, `test-uddf-ccr-3.2.uddf`, `test-uddf-export-events.uddf`, `test-uddf-zero-before-positive.uddf` | works | Five references, all matched. A file whose namespace only looks like UDDF gives no dive, as Subsurface's own test expects (`test-uddf-non-version-namespace.uddf`). |
 | UDDF of the APD Inspiration | `.uddf` | `test-apd-inspiration.uddf` | works | Reference matched. |
@@ -43,7 +44,7 @@ Results: **works** (every dive read, a profile on each, identical to Subsurface'
 | SmartTrak | `.slg` | `Demo_SmartTrak.slg` | not reachable | The core has no reader: Subsurface reads it with a separate program (`smtk-import/`, not part of the core). |
 | CSV with a column mapping | `.csv`, `.tsv` | `test41.csv`, `test41.tsv`, `TestDiveSeabearHUDC.csv`, `TestDiveSeabearH3_0002SBDT.CSV` to `…T1_0005…`, `TestSensusSingle.csv`, `Poseidon_MkVILog.csv` and `.txt`, `test-csv-detail-bare-samples.csv` | works | The core refuses a `.csv` opened directly; the app asks for the column mapping (task 2026-11-16-224), then calls the façade's `import_csv()`. See « CSV » below. |
 | DL7 | `.zxu` | `DL7.zxu` | not reachable | Read only through the column-mapping dialog, which has no DL7 type yet. |
-Total: **19 formats work** (18 without differences, 1 with differences: Suunto app JSON); 2 are not reachable (SmartTrak and DL7); none fails. Counting only the formats other than Subsurface's own log, 18 work.
+Total: **20 formats work** (19 without differences, 1 with differences: Suunto app JSON); 2 are not reachable (SmartTrak and DL7); none fails. Counting only the formats other than Subsurface's own log and Benthic's own export, 18 work.
 
 ## What differs from Subsurface's references
 
