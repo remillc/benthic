@@ -17,6 +17,7 @@
   import { logbook, importFile as importLogbookFile } from '../lib/logbook.svelte.js';
   import { ServerLogbookError, createServerLogbook, pushToServer } from '../lib/server-logbook.js';
   import { nextProgress } from '../lib/sync-progress.js';
+  import { stopScreen } from '../lib/server-create.js';
   import { logbookFileName, sanitiseLogbookName } from '../lib/logbook-name.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { deviceKind, deviceKey } from '../lib/first-launch-phone.js';
@@ -158,7 +159,7 @@
     if (code === 'REFUSED') showSnackbar(t('serverCreate.refused'));
     else if (code === 'NOT_EMPTY') showSnackbar(t('serverCreate.notEmpty'));
     else if (code === 'FAILED') showSnackbar(t('serverCreate.failed'));
-    if (c.deviceReady || code === 'REFUSED' || code === 'FAILED') {
+    if (stopScreen(code, c.deviceReady) === 'createInterrupted') {
       goReplace('createInterrupted');
     } else {
       c.retry = () => goReplace('createSend');

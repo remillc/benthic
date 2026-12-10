@@ -286,10 +286,11 @@ int git_check(const std::string &url, const std::string &username, const std::st
 int git_configure(const std::string &url, const std::string &username, const std::string &token,
 		  const std::string &branch, std::string &address, std::string &error);
 
-// The first log of a repository that holds no reference yet: the core creates
-// the branch with an empty commit and pushes it (the one write that
-// git_configure() allows without a log on the server). Refused (LOG_EXISTS,
-// NOT_EMPTY) when the repository is not empty, or unreachable (NETWORK).
+// The first log of a repository that holds no reference yet, or only
+// Benthic's own branch `benthic`: the core creates the branch with an empty
+// commit and pushes it (the one write that git_configure() allows without a
+// log on the server). Refused (LOG_EXISTS, NOT_EMPTY) when the repository
+// holds anything else, or unreachable (NETWORK).
 // Writes the same object as cloud_list_dives.
 int git_create_log(std::string &json, std::string &error);
 

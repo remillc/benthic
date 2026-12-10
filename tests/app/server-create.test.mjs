@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { afterServerLookup, readDeviceLogbook } from '../../app/src/lib/server-create.js';
+import { afterServerLookup, readDeviceLogbook, stopScreen } from '../../app/src/lib/server-create.js';
 import { afterSignIn, summaryRows } from '../../app/src/lib/benthic-plus.js';
 import { purchaseSubscription, signInWithApple, signInWithGoogle } from '../../app/src/lib/benthic-plus-billing.js';
 import { back, enterOffer, enterSend, forward, hasBack, leavesFirstLaunch, menuEntry, replaceTop, systemBack } from '../../app/src/lib/first-launch-steps.js';
@@ -12,6 +12,17 @@ import { back, enterOffer, enterSend, forward, hasBack, leavesFirstLaunch, menuE
 const root = new URL('../../app/src/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`))]));
+
+// 10 December 2026: the account's repository held Benthic's branch `benthic` (the account key, written at the sign-in),
+// the core refused the creation (NOT_EMPTY) and the screen said « Serveur injoignable » with the server answering.
+test('an upload the server refused ends on « Envoi interrompu », never on « Serveur injoignable »', () => {
+  assert.equal(stopScreen('NOT_EMPTY', false), 'createInterrupted');
+  assert.equal(stopScreen('REFUSED', false), 'createInterrupted');
+  assert.equal(stopScreen('FAILED', false), 'createInterrupted');
+  assert.equal(stopScreen('UNREACHABLE', false), 'createOffline');
+  assert.equal(stopScreen('UNREACHABLE', true), 'createInterrupted');
+  assert.match(read('components/FirstLaunchServerCreate.svelte'), /stopScreen\(code, c\.deviceReady\)/);
+});
 
 // --- What follows the sign-in, and the steps ------------------------------------------------------------------
 
