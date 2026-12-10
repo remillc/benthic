@@ -1403,6 +1403,8 @@ if (typeof window !== 'undefined') {
   onSyncAllowedAgain(() => {
     if (logbook.email && logbook.pending && logbook.sync !== 'syncing' && logbook.sync !== 'offline') syncEdits();
   });
+  // The pieces of a big file the core reads for an import: the read and import segments of the import line.
+  BenthicCore.addListener('importProgress', (/** @type {{ done: number, total: number }} */ { done, total }) => importProgress.piece(done, total));
   // Where the sync is: only while one is shown as running.
   BenthicCore.addListener('syncProgress', (/** @type {{ message: string }} */ { message }) => {
     if (logbook.sync === 'syncing') logbook.syncProgress = nextProgress(message, logbook.syncProgress);

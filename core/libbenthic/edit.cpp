@@ -4532,6 +4532,14 @@ namespace internal {
 static size_t uddf_chunk_min_bytes = 2u << 20;
 static size_t uddf_chunk_target_bytes = 256u << 10;
 
+static benthic::import_progress import_progress_target = nullptr;
+
+static void report_import_progress(int done, int total)
+{
+	if (import_progress_target)
+		import_progress_target(done, total);
+}
+
 static bool read_uddf_in_pieces(const std::string &path, struct divelog &log, int &ret)
 {
 	std::string head;
@@ -4583,19 +4591,26 @@ static bool read_uddf_in_pieces(const std::string &path, struct divelog &log, in
 
 	const std::string before = text.substr(0, first);
 	const std::string after = text.substr(data_end);
-	size_t i = 0;
-	int failures = 0, pieces = 0;
-	while (i < groups.size()) {
+	// The pieces first, so the count is known before the first one is read.
+	std::vector<std::pair<size_t, size_t>> ranges; // first and one past the last group of each piece
+	for (size_t i = 0; i < groups.size();) {
 		size_t j = i + 1;
 		while (j < groups.size() && groups[j].second - groups[i].first <= uddf_chunk_target_bytes)
 			j++;
+		ranges.emplace_back(i, j);
+		i = j;
+	}
+	int failures = 0, pieces = 0;
+	const int total = static_cast<int>(ranges.size());
+	report_import_progress(0, total);
+	for (const auto &range : ranges) {
 		std::string piece = before;
-		piece.append(text, groups[i].first, groups[j - 1].second - groups[i].first);
+		piece.append(text, groups[range.first].first, groups[range.second - 1].second - groups[range.first].first);
 		piece += after;
 		pieces++;
 		if (parse_xml_buffer(path.c_str(), piece.c_str(), static_cast<int>(piece.size()), &log, NULL))
 			failures++;
-		i = j;
+		report_import_progress(pieces, total);
 	}
 	ret = failures == pieces ? -1 : 0;
 	return true;
@@ -4701,6 +4716,11 @@ int list_loaded_dives(std::string &json, bool include_invalid)
 {
 	json = internal::dives_json(include_invalid);
 	return 0;
+}
+
+void set_import_progress(import_progress progress)
+{
+	internal::import_progress_target = progress;
 }
 
 void set_cloud_test_email(const std::string &email)

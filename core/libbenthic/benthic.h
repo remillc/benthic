@@ -841,6 +841,13 @@ int sync(std::string &status_json, std::string &error);
 using sync_progress = void (*)(const char *message);
 void set_sync_progress(sync_progress progress);
 
+// Progress of reading a big file in pieces (a UDDF file of 2 MB or more is cut, edit.cpp): `progress`
+// receives (pieces done, pieces in all) on the thread doing the read, first with done 0, then after each
+// piece. A file read whole reports nothing. Used by import_count, import_dives and import_dives_files;
+// the caller knows which of them is running. nullptr stops it.
+using import_progress = void (*)(int done, int total);
+void set_import_progress(import_progress progress);
+
 // Local commits of the cloud log not yet on the server, newest first:
 // [{"id":…, "summary":…, "message":…}]. Empty for a log without account.
 int pending_changes(std::string &json);

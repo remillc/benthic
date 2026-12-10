@@ -275,9 +275,47 @@ void send_sync_progress(const char *message)
 	}
 }
 
+// The listener of the pieces of a big file read (NativeCore.setImportListener): {"done":n,"total":n} as JSON.
+jobject import_listener = nullptr;
+jmethodID import_on_progress = nullptr;
+
+void send_import_progress(int done, int total)
+{
+	JNIEnv *env = nullptr;
+	if (!sync_vm || !import_listener || sync_vm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6) != JNI_OK)
+		return;
+	std::string json = "{\"done\":" + std::to_string(done) + ",\"total\":" + std::to_string(total) + "}";
+	jstring s = env->NewStringUTF(json.c_str());
+	env->CallVoidMethod(import_listener, import_on_progress, s);
+	env->DeleteLocalRef(s);
+	if (env->ExceptionCheck()) {
+		env->ExceptionDescribe();
+		env->ExceptionClear();
+	}
+}
+
 } // namespace
 
 extern "C" {
+
+// `listener` (onProgress(String)) receives {"done","total"} while a big file is read in pieces; null stops it.
+JNIEXPORT void JNICALL
+Java_app_benthicdivelog_core_NativeCore_setImportListener(JNIEnv *env, jobject, jobject listener)
+{
+	benthic::set_import_progress(nullptr);
+	if (import_listener) {
+		env->DeleteGlobalRef(import_listener);
+		import_listener = nullptr;
+	}
+	if (!listener)
+		return;
+	env->GetJavaVM(&sync_vm);
+	import_listener = env->NewGlobalRef(listener);
+	jclass cls = env->GetObjectClass(listener);
+	import_on_progress = env->GetMethodID(cls, "onProgress", "(Ljava/lang/String;)V");
+	env->DeleteLocalRef(cls);
+	benthic::set_import_progress(send_import_progress);
+}
 
 // `listener` (onProgress(String)) receives the messages of the cloud log's
 // git work; null stops them.

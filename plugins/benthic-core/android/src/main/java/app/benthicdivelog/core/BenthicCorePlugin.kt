@@ -100,6 +100,8 @@ class BenthicCorePlugin : Plugin() {
         val caFile = File(context.cacheDir, "cacerts.pem")
         coreThread.execute {
             NativeCore.init(home)
+            // The pieces of a big file the core reads for an import: "importProgress" events ({done, total}).
+            NativeCore.setImportListener { json -> notifyListeners("importProgress", JSObject(json)) }
             // The messages of the cloud log's git work, while it syncs: "syncProgress" events ({message}).
             NativeCore.setSyncListener { message -> notifyListeners("syncProgress", JSObject().put("message", message)) }
             prefetchLogbook()

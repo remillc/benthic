@@ -235,6 +235,10 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
             BenthicNative.setSyncProgress { [weak self] message in
                 self?.notifyListeners("syncProgress", data: ["message": message])
             }
+            // The pieces of a big file the core reads for an import.
+            BenthicNative.setImportProgress { [weak self] done, total in
+                self?.notifyListeners("importProgress", data: ["done": done, "total": total])
+            }
             // iOS cannot export its trust store: the Mozilla bundle ships with the plugin.
             if let certificates = resources.path(forResource: "cacert", ofType: "pem") {
                 if !BenthicNative.setCaFile(certificates) {

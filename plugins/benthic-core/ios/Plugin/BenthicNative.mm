@@ -131,6 +131,15 @@ static void send_sync_progress(const char *message)
 		handler(ns(message));
 }
 
+static void (^import_handler)(NSInteger, NSInteger) = nil;
+
+static void send_import_progress(int done, int total)
+{
+	void (^handler)(NSInteger, NSInteger) = import_handler;
+	if (handler)
+		handler(done, total);
+}
+
 @implementation BenthicNative
 
 + (BOOL)initializeWithHome:(NSString *)home error:(NSError **)error
@@ -160,6 +169,14 @@ static void send_sync_progress(const char *message)
 	sync_handler = [handler copy];
 	if (handler)
 		benthic::set_sync_progress(send_sync_progress);
+}
+
++ (void)setImportProgress:(void (^)(NSInteger, NSInteger))handler
+{
+	benthic::set_import_progress(nullptr);
+	import_handler = [handler copy];
+	if (handler)
+		benthic::set_import_progress(send_import_progress);
 }
 
 + (void)setCloudTestEmail:(NSString *)email
