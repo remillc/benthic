@@ -11,6 +11,7 @@
   // « Reprendre l'envoi » pushes again. The logbook stays on the device too.
   import { BenthicCore } from 'benthic-core';
   import Icon from './Icon.svelte';
+  import LinearWavyProgress from './LinearWavyProgress.svelte';
   import ProgressLine from './ProgressLine.svelte';
   import ReleaseField from './ReleaseField.svelte';
   import { flow, go, goBackTo, goReplace } from '../lib/first-launch.svelte.js';
@@ -47,7 +48,7 @@
   /** The stage of the upload: bringing the dives in (reading the file), then sending them. */
   let stage = $state(/** @type {'importing'|'sending'} */ ('sending'));
   /** How far the push is (0 to 1), from the core's git messages, and the objects counted so far. */
-  let fraction = $state(0);
+  let fraction = $state(c.sent);
   let objects = $state({ n: 0, total: 0 });
   /** The desktop window without a logbook: its main process makes the logbook, the window reloads on it. */
   const windowTakes = desktopApp && /** @type {any} */ (globalThis).benthicDesktop?.logbook === null;
@@ -154,6 +155,8 @@
 
   /** The upload stopped: before the logbook was made on the server it is « Serveur injoignable », after, « Envoi interrompu ». @param {unknown} e */
   function stopped(e) {
+    // Each step mounts this component anew: « Envoi interrompu » draws how far the upload went from the flow.
+    c.sent = fraction;
     const code = e instanceof ServerLogbookError ? e.code : 'UNREACHABLE';
     console.error('Sending the logbook', code);
     if (code === 'REFUSED') showSnackbar(t('serverCreate.refused'));
@@ -195,6 +198,8 @@
   }
 
   const ratio = $derived(Math.min(1, fraction));
+  /** Android draws the Material 3 Expressive wavy indicator (docs/system-design.md, « Wavy progress »); iOS and the desktop keep the flat bar of their mock-ups. */
+  const wavy = !ios && !desktopApp;
 </script>
 
 {#if step === 'createName'}
@@ -202,9 +207,14 @@
   <button type="button" class="bc-server-create--action" disabled={busy || !fileName} aria-busy={busy} onclick={createBlank}>{t('serverCreate.create')}</button>
 {:else if step === 'createSend'}
   <p class="bc-server-create--name">{c.total ? t('serverCreate.sendingName', { name: sanitiseLogbookName(c.name), n: c.total }) : sanitiseLogbookName(c.name)}</p>
-  <div class="bc-server-create--bar" role="progressbar" aria-label={t('serverCreate.sendingTitle')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(ratio * 100)}>
-    <span class="bc-server-create--bar-fill" style:width="{ratio * 100}%"></span>
-  </div>
+  {#if wavy}
+    <!-- Nothing counted yet (reading the file, or before git's first message): the bar moves without a value. -->
+    <div class="bc-server-create--wavy"><LinearWavyProgress value={ratio} indeterminate={ratio <= 0} label={t('serverCreate.sendingTitle')} /></div>
+  {:else}
+    <div class="bc-server-create--bar" role="progressbar" aria-label={t('serverCreate.sendingTitle')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(ratio * 100)}>
+      <span class="bc-server-create--bar-fill" style:width="{ratio * 100}%"></span>
+    </div>
+  {/if}
   <div class="bc-server-create--counts">
     {#if stage === 'importing'}
       <span class="bc-server-create--count">{t(c.source === 'file' ? 'serverCreate.reading' : 'serverCreate.importing')}</span>
@@ -223,9 +233,14 @@
   <span class="bc-server-create--tile bc-server-create--tile-pending" aria-hidden="true"><Icon name="cloudUpload" size={28} weight={1.8} /></span>
   <h2 class="bc-server-create--heading">{t('serverCreate.interruptedTitle')}</h2>
   <p class="bc-server-create--lead">{t(deviceKey('serverCreate.interruptedHelp', kind))}</p>
-  <div class="bc-server-create--bar bc-server-create--bar-stopped" role="progressbar" aria-label={t('serverCreate.interruptedTitle')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(ratio * 100)}>
-    <span class="bc-server-create--bar-fill" style:width="{ratio * 100}%"></span>
-  </div>
+  {#if wavy}
+    <!-- The upload stopped: the wave stands still, in the colour of what waits. -->
+    <div class="bc-server-create--wavy bc-server-create--bar-stopped"><LinearWavyProgress value={ratio} paused label={t('serverCreate.interruptedTitle')} /></div>
+  {:else}
+    <div class="bc-server-create--bar bc-server-create--bar-stopped" role="progressbar" aria-label={t('serverCreate.interruptedTitle')} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(ratio * 100)}>
+      <span class="bc-server-create--bar-fill" style:width="{ratio * 100}%"></span>
+    </div>
+  {/if}
   <div class="bc-server-create--buttons">
     <button type="button" class="bc-server-create--text" onclick={onlater}>{t('serverCreate.later')}</button>
     <button type="button" class="bc-server-create--action bc-server-create--action-inline" onclick={() => goReplace('createSend')}>{t('serverCreate.resume')}</button>
@@ -290,7 +305,7 @@
       color: var(--bc-text-2);
     }
 
-    /* The bar of the mock-up: flat, determinate, the width says how many dives are on the server. */
+    /* iOS and the desktop: the flat bar of their mock-ups, determinate, the width says how many dives are on the server. */
     .bc-server-create--bar {
       height: 8px;
       border-radius: 4px;
@@ -304,6 +319,16 @@
       border-radius: 4px;
       background: var(--bc-release-row-main);
       transition: width 0.3s;
+    }
+
+    /* Android: the wavy indicator (Christian, 10 December 2026), in the colours of the flat bar. */
+    .bc-server-create--wavy {
+      --bc-linear-wavy-progress-active: var(--bc-release-row-main);
+      --bc-linear-wavy-progress-track: var(--bc-release-track);
+
+      &.bc-server-create--bar-stopped {
+        --bc-linear-wavy-progress-active: var(--bc-plus-amber-icon);
+      }
     }
 
     .bc-server-create--bar-stopped .bc-server-create--bar-fill {

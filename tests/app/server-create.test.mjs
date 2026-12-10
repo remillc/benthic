@@ -235,6 +235,16 @@ test('the logbook download follows the objects received, the copy runs after it,
   assert.match(source, /d\.progress = downloadFinished\(\);\s*\n\s*await new Promise\(\(resolve\) => setTimeout\(resolve, 300\)\);[\s\S]*?Object\.assign\(flow\.plus\.counts, opened\.counts\);/);
 });
 
+// 10 December 2026: on the Android tablet, sending the logbook after the sign-in to Benthic+ drew a flat bar; Android draws
+// the Material 3 Expressive wavy indicator (docs/system-design.md, « Wavy progress »), iOS and the desktop keep the flat one.
+test('the logbook upload draws the wavy indicator on Android, still when it stopped', () => {
+  const screen = read('components/FirstLaunchServerCreate.svelte');
+  assert.match(screen, /const wavy = !ios && !desktopApp;/);
+  assert.match(screen, /step === 'createSend'[\s\S]*\{#if wavy\}[\s\S]*<LinearWavyProgress value=\{ratio\} indeterminate=\{ratio <= 0\} label=\{t\('serverCreate\.sendingTitle'\)\} \/>[\s\S]*bc-server-create--bar-fill/);
+  assert.match(screen, /step === 'createInterrupted'[\s\S]*\{#if wavy\}[\s\S]*<LinearWavyProgress value=\{ratio\} paused /);
+  assert.match(read('components/LinearWavyProgress.svelte'), /if \(\(r \|\| paused\) && !indeterminate\) return;/);
+});
+
 test('« Réessayer » keeps what it repeats in the flow, since each step mounts the screen anew', () => {
   assert.match(read('components/FirstLaunchSteps.svelte'), /\{#key step\}/);
   const screen = read('components/FirstLaunchServerCreate.svelte');

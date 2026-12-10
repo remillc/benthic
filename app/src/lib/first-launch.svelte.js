@@ -78,19 +78,20 @@ export const flow = $state({
   /**
    * Creating a logbook on the Benthic server (task 2026-11-17-266). `source` is what is sent: the logbook already on
    * the device, a Subsurface file (read by the core, then sent from it; the desktop window's « Importer un carnet »), or
-   * nothing (`blank`, an empty logbook); `done` of `total` dives are on the server.
+   * nothing (`blank`, an empty logbook); `done` of `total` dives are on the server; `sent`: how far the last upload went (0 to 1), which « Envoi interrompu » draws.
    * @type {{
    *   source: ''|'device'|'file'|'blank',
    *   file: File|null,
    *   name: string,
    *   total: number,
    *   done: number,
+   *   sent: number,
    *   deviceReady: boolean,
    *   fresh: boolean,
    *   retry: (() => void)|null,
    * }}
    */
-  create: { source: '', file: null, name: '', total: 0, done: 0, deviceReady: false, fresh: false, retry: null },
+  create: { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, retry: null },
   /**
    * The signed-in account of the Benthic+ screens: the address shown on « Votre carnet est prêt » and the counts. `purchased`: a
    * purchase kept the account's session on the device, so « Bienvenue dans Benthic+ » goes on to its logbook (lib/benthic-plus-purchase.js).
@@ -157,6 +158,7 @@ export function prepareServerLogbook(device) {
     name: send && device ? device.name : t('welcomeSteps.defaultName'),
     total: send && device ? device.dives : 0,
     done: 0,
+    sent: 0,
     deviceReady: false,
     retry: null,
   });
@@ -258,7 +260,7 @@ export function resetFlow() {
   Object.assign(flow.server, { email: '', emailError: false, code: '', error: '', resendAt: 0, lockedUntil: 0, retry: null, answered: false });
   flow.found = [];
   flow.source = null;
-  Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, deviceReady: false, fresh: false, retry: null });
+  Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, retry: null });
   Object.assign(flow.plus, { email: '', purchased: false, counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } });
   Object.assign(flow.divelogs, { user: '', password: '', total: 0, done: 0, phase: 'download', error: '', interrupted: false, progress: newDownloadProgress() });
 }
