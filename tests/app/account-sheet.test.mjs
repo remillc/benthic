@@ -9,7 +9,8 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolveBenthicPlusAccount, isSubscribed } from '../../app/src/lib/benthic-plus-state.js';
 import { formatStorageSize } from '../../app/src/lib/storage-format.js';
 import { accountEmail, sheetVariant, profileRow, storeSubscriptionsUrl, subscriptionDisplay, subscriptionStore, spaceUse, SPACE_LIMIT_BYTES } from '../../app/src/lib/account-sheet.js';
-import { forward, menuEntry, enterOffer, back, hasBack, leavesFirstLaunch, offerShowsSignIn } from '../../app/src/lib/first-launch-steps.js';
+import { forward, menuEntry, enterOffer, enterWelcome, enterDownload, back, hasBack, leavesFirstLaunch, offerShowsSignIn, systemBack } from '../../app/src/lib/first-launch-steps.js';
+import { afterSubscribeSignIn, subscribeRoute } from '../../app/src/lib/benthic-plus.js';
 import { evaluate, overdueCount, todayIso } from '../../app/src/lib/maintenance.js';
 import { createServerApi, overviewOf } from '../../app/src/lib/server-api.js';
 
@@ -88,10 +89,14 @@ test('the Compte button stays for a free diver: named « Compte, réglages et à
 
 // --- The free sheet's routes ---
 
-test('free sheet: « S’abonner » opens the offer, « Se connecter » opens the sign-in screen, both Benthic+ rows open the offer', () => {
+test('free sheet: « S’abonner » goes to the subscription, « Se connecter » opens the sign-in screen, both Benthic+ rows open the offer', () => {
   const android = sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'));
   const free = android.slice(android.indexOf('{#if free}'), android.indexOf('{:else}\n    <div class="bc-account-sheet--card bc-account-sheet--identity">'));
-  assert.match(free, /bc-account-sheet--subscribe" onclick=\{\(\) => plus\('offer'\)\}/);
+  // Christian, 10 December 2026: « S’abonner » no longer opens the offer page (lib/subscribe-direct.js), on the phone and the tablets.
+  assert.match(free, /bc-account-sheet--subscribe" onclick=\{subscribe\}/);
+  assert.equal([...sheet.matchAll(/bc-account-sheet--subscribe" onclick=\{subscribe\}/g)].length, 2, 'Android and the iPhone / iPad body');
+  assert.ok(!sheet.includes(`bc-account-sheet--subscribe" onclick={() => plus('offer')}`));
+  assert.match(sheet, /function subscribe\(\) \{\s*void subscribeFromAccount\(\{\s*desktop: desktopApp,/);
   assert.match(free, /bc-account-sheet--sign-in" onclick=\{\(\) => plus\('signIn'\)\}/);
   assert.equal([...free.matchAll(/bc-account-sheet--plus-row" onclick=\{\(e\) => \(e\.preventDefault\(\), plus\('offer'\)\)\}/g)].length, 2);
   assert.equal([...free.matchAll(/<BenthicPlusChip onSheet \/>/g)].length, 2, 'the chip is above each title');
@@ -115,6 +120,40 @@ test('the offer and the sign-in screen are the first launch entered from the men
   assert.deepEqual(back(['start', 'benthicPlusOffer', 'benthicPlusConnect']), ['start', 'benthicPlusOffer']);
   const steps = read('components/FirstLaunchSteps.svelte');
   assert.match(steps, /if \(flow\.origin === 'menu'\) leave\(\);\n\s+else goBackTo\('start'\)/, '« Continuer sans compte » closes the first launch');
+});
+
+test('« S’abonner » of the free sheet: the store’s sheet when signed in, else the e-mail sign-in then the store’s sheet; the desktop keeps its offer (10 December 2026)', () => {
+  assert.equal(subscribeRoute({ signedIn: true, desktop: false }), 'purchase', 'a signed-in account: the store’s purchase sheet at once');
+  assert.equal(subscribeRoute({ signedIn: false, desktop: false }), 'signIn', 'no account on the device: the e-mail sign-in first');
+  assert.equal(subscribeRoute({ signedIn: false, desktop: true }), 'offer', 'the desktop app sells nothing in the app');
+  assert.equal(subscribeRoute({ signedIn: true, desktop: true }), 'offer');
+  // The sign-in is « Votre compte Benthic » (the address step), its « Retour » and the system Back back to the account sheet.
+  assert.deepEqual(menuEntry('subscribe'), ['start', 'server']);
+  assert.equal(hasBack('server', true), true);
+  assert.equal(leavesFirstLaunch(menuEntry('subscribe'), true), true);
+  assert.equal(systemBack(menuEntry('subscribe'), true).kind, 'leave');
+  assert.equal(leavesFirstLaunch(['start', 'open', 'server'], true), false, 'the address step of « Ouvrir » still goes back one step');
+  // After the code: the purchase instead of the offer, only when reached from « S’abonner ».
+  assert.equal(afterSubscribeSignIn({ subscribed: false }, false, true), 'purchase');
+  assert.equal(afterSubscribeSignIn({ subscribed: false }, false, false), 'offer', 'the other sign-ins still show the offer');
+  assert.equal(afterSubscribeSignIn({ subscribed: true }, false, true), 'download', 'a subscriber goes to the logbook');
+  assert.equal(afterSubscribeSignIn({ subscribed: false }, true, true), 'offer', 'never a store purchase in the desktop app');
+  // Bought: « Bienvenue dans Benthic+ » over the address step, then the account's logbook (the download, lib/server-create.js).
+  assert.deepEqual(enterWelcome(['start', 'server', 'serverCode']), ['start', 'server', 'benthicPlusWelcome']);
+  assert.equal(systemBack(['start', 'server', 'benthicPlusWelcome'], true).kind, 'ignore', 'a purchase is not undone by a gesture');
+  assert.deepEqual(menuEntry('welcome'), ['start', 'benthicPlusWelcome'], 'bought from the sheet of a signed-in account');
+  assert.deepEqual(enterDownload(menuEntry('welcome')), ['start', 'benthicPlusWelcome', 'server', 'serverDownload']);
+  // The wiring: the code step buys at once; a cancel or a refusal drops the sign-in's session and shows the sheet again.
+  const server = read('components/FirstLaunchServer.svelte');
+  assert.match(server, /afterSubscribeSignIn\(session\.user, desktopApp, flow\.subscribe\)/);
+  assert.match(server, /if \(next === 'purchase'\) await purchaseAfterSignIn\(\);\s*else goOffer\(\);/);
+  const direct = read('lib/subscribe-direct.js');
+  assert.match(direct, /if \(outcome === 'purchased'\) \{\s*goWelcome\(\);\s*return;\s*\}[\s\S]*endDroppedSession[\s\S]*leaveFirstLaunch\(\);/);
+  assert.match(direct, /function openSignIn\(\) \{\s*enterFromMenu\('subscribe'\);\s*flow\.returnTo = 'account';\s*flow\.subscribe = true;/);
+  // The welcome goes on to the logbook when the purchase kept the session (kept in the flow: each step mounts anew).
+  assert.match(offer, /if \(flow\.plus\.purchased\) \{\s*goDownload\(\);/);
+  // The desktop window's own sheet keeps « Découvrir Benthic+ » (Benthic+ is bought in a store, never in the desktop app).
+  assert.match(desktopSheet, /bc-desktop-account--subscribe" onclick=\{\(\) => plus\('offer'\)\}/);
 });
 
 test('the offer’s « Déjà abonné ? Se connecter » opens « Se connecter ou créer un compte », and is hidden right after signing in', () => {
@@ -403,8 +442,9 @@ test('the tablet offer: the blue panel carries the chip, title and lead; the pho
 
 test('the free sheet opens the offer for both Benthic+ rows; the subscriber sheets open the backup page and the profile', () => {
   // Free: the two rows open the offer (phone, iPhone, desktop).
-  // The iPhone's free sheet has its own two rows (task 289), so six in all.
-  assert.equal((sheet.match(/plus\('offer'\)/g) ?? []).length, 6);
+  // The iPhone's free sheet has its own two rows (task 289), so four in all; « S’abonner » no longer opens the offer
+  // (Christian, 10 December 2026: it goes to the subscription, lib/subscribe-direct.js).
+  assert.equal((sheet.match(/plus\('offer'\)/g) ?? []).length, 4);
   assert.match(sheet, /href="#offer-sync"[^\n]*plus\('offer'\)/);
   assert.match(sheet, /href="#offer-profile"[^\n]*plus\('offer'\)/);
   assert.match(desktopSheet, /plus-row" onclick=\{\(\) => plus\('offer'\)\}[\s\S]*plus-row" onclick=\{\(\) => plus\('offer'\)\}/);

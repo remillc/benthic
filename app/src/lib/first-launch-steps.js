@@ -237,6 +237,16 @@ function cutAtServer(stack) {
 }
 
 /**
+ * The purchase confirmed right after the e-mail code (« S'abonner » of the free account sheet, 10 December 2026): « Bienvenue
+ * dans Benthic+ », over the address step, as after a purchase on the offer.
+ * @param {Step[]} stack
+ * @returns {Step[]}
+ */
+export function enterWelcome(stack) {
+  return [...cutAtServer(stack), 'benthicPlusWelcome'];
+}
+
+/**
  * Development only (simulated Google sign-in): a subscribed account goes straight to the download, over the address step so
  * that the steps after it sit over the address step, as after an e-mail code.
  * @param {Step[]} stack
@@ -263,12 +273,18 @@ export function replaceTop(stack, step) {
  * carnet… » the import step (the file is picked first, task 2026-12-07-535), both above the first screen. `open` (« Ouvrir mon
  * carnet Benthic ») is no longer reached from the menu; it stays for a later merge. The free account sheet (task 2026-11-18-281)
  * opens the offer (« S'abonner ») or « Se connecter ou créer un compte » (« Se connecter »). « Envoyer le carnet au serveur »
- * (`move`) starts the upload of the device's logbook (lib/open-offer.svelte.js).
- * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'} first
+ * (`move`) starts the upload of the device's logbook (lib/open-offer.svelte.js). « S'abonner » of the free sheet (`subscribe`,
+ * 10 December 2026) opens the e-mail sign-in; `welcome` follows a purchase made from the sheet.
+ * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'|'subscribe'|'welcome'} first
  * @returns {Step[]}
  */
 export function menuEntry(first) {
   if (first === 'move') return ['start', 'createSend'];
+  // « S'abonner » of the free account sheet without a signed-in account (Christian, 10 December 2026): the e-mail sign-in
+  // « Votre compte Benthic », then the store's purchase sheet at once (lib/subscribe-direct.svelte.js).
+  if (first === 'subscribe') return ['start', 'server'];
+  // The purchase made from the account sheet of a signed-in account: « Bienvenue dans Benthic+ », then the usual steps.
+  if (first === 'welcome') return ['start', 'benthicPlusWelcome'];
   if (first === 'offer') return ['start', 'benthicPlusOffer'];
   if (first === 'signIn') return ['start', 'benthicPlusConnect'];
   return ['start', first];
@@ -290,7 +306,7 @@ export function offerShowsSignIn(stack) {
  * @param {boolean} fromMenu
  */
 export function leavesFirstLaunch(stack, fromMenu) {
-  return fromMenu && stack.length <= 2 && stack[0] === 'start' && (stack[1] === 'benthicPlusOffer' || stack[1] === 'benthicPlusConnect');
+  return fromMenu && stack.length <= 2 && stack[0] === 'start' && (stack[1] === 'benthicPlusOffer' || stack[1] === 'benthicPlusConnect' || stack[1] === 'server');
 }
 
 /**

@@ -292,9 +292,12 @@ test('the logbook menu opens the first launch at its step, and its first screen 
   assert.deepEqual(back(menuEntry('open')), ['start']);
   const steps = read('components/FirstLaunchSteps.svelte');
   assert.match(steps, /hasBack\(step, flow\.origin === 'menu'\)/);
-  assert.match(steps, /function leave\(\) \{[^}]*logbook\.welcome = false;\s*resetFlow\(\);/);
+  // The leaving itself is lib/open-offer.svelte.js's (shared with « S’abonner » of the account sheet, 10 December 2026).
+  assert.match(steps, /function leave\(\) \{[^}]*leaveFirstLaunch\(\);/);
+  const offerEntry = read('lib/open-offer.svelte.js');
+  assert.match(offerEntry, /export function leaveFirstLaunch\(\) \{[^}]*logbook\.welcome = false;\s*resetFlow\(\);/);
   // Opened from the account sheet, leaving shows the sheet again.
-  assert.match(steps, /resetFlow\(\);\s*if \(toAccount\) navigation\.accountOpen = true;/);
+  assert.match(offerEntry, /resetFlow\(\);\s*if \(toAccount\) navigation\.accountOpen = true;/);
   const state = read('lib/first-launch.svelte.js');
   assert.match(state, /export function enterFromMenu\(first, \{ replace = false, file = null \} = \{\}\) \{\s*resetFlow\(\);\s*flow\.origin = 'menu';/);
   assert.match(state, /export function resetFlow\(\) \{\s*flow\.origin = '';\s*flow\.replace = false;\s*flow\.menuFile = null;/);

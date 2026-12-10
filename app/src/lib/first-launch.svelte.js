@@ -3,7 +3,7 @@
 // the logbook's name, what is being imported, the cloud service. The steps and their order are in
 // first-launch-steps.js (pure); this file holds them as reactive state for the screens. The blue
 // panel does not read it: it stays as it is on every step.
-import { back, backToName, backToStep, enterDownload, enterOffer, enterSend, forward, importRead, menuEntry, replaceTop } from './first-launch-steps.js';
+import { back, backToName, backToStep, enterDownload, enterOffer, enterSend, enterWelcome, forward, importRead, menuEntry, replaceTop } from './first-launch-steps.js';
 import { newDownloadProgress } from './first-launch-import.js';
 import { onLanguageChange, t } from './i18n.js';
 import { afterServerLookup } from './server-create.js';
@@ -38,6 +38,8 @@ export const flow = $state({
   menuFile: /** @type {File|null} */ (null),
   /** The desktop app's sign-in screen « Benthic sur ordinateur demande un compte Benthic+ » (task 2026-11-27-414): the Benthic+ connect step with its own texts. */
   desktopAccess: false,
+  /** « S’abonner » of the free account sheet (10 December 2026): after the e-mail code, the store's purchase sheet instead of the offer. */
+  subscribe: false,
   /** The screen to show again when the first launch is left from its first step: the account sheet that opened it. */
   returnTo: /** @type {''|'account'} */ (''),
   /** « Découvrir Benthic+ » was opened from « Votre forfait » (desktop app): « Retour » and Escape show that sheet again. */
@@ -89,8 +91,11 @@ export const flow = $state({
    * }}
    */
   create: { source: '', file: null, name: '', total: 0, done: 0, deviceReady: false, fresh: false, retry: null },
-  /** The signed-in account of the Benthic+ screens: the address shown on « Votre carnet est prêt » and the counts. */
-  plus: { email: '', counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } },
+  /**
+   * The signed-in account of the Benthic+ screens: the address shown on « Votre carnet est prêt » and the counts. `purchased`: a
+   * purchase kept the account's session on the device, so « Bienvenue dans Benthic+ » goes on to its logbook (lib/benthic-plus-purchase.js).
+   */
+  plus: { email: '', purchased: false, counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } },
   /** The cloud account connected (idea #74: always empty until the cloud is built). */
   account: '',
   /** @type {FoundLogbook[]} */
@@ -173,6 +178,12 @@ export function goOffer() {
   flow.stack = enterOffer(flow.stack);
 }
 
+/** A purchase confirmed right after the e-mail code (« S’abonner » of the free account sheet): « Bienvenue dans Benthic+ ». */
+export function goWelcome() {
+  flow.direction = 'forward';
+  flow.stack = enterWelcome(flow.stack);
+}
+
 /** Development only (simulated Google sign-in): a subscribed account goes to the download. */
 export function goDownload() {
   flow.direction = 'forward';
@@ -215,7 +226,7 @@ export function importIsRead(source) {
  * The logbook's menu and the account sheet: the first launch opens at that step, with a « Retour » on its first screen that
  * leaves it. « Nouveau carnet » and « Importer un carnet… » (task 2026-12-07-535) replace the open logbook at the end
  * (`replace`); « Importer un carnet… » brings the file the diver picked (`file`), read as on the import step.
- * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'} first
+ * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'|'subscribe'|'welcome'} first
  * @param {{ replace?: boolean, file?: File|null }} [options]
  */
 export function enterFromMenu(first, { replace = false, file = null } = {}) {
@@ -232,6 +243,7 @@ export function resetFlow() {
   flow.replace = false;
   flow.menuFile = null;
   flow.returnTo = '';
+  flow.subscribe = false;
   flow.fromPlanSheet = false;
   flow.reopenPlanSheet = false;
   flow.desktopAccess = false;
@@ -247,7 +259,7 @@ export function resetFlow() {
   flow.found = [];
   flow.source = null;
   Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, deviceReady: false, fresh: false, retry: null });
-  Object.assign(flow.plus, { email: '', counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } });
+  Object.assign(flow.plus, { email: '', purchased: false, counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } });
   Object.assign(flow.divelogs, { user: '', password: '', total: 0, done: 0, phase: 'download', error: '', interrupted: false, progress: newDownloadProgress() });
 }
 

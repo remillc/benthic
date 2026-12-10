@@ -25,13 +25,14 @@
   import { devAccounts } from '../lib/dev-switch.js';
   import { ACTIVATED, BENEFITS, WIDE_BENEFITS, afterSignIn, includedGroups, includedTitleKey, keepsFreeSession, providerOrder, summaryRows } from '../lib/benthic-plus.js';
   import { offerSessionOf, purchaseSubscription, rememberOfferSession, restorePurchases, signInWithApple, signInWithGoogle } from '../lib/benthic-plus-billing.js';
+  import { billing, settlePurchase } from '../lib/benthic-plus-purchase.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { appleBridge, googleBridge, providerConfig, signInPlatform } from '../lib/provider-config.js';
   import { openSample } from '../lib/desktop-sample.js';
   import { activationSignIn } from '../lib/desktop-activation.js';
   import { BenthicCore } from 'benthic-core';
   import { Capacitor } from '@capacitor/core';
-  import { benthicPlusAccount, endDroppedSession, keepFreeSession, saveServerSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
+  import { benthicPlusAccount, endDroppedSession, keepFreeSession, saveServerSession } from '../lib/benthic-plus-state.svelte.js';
   import { createServerApi } from '../lib/server-api.js';
   import { serverTransport } from '../lib/server-transport.js';
   import { serverUrl } from '../lib/server-url.js';
@@ -97,7 +98,7 @@
         }
       }
       // A purchase in the store whose session was kept: its logbook is looked for, as after a subscriber's sign-in.
-      if (purchasedSession) {
+      if (flow.plus.purchased) {
         goDownload();
         return;
       }
@@ -236,57 +237,12 @@
     }
   }
   let buying = false;
-  /** The store: the App Store in the iPhone and iPad app, Google Play in the Android app (not a browser, not the desktop). */
-  const storeName = /** @type {'apple'|'google'|null} */ ({ ios: 'apple', android: 'google' }[Capacitor.getPlatform()] ?? null);
-  const storeHere = storeName !== null;
-
-  /**
-   * The store (the App Store on iPhone and iPad, Google Play on Android; none elsewhere), the server and the session the purchase is for: the one a
-   * sign-in just sent to the offer, else the one kept on the device (an account whose subscription ended).
-   * @returns {Promise<import('../lib/benthic-plus-billing.js').Billing>}
-   */
-  async function billing() {
-    const store = storeHere ? BenthicCore : undefined;
-    let sessionToken = offerSessionOf()?.sessionToken ?? null;
-    if (!sessionToken && store) {
-      try {
-        sessionToken = (await BenthicCore.serverSessionAccess()).sessionToken || null;
-      } catch {
-        // No session on this device.
-      }
-    }
-    return { store, api: createServerApi({ baseUrl: serverUrl(), transport: serverTransport }), sessionToken, storeName: storeName ?? undefined };
-  }
-
-  /** The account a purchase was confirmed for: its session kept on the device (when a sign-in left one), then the welcome. */
-  let purchasedSession = false;
 
   /** @param {import('../lib/benthic-plus-billing.js').Purchase} answer */
   async function afterPurchase(answer) {
-    if (answer.status === 'unavailable') showSnackbar(t('benthicPlus.purchaseUnavailable'));
-    else if (answer.status === 'failed') showSnackbar(t('benthicPlus.purchaseFailed'));
-    else if (answer.status === 'pending') showSnackbar(t('benthicPlus.purchasePending'));
-    else if (answer.status === 'otherAccount') showSnackbar(t('benthicPlus.purchaseOtherAccount'));
-    else if (answer.status === 'nothing') showSnackbar(t('benthicPlus.restoreNothing'));
-    // No Benthic account yet: sign in or create one first, then the offer comes back.
-    else if (answer.status === 'needsAccount') go('signIn');
-    else if (answer.status === 'purchased') {
-      // The server's fresh session when the purchase made the account's logbook, else the one the sign-in left.
-      const session = answer.session ?? offerSessionOf();
-      try {
-        if (session?.repository && session.git) {
-          await saveServerSession(session);
-          purchasedSession = true;
-        } else if (!session && benthicPlusAccount.signedIn) purchasedSession = true;
-      } catch (e) {
-        console.error('Keeping the session after the purchase', e);
-      }
-      const email = session?.user.email || benthicPlusAccount.email;
-      if (email) flow.plus.email = email;
-      if (purchasedSession) setBenthicPlusAccount({ signedIn: true, email, subscribed: true });
-      rememberOfferSession(null);
-      go('welcome');
-    }
+    const outcome = await settlePurchase(answer);
+    if (outcome === 'needsAccount') go('signIn');
+    else if (outcome === 'purchased') go('welcome');
   }
 
   /** « Continuer sans abonnement »: nothing kept for the account a sign-in sent to the offer, then back to the first step. */

@@ -25,7 +25,8 @@
   import { ServerLogbookError, openServerLogbook } from '../lib/server-logbook.js';
   import { DOWNLOAD_START, downloadFinished, downloadRows, serverDownloadProgress } from '../lib/server-download-progress.js';
   import { codeScreen, formatCountdown, lockMinutes } from '../lib/server-signin.js';
-  import { afterSignIn, keepsFreeSession } from '../lib/benthic-plus.js';
+  import { afterSubscribeSignIn, keepsFreeSession } from '../lib/benthic-plus.js';
+  import { purchaseAfterSignIn } from '../lib/subscribe-direct.js';
   import { activationNoLogbook, activationSignIn } from '../lib/desktop-activation.js';
   import { keepFreeSession, saveServerSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
   import { desktopApp, ios, layout } from '../lib/layout.svelte.js';
@@ -148,7 +149,8 @@
       }
       // An account without a subscription goes to the offer, and nothing of it is kept on this device (task 2026-11-17-265),
       // except for an account whose subscription ended: it stays signed in, not subscribed (to-do #239).
-      if (afterSignIn(session.user, desktopApp) === 'offer') {
+      const next = afterSubscribeSignIn(session.user, desktopApp, flow.subscribe);
+      if (next !== 'download') {
         if (keepsFreeSession(session.user)) {
           flow.plus.email = session.user.email;
           await keepFreeSession(session);
@@ -157,7 +159,9 @@
         rememberOfferSession(session);
         s.code = '';
         s.error = '';
-        goOffer();
+        // « S’abonner » of the free account sheet (10 December 2026): the store's purchase sheet at once, not the offer.
+        if (next === 'purchase') await purchaseAfterSignIn();
+        else goOffer();
         return;
       }
       flow.plus.email = session.user.email;

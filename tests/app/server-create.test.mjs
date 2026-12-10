@@ -106,7 +106,8 @@ test('a subscribed account goes to its logbook, any other one to the offer', () 
 
 test('an account without a subscription keeps nothing on the device', () => {
   const source = read('components/FirstLaunchServer.svelte');
-  const offer = source.indexOf("afterSignIn(session.user, desktopApp) === 'offer'");
+  // « S’abonner » of the account sheet (10 December 2026) shares the branch: the offer or the store's purchase sheet.
+  const offer = source.indexOf('afterSubscribeSignIn(session.user, desktopApp, flow.subscribe)');
   const save = source.indexOf('saveServerSession(session)');
   assert.ok(offer > 0 && save > offer, 'the offer is chosen before the session is saved');
   assert.match(source.slice(offer, save), /goOffer\(\);\s*return;/);
@@ -122,7 +123,9 @@ test('Google, Apple and the purchase answer « unavailable » without their brid
   assert.match(screen, /signInWithGoogle\(googleBridge\(BenthicCore, platform, providerConfig\(\)\), issueNonce\)/);
   // The purchase gets a store only in the iPhone, iPad and Android apps (tests/app/benthic-plus-billing.test.mjs).
   assert.match(screen, /purchaseSubscription\(await billing\(\)\)/);
-  assert.match(screen, /const store = storeHere \? BenthicCore : undefined;/);
+  // The store and the session of a purchase: lib/benthic-plus-purchase.js, shared with « S’abonner » of the account sheet.
+  assert.match(screen, /import \{ billing, settlePurchase \} from '..\/lib\/benthic-plus-purchase.js'/);
+  assert.match(read('lib/benthic-plus-purchase.js'), /const store = storeName \? BenthicCore : undefined;/);
   const pkg = JSON.parse(readFileSync(new URL('../../app/package.json', import.meta.url), 'utf8'));
   assert.ok(!Object.keys({ ...pkg.dependencies, ...pkg.devDependencies }).some((d) => /billing|purchase|google-auth|apple|iap/i.test(d)));
 });
