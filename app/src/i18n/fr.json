@@ -3168,7 +3168,7 @@
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
-      "Bêta-testeurs : l’onglet « Signaler » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option."
+      "L’onglet « Signaler » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -7839,7 +7839,7 @@
     "sent": "Signalement envoyé",
     "offline": "Hors réseau. Envoi au retour du réseau.",
     "failedTitle": "Envoi impossible",
-    "failedText": "Le serveur ne répond pas. Votre texte est gardé.",
+    "failedText": "Réessayez plus tard. Votre texte est gardé.",
     "retry": "Réessayer"
   }
 }

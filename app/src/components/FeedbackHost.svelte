@@ -1,55 +1,33 @@
 <script>
   // @ts-check
-  // The « Signaler » tab of the beta testers (inbox task 2026-12-11-579, to-do #353) and its dialog. The tab is stuck to the
-  // right edge, vertically centred, on every page, only for an account the server says is a beta tester (Benthic+ and the tag
-  // « Bêta-testeur »); it comes and goes with the account, without a restart. It is hidden while a keyboard, a sheet, a
-  // dialog or a menu is open (theme rule below), and while the screen is captured for the dialog. The feedbacks written
-  // offline are sent when the network comes back. State: lib/feedback.svelte.js.
-  import { onMount, untrack } from 'svelte';
+  // The « Signaler » tab (inbox task 2026-12-11-579, to-do #353) and its dialog. The tab is stuck to the right edge,
+  // vertically centred, on every page, in every version of the app, free included, signed in or not (Christian, 11 December
+  // 2026). It is hidden while a keyboard, a sheet, a dialog or a menu is open (theme rule below), and while the screen is
+  // captured for the dialog. The feedbacks written offline are sent when the network comes back. State:
+  // lib/feedback.svelte.js.
+  import { untrack } from 'svelte';
   import { t } from '../lib/i18n.js';
-  import { benthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
-  import { accountOverview } from '../lib/diver-name.svelte.js';
   import { connection } from '../lib/online.svelte.js';
-  import { feedback, feedbackTabShown, followBetaTester, openFeedback, refreshWhenShown, sendQueuedFeedbacks } from '../lib/feedback.svelte.js';
+  import { feedback, openFeedback, sendQueuedFeedbacks } from '../lib/feedback.svelte.js';
   import FeedbackDialog from './FeedbackDialog.svelte';
-
-  // The server's flag, read with each refresh of the account (GET /v1/account), or the one remembered for the account.
-  $effect(() => {
-    void benthicPlusAccount.signedIn;
-    void benthicPlusAccount.email;
-    void benthicPlusAccount.subscribed;
-    void accountOverview();
-    untrack(followBetaTester);
-  });
 
   // The feedbacks kept offline go when the network is back (and at start), once each.
   $effect(() => {
-    if (!connection.online || !benthicPlusAccount.signedIn) return;
+    if (!connection.online) return;
     untrack(() => void sendQueuedFeedbacks());
-  });
-
-  onMount(() => {
-    // Back in front: the account is read again (a tag added or removed in the console shows without a restart).
-    const visible = () => {
-      if (document.visibilityState === 'visible') refreshWhenShown();
-    };
-    document.addEventListener('visibilitychange', visible);
-    return () => document.removeEventListener('visibilitychange', visible);
   });
 </script>
 
-{#if feedbackTabShown()}
-  <button
-    type="button"
-    class="bc-feedback-tab"
-    class:bc-feedback-tab--capturing={feedback.capturing}
-    aria-label={t('feedback.tab')}
-    title={t('feedback.tab')}
-    onclick={openFeedback}
-  >
-    <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>
-  </button>
-{/if}
+<button
+  type="button"
+  class="bc-feedback-tab"
+  class:bc-feedback-tab--capturing={feedback.capturing}
+  aria-label={t('feedback.tab')}
+  title={t('feedback.tab')}
+  onclick={openFeedback}
+>
+  <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>
+</button>
 {#if feedback.open}<FeedbackDialog />{/if}
 
 <style>

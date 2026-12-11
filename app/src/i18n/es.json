@@ -3360,7 +3360,7 @@
     "feedback": "Dar tu opinión",
     "feedbackText": "En la página del proyecto, en GitHub",
     "releaseNotes": [
-      "Probadores beta: la pestaña « Informar » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional."
+      "La pestaña « Informar » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",
@@ -8246,7 +8246,7 @@
     "sent": "Informe enviado",
     "offline": "Sin conexión. Se enviará al volver la red.",
     "failedTitle": "No se pudo enviar",
-    "failedText": "El servidor no responde. Su texto se conserva.",
+    "failedText": "Inténtelo más tarde. Su texto se conserva.",
     "retry": "Reintentar"
   }
 }

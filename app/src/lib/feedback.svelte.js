@@ -1,6 +1,6 @@
 // @ts-check
-// Beta testers' feedback (inbox task 2026-12-11-579, to-do #353), the reactive side: whether the « Signaler » tab shows,
-// the screenshot taken when it is tapped, the dialog's draft, the sending, and the queue of feedbacks written offline.
+// Feedback (inbox task 2026-12-11-579, to-do #353), the reactive side: the screenshot taken when the « Signaler » tab is
+// tapped (the tab shows in every version of the app, signed in or not, since 11 December 2026), the dialog's draft, the sending, and the queue of feedbacks written offline.
 // The rules are in lib/feedback.js; the server's contract is benthic-server, docs/feedback.md. The tab and the dialog are
 // components/FeedbackHost.svelte, FeedbackTab.svelte and FeedbackDialog.svelte.
 import { BenthicCore } from 'benthic-core';
@@ -8,7 +8,6 @@ import { Capacitor } from '@capacitor/core';
 import { App as CapacitorApp } from '@capacitor/app';
 import { f7 } from 'framework7-svelte';
 import { benthicPlusAccount } from './benthic-plus-state.svelte.js';
-import { accountOverview, refreshAccountName } from './diver-name.svelte.js';
 import { connection } from './online.svelte.js';
 import { deviceStore } from './device-store.js';
 import { createServerApi } from './server-api.js';
@@ -21,19 +20,16 @@ import { navigation } from './navigation.svelte.js';
 import { desktopApp, ios, layout } from './layout.svelte.js';
 import { showSnackbar } from './snackbar.js';
 import {
-  FEEDBACK_BETA_KEY,
   FEEDBACK_QUEUE_KEY,
   FEEDBACK_SCREENSHOT_SIDE,
-  betaTesterValue,
   enqueue,
   feedbackBody,
   feedbackItem,
   feedbackOutcome,
   flushQueue,
   newClientId,
+  sendsWithSession,
   readQueue,
-  rememberedBetaTester,
-  showsFeedbackTab,
   systemName,
 } from './feedback.js';
 
@@ -45,8 +41,6 @@ import {
  */
 
 export const feedback = $state({
-  /** The server's flag for the account signed in (or the one remembered for it, offline at start). */
-  betaTester: false,
   /** The tab is hidden while the screen is captured. */
   capturing: false,
   /** The dialog is open. */
@@ -65,48 +59,8 @@ export const feedback = $state({
   sending: false,
 });
 
-/** Whether the tab shows now (FeedbackHost.svelte). */
-export const feedbackTabShown = () => showsFeedbackTab(benthicPlusAccount, feedback.betaTester);
-
 /** The look of the dialog: Android phone full screen, Android tablet and desktop Material, iPad form sheet, iPhone sheet. */
 export const feedbackLook = () => (desktopApp ? 'md' : ios ? (layout.phone ? 'sheet' : 'form') : layout.phone ? 'full' : 'md');
-
-// --- The flag ---------------------------------------------------------------------------------------------------------
-
-/** Keeps the server's answer for the account, so that the tab shows at the next start without a network. @param {boolean} on */
-function keepBetaTester(on) {
-  feedback.betaTester = on;
-  const email = benthicPlusAccount.email;
-  if (email) deviceStore.setItem(FEEDBACK_BETA_KEY, betaTesterValue(email, on));
-}
-
-/**
- * Follows the account (FeedbackHost.svelte runs it in an effect): signed out, no tab; signed in, the remembered answer for
- * that account until the server's own answer (`betaTester` in GET /v1/account, read with each refresh of the account).
- */
-export function followBetaTester() {
-  if (!benthicPlusAccount.signedIn) {
-    feedback.betaTester = false;
-    return;
-  }
-  const remembered = rememberedBetaTester(deviceStore.getItem(FEEDBACK_BETA_KEY), benthicPlusAccount.email);
-  const overview = accountOverview();
-  if (overview && typeof overview.betaTester === 'boolean') {
-    if (overview.betaTester !== feedback.betaTester || overview.betaTester !== remembered) keepBetaTester(overview.betaTester);
-    return;
-  }
-  feedback.betaTester = remembered;
-}
-
-let lastRefresh = 0;
-/** Reads the account again when the app comes back to the front (a tag added or removed in the console), at most every 2 minutes. */
-export function refreshWhenShown() {
-  if (!benthicPlusAccount.signedIn || !connection.online) return;
-  const now = Date.now();
-  if (now - lastRefresh < 120_000) return;
-  lastRefresh = now;
-  void refreshAccountName();
-}
 
 // --- The screen and the context ---------------------------------------------------------------------------------------
 
@@ -206,8 +160,9 @@ export function closeFeedback() {
 
 const api = () => createServerApi({ baseUrl: serverUrl(), transport: serverTransport });
 
-/** The session token, '' when none. */
+/** The session token of the account signed in, '' when none. */
 async function sessionToken() {
+  if (!benthicPlusAccount.signedIn) return '';
   try {
     return (await BenthicCore.serverSessionAccess()).sessionToken || '';
   } catch {
@@ -215,46 +170,55 @@ async function sessionToken() {
   }
 }
 
-/** Sends one feedback; resolves with the HTTP status (undefined without an answer). @param {import('./feedback.js').FeedbackItem} item */
+/**
+ * @typedef {import('./feedback.js').FeedbackItem & { account?: string }} QueuedFeedback `account`: the address signed in
+ * when the feedback was written, '' when none.
+ */
+
+/**
+ * Sends one feedback; resolves with the HTTP status (undefined without an answer).
+ *
+ * With the session or anonymous: lib/feedback.js, sendsWithSession (the account that wrote it must still be signed in).
+ * A session the server refuses (401: expired) gets one anonymous try, so that the feedback is not lost.
+ * @param {QueuedFeedback} item
+ */
 async function sendOne(item) {
-  const token = await sessionToken();
-  if (!token) return 401;
-  const status = await api().sendFeedback(token, feedbackBody(item));
-  // The account is no longer a beta tester (a tag removed in the console): the tab goes away.
-  if (status === 403) keepBetaTester(false);
+  const token = sendsWithSession(item.account, benthicPlusAccount) ? await sessionToken() : '';
+  const body = feedbackBody(item);
+  const status = await api().sendFeedback(token, body);
+  if (status === 401 && token) return api().sendFeedback('', body);
   return status;
 }
-
-/** @typedef {import('./feedback.js').FeedbackItem & { account?: string }} QueuedFeedback */
 
 /** @returns {QueuedFeedback[]} */
 const storedQueue = () => readQueue(deviceStore.getItem(FEEDBACK_QUEUE_KEY));
 /** @param {QueuedFeedback[]} queue */
 const storeQueue = (queue) => (queue.length ? deviceStore.setItem(FEEDBACK_QUEUE_KEY, JSON.stringify(queue)) : deviceStore.removeItem(FEEDBACK_QUEUE_KEY));
 
-/** Keeps a feedback for later, with its clientId and screenshot. @param {import('./feedback.js').FeedbackItem} item */
+/** The address signed in now, '' when none (the `account` of a feedback, see sendOne). */
+const writer = () => (benthicPlusAccount.signedIn ? benthicPlusAccount.email : '');
+
+/** Keeps a feedback for later, with its clientId, screenshot and writer. @param {QueuedFeedback} item */
 function queueFeedback(item) {
-  storeQueue(enqueue(storedQueue(), { ...item, account: benthicPlusAccount.email }));
+  storeQueue(enqueue(storedQueue(), { ...item, account: item.account ?? writer() }));
 }
 
 let flushing = false;
 /**
- * Sends the feedbacks kept offline, once each, without asking (when the network comes back, and at start). Only the signed-in
- * account's: another account's wait for it.
+ * Sends the feedbacks kept offline, once each, without asking (when the network comes back, and at start), signed in or
+ * not: each goes with the session or anonymous as sendOne says.
  */
 export async function sendQueuedFeedbacks() {
-  if (flushing || !connection.online || !benthicPlusAccount.signedIn) return;
-  const all = storedQueue();
-  const email = benthicPlusAccount.email.toLowerCase();
-  const mine = all.filter((i) => (i.account ?? '').toLowerCase() === email);
-  if (!mine.length) return;
+  if (flushing || !connection.online) return;
+  const queued = storedQueue();
+  if (!queued.length) return;
   flushing = true;
   try {
-    const { queue: left } = await flushQueue(mine, sendOne);
+    const { queue: left } = await flushQueue(queued, sendOne);
     const leftIds = new Set(left.map((i) => i.clientId));
-    const mineIds = new Set(mine.map((i) => i.clientId));
+    const queuedIds = new Set(queued.map((i) => i.clientId));
     // Items queued meanwhile (another feedback written while these were sent) stay.
-    storeQueue(storedQueue().filter((i) => !mineIds.has(i.clientId) || leftIds.has(i.clientId)));
+    storeQueue(storedQueue().filter((i) => !queuedIds.has(i.clientId) || leftIds.has(i.clientId)));
   } finally {
     flushing = false;
   }
@@ -271,6 +235,7 @@ const aboveFab = () => typeof document !== 'undefined' && !!document.querySelect
  */
 export async function submitFeedback() {
   if (feedback.sending) return;
+  /** @type {QueuedFeedback} */
   const item = feedbackItem({
     clientId: newClientId(),
     type: feedback.draft.type,
@@ -280,13 +245,14 @@ export async function submitFeedback() {
     context: feedback.context,
   });
   if (!item.text) return;
+  item.account = writer();
   const draft = { ...feedback.draft };
   feedback.open = false;
   feedback.capture = null;
   await deliver(item, draft);
 }
 
-/** @param {import('./feedback.js').FeedbackItem} item @param {FeedbackDraft} draft */
+/** @param {QueuedFeedback} item @param {FeedbackDraft} draft */
 async function deliver(item, draft) {
   if (!connection.online) {
     queueFeedback(item);
@@ -311,7 +277,7 @@ async function deliver(item, draft) {
   showFailure(item, draft);
 }
 
-/** « Envoi impossible »: Réessayer sends the same feedback again. @param {import('./feedback.js').FeedbackItem} item @param {FeedbackDraft} draft */
+/** « Envoi impossible »: Réessayer sends the same feedback again. @param {QueuedFeedback} item @param {FeedbackDraft} draft */
 function showFailure(item, draft) {
   const retry = { text: t('feedback.retry'), bold: ios, onClick: () => void deliver(item, draft) };
   const cancel = { text: t('dialog.cancel') };
@@ -334,8 +300,6 @@ if (import.meta.env?.DEV && typeof window !== 'undefined') {
     submitFeedback,
     sendQueuedFeedbacks,
     showFailure: () => showFailure(feedbackItem({ clientId: newClientId(), type: 'bug', text: 'x', attach: false, context: {} }), { ...feedback.draft }),
-    /** @param {boolean} on */
-    setBetaTester: (on) => (feedback.betaTester = on),
     showSent: () => showSnackbar(t('feedback.sent'), { icon: 'check', placement: placement(), hasFab: aboveFab() }),
     showOffline: () => showSnackbar(t('feedback.offline'), { icon: 'offline', placement: placement(), hasFab: aboveFab() }),
   };

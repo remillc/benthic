@@ -74,12 +74,10 @@ export function errorFromResponse(status, body) {
  *     store?: boolean, manualUntil?: string, manualReason?: string },
  *   benthicDesktop?: { purchased: boolean, purchasedOn?: string },
  *   desktopAccess?: { granted: boolean, source?: 'benthic_plus'|'benthic_desktop' },
- *   betaTester?: boolean,
  * }} AccountOverview
  * Tasks 2026-11-27-414 and 416: `benthicPlus` is the annual subscription (`endsOn`: the end of the period paid, `endedOn`: the day the last
  * one ended), `benthicDesktop` the one-time web purchase (no end date), `desktopAccess` what the desktop app computes from them.
  * Task 2026-12-01-465: `name` is the account's name, absent when it has none (benthic-server task 466).
- * Task 2026-12-11-579: `betaTester`, true when the account holds Benthic+ and the tag « Bêta-testeur » (the « Signaler » tab).
  */
 
 /**
@@ -163,7 +161,6 @@ export function overviewOf(r) {
     out.storage = { usedBytes: st.usedBytes };
     if (typeof st.limitBytes === 'number' && st.limitBytes > 0) out.storage.limitBytes = st.limitBytes;
   }
-  if (typeof r?.betaTester === 'boolean') out.betaTester = r.betaTester;
   return out;
 }
 
@@ -465,15 +462,17 @@ export function createServerApi({ baseUrl, transport }) {
     },
 
     /**
-     * Sends a beta tester's feedback (task 2026-12-11-579, `POST /v1/feedback`, benthic-server docs/feedback.md). Never throws:
-     * resolves with the HTTP status, undefined when the server could not be reached (lib/feedback.js, feedbackOutcome).
-     * @param {string} sessionToken @param {Record<string, unknown>} body lib/feedback.js, feedbackBody
+     * Sends a feedback (task 2026-12-11-579, `POST /v1/feedback`, benthic-server docs/feedback.md): with the session when
+     * there is one, anonymous (no Authorization header) when `sessionToken` is empty. Never throws: resolves with the HTTP
+     * status, undefined when the server could not be reached (lib/feedback.js, feedbackOutcome).
+     * @param {string} sessionToken '' for an anonymous feedback @param {Record<string, unknown>} body lib/feedback.js, feedbackBody
      * @returns {Promise<number|undefined>}
      */
     async sendFeedback(sessionToken, body) {
       if (!baseUrl) return undefined;
       try {
-        const response = await transport({ method: 'POST', url: `${baseUrl}/v1/feedback`, body, headers: { Authorization: `Bearer ${sessionToken}` } });
+        const headers = sessionToken ? { Authorization: `Bearer ${sessionToken}` } : {};
+        const response = await transport({ method: 'POST', url: `${baseUrl}/v1/feedback`, body, headers });
         return typeof response?.status === 'number' ? response.status : undefined;
       } catch {
         return undefined;

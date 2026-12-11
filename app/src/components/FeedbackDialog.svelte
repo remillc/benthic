@@ -1,6 +1,6 @@
 <script>
   // @ts-check
-  // « Signaler » (inbox task 2026-12-11-579, to-do #353): a beta tester's feedback. Four containers, as the mock-ups draw them:
+  // « Signaler » (inbox task 2026-12-11-579, to-do #353): a feedback (any user, signed in or not). Four containers, as the mock-ups draw them:
   // Android phone, a full-screen dialog (✕, the title, a filled « Envoyer »; android-feedback-dialogue*); Android tablet and
   // desktop, a Material 3 dialog of 560 dp with « Annuler » and « Envoyer » at the bottom (android-tablette-feedback-dialogue*,
   // bureau-feedback-dialogue*); iPad, a form sheet of 540 pt with « Annuler » and « Envoyer » in its bar
