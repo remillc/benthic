@@ -3,12 +3,8 @@
   "device": "phone",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-feedback-languette.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "wait": 600
    }
@@ -18,12 +14,8 @@
   "device": "phone",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-feedback-dialogue.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"android\",\"osVersion\":\"Android 15\",\"deviceModel\":\"Pixel 8\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
    },
@@ -36,12 +28,8 @@
   "device": "phone",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-feedback-dialogue-capture.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"android\",\"osVersion\":\"Android 15\",\"deviceModel\":\"Pixel 8\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
    },
@@ -58,12 +46,8 @@
   "device": "phone",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-feedback-envoye.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "void window.__feedback.showSent()"
    },
@@ -76,12 +60,8 @@
   "device": "phone",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-feedback-hors-reseau.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "void window.__feedback.showOffline()"
    },
@@ -94,12 +74,8 @@
   "device": "phone",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-feedback-echec.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "window.__feedback.showFailure()"
    },
@@ -112,12 +88,8 @@
   "device": "tablet",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-tablette-feedback-languette.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "wait": 600
    }
@@ -127,12 +99,8 @@
   "device": "tablet",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-tablette-feedback-dialogue.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"android\",\"osVersion\":\"Android 14\",\"deviceModel\":\"Galaxy Tab S9\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
    },
@@ -145,12 +113,8 @@
   "device": "tablet",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-tablette-feedback-dialogue-capture.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"android\",\"osVersion\":\"Android 14\",\"deviceModel\":\"Galaxy Tab S9\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
    },
@@ -167,12 +131,8 @@
   "device": "tablet",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-tablette-feedback-envoye.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "void window.__feedback.showSent()"
    },
@@ -185,12 +145,8 @@
   "device": "tablet",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-tablette-feedback-hors-reseau.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "void window.__feedback.showOffline()"
    },
@@ -203,12 +159,8 @@
   "device": "tablet",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-tablette-feedback-echec.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "window.__feedback.showFailure()"
    },
@@ -221,12 +173,8 @@
   "device": "ipad",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/tablette-feedback-languette.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "wait": 600
    }
@@ -236,12 +184,8 @@
   "device": "ipad",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/tablette-feedback-dialogue.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"ios\",\"osVersion\":\"iPadOS 18.2\",\"deviceModel\":\"iPad Air\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
    },
@@ -254,12 +198,8 @@
   "device": "ipad",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/tablette-feedback-dialogue-capture.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"ios\",\"osVersion\":\"iPadOS 18.2\",\"deviceModel\":\"iPad Air\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
    },
@@ -276,12 +216,8 @@
   "device": "ipad",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/tablette-feedback-envoye.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "void window.__feedback.showSent()"
    },
@@ -294,12 +230,8 @@
   "device": "ipad",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/tablette-feedback-hors-reseau.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "void window.__feedback.showOffline()"
    },
@@ -312,12 +244,8 @@
   "device": "ipad",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/tablette-feedback-echec.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "window.__feedback.showFailure()"
    },
@@ -330,12 +258,8 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/bureau-feedback-languette.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "wait": 600
    }
@@ -345,12 +269,8 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/bureau-feedback-dialogue.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"desktop\",\"osVersion\":\"Windows 11\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
    },
@@ -363,12 +283,8 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/bureau-feedback-dialogue-capture.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"desktop\",\"osVersion\":\"Windows 11\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
    },
@@ -385,12 +301,8 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/bureau-feedback-envoye.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "void window.__feedback.showSent()"
    },
@@ -403,12 +315,8 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/bureau-feedback-hors-reseau.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "void window.__feedback.showOffline()"
    },
@@ -421,12 +329,8 @@
   "device": "desktop",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/bureau-feedback-echec.dc.html",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "window.__feedback.showFailure()"
    },
@@ -440,13 +344,9 @@
   "device": "iphone",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-feedback-dialogue.dc.html",
   "note": "no iPhone board: the iPad sheet at full height",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"ios\",\"osVersion\":\"iOS 18.2\",\"deviceModel\":\"iPhone\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
    },
@@ -463,13 +363,9 @@
   "device": "iphone",
   "route": "/",
   "direct": true,
-  "plus": true,
   "mockup": "docs/mockups/android-feedback-languette.dc.html",
   "note": "no iPhone board",
   "setup": [
-   {
-    "eval": "window.__feedback.setBetaTester(true)"
-   },
    {
     "wait": 600
    }

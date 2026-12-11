@@ -1,8 +1,9 @@
 // @ts-check
-// Beta testers' feedback (inbox task 2026-12-11-579, to-do #353): the « Signaler » tab and its dialog. The pure rules, so
-// that node:test checks them: who sees the tab, what a feedback carries, how the queue of feedbacks written offline is kept
-// and emptied, and what each answer of the server means. The server's contract is benthic-server, docs/feedback.md
-// (`POST /v1/feedback`, `betaTester` in `GET /v1/account`). The reactive side is lib/feedback.svelte.js.
+// Feedback (inbox task 2026-12-11-579, to-do #353): the « Signaler » tab and its dialog. Since 11 December 2026
+// (Christian) the tab shows in every version of the app, free included, signed in or not. The pure rules, so that
+// node:test checks them: what a feedback carries, how the queue of feedbacks written offline is kept and emptied, and
+// what each answer of the server means. The server's contract is benthic-server, docs/feedback.md (`POST /v1/feedback`,
+// with the session when signed in, anonymous otherwise). The reactive side is lib/feedback.svelte.js.
 //
 // Nothing from the logbook is ever sent: the text the tester types, the type, the screenshot when the box is checked, and
 // the context below (app, system, model, language, the screen's name).
@@ -22,7 +23,6 @@ export const FEEDBACK_QUEUE_MAX = 20;
 
 /** The device store's keys (lib/device-store.js). */
 export const FEEDBACK_QUEUE_KEY = 'bc.feedbackQueue';
-export const FEEDBACK_BETA_KEY = 'bc.feedbackBetaTester';
 
 /** The keys of `context`, and the length each is cut to (docs/feedback.md). */
 export const CONTEXT_LIMITS = Object.freeze({ appVersion: 40, appBuild: 20, platform: 24, osVersion: 80, deviceModel: 120, language: 35, screen: 80 });
@@ -51,33 +51,15 @@ export const CONTEXT_LIMITS = Object.freeze({ appVersion: 40, appBuild: 20, plat
 const cut = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max) : '');
 
 /**
- * Whether the tab shows: a signed-in Benthic+ account the server says is a beta tester. Never in local mode, never for a
- * free account, never for another subscriber.
- * @param {{ signedIn: boolean, subscribed: boolean }} account
- * @param {boolean} betaTester the server's flag (or the one remembered for this account)
+ * Whether a feedback goes with the session (else anonymous, with no Authorization header). A feedback remembers the
+ * address signed in when it was written ('' when none); it goes with the session only when that same account is still
+ * signed in. Written signed out, or the account signed out or changed since it was queued: anonymous. So a feedback is
+ * never tied to an account it was not written under, and none waits for an account to come back.
+ * @param {string|undefined} writer the address signed in when the feedback was written
+ * @param {{ signedIn: boolean, email: string }} account the account now
  */
-export const showsFeedbackTab = (account, betaTester) => !!(account.signedIn && account.subscribed && betaTester);
-
-/**
- * The flag remembered for an account (so that the tab shows offline at start), from the device store's value.
- * @param {string|null|undefined} stored JSON `{ email, on }`
- * @param {string} email the account signed in
- */
-export function rememberedBetaTester(stored, email) {
-  if (!stored || !email) return false;
-  try {
-    const v = JSON.parse(stored);
-    return v?.on === true && typeof v.email === 'string' && v.email.trim().toLowerCase() === email.trim().toLowerCase();
-  } catch {
-    return false;
-  }
-}
-
-/** @param {string} email @param {boolean} on */
-export const betaTesterValue = (email, on) => JSON.stringify({ email, on });
-
-/** The server's flag in an answer of `GET /v1/account`: true only when it says so. @param {any} r */
-export const betaTesterOf = (r) => r?.betaTester === true;
+export const sendsWithSession = (writer, account) =>
+  !!writer && !!account.signedIn && !!account.email && account.email.trim().toLowerCase() === writer.trim().toLowerCase();
 
 /** Whether « Envoyer » can be pressed: some text, not too long. @param {string} text */
 export const canSendFeedback = (text) => typeof text === 'string' && text.trim().length > 0 && [...text.trim()].length <= FEEDBACK_TEXT_MAX;
@@ -134,7 +116,8 @@ export function feedbackBody(item) {
 /**
  * What an answer means for a feedback (docs/feedback.md, « For the app's queue »):
  *  - 'sent': a 2xx, with or without `duplicate` (the item is done);
- *  - 'refused': 400, 401, 403, 413 (a retry would get the same answer: the item is dropped from the queue);
+ *  - 'refused': 400, 401, 403, 413 (a retry would get the same answer: the item is dropped from the queue; the sender
+ *    turns a 401 into an anonymous retry first, lib/feedback.svelte.js);
  *  - 'retry': 429, a 5xx, or no answer at all (`status` undefined: the network).
  * @param {number|undefined} status
  * @returns {'sent'|'refused'|'retry'}

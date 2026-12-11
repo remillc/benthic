@@ -3168,7 +3168,7 @@
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
-      "Beta testers: the « Report » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot."
+      "The « Report » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
@@ -7836,7 +7836,7 @@
     "sent": "Report sent",
     "offline": "Offline. Sends when the network is back.",
     "failedTitle": "Could not send",
-    "failedText": "The server does not answer. Your text is kept.",
+    "failedText": "Try again later. Your text is kept.",
     "retry": "Try again"
   }
 }

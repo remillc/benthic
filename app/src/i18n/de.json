@@ -3196,7 +3196,7 @@
     "feedback": "Feedback geben",
     "feedbackText": "Auf der Projektseite, in GitHub",
     "releaseNotes": [
-      "Betatester: Der Reiter « Melden » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto."
+      "Der Reiter « Melden » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
@@ -7963,7 +7963,7 @@
     "sent": "Meldung gesendet",
     "offline": "Offline. Wird gesendet, sobald das Netz zurück ist.",
     "failedTitle": "Senden nicht möglich",
-    "failedText": "Der Server antwortet nicht. Ihr Text bleibt erhalten.",
+    "failedText": "Versuchen Sie es später erneut. Ihr Text bleibt erhalten.",
     "retry": "Erneut versuchen"
   }
 }

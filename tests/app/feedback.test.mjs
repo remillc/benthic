@@ -1,5 +1,6 @@
-// Beta testers' feedback (task 2026-12-11-579): who sees the « Signaler » tab, what a feedback carries, the queue of the
-// feedbacks written offline (sent later, once each), and the server's answers (benthic-server, docs/feedback.md).
+// Feedback (task 2026-12-11-579): what a feedback carries, with the session or anonymous, the queue of the feedbacks
+// written offline (sent later, once each), and the server's answers (benthic-server, docs/feedback.md). The « Signaler »
+// tab shows in every version, signed in or not (Christian, 11 December 2026): there is no rule left to test for it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -7,8 +8,6 @@ import {
   FEEDBACK_SCREENSHOT_MAX,
   FEEDBACK_TYPES,
   appLine,
-  betaTesterOf,
-  betaTesterValue,
   canSendFeedback,
   decodedSize,
   deviceLine,
@@ -20,35 +19,21 @@ import {
   flushQueue,
   newClientId,
   readQueue,
-  rememberedBetaTester,
-  showsFeedbackTab,
+  sendsWithSession,
   systemName,
   thumbnailSize,
 } from '../../app/src/lib/feedback.js';
-import { createServerApi, overviewOf } from '../../app/src/lib/server-api.js';
+import { createServerApi } from '../../app/src/lib/server-api.js';
 
 const context = { appVersion: '0.8.0', appBuild: '412', platform: 'android', osVersion: 'Android 15', deviceModel: 'Pixel 8', language: 'fr', screen: 'Carnet' };
 
-test('the tab shows only for a signed-in Benthic+ account the server calls a beta tester', () => {
-  assert.equal(showsFeedbackTab({ signedIn: true, subscribed: true }, true), true);
-  assert.equal(showsFeedbackTab({ signedIn: true, subscribed: true }, false), false, 'another subscriber');
-  assert.equal(showsFeedbackTab({ signedIn: true, subscribed: false }, true), false, 'the free version');
-  assert.equal(showsFeedbackTab({ signedIn: false, subscribed: false }, true), false, 'local mode');
-});
-
-test('the flag: the server says it in GET /v1/account; it is remembered per account', () => {
-  assert.equal(betaTesterOf({ betaTester: true }), true);
-  assert.equal(betaTesterOf({ betaTester: 'yes' }), false);
-  assert.equal(betaTesterOf({}), false);
-  assert.equal(overviewOf({ betaTester: true }).betaTester, true);
-  assert.equal(overviewOf({ betaTester: false }).betaTester, false);
-  assert.equal('betaTester' in overviewOf({}), false);
-  const stored = betaTesterValue('Tester@Example.com', true);
-  assert.equal(rememberedBetaTester(stored, 'tester@example.com'), true);
-  assert.equal(rememberedBetaTester(stored, 'other@example.com'), false, 'another account does not inherit it');
-  assert.equal(rememberedBetaTester(betaTesterValue('tester@example.com', false), 'tester@example.com'), false);
-  assert.equal(rememberedBetaTester('not json', 'tester@example.com'), false);
-  assert.equal(rememberedBetaTester(null, 'tester@example.com'), false);
+test('a feedback goes with the session only when the account that wrote it is still signed in', () => {
+  const me = { signedIn: true, email: 'Tester@Example.com' };
+  assert.equal(sendsWithSession('tester@example.com', me), true);
+  assert.equal(sendsWithSession('', me), false, 'written signed out: anonymous, even after a sign-in');
+  assert.equal(sendsWithSession(undefined, me), false);
+  assert.equal(sendsWithSession('other@example.com', me), false, 'another account signed in since: anonymous');
+  assert.equal(sendsWithSession('tester@example.com', { signedIn: false, email: '' }), false, 'signed out since: anonymous');
 });
 
 test('Envoyer stays off until the description has text, and up to 5000 characters', () => {
@@ -193,5 +178,7 @@ test('POST /v1/feedback: the route, the session, the body; the status, never a t
   assert.deepEqual(calls[0].body, body);
   const offline = createServerApi({ baseUrl: 'https://api.example', transport: async () => { throw new Error('no network'); } });
   assert.equal(await offline.sendFeedback('tok', body), undefined);
+  assert.equal(await api.sendFeedback('', body), 200);
+  assert.equal('Authorization' in calls[1].headers, false, 'anonymous: no Authorization header');
   assert.equal(await createServerApi({ baseUrl: '', transport: async () => ({ status: 200, text: '' }) }).sendFeedback('tok', body), undefined);
 });
