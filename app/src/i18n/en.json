@@ -3169,7 +3169,7 @@
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
       "Benthic+: at sign-in, the device’s logbook is sent with no choice screen, or an empty logbook is created; « Which logbook do you keep? » when the device and the account each have one; « Subscribe » opens the purchase directly; during the beta tests, « Subscribe » shows « Not available during the beta tests. »",
-      "Import: a big UDDF file imports in seconds, with a progress bar; « Import a logbook » accepts every format; « Accepted formats » has a Benthic line and a Subsurface line; a file already imported shows « No new dives »; opening a .benthic file offers to add its dives to the logbook or to replace the whole logbook.",
+      "Import: a big UDDF file imports in seconds, with a progress bar; « Import a logbook » accepts every format; « Accepted formats » has a Benthic line and a Subsurface line; a file already imported shows « No new dives »; opening or importing a .benthic file offers to add its dives to the logbook or to replace the whole logbook.",
       "Benthic Bureau: a dive’s detail has the same header as on Android tablets.",
       "Dive computers: each cylinder gets the gas mix the computer links to it; the Cressi Raffaello is in the list.",
       "Fixes: « Try again » restarts the connection to the Benthic server; a server error is no longer shown as « Server unreachable »; access granted by Benthic no longer shows as a Google Play subscription; « This device already has data » names each account once; the terms fit the phone’s width; on iPhone, single fields, the logbook name and menu choices show in full; on Android, sending the logbook shows the wavy bar; importing a logbook confirms when it is done."
@@ -7204,14 +7204,6 @@
       "other": "{n} photos and videos of the file were not imported: this device does not keep them yet."
     },
     "replace": {
-      "title": "Replace this logbook?",
-      "text": "“{file}” will replace “{logbook}” on this device. It brings {contents}. {removed}",
-      "removed": {
-        "one": "The dive of “{logbook}” will be removed from this device.",
-        "other": "The {n} dives of “{logbook}” will be removed from this device."
-      },
-      "personal": "Benthic encrypts the personal information in the file on this device.",
-      "personalDesktop": "Benthic encrypts the personal information in the file on this computer.",
       "equipment": "the equipment",
       "profile": "the profile",
       "certs": "the certifications",

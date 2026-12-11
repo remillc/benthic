@@ -672,16 +672,18 @@ test('the texts exist in French and English and the screens are wired (the inter
   assert.deepEqual(keys(fr.benthicImport).sort(), keys(en.benthicImport).sort());
   assert.equal(fr.benthicImport.contentsTitle, 'Ce que le fichier contient');
   assert.equal(fr.benthicImport.incompleteTitle, 'Ce fichier .benthic est incomplet');
-  assert.equal(fr.benthicImport.replace.title, 'Remplacer ce carnet ?');
   assert.equal(fr.benthicImport.progress.verifyDone.other, '{n} fichiers, tous intacts');
   assert.equal(fr.benthicImport.progress.help, 'Gardez l’app ouverte jusqu’à la fin. Si l’import s’arrête, rien n’est ajouté.');
   assert.equal(fr.benthicImport.progress.helpDesktop, 'Gardez Benthic ouvert jusqu’à la fin. Si l’import s’arrête, rien n’est ajouté.');
   assert.equal(fr.benthicImport.incompleteText.other, 'Dans « {file} », {n} fichiers ne correspondent pas à leur empreinte. Rien n’a été importé. Refaites l’export sur l’appareil d’origine.');
   const read = (p) => readFileSync(p, 'utf8');
   assert.match(read('app/src/components/FirstLaunchSteps.svelte'), /isBenthicFile\(files\[0\]\)/);
-  assert.match(read('app/src/pages/Logbook.svelte'), /startBenthicReplace/);
-  // The desktop window (« Importer un fichier », a drop): « Importer un fichier Benthic », add or replace (task 2026-12-11-572).
+  // A phone or a tablet (« Importer un fichier ») and the desktop window (« Importer un fichier », a drop): « Importer un fichier Benthic », add or replace (task 2026-12-11-572).
   assert.match(read('app/src/pages/DesktopLogbook.svelte'), /openBenthicFromFile/);
+  const phone = read('app/src/pages/Logbook.svelte');
+  assert.match(phone, /if \(files\.length === 1 && \(await isBenthicFile\(files\[0\]\)\)\) return void openBenthicFromFile\(files\[0\]\);/);
+  assert.doesNotMatch(phone, /startBenthicReplace|addDiveFile/, 'no second .benthic path on a phone or a tablet');
+  assert.doesNotMatch(read('app/src/lib/replace-logbook-ui.js'), /startBenthicReplace/);
   assert.match(read('app/src/lib/first-launch-steps.js'), /'importNew:benthic': 'importBenthic'/);
   assert.match(read('app/src/App.svelte'), /<BenthicImportOverlay \/>/);
 });
