@@ -58,10 +58,10 @@ function swipeToDismiss(toast) {
  * @property {'check'|'offline'} [icon] an icon before the text (« Signalement envoyé », « Hors réseau… », task 2026-12-11-579)
  */
 
-/** The icons a snackbar may show before its text (24-unit paths, drawn with a stroke). */
+/** The icons a snackbar may show before its text: the `d` of each path (24-unit box, drawn with a stroke). */
 const SNACKBAR_ICONS = {
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
-  offline: '<path d="M3 3l18 18"/><path d="M8 8a5 5 0 0 0-1 9.9h10M18.6 14.5A4 4 0 0 0 15 9h-1"/>',
+  check: ['M5 12.5l4.5 4.5L19 7.5'],
+  offline: ['M3 3l18 18', 'M8 8a5 5 0 0 0-1 9.9h10M18.6 14.5A4 4 0 0 0 15 9h-1'],
 };
 
 /**
@@ -90,7 +90,17 @@ export function showSnackbar(text, { action, onAction, onClosed, timeout, undoab
     const span = document.createElement('span');
     span.className = `bc-snackbar--icon bc-snackbar--icon-${icon}`;
     span.setAttribute('aria-hidden', 'true');
-    span.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24">${SNACKBAR_ICONS[icon]}</svg>`;
+    const svgNs = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNs, 'svg');
+    svg.setAttribute('width', '20');
+    svg.setAttribute('height', '20');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    for (const d of SNACKBAR_ICONS[icon]) {
+      const path = document.createElementNS(svgNs, 'path');
+      path.setAttribute('d', d);
+      svg.append(path);
+    }
+    span.append(svg);
     content?.prepend(span);
   }
   swipeToDismiss(toast);
