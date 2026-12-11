@@ -10864,3 +10864,33 @@ Christian decided this on 10 December 2026. Mock-up of reference: `docs/mockups/
 - [ ] Narrow window (detail pane at its minimum width): the chart shrinks, nothing overflows or overlaps the action buttons.
 - [ ] Each dive mode shows its own label in the grid.
 - [ ] Screenshots of each case in the report.
+
+## [ ] 2026-12-11-572 Opening a `.benthic` file from the system: add or replace (every device)
+
+Christian decided this on 11 December 2026. Today the desktop app is associated with `.benthic` (`desktop/package.json` → `fileAssociations`), but `isLogbookFile` in `desktop/logbooks.cjs` keeps only `.ssrf` and `.xml`: a double click on a `.benthic` file does nothing. Mock-ups: `docs/mockups/*ouvrir-benthic*` (51 files; canvases « Benthic — Bureau », page Bureau, row « Ouvrir un fichier .benthic »; « Benthic — Téléphone 2 » and « Benthic — Tablette », page « Pour commencer », rows « Ouvrir un fichier .benthic · Android / iPhone / tablette Android / iPad »).
+
+**How the file arrives.**
+- Desktop: double click, « Open with », or dropping the file on the window. While a `.benthic` file is dragged over the window, show the drop zone (`bureau-ouvrir-benthic-glisser`). All three lead to the same dialog. Target: the logbook of the window that received the file (the focused window for a double click). No logbook open: the existing « Nouveau carnet » import screen.
+- Android and iOS: « Open with Benthic » / share to Benthic from Files, a download or an attachment (register the `.benthic` type: intent filter, `CFBundleDocumentTypes` / UTI). Same dialog, in the platform's container.
+
+**A full export (the dialog `*-choix`).**
+1. Title « Importer un fichier Benthic », the file card, « Ce que le fichier contient » (the rows of `benthic-import-text.js`, every part the file holds), then « Que voulez-vous faire ? » with **two choices only**: « Ajouter à « {logbook} » » (selected by default) and « Remplacer « {logbook} » » (red label, trash icon). The selected row has a check on the right; there are no radio circles. Buttons « Annuler » and « Continuer » (iPhone and iPad: in the sheet's bar).
+2. When « Remplacer » is selected, a blue link « Exporter d’abord « {logbook} » » appears bottom left (phone: « Exporter d’abord », with the export icon), which exports the open logbook as a `.benthic` file through the system's save or share sheet (`*-choix-remplacer`).
+3. Benthic+ logbook open: « Remplacer » is shown greyed, with « Le carnet Benthic+ ne peut pas être remplacé depuis un fichier. » (`*-choix-benthicplus`). Same for a Subsurface cloud or git logbook (`replaceEligibility`).
+4. **Add** (`*-ajouter`): the dives and sites go through the existing import (a dive already in the logbook is not added twice, an identical site is reused); equipment, kits, maintenance, certifications and documents the logbook does not have are added; nothing is replaced; the profile does not change; photos come with the dives added.
+5. **Replace** (`*-remplacer`, a confirmation; iPhone and iPad: a system alert): « Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées, son équipement, son profil, ses brevets et ses photos quittent cet ordinateur (cet appareil). Vous ne pourrez pas annuler. » Buttons « Retour » and « Remplacer » (red). **The whole logbook is replaced**, every group, even a group the file does not hold (today `replaceDeviceLogbook` and `importBenthic` replace only the groups the file brings, and leave photos out: change that). The local git repository keeps the previous commit, but nothing on screen leads back to it, so the export link of step 2 is the only way back.
+6. **Without Benthic+** (free version on phone and tablet; Benthic Bureau on desktop): only dives and sites are imported. « Ce que le fichier contient » still lists everything the file holds; under it, an info note: « Seuls les plongées et les sites sont importés. L’équipement, le profil, les brevets et les photos demandent Benthic+. » The replace line reads « Tout est remplacé : plongées et sites. » and the confirmation « … ses {n} plongées et ses sites quittent … » (`*-choix-remplacer-sans-btplus`, `*-remplacer-sans-btplus`).
+
+**A single shared dive (`*-plongee`).** « Ajouter cette plongée ? » with the dive's card; always added to the open logbook (task 556 behaviour), never a replacement.
+
+**Progress and errors.** `*-progres`: the steps (file check, dives and sites with a count and a bar, equipment and certifications, photos), « Rien n’est enregistré avant la fin. Annuler ne laisse aucune trace. », « Annuler ». `*-erreur`: « Ce fichier ne peut pas être ouvert », the reason (incomplete or damaged, often a download that stopped), « Votre carnet n’a pas changé. », buttons « Choisir un autre fichier » and « OK ».
+
+**Check (tick each in your report):**
+- [ ] Desktop (Windows, macOS, Linux): double click, « Open with » and drop each open the dialog, in the right window; the drop zone shows while dragging.
+- [ ] Android and iOS: opening a `.benthic` from Files and from a share opens the dialog.
+- [ ] Add: no duplicate dive or site; missing equipment and certifications added; profile unchanged.
+- [ ] Replace: dives, sites, equipment, profile, certifications and photos all come from the file; a group missing from the file is emptied; « Exporter d’abord » saves a `.benthic` file first.
+- [ ] Benthic+, Subsurface cloud and git logbooks: « Remplacer » greyed.
+- [ ] Without Benthic+: only dives and sites imported, the note shown.
+- [ ] A damaged file shows the error and changes nothing.
+- [ ] Screenshots of each case in the report.
