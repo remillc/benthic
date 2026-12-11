@@ -10896,3 +10896,28 @@ Christian decided this on 11 December 2026. Today the desktop app is associated 
 - [x] Screenshots of each case in the report. (tests/visual/open-benthic-572.json: the 51 mock-ups side by side.)
 
 **Done in** `app/src/components/BenthicOpenDialog.svelte` and `app/src/lib/benthic-open.svelte.js` (the dialog, every step and container), `app/src/lib/benthic-open.js` (pure part, `tests/app/benthic-open.test.mjs`), `app/src/lib/benthic-import.js` (`writeData` modes `add` and `replace`: replace empties every Benthic group the file lacks, photos included; dive media lists now in the export), `app/src/lib/shared-file.js` and `open-link.js` (shared files go to the dialog), `desktop/main.cjs`, `preload.cjs`, `logbooks.cjs`, `windows.cjs` (`.benthic` from the system, staged and sent to the focused window), `app/src/pages/DesktopLogbook.svelte` (drop zone of `bureau-ouvrir-benthic-glisser`; « Importer un fichier » of a `.benthic` opens the dialog too). Differences left: the export day follows the date format of Settings (« 20 nov. 2026 », the mock-ups draw « 2026-11-20 »); the drop zone cannot name the dragged file (the system gives the name only on drop). Since 11 December 2026 (Christian), the phone and tablet « Importer un fichier » opens the same dialog; the old « Remplacer ce carnet ? » for a `.benthic` file (task 360, `startBenthicReplace`) is gone.
+
+## [ ] 2026-12-11-579 Beta testers' feedback (to-do #353): the « Signaler » tab and dialog in the app
+
+Christian decided this on 11 December 2026. Needs the server's side first (private task 578: `POST /api/feedback` and the account flag `betaTester`). Mock-ups in `docs/mockups/`: `android-feedback-*` (canvas « Téléphone 2 », row « Signaler · Android »), `android-tablette-feedback-*` and `tablette-feedback-*` (canvas « Tablette », rows « Signaler · tablette Android » and « Signaler · iPad »), `bureau-feedback-*` (canvas « Bureau », row « Signaler », under « Ouvrir un fichier .benthic »). Each set: `languette`, `dialogue`, `dialogue-capture`, `envoye`, `hors-reseau`, `echec`. There is no iPhone mock-up: on iPhone, use the iPad's iOS dialog as a full-height sheet (grab bar, Annuler, « Signaler », Envoyer).
+
+1. **Who sees it.** Only when the server says the signed-in account is a beta tester (Benthic+ and the tag « Bêta-testeur »). Never in the free version, in local mode, or for other subscribers. Re-read the flag when the account is refreshed; the tab appears or goes away without a restart.
+2. **The tab.** A small tab stuck to the right edge, vertically centred, on every page: 22 × 56, radius 12 on the left side only, tertiary fill (`--bc-tertiary`, rust #B4530F) with a white flag icon, `aria-label` « Signaler ». Not a FAB. It must not cover the Carnet « + », the Android navigation bar or fields. It is always shown (no way to hide it) except while a keyboard, a sheet or a dialog is open: then it is hidden. On desktop, it sits at the right edge of the window, under the title bar.
+3. **Screenshot.** On touch, before opening the dialog, capture the current screen without the tab (hide it for the capture). Keep it in memory only; it is sent only if the box is checked.
+4. **The dialog.** Android phone: full-screen dialog (✕, title « Signaler », filled « Envoyer » button, disabled until the description has text). Android tablet and desktop: Material 3 dialog, 560 px, « Annuler » and « Envoyer » at the bottom. iPad: centred form sheet, 540 px, « Annuler » and « Envoyer » in the top bar. Content, in this order:
+   - **Type**: Bogue, Interface, Suggestion, Idée; Bogue chosen by default. Android and desktop: filter chips, single choice, the chosen one with a check. iOS: segmented control. No radio buttons.
+   - **Description**: multi-line, required; hint « Ce que vous avez vu, et où. »
+   - **« Joindre une capture de l’écran »**: unchecked by default (Android and desktop: checkbox; iOS: switch). When checked, show the thumbnail and « L’écran Carnet, sans le bouton Signaler. » (with the name of the screen of origin).
+   - **« Envoyé avec »**: the short list of what goes with it: App (version and build), Appareil or Système, Langue, Écran; then « Aucune donnée du carnet. » Nothing from the logbook is sent.
+5. **After « Envoyer ».** Close the dialog and show « Signalement envoyé » (snackbar on Android and desktop, toast on iOS). Offline: keep the feedback in a local queue (with its `clientId` and screenshot) and show « Hors réseau. Envoi au retour du réseau. »; send it when the network is back, without asking. Failure (server error): alert « Envoi impossible », « Le serveur ne répond pas. Votre texte est gardé. », with « Annuler » and « Réessayer »; the text and choices stay for the retry.
+6. **Texts** in French, English, German and Spanish, short, per `docs/ui-writing.md`. Classes `bc-…` and colours `--bc-*` per `docs/system-design.md`. No AI-assistant motif (no sparkle, no chat bubble).
+7. The tester does not see past feedbacks.
+
+**Check (tick each in your report):**
+- [ ] The tab shows only for a beta-tester account, on every page, and hides under keyboards, sheets and dialogs.
+- [ ] The screenshot is taken before the dialog and without the tab; it is sent only when checked.
+- [ ] Envoyer stays disabled until there is text; each type is sent with the right value.
+- [ ] Sent, offline (queued and sent later, once only) and failure states work as in the mock-ups.
+- [ ] Android phone, Android tablet, iPad, iPhone and desktop match the mock-ups, or the differences are listed.
+- [ ] Texts in fr, en, de, es.
+- [ ] Screenshots of each state in the report.
