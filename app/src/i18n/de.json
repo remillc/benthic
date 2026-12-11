@@ -5886,6 +5886,7 @@
     "sample": {
       "title": "Beispiel-Logbuch.",
       "text": "Frei erkunden: nichts wird gespeichert. Ein eigenes Logbuch erfordert Benthic Bureau oder Benthic+.",
+      "compare": "Angebote vergleichen",
       "buy": "Benthic Bureau kaufen",
       "signIn": "Anmelden"
     },

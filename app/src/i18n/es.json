@@ -6101,6 +6101,7 @@
     "sample": {
       "title": "Diario de ejemplo.",
       "text": "Explora libremente: no se guarda nada. Tu propio diario requiere Benthic Bureau o Benthic+.",
+      "compare": "Comparar los planes",
       "buy": "Comprar Benthic Bureau",
       "signIn": "Iniciar sesión"
     },

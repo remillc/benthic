@@ -10,15 +10,15 @@ const SITE = 'https://benthicdivelog.app';
 
 /** Each site language's path of each page. English is the fallback. */
 const SITE_PAGES = {
-  en: { home: '/', desktop: '/desktop' },
-  fr: { home: '/fr/', desktop: '/fr/bureau' },
-  de: { home: '/de/', desktop: '/de/desktop' },
-  es: { home: '/es/', desktop: '/es/escritorio' },
+  en: { home: '/', desktop: '/desktop', compare: '/compare' },
+  fr: { home: '/fr/', desktop: '/fr/bureau', compare: '/fr/comparer' },
+  de: { home: '/de/', desktop: '/de/desktop', compare: '/de/vergleich' },
+  es: { home: '/es/', desktop: '/es/escritorio', compare: '/es/comparar' },
 };
 
 /**
  * @param {string} [language] the app's language (`fr`, `fr-CA`, `en`, `de`…)
- * @param {'home'|'desktop'} [page]
+ * @param {'home'|'desktop'|'compare'} [page]
  * @returns {string}
  */
 export function siteUrl(language = 'en', page = 'home') {

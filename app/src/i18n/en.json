@@ -5836,6 +5836,7 @@
     "sample": {
       "title": "Sample logbook.",
       "text": "Explore freely: nothing is kept. Your own logbook needs Benthic Bureau or Benthic+.",
+      "compare": "Compare the plans",
       "buy": "Buy Benthic Bureau",
       "signIn": "Sign in"
     },

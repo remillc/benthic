@@ -23,7 +23,8 @@
   import { logbook } from '../lib/logbook.svelte.js';
   import { formatDateChoice } from '../lib/format.js';
   import { showSnackbar } from '../lib/snackbar.js';
-  import { t } from '../lib/i18n.js';
+  import { t, currentLanguage } from '../lib/i18n.js';
+  import { siteUrl } from '../lib/site-address.js';
 
   /** The kind of band shown, '' for none. */
   // The activation screen has no band (bureau-premier-lancement-production.dc.html); the recent logbooks keep it.
@@ -80,7 +81,7 @@
   <div class="bc-access-banner bc-access-banner--{mode}" role="status" bind:this={band}>
     <span class="bc-access-banner--icon"><Icon name={mode === 'sample' ? 'sampleBook' : 'info'} size={20} weight={mode === 'sample' ? 1.8 : 2} /></span>
     {#if mode === 'sample'}
-      <span class="bc-access-banner--text"><strong>{t('desktopPlan.sample.title')}</strong> {t('desktopPlan.sample.text')}</span>
+      <span class="bc-access-banner--text"><strong>{t('desktopPlan.sample.title')}</strong> {t('desktopPlan.sample.text')} <a class="bc-access-banner--link external" href={siteUrl(currentLanguage(), 'compare')} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sample.compare')}</a></span>
       <a class="bc-access-banner--button bc-access-banner--outlined external" href={desktopPurchaseUrl()} target="_blank" rel="noopener noreferrer">{t('desktopPlan.sample.buy')}<ExternalMark size={16} /></a>
       <button type="button" class="bc-access-banner--button bc-access-banner--filled" onclick={() => leaveSample({ signIn: true })}>{t('desktopPlan.sample.signIn')}</button>
     {:else if mode === 'warning'}
@@ -141,6 +142,14 @@
     .bc-access-banner--text {
       flex: 1;
       min-width: 0;
+    }
+
+    /* « Comparer les offres » after the sample text (Christian, 11 December 2026): the site's comparison page. */
+    .bc-access-banner--link {
+      color: var(--bc-access-action);
+      font-weight: 600;
+      text-decoration: underline;
+      white-space: nowrap;
     }
 
     .bc-access-banner--button {

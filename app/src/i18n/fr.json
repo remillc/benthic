@@ -5836,6 +5836,7 @@
     "sample": {
       "title": "Carnet d’exemple.",
       "text": "Explorez librement : rien n’est gardé. Votre propre carnet demande Benthic Bureau ou Benthic+.",
+      "compare": "Comparer les offres",
       "buy": "Acheter Benthic Bureau",
       "signIn": "Se connecter"
     },
