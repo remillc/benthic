@@ -26,7 +26,9 @@ if [ ! -f "$B/libdc/lib/libdivecomputer.a" ]; then
 fi
 
 # 2. Generated headers.
-printf '#define SUBSURFACE_SOURCE "%s"\n' "$SS" > "$B/gen/build-defs.h"
+# Written only when its text changes, so that its date does not rebuild every object that includes it.
+defs=$(printf '#define SUBSURFACE_SOURCE "%s"' "$SS")
+[ "$(cat "$B/gen/build-defs.h" 2>/dev/null)" = "$defs" ] || printf '%s\n' "$defs" > "$B/gen/build-defs.h"
 
 # 3. Subsurface core files, compiled as they are.
 # The list is shared with native/CMakeLists.txt (Android build).
@@ -52,16 +54,28 @@ FLAGS="-std=c++20 -O1 -w
   echo "$ROOT/core/libbenthic/stats.cpp"; echo "$ROOT/tests/stats_test.cpp"
   echo "$ROOT/core/libbenthic/download.cpp"; echo "$ROOT/core/libbenthic/bgit.cpp"; echo "$ROOT/tests/bgit_test.cpp"; echo "$ROOT/tests/download_test.cpp"; echo "$ROOT/tests/cylinder_reorder_test.cpp"; echo "$ROOT/tests/cylinder_delete_test.cpp"; echo "$ROOT/tests/fit_import_test.cpp"; echo "$ROOT/tests/multi_dive_test.cpp"; echo "$ROOT/tests/import_formats_test.cpp"; echo "$ROOT/tests/import_csv_test.cpp"; echo "$ROOT/tests/save_logbook_test.cpp"; echo "$ROOT/tests/json_int64_test.cpp"; echo "$ROOT/tests/uddf_pieces_test.cpp"; } > "$B/sources.txt"
 
-# Objects are only rebuilt when their source is newer: compiled again in full
-# when the flags change (BT_SUPPORT and BLE_SUPPORT enable Subsurface's
-# Bluetooth paths in core/libdivecomputer.cpp, see bluetooth_compat.cpp).
+# An object is rebuilt when its source or any header it includes is newer (the .d file g++ writes beside it,
+# -MMD): a header changed by a new Subsurface pin or by libbenthic rebuilds every object that reads it. Without
+# that, objects built against the former headers were linked with new ones, and build/poc/plan asked for 94 TB
+# (11 December 2026). Compiled again in full when the flags change (BT_SUPPORT and BLE_SUPPORT enable
+# Subsurface's Bluetooth paths in core/libdivecomputer.cpp, see bluetooth_compat.cpp).
 if [ "$(cat "$B/flags.txt" 2>/dev/null)" != "$FLAGS" ]; then
-  rm -f "$B"/obj/*.o
+  rm -f "$B"/obj/*.o "$B"/obj/*.d
   printf '%s' "$FLAGS" > "$B/flags.txt"
 fi
 
+# Whether the object $1 is up to date: it exists, has its .d, and is newer than every file listed there.
+fresh() {
+  local o=$1 d=${1%.o}.d f
+  [ -f "$o" ] && [ -f "$d" ] || return 1
+  for f in $(sed -e 's/^[^:]*://' -e 's/\\$//' "$d" | tr -s ' \t' '\n' | grep -v ':$'); do
+    [ "$f" -nt "$o" ] && return 1
+  done
+  return 0
+}
+export -f fresh
 export FLAGS B
-xargs -P"$JOBS" -I{} bash -c 'o="$B/obj/$(basename {} .cpp).o"; [ "$o" -nt {} ] || g++ $FLAGS -c {} -o "$o"' < "$B/sources.txt"
+xargs -P"$JOBS" -I{} bash -c 'o="$B/obj/$(basename {} .cpp).o"; fresh "$o" || g++ $FLAGS -MMD -MP -c {} -o "$o"' < "$B/sources.txt"
 
 # 4. Link.
 OBJS=$(ls "$B"/obj/*.o | grep -Ev '/(roundtrip|facade|cloud|edit_roundtrip|cloud_write|tools_test|plan_test|plan_oracle|account_test|git_remote_test|stats_test|download_test|cylinder_reorder_test|cylinder_delete_test|fit_import_test|multi_dive_test|import_formats_test|import_csv_test|save_logbook_test|json_int64_test|uddf_pieces_test|benthic|edit|tools|settings|plan|filter|account|stats|download|bgit|bgit_test)[.]o$')
