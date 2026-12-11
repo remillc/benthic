@@ -177,7 +177,7 @@ test('the list shows only the features that are built, in the four groups of the
   // Task 2026-12-06-518 (TODO #314): the names decided on « Découvrir Benthic+ ».
   assert.equal(fr.info, 'Fiche d’urgence');
   assert.equal(fr.gear, 'Inventaire de l’équipement et entretiens');
-  assert.equal(fr.gearText, 'Vos bouteilles, ordinateurs et détendeurs à vous, pas seulement les types standards.');
+  assert.equal(fr.gearText, 'Vos bouteilles, ordinateurs et détendeurs à vous.');
   assert.equal(fr.certifications, 'Brevets et documents');
   assert.equal(fr.friends, 'Avec vos buddies');
   assert.equal(fr.gaugePhoto, 'Lecture du manomètre par photo');

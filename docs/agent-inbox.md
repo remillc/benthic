@@ -10924,7 +10924,7 @@ Christian decided this on 11 December 2026. Needs the server's side first (priva
 
 Done on 11 December 2026 (branch feature/feedback-579): components/FeedbackHost.svelte, FeedbackDialog.svelte, lib/feedback.js (+ tests/app/feedback.test.mjs), lib/feedback.svelte.js; the plugin's captureScreen (Kotlin PixelCopy, Swift web view snapshot, desktop capturePage); `POST /v1/feedback` and `betaTester` from benthic-server docs/feedback.md. tests/visual/feedback-579.json lists the side-by-side frames. The full test suite, the visual review and the device checks were skipped at Christian's request.
 
-## [ ] 2026-12-11-580 « Benthic+, tout ce qui est inclus »: shorter equipment line
+## [x] 2026-12-11-580 « Benthic+, tout ce qui est inclus »: shorter equipment line
 
 Christian decided this on 11 December 2026. Mock-ups: `docs/mockups/android-btplus-complet.dc.html`, `ios-btplus-complet.dc.html`, `android-tablette-btplus-complet-paysage.dc.html`.
 
