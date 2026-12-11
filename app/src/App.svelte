@@ -68,6 +68,7 @@
   import { openBenthicInWindow } from './lib/benthic-open.svelte.js';
   import Welcome from './components/Welcome.svelte';
   import DemoHost from './components/DemoHost.svelte';
+  import FeedbackHost from './components/FeedbackHost.svelte';
   import DesktopUpdateNotice from './components/DesktopUpdateNotice.svelte';
   import { watchUpdates } from './lib/desktop-updates.svelte.js';
   import { accountGuard } from './lib/demo.svelte.js';
@@ -621,6 +622,8 @@
   {#if devAccounts}{#await import('./components/DevToolsHost.svelte') then { default: DevToolsHost }}<DevToolsHost />{/await}{/if}
   <Welcome />
   <DemoHost />
+  <!-- The beta testers' « Signaler » tab and dialog (task 2026-12-11-579): only for an account the server says is a beta tester. -->
+  <FeedbackHost />
   <!-- Desktop: a window with no logbook shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228); the new-logbook dialog opens from the selector and the menu bar (task 2026-11-15-173). -->
   <!-- Desktop, release edition (Christian, 11 December 2026): until the account's right is read (access.ready, a call to the
        core), the window shows its plain background, so the last logbook never flashes before « Pour commencer ». -->

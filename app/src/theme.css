@@ -848,6 +848,14 @@
     --bc-inverse-surface: #2E3033;
     --bc-inverse-on-surface: #F5F4F0;
     --bc-inverse-primary: #8AB4F8;
+    /* The check of « Signalement envoyé » on the snackbar (task 2026-12-11-579, android-feedback-envoye). */
+    --bc-inverse-success: #7FD39A;
+    /* The iOS « Signaler » sheet (tablette-feedback-*): the grouped background, its cells, the segmented control, the lines. */
+    --bc-feedback-ios-sheet: #F2F2F7;
+    --bc-feedback-ios-cell: #FFFFFF;
+    --bc-feedback-ios-track: #E3E3E8;
+    --bc-feedback-ios-thumb: #FFFFFF;
+    --bc-feedback-ios-line: #C6C6C8;
   }
 
   /* Dark mode: system surfaces from Framework7, bright water with an outlined line. */
@@ -1297,6 +1305,12 @@
     --bc-inverse-surface: #E8E8E5;
     --bc-inverse-on-surface: #1F2124;
     --bc-inverse-primary: #2B66AD;
+    --bc-inverse-success: #1D7A3D;
+    --bc-feedback-ios-sheet: #1C1C1E;
+    --bc-feedback-ios-cell: #2C2C2E;
+    --bc-feedback-ios-track: #3A3A3C;
+    --bc-feedback-ios-thumb: #636366;
+    --bc-feedback-ios-line: #48484A;
   }
 
   /* Tablet width: the band is wider, its light centre higher still. */
@@ -2882,6 +2896,30 @@ html.md {
     .toast-content {
       min-height: 48px;
       padding: 8px 8px 8px 16px;
+    }
+
+    /* An icon before the text (task 2026-12-11-579): the check of « Signalement envoyé », the cloud of « Hors réseau ». */
+    .bc-snackbar--icon {
+      flex: none;
+      display: flex;
+      margin-right: 10px;
+
+      svg {
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+
+    .bc-snackbar--icon-check {
+      color: var(--bc-inverse-success);
+    }
+
+    .bc-snackbar--icon + .toast-text {
+      flex: 1;
+      text-align: start;
     }
 
     .toast-text {

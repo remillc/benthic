@@ -3360,7 +3360,7 @@
     "feedback": "Dar tu opinión",
     "feedbackText": "En la página del proyecto, en GitHub",
     "releaseNotes": [
-      "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección, o se crea un diario vacío; « ¿Qué diario conserva? » cuando el dispositivo y la cuenta tienen cada uno un diario; « Suscribirse » abre directamente la compra; durante las pruebas beta, « Suscribirse » muestra « No disponible durante las pruebas beta. »",
+      "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección, o se crea un diario vacío; « ¿Qué diario conserva? » cuando el dispositivo y la cuenta tienen cada uno un diario; « Suscribirse » abre directamente la compra; durante las pruebas beta, « Suscribirse » muestra « No disponible durante las pruebas beta. »; los probadores beta informan de un error o una idea con la pestaña « Informar », con captura de pantalla opcional.",
       "Importación: un archivo UDDF grande se importa en unos segundos, con barra de progreso; « Importar un diario » acepta todos los formatos; « Formatos admitidos » tiene una línea Benthic y una línea Subsurface; un archivo ya importado muestra « Ninguna inmersión nueva »; al abrir o importar un archivo .benthic se elige entre añadir sus inmersiones al diario o reemplazar todo el diario.",
       "Benthic Bureau: el detalle de una inmersión tiene la misma cabecera que en las tabletas Android.",
       "Ordenadores de buceo: cada botella recibe la mezcla que el ordenador le asocia; el Cressi Raffaello está en la lista.",
@@ -8221,5 +8221,36 @@
       "one": "{n} inmersión añadida a « {name} ».",
       "other": "{n} inmersiones añadidas a « {name} »."
     }
+  },
+  "feedback": {
+    "tab": "Informar",
+    "title": "Informar",
+    "send": "Enviar",
+    "close": "Cancelar",
+    "type": "Tipo",
+    "types": {
+      "bug": "Error",
+      "ui": "Interfaz",
+      "suggestion": "Sugerencia",
+      "idea": "Idea"
+    },
+    "description": "Descripción",
+    "descriptionRequired": "Descripción *",
+    "hint": "Lo que vio, y dónde.",
+    "attach": "Adjuntar una captura de pantalla",
+    "captureNote": "La pantalla {screen}, sin el botón Informar.",
+    "captureAlt": "Captura de la pantalla {screen}",
+    "sentWith": "Enviado con",
+    "app": "App",
+    "device": "Dispositivo",
+    "system": "Sistema",
+    "language": "Idioma",
+    "screen": "Pantalla",
+    "noLogbook": "Ningún dato del diario.",
+    "sent": "Informe enviado",
+    "offline": "Sin conexión. Se enviará al volver la red.",
+    "failedTitle": "No se pudo enviar",
+    "failedText": "El servidor no responde. Su texto se conserva.",
+    "retry": "Reintentar"
   }
 }

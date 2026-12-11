@@ -3168,7 +3168,7 @@
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
-      "Benthic+: at sign-in, the device’s logbook is sent with no choice screen, or an empty logbook is created; « Which logbook do you keep? » when the device and the account each have one; « Subscribe » opens the purchase directly; during the beta tests, « Subscribe » shows « Not available during the beta tests. »",
+      "Benthic+: at sign-in, the device’s logbook is sent with no choice screen, or an empty logbook is created; « Which logbook do you keep? » when the device and the account each have one; « Subscribe » opens the purchase directly; during the beta tests, « Subscribe » shows « Not available during the beta tests. »; beta testers report a bug or an idea with the « Report » tab, with an optional screenshot.",
       "Import: a big UDDF file imports in seconds, with a progress bar; « Import a logbook » accepts every format; « Accepted formats » has a Benthic line and a Subsurface line; a file already imported shows « No new dives »; opening or importing a .benthic file offers to add its dives to the logbook or to replace the whole logbook.",
       "Benthic Bureau: a dive’s detail has the same header as on Android tablets.",
       "Dive computers: each cylinder gets the gas mix the computer links to it; the Cressi Raffaello is in the list.",
@@ -7811,5 +7811,36 @@
       "one": "{n} dive added to « {name} ».",
       "other": "{n} dives added to « {name} »."
     }
+  },
+  "feedback": {
+    "tab": "Report",
+    "title": "Report",
+    "send": "Send",
+    "close": "Cancel",
+    "type": "Type",
+    "types": {
+      "bug": "Bug",
+      "ui": "Interface",
+      "suggestion": "Suggestion",
+      "idea": "Idea"
+    },
+    "description": "Description",
+    "descriptionRequired": "Description *",
+    "hint": "What you saw, and where.",
+    "attach": "Attach a screenshot",
+    "captureNote": "The {screen} screen, without the Report button.",
+    "captureAlt": "Screenshot of the {screen} screen",
+    "sentWith": "Sent with",
+    "app": "App",
+    "device": "Device",
+    "system": "System",
+    "language": "Language",
+    "screen": "Screen",
+    "noLogbook": "No logbook data.",
+    "sent": "Report sent",
+    "offline": "Offline. Sends when the network is back.",
+    "failedTitle": "Could not send",
+    "failedText": "The server does not answer. Your text is kept.",
+    "retry": "Try again"
   }
 }

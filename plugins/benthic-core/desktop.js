@@ -1353,6 +1353,16 @@ export class BenthicCoreDesktop extends WebPlugin {
     await this.keepAwake('screen', options?.on === true);
   }
 
+  /**
+   * A picture of the window (task 2026-12-11-579): Electron's capturePage, made a JPEG by the main process (desktop/main.cjs).
+   * @param {{maxSide?: number}} [options]
+   */
+  async captureScreen(options) {
+    const capture = this.bridge.capturePage;
+    if (typeof capture !== 'function') throw reject('No screen capture here', 'UNAVAILABLE');
+    return capture({ maxSide: options?.maxSide ?? 1600 });
+  }
+
   /** No status bar to colour on the desktop. */
   async statusBarStyle() {}
 

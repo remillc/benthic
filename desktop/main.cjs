@@ -394,6 +394,21 @@ app.whenReady().then(async () => {
     openProfileWindow();
     return { ok: true, value: true };
   });
+  // A beta tester's feedback (task 2026-12-11-579): the window as the tester sees it (the page hid its « Signaler » tab
+  // first), a JPEG whose long side is at most maxSide pixels.
+  ipcMain.handle('bc:capturePage', async (event, options) => {
+    try {
+      let image = await event.sender.capturePage();
+      const { width, height } = image.getSize();
+      const maxSide = Math.max(200, Math.min(4000, Number(options?.maxSide) || 1600));
+      const scale = Math.min(1, maxSide / Math.max(width, height, 1));
+      if (scale < 1) image = image.resize({ width: Math.round(width * scale), height: Math.round(height * scale), quality: 'good' });
+      const size = image.getSize();
+      return { ok: true, value: { image: image.toJPEG(85).toString('base64'), width: size.width, height: size.height } };
+    } catch (e) {
+      return { ok: false, error: String(e && e.message ? e.message : e) };
+    }
+  });
   ipcMain.handle('bc:settingsWindow', () => {
     openSettingsWindow();
     return { ok: true, value: true };

@@ -991,6 +991,11 @@ export function withWaterType(result) {
  *   recognised lines. Desktop: rejects as unavailable (the app falls back to its own image flow).
  * @property {(options: {on: boolean}) => Promise<void>} keepScreenAwake
  *   While on: the screen stays on and at full brightness (the QR sending screen); off restores both.
+ * @property {(options?: {maxSide?: number}) => Promise<{image: string, width: number, height: number}>} captureScreen
+ *   A picture of what the app's window shows now, for a beta tester's feedback (task 2026-12-11-579): `image` is a base64
+ *   JPEG (no data: prefix), its long side at most `maxSide` px (1600 by default), `width` and `height` its size. Android:
+ *   PixelCopy of the window (the WebGL maps included; drawing the view before Android 8); iOS: the web view's snapshot;
+ *   desktop: Electron's capturePage of the window. Rejects when the platform cannot take it (a plain browser).
  * @property {(options: {light: boolean}) => Promise<void>} statusBarStyle
  *   iPhone and iPad (task 2026-12-05-516): `light` gives the status bar white icons (over the blue band); otherwise
  *   the system's choice (dark on a light screen, white in dark mode). Android and the desktop do nothing.
@@ -1404,6 +1409,7 @@ export const BenthicCore = {
   storeUnfinished: () => native.storeUnfinished(),
   scanDocument: () => native.scanDocument(),
   keepScreenAwake: (options) => native.keepScreenAwake(options),
+  captureScreen: (options = {}) => native.captureScreen(options),
   statusBarStyle: (options) => native.statusBarStyle(options),
   healthDives: (options) => native.healthDives(options),
   installSource: () => native.installSource(),

@@ -3168,7 +3168,7 @@
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
-      "Benthic+ : à la connexion, le carnet de l’appareil est envoyé sans écran de choix, ou un carnet vide est créé ; « Quel carnet gardez-vous ? » quand l’appareil et le compte ont chacun un carnet ; « S’abonner » ouvre directement l’achat ; pendant les tests bêta, « S’abonner » affiche « Option non disponible pendant les tests bêta. »",
+      "Benthic+ : à la connexion, le carnet de l’appareil est envoyé sans écran de choix, ou un carnet vide est créé ; « Quel carnet gardez-vous ? » quand l’appareil et le compte ont chacun un carnet ; « S’abonner » ouvre directement l’achat ; pendant les tests bêta, « S’abonner » affiche « Option non disponible pendant les tests bêta. » ; les bêta-testeurs signalent un bogue ou une idée avec l’onglet « Signaler », capture de l’écran en option.",
       "Import : un gros fichier UDDF s’importe en quelques secondes, avec une barre de progression ; « Importer un carnet » accepte tous les formats ; « Formats acceptés » a une ligne Benthic et une ligne Subsurface ; un fichier déjà importé affiche « Aucune nouvelle plongée » ; ouvrir ou importer un fichier .benthic propose d’ajouter ses plongées au carnet ou de le remplacer en entier.",
       "Benthic Bureau : le détail d’une plongée a le même en-tête que sur tablette Android.",
       "Ordinateurs de plongée : chaque bouteille reçoit le mélange que l’ordinateur lui associe ; le Cressi Raffaello est dans la liste.",
@@ -7814,5 +7814,36 @@
       "one": "{n} plongée ajoutée à « {name} ».",
       "other": "{n} plongées ajoutées à « {name} »."
     }
+  },
+  "feedback": {
+    "tab": "Signaler",
+    "title": "Signaler",
+    "send": "Envoyer",
+    "close": "Annuler",
+    "type": "Type",
+    "types": {
+      "bug": "Bogue",
+      "ui": "Interface",
+      "suggestion": "Suggestion",
+      "idea": "Idée"
+    },
+    "description": "Description",
+    "descriptionRequired": "Description *",
+    "hint": "Ce que vous avez vu, et où.",
+    "attach": "Joindre une capture de l’écran",
+    "captureNote": "L’écran {screen}, sans le bouton Signaler.",
+    "captureAlt": "Capture de l’écran {screen}",
+    "sentWith": "Envoyé avec",
+    "app": "App",
+    "device": "Appareil",
+    "system": "Système",
+    "language": "Langue",
+    "screen": "Écran",
+    "noLogbook": "Aucune donnée du carnet.",
+    "sent": "Signalement envoyé",
+    "offline": "Hors réseau. Envoi au retour du réseau.",
+    "failedTitle": "Envoi impossible",
+    "failedText": "Le serveur ne répond pas. Votre texte est gardé.",
+    "retry": "Réessayer"
   }
 }

@@ -3196,7 +3196,7 @@
     "feedback": "Feedback geben",
     "feedbackText": "Auf der Projektseite, in GitHub",
     "releaseNotes": [
-      "Benthic+: Bei der Anmeldung wird das Logbuch des Geräts ohne Auswahlbildschirm gesendet, oder ein leeres Logbuch wird angelegt; « Welches Logbuch behalten Sie? », wenn Gerät und Konto je ein Logbuch haben; « Abonnieren » öffnet direkt den Kauf; während der Betatests zeigt « Abonnieren » « Während der Betatests nicht verfügbar. »",
+      "Benthic+: Bei der Anmeldung wird das Logbuch des Geräts ohne Auswahlbildschirm gesendet, oder ein leeres Logbuch wird angelegt; « Welches Logbuch behalten Sie? », wenn Gerät und Konto je ein Logbuch haben; « Abonnieren » öffnet direkt den Kauf; während der Betatests zeigt « Abonnieren » « Während der Betatests nicht verfügbar. »; Betatester melden einen Fehler oder eine Idee über den Reiter « Melden », wahlweise mit Bildschirmfoto.",
       "Import: Eine große UDDF-Datei wird in wenigen Sekunden importiert, mit Fortschrittsbalken; « Logbuch importieren » nimmt alle Formate an; « Unterstützte Formate » hat eine Zeile Benthic und eine Zeile Subsurface; eine bereits importierte Datei zeigt « Keine neuen Tauchgänge »; beim Öffnen oder Importieren einer .benthic-Datei werden ihre Tauchgänge zum Logbuch hinzugefügt oder das ganze Logbuch ersetzt, nach Wahl.",
       "Benthic Bureau: Die Detailansicht eines Tauchgangs hat denselben Kopf wie auf Android-Tablets.",
       "Tauchcomputer: Jede Flasche erhält das Gemisch, das der Computer ihr zuordnet; der Cressi Raffaello ist in der Liste.",
@@ -7938,5 +7938,36 @@
       "one": "{n} Tauchgang zu « {name} » hinzugefügt.",
       "other": "{n} Tauchgänge zu « {name} » hinzugefügt."
     }
+  },
+  "feedback": {
+    "tab": "Melden",
+    "title": "Melden",
+    "send": "Senden",
+    "close": "Abbrechen",
+    "type": "Typ",
+    "types": {
+      "bug": "Fehler",
+      "ui": "Oberfläche",
+      "suggestion": "Vorschlag",
+      "idea": "Idee"
+    },
+    "description": "Beschreibung",
+    "descriptionRequired": "Beschreibung *",
+    "hint": "Was Sie gesehen haben, und wo.",
+    "attach": "Bildschirmfoto anhängen",
+    "captureNote": "Der Bildschirm {screen}, ohne die Schaltfläche Melden.",
+    "captureAlt": "Bildschirmfoto: {screen}",
+    "sentWith": "Gesendet mit",
+    "app": "App",
+    "device": "Gerät",
+    "system": "System",
+    "language": "Sprache",
+    "screen": "Bildschirm",
+    "noLogbook": "Keine Logbuchdaten.",
+    "sent": "Meldung gesendet",
+    "offline": "Offline. Wird gesendet, sobald das Netz zurück ist.",
+    "failedTitle": "Senden nicht möglich",
+    "failedText": "Der Server antwortet nicht. Ihr Text bleibt erhalten.",
+    "retry": "Erneut versuchen"
   }
 }

@@ -2088,6 +2088,73 @@ class BenthicCorePlugin : Plugin() {
         call.resolve()
     }
 
+    /**
+     * A picture of what the window shows now, for a beta tester's feedback (task 2026-12-11-579). PixelCopy reads the
+     * window's surface, so the WebGL maps are in it (drawing the view would leave them blank); before Android 8 the view
+     * is drawn. Answered as a base64 JPEG whose long side is at most `maxSide` pixels.
+     */
+    @PluginMethod
+    fun captureScreen(call: PluginCall) {
+        val maxSide = (call.getInt("maxSide") ?: 1600).coerceIn(200, 4000)
+        activity.runOnUiThread {
+            val window = activity.window
+            val view = window.decorView
+            val w = view.width
+            val h = view.height
+            if (w <= 0 || h <= 0) {
+                call.reject("No window to capture", "UNAVAILABLE")
+                return@runOnUiThread
+            }
+            val bitmap = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+            val finish = { ok: Boolean ->
+                if (!ok) {
+                    bitmap.recycle()
+                    call.reject("The screen could not be captured", "CAPTURE_FAILED")
+                } else {
+                    Thread {
+                        try {
+                            val scale = minOf(1f, maxSide.toFloat() / maxOf(w, h))
+                            val sw = maxOf(1, Math.round(w * scale))
+                            val sh = maxOf(1, Math.round(h * scale))
+                            val scaled = if (scale < 1f) android.graphics.Bitmap.createScaledBitmap(bitmap, sw, sh, true) else bitmap
+                            val out = java.io.ByteArrayOutputStream()
+                            scaled.compress(android.graphics.Bitmap.CompressFormat.JPEG, 85, out)
+                            if (scaled !== bitmap) scaled.recycle()
+                            bitmap.recycle()
+                            call.resolve(
+                                JSObject()
+                                    .put("image", Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP))
+                                    .put("width", sw)
+                                    .put("height", sh)
+                            )
+                        } catch (e: Exception) {
+                            call.reject("The screen could not be captured", "CAPTURE_FAILED")
+                        }
+                    }.start()
+                }
+            }
+            if (Build.VERSION.SDK_INT >= 26) {
+                try {
+                    android.view.PixelCopy.request(
+                        window,
+                        bitmap,
+                        { result -> finish(result == android.view.PixelCopy.SUCCESS) },
+                        android.os.Handler(android.os.Looper.getMainLooper())
+                    )
+                } catch (e: Exception) {
+                    finish(false)
+                }
+            } else {
+                try {
+                    view.draw(android.graphics.Canvas(bitmap))
+                    finish(true)
+                } catch (e: Exception) {
+                    finish(false)
+                }
+            }
+        }
+    }
+
     /** True when the installer is Google Play: the in-app review and the store page only make sense then. */
     @PluginMethod
     fun installSource(call: PluginCall) {
