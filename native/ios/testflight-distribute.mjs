@@ -78,10 +78,17 @@ if (!groups.length) console.log('no external group: nothing to add');
 for (const g of groups) {
   for (let i = 0; ; i++) {
     try {
-      await call('POST', `/betaGroups/${g.id}/relationships/builds`, { data: [{ type: 'builds', id: build.id }] });
+      // The build's side of the link first; the group's side if that one is refused.
+      try {
+        await call('POST', `/builds/${build.id}/relationships/betaGroups`, { data: [{ type: 'betaGroups', id: g.id }] });
+      } catch (e) {
+        if (e.status !== 404) throw e;
+        await call('POST', `/betaGroups/${g.id}/relationships/builds`, { data: [{ type: 'builds', id: build.id }] });
+      }
       break;
     } catch (e) {
-      if (e.status !== 404 || i >= 20) throw e;
+      if (i === 0) console.log(`build state: ${JSON.stringify(build.attributes)}`);
+      if (e.status !== 404 || i >= 6) throw e;
       console.log(`the group « ${g.attributes.name} » does not see the build yet: trying again in 30 s`);
       await sleep(30_000);
     }
