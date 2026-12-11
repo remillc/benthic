@@ -4,6 +4,7 @@
 //   1. wait until App Store Connect has processed the build (processingState VALID);
 //   2. write « What to Test » in English and French from the app's release notes (about.releaseNotes);
 //   3. add the build to every external beta group of the app;
+//   (an older build still waiting for Beta App Review is expired first: only one may wait)
 //   4. submit it to Beta App Review (Apple then releases it to those groups; a later build of an approved version usually passes
 //      at once). A refusal of the submission (one already pending, for example) is printed and does not fail the job.
 // Also run alone by .github/workflows/testflight-distribute.yml for a build already uploaded.
@@ -70,6 +71,18 @@ for (const [locale, lang] of [['en-US', 'en'], ['fr-FR', 'fr']]) {
   else await call('POST', '/betaBuildLocalizations', { data: { type: 'betaBuildLocalizations', attributes: { locale, whatsNew: text }, relationships: { build: { data: { type: 'builds', id: build.id } } } } });
 }
 console.log('What to Test written (en-US, fr-FR)');
+
+// 2b. Only one build of an app may wait for Beta App Review: while an older one waits, App Store Connect refuses the new one for
+// every external group, with a 404 that names the build (11 December 2026, 0.7.0 still waiting when 0.8.0 came). An older build
+// still waiting is expired: the new one replaces it.
+const waiting = (await call('GET', `/betaAppReviewSubmissions?filter[build]=${(await call('GET', `/builds?filter[app]=${app.id}&filter[expired]=false&limit=50`)).data.map((b) => b.id).join(',')}&limit=50`)).data
+  .filter((r) => r.attributes.betaReviewState === 'WAITING_FOR_REVIEW');
+for (const r of waiting) {
+  const old = (await call('GET', `/betaAppReviewSubmissions/${r.id}/build`)).data;
+  if (!old || old.id === build.id) continue;
+  await call('PATCH', `/builds/${old.id}`, { data: { type: 'builds', id: old.id, attributes: { expired: true } } });
+  console.log(`build ${old.attributes.version} was still waiting for Beta App Review: expired`);
+}
 
 // 3. Every external group. Right after processing, App Store Connect may still answer 404 for the build (it did for build 154,
 // 11 December 2026): the call is tried again for up to ten minutes.
