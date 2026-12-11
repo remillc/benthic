@@ -36,7 +36,8 @@
        « languette » boards). Not a FAB: no shadow beyond the mock-ups' small one, and it never moves. */
     .bc-feedback-tab {
       position: fixed;
-      z-index: 10000;
+      /* Above a popup (11000), so it shows over the first-launch screen; under a dialog (13500). Any other open layer hides it. */
+      z-index: 12000;
       right: 0;
       top: 50%;
       transform: translateY(-50%);
@@ -71,9 +72,9 @@
       color: var(--bc-secondary);
     }
 
-    /* Hidden while a dialog, a sheet, a popup, an action sheet, a popover, the side menu or the « + » menu is open (a snackbar
+    /* Hidden while a dialog, a sheet, a popup (except the first-launch screen, .bc-welcome: Christian, 11 December 2026), an action sheet, a popover, the side menu or the « + » menu is open (a snackbar
        is no layer: the tab stays beside it). */
-    :global(html:has(.modal-in:not(.toast), .panel-in, .bc-fab-menu--open, .fab-opened)) .bc-feedback-tab {
+    :global(html:has(.modal-in:not(.toast, .bc-welcome), .panel-in, .bc-fab-menu--open, .fab-opened)) .bc-feedback-tab {
       display: none;
     }
 
