@@ -8,14 +8,40 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-11
+
+Everything since 0.7.0 (9 December 2026).
+
+### Added
+
+- **Benthic Bureau, dive detail:** the header above the tabs is the Android tablet's: the site's
+  map behind it, « N° {n} {weekday} {date} », the site name, its country, the rating, the three
+  figures (deepest, time under water, coldest water), the profile in its card with its hint, axes,
+  entry and exit times and chips, then the conditions grid (Air, Eau, Pression atm., Mode, CNS,
+  OTU). The actions (Planifier, Faire signer, Partager, Exporter, Supprimer) are round buttons
+  over the map. The chart shrinks with the pane and never overflows (task 571).
+
 ### Changed
 
-- **Website, search engines and sharing:** titles and descriptions per page and language,
-  canonical links, absolute hreflang with x-default, a sitemap, Open Graph and Twitter
-  cards with a picture per language, structured data (the apps, Help's questions,
-  breadcrumbs), a year of cache for the fingerprinted files, and the hero picture loaded
-  first. The store badges lead to the published apps (App Store and Google Play), and
-  Safari offers the iPhone app on the pages about it.
+- **Benthic+ sign-in:** the device's logbook is sent with no choice screen; with no dive on the
+  device an empty logbook is created. When the device and the account each have a different
+  logbook, « Quel carnet gardez-vous ? » asks which to keep: keeping the account's first saves the
+  device's logbook to a visible .benthic file (Téléchargements on Android and the desktop, Files ›
+  Benthic on iOS); keeping the device's replaces the account's logbook, whose former version stays
+  in Sauvegarde et restauration. Nothing is erased on a failure (task 567).
+- **« Cet appareil contient déjà des données »** (formerly « Données d’un autre compte »): a
+  bottom sheet on phones, a form sheet on iPad, a Material dialog on tablets and the desktop; each
+  account named once, long addresses shortened in the middle; « Ajouter les données de cet
+  appareil à mon compte » and « Garder seulement les données de mon compte » (task 569).
+- **« S’abonner »** of the free account sheet opens the store purchase directly, after the sign-in
+  if needed. While subscriptions are closed (the beta tests), it shows « Option non disponible
+  pendant les tests bêta. »
+- **Import:** a big UDDF file is read in pieces of whole dives (Subsurface's UDDF transform takes a
+  time that grows with the square of the file's size): 206 dives in about 6 s instead of over
+  10 minutes, with the same logbook as a reading in one piece. The import's progress bar follows
+  the pieces read. « Importer un carnet… » accepts every import format on every platform, as do
+  the desktop's « Envoyer un carnet » (except .benthic) and the other import pickers. « Formats
+  acceptés » has a « Benthic » line (.benthic) and a « Subsurface » line (.ssrf, .xml): 20 formats.
 - **Subsurface core updated** (pin 258beb446 → a156ece90, 8 December 2026; its libdivecomputer
   617ffd77e → 66c395283). Dive computer downloads: each cylinder gets the gas mix the computer
   links to its tank; a stage cylinder logged with a closed valve starts at its full pressure;
@@ -26,6 +52,33 @@ in fewer words.
   Geo Air (gas mix). Subsurface cloud: a server that fails the connection check is not tried
   again in the same check, and the other servers are tried in a fixed order; a log counts as
   Subsurface cloud by its server name only, never by text in its address.
+- **Website, search engines and sharing:** titles and descriptions per page and language,
+  canonical links, absolute hreflang with x-default, a sitemap, Open Graph and Twitter
+  cards with a picture per language, structured data (the apps, Help's questions,
+  breadcrumbs), a year of cache for the fingerprinted files, and the hero picture loaded
+  first. The store badges lead to the published apps (App Store and Google Play), and
+  Safari offers the iPhone app on the pages about it. New copy for the home, compatibility and
+  comparison pages; an anonymised sample UDDF logbook at /carnet-exemple.uddf.
+
+### Fixed
+
+- « Réessayer » after « Serveur injoignable » restarts the connection or the sending.
+- A server that answers with an error is no longer reported as unreachable.
+- Creating the logbook works on a server repository that only holds the Benthic branch; a stale
+  local copy is moved aside when the server repository is empty; a re-created account with the
+  same address can send its logbook again.
+- An access granted in the console shows as granted access, not as a Google Play subscription.
+- Importing a file whose dives are all in the logbook says « Aucune nouvelle plongée » instead of
+  « Import impossible »; « Importer un carnet » has no question under its title and no « Carnet
+  de la version précédente » rows; importing a logbook from the logbook menu confirms when done
+  and lands on the logbook; a name ending in a browser-added extension (« .uddf.xml ») is cleaned.
+- iPhone: a lone field's label sits above the field; the terms screens fit the width with their
+  buttons after the text; the logbook name uses the title row up to the buttons; action sheets
+  show every choice on one line (smaller text when needed); no « + » mark on the account avatar.
+- Android: the wavy progress bar while sending the logbook to the Benthic server.
+- Tablets: wider account dialog; Benthic+ terms in one scroll area with the button under the text;
+  the Benthic+ offer keeps a margin above the system bar.
+- The .benthic file card shows the logo alone and « 312 plongées et 48 sites ».
 
 ## [0.7.0] - 2026-12-09
 
