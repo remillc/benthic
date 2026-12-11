@@ -612,6 +612,9 @@
   <Welcome />
   <DemoHost />
   <!-- Desktop: a window with no logbook shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228); the new-logbook dialog opens from the selector and the menu bar (task 2026-11-15-173). -->
+  <!-- Desktop, release edition (Christian, 11 December 2026): until the account's right is read (access.ready, a call to the
+       core), the window shows its plain background, so the last logbook never flashes before « Pour commencer ». -->
+  {#if accessEnforced && !access.ready && !noLogbook}<div class="bc-desktop-start-cover" aria-hidden="true"></div>{/if}
   {#if desktopApp && (noLogbook || activationScreen(false) !== '')}{#if isRelease}<DesktopFirstLaunch />{:else}<DesktopLogbookStart />{/if}{/if}
   {#if desktopApp && !sideWindow}<DesktopAccessBanner />{/if}
   <!-- « Mise à jour prête » (task 2026-12-08-558): the downloaded packages only, never a store package (desktop/updates.cjs). -->
@@ -653,6 +656,13 @@
 
 <style>
   @layer bc.components {
+    .bc-desktop-start-cover {
+      position: fixed;
+      inset: 0;
+      z-index: 6200;
+      background: var(--bc-background);
+    }
+
     /* Tablet: the views leave room for the sidebar or the rail (NavRail.svelte). */
     :global(.views.bc-tablet) {
       /* The rail or sidebar takes the left safe area (camera cut-out in
