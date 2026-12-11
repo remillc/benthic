@@ -10923,3 +10923,13 @@ Christian decided this on 11 December 2026. Needs the server's side first (priva
 - [ ] Screenshots of each state in the report (skipped at Christian's request).
 
 Done on 11 December 2026 (branch feature/feedback-579): components/FeedbackHost.svelte, FeedbackDialog.svelte, lib/feedback.js (+ tests/app/feedback.test.mjs), lib/feedback.svelte.js; the plugin's captureScreen (Kotlin PixelCopy, Swift web view snapshot, desktop capturePage); `POST /v1/feedback` and `betaTester` from benthic-server docs/feedback.md. tests/visual/feedback-579.json lists the side-by-side frames. The full test suite, the visual review and the device checks were skipped at Christian's request.
+
+## [ ] 2026-12-11-580 « Benthic+, tout ce qui est inclus »: shorter equipment line
+
+Christian decided this on 11 December 2026. Mock-ups: `docs/mockups/android-btplus-complet.dc.html`, `ios-btplus-complet.dc.html`, `android-tablette-btplus-complet-paysage.dc.html`.
+
+1. In the list of what Benthic+ includes, the equipment line (key `gearText` of that screen) ends after the regulators: remove « pas seulement les types standards ». French: « Vos bouteilles, ordinateurs et détendeurs à vous. » English: « Your own cylinders, computers and regulators. » German: « Deine eigenen Flaschen, Computer und Atemregler. » Spanish: « Tus propias botellas, ordenadores y reguladores. »
+2. Same text on every device and in the site pages that show this list, if any.
+
+**Check (tick each in your report):**
+- [ ] The line matches the mock-ups in the four languages, on phone, tablet and desktop.
