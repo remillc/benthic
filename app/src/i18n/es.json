@@ -3361,7 +3361,7 @@
     "feedbackText": "En la página del proyecto, en GitHub",
     "releaseNotes": [
       "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección, o se crea un diario vacío; « ¿Qué diario conserva? » cuando el dispositivo y la cuenta tienen cada uno un diario; « Suscribirse » abre directamente la compra; durante las pruebas beta, « Suscribirse » muestra « No disponible durante las pruebas beta. »",
-      "Importación: un archivo UDDF grande se importa en unos segundos, con barra de progreso; « Importar un diario » acepta todos los formatos; « Formatos admitidos » tiene una línea Benthic y una línea Subsurface; un archivo ya importado muestra « Ninguna inmersión nueva »; al abrir un archivo .benthic se elige entre añadir sus inmersiones al diario o reemplazar todo el diario.",
+      "Importación: un archivo UDDF grande se importa en unos segundos, con barra de progreso; « Importar un diario » acepta todos los formatos; « Formatos admitidos » tiene una línea Benthic y una línea Subsurface; un archivo ya importado muestra « Ninguna inmersión nueva »; al abrir o importar un archivo .benthic se elige entre añadir sus inmersiones al diario o reemplazar todo el diario.",
       "Benthic Bureau: el detalle de una inmersión tiene la misma cabecera que en las tabletas Android.",
       "Ordenadores de buceo: cada botella recibe la mezcla que el ordenador le asocia; el Cressi Raffaello está en la lista.",
       "Correcciones: « Reintentar » reinicia la conexión al servidor de Benthic; un error del servidor ya no aparece como « Servidor inaccesible »; un acceso concedido por Benthic ya no aparece como una suscripción de Google Play; « Este dispositivo ya tiene datos » nombra cada cuenta una vez; las condiciones caben en el ancho del teléfono; en iPhone, los campos solos, el nombre del diario y las opciones de los menús se ven completos; en Android, el envío del diario muestra la barra ondulada; la importación de un diario confirma el final."
@@ -7569,14 +7569,6 @@
       "other": "{n} fotos y vídeos del archivo no se importaron: este dispositivo aún no los guarda."
     },
     "replace": {
-      "title": "¿Reemplazar este diario?",
-      "text": "“{file}” reemplazará a “{logbook}” en este dispositivo. Trae {contents}. {removed}",
-      "removed": {
-        "one": "La inmersión de “{logbook}” se quitará de este dispositivo.",
-        "other": "Las {n} inmersiones de “{logbook}” se quitarán de este dispositivo."
-      },
-      "personal": "Benthic cifra la información personal del archivo en este dispositivo.",
-      "personalDesktop": "Benthic cifra la información personal del archivo en esta computadora.",
       "equipment": "el equipo",
       "profile": "el perfil",
       "certs": "las certificaciones",

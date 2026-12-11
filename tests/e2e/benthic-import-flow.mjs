@@ -3,7 +3,7 @@
 // A real full export is made here (lib/full-export.js, with the sample logbook of the core), then picked in the app's own
 // file input: « Nouveau carnet » with the file card, what it holds and the personal-information note; the progress with its
 // steps; a damaged file ends on « Importer un carnet » with the red banner and nothing imported; a cancel changes nothing;
-// over an existing logbook « Remplacer ce carnet ? » offers « Exporter d’abord ce carnet » and « Remplacer » replaces. On a
+// over an existing logbook « Importer un fichier Benthic » (task 572) offers « Ajouter » and « Remplacer », and « Remplacer » replaces. On a
 // phone (Android and iPhone looks), a tablet and the desktop. With BC_SHOTS=<folder> each step is also saved as a screenshot.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -253,7 +253,11 @@ export async function benthicImportFlows(h) {
     tab.ws.close();
   }
 
-  // --- Over an existing logbook --------------------------------------------------------------------------------------------
+  // --- Over an existing logbook: « Importer un fichier Benthic », the same dialog as a file opened from the system --------------
+  // (task 2026-12-11-572, 11 December 2026: « Importer un fichier » on a phone and a tablet no longer asks « Remplacer ce carnet ? »).
+  const dialog = '.bc-open-benthic.modal-in';
+  const dialogStep = (tab) => tab.run((d) => document.querySelector(`${d} [data-step]`)?.getAttribute('data-step') ?? '', dialog);
+  const press = (tab, selector) => tab.run((sel) => (document.querySelector(sel)?.click(), !!document.querySelector(sel)), selector);
   for (const [label, width, height, mobile, desktop, theme] of configs.filter((c) => c[0] !== 'iPhone' && only(c))) {
     const { good, diveCount } = await makeFiles((nextYears += 30));
     console.log(`.benthic import, replace the logbook, ${label}`);
@@ -261,51 +265,60 @@ export async function benthicImportFlows(h) {
     const tag = label.replace(/ /g, '-');
     await sleep(800);
     // The harness logbook (the sample dives) is what the file replaces; the file's dives are dated sixty years on.
-    const before = await tab.run(async () => (await import('/src/lib/logbook.svelte.js')).logbook.dives.length);
-    expect(`${label}: the logbook has ${before} dives before`, { ok: before > 0 }, { ok: before > 0 });
+    const before = await tab.run(async () => {
+      const { logbook } = await import('/src/lib/logbook.svelte.js');
+      const { services } = await import('/src/lib/profile.svelte.js');
+      return { dives: logbook.dives.length, gear: (await services().store.list('gear/')).length };
+    });
+    expect(`${label}: the logbook has ${before.dives} dives before`, { ok: true }, { ok: before.dives > 0 });
     await pickFile(tab, 'input.bc-logbook--import-file', good);
-    const dialog = '.dialog.modal-in';
-    expect(`${label}: « Remplacer ce carnet ? » opens`, { ok: true }, { ok: await waitFor(tab, () => !!document.querySelector('.dialog.modal-in')) });
+    expect(`${label}: « Importer un fichier Benthic » opens on its choice`, { ok: true }, { ok: await waitFor(tab, (d) => document.querySelector(`${d} [data-step="choice"]`), dialog) });
     const said = await bodyText(tab, dialog);
+    const plus = await tab.run(async () => (await import('/src/lib/benthic-open.svelte.js')).openDialog.plus);
     expect(
-      `${label}: the dialog says what leaves and what comes, with « Exporter d’abord ce carnet », « Annuler » and « Remplacer »`,
-      { title: true, count: true, file: true, contents: true, personal: true, export: true, cancel: true, replace: true },
+      `${label}: the dialog names the file, what it holds, and offers « Ajouter » and « Remplacer »`,
+      { title: true, file: true, dives: true, add: true, replace: true, cancel: true, cont: true },
       {
-        title: text('benthicImport.replace.title').test(said),
-        count: new RegExp("(Les [0-9]+ plongées de|The [0-9]+ dives of|La plongée de|The dive of) ").test(said),
+        title: text('openBenthic.title').test(said),
         file: said.includes('Mon carnet.benthic'),
-        contents: new RegExp(`${diveCount} (plongées|dives), (l’équipement|the equipment), (le profil|the profile)`).test(said),
-        personal: text('benthicImport.replace.personal').test(said) || text('benthicImport.replace.personalDesktop').test(said),
-        export: text('replace.exportFirst').test(said),
-        cancel: text('dialog.cancel').test(said),
-        replace: text('replace.action').test(said),
+        dives: new RegExp(`${diveCount}`).test(said),
+        add: await tab.run((d) => !!document.querySelector(`${d} [data-choice="add"][aria-checked="true"]`), dialog),
+        replace: await tab.run((d) => !!document.querySelector(`${d} [data-choice="replace"]:not([aria-disabled="true"])`), dialog),
+        cancel: await tab.run((d) => !!document.querySelector(`${d} [data-action="cancel"]`), dialog),
+        cont: await tab.run((d) => !!document.querySelector(`${d} [data-action="continue"]`), dialog),
       },
     );
-    await snap(tab, `${tag}-replace-dialog`);
+    await snap(tab, `${tag}-open-choice`);
     // « Annuler » changes nothing.
-    await tapText(tab, text('dialog.cancel').source.replace(/^\(|\)$/g, ''), dialog);
+    await press(tab, `${dialog} [data-action="cancel"]`);
     await sleep(500);
     const kept = await tab.run(async () => (await import('/src/lib/logbook.svelte.js')).logbook.dives.length);
-    expect(`${label}: « Annuler » keeps the logbook`, { dives: before }, { dives: kept });
-    // « Remplacer »: the progress, then the new logbook.
+    expect(`${label}: « Annuler » keeps the logbook`, { dives: before.dives, open: false }, { dives: kept, open: await tab.run((d) => !!document.querySelector(d), dialog) });
+    // « Remplacer », « Continuer », the confirmation, then the progress and the file's logbook.
     await pickFile(tab, 'input.bc-logbook--import-file', good);
-    await waitFor(tab, () => !!document.querySelector('.dialog.modal-in'));
-    // The dialog's opening animation moves its buttons: « Remplacer » is tapped once it stands still.
-    await sleep(500);
+    await waitFor(tab, (d) => document.querySelector(`${d} [data-step="choice"]`), dialog);
+    await press(tab, `${dialog} [data-choice="replace"]`);
+    await sleep(300);
+    expect(`${label}: « Remplacer » shows « Exporter d’abord »`, { ok: true }, { ok: await tab.run((d) => !!document.querySelector(`${d} [data-action="export"]`), dialog) });
+    await snap(tab, `${tag}-open-replace`);
+    await press(tab, `${dialog} [data-action="continue"]`);
+    expect(`${label}: the confirmation of « Remplacer »`, { step: 'confirm' }, { step: (await waitFor(tab, (d) => document.querySelector(`${d} [data-step="confirm"]`), dialog)) ? 'confirm' : await dialogStep(tab) });
+    await snap(tab, `${tag}-open-confirm`);
     await hold(tab);
-    await tapText(tab, text('replace.action').source.replace(/^\(|\)$/g, ''), dialog);
-    expect(`${label}: the progress opens over the logbook`, { ok: true }, { ok: await waitFor(tab, () => !!document.querySelector('.bc-benthic-overlay') && /(tous intacts|all intact)/.test(document.querySelector('.bc-benthic-overlay')?.innerText ?? '')) });
+    await press(tab, `${dialog} [data-action="replace"]`);
+    expect(`${label}: the progress in the dialog`, { ok: true }, { ok: await waitFor(tab, (d) => document.querySelector(`${d} [data-step="progress"]`), dialog) });
     await sleep(400);
-    await snap(tab, `${tag}-replace-progress`);
+    await snap(tab, `${tag}-open-progress`);
     await release(tab);
-    expect(`${label}: the import ends`, { ok: true }, { ok: await waitFor(tab, () => !document.querySelector('.bc-benthic-overlay')) });
+    expect(`${label}: the import ends`, { ok: true }, { ok: await waitFor(tab, (d) => !document.querySelector(d), dialog) });
     await sleep(500);
     const replaced = await tab.run(async () => {
       const { logbook } = await import('/src/lib/logbook.svelte.js');
       const { services } = await import('/src/lib/profile.svelte.js');
-      return { dives: logbook.dives.length, shifted: logbook.dives.every((d) => String(d.date) > "2029"), gear: (await services().store.list('gear/')).length };
+      return { dives: logbook.dives.length, gear: (await services().store.list('gear/')).length };
     });
-    expect(`${label}: the logbook is the file's`, { some: true, gear: 2 }, { ...replaced, some: replaced.dives > 0 });
+    // Without Benthic+ only the dives and the sites come in (task 2026-12-11-572): the equipment stays what it was.
+    expect(`${label}: the logbook is the file's`, { some: true, gear: plus ? 2 : before.gear }, { some: replaced.dives > 0, gear: replaced.gear });
     await snap(tab, `${tag}-replaced`);
     tab.ws.close();
   }

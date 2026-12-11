@@ -3169,7 +3169,7 @@
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
       "Benthic+ : à la connexion, le carnet de l’appareil est envoyé sans écran de choix, ou un carnet vide est créé ; « Quel carnet gardez-vous ? » quand l’appareil et le compte ont chacun un carnet ; « S’abonner » ouvre directement l’achat ; pendant les tests bêta, « S’abonner » affiche « Option non disponible pendant les tests bêta. »",
-      "Import : un gros fichier UDDF s’importe en quelques secondes, avec une barre de progression ; « Importer un carnet » accepte tous les formats ; « Formats acceptés » a une ligne Benthic et une ligne Subsurface ; un fichier déjà importé affiche « Aucune nouvelle plongée » ; ouvrir un fichier .benthic propose d’ajouter ses plongées au carnet ou de le remplacer en entier.",
+      "Import : un gros fichier UDDF s’importe en quelques secondes, avec une barre de progression ; « Importer un carnet » accepte tous les formats ; « Formats acceptés » a une ligne Benthic et une ligne Subsurface ; un fichier déjà importé affiche « Aucune nouvelle plongée » ; ouvrir ou importer un fichier .benthic propose d’ajouter ses plongées au carnet ou de le remplacer en entier.",
       "Benthic Bureau : le détail d’une plongée a le même en-tête que sur tablette Android.",
       "Ordinateurs de plongée : chaque bouteille reçoit le mélange que l’ordinateur lui associe ; le Cressi Raffaello est dans la liste.",
       "Corrections : « Réessayer » relance la connexion au serveur Benthic ; une erreur du serveur n’est plus présentée comme « Serveur injoignable » ; un accès accordé par Benthic ne s’affiche plus comme un abonnement Google Play ; « Cet appareil contient déjà des données » nomme chaque compte une fois ; les conditions tiennent dans la largeur du téléphone ; sur iPhone, les champs seuls, le nom du carnet et les choix des menus s’affichent en entier ; sur Android, l’envoi du carnet montre la barre ondulée ; l’import d’un carnet confirme la fin."
@@ -7207,14 +7207,6 @@
       "other": "{n} photos et vidéos du fichier n’ont pas été importées : cet appareil ne les garde pas encore."
     },
     "replace": {
-      "title": "Remplacer ce carnet ?",
-      "text": "« {file} » remplacera « {logbook} » sur cet appareil. Il apporte {contents}. {removed}",
-      "removed": {
-        "one": "La plongée de « {logbook} » sera retirée de cet appareil.",
-        "other": "Les {n} plongées de « {logbook} » seront retirées de cet appareil."
-      },
-      "personal": "Benthic chiffre les informations personnelles du fichier sur cet appareil.",
-      "personalDesktop": "Benthic chiffre les informations personnelles du fichier sur cet ordinateur.",
       "equipment": "l’équipement",
       "profile": "le profil",
       "certs": "les brevets",

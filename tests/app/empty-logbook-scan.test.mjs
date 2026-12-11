@@ -27,10 +27,9 @@ test('hasCamera: a video input, none, and a platform that cannot tell', async ()
   assert.equal(await fn({ enumerateDevices: async () => { throw new Error('denied'); } }), true);
 });
 
-test('the empty-logbook subtitle and the replace dialog follow tasks 549 and 550', () => {
+test('the empty-logbook subtitle follows task 549; the replace dialog of task 550 gave way to task 572', () => {
   const fr = JSON.parse(read('app/src/i18n/fr.json'));
   for (const l of ['fr', 'en', 'de', 'es']) assert.match(JSON.parse(read(`app/src/i18n/${l}.json`)).logbook.emptyImportNote, /^\.benthic, \.ssrf, \.xml /, l);
-  assert.equal(fr.benthicImport.replace.text, '« {file} » remplacera « {logbook} » sur cet appareil. Il apporte {contents}. {removed}');
-  assert.equal(fr.benthicImport.replace.removed.other, 'Les {n} plongées de « {logbook} » seront retirées de cet appareil.');
-  assert.equal(fr.benthicImport.replace.personal, 'Benthic chiffre les informations personnelles du fichier sur cet appareil.');
+  // « Remplacer ce carnet ? » for a .benthic file is now « Importer un fichier Benthic » (task 2026-12-11-572, 11 December 2026).
+  for (const k of ['title', 'text', 'removed', 'personal', 'personalDesktop']) assert.equal(fr.benthicImport.replace[k], undefined, k);
 });
