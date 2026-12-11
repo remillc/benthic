@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 352
+Next number: 353
 
 ## List
 
@@ -93,3 +93,4 @@ Next number: 352
 - #349 [serveur] Console d’administration, fiche d’un compte : aucun moyen aujourd’hui de geler un compte (connexion et synchronisation bloquées, données gardées, réversible) ni de le supprimer définitivement (compte, dépôt Forgejo, médias, sessions, adresse). Ajouter les deux actions, avec confirmation, et une trace dans le journal de la console ; maquettes de la console à faire. Demandé par Christian le 9 déc. 2026.
 - #350 [code] Ménage des copies de carnet sur l’appareil. Le cœur de Subsurface crée une copie git par dépôt distant (`<files>/.subsurface/cloudstorage/<empreinte>`, `get_local_dir`) et ne l’efface jamais ; Benthic ajoute `files/carnet` (sans compte), `files/bgit` (branche benthic) et, depuis le 9 déc. 2026, les copies mises de côté `<empreinte>.stale-<date>`. Elles s’accumulent sans que l’usager les voie (sur la tablette de test, le 10 déc. : trois anciens comptes et une copie mise de côté). Effacer ce qui n’est plus utile, à la déconnexion, à la suppression ou au changement de compte et au lancement, seulement quand tout ce qu’elles contiennent est sur le serveur (sinon garder, et le dire) ; ne jamais toucher `files/carnet` tant qu’il est le seul exemplaire des plongées. Android, iOS et bureau. Demandé par Christian le 10 déc. 2026.
 - #351 [design] Maquettes du compte gratuit à mettre à jour (décision de Christian du 10 décembre 2026) : « S’abonner » ne mène plus à l’offre « Votre carnet, partout et en sécurité », mais directement à l’achat (connexion par courriel « Votre compte Benthic » si besoin, puis la feuille d’achat du magasin). Le lien « S’abonner » pointe encore vers l’offre dans docs/mockups-release/nav-compte-gratuit-android.dc.html, android-tablette-compte-gratuit-paysage.dc.html et docs/mockups/ios-compte-gratuit.dc.html. Bureau (bureau-compte-gratuit.dc.html) inchangé : l’app de bureau ne vend rien, son « S’abonner » garde « Découvrir Benthic+ ».
+- #352 [bureau] Décider si on ajoute la connexion à des services cloud, WebDAV et git à l’offre Benthic Bureau. Noté le 11 déc. 2026.
