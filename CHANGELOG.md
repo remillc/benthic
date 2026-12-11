@@ -8,6 +8,23 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.9.1] - 2026-12-11
+
+### Changed
+
+- The « Signaler » (Report) tab is shown in every version of the app, free version and local mode
+  included, signed in or not; it no longer needs Benthic+ or the beta tester status. Without an
+  account, a report is sent anonymously and carries no account. A report written while signed in
+  goes with that account only if it is still signed in when the report is sent; otherwise it goes
+  anonymously. An offline report waits on the device as before.
+- When a report cannot be sent, the dialog says « Réessayez plus tard. Votre texte est gardé. »
+  instead of naming the server.
+- The privacy policy (English and French) describes the Report tab with or without an account, and
+  how the IP address limits abuse (counted in memory only, forgotten after 24 hours, never stored
+  with the report).
+- « Benthic+, tout ce qui est inclus »: the equipment line ends after the regulators (« Vos
+  bouteilles, ordinateurs et détendeurs à vous. »), in every language.
+
 ## [0.9.0] - 2026-12-11
 
 Everything since 0.8.0 (11 December 2026).
