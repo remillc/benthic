@@ -1,0 +1,770 @@
+[
+ {
+  "name": "android-ouvrir-benthic-choix",
+  "mockup": "docs/mockups/android-ouvrir-benthic-choix.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-ouvrir-benthic-choix-remplacer",
+  "mockup": "docs/mockups/android-ouvrir-benthic-choix-remplacer.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-ouvrir-benthic-choix-benthicplus",
+  "mockup": "docs/mockups/android-ouvrir-benthic-choix-benthicplus.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":false,\"lockKey\":\"openBenthic.replaceLockedServer\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-ouvrir-benthic-choix-remplacer-sans-btplus",
+  "mockup": "docs/mockups/android-ouvrir-benthic-choix-remplacer-sans-btplus.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-ouvrir-benthic-ajouter",
+  "mockup": "docs/mockups/android-ouvrir-benthic-ajouter.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-ouvrir-benthic-remplacer",
+  "mockup": "docs/mockups/android-ouvrir-benthic-remplacer.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-ouvrir-benthic-remplacer-sans-btplus",
+  "mockup": "docs/mockups/android-ouvrir-benthic-remplacer-sans-btplus.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-ouvrir-benthic-progres",
+  "mockup": "docs/mockups/android-ouvrir-benthic-progres.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});const r=(await import('/src/lib/benthic-import.svelte.js')).benthicRun;Object.assign(r,{phase:'logbook',fraction:214/312,withData:true,withMedia:true,mode:'add',cancelling:false});m.openDialog.step='progress';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-ouvrir-benthic-erreur",
+  "mockup": "docs/mockups/android-ouvrir-benthic-erreur.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.showBenthicProblem('Carnet complet 2026-11-20.benthic',{code:'INCOMPLETE'},1.3e9);await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-ouvrir-benthic-plongee",
+  "mockup": "docs/mockups/android-ouvrir-benthic-plongee.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Benthic-plongee-5-2014-04-02.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":1,\"sites\":1,\"gear\":3,\"kits\":0,\"maintenance\":0,\"certifications\":0,\"documents\":0,\"profile\":false,\"media\":4,\"mediaBytes\":8000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":{\"number\":5,\"site\":\"Lake Coleridge, Nouvelle-Zélande\",\"date\":\"2014-04-02T10:00:00\",\"maxDepthMm\":39000,\"durationS\":4680},\"diveGear\":3,\"divePhotos\":4,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='dive';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-choix",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-choix.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-choix-remplacer",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-choix-remplacer.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-choix-benthicplus",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-choix-benthicplus.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":false,\"lockKey\":\"openBenthic.replaceLockedServer\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-choix-remplacer-sans-btplus",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-choix-remplacer-sans-btplus.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-ajouter",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-ajouter.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-remplacer",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-remplacer.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-remplacer-sans-btplus",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-remplacer-sans-btplus.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-progres",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-progres.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});const r=(await import('/src/lib/benthic-import.svelte.js')).benthicRun;Object.assign(r,{phase:'logbook',fraction:214/312,withData:true,withMedia:true,mode:'add',cancelling:false});m.openDialog.step='progress';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-erreur",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-erreur.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.showBenthicProblem('Carnet complet 2026-11-20.benthic',{code:'INCOMPLETE'},1.3e9);await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "ios-ouvrir-benthic-plongee",
+  "mockup": "docs/mockups/ios-ouvrir-benthic-plongee.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Benthic-plongee-5-2014-04-02.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":1,\"sites\":1,\"gear\":3,\"kits\":0,\"maintenance\":0,\"certifications\":0,\"documents\":0,\"profile\":false,\"media\":4,\"mediaBytes\":8000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":{\"number\":5,\"site\":\"Lake Coleridge, Nouvelle-Zélande\",\"date\":\"2014-04-02T10:00:00\",\"maxDepthMm\":39000,\"durationS\":4680},\"diveGear\":3,\"divePhotos\":4,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='dive';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-choix-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-choix-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-choix-remplacer-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-choix-remplacer-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-choix-benthicplus-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-choix-benthicplus-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":false,\"lockKey\":\"openBenthic.replaceLockedServer\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-choix-remplacer-sans-btplus-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-choix-remplacer-sans-btplus-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-ajouter-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-ajouter-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-remplacer-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-remplacer-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-remplacer-sans-btplus-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-remplacer-sans-btplus-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-progres-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-progres-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});const r=(await import('/src/lib/benthic-import.svelte.js')).benthicRun;Object.assign(r,{phase:'logbook',fraction:214/312,withData:true,withMedia:true,mode:'add',cancelling:false});m.openDialog.step='progress';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-erreur-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-erreur-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.showBenthicProblem('Carnet complet 2026-11-20.benthic',{code:'INCOMPLETE'},1.3e9);await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-ouvrir-benthic-plongee-paysage",
+  "mockup": "docs/mockups/android-tablette-ouvrir-benthic-plongee-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Benthic-plongee-5-2014-04-02.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":1,\"sites\":1,\"gear\":3,\"kits\":0,\"maintenance\":0,\"certifications\":0,\"documents\":0,\"profile\":false,\"media\":4,\"mediaBytes\":8000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":{\"number\":5,\"site\":\"Lake Coleridge, Nouvelle-Zélande\",\"date\":\"2014-04-02T10:00:00\",\"maxDepthMm\":39000,\"durationS\":4680},\"diveGear\":3,\"divePhotos\":4,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='dive';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-choix",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-choix.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-choix-remplacer",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-choix-remplacer.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-choix-benthicplus",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-choix-benthicplus.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":false,\"lockKey\":\"openBenthic.replaceLockedServer\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-choix-remplacer-sans-btplus",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-choix-remplacer-sans-btplus.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-ajouter",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-ajouter.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-remplacer",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-remplacer.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-remplacer-sans-btplus",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-remplacer-sans-btplus.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-progres",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-progres.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});const r=(await import('/src/lib/benthic-import.svelte.js')).benthicRun;Object.assign(r,{phase:'logbook',fraction:214/312,withData:true,withMedia:true,mode:'add',cancelling:false});m.openDialog.step='progress';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-erreur",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-erreur.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.showBenthicProblem('Carnet complet 2026-11-20.benthic',{code:'INCOMPLETE'},1.3e9);await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "tablette-ouvrir-benthic-plongee",
+  "mockup": "docs/mockups/tablette-ouvrir-benthic-plongee.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Benthic-plongee-5-2014-04-02.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":1,\"sites\":1,\"gear\":3,\"kits\":0,\"maintenance\":0,\"certifications\":0,\"documents\":0,\"profile\":false,\"media\":4,\"mediaBytes\":8000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":{\"number\":5,\"site\":\"Lake Coleridge, Nouvelle-Zélande\",\"date\":\"2014-04-02T10:00:00\",\"maxDepthMm\":39000,\"durationS\":4680},\"diveGear\":3,\"divePhotos\":4,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='dive';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-choix",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-choix.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-choix-remplacer",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-choix-remplacer.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-choix-benthicplus",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-choix-benthicplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":false,\"lockKey\":\"openBenthic.replaceLockedServer\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-choix-remplacer-sans-btplus",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-choix-remplacer-sans-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='choice';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-ajouter",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-ajouter.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-remplacer",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-remplacer.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-remplacer-sans-btplus",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-remplacer-sans-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"replace\",\"logbookName\":\"Mon carnet\",\"plus\":false,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.openDialog.open=true;m.continueOpen();await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-progres",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-progres.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});const r=(await import('/src/lib/benthic-import.svelte.js')).benthicRun;Object.assign(r,{phase:'logbook',fraction:214/312,withData:true,withMedia:true,mode:'add',cancelling:false});m.openDialog.step='progress';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-erreur",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-erreur.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Carnet complet 2026-11-20.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":312,\"sites\":48,\"gear\":14,\"kits\":2,\"maintenance\":5,\"certifications\":3,\"documents\":0,\"profile\":true,\"media\":420,\"mediaBytes\":1300000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":null,\"diveGear\":0,\"divePhotos\":0,\"error\":\"damaged\",\"exporting\":false});m.showBenthicProblem('Carnet complet 2026-11-20.benthic',{code:'INCOMPLETE'},1.3e9);await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-plongee",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-plongee.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/benthic-open.svelte.js');Object.assign(m.openDialog,{\"fileName\":\"Benthic-plongee-5-2014-04-02.benthic\",\"fileSize\":1300000000,\"exportedAt\":\"2026-11-20T15:00:00Z\",\"counts\":{\"dives\":1,\"sites\":1,\"gear\":3,\"kits\":0,\"maintenance\":0,\"certifications\":0,\"documents\":0,\"profile\":false,\"media\":4,\"mediaBytes\":8000000,\"files\":900,\"bytes\":1300000000},\"choice\":\"add\",\"logbookName\":\"Mon carnet\",\"plus\":true,\"replaceAllowed\":true,\"lockKey\":\"\",\"dive\":{\"number\":5,\"site\":\"Lake Coleridge, Nouvelle-Zélande\",\"date\":\"2014-04-02T10:00:00\",\"maxDepthMm\":39000,\"durationS\":4680},\"diveGear\":3,\"divePhotos\":4,\"error\":\"damaged\",\"exporting\":false});m.openDialog.step='dive';m.openDialog.open=true;await new Promise(r=>setTimeout(r,900));return 1})()"
+   }
+  ]
+ },
+ {
+  "name": "bureau-ouvrir-benthic-glisser",
+  "mockup": "docs/mockups/bureau-ouvrir-benthic-glisser.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const rows=[...document.querySelectorAll('tr')].filter(e=>/Coleridge/.test(e.textContent));rows[0]?.click();await new Promise(r=>setTimeout(r,1200));return 1})()"
+   },
+   {
+    "eval": "(async()=>{const dt=new DataTransfer();dt.items.add(new File(['x'],'Carnet complet 2026-11-20.benthic',{type:'application/vnd.benthic+zip'}));window.dispatchEvent(new DragEvent('dragover',{dataTransfer:dt,bubbles:true,cancelable:true}));await new Promise(r=>setTimeout(r,500));return 1})()"
+   }
+  ]
+ }
+]

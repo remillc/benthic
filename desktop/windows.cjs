@@ -513,6 +513,8 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
     /** The focused logbook window, for the menu bar's commands. */
     focused: () => BrowserWindow.getFocusedWindow(),
     all: () => [...windows.values()],
+    /** A window without a logbook: the start screen (a .benthic file opened while no window is open, task 2026-12-11-572). */
+    openEmpty: () => create(null),
     focus,
     titleOf,
   };

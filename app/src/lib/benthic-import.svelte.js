@@ -81,6 +81,11 @@ export const benthicRun = $state({
   done: 0,
   total: 0,
   cancelling: false,
+  /** What the run brings besides the dives (task 2026-12-11-572: without Benthic+ neither). */
+  withData: true,
+  withMedia: true,
+  /** @type {'groups'|'replace'|'add'} */
+  mode: 'groups',
 });
 
 /** The run's abort controller. @type {AbortController|null} */
@@ -156,11 +161,13 @@ function deviceMedia() {
  *   overlay?: boolean,
  *   applyLogbook: (logbook: { path: string, dives: number }|null) => Promise<unknown>,
  *   logbookOnly?: boolean,
- * }} options `logbookOnly`: without the file's Benthic data (importBenthic); `applyLogbook` is the existing path that makes the logbook (the new device logbook, or `replaceDeviceLogbook`)
+ *   mode?: 'groups'|'replace'|'add',
+ *   withMedia?: boolean,
+ * }} options `logbookOnly`, `mode`, `withMedia`: as importBenthic takes them; `applyLogbook` is the existing path that makes the logbook (the new device logbook, `replaceDeviceLogbook`, or the merge of « Ajouter »)
  * @returns {Promise<{ dives: number, nothingNew: boolean, files: number, skipped: number }>}
  * @throws {BenthicImportError} INCOMPLETE, CANCELLED, BAD_LOGBOOK, TOO_NEW, FAILED: nothing was changed
  */
-export async function runBenthicImport(inspection, { fileName, overlay = false, applyLogbook, logbookOnly = false }) {
+export async function runBenthicImport(inspection, { fileName, overlay = false, applyLogbook, logbookOnly = false, mode = 'groups', withMedia = true }) {
   if (benthicRun.active) throw new BenthicImportError('FAILED');
   controller = new AbortController();
   Object.assign(benthicRun, {
@@ -177,6 +184,9 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
     done: 0,
     total: 0,
     cancelling: false,
+    withData: !logbookOnly,
+    withMedia,
+    mode,
   });
   const { store, box } = services();
   try {
@@ -186,6 +196,8 @@ export async function runBenthicImport(inspection, { fileName, overlay = false, 
       {
         signal: controller.signal,
         logbookOnly,
+        mode,
+        withMedia,
         onProgress: (p) => {
           if (p.phase !== benthicRun.phase) {
             if (benthicRun.phase === 'verify') benthicRun.verified = true;

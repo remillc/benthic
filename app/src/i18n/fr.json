@@ -3169,7 +3169,7 @@
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
       "Benthic+ : à la connexion, le carnet de l’appareil est envoyé sans écran de choix, ou un carnet vide est créé ; « Quel carnet gardez-vous ? » quand l’appareil et le compte ont chacun un carnet ; « S’abonner » ouvre directement l’achat ; pendant les tests bêta, « S’abonner » affiche « Option non disponible pendant les tests bêta. »",
-      "Import : un gros fichier UDDF s’importe en quelques secondes, avec une barre de progression ; « Importer un carnet » accepte tous les formats ; « Formats acceptés » a une ligne Benthic et une ligne Subsurface ; un fichier déjà importé affiche « Aucune nouvelle plongée ».",
+      "Import : un gros fichier UDDF s’importe en quelques secondes, avec une barre de progression ; « Importer un carnet » accepte tous les formats ; « Formats acceptés » a une ligne Benthic et une ligne Subsurface ; un fichier déjà importé affiche « Aucune nouvelle plongée » ; ouvrir un fichier .benthic propose d’ajouter ses plongées au carnet ou de le remplacer en entier.",
       "Benthic Bureau : le détail d’une plongée a le même en-tête que sur tablette Android.",
       "Ordinateurs de plongée : chaque bouteille reçoit le mélange que l’ordinateur lui associe ; le Cressi Raffaello est dans la liste.",
       "Corrections : « Réessayer » relance la connexion au serveur Benthic ; une erreur du serveur n’est plus présentée comme « Serveur injoignable » ; un accès accordé par Benthic ne s’affiche plus comme un abonnement Google Play ; « Cet appareil contient déjà des données » nomme chaque compte une fois ; les conditions tiennent dans la largeur du téléphone ; sur iPhone, les champs seuls, le nom du carnet et les choix des menus s’affichent en entier ; sur Android, l’envoi du carnet montre la barre ondulée ; l’import d’un carnet confirme la fin."
@@ -5472,7 +5472,6 @@
     "dropNote": "Glissez un fichier de carnet (.ssrf, .xml, .fit…) sur la fenêtre pour l'importer.",
     "noMatch": "Aucune plongée ne correspond à la recherche.",
     "resize": "Largeur du carnet",
-    "dropHere": "Déposez le fichier pour l'importer",
     "numbers": "N° {numbers}",
     "underWater": "{n} min sous l'eau",
     "deepest": "{depth} au plus profond",
@@ -7742,6 +7741,86 @@
         "check": "Vérifiez que cet ordinateur est connecté à Internet, puis réessayez.",
         "back": "Revenir au carnet de cet ordinateur"
       }
+    }
+  },
+  "openBenthic": {
+    "title": "Importer un fichier Benthic",
+    "titleIos": "Importer",
+    "question": "Que voulez-vous faire ?",
+    "choices": "Que faire de ce fichier",
+    "add": "Ajouter à « {logbook} »",
+    "addText": "Les plongées déjà dans le carnet ne sont pas ajoutées deux fois.",
+    "replace": "Remplacer « {logbook} »",
+    "replaceText": "Tout est remplacé : plongées, équipement, profil, brevets et photos.",
+    "replaceTextFree": "Tout est remplacé : plongées et sites.",
+    "replaceLockedServer": "Le carnet Benthic+ ne peut pas être remplacé depuis un fichier.",
+    "replaceLockedAccount": "Le carnet d’un compte Subsurface ne peut pas être remplacé depuis un fichier.",
+    "freeNote": "Seuls les plongées et les sites sont importés. L’équipement, le profil, les brevets et les photos demandent Benthic+.",
+    "exportFirst": "Exporter d’abord « {logbook} »",
+    "exportFirstShort": "Exporter d’abord",
+    "exportFailed": "L’export n’a pas pu être fait. Rien n’a été remplacé.",
+    "continue": "Continuer",
+    "back": "Retour",
+    "addLead": "Rien n’est retiré ni remplacé dans votre carnet.",
+    "added": "Ce qui est ajouté",
+    "addDives": "Une plongée déjà dans le carnet n’est pas ajoutée deux fois ; un site identique est réutilisé.",
+    "addEquipment": "Les pièces et les kits que le carnet n’a pas. Vos pièces gardent leurs réglages.",
+    "addCertsTitle": "Brevets et documents",
+    "addCerts": "Ceux qui manquent. Votre profil ne change pas.",
+    "addMedia": "{size}, avec les plongées ajoutées.",
+    "addAction": "Ajouter les plongées",
+    "addActionIos": "Ajouter",
+    "replaceTitle": "Remplacer « {logbook} » ?",
+    "replaceConfirm": {
+      "one": "Tout « {logbook} » est remplacé par le contenu du fichier : sa plongée, son équipement, son profil, ses brevets et ses photos quittent cet appareil. Vous ne pourrez pas annuler.",
+      "other": "Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées, son équipement, son profil, ses brevets et ses photos quittent cet appareil. Vous ne pourrez pas annuler."
+    },
+    "replaceConfirmDesktop": {
+      "one": "Tout « {logbook} » est remplacé par le contenu du fichier : sa plongée, son équipement, son profil, ses brevets et ses photos quittent cet ordinateur. Vous ne pourrez pas annuler.",
+      "other": "Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées, son équipement, son profil, ses brevets et ses photos quittent cet ordinateur. Vous ne pourrez pas annuler."
+    },
+    "replaceConfirmFree": {
+      "one": "Tout « {logbook} » est remplacé par le contenu du fichier : sa plongée et ses sites quittent cet appareil. Vous ne pourrez pas annuler.",
+      "other": "Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées et ses sites quittent cet appareil. Vous ne pourrez pas annuler."
+    },
+    "replaceConfirmFreeDesktop": {
+      "one": "Tout « {logbook} » est remplacé par le contenu du fichier : sa plongée et ses sites quittent cet ordinateur. Vous ne pourrez pas annuler.",
+      "other": "Tout « {logbook} » est remplacé par le contenu du fichier : ses {n} plongées et ses sites quittent cet ordinateur. Vous ne pourrez pas annuler."
+    },
+    "replaceAction": "Remplacer",
+    "progressTitle": "Importation en cours",
+    "progressTitleIos": "Importation",
+    "progressAdd": "Ajout à « {logbook} »",
+    "progressReplace": "Remplacement de « {logbook} »",
+    "progressNote": "Rien n’est enregistré avant la fin. Annuler ne laisse aucune trace.",
+    "stepVerify": "Vérification du fichier",
+    "stepDives": "Plongées et sites",
+    "stepData": "Équipement et brevets",
+    "stepDataReplace": "Équipement, profil et brevets",
+    "stepMedia": "Photos et vidéos",
+    "errorTitle": "Ce fichier ne peut pas être ouvert",
+    "errorCard": "Fichier Benthic, {size}",
+    "errorDamaged": "Le fichier est incomplet ou abîmé, souvent parce que le téléchargement s’est arrêté avant la fin. Téléchargez-le à nouveau, puis rouvrez-le. Votre carnet n’a pas changé.",
+    "errorTooNew": "Le fichier vient d’une version plus récente de Benthic. Mettez Benthic à jour, puis rouvrez-le. Votre carnet n’a pas changé.",
+    "errorNotBenthic": "Ce n’est pas un fichier Benthic. Votre carnet n’a pas changé.",
+    "otherFile": "Choisir un autre fichier",
+    "diveTitle": "Ajouter cette plongée ?",
+    "diveTitleIos": "Ajouter une plongée",
+    "diveLead": "Elle va dans « {logbook} », le carnet de cet appareil.",
+    "diveLeadDesktop": "Elle va dans « {logbook} », le carnet de cette fenêtre.",
+    "diveCard": "Plongée partagée depuis Benthic",
+    "diveSection": "La plongée",
+    "diveNumber": "N° {n} · {site}",
+    "diveFigures": "{depth} au plus profond · {time} sous l’eau",
+    "diveGear": "Équipement utilisé",
+    "divePhotos": "Photos",
+    "diveNote": "Si la plongée est déjà dans le carnet, rien n’est ajouté. Les pièces d’équipement que vous n’avez pas sont ajoutées.",
+    "diveAction": "Ajouter",
+    "dropTitle": "Déposez pour importer",
+    "dropText": "Vous choisirez ensuite : ajouter les plongées ou remplacer le carnet.",
+    "doneAdd": {
+      "one": "{n} plongée ajoutée à « {name} ».",
+      "other": "{n} plongées ajoutées à « {name} »."
     }
   }
 }

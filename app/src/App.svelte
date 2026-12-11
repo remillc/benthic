@@ -64,6 +64,8 @@
   import { benthicPlusAccount } from './lib/benthic-plus-state.svelte.js';
   import FileImportProgress from './components/FileImportProgress.svelte';
   import BenthicImportOverlay from './components/BenthicImportOverlay.svelte';
+  import BenthicOpenDialog from './components/BenthicOpenDialog.svelte';
+  import { openBenthicInWindow } from './lib/benthic-open.svelte.js';
   import Welcome from './components/Welcome.svelte';
   import DemoHost from './components/DemoHost.svelte';
   import DesktopUpdateNotice from './components/DesktopUpdateNotice.svelte';
@@ -508,6 +510,8 @@
 
   onMount(() => {
     if (desktopApp) watchUpdates();
+    // A .benthic file the system opened in this window (task 2026-12-11-572).
+    const stopOpenBenthic = desktopApp ? /** @type {any} */ (window).benthicDesktop?.onOpenBenthic?.(openBenthicInWindow) : undefined;
     applyMotionTokens();
     // The Benthic+ account of the device (signed in, subscribed), whatever the place of the logbook.
     void loadBenthicPlusAccount();
@@ -578,7 +582,11 @@
     deviceStore.removeItem('bc.offlineMaps');
     deviceStore.removeItem('bc.offlineMapsSettings');
     // Several logbooks (task 2026-11-15-173): new, open, close and save a copy, from the keyboard and the Mac's menu bar.
-    return enableLogbookCommands();
+    const stopCommands = enableLogbookCommands();
+    return () => {
+      stopCommands?.();
+      stopOpenBenthic?.();
+    };
   });
 </script>
 
@@ -607,6 +615,8 @@
   <ValidationConfirm />
   <FileImportProgress />
   <BenthicImportOverlay />
+  <!-- A .benthic file opened from the system: add or replace (task 2026-12-11-572). -->
+  <BenthicOpenDialog />
   {#if showRoute}<RouteBadge />{/if}
   {#if devAccounts}{#await import('./components/DevToolsHost.svelte') then { default: DevToolsHost }}<DevToolsHost />{/await}{/if}
   <Welcome />

@@ -362,10 +362,14 @@ export async function completeStagedSites(core, staged, scan, remembered) {
  *   without `choose`, the single confirmation `confirm` is used
  * @property {(source: import('./zip-read.js').ByteSource) => Promise<import('./benthic-import.js').Inspection>} [openBenthic] reads a .benthic
  *   file's end and manifest (openBenthicFile's engine); without it a .benthic file is refused as any unknown file
- * @property {(fileName: string, error: unknown) => void} [benthicProblem] the dialog of a .benthic file that cannot be imported
+ * @property {(fileName: string, error: unknown, size: number) => void} [benthicProblem] the dialog of a .benthic file that cannot be imported
  * @property {(staged: import('./staged-file.js').StagedFile, inspection: import('./benthic-import.js').Inspection) => void} [toFirstLaunchBenthic]
  *   hands the .benthic file to « Importer un carnet »; the first launch deletes the staged copy
- * @property {(file: { name: string }, inspection: import('./benthic-import.js').Inspection) => Promise<unknown>} [replaceBenthic] « Remplacer ce carnet ? » (startBenthicReplace)
+ * @property {(file: { name: string, size: number }, inspection: import('./benthic-import.js').Inspection, discard: () => Promise<void>) => unknown} [replaceBenthic]
+ *   the dialog of a .benthic file opened on a logbook: « Ajouter » or « Remplacer » (task 2026-12-11-572, lib/benthic-open.svelte.js);
+ *   the staged copy is its own from then on, and `discard` deletes it when the dialog ends
+ * @property {(inspection: import('./benthic-import.js').Inspection, fileName: string, add: () => Promise<void>, cancel: () => void) => void} [confirmDive]
+ *   « Ajouter cette plongée ? » for one dive shared as a file (the dialog's `*-plongee`); without it, the merge question of a dives file
  * @property {(inspection: import('./benthic-import.js').Inspection) => Promise<{ logbook: Uint8Array, commit: () => Promise<void> }>} [readDiveFile]
  *   one dive shared as a .benthic file (task 2026-12-08-556): read and verified; `commit` writes its equipment records once its
  *   dive was imported. Without it a dive file is taken as any .benthic file
@@ -451,7 +455,7 @@ async function handleStaged(deps, staged, replaced, keep, wait) {
   progress?.phase('check', staged.size);
   const checking = progress?.reporter('check');
   const label = staged.name || '';
-  // A .benthic file (the full export) follows the flow of « Un fichier »: the first launch's import, or « Remplacer ce carnet ? ».
+  // A .benthic file (the full export): the first launch's import, or, a logbook being open, the dialog « Ajouter » or « Remplacer » (task 2026-12-11-572).
   // Known by its name or, under any other name (iOS may hand over a copy named otherwise), by its manifest.
   if (deps.openBenthic && (isBenthicName(staged.name) || (await hasBenthicManifest(stagedSource(core, staged.path, staged.size))))) {
     /** @type {import('./benthic-import.js').Inspection} */
@@ -461,11 +465,11 @@ async function handleStaged(deps, staged, replaced, keep, wait) {
     } catch (e) {
       if (isCancelled(e)) throw e;
       over();
-      deps.benthicProblem?.(label, e);
+      deps.benthicProblem?.(label, e, staged.size);
       return 'refused';
     }
     // One dive shared from its page (task 2026-12-08-556): ADDED to the open logbook like a dives file (the same question, the
-    // core's merge of duplicates and sites), never « Remplacer ce carnet ? ». Before the first launch it takes the usual path.
+    // core's merge of duplicates and sites), never a replacement. Before the first launch it takes the usual path.
     if (!deps.welcome() && deps.readDiveFile && isDiveFile(inspection)) {
       /** @type {{ logbook: Uint8Array, commit: () => Promise<void> }} */
       let dive;
@@ -474,32 +478,31 @@ async function handleStaged(deps, staged, replaced, keep, wait) {
       } catch (e) {
         if (isCancelled(e)) throw e;
         over();
-        deps.benthicProblem?.(label, e);
+        deps.benthicProblem?.(label, e, staged.size);
         return 'refused';
       }
       const name = `${label.replace(/\.benthic$/i, '') || 'Benthic'}.ssrf`;
       const next = await stageBytes(core, name, dive.logbook);
-      await core.discardImport({ path: staged.path }).catch(() => {});
       replaced(next);
       keep();
-      const discard = () => core.discardImport({ path: next.path }).then(over, over);
+      // The archive stays until the end: the dive's photos and videos are read from it once the dive was imported.
+      const discard = () =>
+        Promise.all([core.discardImport({ path: next.path }).catch(() => {}), core.discardImport({ path: staged.path }).catch(() => {})]).then(over, over);
       progress?.pause();
       wait();
-      deps.confirm(
-        { textKey: 'link.fileText', values: { name: label }, actionKey: 'link.fileAction' },
-        async () => {
-          try {
-            const added = await deps.importData(name, { path: next.path });
-            await dive.commit();
-            deps.imported(added);
-          } catch (e) {
-            if (!isCancelled(e)) deps.importFailed(e);
-          } finally {
-            await discard();
-          }
-        },
-        () => void discard(),
-      );
+      const add = async () => {
+        try {
+          const added = await deps.importData(name, { path: next.path });
+          await dive.commit();
+          deps.imported(added);
+        } catch (e) {
+          if (!isCancelled(e)) deps.importFailed(e);
+        } finally {
+          await discard();
+        }
+      };
+      if (deps.confirmDive) deps.confirmDive(inspection, label, add, () => void discard());
+      else deps.confirm({ textKey: 'link.fileText', values: { name: label }, actionKey: 'link.fileAction' }, add, () => void discard());
       return 'confirm-dives';
     }
     over();
@@ -509,8 +512,11 @@ async function handleStaged(deps, staged, replaced, keep, wait) {
       deps.toFirstLaunchBenthic?.(staged, inspection);
       return 'first-launch';
     }
-    // The staged copy is read by the import and deleted afterwards (the caller's `finally`).
-    await deps.replaceBenthic?.({ name: label }, inspection);
+    // The dialog reads the archive from the staged copy and deletes it when it ends (task 2026-12-11-572).
+    if (deps.replaceBenthic) {
+      keep();
+      await deps.replaceBenthic({ name: label, size: staged.size }, inspection, () => core.discardImport({ path: staged.path }).then(() => {}, () => {}));
+    }
     return 'benthic-replace';
   }
   const head = new TextDecoder().decode(await stagedHead(core, staged.path));

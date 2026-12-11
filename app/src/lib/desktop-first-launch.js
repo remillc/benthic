@@ -31,6 +31,8 @@ export async function pendingFromSource(source, stage) {
   if (source.kind === 'divelogs') return { files: (source.paths ?? [source.path]).map((path) => ({ path, name: 'divelogs.dld' })) };
   // A staged source is already in the import folder: only its path is parked.
   if (source.kind === 'staged') return { files: [{ path: source.path, name: source.fileName }] };
+  // A .benthic file the system opened (desktop/main.cjs `openBenthic`) is already staged: its copy is parked as it is.
+  if (source.kind === 'benthic' && source.stagedPath) return { files: [{ path: source.stagedPath, name: source.file.name }], benthic: true };
   const files = [{ path: await stage(source.file), name: source.file.name }];
   // A .benthic file (the full export) is imported by its own engine, from the staged archive (task 2026-11-23-360).
   if (source.kind === 'benthic') return { files, benthic: true };

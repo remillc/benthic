@@ -36,9 +36,8 @@
   import { confirmAction } from '../lib/dialogs.js';
   import { importErrorKey } from '../lib/deep-link.js';
   import { logbook, loadLogbook, importFile, importData, undoLastChange, deleteDives, tripChange, mergeDives, isSubscriber } from '../lib/logbook.svelte.js';
-  import { benthicProblemDialog, startBenthicReplace } from '../lib/replace-logbook-ui.js';
-  import { addDiveFile, isBenthicFile, isDiveFile, openBenthicFile } from '../lib/benthic-import.svelte.js';
-  import { BenthicImportError } from '../lib/benthic-import.js';
+  import { isBenthicFile } from '../lib/benthic-import.svelte.js';
+  import { openBenthicFromFile } from '../lib/benthic-open.svelte.js';
   import { benthicPlusSubscriber } from '../lib/benthic-plus-state.svelte.js';
   import ValidationDialog from '../components/ValidationDialog.svelte';
   import { canMerge, mergeErrorKey } from '../lib/multi-dive.js';
@@ -867,26 +866,9 @@
 
   /** @param {File} file */
   async function importOne(file) {
-    // A .benthic file (the full export): « Remplacer ce carnet ? », then the progress (task 2026-11-23-360).
-    if (await isBenthicFile(file)) {
-      try {
-        const inspection = await openBenthicFile(file);
-        // One dive shared from its page (task 2026-12-08-556): added to this logbook, never a replacement.
-        if (isDiveFile(inspection)) {
-          const { dives } = await addDiveFile(inspection, file.name);
-          offerUndo(t('logbook.importedFrom', { n: dives, name: file.name }));
-        } else await startBenthicReplace(file, inspection);
-      } catch (e) {
-        if (e instanceof BenthicImportError) benthicProblemDialog(file.name, e);
-        else {
-          // The dive import's own answers (already in the logbook: « importNothingNew »), as for any file.
-          const code = String(/** @type {any} */ (e)?.message ?? '');
-          console.error('Import a dive file', code);
-          f7.dialog.create({ title: t('logbook.importTitle'), text: t(importErrorKey(code)), buttons: [{ text: t('dialog.ok') }] }).open();
-        }
-      }
-      return;
-    }
+    // A .benthic file (the full export, or one dive shared from its page): « Importer un fichier Benthic », add or replace
+    // (task 2026-12-11-572, components/BenthicOpenDialog.svelte); one dive is always added (task 2026-12-08-556).
+    if (await isBenthicFile(file)) return openBenthicFromFile(file);
     if (await importedSites(file)) return;
     try {
       const n = await importFile(file);
@@ -905,8 +887,16 @@
     await importOne(file);
   }
 
-  // A file dropped on the window is imported, as « Importer un fichier ».
+  // A file dropped on the window is imported, as « Importer un fichier »; a .benthic file opens « Importer un fichier Benthic »
+  // (task 2026-12-11-572). The zone (bureau-ouvrir-benthic-glisser) shows while a file is dragged over the window: the name of a
+  // dragged file is hidden until the drop, its type only says whether it is a .benthic file (when the system knows the type).
   let dropping = $state(false);
+  let droppingBenthic = $state(false);
+  /** The zone covers the window, not the page (a page is moved by a transform, which a fixed element follows). @param {HTMLElement} node */
+  function toBody(node) {
+    document.body.appendChild(node);
+    return { destroy: () => node.remove() };
+  }
   $effect(() => {
     if (!layout.desktop) return;
     /** @param {DragEvent} e */
@@ -914,6 +904,7 @@
       if (!e.dataTransfer?.types.includes('Files')) return;
       e.preventDefault();
       dropping = true;
+      droppingBenthic = [...e.dataTransfer.items].some((i) => /benthic/i.test(i.type));
     };
     const leave = (/** @type {DragEvent} */ e) => {
       if (!e.relatedTarget) dropping = false;
@@ -1439,7 +1430,15 @@
       onkeydown={resizeKey}
     ></div>
 
-    {#if dropping}<div class="bc-desktop-logbook--drop" aria-hidden="true"><p>{t('desktop.dropHere')}</p></div>{/if}
+    {#if dropping}
+      <div class="bc-desktop-logbook--drop" aria-hidden="true" use:toBody>
+        <div class="bc-desktop-logbook--drop-card">
+          <span class="bc-desktop-logbook--drop-icon"><Icon name="download" size={28} /></span>
+          <p class="bc-desktop-logbook--drop-title">{t('openBenthic.dropTitle')}</p>
+          {#if droppingBenthic}<p class="bc-desktop-logbook--drop-text">{t('openBenthic.dropText')}</p>{/if}
+        </div>
+      </div>
+    {/if}
     {#if dragging}
       <div class="bc-desktop-logbook--ghost" aria-hidden="true" style:left="{dragging.x - dragging.dx}px" style:top="{dragging.y - 18}px" style:width="{dragging.width}px">
         <span class="bc-desktop-logbook--grip-dots">⠿</span>{dragging.label}
@@ -2077,17 +2076,51 @@
       font: inherit;
       text-align: start;
     }
+    /* bureau-ouvrir-benthic-glisser: a dashed blue frame 12 dp inside the window, a pale blue veil, the card in the middle. */
     .bc-desktop-logbook--drop {
       position: fixed;
-      inset: 0;
+      inset: 12px;
       z-index: 12000;
       display: grid;
       place-items: center;
-      background: color-mix(in srgb, var(--bc-background) 85%, transparent);
-      border: 3px dashed var(--bc-selected);
-      font-size: 20px;
-      color: var(--bc-text);
+      background: var(--bc-open-benthic-drop);
+      border: 3px dashed var(--bc-secondary);
+      border-radius: 24px;
       pointer-events: none;
+    }
+    .bc-desktop-logbook--drop-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 28px 36px;
+      border-radius: 28px;
+      background: var(--bc-background);
+      color: var(--bc-text);
+      box-shadow: 0 8px 28px rgb(0 0 0 / 0.25);
+
+      & p {
+        margin: 0;
+      }
+    }
+    .bc-desktop-logbook--drop-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--bc-open-benthic-card);
+      color: var(--bc-secondary);
+    }
+    .bc-desktop-logbook--drop-title {
+      font-size: 22px;
+      line-height: 28px;
+    }
+    .bc-desktop-logbook--drop-text {
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--bc-text-2);
     }
     .bc-desktop-logbook--drop-note {
       font-size: 14px;

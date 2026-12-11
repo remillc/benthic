@@ -181,6 +181,27 @@
     --bc-other-data-add-ink: #0B2E52;
     --bc-other-data-take-line: #E8B4AE;
     --bc-other-data-destructive: #B3261E;
+    /* Opening a .benthic file (task 2026-12-11-572; *-ouvrir-benthic-*): the file card and the info note (#1F3A5C on #E3ECF6:
+       10:1), the icon tile of a row (idle, and the red one of « Remplacer »), the red of « Remplacer » (#B3261E on white: 6.5:1),
+       a greyed row, the progress marks (a done step, the spinner's track, a waiting ring and its text), the bar, the drop zone. */
+    --bc-open-benthic-card: #E3ECF6;
+    --bc-open-benthic-note-ink: #1F3A5C;
+    --bc-open-benthic-tile-idle: #ECEAE4;
+    --bc-open-benthic-danger-tile: #F6DEDC;
+    --bc-open-benthic-danger: #B3261E;
+    --bc-on-open-benthic-danger: #FFFFFF;
+    --bc-open-benthic-disabled: #9A9995;
+    --bc-open-benthic-divider: #ECECEA;
+    --bc-open-benthic-done: #2E7D4F;
+    --bc-open-benthic-spin-track: #C9D6E5;
+    --bc-open-benthic-waiting: #C4C3BF;
+    --bc-open-benthic-waiting-text: #77766F;
+    --bc-open-benthic-bar-track: #DCE5EF;
+    --bc-open-benthic-filled: #114477;
+    --bc-on-open-benthic-filled: #FFFFFF;
+    --bc-open-benthic-logo: #114477;
+    --bc-on-open-benthic-logo: #FFFFFF;
+    --bc-open-benthic-drop: rgb(212 226 242 / 0.55);
     /* The flat navigation bar of the iPhone Réglages subpages (ios-reglages-*): its background; the line under it is --bc-separator. */
     --bc-ios-bar: #F9F9F7;
     /* The red of a destructive iOS row (ios-reglages-avance, « Réinitialiser tous les réglages »; task 2026-12-06-528). */
@@ -968,6 +989,24 @@
     --bc-other-data-add-ink: #D4E2F2;
     --bc-other-data-take-line: #7A3A35;
     --bc-other-data-destructive: #FF8A80;
+    --bc-open-benthic-card: #1E3552;
+    --bc-open-benthic-note-ink: #D4E2F2;
+    --bc-open-benthic-tile-idle: #2E3033;
+    --bc-open-benthic-danger-tile: #4A2420;
+    --bc-open-benthic-danger: #FF8A80;
+    --bc-on-open-benthic-danger: #3A0A08;
+    --bc-open-benthic-disabled: #6E6D69;
+    --bc-open-benthic-divider: #2E3033;
+    --bc-open-benthic-done: #6FCF97;
+    --bc-open-benthic-spin-track: #34495E;
+    --bc-open-benthic-waiting: #55565A;
+    --bc-open-benthic-waiting-text: #A3A29D;
+    --bc-open-benthic-bar-track: #26384D;
+    --bc-open-benthic-filled: #8FB6E6;
+    --bc-on-open-benthic-filled: #0B2440;
+    --bc-open-benthic-logo: #114477;
+    --bc-on-open-benthic-logo: #FFFFFF;
+    --bc-open-benthic-drop: rgb(30 53 82 / 0.55);
     --bc-switch-off-knob: #9A9DA1;
     --bc-on-secondary-container: #D4E2F2;
     --bc-alpha-badge: #1E3552;
@@ -2584,6 +2623,21 @@ html.md {
 
     &:not(:last-child) {
       border-top: 0.5px solid var(--bc-ios-alert-line);
+    }
+  }
+
+  /* The alerts of a .benthic file opened (task 2026-12-11-572; ios-ouvrir-benthic-remplacer, -erreur): one button per row, a hairline
+     between them, only the button marked strong in 600 (« OK » of the error; neither of the replace confirmation). */
+  .ios .dialog.bc-open-benthic-alert .dialog-button {
+    font-weight: 400;
+
+    & + .dialog-button {
+      border-left: none;
+      border-top: 0.5px solid var(--bc-ios-alert-line);
+    }
+
+    &.bc-open-benthic-alert--strong {
+      font-weight: 600;
     }
   }
 

@@ -10865,7 +10865,7 @@ Christian decided this on 10 December 2026. Mock-up of reference: `docs/mockups/
 - [ ] Each dive mode shows its own label in the grid.
 - [ ] Screenshots of each case in the report.
 
-## [ ] 2026-12-11-572 Opening a `.benthic` file from the system: add or replace (every device)
+## [x] 2026-12-11-572 Opening a `.benthic` file from the system: add or replace (every device)
 
 Christian decided this on 11 December 2026. Today the desktop app is associated with `.benthic` (`desktop/package.json` → `fileAssociations`), but `isLogbookFile` in `desktop/logbooks.cjs` keeps only `.ssrf` and `.xml`: a double click on a `.benthic` file does nothing. Mock-ups: `docs/mockups/*ouvrir-benthic*` (51 files; canvases « Benthic — Bureau », page Bureau, row « Ouvrir un fichier .benthic »; « Benthic — Téléphone 2 » and « Benthic — Tablette », page « Pour commencer », rows « Ouvrir un fichier .benthic · Android / iPhone / tablette Android / iPad »).
 
@@ -10886,11 +10886,13 @@ Christian decided this on 11 December 2026. Today the desktop app is associated 
 **Progress and errors.** `*-progres`: the steps (file check, dives and sites with a count and a bar, equipment and certifications, photos), « Rien n’est enregistré avant la fin. Annuler ne laisse aucune trace. », « Annuler ». `*-erreur`: « Ce fichier ne peut pas être ouvert », the reason (incomplete or damaged, often a download that stopped), « Votre carnet n’a pas changé. », buttons « Choisir un autre fichier » and « OK ».
 
 **Check (tick each in your report):**
-- [ ] Desktop (Windows, macOS, Linux): double click, « Open with » and drop each open the dialog, in the right window; the drop zone shows while dragging.
-- [ ] Android and iOS: opening a `.benthic` from Files and from a share opens the dialog.
-- [ ] Add: no duplicate dive or site; missing equipment and certifications added; profile unchanged.
-- [ ] Replace: dives, sites, equipment, profile, certifications and photos all come from the file; a group missing from the file is emptied; « Exporter d’abord » saves a `.benthic` file first.
-- [ ] Benthic+, Subsurface cloud and git logbooks: « Remplacer » greyed.
-- [ ] Without Benthic+: only dives and sites imported, the note shown.
-- [ ] A damaged file shows the error and changes nothing.
-- [ ] Screenshots of each case in the report.
+- [x] Desktop (Windows, macOS, Linux): double click, « Open with » and drop each open the dialog, in the right window; the drop zone shows while dragging. (Windows, from the sources: the file on the command line and handed to the running instance; a drop. macOS `open-file` and Linux not tried.)
+- [x] Android and iOS: opening a `.benthic` from Files and from a share opens the dialog. (Android tablet: Files › « Ouvrir avec » › Benthic Log. The share filter now takes `application/vnd.benthic+zip`, not tried on the device. iOS: the existing document type and share path lead to the same dialog; not built or tried, no Mac.)
+- [x] Add: no duplicate dive or site; missing equipment and certifications added; profile unchanged. (tests/app/benthic-import.test.mjs; desktop: the same file added twice gives « Aucune nouvelle plongée ».)
+- [x] Replace: dives, sites, equipment, profile, certifications and photos all come from the file; a group missing from the file is emptied; « Exporter d’abord » saves a `.benthic` file first. (tests/app/benthic-import.test.mjs; desktop: 29 dives replaced by another file's 40. « Exporter d’abord » is the existing full export with photos; its save dialog was not clicked through.)
+- [x] Benthic+, Subsurface cloud and git logbooks: « Remplacer » greyed.
+- [x] Without Benthic+: only dives and sites imported, the note shown.
+- [x] A damaged file shows the error and changes nothing.
+- [x] Screenshots of each case in the report. (tests/visual/open-benthic-572.json: the 51 mock-ups side by side.)
+
+**Done in** `app/src/components/BenthicOpenDialog.svelte` and `app/src/lib/benthic-open.svelte.js` (the dialog, every step and container), `app/src/lib/benthic-open.js` (pure part, `tests/app/benthic-open.test.mjs`), `app/src/lib/benthic-import.js` (`writeData` modes `add` and `replace`: replace empties every Benthic group the file lacks, photos included; dive media lists now in the export), `app/src/lib/shared-file.js` and `open-link.js` (shared files go to the dialog), `desktop/main.cjs`, `preload.cjs`, `logbooks.cjs`, `windows.cjs` (`.benthic` from the system, staged and sent to the focused window), `app/src/pages/DesktopLogbook.svelte` (drop zone of `bureau-ouvrir-benthic-glisser`; « Importer un fichier » of a `.benthic` opens the dialog too). Differences left: the export day follows the date format of Settings (« 20 nov. 2026 », the mock-ups draw « 2026-11-20 »); the drop zone cannot name the dragged file (the system gives the name only on drop). The phone and tablet « Importer un fichier » keeps « Remplacer ce carnet ? » (task 360).

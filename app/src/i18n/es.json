@@ -3361,7 +3361,7 @@
     "feedbackText": "En la página del proyecto, en GitHub",
     "releaseNotes": [
       "Benthic+: al iniciar sesión, el diario del dispositivo se envía sin pantalla de elección, o se crea un diario vacío; « ¿Qué diario conserva? » cuando el dispositivo y la cuenta tienen cada uno un diario; « Suscribirse » abre directamente la compra; durante las pruebas beta, « Suscribirse » muestra « No disponible durante las pruebas beta. »",
-      "Importación: un archivo UDDF grande se importa en unos segundos, con barra de progreso; « Importar un diario » acepta todos los formatos; « Formatos admitidos » tiene una línea Benthic y una línea Subsurface; un archivo ya importado muestra « Ninguna inmersión nueva ».",
+      "Importación: un archivo UDDF grande se importa en unos segundos, con barra de progreso; « Importar un diario » acepta todos los formatos; « Formatos admitidos » tiene una línea Benthic y una línea Subsurface; un archivo ya importado muestra « Ninguna inmersión nueva »; al abrir un archivo .benthic se elige entre añadir sus inmersiones al diario o reemplazar todo el diario.",
       "Benthic Bureau: el detalle de una inmersión tiene la misma cabecera que en las tabletas Android.",
       "Ordenadores de buceo: cada botella recibe la mezcla que el ordenador le asocia; el Cressi Raffaello está en la lista.",
       "Correcciones: « Reintentar » reinicia la conexión al servidor de Benthic; un error del servidor ya no aparece como « Servidor inaccesible »; un acceso concedido por Benthic ya no aparece como una suscripción de Google Play; « Este dispositivo ya tiene datos » nombra cada cuenta una vez; las condiciones caben en el ancho del teléfono; en iPhone, los campos solos, el nombre del diario y las opciones de los menús se ven completos; en Android, el envío del diario muestra la barra ondulada; la importación de un diario confirma el final."
@@ -5733,7 +5733,6 @@
     "dropNote": "Arrastrar un archivo de diario (.ssrf, .xml, .fit…) a la ventana para importarlo.",
     "noMatch": "Ninguna inmersión coincide con la búsqueda.",
     "resize": "Ancho del diario",
-    "dropHere": "Soltar el archivo para importarlo",
     "numbers": "N.º {numbers}",
     "underWater": "{n} min bajo el agua",
     "deepest": "{depth} en lo más profundo",
@@ -8149,6 +8148,86 @@
         "check": "Compruebe que este ordenador está conectado a Internet y vuelva a intentarlo.",
         "back": "Volver al diario de este ordenador"
       }
+    }
+  },
+  "openBenthic": {
+    "title": "Importar un archivo Benthic",
+    "titleIos": "Importar",
+    "question": "¿Qué quiere hacer?",
+    "choices": "Qué hacer con este archivo",
+    "add": "Añadir a « {logbook} »",
+    "addText": "Las inmersiones que ya están en el diario no se añaden dos veces.",
+    "replace": "Reemplazar « {logbook} »",
+    "replaceText": "Todo se reemplaza: inmersiones, equipo, perfil, certificaciones y fotos.",
+    "replaceTextFree": "Todo se reemplaza: inmersiones y sitios.",
+    "replaceLockedServer": "El diario Benthic+ no se puede reemplazar desde un archivo.",
+    "replaceLockedAccount": "El diario de una cuenta de Subsurface no se puede reemplazar desde un archivo.",
+    "freeNote": "Solo se importan las inmersiones y los sitios. El equipo, el perfil, las certificaciones y las fotos requieren Benthic+.",
+    "exportFirst": "Exportar antes « {logbook} »",
+    "exportFirstShort": "Exportar antes",
+    "exportFailed": "No se pudo hacer la exportación. No se reemplazó nada.",
+    "continue": "Continuar",
+    "back": "Atrás",
+    "addLead": "No se quita ni se reemplaza nada en su diario.",
+    "added": "Lo que se añade",
+    "addDives": "Una inmersión que ya está en el diario no se añade dos veces; un sitio idéntico se reutiliza.",
+    "addEquipment": "Las piezas y los kits que el diario no tiene. Sus piezas conservan sus ajustes.",
+    "addCertsTitle": "Certificaciones y documentos",
+    "addCerts": "Los que faltan. Su perfil no cambia.",
+    "addMedia": "{size}, con las inmersiones añadidas.",
+    "addAction": "Añadir las inmersiones",
+    "addActionIos": "Añadir",
+    "replaceTitle": "¿Reemplazar « {logbook} »?",
+    "replaceConfirm": {
+      "one": "Todo « {logbook} » se reemplaza por el contenido del archivo: su inmersión, su equipo, su perfil, sus certificaciones y sus fotos salen de este dispositivo. No podrá deshacerlo.",
+      "other": "Todo « {logbook} » se reemplaza por el contenido del archivo: sus {n} inmersiones, su equipo, su perfil, sus certificaciones y sus fotos salen de este dispositivo. No podrá deshacerlo."
+    },
+    "replaceConfirmDesktop": {
+      "one": "Todo « {logbook} » se reemplaza por el contenido del archivo: su inmersión, su equipo, su perfil, sus certificaciones y sus fotos salen de este ordenador. No podrá deshacerlo.",
+      "other": "Todo « {logbook} » se reemplaza por el contenido del archivo: sus {n} inmersiones, su equipo, su perfil, sus certificaciones y sus fotos salen de este ordenador. No podrá deshacerlo."
+    },
+    "replaceConfirmFree": {
+      "one": "Todo « {logbook} » se reemplaza por el contenido del archivo: su inmersión y sus sitios salen de este dispositivo. No podrá deshacerlo.",
+      "other": "Todo « {logbook} » se reemplaza por el contenido del archivo: sus {n} inmersiones y sus sitios salen de este dispositivo. No podrá deshacerlo."
+    },
+    "replaceConfirmFreeDesktop": {
+      "one": "Todo « {logbook} » se reemplaza por el contenido del archivo: su inmersión y sus sitios salen de este ordenador. No podrá deshacerlo.",
+      "other": "Todo « {logbook} » se reemplaza por el contenido del archivo: sus {n} inmersiones y sus sitios salen de este ordenador. No podrá deshacerlo."
+    },
+    "replaceAction": "Reemplazar",
+    "progressTitle": "Importación en curso",
+    "progressTitleIos": "Importación",
+    "progressAdd": "Añadiendo a « {logbook} »",
+    "progressReplace": "Reemplazando « {logbook} »",
+    "progressNote": "No se guarda nada antes del final. Cancelar no deja rastro.",
+    "stepVerify": "Comprobación del archivo",
+    "stepDives": "Inmersiones y sitios",
+    "stepData": "Equipo y certificaciones",
+    "stepDataReplace": "Equipo, perfil y certificaciones",
+    "stepMedia": "Fotos y vídeos",
+    "errorTitle": "Este archivo no se puede abrir",
+    "errorCard": "Archivo Benthic, {size}",
+    "errorDamaged": "El archivo está incompleto o dañado, a menudo porque la descarga se detuvo antes del final. Descárguelo de nuevo y vuelva a abrirlo. Su diario no ha cambiado.",
+    "errorTooNew": "El archivo viene de una versión más reciente de Benthic. Actualice Benthic y vuelva a abrirlo. Su diario no ha cambiado.",
+    "errorNotBenthic": "No es un archivo Benthic. Su diario no ha cambiado.",
+    "otherFile": "Elegir otro archivo",
+    "diveTitle": "¿Añadir esta inmersión?",
+    "diveTitleIos": "Añadir una inmersión",
+    "diveLead": "Va a « {logbook} », el diario de este dispositivo.",
+    "diveLeadDesktop": "Va a « {logbook} », el diario de esta ventana.",
+    "diveCard": "Inmersión compartida desde Benthic",
+    "diveSection": "La inmersión",
+    "diveNumber": "N.º {n} · {site}",
+    "diveFigures": "{depth} de profundidad máxima · {time} bajo el agua",
+    "diveGear": "Equipo usado",
+    "divePhotos": "Fotos",
+    "diveNote": "Si la inmersión ya está en el diario, no se añade nada. Se añaden las piezas de equipo que usted no tiene.",
+    "diveAction": "Añadir",
+    "dropTitle": "Suelte para importar",
+    "dropText": "Después elegirá: añadir las inmersiones o reemplazar el diario.",
+    "doneAdd": {
+      "one": "{n} inmersión añadida a « {name} ».",
+      "other": "{n} inmersiones añadidas a « {name} »."
     }
   }
 }

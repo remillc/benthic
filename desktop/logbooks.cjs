@@ -169,6 +169,11 @@ function isLogbookFile(file) {
   return /\.(ssrf|xml)$/i.test(String(file || ''));
 }
 
+/** A Benthic export (the full export, or one dive), opened in a logbook window's dialog (task 2026-12-11-572). @param {string} file */
+function isBenthicFile(file) {
+  return /\.benthic$/i.test(String(file || ''));
+}
+
 /** What a new, empty .ssrf file holds: Subsurface reads it as a logbook without a dive. */
 const EMPTY_LOGBOOK = '<divelog program=\'subsurface\' version=\'3\'>\n<settings>\n</settings>\n<divesites>\n</divesites>\n<dives>\n</dives>\n</divelog>\n';
 
@@ -344,6 +349,7 @@ module.exports = {
   cacheDir,
   logbookFileName,
   isLogbookFile,
+  isBenthicFile,
   fileHash,
   windowTitle,
 };
