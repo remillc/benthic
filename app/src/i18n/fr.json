@@ -3168,11 +3168,7 @@
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
-      "Benthic+ : à la connexion, le carnet de l’appareil est envoyé sans écran de choix, ou un carnet vide est créé ; « Quel carnet gardez-vous ? » quand l’appareil et le compte ont chacun un carnet ; « S’abonner » ouvre directement l’achat ; pendant les tests bêta, « S’abonner » affiche « Option non disponible pendant les tests bêta. » ; les bêta-testeurs signalent un bogue ou une idée avec l’onglet « Signaler », capture de l’écran en option.",
-      "Import : un gros fichier UDDF s’importe en quelques secondes, avec une barre de progression ; « Importer un carnet » accepte tous les formats ; « Formats acceptés » a une ligne Benthic et une ligne Subsurface ; un fichier déjà importé affiche « Aucune nouvelle plongée » ; ouvrir ou importer un fichier .benthic propose d’ajouter ses plongées au carnet ou de le remplacer en entier.",
-      "Benthic Bureau : le détail d’une plongée a le même en-tête que sur tablette Android.",
-      "Ordinateurs de plongée : chaque bouteille reçoit le mélange que l’ordinateur lui associe ; le Cressi Raffaello est dans la liste.",
-      "Corrections : « Réessayer » relance la connexion au serveur Benthic ; une erreur du serveur n’est plus présentée comme « Serveur injoignable » ; un accès accordé par Benthic ne s’affiche plus comme un abonnement Google Play ; « Cet appareil contient déjà des données » nomme chaque compte une fois ; les conditions tiennent dans la largeur du téléphone ; sur iPhone, les champs seuls, le nom du carnet et les choix des menus s’affichent en entier ; sur Android, l’envoi du carnet montre la barre ondulée ; l’import d’un carnet confirme la fin."
+      "Bêta-testeurs : l’onglet « Signaler » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",

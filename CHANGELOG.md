@@ -8,6 +8,35 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-11
+
+Everything since 0.8.0 (11 December 2026).
+
+### Added
+
+- **Beta testers' feedback:** an account holding Benthic+ and tagged « Bêta-testeur » sees a small
+  « Signaler » tab on the right edge of every page (hidden under keyboards, sheets and dialogs).
+  It opens a dialog: type (Bogue, Interface, Suggestion, Idée), a required description, an
+  optional screenshot of the screen of origin taken without the tab, and the list of what goes
+  with it (app version, device or system, language, screen; no logbook data). Full-screen dialog
+  on Android phones, Material 3 dialog on Android tablets and the desktop, form sheet on iPad,
+  full-height sheet on iPhone. Sent to the server's `POST /v1/feedback`; offline, it waits in a
+  queue and leaves once when the network is back; a server failure shows « Envoi impossible »
+  with « Réessayer » and keeps the text (task 579). New plugin method `captureScreen` (PixelCopy
+  on Android, the web view's snapshot on iOS, `capturePage` on the desktop).
+
+### Changed
+
+- **iOS build:** on GitHub's macos-26 runner with the newest Xcode 26 or later (a warning says so
+  until Xcode 27 is there).
+- **TestFlight:** each new build is sent to the external testers automatically; an older build
+  still waiting for Beta App Review is expired first.
+
+### Fixed
+
+- **Microsoft Store:** the package carries Benthic's tiles instead of Electron's defaults
+  (certification rule 10.1.1.11).
+
 ## [0.8.0] - 2026-12-11
 
 Everything since 0.7.0 (9 December 2026).
