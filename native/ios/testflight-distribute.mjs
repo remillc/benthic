@@ -1,0 +1,89 @@
+// Gives a build just uploaded to App Store Connect to the external testers (run by testflight.sh on the CI's macOS runner).
+// Christian, 11 December 2026: external testers received only the builds added to their group by hand, so they stayed on 0.4.0.
+// Steps, through the App Store Connect API with the upload's own key:
+//   1. wait until App Store Connect has processed the build (processingState VALID);
+//   2. write « What to Test » in English and French from the app's release notes (about.releaseNotes);
+//   3. add the build to every external beta group of the app;
+//   4. submit it to Beta App Review (Apple then releases it to those groups; a later build of an approved version usually passes
+//      at once). A refusal of the submission (one already pending, for example) is printed and does not fail the job.
+// Environment: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (the .p8 file), BUILD_NUMBER, VERSION (CFBundleShortVersionString).
+import { createPrivateKey, sign } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const BUNDLE_ID = 'app.benthicdivelog';
+const API = 'https://api.appstoreconnect.apple.com/v1';
+const { ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, BUILD_NUMBER, VERSION } = process.env;
+for (const [k, v] of Object.entries({ ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH, BUILD_NUMBER, VERSION })) if (!v) throw new Error(`${k} is missing`);
+const key = createPrivateKey(readFileSync(ASC_KEY_PATH));
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** A token for App Store Connect (ES256, at most 20 minutes): made again for each call, the processing wait is longer than that. */
+function token() {
+  const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
+  const now = Math.floor(Date.now() / 1000);
+  const body = `${b64({ alg: 'ES256', kid: ASC_KEY_ID, typ: 'JWT' })}.${b64({ iss: ASC_ISSUER_ID, iat: now, exp: now + 15 * 60, aud: 'appstoreconnect-v1' })}`;
+  return `${body}.${sign('sha256', Buffer.from(body), { key, dsaEncoding: 'ieee-p1363' }).toString('base64url')}`;
+}
+
+async function call(method, url, body) {
+  const r = await fetch(url.startsWith('http') ? url : API + url, {
+    method, headers: { Authorization: `Bearer ${token()}`, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await r.text();
+  const json = text ? JSON.parse(text) : {};
+  if (!r.ok) { const e = new Error(`${method} ${url}: ${r.status} ${json.errors?.map((x) => x.detail ?? x.title).join('; ') ?? text}`); e.status = r.status; throw e; }
+  return json;
+}
+
+/** « What to Test »: the release notes of the version, one line each (TestFlight allows 4000 characters). */
+function whatsNew(lang) {
+  const notes = JSON.parse(readFileSync(path.join(ROOT, `app/src/i18n/${lang}.json`), 'utf8')).about?.releaseNotes ?? [];
+  return `${VERSION}\n\n${notes.map((n) => `• ${n}`).join('\n')}`.slice(0, 4000);
+}
+
+const app = (await call('GET', `/apps?filter[bundleId]=${BUNDLE_ID}`)).data[0];
+if (!app) throw new Error(`no app ${BUNDLE_ID} in App Store Connect`);
+
+// 1. The build, once processed (usually 5 to 20 minutes after the upload).
+let build;
+for (let i = 0; ; i++) {
+  build = (await call('GET', `/builds?filter[app]=${app.id}&filter[version]=${BUILD_NUMBER}&filter[preReleaseVersion.version]=${VERSION}&limit=1`)).data[0];
+  const state = build?.attributes.processingState;
+  if (state === 'VALID') break;
+  if (state === 'FAILED' || state === 'INVALID') throw new Error(`build ${BUILD_NUMBER}: processing ${state}`);
+  if (i >= 75) throw new Error(`build ${BUILD_NUMBER} still not processed after 50 minutes (${state ?? 'not listed yet'})`);
+  if (i % 5 === 0) console.log(`waiting for App Store Connect to process build ${BUILD_NUMBER} (${state ?? 'not listed yet'})`);
+  await sleep(40_000);
+}
+console.log(`build ${VERSION} (${BUILD_NUMBER}) processed: ${build.id}`);
+
+// 2. « What to Test ».
+const existing = (await call('GET', `/builds/${build.id}/betaBuildLocalizations`)).data;
+for (const [locale, lang] of [['en-US', 'en'], ['fr-FR', 'fr']]) {
+  const text = whatsNew(lang);
+  const found = existing.find((l) => l.attributes.locale === locale);
+  if (found) await call('PATCH', `/betaBuildLocalizations/${found.id}`, { data: { type: 'betaBuildLocalizations', id: found.id, attributes: { whatsNew: text } } });
+  else await call('POST', '/betaBuildLocalizations', { data: { type: 'betaBuildLocalizations', attributes: { locale, whatsNew: text }, relationships: { build: { data: { type: 'builds', id: build.id } } } } });
+}
+console.log('What to Test written (en-US, fr-FR)');
+
+// 3. Every external group.
+const groups = (await call('GET', `/apps/${app.id}/betaGroups?limit=200`)).data.filter((g) => !g.attributes.isInternalGroup);
+if (!groups.length) console.log('no external group: nothing to add');
+for (const g of groups) {
+  await call('POST', `/betaGroups/${g.id}/relationships/builds`, { data: [{ type: 'builds', id: build.id }] });
+  console.log(`added to the external group « ${g.attributes.name} »`);
+}
+
+// 4. Beta App Review.
+if (groups.length) {
+  try {
+    await call('POST', '/betaAppReviewSubmissions', { data: { type: 'betaAppReviewSubmissions', relationships: { build: { data: { type: 'builds', id: build.id } } } } });
+    console.log('submitted to Beta App Review');
+  } catch (e) {
+    console.log(`Beta App Review submission not made: ${e.message}`);
+  }
+}
