@@ -20,6 +20,19 @@ Everything since 0.7.0 (9 December 2026).
   entry and exit times and chips, then the conditions grid (Air, Eau, Pression atm., Mode, CNS,
   OTU). The actions (Planifier, Faire signer, Partager, Exporter, Supprimer) are round buttons
   over the map. The chart shrinks with the pane and never overflows (task 571).
+- **Opening a .benthic file** from the system on every device: a double click, « Open with » or a
+  drop on the window on the desktop (a drop zone shows while dragging); « Open with » or a share
+  to Benthic on Android and iOS. The same dialog, « Importer un fichier Benthic », opens for a
+  .benthic file imported from inside the app. It lists what the file holds and offers « Ajouter »
+  (only what the logbook lacks: dives, sites, equipment, kits, maintenance, certifications,
+  documents; the profile does not change) or « Remplacer » (the whole logbook, photos included;
+  a group the file does not hold is emptied), with « Exporter d’abord » to save the open logbook
+  first. « Remplacer » is greyed for a Benthic+, Subsurface cloud or git logbook. Without Benthic+
+  only dives and sites are imported, and a note says so. A single shared dive asks « Ajouter
+  cette plongée ? ». A damaged file shows why it cannot be opened and changes nothing. The full
+  export now carries each dive's photo list (task 572).
+- **Benthic Bureau, sample logbook:** the banner links to the site's plan comparison
+  (« Comparer les offres »).
 
 ### Changed
 
@@ -62,6 +75,8 @@ Everything since 0.7.0 (9 December 2026).
 
 ### Fixed
 
+- Benthic Bureau no longer shows the last logbook for a moment before « Pour commencer »: the
+  window stays plain until the account's right is read.
 - « Réessayer » after « Serveur injoignable » restarts the connection or the sending.
 - A server that answers with an error is no longer reported as unreachable.
 - Creating the logbook works on a server repository that only holds the Benthic branch; a stale
