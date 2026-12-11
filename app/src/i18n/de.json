@@ -3196,11 +3196,7 @@
     "feedback": "Feedback geben",
     "feedbackText": "Auf der Projektseite, in GitHub",
     "releaseNotes": [
-      "Benthic+: Bei der Anmeldung wird das Logbuch des Geräts ohne Auswahlbildschirm gesendet, oder ein leeres Logbuch wird angelegt; « Welches Logbuch behalten Sie? », wenn Gerät und Konto je ein Logbuch haben; « Abonnieren » öffnet direkt den Kauf; während der Betatests zeigt « Abonnieren » « Während der Betatests nicht verfügbar. »; Betatester melden einen Fehler oder eine Idee über den Reiter « Melden », wahlweise mit Bildschirmfoto.",
-      "Import: Eine große UDDF-Datei wird in wenigen Sekunden importiert, mit Fortschrittsbalken; « Logbuch importieren » nimmt alle Formate an; « Unterstützte Formate » hat eine Zeile Benthic und eine Zeile Subsurface; eine bereits importierte Datei zeigt « Keine neuen Tauchgänge »; beim Öffnen oder Importieren einer .benthic-Datei werden ihre Tauchgänge zum Logbuch hinzugefügt oder das ganze Logbuch ersetzt, nach Wahl.",
-      "Benthic Bureau: Die Detailansicht eines Tauchgangs hat denselben Kopf wie auf Android-Tablets.",
-      "Tauchcomputer: Jede Flasche erhält das Gemisch, das der Computer ihr zuordnet; der Cressi Raffaello ist in der Liste.",
-      "Korrekturen: « Erneut versuchen » startet die Verbindung zum Benthic-Server neu; ein Serverfehler erscheint nicht mehr als « Server nicht erreichbar »; ein von Benthic gewährter Zugang erscheint nicht mehr als Google-Play-Abo; « Dieses Gerät enthält bereits Daten » nennt jedes Konto einmal; die Bedingungen passen in die Breite des Telefons; auf dem iPhone werden einzelne Felder, der Logbuchname und Menüeinträge vollständig angezeigt; auf Android zeigt das Senden des Logbuchs den gewellten Balken; der Import eines Logbuchs bestätigt das Ende."
+      "Betatester: Der Reiter « Melden » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
