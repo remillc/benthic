@@ -3197,7 +3197,7 @@
     "feedbackText": "Auf der Projektseite, in GitHub",
     "releaseNotes": [
       "Benthic+: Bei der Anmeldung wird das Logbuch des Geräts ohne Auswahlbildschirm gesendet, oder ein leeres Logbuch wird angelegt; « Welches Logbuch behalten Sie? », wenn Gerät und Konto je ein Logbuch haben; « Abonnieren » öffnet direkt den Kauf; während der Betatests zeigt « Abonnieren » « Während der Betatests nicht verfügbar. »",
-      "Import: Eine große UDDF-Datei wird in wenigen Sekunden importiert, mit Fortschrittsbalken; « Logbuch importieren » nimmt alle Formate an; « Unterstützte Formate » hat eine Zeile Benthic und eine Zeile Subsurface; eine bereits importierte Datei zeigt « Keine neuen Tauchgänge ».",
+      "Import: Eine große UDDF-Datei wird in wenigen Sekunden importiert, mit Fortschrittsbalken; « Logbuch importieren » nimmt alle Formate an; « Unterstützte Formate » hat eine Zeile Benthic und eine Zeile Subsurface; eine bereits importierte Datei zeigt « Keine neuen Tauchgänge »; beim Öffnen einer .benthic-Datei werden ihre Tauchgänge zum Logbuch hinzugefügt oder das ganze Logbuch ersetzt, nach Wahl.",
       "Benthic Bureau: Die Detailansicht eines Tauchgangs hat denselben Kopf wie auf Android-Tablets.",
       "Tauchcomputer: Jede Flasche erhält das Gemisch, das der Computer ihr zuordnet; der Cressi Raffaello ist in der Liste.",
       "Korrekturen: « Erneut versuchen » startet die Verbindung zum Benthic-Server neu; ein Serverfehler erscheint nicht mehr als « Server nicht erreichbar »; ein von Benthic gewährter Zugang erscheint nicht mehr als Google-Play-Abo; « Dieses Gerät enthält bereits Daten » nennt jedes Konto einmal; die Bedingungen passen in die Breite des Telefons; auf dem iPhone werden einzelne Felder, der Logbuchname und Menüeinträge vollständig angezeigt; auf Android zeigt das Senden des Logbuchs den gewellten Balken; der Import eines Logbuchs bestätigt das Ende."
@@ -5522,7 +5522,6 @@
     "dropNote": "Logbuchdatei (.ssrf, .xml, .fit…) zum Importieren auf das Fenster ziehen.",
     "noMatch": "Kein Tauchgang passt zur Suche.",
     "resize": "Breite des Logbuchs",
-    "dropHere": "Datei zum Importieren hier ablegen",
     "numbers": "Nr. {numbers}",
     "underWater": "{n} min unter Wasser",
     "deepest": "{depth} am tiefsten",
@@ -7865,6 +7864,86 @@
         "check": "Prüfen Sie, ob dieser Computer mit dem Internet verbunden ist, und versuchen Sie es dann erneut.",
         "back": "Zurück zum Logbuch dieses Computers"
       }
+    }
+  },
+  "openBenthic": {
+    "title": "Benthic-Datei importieren",
+    "titleIos": "Importieren",
+    "question": "Was möchten Sie tun?",
+    "choices": "Was mit dieser Datei geschehen soll",
+    "add": "Zu « {logbook} » hinzufügen",
+    "addText": "Tauchgänge, die schon im Logbuch sind, werden nicht doppelt hinzugefügt.",
+    "replace": "« {logbook} » ersetzen",
+    "replaceText": "Alles wird ersetzt: Tauchgänge, Ausrüstung, Profil, Brevets und Fotos.",
+    "replaceTextFree": "Alles wird ersetzt: Tauchgänge und Tauchplätze.",
+    "replaceLockedServer": "Das Benthic+-Logbuch kann nicht aus einer Datei ersetzt werden.",
+    "replaceLockedAccount": "Das Logbuch eines Subsurface-Kontos kann nicht aus einer Datei ersetzt werden.",
+    "freeNote": "Nur Tauchgänge und Tauchplätze werden importiert. Ausrüstung, Profil, Brevets und Fotos brauchen Benthic+.",
+    "exportFirst": "Zuerst « {logbook} » exportieren",
+    "exportFirstShort": "Zuerst exportieren",
+    "exportFailed": "Der Export ist fehlgeschlagen. Nichts wurde ersetzt.",
+    "continue": "Weiter",
+    "back": "Zurück",
+    "addLead": "In Ihrem Logbuch wird nichts entfernt oder ersetzt.",
+    "added": "Was hinzugefügt wird",
+    "addDives": "Ein Tauchgang, der schon im Logbuch ist, wird nicht doppelt hinzugefügt; ein gleicher Tauchplatz wird wiederverwendet.",
+    "addEquipment": "Die Teile und Kits, die das Logbuch nicht hat. Ihre Teile behalten ihre Einstellungen.",
+    "addCertsTitle": "Brevets und Dokumente",
+    "addCerts": "Die fehlenden. Ihr Profil ändert sich nicht.",
+    "addMedia": "{size}, mit den hinzugefügten Tauchgängen.",
+    "addAction": "Tauchgänge hinzufügen",
+    "addActionIos": "Hinzufügen",
+    "replaceTitle": "« {logbook} » ersetzen?",
+    "replaceConfirm": {
+      "one": "Ganz « {logbook} » wird durch den Inhalt der Datei ersetzt: sein Tauchgang, seine Ausrüstung, sein Profil, seine Brevets und seine Fotos verlassen dieses Gerät. Das lässt sich nicht rückgängig machen.",
+      "other": "Ganz « {logbook} » wird durch den Inhalt der Datei ersetzt: seine {n} Tauchgänge, seine Ausrüstung, sein Profil, seine Brevets und seine Fotos verlassen dieses Gerät. Das lässt sich nicht rückgängig machen."
+    },
+    "replaceConfirmDesktop": {
+      "one": "Ganz « {logbook} » wird durch den Inhalt der Datei ersetzt: sein Tauchgang, seine Ausrüstung, sein Profil, seine Brevets und seine Fotos verlassen diesen Computer. Das lässt sich nicht rückgängig machen.",
+      "other": "Ganz « {logbook} » wird durch den Inhalt der Datei ersetzt: seine {n} Tauchgänge, seine Ausrüstung, sein Profil, seine Brevets und seine Fotos verlassen diesen Computer. Das lässt sich nicht rückgängig machen."
+    },
+    "replaceConfirmFree": {
+      "one": "Ganz « {logbook} » wird durch den Inhalt der Datei ersetzt: sein Tauchgang und seine Tauchplätze verlassen dieses Gerät. Das lässt sich nicht rückgängig machen.",
+      "other": "Ganz « {logbook} » wird durch den Inhalt der Datei ersetzt: seine {n} Tauchgänge und seine Tauchplätze verlassen dieses Gerät. Das lässt sich nicht rückgängig machen."
+    },
+    "replaceConfirmFreeDesktop": {
+      "one": "Ganz « {logbook} » wird durch den Inhalt der Datei ersetzt: sein Tauchgang und seine Tauchplätze verlassen diesen Computer. Das lässt sich nicht rückgängig machen.",
+      "other": "Ganz « {logbook} » wird durch den Inhalt der Datei ersetzt: seine {n} Tauchgänge und seine Tauchplätze verlassen diesen Computer. Das lässt sich nicht rückgängig machen."
+    },
+    "replaceAction": "Ersetzen",
+    "progressTitle": "Import läuft",
+    "progressTitleIos": "Import",
+    "progressAdd": "Hinzufügen zu « {logbook} »",
+    "progressReplace": "« {logbook} » wird ersetzt",
+    "progressNote": "Vor dem Ende wird nichts gespeichert. Abbrechen hinterlässt keine Spur.",
+    "stepVerify": "Datei wird geprüft",
+    "stepDives": "Tauchgänge und Tauchplätze",
+    "stepData": "Ausrüstung und Brevets",
+    "stepDataReplace": "Ausrüstung, Profil und Brevets",
+    "stepMedia": "Fotos und Videos",
+    "errorTitle": "Diese Datei kann nicht geöffnet werden",
+    "errorCard": "Benthic-Datei, {size}",
+    "errorDamaged": "Die Datei ist unvollständig oder beschädigt, oft weil der Download vor dem Ende abgebrochen ist. Laden Sie sie erneut herunter und öffnen Sie sie dann wieder. Ihr Logbuch hat sich nicht geändert.",
+    "errorTooNew": "Die Datei stammt aus einer neueren Version von Benthic. Aktualisieren Sie Benthic und öffnen Sie sie dann wieder. Ihr Logbuch hat sich nicht geändert.",
+    "errorNotBenthic": "Das ist keine Benthic-Datei. Ihr Logbuch hat sich nicht geändert.",
+    "otherFile": "Andere Datei wählen",
+    "diveTitle": "Diesen Tauchgang hinzufügen?",
+    "diveTitleIos": "Tauchgang hinzufügen",
+    "diveLead": "Er kommt in « {logbook} », das Logbuch dieses Geräts.",
+    "diveLeadDesktop": "Er kommt in « {logbook} », das Logbuch dieses Fensters.",
+    "diveCard": "Aus Benthic geteilter Tauchgang",
+    "diveSection": "Der Tauchgang",
+    "diveNumber": "Nr. {n} · {site}",
+    "diveFigures": "{depth} maximale Tiefe · {time} unter Wasser",
+    "diveGear": "Verwendete Ausrüstung",
+    "divePhotos": "Fotos",
+    "diveNote": "Wenn der Tauchgang schon im Logbuch ist, wird nichts hinzugefügt. Ausrüstungsteile, die Sie nicht haben, werden hinzugefügt.",
+    "diveAction": "Hinzufügen",
+    "dropTitle": "Zum Importieren ablegen",
+    "dropText": "Danach wählen Sie: Tauchgänge hinzufügen oder das Logbuch ersetzen.",
+    "doneAdd": {
+      "one": "{n} Tauchgang zu « {name} » hinzugefügt.",
+      "other": "{n} Tauchgänge zu « {name} » hinzugefügt."
     }
   }
 }

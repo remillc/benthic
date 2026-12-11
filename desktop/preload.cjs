@@ -25,6 +25,16 @@ ipcRenderer.on('bc:core-event', (_event, name, data) => {
   }
 });
 
+// The .benthic files the system opened (onOpenBenthic): kept until the page listens.
+/** @type {{ path: string, size: number, name: string }[]} */
+const openBenthicQueue = [];
+/** @type {((file: { path: string, size: number, name: string }) => void) | null} */
+let openBenthicListener = null;
+ipcRenderer.on('bc:open-benthic', (_event, file) => {
+  if (openBenthicListener) openBenthicListener(file);
+  else openBenthicQueue.push(file);
+});
+
 // `logbook`: what this window holds (bridge.cjs, logbooks.cjs); null: the start screen.
 // A page that is not the app's (a window led away from it) gets no answer from the main process (web-security.cjs):
 // it gets no bridge either.
@@ -113,6 +123,16 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
     const listener = (_event, command) => callback(command);
     ipcRenderer.on('bc:menu', listener);
     return () => ipcRenderer.removeListener('bc:menu', listener);
+  },
+  /** A .benthic file the system opened (main.cjs `openBenthic`, task 2026-12-11-572): `{ path, size, name }` of its staged copy in
+   *  the import folder. One that comes before the page listens is kept and given to the first listener. Returns an unsubscribe. */
+  onOpenBenthic(callback) {
+    if (typeof callback !== 'function') return () => {};
+    openBenthicListener = callback;
+    for (const file of openBenthicQueue.splice(0)) callback(file);
+    return () => {
+      if (openBenthicListener === callback) openBenthicListener = null;
+    };
   },
   /** The connection type (network.cjs): 'metered', 'unmetered' or 'unknown' (cached; asked again when the network changes). */
   network: {

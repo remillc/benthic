@@ -3169,7 +3169,7 @@
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
       "Benthic+: at sign-in, the device’s logbook is sent with no choice screen, or an empty logbook is created; « Which logbook do you keep? » when the device and the account each have one; « Subscribe » opens the purchase directly; during the beta tests, « Subscribe » shows « Not available during the beta tests. »",
-      "Import: a big UDDF file imports in seconds, with a progress bar; « Import a logbook » accepts every format; « Accepted formats » has a Benthic line and a Subsurface line; a file already imported shows « No new dives ».",
+      "Import: a big UDDF file imports in seconds, with a progress bar; « Import a logbook » accepts every format; « Accepted formats » has a Benthic line and a Subsurface line; a file already imported shows « No new dives »; opening a .benthic file offers to add its dives to the logbook or to replace the whole logbook.",
       "Benthic Bureau: a dive’s detail has the same header as on Android tablets.",
       "Dive computers: each cylinder gets the gas mix the computer links to it; the Cressi Raffaello is in the list.",
       "Fixes: « Try again » restarts the connection to the Benthic server; a server error is no longer shown as « Server unreachable »; access granted by Benthic no longer shows as a Google Play subscription; « This device already has data » names each account once; the terms fit the phone’s width; on iPhone, single fields, the logbook name and menu choices show in full; on Android, sending the logbook shows the wavy bar; importing a logbook confirms when it is done."
@@ -5472,7 +5472,6 @@
     "dropNote": "Drag a logbook file (.ssrf, .xml, .fit…) onto the window to import it.",
     "noMatch": "No dive matches the search.",
     "resize": "Logbook width",
-    "dropHere": "Drop the file to import it",
     "numbers": "No. {numbers}",
     "underWater": "{n} min under water",
     "deepest": "{depth} at the deepest",
@@ -7738,6 +7737,86 @@
         "check": "Check that this computer is connected to the internet, then try again.",
         "back": "Back to the logbook of this computer"
       }
+    }
+  },
+  "openBenthic": {
+    "title": "Import a Benthic file",
+    "titleIos": "Import",
+    "question": "What do you want to do?",
+    "choices": "What to do with this file",
+    "add": "Add to « {logbook} »",
+    "addText": "Dives already in the logbook are not added twice.",
+    "replace": "Replace « {logbook} »",
+    "replaceText": "Everything is replaced: dives, equipment, profile, certifications and photos.",
+    "replaceTextFree": "Everything is replaced: dives and sites.",
+    "replaceLockedServer": "The Benthic+ logbook cannot be replaced from a file.",
+    "replaceLockedAccount": "The logbook of a Subsurface account cannot be replaced from a file.",
+    "freeNote": "Only dives and sites are imported. Equipment, profile, certifications and photos need Benthic+.",
+    "exportFirst": "Export « {logbook} » first",
+    "exportFirstShort": "Export first",
+    "exportFailed": "The export could not be made. Nothing was replaced.",
+    "continue": "Continue",
+    "back": "Back",
+    "addLead": "Nothing is removed or replaced in your logbook.",
+    "added": "What is added",
+    "addDives": "A dive already in the logbook is not added twice; an identical site is reused.",
+    "addEquipment": "The pieces and kits the logbook does not have. Your pieces keep their settings.",
+    "addCertsTitle": "Certifications and documents",
+    "addCerts": "The missing ones. Your profile does not change.",
+    "addMedia": "{size}, with the dives added.",
+    "addAction": "Add the dives",
+    "addActionIos": "Add",
+    "replaceTitle": "Replace « {logbook} »?",
+    "replaceConfirm": {
+      "one": "All of « {logbook} » is replaced by the file’s contents: its dive, equipment, profile, certifications and photos leave this device. You cannot undo this.",
+      "other": "All of « {logbook} » is replaced by the file’s contents: its {n} dives, equipment, profile, certifications and photos leave this device. You cannot undo this."
+    },
+    "replaceConfirmDesktop": {
+      "one": "All of « {logbook} » is replaced by the file’s contents: its dive, equipment, profile, certifications and photos leave this computer. You cannot undo this.",
+      "other": "All of « {logbook} » is replaced by the file’s contents: its {n} dives, equipment, profile, certifications and photos leave this computer. You cannot undo this."
+    },
+    "replaceConfirmFree": {
+      "one": "All of « {logbook} » is replaced by the file’s contents: its dive and sites leave this device. You cannot undo this.",
+      "other": "All of « {logbook} » is replaced by the file’s contents: its {n} dives and sites leave this device. You cannot undo this."
+    },
+    "replaceConfirmFreeDesktop": {
+      "one": "All of « {logbook} » is replaced by the file’s contents: its dive and sites leave this computer. You cannot undo this.",
+      "other": "All of « {logbook} » is replaced by the file’s contents: its {n} dives and sites leave this computer. You cannot undo this."
+    },
+    "replaceAction": "Replace",
+    "progressTitle": "Importing",
+    "progressTitleIos": "Importing",
+    "progressAdd": "Adding to « {logbook} »",
+    "progressReplace": "Replacing « {logbook} »",
+    "progressNote": "Nothing is saved before the end. Cancel leaves no trace.",
+    "stepVerify": "Checking the file",
+    "stepDives": "Dives and sites",
+    "stepData": "Equipment and certifications",
+    "stepDataReplace": "Equipment, profile and certifications",
+    "stepMedia": "Photos and videos",
+    "errorTitle": "This file cannot be opened",
+    "errorCard": "Benthic file, {size}",
+    "errorDamaged": "The file is incomplete or damaged, often because the download stopped before the end. Download it again, then open it again. Your logbook has not changed.",
+    "errorTooNew": "The file comes from a newer version of Benthic. Update Benthic, then open it again. Your logbook has not changed.",
+    "errorNotBenthic": "This is not a Benthic file. Your logbook has not changed.",
+    "otherFile": "Choose another file",
+    "diveTitle": "Add this dive?",
+    "diveTitleIos": "Add a dive",
+    "diveLead": "It goes into « {logbook} », the logbook of this device.",
+    "diveLeadDesktop": "It goes into « {logbook} », the logbook of this window.",
+    "diveCard": "Dive shared from Benthic",
+    "diveSection": "The dive",
+    "diveNumber": "No. {n} · {site}",
+    "diveFigures": "{depth} deepest · {time} underwater",
+    "diveGear": "Equipment used",
+    "divePhotos": "Photos",
+    "diveNote": "If the dive is already in the logbook, nothing is added. The pieces of equipment you do not have are added.",
+    "diveAction": "Add",
+    "dropTitle": "Drop to import",
+    "dropText": "You then choose: add the dives or replace the logbook.",
+    "doneAdd": {
+      "one": "{n} dive added to « {name} ».",
+      "other": "{n} dives added to « {name} »."
     }
   }
 }

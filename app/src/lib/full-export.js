@@ -313,6 +313,7 @@ logbook/logbook.ssrf       the dive log in Subsurface's format (open it with Sub
 benthic/                 what only Benthic keeps, as JSON: gear, kits, maintenance, what each dive used,
                            the diver profile, the certifications, the settings of the device
 benthic/gear-photos/     the photos of pieces and of invoices
+benthic/media/           the list of each dive's photos and videos (only with them)
 dive-media/                the original photos and videos of the dives (only when they were asked for)
 
 This archive is NOT encrypted. The date of birth, the emergency contact, the blood group and the
@@ -373,7 +374,9 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
   };
   check();
 
-  const data = await collectData(deps);
+  // With the photos and videos, the list of each dive's (`media/`) goes too: the import attaches them to their dives again
+  // (task 2026-12-11-572).
+  const data = await collectData(withMedia && !deps.mediaRefs ? { ...deps, mediaRefs: true } : deps);
   const logbookFile = deps.logbook.open ? await deps.logbook.open() : null;
   const logbookBytes = logbookFile ? null : ((await deps.logbook.read?.()) ?? null);
   const logbookSize = logbookFile?.size ?? logbookBytes?.length ?? 0;

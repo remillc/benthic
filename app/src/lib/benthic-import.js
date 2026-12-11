@@ -277,6 +277,13 @@ const EQUIPMENT_FOLDERS = ['gear/', 'kits/', 'maintenance/', 'dive-equipment/', 
 const PROFILE_FOLDERS = ['profile/', 'certifications/', 'documents/'];
 
 /**
+ * Every folder of the store that belongs to the logbook's Benthic data: what « Remplacer » empties when the file replaces the whole
+ * logbook (task 2026-12-11-572), a group the file does not hold included. `media/` (the dives' photos and videos) only where the
+ * device keeps them. The device's own state (`meta/`, the settings, the lists of cylinder and weight types) is not the logbook's.
+ */
+export const LOGBOOK_DATA_FOLDERS = [...EQUIPMENT_FOLDERS, 'trips/', ...PROFILE_FOLDERS, 'media/'];
+
+/**
  * @typedef {Object} StagedData the Benthic data, as the files the store keeps
  * @property {[string, unknown][]} writes
  * @property {string[]} replaces the folders whose existing files go (the group the file brings)
@@ -321,6 +328,11 @@ export async function stageData(inspection, { box, now = () => new Date() }, { o
       const mime = IMAGE_MIME[m[2].toLowerCase()] ?? 'application/octet-stream';
       writes.push([`gear-photos/${m[1]}.json`, { format: 1, id: m[1], createdAt: exportedAt, dataUrl: `data:${mime};base64,${toBase64(bytes)}` }]);
       equipment = true;
+      continue;
+    }
+    // The lists of the dives' photos and videos (`media/<dive id>.json`): kept with the photos the file brings.
+    if (/^media\/[^/]+\.json$/.test(rel)) {
+      writes.push([rel, await jsonOf(path)]);
       continue;
     }
     if (!rel.endsWith('.json') || NOT_COPIED.some((p) => rel.startsWith(p) || rel === p)) continue;
@@ -402,16 +414,36 @@ export async function stageData(inspection, { box, now = () => new Date() }, { o
 
 /**
  * The store changed in one transaction, the way every edit of the inventory is (`trackedBatch`): the paths are recorded as
- * not sent yet. The files of the groups the archive brings are replaced as a whole. Returns what undoes it.
+ * not sent yet. Returns what undoes it. `mode` (task 2026-12-11-572):
+ *   - `groups`: the files of the groups the archive brings are replaced as a whole (a new logbook, « Importer un carnet »);
+ *   - `replace`: the whole logbook's data is replaced (LOGBOOK_DATA_FOLDERS), a group the archive does not hold is emptied;
+ *   - `add`: only what the store does not have is written (same path), nothing is removed or overwritten, the profile is left
+ *     as it is, and what a dive already here used stays its own.
+ * `media`: the device keeps the dives' photos and videos; without it their lists (`media/`) are left out and left alone.
  * @param {import('./file-store.js').FileStore} store
  * @param {StagedData} data
+ * @param {{ mode?: 'groups'|'replace'|'add', media?: boolean }} [options]
  * @returns {Promise<() => Promise<void>>}
  */
-export async function writeData(store, data) {
-  const writePaths = new Set(data.writes.map(([p]) => p));
+export async function writeData(store, data, { mode = 'groups', media = true } = {}) {
+  let writes = media ? data.writes : data.writes.filter(([p]) => !p.startsWith('media/'));
+  if (mode === 'add') {
+    const keyOf = (/** @type {any} */ r) => r?.diveKey?.benthicId ?? r?.diveKey?.start ?? '';
+    const known = new Set((await store.readAll('dive-equipment/')).map(keyOf).filter(Boolean));
+    /** @type {[string, unknown][]} */
+    const missing = [];
+    for (const [path, value] of writes) {
+      if (path.startsWith('profile/') || (await store.read(path)) != null) continue;
+      if (path.startsWith('dive-equipment/') && known.has(keyOf(value))) continue;
+      missing.push([path, value]);
+    }
+    writes = missing;
+  }
+  const writePaths = new Set(writes.map(([p]) => p));
+  const folders = mode === 'add' ? [] : mode === 'replace' ? LOGBOOK_DATA_FOLDERS.filter((f) => media || f !== 'media/') : data.replaces;
   /** @type {string[]} */
   const removes = [];
-  for (const folder of data.replaces) for (const path of await store.list(folder)) if (!writePaths.has(path)) removes.push(path);
+  for (const folder of folders) for (const path of await store.list(folder)) if (!writePaths.has(path)) removes.push(path);
   // What was there, to put back: the touched files and the list of the files not sent yet.
   const touched = [...writePaths, ...removes];
   /** @type {[string, unknown][]} */
@@ -424,7 +456,7 @@ export async function writeData(store, data) {
     else before.push([path, value]);
   }
   const pending = await store.read('meta/pending.json');
-  if (data.writes.length || removes.length) await store.trackedBatch({ writes: data.writes, removes });
+  if (writes.length || removes.length) await store.trackedBatch({ writes, removes });
   return async () => {
     await store.batch({ writes: [...before, ...(pending ? /** @type {[string, unknown][]} */ ([['meta/pending.json', pending]]) : [])], removes: absent });
     if (!pending) await store.remove('meta/pending.json');
@@ -461,14 +493,16 @@ export async function writeData(store, data) {
  * The whole import of an inspected file. Verify, stage, then write; see the top of the file.
  * @param {Inspection} inspection
  * @param {ImportDeps} deps
- * @param {{ onProgress?: (p: ImportProgress) => void, signal?: AbortSignal, skipVerify?: boolean, logbookOnly?: boolean }} [options]
+ * @param {{ onProgress?: (p: ImportProgress) => void, signal?: AbortSignal, skipVerify?: boolean, logbookOnly?: boolean, mode?: 'groups'|'replace'|'add', withMedia?: boolean }} [options]
  *   `logbookOnly`: the file's logbook and its photos and videos are taken, its Benthic data is left out (the Benthic+
- *   logbook replaced from « Importer un carnet… » keeps the account's equipment, certifications and profile, task 2026-12-07-535)
+ *   logbook replaced from « Importer un carnet… » keeps the account's equipment, certifications and profile, task 2026-12-07-535);
+ *   `mode`: how the Benthic data goes into the store (writeData; task 2026-12-11-572: `replace` and `add` of an opened file);
+ *   `withMedia`: false leaves the photos and videos out (without Benthic+ only the dives and the sites are imported)
  * @returns {Promise<{ dives: number, nothingNew: boolean, files: number, skipped: number }>} `dives`: the dives added; `nothingNew`: every dive of
  *   the file was in the logbook already (nothing added, not a failure)
  * @throws {BenthicImportError} INCOMPLETE (nothing imported), CANCELLED, BAD_LOGBOOK, FAILED (the cause is `cause`); nothing changed in any case
  */
-export async function importBenthic(inspection, deps, { onProgress, signal, skipVerify = false, logbookOnly = false } = {}) {
+export async function importBenthic(inspection, deps, { onProgress, signal, skipVerify = false, logbookOnly = false, mode = 'groups', withMedia = true } = {}) {
   const { core, store, box, now } = deps;
   const { counts } = inspection;
   const files = logbookOnly ? inspection.files.filter((f) => !f.path.startsWith(DATA)) : inspection.files;
@@ -476,7 +510,7 @@ export async function importBenthic(inspection, deps, { onProgress, signal, skip
   const staged = [];
   /** @type {(() => Promise<void>)|null} */
   let undoStore = null;
-  const media = files.filter((f) => f.path.startsWith('dive-media/'));
+  const media = withMedia ? files.filter((f) => f.path.startsWith('dive-media/')) : [];
   const mediaBytes = media.reduce((n, f) => n + f.size, 0);
   const logbookEntry = inspection.entries.get('logbook/logbook.ssrf');
   const logbookSize = logbookEntry?.size ?? 0;
@@ -551,7 +585,7 @@ export async function importBenthic(inspection, deps, { onProgress, signal, skip
     // Everything is staged and sound: the writes. Not cancellable from here.
     phase = 'write';
     report(0, 1);
-    if (data) undoStore = await writeData(store, data);
+    if (data) undoStore = await writeData(store, data, { mode, media: withMedia && !!deps.media });
     /** @type {number} */
     let dives = logbook?.dives ?? 0;
     let nothingNew = false;
@@ -614,12 +648,8 @@ export async function readDiveFile(inspection, deps) {
   if (!entry) throw new BenthicImportError('BAD_LOGBOOK');
   const logbook = await readEntry(inspection.source, entry);
   const data = await stageData(inspection, deps);
+  // stageData keeps the list of the dive's photos and videos (`media/`) with the rest.
   const writes = data.writes.filter(([p]) => DIVE_FOLDERS.some((f) => p.startsWith(f)));
-  for (const { path } of inspection.files) {
-    const m = /^benthic\/(media\/[^/]+\.json)$/.exec(path);
-    const entry = m && inspection.entries.get(path);
-    if (m && entry) writes.push([m[1], JSON.parse(new TextDecoder().decode(await readEntry(inspection.source, entry)))]);
-  }
   const media = inspection.files.filter((f) => f.path.startsWith('dive-media/') && !f.path.includes('..')).map((f) => inspection.entries.get(f.path)).filter((e) => !!e);
   return { logbook, data: { ...data, writes, replaces: [] }, media: /** @type {import('./zip-read.js').ZipEntry[]} */ (media) };
 }

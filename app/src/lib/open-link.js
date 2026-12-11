@@ -15,7 +15,8 @@ import { BenthicCore } from 'benthic-core';
 import { logbook, importData } from './logbook.svelte.js';
 import { diveUrl, diveUrlOfCore } from './dive-id.js';
 import { replaceEligibility } from './replace-logbook.js';
-import { benthicProblemDialog, startBenthicReplace, startReplace } from './replace-logbook-ui.js';
+import { benthicProblemDialog, startReplace } from './replace-logbook-ui.js';
+import { showBenthicFile, showBenthicProblem } from './benthic-open.svelte.js';
 import { openBenthicSource, readSharedDiveFile } from './benthic-import.svelte.js';
 import { goToSection, openOver, backToFirstScreen } from './navigation.svelte.js';
 import { layout } from './layout.svelte.js';
@@ -167,11 +168,15 @@ const sharedDeps = {
   },
   // A .benthic file (the full export) takes the in-app path of « Un fichier » (lib/benthic-import.svelte.js).
   openBenthic: openBenthicSource,
-  benthicProblem: benthicProblemDialog,
+  // A logbook being open, the dialog of task 2026-12-11-572 (lib/benthic-open.svelte.js): its error sheet, its choice, its dive.
+  benthicProblem: (/** @type {string} */ file, /** @type {unknown} */ e, /** @type {number} */ size) => (logbook.welcome ? benthicProblemDialog(file, e) : showBenthicProblem(file, e, size)),
   toFirstLaunchBenthic: (/** @type {{ path: string, size: number, name: string }} */ staged, /** @type {any} */ inspection) => {
     sharedFile.benthic = { path: staged.path, size: staged.size, name: staged.name, inspection };
   },
-  replaceBenthic: (/** @type {{ name: string }} */ file, /** @type {any} */ inspection) => startBenthicReplace(/** @type {File} */ (file), inspection),
+  replaceBenthic: (/** @type {{ name: string, size: number }} */ file, /** @type {any} */ inspection, /** @type {() => Promise<void>} */ discard) =>
+    showBenthicFile({ inspection, fileName: file.name, size: file.size, cleanup: () => void discard() }),
+  confirmDive: (/** @type {any} */ inspection, /** @type {string} */ fileName, /** @type {() => Promise<void>} */ add, /** @type {() => void} */ cancel) =>
+    showBenthicFile({ inspection, fileName, dive: { add, cancel } }),
   // One dive shared as a .benthic file (task 2026-12-08-556): added, never a replacement.
   readDiveFile: readSharedDiveFile,
   logbookName: () => getLogbookName() || logbook.email || t('welcomeSteps.defaultName'),

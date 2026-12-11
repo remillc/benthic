@@ -17,7 +17,7 @@ const { setupBluetooth } = require('./bluetooth.cjs');
 const { setupPower } = require('./power.cjs');
 const { buildMenu } = require('./menu.cjs');
 const windowState = require('./window-state.cjs');
-const { LogbookStore, isLogbookFile } = require('./logbooks.cjs');
+const { LogbookStore, isLogbookFile, isBenthicFile } = require('./logbooks.cjs');
 const { createWindowManager } = require('./windows.cjs');
 const { createCloudService, loadClients } = require('./cloud.cjs');
 const { createProviderSignIn, setupProviderSignIn, loadSignInClient } = require('./provider-sign-in.cjs');
@@ -202,19 +202,48 @@ function menuTexts() {
   return JSON.parse(fs.readFileSync(path.join(dir, `${lang}.json`), 'utf8'));
 }
 
-/** The files the system asked to open (a double click on a .ssrf, "open with"), before and after the window exists. */
+/** The files the system asked to open (a double click on a .ssrf or a .benthic, "open with"), before and after the window exists. */
 const pendingFiles = [];
 
+/** A file the system may hand to the app: a logbook (opened in a window of its own) or a Benthic export. @param {string} file */
+const isOpenableFile = (file) => isLogbookFile(file) || isBenthicFile(file);
+
 function openRequestedFile(/** @type {string} */ file) {
-  if (!isLogbookFile(file)) return;
-  if (windows) windows.openPath(path.resolve(file), BrowserWindow.getFocusedWindow()).catch((e) => console.error('[desktop]', e.message));
-  else pendingFiles.push(path.resolve(file));
+  if (!isOpenableFile(file)) return;
+  if (!windows) return void pendingFiles.push(path.resolve(file));
+  if (isBenthicFile(file)) return void openBenthic(path.resolve(file)).catch((e) => console.error('[desktop] Opening a .benthic file', e.message));
+  windows.openPath(path.resolve(file), BrowserWindow.getFocusedWindow()).catch((e) => console.error('[desktop]', e.message));
+}
+
+/**
+ * A .benthic file the system opened (a double click, « Open with », task 2026-12-11-572): copied into the import folder of the
+ * temp area (the plugin reads and deletes only files there, plugins/benthic-core/desktop.js `isImportFile`), then handed to the
+ * focused window (else the first one; none: a window without a logbook), whose page shows « Importer un fichier Benthic », or
+ * « Nouveau carnet » when it holds no logbook. A window still loading gets it once loaded; the preload keeps it until the page
+ * listens (`onOpenBenthic`).
+ * @param {string} file
+ */
+async function openBenthic(file) {
+  const dir = path.join(app.getPath('temp'), 'benthic', 'import');
+  await fs.promises.mkdir(dir, { recursive: true, mode: 0o700 });
+  const name = path.basename(file);
+  const staged = path.join(dir, `import-${Date.now()}-${name.replace(/[^A-Za-z0-9._-]/g, '_')}`);
+  await fs.promises.copyFile(file, staged);
+  const { size } = await fs.promises.stat(staged);
+  const focused = BrowserWindow.getFocusedWindow();
+  const win = (focused && windows.all().includes(focused) ? focused : windows.all()[0]) ?? windows.openEmpty();
+  windows.focus(win);
+  const send = () => {
+    if (!win.isDestroyed()) win.webContents.send('bc:open-benthic', { path: staged, size, name });
+  };
+  if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
+  else send();
 }
 
 app.on('second-instance', (_event, argv) => {
   const wins = windows?.all() ?? [];
   if (wins.length) windows.focus(wins[0]);
-  for (const arg of argv.slice(1)) if (isLogbookFile(arg)) openRequestedFile(arg);
+  for (const arg of argv.slice(1)) if (isOpenableFile(arg)) openRequestedFile(arg);
 });
 app.on('open-file', (event, file) => {
   event.preventDefault();
@@ -398,7 +427,7 @@ app.whenReady().then(async () => {
   }
   // « Ouvrir au démarrage » (Réglages): the logbooks open at the last quit, or the start screen; a file given
   // on the command line (or by the system) opens in a window of its own.
-  for (const arg of process.argv.slice(1)) if (isLogbookFile(arg)) pendingFiles.push(path.resolve(arg));
+  for (const arg of process.argv.slice(1)) if (isOpenableFile(arg)) pendingFiles.push(path.resolve(arg));
   windows.openStartup().then(
     () => {
       handingOver = false;

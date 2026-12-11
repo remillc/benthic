@@ -59,7 +59,7 @@ Paths use `/`, are UTF-8, and have no leading slash. The archive has no entries 
 
 ### 2.2 Other folders of the Benthic data
 
-Every file of the app's store is exported as `benthic/<path>`, with the exception of the folders `meta/` (the device's own state, keys and bookkeeping: never exported), `documents/`, `profile/`, `certifications/`, `gear-photos/` (each written in its own form above) and `media/` (the references of dive media). The rest is copied **as stored, unknown fields included**. At the time of writing that means these folders, whenever the diver has files in them:
+Every file of the app's store is exported as `benthic/<path>`, with the exception of the folders `meta/` (the device's own state, keys and bookkeeping: never exported), `documents/`, `profile/`, `certifications/`, `gear-photos/` (each written in its own form above) and `media/` (the references of dive media: exported as `benthic/media/<dive id>.json` when the photos and videos are included, see 2.3). The rest is copied **as stored, unknown fields included**. At the time of writing that means these folders, whenever the diver has files in them:
 
 | Folder | File |
 |---|---|
@@ -73,7 +73,7 @@ A reader must treat any `benthic/**/*.json` it does not know as opaque. The app 
 
 ### 2.3 Photos and videos (`dive-media/`)
 
-When the diver chooses to include them, each original is stored under `dive-media/<name>`. The name is the original's name with `\ / : * ? " < > |` and control characters replaced by `_`, and a leading `.` replaced by `_`. Photos and videos are stored uncompressed. There is **no JSON file that says which dive a file belongs to** (see section 9).
+When the diver chooses to include them, each original is stored under `dive-media/<name>`. The name is the original's name with `\ / : * ? " < > |` and control characters replaced by `_`, and a leading `.` replaced by `_`. Photos and videos are stored uncompressed. With them, the list of each dive's photos and videos is exported as stored (`benthic/media/<dive id>.json`, the app's references by SHA-256), so that an import attaches them to their dives again. An archive written before 11 December 2026 has no such list.
 
 A file the app cannot read on the device (or that is only on the server and was not downloaded) is not written; it is recorded in the manifest's `skipped` list (section 4).
 
@@ -236,8 +236,11 @@ For people who write archives: this is the import of `benthic-import.js`.
 
 1. **Verify** every file of the manifest (4.1). Any failure: nothing is imported.
 2. **Stage** the logbook: `logbook/logbook.ssrf` is given to the app's cache in pieces and counted by the core. A logbook that holds no dive is refused.
-3. **Read the Benthic data**: for each file listed in the manifest under `benthic/` that is a `.json` file, except `profile/`, `certifications/`, `documents/`, `meta/`, `media/`, `gear-photos/` and `settings.json`, the file is copied as it is to the store at the path without `benthic/`. The gear photos are rebuilt as store files. The diver and the certifications are re-sealed with the **importing device's** key.
-4. **Replace by group:** when the archive has any file of the equipment group (`gear/`, `kits/`, `maintenance/`, `dive-equipment/`, `dive-validations/`, `gear-photos/`), **all** existing files of those folders are replaced; likewise the profile group (`profile/`, `certifications/`, `documents/`) when the archive has a profile or certifications. A group the archive does not bring is left as it is.
+3. **Read the Benthic data**: for each file listed in the manifest under `benthic/` that is a `.json` file, except `profile/`, `certifications/`, `documents/`, `meta/`, `gear-photos/` and `settings.json`, the file is copied as it is to the store at the path without `benthic/` (`media/` only on a device that keeps dive media). The gear photos are rebuilt as store files. The diver and the certifications are re-sealed with the **importing device's** key.
+4. **Replace by group:** when the archive has any file of the equipment group (`gear/`, `kits/`, `maintenance/`, `dive-equipment/`, `dive-validations/`, `gear-photos/`), **all** existing files of those folders are replaced; likewise the profile group (`profile/`, `certifications/`, `documents/`) when the archive has a profile or certifications. A group the archive does not bring is left as it is. This is the import into a new logbook and « Importer un carnet ».
+   - **Opening a file on a logbook (« Remplacer », task 2026-12-11-572):** every group of the logbook's data is replaced, `trips/` and `media/` included, and a group the archive does not bring is **emptied**: the logbook becomes the archive's.
+   - **Opening a file on a logbook (« Ajouter »):** only the files the store does not have (same path) are written; nothing is removed or overwritten, `profile/` is never written, and the equipment record of a dive already in the logbook is kept. The dives go through the core's merge (a dive already there is not added twice, an identical site is reused).
+   - **Without Benthic+** (both choices): only the logbook is taken; `benthic/` and `dive-media/` are verified and left out.
 5. **Write** only when everything above succeeded; if the logbook cannot then be applied, the store is put back as it was. The files are recorded as ordinary local edits (an account syncs them).
 6. `dive-media/` is stored when the device keeps dive media; on a device that does not, the files are verified and counted but not kept.
 
@@ -254,7 +257,7 @@ The finished file is handed to the system's share sheet (phones) or save dialog 
 These are written as the code behaves today; they are recorded so that nobody reads them as design.
 
 - **`dive-media/` is empty in the app today.** The export engine can write the originals, but the app gives it no list of them yet (`defaultDeps` has no media provider; the code says the core does not expose the picture paths), so an archive made by the app has no `dive-media/` even when `withMedia` is `true`.
-- **No link from a file of `dive-media/` to its dive.** The references the app keeps (`media/<dive id>.json`) are not exported. When the originals are written, nothing in the archive says which dive each belongs to.
+- **No link from a file of `dive-media/` to its dive in an archive written before 11 December 2026.** Those archives do not carry `benthic/media/`; their originals are kept without being attached to a dive.
 - **`sensitiveInClear` duplicates `containsSensitive`.**
 - **`manifest.format` of a number below 1, absent or not numeric is read as 1** (4.2).
 - **`benthic/settings.json` is written but never read back.** `healthConsent` is written but the import does not restore it.
