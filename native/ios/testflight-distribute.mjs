@@ -6,6 +6,7 @@
 //   3. add the build to every external beta group of the app;
 //   4. submit it to Beta App Review (Apple then releases it to those groups; a later build of an approved version usually passes
 //      at once). A refusal of the submission (one already pending, for example) is printed and does not fail the job.
+// Also run alone by .github/workflows/testflight-distribute.yml for a build already uploaded.
 // Environment: ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH (the .p8 file), BUILD_NUMBER, VERSION (CFBundleShortVersionString).
 import { createPrivateKey, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -70,11 +71,21 @@ for (const [locale, lang] of [['en-US', 'en'], ['fr-FR', 'fr']]) {
 }
 console.log('What to Test written (en-US, fr-FR)');
 
-// 3. Every external group.
+// 3. Every external group. Right after processing, App Store Connect may still answer 404 for the build (it did for build 154,
+// 11 December 2026): the call is tried again for up to ten minutes.
 const groups = (await call('GET', `/apps/${app.id}/betaGroups?limit=200`)).data.filter((g) => !g.attributes.isInternalGroup);
 if (!groups.length) console.log('no external group: nothing to add');
 for (const g of groups) {
-  await call('POST', `/betaGroups/${g.id}/relationships/builds`, { data: [{ type: 'builds', id: build.id }] });
+  for (let i = 0; ; i++) {
+    try {
+      await call('POST', `/betaGroups/${g.id}/relationships/builds`, { data: [{ type: 'builds', id: build.id }] });
+      break;
+    } catch (e) {
+      if (e.status !== 404 || i >= 20) throw e;
+      console.log(`the group « ${g.attributes.name} » does not see the build yet: trying again in 30 s`);
+      await sleep(30_000);
+    }
+  }
   console.log(`added to the external group « ${g.attributes.name} »`);
 }
 
