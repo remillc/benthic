@@ -1,0 +1,478 @@
+[
+ {
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-feedback-languette.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-feedback-dialogue.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"android\",\"osVersion\":\"Android 15\",\"deviceModel\":\"Pixel 8\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-feedback-dialogue-capture.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"android\",\"osVersion\":\"Android 15\",\"deviceModel\":\"Pixel 8\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
+   },
+   {
+    "eval": "(() => { const f = window.__feedback.feedback; const c = document.createElement('canvas'); c.width = 390; c.height = 844; const g = c.getContext('2d'); g.fillStyle = '#F5F4F0'; g.fillRect(0, 0, 390, 844); g.fillStyle = '#1F4F7F'; g.fillRect(0, 0, 390, 253); g.fillStyle = '#FFFFFF'; for (let i = 0; i < 4; i++) g.fillRect(31, 287 + i * 130, 328, 91); f.capture = { url: c.toDataURL('image/jpeg', 0.9), width: 390, height: 844 }; f.draft.attach = true; f.draft.text = \"Le total des plongées affiche 9 dans l’en-tête, mais la liste en montre 8 après un import.\"; })()"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "the thumbnail is a drawn stand-in: the harness has no native capture"
+ },
+ {
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-feedback-envoye.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "void window.__feedback.showSent()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-feedback-hors-reseau.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "void window.__feedback.showOffline()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-feedback-echec.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "window.__feedback.showFailure()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-tablette-feedback-languette.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-tablette-feedback-dialogue.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"android\",\"osVersion\":\"Android 14\",\"deviceModel\":\"Galaxy Tab S9\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-tablette-feedback-dialogue-capture.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"android\",\"osVersion\":\"Android 14\",\"deviceModel\":\"Galaxy Tab S9\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
+   },
+   {
+    "eval": "(() => { const f = window.__feedback.feedback; const c = document.createElement('canvas'); c.width = 1280; c.height = 800; const g = c.getContext('2d'); g.fillStyle = '#F5F4F0'; g.fillRect(0, 0, 1280, 800); g.fillStyle = '#1F4F7F'; g.fillRect(0, 0, 410, 800); g.fillStyle = '#FFFFFF'; for (let i = 0; i < 4; i++) g.fillRect(38, 240 + i * 128, 320, 88); g.fillStyle = '#D4E2F2'; g.fillRect(461, 96, 755, 320); f.capture = { url: c.toDataURL('image/jpeg', 0.9), width: 1280, height: 800 }; f.draft.attach = true; f.draft.text = \"Le total des plongées affiche 9 dans l’en-tête, mais la liste en montre 8 après un import.\"; })()"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "the thumbnail is a drawn stand-in: the harness has no native capture"
+ },
+ {
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-tablette-feedback-envoye.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "void window.__feedback.showSent()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-tablette-feedback-hors-reseau.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "void window.__feedback.showOffline()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-tablette-feedback-echec.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "window.__feedback.showFailure()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/tablette-feedback-languette.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/tablette-feedback-dialogue.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"ios\",\"osVersion\":\"iPadOS 18.2\",\"deviceModel\":\"iPad Air\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/tablette-feedback-dialogue-capture.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"ios\",\"osVersion\":\"iPadOS 18.2\",\"deviceModel\":\"iPad Air\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
+   },
+   {
+    "eval": "(() => { const f = window.__feedback.feedback; const c = document.createElement('canvas'); c.width = 1180; c.height = 820; const g = c.getContext('2d'); g.fillStyle = '#F5F4F0'; g.fillRect(0, 0, 1180, 820); g.fillStyle = '#1F4F7F'; g.fillRect(0, 0, 378, 820); g.fillStyle = '#FFFFFF'; for (let i = 0; i < 4; i++) g.fillRect(35, 246 + i * 131, 295, 90); g.fillStyle = '#D4E2F2'; g.fillRect(425, 98, 696, 328); f.capture = { url: c.toDataURL('image/jpeg', 0.9), width: 1180, height: 820 }; f.draft.attach = true; f.draft.text = \"Le total des plongées affiche 9 dans l’en-tête, mais la liste en montre 8 après un import.\"; })()"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "the thumbnail is a drawn stand-in: the harness has no native capture"
+ },
+ {
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/tablette-feedback-envoye.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "void window.__feedback.showSent()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/tablette-feedback-hors-reseau.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "void window.__feedback.showOffline()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/tablette-feedback-echec.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "window.__feedback.showFailure()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/bureau-feedback-languette.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/bureau-feedback-dialogue.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"desktop\",\"osVersion\":\"Windows 11\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/bureau-feedback-dialogue-capture.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"desktop\",\"osVersion\":\"Windows 11\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
+   },
+   {
+    "eval": "(() => { const f = window.__feedback.feedback; const c = document.createElement('canvas'); c.width = 1440; c.height = 864; const g = c.getContext('2d'); g.fillStyle = '#F5F4F0'; g.fillRect(0, 0, 1440, 864); g.fillStyle = '#1F4F7F'; g.fillRect(0, 0, 461, 864); g.fillStyle = '#FFFFFF'; for (let i = 0; i < 4; i++) g.fillRect(43, 259 + i * 138, 360, 95); g.fillStyle = '#D4E2F2'; g.fillRect(518, 104, 850, 346); f.capture = { url: c.toDataURL('image/jpeg', 0.9), width: 1440, height: 864 }; f.draft.attach = true; f.draft.text = \"Le total des plongées affiche 9 dans l’en-tête, mais la liste en montre 8 après un import.\"; })()"
+   },
+   {
+    "wait": 800
+   }
+  ],
+  "note": "the thumbnail is a drawn stand-in: the harness has no native capture"
+ },
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/bureau-feedback-envoye.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "void window.__feedback.showSent()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/bureau-feedback-hors-reseau.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "void window.__feedback.showOffline()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/bureau-feedback-echec.dc.html",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "window.__feedback.showFailure()"
+   },
+   {
+    "wait": 700
+   }
+  ]
+ },
+ {
+  "name": "iphone-feedback-dialogue",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-feedback-dialogue.dc.html",
+  "note": "no iPhone board: the iPad sheet at full height",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "eval": "(async () => { const m = window.__feedback; await m.openFeedback(); m.feedback.context = {\"appVersion\":\"0.8.0\",\"appBuild\":\"412\",\"platform\":\"ios\",\"osVersion\":\"iOS 18.2\",\"deviceModel\":\"iPhone\",\"language\":\"fr\",\"screen\":\"Carnet\"}; m.feedback.screen = 'Carnet'; })()"
+   },
+   {
+    "eval": "(() => { const f = window.__feedback.feedback; const c = document.createElement('canvas'); c.width = 390; c.height = 844; const g = c.getContext('2d'); g.fillStyle = '#F5F4F0'; g.fillRect(0, 0, 390, 844); g.fillStyle = '#1F4F7F'; g.fillRect(0, 0, 390, 253); g.fillStyle = '#FFFFFF'; for (let i = 0; i < 4; i++) g.fillRect(31, 287 + i * 130, 328, 91); f.capture = { url: c.toDataURL('image/jpeg', 0.9), width: 390, height: 844 }; f.draft.attach = true; f.draft.text = \"Le total des plongées affiche 9 dans l’en-tête, mais la liste en montre 8 après un import.\"; })()"
+   },
+   {
+    "wait": 800
+   }
+  ]
+ },
+ {
+  "name": "iphone-feedback-languette",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "plus": true,
+  "mockup": "docs/mockups/android-feedback-languette.dc.html",
+  "note": "no iPhone board",
+  "setup": [
+   {
+    "eval": "window.__feedback.setBetaTester(true)"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ }
+]

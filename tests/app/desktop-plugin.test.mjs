@@ -472,6 +472,19 @@ test('what a desktop cannot do: the answers the app copes with', async () => {
   }
 });
 
+test('captureScreen asks the main process for the window, 1600 px by default (task 2026-12-11-579)', async () => {
+  const asked = [];
+  bridge.capturePage = async (options) => {
+    asked.push(options);
+    return { image: 'AAAA', width: 1600, height: 1000 };
+  };
+  assert.deepEqual(await plugin.captureScreen(), { image: 'AAAA', width: 1600, height: 1000 });
+  await plugin.captureScreen({ maxSide: 800 });
+  assert.deepEqual(asked, [{ maxSide: 1600 }, { maxSide: 800 }]);
+  delete bridge.capturePage;
+  assert.equal((await rejection(plugin.captureScreen())).code, 'UNAVAILABLE');
+});
+
 test('helpers: paths, file addresses, env files', () => {
   assert.equal(joinPath('C:\\Users\\me\\AppData\\', 'carnet'), 'C:\\Users\\me\\AppData\\carnet');
   assert.equal(joinPath('/home/me/', 'a', 'b'), '/home/me/a/b');

@@ -4,6 +4,7 @@ import Foundation
 import Network
 import StoreKit
 import UIKit
+import WebKit
 
 /// A call to reject with a given code (the JavaScript branches on the codes).
 struct Failure: Error {
@@ -131,6 +132,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "storeSync", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "storeUnfinished", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "keepScreenAwake", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "captureScreen", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "statusBarStyle", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "installSource", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "requestReview", returnType: CAPPluginReturnPromise),
@@ -1925,6 +1927,39 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         let light = call.getBool("light", false)
         bridge?.statusBarStyle = light ? .lightContent : .default
         call.resolve()
+    }
+
+    /// A picture of what the app shows now, for a beta tester's feedback (task 2026-12-11-579): the web view's snapshot,
+    /// answered as a base64 JPEG whose long side is at most `maxSide` pixels, with its size.
+    @objc func captureScreen(_ call: CAPPluginCall) {
+        let maxSide = CGFloat(min(4000, max(200, call.getInt("maxSide") ?? 1600)))
+        DispatchQueue.main.async { [weak self] in
+            guard let webView = self?.bridge?.webView else {
+                call.reject("No web view to capture", "UNAVAILABLE")
+                return
+            }
+            let config = WKSnapshotConfiguration()
+            config.afterScreenUpdates = true
+            webView.takeSnapshot(with: config) { image, _ in
+                guard let image = image else {
+                    call.reject("The screen could not be captured", "CAPTURE_FAILED")
+                    return
+                }
+                let pixels = CGSize(width: image.size.width * image.scale, height: image.size.height * image.scale)
+                let scale = min(1, maxSide / max(pixels.width, pixels.height, 1))
+                let target = CGSize(width: max(1, (pixels.width * scale).rounded()), height: max(1, (pixels.height * scale).rounded()))
+                let format = UIGraphicsImageRendererFormat()
+                format.scale = 1
+                let resized = UIGraphicsImageRenderer(size: target, format: format).image { _ in
+                    image.draw(in: CGRect(origin: .zero, size: target))
+                }
+                guard let data = resized.jpegData(compressionQuality: 0.85) else {
+                    call.reject("The screen could not be captured", "CAPTURE_FAILED")
+                    return
+                }
+                call.resolve(["image": data.base64EncodedString(), "width": Int(target.width), "height": Int(target.height)])
+            }
+        }
     }
 
     /// True for an App Store install: neither TestFlight (sandbox receipt) nor a development build (no receipt).

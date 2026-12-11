@@ -55,13 +55,20 @@ function swipeToDismiss(toast) {
  * @property {boolean} [long] up to three lines instead of two
  * @property {boolean} [hasFab] force whether the snackbar floats above a FAB (default: the page has one);
  *   false when the page moves its FAB up itself while the snackbar shows
+ * @property {'check'|'offline'} [icon] an icon before the text (« Signalement envoyé », « Hors réseau… », task 2026-12-11-579)
  */
+
+/** The icons a snackbar may show before its text (24-unit paths, drawn with a stroke). */
+const SNACKBAR_ICONS = {
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  offline: '<path d="M3 3l18 18"/><path d="M8 8a5 5 0 0 0-1 9.9h10M18.6 14.5A4 4 0 0 0 15 9h-1"/>',
+};
 
 /**
  * @param {string} text
  * @param {SnackbarOptions} [options]
  */
-export function showSnackbar(text, { action, onAction, onClosed, timeout, undoable, placement, long, hasFab: forcedFab } = {}) {
+export function showSnackbar(text, { action, onAction, onClosed, timeout, undoable, placement, long, hasFab: forcedFab, icon } = {}) {
   const hasFab = forcedFab ?? (typeof document !== 'undefined' && !!document.querySelector('.view.tab-active .page-current .fab'));
   /** @type {Record<string, () => void>} */
   const on = {};
@@ -78,6 +85,14 @@ export function showSnackbar(text, { action, onAction, onClosed, timeout, undoab
   });
   // Announced by screen readers without taking the focus.
   toast.el.setAttribute('role', 'status');
+  if (icon && SNACKBAR_ICONS[icon]) {
+    const content = toast.el.querySelector('.toast-content');
+    const span = document.createElement('span');
+    span.className = `bc-snackbar--icon bc-snackbar--icon-${icon}`;
+    span.setAttribute('aria-hidden', 'true');
+    span.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24">${SNACKBAR_ICONS[icon]}</svg>`;
+    content?.prepend(span);
+  }
   swipeToDismiss(toast);
   toast.open();
   return toast;

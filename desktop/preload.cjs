@@ -101,6 +101,8 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
     deleteDevEnv: (options) => invoke('bc:fs', 'deleteDevEnv', options),
   },
   htmlToPdf: (options) => invoke('bc:htmlToPdf', options),
+  /** A picture of this window for a beta tester's feedback (task 2026-12-11-579): `{ image, width, height }`, `image` a base64 JPEG. */
+  capturePage: (options) => invoke('bc:capturePage', options),
   /** « Taille du texte » (task 2026-11-15-202): the window's zoom factor, 1 = normal. */
   setZoom: (factor) => webFrame.setZoomFactor(Number(factor) || 1),
   /** « Afficher dans le dossier »: the logbook's folder in the system's file manager. */

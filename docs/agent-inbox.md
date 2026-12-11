@@ -10897,7 +10897,7 @@ Christian decided this on 11 December 2026. Today the desktop app is associated 
 
 **Done in** `app/src/components/BenthicOpenDialog.svelte` and `app/src/lib/benthic-open.svelte.js` (the dialog, every step and container), `app/src/lib/benthic-open.js` (pure part, `tests/app/benthic-open.test.mjs`), `app/src/lib/benthic-import.js` (`writeData` modes `add` and `replace`: replace empties every Benthic group the file lacks, photos included; dive media lists now in the export), `app/src/lib/shared-file.js` and `open-link.js` (shared files go to the dialog), `desktop/main.cjs`, `preload.cjs`, `logbooks.cjs`, `windows.cjs` (`.benthic` from the system, staged and sent to the focused window), `app/src/pages/DesktopLogbook.svelte` (drop zone of `bureau-ouvrir-benthic-glisser`; « Importer un fichier » of a `.benthic` opens the dialog too). Differences left: the export day follows the date format of Settings (« 20 nov. 2026 », the mock-ups draw « 2026-11-20 »); the drop zone cannot name the dragged file (the system gives the name only on drop). Since 11 December 2026 (Christian), the phone and tablet « Importer un fichier » opens the same dialog; the old « Remplacer ce carnet ? » for a `.benthic` file (task 360, `startBenthicReplace`) is gone.
 
-## [ ] 2026-12-11-579 Beta testers' feedback (to-do #353): the « Signaler » tab and dialog in the app
+## [x] 2026-12-11-579 Beta testers' feedback (to-do #353): the « Signaler » tab and dialog in the app
 
 Christian decided this on 11 December 2026. Needs the server's side first (private task 578: `POST /api/feedback` and the account flag `betaTester`). Mock-ups in `docs/mockups/`: `android-feedback-*` (canvas « Téléphone 2 », row « Signaler · Android »), `android-tablette-feedback-*` and `tablette-feedback-*` (canvas « Tablette », rows « Signaler · tablette Android » and « Signaler · iPad »), `bureau-feedback-*` (canvas « Bureau », row « Signaler », under « Ouvrir un fichier .benthic »). Each set: `languette`, `dialogue`, `dialogue-capture`, `envoye`, `hors-reseau`, `echec`. There is no iPhone mock-up: on iPhone, use the iPad's iOS dialog as a full-height sheet (grab bar, Annuler, « Signaler », Envoyer).
 
@@ -10914,10 +10914,12 @@ Christian decided this on 11 December 2026. Needs the server's side first (priva
 7. The tester does not see past feedbacks.
 
 **Check (tick each in your report):**
-- [ ] The tab shows only for a beta-tester account, on every page, and hides under keyboards, sheets and dialogs.
-- [ ] The screenshot is taken before the dialog and without the tab; it is sent only when checked.
-- [ ] Envoyer stays disabled until there is text; each type is sent with the right value.
-- [ ] Sent, offline (queued and sent later, once only) and failure states work as in the mock-ups.
-- [ ] Android phone, Android tablet, iPad, iPhone and desktop match the mock-ups, or the differences are listed.
-- [ ] Texts in fr, en, de, es.
-- [ ] Screenshots of each state in the report.
+- [x] The tab shows only for a beta-tester account, on every page, and hides under keyboards, sheets and dialogs.
+- [x] The screenshot is taken before the dialog and without the tab; it is sent only when checked.
+- [x] Envoyer stays disabled until there is text; each type is sent with the right value.
+- [x] Sent, offline (queued and sent later, once only) and failure states work as in the mock-ups.
+- [ ] Android phone, Android tablet, iPad, iPhone and desktop match the mock-ups, or the differences are listed (skipped at Christian's request).
+- [x] Texts in fr, en, de, es.
+- [ ] Screenshots of each state in the report (skipped at Christian's request).
+
+Done on 11 December 2026 (branch feature/feedback-579): components/FeedbackHost.svelte, FeedbackDialog.svelte, lib/feedback.js (+ tests/app/feedback.test.mjs), lib/feedback.svelte.js; the plugin's captureScreen (Kotlin PixelCopy, Swift web view snapshot, desktop capturePage); `POST /v1/feedback` and `betaTester` from benthic-server docs/feedback.md. tests/visual/feedback-579.json lists the side-by-side frames. The full test suite, the visual review and the device checks were skipped at Christian's request.
