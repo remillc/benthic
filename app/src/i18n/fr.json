@@ -1949,6 +1949,8 @@
     "offlineHelpDesktop": "Vérifiez que cet ordinateur est connecté à Internet, puis réessayez. Si le problème continue, le serveur est peut-être en maintenance.",
     "serverErrorTitle": "Erreur du serveur",
     "serverErrorHelp": "Le serveur Benthic a répondu par une erreur. Réessayez. Si le problème revient, écrivez-nous.",
+    "localErrorTitle": "Erreur de l’app",
+    "localErrorHelp": "Benthic n’a pas pu terminer cette étape sur cet appareil. Le serveur n’est pas en cause. Réessayez. Si le problème revient, écrivez-nous.",
     "retry": "Réessayer",
     "otherPlace": "Choisir un autre endroit",
     "progressConnect": "Connexion au serveur",
@@ -3168,7 +3170,8 @@
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
-      "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option."
+      "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option.",
+      "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",

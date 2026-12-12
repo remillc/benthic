@@ -2083,6 +2083,8 @@
     "offlineHelpDesktop": "Comprobar que este ordenador tiene conexión a internet y reintentar. Si el problema continúa, puede que el servidor esté en mantenimiento.",
     "serverErrorTitle": "Error del servidor",
     "serverErrorHelp": "El servidor Benthic respondió con un error. Reintenta. Si el problema vuelve, escríbenos.",
+    "localErrorTitle": "Error de la app",
+    "localErrorHelp": "Benthic no pudo terminar este paso en este dispositivo. El servidor no es la causa. Reintenta. Si el problema vuelve, escríbenos.",
     "retry": "Reintentar",
     "otherPlace": "Elegir otro lugar",
     "progressConnect": "Conectando con el servidor",
@@ -3360,7 +3362,8 @@
     "feedback": "Dar tu opinión",
     "feedbackText": "En la página del proyecto, en GitHub",
     "releaseNotes": [
-      "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional."
+      "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional.",
+      "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",

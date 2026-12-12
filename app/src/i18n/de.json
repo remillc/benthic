@@ -1977,6 +1977,8 @@
     "offlineHelpDesktop": "Prüfen, ob dieser Computer mit dem Internet verbunden ist, dann erneut versuchen. Besteht das Problem weiter, ist der Server vielleicht in Wartung.",
     "serverErrorTitle": "Serverfehler",
     "serverErrorHelp": "Der Benthic-Server hat mit einem Fehler geantwortet. Erneut versuchen. Tritt das Problem wieder auf, bitte an uns schreiben.",
+    "localErrorTitle": "App-Fehler",
+    "localErrorHelp": "Benthic konnte diesen Schritt auf diesem Gerät nicht abschließen. Der Server ist nicht die Ursache. Erneut versuchen. Tritt das Problem wieder auf, bitte an uns schreiben.",
     "retry": "Erneut versuchen",
     "otherPlace": "Anderen Ort wählen",
     "progressConnect": "Verbindung zum Server",
@@ -3196,7 +3198,8 @@
     "feedback": "Feedback geben",
     "feedbackText": "Auf der Projektseite, in GitHub",
     "releaseNotes": [
-      "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto."
+      "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto.",
+      "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",

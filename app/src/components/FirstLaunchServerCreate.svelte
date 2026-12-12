@@ -60,13 +60,14 @@
   // --- « Nouveau carnet »: an empty logbook ---------------------------------------------------------------
 
   /**
-   * What a failed creation shows: a snackbar for a refusal, « Serveur injoignable » otherwise.
+   * What a failed creation shows: a snackbar for a refusal or a failure on this device, « Serveur injoignable » only when the
+   * server could not be reached. An error that is not the server logbook's is a failure of the app (`FAILED`), never the network.
    * @param {unknown} e
    * @returns {boolean} whether the server was simply unreachable
    */
   function failedToCreate(e) {
-    const code = e instanceof ServerLogbookError ? e.code : 'UNREACHABLE';
-    console.error('Creating the logbook', code);
+    const code = e instanceof ServerLogbookError ? e.code : 'FAILED';
+    console.error('Creating the logbook', code, e);
     if (code === 'REFUSED') showSnackbar(t('serverCreate.refused'));
     else if (code === 'NOT_EMPTY') showSnackbar(t('serverCreate.notEmpty'));
     else if (code === 'FAILED') showSnackbar(t('serverCreate.failed'));
@@ -162,8 +163,9 @@
   function stopped(e) {
     // Each step mounts this component anew: « Envoi interrompu » draws how far the upload went from the flow.
     c.sent = fraction;
-    const code = e instanceof ServerLogbookError ? e.code : 'UNREACHABLE';
-    console.error('Sending the logbook', code);
+    // An error that is not the server logbook's is a failure of the app on this device, never « Serveur injoignable ».
+    const code = e instanceof ServerLogbookError ? e.code : 'FAILED';
+    console.error('Sending the logbook', code, e);
     if (code === 'REFUSED') showSnackbar(t('serverCreate.refused'));
     else if (code === 'NOT_EMPTY') showSnackbar(t('serverCreate.notEmpty'));
     else if (code === 'FAILED' && c.deviceReady) showSnackbar(t('serverCreate.failed'));

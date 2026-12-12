@@ -25,6 +25,7 @@
   import { getLogbookName } from '../lib/settings.svelte.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { ServerError, createServerApi, plausibleEmail } from '../lib/server-api.js';
+  import { failureOf } from '../lib/failure-kind.js';
   import { serverTransport } from '../lib/server-transport.js';
   import { serverUrl } from '../lib/server-url.js';
   import { currentDevice } from '../lib/device-session.js';
@@ -67,18 +68,17 @@
 
   /** What « Réessayer » of « Le serveur ne répond pas » repeats: the call that failed, or nothing (the download restarts by itself). */
 
-  /** The step that failed is put back under « Le serveur ne répond pas »; « Réessayer » repeats its call. */
-  function unreachable(/** @type {(() => Promise<void>)|null} */ again) {
+  /**
+   * The step that failed is put back under the failure's screen; « Réessayer » repeats its call. The screen says « Le serveur ne
+   * répond pas » only when the server gave no answer; an error it answered with is « Erreur du serveur », a failure of the app on
+   * this device « Erreur de l’app » (lib/failure-kind.js, 12 December 2026).
+   * @param {'unreachable'|'server'|'local'} kind
+   * @param {(() => Promise<void>)|null} again
+   */
+  function failed(kind, again) {
     // Kept in the flow: each step mounts this component anew ({#key step}), so a local would be lost on the next screen.
     s.retry = again;
-    s.answered = false;
-    go('offline');
-  }
-
-  /** The server answered with an error: the same screen, « Erreur du serveur », never « Le serveur ne répond pas ». */
-  function serverError(/** @type {(() => Promise<void>)|null} */ again) {
-    s.retry = again;
-    s.answered = true;
+    s.failure = kind;
     go('offline');
   }
 
@@ -97,14 +97,15 @@
       s.error = '';
       go('code');
     } catch (e) {
-      const code = e instanceof ServerError ? e.code : 'UNREACHABLE';
-      if (code === 'INVALID_ADDRESS') s.emailError = true;
+      const { kind, code } = failureOf('Asking for a sign-in code', e);
+      if (kind !== 'known') failed(kind, requestCode);
+      else if (code === 'INVALID_ADDRESS') s.emailError = true;
       else if (code === 'TOO_MANY_ATTEMPTS') {
         s.error = 'TOO_MANY_ATTEMPTS';
         s.lockedUntil = Date.now() + lockMinutes(e instanceof ServerError ? e.retryAfterSeconds : undefined) * 60000;
         s.code = '';
         go('code');
-      } else unreachable(requestCode);
+      } else failed('server', requestCode);
     } finally {
       busy = false;
     }
@@ -177,8 +178,9 @@
       s.error = '';
       go('session');
     } catch (e) {
-      const code = e instanceof ServerError ? e.code : 'UNREACHABLE';
-      if (code === 'WRONG_CODE' || code === 'CODE_EXPIRED') s.error = code;
+      const { kind, code } = failureOf('Signing in', e);
+      if (kind !== 'known') failed(kind, signIn);
+      else if (code === 'WRONG_CODE' || code === 'CODE_EXPIRED') s.error = code;
       else if (code === 'TOO_MANY_ATTEMPTS') {
         s.error = code;
         s.lockedUntil = Date.now() + lockMinutes(e instanceof ServerError ? e.retryAfterSeconds : undefined) * 60000;
@@ -186,7 +188,7 @@
       } else if (code === 'INVALID_ADDRESS') {
         s.emailError = true;
         goBack();
-      } else unreachable(signIn);
+      } else failed('server', signIn);
     } finally {
       busy = false;
     }
@@ -202,12 +204,13 @@
       s.code = '';
       s.error = '';
     } catch (e) {
-      const code = e instanceof ServerError ? e.code : 'UNREACHABLE';
-      if (code === 'TOO_MANY_ATTEMPTS') {
+      const { kind, code } = failureOf('Asking for a new sign-in code', e);
+      if (kind !== 'known') failed(kind, sendAgain);
+      else if (code === 'TOO_MANY_ATTEMPTS') {
         s.error = code;
         s.lockedUntil = Date.now() + lockMinutes(e instanceof ServerError ? e.retryAfterSeconds : undefined) * 60000;
         s.code = '';
-      } else if (code !== 'RESEND_TOO_SOON') unreachable(sendAgain);
+      } else if (code !== 'RESEND_TOO_SOON') failed('server', sendAgain);
     } finally {
       busy = false;
     }
@@ -311,8 +314,9 @@
         d.refused = true;
         return;
       }
-      if (e instanceof ServerLogbookError && e.code !== 'UNREACHABLE') serverError(null);
-      else unreachable(null);
+      // A code of the server's logbook the screen has no text for (`NOT_EMPTY`) is an error the server answered with.
+      const { kind } = failureOf('Downloading the logbook', e);
+      failed(kind === 'known' ? 'server' : kind, null);
     } finally {
       void listener?.remove();
     }
@@ -504,8 +508,8 @@
 {:else if step === 'serverOffline'}
   <div class="bc-first-launch-server--offline">
     <span class="bc-first-launch-server--tile" aria-hidden="true"><Icon name="offline" size={28} weight={1.8} /></span>
-    <h2 class="bc-first-launch-server--heading">{t(s.answered ? 'serverSteps.serverErrorTitle' : 'serverSteps.offlineTitle')}</h2>
-    <p class="bc-first-launch-server--lead">{s.answered ? t('serverSteps.serverErrorHelp') : t(deviceKey('serverSteps.offlineHelp', kind))}</p>
+    <h2 class="bc-first-launch-server--heading">{t(s.failure === 'server' ? 'serverSteps.serverErrorTitle' : s.failure === 'local' ? 'serverSteps.localErrorTitle' : 'serverSteps.offlineTitle')}</h2>
+    <p class="bc-first-launch-server--lead">{s.failure === 'server' ? t('serverSteps.serverErrorHelp') : s.failure === 'local' ? t('serverSteps.localErrorHelp') : t(deviceKey('serverSteps.offlineHelp', kind))}</p>
     <div class="bc-first-launch-server--space"></div>
     <button type="button" class="bc-first-launch-server--action" onclick={again}>{t('serverSteps.retry')}</button>
     <button type="button" class="bc-first-launch-server--quiet bc-first-launch-server--home" onclick={home}>{t('serverSteps.backHome')}</button>
