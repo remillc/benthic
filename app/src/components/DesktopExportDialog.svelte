@@ -73,11 +73,11 @@
       const day = localDay();
       const entry = windowLogbook();
       if (format === 'benthic') {
-        // The archive of « Exporter mes données » (lib/full-export.js), named after the logbook.
-        const { buildExport, deliverExport } = await import('../lib/full-export.js');
-        const { file } = await buildExport({ withMedia, logbookName: entry ? displayName(entry, t) : '' });
-        const result = await deliverExport(file);
+        // The archive of « Exporter mes données » (lib/full-export.js), named after the logbook. The dialog closes and the
+        // progress card takes over, as on the phone (to-do #323).
+        const { runBenthicExport } = await import('../lib/export-progress.svelte.js');
         onclose();
+        const result = await runBenthicExport({ withMedia, logbookName: entry ? displayName(entry, t) : '' });
         if (result?.saved) showSnackbar(t('desktop.export.savedLogbook'));
         return;
       }

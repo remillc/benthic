@@ -1,0 +1,147 @@
+[
+ {
+  "name": "export-progress-prepare",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/carnet-export-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   }
+  ]
+ },
+ {
+  "name": "export-progress-write",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/carnet-export-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   },
+   {
+    "eval": "(async()=>{const {exportProgress}=await import('/src/lib/export-progress.svelte.js');const T=41943040;const s=(ms)=>new Promise(r=>setTimeout(r,ms));const rep=(d)=>exportProgress.report({phase:'data',file:'',doneBytes:d,totalBytes:T,doneFiles:0,totalFiles:9});rep(0);for(let i=1;i<=6;i++){await s(600);rep(Math.round(T*0.06*i));}await s(400);})()"
+   }
+  ]
+ },
+ {
+  "name": "export-progress-prepare",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/carnet-export-android.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   }
+  ]
+ },
+ {
+  "name": "export-progress-write",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/carnet-export-android.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   },
+   {
+    "eval": "(async()=>{const {exportProgress}=await import('/src/lib/export-progress.svelte.js');const T=41943040;const s=(ms)=>new Promise(r=>setTimeout(r,ms));const rep=(d)=>exportProgress.report({phase:'data',file:'',doneBytes:d,totalBytes:T,doneFiles:0,totalFiles:9});rep(0);for(let i=1;i<=6;i++){await s(600);rep(Math.round(T*0.06*i));}await s(400);})()"
+   }
+  ]
+ },
+ {
+  "name": "export-progress-prepare",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/android-tablette-carnet-exporter-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   }
+  ]
+ },
+ {
+  "name": "export-progress-write",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/android-tablette-carnet-exporter-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   },
+   {
+    "eval": "(async()=>{const {exportProgress}=await import('/src/lib/export-progress.svelte.js');const T=41943040;const s=(ms)=>new Promise(r=>setTimeout(r,ms));const rep=(d)=>exportProgress.report({phase:'data',file:'',doneBytes:d,totalBytes:T,doneFiles:0,totalFiles:9});rep(0);for(let i=1;i<=6;i++){await s(600);rep(Math.round(T*0.06*i));}await s(400);})()"
+   }
+  ]
+ },
+ {
+  "name": "export-progress-prepare",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/android-tablette-carnet-exporter-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   }
+  ]
+ },
+ {
+  "name": "export-progress-write",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/android-tablette-carnet-exporter-paysage.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   },
+   {
+    "eval": "(async()=>{const {exportProgress}=await import('/src/lib/export-progress.svelte.js');const T=41943040;const s=(ms)=>new Promise(r=>setTimeout(r,ms));const rep=(d)=>exportProgress.report({phase:'data',file:'',doneBytes:d,totalBytes:T,doneFiles:0,totalFiles:9});rep(0);for(let i=1;i<=6;i++){await s(600);rep(Math.round(T*0.06*i));}await s(400);})()"
+   }
+  ]
+ },
+ {
+  "name": "export-progress-prepare",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/bureau-carnet-exporter-carnet.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   }
+  ]
+ },
+ {
+  "name": "export-progress-write",
+  "note": "To-do #323: no mock-up of the in-progress state; the left side is the export dialog that comes before it.",
+  "mockup": "docs/mockups/bureau-carnet-exporter-carnet.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1200));const {exportProgress}=await import('/src/lib/export-progress.svelte.js');exportProgress.begin();await new Promise(r=>setTimeout(r,700));})()"
+   },
+   {
+    "eval": "(async()=>{const {exportProgress}=await import('/src/lib/export-progress.svelte.js');const T=41943040;const s=(ms)=>new Promise(r=>setTimeout(r,ms));const rep=(d)=>exportProgress.report({phase:'data',file:'',doneBytes:d,totalBytes:T,doneFiles:0,totalFiles:9});rep(0);for(let i=1;i<=6;i++){await s(600);rep(Math.round(T*0.06*i));}await s(400);})()"
+   }
+  ]
+ }
+]

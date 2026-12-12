@@ -354,9 +354,9 @@ export async function exportFirst() {
   if (openDialog.exporting) return;
   openDialog.exporting = true;
   try {
-    const { buildExport, deliverExport } = await import('./full-export.js');
-    const { file } = await buildExport({ withMedia: true, logbookName: openDialog.logbookName });
-    await deliverExport(file);
+    // With its progress card and « Annuler » (to-do #323); a cancel leaves the dialog as it was.
+    const { runBenthicExport } = await import('./export-progress.svelte.js');
+    await runBenthicExport({ withMedia: true, logbookName: openDialog.logbookName });
   } catch (e) {
     if (!/cancel|abort/i.test(String(/** @type {any} */ (e)?.message ?? e))) {
       console.error('Export before replacing', e);

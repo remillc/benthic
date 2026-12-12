@@ -493,6 +493,13 @@ One progress line from the moment a logbook file or a sites file is received or 
 - When the flow asks a question (the share confirmation, "Remplacer ce carnet" and its name step), the line is hidden while the diver answers and comes back, where it stopped, with the import. The first launch has its own steps: the line ends after the check and starts again, for the import, when the logbook is created.
 - A screen reader hears one text that follows the phase: "Import des plongées, 42 %, 20 secondes restantes". The end of the import is the existing snackbar with the counts ("N plongées ajoutées", "N sites ajoutés").
 
+### Export progress (to-do #323, 12 December 2026)
+
+The `.benthic` export (« Fichier Benthic », « Exporter d'abord ») shows the import's card (`<ProgressCard>`, `bc-export-progress`) while the file is built, on every device; on the desktop the export dialog closes when it starts, as the phone's does. No mock-up of this state: it follows "Import progress" above.
+
+- Two phases (lib/export-progress.js): "Préparation du carnet" while the Benthic data are gathered and the core writes and compresses the logbook (one call that reports nothing: indeterminate, the count says "Préparation du carnet…"), then "Création du fichier", in bytes ("12 Mo sur 40 Mo" and the time left).
+- "Annuler" in both phases: the partial file is deleted (during the first phase, when the core's call returns: its staged file is deleted and no archive is started), "Export annulé. Aucun fichier n'a été créé." is shown, and the screen is as before. Then the share sheet or the save dialog, as before.
+
 ### Desktop logbook (decided on 15 November 2026)
 
 The desktop app (Windows, macOS, Linux; docs/system-design.md, section 7) from 1200 dp wide; below, the tablet layout. Mock-ups `bureau-carnet-profil-droite`, `bureau-carnet-macos`, `bureau-carnet-menu-contextuel`.

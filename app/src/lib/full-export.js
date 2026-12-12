@@ -347,7 +347,8 @@ export const exportFileName = (logbookName = '') => benthicExportName(logbookNam
 
 /**
  * @typedef {Object} ExportProgress
- * @property {'logbook'|'data'|'media'|'finish'} phase
+ * @property {'prepare'|'logbook'|'data'|'media'|'finish'} phase `prepare`: the Benthic data are gathered and the core writes (and
+ *   compresses) the logbook, in one call that reports nothing inside; the bytes are counted from the next phase on
  * @property {string} file the file being written
  * @property {number} doneBytes
  * @property {number} totalBytes
@@ -358,7 +359,8 @@ export const exportFileName = (logbookName = '') => benthicExportName(logbookNam
 /**
  * Writes the archive. Progress is in bytes of content (`doneBytes` of `totalBytes`), so that the time-left
  * estimator (lib/time-left.js) can be fed with them. On cancel or failure the file is deleted and the error is
- * thrown (an `AbortError` for a cancel).
+ * thrown (an `AbortError` for a cancel). A cancel during `prepare` takes effect when the core's call returns: its
+ * staged file is deleted and no archive is created.
  * @param {{ withMedia?: boolean, onProgress?: (p: ExportProgress) => void, signal?: AbortSignal, zip64At?: number, logbookName?: string, fileName?: string, scope?: 'dive' }} [options]
  *   `logbookName` names the file, unless `fileName` gives the name itself; `scope: 'dive'` is one dive shared as a file (lib/dive-file.js): its
  *   own README, and `scope` in the manifest
@@ -373,11 +375,18 @@ export async function buildExport({ withMedia = false, onProgress, signal, zip64
     if (aborted()) throw signal?.reason instanceof Error ? signal.reason : new DOMException('The export was cancelled', 'AbortError');
   };
   check();
+  onProgress?.({ phase: 'prepare', file: '', doneBytes: 0, totalBytes: 0, doneFiles: 0, totalFiles: 0 });
 
   // With the photos and videos, the list of each dive's (`media/`) goes too: the import attaches them to their dives again
   // (task 2026-12-11-572).
   const data = await collectData(withMedia && !deps.mediaRefs ? { ...deps, mediaRefs: true } : deps);
+  check();
   const logbookFile = deps.logbook.open ? await deps.logbook.open() : null;
+  if (aborted()) {
+    // Cancelled while the core wrote the logbook: its staged file goes, nothing else was created.
+    await logbookFile?.dispose().catch(() => {});
+    check();
+  }
   const logbookBytes = logbookFile ? null : ((await deps.logbook.read?.()) ?? null);
   const logbookSize = logbookFile?.size ?? logbookBytes?.length ?? 0;
   const hasLogbook = !!logbookFile || !!logbookBytes;

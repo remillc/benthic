@@ -707,3 +707,60 @@ test('a deflated entry above the ZIP64 threshold gets ZIP64 records, and a compr
   const bad = createZipWriter(async () => {}, { now: FIXED });
   await assert.rejects(bad.addDeflated('b.txt', packed, { size: plain.length, compressedSize: packed.length + 1, crc32: 0, sha256: '' }), /ZIP_SIZE_MISMATCH/);
 });
+
+test('progress starts with « prepare » before the core writes the logbook, then counts the bytes (to-do #323)', async () => {
+  const dir = tempDir();
+  try {
+    const { deps, ssrf } = await fixture();
+    deps.openFile = folderSink(dir);
+    const staging = fakeStagedCore();
+    const staged = staging.put('logbook.ssrf', Buffer.from(ssrf));
+    const progress = [];
+    deps.logbook = {
+      diveCount: async () => 1,
+      open: async () => {
+        // The core's one call: nothing but « prepare » was reported before it.
+        assert.deepEqual(
+          progress.map((p) => p.phase),
+          ['prepare'],
+        );
+        return { size: staged.size, chunks: () => readChunks(staging.core, staged.path, staged.size), dispose: async () => staging.core.discardImport({ path: staged.path }) };
+      },
+    };
+    await buildExport({ onProgress: (p) => progress.push(p) }, deps);
+    assert.equal(progress[0].phase, 'prepare');
+    assert.equal(progress[0].totalBytes, 0);
+    assert.ok(progress.slice(1).every((p) => p.phase !== 'prepare' && p.totalBytes > 0));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a cancel while the core writes the logbook deletes its staged file and creates no archive (to-do #323)', async () => {
+  const dir = tempDir();
+  try {
+    const { deps, ssrf } = await fixture();
+    let opened = 0;
+    deps.openFile = async (name) => {
+      opened++;
+      return folderSink(dir)(name);
+    };
+    const staging = fakeStagedCore();
+    const staged = staging.put('logbook.ssrf', Buffer.from(ssrf));
+    const controller = new AbortController();
+    deps.logbook = {
+      diveCount: async () => 1,
+      open: async () => {
+        // « Annuler » pressed while the core's call runs: it cannot be stopped, its answer is thrown away.
+        controller.abort();
+        return { size: staged.size, chunks: () => readChunks(staging.core, staged.path, staged.size), dispose: async () => staging.core.discardImport({ path: staged.path }) };
+      },
+    };
+    await assert.rejects(buildExport({ signal: controller.signal }, deps), (e) => e.name === 'AbortError');
+    assert.equal(staging.files.size, 0, 'the staged logbook is deleted');
+    assert.equal(opened, 0, 'no archive was started');
+    assert.deepEqual(readdirSync(dir), []);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
