@@ -362,7 +362,7 @@ export async function exportDives(ids, format, anonymize, prefs, whole = false, 
     whole && format === 'ssrf'
       ? logbookExportName(getLogbookName() || t('welcomeSteps.defaultName'), day, t('desktop.export.fileLogbook'))
       : `${t('share.exportPrefix', { n: String(ids.length) })}-${day}.${ext}`;
-  const { uri, mime } = await exportFile(ids, format, anonymize, prefs, name, showName);
+  const { uri, mime } = await exportFile(ids, format, anonymize, prefs, name, showName, whole);
   await BenthicCore.grantShareFile({ uri, mime });
   await Share.share({ title: name, files: [uri], dialogTitle: t('share.title') });
 }
@@ -376,9 +376,10 @@ export async function exportDives(ids, format, anonymize, prefs, whole = false, 
  * @param {any} prefs
  * @param {string} name the file's name
  * @param {boolean} [showName] « Mon nom dans l’en-tête » (PDF only; « Anonymiser » removes the name anyway)
+ * @param {boolean} [whole] the whole logbook: a UDDF file then carries the whole inventory and the diver's profile (lib/uddf-export.js)
  * @returns {Promise<{uri: string, mime: string}>}
  */
-export async function exportFile(ids, format, anonymize, prefs, name, showName = true) {
+export async function exportFile(ids, format, anonymize, prefs, name, showName = true, whole = false) {
   let uri;
   if (format === 'pdf') {
     const pages = [];
@@ -393,6 +394,8 @@ export async function exportFile(ids, format, anonymize, prefs, name, showName =
     ({ uri } = await BenthicCore.htmlToPdf({ html, name, letter: letterPaper() }));
   } else {
     ({ uri } = await BenthicCore.exportDives({ ids, format, anonymize, name }));
+    // UDDF: what Benthic keeps and the core's export leaves out, added (to-do #175).
+    if (format === 'uddf') uri = await (await import('./uddf-export.js')).completeUddfFile(ids, anonymize, name, whole, uri);
   }
   const mime = { ssrf: 'application/xml', uddf: 'application/xml', csv: 'text/csv', csvProfiles: 'text/csv', pdf: 'application/pdf' }[format];
   return { uri, mime };

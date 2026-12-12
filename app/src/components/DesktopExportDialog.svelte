@@ -82,7 +82,7 @@
         return;
       }
       const name = exportFileName(/** @type {any} */ (scope), numbers, format, day, { dives: t('desktop.export.fileDives'), logbook: t('desktop.export.fileLogbook') }, entry ? displayName(entry, t) : '');
-      const { uri } = await exportFile(ids, format, anonymize, prefs, name, showName);
+      const { uri } = await exportFile(ids, format, anonymize, prefs, name, showName, wholeLogbook);
       const result = await /** @type {any} */ (window).benthicDesktop.saveAs({ path: uri, name });
       onclose();
       if (result?.saved) showSnackbar(t('desktop.export.saved', { n: ids.length }));
