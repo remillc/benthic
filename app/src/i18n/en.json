@@ -3170,7 +3170,7 @@
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
-      "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot.",
+      "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot and the app’s technical log; the description is optional.",
       "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond."
     ],
     "source": "Source code",
@@ -7824,7 +7824,6 @@
       "idea": "Idea"
     },
     "description": "Description",
-    "descriptionRequired": "Description *",
     "hint": "What you saw, and where.",
     "attach": "Attach a screenshot",
     "captureNote": "The {screen} screen, without the Report button.",

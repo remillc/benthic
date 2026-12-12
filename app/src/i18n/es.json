@@ -3362,7 +3362,7 @@
     "feedback": "Dar tu opinión",
     "feedbackText": "En la página del proyecto, en GitHub",
     "releaseNotes": [
-      "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional.",
+      "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional y el registro técnico de la app; la descripción es opcional.",
       "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde."
     ],
     "source": "Código fuente",
@@ -8234,7 +8234,6 @@
       "idea": "Idea"
     },
     "description": "Descripción",
-    "descriptionRequired": "Descripción *",
     "hint": "Lo que vio, y dónde.",
     "attach": "Adjuntar una captura de pantalla",
     "captureNote": "La pantalla {screen}, sin el botón Informar.",

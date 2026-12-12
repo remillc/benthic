@@ -5,9 +5,10 @@
   // desktop, a Material 3 dialog of 560 dp with « Annuler » and « Envoyer » at the bottom (android-tablette-feedback-dialogue*,
   // bureau-feedback-dialogue*); iPad, a form sheet of 540 pt with « Annuler » and « Envoyer » in its bar
   // (tablette-feedback-dialogue*); iPhone (no mock-up: the task's words), the iPad's sheet at full height with a grab bar.
-  // Content: the type (filter chips, or iOS's segmented control), the description (required), « Joindre une capture de
+  // Content: the type (filter chips, or iOS's segmented control), the description (optional since 12 December 2026, Christian), « Joindre une capture de
   // l’écran » (unchecked) with the thumbnail and the screen's name, then what goes with it and « Aucune donnée du carnet. ».
-  // The state is lib/feedback.svelte.js; « Envoyer » stays off until the description has text.
+  // The state is lib/feedback.svelte.js; « Envoyer » is on with an empty description (off only while a feedback is on its way).
+  // The app's log and navigation trace go with every feedback (lib/feedback.js), as an error report's; no box for it.
   import { t } from '../lib/i18n.js';
   import { FEEDBACK_TYPES, appLine, canSendFeedback, deviceLine, thumbnailSize } from '../lib/feedback.js';
   import { closeFeedback, feedback, feedbackLook, languageName, submitFeedback } from '../lib/feedback.svelte.js';
@@ -118,14 +119,12 @@
 
       {#if ios}<div class="bc-feedback-dialog--label" id="{id}-description">{t('feedback.description')}</div>{/if}
       <div class="bc-feedback-dialog--field" class:bc-feedback-dialog--field-active={focused} class:bc-feedback-dialog--field-filled={feedback.draft.text !== ''}>
-        {#if !ios}<label class="bc-feedback-dialog--field-label" for="{id}-text">{t('feedback.descriptionRequired')}</label>{/if}
+        {#if !ios}<label class="bc-feedback-dialog--field-label" for="{id}-text">{t('feedback.description')}</label>{/if}
         <textarea
           id="{id}-text"
           class="bc-feedback-dialog--text"
           rows="3"
           maxlength="5000"
-          required
-          aria-required="true"
           aria-labelledby={ios ? `${id}-description` : undefined}
           aria-describedby={!ios ? `${id}-hint` : undefined}
           placeholder={ios ? t('feedback.hint') : ''}

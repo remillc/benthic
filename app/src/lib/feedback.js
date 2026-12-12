@@ -5,8 +5,11 @@
 // what each answer of the server means. The server's contract is benthic-server, docs/feedback.md (`POST /v1/feedback`,
 // with the session when signed in, anonymous otherwise). The reactive side is lib/feedback.svelte.js.
 //
-// Nothing from the logbook is ever sent: the text the tester types, the type, the screenshot when the box is checked, and
-// the context below (app, system, model, language, the screen's name).
+// Nothing from the logbook is ever sent: the text the tester types (optional since 12 December 2026, Christian), the type,
+// the screenshot when the box is checked, the context below (app, system, model, language, the screen's name) and, since
+// 12 December 2026, the app's log: exactly the lines an error report carries (lib/error-report.js, reportLog: the app's
+// own log and the navigation trace, scrubbed by lib/error-scrub.js), at most 100 lines of 300 characters.
+import { reportLog } from './error-report.js';
 
 /** The four types, in the order of the dialog; the value is the one the server stores. */
 export const FEEDBACK_TYPES = /** @type {const} */ (['bug', 'ui', 'suggestion', 'idea']);
@@ -45,6 +48,7 @@ export const CONTEXT_LIMITS = Object.freeze({ appVersion: 40, appBuild: 20, plat
  * @property {string} text
  * @property {string} [screenshot] base64 of a JPEG or PNG, only when the box was checked
  * @property {FeedbackContext} context
+ * @property {string[]} [log] the app's log and navigation trace when the tab was tapped, scrubbed (lib/error-report.js, reportLog)
  */
 
 /** @param {unknown} v @param {number} max */
@@ -61,8 +65,12 @@ const cut = (v, max) => (typeof v === 'string' ? v.replace(/[\u0000-\u001f\u007f
 export const sendsWithSession = (writer, account) =>
   !!writer && !!account.signedIn && !!account.email && account.email.trim().toLowerCase() === writer.trim().toLowerCase();
 
-/** Whether « Envoyer » can be pressed: some text, not too long. @param {string} text */
-export const canSendFeedback = (text) => typeof text === 'string' && text.trim().length > 0 && [...text.trim()].length <= FEEDBACK_TEXT_MAX;
+/**
+ * Whether « Envoyer » can be pressed: a text not too long. The text is optional (Christian, 12 December 2026): an empty one
+ * sends the type, the context and the log.
+ * @param {string} text
+ */
+export const canSendFeedback = (text) => typeof text === 'string' && [...text.trim()].length <= FEEDBACK_TEXT_MAX;
 
 /** A type the server knows, else the default (Bogue). @param {unknown} type @returns {FeedbackType} */
 export const feedbackType = (type) => (FEEDBACK_TYPES.includes(/** @type {any} */ (type)) ? /** @type {FeedbackType} */ (type) : 'bug');
@@ -93,14 +101,17 @@ export function decodedSize(b64) {
 }
 
 /**
- * The feedback the dialog sends. The screenshot goes only when the box is checked and the image is small enough.
- * @param {{ clientId: string, type: unknown, text: string, attach: boolean, screenshot?: string|null, context: Record<string, unknown> }} input
+ * The feedback the dialog sends. The screenshot goes only when the box is checked and the image is small enough. The log
+ * (the app's own lines, then the navigation trace's) is scrubbed and cut here again, as an error report's.
+ * @param {{ clientId: string, type: unknown, text: string, attach: boolean, screenshot?: string|null, context: Record<string, unknown>, log?: string[], nav?: string[] }} input
  * @returns {FeedbackItem}
  */
-export function feedbackItem({ clientId, type, text, attach, screenshot, context }) {
+export function feedbackItem({ clientId, type, text, attach, screenshot, context, log = [], nav = [] }) {
   /** @type {FeedbackItem} */
   const item = { clientId, type: feedbackType(type), text: String(text ?? '').trim(), context: feedbackContext(context) };
   if (attach && screenshot && decodedSize(screenshot) <= FEEDBACK_SCREENSHOT_MAX) item.screenshot = base64Of(screenshot);
+  const lines = reportLog(Array.isArray(log) ? log : [], Array.isArray(nav) ? nav : []);
+  if (lines.length) item.log = lines;
   return item;
 }
 
@@ -110,6 +121,7 @@ export function feedbackBody(item) {
   const body = { clientId: item.clientId, type: item.type, text: item.text };
   if (item.screenshot) body.screenshot = item.screenshot;
   if (item.context && Object.keys(item.context).length) body.context = item.context;
+  if (Array.isArray(item.log) && item.log.length) body.log = item.log;
   return body;
 }
 

@@ -205,6 +205,18 @@ export function contextFields(context = {}) {
 }
 
 /**
+ * The `log` of a report, and of a feedback (lib/feedback.js, since 12 December 2026): the last LOG_LINES lines of the app's
+ * own log, then the last NAV_LINES lines of the navigation trace, each scrubbed and cut to 300 characters. So at most 100
+ * lines and 30 000 characters, within the server's limits for both (200 lines of 500 characters, 30 000 in all).
+ * @param {string[]} [log] the app's log (recentLog)
+ * @param {string[]} [nav] the navigation trace, packed (lib/nav-trace.js, traceLines)
+ * @returns {string[]}
+ */
+export function reportLog(log = [], nav = []) {
+  return [...scrubLines(log.slice(-LOG_LINES), 300), ...scrubLines(nav.slice(-NAV_LINES), 300)];
+}
+
+/**
  * @param {Object} input
  * @param {ReportKind} input.kind
  * @param {string} input.message
@@ -230,7 +242,7 @@ export function buildReport({ kind, message, stack = '', route = '', log = [], n
     occurredAt: stamp,
     message: scrub(message, 2000),
     stack: scrub(stack, 12000),
-    log: [...scrubLines(log.slice(-LOG_LINES), 300), ...scrubLines(nav.slice(-NAV_LINES), 300)],
+    log: reportLog(log, nav),
     ...contextFields(context),
   };
 }
