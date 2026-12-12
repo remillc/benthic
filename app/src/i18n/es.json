@@ -4975,6 +4975,9 @@
     "main": {
       "missingTitle": "No se encuentra “{name}”",
       "missingText": "El archivo se movió o se eliminó. Se quita de los diarios recientes.",
+      "accessLostTitle": "Benthic ya no puede abrir «{name}»",
+      "accessLostText": "El archivo se movió o se perdió el permiso para leerlo. Elíjalo de nuevo para dar acceso a Benthic.",
+      "chooseAgain": "Elegir el archivo…",
       "ok": "OK",
       "openTitle": "Abrir un diario",
       "fileFilter": "Diario",

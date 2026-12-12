@@ -4748,6 +4748,9 @@
     "main": {
       "missingTitle": "«  {name}  » est introuvable",
       "missingText": "Le fichier a été déplacé ou supprimé. Il est retiré des carnets récents.",
+      "accessLostTitle": "Benthic ne peut plus ouvrir « {name} »",
+      "accessLostText": "Le fichier a été déplacé, ou l’autorisation de le lire a été perdue. Choisissez-le de nouveau pour donner l’accès à Benthic.",
+      "chooseAgain": "Choisir le fichier…",
       "ok": "OK",
       "openTitle": "Ouvrir un carnet",
       "fileFilter": "Carnet",

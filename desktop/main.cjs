@@ -13,6 +13,7 @@ const fs = require('node:fs');
 const { app, BrowserWindow, ipcMain, safeStorage, shell, protocol, net, Menu, dialog, Notification, powerSaveBlocker } = require('electron');
 const { pathToFileURL } = require('node:url');
 const { setupBridge } = require('./bridge.cjs');
+const { createMasAccess } = require('./mas-access.cjs');
 const { setupBluetooth } = require('./bluetooth.cjs');
 const { setupPower } = require('./power.cjs');
 const { buildMenu } = require('./menu.cjs');
@@ -330,7 +331,9 @@ app.whenReady().then(async () => {
       log: (text) => console.error('[desktop]', text),
     }),
   });
-  const bridge = setupBridge({ ipcMain, app, safeStorage, hostPath: hostPath(), resourcesDir: resources, cloud, onHostCrash: (reason) => crashes.write('Core helper', reason) });
+  // Mac App Store build only (`process.mas`): the bookmarks that keep the diver's files reachable under the App Sandbox.
+  const masAccess = createMasAccess({ app, userData: app.getPath('userData'), enabled: !!process.mas });
+  const bridge = setupBridge({ ipcMain, app, safeStorage, hostPath: hostPath(), resourcesDir: resources, cloud, masAccess, onHostCrash: (reason) => crashes.write('Core helper', reason) });
   bridgeMedia = bridge.media;
   // The dive computer download over Bluetooth Low Energy: the device choice of Web Bluetooth (bluetooth.cjs).
   setupBluetooth({ ipcMain, log: (text) => console.error('[bluetooth]', text) });
@@ -429,6 +432,7 @@ app.whenReady().then(async () => {
     onChange: rebuildMenu,
     home: app.getPath('home'),
     cloud,
+    masAccess,
   });
   // The logbooks open now are what « Le dernier carnet » reopens at the next start.
   app.on('before-quit', () => windows?.beforeQuit());
