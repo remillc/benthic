@@ -159,12 +159,17 @@ const DEBUG_FINGERPRINT = '7D:01:A3:29:6D:F9:18:27:45:48:41:A1:40:DC:49:A2:AB:11
  * there, only builds signed with the debug key open https links in the app.
  * @type {string[]}
  */
-const RELEASE_FINGERPRINTS = [];
+const RELEASE_FINGERPRINTS = [
+  // Google Play's app signing key (Play Console, Test and release > App integrity > App signing), 12 December 2026:
+  // it signs the app installed from Google Play.
+  'B0:B7:3F:6A:19:47:6E:69:DC:13:58:65:86:B5:CD:9C:E5:7C:B0:74:3F:F7:D7:44:47:FE:09:3C:A7:55:A3:5F',
+  // The upload key (benthic-upload.jks): it signs the APK of the GitHub releases and the one installed by cable.
+  '2D:83:3B:E3:B0:DF:95:24:FB:9E:28:0C:F4:85:9D:AE:DC:36:9A:26:AA:E6:72:D9:54:DD:B4:67:5B:D2:09:AA',
+];
 /**
- * The Apple Team ID, ten characters (developer.apple.com > Membership). TEAMID is a
- * placeholder: iOS Universal Links do not work until it is replaced.
+ * The Apple Team ID, ten characters (developer.apple.com > Membership).
  */
-const APPLE_TEAM_ID = 'TEAMID';
+const APPLE_TEAM_ID = 'Q9555WKT28';
 /** The paths of the app's https links: the app's intent filters and Associated Domains cover them. */
 const APP_PATHS = ['/dives/at/*', '/sites/*', '/plan/*', '/plans/*', '/tools/*', '/statistics/*'];
 
