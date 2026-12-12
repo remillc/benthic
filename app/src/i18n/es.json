@@ -2174,14 +2174,18 @@
     "divelogsTitle": "divelogs.de",
     "divelogsHelp": "Con tu usuario de divelogs.de.",
     "divelogsFormTitle": "Importar desde divelogs.de",
-    "divelogsUser": "Nombre de usuario",
-    "divelogsPassword": "Contraseña",
+    "divelogsUser": "Usuario de divelogs.de",
+    "divelogsPassword": "Contraseña de divelogs.de",
     "credentialsNote": "Benthic no guarda estas credenciales.",
     "importAction": "Importar",
     "progressConnect": "Conectando con divelogs.de",
     "progressAccount": "Cuenta “{user}”",
     "progressDownload": "Descargando inmersiones",
     "progressCount": "{done} de {total}",
+    "progressDives": {
+      "one": "{n} inmersión",
+      "other": "{n} inmersiones"
+    },
     "progressRead": "Leyendo sitios y equipo",
     "progressHelp": "Mantén la app abierta hasta que termine. Aún no se añade nada: después elegirás dónde guardar el diario.",
     "progressHelpDesktop": "Mantén la app abierta hasta que termine. No se añade nada antes del final.",
@@ -3363,7 +3367,8 @@
     "feedbackText": "En la página del proyecto, en GitHub",
     "releaseNotes": [
       "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional.",
-      "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde."
+      "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde.",
+      "Importar desde divelogs.de: nombres de los campos dentro de los campos; paso « Leyendo sitios y equipo » visible durante la lectura."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",

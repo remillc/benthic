@@ -2040,14 +2040,18 @@
     "divelogsTitle": "divelogs.de",
     "divelogsHelp": "Avec votre identifiant divelogs.de.",
     "divelogsFormTitle": "Importer depuis divelogs.de",
-    "divelogsUser": "Nom d’utilisateur",
-    "divelogsPassword": "Mot de passe",
+    "divelogsUser": "Nom d’utilisateur divelogs.de",
+    "divelogsPassword": "Mot de passe divelogs.de",
     "credentialsNote": "Benthic ne garde pas ces identifiants.",
     "importAction": "Importer",
     "progressConnect": "Connexion à divelogs.de",
     "progressAccount": "Compte « {user} »",
     "progressDownload": "Téléchargement des plongées",
     "progressCount": "{done} sur {total}",
+    "progressDives": {
+      "one": "{n} plongée",
+      "other": "{n} plongées"
+    },
     "progressRead": "Lecture des sites et de l’équipement",
     "progressHelp": "Gardez l’app ouverte jusqu’à la fin. Rien n’est encore ajouté : vous choisirez ensuite où garder le carnet.",
     "progressHelpDesktop": "Gardez l’app ouverte jusqu’à la fin. Rien n’est ajouté avant la fin.",
@@ -3171,7 +3175,8 @@
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
       "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option.",
-      "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas."
+      "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas.",
+      "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",

@@ -2,7 +2,9 @@
   // @ts-check
   // An outlined text field of the release edition's first launch (task 2026-11-15-218; mock-ups
   // docs/mockups/android-tablette-premier-lancement-production-*.dc.html): 1 dp outline, 2 dp in the blue on
-  // focus, the label on the outline, 12 dp corners. 52 dp high (56 dp for the logbook's name).
+  // focus, the label on the outline, 12 dp corners. 52 dp high (56 dp for the logbook's name). `inset` (task 2026-12-12-583;
+  // mock-up android-premier-lancement-production-importer-divelogs): while the field is empty and not focused, its label
+  // sits inside it in the muted colour, and floats onto the outline once focused or filled.
   import Icon from './Icon.svelte';
   import { iosPhone } from '../lib/first-launch-phone.js';
   import { layout, ios } from '../lib/layout.svelte.js';
@@ -16,6 +18,7 @@
    *   type?: string,
    *   mono?: boolean,
    *   tall?: boolean,
+   *   inset?: boolean,
    *   error?: string,
    *   help?: string,
    *   disabled?: boolean,
@@ -32,6 +35,7 @@
     type = 'text',
     mono = false,
     tall = false,
+    inset = false,
     error = '',
     help = '',
     disabled = false,
@@ -48,7 +52,7 @@
   const id = `bc-release-field-${Math.random().toString(36).slice(2, 8)}-${uid++}`;
 </script>
 
-<div class="bc-release-field {extra}" class:bc-release-field--error={!!error} class:bc-release-field--tall={tall} class:bc-release-field--ios={iphone} class:bc-release-field--noted={!!error || !!help}>
+<div class="bc-release-field {extra}" class:bc-release-field--error={!!error} class:bc-release-field--tall={tall} class:bc-release-field--inset={inset && !iphone} class:bc-release-field--ios={iphone} class:bc-release-field--noted={!!error || !!help}>
   <div class="bc-release-field--box">
     <input
       {id}
@@ -57,6 +61,7 @@
       {type}
       {disabled}
       {autocomplete}
+      placeholder={inset ? ' ' : undefined}
       autocapitalize="off"
       autocorrect="off"
       spellcheck="false"
@@ -147,6 +152,32 @@
 
     .bc-release-field--input:focus + .bc-release-field--label {
       color: var(--bc-release-row-main);
+    }
+
+    /* `inset`: the label inside the empty field, at the place of the text (the placeholder is one space, so
+       :placeholder-shown means empty). */
+    .bc-release-field--inset {
+      .bc-release-field--label {
+        transition:
+          top 0.15s,
+          font-size 0.15s,
+          line-height 0.15s;
+      }
+
+      .bc-release-field--input:placeholder-shown:not(:focus) + .bc-release-field--label {
+        top: 0;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        background: none;
+        font-size: 16px;
+        line-height: 20px;
+        font-weight: 400;
+      }
+
+      &:not(.bc-release-field--error) .bc-release-field--input:placeholder-shown:not(:focus) + .bc-release-field--label {
+        color: var(--bc-text-2);
+      }
     }
 
     /* The error mark at the end of the field (mock-up …-webdav-erreur-paysage). */
@@ -306,7 +337,8 @@
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .bc-release-field--input {
+      .bc-release-field--input,
+      .bc-release-field--inset .bc-release-field--label {
         transition: none;
       }
     }

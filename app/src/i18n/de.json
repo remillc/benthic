@@ -2068,14 +2068,18 @@
     "divelogsTitle": "divelogs.de",
     "divelogsHelp": "Mit deinem divelogs.de-Login.",
     "divelogsFormTitle": "Von divelogs.de importieren",
-    "divelogsUser": "Benutzername",
-    "divelogsPassword": "Passwort",
+    "divelogsUser": "divelogs.de-Benutzername",
+    "divelogsPassword": "divelogs.de-Passwort",
     "credentialsNote": "Benthic speichert diese Zugangsdaten nicht.",
     "importAction": "Importieren",
     "progressConnect": "Verbindung zu divelogs.de",
     "progressAccount": "Konto „{user}“",
     "progressDownload": "Tauchgänge werden geladen",
     "progressCount": "{done} von {total}",
+    "progressDives": {
+      "one": "{n} Tauchgang",
+      "other": "{n} Tauchgänge"
+    },
     "progressRead": "Tauchplätze und Ausrüstung werden gelesen",
     "progressHelp": "Lass die App geöffnet, bis es fertig ist. Noch wird nichts hinzugefügt: Danach wählst du, wo das Logbuch liegt.",
     "progressHelpDesktop": "Lass die App geöffnet, bis es fertig ist. Vorher wird nichts hinzugefügt.",
@@ -3199,7 +3203,8 @@
     "feedbackText": "Auf der Projektseite, in GitHub",
     "releaseNotes": [
       "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto.",
-      "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet."
+      "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet.",
+      "Import von divelogs.de: Feldnamen in den Feldern; Schritt « Tauchplätze und Ausrüstung werden gelesen » während des Lesens."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",

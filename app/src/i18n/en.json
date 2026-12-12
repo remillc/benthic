@@ -2040,14 +2040,18 @@
     "divelogsTitle": "divelogs.de",
     "divelogsHelp": "With your divelogs.de login.",
     "divelogsFormTitle": "Import from divelogs.de",
-    "divelogsUser": "User name",
-    "divelogsPassword": "Password",
+    "divelogsUser": "divelogs.de user name",
+    "divelogsPassword": "divelogs.de password",
     "credentialsNote": "Benthic does not keep these credentials.",
     "importAction": "Import",
     "progressConnect": "Connecting to divelogs.de",
     "progressAccount": "Account “{user}”",
     "progressDownload": "Downloading dives",
     "progressCount": "{done} of {total}",
+    "progressDives": {
+      "one": "{n} dive",
+      "other": "{n} dives"
+    },
     "progressRead": "Reading sites and gear",
     "progressHelp": "Keep the app open until it is done. Nothing is added yet: you will choose where to keep the logbook next.",
     "progressHelpDesktop": "Keep the app open until it is done. Nothing is added before the end.",
@@ -3171,7 +3175,8 @@
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
       "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot.",
-      "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond."
+      "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond.",
+      "Import from divelogs.de: field names inside the fields; « Reading sites and gear » step shown while it runs."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

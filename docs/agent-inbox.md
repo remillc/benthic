@@ -10967,7 +10967,7 @@ Christian decided this on 12 December 2026. No mock-up: the list is the one alre
 - [ ] Names, volumes and pressures match Subsurface's table; the file written is read back by Subsurface.
 - [ ] A deleted default type stays deleted after a restart and a sync.
 
-## [ ] 2026-12-12-583 Import from divelogs.de: field texts, and the « Lecture des sites et de l’équipement » step while it runs
+## [x] 2026-12-12-583 Import from divelogs.de: field texts, and the « Lecture des sites et de l’équipement » step while it runs
 
 Christian decided this on 12 December 2026. Mock-ups in `docs/mockups/`: `android-premier-lancement-production-importer-divelogs` (changed) and `android-premier-lancement-production-importer-divelogs-lecture` (new), canvas « Téléphone 2 », page « Pour commencer », group « Depuis divelogs.de ». Code: `components/FirstLaunchDivelogs.svelte`.
 

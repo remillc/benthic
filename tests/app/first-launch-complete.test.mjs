@@ -159,6 +159,28 @@ test('divelogs.de: wrong credentials are told under the password, with the note 
   assert.match(field, /\{#if error\}[\s\S]*\{\/if\}\s*\{#if help\}/);
 });
 
+test('divelogs.de (task 2026-12-12-583): the labels sit inside the empty fields, and the reading step has its own bar', () => {
+  const all = Object.fromEntries(['fr', 'en', 'de', 'es'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`)).welcomeSteps]));
+  assert.equal(all.fr.divelogsUser, 'Nom d’utilisateur divelogs.de');
+  assert.equal(all.fr.divelogsPassword, 'Mot de passe divelogs.de');
+  assert.deepEqual(all.fr.progressDives, { one: '{n} plongée', other: '{n} plongées' });
+  for (const l of ['en', 'de', 'es']) {
+    assert.match(all[l].divelogsUser, /divelogs\.de/, l);
+    assert.match(all[l].divelogsPassword, /divelogs\.de/, l);
+    assert.ok(all[l].progressDives.one && all[l].progressDives.other, l);
+  }
+  const divelogs = read('components/FirstLaunchDivelogs.svelte');
+  // Both fields carry their label inside while empty and not focused.
+  assert.equal(divelogs.match(/<ReleaseField label=\{t\('welcomeSteps\.divelogs(User|Password)'\)\} inset /g)?.length, 2);
+  const field = read('components/ReleaseField.svelte');
+  assert.match(field, /placeholder=\{inset \? ' ' : undefined\}/);
+  assert.match(field, /\.bc-release-field--input:placeholder-shown:not\(:focus\) \+ \.bc-release-field--label \{\s+top: 0;/);
+  // Reading: the download shows the number of dives and no bar; the read step has an indeterminate bar.
+  assert.match(divelogs, /\{#if d\.phase === 'read'\}[\s\S]*?t\('welcomeSteps\.progressDives', \{ n: d\.done \}\)/);
+  assert.match(divelogs, /\{#if d\.phase !== 'read'\}\s*<div class="bc-first-launch-divelogs--bar">\s*<LinearWavyProgress value=/);
+  assert.match(divelogs, /\{#if d\.phase === 'read' && !d\.interrupted\}[\s\S]*?<LinearWavyProgress indeterminate label=\{t\('welcomeSteps\.progressRead'\)\}/);
+});
+
 // --- The download that resumes -----------------------------------------------------------------------------
 
 function fakeDivelogs({ ids, failAt = -1 }) {

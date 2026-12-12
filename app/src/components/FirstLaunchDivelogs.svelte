@@ -1,7 +1,8 @@
 <script>
   // @ts-check
   // The divelogs.de import of the release edition's first launch (task 2026-11-15-218; mock-ups
-  // android-tablette-premier-lancement-production-importer-divelogs-paysage and -progres-paysage): the user name
+  // android-tablette-premier-lancement-production-importer-divelogs-paysage and -progres-paysage; the phone's
+  // …-importer-divelogs and -lecture, task 2026-12-12-583): the user name
   // and the password, then the progress on a white paper card with three steps. The credentials live in the
   // form's state only until the download starts, and are never stored. Nothing is added to a logbook here:
   // the dives are read, then « Nouveau carnet » asks where to keep them.
@@ -122,8 +123,8 @@
 </script>
 
 {#if step === 'importDivelogs'}
-  <ReleaseField label={t('welcomeSteps.divelogsUser')} bind:value={d.user} disabled={busy} autocomplete="username" />
-  <ReleaseField label={t('welcomeSteps.divelogsPassword')} bind:value={d.password} type="password" disabled={busy} autocomplete="current-password" error={d.error} help={t('welcomeSteps.credentialsNote')} />
+  <ReleaseField label={t('welcomeSteps.divelogsUser')} inset bind:value={d.user} disabled={busy} autocomplete="username" />
+  <ReleaseField label={t('welcomeSteps.divelogsPassword')} inset bind:value={d.password} type="password" disabled={busy} autocomplete="current-password" error={d.error} help={t('welcomeSteps.credentialsNote')} />
   <button type="button" class="bc-first-launch-divelogs--action" disabled={!ready} aria-busy={busy} onclick={submit}>{t('welcomeSteps.importAction')}</button>
 {:else}
   <div class="bc-first-launch-divelogs--paper">
@@ -149,22 +150,35 @@
           {#if d.phase === 'read'}<Icon name="check" size={16} weight={2.6} />{:else}<span class="bc-first-launch-divelogs--dot"></span>{/if}
         </span>
         <span class="bc-first-launch-divelogs--text">
-          <span class="bc-first-launch-divelogs--name bc-first-launch-divelogs--name-current">{t('welcomeSteps.progressDownload')}</span>
-          <span class="bc-first-launch-divelogs--detail"><ProgressLine done={d.done} total={d.total} count={t('welcomeSteps.progressCount', { done: d.done, total: d.total })} /></span>
+          <span class="bc-first-launch-divelogs--name" class:bc-first-launch-divelogs--name-current={d.phase === 'download'}>{t('welcomeSteps.progressDownload')}</span>
+          {#if d.phase === 'read'}
+            <!-- Read (mock-up …-importer-divelogs-lecture): the number of dives downloaded, no bar. -->
+            <span class="bc-first-launch-divelogs--detail">{t('welcomeSteps.progressDives', { n: d.done })}</span>
+          {:else}
+            <span class="bc-first-launch-divelogs--detail"><ProgressLine done={d.done} total={d.total} count={t('welcomeSteps.progressCount', { done: d.done, total: d.total })} /></span>
+          {/if}
         </span>
       </div>
-      <div class="bc-first-launch-divelogs--bar">
-        <LinearWavyProgress value={d.total ? d.done / d.total : 0} label={t('welcomeSteps.progressDownload')} />
-      </div>
+      {#if d.phase !== 'read'}
+        <div class="bc-first-launch-divelogs--bar">
+          <LinearWavyProgress value={d.total ? d.done / d.total : 0} label={t('welcomeSteps.progressDownload')} />
+        </div>
+      {/if}
     {/if}
     <div class="bc-first-launch-divelogs--step">
       <span class="bc-first-launch-divelogs--mark" class:bc-first-launch-divelogs--current={d.phase === 'read'}>
         {#if d.phase === 'read'}<span class="bc-first-launch-divelogs--dot"></span>{/if}
       </span>
       <span class="bc-first-launch-divelogs--text">
-        <span class="bc-first-launch-divelogs--name" class:bc-first-launch-divelogs--waiting={d.phase !== 'read'}>{t('welcomeSteps.progressRead')}</span>
+        <span class="bc-first-launch-divelogs--name" class:bc-first-launch-divelogs--name-current={d.phase === 'read'} class:bc-first-launch-divelogs--waiting={d.phase !== 'read'}>{t('welcomeSteps.progressRead')}</span>
       </span>
     </div>
+    {#if d.phase === 'read' && !d.interrupted}
+      <!-- The core gives no count while it reads the file: an indeterminate bar. -->
+      <div class="bc-first-launch-divelogs--bar">
+        <LinearWavyProgress indeterminate label={t('welcomeSteps.progressRead')} />
+      </div>
+    {/if}
   </div>
   {#if d.interrupted}
     <p class="bc-first-launch-divelogs--help">{t('welcomeSteps.interruptedHelp', { n: d.done })}</p>
