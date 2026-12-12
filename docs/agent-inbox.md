@@ -10933,3 +10933,19 @@ Christian decided this on 11 December 2026. Mock-ups: `docs/mockups/android-btpl
 
 **Check (tick each in your report):**
 - [ ] The line matches the mock-ups in the four languages, on phone, tablet and desktop.
+
+## [ ] 2026-12-12-581 Beta testers' feedback (to-do #353): the tab becomes a vertical « Feedback » label
+
+Christian decided this on 12 December 2026. Corrects point 2 of task 579 (the tab); the dialog and everything else stay as they are. Mock-ups updated in `docs/mockups/`: `android-feedback-{languette,envoye,hors-reseau}` (canvas « Téléphone 2 »), `android-tablette-feedback-*` and `tablette-feedback-*` with the same three names (canvas « Tablette »), `bureau-feedback-*` with the same three names (canvas « Bureau »).
+
+1. **No icon.** Remove the flag. The tab shows only the word « Feedback », written vertically and read from bottom to top (`writing-mode: vertical-rl` turned 180°).
+2. **Size and shape.** 34 px wide, the height follows the text (about 92 px on phone and desktop, a bit more on tablets with their font): padding 14 px top and bottom, 2 px on the left. Radius 14 on the left side only. Same rust fill (`--bc-tertiary`) and the same small shadow. Text white, 14 px, semi-bold (600), line-height 1, letter-spacing 0.4 px, in the app's font.
+3. **Place.** Unchanged: right edge, vertically centred; on desktop, under the title bar, as today.
+4. **Label.** The visible text and `aria-label`/`title` are « Feedback » in all four languages (fr, en, de, es). The dialog's title stays « Signaler ».
+5. Hiding rules (keyboard, sheet, dialog, menu, screen capture) are unchanged.
+
+**Check (tick each in your report):**
+- [ ] The tab shows « Feedback » vertically, bottom to top, with no icon, on Android phone, Android tablet, iPad, iPhone and desktop.
+- [ ] Size, radius, colour and text style match the mock-ups.
+- [ ] It still hides under keyboards, sheets, dialogs and menus, and is absent from the screenshot.
+- [ ] The label is « Feedback » in fr, en, de and es; the dialog title is unchanged.
