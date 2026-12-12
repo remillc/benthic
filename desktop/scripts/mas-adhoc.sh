@@ -40,6 +40,7 @@ mainPlist="$work/main.plist"
 find "$app/Contents" \( -name '*.dylib' -o -name '*.so' \) -print0 | xargs -0 -n1 codesign --force -s - 
 find "$app/Contents/Frameworks" -maxdepth 1 -name '*.framework' -print0 | xargs -0 -n1 codesign --force -s -
 find "$app/Contents/Frameworks" -maxdepth 1 -name '*.app' -print0 | xargs -0 -n1 codesign --force -s - --entitlements "$child"
+[ -d "$app/Contents/Library/LoginItems" ] && find "$app/Contents/Library/LoginItems" -maxdepth 1 -name '*.app' -print0 | xargs -0 -n1 codesign --force -s - --entitlements "$child"
 codesign --force -s - --entitlements "$child" "$app/Contents/Resources/bin/benthic-host"
 codesign --force -s - --entitlements "$mainPlist" "$app"
 codesign --verify --deep --strict "$app"
