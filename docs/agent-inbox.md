@@ -10981,3 +10981,23 @@ Christian decided this on 12 December 2026. Mock-ups in `docs/mockups/`: `androi
 - [ ] The form opens empty with the two labels inside the fields; they float above once focused or filled.
 - [ ] During the reading step, the screen matches `…-divelogs-lecture` (check, count, current step, indeterminate bar).
 - [ ] Texts in fr, en, de, es.
+
+## [ ] 2026-12-12-584 Desktop: prepare the Mac App Store version (sandbox, files, dive computers, signing)
+
+Christian decided this on 12 December 2026: Benthic Bureau will also be offered on the Mac App Store, beside the DMG of the site. This task is the technical groundwork; it does not depend on the mock-ups (to-do #365) nor on the purchase model, which come later. Target: the existing `mas` target of `desktop/package.json`.
+
+1. **App Sandbox.** Turn on the App Sandbox for the `mas` target with only the rights Benthic needs: files the diver chooses (read and write), outgoing network, USB, serial and Bluetooth. `benthic-host` is signed as a child of the sandbox (`com.apple.security.inherit`). List the entitlements in your report and why each one is there.
+2. **Files.** Opening or creating a logbook goes through the system dialogs. Keep a security-scoped bookmark of the logbook, so that « Ouvrir au démarrage : le dernier carnet » still works after a restart. When the bookmark no longer gives access (file moved, permission lost), the app asks the diver to open the logbook again (plain text for now; the screen comes with #365). Export, backups, the sample logbook and Subsurface's XSLT stylesheets work from the sandbox.
+3. **Dive computers.** Download over USB, serial (FTDI cables) and Bluetooth LE from the sandbox, tried on real dive computers. Note in the report the models that do not work and why.
+4. **Signing and package.** Sign and build the MAS `.pkg` (« Apple Distribution » and « Mac Installer Distribution » certificates, provisioning profile) in the `desktop` workflow, started by hand. Secrets in the repository's secrets, never in the code. Do not submit anything to Apple.
+5. **What differs in the MAS build, and only there** (`process.mas`): no self-update (already the case). List every place that links to the site's purchase or to Paddle (« Acheter Benthic Bureau », the purchase page, the read-only banner…); do not remove them yet, #365 decides what replaces them.
+6. **Report:** what fails in the sandbox and the workaround; the package size; and, without concluding, what the licence of the Subsurface core (`third_party/subsurface`, GPL) means for the App Store terms, and whose consent would be needed. Christian decides.
+
+Out of scope: the purchase model (paid app or free app with an in-app purchase), the server recognising an Apple purchase, the diver who already bought on the site, the App Store listing.
+
+**Check (tick each in your report):**
+- [ ] The MAS package installs and starts on macOS (Apple silicon and Intel, or the universal build) with the sandbox on.
+- [ ] Open, create, export and back up a logbook; the last logbook reopens after a restart; a moved file asks to be opened again.
+- [ ] A download works over USB, serial and Bluetooth LE with the computers at hand.
+- [ ] The DMG build and the Windows and Linux builds are unchanged.
+- [ ] The list of purchase links and the licence note are in the report.

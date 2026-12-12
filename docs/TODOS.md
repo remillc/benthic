@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 365
+Next number: 366
 
 ## List
 
@@ -89,3 +89,4 @@ Next number: 365
 - #361 [design] Après le lancement : exports EPUB (carnet en livre électronique) et Excel (.xlsx). Noté le 12 déc. 2026.
 - #362 [design] Après le lancement : liens YouTube et Vimeo dans une plongée, à côté des photos et des vidéos. Noté le 12 déc. 2026.
 - #363 [design] Après le lancement : photos rangées automatiquement. Un lot de photos est réparti dans les bonnes plongées selon l’heure de prise de vue (EXIF ; lib/exif.js la lit déjà). Noté le 12 déc. 2026.
+- #365 [design] Version Mac App Store de Benthic Bureau : écrans propres à la version MAS. L’achat de l’app par l’App Store (et ce que voit quelqu’un qui a déjà acheté sur le site), le compte, « Découvrir Benthic+ » (abonnement par l’App Store), et le carnet dont l’autorisation d’accès est perdue (« Rouvrir le carnet »). Aucun lien d’achat vers le site ni Paddle. À trancher d’abord : app payante ou gratuite avec achat intégré. Le travail technique est la tâche 584. Noté le 12 déc. 2026.
