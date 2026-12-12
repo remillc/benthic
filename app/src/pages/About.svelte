@@ -578,6 +578,21 @@
       margin: 40px 0;
     }
 
+    /* The Android tablet (Christian, 12 December 2026): the two buttons sit on either side of the 12 dp gap between the
+       two groups below, the same two columns, « Voir sur GitHub » against its right edge and « Site Web » against its left. */
+    :global(.page.bc-about--cards:not(.popup .page)) .bc-about-card .bc-about--free-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+
+      a:first-child {
+        justify-self: end;
+      }
+
+      a:last-child {
+        justify-self: start;
+      }
+    }
+
     .bc-about-card--groups {
       margin-top: 0;
       display: grid;
