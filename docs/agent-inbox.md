@@ -11018,3 +11018,27 @@ Christian decided this on 12 December 2026 (to-do #365): in the Mac App Store, B
 - [ ] A cancelled purchase changes nothing; the message shows.
 - [ ] The price comes from StoreKit.
 - [ ] No link to the site's purchase or to Paddle remains in the MAS build; the DMG, Windows and Linux builds are unchanged.
+
+## [ ] 2026-12-12-587 Desktop: the account button and menu on the « Aucun forfait actif » screens; Mac App Store screens of Benthic Bureau (corrects 586)
+
+Christian decided this on 12 December 2026 (to-do #365). Corrects task 586 on one point: « Restaurer les achats » is not a link on the screens; it is an entry of the account menu, in the Mac App Store build only. Everything else of 586 stands. Mock-ups in `docs/mockups/`, canvas « Bureau », page « Pour commencer (macOS) », group « Version Mac App Store », and page « Pour commencer »:
+- « Premier lancement · Mac App Store », « Compte sans forfait actif · Mac App Store » (menu open), « Achat de Benthic Bureau annulé · Mac App Store », « Benthic Bureau acheté · Mac App Store » (`bureau-mas-*`);
+- « Compte sans forfait actif (Benthic+ échu), sans carnet sur cet ordinateur · bureau » (menu open) and its macOS version (`bureau-compte-sans-forfait*`).
+
+1. **Account button** on the « Aucun forfait actif » screen, every desktop build: top right of the right pane, the same button as the rail's account button (40 px circle, initial, `#114477`). A red dot on it when a notice needs the diver's attention (here: Benthic+ has ended).
+2. **Account menu**, opened by that button, in the style of the account sheet (`#F5F4F0` panel, radius 24, white cards radius 16):
+   - first card: the account (email, « Aucun forfait actif ») and the notice in red, « Votre abonnement Benthic+ a pris fin le {date}. »;
+   - second card, with icons: « Se connecter avec un autre compte » (signs out, then the sign-in screen), « Restaurer les achats » (Mac App Store build only: StoreKit restore, each restored transaction reported to the server, as in 586), « Se déconnecter ».
+3. **Removed from that screen:** the line « vous@exemple.com · Votre abonnement… » under the title, the link « Utiliser un autre compte » and, in the MAS build, the link « Restaurer les achats ». The read-only data sentence stays.
+4. **Mac App Store build:**
+   - « Pour commencer » (first launch): « Acheter Benthic Bureau » reads « 29,99 $ US, une fois, dans l’App Store. Aussi inclus dans Benthic+. » (the price from StoreKit), with a chevron, not the « opens another app » icon; it starts the StoreKit purchase (signing in first when needed). Same on « Aucun forfait actif ».
+   - Purchase cancelled or failed: back on the screen with « L’achat n’a pas abouti. Rien n’a été facturé. » above the choices.
+   - Purchase done: « Benthic Bureau acheté » screen (« Merci ! », « Benthic Bureau est à vous », « Importer un carnet », « Créer un carnet »).
+   - **Silent check:** at every start, the app reads its current StoreKit entitlements and reports any Benthic Bureau transaction the server does not have yet, without showing anything.
+5. Prices everywhere in US dollars: « 14,99 $ US », « 29,99 $ US ».
+
+**Check (tick each in your report):**
+- [ ] Account button, red dot and menu match the mock-ups on Windows, macOS (site) and the MAS build; « Restaurer les achats » only in the MAS build.
+- [ ] « Se connecter avec un autre compte » and « Se déconnecter » work.
+- [ ] MAS: first launch, purchase, cancelled purchase and success screens match the mock-ups; the silent check reports a missing transaction.
+- [ ] Texts in fr, en, de, es.
