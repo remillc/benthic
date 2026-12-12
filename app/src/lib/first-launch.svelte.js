@@ -72,8 +72,11 @@ export const flow = $state({
     lockedUntil: 0,
     /** What « Réessayer » of « Le serveur ne répond pas » repeats; here because each step mounts its screen anew. */
     retry: /** @type {(() => Promise<void>)|null} */ (null),
-    /** The server answered with an error (not « Le serveur ne répond pas »): that screen says « Erreur du serveur ». */
-    answered: false,
+    /**
+     * What that screen says (lib/failure-kind.js): « Le serveur ne répond pas » only when the server gave no answer (`unreachable`),
+     * « Erreur du serveur » when it answered with an error (`server`), « Erreur de l’app » when the app failed on this device (`local`).
+     */
+    failure: /** @type {'unreachable'|'server'|'local'} */ ('unreachable'),
   },
   /**
    * Creating a logbook on the Benthic server (task 2026-11-17-266). `source` is what is sent: the logbook already on
@@ -298,7 +301,7 @@ export function resetFlow() {
   flow.connection = 'idle';
   flow.gitProblem = '';
   Object.assign(flow.webdav, { url: '', user: '', password: '', error: '' });
-  Object.assign(flow.server, { email: '', emailError: false, code: '', error: '', resendAt: 0, lockedUntil: 0, retry: null, answered: false });
+  Object.assign(flow.server, { email: '', emailError: false, code: '', error: '', resendAt: 0, lockedUntil: 0, retry: null, failure: 'unreachable' });
   flow.found = [];
   flow.source = null;
   Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, retry: null });

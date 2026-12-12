@@ -120,7 +120,8 @@
       console.error('Validate: QR code', e);
       code = null;
       drawings = [];
-      const c = e instanceof ServerError ? e.code : 'UNREACHABLE';
+      // Only a server that gave no answer is « offline »; a failure of the app on this device is « failed ».
+      const c = e instanceof ServerError ? e.code : 'FAILED';
       qrError = c === 'SUBSCRIPTION_REQUIRED' ? 'plus' : c === 'TOO_MANY_REQUESTS' ? 'tooMany' : c === 'UNREACHABLE' ? 'offline' : 'failed';
     } finally {
       making = false;

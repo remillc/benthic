@@ -1949,6 +1949,8 @@
     "offlineHelpDesktop": "Check that this computer is connected to the internet, then try again. If the problem continues, the server may be down for maintenance.",
     "serverErrorTitle": "Server error",
     "serverErrorHelp": "The Benthic server answered with an error. Try again. If the problem comes back, write to us.",
+    "localErrorTitle": "App error",
+    "localErrorHelp": "Benthic could not finish this step on this device. The server is not the cause. Try again. If the problem comes back, write to us.",
     "retry": "Try again",
     "otherPlace": "Choose another place",
     "progressConnect": "Connecting to the server",
@@ -3168,7 +3170,8 @@
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
-      "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot."
+      "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot.",
+      "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

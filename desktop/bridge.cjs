@@ -140,6 +140,17 @@ const CREDENTIAL_FIELDS = {
   // Release edition: the device's data key for the sensitive items (docs/architecture.md, section 11.5), for the whole app.
   datakey: ['key'],
 };
+/**
+ * The fields that may be empty. An account without Benthic+ (a Benthic Bureau buyer, an ended subscription) has no logbook on
+ * the server: its sign-in answer has no repository and no git token, and its session is kept all the same (12 December 2026:
+ * the refusal of these empty fields ended the sign-in on « Le serveur ne répond pas »).
+ */
+const CREDENTIAL_OPTIONAL = { server: new Set(['repositoryUrl', 'gitUsername', 'gitToken']) };
+/** Whether a stored or given value holds every field of its kind. @param {string} kind @param {any} value */
+function completeCredentials(kind, value) {
+  if (!value || typeof value !== 'object') return false;
+  return CREDENTIAL_FIELDS[kind].every((field) => typeof value[field] === 'string' && (value[field] !== '' || CREDENTIAL_OPTIONAL[kind]?.has(field) === true));
+}
 const CREDENTIAL_FILES = { cloud: 'cloud-account.bin', git: 'git-remote.bin', server: 'server-session.bin', datakey: 'data-key.bin' };
 const KNOWN_GIT_CODES = new Set(['BAD_ADDRESS', 'BAD_CREDENTIALS', 'BAD_BRANCH', 'DENIED', 'NO_LOG', 'CREATE_FAILED', 'LOG_EXISTS', 'NOT_EMPTY']);
 /** The most one fs.readFile answers: a bigger file is read in pieces (readChunk). */
@@ -841,7 +852,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (!file || !fs.existsSync(file) || !encryptionAvailable()) return null;
     try {
       const value = JSON.parse(safeStorage.decryptString(fs.readFileSync(file)));
-      return CREDENTIAL_FIELDS[kind].every((field) => typeof value[field] === 'string' && value[field] !== '') ? value : null;
+      return completeCredentials(kind, value) ? value : null;
     } catch {
       return null; // a key lost with a restore: as no account
     }
@@ -851,9 +862,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     const file = credentialFile(kind, ctx);
     if (!file) throw new Error('BAD_ARGUMENT: this logbook has no such credentials');
     const fields = CREDENTIAL_FIELDS[kind];
-    if (!value || typeof value !== 'object' || fields.some((field) => typeof value[field] !== 'string' || value[field] === '')) {
-      throw new Error('BAD_ARGUMENT: incomplete credentials');
-    }
+    if (!completeCredentials(kind, value)) throw new Error('BAD_ARGUMENT: incomplete credentials');
     if (!encryptionAvailable()) throw new Error('CREDENTIALS_NOT_SAVED');
     const text = JSON.stringify(Object.fromEntries(fields.map((field) => [field, value[field]])));
     const tmp = `${file}.tmp`;

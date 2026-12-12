@@ -31,6 +31,16 @@ export class ServerError extends Error {
 }
 
 /**
+ * The error of an answer the app cannot use (an error without a known code, a body that lacks what the route promises). It keeps
+ * the code `UNREACHABLE`, which the callers that wait and try again read, and carries `answered`: the server did answer, so a
+ * screen never shows it as « Le serveur ne répond pas » (lib/failure-kind.js).
+ * @returns {ServerError}
+ */
+export function unusableAnswer() {
+  return Object.assign(new ServerError('UNREACHABLE'), { answered: true });
+}
+
+/**
  * The error of a response: its own code when the body carries a known one; anything else (a 5xx, an unknown route,
  * a body that is not JSON) is the server being unreachable.
  * @param {number} status
@@ -43,7 +53,7 @@ export function errorFromResponse(status, body) {
   if (typeof code === 'string' && (/** @type {readonly string[]} */ (SERVER_ERRORS).includes(code) || /** @type {readonly string[]} */ (VALIDATION_ERRORS).includes(code) || /** @type {readonly string[]} */ (MEDIA_ERRORS).includes(code) || /** @type {readonly string[]} */ (PURCHASE_ERRORS).includes(code)) && code !== 'UNREACHABLE') {
     return new ServerError(/** @type {ServerErrorCode} */ (code), retry);
   }
-  const unreachable = new ServerError('UNREACHABLE');
+  const unreachable = unusableAnswer();
   // What the server said, for the one caller that tells a missing object from a missing route (mediaDownloadUrl).
   /** @type {any} */ (unreachable).serverCode = typeof code === 'string' ? code : '';
   return unreachable;
@@ -87,10 +97,10 @@ export function errorFromResponse(status, body) {
  * @returns {ServerSession}
  */
 export function sessionOf(r) {
-  if (typeof r?.sessionToken !== 'string' || !r.sessionToken) throw new ServerError('UNREACHABLE');
+  if (typeof r?.sessionToken !== 'string' || !r.sessionToken) throw unusableAnswer();
   const hasLogbook = !!r.repository?.url;
-  if (hasLogbook && !r.git?.token) throw new ServerError('UNREACHABLE');
-  if (!hasLogbook && r.user?.desktopAccess !== true && r.user?.subscribed === true) throw new ServerError('UNREACHABLE');
+  if (hasLogbook && !r.git?.token) throw unusableAnswer();
+  if (!hasLogbook && r.user?.desktopAccess !== true && r.user?.subscribed === true) throw unusableAnswer();
   return {
     ...r,
     repository: hasLogbook ? r.repository : { url: '', branch: '' },
@@ -177,8 +187,9 @@ export function createServerApi({ baseUrl, transport }) {
     let response;
     try {
       response = await transport({ method, url: baseUrl + path, body, ...(headers ? { headers } : {}) });
-    } catch {
-      throw new ServerError('UNREACHABLE');
+    } catch (e) {
+      // No answer: the one case that is the network. What the transport said is kept for the log (lib/failure-kind.js).
+      throw Object.assign(new ServerError('UNREACHABLE'), { cause: e });
     }
     let json = null;
     try {
@@ -231,7 +242,7 @@ export function createServerApi({ baseUrl, transport }) {
         if (/** @type {any} */ (e)?.status === 404) return null;
         throw e;
       }
-      if (typeof r?.nonce !== 'string' || r.nonce.length < 16) throw new ServerError('UNREACHABLE');
+      if (typeof r?.nonce !== 'string' || r.nonce.length < 16) throw unusableAnswer();
       return r.nonce;
     },
 
@@ -296,7 +307,7 @@ export function createServerApi({ baseUrl, transport }) {
      */
     async appleAccountToken(sessionToken) {
       const r = await call('GET', '/v1/purchases/apple/token', undefined, { Authorization: `Bearer ${sessionToken}` });
-      if (typeof r?.appAccountToken !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.appAccountToken)) throw new ServerError('UNREACHABLE');
+      if (typeof r?.appAccountToken !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.appAccountToken)) throw unusableAnswer();
       return r.appAccountToken;
     },
 
@@ -321,7 +332,7 @@ export function createServerApi({ baseUrl, transport }) {
      */
     async googleAccountId(sessionToken) {
       const r = await call('GET', '/v1/purchases/google/token', undefined, { Authorization: `Bearer ${sessionToken}` });
-      if (typeof r?.obfuscatedAccountId !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.obfuscatedAccountId)) throw new ServerError('UNREACHABLE');
+      if (typeof r?.obfuscatedAccountId !== 'string' || !/^[0-9a-f-]{36}$/i.test(r.obfuscatedAccountId)) throw unusableAnswer();
       return r.obfuscatedAccountId;
     },
 
@@ -365,7 +376,7 @@ export function createServerApi({ baseUrl, transport }) {
      */
     async createValidationCode(sessionToken, summary) {
       const r = await call('POST', '/v1/validations/tokens', { summary }, { Authorization: `Bearer ${sessionToken}` });
-      if (typeof r.token !== 'string' || typeof r.expiresAt !== 'string') throw new ServerError('UNREACHABLE');
+      if (typeof r.token !== 'string' || typeof r.expiresAt !== 'string') throw unusableAnswer();
       return { token: r.token, expiresAt: r.expiresAt };
     },
 
@@ -397,7 +408,7 @@ export function createServerApi({ baseUrl, transport }) {
     async mediaUploadUrl(sessionToken, hash, size) {
       const r = await call('POST', '/v1/media/upload-url', { hash, size }, { Authorization: `Bearer ${sessionToken}` });
       if (r.exists === true) return { exists: true };
-      if (typeof r.url !== 'string') throw new ServerError('UNREACHABLE');
+      if (typeof r.url !== 'string') throw unusableAnswer();
       return { exists: false, url: r.url, headers: r.headers && typeof r.headers === 'object' ? r.headers : {} };
     },
 
@@ -414,7 +425,7 @@ export function createServerApi({ baseUrl, transport }) {
         if (/** @type {any} */ (e)?.serverCode === 'NOT_FOUND') throw new ServerError('NOT_FOUND');
         throw e;
       }
-      if (typeof r.url !== 'string') throw new ServerError('UNREACHABLE');
+      if (typeof r.url !== 'string') throw unusableAnswer();
       return { url: r.url, size: Number.isFinite(r.size) ? r.size : null };
     },
 
