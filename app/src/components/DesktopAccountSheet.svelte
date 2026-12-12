@@ -19,7 +19,6 @@
   import { diverName } from '../lib/diver-name.svelte.js';
   import { accountEmail as emailOfAccount, sheetVariant } from '../lib/account-sheet.js';
   import { isRelease } from '../lib/edition.js';
-  import { logbooks } from '../lib/desktop-logbooks.svelte.js';
   import { syncNetwork, setUnmeteredOnly } from '../lib/sync-network.svelte.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { showSnackbar } from '../lib/snackbar.js';
@@ -255,7 +254,7 @@
   </div>
 {:else if navigation.accountOpen && gitSheet}
   <!-- The one-off licence with git sync (task 2026-11-19-298, docs/mockups/bureau-profil-compte-git.dc.html): the
-       repository card with « Changer de dépôt » and the sync row, the backup (the repository's own history), the
+       repository card with « Se déconnecter » (Christian, 12 December 2026: no longer « Changer de dépôt ») and the sync row, the backup (the repository's own history), the
        « Passer à Benthic+ » card, then Réglages and À propos. No « Mon profil de plongeur ». -->
   <div class="bc-desktop-account bc-desktop-account--plus bc-desktop-account--git" role="dialog" aria-label={t('desktopSettings.account.sheet')} bind:this={sheet}>
     <div class="bc-desktop-account--brand">
@@ -270,7 +269,7 @@
         <span class="bc-desktop-account--texts">
           <span class="bc-desktop-account--name">{t('account.sheet.gitTitle')}</span>
           <span class="bc-desktop-account--status">{t('account.sheet.gitLine', { repository: logbook.repository, n: logbook.dives.length })}</span>
-          <button type="button" class="bc-outlined-button bc-desktop-account--manage" onclick={() => leaveTo(() => (logbooks.dialog = true))}>{t('account.sheet.changeRepository')}</button>
+          <button type="button" class="bc-outlined-button bc-desktop-account--manage" onclick={confirmSignOut}>{t('account.signOut')}</button>
         </span>
       </div>
       {#if !logbook.loading && !logbook.error}
