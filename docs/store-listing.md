@@ -2,6 +2,8 @@
 
 The texts of the Google Play listing of Benthic Dive Log (package `app.benthicdivelog`), kept with the code. Limits: title 30 characters, short description 80, full description 4000. The graphics (icon, feature graphic, phone and tablet screenshots) are made from the app by `site/screenshots/store.mjs` (see site/README.md) into `build/store/`.
 
+**App Store.** The same script makes the App Store's graphics with `--store apple` (see site/README.md, « App Store graphics ») into `build/store/appstore/<lang>/`, in en, fr (used for fr-FR and fr-CA), de and es: seven iPhone screenshots of 1320 × 2868 (6.9-inch display), five iPad screenshots of 2752 × 2064 (13-inch display, landscape), and the product page header of 5244 × 2950 (its logo and text in the centre, since Apple crops it by orientation). All PNG without alpha.
+
 ## English (en)
 
 ### Title
