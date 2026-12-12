@@ -70,6 +70,16 @@
   onMount(() => {
     refreshRecent();
   });
+
+  /**
+   * The menu is drawn in <body>, not in the blue band: the band is clipped while the list scrolls (clip-path, the collapsing
+   * band), and a clip-path cuts even fixed descendants, so the menu was hidden under the column headers.
+   * @param {HTMLElement} node
+   */
+  function toBody(node) {
+    document.body.append(node);
+    return { destroy: () => node.remove() };
+  }
 </script>
 
 <div class="bc-logbook-selector">
@@ -88,7 +98,7 @@
   </button>
   {#if open}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="bc-logbook-selector--scrim" onpointerdown={(e) => e.target === e.currentTarget && close()} oncontextmenu={(e) => (e.preventDefault(), close())}>
+    <div class="bc-logbook-selector--scrim" use:toBody onpointerdown={(e) => e.target === e.currentTarget && close()} oncontextmenu={(e) => (e.preventDefault(), close())}>
       <div class="bc-logbook-selector--menu" role="menu" tabindex="-1" bind:this={menu} onkeydown={keydown}>
         <p class="bc-logbook-selector--heading">{t('desktopLogbooks.selector.recentTitle')}</p>
         {#each logbooks.recent as entry (entry.id)}
