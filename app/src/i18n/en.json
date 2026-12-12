@@ -3170,7 +3170,7 @@
       "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot and the app’s technical log; the description is optional.",
       "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond; the eye of a password field shows or hides the password.",
       "Import from divelogs.de: field names inside the fields; « Reading sites and gear » step shown while it runs; « Download from divelogs.de » in the empty logbook adds the dives to that logbook.",
-      "Miscellaneous: a new logbook comes with ten common cylinder types (AL80, 12L 232 bar…), which you can rename or delete; dives marked invalid are shown and counted in statistics like any other; the « Invalid dive » switch and the setting that hid them are removed."
+      "Miscellaneous: a new logbook comes with ten common cylinder types (AL80, 12L 232 bar…), which you can rename or delete; dives marked invalid are shown and counted in statistics like any other; the « Invalid dive » switch and the setting that hid them are removed; iPad: a service reminder's « Service » title sits at the top of its pane, no longer over the list."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

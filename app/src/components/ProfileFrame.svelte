@@ -177,6 +177,12 @@
     :global(.page:has(.bc-pf--bar-main) > .navbar .left:not(:has(.bc-profile-info--cancel-edit, .bc-piece-edit--pane-back, .bc-computer-edit--pane-back, .bc-trip-edit--pane-close))) {
       display: none;
     }
+    /* iOS: Framework7 centres a bar's title with an inline `left` measured as if the Back button hidden above were still
+       there, the title at the bar's end: -241 px put it over the list beside the pane (to-do #364). The title starts its
+       bar instead, hence the !important. */
+    :global(.page:has(.bc-pf--bar-main) > .navbar .left:not(:has(.bc-profile-info--cancel-edit, .bc-piece-edit--pane-back, .bc-computer-edit--pane-back, .bc-trip-edit--pane-close)) + .title) {
+      left: 0 !important;
+    }
     :global(.page:has(.bc-pf--bar-main) > .navbar .title) {
       margin-inline-start: 16px;
     }

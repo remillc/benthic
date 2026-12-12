@@ -3198,7 +3198,7 @@
       "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto, und das technische Protokoll der App; die Beschreibung ist freiwillig.",
       "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet; das Auge eines Passwortfelds zeigt das Passwort an oder blendet es aus.",
       "Import von divelogs.de: Feldnamen in den Feldern; Schritt « Tauchplätze und Ausrüstung werden gelesen » während des Lesens; « Von divelogs.de laden » im leeren Logbuch fügt die Tauchgänge diesem Logbuch hinzu.",
-      "Verschiedenes: Ein neues Logbuch enthält zehn gängige Flaschentypen (AL80, 12L 232 bar…), die du umbenennen oder löschen kannst; als ungültig markierte Tauchgänge werden wie alle anderen angezeigt und in der Statistik gezählt; der Schalter « Ungültiger Tauchgang » und die Einstellung, die sie ausblendete, sind entfernt."
+      "Verschiedenes: Ein neues Logbuch enthält zehn gängige Flaschentypen (AL80, 12L 232 bar…), die du umbenennen oder löschen kannst; als ungültig markierte Tauchgänge werden wie alle anderen angezeigt und in der Statistik gezählt; der Schalter « Ungültiger Tauchgang » und die Einstellung, die sie ausblendete, sind entfernt; iPad: Der Titel « Wartung » einer Erinnerung steht oben in ihrem Bereich, nicht mehr über der Liste."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
