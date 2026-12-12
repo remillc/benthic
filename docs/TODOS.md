@@ -88,3 +88,4 @@ Next number: 366
 - #361 [design] Après le lancement : exports EPUB (carnet en livre électronique) et Excel (.xlsx). Noté le 12 déc. 2026.
 - #362 [design] Après le lancement : liens YouTube et Vimeo dans une plongée, à côté des photos et des vidéos. Noté le 12 déc. 2026.
 - #363 [design] Après le lancement : photos rangées automatiquement. Un lot de photos est réparti dans les bonnes plongées selon l’heure de prise de vue (EXIF ; lib/exif.js la lit déjà). Noté le 12 déc. 2026.
+- #365 [design] Version Mac App Store de Benthic Bureau, écrans qui restent : la feuille du compte d’un acheteur App Store (« Achat unique dans l’App Store ») et le carnet dont l’autorisation d’accès est perdue (« Rouvrir le carnet »). L’achat, l’annulation, la réussite, le premier lancement et le menu du compte sont faits (tâche 587). Noté le 12 déc. 2026.
