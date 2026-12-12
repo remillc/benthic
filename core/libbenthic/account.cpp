@@ -13,6 +13,7 @@
 #include "internal.h"
 
 #include "core/divelog.h"
+#include "core/errorhelper.h"
 #include "core/file.h"
 #include "core/pref.h"
 #include "core/qthelper.h"
@@ -368,6 +369,15 @@ int import_count(const std::string &path, std::string &json, std::string &error)
 {
 	struct divelog log;
 	if (internal::read_import_file(path, log)) {
+		// The size says whether the file was whole (12 December 2026: a divelogs.de archive failed once, then read).
+		FILE *f = fopen(path.c_str(), "rb");
+		long size = -1;
+		if (f) {
+			if (fseek(f, 0, SEEK_END) == 0)
+				size = ftell(f);
+			fclose(f);
+		}
+		report_info("import count: %s could not be read (%ld bytes)", path.c_str(), size);
 		error = "IMPORT_FAILED";
 		return -1;
 	}
@@ -377,6 +387,19 @@ int import_count(const std::string &path, std::string &json, std::string &error)
 
 // The list of dives of `user` (DivelogsDeWebServices::startDownload() and
 // listDownloadFinished()); `list.error` set on failure.
+// Writes to the device log what divelogs.de answered when its answer cannot be used: the HTTP status, the size and the
+// start of the body, control characters replaced (12 December 2026: divelogs.de now and then answers something that is
+// neither its XML nor a zip archive, and nothing said what). The body is the server's answer: it never holds the password.
+static void log_divelogs_reply(const char *what, int status, const std::string &reply, const std::string &details = std::string())
+{
+	std::string head = reply.substr(0, 300);
+	for (char &c : head)
+		if (static_cast<unsigned char>(c) < 0x20 || c == 0x7f)
+			c = ' ';
+	report_info("divelogs.de %s: HTTP %d, %zu bytes%s%s, starts with: %s", what, status, reply.size(),
+		    details.empty() ? "" : ", ", details.c_str(), head.c_str());
+}
+
 static divelogs_list divelogs_fetch_list(const std::string &user, const std::string &password)
 {
 	divelogs_list list;
@@ -389,10 +412,14 @@ static divelogs_list divelogs_fetch_list(const std::string &user, const std::str
 	if (benthic_https_post("https://divelogs.de/xml_available_dives.php", subsurface_user_agent(),
 				 "text/xml, application/xml", "application/x-www-form-urlencoded",
 				 divelogs_request_body(user, password, std::string()), 30, status, reply)) {
+		report_info("divelogs.de list: no answer (HTTP %d)", status);
 		list.error = "NETWORK";
 		return list;
 	}
-	return divelogs_parse_list(reply);
+	list = divelogs_parse_list(reply);
+	if (list.error == "INVALID_RESPONSE")
+		log_divelogs_reply("list", status, reply, list.details);
+	return list;
 }
 
 int divelogs_check(const std::string &user, const std::string &password, std::string &json, std::string &error)
@@ -423,11 +450,13 @@ int divelogs_download(const std::string &user, const std::string &password, cons
 	if (benthic_https_post("https://divelogs.de/DivelogsDirectExport.php", subsurface_user_agent(),
 				 "application/zip, */*", "application/x-www-form-urlencoded",
 				 divelogs_request_body(user, password, list.ids), 30, status, reply)) {
+		report_info("divelogs.de export: no answer (HTTP %d)", status);
 		error = "NETWORK";
 		return -1;
 	}
 	if (status != 200 || reply.size() < 4 || reply.compare(0, 2, "PK") != 0) {
 		// Subsurface opens the reply as a zip archive and stops if it cannot.
+		log_divelogs_reply("export", status, reply);
 		error = "INVALID_ARCHIVE";
 		return -1;
 	}
