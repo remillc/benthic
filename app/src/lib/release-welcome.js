@@ -87,7 +87,8 @@ export function cloudComing(show, t) {
  *   start: () => Promise<unknown>,
  *   sampleIds: () => number[],
  *   remove: (ids: number[]) => Promise<unknown>,
- * }} deps
+ *   created?: () => Promise<unknown>,
+ * }} deps `created` runs once the new logbook is made (and imported), only when the device had none: the default cylinder types (task 2026-12-12-582)
  * @param {(() => Promise<number>)|null} [importer] adds the dives to the started logbook
  * @returns {Promise<number>} the number of dives imported (0 without an importer)
  */
@@ -98,7 +99,9 @@ export async function createDeviceLogbook(deps, importer = null) {
     const sample = deps.sampleIds();
     if (sample.length) await deps.remove(sample);
   }
-  return importer ? importer() : 0;
+  const dives = importer ? await importer() : 0;
+  if (!hadLogbook && deps.created) await deps.created();
+  return dives;
 }
 
 /**
