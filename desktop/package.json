@@ -96,7 +96,14 @@
       "identityName": "ChristianRmillard.BenthicDiveLog",
       "publisher": "CN=0457F4C1-2E4C-4893-918E-AC855EEC6340",
       "publisherDisplayName": "Christian Rémillard",
-      "displayName": "Benthic Dive Log"
+      "displayName": "Benthic Dive Log",
+      "languages": [
+        "en-US",
+        "fr-FR",
+        "fr-CA",
+        "de-DE",
+        "es-ES"
+      ]
     },
     "mac": {
       "target": [
