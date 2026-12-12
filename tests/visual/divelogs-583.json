@@ -1,0 +1,26 @@
+[
+ {
+  "name": "android-importer-divelogs",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer-divelogs.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.resetFlow(); const l = await import('/src/lib/logbook.svelte.js'); l.logbook.welcome = true; f.flow.stack = ['start', 'import', 'importDivelogs']; return 1; })()" },
+   { "wait": 1500 }
+  ]
+ },
+ {
+  "name": "android-importer-divelogs-lecture",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer-divelogs-lecture.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   { "eval": "(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core')); const { BenthicCore: core } = await import(url); core.divelogsDownload = () => new Promise(() => {}); core.discardImport = async () => ({}); const f = await import('/src/lib/first-launch.svelte.js'); f.resetFlow(); const l = await import('/src/lib/logbook.svelte.js'); l.logbook.welcome = true; Object.assign(f.flow.divelogs, { user: 'christian', password: 'x', total: 312 }); f.flow.stack = ['start', 'import', 'importDivelogs', 'importProgress']; return 1; })()" },
+   { "wait": 800 },
+   { "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { phase: 'read', done: 312, total: 312 }); return 1; })()" },
+   { "wait": 1200 }
+  ]
+ }
+]
