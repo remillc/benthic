@@ -154,7 +154,7 @@
           {#each DESKTOP_TOOLS.filter((tool) => tool.group === group.id) as tool (tool.id)}
             <div role="listitem">
               {#if tool.id === 'planner' && !ipad()}
-                <a class="bc-tools--gas" href={PLANNER_PAGE}>
+                <a class="bc-press bc-tools--gas" href={PLANNER_PAGE}>
                   <span class="bc-tools--gas-icon bc-tools--plain"><Icon name={tool.icon} /></span>
                   <span class="bc-tools--texts">
                     <span class="bc-tools--card-title">{t(tool.name)}</span>
@@ -165,7 +165,7 @@
               {:else}
                 <button
                   type="button"
-                  class="bc-tools--gas"
+                  class="bc-press bc-tools--gas"
                   class:bc-tools--selected={paneTool === tool.id}
                   data-tool={tool.id}
                   aria-current={paneTool === tool.id ? 'page' : undefined}
@@ -187,7 +187,7 @@
   {:else}
   <div class="bc-tools--content">
     <div class="bc-tools--dive">
-      <a class="bc-tools--card" href="/plans/">
+      <a class="bc-press bc-tools--card" href="/plans/">
         <span class="bc-tools--card-row">
           <span class="bc-tools--card-icon bc-tools--plan-icon"><Icon name="plan" /></span>
           <span class="bc-tools--texts">
@@ -200,7 +200,7 @@
 
       <svelte:element
         this={layout.split ? 'button' : 'a'}
-        class="bc-tools--card"
+        class="bc-press bc-tools--card"
         href={layout.split ? undefined : '/tools/desaturation'}
         type={layout.split ? 'button' : undefined}
         data-tool="desaturation"
@@ -242,7 +242,7 @@
           <!-- A tablet opens the tool in its pane, a phone as a page. -->
           <svelte:element
             this={layout.split ? 'button' : 'a'}
-            class="bc-tools--gas"
+            class="bc-press bc-tools--gas"
             href={layout.split ? undefined : tool.href}
             type={layout.split ? 'button' : undefined}
             data-tool={tool.id}

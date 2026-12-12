@@ -328,7 +328,7 @@
     {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
     {#if isRelease && !desktopApp}
       <div class="bc-account-sheet--card">
-        <a href="#offer-sync" class="bc-account-sheet--row bc-account-sheet--plus-row" onclick={(e) => (e.preventDefault(), plus('offer'))}>
+        <a href="#offer-sync" class="bc-press bc-account-sheet--row bc-account-sheet--plus-row" onclick={(e) => (e.preventDefault(), plus('offer'))}>
           <Icon name="cloudDownload" />
           <span class="bc-account-sheet--row-label">
             <BenthicPlusChip onSheet />
@@ -338,7 +338,7 @@
           <Icon name="chevron" size={20} />
         </a>
         <div class="bc-account-sheet--divider bc-account-sheet--margin"></div>
-        <a href="#offer-profile" class="bc-account-sheet--row bc-account-sheet--plus-row" onclick={(e) => (e.preventDefault(), plus('offer'))}>
+        <a href="#offer-profile" class="bc-press bc-account-sheet--row bc-account-sheet--plus-row" onclick={(e) => (e.preventDefault(), plus('offer'))}>
           <Icon name="briefcase" />
           <span class="bc-account-sheet--row-label">
             <BenthicPlusChip onSheet />
@@ -394,7 +394,7 @@
     {#if isRelease && !desktopApp}
       <div class="bc-account-sheet--card">
         {#if subscriber}
-          <a href="#backup" class="bc-account-sheet--row bc-account-sheet--profile" onclick={(e) => (e.preventDefault(), go(openBackup))}>
+          <a href="#backup" class="bc-press bc-account-sheet--row bc-account-sheet--profile" onclick={(e) => (e.preventDefault(), go(openBackup))}>
             <Icon name="history" />
             <span class="bc-account-sheet--row-label">
               {t('account.sheet.backup')}
@@ -404,7 +404,7 @@
           </a>
           {#if accountLock.locked}
             <div class="bc-account-sheet--divider bc-account-sheet--margin"></div>
-            <a href="#pair" class="bc-account-sheet--row bc-account-sheet--profile" data-row="pair" onclick={(e) => (e.preventDefault(), go(accountLock.onpair))}>
+            <a href="#pair" class="bc-press bc-account-sheet--row bc-account-sheet--profile" data-row="pair" onclick={(e) => (e.preventDefault(), go(accountLock.onpair))}>
               <Icon name="lock" />
               <span class="bc-account-sheet--row-label">
                 {t('accountSync.pair.lockedEntry')}
@@ -421,13 +421,13 @@
     <!-- Desktop: Réglages and À propos leave the sheet (rail, or the Mac's menu bar; task 2026-11-15-169). -->
     {#if !desktopApp}
     <div class="bc-account-sheet--card">
-      <a href="#settings" class="bc-account-sheet--row" onclick={(e) => (e.preventDefault(), go(openSettings))}>
+      <a href="#settings" class="bc-press bc-account-sheet--row" onclick={(e) => (e.preventDefault(), go(openSettings))}>
         <Icon name="settings" />
         <span class="bc-account-sheet--row-label">{t('settings.title')}</span>
         <Icon name="chevron" size={20} />
       </a>
       <div class="bc-account-sheet--divider bc-account-sheet--inset"></div>
-      <a href="#about" class="bc-account-sheet--row" onclick={(e) => (e.preventDefault(), go(openAbout))}>
+      <a href="#about" class="bc-press bc-account-sheet--row" onclick={(e) => (e.preventDefault(), go(openAbout))}>
         <Icon name="info" />
         <span class="bc-account-sheet--row-label">{t('about.title')}</span>
         <Icon name="chevron" size={20} />

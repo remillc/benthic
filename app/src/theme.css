@@ -2227,6 +2227,33 @@ html.bc-ipad .bc-band-search.searchbar {
     }
   }
 
+  /* Pressed state (to-do #342; docs/system-design.md, section 5, « Pressed state »), Android only: an item whose press shows
+     on its indicator rather than on the whole item (the navigation bar's and the rail's pill) gets Material 3's pressed
+     layer there, 10 % of its content colour, while a finger rests on the item. Everything else gets Framework7's ripple
+     (lib/ripple-fix.js). */
+  .md .bc-press-indicator {
+    position: relative;
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 150ms linear;
+    }
+  }
+  .md :is(:active, .active-state) > .bc-press-indicator::before {
+    opacity: 0.1;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .md .bc-press-indicator::before {
+      transition: none;
+    }
+  }
+
   /* Text for screen readers only. */
   .bc-sr-only {
     position: absolute;

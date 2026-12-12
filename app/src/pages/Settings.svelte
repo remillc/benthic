@@ -1717,7 +1717,7 @@
       <div class="bc-settings--surface" role="list">
         {#each card.rows as row (row.id)}
           <div role="listitem">
-            <a href={row.href} class="bc-settings--overview-row" class:bc-settings--overview-selected={layout.split && selected.id === row.id} data-reload-detail={layout.split ? 'true' : undefined}>
+            <a href={row.href} class="bc-press bc-settings--overview-row" class:bc-settings--overview-selected={layout.split && selected.id === row.id} data-reload-detail={layout.split ? 'true' : undefined}>
               <span class="bc-settings--overview-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d={row.icon}></path></svg></span>
               <span class="bc-settings--texts">
                 <span class="bc-settings--label">{t(`settings.sections.${row.id}`)}</span>

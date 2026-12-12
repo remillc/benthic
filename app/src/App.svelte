@@ -95,6 +95,7 @@
   import { followStatusBar } from './lib/status-bar.js';
   import { App as CapacitorApp } from '@capacitor/app';
   import { enableDialogFit } from './lib/dialog-fit.js';
+  import { extendRippleElements } from './lib/ripple-fix.js';
   import { enableActionsFit } from './lib/actions-fit.js';
   import { guardFramework7Html } from './lib/f7-html-guard.js';
   import { enableTopBarScroll } from './lib/top-bar.js';
@@ -523,6 +524,8 @@
     startLanguageFollow(() => f7, { notifications: !sideWindow });
     // Framework7 renders dialog and toast texts as HTML: every text becomes text again (security assessment, E1).
     guardFramework7Html(f7);
+    // The pressed state (to-do #342): Framework7's ripple on the app's own pressable elements too (menu options, tabs, role=button).
+    extendRippleElements(f7);
     if (sideWindow) {
       enableDialogFit(f7);
       return;

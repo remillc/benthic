@@ -27,7 +27,7 @@
   {#each sections() as section (section)}
     {@const active = navigation.section === section}
     <a href="#{section}" class="bc-navigation-bar--item" class:bc-navigation-bar--active={active} aria-current={active ? 'page' : undefined} onclick={(e) => choose(e, section)}>
-      <span class="bc-navigation-bar--pill">
+      <span class="bc-navigation-bar--pill bc-press-indicator">
         <NavIcon {section} {active} />
         {#if section === 'profile'}<NavBadge />{/if}
       </span>

@@ -205,7 +205,7 @@
           {#each group.rows as row (row.key)}
             <a
               href={row.href}
-              class="bc-about-card--row {row.external || row.mail ? 'external' : ''}"
+              class="bc-press bc-about-card--row {row.external || row.mail ? 'external' : ''}"
               target={row.external ? '_blank' : undefined}
               rel={row.external ? 'noopener' : undefined}
               onclick={row.onclick
