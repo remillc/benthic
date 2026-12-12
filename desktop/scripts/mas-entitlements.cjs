@@ -12,7 +12,8 @@ if (!out) throw new Error('usage: mas-entitlements.cjs <out.plist> [<team id> <b
 let text = fs.readFileSync(path.join(__dirname, '..', 'mas', 'entitlements.mas.plist'), 'utf8');
 if (team) {
   if (!/^[A-Z0-9]{10}$/.test(team)) throw new Error('the team id is ten letters or digits');
-  const keys = `  <key>com.apple.application-identifier</key>\n  <string>${team}.${bundle}</string>\n  <key>com.apple.developer.team-identifier</key>\n  <string>${team}</string>\n`;
+  // The application group is what lets Chromium's processes find each other (the Mach port rendezvous name) in the sandbox.
+  const keys = `  <key>com.apple.application-identifier</key>\n  <string>${team}.${bundle}</string>\n  <key>com.apple.developer.team-identifier</key>\n  <string>${team}</string>\n  <key>com.apple.security.application-groups</key>\n  <array>\n    <string>${team}.${bundle}</string>\n  </array>\n`;
   text = text.replace('</dict>', `${keys}</dict>`);
 }
 fs.mkdirSync(path.dirname(path.resolve(out)), { recursive: true });

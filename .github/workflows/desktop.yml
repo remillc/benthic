@@ -146,7 +146,7 @@ jobs:
   # MAS_APP_CERT_P12 + MAS_APP_CERT_PASSWORD, MAS_INSTALLER_CERT_P12 + MAS_INSTALLER_CERT_PASSWORD,
   # MAS_PROVISIONING_PROFILE, all base64 except the passwords and the team id) it builds the signed .pkg that App Store
   # Connect takes; without one of them it builds the same sandboxed app signed ad hoc and an unsigned .pkg, which cannot
-  # be submitted but can be installed and tried (desktop/scripts/mas-adhoc.sh). Nothing is sent to Apple. Run by hand with
+  # be submitted and does not start (the sandbox needs the team's application group), but shows that the package builds and what it weighs (desktop/scripts/mas-adhoc.sh). Nothing is sent to Apple. Run by hand with
   # system mas; never part of « all ».
   mas:
     if: inputs.system == 'mas'
@@ -219,20 +219,6 @@ jobs:
       - name: Size of the package
         run: |
           ls -l build/desktop/dist/*.pkg build/desktop/dist/mas/*.pkg 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY"
-      # The app on the runner, sandbox on: it stays up for 25 seconds and macOS made its container
-      # (~/Library/Containers). A failure here is reported, not fatal.
-      - name: Starts with the sandbox
-        if: steps.signing.outputs.signed != 'true'
-        continue-on-error: true
-        run: |
-          app="$(find build/desktop/dist -maxdepth 2 -name '*.app' | head -n 1)"
-          "$app/Contents/MacOS/Benthic Log" > "$RUNNER_TEMP/app.log" 2>&1 &
-          pid=$!
-          sleep 25
-          if kill -0 "$pid" 2>/dev/null; then echo "the app is running"; else echo "the app stopped"; tail -n 40 "$RUNNER_TEMP/app.log"; exit 1; fi
-          ls -d "$HOME/Library/Containers/app.benthicdivelog" && echo "container found: the sandbox is on"
-          tail -n 20 "$RUNNER_TEMP/app.log"
-          kill "$pid" || true
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: benthic-desktop-mas-${{ matrix.arch }}

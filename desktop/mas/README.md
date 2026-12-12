@@ -18,7 +18,7 @@ The `mas` target of `desktop/package.json` builds the sandboxed package. Everyth
 | `com.apple.security.device.bluetooth` | Dive computers over Bluetooth LE (Chromium's Web Bluetooth). Info.plist carries `NSBluetoothAlwaysUsageDescription`. |
 | `com.apple.security.device.serial` | FTDI and other serial cables (`/dev/cu.*`). |
 
-`com.apple.application-identifier` and `com.apple.developer.team-identifier` are added by `scripts/mas-entitlements.cjs` from the
+`com.apple.application-identifier`, `com.apple.developer.team-identifier` and `com.apple.security.application-groups` (`<team>.app.benthicdivelog`: Chromium's processes find each other through it in the sandbox) are added by `scripts/mas-entitlements.cjs` from the
 team id, because they must match the provisioning profile; an ad-hoc package has neither.
 
 `entitlements.mas.inherit.plist` (`benthic-host` and Electron's helper apps): `app-sandbox` and `com.apple.security.inherit`. A child
@@ -47,3 +47,7 @@ the loopback, JIT and unsigned memory (the MAS build is not hardened-runtime).
 `MAS_APP_CERT_PASSWORD`, `MAS_INSTALLER_CERT_P12`, `MAS_INSTALLER_CERT_PASSWORD` and `MAS_PROVISIONING_PROFILE` (the certificates and
 the profile in base64) the job builds the signed `.pkg`; without one of them it builds the same sandboxed app signed ad hoc, and an
 unsigned `.pkg` (`scripts/mas-adhoc.sh`), which cannot be submitted. Nothing is sent to Apple.
+
+The ad-hoc package (no certificate) is sandboxed and its signature verifies, but it does not start: without a team id and its application group the sandbox
+refuses Chromium's Mach port rendezvous (`bootstrap_check_in ... Permission denied`, seen on a GitHub runner on 12 December 2026). It shows that
+the package builds and what it weighs; running it needs the signed package, from a Mac whose developer certificates and provisioning profile are installed.
