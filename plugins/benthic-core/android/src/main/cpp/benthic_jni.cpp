@@ -1019,10 +1019,10 @@ Java_app_benthicdivelog_core_NativeCore_sync(JNIEnv *env, jobject)
 }
 
 JNIEXPORT jstring JNICALL
-Java_app_benthicdivelog_core_NativeCore_listLoadedDives(JNIEnv *env, jobject, jboolean includeInvalid)
+Java_app_benthicdivelog_core_NativeCore_listLoadedDives(JNIEnv *env, jobject)
 {
 	std::string json;
-	benthic::list_loaded_dives(json, includeInvalid);
+	benthic::list_loaded_dives(json);
 	return env->NewStringUTF(json.c_str());
 }
 

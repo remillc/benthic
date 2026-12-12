@@ -546,15 +546,6 @@
       id: 'logbook',
       title: t('settings.groups.logbook'),
       rows: [
-        { kind: 'switch', id: 'displayInvalidDives', label: t('settings.invalidDives.label'), text: t('settings.invalidDives.text'), checked: p.displayInvalidDives, set: async (v) => {
-          await setCore({ displayInvalidDives: v });
-          // The core's list leaves invalid dives out unless this is on.
-          try {
-            logbook.dives = await BenthicCore.listLoadedDives();
-          } catch (e) {
-            failed(e);
-          }
-        } },
         { kind: 'switch', id: 'extraEnvironmental', label: t('settings.extraConditions.label'), text: t('settings.extraConditions.text'), checked: p.extraEnvironmental, set: (v) => setCore({ extraEnvironmental: v }) },
         // Benthic+ only (task 2026-11-23-359): which originals of the synced photos and videos this device downloads on Wi-Fi.
         ...(diveMediaEnabled() ? /** @type {const} */ (['mediaPhotos', 'mediaVideos']).map((key) => ({

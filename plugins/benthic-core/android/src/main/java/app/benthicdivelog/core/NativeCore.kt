@@ -65,7 +65,7 @@ internal object NativeCore {
     /** Receives {"done","total"} (pieces) while a big file is read for an import (benthic.h, set_import_progress); null stops it. */
     external fun setImportListener(listener: DownloadListener?)
     external fun saveLocal()
-    external fun listLoadedDives(includeInvalid: Boolean): String
+    external fun listLoadedDives(): String
     external fun setCloudTestEmail(email: String)
     external fun cloudDeleteAccount(password: String, keepDivesIn: String): String
     external fun cloudCreateAccount(email: String, password: String): String

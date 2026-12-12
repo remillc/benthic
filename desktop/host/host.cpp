@@ -1056,9 +1056,9 @@ void register_methods()
 			fail(error);
 		return S(json);
 	});
-	add("listLoadedDives", core, [](const Args &a) {
+	add("listLoadedDives", core, [](const Args &) {
 		std::string json;
-		benthic::list_loaded_dives(json, a.flag("includeInvalid"));
+		benthic::list_loaded_dives(json);
 		return S(json);
 	});
 	// Desktop only: the logbook table's extra columns (task 2026-11-15-169).

@@ -306,34 +306,6 @@
     padding: 0 var(--bc-reading-inset);
   }
 
-  /* « Plongée invalide »: one row with its switch. */
-  & .bc-desktop-dive-fields--switch-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 56px;
-    padding: 8px var(--bc-reading-inset) 8px 0;
-    box-sizing: border-box;
-    cursor: pointer;
-  }
-
-  & .bc-desktop-dive-fields--switch-texts {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    font-size: 17px;
-    line-height: 22px;
-    color: var(--bc-text);
-  }
-
-  & .bc-desktop-dive-fields--switch-line {
-    font-size: 13px;
-    line-height: 18px;
-    color: var(--bc-text-2);
-  }
-
   /* The dive computers: rows with their name and role, a chevron. */
   & .bc-desktop-dive-fields--computer {
     min-height: 60px;

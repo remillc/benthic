@@ -57,6 +57,8 @@ struct BoolPref {
 };
 
 static const BoolPref bool_prefs[] = {
+	// Accepted and ignored: Benthic shows invalid dives like any other (to-do 27), but
+	// the settings stored on devices and accounts may still carry this key.
 	{ "displayInvalidDives", &preferences::display_invalid_dives },
 	{ "extraEnvironmental", &preferences::extraEnvironmentalDefault },
 	{ "salinityEdit", &preferences::salinityEditDefault },

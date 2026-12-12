@@ -356,14 +356,12 @@ int list_plans(std::string &json)
 	return 0;
 }
 
-static std::string dives_json(bool include_invalid = false)
+static std::string dives_json()
 {
 	std::string json = "[";
 	bool first = true;
 	for (const auto &d: divelog.dives) {
-		// Invalid dives are hidden unless "Show invalid dives" (DiveFilter::showDive).
-		if (d->invalid && !prefs.display_invalid_dives && !include_invalid)
-			continue;
+		// Benthic ignores the "invalid" mark (to-do 27): an invalid dive is listed like any other.
 		// Plans are listed by the planner only (list_plans).
 		if (internal::is_plan_only(*d))
 			continue;
@@ -478,7 +476,7 @@ int get_dive(int id, std::string &json, std::string &error)
 		json += ",\"surfacePressureMbar\":" + std::to_string(mbar > 0 ? mbar : 0);
 	}
 	// For the editor: the water type chosen by the diver (EditWaterTypeUser,
-	// 0: none), the "invalid" mark, and whether the dive was entered by hand
+	// 0: none), the "invalid" mark (read only: Benthic ignores it), and whether the dive was entered by hand
 	// (duration and depth editable, as TabDiveNotes).
 	json += ",\"userSalinity\":" + std::to_string(d->user_salinity);
 	json += ",\"invalid\":";
@@ -677,8 +675,6 @@ int dive_columns(std::string &json)
 	bool first = true;
 	// The same dives as dives_json(), in the same order.
 	for (const auto &d: divelog.dives) {
-		if (d->invalid && !prefs.display_invalid_dives)
-			continue;
 		if (internal::is_plan_only(*d))
 			continue;
 		if (!first)
@@ -1943,9 +1939,9 @@ int dive_json(int id, std::string &json, std::string &error)
 	return get_dive(id, json, error);
 }
 
-std::string dives_json(bool include_invalid)
+std::string dives_json()
 {
-	return benthic::dives_json(include_invalid);
+	return benthic::dives_json();
 }
 
 } // namespace internal

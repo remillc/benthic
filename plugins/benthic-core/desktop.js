@@ -863,8 +863,8 @@ export class BenthicCoreDesktop extends WebPlugin {
   }
 
   /** The dives of the log in memory, without loading anything. */
-  async listLoadedDives(options) {
-    return { json: await this.core('listLoadedDives', options ?? {}) };
+  async listLoadedDives() {
+    return { json: await this.core('listLoadedDives', {}) };
   }
 
   /** Desktop only: the logbook table's extra columns (dive_columns, benthic.h). */

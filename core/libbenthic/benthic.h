@@ -619,7 +619,7 @@ int shift_time(const std::vector<int> &ids, long long seconds, std::string &resu
 // key and the shape are in internal.h; "benthicId" in list_dives(), get_dive() and list_plans()). The core never makes
 // an id: the app does (app/src/lib/short-id.js) and passes them, so that there is one generator.
 //
-// benthic_ids_json(): every dive of the log, hidden ones (planned, invalid) included, as
+// benthic_ids_json(): every dive of the log, plans included, as
 // [{"id":<core id>,"benthicId":"..."|"","when":<start>,"plan":true|false}], in table order: the app finds out which dives
 // have none and which share one.
 int benthic_ids_json(std::string &json);
@@ -863,8 +863,8 @@ int pending_changes(std::string &json);
 int history_call(const std::string &action, const std::vector<std::string> &args, std::string &json, std::string &error);
 
 // The dives of the log in memory, as list_dives() returns them, without
-// loading anything. include_invalid includes hidden invalid dives, but not plans.
-int list_loaded_dives(std::string &json, bool include_invalid = false);
+// loading anything (plans left out).
+int list_loaded_dives(std::string &json);
 
 // Cloud write lock (plan, section 4). Writing to a cloud log is refused
 // unless the account email equals `email` (the test account), or writes

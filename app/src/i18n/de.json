@@ -1117,10 +1117,6 @@
       "minutes": "Grad, Minuten",
       "seconds": "Grad, Minuten, Sekunden"
     },
-    "invalidDives": {
-      "label": "Ungültige Tauchgänge anzeigen",
-      "text": "Zum Beispiel als ungültig markierte Poolgänge"
-    },
     "extraConditions": {
       "label": "Sicht, Strömung, Wellengang, Sog und Kälte",
       "text": "Fügt diese fünf Bedingungen dem Tab Informationen hinzu"
@@ -2351,7 +2347,6 @@
     },
     "summaryWeight": "Blei {value}",
     "computersGroup": "Tauchcomputer",
-    "advancedGroup": "Erweitert",
     "saved": "Änderung gespeichert",
     "undo": "Rückgängig",
     "undone": "Änderung rückgängig gemacht",
@@ -2426,8 +2421,6 @@
     "waterType": "Wasserart",
     "notSet": "Nicht angegeben",
     "atmPressure": "Luftdruck",
-    "invalid": "Ungültiger Tauchgang",
-    "invalidText": "Aus Statistiken ausgenommen und je nach Einstellung ausgeblendet",
     "invalidValue": "Wert außerhalb des Bereichs",
     "uses": {
       "OC-gas": "Offenes System",
@@ -3205,7 +3198,7 @@
       "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto, und das technische Protokoll der App; die Beschreibung ist freiwillig.",
       "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet.",
       "Import von divelogs.de: Feldnamen in den Feldern; Schritt « Tauchplätze und Ausrüstung werden gelesen » während des Lesens; « Von divelogs.de laden » im leeren Logbuch fügt die Tauchgänge diesem Logbuch hinzu.",
-      "Verschiedenes: Ein neues Logbuch enthält zehn gängige Flaschentypen (AL80, 12L 232 bar…), die du umbenennen oder löschen kannst."
+      "Verschiedenes: Ein neues Logbuch enthält zehn gängige Flaschentypen (AL80, 12L 232 bar…), die du umbenennen oder löschen kannst; als ungültig markierte Tauchgänge werden wie alle anderen angezeigt und in der Statistik gezählt; der Schalter « Ungültiger Tauchgang » und die Einstellung, die sie ausblendete, sind entfernt."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
@@ -4964,8 +4957,7 @@
       "notesHelp": "Text antippen zum Bearbeiten; woanders antippen zum Speichern.",
       "weightTotal": "Gesamtblei",
       "ratingTags": "Bewertung und Tags",
-      "location": "Standort",
-      "statistics": "Statistik"
+      "location": "Standort"
     },
     "openInMaps": "In Maps öffnen",
     "addToTripShort": "Zu Reise hinzufügen",

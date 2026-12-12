@@ -888,8 +888,6 @@
     tripSheet = false;
     await saveTrip(value);
   }
-  /** « Plongée invalide »: excluded from the statistics, hidden as the setting says. @param {boolean} on */
-  const saveInvalid = (on) => write({ invalid: on ? 1 : 0 });
 
   // --- Informations and Carte: the site card. -------------------------------------------------
   const siteRow = $derived(sites.find((x) => x.name === dive.site));
@@ -941,9 +939,10 @@
   {#if tab === 'info'}
     <!--
       Informations (tasks 2026-11-23-376 and 2026-11-27-420; mock-ups android-tablette-detail-onglets-paysage, detail-onglets-android):
-      a tablet in landscape has two columns as drawn (task 2026-11-27-422), Date et heure, Site, Appréciation, Étiquettes and
-      Plongée invalide on the left, Personnes, Signatures and Conditions on the right. Elsewhere one column in the phone's order:
-      Date et heure, Site, Personnes, Signatures, Appréciation, Étiquettes, Conditions, Plongée invalide.
+      a tablet in landscape has two columns as drawn (task 2026-11-27-422), Date et heure, Site, Appréciation and Étiquettes
+      on the left, Personnes, Signatures and Conditions on the right. Elsewhere one column in the phone's order:
+      Date et heure, Site, Personnes, Signatures, Appréciation, Étiquettes, Conditions. The mock-ups' « Plongée invalide »
+      card is left out: Benthic ignores the mark (to-do 27, decided on 12 December 2026).
     -->
     {#snippet datetimeCard()}
       <DesktopEquipmentCard name="datetime" title={t('desktopDetail.card.datetime')}>
@@ -1028,7 +1027,7 @@
         <DesktopChipsField name="tags" variant="tag" showLabel={false} label={t('desktopDetail.label.tags')} value={/** @type {string[]} */ (fieldValue(dive, 'tags', prefs))} known={known.tag} newLabel={t('desktopDetail.newTag')} onsave={(v) => save('tags', v)} />
       </DesktopEquipmentCard>
     {/snippet}
-    <!-- iPad (tablette-plongee-lecture-page): the rating and the tags in one section, « Plongée invalide » as a row under « Statistiques ». -->
+    <!-- iPad (tablette-plongee-lecture-page): the rating and the tags in one section (no « Plongée invalide » row, to-do 27). -->
     {#snippet readingRatingTagsCard()}
       <DesktopEquipmentCard name="rating-tags" title={t('desktopDetail.reading.ratingTags')}>
         {#snippet icon()}<Icon name="star" size={22} />{/snippet}
@@ -1036,28 +1035,9 @@
         <DesktopChipsField name="tag-list" variant="tag" showLabel={false} label={t('desktopDetail.label.tags')} value={/** @type {string[]} */ (fieldValue(dive, 'tags', prefs))} known={known.tag} newLabel={t('desktopDetail.newTag')} onsave={(v) => save('tags', v)} />
       </DesktopEquipmentCard>
     {/snippet}
-    {#snippet readingInvalidCard()}
-      <!-- iPad: under a « Statistiques » title, one row with its switch (tablette-plongee-lecture-page). -->
-      <DesktopEquipmentCard name="invalid-row" title={t('desktopDetail.reading.statistics')}>
-        {#snippet icon()}<svg class="bc-desktop-dive-fields--invalid-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8" /></svg>{/snippet}
-        <label class="bc-desktop-dive-fields--switch-row">
-          <span class="bc-desktop-dive-fields--switch-texts"><span>{t('edit.invalid')}</span><span class="bc-desktop-dive-fields--switch-line">{t('edit.invalidText')}</span></span>
-          <span class="toggle"><input type="checkbox" role="switch" aria-label={t('edit.invalid')} checked={dive.invalid} disabled={preview} onchange={(e) => saveInvalid(e.currentTarget.checked)} /><span class="toggle-icon"></span></span>
-        </label>
-      </DesktopEquipmentCard>
-    {/snippet}
-    {#snippet invalidCard()}
-      <!-- Ends the tab (mock-up detail-onglets-android): a switch that excludes the dive from the statistics. -->
-      <DesktopEquipmentCard name="invalid" title={t('edit.invalid')} subtitle={t('edit.invalidText')}>
-        {#snippet icon()}<svg class="bc-desktop-dive-fields--invalid-icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z M5.6 5.6l12.8 12.8" /></svg>{/snippet}
-        {#snippet action()}
-          <label class="toggle"><input type="checkbox" role="switch" aria-label={t('edit.invalid')} checked={dive.invalid} disabled={preview} onchange={(e) => saveInvalid(e.currentTarget.checked)} /><span class="toggle-icon"></span></label>
-        {/snippet}
-      </DesktopEquipmentCard>
-    {/snippet}
     {#if reading}
       <!-- iPad (tablette-plongee-lecture-page): Date et heure, Site, Personnes, Conditions, the rating and the tags in one
-           section, Signatures, then Statistiques. -->
+           section, then Signatures. -->
       <div class="bc-desktop-dive-fields--info bc-desktop-dive-fields--equipment">
         {@render datetimeCard()}
         {@render siteCard()}
@@ -1065,7 +1045,6 @@
         {@render conditionsCard()}
         {@render readingRatingTagsCard()}
         {@render signaturesCard()}
-        {@render readingInvalidCard()}
       </div>
     {:else}
     {#if columns}
@@ -1075,7 +1054,6 @@
           {@render siteCard()}
           {@render ratingCard()}
           {@render tagsCard()}
-          {@render invalidCard()}
         </div>
         <div class="bc-desktop-dive-fields--info-column">
           {@render peopleCard()}
@@ -1092,7 +1070,6 @@
         {@render ratingCard()}
         {@render tagsCard()}
         {@render conditionsCard()}
-        {@render invalidCard()}
       </div>
     {/if}
     {/if}
@@ -1743,14 +1720,6 @@
       display: flex;
       align-items: center;
       justify-content: center;
-    }
-
-    .bc-desktop-dive-fields--invalid-icon {
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 1.8;
-      stroke-linecap: round;
-      stroke-linejoin: round;
     }
 
     .bc-desktop-dive-fields--total {

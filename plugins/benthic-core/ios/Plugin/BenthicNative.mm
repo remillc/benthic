@@ -624,10 +624,10 @@ static void send_import_progress(int done, int total)
 	return ok_or_fail(benthic::save_local(message), message, error);
 }
 
-+ (NSString *)listLoadedDives:(BOOL)includeInvalid
++ (NSString *)listLoadedDives
 {
 	std::string json;
-	benthic::list_loaded_dives(json, includeInvalid);
+	benthic::list_loaded_dives(json);
 	return ns(json);
 }
 
