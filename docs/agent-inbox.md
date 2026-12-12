@@ -11062,3 +11062,38 @@ Christian decided this on 12 December 2026 (to-do #365, last two screens). Build
 - [ ] With a revoked bookmark, the recent line and the dialog match the mock-up, at start-up and on click; choosing the file reopens it and the next start opens it without asking.
 - [ ] A deleted file still shows « Carnet introuvable ».
 - [ ] Texts in fr, en, de, es.
+
+## [ ] 2026-12-12-589 Desktop: one logbook in a local git repository, one window
+
+Christian decided this on 12 December 2026. The desktop gets the phone's model: one logbook, kept by Benthic in a local git repository in the app's private storage (the `main` kind of architecture.md, `<userData>/carnet`), and one window. No other internal model depending on the context. Mock-ups in `docs/mockups/`, canvas « Bureau »:
+- « Bureau · carnet fermé, écran d’accueil » (`bureau-carnets-accueil`);
+- « Carnet · bureau macOS, menu Fichier » (`bureau-carnets-menu-fichier-macos`);
+- « Carnet · bureau (Windows, Linux), menu du carnet » (`bureau-carnets-selecteur`);
+- « Nouveau carnet, remplacer le carnet actuel · bureau » (`bureau-nouveau-carnet-remplacer`);
+- « Après la mise à jour : votre carnet passe dans Benthic · bureau » (`bureau-transition-carnet-unique`);
+- « Réglages · bureau, carnet » (`bureau-reglages-carnet`);
+- the start, import and plan screens where the sentence about dropping a file is gone, and the screens without the file name in the window title (`bureau-apres-connexion*`, `bureau-forfait*`, `bureau-premier-lancement-*`, `bureau-importer-*macos`, `bureau-nouveau-carnet-vide`, `bureau-carnets-rail-survol`, `bureau-profil-menu-macos`).
+
+1. **One logbook, one window.** The core always works on the `main` repository. Remove the `file` (`.ssrf`) and `cloud` (personal cloud drive) logbook kinds, the window per logbook (`desktop/windows.cjs`), the recent list (`logbooks.json`), « Ouvrir un carnet… », « Carnets récents » (menu Fichier and the logbook button's menu), opening a file dropped on the window, and the `bc:logbooks` actions that only served them. Files come in only by « Importer » and go out only by « Exporter ». The `git` kind stays alpha-only, as today.
+2. **Menus.** macOS menu Fichier: Nouveau carnet… (⇧⌘N), Renommer le carnet…, Fermer le carnet (⌘W), Nouvelle plongée (⌘N), Importer… (⌘I), Exporter… (⇧⌘E), Imprimer… (⌘P). Windows and Linux, the menu of the logbook name button (« Mon carnet ▾ »): Nouveau carnet… (Ctrl+Maj+N), Renommer le carnet…, Importer… (Ctrl+I), Exporter le carnet… (Ctrl+Maj+E), Fermer le carnet (Ctrl+W). The window title is « Benthic », without a file name.
+3. **Fermer le carnet** closes the logbook and shows the start screen « Carnet fermé »: a card « Mon carnet · {n} plongées · {m} sites · sur cet ordinateur » with « Ouvrir », then « Importer un carnet… » and « Nouveau carnet… », and the sentence that both replace « Mon carnet » after confirmation. The rail sections are disabled there, as today.
+4. **Nouveau carnet…** asks for the name and warns: « « {nom} » et ses {n} plongées seront remplacés par ce carnet vide. Exportez-le d’abord pour le garder. » Buttons « Exporter d’abord… » (the export dialog, then back here), « Annuler », « Remplacer » (red). « Remplacer » empties the logbook (the phone's « Remplacer ce carnet » path, with the same safety copy put back on failure) and names it. **Importer** into a logbook that has dives keeps the existing « Remplacer ce carnet » confirmation.
+5. **Réglages › Carnet:** the section « Fichier du carnet » (Emplacement, « Afficher dans le dossier », « Ouvrir au démarrage ») is gone; the app always opens its logbook.
+6. **Transition for an existing install.** At the first start after the update, when the former logbook was a `.ssrf` file (read from the old descriptors before they are removed): the screen « Benthic garde maintenant votre carnet » with « Importer {fichier} » (its dive count, folder, « le dernier carnet ouvert »), « Importer un autre fichier » and « Commencer avec un carnet vide ». Benthic never writes to that file again and never deletes it. Shown once; no screen when there was no file logbook. A former cloud-drive logbook: the same screen, its line reading the service name, importing a downloaded copy.
+7. Update `docs/architecture.md` (the « Several logbooks » paragraph becomes « One logbook ») and remove the tests of the removed kinds.
+
+**Check (tick each in your report):**
+- [ ] Only one window can exist; the menus match the mock-ups on macOS, Windows and Linux.
+- [ ] « Fermer le carnet » shows the start screen; « Ouvrir » reopens the logbook.
+- [ ] « Nouveau carnet… » and « Importer » replace the logbook only after confirmation; « Exporter d’abord… » works.
+- [ ] No setting, menu or screen mentions a logbook file or a recent list; dropping a file on the window does nothing.
+- [ ] The transition screen appears once after an update from a file logbook, imports the file on request and leaves the file untouched.
+- [ ] Texts in fr, en, de, es.
+
+## [ ] 2026-12-12-590 Corrections to tasks 584, 587 and 588 after the one-logbook decision (task 589)
+
+Christian decided this on 12 December 2026.
+
+- **584 (Mac App Store, point 2 « Files »):** no security-scoped bookmark is needed. The logbook lives in the app's container, which the app reaches without asking. Only « Importer » and « Exporter » go through the system dialogs (plus the backups and the sample logbook, inside the container). Remove any bookmark code already merged for reopening a logbook file, and the plain message « open the logbook again ».
+- **587:** nothing changes; check that no screen of it relies on « Ouvrir un carnet » or on the recent list (« Importer un carnet » and « Créer un carnet » on « Benthic Bureau acheté » stay; « Créer un carnet » is « Nouveau carnet » of task 589 on an empty logbook, so no replacement warning there).
+- **588:** point 2 (« Rouvrir votre carnet », « accès à confirmer » in « Carnets récents ») is withdrawn; its mock-up `bureau-mas-carnet-rouvrir` is deleted. Point 3 (« sur ce Mac » on « Ouvrir un carnet ») is withdrawn too: that screen no longer exists. Point 1 (account sheet of an App Store buyer) stays.
