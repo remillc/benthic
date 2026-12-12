@@ -10949,3 +10949,20 @@ Christian decided this on 12 December 2026. Corrects point 2 of task 579 (the ta
 - [ ] Size, radius, colour and text style match the mock-ups.
 - [ ] It still hides under keyboards, sheets, dialogs and menus, and is absent from the screenshot.
 - [ ] The label is « Feedback » in fr, en, de and es; the dialog title is unchanged.
+
+## [ ] 2026-12-12-582 New logbook: a few cylinder types by default (to-do #354)
+
+Christian decided this on 12 December 2026. No mock-up: the list is the one already drawn in Réglages › Équipement › Types de bouteilles.
+
+1. **When.** When a new logbook is created (first launch « Nouveau carnet », « Nouveau carnet » from the Carnet menu or the desktop, and a new logbook made by an import), add these types to the diver's added types (the files of lib/cylinder-type-files.js, as if the diver had added them). Existing logbooks do not change. A type whose name is already in the list (from the dives or already added) is not added again.
+2. **Which.** Names exactly as in Subsurface's default table (`third_party/subsurface/core/equipment.cpp`, `add_default_tank_infos`), in every language, with its volume and working pressure:
+   - AL40, AL80, LP85, HP100, HP119;
+   - 3L 232 bar, 10L 232 bar, 12L 232 bar, 15L 232 bar, D12 232 bar.
+3. They behave like any added type: the diver can rename or delete them; a deleted one does not come back.
+4. Keep the list in one place in the code, with a comment naming this task.
+
+**Check (tick each in your report):**
+- [ ] A new empty logbook shows the ten types; an imported one shows them plus the dives' own types, without duplicates.
+- [ ] An existing logbook is unchanged after the update.
+- [ ] Names, volumes and pressures match Subsurface's table; the file written is read back by Subsurface.
+- [ ] A deleted default type stays deleted after a restart and a sync.
