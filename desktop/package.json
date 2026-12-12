@@ -113,7 +113,15 @@
       ],
       "artifactName": "Benthic-${version}-mac.${ext}",
       "category": "public.app-category.sports",
-      "icon": "resources/icon.png"
+      "icon": "resources/icon.png",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "mac/entitlements.mac.plist",
+      "entitlementsInherit": "mac/entitlements.mac.inherit.plist",
+      "extendInfo": {
+        "NSBluetoothAlwaysUsageDescription": "Benthic uses Bluetooth to download dives from your dive computer.",
+        "NSBluetoothPeripheralUsageDescription": "Benthic uses Bluetooth to download dives from your dive computer."
+      }
     },
     "linux": {
       "target": [
