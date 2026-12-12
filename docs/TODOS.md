@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 356
+Next number: 358
 
 ## List
 
@@ -89,3 +89,4 @@ Next number: 356
 - #352 [bureau] Décider si on ajoute la connexion à des services cloud, WebDAV et git à l’offre Benthic Bureau. Noté le 11 déc. 2026.
 - #353 [envoyé, tâches 578 et 579] [design] Nouvelle fonctionnalité destinée aux bêta-testeurs pour faire un signalement : bogue, problème d'interface, suggestion, idée, amélioration, etc. Cette fonction devrait faire apparaître un bouton flottant à droite de l'écran, centré verticalement, qui ouvre un dialogue pour saisir les informations, avec une case à cocher pour prendre une capture d'écran. Noté le 11 déc. 2026.
 - #356 [design] Ajouter aux champs de mot de passe une icône pour afficher le mot de passe en clair (et le masquer de nouveau), partout dans l’app : import divelogs.de, compte, etc. Noté le 12 déc. 2026.
+- #357 [design] Maquettes du formulaire divelogs.de (tâche 583) à mettre à jour selon l’app : bouton « Importer » grisé tant que les champs sont vides, et décalage de 8 px gardé (décidé le 12 décembre 2026).
