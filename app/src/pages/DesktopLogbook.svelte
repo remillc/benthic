@@ -20,11 +20,10 @@
   import { WRITE_COMMANDS, readOnlyEntries } from '../lib/desktop-access.js';
   import DesktopEditTogetherDialog from '../components/DesktopEditTogetherDialog.svelte';
   import ShiftTimeDialog from '../components/ShiftTimeDialog.svelte';
-  import DesktopLogbookSelector from '../components/DesktopLogbookSelector.svelte';
+  import { logbooks as desktopLogbooks, newLogbook, closeLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { desktopSample } from '../lib/desktop-sample.js';
   import DesktopLogbookReady from '../components/DesktopLogbookReady.svelte';
   import FlightBanner from '../components/FlightBanner.svelte';
-  import { ownLogbookWindow } from '../lib/window-logbook.js';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
   import DesktopContextMenu from '../components/DesktopContextMenu.svelte';
   import RenumberDialog from '../components/RenumberDialog.svelte';
@@ -655,6 +654,16 @@
       ...(nearTrips.previous || nearTrips.next ? [{ key: 'separator' }] : []),
       ...(nearTrips.previous ? [{ key: 'mergePrevious', label: 'desktop.mergePreviousTrip', icon: 'merge' }] : []),
       ...(nearTrips.next ? [{ key: 'mergeNext', label: 'desktop.mergeNextTrip', icon: 'merge' }] : []),
+      // The logbook's own commands, which the Mac has in its File menu (the logbook selector until 12 December 2026).
+      ...(desktopMac || desktopSample
+        ? []
+        : [
+            { key: 'separator' },
+            { key: 'newLogbook', label: 'desktopLogbooks.menu.newLogbook', icon: 'plus', shortcut: 'Ctrl+Maj+N' },
+            { key: 'renameLogbook', label: 'desktopLogbooks.rename.action', icon: 'edit' },
+            { key: 'exportLogbook', label: 'desktop.export.logbook', icon: 'export', shortcut: 'Ctrl+Maj+E' },
+            { key: 'closeLogbook', label: 'desktopLogbooks.menu.closeLogbook', icon: 'close', shortcut: 'Ctrl+W' },
+          ]),
     ]),
   );
   const moreEntries = $derived(readOnly ? readOnlyEntries(moreEntriesAll) : moreEntriesAll);
@@ -666,6 +675,10 @@
     else if (key === 'filter') command('filter');
     else if (key === 'renumber') renumbering = true;
     else if (key === 'computers') f7router.navigate('/settings/computers/');
+    else if (key === 'newLogbook') void newLogbook();
+    else if (key === 'renameLogbook') desktopLogbooks.renameDialog = true;
+    else if (key === 'exportLogbook') ((exportWhole = true), (exporting = true));
+    else if (key === 'closeLogbook') void closeLogbook();
     else if (key === 'mergePrevious' || key === 'mergeNext') {
       const trip = key === 'mergePrevious' ? nearTrips.previous : nearTrips.next;
       if (!trip) return;
@@ -1200,8 +1213,9 @@
     <DesktopHeader class="bc-desktop-logbook--bar{narrow ? ' bc-desktop-logbook--narrow' : ''}{fieldOpen ? ' bc-desktop-logbook--searching' : ''}" bind:el={barEl} sync collapse={band} month={bandLine}>
       <!-- The list column's own header (task 2026-11-15-192): the title, the count on one line under it. -->
       <div class="bc-desktop-logbook--titles">
-        <!-- The sample logbook (task 2026-12-03-483) has no logbook selector: it is not one of the diver's logbooks. -->
-        {#if desktopMac || desktopSample}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>{:else}<DesktopLogbookSelector onexport={() => ((exportWhole = true), (exporting = true))} />{/if}
+        <!-- One logbook (12 December 2026): no logbook selector; « Nouveau carnet… », « Renommer… », « Exporter le carnet… » and
+             « Fermer le carnet » are in the « … » menu on Windows and Linux, in the File menu on the Mac. -->
+        <h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>
         {#each summaryLines as line, i (i)}<p class="bc-desktop-logbook--summary bc-desktop-header--summary bc-value" title={line}>{line}</p>{/each}
       </div>
       {#if !narrow || fieldOpen}
@@ -1282,9 +1296,10 @@
         <p>{t('logbook.errorNothingChanged')}</p>
         <button type="button" class="bc-desktop-logbook--filled" onclick={() => loadLogbook({ force: true })}>{t('logbook.retry')}</button>
       </div>
-    {:else if !logbook.dives.length && ownLogbookWindow() && readOnly}
+    {:else if !logbook.dives.length && readOnly}
       <div class="bc-desktop-logbook--state"><p>{t('desktopAccess.required.browseEmpty')}</p></div>
-    {:else if !logbook.dives.length && ownLogbookWindow()}
+    {:else if !logbook.dives.length && !desktopSample}
+      <!-- The empty logbook (one logbook since 12 December 2026: what « Nouveau carnet » leaves, and a logbook never filled). -->
       <DesktopLogbookReady ondownload={() => choose('download')} onimport={() => choose('import')} onmanual={() => choose('manual')} />
     {:else if !logbook.dives.length}
       <div class="bc-desktop-logbook--state">

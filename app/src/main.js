@@ -15,7 +15,9 @@ installSafeArea();
 installListRipple();
 
 // The catalogs of the language start loading at once, beside the app's code (lib/language.js).
-loadDeviceStore().then(() => {
+loadDeviceStore().then(async () => {
+  // The desktop app: what an older version kept for the logbook that became the single one (lib/window-logbook.js).
+  if (/** @type {any} */ (globalThis).benthicDesktop) (await import('./lib/window-logbook.js')).adoptLegacyStorage();
   import('./lib/language.js');
   return import('./start.js');
 });

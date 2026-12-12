@@ -2,7 +2,7 @@
 // docs/mockups/bureau-premier-lancement-production*.dc.html): the window without a logbook shows « Pour commencer » in
 // the release edition and keeps its start screen in the beta; « cet ordinateur » texts; the drop line and the drop;
 // iCloud Drive on macOS only; the dives brought are parked while the window reloads on its new logbook and imported
-// after; the cloud sign-in is the main process's. The screens need Framework7 and Electron: their markup and CSS are
+// after; no cloud logbook is made on the desktop since 12 December 2026 (one logbook, one window). The screens need Framework7 and Electron: their markup and CSS are
 // read from the source, the logic runs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,8 +18,6 @@ import {
   parkPending,
   pendingFromSource,
   runPending,
-  signInFailure,
-  signInTo,
   takePending,
 } from '../../app/src/lib/desktop-first-launch.js';
 
@@ -180,7 +178,7 @@ test('iCloud Drive has no sign-in screen: the choice goes straight to the connec
   assert.match(steps, /go\(key === 'webdav' \? 'webdav' : key === 'icloud' \? 'icloud' : 'service'\)/);
   // The Mac’s own account: no « Changer de compte »; creating in iCloud Drive says the cloud is coming (stubbed).
   assert.match(steps, /\{#if service\.key !== 'icloud'\}\s*<button[^>]*>\{t\('welcomeSteps\.changeAccount'\)\}/);
-  assert.match(steps, /if \(!windowTakes \|\| service\.key === 'icloud'\) return cloud\(\);/);
+  assert.match(steps, /function createCloud\(\) \{\s*return cloud\(\);\s*\}/);
   assert.match(steps, /flow\.account = t\(iphone \? 'welcomeSteps\.icloudAccountIphone' : 'welcomeSteps\.icloudAccountDesktop'\)/);
 });
 
@@ -261,10 +259,9 @@ test('a failed import still deletes the staged files; a parked record that is no
 test('the window without a logbook creates through the main process; the rest runs once the new logbook has loaded', () => {
   const steps = read('components/FirstLaunchSteps.svelte');
   assert.match(steps, /const windowTakes = desktopApp && noLogbook;/);
-  // « Seulement sur cet ordinateur », the cloud, WebDAV and git all go through one call, with the dives parked first.
+  // « Seulement sur cet ordinateur » and git go through one call, with the dives parked first; no cloud logbook (12 December 2026).
   assert.match(steps, /createInWindow\(\{ where: 'computer' \}\)/);
-  assert.match(steps, /createInWindow\(\{ where: 'cloud', provider: flow\.service \}\)/);
-  assert.match(steps, /createInWindow\(\{ where: 'cloud', provider: 'webdav'/);
+  assert.doesNotMatch(steps, /where: 'cloud'/);
   assert.match(steps, /createInWindow\(\{ where: 'git', \.\.\.access \}/);
   assert.match(steps, /parkPending\(sessionStorage, pending\);[\s\S]*?bridge\(\)\.logbooks\.create\(/);
   // Elsewhere (the first start of the logbook of this computer) nothing changes.
@@ -276,35 +273,15 @@ test('the window without a logbook creates through the main process; the rest ru
 
 // --- The cloud -------------------------------------------------------------------------------------------
 
-test('the sign-in is the desktop’s own in the window without a logbook, on the path that creates a logbook', () => {
+test('no cloud sign-in on the desktop: « Se connecter » and « Créer le carnet » say the cloud is coming', () => {
   const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(steps, /const realCloud = \$derived\(windowTakes && \(step === 'cloudConnect' \|\| step === 'cloudConnected'\)\)/);
-  assert.match(steps, /signInTo\(bridge\(\)\.logbooks, provider, another\)/);
-  assert.match(steps, /cloudCancelSignIn\(\{ provider: flow\.service \}\)/);
-  assert.match(steps, /cloudReopenSignIn\(\{ provider: flow\.service \}\)/);
-  // « Retour » and « Annuler » give the sign-in up, and the answer of a sign-in given up is dropped.
+  assert.doesNotMatch(steps, /realCloud|signInTo|cloudSignIn|cloudCancelSignIn|cloudReopenSignIn/);
+  assert.match(steps, /function signIn\(\) \{\s*if \(!CLOUD_CONNECTION_AVAILABLE\) return cloud\(\);/);
+  // « Retour » and « Annuler » still give a waiting sign-in up.
   assert.match(steps, /function back\(\) \{\s*abandonSignIn\(\);\s*(if \(desktopOffer && flow\.fromPlanSheet[^\n]*\n\s*)?(if \(leavesFirstLaunch\([^)]*\)\) leave\(\);\s*else )?goBack\(\);/);
-  assert.match(steps, /if \(run !== signInRun\) return;/);
   // Opening a logbook of the account is not built: the list of the account’s logbooks keeps its « coming » message.
   assert.match(steps, /function seeLogbooks\(\) \{[\s\S]*?cloud\(\);/);
-});
-
-test('the outcomes of a sign-in', () => {
-  assert.equal(signInFailure({ code: 'SIGN_IN_CANCELLED' }), 'cancelled');
-  assert.equal(signInFailure({ code: 'NOT_AVAILABLE' }), 'unavailable');
-  for (const code of ['SIGN_IN_DENIED', 'SIGN_IN_TIMEOUT', 'STATE_MISMATCH', 'PORT_BUSY', 'NETWORK']) assert.equal(signInFailure({ code }), 'refused', code);
-});
-
-test('a service already signed in answers without opening a page', async () => {
-  const calls = [];
-  const logbooks = {
-    cloudStatus: async () => [{ provider: 'dropbox', available: true, connected: true, account: 'a@b.c' }],
-    cloudSignIn: async (o) => (calls.push(o), { provider: o.provider, connected: true, account: 'new@b.c' }),
-  };
-  assert.equal((await signInTo(logbooks, 'dropbox')).account, 'a@b.c');
-  assert.deepEqual(calls, []);
-  assert.equal((await signInTo(logbooks, 'dropbox', true)).account, 'new@b.c');
-  assert.deepEqual(calls, [{ provider: 'dropbox', switchAccount: true }]);
+  assert.match(steps, /<FirstLaunchWebdav create oncoming=\{cloud\} \/>/);
 });
 
 test('a logbook opened from a git address is named after the repository', () => {
@@ -313,7 +290,7 @@ test('a logbook opened from a git address is named after the repository', () => 
   assert.equal(nameFromGitUrl('not an address', 'Mon carnet'), 'Mon carnet');
 });
 
-test('the git and WebDAV forms hand the creation to the window, and tell what it throws like the tablet does', () => {
+test('the git form hands the creation to the window; the WebDAV form keeps its hooks, and tells what it throws like the tablet does', () => {
   const git = read('components/FirstLaunchGit.svelte');
   assert.match(git, /if \(onconnect\) \{\s*await onconnect\(\{ url: address, username, branch: branch\.trim\(\), token: token\.trim\(\) \}\);/);
   // The tablet’s path is the one it was.

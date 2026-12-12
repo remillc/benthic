@@ -2,13 +2,11 @@
 // The release edition's first launch in the desktop app (task 2026-11-16-228; mock-ups docs/mockups/
 // bureau-premier-lancement-production*.dc.html). The screens are the tablet's (components/FirstLaunchSteps.svelte);
 // this file holds what only the desktop does, kept apart from them so that node:test can run it:
-//   - the window without a logbook takes the logbook the first launch makes: the main process creates it and the
-//     window reloads on it (desktop/windows.cjs, `create`), so what the diver brought (a file, a divelogs.de
-//     download) is parked in the window's session storage and imported once the logbook is open;
-//   - the sign-in to a personal cloud (Google Drive, OneDrive, Dropbox) goes through the main process
-//     (desktop/cloud.cjs), which already keeps the tokens;
+//   - the start screen (the logbook closed) takes the logbook the first launch makes: the main process makes it in place
+//     of the one of this computer and the window reloads on it (desktop/windows.cjs, `create`), so what the diver
+//     brought (a file, a divelogs.de download) is parked in the window's session storage and imported once the
+//     logbook is open;
 //   - the name of a logbook made from a git address.
-import { cloudErrorKey } from './desktop-logbooks.js';
 
 /** Where the dives to import are parked while the window reloads on its new logbook. */
 export const PENDING_IMPORT_KEY = 'bc.pendingImport';
@@ -109,37 +107,6 @@ export async function runPending(pending, deps) {
   } finally {
     for (const f of pending.files) await deps.remove(f.path).catch(() => {});
   }
-}
-
-/**
- * Signs in to a cloud service through the main process, which opens the provider's page in the browser. A
- * service the diver is already signed in to answers at once, unless the diver wants another account.
- * @param {{ cloudStatus: () => Promise<any[]>, cloudSignIn: (o: { provider: string, switchAccount: boolean }) => Promise<any> }} logbooks `benthicDesktop.logbooks`
- * @param {string} provider
- * @param {boolean} [switchAccount]
- * @returns {Promise<{ provider: string, available: boolean, connected: boolean, account: string }>}
- * @throws the main process's error (`code`: SIGN_IN_CANCELLED, SIGN_IN_DENIED, NOT_AVAILABLE…)
- */
-export async function signInTo(logbooks, provider, switchAccount = false) {
-  if (!switchAccount) {
-    const known = (await logbooks.cloudStatus()).find((p) => p.provider === provider);
-    if (known?.connected) return known;
-  }
-  return logbooks.cloudSignIn({ provider, switchAccount });
-}
-
-/**
- * What the sign-in's failure means for the screen: `cancelled` (the diver, or another screen, cancelled: back to
- * « Se connecter »), `unavailable` (this build has no keys for the service: said like the other unbuilt cloud
- * actions), or `refused` (« Connexion non établie »).
- * @param {unknown} error
- * @returns {'cancelled'|'unavailable'|'refused'}
- */
-export function signInFailure(error) {
-  const key = cloudErrorKey(/** @type {any} */ (error));
-  if (key === 'desktopCloud.errors.SIGN_IN_CANCELLED') return 'cancelled';
-  if (key === 'desktopCloud.errors.NOT_AVAILABLE') return 'unavailable';
-  return 'refused';
 }
 
 /**

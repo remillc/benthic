@@ -39,8 +39,10 @@ test('a window that fits is left alone, on the display it is on', () => {
   assert.equal(clamp({ ...w, y: 400 }, [screen, second]).y, 240);
 });
 
-test('the window manager clamps the cascade, and the rail can scroll or compact when the window is low', () => {
-  assert.match(fs.readFileSync(path.join(root, 'desktop/windows.cjs'), 'utf8'), /windowState\.clamp\(place, windowState\.workAreas\(\)\)/);
+test('the one window takes its saved place, clamped when loaded, and the rail can scroll or compact when the window is low', () => {
+  // One window since 12 December 2026: no cascade of windows to clamp, the saved place is clamped by load().
+  assert.match(fs.readFileSync(path.join(root, 'desktop/windows.cjs'), 'utf8'), /windowState \? windowState\.load\(userData\)/);
+  assert.match(fs.readFileSync(path.join(root, 'desktop/window-state.cjs'), 'utf8'), /function load\(dir\) \{[\s\S]*?clamp\(/);
   const rail = fs.readFileSync(path.join(root, 'app/src/components/NavRail.svelte'), 'utf8');
   assert.match(rail, /max-height: 520px/);
   assert.match(rail, /overflow-y: auto/);

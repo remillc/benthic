@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0
-// « Ouvrir au démarrage » (task 2026-11-15-202, Réglages > Carnet): « Le dernier carnet » reopens the
-// logbooks that were open at the last quit, each in its window; « Choisir à chaque fois » opens the start
-// screen. The choice and the list live in the main process (<userData>/logbooks.json). Fake Electron.
+// « Ouvrir au démarrage » (task 2026-11-15-202, Réglages > Carnet): « Le dernier carnet » opens the logbook unless the
+// diver closed it before quitting; « Choisir à chaque fois » opens the start screen. One logbook in one window since
+// 12 December 2026. The choice lives in the main process (<userData>/logbooks.json). Fake Electron.
 // Run: node --test tests/desktop/startup.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,7 +19,7 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 
 let root;
 let nextId = 900;
-const texts = { desktopLogbooks: { mainName: 'Main', main: { missingTitle: '{name}', missingText: 'x', ok: 'OK', openTitle: 'o', fileFilter: 'f', newFileTitle: 'n', copyTitle: 'c', copySuffix: 'copy', folderTitle: 'p' } } };
+const texts = { desktopLogbooks: { mainName: 'Main' } };
 
 before(() => {
   root = mkdtempSync(path.join(tmpdir(), 'bc-startup-'));
@@ -91,18 +91,11 @@ function run(base, platform = 'win32') {
     icon: 'i',
     entryUrl: 'app://x/',
     isAppUrl: () => true,
-    home: base,
-    cloudCheckMs: 0,
   });
   return { data, bridge, fake, store, wm, handlers };
 }
 
 const logbookOf = (r, win) => r.bridge.descriptorOf(win.webContents.id);
-const file = (base, name) => {
-  const p = path.join(base, name);
-  writeFileSync(p, '<divelog></divelog>');
-  return p;
-};
 
 test('the choice defaults to « Le dernier carnet », is kept in the main process, and refuses another value', async () => {
   const base = mkdtempSync(path.join(root, 'a-'));
@@ -113,8 +106,8 @@ test('the choice defaults to « Le dernier carnet », is kept in the main proces
   assert.deepEqual(await run(base).wm.handle({}, 'startup'), { mode: 'ask' });
   await assert.rejects(r.wm.handle({}, 'setStartup', { mode: 'always' }), /BAD_ARGUMENT/);
   assert.deepEqual(await run(base).wm.handle({}, 'startup'), { mode: 'ask' });
-  // The recent list is untouched by the choice.
-  r.store.remember(logbooks.fileDescriptor(file(base, 'x.ssrf')));
+  // The logbook's row is untouched by the choice.
+  r.store.remember();
   await r.wm.handle({}, 'setStartup', { mode: 'last' });
   assert.equal(r.store.list().length, 1);
   await r.bridge.stop();
@@ -122,96 +115,66 @@ test('the choice defaults to « Le dernier carnet », is kept in the main proces
 
 test('the first start opens the logbook of this computer', async () => {
   const r = run(mkdtempSync(path.join(root, 'b-')));
-  const windows = await r.wm.openStartup();
-  assert.equal(windows.length, 1);
-  assert.equal(logbookOf(r, windows[0]).kind, 'main');
+  const win = r.wm.openStartup();
+  assert.equal(r.fake.created.length, 1);
+  assert.equal(logbookOf(r, win).kind, 'main');
   await r.bridge.stop();
 });
 
-test('« Le dernier carnet »: each logbook open at the quit comes back in its own window, in the same order', async () => {
+test('« Le dernier carnet »: the logbook open at the quit comes back; the last window closing counts as the quit on Windows and Linux', async () => {
   const base = mkdtempSync(path.join(root, 'c-'));
   const first = run(base);
-  const a = file(base, 'a.ssrf');
-  const b = file(base, 'b.ssrf');
-  const windows = [first.wm.openMain()];
-  await first.wm.openPath(a, windows[0]);
-  await first.wm.openPath(b, windows[0]);
-  assert.equal(first.fake.created.length, 3);
-  // The app quits: before-quit comes first, then every window closes one by one.
-  first.wm.beforeQuit();
-  for (const win of [...first.fake.created]) win.close();
-  assert.deepEqual(first.store.lastOpen().map((d) => d.kind), ['main', 'file', 'file']);
+  first.wm.openStartup().close();
+  assert.equal(first.store.wasOpen(), true);
   await first.bridge.stop();
 
   const second = run(base);
-  const reopened = await second.wm.openStartup();
-  assert.deepEqual(reopened.map((w) => logbookOf(second, w).kind), ['main', 'file', 'file']);
-  assert.deepEqual(reopened.map((w) => logbookOf(second, w).location).slice(1), [path.resolve(a), path.resolve(b)]);
-  assert.equal(second.fake.created.length, 3);
-  assert.ok(second.fake.created[1].title.endsWith('a.ssrf'));
+  const win = second.wm.openStartup();
+  assert.equal(logbookOf(second, win).kind, 'main');
+  // On a Mac, before-quit comes first, then the window closes.
+  second.wm.beforeQuit();
+  win.close();
+  assert.equal(second.store.wasOpen(), true);
   await second.bridge.stop();
 });
 
-test('a logbook closed before the quit is not reopened; the last window closing counts as the quit on Windows and Linux', async () => {
+test('a logbook closed before the quit is not reopened: the start screen', async () => {
   const base = mkdtempSync(path.join(root, 'd-'));
   const first = run(base);
-  const a = file(base, 'a.ssrf');
-  const b = file(base, 'b.ssrf');
-  const main = first.wm.openMain();
-  await first.wm.openPath(a, main);
-  await first.wm.openPath(b, main);
-  const [, winA, winB] = first.fake.created;
-  winB.close(); // the diver closes b on purpose
-  assert.deepEqual(first.store.lastOpen().map((d) => d.kind), ['main', 'file']);
-  main.close();
-  winA.close(); // the last window: the app quits, a.ssrf is what was open
-  assert.deepEqual(first.store.lastOpen().map((d) => d.location), [path.resolve(a)]);
+  const win = first.wm.openStartup();
+  await first.wm.closeLogbook(win); // the diver closes it on purpose
+  win.close();
+  assert.equal(first.store.wasOpen(), false);
   await first.bridge.stop();
 
   const second = run(base);
-  const reopened = await second.wm.openStartup();
-  assert.deepEqual(reopened.map((w) => logbookOf(second, w).location), [path.resolve(a)]);
+  const again = second.wm.openStartup();
+  assert.equal(logbookOf(second, again), null);
+  assert.equal(again.title, 'Benthic Log');
+  // Reopened from the start screen, it is what the next start opens.
+  await second.wm.handle({ sender: again.webContents }, 'open');
+  again.close();
   await second.bridge.stop();
+  const third = run(base);
+  assert.equal(logbookOf(third, third.wm.openStartup()).kind, 'main');
+  await third.bridge.stop();
 });
 
-test('« Choisir à chaque fois »: one window on the start screen, nothing opened, the recent list kept', async () => {
+test('« Choisir à chaque fois »: one window on the start screen, nothing opened, the logbook\'s row kept', async () => {
   const base = mkdtempSync(path.join(root, 'e-'));
   const first = run(base);
-  const a = file(base, 'a.ssrf');
-  const main = first.wm.openMain();
-  await first.wm.openPath(a, main);
+  const win = first.wm.openStartup();
   first.wm.beforeQuit();
-  for (const win of [...first.fake.created]) win.close();
+  win.close();
   await first.wm.handle({}, 'setStartup', { mode: 'ask' });
   await first.bridge.stop();
 
   const second = run(base);
-  const windows = await second.wm.openStartup();
-  assert.equal(windows.length, 1);
-  assert.equal(logbookOf(second, windows[0]), null);
-  assert.equal(windows[0].title, 'Benthic Log');
+  const start = second.wm.openStartup();
+  assert.equal(second.fake.created.length, 1);
+  assert.equal(logbookOf(second, start), null);
+  assert.equal(start.title, 'Benthic Log');
   const recent = await second.wm.handle({}, 'recent');
-  assert.ok(recent.some((e) => e.location === path.resolve(a)));
+  assert.deepEqual(recent.map((e) => [e.kind, e.open]), [['main', false]]);
   await second.bridge.stop();
-});
-
-test('a logbook file that is gone is skipped without a dialog; when nothing is left, the start screen', async () => {
-  const base = mkdtempSync(path.join(root, 'f-'));
-  const first = run(base);
-  const a = file(base, 'a.ssrf');
-  first.store.setLastOpen([logbooks.fileDescriptor(a), logbooks.fileDescriptor(path.join(base, 'gone.ssrf'))]);
-  await first.bridge.stop();
-  let asked = 0;
-  const second = run(base);
-  second.fake.dialog.showMessageBox = async () => (asked++, { response: 0 });
-  let windows = await second.wm.openStartup();
-  assert.deepEqual(windows.map((w) => logbookOf(second, w).location), [path.resolve(a)]);
-  assert.equal(asked, 0);
-  await second.bridge.stop();
-
-  const third = run(base);
-  third.store.setLastOpen([logbooks.fileDescriptor(path.join(base, 'gone.ssrf'))]);
-  windows = await third.wm.openStartup();
-  assert.equal(logbookOf(third, windows[0]), null);
-  await third.bridge.stop();
 });

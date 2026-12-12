@@ -1,13 +1,12 @@
 // The alpha first launch and the window without a logbook in the desktop app (task 2026-11-16-242; mock-ups
-// docs/mockups/bureau-premier-lancement-alpha-*.dc.html, bureau-demarrage-actuel.dc.html and
-// bureau-demarrage-introuvable.dc.html): the « cet ordinateur » texts, the recent list's rows and cap, the missing
-// state, the dialog's two actions, what a drop does on the first launch, and the screens' structure. The screens need
-// Framework7 and Electron: their markup is read from the source, the logic runs. The main process side (exists,
-// relocate, forget) is tested in tests/desktop/windows.test.mjs.
+// docs/mockups/bureau-premier-lancement-alpha-*.dc.html, bureau-demarrage-actuel.dc.html): the « cet ordinateur »
+// texts, what a drop does on the first launch, and the screens' structure. One logbook since 12 December 2026: the start
+// screen offers the logbook of this computer and « Nouveau carnet… », nothing opens another one. The screens need
+// Framework7 and Electron: their markup is read from the source, the logic runs. The main process side is tested in
+// tests/desktop/windows.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { RECENT_SHOWN, recentRows, fileNameOf } from '../../app/src/lib/desktop-recents.js';
 import { droppedFiles, startWithDrop } from '../../app/src/lib/desktop-first-launch.js';
 import { FIRST_LAUNCH_SNACKBARS_DESKTOP, deviceKey, deviceSuffix } from '../../app/src/lib/first-launch.js';
 
@@ -16,91 +15,31 @@ const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const langs = Object.fromEntries(['fr', 'en'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`))]));
 const get = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
 
-const texts = {
-  'desktopLogbooks.mainName': 'Mon carnet',
-  'desktopLogbooks.source.device': 'Cet ordinateur',
-  'desktopLogbooks.source.git': 'Dépôt git',
-  'desktopLogbooks.source.file': 'Fichier',
-  'desktopLogbooks.source.googleDrive': 'Google Drive',
-  'desktopLogbooks.when.openNow': 'ouvert maintenant',
-  'desktopLogbooks.when.closedNow': 'fermé à l’instant',
-  'desktopLogbooks.when.closedMinutes': 'fermé il y a {n} min',
-  'desktopLogbooks.when.closedHours': 'fermé il y a {n} h',
-  'desktopLogbooks.when.openedOn': 'ouvert le {date}',
-  'desktopLogbooks.recents.missingIn': 'Introuvable dans {place}',
-};
-const t = (key, params = {}) => (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => params[k]);
-const date = () => '2 nov.';
-const NOW = 1_800_000_000_000;
-const file = (name, folder, openedAt) => ({ id: `f-${name}`, kind: 'file', name, location: `C:\\Users\\a\\${folder}\\${name}`, openedAt });
-
-test('the list is newest first and shows at most five: the oldest are dropped', () => {
-  const recent = Array.from({ length: 8 }, (_, i) => file(`l${i}.ssrf`, 'Documents', NOW - i * 3_600_000)).reverse();
-  const rows = recentRows(recent, {}, NOW, t, date);
-  assert.equal(RECENT_SHOWN, 5);
-  assert.deepEqual(rows.map((r) => r.name), ['l0.ssrf', 'l1.ssrf', 'l2.ssrf', 'l3.ssrf', 'l4.ssrf']);
-});
-
-test('a row says where the logbook is kept and when it was last closed or opened', () => {
-  const rows = recentRows(
-    [
-      { id: 'c-1', kind: 'cloud', name: 'plongees.ssrf', location: 'OpenDives/plongees.ssrf', provider: 'googleDrive', openedAt: NOW - 2 * 60_000 },
-      { id: 'g-1', kind: 'git', name: 'Club 2024', location: 'https://github.com/club/carnet.git', branch: 'main', openedAt: NOW - 3 * 3_600_000 },
-      file('essai.ssrf', 'Documents', NOW - 10 * 24 * 3_600_000),
-      { id: 'main', kind: 'main', name: '', location: '', openedAt: NOW - 20 * 24 * 3_600_000 },
-    ],
-    {},
-    NOW,
-    t,
-    date,
-  );
-  assert.deepEqual(rows.map((r) => [r.kind, r.name, r.detail]), [
-    ['cloud', 'plongees.ssrf', 'Google Drive · fermé il y a 2 min'],
-    ['git', 'Club 2024', 'Dépôt git · github.com/club/carnet · fermé il y a 3 h'],
-    ['file', 'essai.ssrf', 'Documents · ouvert le 2 nov.'],
-    ['device', 'Mon carnet', 'Cet ordinateur · ouvert le 2 nov.'],
-  ]);
-});
-
-test('a missing file keeps its place and says « Introuvable dans {place} »; an id absent from the answer counts as found', () => {
-  const recent = [file('a.ssrf', 'Documents', NOW - 1000), file('essai.ssrf', 'Documents', NOW - 2000), file('b.ssrf', 'Bureau', NOW - 3000)];
-  const rows = recentRows(recent, { 'f-essai.ssrf': false, 'f-a.ssrf': true }, NOW, t, date);
-  assert.deepEqual(rows.map((r) => r.missing), [false, true, false]);
-  assert.equal(rows[1].detail, 'Introuvable dans Documents');
-  assert.equal(rows[1].fileName, 'essai.ssrf');
-  assert.equal(fileNameOf({ id: 'f-x', kind: 'file', name: 'x', location: '/home/a/Documents/x.ssrf' }), 'x.ssrf');
-});
-
-test('the texts of the screen and of the dialog, in French and English', () => {
+test('the texts of the screen, in French and English', () => {
   for (const lang of ['fr', 'en']) {
     const d = langs[lang].desktopLogbooks;
-    for (const key of ['title', 'orElse', 'missingIn', 'missingTitle', 'missingText', 'remove', 'search', 'otherChoices']) assert.ok(d.recents[key], `${lang} recents.${key}`);
-    for (const key of ['open', 'newLogbook', 'openHint', 'newHint', 'drop', 'dropHere']) assert.ok(d.start[key], `${lang} start.${key}`);
-    assert.match(d.recents.missingText, /\{file\}.*\{place\}/);
+    for (const key of ['title', 'orElse', 'otherChoices']) assert.ok(d.recents[key], `${lang} recents.${key}`);
+    for (const key of ['empty', 'newLogbook', 'newHint', 'drop', 'dropHere']) assert.ok(d.start[key], `${lang} start.${key}`);
+    for (const key of ['open', 'openHint', 'recent', 'notALogbook', 'openFailed', 'forget']) assert.equal(d.start[key], undefined, `${lang} start.${key} is gone`);
   }
   const fr = langs.fr.desktopLogbooks;
-  assert.equal(fr.recents.title, 'Carnets récents');
+  assert.equal(fr.recents.title, 'Votre carnet');
   assert.equal(fr.recents.orElse, 'Ou bien');
-  assert.equal(fr.recents.missingTitle, 'Carnet introuvable');
-  assert.equal(fr.recents.remove, 'Retirer de la liste');
-  assert.equal(fr.recents.search, 'Chercher le fichier…');
-  assert.equal(fr.start.open, 'Ouvrir un carnet…');
-  assert.equal(fr.start.openHint, 'Un fichier .ssrf ou .xml, ou un dossier de dépôt git.');
   assert.equal(fr.start.newLogbook, 'Nouveau carnet…');
-  assert.equal(fr.start.newHint, 'Vous choisirez ensuite où le garder.');
+  assert.equal(fr.start.newHint, 'Remplace le carnet de cet ordinateur.');
   assert.equal(fr.start.drop, 'Vous pouvez aussi déposer un fichier carnet sur cette fenêtre.');
 });
 
-test('the window without a logbook: the blue panel with a still profile, the recent logbooks, « Ou bien », two rows, the drop hint, the help link', () => {
+test('the window without a logbook: the blue panel with a still profile, the logbook, « Ou bien », « Nouveau carnet… », the help link', () => {
   const start = read('components/DesktopLogbookStart.svelte');
   assert.match(start, /<FirstLaunchPanel still \/>/);
   assert.match(start, /\{#if logbooks\.recent\.length\}\s*<RecentLogbooks \/>\s*<h2 class="bc-logbook-start--or">\{t\('desktopLogbooks\.recents\.orElse'\)\}<\/h2>/);
-  assert.match(start, /onclick=\{openLogbookDialog\}/, '« Ouvrir un carnet… » opens the system picker');
-  assert.match(start, /onclick=\{\(\) => \(logbooks\.dialog = true\)\}/, '« Nouveau carnet… » opens the new-logbook flow');
-  assert.equal((start.match(/class="bc-logbook-start--choice"/g) ?? []).length, 2, 'two neutral rows, no filled one');
+  assert.match(start, /onclick=\{newLogbook\}/);
+  assert.match(start, /benthicDesktop\.logbooks\.create\(\{ where: 'computer', name: t\('desktopLogbooks\.mainName'\) \}\)/, '« Nouveau carnet… » replaces the logbook of this computer (the main process asks first)');
+  assert.equal((start.match(/class="bc-logbook-start--choice"/g) ?? []).length, 1, 'one neutral row, no filled one');
+  assert.doesNotMatch(start, /openLogbookDialog|desktopLogbooks\.start\.open|dataTransfer/, 'nothing opens another logbook, no drop of a logbook file');
   assert.match(start, /<WelcomeHelpLink onopen=\{openAbout\} \/>/);
-  assert.match(start, /desktopLogbooks\.start\.drop/);
-  assert.match(start, /refreshRecent\(\)\.then\(checkRecent\)/);
+  assert.match(start, /void refreshRecent\(\)/);
   assert.match(start, /cursor: pointer/);
   assert.match(start, /prefers-reduced-motion/);
 });
@@ -115,21 +54,11 @@ test('the rail is out of sight on that window, back (dimmed) when Réglages step
   assert.match(start, /z-index: 6100;/, 'above the rail (6000)');
 });
 
-test('a row opens its logbook; a missing one opens the dialog with « Retirer de la liste » and « Chercher le fichier… »', () => {
-  const list = read('components/RecentLogbooks.svelte');
-  assert.match(list, /if \(row\.missing\) asking = row\.id;\s*else void openRecent\(row\.id\)/);
-  assert.match(list, /await forgetRecent\(asking\)/);
-  assert.match(list, /await relocateRecent\(asking\)/);
-  assert.ok(!/onclose=/.test(list), 'a basic dialog: no close button');
-  assert.match(list, /cursor: pointer/);
-  assert.match(list, /prefers-reduced-motion/);
-  const state = read('lib/desktop-logbooks.svelte.js');
-  assert.match(state, /bridge\(\)\.logbooks\.exists\(\)/);
-  assert.match(state, /bridge\(\)\.logbooks\.forget\(\{ id \}\)/);
-  assert.match(state, /bridge\(\)\.logbooks\.relocate\(\{ id \}\)/);
+test('the row opens the logbook again; the main process answers only the single logbook\'s messages', () => {
+  assert.match(read('components/RecentLogbooks.svelte'), /onclick=\{\(\) => void openRecent\(\)\}/);
   const preload = readFileSync(new URL('../../desktop/preload.cjs', import.meta.url), 'utf8');
-  assert.match(preload, /exists: \(\) => invoke\('bc:logbooks', 'exists'\)/);
-  assert.match(preload, /relocate: \(options\) => invoke\('bc:logbooks', 'relocate', options\)/);
+  for (const op of ['recent', 'open', 'close', 'rename', 'startup', 'setStartup', 'create']) assert.match(preload, new RegExp(`'bc:logbooks', '${op}'`), op);
+  for (const op of ['exists', 'relocate', 'forget', 'clearRecent', 'saveCopy']) assert.doesNotMatch(preload, new RegExp(`'bc:logbooks', '${op}'`), op);
 });
 
 test('the colours of the new screens are tokens, in light and dark', () => {

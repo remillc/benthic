@@ -1,12 +1,16 @@
 // @ts-check
-// Several logbooks on the desktop (task 2026-11-15-173): what this window holds, the recent logbooks
-// of this computer, and the commands (new, open, close, save a copy) the selector, the Mac's menu bar
-// and the keyboard share. The main process (desktop/windows.cjs) opens the windows; this file only asks.
+// The logbook of the desktop app (one logbook, one window, decided on 12 December 2026): what the window holds, and the
+// commands the Mac's menu bar, the « … » menu of the Carnet and the keyboard share: « Nouveau carnet… », « Renommer le
+// carnet », « Fermer le carnet ». The main process (desktop/windows.cjs) opens and closes the logbook; this file only asks.
 import { t } from './i18n.js';
-import { showSnackbar } from './snackbar.js';
 import { desktopApp, desktopMac } from './layout.svelte.js';
-import { logbookShortcut, isLogbookFileName } from './desktop-logbooks.js';
+import { logbookShortcut } from './desktop-logbooks.js';
 import { SAMPLE_LOGBOOK, desktopSample } from './desktop-sample.js';
+import { logbook } from './logbook.svelte.js';
+import { getLogbookName, setLogbookName } from './settings.svelte.js';
+import { replaceQuestion, replaceDialog, confirmReplace } from './replace-logbook.js';
+import { exportOpenLogbook, askReplaceDialog } from './replace-logbook-ui.js';
+import { enterFromMenu } from './first-launch.svelte.js';
 
 /** @typedef {import('./desktop-logbooks.js').LogbookEntry} LogbookEntry */
 
@@ -14,7 +18,7 @@ import { SAMPLE_LOGBOOK, desktopSample } from './desktop-sample.js';
 const bridge = () => /** @type {any} */ (globalThis).benthicDesktop;
 
 /** @type {LogbookEntry|null|undefined} */
-// The sample logbook (task 2026-12-03-483) is shown in a window with no logbook of its own.
+// The sample logbook (task 2026-12-03-483) is shown in place of the logbook.
 const initialLogbook = desktopSample ? /** @type {any} */ (SAMPLE_LOGBOOK) : bridge()?.logbook;
 
 /** What this window holds: undefined outside the desktop app, null on the start screen. @returns {LogbookEntry|null|undefined} */
@@ -22,106 +26,41 @@ export function windowLogbook() {
   return logbooks.current;
 }
 
-/** The window has no logbook open: the start screen shows. */
+/** The logbook is closed (« Fermer le carnet »): the start screen shows. */
 export const noLogbook = desktopApp && initialLogbook === null;
 
 export const logbooks = $state({
-  /** The new-logbook dialog is open. */
-  dialog: false,
   renameDialog: false,
   current: initialLogbook,
-  /** @type {LogbookEntry[]} */
+  /** @type {LogbookEntry[]} the logbook, as the start screen lists it ([] before it was ever opened) */
   recent: [],
-  /** The recent logbooks were read at least once (the window without a logbook waits for it to choose its screen). */
+  /** The list was read at least once (the start screen waits for it to choose its screen). */
   recentLoaded: false,
-  /** @type {Record<string, boolean>} logbook id -> the logbook can be found (a file that was moved or deleted is false) */
-  exists: {},
 });
 
-/** Reads the recent logbooks again (the main process keeps them). */
+/** Reads the start screen's list again (the main process keeps it). */
 export async function refreshRecent() {
   try {
     logbooks.recent = await bridge().logbooks.recent();
   } catch (e) {
-    console.error('Reading the recent logbooks', e);
+    console.error('Reading the logbook of this computer', e);
   }
   logbooks.recentLoaded = true;
 }
 
-/** Asks which recent logbooks are still there (task 2026-11-16-241): a missing one is shown as such. */
-export async function checkRecent() {
+/** The start screen opens the logbook again in this window. */
+export async function openRecent() {
   try {
-    logbooks.exists = await bridge().logbooks.exists();
+    await bridge().logbooks.open();
   } catch (e) {
-    console.error('Looking for the recent logbooks', e);
+    console.error('Opening the logbook', e);
   }
 }
 
-/** « Retirer de la liste »: the entry leaves the recent list. @param {string} id */
-export async function forgetRecent(id) {
-  try {
-    logbooks.recent = await bridge().logbooks.forget({ id });
-  } catch (e) {
-    console.error('Forgetting a recent logbook', e);
-  }
-}
-
-/**
- * « Chercher le fichier… »: the system's file picker; the picked file replaces the entry and opens in this window.
- * @param {string} id
- * @returns {Promise<boolean>} the picked file was opened
- */
-export async function relocateRecent(id) {
-  try {
-    const result = await bridge().logbooks.relocate({ id });
-    return !!result.opened;
-  } catch (e) {
-    fail('Looking for a logbook file', e);
-    return false;
-  } finally {
-    refreshRecent();
-    checkRecent();
-  }
-}
-
-/** @param {string} message */
-function fail(message, error) {
-  console.error(message, error);
-  showSnackbar(t('desktopLogbooks.start.openFailed'));
-}
-
-export async function openLogbookDialog() {
-  try {
-    await bridge().logbooks.pickAndOpen();
-  } catch (e) {
-    fail('Opening a logbook', e);
-  }
-  refreshRecent();
-}
-
-/** @param {string} id */
-export async function openRecent(id) {
-  try {
-    await bridge().logbooks.open({ id });
-  } catch (e) {
-    fail('Opening a recent logbook', e);
-  }
-  refreshRecent();
-}
-
-/** @param {string} path */
-export async function openPath(path) {
-  try {
-    await bridge().logbooks.openPath({ path });
-  } catch (e) {
-    fail('Opening a logbook file', e);
-  }
-}
-
-/** @param {string} name */
+/** « Renommer le carnet »: the name of the app (`bc.logbookName`) and of the window's title bar. @param {string} name */
 export async function renameLogbook(name) {
-  logbooks.current = await bridge().logbooks.rename({ name });
-  await refreshRecent();
+  await setLogbookName(name);
+  if (logbooks.current) logbooks.current = { ...logbooks.current, name };
 }
 
 /** « Fermer le carnet »: the window goes back to its start screen. */
@@ -133,20 +72,33 @@ export async function closeLogbook() {
   }
 }
 
-export async function clearRecent() {
-  try {
-    await bridge().logbooks.clearRecent();
-    logbooks.recent = [];
-  } catch (e) {
-    console.error('Clearing the recent logbooks', e);
-  }
+/** @param {'device'|'plus'} kind */
+function askReplace(kind) {
+  return askReplaceDialog(replaceDialog({ kind, name: getLogbookName() || t('welcomeSteps.defaultName'), n: logbook.dives.length, device: 'desktop', ios: false }, t));
 }
 
-/** @param {'newLogbook'|'openLogbook'|'closeLogbook'|'renameLogbook'} command */
+/**
+ * « Nouveau carnet… » with the logbook open: as on the phones (task 2026-12-07-535), « Remplacer le carnet ? » when it has
+ * dives (with « Exporter d’abord »: the save dialog), then the name step of the first launch; « Créer le carnet » replaces
+ * the logbook with an empty one, in place. On the start screen the first launch's own choices make it.
+ */
+export async function newLogbook() {
+  if (noLogbook || desktopSample) return;
+  const kind = replaceQuestion({ email: logbook.email, benthicPlus: logbook.benthicPlus, repository: logbook.repository, dives: logbook.dives.length });
+  const go = await confirmReplace({
+    kind,
+    ask: () => askReplace(kind || 'device'),
+    exportFirst: () => exportOpenLogbook().catch((e) => console.error('Exporting the logbook first', e)),
+  });
+  if (!go) return;
+  enterFromMenu('new', { replace: true });
+  logbook.welcome = true;
+}
+
+/** @param {'newLogbook'|'closeLogbook'|'renameLogbook'} command */
 export function runCommand(command) {
-  if (command === 'newLogbook') logbooks.dialog = true;
+  if (command === 'newLogbook') void newLogbook();
   else if (command === 'renameLogbook' && windowLogbook()) logbooks.renameDialog = true;
-  else if (command === 'openLogbook') openLogbookDialog();
   else if (command === 'closeLogbook') closeLogbook();
 }
 
@@ -163,7 +115,7 @@ export function enableLogbookCommands() {
     if (desktopMac) return;
     const command = logbookShortcut(e);
     if (!command) return;
-    // Ctrl+W on a start screen closes the window, as in any application.
+    // Ctrl+W on the start screen closes the window, as in any application.
     if (command === 'closeLogbook' && noLogbook) return;
     e.preventDefault();
     runCommand(command);
@@ -172,34 +124,5 @@ export function enableLogbookCommands() {
   return () => {
     offMenu?.();
     window.removeEventListener('keydown', keydown);
-  };
-}
-
-/**
- * Files dropped on the window: on the start screen, a logbook file opens in this window. Returns the stop function.
- * @param {() => void} [onBad] a dropped file is not a logbook
- */
-export function enableDropToOpen(onBad) {
-  /** @param {DragEvent} e */
-  const over = (e) => {
-    if (e.dataTransfer?.types?.includes('Files')) e.preventDefault();
-  };
-  /** @param {DragEvent} e */
-  const drop = async (e) => {
-    const file = e.dataTransfer?.files?.[0];
-    if (!file) return;
-    e.preventDefault();
-    if (!isLogbookFileName(file.name)) {
-      onBad?.();
-      return;
-    }
-    const path = bridge().logbooks.pathForFile(file);
-    if (path) await openPath(path);
-  };
-  window.addEventListener('dragover', over);
-  window.addEventListener('drop', drop);
-  return () => {
-    window.removeEventListener('dragover', over);
-    window.removeEventListener('drop', drop);
   };
 }

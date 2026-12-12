@@ -2143,7 +2143,12 @@
       "plus": "« {name} » est celui de votre compte Benthic+ : il sera remplacé sur tous vos appareils. Votre équipement, vos brevets et votre profil ne changent pas.",
       "plusHint": "Vous pourrez revenir à l’ancien carnet depuis Sauvegarde et restauration.",
       "exportFirst": "Exporter d’abord",
-      "action": "Remplacer"
+      "action": "Remplacer",
+      "deviceDesktop": {
+        "one": "« {name} » et sa plongée ne sont gardés que sur cet ordinateur. Le nouveau carnet les remplace, et ils seront perdus.",
+        "other": "« {name} » et ses {n} plongées ne sont gardés que sur cet ordinateur. Le nouveau carnet les remplace, et ils seront perdus."
+      },
+      "deviceHintDesktop": "Pour les garder, annulez, ouvrez le carnet et exportez-le d’abord."
     },
     "cloudSoon": "Le nuage arrive dans une prochaine version.",
     "signInTitle": "Se connecter",
@@ -3170,7 +3175,7 @@
       "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option et le journal technique de l’app ; la description est facultative ; touché, l’onglet glisse vers la droite et revient quand la fenêtre se ferme.",
       "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas ; l’œil d’un champ de mot de passe affiche ou masque le mot de passe.",
       "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture ; « Télécharger depuis divelogs.de » du carnet vide ajoute les plongées à ce carnet.",
-      "Divers : un nouveau carnet contient dix types de bouteilles courants (AL80, 12L 232 bar…), modifiables et supprimables ; plongées marquées invalides affichées et comptées dans les statistiques comme les autres ; l’interrupteur « Plongée invalide » et le réglage qui les masquait sont retirés ; iPad : le titre « Entretien » d’un rappel est en haut de son volet, plus sur la liste ; l’export UDDF du carnet complet contient aussi votre équipement et votre profil de plongeur (brevets, assurances, certificats médicaux), et chaque plongée indique l’équipement utilisé ; export « Fichier Benthic » : avancement affiché pendant la création du fichier, avec « Annuler » ; tablette Android : dans « À propos », « Voir sur GitHub » et « Site Web » sont alignés sur les deux colonnes, et la page garde ses marges quand elle s’ouvre depuis le premier lancement et tient sans défilement en paysage."
+      "Divers : un nouveau carnet contient dix types de bouteilles courants (AL80, 12L 232 bar…), modifiables et supprimables ; plongées marquées invalides affichées et comptées dans les statistiques comme les autres ; l’interrupteur « Plongée invalide » et le réglage qui les masquait sont retirés ; iPad : le titre « Entretien » d’un rappel est en haut de son volet, plus sur la liste ; l’export UDDF du carnet complet contient aussi votre équipement et votre profil de plongeur (brevets, assurances, certificats médicaux), et chaque plongée indique l’équipement utilisé ; export « Fichier Benthic » : avancement affiché pendant la création du fichier, avec « Annuler » ; tablette Android : dans « À propos », « Voir sur GitHub » et « Site Web » sont alignés sur les deux colonnes, et la page garde ses marges quand elle s’ouvre depuis le premier lancement et tient sans défilement en paysage ; bureau : un seul carnet, dans une seule fenêtre ; pour changer de carnet, importez-en un qui remplace l’actuel ; « Ouvrir un carnet… », « Carnets récents » et l’ouverture d’un fichier .ssrf comme carnet sont retirés."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -4728,67 +4733,24 @@
       "save": "Renommer",
       "failed": "Le carnet n’a pas pu être renommé."
     },
-    "selector": {
-      "label": "Carnet",
-      "change": "Changer de carnet",
-      "recentTitle": "Carnets récents · chacun s'ouvre dans sa fenêtre",
-      "newLogbook": "Nouveau carnet…",
-      "openLogbook": "Ouvrir un carnet…",
-      "closeLogbook": "Fermer le carnet",
-      "noRecent": "Aucun carnet récent"
-    },
     "menu": {
       "newLogbook": "Nouveau carnet…",
-      "openLogbook": "Ouvrir un carnet…",
-      "recentLogbooks": "Carnets récents",
-      "clearRecent": "Effacer la liste",
-      "closeLogbook": "Fermer le carnet",
-      "noRecent": "Aucun carnet récent"
-    },
-    "main": {
-      "missingTitle": "«  {name}  » est introuvable",
-      "missingText": "Le fichier a été déplacé ou supprimé. Il est retiré des carnets récents.",
-      "accessLostTitle": "Benthic ne peut plus ouvrir « {name} »",
-      "accessLostText": "Le fichier a été déplacé, ou l’autorisation de le lire a été perdue. Choisissez-le de nouveau pour donner l’accès à Benthic.",
-      "chooseAgain": "Choisir le fichier…",
-      "ok": "OK",
-      "openTitle": "Ouvrir un carnet",
-      "fileFilter": "Carnet",
-      "newFileTitle": "Nouveau carnet",
-      "folderTitle": "Choisir le dossier"
+      "closeLogbook": "Fermer le carnet"
     },
     "start": {
-      "empty": "Aucun carnet ouvert dans cette fenêtre",
-      "open": "Ouvrir un carnet…",
+      "empty": "Le carnet est fermé",
       "newLogbook": "Nouveau carnet…",
-      "recent": "Carnets récents",
       "drop": "Vous pouvez aussi déposer un fichier carnet sur cette fenêtre.",
-      "notALogbook": "Ce fichier n'est pas un carnet (.ssrf ou .xml).",
-      "openFailed": "Ce carnet n'a pas pu s'ouvrir.",
       "dropHere": "Déposez le fichier pour l'ouvrir",
-      "forget": "Retirer de la liste",
-      "openHint": "Un fichier .ssrf ou .xml, ou un dossier de dépôt git.",
-      "newHint": "Vous choisirez ensuite où le garder."
+      "newHint": "Remplace le carnet de cet ordinateur."
     },
     "recents": {
-      "title": "Carnets récents",
+      "title": "Votre carnet",
       "orElse": "Ou bien",
-      "missingIn": "Introuvable dans {place}",
-      "missingTitle": "Carnet introuvable",
-      "missingText": "« {file} » n’est plus dans {place}. Il a peut-être été déplacé, renommé ou supprimé.",
-      "remove": "Retirer de la liste",
-      "search": "Chercher le fichier…",
       "otherChoices": "Autres choix"
     },
     "source": {
-      "device": "Cet ordinateur",
-      "file": "Fichier",
-      "git": "Dépôt git",
-      "googleDrive": "Google Drive",
-      "oneDrive": "Microsoft OneDrive",
-      "dropbox": "Dropbox",
-      "iCloudDrive": "iCloud Drive",
-      "webdav": "WebDAV ou Nextcloud"
+      "device": "Cet ordinateur"
     },
     "when": {
       "openNow": "ouvert maintenant",
@@ -4798,42 +4760,6 @@
       "openedOn": "ouvert le {date}"
     },
     "new": {
-      "step": "Étape {n} sur {total}",
-      "stepNamed": "Étape {n} sur {total} · {name}",
-      "title": "Nouveau carnet",
-      "nameLabel": "Nom du carnet",
-      "nameHelp": "Il s'affiche dans la barre du haut et dans les carnets récents.",
-      "defaultName": "Mon carnet",
-      "whereLabel": "Où le garder ?",
-      "computer": "Sur cet ordinateur",
-      "computerHelp": "Un fichier carnet (.ssrf), dans le dossier de votre choix",
-      "cloud": "Dans votre nuage",
-      "cloudHelp": "{services} · synchronisé entre vos appareils",
-      "cloudServices": "Google Drive, OneDrive, Dropbox ou WebDAV",
-      "cloudServicesMac": "Google Drive, OneDrive, Dropbox, iCloud Drive ou WebDAV",
-      "git": "Dans un dépôt git",
-      "gitHelp": "Votre propre dépôt · historique complet des changements",
-      "answer": "Répondre",
-      "continue": "Continuer",
-      "cancel": "Annuler",
-      "back": "Retour",
-      "closeLabel": "Annuler la création du carnet",
-      "closeTip": "Annuler (Échap)",
-      "providerIntro": "Choisissez le service où garder le carnet.",
-      "connectTitle": "Connexion à {service}",
-      "connectTitleServer": "Connexion à votre serveur",
-      "create": "Créer le carnet",
-      "creating": "Création…",
-      "notAvailable": "Pas encore disponible",
-      "folderLabel": "Dossier",
-      "gitUrl": "Adresse du dépôt",
-      "gitUrlPlaceholder": "https://github.com/vous/carnet.git",
-      "gitBranch": "Branche",
-      "gitToken": "Jeton d'accès",
-      "gitTokenHelp": "Le jeton reste sur cet ordinateur.",
-      "gitTokenLink": "Créer un jeton d'accès",
-      "gitNote": "Le dépôt doit être vide ou contenir déjà un carnet. S'il contient un carnet, il sera ouvert tel quel.",
-      "errorUrl": "L'adresse doit commencer par https://",
       "errors": {
         "BAD_ADDRESS": "Ce dépôt est introuvable à cette adresse.",
         "BAD_CREDENTIALS": "Le jeton est refusé.",
@@ -4843,87 +4769,28 @@
         "CREATE_FAILED": "Le carnet n'a pas pu être créé dans ce dépôt.",
         "NOT_EMPTY": "Ce dépôt contient déjà autre chose qu'un carnet.",
         "NETWORK": "Le serveur ne répond pas. Vérifiez la connexion.",
-        "EXISTS": "Un fichier de ce nom existe déjà dans ce dossier.",
         "other": "Le carnet n'a pas pu être créé."
       }
     },
     "ready": {
       "title": "Votre carnet est prêt",
-      "whereComputer": "«  {name}  » est gardé sur cet ordinateur, dans {where}. Ajoutez vos premières plongées :",
-      "whereCloud": "«  {name}  » est gardé dans {where}. Ajoutez vos premières plongées :",
-      "whereGit": "«  {name}  » est gardé dans le dépôt {where}. Ajoutez vos premières plongées :",
       "download": "Télécharger mes plongées",
       "downloadHelp": "Bluetooth ou câble USB",
       "import": "Importer un fichier",
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Noter une plongée à la main",
       "manualHelp": "Pour une plongée sans ordinateur",
-      "drop": "Vous pouvez aussi déposer un fichier sur cette fenêtre."
+      "drop": "Vous pouvez aussi déposer un fichier sur cette fenêtre.",
+      "whereDevice": "« {name} » est gardé sur cet ordinateur. Ajoutez vos premières plongées :",
+      "whereAccount": "« {name} » est gardé dans votre compte Benthic+. Ajoutez vos premières plongées :"
     }
   },
   "desktopCloud": {
-    "browserPage": {
-      "done": "Connexion réussie",
-      "doneText": "Vous pouvez fermer cet onglet et revenir à Benthic.",
-      "failed": "Connexion impossible",
-      "failedText": "Revenez à Benthic et réessayez."
-    },
-    "conflict": {
-      "title": "« {name} » a changé à deux endroits",
-      "local": "La copie de cet ordinateur",
-      "remote": "La copie de {service}",
-      "later": "Décider plus tard",
-      "modified": "modifiée le {date}",
-      "warning": "La copie que vous ne gardez pas est remplacée."
-    },
-    "connect": {
-      "notYet": "Pas encore connecté",
-      "notYetText": "Connectez-vous à {service} dans votre navigateur, puis revenez ici pour créer le carnet.",
-      "waiting": "Connexion dans le navigateur…",
-      "waitingText": "La page de connexion de {service} est ouverte dans votre navigateur.",
-      "ready": "Le carnet « {file} » sera créé dans un dossier Benthic de ce compte.",
-      "noAccount": "Compte connecté",
-      "switchAccount": "Changer de compte",
-      "signIn": "Se connecter à {service}",
-      "cancel": "Annuler la connexion",
-      "reopen": "Rouvrir la page",
-      "privacy": "Benthic n’a accès qu’aux fichiers qu’il crée ou que vous ouvrez.",
-      "linkSign": "Lien entre Benthic et {service}"
-    },
-    "webdav": {
-      "intro": "Benthic créera le fichier « {file} » dans un dossier Benthic de votre serveur.",
-      "server": "Adresse du serveur",
-      "serverPlaceholder": "https://cloud.exemple.com",
-      "username": "Nom d’utilisateur",
-      "password": "Mot de passe",
-      "passwordHelp": "Dans Nextcloud, créez un mot de passe d’application dans Réglages › Sécurité. Il reste sur cet ordinateur.",
-      "errorAddress": "Cette adresse n’est pas valable."
-    },
-    "errors": {
-      "NOT_SIGNED_IN": "Connectez-vous d’abord à ce service.",
-      "NOT_AVAILABLE": "Ce service n’est pas encore disponible.",
-      "SIGN_IN_DENIED": "La connexion a été refusée.",
-      "SIGN_IN_TIMEOUT": "La connexion n’a pas abouti. Réessayez.",
-      "SIGN_IN_EXPIRED": "La connexion a expiré. Connectez-vous de nouveau.",
-      "STATE_MISMATCH": "La réponse du navigateur ne correspond pas à cette connexion. Réessayez.",
-      "PORT_BUSY": "Un autre programme utilise l’adresse de connexion. Fermez-le et réessayez.",
-      "CREDENTIALS_NOT_SAVED": "Cet ordinateur ne peut pas garder la connexion de façon sûre.",
-      "DENIED": "Le service refuse l’accès à ce dossier.",
-      "NETWORK": "Le service ne répond pas. Vérifiez la connexion.",
-      "EXISTS": "Un fichier de ce nom existe déjà dans ce dossier.",
-      "other": "Le carnet n’a pas pu être créé.",
-      "SIGN_IN_CANCELLED": "La connexion a été annulée.",
-      "BAD_ADDRESS": "Cette adresse n’est pas celle d’un serveur WebDAV ou Nextcloud.",
-      "INSECURE_ADDRESS": "L’adresse doit commencer par https://. http:// n’est accepté que pour cet ordinateur.",
-      "BAD_CREDENTIALS": "Le nom d’utilisateur ou le mot de passe est refusé.",
-      "SERVER": "Le serveur a répondu par une erreur. Réessayez plus tard.",
-      "NETWORK_SERVER": "Aucune réponse à cette adresse. Vérifiez l’adresse et la connexion."
-    },
     "startup": {
       "label": "Ouvrir au démarrage",
-      "text": "Le dernier carnet rouvre chaque carnet ouvert à la fermeture, dans sa fenêtre",
-      "last": "Le dernier carnet",
-      "ask": "Choisir à chaque fois"
+      "text": "Le carnet s’ouvre au démarrage, sauf s’il était fermé quand vous avez quitté Benthic",
+      "last": "Le carnet",
+      "ask": "L’écran d’accueil"
     }
   },
   "desktopDetail": {

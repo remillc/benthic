@@ -105,13 +105,14 @@ test('the wiring: the dialog is mounted once, open-link.js hands it the shared f
 
 test('desktop: the system’s .benthic files reach the dialog (double click, « Open with », a drop), a staged copy parked as it is', async () => {
   const { createRequire } = await import('node:module');
-  const { isBenthicFile, isLogbookFile } = createRequire(import.meta.url)('../../desktop/logbooks.cjs');
+  const { isBenthicFile } = createRequire(import.meta.url)('../../desktop/logbooks.cjs');
   assert.equal(isBenthicFile('C:\\Users\\x\\Carnet complet 2026-11-20.benthic'), true);
   assert.equal(isBenthicFile('/home/x/CARNET.BENTHIC'), true);
   assert.equal(isBenthicFile('/home/x/carnet.ssrf'), false);
-  assert.equal(isLogbookFile('/home/x/carnet.benthic'), false, 'a .benthic file is not opened as a logbook of its own');
   const main = read('desktop/main.cjs');
-  assert.match(main, /isOpenableFile = \(file\) => isLogbookFile\(file\) \|\| isBenthicFile\(file\)/);
+  // One logbook since 12 December 2026: only a .benthic file is taken from the system (to import), never a .ssrf.
+  assert.match(main, /isOpenableFile = \(file\) => isBenthicFile\(file\);/);
+  assert.doesNotMatch(main, /isLogbookFile/);
   assert.match(main, /second-instance[\s\S]*?isOpenableFile\(arg\)/);
   assert.match(main, /process\.argv\.slice\(1\)\) if \(isOpenableFile\(arg\)\)/);
   assert.match(main, /'benthic', 'import'\)[\s\S]*?`import-\$\{Date\.now\(\)\}-/, 'copied where the plugin reads import files');

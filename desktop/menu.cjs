@@ -10,27 +10,14 @@ const { Menu } = require('electron');
 /**
  * @param {any} texts the app's translations (app/src/i18n/<lang>.json)
  * @param {(command: string) => void} send
- * @param {{ recent?: { id: string, name: string, open: boolean }[], profileAvailable?: boolean, actions?: { openProfile?: () => void, pickAndOpen?: () => void, openRecent?: (id: string) => void, clearRecent?: () => void, closeLogbook?: () => void } }} [logbooks]
- *   the recent logbooks and what the logbook items do in the main process (task 2026-11-15-173)
+ * @param {{ profileAvailable?: boolean, actions?: { openProfile?: () => void, closeLogbook?: () => void } }} [logbooks]
+ *   what the logbook items do in the main process (one logbook since 12 December 2026)
  * @returns {Menu}
  */
 function buildMenu(texts, send, logbooks = {}) {
   const m = texts.desktop.macMenu;
   const l = texts.desktopLogbooks.menu;
   const actions = logbooks.actions ?? {};
-  const recent = logbooks.recent ?? [];
-  const recentItems = recent.length
-    ? [
-        ...recent.map((entry) => ({
-          label: entry.name || texts.desktopLogbooks.mainName,
-          type: /** @type {const} */ ('checkbox'),
-          checked: entry.open,
-          click: () => actions.openRecent?.(entry.id),
-        })),
-        { type: /** @type {const} */ ('separator') },
-        { label: l.clearRecent, click: () => actions.clearRecent?.() },
-      ]
-    : [{ label: l.noRecent, enabled: false }];
   const item = (/** @type {string} */ label, /** @type {string} */ command, /** @type {string} */ accelerator = '') => ({
     label,
     ...(accelerator ? { accelerator } : {}),
@@ -59,8 +46,6 @@ function buildMenu(texts, send, logbooks = {}) {
       label: m.file,
       submenu: [
         item(l.newLogbook, 'newLogbook', 'Shift+Cmd+N'),
-        { label: l.openLogbook, accelerator: 'Cmd+O', click: () => actions.pickAndOpen?.() },
-        { label: l.recentLogbooks, submenu: recentItems },
         item(texts.desktopLogbooks.rename.action, 'renameLogbook'),
         { type: 'separator' },
         { label: l.closeLogbook, accelerator: 'Cmd+W', click: () => actions.closeLogbook?.() },

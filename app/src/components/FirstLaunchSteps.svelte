@@ -60,8 +60,10 @@
   import { deviceKind, deviceKey, iosPhone } from '../lib/first-launch-phone.js';
   import { layout, ios, desktopApp, desktopMac } from '../lib/layout.svelte.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
-  import { cloudErrorKey, creationErrorKey } from '../lib/desktop-logbooks.js';
-  import { DROP_STEPS, droppedFiles, nameFromGitUrl, parkPending, pendingFromSource, signInFailure, signInTo, PENDING_IMPORT_KEY, markNewLogbook, NEW_LOGBOOK_KEY } from '../lib/desktop-first-launch.js';
+  import { creationErrorKey } from '../lib/desktop-logbooks.js';
+  import { saveSnapshot } from '../lib/snapshot.js';
+  import { clearDetailSnapshot } from '../lib/detail-snapshot.js';
+  import { DROP_STEPS, droppedFiles, nameFromGitUrl, parkPending, pendingFromSource, PENDING_IMPORT_KEY, markNewLogbook, NEW_LOGBOOK_KEY } from '../lib/desktop-first-launch.js';
   import { addNewLogbookTypes } from '../lib/cylinder-type-library.svelte.js';
   import { t, currentLocale } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
@@ -101,7 +103,7 @@
   const service = $derived([ICLOUD_SERVICE, ...CLOUD_SERVICES].find((s) => s.key === flow.service) ?? CLOUD_SERVICES[0]);
   /**
    * The desktop app's window without a logbook: it takes the logbook this first launch makes (the main process
-   * creates it and the window reloads on it), and the cloud connection is the desktop app's own (desktop/cloud.cjs).
+   * creates it and the window reloads on it).
    */
   const windowTakes = desktopApp && noLogbook;
   const serviceName = $derived(t(service.text));
@@ -177,12 +179,6 @@
   /** @returns {any} the desktop app's bridge (window.benthicDesktop) */
   const bridge = () => /** @type {any} */ (globalThis).benthicDesktop;
 
-  /**
-   * The cloud connection is real in the desktop app's window without a logbook, on the path that creates a logbook:
-   * the main process signs in (desktop/cloud.cjs) and creates the file in the service. Opening a logbook of the
-   * account is not built yet (the main process cannot list an account's logbooks), so that path keeps its message.
-   */
-  const realCloud = $derived(windowTakes && (step === 'cloudConnect' || step === 'cloudConnected'));
   /** Another account is being chosen from the connected screen. */
   let switching = $state(false);
   /** Each sign-in has a number: the answer of one that was cancelled, or left with « Retour », is dropped. */
@@ -190,47 +186,16 @@
 
   /**
    * « Se connecter à {service} » and « Réessayer »: the provider's page opens in the browser and the screen
-   * waits for the answer. In the desktop app's window without a logbook the sign-in is real; elsewhere idea #74 is
-   * not built yet: nothing opens and the message says so.
+   * waits for the answer. Idea #74 is not built yet: nothing opens and the message says so (the desktop app has no cloud
+   * logbooks since 12 December 2026).
    */
   function signIn() {
-    if (realCloud) return void desktopSignIn(step === 'cloudConnected');
     if (!CLOUD_CONNECTION_AVAILABLE) return cloud();
     flow.connection = connectionNext(flow.connection, 'start');
   }
 
-  /** @param {boolean} another « Changer de compte »: the connected screen stays, the account changes */
-  async function desktopSignIn(another) {
-    const run = ++signInRun;
-    const provider = flow.service;
-    if (another) switching = true;
-    else flow.connection = connectionNext(flow.connection, 'start');
-    try {
-      const status = await signInTo(bridge().logbooks, provider, another);
-      if (run !== signInRun) return;
-      flow.account = status.account || serviceName;
-      if (!another) go('connected');
-    } catch (e) {
-      if (run !== signInRun) return;
-      const failure = signInFailure(e);
-      if (failure === 'unavailable') {
-        flow.connection = 'idle';
-        cloud();
-      } else if (failure === 'cancelled') {
-        flow.connection = 'idle';
-      } else if (another) {
-        showSnackbar(t(cloudErrorKey(/** @type {any} */ (e), provider)));
-      } else {
-        flow.connection = connectionNext(flow.connection, 'refused');
-      }
-    } finally {
-      if (run === signInRun) switching = false;
-    }
-  }
-
   /** « Rouvrir la page »: the provider's page again, in the browser. */
   function reopenPage() {
-    if (realCloud) return void bridge().logbooks.cloudReopenSignIn({ provider: flow.service });
     if (!CLOUD_CONNECTION_AVAILABLE) return cloud();
   }
 
@@ -238,7 +203,6 @@
   function abandonSignIn() {
     signInRun++;
     switching = false;
-    if (realCloud && flow.connection === 'waiting') bridge().logbooks.cloudCancelSignIn({ provider: flow.service });
   }
 
   /** « Annuler » of the connection in progress: back to « Se connecter ». */
@@ -304,9 +268,10 @@
   }
 
   /**
-   * The desktop app's window without a logbook: the main process creates the logbook (the system's save dialog, a
-   * git repository or a cloud service) and this window reloads on it. What the diver brought is parked first and
-   * imported once the logbook is open (lib/desktop-pending-import.js).
+   * The desktop app's start screen (the logbook closed): the main process makes the new logbook (on this computer, or
+   * the git repository of the Benthic server's account) in place of the one of this computer, once the diver confirmed
+   * « Remplacer le carnet ? », and this window reloads on it (desktop/windows.cjs). What the diver brought is parked
+   * first and imported once the logbook is open (lib/desktop-pending-import.js).
    * @param {Record<string, unknown>} where `where` and what it needs (provider, address…)
    * @param {string} [name] the logbook's name; the one typed by default
    * @returns {Promise<boolean>} false when the diver cancelled (the save dialog)
@@ -321,6 +286,10 @@
         parked = true;
       }
       markNewLogbook(sessionStorage);
+      // The pictures of the logbook shown at the last start (a cache) are not drawn while the new one loads; the window
+      // reloads as soon as the new logbook is made.
+      saveSnapshot(null);
+      clearDetailSnapshot();
       const result = await bridge().logbooks.create({ ...where, name });
       if (result.canceled || !result.opened) throw Object.assign(new Error(result.canceled ? 'CANCELLED' : 'NOT_OPENED'), { cancelled: !!result.canceled });
       return true;
@@ -343,30 +312,15 @@
     }
   }
 
-  /** The error of a creation in this window, as a message. @param {unknown} e @param {string} [provider] */
-  function creationFailed(e, provider = '') {
+  /** The error of a creation in this window, as a message. @param {unknown} e */
+  function creationFailed(e) {
     console.error('Creating the logbook', /** @type {any} */ (e)?.message);
-    showSnackbar(t(provider ? cloudErrorKey(/** @type {any} */ (e), provider) : creationErrorKey(/** @type {any} */ (e))));
+    showSnackbar(t(creationErrorKey(/** @type {any} */ (e))));
   }
 
-  /** « Créer le carnet » of the connected screen: in the desktop app's window the file is created in the service. */
-  async function createCloud() {
-    // iCloud Drive: the Mac's own account cannot be reached from here yet (no Mac to try it on): the message says so.
-    if (!windowTakes || service.key === 'icloud') return cloud();
-    if (busy || nameInvalid) return;
-    busy = true;
-    try {
-      await createInWindow({ where: 'cloud', provider: flow.service });
-    } catch (e) {
-      creationFailed(e, flow.service);
-    } finally {
-      busy = false;
-    }
-  }
-
-  /** The WebDAV form, in the window without a logbook: the logbook is created on the server, which checks the account. */
-  async function createWebdav() {
-    await createInWindow({ where: 'cloud', provider: 'webdav', server: flow.webdav.url.trim(), username: flow.webdav.user.trim(), password: flow.webdav.password });
+  /** « Créer le carnet » of the connected screen: a logbook in a cloud drive is not built yet, the message says so. */
+  function createCloud() {
+    return cloud();
   }
 
   /** The git form, in the window without a logbook (an empty repository gets the logbook; one that holds it is opened). */
@@ -1127,7 +1081,7 @@
           {/if}
         {:else if step === 'webdav'}
           <h3 class="bc-first-launch--subtitle">{t('welcomeSteps.webdavTitle')}</h3>
-          <FirstLaunchWebdav create oncoming={cloud} onsubmit={windowTakes ? createWebdav : undefined} onfail={windowTakes ? (e) => creationFailed(e, 'webdav') : undefined} />
+          <FirstLaunchWebdav create oncoming={cloud} />
         {:else if step === 'git'}
           <h3 class="bc-first-launch--subtitle">{t('welcomeSteps.gitStepTitle')}</h3>
           <FirstLaunchGit create router={f7router} afterConnect={afterGit} onswitch={() => go('openLink')} onconnect={windowTakes ? createGit : undefined} />

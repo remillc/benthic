@@ -14,6 +14,8 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
   switch (method) {
     case 'importFile':
       imported = fs.readFileSync(args.source, 'utf8');
+      // Into a logbook's repository (the move to one logbook): the core creates it, as the real one does.
+      if (args.repo) fs.mkdirSync(String(args.repo).replace(/\[[^\]]*\]$/, ''), { recursive: true });
       reply({ id, result: 1 });
       break;
     case 'listLoadedDives':
@@ -30,6 +32,14 @@ readline.createInterface({ input: process.stdin }).on('line', (line) => {
       break;
     case 'received':
       reply({ id, result: received });
+      break;
+    case 'logExists':
+      // The logbook's repository is there (the address ends with its branch, « …/carnet[main] »).
+      reply({ id, result: fs.existsSync(String(args.repo).replace(/\[[^\]]*\]$/, '')) });
+      break;
+    case 'countDives':
+      // As many dives as the repository's folder has files named dive-*.
+      reply({ id, result: fs.readdirSync(String(args.log).replace(/\[[^\]]*\]$/, '')).filter((f) => f.startsWith('dive-')).length });
       break;
     case 'ping':
       reply({ id, result: process.pid });

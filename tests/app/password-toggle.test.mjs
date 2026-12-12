@@ -97,9 +97,4 @@ test('every password field of the app has the button', () => {
       assert.match(src, /<(ReleaseField|TextField|AccountField)\b/, `${file} uses a field component with the button`);
     }
   }
-  // The desktop's new logbook form: its two secret fields.
-  const desktop = read('app/src/components/DesktopNewLogbook.svelte');
-  assert.equal(desktop.match(/<PasswordToggle/g)?.length, 2);
-  assert.match(desktop, /type=\{revealedType\('password', davShown\)\}/);
-  assert.match(desktop, /type=\{revealedType\('password', tokenShown\)\}/);
 });

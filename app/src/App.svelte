@@ -115,7 +115,7 @@
   import { dialogTexts, startLanguageFollow } from './lib/language-follow.js';
   import { lazyRoute, safeAsync, stylesheetsReady } from './lib/lazy-route.js';
   import { mark } from './lib/perf.js';
-  import { settings } from './lib/settings.svelte.js';
+  import { settings, getLogbookName } from './lib/settings.svelte.js';
   import DiveDetailSkeleton from './components/DiveDetailSkeleton.svelte';
   import { watchStartup } from './lib/startup.svelte.js';
   import { orderOf, previewFirst, snapshotIsOf, startSnapshot } from './lib/detail-snapshot.js';
@@ -586,7 +586,7 @@
     // The list and settings of the removed offline maps (the files themselves are deleted by the plugin at start).
     deviceStore.removeItem('bc.offlineMaps');
     deviceStore.removeItem('bc.offlineMapsSettings');
-    // Several logbooks (task 2026-11-15-173): new, open, close and save a copy, from the keyboard and the Mac's menu bar.
+    // The logbook's commands (new, rename, close), from the keyboard and the Mac's menu bar.
     const stopCommands = enableLogbookCommands();
     return () => {
       stopCommands?.();
@@ -629,7 +629,7 @@
   <DemoHost />
   <!-- The « Signaler » tab and dialog (task 2026-12-11-579): in every version, signed in or not (Christian, 11 December 2026). -->
   <FeedbackHost />
-  <!-- Desktop: a window with no logbook shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228); the new-logbook dialog opens from the selector and the menu bar (task 2026-11-15-173). -->
+  <!-- Desktop: with the logbook closed (« Fermer le carnet ») the window shows its start screen. The release edition shows « Pour commencer » (task 2026-11-16-228). -->
   <!-- Desktop, release edition (Christian, 11 December 2026): until the account's right is read (access.ready, a call to the
        core), the window shows its plain background, so the last logbook never flashes before « Pour commencer ». -->
   {#if accessEnforced && !access.ready && !noLogbook}<div class="bc-desktop-start-cover" aria-hidden="true"></div>{/if}
@@ -637,8 +637,7 @@
   {#if desktopApp && !sideWindow}<DesktopAccessBanner />{/if}
   <!-- « Mise à jour prête » (task 2026-12-08-558): the downloaded packages only, never a store package (desktop/updates.cjs). -->
   {#if desktopApp && !sideWindow}<DesktopUpdateNotice />{/if}
-  {#if desktopApp && logbooks.dialog}{#await import('./components/DesktopNewLogbook.svelte') then { default: DesktopNewLogbook }}<DesktopNewLogbook onclose={() => (logbooks.dialog = false)} />{/await}{/if}
-  {#if desktopApp && logbooks.renameDialog && logbooks.current}{#await import('./components/RenameLogbook.svelte') then { default: RenameLogbook }}<RenameLogbook initialName={displayName(logbooks.current, t)} onsave={renameLogbook} onclose={() => (logbooks.renameDialog = false)} />{/await}{/if}
+  {#if desktopApp && logbooks.renameDialog && logbooks.current}{#await import('./components/RenameLogbook.svelte') then { default: RenameLogbook }}<RenameLogbook initialName={getLogbookName() || displayName(logbooks.current, t)} onsave={renameLogbook} onclose={() => (logbooks.renameDialog = false)} />{/await}{/if}
   <Views tabs class="safe-areas {layout.rail ? 'bc-tablet' : ''}" style="--f7-page-master-width: {listWidth}px; --bc-no-dive: '{t('tablet.noDive')}'">
     <View id="view-logbook" main tab tabActive url="/" routes={logbookRoutes} masterDetailBreakpoint={masterDetailWidth(layout.split)}>
       <!-- At start, the pane beside the list shows the skeleton of the detail until its first dive opens (navigation.paneOpening). -->

@@ -21,7 +21,7 @@ export const openLogbookName = () => getLogbookName() || t('welcomeSteps.default
 
 /**
  * « Exporter d'abord ce carnet »: the open logbook as a Subsurface `.ssrf`, through the same export as « Exporter mon
- * carnet » and the system's share or save sheet.
+ * carnet » and the system's share or save sheet (the save dialog in the desktop app).
  * @returns {Promise<boolean>} true when it was handed over (false: nothing to export, or the sheet was closed)
  */
 export async function exportOpenLogbook() {
@@ -29,6 +29,8 @@ export async function exportOpenLogbook() {
   if (!ids.length) return false;
   const name = logbookExportName(openLogbookName(), localDay(), t('desktop.export.fileLogbook'));
   const { uri, mime } = await exportFile(ids, 'ssrf', false, logbook.prefs, name);
+  const desktop = /** @type {any} */ (globalThis).benthicDesktop;
+  if (desktop) return !!(await desktop.saveAs({ path: uri, name }))?.saved;
   await BenthicCore.grantShareFile({ uri, mime });
   try {
     await Share.share({ title: name, files: [uri] });
@@ -37,6 +39,27 @@ export async function exportOpenLogbook() {
     throw e;
   }
   return true;
+}
+
+/**
+ * « Remplacer le carnet ? » before « Nouveau carnet » (lib/replace-logbook.js's replaceDialog: its title, text and buttons),
+ * as Logbook.svelte shows it on the phones and tablets. Used by the desktop app's « Nouveau carnet… ».
+ * @param {{ title: string, text: string, vertical: boolean, buttons: { text: string, value: string, bold?: boolean, danger?: boolean }[] }} d
+ * @returns {Promise<'cancel'|'export'|'replace'>}
+ */
+export function askReplaceDialog(d) {
+  return new Promise((resolve) => {
+    f7.dialog
+      .create({
+        title: d.title,
+        // Two paragraphs, as the mock-ups set them (the texts are the app's own, escaped).
+        content: `<div class="dialog-text">${d.text.split('\n\n').map((x) => `<p>${escapeHtml(x)}</p>`).join('')}</div>`,
+        verticalButtons: d.vertical,
+        cssClass: 'bc-replace-logbook',
+        buttons: d.buttons.map((b) => ({ text: b.text, bold: b.bold, cssClass: b.danger ? 'bc-dialog-danger' : undefined, onClick: () => resolve(/** @type {any} */ (b.value)) })),
+      })
+      .open();
+  });
 }
 
 /**

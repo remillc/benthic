@@ -2286,7 +2286,13 @@
       "plus": "“{name}” es el diario de tu cuenta Benthic+: se reemplazará en todos tus dispositivos. Tu equipo, titulaciones y perfil no cambian.",
       "plusHint": "Puedes volver al diario anterior desde Copia de seguridad y restauración.",
       "exportFirst": "Exportar antes",
-      "action": "Reemplazar"
+      "action": "Reemplazar",
+      "deviceDesktop": {
+        "one": "“{name}” y su inmersión solo se guardan en este equipo. El nuevo diario los reemplaza y se perderán.",
+        "many": "“{name}” y sus {n} inmersiones solo se guardan en este equipo. El nuevo diario los reemplaza y se perderán.",
+        "other": "“{name}” y sus {n} inmersiones solo se guardan en este equipo. El nuevo diario los reemplaza y se perderán."
+      },
+      "deviceHintDesktop": "Para conservarlos, cancela, abre el diario y expórtalo antes."
     },
     "cloudSoon": "La nube llegará en una versión posterior.",
     "signInTitle": "Iniciar sesión",
@@ -3362,7 +3368,7 @@
       "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional y el registro técnico de la app; la descripción es opcional; al tocarla, la pestaña se desliza a la derecha y vuelve cuando se cierra el diálogo.",
       "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde; el ojo de un campo de contraseña muestra u oculta la contraseña.",
       "Importar desde divelogs.de: nombres de los campos dentro de los campos; paso « Leyendo sitios y equipo » visible durante la lectura; « Descargar de divelogs.de » en el diario vacío añade las inmersiones a ese diario.",
-      "Varios: un diario nuevo incluye diez tipos de botella habituales (AL80, 12L 232 bar…), que puedes renombrar o borrar; inmersiones marcadas como no válidas se muestran y cuentan en las estadísticas como las demás; se quitan el interruptor « Inmersión no válida » y el ajuste que las ocultaba; iPad: el título « Mantenimiento » de un recordatorio está arriba de su panel, ya no sobre la lista; la exportación UDDF del diario completo incluye también tu equipo y tu perfil de buceador (certificaciones, seguros, certificados médicos), y cada inmersión indica el equipo usado; exportación « Archivo Benthic »: progreso visible mientras se crea el archivo, con « Cancelar »; tableta Android: en « Acerca de », « Ver en GitHub » y « Sitio web » se alinean con las dos columnas, y la página conserva sus márgenes al abrirse desde el primer inicio y cabe sin desplazarse en horizontal."
+      "Varios: un diario nuevo incluye diez tipos de botella habituales (AL80, 12L 232 bar…), que puedes renombrar o borrar; inmersiones marcadas como no válidas se muestran y cuentan en las estadísticas como las demás; se quitan el interruptor « Inmersión no válida » y el ajuste que las ocultaba; iPad: el título « Mantenimiento » de un recordatorio está arriba de su panel, ya no sobre la lista; la exportación UDDF del diario completo incluye también tu equipo y tu perfil de buceador (certificaciones, seguros, certificados médicos), y cada inmersión indica el equipo usado; exportación « Archivo Benthic »: progreso visible mientras se crea el archivo, con « Cancelar »; tableta Android: en « Acerca de », « Ver en GitHub » y « Sitio web » se alinean con las dos columnas, y la página conserva sus márgenes al abrirse desde el primer inicio y cabe sin desplazarse en horizontal ; escritorio: un solo diario, en una sola ventana; para cambiar de diario, importa uno que reemplace el actual; se retiran «Abrir diario…», «Diarios recientes» y la apertura de un archivo .ssrf como diario."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",
@@ -4955,67 +4961,24 @@
       "save": "Renombrar",
       "failed": "No se pudo renombrar el diario."
     },
-    "selector": {
-      "label": "Diario",
-      "change": "Cambiar de diario",
-      "recentTitle": "Diarios recientes · cada uno se abre en su ventana",
-      "newLogbook": "Nuevo diario…",
-      "openLogbook": "Abrir un diario…",
-      "closeLogbook": "Cerrar el diario",
-      "noRecent": "Ningún diario reciente"
-    },
     "menu": {
       "newLogbook": "Nuevo diario…",
-      "openLogbook": "Abrir un diario…",
-      "recentLogbooks": "Diarios recientes",
-      "clearRecent": "Borrar lista",
-      "closeLogbook": "Cerrar diario",
-      "noRecent": "Ningún diario reciente"
-    },
-    "main": {
-      "missingTitle": "No se encuentra “{name}”",
-      "missingText": "El archivo se movió o se eliminó. Se quita de los diarios recientes.",
-      "accessLostTitle": "Benthic ya no puede abrir «{name}»",
-      "accessLostText": "El archivo se movió o se perdió el permiso para leerlo. Elíjalo de nuevo para dar acceso a Benthic.",
-      "chooseAgain": "Elegir el archivo…",
-      "ok": "OK",
-      "openTitle": "Abrir un diario",
-      "fileFilter": "Diario",
-      "newFileTitle": "Nuevo diario",
-      "folderTitle": "Elegir la carpeta"
+      "closeLogbook": "Cerrar diario"
     },
     "start": {
-      "empty": "Ningún diario abierto en esta ventana",
-      "open": "Abrir un diario…",
+      "empty": "El diario está cerrado",
       "newLogbook": "Nuevo diario…",
-      "recent": "Diarios recientes",
       "drop": "También se puede soltar un archivo de diario en esta ventana.",
-      "notALogbook": "Este archivo no es un diario (.ssrf o .xml).",
-      "openFailed": "No se pudo abrir este diario.",
       "dropHere": "Soltar el archivo para abrirlo",
-      "forget": "Quitar de la lista",
-      "openHint": "Un archivo .ssrf o .xml, o una carpeta de repositorio git.",
-      "newHint": "Después se elige dónde guardarlo."
+      "newHint": "Reemplaza el diario de este equipo."
     },
     "recents": {
-      "title": "Diarios recientes",
+      "title": "Tu diario",
       "orElse": "O bien",
-      "missingIn": "No se encuentra en {place}",
-      "missingTitle": "Diario no encontrado",
-      "missingText": "“{file}” ya no está en {place}. Puede que se haya movido, renombrado o eliminado.",
-      "remove": "Quitar de la lista",
-      "search": "Buscar el archivo…",
       "otherChoices": "Otras opciones"
     },
     "source": {
-      "device": "Este equipo",
-      "file": "Archivo",
-      "git": "Repositorio git",
-      "googleDrive": "Google Drive",
-      "oneDrive": "Microsoft OneDrive",
-      "dropbox": "Dropbox",
-      "iCloudDrive": "iCloud Drive",
-      "webdav": "WebDAV o Nextcloud"
+      "device": "Este equipo"
     },
     "when": {
       "openNow": "abierto ahora",
@@ -5025,42 +4988,6 @@
       "openedOn": "abierto el {date}"
     },
     "new": {
-      "step": "Paso {n} de {total}",
-      "stepNamed": "Paso {n} de {total} · {name}",
-      "title": "Nuevo diario",
-      "nameLabel": "Nombre del diario",
-      "nameHelp": "Aparece en la barra superior y en los diarios recientes.",
-      "defaultName": "Mi diario",
-      "whereLabel": "¿Dónde guardarlo?",
-      "computer": "En este equipo",
-      "computerHelp": "Un archivo de diario (.ssrf), en la carpeta elegida",
-      "cloud": "En la nube",
-      "cloudHelp": "{services} · sincronizado entre dispositivos",
-      "cloudServices": "Google Drive, OneDrive, Dropbox o WebDAV",
-      "cloudServicesMac": "Google Drive, OneDrive, Dropbox, iCloud Drive o WebDAV",
-      "git": "En un repositorio git",
-      "gitHelp": "Repositorio propio · historial completo de cambios",
-      "answer": "Responder",
-      "continue": "Continuar",
-      "cancel": "Cancelar",
-      "back": "Atrás",
-      "closeLabel": "Cancelar la creación del diario",
-      "closeTip": "Cancelar (Esc)",
-      "providerIntro": "Elegir el servicio donde guardar el diario.",
-      "connectTitle": "Iniciar sesión en {service}",
-      "connectTitleServer": "Iniciar sesión en el servidor",
-      "create": "Crear el diario",
-      "creating": "Creando…",
-      "notAvailable": "Aún no disponible",
-      "folderLabel": "Carpeta",
-      "gitUrl": "Dirección del repositorio",
-      "gitUrlPlaceholder": "https://github.com/you/logbook.git",
-      "gitBranch": "Rama",
-      "gitToken": "Token de acceso",
-      "gitTokenHelp": "El token se queda en este equipo.",
-      "gitTokenLink": "Crear un token de acceso",
-      "gitNote": "El repositorio debe estar vacío o ya contener un diario. Si contiene uno, se abre tal cual.",
-      "errorUrl": "La dirección debe empezar por https://",
       "errors": {
         "BAD_ADDRESS": "No se encontró ningún repositorio en esta dirección.",
         "BAD_CREDENTIALS": "Se rechaza el token.",
@@ -5070,87 +4997,28 @@
         "CREATE_FAILED": "No se pudo crear el diario en este repositorio.",
         "NOT_EMPTY": "Este repositorio ya contiene algo distinto de un diario.",
         "NETWORK": "El servidor no responde. Revisar la conexión.",
-        "EXISTS": "Ya existe un archivo con este nombre en esta carpeta.",
         "other": "No se pudo crear el diario."
       }
     },
     "ready": {
       "title": "El diario está listo",
-      "whereComputer": "“{name}” se guarda en este equipo, en {where}. Añadir las primeras inmersiones:",
-      "whereCloud": "“{name}” se guarda en {where}. Añadir las primeras inmersiones:",
-      "whereGit": "“{name}” se guarda en el repositorio {where}. Añadir las primeras inmersiones:",
       "download": "Descargar mis inmersiones",
       "downloadHelp": "Bluetooth o cable USB",
       "import": "Importar un archivo",
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Anotar una inmersión a mano",
       "manualHelp": "Para una inmersión sin ordenador de buceo",
-      "drop": "También se puede soltar un archivo en esta ventana."
+      "drop": "También se puede soltar un archivo en esta ventana.",
+      "whereDevice": "“{name}” se guarda en este equipo. Añadir las primeras inmersiones:",
+      "whereAccount": "“{name}” se guarda en tu cuenta Benthic+. Añadir las primeras inmersiones:"
     }
   },
   "desktopCloud": {
-    "browserPage": {
-      "done": "Conectado",
-      "doneText": "Se puede cerrar esta pestaña y volver a Benthic.",
-      "failed": "No se pudo iniciar sesión",
-      "failedText": "Volver a Benthic e intentarlo de nuevo."
-    },
-    "conflict": {
-      "title": "“{name}” cambió en dos lugares",
-      "local": "La copia de este equipo",
-      "remote": "La copia de {service}",
-      "later": "Decidir más tarde",
-      "modified": "modificada el {date}",
-      "warning": "La copia que no se conserve se reemplaza."
-    },
-    "connect": {
-      "notYet": "Sesión aún no iniciada",
-      "notYetText": "Iniciar sesión en {service} en el navegador y volver aquí para crear el diario.",
-      "waiting": "Iniciando sesión en el navegador…",
-      "waitingText": "La página de inicio de sesión de {service} está abierta en el navegador.",
-      "ready": "El diario “{file}” se creará en una carpeta Benthic de esta cuenta.",
-      "noAccount": "Cuenta conectada",
-      "switchAccount": "Cambiar de cuenta",
-      "signIn": "Iniciar sesión en {service}",
-      "cancel": "Cancelar el inicio de sesión",
-      "reopen": "Volver a abrir la página",
-      "privacy": "Benthic solo accede a los archivos que crea o que se abren.",
-      "linkSign": "Vínculo entre Benthic y {service}"
-    },
-    "webdav": {
-      "intro": "Benthic creará el archivo “{file}” en una carpeta Benthic del servidor.",
-      "server": "Dirección del servidor",
-      "serverPlaceholder": "https://cloud.example.com",
-      "username": "Nombre de usuario",
-      "password": "Contraseña",
-      "passwordHelp": "En Nextcloud, crear una contraseña de aplicación en Ajustes › Seguridad. Se queda en este equipo.",
-      "errorAddress": "Esta dirección no es válida."
-    },
-    "errors": {
-      "NOT_SIGNED_IN": "Primero hay que iniciar sesión en este servicio.",
-      "NOT_AVAILABLE": "Este servicio aún no está disponible.",
-      "SIGN_IN_DENIED": "Se rechazó el inicio de sesión.",
-      "SIGN_IN_TIMEOUT": "No se completó el inicio de sesión. Intentarlo de nuevo.",
-      "SIGN_IN_EXPIRED": "El inicio de sesión caducó. Iniciar sesión de nuevo.",
-      "STATE_MISMATCH": "La respuesta del navegador no corresponde a este inicio de sesión. Intentarlo de nuevo.",
-      "PORT_BUSY": "Otro programa usa la dirección de inicio de sesión. Cerrarlo e intentarlo de nuevo.",
-      "CREDENTIALS_NOT_SAVED": "Este equipo no puede guardar el inicio de sesión de forma segura.",
-      "DENIED": "El servicio rechaza el acceso a esta carpeta.",
-      "NETWORK": "El servicio no responde. Revisar la conexión.",
-      "EXISTS": "Ya existe un archivo con este nombre en esta carpeta.",
-      "other": "No se pudo crear el diario.",
-      "SIGN_IN_CANCELLED": "Se canceló el inicio de sesión.",
-      "BAD_ADDRESS": "Esta dirección no es la de un servidor WebDAV o Nextcloud.",
-      "INSECURE_ADDRESS": "La dirección debe empezar por https://. http:// solo se acepta para este equipo.",
-      "BAD_CREDENTIALS": "Se rechaza el nombre de usuario o la contraseña.",
-      "SERVER": "El servidor respondió con un error. Intentarlo más tarde.",
-      "NETWORK_SERVER": "Sin respuesta en esta dirección. Revisar la dirección y la conexión."
-    },
     "startup": {
       "label": "Abrir al iniciar",
-      "text": "El último diario reabre cada diario abierto al salir, en su propia ventana",
-      "last": "El último diario",
-      "ask": "Elegir cada vez"
+      "text": "El diario se abre al iniciar, salvo si estaba cerrado al salir de Benthic",
+      "last": "El diario",
+      "ask": "La pantalla de inicio"
     }
   },
   "desktopDetail": {

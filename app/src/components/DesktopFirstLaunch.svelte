@@ -6,11 +6,11 @@
   // task 2026-11-15-173). The blue panel (700 dp, the window's full height) is on the left, as on a tablet in
   // landscape (pages/WelcomeStartRelease.svelte), and the steps are on the right (components/FirstLaunchSteps.svelte).
   // It covers the whole window; it steps aside while a page is open under it (the token help) or Réglages is shown,
-  // and keeps its state meanwhile. About is a popup and opens above it. The logbook the steps make is created by the main process, which reloads
-  // this window on it (lib/desktop-first-launch.js).
-  // After first use (a logbook was opened before: the recent list is not empty) the same window shows the recent
-  // logbooks above the choices and the profile without its opening animation (task 2026-11-16-241); the first launch
-  // keeps the screen of task 228. The right column waits for the list (read, with which files are still there) to choose.
+  // and keeps its state meanwhile. About is a popup and opens above it. The logbook the steps make is made by the main process, in place of
+  // the one of this computer once the diver confirmed, and the window reloads on it (lib/desktop-first-launch.js).
+  // After first use (the logbook was opened before; one logbook since 12 December 2026) the same window shows the logbook,
+  // to open again, above the choices and the profile without its opening animation (task 2026-11-16-241); the first launch
+  // keeps the screen of task 228. The right column waits for the list to choose.
   import { onMount } from 'svelte';
   import { f7, f7ready } from 'framework7-svelte';
   import ReleaseProfile from './ReleaseProfile.svelte';
@@ -20,7 +20,7 @@
   import { currentStep } from '../lib/first-launch.svelte.js';
   import FirstLaunchSteps from './FirstLaunchSteps.svelte';
   import { navigation } from '../lib/navigation.svelte.js';
-  import { logbooks, refreshRecent, checkRecent } from '../lib/desktop-logbooks.svelte.js';
+  import { logbooks, refreshRecent } from '../lib/desktop-logbooks.svelte.js';
   import { startMode } from '../lib/desktop-recents.js';
   import { flow } from '../lib/first-launch.svelte.js';
   import { activationScreen } from '../lib/desktop-access.svelte.js';
@@ -58,7 +58,7 @@
 
   onMount(() => {
     document.documentElement.classList.add('bc-no-logbook');
-    void refreshRecent().then(checkRecent);
+    void refreshRecent();
     const update = () => {
       const path = f7.views.get('#view-logbook')?.router?.currentRoute?.path ?? '/';
       pushed = path.startsWith('/welcome/');

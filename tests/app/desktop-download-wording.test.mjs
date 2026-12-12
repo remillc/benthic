@@ -22,16 +22,16 @@ test('the macOS File menu has neither « Télécharger mes plongées… » nor �
     const texts = json(lang);
     assert.equal(texts.desktop.macMenu.download, undefined);
     assert.equal(texts.desktopLogbooks.menu.saveCopy, undefined);
-    assert.equal(texts.desktopLogbooks.selector.saveCopy, undefined);
+    assert.equal(texts.desktopLogbooks.selector, undefined);
     assert.equal(texts.desktopLogbooks.copy, undefined);
   }
 });
 
-test('the Windows and Linux selector and the desktop ⋮ menu have no save-a-copy nor whole-logbook export item', () => {
-  const selector = source('app/src/components/DesktopLogbookSelector.svelte');
-  assert.doesNotMatch(selector, /saveCopy/);
-  assert.match(selector, /desktop\.export\.logbook[\s\S]{0,80}Ctrl\+Maj\+E/, 'Exporter le carnet… (Ctrl+Maj+E) stays');
+test('Windows and Linux: the logbook commands are in the ⋮ menu (the selector was removed on 12 December 2026), « Exporter le carnet… » once, no save-a-copy', () => {
   const desktop = source('app/src/pages/DesktopLogbook.svelte');
+  assert.doesNotMatch(desktop, /saveCopy|DesktopLogbookSelector/);
+  assert.equal((desktop.match(/label: 'desktop\.export\.logbook'/g) ?? []).length, 1);
+  assert.match(desktop, /\{ key: 'exportLogbook', label: 'desktop\.export\.logbook', icon: 'export', shortcut: 'Ctrl\+Maj\+E' \}/, 'Exporter le carnet… (Ctrl+Maj+E) stays');
   assert.doesNotMatch(desktop, /key: 'exportWhole'/);
   assert.doesNotMatch(source('desktop/preload.cjs') + source('desktop/windows.cjs') + source('desktop/bridge.cjs'), /saveCopy/);
 });

@@ -73,11 +73,10 @@ test('the logbook follows the window: its table pane, its columns, its header', 
   assert.match(read('app/src/components/DiveProfile.svelte'), /flex-wrap: wrap;\s*overflow-x: visible;/);
 });
 
-test('short windows: the first launch, the tools and the new-logbook dialog give way', () => {
+test('short windows: the first launch and the tools give way', () => {
   assert.match(read('app/src/components/FirstLaunchPanel.svelte'), /@media \(max-height: 700px\)/);
   assert.match(read('app/src/components/EditorialPage.svelte'), /@media \(max-height: 640px\)/);
   assert.match(read('app/src/pages/DesktopTools.svelte'), /@media \(max-height: 700px\)/);
-  assert.match(read('app/src/components/DesktopNewLogbook.svelte'), /@media \(max-height: 640px\)/);
   assert.match(read('app/src/pages/DesktopStatistics.svelte'), /Math\.max\(200, Math\.min\(380, windowHeight - 330\)\)/);
 });
 

@@ -176,14 +176,11 @@ export class BenthicCoreDesktop extends WebPlugin {
     return `${this.repoDir}[main]`;
   }
   /**
-   * Where the core keeps this window's logbook (task 2026-11-15-173): <userData>/carnet for the logbook
-   * of this computer (the only one before there were several), <userData>/logbooks/<id>/repo for a file
-   * logbook (a git copy the bridge writes back to the .ssrf file).
+   * Where the core keeps the logbook: <userData>/carnet (one logbook since 12 December 2026, desktop/logbooks.cjs), or
+   * the sample's own folder.
    */
   get repoDir() {
     if (sampleWindow()) return joinPath(this.bridge.paths.userData, 'sample', SAMPLE_RUN);
-    const logbook = this.bridge.logbook;
-    if (logbook && logbook.kind !== 'main') return joinPath(this.bridge.paths.userData, 'logbooks', logbook.id, 'repo');
     return joinPath(this.bridge.paths.userData, 'carnet');
   }
   /** The logbook this window holds; null on the start screen (no logbook open), undefined outside the desktop app. */

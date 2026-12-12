@@ -31,8 +31,8 @@ setupBridge({ ipcMain, app, safeStorage, hostPath, resourcesDir });
 // webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true }
 ```
 
-The Logbook menu can rename the current logbook's display name. It is kept in `logbooks.json` by
-logbook ID, independently of the recent list; the logbook file, account and core process are unchanged.
+« Renommer le carnet » changes the logbook's display name. It is kept in `logbooks.json` and in the app's own
+`bc.logbookName`; the logbook, its account and the core process are unchanged.
 
 `resourcesDir` holds `xslt/` (Subsurface's stylesheets, as `native/build-android.sh` copies them to the
 Android assets) and `SampleDivesV2.ssrf`. By default: `<process.resourcesPath>/resources` when
@@ -85,19 +85,13 @@ node --test tests/desktop/bluetooth.test.mjs   # the device choice, with a fake 
 BENTHIC_HOST=build/desktop/win-x64/bin/benthic-host.exe node --import ./tests/app/register.mjs --test tests/desktop/ble-download.test.mjs
 ```
 
-### Personal clouds
+### Sign-in clients
 
-`cloud.cjs` signs in to Google Drive, OneDrive and Dropbox (OAuth 2 with PKCE, system browser, loopback redirect) and syncs a cloud logbook's .ssrf file; `bridge.cjs` runs the sync around the working copy (see docs/architecture.md, section 10). The client ids are read from `desktop/oauth-clients.local.json` (git-ignored, never logged):
+Personal clouds (Google Drive, OneDrive, Dropbox, WebDAV) are no longer reached by the desktop app: its cloud logbooks were removed on 12 December 2026 (one logbook, see docs/architecture.md, section 10). `desktop/oauth-clients.local.json` (git-ignored, never logged) holds the client of « Continuer avec Google » (`desktop/provider-sign-in.cjs`, system browser and loopback with PKCE): `{ "googleSignIn": { "clientId": "...", "clientSecret": "..." } }`; without it the button answers « not available ». « Continuer avec Apple » on the desktop needs `VITE_APPLE_SERVICES_ID` (app/README.md, "Sign in with Google and Apple"). Test: `node --test tests/desktop/provider-sign-in.test.mjs`.
 
-```json
-{ "google": { "clientId": "...", "clientSecret": "..." }, "microsoft": { "clientId": "..." }, "dropbox": { "appKey": "..." } }
-```
+A packaged app reads the file next to its resources: `scripts/prepare.cjs` stages it (`scripts/stage-oauth-clients.cjs`, from `BC_OAUTH_CLIENTS_JSON` when set, else `desktop/oauth-clients.local.json`) and electron-builder copies it there (`extraResources`). A build without it prints a WARNING, and in it « Continuer avec Google » answers « not available ». The macOS packages of the desktop workflow take it from the repository secret `DESKTOP_OAUTH_CLIENTS` (the file's content). Test: `node --test tests/desktop/stage-oauth-clients.test.mjs`.
 
-The same file holds the client of « Continuer avec Google » (`desktop/provider-sign-in.cjs`, system browser and loopback with PKCE): `{ "googleSignIn": { "clientId": "...", "clientSecret": "..." } }`; without it the button answers « not available ». « Continuer avec Apple » on the desktop needs `VITE_APPLE_SERVICES_ID` (app/README.md, "Sign in with Google and Apple"). Test: `node --test tests/desktop/provider-sign-in.test.mjs`.
-
-A packaged app reads the file next to its resources: `scripts/prepare.cjs` stages it (`scripts/stage-oauth-clients.cjs`, from `BC_OAUTH_CLIENTS_JSON` when set, else `desktop/oauth-clients.local.json`) and electron-builder copies it there (`extraResources`). A build without it prints a WARNING, and in it « Continuer avec Google », Google Drive, OneDrive and Dropbox answer « not available ». The macOS packages of the desktop workflow take it from the repository secret `DESKTOP_OAUTH_CLIENTS` (the file's content). Test: `node --test tests/desktop/stage-oauth-clients.test.mjs`.
-
-A service missing from the file shows "Pas encore disponible" and cannot be chosen. Tests: `node --test tests/desktop/cloud.test.mjs` (a fake OAuth server and fake providers; no real account), `tests/desktop/startup.test.mjs` (« Ouvrir au démarrage »).
+The logbook: `logbooks.cjs` and `windows.cjs`, tested by `tests/desktop/logbooks.test.mjs`, `tests/desktop/windows.test.mjs` and `tests/desktop/startup.test.mjs` (« Ouvrir au démarrage »).
 
 ### Hover audit
 

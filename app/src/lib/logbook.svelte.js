@@ -945,10 +945,12 @@ async function syncEdits() {
 const WELCOME_KEY = isRelease ? 'bc.welcomeBeta' : 'bc.welcome';
 
 function readWelcomeState() {
-  // A window that holds a logbook of its own (a file or a git repository) or none has no first launch:
-  // that belongs to the logbook of this computer (task 2026-11-15-173).
+  // The desktop's start screen and the sample logbook have no first launch: that belongs to the logbook (task 2026-11-15-173).
   if (ownLogbookWindow()) return 'done';
   try {
+    // The desktop's start screen just made the logbook and the window reloaded on it (lib/desktop-first-launch.js): the first
+    // launch is done.
+    if (globalThis.sessionStorage?.getItem('bc.newLogbook') === '1' && deviceStore.getItem(WELCOME_KEY) !== 'done') deviceStore.setItem(WELCOME_KEY, 'done');
     return deviceStore.getItem(WELCOME_KEY);
   } catch {
     return 'done';
