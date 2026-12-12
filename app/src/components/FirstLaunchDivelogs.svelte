@@ -5,7 +5,8 @@
   // …-importer-divelogs and -lecture, task 2026-12-12-583): the user name
   // and the password, then the progress on a white paper card with three steps. The credentials live in the
   // form's state only until the download starts, and are never stored. Nothing is added to a logbook here:
-  // the dives are read, then « Nouveau carnet » asks where to keep them.
+  // the dives are read, then « Nouveau carnet » asks where to keep them (from the empty logbook's « Télécharger depuis
+  // divelogs.de », they go into that logbook: FirstLaunchSteps.svelte, `divelogsIntoOpen`).
   import { onMount } from 'svelte';
   import { BenthicCore } from 'benthic-core';
   import ReleaseField from './ReleaseField.svelte';
@@ -187,7 +188,8 @@
       <button type="button" class="bc-first-launch-divelogs--action bc-first-launch-divelogs--resume" onclick={resume}>{t('welcomeSteps.resume')}</button>
     </div>
   {:else}
-    <p class="bc-first-launch-divelogs--help">{t(desktopApp ? 'welcomeSteps.progressHelpDesktop' : 'welcomeSteps.progressHelp')}</p>
+    <!-- Into the open logbook (the empty logbook's « Télécharger depuis divelogs.de »), no « Nouveau carnet » follows: the desktop's text. -->
+    <p class="bc-first-launch-divelogs--help">{t(desktopApp || flow.intoOpen ? 'welcomeSteps.progressHelpDesktop' : 'welcomeSteps.progressHelp')}</p>
     <button type="button" class="bc-first-launch-divelogs--cancel" onclick={cancel}>{t('welcomeSteps.cancel')}</button>
   {/if}
 {/if}

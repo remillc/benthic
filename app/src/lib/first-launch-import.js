@@ -1,9 +1,9 @@
 // @ts-check
 // The divelogs.de import of the release edition's first launch (task 2026-11-15-218), as two pure
 // functions over the plugin's calls: the check of the credentials (the form's button), then the
-// download and the read-only count (the progress screen). Nothing is added to a logbook here: the
-// dives go into the new logbook once the diver has chosen where to keep it. The credentials are
-// only passed to the calls and never kept.
+// download and the read-only count (the progress screen). The dives go into the new logbook once the
+// diver has chosen where to keep it, or into the open logbook (`addDownloadToLogbook`, the empty
+// logbook's « Télécharger depuis divelogs.de »). The credentials are only passed to the calls and never kept.
 
 /**
  * @typedef {{
@@ -159,4 +159,32 @@ export async function discardParts(calls, progress) {
  */
 export function failureKind(code, done) {
   return (code === 'NETWORK' || code === 'NETWORK_LOST') && done > 0 ? 'interrupted' : 'form';
+}
+
+/**
+ * « Télécharger depuis divelogs.de » of the empty logbook (12 December 2026): the files downloaded go into the open logbook,
+ * one import each (one undoable step each; the core deletes a file once it has read it). A file with nothing new in it is
+ * skipped, not a failure. On a failure the files not imported yet are discarded and the error goes on; the dives already
+ * added stay (they are undoable).
+ * @param {{ import: (path: string) => Promise<number>, discard: (o: { path: string }) => Promise<unknown> }} calls
+ *   `import` adds one file to the open logbook and gives the number of dives added
+ * @param {{ path: string, paths?: string[] }} read what the progress screen read
+ * @param {(e: unknown) => string} code the error's code (lib/account.js errorCode)
+ * @returns {Promise<{ added: number, steps: number }>} the dives added, and the undoable steps they took
+ */
+export async function addDownloadToLogbook(calls, read, code) {
+  const paths = read.paths?.length ? read.paths : [read.path];
+  let added = 0;
+  let steps = 0;
+  for (let i = 0; i < paths.length; i++) {
+    try {
+      added += await calls.import(paths[i]);
+      steps++;
+    } catch (e) {
+      if (code(e).startsWith('NO_NEW_DIVES')) continue;
+      for (const rest of paths.slice(i + 1)) await calls.discard({ path: rest }).catch(() => {});
+      throw e;
+    }
+  }
+  return { added, steps };
 }
