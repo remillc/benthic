@@ -91,10 +91,15 @@ jobs:
             build/desktop/screenshots/*.png
             build/desktop/screenshots/menu.json
 
-  # The desktop app for macOS as an unsigned .dmg, for testing only (1 December 2026): Intel for the macOS VM, Apple
-  # silicon for a real Mac. Not signed nor notarised (that needs the Apple Developer account): macOS asks once, right
-  # click > Open. Run by hand with system mac-app; never part of « all ».
-  mac-app:
+  # The desktop app for macOS, sold outside the Mac App Store as a .dmg (12 December 2026): ONE universal package
+  # (Apple silicon + Intel). mac-core builds the core's helper (benthic-host) for each architecture; mac-app merges the two
+  # helpers with lipo, stages the app once and builds the universal .dmg + .zip + latest-mac.yml with electron-builder
+  # --universal. With the signing secrets (MAC_DEVID_CERT_P12 + MAC_DEVID_CERT_PASSWORD, and for the notarisation
+  # APPLE_API_KEY_P8 + APPLE_API_KEY_ID + APPLE_API_ISSUER) it signs with the Developer ID Application certificate (hardened
+  # runtime, every nested binary) and notarises with Apple; without them it builds an unsigned package (macOS asks once,
+  # right click > Open) and warns. Nothing is published (desktop/scripts/publish-installers.mjs is run by hand). Run by hand
+  # with system mac-app; never part of « all ».
+  mac-core:
     if: inputs.system == 'mac-app'
     strategy:
       fail-fast: false
@@ -113,6 +118,39 @@ jobs:
         run: brew install ninja autoconf automake libtool pkg-config
       - name: Core
         run: native/desktop/build.sh mac-${{ matrix.arch }}
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: benthic-host-mac-${{ matrix.arch }}
+          path: build/desktop/mac-${{ matrix.arch }}/bin/benthic-host
+          if-no-files-found: error
+
+  mac-app:
+    if: inputs.system == 'mac-app'
+    needs: mac-core
+    runs-on: macos-15
+    env:
+      MAC_DEVID_CERT_P12: ${{ secrets.MAC_DEVID_CERT_P12 }}
+      MAC_DEVID_CERT_PASSWORD: ${{ secrets.MAC_DEVID_CERT_PASSWORD }}
+      APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+      APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+      APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: benthic-host-mac-*
+          path: hosts
+      - name: Universal helper (lipo)
+        run: |
+          mkdir -p build/desktop/mac-universal/bin
+          lipo -create hosts/benthic-host-mac-x64/benthic-host hosts/benthic-host-mac-arm64/benthic-host \
+            -output build/desktop/mac-universal/bin/benthic-host
+          chmod +x build/desktop/mac-universal/bin/benthic-host
+          lipo -info build/desktop/mac-universal/bin/benthic-host
+          echo "Dynamic libraries of benthic-host (only system ones expected):"
+          otool -L build/desktop/mac-universal/bin/benthic-host
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
@@ -125,16 +163,72 @@ jobs:
         # the content of desktop/oauth-clients.local.json (desktop/scripts/stage-oauth-clients.cjs); without it the build warns.
         env:
           BC_OAUTH_CLIENTS_JSON: ${{ secrets.DESKTOP_OAUTH_CLIENTS }}
-        run: node desktop/scripts/prepare.cjs mac-${{ matrix.arch }}
-      - name: Package an unsigned .dmg and the .zip of the updates
+        run: node desktop/scripts/prepare.cjs mac-universal
+      - name: Are the signing secrets there
+        id: signing
+        run: |
+          if [ -n "$MAC_DEVID_CERT_P12" ] && [ -n "$MAC_DEVID_CERT_PASSWORD" ]; then
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            echo "Developer ID certificate found: the package will be signed (hardened runtime)."
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::MAC_DEVID_CERT_P12 / MAC_DEVID_CERT_PASSWORD are missing: building an UNSIGNED universal package (macOS blocks it until right click > Open). Not publishable."
+          fi
+          if [ -n "$MAC_DEVID_CERT_P12" ] && [ -n "$APPLE_API_KEY_P8" ] && [ -n "$APPLE_API_KEY_ID" ] && [ -n "$APPLE_API_ISSUER" ]; then
+            echo "notarize=true" >> "$GITHUB_OUTPUT"
+            echo "App Store Connect API key found: the app will be notarised."
+          else
+            echo "notarize=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::Signing or APPLE_API_KEY_P8 / APPLE_API_KEY_ID / APPLE_API_ISSUER missing: the package will NOT be notarised (Gatekeeper blocks a downloaded copy)."
+          fi
+      - name: Universal package, unsigned (.dmg and the .zip of the updates)
+        if: steps.signing.outputs.signed != 'true'
         working-directory: desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         # The one source of the version is app/package.json (AGENTS.md): given to electron-builder here.
-        run: npx electron-builder --mac dmg zip --${{ matrix.arch }} --publish never -c.extraMetadata.version="$(node -p "require('../app/package.json').version")"
+        run: npx electron-builder --mac dmg zip --universal --publish never -c.extraMetadata.version="$(node -p "require('../app/package.json').version")"
+      - name: Universal package, signed with Developer ID (notarised when the API key is there)
+        if: steps.signing.outputs.signed == 'true'
+        working-directory: desktop
+        env:
+          CSC_LINK: ${{ secrets.MAC_DEVID_CERT_P12 }}
+          CSC_KEY_PASSWORD: ${{ secrets.MAC_DEVID_CERT_PASSWORD }}
+          NOTARIZE: ${{ steps.signing.outputs.notarize }}
+        run: |
+          if [ "$NOTARIZE" = "true" ]; then
+            # electron-builder reads APPLE_API_KEY (the path of the .p8), APPLE_API_KEY_ID and APPLE_API_ISSUER.
+            export APPLE_API_KEY="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY_ID.p8"
+            echo "$APPLE_API_KEY_P8" | base64 --decode > "$APPLE_API_KEY"
+          fi
+          npx electron-builder --mac dmg zip --universal --publish never \
+            -c.mac.notarize="$NOTARIZE" \
+            -c.extraMetadata.version="$(node -p "require('../app/package.json').version")"
+          rm -f "$RUNNER_TEMP"/AuthKey_*.p8
+      - name: Check the package (architectures, signature, notarisation)
+        env:
+          SIGNED: ${{ steps.signing.outputs.signed }}
+          NOTARIZED: ${{ steps.signing.outputs.notarize }}
+        run: |
+          app="$(ls -d build/desktop/dist/mac-universal/*.app)"
+          echo "App: $app"
+          main="$app/Contents/MacOS/$(defaults read "$PWD/$app/Contents/Info" CFBundleExecutable)"
+          echo "--- lipo, main binary"; lipo -info "$main"
+          echo "--- lipo, benthic-host"; lipo -info "$app/Contents/Resources/bin/benthic-host"
+          echo "--- sizes"; ls -l build/desktop/dist/*.dmg build/desktop/dist/*.zip | tee -a "$GITHUB_STEP_SUMMARY"
+          cat build/desktop/dist/latest-mac.yml
+          echo "--- codesign"; codesign -dv --verbose=2 "$app" 2>&1 | grep -E "Authority|TeamIdentifier|flags|Signature" || true
+          if [ "$SIGNED" = "true" ]; then
+            codesign --verify --deep --strict --verbose=2 "$app"
+            codesign -d --entitlements :- "$app/Contents/Resources/bin/benthic-host" 2>/dev/null || true
+            if [ "$NOTARIZED" = "true" ]; then
+              xcrun stapler validate "$app"
+              spctl --assess --type execute --verbose=4 "$app"
+            fi
+          fi
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: benthic-desktop-mac-${{ matrix.arch }}
+          name: benthic-desktop-mac-universal
           # The .zip, its .blockmap and latest-mac.yml are what electron-updater reads (task 2026-12-08-558).
           path: |
             build/desktop/dist/*.dmg
