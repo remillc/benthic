@@ -11,9 +11,11 @@
   import { fade } from 'svelte/transition';
   import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
+  import PasswordToggle from './PasswordToggle.svelte';
   import ChoiceRow from './ChoiceRow.svelte';
   import { isRelease } from '../lib/edition.js';
   import { t } from '../lib/i18n.js';
+  import { revealedType } from '../lib/password-reveal.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { reducedMotion } from '../lib/reduced-motion.js';
   import { desktopMac } from '../lib/layout.svelte.js';
@@ -54,6 +56,13 @@
   let server = $state('');
   let davUser = $state('');
   let davPassword = $state('');
+  // The show/hide buttons of the two secret fields (to-do 356).
+  let davShown = $state(false);
+  let tokenShown = $state(false);
+  /** @type {HTMLInputElement|undefined} */
+  let davPasswordInput = $state();
+  /** @type {HTMLInputElement|undefined} */
+  let tokenInput = $state();
   /** What the server said of the address or of the password when the logbook was created (shown under that field until it is typed in again). */
   let serverError = $state('');
   let passwordError = $state('');
@@ -370,7 +379,10 @@
             <label class="bc-new-logbook--label" for="bc-new-logbook-dav-user">{t('desktopCloud.webdav.username')}</label>
             <input id="bc-new-logbook-dav-user" class="bc-new-logbook--input" type="text" bind:value={davUser} oninput={() => (passwordError = '')} autocomplete="off" autocapitalize="off" spellcheck="false" />
             <label class="bc-new-logbook--label" for="bc-new-logbook-dav-password">{t('desktopCloud.webdav.password')}</label>
-            <input id="bc-new-logbook-dav-password" class="bc-new-logbook--input" class:bc-new-logbook--invalid={!!passwordError} type="password" bind:value={davPassword} oninput={() => (passwordError = '')} autocomplete="off" spellcheck="false" aria-invalid={!!passwordError} aria-describedby="bc-new-logbook-dav-password-help" />
+            <div class="bc-new-logbook--secret">
+              <input id="bc-new-logbook-dav-password" bind:this={davPasswordInput} class="bc-new-logbook--input" class:bc-new-logbook--invalid={!!passwordError} type={revealedType('password', davShown)} bind:value={davPassword} oninput={() => (passwordError = '')} autocomplete="off" spellcheck="false" aria-invalid={!!passwordError} aria-describedby="bc-new-logbook-dav-password-help" />
+              <PasswordToggle class="bc-new-logbook--reveal" bind:shown={davShown} value={davPassword} input={davPasswordInput} controls="bc-new-logbook-dav-password" />
+            </div>
             {#if passwordError}<p class="bc-new-logbook--error bc-new-logbook--error-small" role="alert">{passwordError}</p>{/if}
             <p id="bc-new-logbook-dav-password-help" class="bc-new-logbook--help">{t('desktopCloud.webdav.passwordHelp')}</p>
             {#if error}<p class="bc-new-logbook--error" role="alert">{error}</p>{/if}
@@ -450,7 +462,10 @@
               </div>
             </div>
             <label class="bc-new-logbook--label" for="bc-new-logbook-token">{t('desktopLogbooks.new.gitToken')}</label>
-            <input id="bc-new-logbook-token" class="bc-new-logbook--input" type="password" bind:value={token} autocomplete="off" spellcheck="false" />
+            <div class="bc-new-logbook--secret">
+              <input id="bc-new-logbook-token" bind:this={tokenInput} class="bc-new-logbook--input" type={revealedType('password', tokenShown)} bind:value={token} autocomplete="off" spellcheck="false" />
+              <PasswordToggle class="bc-new-logbook--reveal" bind:shown={tokenShown} value={token} input={tokenInput} controls="bc-new-logbook-token" />
+            </div>
             <p class="bc-new-logbook--help">
               {t('desktopLogbooks.new.gitTokenHelp')}
               <a class="external" href={tokenPageUrl(url)} target="_blank" rel="noopener">{t('desktopLogbooks.new.gitTokenLink')}<ExternalMark size={14} /></a>
@@ -595,6 +610,22 @@
       grid-template-columns: 1fr 1fr;
       gap: 0 12px;
       align-items: start;
+    }
+    /* A secret field (to-do 356): the show/hide button inside its end, 40 px for the pointer. */
+    .bc-new-logbook--secret {
+      position: relative;
+
+      .bc-new-logbook--input {
+        padding-right: 48px;
+      }
+
+      :global(.bc-new-logbook--reveal) {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        width: 40px;
+        height: 40px;
+      }
     }
     .bc-new-logbook--input {
       box-sizing: border-box;
