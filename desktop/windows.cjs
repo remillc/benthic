@@ -26,9 +26,10 @@ const logbooks = require('./logbooks.cjs');
  * @param {() => void} [options.onChange] the recent list or the open logbooks changed (the Mac menu is rebuilt)
  * @param {string} [options.home]
  * @param {ReturnType<import('./cloud.cjs').createCloudService>} [options.cloud] the personal clouds (sign-in, cloud logbooks)
+ * @param {ReturnType<import('./mas-access.cjs').createMasAccess>} [options.masAccess] the Mac App Store build's bookmarks of the diver's files
  * @param {number} [options.cloudCheckMs] how often a cloud logbook looks for a change made elsewhere
  */
-function createWindowManager({ electron, bridge, store, ipcMain, texts, userData, platform, preload, icon, entryUrl, isAppUrl, windowState, onChange = () => {}, home = '', cloud, cloudCheckMs = 5 * 60 * 1000 }) {
+function createWindowManager({ electron, bridge, store, ipcMain, texts, userData, platform, preload, icon, entryUrl, isAppUrl, windowState, onChange = () => {}, home = '', cloud, masAccess, cloudCheckMs = 5 * 60 * 1000 }) {
   const { BrowserWindow, dialog, shell } = electron;
   /** @type {Map<number, any>} webContents id -> window */
   const windows = new Map();
@@ -184,6 +185,8 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
       if (platform !== 'darwin' && windows.size <= 1) beforeQuit();
     });
     win.on('closed', () => {
+      const closing = bridge.descriptorOf(key);
+      if (closing) masAccess?.end(closing.id);
       windows.delete(key);
       checkedAt.delete(key);
       bridge.detach(key);
@@ -199,9 +202,27 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
     return win;
   }
 
-  /** The file of a recent or dropped logbook is there to open; else the diver is told. */
+  /**
+   * The file of a recent or dropped logbook is there to open; else the diver is told. In the Mac App Store build the
+   * sandbox may refuse the file although it exists (moved, permission lost): the diver is asked to choose it again.
+   */
   async function checkFile(/** @type {any} */ descriptor, /** @type {any} */ parent) {
-    if (descriptor.kind !== 'file' || fs.existsSync(descriptor.location)) return true;
+    if (descriptor.kind !== 'file') return true;
+    if (masAccess?.enabled) {
+      if (masAccess.begin(descriptor.id, descriptor.location)) return true;
+      const answer = await dialog.showMessageBox(parent ?? undefined, {
+        type: 'warning',
+        message: t().accessLostTitle.replace('{name}', descriptor.name),
+        detail: `${descriptor.location}\n${t().accessLostText}`,
+        buttons: [t().chooseAgain, t().ok],
+        defaultId: 0,
+        cancelId: 1,
+      });
+      // The entry stays in the recent list: nothing is lost by not choosing now.
+      if (answer.response === 0) await relocate(descriptor.id, parent, descriptor);
+      return false;
+    }
+    if (fs.existsSync(descriptor.location)) return true;
     await dialog.showMessageBox(parent ?? undefined, { type: 'warning', message: t().missingTitle.replace('{name}', descriptor.name), detail: `${descriptor.location}\n${t().missingText}`, buttons: [t().ok] });
     store.forget(descriptor.id);
     notify();
@@ -248,7 +269,8 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
    */
   async function openStartup() {
     if (store.startup() === 'ask') return [create(null)];
-    const wanted = store.lastOpen().filter((d) => d.kind !== 'file' || fs.existsSync(d.location));
+    // Mac App Store build: a file the sandbox no longer reaches is kept, so that open() asks the diver to choose it again.
+    const wanted = store.lastOpen().filter((d) => d.kind !== 'file' || masAccess?.enabled || fs.existsSync(d.location));
     if (!wanted.length) return [store.lastOpen().length ? create(null) : openMain()];
     const opened = [];
     for (const d of wanted) {
@@ -268,8 +290,10 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
   /** The window shows the start screen: its logbook is closed (nothing is asked; changes are already saved). */
   async function closeLogbook(/** @type {any} */ win) {
     const key = win.webContents.id;
-    if (bridge.descriptorOf(key) === null) return;
+    const closing = bridge.descriptorOf(key);
+    if (closing === null) return;
     await bridge.setDescriptor(key, null);
+    masAccess?.end(closing.id);
     win.setTitle(titleOf(null));
     win.webContents.reload();
     notify();
@@ -288,14 +312,17 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
       defaultPath: startFolder(),
       properties: ['openFile'],
       filters: [{ name: t().fileFilter, extensions: ['ssrf', 'xml'] }],
+      ...(masAccess?.dialogOptions() ?? {}),
     });
     if (answer.canceled || !answer.filePaths.length) return { canceled: true };
-    return openPath(answer.filePaths[0], win);
+    return openPath(answer.filePaths[0], win, answer.bookmarks?.[0]);
   }
 
-  async function openPath(/** @type {string} */ file, /** @type {any} */ win) {
+  async function openPath(/** @type {string} */ file, /** @type {any} */ win, /** @type {string} [bookmark] */ bookmark) {
     if (typeof file !== 'string' || !path.isAbsolute(file) || !logbooks.isLogbookFile(file)) throw new Error('BAD_ARGUMENT: not a logbook file');
-    const result = await open(logbooks.fileDescriptor(file, { platform }), win);
+    const descriptor = logbooks.fileDescriptor(file, { platform });
+    masAccess?.remember(descriptor.id, bookmark);
+    const result = await open(descriptor, win);
     return { canceled: false, opened: !!result.window };
   }
 
@@ -326,21 +353,26 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
    * @param {string} id a `file` logbook of the recent list
    * @param {any} win
    */
-  async function relocate(id, win) {
-    const old = store.find(id);
+  async function relocate(id, win, known) {
+    const old = store.find(id) ?? (known?.id === id ? known : null);
     if (!old || old.kind !== 'file') throw new Error('NOT_FOUND');
     const answer = await dialog.showOpenDialog(win ?? undefined, {
       title: t().openTitle,
       defaultPath: fs.existsSync(path.dirname(old.location)) ? path.dirname(old.location) : startFolder(),
       properties: ['openFile'],
       filters: [{ name: t().fileFilter, extensions: ['ssrf', 'xml'] }],
+      ...(masAccess?.dialogOptions() ?? {}),
     });
     if (answer.canceled || !answer.filePaths.length) return { canceled: true };
     const picked = answer.filePaths[0];
     if (!path.isAbsolute(picked) || !logbooks.isLogbookFile(picked)) throw new Error('BAD_ARGUMENT: not a logbook file');
     const label = old.name !== path.basename(old.location) ? old.name : '';
     const descriptor = logbooks.fileDescriptor(picked, { platform, name: label, provider: old.provider });
-    if (descriptor.id !== old.id) store.forget(old.id);
+    if (descriptor.id !== old.id) {
+      store.forget(old.id);
+      masAccess?.forget(old.id);
+    }
+    masAccess?.remember(descriptor.id, answer.bookmarks?.[0]);
     const result = await open(descriptor, win);
     notify();
     return { canceled: false, opened: !!result.window };
@@ -377,11 +409,13 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
       title: t().newFileTitle,
       defaultPath: path.join(startFolder() ?? '', logbooks.logbookFileName(name)),
       filters: [{ name: t().fileFilter, extensions: ['ssrf'] }],
+      ...(masAccess?.dialogOptions() ?? {}),
     });
     if (answer.canceled || !answer.filePath) return { canceled: true };
     const target = /\.ssrf$/i.test(answer.filePath) ? answer.filePath : `${answer.filePath}.ssrf`;
     fs.writeFileSync(target, logbooks.EMPTY_LOGBOOK);
     const descriptor = logbooks.fileDescriptor(target, { name, platform });
+    masAccess?.remember(descriptor.id, answer.bookmark);
     const opened = await open(descriptor, win);
     return { canceled: false, created: true, descriptor, opened: !!opened.window };
   }
@@ -469,6 +503,7 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
         return [];
       case 'forget':
         store.forget(String(options.id));
+        masAccess?.forget(String(options.id));
         notify();
         return recent();
       case 'cloudStatus':

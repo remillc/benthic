@@ -4748,6 +4748,9 @@
     "main": {
       "missingTitle": "“{name}” cannot be found",
       "missingText": "The file was moved or deleted. It is removed from the recent logbooks.",
+      "accessLostTitle": "Benthic cannot open “{name}” any more",
+      "accessLostText": "The file was moved, or the permission to read it was lost. Choose it again to give Benthic access.",
+      "chooseAgain": "Choose the file…",
       "ok": "OK",
       "openTitle": "Open a logbook",
       "fileFilter": "Logbook",

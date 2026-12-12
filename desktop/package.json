@@ -138,7 +138,15 @@
       }
     ],
     "mas": {
-      "artifactName": "Benthic-${version}-mas.${ext}"
+      "artifactName": "Benthic-${version}-mas.${ext}",
+      "entitlements": "mas/entitlements.mas.plist",
+      "entitlementsInherit": "mas/entitlements.mas.inherit.plist",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSBluetoothAlwaysUsageDescription": "Benthic uses Bluetooth to download dives from your dive computer.",
+        "NSBluetoothPeripheralUsageDescription": "Benthic uses Bluetooth to download dives from your dive computer."
+      }
     },
     "dmg": {
       "artifactName": "Benthic-${version}-mac.${ext}"

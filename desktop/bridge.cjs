@@ -364,9 +364,10 @@ class HostProcess {
  *   BrowserWindows
  * @param {() => any} [options.electron] the electron module, for BrowserWindow (tests replace it)
  * @param {ReturnType<import('./cloud.cjs').createCloudService>} [options.cloud] the personal clouds (cloud logbooks)
+ * @param {ReturnType<import('./mas-access.cjs').createMasAccess>} [options.masAccess] the Mac App Store build's access to the diver's files
  * @returns {{ call: (method: string, args?: object) => Promise<any>, stop: () => Promise<void>, paths: object }}
  */
-function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, cloud, onHostCrash }) {
+function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, cloud, onHostCrash, masAccess }) {
   const userData = app.getPath('userData');
   const tempDir = path.join(app.getPath('temp'), 'benthic');
   const resources = resourcesDir
@@ -517,6 +518,8 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (ctx.descriptor.kind === 'cloud') await cloudReconcile(ctx, { opening: true });
     const file = localFileOf(ctx);
     const repo = repoDirOf(ctx);
+    // Mac App Store build: the sandbox reaches the file through its bookmark; open it before the file is looked at.
+    if (masAccess?.enabled && ctx.descriptor.kind === 'file') masAccess.begin(ctx.descriptor.id, file);
     if (!fs.existsSync(file)) {
       ctx.failure = ctx.failure || 'FILE_MISSING';
       log(`The logbook file is missing: ${file}`);
@@ -527,8 +530,11 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (fs.existsSync(repo) && meta.hash === logbooks.fileHash(file)) return;
     fs.rmSync(repo, { recursive: true, force: true });
     fs.mkdirSync(path.dirname(repo), { recursive: true });
+    // The helper is a child of the sandbox but does not hold the diver's grant: it reads a copy kept in the app's folder.
+    const source = masAccess?.enabled && ctx.descriptor.kind === 'file' ? path.join(path.dirname(repo), 'source.ssrf') : file;
     try {
-      await sendRaw('importFile', { source: file, repo: `${repo}[main]` });
+      if (source !== file) fs.copyFileSync(file, source);
+      await sendRaw('importFile', { source, repo: `${repo}[main]` });
     } catch (e) {
       ctx.failure = 'FILE_UNREADABLE';
       fs.rmSync(repo, { recursive: true, force: true });
@@ -650,12 +656,17 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   }
 
   /** The logbook in memory, saved as Subsurface's Save As does, as a .ssrf file at `target` (never the logbook's own file while it is open elsewhere). */
-  async function exportAll(ctx, target) {
+  async function exportAll(ctx, target, { inPlace = false } = {}) {
     const staged = path.join(tempDir, 'share', `copy-${ctx.key}-${Date.now()}.ssrf`);
     fs.mkdirSync(path.dirname(staged), { recursive: true, mode: 0o700 });
     try {
       // Subsurface's own File > Save As: the whole log, with its settings, sites and filter presets.
       await ctx.host.call('saveLogbookFile', { path: staged });
+      if (inPlace) {
+        // The sandbox grants the one file the diver chose, not its folder: no temporary file beside it, the file itself is written.
+        fs.copyFileSync(staged, target);
+        return;
+      }
       const tmp = `${target}.bc-tmp`;
       fs.copyFileSync(staged, tmp);
       try {
@@ -676,7 +687,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   function mirrorToFile(ctx) {
     const work = ctx.mirror.catch(() => {}).then(async () => {
       const file = localFileOf(ctx);
-      await exportAll(ctx, file);
+      await exportAll(ctx, file, { inPlace: !!masAccess?.enabled && ctx.descriptor.kind === 'file' });
       writeMeta(ctx, file);
       if (ctx.descriptor.kind === 'cloud' && cloud) {
         // The change is pending until the service has it; a failed upload waits for the next write or check.
@@ -1253,6 +1264,14 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
       if (!allowed(from, 'temp')) throw new Error('BAD_ARGUMENT: not an allowed path');
       const name = path.basename(String(options?.name ?? ''));
       if (!name || name.startsWith('.')) throw new Error('BAD_ARGUMENT: no name');
+      if (masAccess?.enabled) {
+        // The sandbox has no right on the Downloads folder: the diver picks where the file goes (the dialog starts there).
+        const { dialog, BrowserWindow } = electron_();
+        const chosen = await dialog.showSaveDialog(BrowserWindow.fromWebContents(_event.sender), { defaultPath: path.join(app.getPath('downloads'), name) });
+        if (chosen.canceled || !chosen.filePath) throw new Error('CANCELED');
+        await fs.promises.copyFile(from, chosen.filePath);
+        return { ok: true, value: { name: path.basename(chosen.filePath), place: 'downloads', path: chosen.filePath } };
+      }
       const folder = app.getPath('downloads');
       await fs.promises.mkdir(folder, { recursive: true });
       const ext = path.extname(name);
@@ -1318,7 +1337,10 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (quitting) return;
     quitting = true;
     event.preventDefault();
-    stopAll().finally(() => app.quit());
+    stopAll().finally(() => {
+      masAccess?.endAll();
+      app.quit();
+    });
   });
 
   return {

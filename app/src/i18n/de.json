@@ -4776,6 +4776,9 @@
     "main": {
       "missingTitle": "„{name}“ wurde nicht gefunden",
       "missingText": "Die Datei wurde verschoben oder gelöscht. Sie wird aus den letzten Logbüchern entfernt.",
+      "accessLostTitle": "Benthic kann „{name}“ nicht mehr öffnen",
+      "accessLostText": "Die Datei wurde verschoben oder die Berechtigung zum Lesen ging verloren. Wählen Sie sie erneut aus, damit Benthic Zugriff erhält.",
+      "chooseAgain": "Datei auswählen…",
       "ok": "OK",
       "openTitle": "Logbuch öffnen",
       "fileFilter": "Logbuch",
