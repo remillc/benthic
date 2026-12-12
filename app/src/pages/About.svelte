@@ -584,6 +584,9 @@
     :global(.page.bc-about--cards:not(.bc-about-dialog .page)) .bc-about-card .bc-about--free-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
+      /* The page fits a 900 dp landscape tablet without scrolling, even at a 110 % font size (Christian, 12 December
+         2026): 28 dp above and below the buttons instead of the dialog's 40. */
+      margin: 28px 0;
 
       a:first-child {
         justify-self: end;
@@ -592,6 +595,11 @@
       a:last-child {
         justify-self: start;
       }
+    }
+
+    /* No title above the logo on the tablet: 16 dp below the card's padding instead of the dialog's 40 under its title. */
+    :global(.page.bc-about--cards:not(.bc-about-dialog .page)) .bc-about-card--id {
+      margin-top: 16px;
     }
 
     .bc-about-card--groups {
