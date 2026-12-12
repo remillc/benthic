@@ -11042,3 +11042,21 @@ Christian decided this on 12 December 2026 (to-do #365). Corrects task 586 on on
 - [ ] « Se connecter avec un autre compte » and « Se déconnecter » work.
 - [ ] MAS: first launch, purchase, cancelled purchase and success screens match the mock-ups; the silent check reports a missing transaction.
 - [ ] Texts in fr, en, de, es.
+
+## [ ] 2026-12-12-588 Desktop, Mac App Store version: account sheet of an App Store buyer, and the logbook to reopen when access is lost
+
+Christian decided this on 12 December 2026 (to-do #365, last two screens). Builds on tasks 584 (security-scoped bookmark of the logbook) and 587. Mock-ups in `docs/mockups/`, canvas « Bureau », page « Pour commencer (macOS) », group « Version Mac App Store »: « Feuille du compte, votre forfait (Benthic Bureau) · Mac App Store » (`bureau-mas-compte-bureau`) and « Rouvrir le carnet, accès à confirmer · Mac App Store » (`bureau-mas-carnet-rouvrir`).
+
+1. **Account sheet.** For a Benthic Bureau bought in the App Store (task 585, source `app_store`), « Votre forfait » reads « Benthic Bureau » and « Achat unique dans l’App Store ». A web purchase keeps « Achat unique ». Every build shows the source this way.
+2. **Logbook access lost (MAS build).** When the bookmark of a recent logbook no longer gives access (task 584, point 2):
+   - in « Carnets récents », its line reads « {dossier} · accès à confirmer » in amber with a padlock, instead of the time it was closed;
+   - at start-up, when it is the logbook to open (« Ouvrir au démarrage : le dernier carnet »), and when the diver clicks that line: the dialog « Rouvrir votre carnet » — « macOS demande de confirmer l’accès à « {fichier} », dans {dossier}. Choisissez-le dans la fenêtre qui s’ouvre ; Benthic s’en souviendra. » — with « Plus tard » and « Choisir le fichier… »;
+   - « Choisir le fichier… » opens the system dialog in that folder with the file selected; once chosen, the bookmark is saved again and the logbook opens. Another file chosen: open it as « Ouvrir un carnet » would, and keep the old line.
+   - A file really gone keeps the existing « Carnet introuvable » dialog.
+3. On « Ouvrir un carnet », « sur cet ordinateur » reads « sur ce Mac » on macOS.
+
+**Check (tick each in your report):**
+- [ ] The account sheet shows « Achat unique dans l’App Store » for an App Store purchase and « Achat unique » for a web one.
+- [ ] With a revoked bookmark, the recent line and the dialog match the mock-up, at start-up and on click; choosing the file reopens it and the next start opens it without asking.
+- [ ] A deleted file still shows « Carnet introuvable ».
+- [ ] Texts in fr, en, de, es.
