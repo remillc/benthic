@@ -3360,7 +3360,7 @@
     "feedback": "Dar tu opinión",
     "feedbackText": "En la página del proyecto, en GitHub",
     "releaseNotes": [
-      "La pestaña « Informar » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional."
+      "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",
@@ -8219,7 +8219,7 @@
     }
   },
   "feedback": {
-    "tab": "Informar",
+    "tab": "Feedback",
     "title": "Informar",
     "send": "Enviar",
     "close": "Cancelar",

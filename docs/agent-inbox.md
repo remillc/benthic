@@ -10934,7 +10934,7 @@ Christian decided this on 11 December 2026. Mock-ups: `docs/mockups/android-btpl
 **Check (tick each in your report):**
 - [ ] The line matches the mock-ups in the four languages, on phone, tablet and desktop.
 
-## [ ] 2026-12-12-581 Beta testers' feedback (to-do #353): the tab becomes a vertical « Feedback » label
+## [x] 2026-12-12-581 Beta testers' feedback (to-do #353): the tab becomes a vertical « Feedback » label
 
 Christian decided this on 12 December 2026. Corrects point 2 of task 579 (the tab); the dialog and everything else stay as they are. Mock-ups updated in `docs/mockups/`: `android-feedback-{languette,envoye,hors-reseau}` (canvas « Téléphone 2 »), `android-tablette-feedback-*` and `tablette-feedback-*` with the same three names (canvas « Tablette »), `bureau-feedback-*` with the same three names (canvas « Bureau »).
 

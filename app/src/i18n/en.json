@@ -3168,7 +3168,7 @@
     "feedback": "Give feedback",
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
-      "The « Report » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot."
+      "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
@@ -7809,7 +7809,7 @@
     }
   },
   "feedback": {
-    "tab": "Report",
+    "tab": "Feedback",
     "title": "Report",
     "send": "Send",
     "close": "Cancel",
