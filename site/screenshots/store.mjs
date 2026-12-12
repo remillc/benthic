@@ -338,16 +338,12 @@ function statusBarHtml({ name, top }) {
 /**
  * Before an App Store picture: the status bar's colours, the time and the icons each white over a dark background under
  * them (the blue header band, the iPad's sidebar band), else black, as the app's status bar style would set them for that
- * pane, read from the pixels under them; and the iOS bars' titles measured again.
+ * pane, read from the pixels under them.
  */
 async function statusBarColour(tab) {
   const parts = await tab.run(() => {
     const bar = document.querySelector('.bc-store-status-bar');
     if (!bar) return null;
-    // Framework7 centres an iOS bar's title from the view's width; the bar the iPad profile's detail pane narrows
-    // (components/ProfileFrame.svelte, bc-pf--bar-main) keeps its title pushed into the list beside it (left: -241 px). The
-    // frame sets that title at the bar's start (margin-inline-start: 16px): drawn so here.
-    for (const n of document.querySelectorAll('.page:has(.bc-pf--bar-main) > .navbar .title')) /** @type {HTMLElement} */ (n).style.left = '0px';
     bar.style.visibility = 'hidden';
     return [...bar.querySelectorAll('.bc-store-status-bar--time, .bc-store-status-bar--icons')].map((n) => {
       const r = n.getBoundingClientRect();

@@ -5,7 +5,9 @@
 //    equipment) draws the app's iOS bar: no bar background and no line under it, the back button a white capsule with a
 //    soft shadow holding a dark chevron and the previous page's name, the title bold 17 pt and aligned left, after it;
 //  - the « Benthic+ » pill (Gérer le compte, diver profile) starts with the ✦ star, never a « + »;
-//  - an iOS alert (Framework7's dialog and the app's own dialogs) dims the page with black at 20 %.
+//  - an iOS alert (Framework7's dialog and the app's own dialogs) dims the page with black at 20 %;
+//  - on the iPad (1180x820), the bar of the profile's detail pane (a service reminder) has its title at its own start
+//    (to-do #364).
 // With BC_SHOTS=<folder>: a screenshot of each page.
 
 /**
@@ -257,5 +259,38 @@ export async function iosBarFlows(h) {
     expect('iPhone: the app\'s own dialogs dim the page with black at 20 % too', 'rgba(0, 0, 0, 0.2)', md3Dim);
   } finally {
     tab.ws.close();
+  }
+
+  // iPad, Profil › Entretien › a reminder (to-do #364): the title of the detail pane's bar starts its own bar, 32 px in
+  // (ProfileFrame), not moved over the list beside it by Framework7's centring.
+  console.log('iPad, 1180x820: the title of the profile pane\'s bar at the start of its bar');
+  const ipad = await openPlusTab(1180, 820, true, false, false, { theme: 'ios' });
+  try {
+    const id = await ipad.run(async () => {
+      const { change } = await import('/src/lib/inventory.svelte.js');
+      let gearId = '';
+      await change(async (inv) => {
+        const reg = await inv.saveGear({ type: 'regulator', name: 'Probe regulator', purchasedOn: '2023-04-15' });
+        const m = await inv.noteMaintenance({ gearId: reg.id, task: 'service' }, { kind: 'service', doneOn: '2025-01-10' });
+        await inv.saveMaintenance({ id: m.id, gearId: reg.id, task: 'service', intervalMonths: 12, intervalDives: null });
+        gearId = reg.id;
+      });
+      return gearId;
+    });
+    await open(ipad, `/profile/gear/${id}/maintenance`);
+    await wait(ipad, () => !!document.querySelector('.page:has(.bc-pf--bar-main.bc-pf--three) > .navbar .title'));
+    await sleep(800);
+    const place = await ipad.run(() => {
+      const page = [...document.querySelectorAll('.page:has(.bc-pf--bar-main.bc-pf--three)')].pop();
+      const bar = page?.querySelector(':scope > .navbar');
+      const title = bar?.querySelector('.title');
+      const b = bar?.getBoundingClientRect();
+      const r = title?.getBoundingClientRect();
+      return { title: (title?.textContent ?? '').trim(), offset: b && r ? Math.round(r.left - b.left) : null };
+    });
+    if (process.env.BC_SHOTS) await shot(ipad, 'ios-bar-ipad-entretien-rappel');
+    expect('iPad, a service reminder in the profile pane: the bar\'s title at the bar\'s start (its 16 px padding, the frame\'s 16 px margin)', { title: 'Entretien', offset: 32 }, place);
+  } finally {
+    ipad.ws.close();
   }
 }
