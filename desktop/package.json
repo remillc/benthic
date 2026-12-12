@@ -90,6 +90,7 @@
       "perMachine": false,
       "allowElevation": true,
       "allowToChangeInstallationDirectory": true,
+      "include": "nsis/uninstall.nsh",
       "artifactName": "Benthic-${version}-win.${ext}"
     },
     "appx": {
