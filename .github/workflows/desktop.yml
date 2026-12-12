@@ -215,7 +215,7 @@ jobs:
           rm -f "$profile"
       - name: Ad-hoc package (sandboxed, signed ad hoc, unsigned .pkg)
         if: steps.signing.outputs.signed != 'true'
-        run: desktop/scripts/mas-adhoc.sh ${{ matrix.arch }}
+        run: bash desktop/scripts/mas-adhoc.sh ${{ matrix.arch }}
       - name: Size of the package
         run: |
           ls -l build/desktop/dist/*.pkg build/desktop/dist/mas/*.pkg 2>/dev/null | tee -a "$GITHUB_STEP_SUMMARY"

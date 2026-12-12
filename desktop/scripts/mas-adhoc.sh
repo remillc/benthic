@@ -21,9 +21,10 @@ curl -fsSL -o "$work/$zip" "https://github.com/electron/electron/releases/downlo
 unzip -q "$work/$zip" -d "$work/electron"
 
 cd "$here"
+export CSC_IDENTITY_AUTO_DISCOVERY=false
 appVersion="$(node -p "require('../app/package.json').version")"
 npx electron-builder --mac dir "--$arch" --publish never \
-  -c.electronDist="$work/electron" -c.mac.identity=null \
+  -c.electronDist="$work/electron" \
   -c.extraMetadata.version="$appVersion"
 
 app="$(find "$out" -maxdepth 2 -name '*.app' | head -n 1)"
