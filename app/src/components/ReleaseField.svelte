@@ -4,7 +4,8 @@
   // docs/mockups/android-tablette-premier-lancement-production-*.dc.html): 1 dp outline, 2 dp in the blue on
   // focus, the label on the outline, 12 dp corners. 52 dp high (56 dp for the logbook's name). `inset` (task 2026-12-12-583;
   // mock-up android-premier-lancement-production-importer-divelogs): while the field is empty and not focused, its label
-  // sits inside it in the muted colour, and floats onto the outline once focused or filled.
+  // sits inside it in the muted colour, and floats onto the outline once focused or filled. On an iPhone, `inset` makes
+  // the label the row's placeholder on one line instead of a left column that wrapped (Christian, 12 December 2026).
   import Icon from './Icon.svelte';
   import { iosPhone } from '../lib/first-launch-phone.js';
   import { layout, ios } from '../lib/layout.svelte.js';
@@ -61,7 +62,7 @@
       {type}
       {disabled}
       {autocomplete}
-      placeholder={inset ? ' ' : undefined}
+      placeholder={inset ? (iphone ? label : ' ') : undefined}
       autocapitalize="off"
       autocorrect="off"
       spellcheck="false"
@@ -74,7 +75,12 @@
         if (e.key === 'Enter' && onenter) onenter();
       }}
     />
-    <label class="bc-release-field--label" for={id}>{label}</label>
+    {#if inset && iphone}
+      <!-- iPhone: the name is the row's placeholder, on one line; the label stays for screen readers. -->
+      <label class="bc-sr-only" for={id}>{label}</label>
+    {:else}
+      <label class="bc-release-field--label" for={id}>{label}</label>
+    {/if}
     {#if error}<span class="bc-release-field--error-icon" aria-hidden="true"><Icon name="error" size={20} /></span>{/if}
   </div>
   {#if error}
@@ -257,6 +263,11 @@
         background: none;
         font-size: 17px;
         caret-color: var(--bc-release-row-main);
+      }
+
+      .bc-release-field--input::placeholder {
+        color: var(--bc-release-ios-help);
+        opacity: 1;
       }
 
       .bc-release-field--mono {

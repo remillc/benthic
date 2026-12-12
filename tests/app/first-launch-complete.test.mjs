@@ -175,7 +175,9 @@ test('divelogs.de (task 2026-12-12-583): the labels sit inside the empty fields,
   // 12 dp under the title before the first field, as the mock-ups draw it (14 + 12), except in the iPhone list.
   assert.match(divelogs, /:global\(\.bc-release-field\.bc-first-launch-divelogs--user:not\(\.bc-release-field--ios\)\) \{\s+margin-top: 26px;/);
   const field = read('components/ReleaseField.svelte');
-  assert.match(field, /placeholder=\{inset \? ' ' : undefined\}/);
+  // On an iPhone the label is the row's real placeholder (one line, gone once typing starts), kept for screen readers.
+  assert.match(field, /placeholder=\{inset \? \(iphone \? label : ' '\) : undefined\}/);
+  assert.match(field, /\{#if inset && iphone\}\s*<!--[^>]*-->\s*<label class="bc-sr-only" for=\{id\}>\{label\}<\/label>/);
   assert.match(field, /\.bc-release-field--input:placeholder-shown:not\(:focus\) \+ \.bc-release-field--label \{\s+top: 0;/);
   // Reading: the download shows the number of dives and no bar; the read step has an indeterminate bar.
   assert.match(divelogs, /\{#if d\.phase === 'read'\}[\s\S]*?t\('welcomeSteps\.progressDives', \{ n: d\.done \}\)/);
