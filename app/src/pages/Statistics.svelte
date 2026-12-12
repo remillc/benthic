@@ -186,7 +186,7 @@
     {#snippet chartCard(/** @type {string} */ kind, /** @type {import('svelte').Snippet} */ content)}
       {#if layout.split}
         {@const href = chartHref(kind)}
-        <a {href} data-reload-detail="true" class="bc-statistics--chart-card bc-statistics--chart-link" class:bc-statistics--chart-selected={selected === href} aria-current={selected === href ? 'true' : undefined} onclick={select}>
+        <a {href} data-reload-detail="true" class="bc-statistics--chart-card bc-statistics--chart-link bc-press" class:bc-statistics--chart-selected={selected === href} aria-current={selected === href ? 'true' : undefined} onclick={select}>
           {@render content()}
         </a>
       {:else}
