@@ -23,6 +23,7 @@ import {
   systemName,
   thumbnailSize,
 } from '../../app/src/lib/feedback.js';
+import { LOG_LINES, NAV_LINES, buildReport } from '../../app/src/lib/error-report.js';
 import { createServerApi } from '../../app/src/lib/server-api.js';
 
 const context = { appVersion: '0.8.0', appBuild: '412', platform: 'android', osVersion: 'Android 15', deviceModel: 'Pixel 8', language: 'fr', screen: 'Carnet' };
@@ -36,9 +37,10 @@ test('a feedback goes with the session only when the account that wrote it is st
   assert.equal(sendsWithSession('tester@example.com', { signedIn: false, email: '' }), false, 'signed out since: anonymous');
 });
 
-test('Envoyer stays off until the description has text, and up to 5000 characters', () => {
-  assert.equal(canSendFeedback(''), false);
-  assert.equal(canSendFeedback('   \n  '), false);
+// Since 12 December 2026 (Christian) the description is optional: an empty one was refused, it is now sent.
+test('Envoyer is on with an empty description, and up to 5000 characters', () => {
+  assert.equal(canSendFeedback(''), true);
+  assert.equal(canSendFeedback('   \n  '), true);
   assert.equal(canSendFeedback('Le total est faux.'), true);
   assert.equal(canSendFeedback('é'.repeat(5000)), true, 'characters, not bytes');
   assert.equal(canSendFeedback('a'.repeat(5001)), false);
@@ -68,6 +70,26 @@ test('the body carries exactly the contract’s fields: nothing from the logbook
   assert.deepEqual(Object.keys(body).sort(), ['clientId', 'context', 'text', 'type']);
   assert.equal(body.text, 'Le total.\nLa liste.', 'trimmed, line breaks kept');
   assert.deepEqual(Object.keys(/** @type {any} */ (body.context)).sort(), ['appBuild', 'appVersion', 'deviceModel', 'language', 'osVersion', 'platform', 'screen']);
+});
+
+test('every feedback carries the app’s log and navigation trace, scrubbed and cut as an error report’s', () => {
+  const log = Array.from({ length: 50 }, (_, i) => `10:00:${String(i).padStart(2, '0')} warn line ${i}`);
+  log.push('10:01:00 error sync failed for diver@example.com at 45.5017, -73.5673');
+  const nav = Array.from({ length: 70 }, (_, i) => `nav 10:00:00:000 open /dives/${i}`);
+  const item = feedbackItem({ clientId: 'c', type: 'bug', text: '', attach: false, context, log, nav });
+  const report = buildReport({ kind: 'js', message: 'm', log, nav, info: { appVersion: '1', edition: 'beta', platform: 'android', osVersion: '', device: '' } });
+  assert.deepEqual(item.log, report.log, 'exactly the lines an error report carries');
+  assert.equal(item.log?.length, LOG_LINES + NAV_LINES, 'the last 40 lines of the log, then the last 60 of the trace');
+  assert.ok(item.log?.every((l) => l.length <= 300));
+  const joined = item.log?.join('\n') ?? '';
+  assert.ok(!joined.includes('diver@example.com') && !joined.includes('45.5017'), 'no e-mail, no position');
+  assert.ok(joined.length <= 30000, 'within the server’s 30 000 characters');
+  const body = feedbackBody(item);
+  assert.deepEqual(Object.keys(body).sort(), ['clientId', 'context', 'log', 'text', 'type']);
+  assert.equal(body.text, '', 'the text is optional');
+  assert.equal('log' in feedbackBody(feedbackItem({ clientId: 'c', type: 'bug', text: 'x', attach: false, context })), false, 'no log, no field');
+  const queued = readQueue(JSON.stringify(enqueue([], item)));
+  assert.deepEqual(queued[0].log, item.log, 'kept with a feedback written offline');
 });
 
 test('the context is cleaned and cut to the server’s lengths', () => {

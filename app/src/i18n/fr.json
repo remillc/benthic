@@ -3174,7 +3174,7 @@
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
-      "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option.",
+      "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option et le journal technique de l’app ; la description est facultative.",
       "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas.",
       "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture."
     ],
@@ -7832,7 +7832,6 @@
       "idea": "Idée"
     },
     "description": "Description",
-    "descriptionRequired": "Description *",
     "hint": "Ce que vous avez vu, et où.",
     "attach": "Joindre une capture de l’écran",
     "captureNote": "L’écran {screen}, sans le bouton Signaler.",

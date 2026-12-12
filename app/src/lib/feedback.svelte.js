@@ -19,6 +19,8 @@ import { LANGUAGE_NAMES } from './language-menu.js';
 import { navigation } from './navigation.svelte.js';
 import { desktopApp, ios, layout } from './layout.svelte.js';
 import { showSnackbar } from './snackbar.js';
+import { recentLog } from './error-report.js';
+import { traceLines } from './nav-trace.js';
 import {
   FEEDBACK_QUEUE_KEY,
   FEEDBACK_SCREENSHOT_SIDE,
@@ -28,6 +30,7 @@ import {
   feedbackOutcome,
   flushQueue,
   newClientId,
+  canSendFeedback,
   sendsWithSession,
   readQueue,
   systemName,
@@ -53,6 +56,9 @@ export const feedback = $state({
   /** What goes with the feedback (lib/feedback.js, FeedbackContext), read when the dialog opens. */
   /** @type {import('./feedback.js').FeedbackContext} */
   context: {},
+  /** The app's log and navigation trace when the tab was tapped (as an error report's; scrubbed by lib/feedback.js). */
+  /** @type {{ log: string[], nav: string[] }} */
+  trail: { log: [], nav: [] },
   /** @type {FeedbackDraft} */
   draft: { type: 'bug', text: '', attach: false },
   /** A feedback is on its way. */
@@ -141,18 +147,22 @@ async function captureWithoutTab() {
 export async function openFeedback() {
   if (feedback.open || feedback.capturing) return;
   const screen = currentScreenName();
+  // The log as it was when the tab was tapped, before the capture and the dialog add their own lines.
+  const trail = { log: recentLog(), nav: traceLines() };
   const [capture, context] = await Promise.all([captureWithoutTab(), readContext(screen)]);
   feedback.capture = capture;
   feedback.screen = screen;
   feedback.context = context;
+  feedback.trail = trail;
   if (!feedback.draft.text) feedback.draft = { type: 'bug', text: '', attach: false };
   feedback.open = true;
 }
 
-/** « Annuler », ✕, Back, Escape: the dialog closes; the screenshot is dropped, what was typed too. */
+/** « Annuler », ✕, Back, Escape: the dialog closes; the screenshot and the log are dropped, what was typed too. */
 export function closeFeedback() {
   feedback.open = false;
   feedback.capture = null;
+  feedback.trail = { log: [], nav: [] };
   feedback.draft = { type: 'bug', text: '', attach: false };
 }
 
@@ -243,8 +253,10 @@ export async function submitFeedback() {
     attach: feedback.draft.attach,
     screenshot: feedback.capture?.url ?? null,
     context: feedback.context,
+    log: feedback.trail.log,
+    nav: feedback.trail.nav,
   });
-  if (!item.text) return;
+  if (!canSendFeedback(feedback.draft.text)) return;
   item.account = writer();
   const draft = { ...feedback.draft };
   feedback.open = false;

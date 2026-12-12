@@ -3202,7 +3202,7 @@
     "feedback": "Feedback geben",
     "feedbackText": "Auf der Projektseite, in GitHub",
     "releaseNotes": [
-      "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto.",
+      "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto, und das technische Protokoll der App; die Beschreibung ist freiwillig.",
       "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet.",
       "Import von divelogs.de: Feldnamen in den Feldern; Schritt « Tauchplätze und Ausrüstung werden gelesen » während des Lesens."
     ],
@@ -7956,7 +7956,6 @@
       "idea": "Idee"
     },
     "description": "Beschreibung",
-    "descriptionRequired": "Beschreibung *",
     "hint": "Was Sie gesehen haben, und wo.",
     "attach": "Bildschirmfoto anhängen",
     "captureNote": "Der Bildschirm {screen}, ohne die Schaltfläche Melden.",
