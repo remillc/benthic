@@ -123,7 +123,7 @@
 </script>
 
 {#if step === 'importDivelogs'}
-  <ReleaseField label={t('welcomeSteps.divelogsUser')} inset bind:value={d.user} disabled={busy} autocomplete="username" />
+  <ReleaseField class="bc-first-launch-divelogs--user" label={t('welcomeSteps.divelogsUser')} inset bind:value={d.user} disabled={busy} autocomplete="username" />
   <ReleaseField label={t('welcomeSteps.divelogsPassword')} inset bind:value={d.password} type="password" disabled={busy} autocomplete="current-password" error={d.error} help={t('welcomeSteps.credentialsNote')} />
   <button type="button" class="bc-first-launch-divelogs--action" disabled={!ready} aria-busy={busy} onclick={submit}>{t('welcomeSteps.importAction')}</button>
 {:else}
@@ -220,6 +220,12 @@
           opacity: 0.88;
         }
       }
+    }
+
+    /* The mock-ups (…-importer-divelogs, phone, tablet and desktop) put 12 dp under the title before the first
+       field: 26 dp instead of the field's 14 (task 2026-12-12-583). The iPhone list keeps its own spacing. */
+    :global(.bc-release-field.bc-first-launch-divelogs--user:not(.bc-release-field--ios)) {
+      margin-top: 26px;
     }
 
     .bc-first-launch-divelogs--paper {

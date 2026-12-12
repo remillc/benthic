@@ -171,7 +171,9 @@ test('divelogs.de (task 2026-12-12-583): the labels sit inside the empty fields,
   }
   const divelogs = read('components/FirstLaunchDivelogs.svelte');
   // Both fields carry their label inside while empty and not focused.
-  assert.equal(divelogs.match(/<ReleaseField label=\{t\('welcomeSteps\.divelogs(User|Password)'\)\} inset /g)?.length, 2);
+  assert.equal(divelogs.match(/<ReleaseField (class="[^"]*" )?label=\{t\('welcomeSteps\.divelogs(User|Password)'\)\} inset /g)?.length, 2);
+  // 12 dp under the title before the first field, as the mock-ups draw it (14 + 12), except in the iPhone list.
+  assert.match(divelogs, /:global\(\.bc-release-field\.bc-first-launch-divelogs--user:not\(\.bc-release-field--ios\)\) \{\s+margin-top: 26px;/);
   const field = read('components/ReleaseField.svelte');
   assert.match(field, /placeholder=\{inset \? ' ' : undefined\}/);
   assert.match(field, /\.bc-release-field--input:placeholder-shown:not\(:focus\) \+ \.bc-release-field--label \{\s+top: 0;/);
