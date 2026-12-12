@@ -8,6 +8,45 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-12
+
+### Added
+
+- A new logbook starts with ten common cylinder types from Subsurface's default table (AL40,
+  AL80, LP85, HP100, HP119, 3L 232 bar, 10L 232 bar, 12L 232 bar, 15L 232 bar, D12 232 bar),
+  with their volumes and working pressures. They are added when the logbook is created (empty,
+  from an import, or a new Benthic+ logbook), never to an existing logbook; a name already in the
+  list is not added twice. They can be renamed or deleted like any added type, and a deleted one
+  does not come back (task 582).
+- Every « Feedback » report carries the app's technical log (the last 40 log lines and the last
+  60 navigation steps, each cut to 300 characters, personal data removed), shown to the team in
+  the console. The privacy policy (English and French) says so.
+- On Android, every pressable element shows the Material 3 pressed state: menu options, tabs,
+  account sheet and settings rows, filter rows, Tools cards, statistics cards, the « Centrer sur
+  ma position » map button; the navigation bar and rail show a pressed layer on their pill.
+
+### Changed
+
+- The « Feedback » description is optional: a report can be sent with only a screen capture or
+  the log.
+- divelogs.de import form: the field names sit inside the empty fields, with the mock-up's 12 dp
+  between the title and the first field; a « Lecture des sites et de l'équipement » step is shown
+  while the downloaded dives are read.
+- Dives marked invalid (for example by Subsurface on a computer) are shown and counted like any
+  other dive, statistics included. The « Plongée invalide » switch and the « Afficher les
+  plongées invalides » setting are removed. The mark itself is kept in the logbook, so Subsurface
+  reads it as before (to-do 27).
+
+### Fixed
+
+- « Télécharger depuis divelogs.de » on the empty logbook no longer fails at the end with an
+  error: it opens the divelogs.de form and adds the dives to the open logbook, with Undo.
+- « Le serveur ne répond pas » is shown only when the server gave no answer; an answer the app
+  cannot use, or a local error, now says « Erreur de l'app ». An account with no logbook on the
+  server signs in, on the phone and on the desktop.
+- When divelogs.de sends an answer that cannot be read, the app's log keeps its HTTP status, its
+  size and its first 300 characters, so a report shows what went wrong.
+
 ## [0.9.2] - 2026-12-12
 
 ### Changed
