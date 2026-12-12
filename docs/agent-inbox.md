@@ -11001,3 +11001,20 @@ Out of scope: the purchase model (paid app or free app with an in-app purchase),
 - [ ] A download works over USB, serial and Bluetooth LE with the computers at hand.
 - [ ] The DMG build and the Windows and Linux builds are unchanged.
 - [ ] The list of purchase links and the licence note are in the report.
+
+## [ ] 2026-12-12-586 Desktop, Mac App Store version: buy and restore Benthic Bureau with StoreKit
+
+Christian decided this on 12 December 2026 (to-do #365): in the Mac App Store, Benthic is free and Benthic Bureau is unlocked by a one-time in-app purchase, product `app.benthicdivelog.desktop`. The server side is task 585 of `benthic-server`. Builds on task 584 (sandbox, signing). The screens come later with #365: for now, wire the purchase behind the existing purchase entry points, with plain texts.
+
+1. **MAS build only** (`process.mas`): the purchase goes through Electron's `inAppPurchase` (StoreKit), with the signed-in account's appAccountToken (the `username` option, a UUID; the server gives it, as on iPhone). Other builds keep Paddle and the site, unchanged.
+2. **Buying.** The diver must be signed in to a Benthic account first (the purchase belongs to the account). After a successful purchase, the app reports the transaction to the server (task 585, point 3), then refreshes the account: `desktopAccess` opens the app as a web purchase does. Cancelled or failed: back where the diver was, with a short message.
+3. **Restoring.** « Restaurer les achats » in the MAS build: StoreKit's restore, each restored transaction reported to the server.
+4. **Price.** Shown from StoreKit (`getProducts`), in the store's currency, never written in the code.
+5. **No link to the site's purchase or to Paddle in the MAS build** (the places listed in task 584): they lead to the StoreKit purchase instead.
+6. Test with a StoreKit Sandbox account; nothing is submitted to Apple.
+
+**Check (tick each in your report):**
+- [ ] In the MAS build, a Sandbox purchase opens the desktop app on that account; on another Mac, restoring does the same.
+- [ ] A cancelled purchase changes nothing; the message shows.
+- [ ] The price comes from StoreKit.
+- [ ] No link to the site's purchase or to Paddle remains in the MAS build; the DMG, Windows and Linux builds are unchanged.
