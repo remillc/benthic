@@ -10966,3 +10966,18 @@ Christian decided this on 12 December 2026. No mock-up: the list is the one alre
 - [ ] An existing logbook is unchanged after the update.
 - [ ] Names, volumes and pressures match Subsurface's table; the file written is read back by Subsurface.
 - [ ] A deleted default type stays deleted after a restart and a sync.
+
+## [ ] 2026-12-12-583 Import from divelogs.de: field texts, and the « Lecture des sites et de l’équipement » step while it runs
+
+Christian decided this on 12 December 2026. Mock-ups in `docs/mockups/`: `android-premier-lancement-production-importer-divelogs` (changed) and `android-premier-lancement-production-importer-divelogs-lecture` (new), canvas « Téléphone 2 », page « Pour commencer », group « Depuis divelogs.de ». Code: `components/FirstLaunchDivelogs.svelte`.
+
+1. **The fields.** The form opens with both fields empty. The field labels become « Nom d’utilisateur divelogs.de » and « Mot de passe divelogs.de » (`welcomeSteps.divelogsUser`, `welcomeSteps.divelogsPassword`); while a field is empty and not focused, its label sits inside it, in the muted colour, as in the mock-up. Same texts on every device; translate in en, de and es.
+2. **The reading step running** (`d.phase === 'read'`), per `…-divelogs-lecture`:
+   - « Téléchargement des plongées » gets the green check, its detail reads « 312 plongées » (the number of dives downloaded, plural forms), and its progress bar goes away;
+   - « Lecture des sites et de l’équipement » is the current step (ring with dot, semi-bold), with an indeterminate wavy bar under it, since the core gives no count for this step;
+   - the help text and « Annuler » do not change.
+
+**Check (tick each in your report):**
+- [ ] The form opens empty with the two labels inside the fields; they float above once focused or filled.
+- [ ] During the reading step, the screen matches `…-divelogs-lecture` (check, count, current step, indeterminate bar).
+- [ ] Texts in fr, en, de, es.
