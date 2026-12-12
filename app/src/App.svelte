@@ -63,6 +63,7 @@
   import { flushQueue, loadValidations, refreshPending } from './lib/validation.svelte.js';
   import { benthicPlusAccount } from './lib/benthic-plus-state.svelte.js';
   import FileImportProgress from './components/FileImportProgress.svelte';
+  import FileExportProgress from './components/FileExportProgress.svelte';
   import BenthicImportOverlay from './components/BenthicImportOverlay.svelte';
   import BenthicOpenDialog from './components/BenthicOpenDialog.svelte';
   import { openBenthicInWindow } from './lib/benthic-open.svelte.js';
@@ -618,6 +619,7 @@
   <QrReceived />
   <ValidationConfirm />
   <FileImportProgress />
+  <FileExportProgress />
   <BenthicImportOverlay />
   <!-- A .benthic file opened from the system: add or replace (task 2026-12-11-572). -->
   <BenthicOpenDialog />

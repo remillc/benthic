@@ -470,10 +470,9 @@
   async function exportFromSheet(format, anonymize, showName = true, withMedia = true) {
     try {
       if (format === 'benthic') {
-        // The archive of « Exporter mes données » (lib/full-export.js), through the share sheet.
-        const { buildExport, deliverExport } = await import('../lib/full-export.js');
-        const { file } = await buildExport({ withMedia, logbookName: getLogbookName() || t('welcomeSteps.defaultName') });
-        await deliverExport(file);
+        // The archive of « Exporter mes données » (lib/full-export.js), its progress shown, through the share sheet.
+        const { runBenthicExport } = await import('../lib/export-progress.svelte.js');
+        await runBenthicExport({ withMedia, logbookName: getLogbookName() || t('welcomeSteps.defaultName') });
         return;
       }
       const ids = exportWhole ? logbook.dives.map((d) => d.id) : checkedIds;
