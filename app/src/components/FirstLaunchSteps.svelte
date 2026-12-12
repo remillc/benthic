@@ -59,7 +59,8 @@
   import { layout, ios, desktopApp, desktopMac } from '../lib/layout.svelte.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { cloudErrorKey, creationErrorKey } from '../lib/desktop-logbooks.js';
-  import { DROP_STEPS, droppedFiles, nameFromGitUrl, parkPending, pendingFromSource, signInFailure, signInTo, PENDING_IMPORT_KEY } from '../lib/desktop-first-launch.js';
+  import { DROP_STEPS, droppedFiles, nameFromGitUrl, parkPending, pendingFromSource, signInFailure, signInTo, PENDING_IMPORT_KEY, markNewLogbook, NEW_LOGBOOK_KEY } from '../lib/desktop-first-launch.js';
+  import { addNewLogbookTypes } from '../lib/cylinder-type-library.svelte.js';
   import { t, currentLocale } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
   import { formatInstantDate } from '../lib/format.js';
@@ -317,10 +318,16 @@
         parkPending(sessionStorage, pending);
         parked = true;
       }
+      markNewLogbook(sessionStorage);
       const result = await bridge().logbooks.create({ ...where, name });
       if (result.canceled || !result.opened) throw Object.assign(new Error(result.canceled ? 'CANCELLED' : 'NOT_OPENED'), { cancelled: !!result.canceled });
       return true;
     } catch (e) {
+      try {
+        sessionStorage.removeItem(NEW_LOGBOOK_KEY);
+      } catch {
+        // Not fatal.
+      }
       if (parked) {
         // Nothing was created: what was parked is not needed (the staged files go with the temp folder).
         try {
@@ -376,6 +383,7 @@
       const imports = importer();
       await replaceOpenLogbook(imports);
       rememberName();
+      await addNewLogbookTypes();
       logbook.welcome = false;
       // « Importer un carnet… » says when it is done, as the .benthic import does (Christian, 10 December 2026).
       const name = sanitiseLogbookName(flow.name);
@@ -413,6 +421,7 @@
           start: startWithoutAccount,
           sampleIds: () => logbook.dives.map((d) => d.id),
           remove: removeSample,
+          created: addNewLogbookTypes,
         },
         imports,
       );
@@ -455,6 +464,7 @@
           if (replacing) {
             // A file without a logbook leaves the dives alone.
             if (staged) await replaceOpenLogbook(() => importData('logbook.ssrf', { path: staged.path }));
+            if (staged) await addNewLogbookTypes();
             rememberName();
             logbook.welcome = false;
             return;
@@ -467,6 +477,7 @@
               start: startWithoutAccount,
               sampleIds: () => logbook.dives.map((d) => d.id),
               remove: removeSample,
+              created: addNewLogbookTypes,
             },
             staged ? () => importData('logbook.ssrf', { path: staged.path }) : null,
           );
@@ -831,6 +842,7 @@
   async function serverCreated() {
     logbook.welcomeHold = false;
     await accountReady();
+    await addNewLogbookTypes();
     showSnackbar(t(deviceKey('serverCreate.created', kind)));
     resetFlow();
   }

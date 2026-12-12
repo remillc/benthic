@@ -11,6 +11,7 @@ import { feedCore, forgetFed, typesToMigrate } from './cylinder-type-library.js'
 import { newTypeFile, typeKey, unionTypes } from './cylinder-type-files.js';
 import { sortCylinderTypes } from '../../../plugins/benthic-core/cylinder-sort.js';
 import { UNKNOWN_CYLINDER_TYPE } from './cylinder-types.js';
+import { newLogbookTypeFiles } from './default-cylinder-types.js';
 
 const stamp = () => new Date().toISOString().replace(/\.\d{3}Z$/, 'Z');
 
@@ -42,6 +43,23 @@ export async function readTypeRows() {
   const [{ types }, files] = await Promise.all([BenthicCore.cylinderTypes({ action: 'list' }), readCylinderTypes()]);
   gear.cylinderTypes = files;
   return sortCylinderTypes(unionTypes(types, files));
+}
+
+/**
+ * A logbook was just created (empty, or made from an import): it starts with the ten default types (task 2026-12-12-582).
+ * Called once, by the creation paths only; never fails the creation.
+ * @returns {Promise<number>} how many types were added
+ */
+export async function addNewLogbookTypes() {
+  try {
+    const [files, { types }, defaults] = await Promise.all([readCylinderTypes(), BenthicCore.cylinderTypes({ action: 'list' }), readDefaultSizes()]);
+    const made = newLogbookTypeFiles({ defaults, files, coreTypes: types, newId, stamp: stamp() });
+    if (made.length) await changeCylinderTypes(made);
+    return made.length;
+  } catch (e) {
+    console.error('Adding the default cylinder types', /** @type {any} */ (e)?.message);
+    return 0;
+  }
 }
 
 /** The common sizes of the core's default table, with `imperial` set for AL80, HP100... @returns {Promise<{ name: string, ml: number, mbar: number, imperial: boolean }[]>} */

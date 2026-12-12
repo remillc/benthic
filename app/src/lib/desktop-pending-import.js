@@ -5,7 +5,8 @@ import { importFile, importCsvFile, importData } from './logbook.svelte.js';
 import { runBenthicImport } from './benthic-import.svelte.js';
 import { inspectBenthic } from './benthic-import.js';
 import { importErrorKey } from './deep-link.js';
-import { takePending, runPending } from './desktop-first-launch.js';
+import { takePending, runPending, takeNewLogbook } from './desktop-first-launch.js';
+import { addNewLogbookTypes } from './cylinder-type-library.svelte.js';
 import { showSnackbar } from './snackbar.js';
 import { t } from './i18n.js';
 
@@ -14,6 +15,22 @@ const bridge = () => /** @type {any} */ (globalThis).benthicDesktop;
 
 /** Runs the parked import, if there is one. Safe to call again: the record is taken once. */
 export async function resumePendingImport() {
+  let fresh = false;
+  try {
+    fresh = takeNewLogbook(sessionStorage);
+  } catch {
+    // Not fatal.
+  }
+  try {
+    await resumeParkedImport();
+  } finally {
+    // A new logbook starts with the default cylinder types, after its dives are in (task 2026-12-12-582).
+    if (fresh) await addNewLogbookTypes();
+  }
+}
+
+/** The parked import, if there is one. */
+async function resumeParkedImport() {
   let pending = null;
   try {
     pending = takePending(sessionStorage);

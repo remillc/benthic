@@ -48,6 +48,25 @@ export function parkPending(storage, pending) {
   storage.setItem(PENDING_IMPORT_KEY, JSON.stringify(pending));
 }
 
+/** Marks that the window is about to reload on a NEW logbook: it then starts with the default cylinder types (task 2026-12-12-582). */
+export const NEW_LOGBOOK_KEY = 'bc.newLogbook';
+
+/** @param {Pick<Storage, 'setItem'>} storage */
+export function markNewLogbook(storage) {
+  storage.setItem(NEW_LOGBOOK_KEY, '1');
+}
+
+/**
+ * Whether the window was reloaded on a new logbook (read once).
+ * @param {Pick<Storage, 'getItem'|'removeItem'>} storage
+ * @returns {boolean}
+ */
+export function takeNewLogbook(storage) {
+  const marked = storage.getItem(NEW_LOGBOOK_KEY) === '1';
+  if (marked) storage.removeItem(NEW_LOGBOOK_KEY);
+  return marked;
+}
+
 /**
  * The parked record, taken out of the storage (read once). Null when there is none or it is not a record.
  * @param {Pick<Storage, 'getItem'|'removeItem'>} storage
