@@ -1,7 +1,7 @@
 // @ts-check
 
 /**
- * Dives are in the core's chronological order, including hidden invalid dives.
+ * Dives are in the core's chronological order (invalid dives included, like any other).
  * @param {{id: number, number: number}[]} dives
  * @param {number} id
  * @param {number} [start]

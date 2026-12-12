@@ -1114,10 +1114,6 @@
       "minutes": "Degrés, minutes",
       "seconds": "Degrés, minutes, secondes"
     },
-    "invalidDives": {
-      "label": "Afficher les plongées invalides",
-      "text": "Par exemple les plongées en piscine marquées invalides"
-    },
     "extraConditions": {
       "label": "Visibilité, courant, vagues de surface, flux-reflux et froid",
       "text": "Ajoute ces cinq conditions à l’onglet Informations"
@@ -2323,7 +2319,6 @@
     },
     "summaryWeight": "lest {value}",
     "computersGroup": "Ordinateurs",
-    "advancedGroup": "Avancé",
     "saved": "Modification enregistrée",
     "undo": "Annuler",
     "undone": "Modification annulée",
@@ -2398,8 +2393,6 @@
     "waterType": "Type d’eau",
     "notSet": "Non précisé",
     "atmPressure": "Pression atm.",
-    "invalid": "Plongée invalide",
-    "invalidText": "Exclue des statistiques et masquée selon le réglage",
     "invalidValue": "Valeur hors limites",
     "uses": {
       "OC-gas": "Circuit ouvert",
@@ -3176,7 +3169,8 @@
     "releaseNotes": [
       "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option et le journal technique de l’app ; la description est facultative.",
       "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas.",
-      "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture."
+      "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture.",
+      "Plongées marquées invalides : affichées et comptées dans les statistiques comme les autres ; l’interrupteur « Plongée invalide » et le réglage qui les masquait sont retirés."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -4935,8 +4929,7 @@
       "notesHelp": "Touchez le texte pour le modifier ; touchez ailleurs pour l’enregistrer.",
       "weightTotal": "Lest total",
       "ratingTags": "Appréciation et étiquettes",
-      "location": "Emplacement",
-      "statistics": "Statistiques"
+      "location": "Emplacement"
     },
     "openInMaps": "Ouvrir dans Maps",
     "addToTripShort": "Ajouter à un voyage",

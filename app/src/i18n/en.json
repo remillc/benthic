@@ -1114,10 +1114,6 @@
       "minutes": "Degrees, minutes",
       "seconds": "Degrees, minutes, seconds"
     },
-    "invalidDives": {
-      "label": "Show invalid dives",
-      "text": "For example pool dives marked invalid"
-    },
     "extraConditions": {
       "label": "Visibility, current, surface waves, surge and chill",
       "text": "Adds these five conditions to the Information tab"
@@ -2323,7 +2319,6 @@
     },
     "summaryWeight": "weights {value}",
     "computersGroup": "Dive computers",
-    "advancedGroup": "Advanced",
     "saved": "Change saved",
     "undo": "Undo",
     "undone": "Change undone",
@@ -2398,8 +2393,6 @@
     "waterType": "Water type",
     "notSet": "Not set",
     "atmPressure": "Atm. pressure",
-    "invalid": "Invalid dive",
-    "invalidText": "Left out of statistics and hidden depending on the setting",
     "invalidValue": "Value out of range",
     "uses": {
       "OC-gas": "Open circuit",
@@ -3176,7 +3169,8 @@
     "releaseNotes": [
       "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot and the app’s technical log; the description is optional.",
       "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond.",
-      "Import from divelogs.de: field names inside the fields; « Reading sites and gear » step shown while it runs."
+      "Import from divelogs.de: field names inside the fields; « Reading sites and gear » step shown while it runs.",
+      "Dives marked invalid: shown and counted in statistics like any other; the « Invalid dive » switch and the setting that hid them are removed."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
@@ -4935,8 +4929,7 @@
       "notesHelp": "Tap the text to edit it; tap elsewhere to save it.",
       "weightTotal": "Total weight",
       "ratingTags": "Rating and tags",
-      "location": "Location",
-      "statistics": "Statistics"
+      "location": "Location"
     },
     "openInMaps": "Open in Maps",
     "addToTripShort": "Add to a trip",

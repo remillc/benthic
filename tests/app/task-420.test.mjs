@@ -8,10 +8,10 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
 const fields = read('app/src/components/DesktopDiveFields.svelte');
 const fr = JSON.parse(read('app/src/i18n/fr.json'));
 
-test('Informations on a tablet in landscape: Date et heure, Site, Appréciation, Étiquettes, Plongée invalide | Personnes, Signatures, Conditions (task 2026-11-27-422)', () => {
+test('Informations on a tablet in landscape: Date et heure, Site, Appréciation, Étiquettes | Personnes, Signatures, Conditions (task 2026-11-27-422, without « Plongée invalide »: to-do 27)', () => {
   const columns = fields.slice(fields.indexOf('bc-desktop-dive-fields--info-columns">'), fields.indexOf('{:else}', fields.indexOf('bc-desktop-dive-fields--info-columns">')));
   const renders = [...columns.matchAll(/\{@render (\w+)\(\)\}/g)].map((m) => m[1]);
-  assert.deepEqual(renders, ['datetimeCard', 'siteCard', 'ratingCard', 'tagsCard', 'invalidCard', 'peopleCard', 'signaturesCard', 'conditionsCard']);
+  assert.deepEqual(renders, ['datetimeCard', 'siteCard', 'ratingCard', 'tagsCard', 'peopleCard', 'signaturesCard', 'conditionsCard']);
   // iPad and the desktop app's tablet layout; an Android tablet keeps one column (task 2026-12-01-472).
   assert.match(fields, /const columns = \$derived\(layout\.split && !layout\.desktop && !layout\.portrait && !oneColumn\);/);
   assert.match(fields, /\{#if columns\}\s*<div class="bc-desktop-dive-fields--info bc-desktop-dive-fields--info-columns">/);
@@ -20,7 +20,7 @@ test('Informations on a tablet in landscape: Date et heure, Site, Appréciation,
 test('elsewhere one column in the phone\'s order', () => {
   const single = fields.slice(fields.indexOf('<div class="bc-desktop-dive-fields--equipment bc-desktop-dive-fields--info">'), fields.indexOf("{:else if tab === 'equipment'}"));
   const renders = [...single.matchAll(/\{@render (\w+)\(\)\}/g)].map((m) => m[1]);
-  assert.deepEqual(renders, ['datetimeCard', 'siteCard', 'peopleCard', 'signaturesCard', 'ratingCard', 'tagsCard', 'conditionsCard', 'invalidCard']);
+  assert.deepEqual(renders, ['datetimeCard', 'siteCard', 'peopleCard', 'signaturesCard', 'ratingCard', 'tagsCard', 'conditionsCard']);
 });
 
 test('Appréciation keeps only Note; the five conditions are star rows of Conditions, behind the renamed switch', () => {

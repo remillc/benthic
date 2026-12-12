@@ -266,9 +266,20 @@ export async function ipadReadingFlows(h) {
     expect(`${name}: the dive in reading style, the header as wide as the pane with the site in 34 pt, the tabs and the sections in one centred column of 640 pt at most, no tab cut`, { reading: true, siteSize: '34px', heroFull: true, column: true, centred: true, tabsCentred: true, tabsCut: false }, d);
     expect(`${name}: no cards, blue capital section titles with their icon, white groups with 12 pt corners, rows of 44 pt and 17 pt labels`, { noCards: true, titlesBlue: true, titlesIcon: true, groups: true, rowsTall: true, labels17: true }, d);
     await snap(tab, `${name}-dive`);
+    // Without « Plongée invalide » (to-do 27) this dive's Informations tab is 86 pt too short in portrait to scroll the tabs
+    // up to the bar: a spacer, removed afterwards, gives the pane the room the check needs.
+    await tab.run(() => {
+      const content = document.querySelector('#view-logbook > .page-current.bc-dive-detail .page-content');
+      const spacer = document.createElement('div');
+      spacer.id = 'bc-e2e-spacer';
+      spacer.style.height = '400px';
+      content?.append(spacer);
+      return 1;
+    });
     await scrollDive(tab, 700);
     expect(`${name}: scrolled, the site's name in the middle of a solid bar, the tabs pinned under it`, { titleShown: true, titleCentred: true, solid: true, tabsPinned: true }, await tab.run(bar));
     await snap(tab, `${name}-dive-scrolled`);
+    await tab.run(() => (document.getElementById('bc-e2e-spacer')?.remove(), 1));
     await scrollDive(tab, 3000);
     await snap(tab, `${name}-dive-end`);
 

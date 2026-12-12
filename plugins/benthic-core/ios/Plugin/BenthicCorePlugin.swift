@@ -529,7 +529,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     @objc func listLoadedDives(_ call: CAPPluginCall) {
         onCoreThread(call) {
-            call.resolve(["json": BenthicNative.listLoadedDives(includeInvalid: call.getBool("includeInvalid") ?? false)])
+            call.resolve(["json": BenthicNative.listLoadedDives()])
         }
     }
 

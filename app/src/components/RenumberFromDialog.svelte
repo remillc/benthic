@@ -31,7 +31,7 @@
 
   onMount(() => {
     let active = true;
-    BenthicCore.listLoadedDives({ includeInvalid: true }).then((all) => {
+    BenthicCore.listLoadedDives().then((all) => {
       if (!active) return;
       const initial = renumberFromPlan(all, id);
       if (!initial) throw new Error('NOT_FOUND');
@@ -47,7 +47,7 @@
     busy = true;
     const first = wanted;
     try {
-      const all = await BenthicCore.listLoadedDives({ includeInvalid: true });
+      const all = await BenthicCore.listLoadedDives();
       const latest = renumberFromPlan(all, id, first);
       if (!latest) throw new Error('NOT_FOUND');
       dives = all;

@@ -870,8 +870,8 @@ export function withWaterType(result) {
  * @property {(options: {action: 'location'|'notes'|'remove'|'split'|'merge'|'add'|'ungroup'|'create', tripId?: number, diveId?: number, otherId?: number, diveIds?: number[], value?: string}) => Promise<EditResult>} tripAction
  *   One undoable trip change, as Subsurface's trip commands. Benthic never groups dives
  *   into trips by itself, so there is no "autogroup" action.
- * @property {(options?: {includeInvalid?: boolean}) => Promise<Dive[]>} listLoadedDives
- *   The dives of the log in memory, without loading anything. includeInvalid also returns hidden invalid dives.
+ * @property {() => Promise<Dive[]>} listLoadedDives
+ *   The dives of the log in memory, without loading anything (plans left out).
  * @property {(options: {name: string, base64: string}) => Promise<{uri: string}>} writeShareFile
  *   A file to share (the profile image), written in the app's cache; its file URI.
  * @property {(options: {ids: number[], format: 'ssrf'|'uddf'|'csv'|'csvProfiles', anonymize: boolean, name: string, text?: boolean, stage?: boolean, deflate?: boolean}) => Promise<{uri: string, text?: string, path?: string, size?: number, deflated?: boolean, uncompressedSize?: number, crc32?: number, sha256?: string}>} exportDives
@@ -1344,8 +1344,8 @@ export const BenthicCore = {
   async diveColumns() {
     return JSON.parse((await native.diveColumns()).json);
   },
-  async listLoadedDives(options) {
-    return JSON.parse((await native.listLoadedDives(options)).json);
+  async listLoadedDives() {
+    return JSON.parse((await native.listLoadedDives()).json);
   },
   async syncChanges() {
     return JSON.parse((await native.syncChanges()).json);

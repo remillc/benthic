@@ -186,12 +186,10 @@ test('deleteDive takes one id or several; renumberDives needs a start', async ()
   assert.deepEqual(lastCall().args, { ids: [], start: 3, numbers: [] });
 });
 
-test('the loaded dive list can include hidden invalid dives', async () => {
+test('the loaded dive list is asked without options', async () => {
   install({ listLoadedDives: '[]' });
   await plugin.listLoadedDives();
   assert.deepEqual(lastCall().args, {});
-  await plugin.listLoadedDives({ includeInvalid: true });
-  assert.deepEqual(lastCall().args, { includeInvalid: true });
 });
 
 test('site identifiers above 2^31 reach the core as numbers', async () => {

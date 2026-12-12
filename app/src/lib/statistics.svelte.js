@@ -4,7 +4,7 @@
 // Every figure comes from the Subsurface core: the facade's `stats`
 // (core/libbenthic/stats.cpp) runs calculate_stats_summary() and
 // calculate_stats_selected() on the dives that meet the criteria, invalid
-// dives left out as Subsurface does. Nothing is summed here. The free filter
+// dives counted like any other (to-do 27, unlike Subsurface). Nothing is summed here. The free filter
 // applies too (spec: "Statistics apply to the filtered results"): its dives
 // are passed as an "id" criterion.
 import { deviceStore } from './device-store.js';

@@ -411,7 +411,8 @@ int main(int argc, char **argv)
 		return 1;
 	}
 
-	// Hidden invalid dives remain available to a chronological renumbering.
+	// Invalid dives are listed like any other (to-do 27), whatever the old
+	// "show invalid dives" setting says, and a renumbering includes them.
 	{
 		dive *hidden = divelog.dives[2].get();
 		const bool original_invalid = hidden->invalid;
@@ -419,11 +420,9 @@ int main(int argc, char **argv)
 		hidden->invalid = true;
 		prefs.display_invalid_dives = false;
 		const std::string marker = "\"id\":" + std::to_string(hidden->id) + ",\"number\":";
-		std::string visible, all;
-		list_loaded_dives(visible);
-		list_loaded_dives(all, true);
-		check(visible.find(marker) == std::string::npos && all.find(marker) != std::string::npos,
-		      "the full loaded list includes hidden invalid dives");
+		std::string all;
+		list_loaded_dives(all);
+		check(all.find(marker) != std::string::npos, "the loaded list includes invalid dives");
 		std::vector<int> ids, original;
 		for (size_t i = 1; i < divelog.dives.size(); ++i) {
 			ids.push_back(divelog.dives[i]->id);

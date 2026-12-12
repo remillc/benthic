@@ -150,13 +150,15 @@ describe('benthic-host', { skip }, () => {
     firstId = dives[0].id;
   });
 
-  test('listLoadedDives can include an invalid dive hidden by preferences', async () => {
+  test('an invalid dive is listed and counted like any other, and keeps its mark', async () => {
     await host.call('setPrefs', { changes: JSON.stringify({ displayInvalidDives: false }) });
-    await host.call('editDive', { id: firstId, changes: JSON.stringify({ invalid: true }) });
-    const visible = JSON.parse(await host.call('listLoadedDives'));
-    const all = JSON.parse(await host.call('listLoadedDives', { includeInvalid: true }));
-    assert.equal(visible.some((d) => d.id === firstId), false);
-    assert.equal(all.some((d) => d.id === firstId), true);
+    await host.call('editDive', { id: firstId, changes: JSON.stringify({ invalid: 1 }) });
+    const listed = JSON.parse(await host.call('listLoadedDives'));
+    assert.equal(listed.some((d) => d.id === firstId), true);
+    const stats = JSON.parse(await host.call('statsQuery', { kind: 'stats', text: '{}' }));
+    assert.equal(stats.logDives, imported);
+    assert.ok(stats.diveIds.includes(firstId));
+    assert.equal(JSON.parse(await host.call('getDive', { id: firstId })).invalid, true);
     await host.call('undo', { redo: false });
   });
 

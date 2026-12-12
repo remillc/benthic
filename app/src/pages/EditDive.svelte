@@ -2,8 +2,8 @@
   // @ts-check
   // Edit a dive (docs/mockups/android-edition.dc.html; spec, section 4, "Dive
   // editor, same fields as Subsurface desktop"): every field Subsurface's
-  // desktop app edits for one dive (tabs Notes, Information and Equipment,
-  // and "Mark invalid"), in white cards, always open. The number changes only
+  // desktop app edits for one dive (tabs Notes, Information and Equipment;
+  // not "Mark invalid": Benthic ignores the mark, to-do 27), in white cards, always open. The number changes only
   // through "Renuméroter la plongée" (it shifts other dives); duration and
   // maximum depth are shown, measured by the dive computer. Only the fields
   // whose text changed are sent; Save applies one undoable step, saves
@@ -161,7 +161,6 @@
   let tripName = $state('');
   /** @type {Record<string, number>} */
   let stars = $state({ rating: 0, visibility: 0, current: 0, wavesize: 0, surge: 0, chill: 0 });
-  let invalid = $state(false);
 
   /**
    * One cylinder of the editor: its index in the dive (-1 for a new one), its
@@ -266,7 +265,6 @@
         surge: d.conditions?.surge ?? 0,
         chill: d.conditions?.chill ?? 0,
       };
-      invalid = d.invalid;
       cylinders = d.cylinders.map((c, index) => editedCylinder(index, c.protected, cylinderTexts(c), c.used));
       weights = d.weights.map((w) => ({ description: w.description, weight: weightText(w.grams), grams0: w.grams, text0: weightText(w.grams) }));
       initialWeights = JSON.stringify(weights);
@@ -868,7 +866,6 @@
     if (changed('atm')) out.surfacePressureMbar = f.atm.trim() ? Math.round(parseNumber(f.atm)) : 0;
     const old = { rating: dive.rating, visibility: dive.visibility, ...(dive.conditions ?? {}) };
     for (const key of Object.keys(stars)) if (stars[key] !== (/** @type {Record<string, number>} */ (old)[key] ?? 0)) out[key] = stars[key];
-    if (invalid !== dive.invalid) out.invalid = invalid ? 1 : 0;
 
     if (JSON.stringify(weights) !== initialWeights)
       out.weights = weights.map((w) => JSON.stringify({ description: w.description, grams: gramsOf(w) }));
@@ -1321,7 +1318,7 @@
     </section>
 
     <!-- Conditions -->
-    <section class="card bc-edit-dive--card">
+    <section class="card bc-edit-dive--card bc-edit-dive--last">
       <button
         type="button"
         class="bc-edit-dive--conditions-head"
@@ -1365,21 +1362,6 @@
       </div>
       <div class="bc-edit-dive--end"></div>
       {/if}
-    </section>
-
-    <!-- Avancé -->
-    <section class="card bc-edit-dive--card bc-edit-dive--last">
-      {@render header(t('edit.advancedGroup'))}
-      <label class="bc-edit-dive--switch-row">
-        <span class="bc-edit-dive--texts">
-          <span class="bc-edit-dive--label">{t('edit.invalid')}</span>
-          <span class="bc-edit-dive--helper-text">{t('edit.invalidText')}</span>
-        </span>
-        <span class="toggle">
-          <input type="checkbox" bind:checked={invalid} />
-          <span class="toggle-icon"></span>
-        </span>
-      </label>
     </section>
     </div>
   {/if}
@@ -1870,35 +1852,6 @@
       }
       line-height: 16px;
       color: var(--bc-text-2);
-    }
-
-    .bc-edit-dive--switch-row {
-      min-height: 72px;
-      padding: 8px 16px;
-      display: flex;
-      align-items: center;
-      gap: 16px;
-
-      .bc-edit-dive--texts {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-      }
-
-      .bc-edit-dive--label {
-        font-size: 16px;
-      }
-
-      .bc-edit-dive--helper-text {
-        font-size: 14px;
-        line-height: 20px;
-        color: var(--bc-text-2);
-      }
-    }
-
-    .toggle {
-      flex: none;
     }
   }
 
