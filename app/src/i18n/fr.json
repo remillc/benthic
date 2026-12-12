@@ -3176,7 +3176,7 @@
     "releaseNotes": [
       "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option.",
       "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas.",
-      "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture."
+      "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture ; « Télécharger depuis divelogs.de » du carnet vide ajoute les plongées à ce carnet."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",

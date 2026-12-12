@@ -48,6 +48,8 @@
   import { logbook, startWithoutAccount, removeSample, importFile, importData, importCsvFile, accountReady, replaceOpenLogbook } from '../lib/logbook.svelte.js';
   import { deviceStore } from '../lib/device-store.js';
   import { importProgress } from '../lib/import-progress.svelte.js';
+  import { addDownloadToLogbook } from '../lib/first-launch-import.js';
+  import { offerUndo } from '../lib/undo.js';
   import { isCancelled } from '../lib/import-progress.js';
   import { isRelease } from '../lib/edition.js';
   import { showSnackbar } from '../lib/snackbar.js';
@@ -749,7 +751,30 @@
 
   /** @param {{ path: string, paths?: string[], dives: number }} read the divelogs.de download, read */
   function divelogsRead(read) {
-    importIsRead({ kind: 'divelogs', path: read.path, paths: read.paths, name: t('welcomeSteps.defaultName'), summary: summariseImport(read.dives) });
+    if (flow.intoOpen) void divelogsIntoOpen(read);
+    else importIsRead({ kind: 'divelogs', path: read.path, paths: read.paths, name: t('welcomeSteps.defaultName'), summary: summariseImport(read.dives) });
+  }
+
+  /**
+   * « Télécharger depuis divelogs.de » of the empty logbook (12 December 2026): the dives read go into the open logbook, as
+   * any import into it (one undoable step a file), then the first launch closes on the logbook with « n plongées importées ».
+   * A failure goes back to the form with its message.
+   * @param {{ path: string, paths?: string[] }} read
+   */
+  async function divelogsIntoOpen(read) {
+    try {
+      const { added, steps } = await addDownloadToLogbook(
+        { import: (path) => importData('divelogs.dld', { path }), discard: (o) => BenthicCore.discardImport(o) },
+        read,
+        errorCode,
+      );
+      leave();
+      if (added) offerUndo(t('logbook.imported', { n: added }), undefined, 6000, steps);
+      else showSnackbar(t('logbook.importNothingNew'));
+    } catch (e) {
+      flow.divelogs.error = t(errorCode(e) === 'WRITE_LOCKED' ? 'edit.writeLocked' : 'importProgress.readFailed');
+      if (currentStep() === 'importProgress') goBack();
+    }
   }
 
   /** « Voir mes carnets »: the logbooks of the account, the only one opened at once (idea #74). */

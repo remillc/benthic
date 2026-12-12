@@ -34,6 +34,11 @@ export const flow = $state({
   origin: /** @type {''|'menu'} */ (''),
   /** Entered from « Nouveau carnet » or « Importer un carnet… » of the logbook's menu: the end replaces the open logbook. */
   replace: false,
+  /**
+   * Entered from « Télécharger depuis divelogs.de » of the empty logbook (12 December 2026): the dives read go into the open
+   * logbook, no « Nouveau carnet » step.
+   */
+  intoOpen: false,
   /** The file picked by « Importer un carnet… », read once the import step is on screen. @type {File|null} */
   menuFile: /** @type {File|null} */ (null),
   /** The desktop app's sign-in screen « Benthic sur ordinateur demande un compte Benthic+ » (task 2026-11-27-414): the Benthic+ connect step with its own texts. */
@@ -272,21 +277,24 @@ export function importIsRead(source) {
  * The logbook's menu and the account sheet: the first launch opens at that step, with a « Retour » on its first screen that
  * leaves it. « Nouveau carnet » and « Importer un carnet… » (task 2026-12-07-535) replace the open logbook at the end
  * (`replace`); « Importer un carnet… » brings the file the diver picked (`file`), read as on the import step.
- * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'|'subscribe'|'welcome'} first
- * @param {{ replace?: boolean, file?: File|null }} [options]
+ * `intoOpen`: the dives read are added to the open logbook (the divelogs.de form of the empty logbook).
+ * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'|'subscribe'|'welcome'|'divelogs'} first
+ * @param {{ replace?: boolean, file?: File|null, intoOpen?: boolean }} [options]
  */
-export function enterFromMenu(first, { replace = false, file = null } = {}) {
+export function enterFromMenu(first, { replace = false, file = null, intoOpen = false } = {}) {
   resetFlow();
   flow.origin = 'menu';
   flow.stack = menuEntry(first);
   flow.replace = replace;
   flow.menuFile = file;
+  flow.intoOpen = intoOpen;
 }
 
 /** Forgets what was typed or brought (the first launch closes, or the diver starts over). */
 export function resetFlow() {
   flow.origin = '';
   flow.replace = false;
+  flow.intoOpen = false;
   flow.menuFile = null;
   flow.returnTo = '';
   flow.subscribe = false;

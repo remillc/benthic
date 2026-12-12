@@ -277,8 +277,9 @@ export function replaceTop(stack, step) {
  * carnet Benthic ») is no longer reached from the menu; it stays for a later merge. The free account sheet (task 2026-11-18-281)
  * opens the offer (« S'abonner ») or « Se connecter ou créer un compte » (« Se connecter »). « Envoyer le carnet au serveur »
  * (`move`) starts the upload of the device's logbook (lib/open-offer.svelte.js). « S'abonner » of the free sheet (`subscribe`,
- * 10 December 2026) opens the e-mail sign-in; `welcome` follows a purchase made from the sheet.
- * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'|'subscribe'|'welcome'} first
+ * 10 December 2026) opens the e-mail sign-in; `welcome` follows a purchase made from the sheet. « Télécharger depuis
+ * divelogs.de » of the empty logbook (`divelogs`, 12 December 2026) opens the divelogs.de form, its dives go into that logbook.
+ * @param {'open'|'new'|'import'|'offer'|'signIn'|'move'|'subscribe'|'welcome'|'divelogs'} first
  * @returns {Step[]}
  */
 export function menuEntry(first) {
@@ -290,6 +291,7 @@ export function menuEntry(first) {
   if (first === 'welcome') return ['start', 'benthicPlusWelcome'];
   if (first === 'offer') return ['start', 'benthicPlusOffer'];
   if (first === 'signIn') return ['start', 'benthicPlusConnect'];
+  if (first === 'divelogs') return ['start', 'importDivelogs'];
   return ['start', first];
 }
 
@@ -304,12 +306,13 @@ export function offerShowsSignIn(stack) {
 
 /**
  * Whether « Retour » (or « Continuer sans compte ») on this stack leaves the first launch: it was entered from the
- * logbook's menu on one of the Benthic+ screens, with nothing before it but the first screen.
+ * logbook's menu on one of the Benthic+ screens or on the divelogs.de form of the empty logbook, with nothing before it but
+ * the first screen.
  * @param {Step[]} stack
  * @param {boolean} fromMenu
  */
 export function leavesFirstLaunch(stack, fromMenu) {
-  return fromMenu && stack.length <= 2 && stack[0] === 'start' && (stack[1] === 'benthicPlusOffer' || stack[1] === 'benthicPlusConnect' || stack[1] === 'server');
+  return fromMenu && stack.length <= 2 && stack[0] === 'start' && (stack[1] === 'benthicPlusOffer' || stack[1] === 'benthicPlusConnect' || stack[1] === 'server' || stack[1] === 'importDivelogs');
 }
 
 /**

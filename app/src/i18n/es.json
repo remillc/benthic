@@ -3368,7 +3368,7 @@
     "releaseNotes": [
       "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional.",
       "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde.",
-      "Importar desde divelogs.de: nombres de los campos dentro de los campos; paso « Leyendo sitios y equipo » visible durante la lectura."
+      "Importar desde divelogs.de: nombres de los campos dentro de los campos; paso « Leyendo sitios y equipo » visible durante la lectura; « Descargar de divelogs.de » en el diario vacío añade las inmersiones a ese diario."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",

@@ -321,8 +321,8 @@ test('the logbook menu opens the first launch at its step, and its first screen 
   // Opened from the account sheet, leaving shows the sheet again.
   assert.match(offerEntry, /resetFlow\(\);\s*if \(toAccount\) navigation\.accountOpen = true;/);
   const state = read('lib/first-launch.svelte.js');
-  assert.match(state, /export function enterFromMenu\(first, \{ replace = false, file = null \} = \{\}\) \{\s*resetFlow\(\);\s*flow\.origin = 'menu';/);
-  assert.match(state, /export function resetFlow\(\) \{\s*flow\.origin = '';\s*flow\.replace = false;\s*flow\.menuFile = null;/);
+  assert.match(state, /export function enterFromMenu\(first, \{ replace = false, file = null, intoOpen = false \} = \{\}\) \{\s*resetFlow\(\);\s*flow\.origin = 'menu';/);
+  assert.match(state, /export function resetFlow\(\) \{\s*flow\.origin = '';\s*flow\.replace = false;\s*flow\.intoOpen = false;\s*flow\.menuFile = null;/);
 });
 
 test('« Nouveau carnet » and « Importer un carnet… » replace the open logbook at the end of the first launch (task 2026-12-07-535)', () => {

@@ -1317,13 +1317,25 @@
   /**
    * Where each choice leads. The download from the dive computer is built
    * for Android only: elsewhere it still says it is not available.
+   * divelogs.de: the alpha's account flow (« Nouveau compte · étape 2 sur 2 »); the beta has no such account and opens
+   * the first launch's divelogs.de form instead (`openDivelogs`), with no route: Framework7 follows a link's address
+   * even when its click is prevented.
    */
   const routes = /** @type {Record<string, string>} */ ({
     download: downloadRoute,
     manual: '/dives/new',
-    divelogs: '/welcome/import',
+    ...(isRelease ? {} : { divelogs: '/welcome/import' }),
     health: '/health',
   });
+
+  /**
+   * « Télécharger depuis divelogs.de » in the beta (12 December 2026): the first launch's divelogs.de form and progress, over
+   * the logbook; the dives read are added to this logbook (lib/first-launch.svelte.js, `intoOpen`).
+   */
+  function openDivelogs() {
+    enterFromMenu('divelogs', { intoOpen: true });
+    logbook.welcome = true;
+  }
 
   /**
    * @param {string} key download, import, manual, divelogs
@@ -1333,6 +1345,7 @@
     guardedAdd(() => {
       if (key === 'import') fileInput?.click();
       else if (key === 'scan') scanQr();
+      else if (key === 'divelogs' && isRelease) openDivelogs();
       else f7router.navigate(routes[key]);
     });
   }
