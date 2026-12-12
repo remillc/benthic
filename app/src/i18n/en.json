@@ -3176,7 +3176,8 @@
     "releaseNotes": [
       "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot and the app’s technical log; the description is optional.",
       "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond.",
-      "Import from divelogs.de: field names inside the fields; « Reading sites and gear » step shown while it runs."
+      "Import from divelogs.de: field names inside the fields; « Reading sites and gear » step shown while it runs.",
+      "Miscellaneous: a new logbook comes with ten common cylinder types (AL80, 12L 232 bar…), which you can rename or delete."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

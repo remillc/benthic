@@ -3368,7 +3368,8 @@
     "releaseNotes": [
       "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional y el registro técnico de la app; la descripción es opcional.",
       "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde.",
-      "Importar desde divelogs.de: nombres de los campos dentro de los campos; paso « Leyendo sitios y equipo » visible durante la lectura."
+      "Importar desde divelogs.de: nombres de los campos dentro de los campos; paso « Leyendo sitios y equipo » visible durante la lectura.",
+      "Varios: un diario nuevo incluye diez tipos de botella habituales (AL80, 12L 232 bar…), que puedes renombrar o borrar."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",

@@ -3204,7 +3204,8 @@
     "releaseNotes": [
       "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto, und das technische Protokoll der App; die Beschreibung ist freiwillig.",
       "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet.",
-      "Import von divelogs.de: Feldnamen in den Feldern; Schritt « Tauchplätze und Ausrüstung werden gelesen » während des Lesens."
+      "Import von divelogs.de: Feldnamen in den Feldern; Schritt « Tauchplätze und Ausrüstung werden gelesen » während des Lesens.",
+      "Verschiedenes: Ein neues Logbuch enthält zehn gängige Flaschentypen (AL80, 12L 232 bar…), die du umbenennen oder löschen kannst."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",

@@ -3176,7 +3176,8 @@
     "releaseNotes": [
       "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option et le journal technique de l’app ; la description est facultative.",
       "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas.",
-      "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture."
+      "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture.",
+      "Divers : un nouveau carnet contient dix types de bouteilles courants (AL80, 12L 232 bar…), modifiables et supprimables."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
