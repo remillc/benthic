@@ -8,6 +8,16 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.9.2] - 2026-12-12
+
+### Changed
+
+- The report tab on the right edge is now a vertical « Feedback » label, read from bottom to top,
+  with no icon (34 px wide, rust fill, white semi-bold text). Its label is « Feedback » in every
+  language; the dialog it opens keeps its title « Signaler ». Its place and the rules that hide it
+  (keyboard, sheets, dialogs, menus, screen capture) are unchanged.
+- The privacy policy (English and French) and the release notes name the tab « Feedback ».
+
 ## [0.9.1] - 2026-12-11
 
 ### Changed
