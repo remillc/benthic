@@ -6350,7 +6350,6 @@
   "exportFlow": {
     "prepare": "Preparando el diario",
     "write": "Creando el archivo",
-    "preparing": "Preparando el diario…",
     "group": "Progreso de la exportación",
     "cancelled": "Exportación cancelada. No se creó ningún archivo."
   },

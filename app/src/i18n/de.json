@@ -6133,7 +6133,6 @@
   "exportFlow": {
     "prepare": "Logbuch wird vorbereitet",
     "write": "Datei wird erstellt",
-    "preparing": "Logbuch wird vorbereitet…",
     "group": "Fortschritt des Exports",
     "cancelled": "Export abgebrochen. Es wurde keine Datei erstellt."
   },

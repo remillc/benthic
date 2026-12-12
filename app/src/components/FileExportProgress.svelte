@@ -16,9 +16,9 @@
     const { n, unit } = sizeParts(bytes);
     return t(`importFlow.${unit}`, { n: n.toLocaleString() });
   };
-  /** The count on the left: a plain text while the core writes the logbook, else « 12 Mo sur 40 Mo ». */
+  /** The count on the left: empty while the core writes the logbook (the phase already says it), else « 12 Mo sur 40 Mo ». */
   const count = $derived(
-    exportState.indeterminate ? t('exportFlow.preparing') : t('importFlow.size', { done: size(exportState.done), total: size(exportState.total) }),
+    exportState.indeterminate ? '' : t('importFlow.size', { done: size(exportState.done), total: size(exportState.total) }),
   );
   /** What the screen reader hears at the line: « Création du fichier, 42 %, 20 secondes restantes ». */
   const spoken = $derived(t('importFlow.spoken', { phase: phaseLabel, n: percent }));

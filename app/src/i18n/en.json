@@ -6083,7 +6083,6 @@
   "exportFlow": {
     "prepare": "Preparing the logbook",
     "write": "Creating the file",
-    "preparing": "Preparing the logbook…",
     "group": "Export progress",
     "cancelled": "Export cancelled. No file was created."
   },

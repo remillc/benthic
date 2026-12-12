@@ -6083,7 +6083,6 @@
   "exportFlow": {
     "prepare": "Préparation du carnet",
     "write": "Création du fichier",
-    "preparing": "Préparation du carnet…",
     "group": "Progression de l’export",
     "cancelled": "Export annulé. Aucun fichier n’a été créé."
   },
