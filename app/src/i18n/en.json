@@ -3171,7 +3171,7 @@
     "feedbackText": "On the project page, in GitHub",
     "releaseNotes": [
       "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot.",
-      "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond."
+      "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond; the eye of a password field shows or hides the password."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",

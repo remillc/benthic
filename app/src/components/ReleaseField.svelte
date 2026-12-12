@@ -4,6 +4,8 @@
   // docs/mockups/android-tablette-premier-lancement-production-*.dc.html): 1 dp outline, 2 dp in the blue on
   // focus, the label on the outline, 12 dp corners. 52 dp high (56 dp for the logbook's name).
   import Icon from './Icon.svelte';
+  import PasswordToggle from './PasswordToggle.svelte';
+  import { revealedType } from '../lib/password-reveal.js';
   import { iosPhone } from '../lib/first-launch-phone.js';
   import { layout, ios } from '../lib/layout.svelte.js';
 
@@ -46,15 +48,21 @@
   const iphone = $derived(iosPhone(ios, layout.narrow));
 
   const id = `bc-release-field-${Math.random().toString(36).slice(2, 8)}-${uid++}`;
+
+  /** A password field's show/hide button (to-do 356). */
+  let shown = $state(false);
+  /** @type {HTMLInputElement|undefined} */
+  let input = $state();
 </script>
 
-<div class="bc-release-field {extra}" class:bc-release-field--error={!!error} class:bc-release-field--tall={tall} class:bc-release-field--ios={iphone} class:bc-release-field--noted={!!error || !!help}>
+<div class="bc-release-field {extra}" class:bc-release-field--error={!!error} class:bc-release-field--tall={tall} class:bc-release-field--ios={iphone} class:bc-release-field--noted={!!error || !!help} class:bc-release-field--secret={type === 'password'}>
   <div class="bc-release-field--box">
     <input
       {id}
       class="bc-release-field--input"
       class:bc-release-field--mono={mono}
-      {type}
+      type={revealedType(type, shown)}
+      bind:this={input}
       {disabled}
       {autocomplete}
       autocapitalize="off"
@@ -71,6 +79,7 @@
     />
     <label class="bc-release-field--label" for={id}>{label}</label>
     {#if error}<span class="bc-release-field--error-icon" aria-hidden="true"><Icon name="error" size={20} /></span>{/if}
+    {#if type === 'password'}<PasswordToggle class="bc-release-field--reveal" bind:shown {value} {input} controls={id} {disabled} />{/if}
   </div>
   {#if error}
     <p class="bc-release-field--note bc-release-field--note-error" id="{id}-help" role="alert">{error}</p>
@@ -302,6 +311,42 @@
         background-position: 16px 0;
         background-repeat: no-repeat;
         background-color: var(--bc-surface);
+      }
+    }
+
+    /* A password field (to-do 356): the show/hide button at the end, 48 dp in a 52 dp field, the error mark before it. */
+    .bc-release-field--secret {
+      .bc-release-field--input,
+      .bc-release-field--input:focus {
+        padding-right: 52px;
+      }
+
+      .bc-release-field--error-icon {
+        right: 52px;
+      }
+
+      :global(.bc-release-field--reveal) {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        right: 2px;
+        margin: auto 0;
+      }
+
+      &.bc-release-field--ios {
+        .bc-release-field--input,
+        .bc-release-field--input:focus {
+          padding-right: 0;
+        }
+
+        .bc-release-field--box {
+          padding-right: 6px;
+        }
+
+        :global(.bc-release-field--reveal) {
+          position: static;
+          margin-left: -8px;
+        }
       }
     }
 

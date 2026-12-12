@@ -3363,7 +3363,7 @@
     "feedbackText": "En la página del proyecto, en GitHub",
     "releaseNotes": [
       "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional.",
-      "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde."
+      "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde; el ojo de un campo de contraseña muestra u oculta la contraseña."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",

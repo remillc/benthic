@@ -2,14 +2,16 @@
   // @ts-check
   // A field of the sign-in and new account screens (spec, section 4, "Sign
   // in and new account"). Android: the MD3 filled TextField, with a show/hide
-  // button for a password. iOS: a row of an inset group, label on the left,
+  // button for a password (PasswordToggle, to-do 356; on iOS too). iOS: a row of an inset group, label on the left,
   // value on the right; the group's footer (helper text, or the error in
   // --bc-alarm) under its last row. Errors: the value and an icon in
   // --bc-alarm on iOS.
   import { f7 } from 'framework7-svelte';
   import TextField from './TextField.svelte';
   import Icon from './Icon.svelte';
+  import PasswordToggle from './PasswordToggle.svelte';
   import { t } from '../lib/i18n.js';
+  import { revealedType } from '../lib/password-reveal.js';
 
   /**
    * @type {{
@@ -53,6 +55,8 @@
 
   const ios = f7.theme === 'ios';
   let shown = $state(false);
+  /** @type {HTMLInputElement|undefined} */
+  let input = $state();
   const id = `bc-account-${Math.random().toString(36).slice(2, 9)}`;
   const footerText = $derived(footer ?? (error || supporting));
   const footerIsError = $derived(footerError ?? !!error);
@@ -63,7 +67,8 @@
     <label for={id}>{rowLabel}</label>
     <input
       {id}
-      {type}
+      type={revealedType(type, shown)}
+      bind:this={input}
       {autocomplete}
       {disabled}
       bind:value
@@ -74,6 +79,7 @@
       spellcheck="false"
     />
     {#if error}<span class="bc-account-field--icon"><Icon name="error" size={20} /></span>{/if}
+    {#if type === 'password'}<PasswordToggle class="bc-account-field--toggle" bind:shown {value} {input} controls={id} {disabled} />{/if}
   </div>
   {#if position !== 'first' && footerText}
     <p class="bc-account-field bc-account-field--ios-footer" class:bc-account-field--error={footerIsError}>{footerText}</p>
@@ -83,7 +89,8 @@
     <div class="bc-account-field--box">
       <input
         {id}
-        type={type === 'password' && shown ? 'text' : type}
+        type={revealedType(type, shown)}
+        bind:this={input}
         {autocomplete}
         {disabled}
         bind:value
@@ -93,17 +100,7 @@
         autocapitalize="off"
         spellcheck="false"
       />
-      {#if type === 'password'}
-        <button
-          type="button"
-          class="bc-icon-button bc-account-field--toggle"
-          aria-label={shown ? t('accountStep.hidePassword') : t('accountStep.showPassword')}
-          {disabled}
-          onclick={() => (shown = !shown)}
-        >
-          <Icon name={shown ? 'visibilityOff' : 'visibility'} />
-        </button>
-      {/if}
+      {#if type === 'password'}<PasswordToggle class="bc-account-field--toggle" bind:shown {value} {input} controls={id} {disabled} />{/if}
     </div>
     <label class="bc-account-field--label" for={id}>{label}</label>
     {#if error || supporting}
@@ -111,33 +108,7 @@
     {/if}
   </div>
 {:else}
-  <TextField
-    {label}
-    type={type === 'password' && shown ? 'text' : type}
-    {autocomplete}
-    {disabled}
-    bind:value
-    {onchange}
-    invalid={!!error}
-    supporting={error || supporting}
-  >
-    {#snippet trailing()}
-      {#if type === 'password'}
-        <button
-          type="button"
-          class="bc-icon-button"
-          aria-label={shown ? t('accountStep.hidePassword') : t('accountStep.showPassword')}
-          {disabled}
-          onclick={(e) => {
-            e.stopPropagation();
-            shown = !shown;
-          }}
-        >
-          <Icon name={shown ? 'visibilityOff' : 'visibility'} />
-        </button>
-      {/if}
-    {/snippet}
-  </TextField>
+  <TextField {label} {type} {autocomplete} {disabled} bind:value {onchange} invalid={!!error} supporting={error || supporting} />
 {/if}
 
 <style>
@@ -182,8 +153,7 @@
         font-size: 15px;
       }
 
-      .bc-account-field--toggle {
-        flex: none;
+      :global(.bc-account-field--toggle) {
         margin-right: -12px;
       }
 
@@ -288,6 +258,10 @@
         flex: none;
         display: flex;
         color: var(--bc-alarm);
+      }
+
+      :global(.bc-account-field--toggle) {
+        margin-right: -10px;
       }
     }
 

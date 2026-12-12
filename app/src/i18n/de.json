@@ -3199,7 +3199,7 @@
     "feedbackText": "Auf der Projektseite, in GitHub",
     "releaseNotes": [
       "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto.",
-      "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet."
+      "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet; das Auge eines Passwortfelds zeigt das Passwort an oder blendet es aus."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
