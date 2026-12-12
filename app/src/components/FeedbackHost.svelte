@@ -26,14 +26,15 @@
   title={t('feedback.tab')}
   onclick={openFeedback}
 >
-  <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5" /></svg>
+  <span class="bc-feedback-tab--label">{t('feedback.tab')}</span>
 </button>
 {#if feedback.open}<FeedbackDialog />{/if}
 
 <style>
   @layer bc.components {
-    /* 22 × 56, rounded on the left only, the tertiary fill and a white flag (android-feedback-languette and the other
-       « languette » boards). Not a FAB: no shadow beyond the mock-ups' small one, and it never moves. */
+    /* The word « Feedback » written vertically, read from bottom to top (task 2026-12-12-581; android-feedback-languette and
+       the other « languette » boards): 34 px wide, its height follows the text, rounded on the left only, the tertiary
+       fill. Not a FAB: no shadow beyond the mock-ups' small one, and it never moves. */
     .bc-feedback-tab {
       position: fixed;
       /* Above a popup (11000), so it shows over the first-launch screen; under a dialog (13500). Any other open layer hides it. */
@@ -41,26 +42,27 @@
       right: 0;
       top: 50%;
       transform: translateY(-50%);
-      width: 22px;
-      height: 56px;
-      padding: 0 0 0 3px;
+      width: 34px;
+      padding: 14px 0 14px 2px;
       border: none;
-      border-radius: 12px 0 0 12px;
+      border-radius: 14px 0 0 14px;
       background: var(--bc-tertiary);
       box-shadow: -1px 1px 4px rgb(0 0 0 / 0.18);
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
+      color: var(--bc-on-tertiary);
+      font-family: inherit;
       cursor: pointer;
+    }
 
-      svg {
-        flex: none;
-        fill: none;
-        stroke: var(--bc-on-tertiary);
-        stroke-width: 2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-      }
+    .bc-feedback-tab--label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-size: 14px;
+      line-height: 1;
+      font-weight: 600;
+      letter-spacing: 0.4px;
     }
 
     .bc-feedback-tab--capturing {

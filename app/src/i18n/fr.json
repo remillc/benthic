@@ -3168,7 +3168,7 @@
     "feedback": "Donner votre avis",
     "feedbackText": "Sur la page du projet, dans GitHub",
     "releaseNotes": [
-      "L’onglet « Signaler » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option."
+      "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -7812,7 +7812,7 @@
     }
   },
   "feedback": {
-    "tab": "Signaler",
+    "tab": "Feedback",
     "title": "Signaler",
     "send": "Envoyer",
     "close": "Annuler",

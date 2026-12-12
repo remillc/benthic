@@ -3196,7 +3196,7 @@
     "feedback": "Feedback geben",
     "feedbackText": "Auf der Projektseite, in GitHub",
     "releaseNotes": [
-      "Der Reiter « Melden » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto."
+      "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
@@ -7936,7 +7936,7 @@
     }
   },
   "feedback": {
-    "tab": "Melden",
+    "tab": "Feedback",
     "title": "Melden",
     "send": "Senden",
     "close": "Abbrechen",
