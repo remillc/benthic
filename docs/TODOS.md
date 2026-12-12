@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 358
+Next number: 364
 
 ## List
 
@@ -90,3 +90,9 @@ Next number: 358
 - #353 [envoyé, tâches 578 et 579] [design] Nouvelle fonctionnalité destinée aux bêta-testeurs pour faire un signalement : bogue, problème d'interface, suggestion, idée, amélioration, etc. Cette fonction devrait faire apparaître un bouton flottant à droite de l'écran, centré verticalement, qui ouvre un dialogue pour saisir les informations, avec une case à cocher pour prendre une capture d'écran. Noté le 11 déc. 2026.
 - #356 [design] Ajouter aux champs de mot de passe une icône pour afficher le mot de passe en clair (et le masquer de nouveau), partout dans l’app : import divelogs.de, compte, etc. Noté le 12 déc. 2026.
 - #357 [design] Maquettes du formulaire divelogs.de (tâche 583) à mettre à jour selon l’app : bouton « Importer » grisé tant que les champs sont vides, et décalage de 8 px gardé (décidé le 12 décembre 2026).
+- #358 [design] Après le lancement : communauté. Carnets publics, carte des plongées publiques des autres plongeurs, groupes, et un site Web des plongées publiques (comme divelogs.de). Noté le 12 déc. 2026 ; voir docs/explore-decision.md, qui a fermé le partage des sites le 14 nov.
+- #359 [design] Après le lancement : plongée commune confirmée par un compagnon. Une plongée liée à celle d’un compagnon qui a un compte Benthic+, qu’il confirme dans son propre carnet. Noté le 12 déc. 2026.
+- #360 [design] Après le lancement : import depuis Excel (.xlsx), avec le choix des colonnes comme l’import CSV. Noté le 12 déc. 2026.
+- #361 [design] Après le lancement : exports EPUB (carnet en livre électronique) et Excel (.xlsx). Noté le 12 déc. 2026.
+- #362 [design] Après le lancement : liens YouTube et Vimeo dans une plongée, à côté des photos et des vidéos. Noté le 12 déc. 2026.
+- #363 [design] Après le lancement : photos rangées automatiquement. Un lot de photos est réparti dans les bonnes plongées selon l’heure de prise de vue (EXIF ; lib/exif.js la lit déjà). Noté le 12 déc. 2026.
