@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 364
+Next number: 365
 
 ## List
 
@@ -95,3 +95,4 @@ Next number: 364
 - #361 [design] Après le lancement : exports EPUB (carnet en livre électronique) et Excel (.xlsx). Noté le 12 déc. 2026.
 - #362 [design] Après le lancement : liens YouTube et Vimeo dans une plongée, à côté des photos et des vidéos. Noté le 12 déc. 2026.
 - #363 [design] Après le lancement : photos rangées automatiquement. Un lot de photos est réparti dans les bonnes plongées selon l’heure de prise de vue (EXIF ; lib/exif.js la lit déjà). Noté le 12 déc. 2026.
+- #364 [code] iPad, Profil › Entretien › un rappel : le titre « Entretien » de la barre du volet de détail est placé par Framework7 à left: -241px, sur la colonne de la liste. Le mettre au début de sa barre, comme ProfileFrame le prévoit (trouvé par les captures de l’App Store, 12 déc. 2026).
