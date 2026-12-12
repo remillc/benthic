@@ -487,8 +487,9 @@
       box-sizing: border-box;
     }
 
-    /* The Android tablet in landscape: the same column, 760 dp wide, centred in the page. */
-    :global(.page.bc-about--cards:not(.popup .page)) .bc-about-card {
+    /* The Android tablet in landscape: the same column, 760 dp wide, centred in the page, also in the first launch's popup
+       (« Une question ? À propos et contact »); only the desktop dialog, already 760 dp wide, is left out. */
+    :global(.page.bc-about--cards:not(.bc-about-dialog .page)) .bc-about-card {
       max-width: 760px;
       margin: 0 auto;
       padding: 24px;
@@ -580,7 +581,7 @@
 
     /* The Android tablet (Christian, 12 December 2026): the two buttons sit on either side of the 12 dp gap between the
        two groups below, the same two columns, « Voir sur GitHub » against its right edge and « Site Web » against its left. */
-    :global(.page.bc-about--cards:not(.popup .page)) .bc-about-card .bc-about--free-actions {
+    :global(.page.bc-about--cards:not(.bc-about-dialog .page)) .bc-about-card .bc-about--free-actions {
       display: grid;
       grid-template-columns: 1fr 1fr;
 
