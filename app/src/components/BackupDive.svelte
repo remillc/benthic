@@ -4,7 +4,11 @@
   // (« Changer » goes back to the choice, BackupDivePick), the syncs that touched it with what each changed, and « Restaurer » on
   // each, which changes only that dive, as a new commit. Reached from « Une version d’une plongée » and from the dive's menu,
   // « Versions de cette plongée ».
+  import { untrack } from 'svelte';
   import './backup.css';
+  import LinearWavyProgress from './LinearWavyProgress.svelte';
+  import Icon from './Icon.svelte';
+  import { ios } from '../lib/layout.svelte.js';
   import { backup, restoreOne, historyCore } from '../lib/backup.svelte.js';
   import { diveVersions, keyOfDate } from '../lib/backup-history.js';
   import { diveVersionLine, versionWhen, versionDay } from '../lib/backup-text.js';
@@ -24,22 +28,33 @@
   /** @type {import('../lib/backup-history.js').DiveVersion[]|null} */
   let versions = $state(null);
   let failed = $state(false);
+  /** The history is being read: the versions found so far are listed under a progress bar. */
+  let reading = $state(false);
 
   const dive = $derived(logbook.dives.find((d) => keyOfDate(d.date) === key) ?? null);
 
-  $effect(() => {
-    const wanted = key;
+  let run = 0;
+  /** @param {string} wanted */
+  async function read(wanted) {
+    const mine = ++run;
     versions = null;
     failed = false;
+    reading = !!wanted;
     if (!wanted) return;
-    diveVersions(historyCore, wanted)
-      .then((v) => {
-        if (wanted === key) versions = v;
-      })
-      .catch((e) => {
-        console.error('Reading the versions of a dive', e);
-        if (wanted === key) failed = true;
-      });
+    try {
+      const all = await diveVersions(historyCore, wanted, { onfound: (v) => mine === run && (versions = v) });
+      if (mine === run) versions = all;
+    } catch (e) {
+      console.error('Reading the versions of a dive', e);
+      if (mine === run) failed = true;
+    } finally {
+      if (mine === run) reading = false;
+    }
+  }
+  $effect(() => {
+    const wanted = key;
+    untrack(() => void read(wanted));
+    return () => run++;
   });
 
   /** @param {import('benthic-core').Dive} d */
@@ -63,8 +78,7 @@
         showSnackbar(t(ok ? 'backup.dive.restored' : 'backup.dive.restoreFailed'));
         if (ok) {
           onrestored?.();
-          versions = null;
-          diveVersions(historyCore, key).then((list) => (versions = list));
+          void read(key);
         }
       },
     });
@@ -77,17 +91,20 @@
       <span class="bc-backup--texts">
         <span class="bc-backup--row-title">{dive ? rowText(dive) : key}</span>
       </span>
-      <button type="button" class="bc-text-button" onclick={onchange}>{t('backup.dive.change')}</button>
+      <button type="button" class="bc-backup--change" onclick={onchange}>{t('backup.dive.change')}{#if ios}<Icon name="chevron" size={14} />{/if}</button>
     </div>
 
     <h2 class="bc-backup--section">{t('backup.dive.versions')}</h2>
     {#if failed}
       <p class="bc-backup--error">{t('backup.versions.failed')}</p>
-    {:else if versions === null}
-      <p class="bc-backup--empty" role="status">{t('backup.versions.loading')}</p>
-    {:else if !versions.length}
-      <p class="bc-backup--empty">{t('backup.dive.none')}</p>
     {:else}
+      {#if reading}
+        <div class="bc-backup--progress" role="status">
+          <span>{t('backup.versions.loading')}</span>
+          <LinearWavyProgress indeterminate label="" />
+        </div>
+      {/if}
+      {#if versions?.length}
       <div class="bc-backup--list" role="list">
         {#each versions as v (v.id)}
           <div class="bc-backup--row" role="listitem">
@@ -103,6 +120,9 @@
           </div>
         {/each}
       </div>
+      {:else if !reading}
+        <p class="bc-backup--empty">{t('backup.dive.none')}</p>
+      {/if}
     {/if}
     <p class="bc-backup--note">{t('backup.dive.note')} {t('backup.media')}</p>
 </div>
