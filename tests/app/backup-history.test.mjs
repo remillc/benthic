@@ -183,7 +183,10 @@ test('three syncs: the middle version restores as a new commit, and the newest c
 test('the versions of one dive say what each sync changed; restoring changes that dive only', async () => {
   const { lb, v1, v2, v4 } = makeLogbook();
   try {
-    const versions = await diveVersions(lb, '2022-04-24 10:30:00');
+    const steps = [];
+    const versions = await diveVersions(lb, '2022-04-24 10:30:00', { onfound: (v) => steps.push(v.map((x) => [x.id, x.current])) });
+    // Listed as they are found, the current one known from the first.
+    assert.deepEqual(steps, [[[v2, true]], [[v2, true], [v1, false]]]);
     assert.deepEqual(versions.map((v) => [v.id, v.state]), [[v2, 'modified'], [v1, 'new']]);
     assert.equal(versions[0].current, true);
     assert.equal(versions[1].current, false);

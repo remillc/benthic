@@ -6,6 +6,9 @@
   "plus": true,
   "setup": [
    {
+    "wait": 1500
+   },
+   {
     "eval": "(async () => {\n const names = ['Ontario, Morrisburg / Écluse 23', 'Eastcliffe Hall (Wrack)', 'Conestoga', 'Rothesay', 'Fleur Marie', 'Kinghorn', 'Lillie Parsons', 'Robert Gaskin', 'Muscallonge', 'Keystorm', 'A.E. Vickery', 'Islander'];\n window.__sharedSitesApi({ sessionToken: async () => 's', api: { nearby: async () => names.map((name, i) => ({ id: 'n' + i, name, lat: 45, lon: -75, country: 'Canada', region: '', waterType: 'fresh', closed: false, dives: i === 1 ? null : 7 + i, fewDives: i === 1, distanceM: 500 * (i + 1) })) } });\n return 1;\n})()"
    },
    {
@@ -16,8 +19,9 @@
     "wait": 1500
    },
    {
-    "eval": "(async () => {\n for (let i = 0; i < 100 && !document.querySelector('.bc-dive-site-chooser'); i++) {\n  const label = [...document.querySelectorAll('button')].find((b) => /^Site\\b/.test(b.textContent.trim().replace(/^\\s+/, '')) && /Lock 23/.test(b.textContent) && b.getBoundingClientRect().width > 0 && !b.closest('.bc-desktop-logbook--row'));\n  label?.click();\n  await new Promise((r) => setTimeout(r, 100));\n }\n await new Promise((r) => setTimeout(r, 900));\n return [...document.querySelectorAll('.bc-dive-site-chooser--column')].map((c) => [c.scrollHeight, c.clientHeight]);\n})()"
+    "eval": "(async () => {\n const field = document.querySelector('.bc-desktop-edit-field[data-field=\"site\"]');\n (field.querySelector('button, [role=button], [tabindex], input') ?? field).click();\n await new Promise((r) => setTimeout(r, 1500));\n return [...document.querySelectorAll('.bc-dive-site-chooser--column')].map((c) => [c.scrollHeight, c.clientHeight]);\n})()"
    }
-  ]
+  ],
+  "direct": true
  }
 ]

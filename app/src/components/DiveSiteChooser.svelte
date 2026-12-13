@@ -398,7 +398,7 @@
       background: var(--bc-surface-container-high);
     }
     .bc-dive-site-chooser--current {
-      background: var(--bc-selected-row, var(--bc-surface-container-high));
+      background: var(--bc-selected-container);
       & :global(.bc-icon:last-child) {
         color: var(--bc-secondary);
       }
@@ -409,10 +409,10 @@
       min-height: 48px;
       padding: 0 20px 0 16px;
       gap: 8px;
-      border-radius: 24px;
-      background: var(--bc-primary-action, var(--bc-text));
-      color: var(--bc-on-primary-action, var(--bc-surface));
-      font-weight: 500;
+      border-radius: 16px;
+      background: var(--bc-surface);
+      color: var(--bc-access-action);
+      font-weight: 600;
       & :global(.bc-icon) {
         color: inherit;
       }
@@ -473,10 +473,10 @@
       border: 0;
       border-radius: 20px;
       background: none;
-      color: var(--bc-text);
+      color: var(--bc-access-action);
       font: inherit;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       cursor: pointer;
     }
     .bc-dive-site-chooser--none-button:hover,
@@ -539,6 +539,7 @@
         width: 100%;
         min-height: 56px;
         border-radius: 0;
+        color: var(--bc-text);
         text-align: start;
         padding: 0 16px;
         font-size: 16px;
@@ -558,6 +559,7 @@
     .bc-dive-site-chooser--ios .bc-dive-site-chooser--cancel {
       position: absolute;
       inset-inline-start: 8px;
+      width: auto; /* Framework7 gives a <button> the full width, which centred the text over the title */
       min-height: 44px;
       padding: 0 8px;
       border: 0;

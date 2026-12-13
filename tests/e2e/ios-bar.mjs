@@ -6,6 +6,7 @@
 //    soft shadow holding a dark chevron and the previous page's name, the title bold 17 pt and aligned left, after it;
 //  - the « Benthic+ » pill (Gérer le compte, diver profile) starts with the ✦ star, never a « + »;
 //  - an iOS alert (Framework7's dialog and the app's own dialogs) dims the page with black at 20 %;
+//  - the bars the app draws itself (« Site de la plongée », « Décaler l’heure ») have « Annuler » at their left edge;
 //  - on the iPad (1180x820), the bar of the profile's detail pane (a service reminder) has its title at its own start
 //    (to-do #364).
 // With BC_SHOTS=<folder>: a screenshot of each page.
@@ -14,7 +15,7 @@
  * @param {object} h the harness of navigation.mjs, with openPlusTab and shot
  */
 export async function iosBarFlows(h) {
-  const { openPlusTab, sleep, expect, shot } = h;
+  const { openPlusTab, sleep, expect, shot, tapDive } = h;
   const wait = async (tab, check, arg, tries = 60) => {
     for (let i = 0; i < tries; i++) {
       if (await tab.run(check, arg).catch(() => false)) return true;
@@ -259,6 +260,60 @@ export async function iosBarFlows(h) {
     expect('iPhone: the app\'s own dialogs dim the page with black at 20 % too', 'rgba(0, 0, 0, 0.2)', md3Dim);
   } finally {
     tab.ws.close();
+  }
+
+  // « Annuler » of the bars the app draws itself: Framework7 gives every <button> the full width, which centred its text.
+  console.log('iPhone, 390x844: « Annuler » at the left of the app\'s own bars');
+  const phone = await openPlusTab(390, 844, true, false, false, { theme: 'ios' });
+  try {
+    /** Where the text of a button starts, its box and the title's left edge. */
+    const cancelPlace = (button, title) =>
+      phone.run(([button, title]) => {
+        const textOf = (e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect();
+        };
+        const b = document.querySelector(button);
+        const h = document.querySelector(title);
+        if (!b || !h) return { text: '', start: null, clear: false };
+        return { text: b.textContent.trim(), start: Math.round(textOf(b).left), clear: b.getBoundingClientRect().right <= textOf(h).left };
+      }, [button, title]);
+
+    await wait(phone, () => document.querySelectorAll('.page-current a.bc-dive-row--link').length >= 3);
+    await sleep(800);
+    // A dive checked by a long press, then ⋮ › « Décaler la date et l’heure… » (ios-carnet-decaler-heure).
+    const first = await phone.run(() => {
+      const r = document.querySelector('.page-current a.bc-dive-row--link').getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + Math.min(r.height / 2, 30) };
+    });
+    await phone.touch('touchStart', first.x, first.y);
+    await sleep(900);
+    await phone.touch('touchEnd', first.x, first.y);
+    await sleep(600);
+    await phone.run(() => (document.querySelector('.bc-logbook--selection-more')?.click(), 1));
+    await wait(phone, () => !!document.querySelector('.bc-logbook-menu.modal-in'));
+    await sleep(400);
+    await phone.run(() => ([...document.querySelectorAll('.bc-logbook-menu a')].find((a) => /Décaler la date/.test(a.textContent))?.click(), 1));
+    await wait(phone, () => !!document.querySelector('.bc-shift-time--ios-cancel'));
+    await sleep(800);
+    if (process.env.BC_SHOTS) await shot(phone, 'ios-cancel-shift-time');
+    expect('iPhone, « Décaler l’heure »: « Annuler » 16 px from the left edge, clear of the title', { text: 'Annuler', start: 16, clear: true }, await cancelPlace('.bc-shift-time--ios-cancel', '.bc-shift-time--ios-title'));
+    await phone.run(() => (document.querySelector('.bc-shift-time--ios-cancel')?.click(), 1));
+    await sleep(800);
+    await back(phone);
+
+    // A dive, the « Site » field (ios-choisir-site).
+    await tapDive(phone);
+    await wait(phone, () => !!document.querySelector('.bc-dive-detail [data-card="site"] .bc-desktop-edit-field--rest'));
+    await sleep(800);
+    await phone.run(() => (document.querySelector('.bc-dive-detail [data-card="site"] .bc-desktop-edit-field--rest').click(), 1));
+    await wait(phone, () => !!document.querySelector('.bc-dive-site-chooser--cancel'));
+    await sleep(800);
+    if (process.env.BC_SHOTS) await shot(phone, 'ios-cancel-dive-site');
+    expect('iPhone, « Site de la plongée »: « Annuler » 16 px from the left edge, clear of the title', { text: 'Annuler', start: 16, clear: true }, await cancelPlace('.bc-dive-site-chooser--cancel', '.bc-dive-site-chooser--title'));
+  } finally {
+    phone.ws.close();
   }
 
   // iPad, Profil › Entretien › a reminder (to-do #364): the title of the detail pane's bar starts its own bar, 32 px in
