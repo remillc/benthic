@@ -360,10 +360,11 @@ export async function divesAt(core, commit) {
  * start time, so a move to a trip or a renumbering stays in one list.
  * @param {HistoryCore} core
  * @param {string} key the start time, `YYYY-MM-DD HH:MM:SS`
- * @param {{ limit?: number, pageSize?: number }} [options]
+ * @param {{ limit?: number, pageSize?: number, onfound?: (versions: DiveVersion[]) => void }} [options] `onfound`: the versions read
+ *   so far, at each one found (the whole history can take seconds)
  * @returns {Promise<DiveVersion[]>}
  */
-export async function diveVersions(core, key, { limit = 30, pageSize = 100 } = {}) {
+export async function diveVersions(core, key, { limit = 30, pageSize = 100, onfound } = {}) {
   const info = await core.history('info');
   const head = info.head;
   const site = siteReader(core);
@@ -390,14 +391,12 @@ export async function diveVersions(core, key, { limit = 30, pageSize = 100 } = {
         changes: state === 'modified' ? diveFieldChanges({ dive: older.dive, computer: older.computer, sites: () => oldSite }, { dive: newer.dive, computer: newer.computer, sites: () => newSite }) : [],
         computer: state === 'new' ? computerModel(newer.computer) : '',
       });
+      // The newest entry is the dive as it is now when the dive exists in the current logbook.
+      if (out.length === 1 && head && state !== 'deleted' && (await divesAt(core, head)).get(key)) out[0].current = true;
+      onfound?.([...out]);
       if (out.length >= limit) break;
     }
     if (!page.more) break;
-  }
-  // The newest entry is the dive as it is now when the dive exists in the current logbook.
-  if (head && out.length && out[0].state !== 'deleted') {
-    const now = (await divesAt(core, head)).get(key);
-    if (now) out[0].current = true;
   }
   return out;
 }
