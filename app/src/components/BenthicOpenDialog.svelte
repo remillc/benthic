@@ -195,14 +195,14 @@
 {/snippet}
 
 {#snippet button(/** @type {string} */ label, /** @type {() => void} */ onclick, kind = '', action = '')}
-  <button type="button" class="bc-open-benthic--button" class:bc-open-benthic--filled={kind === 'filled'} class:bc-open-benthic--danger={kind === 'danger'} data-action={action} disabled={openDialog.exporting} {onclick}>{label}</button>
+  <button type="button" class="bc-open-benthic--button" class:bc-open-benthic--filled={kind === 'filled' || kind === 'primary'} class:bc-open-benthic--primary={kind === 'primary'} class:bc-open-benthic--danger={kind === 'danger'} data-action={action} disabled={openDialog.exporting} {onclick}>{label}</button>
 {/snippet}
 
-{#snippet exportLink()}
+{#snippet exportLink(/** @type {string} */ label = '')}
   <button type="button" class="bc-open-benthic--export" class:bc-open-benthic--export-desktop={desktopApp} data-action="export" disabled={openDialog.exporting} onclick={exportFirst}>
     <!-- The desktop's link has no icon (bureau-ouvrir-benthic-choix-remplacer). -->
     {#if !desktopApp}{@render icon('export', 18)}{/if}
-    <span>{layout.phone && !ios ? t('openBenthic.exportFirstShort') : t('openBenthic.exportFirst', { logbook: name })}</span>
+    <span>{label ? label : layout.phone && !ios ? t('openBenthic.exportFirstShort') : t('openBenthic.exportFirst', { logbook: name })}</span>
   </button>
 {/snippet}
 
@@ -372,6 +372,12 @@
             <span class="bc-open-benthic--spring"></span>
             {@render button(t('openBenthic.back'), backToChoice, '', 'back')}
             {@render button(t('openBenthic.addAction'), confirmAdd, 'filled', 'add')}
+          {:else if step === 'confirm' && desktopApp}
+            <!-- One row (bureau-carnet-remplacer-benthic): the export on the left, « Remplacer » the filled primary button. -->
+            {@render exportLink(t('replace.exportFirst'))}
+            <span class="bc-open-benthic--spring"></span>
+            {@render button(t('dialog.cancel'), cancelOpen, '', 'cancel')}
+            {@render button(t('openBenthic.replaceAction'), confirmReplace, 'primary', 'replace')}
           {:else if step === 'confirm'}
             <span class="bc-open-benthic--spring"></span>
             {@render button(t('openBenthic.back'), backToChoice, '', 'back')}
@@ -846,6 +852,10 @@
       background: var(--bc-open-benthic-filled);
     }
 
+    .bc-open-benthic--primary {
+      padding: 0 24px;
+    }
+
     .bc-open-benthic--danger {
       color: var(--bc-on-open-benthic-danger);
       background: var(--bc-open-benthic-danger);
@@ -869,6 +879,23 @@
       font-size: 15px;
       font-weight: 600;
       color: var(--bc-dialog-link);
+    }
+
+    /* The desktop's confirmation (bureau-carnet-remplacer-benthic): the export's label lines up with the text above. */
+    [data-step='confirm'] {
+      & .bc-open-benthic--export-desktop {
+        margin-left: -12px;
+      }
+
+      &:has(.bc-open-benthic--export-desktop) {
+        & .bc-open-benthic--gap {
+          height: 8px;
+        }
+
+        & .bc-open-benthic--actions {
+          margin-top: 24px;
+        }
+      }
     }
 
     .bc-open-benthic:not(.bc-open-benthic--ios) {
