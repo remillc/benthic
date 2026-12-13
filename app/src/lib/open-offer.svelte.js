@@ -4,7 +4,8 @@
 // as « Nouveau carnet » does, with a way out that leaves the logbook as it was.
 import { BenthicCore } from 'benthic-core';
 import { enterFromMenu, flow, prepareServerLogbook, resetFlow } from './first-launch.svelte.js';
-import { logbook } from './logbook.svelte.js';
+import { loadLogbook, logbook } from './logbook.svelte.js';
+import { benthicPlusAccount } from './benthic-plus-state.svelte.js';
 import { navigation } from './navigation.svelte.js';
 import { readDeviceLogbook } from './server-create.js';
 import { getLogbookName } from './settings.svelte.js';
@@ -21,14 +22,27 @@ export function openBenthicPlus(screen, returnTo = '') {
 }
 
 /**
+ * « Se reconnecter »: the server refused this device's access (its session ended). The sign-in opens over the logbook with the
+ * account's address filled; the logbook and its changes not sent yet stay on the device and sync once signed in.
+ */
+export function reconnect() {
+  openBenthicPlus('signIn');
+  flow.reconnect = true;
+  flow.server.email = benthicPlusAccount.email ?? '';
+}
+
+/**
  * Leaves a first launch entered from the logbook's menu or the account sheet; the logbook stays as it was. Opened from the account
  * sheet, the sheet shows again, as it was.
  */
 export function leaveFirstLaunch() {
   const toAccount = flow.returnTo === 'account';
+  const reconnecting = flow.reconnect;
   logbook.welcome = false;
   resetFlow();
   if (toAccount) navigation.accountOpen = true;
+  // The sign-in may have stopped halfway, with another logbook read by the core: the logbook on screen is read again.
+  if (reconnecting) void loadLogbook();
 }
 
 /**

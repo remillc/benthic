@@ -14,9 +14,9 @@ export async function bottomDialogFlows(h) {
   for (const [label, w, hgt] of [['desktop', 1440, 900], ['tablet', 1280, 800], ['phone', 390, 844]]) {
     console.log(`Bottom dialogs, ${label} ${w}x${hgt}`);
     const tab = await openTab(w, hgt, label === 'phone', false, label === 'desktop', { theme: 'md' });
-    const waitFor = async (check) => {
+    const waitFor = async (check, arg) => {
       for (let i = 0; i < 100; i++) {
-        if (await tab.run(check).catch(() => false)) return true;
+        if (await tab.run(check, arg).catch(() => false)) return true;
         await sleep(150);
       }
       return false;
@@ -83,5 +83,27 @@ export async function bottomDialogFlows(h) {
         if (label === 'phone') break;
       }
     }
+
+    // The Benthic account's access is refused: the sheet asks to sign in again, over the logbook, and leaving keeps the logbook.
+    const SESSION = 'bc-sync-failure-sheet--failure-sheet';
+    const dives = await tab.run(async () => (await import('/src/lib/logbook.svelte.js')).logbook.dives.length);
+    await tab.run(async () => {
+      const { logbook } = await import('/src/lib/logbook.svelte.js');
+      const { benthicPlusAccount } = await import('/src/lib/benthic-plus-state.svelte.js');
+      benthicPlusAccount.email = 'diver@example.com';
+      logbook.syncFailure = 'session';
+      logbook.syncFailureOpen = true;
+      return 1;
+    });
+    expect(`${label}: the refused Benthic access opens its sheet`, true, await open(SESSION));
+    if (process.env.BC_SHOTS) await shot(tab, `sync-session-${label}`);
+    await tab.run(() => (document.querySelector('.sheet-modal.modal-in .bc-sync-failure-sheet--tonal').click(), 1));
+    expect(`${label}: « Se reconnecter » opens the sign-in`, true, await waitFor(() => !!document.querySelector('.bc-first-launch') && !document.querySelector('.sheet-modal.modal-in')));
+    await sleep(700);
+    const flowState = await tab.run(async () => { const { flow } = await import('/src/lib/first-launch.svelte.js'); return { step: flow.stack.at(-1), email: flow.server.email, reconnect: flow.reconnect }; });
+    expect(`${label}: the sign-in step, with the account's address`, { step: 'benthicPlusConnect', email: 'diver@example.com', reconnect: true }, flowState);
+    if (process.env.BC_SHOTS) await shot(tab, `sync-session-sign-in-${label}`);
+    await tab.run(async () => ((await import('/src/lib/open-offer.svelte.js')).leaveFirstLaunch(), 1));
+    expect(`${label}: leaving the sign-in shows the same logbook`, true, await waitFor(async (n) => { const { logbook } = await import('/src/lib/logbook.svelte.js'); return !logbook.welcome && !logbook.loading && logbook.dives.length === n && !document.querySelector('.bc-first-launch'); }, dives));
   }
 }

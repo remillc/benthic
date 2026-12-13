@@ -21,7 +21,7 @@
   import { pushToServer } from '../lib/server-logbook.js';
   import { nextProgress } from '../lib/sync-progress.js';
   import { formatTimeAgo } from '../lib/format.js';
-  import { accountReady, signOut, startWithoutAccount } from '../lib/logbook.svelte.js';
+  import { accountReady, logbook, signOut, startWithoutAccount } from '../lib/logbook.svelte.js';
   import { getLogbookName } from '../lib/settings.svelte.js';
   import { liveError } from '../lib/live-validation.svelte.js';
   import { ServerError, createServerApi, plausibleEmail } from '../lib/server-api.js';
@@ -29,7 +29,7 @@
   import { serverTransport } from '../lib/server-transport.js';
   import { serverUrl } from '../lib/server-url.js';
   import { currentDevice } from '../lib/device-session.js';
-  import { ServerLogbookError, openServerLogbook } from '../lib/server-logbook.js';
+  import { ServerLogbookError, isServerRepository, openServerLogbook } from '../lib/server-logbook.js';
   import { DOWNLOAD_START, downloadFinished, downloadRows, serverDownloadProgress } from '../lib/server-download-progress.js';
   import { codeScreen, formatCountdown, lockMinutes } from '../lib/server-signin.js';
   import { afterSubscribeSignIn, keepsFreeSession } from '../lib/benthic-plus.js';
@@ -257,7 +257,9 @@
         d.progress = serverDownloadProgress(d.progress, message);
       });
       // The logbook kept on this device, read before the account's is downloaded (the core then holds the account's).
-      const device = windowTakes ? null : await readDeviceLogbook(BenthicCore, getLogbookName() || t('welcomeSteps.defaultName'));
+      // « Se reconnecter » to the same account: its logbook is the open one, nothing else is looked at.
+      const reconnecting = flow.reconnect && isServerRepository(logbook.repository, { signedIn: true, repositoryUrl: access.repositoryUrl });
+      const device = windowTakes || reconnecting ? null : await readDeviceLogbook(BenthicCore, getLogbookName() || t('welcomeSteps.defaultName'));
       if (cancelled) return;
       const opened = await openServerLogbook(BenthicCore, { repositoryUrl: access.repositoryUrl, branch: access.branch, username: access.username, token: access.token }, { download: !windowTakes });
       if (cancelled) return;

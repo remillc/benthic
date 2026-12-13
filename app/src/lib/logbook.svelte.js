@@ -1458,7 +1458,7 @@ let retries = 0;
 onSessionEnded(() => noteFailure(true));
 
 function noteFailure(refused) {
-  logbook.syncFailure = failureCause({ online: navigator.onLine, gitMode: logbook.mode === 'git', refused });
+  logbook.syncFailure = failureCause({ online: navigator.onLine, gitMode: logbook.mode === 'git', refused, benthic: logbook.benthicPlus });
   clearTimeout(retryTimer);
   logbook.retryMinutes = 0;
   // Only the unreachable server is tried again; the other two wait for the diver.
