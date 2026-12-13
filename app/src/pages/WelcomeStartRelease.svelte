@@ -17,7 +17,7 @@
   import { flow, currentStep } from '../lib/first-launch.svelte.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { t } from '../lib/i18n.js';
-  import { layout } from '../lib/layout.svelte.js';
+  import { layout, desktopApp } from '../lib/layout.svelte.js';
   import { lockupSize } from '../lib/first-launch-phone.js';
 
   /** @type {{ f7router: any }} */
@@ -26,8 +26,8 @@
   /** The Benthic+ screens draw their own blue hero: on a phone it takes the place of the panel (task 2026-11-17-265). */
   const plusHero = $derived(['benthicPlusOffer', 'benthicPlusAll', 'benthicPlusReady', 'benthicPlusWelcome'].includes(currentStep()));
 
-  /** « Benthic+, l'offre » on a tablet (task 2026-11-18-282): the panel carries the offer's chip, title and lead. */
-  const offerPanel = $derived(currentStep() === 'benthicPlusOffer' || currentStep() === 'benthicPlusAll');
+  /** « Benthic+, l'offre » on a tablet (task 2026-11-18-282): the panel carries the offer's chip, title and lead. On the desktop it keeps its own (bureau-decouvrir-btplus). */
+  const offerPanel = $derived(!desktopApp && (currentStep() === 'benthicPlusOffer' || currentStep() === 'benthicPlusAll'));
   const plusPanel = $derived(currentStep() === 'benthicPlusReady');
 
   /** The lockup: large on a tablet, the phone's on the first step, the Benthic+ sign-in and offer, the name alone on the other steps. */
@@ -51,7 +51,7 @@
     <h1 class="bc-welcome-release--headline">{t('welcomeRelease.headline')}</h1>
     <p class="bc-welcome-release--intro">{t('welcomeRelease.intro')}</p>
   {/if}
-  {#if !plusPanel}<div class="bc-welcome-release--profile" class:bc-welcome-release--profile-offer={offerPanel}><ReleaseProfile /></div>{/if}
+  {#if !plusPanel}<div class="bc-welcome-release--profile" class:bc-welcome-release--profile-offer={offerPanel}><ReleaseProfile chips /></div>{/if}
 {/snippet}
 
 <Page class="bc-welcome-release" noToolbar>
@@ -355,6 +355,67 @@
           inset: 0;
           width: auto;
           height: auto;
+        }
+      }
+    }
+
+    /* The desktop app, opened over a logbook (the account sheet's sign-in): the look of components/DesktopFirstLaunch.svelte,
+       which draws the same steps in a window without a logbook. The panel takes half of the window, whatever its width or
+       shape (Christian, 4 and 13 December 2026); the steps' column, 612 dp, is centred in the other half. */
+    :global(html.bc-desktop-app) {
+      .bc-welcome-release--page {
+        height: 100%;
+        flex-direction: row;
+      }
+
+      .bc-welcome-release--panel {
+        width: 50%;
+        height: auto;
+        min-height: 0;
+        padding: 80px 56px 0;
+      }
+
+      .bc-welcome-release--headline:not(.bc-welcome-release--headline-offer) {
+        margin-top: 48px;
+      }
+
+      .bc-welcome-release--profile {
+        flex: 0 1 300px;
+        min-height: 120px;
+        margin: 42px 0 96px;
+      }
+
+      .bc-welcome-release--page :global(.bc-first-launch) {
+        /* A percentage padding reads the whole window's width here: the column's half is 50 % of it. */
+        --bc-first-launch-side: max(32px, calc((50% - 612px) / 2));
+        padding: 54px var(--bc-first-launch-side) 76px;
+      }
+
+      /* « Découvrir Benthic+ »: its own 626 dp column (task 2026-12-04-493). */
+      .bc-welcome-release--page :global(.bc-first-launch.bc-first-launch--discover) {
+        --bc-first-launch-side: max(32px, calc((50% - 626px) / 2));
+        padding: 32px var(--bc-first-launch-side) 68px;
+      }
+
+      @media (max-width: 1100px), (max-height: 760px) {
+        .bc-welcome-release--panel {
+          padding: 40px 32px 0;
+        }
+
+        .bc-welcome-release--headline:not(.bc-welcome-release--headline-offer) {
+          margin-top: 24px;
+          font-size: 28px;
+          line-height: 34px;
+        }
+
+        .bc-welcome-release--intro {
+          font-size: 14px;
+          line-height: 20px;
+        }
+
+        .bc-welcome-release--profile {
+          min-height: 80px;
+          margin: 24px 0 40px;
         }
       }
     }

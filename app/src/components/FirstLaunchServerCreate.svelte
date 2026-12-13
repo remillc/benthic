@@ -14,7 +14,8 @@
   import LinearWavyProgress from './LinearWavyProgress.svelte';
   import ProgressLine from './ProgressLine.svelte';
   import ReleaseField from './ReleaseField.svelte';
-  import { flow, go, goBackTo, goReplace } from '../lib/first-launch.svelte.js';
+  import { flow, go, goReplace } from '../lib/first-launch.svelte.js';
+  import { backHome } from '../lib/open-offer.svelte.js';
   import { logbook, importFile as importLogbookFile } from '../lib/logbook.svelte.js';
   import { ServerLogbookError, createServerLogbook, pushToServer } from '../lib/server-logbook.js';
   import { rememberDeviceAccount } from '../lib/two-logbooks.js';
@@ -195,7 +196,7 @@
   /** « Revenir à l'accueil »: nothing was created. */
   function home() {
     logbook.welcomeHold = false;
-    goBackTo('start');
+    backHome();
   }
 
   function again() {

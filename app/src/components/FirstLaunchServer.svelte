@@ -33,6 +33,7 @@
   import { DOWNLOAD_START, downloadFinished, downloadRows, serverDownloadProgress } from '../lib/server-download-progress.js';
   import { codeScreen, formatCountdown, lockMinutes } from '../lib/server-signin.js';
   import { afterSubscribeSignIn, keepsFreeSession } from '../lib/benthic-plus.js';
+  import { backHome } from '../lib/open-offer.svelte.js';
   import { purchaseAfterSignIn } from '../lib/subscribe-direct.js';
   import { activationNoLogbook, activationSignIn } from '../lib/desktop-activation.js';
   import { keepFreeSession, saveServerSession, setBenthicPlusAccount } from '../lib/benthic-plus-state.svelte.js';
@@ -227,12 +228,14 @@
 
   /** « Choisir un autre endroit »: back to the list the diver came from. */
   function otherPlace() {
-    goBackTo('open');
+    // Opened over a logbook, the list of places is not behind this step.
+    if (flow.origin === 'menu') backHome();
+    else goBackTo('open');
   }
 
-  /** « Revenir à l'accueil »: the first step. */
+  /** « Revenir à l'accueil »: the first step, or the logbook the sign-in was opened over. */
   function home() {
-    goBackTo('start');
+    backHome();
   }
 
   // --- The download ---------------------------------------------------------------------------------------
@@ -249,6 +252,7 @@
   async function download() {
     cancelled = false;
     Object.assign(d, { refused: false, progress: DOWNLOAD_START });
+    flow.lookupFailed = false;
     /** @type {{ remove: () => Promise<void> }|null} */
     let listener = null;
     try {
@@ -318,6 +322,7 @@
       }
       // A code of the server's logbook the screen has no text for (`NOT_EMPTY`) is an error the server answered with.
       const { kind } = failureOf('Downloading the logbook', e);
+      flow.lookupFailed = true;
       failed(kind === 'known' ? 'server' : kind, null);
     } finally {
       void listener?.remove();

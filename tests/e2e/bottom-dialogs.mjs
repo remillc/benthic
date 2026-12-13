@@ -103,7 +103,19 @@ export async function bottomDialogFlows(h) {
     const flowState = await tab.run(async () => { const { flow } = await import('/src/lib/first-launch.svelte.js'); return { step: flow.stack.at(-1), email: flow.server.email, reconnect: flow.reconnect }; });
     expect(`${label}: the sign-in step, with the account's address`, { step: 'benthicPlusConnect', email: 'diver@example.com', reconnect: true }, flowState);
     if (process.env.BC_SHOTS) await shot(tab, `sync-session-sign-in-${label}`);
-    await tab.run(async () => ((await import('/src/lib/open-offer.svelte.js')).leaveFirstLaunch(), 1));
+    if (label === 'desktop') {
+      // The stopped sign-in: the panel takes half of the window with the chart's two texts, the step has its column, and
+      // « Revenir à l'accueil » shows the logbook, never « Pour commencer ».
+      await tab.run(async () => { const { flow } = await import('/src/lib/first-launch.svelte.js'); flow.server.failure = 'local'; flow.stack = ['start', 'benthicPlusConnect', 'serverDownload', 'serverOffline']; return 1; });
+      await sleep(900);
+      const look = await tab.run(() => {
+        const panel = document.querySelector('.bc-welcome-release--panel').getBoundingClientRect();
+        const stage = document.querySelector('.bc-welcome-release--page .bc-first-launch--stage').getBoundingClientRect();
+        return { half: Math.abs(panel.width - innerWidth / 2) < 1, chips: document.querySelectorAll('.bc-welcome-release--panel .bc-release-profile--chip').length, column: Math.round(stage.width) };
+      });
+      expect('desktop: the sign-in over a logbook has a half-width panel, two texts on the chart and a 612 px column', { half: true, chips: 2, column: 612 }, look);
+      await tab.run(() => (document.querySelector('.bc-first-launch-server--home').click(), 1));
+    } else await tab.run(async () => ((await import('/src/lib/open-offer.svelte.js')).leaveFirstLaunch(), 1));
     expect(`${label}: leaving the sign-in shows the same logbook`, true, await waitFor(async (n) => { const { logbook } = await import('/src/lib/logbook.svelte.js'); return !logbook.welcome && !logbook.loading && logbook.dives.length === n && !document.querySelector('.bc-first-launch'); }, dives));
   }
 }

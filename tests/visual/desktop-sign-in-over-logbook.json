@@ -1,0 +1,62 @@
+[
+ {
+  "name": "over-logbook-connect",
+  "mockup": "docs/mockups/bureau-btplus-connexion.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const { logbook } = await import('/src/lib/logbook.svelte.js'); const { flow } = await import('/src/lib/first-launch.svelte.js'); const { openBenthicPlus } = await import('/src/lib/open-offer.svelte.js'); openBenthicPlus('signIn');  return logbook.welcome; })()"
+   },
+   {
+    "wait": 3200
+   }
+  ]
+ },
+ {
+  "name": "over-logbook-error",
+  "mockup": "docs/mockups-release/bureau-serveur-hors-ligne.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const { logbook } = await import('/src/lib/logbook.svelte.js'); const { flow } = await import('/src/lib/first-launch.svelte.js'); const { openBenthicPlus } = await import('/src/lib/open-offer.svelte.js'); openBenthicPlus('signIn'); flow.server.failure = 'local'; flow.stack = ['start', 'benthicPlusConnect', 'server', 'serverCode', 'serverOffline']; return logbook.welcome; })()"
+   },
+   {
+    "wait": 3200
+   }
+  ]
+ },
+ {
+  "name": "over-logbook-email",
+  "mockup": "docs/mockups-release/bureau-serveur-courriel.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const { logbook } = await import('/src/lib/logbook.svelte.js'); const { flow } = await import('/src/lib/first-launch.svelte.js'); const { openBenthicPlus } = await import('/src/lib/open-offer.svelte.js'); openBenthicPlus('signIn'); flow.stack = ['start', 'benthicPlusConnect', 'server']; return logbook.welcome; })()"
+   },
+   {
+    "wait": 3200
+   }
+  ]
+ },
+ {
+  "name": "over-logbook-offer",
+  "mockup": "docs/mockups/bureau-decouvrir-btplus.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const { logbook } = await import('/src/lib/logbook.svelte.js'); const { flow } = await import('/src/lib/first-launch.svelte.js'); const { openBenthicPlus } = await import('/src/lib/open-offer.svelte.js'); openBenthicPlus('signIn'); flow.stack = ['start', 'benthicPlusOffer']; return logbook.welcome; })()"
+   },
+   {
+    "wait": 3200
+   }
+  ]
+ }
+]
