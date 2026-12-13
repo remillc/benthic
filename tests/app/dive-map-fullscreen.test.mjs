@@ -51,7 +51,8 @@ test('the Carte tab has no « Voir le site dans Sites » link; the site chooser 
   assert.doesNotMatch(fields, /openSiteLink/);
   const chooser = readFileSync(new URL('../../app/src/components/DiveSiteChooser.svelte', import.meta.url), 'utf8');
   assert.match(chooser, /max-height: min\(720px, calc\(100% - 96px\)\)/);
-  assert.match(chooser, /\.bc-dive-site-chooser--columns \{[^}]*overflow: auto;[\s\S]*?&::-webkit-scrollbar \{\s*width: 8px;/);
+  // Each column scrolls by itself, not the two together (Christian, 13 December 2026).
+  assert.match(chooser, /\.bc-dive-site-chooser--column \{[^}]*overflow: auto;[\s\S]*?&::-webkit-scrollbar \{\s*width: 8px;/);
 });
 
 test('phone and tablet: the Carte tab is one card with its header, Site and Coordonnées with labels above (side by side on a tablet) (mock-ups detail-onglets-android, android-tablette-detail-onglet-carte-paysage)', () => {

@@ -135,6 +135,9 @@ test('the chooser lists the logbook alphabetically, the world map apart, for Ben
   assert.match(chooser, /benthicPlusAccount\.signedIn && connection\.online/);
   assert.match(chooser, /t\('diveSite\.inLogbook'\)/);
   assert.match(chooser, /t\('sharedSites\.chooseSection'\)/);
+  // The world map's sites are written as the logbook's, only their green dot tells them apart (Christian, 13 December 2026).
+  assert.match(chooser, /commonLine = \(b\) => \[b\.country, /);
+  assert.doesNotMatch(chooser, />B\+<|name="globe"/);
   assert.match(chooser, /t\('diveSite\.none'\)/);
   assert.match(chooser, /t\('sites\.newSite'\)/);
   assert.match(chooser, /aria-selected=\{s\.uuid === current\}/);

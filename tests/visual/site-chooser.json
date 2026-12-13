@@ -1,0 +1,27 @@
+[
+ {
+  "mockup": "docs/mockups/bureau-detail-choisir-site.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "setup": [
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async () => {\n const names = ['Ontario, Morrisburg / Écluse 23', 'Eastcliffe Hall (Wrack)', 'Conestoga', 'Rothesay', 'Fleur Marie', 'Kinghorn', 'Lillie Parsons', 'Robert Gaskin', 'Muscallonge', 'Keystorm', 'A.E. Vickery', 'Islander'];\n window.__sharedSitesApi({ sessionToken: async () => 's', api: { nearby: async () => names.map((name, i) => ({ id: 'n' + i, name, lat: 45, lon: -75, country: 'Canada', region: '', waterType: 'fresh', closed: false, dives: i === 1 ? null : 7 + i, fewDives: i === 1, distanceM: 500 * (i + 1) })) } });\n return 1;\n})()"
+   },
+   {
+    "click": ".bc-desktop-logbook--row",
+    "text": "Lock 23"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "(async () => {\n const field = document.querySelector('.bc-desktop-edit-field[data-field=\"site\"]');\n (field.querySelector('button, [role=button], [tabindex], input') ?? field).click();\n await new Promise((r) => setTimeout(r, 1500));\n return [...document.querySelectorAll('.bc-dive-site-chooser--column')].map((c) => [c.scrollHeight, c.clientHeight]);\n})()"
+   }
+  ],
+  "direct": true
+ }
+]
