@@ -8,7 +8,8 @@
 
 // GET on `url` (https:// only). Returns 0 if an HTTP response was received
 // over a valid TLS connection; `status` and `body` are then filled in.
-// Returns a negative value on network failure, TLS failure or timeout.
+// Returns a negative value on network failure, TLS failure or timeout, and when the
+// connection ended before the whole response came (never a short body).
 int benthic_https_get(const std::string &url, const std::string &user_agent,
 			int timeout_seconds, int &status, std::string &body);
 

@@ -3,6 +3,7 @@
 // (poc/build.sh): the app itself uses https_mbedtls.cpp, never this file.
 // Full validation: trusted authorities, chain and host name.
 #include "platform_https.h"
+#include "http_response.h"
 
 #include <openssl/err.h>
 #include <openssl/ssl.h>
@@ -45,23 +46,6 @@ static int connect_tcp(const std::string &host, int timeout_seconds)
 	}
 	freeaddrinfo(res);
 	return fd;
-}
-
-static std::string decode_chunked(const std::string &in)
-{
-	std::string out;
-	size_t pos = 0;
-	while (pos < in.size()) {
-		size_t eol = in.find("\r\n", pos);
-		if (eol == std::string::npos)
-			break;
-		size_t len = strtoul(in.substr(pos, eol - pos).c_str(), nullptr, 16);
-		if (len == 0)
-			break;
-		out += in.substr(eol + 2, len);
-		pos = eol + 2 + len + 2;
-	}
-	return out;
 }
 
 // One HTTPS request; `request_body` and `content_type` only for a POST.
@@ -112,18 +96,9 @@ static int https_request(const std::string &method, const std::string &url, cons
 			int n;
 			while ((n = SSL_read(ssl, buf, sizeof(buf))) > 0)
 				response.append(buf, n);
-			size_t end = response.find("\r\n\r\n");
-			if (end != std::string::npos && sscanf(response.c_str(), "HTTP/%*s %d", &status) == 1) {
-				std::string headers = response.substr(0, end);
-				body = response.substr(end + 4);
-				for (char &c: headers)
-					c = tolower((unsigned char)c);
-				if (headers.find("transfer-encoding: chunked") != std::string::npos)
-					body = decode_chunked(body);
-				ret = 0;
-			} else {
-				ret = -6;
-			}
+			int why = SSL_get_error(ssl, n);
+			bool closed = why == SSL_ERROR_ZERO_RETURN || (why == SSL_ERROR_SYSCALL && n == 0);
+			ret = benthic_read_http_response(response, closed, status, body);
 		}
 	}
 	SSL_shutdown(ssl);
