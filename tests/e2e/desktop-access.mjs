@@ -185,7 +185,7 @@ export async function desktopAccessFlows(h) {
     readOnly: document.documentElement.classList.contains('bc-access-read-only'),
   }));
   expect('sample: the light-blue band, no account avatar, no activation screen, not read only', {
-    band: 'Carnet d’exemple. Explorez librement : rien n’est gardé. Votre propre carnet demande Benthic Bureau ou Benthic+.',
+    band: 'Carnet d’exemple. Explorez librement : rien n’est gardé. Votre propre carnet demande Benthic Bureau ou Benthic+. Comparer les offres',
     actions: 'Acheter Benthic Bureau|Se connecter', avatar: false, screen: false, readOnly: false,
   }, r);
   if (process.env.BC_SHOTS) await shot(tab, 'access-12-carnet-exemple');

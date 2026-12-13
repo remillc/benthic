@@ -104,6 +104,13 @@ export async function bottomDialogFlows(h) {
     expect(`${label}: the sign-in step, with the account's address`, { step: 'benthicPlusConnect', email: 'diver@example.com', reconnect: true }, flowState);
     if (process.env.BC_SHOTS) await shot(tab, `sync-session-sign-in-${label}`);
     if (label === 'desktop') {
+      // The desktop's own sign-in page (bureau-btplus-connexion): the outlined e-mail button and the sample logbook.
+      const page = await tab.run(async () => {
+        const { t } = await import('/src/lib/i18n.js');
+        const q = (c) => document.querySelector(`.bc-welcome-release ${c}`);
+        return { lead: q('.bc-plus--lead').textContent === t('benthicPlus.connect.leadDesktop'), note: q('.bc-plus--note').textContent === t('benthicPlus.connect.noteDesktop'), link: q('.bc-plus--text-link').textContent === t('benthicPlus.connect.sampleDesktop'), sameButtons: getComputedStyle(q('.bc-plus--provider-main')).backgroundColor === getComputedStyle(q('.bc-plus--provider-google')).backgroundColor };
+      });
+      expect('desktop: the sign-in page is the desktop one', { lead: true, note: true, link: true, sameButtons: true }, page);
       // The stopped sign-in: the panel takes half of the window with the chart's two texts, the step has its column, and
       // « Revenir à l'accueil » shows the logbook, never « Pour commencer ».
       await tab.run(async () => { const { flow } = await import('/src/lib/first-launch.svelte.js'); flow.server.failure = 'local'; flow.stack = ['start', 'benthicPlusConnect', 'serverDownload', 'serverOffline']; return 1; });
@@ -117,5 +124,15 @@ export async function bottomDialogFlows(h) {
       await tab.run(() => (document.querySelector('.bc-first-launch-server--home').click(), 1));
     } else await tab.run(async () => ((await import('/src/lib/open-offer.svelte.js')).leaveFirstLaunch(), 1));
     expect(`${label}: leaving the sign-in shows the same logbook`, true, await waitFor(async (n) => { const { logbook } = await import('/src/lib/logbook.svelte.js'); return !logbook.welcome && !logbook.loading && logbook.dives.length === n && !document.querySelector('.bc-first-launch'); }, dives));
+    if (label === 'desktop') {
+      // « Essayer avec un carnet d'exemple » from the sign-in over a logbook: the sample takes its place, « Se connecter » gives it back.
+      await tab.run(async () => ((await import('/src/lib/open-offer.svelte.js')).openBenthicPlus('signIn'), 1));
+      await waitFor(() => !!document.querySelector('.bc-welcome-release .bc-plus--text-link'));
+      await tab.run(() => (document.querySelector('.bc-welcome-release .bc-plus--text-link').click(), 1));
+      expect('desktop: the sample opens from the sign-in over a logbook', true, await waitFor(() => !!document.querySelector('.bc-access-banner--sample')));
+      await sleep(1500);
+      await tab.run(() => (document.querySelector('.bc-access-banner--sample .bc-access-banner--filled').click(), 1));
+      expect('desktop: leaving the sample gives the logbook back', true, await waitFor(async (n) => { const { logbook } = await import('/src/lib/logbook.svelte.js'); return !document.querySelector('.bc-access-banner--sample') && !location.search.includes('sample') && !logbook.loading && logbook.dives.length === n; }, dives));
+    }
   }
 }
