@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { STORE_SUBSCRIPTION_PAGES, activationView, manageUrl, planFeatures, planFromOverview, readOnlyActions, renewalOf } from '../../app/src/lib/desktop-plan.js';
+import { STORE_SUBSCRIPTION_PAGES, activationView, manageUrl, oneTimeKey, planFeatures, planFromOverview, readOnlyActions, renewalOf } from '../../app/src/lib/desktop-plan.js';
 import { overviewOf, sessionOf } from '../../app/src/lib/server-api.js';
 import { SAMPLE_LOGBOOK, desktopSample, sampleSearch, signInAsked } from '../../app/src/lib/desktop-sample.js';
 import { checkResult, remembered, KEYS } from '../../app/src/lib/desktop-access.js';
@@ -19,17 +19,17 @@ const planOf = (r) => planFromOverview(overviewOf(r));
 
 test('the plan: Benthic Bureau, Benthic+, both (Benthic+ wins), none', () => {
   const bureau = planOf({ benthicPlus: { active: false }, benthicDesktop: { purchased: true, purchasedOn: '2026-10-05' }, desktopAccess: { granted: true, source: 'benthic_desktop' } });
-  assert.deepEqual(bureau, { plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '' });
+  assert.deepEqual(bureau, { plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '', bureauStore: '' });
   const plus = planOf({ benthicPlus: { active: true, endsOn: '2027-12-03', storeName: 'apple' }, desktopAccess: { granted: true, source: 'benthic_plus' } });
-  assert.deepEqual(plus, { plan: 'plus', endsOn: '2027-12-03', store: 'apple', dataDeletedOn: '' });
+  assert.deepEqual(plus, { plan: 'plus', endsOn: '2027-12-03', store: 'apple', dataDeletedOn: '', bureauStore: '' });
   const both = planOf({ benthicPlus: { active: true, endsOn: '2027-12-03' }, benthicDesktop: { purchased: true }, desktopAccess: { granted: true, source: 'benthic_desktop' } });
   assert.equal(both.plan, 'plus', 'the larger plan');
   // Ended Benthic+: no plan, the store and the day its data goes are kept to say how to renew and until when.
   const ended = planOf({ benthicPlus: { active: false, endedOn: '2026-11-20', storeName: 'google', dataDeletedOn: '2027-02-18' }, desktopAccess: { granted: false } });
-  assert.deepEqual(ended, { plan: '', endsOn: '', store: 'google', dataDeletedOn: '2027-02-18' });
+  assert.deepEqual(ended, { plan: '', endsOn: '', store: 'google', dataDeletedOn: '2027-02-18', bureauStore: '' });
   // The subscription's store and renewal day when the Benthic+ block does not say.
   assert.deepEqual(planOf({ subscription: { subscribed: true, store: 'google', renewsOn: '2027-01-02' }, benthicPlus: { active: true }, desktopAccess: { granted: true, source: 'benthic_plus' } }),
-    { plan: 'plus', endsOn: '2027-01-02', store: 'google', dataDeletedOn: '' });
+    { plan: 'plus', endsOn: '2027-01-02', store: 'google', dataDeletedOn: '', bureauStore: '' });
   assert.equal(planOf({ benthicPlus: { active: true, storeName: 'stripe' }, desktopAccess: { granted: true } }).store, '', 'an unknown store is not trusted');
   assert.equal(planOf({}).plan, '');
 });
@@ -119,7 +119,7 @@ test('the sample logbook: its own address, and nothing else of it', () => {
 
 test('the screens: activation, no plan, plan line, account sheet, no account avatar in the sample', () => {
   const activation = read('components/DesktopActivation.svelte');
-  for (const key of ['activation.signIn', 'activation.buy', 'activation.sample', 'activation.discover', 'activation.offlineTitle', 'noPlan.title', 'noPlan.otherAccount', 'plan.included', 'plan.noLogbook']) {
+  for (const key of ['activation.signIn', 'activation.buy', 'activation.sample', 'activation.discover', 'activation.offlineTitle', 'noPlan.title', 'plan.included', 'plan.noLogbook']) {
     assert.match(activation, new RegExp(`desktopPlan\\.${key.replace('.', '\\.')}`), key);
   }
   // Offline: « Se connecter » and « Acheter Benthic Bureau » dimmed, the sample not.
@@ -143,14 +143,32 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   // (bureau-premier-lancement-production: 32,4 m and 54 min, faded in after 1.2 s; Christian, 5 December 2026):
   // every screen but the transition screen of task 2026-12-12-589 (bureau-transition-carnet-unique: a still profile).
   assert.match(read('components/DesktopFirstLaunch.svelte'), /chips=\{!logbooks\.transitionPending \|\| !!accessMode\}/);
-  // Christian's decisions of 4 December 2026: on « Aucun forfait actif » the e-mail line sits 8 dp under the title, as in
-  // bureau-compte-sans-forfait*.dc.html (the title keeps the steps' 6 dp, the line adds 2); the « Votre forfait » sheet
-  // opens 140 dp below the app's top on Windows, 104 on macOS (its mock-ups measure from under the menu bar).
-  assert.match(read('components/DesktopActivation.svelte'), /\.bc-desktop-activation--who \{\s*margin: 2px 0 20px;/);
-  // The note sits 14 dp under « Utiliser un autre compte », nothing more (bureau-compte-sans-forfait*.dc.html).
-  assert.match(read('components/DesktopActivation.svelte'), /class="bc-first-launch--text-buttons bc-desktop-activation--other"><button type="button" class="bc-first-launch--text-button" onclick=\{otherAccount\}/);
-  assert.match(read('components/DesktopActivation.svelte'), /\.bc-first-launch--text-buttons\.bc-desktop-activation--other \{\s*margin-bottom: 0;/);
+  // Task 2026-12-12-587: « Aucun forfait actif » has an account button and its menu; the address line and « Utiliser un autre
+  // compte » are gone from the screen. The title is 20 dp above the choices, the note 30 dp under them (bureau-compte-sans-forfait*).
+  assert.doesNotMatch(activation, /--who|--other|otherAccount/);
+  assert.match(activation, /--no-plan-title \{\s*margin-bottom: 20px;/);
+  assert.match(activation, /\.bc-desktop-activation--note \{\s*margin: 30px 0 0;/);
+  const account = read('components/DesktopNoPlanAccount.svelte');
+  for (const key of ['ended', 'otherAccount', 'accountNotice', 'title']) assert.match(account, new RegExp(`desktopPlan\\.noPlan\\.${key}'`), key);
+  assert.match(account, /\{#if ended\}<span class="bc-no-plan-account--dot"/);
+  assert.match(read('components/DesktopFirstLaunch.svelte'), /accessMode === 'noPlan' && flow\.stack\.length <= 1\}<DesktopNoPlanAccount \/>/);
+  // The « Votre forfait » sheet opens 140 dp below the app's top on Windows, 104 on macOS (its mock-ups measure from under the menu bar).
   assert.match(read('components/DesktopPlanSheet.svelte'), /\.bc-desktop-plan-sheet\.bc-md3-dialog\) \{[^}]*padding-top: 140px;/);
   assert.match(read('components/DesktopPlanSheet.svelte'), /\.bc-desktop-plan-sheet--mac\.bc-md3-dialog\) \{\s*padding-top: 104px;/);
   for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, "Nitrox 32 %", lang);
+});
+
+test('where Benthic Bureau was bought (task 2026-12-12-588): « Achat unique dans l’App Store » or « Achat unique »', () => {
+  const answer = (store) => ({ desktopAccess: { granted: true, source: 'benthic_desktop' }, benthicDesktop: { purchased: true, ...(store ? { store } : {}) } });
+  assert.equal(planFromOverview(answer('apple')).bureauStore, 'apple');
+  assert.equal(planFromOverview(answer('web')).bureauStore, '');
+  assert.equal(planFromOverview(answer()).bureauStore, '', 'an older server does not say');
+  assert.equal(langs.fr.desktopPlan.plan[oneTimeKey('apple').split('.').pop()], 'Achat unique dans l’App Store');
+  assert.equal(langs.fr.desktopPlan.plan[oneTimeKey('').split('.').pop()], 'Achat unique');
+  for (const file of ['DesktopAccountSheet', 'DesktopPlanSheet', 'DesktopActivation']) assert.match(read(`components/${file}.svelte`), /oneTimeKey\(access\.bureauStore\)/, file);
+  // Kept on the device with the plan, and forgotten with it.
+  const kept = checkResult({ granted: true, plan: 'bureau', bureauStore: 'apple' }, 1);
+  assert.equal(remembered({ getItem: (k) => kept[k] ?? null }).bureauStore, 'apple');
+  const gone = checkResult({ granted: false }, 1);
+  assert.equal(remembered({ getItem: (k) => gone[k] ?? null }).bureauStore, '');
 });

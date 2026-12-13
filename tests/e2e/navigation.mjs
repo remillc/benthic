@@ -470,6 +470,7 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
         keep('desktopPlanEndsOn', access.planEndsOn);
         keep('desktopPlanStore', access.store);
         keep('desktopDataDeletedOn', access.dataDeletedOn);
+        keep('desktopBureauStore', access.bureauStore);
       }
       const answers = new Map();
       let n = 0;

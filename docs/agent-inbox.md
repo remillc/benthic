@@ -11045,7 +11045,9 @@ Christian decided this on 12 December 2026 (to-do #365). Corrects task 586 on on
 - [ ] MAS: first launch, purchase, cancelled purchase and success screens match the mock-ups; the silent check reports a missing transaction.
 - [ ] Texts in fr, en, de, es.
 
-## [ ] 2026-12-12-588 Desktop, Mac App Store version: account sheet of an App Store buyer, and the logbook to reopen when access is lost
+**Partly done (13 December 2026, branch `feature/desktop-account-menu`): points 1, 2, 3 and 5, for every desktop build.** `DesktopNoPlanAccount.svelte`: the account button with its red dot (only when Benthic+ has ended), its menu (the notice, « Se connecter avec un autre compte », « Se déconnecter »; arrows, Escape, click outside). The address line and « Utiliser un autre compte » are gone. Prices were already in US dollars. Compared with `bureau-compte-sans-forfait` and its macOS version; e2e in `tests/e2e/desktop-access.mjs`. **Left:** point 4 and « Restaurer les achats » (the Mac App Store build, StoreKit), which need a Mac and the Sandbox, with 586.
+
+## [x] 2026-12-12-588 Desktop, Mac App Store version: account sheet of an App Store buyer, and the logbook to reopen when access is lost
 
 Christian decided this on 12 December 2026 (to-do #365, last two screens). Builds on tasks 584 (security-scoped bookmark of the logbook) and 587. Mock-ups in `docs/mockups/`, canvas « Bureau », page « Pour commencer (macOS) », group « Version Mac App Store »: « Feuille du compte, votre forfait (Benthic Bureau) · Mac App Store » (`bureau-mas-compte-bureau`) and « Rouvrir le carnet, accès à confirmer · Mac App Store » (`bureau-mas-carnet-rouvrir`).
 
@@ -11062,6 +11064,8 @@ Christian decided this on 12 December 2026 (to-do #365, last two screens). Build
 - [ ] With a revoked bookmark, the recent line and the dialog match the mock-up, at start-up and on click; choosing the file reopens it and the next start opens it without asking.
 - [ ] A deleted file still shows « Carnet introuvable ».
 - [ ] Texts in fr, en, de, es.
+
+**Done (13 December 2026, branch `feature/desktop-account-menu`): point 1** (2 and 3 were withdrawn by 590). `GET /v1/account` gives `benthicDesktop.store` (`apple`, `web` or null; benthic-server 5b69f7c); the account sheet, « Votre forfait » and the plan line of « Pour commencer » read « Achat unique dans l’App Store » for `apple`, « Achat unique » otherwise (also with a server that does not say). Compared with `bureau-mas-compte-bureau`. The server must be deployed for the App Store wording to show.
 
 ## [x] 2026-12-12-589 Desktop: one logbook in a local git repository, one window
 
@@ -11092,13 +11096,15 @@ Christian decided this on 12 December 2026. The desktop gets the phone's model: 
 
 **Done (12 December 2026, branch `feature/desktop-single-logbook`).** One window, the logbook always `<userData>/carnet`; the menus, « Carnet fermé », « Nouveau carnet… » with « Exporter d’abord… » (the export dialog, then back), Réglages › Carnet without « Fichier du carnet », the transition screen and the title « Benthic » follow the mock-ups; a dropped file does nothing (the « déposer un fichier » sentences are gone). Migration: `adoptLegacyLogbook` (docs/architecture.md, section 10). Checked on the desktop at 1440 × 900 against the mock-ups with `tests/visual/compare.mjs`; The former install was then tried in the real Windows app (13 December 2026, a `logbooks.json` of the old format, real mouse clicks): the import, a restart, « Fermer le carnet », « Ouvrir », « Nouveau carnet… » with « Exporter d’abord… » and « Remplacer ». That run found and fixed: the transition's blue row could not be clicked, its import had no logbook to go into, the sample dives came with it, « Carnet fermé » was hidden under the logbook, and the settings of the device were read before they were loaded in every built app (`keepSettingsFirst` in `app/vite.config.js` now fails such a build). The macOS menus were not tried on a Mac. One difference from the mock-up: the name field of « Nouveau carnet » is the app's shared filled field, not an outlined one.
 
-## [ ] 2026-12-12-590 Corrections to tasks 584, 587 and 588 after the one-logbook decision (task 589)
+## [x] 2026-12-12-590 Corrections to tasks 584, 587 and 588 after the one-logbook decision (task 589)
 
 Christian decided this on 12 December 2026.
 
 - [x] **584 (Mac App Store, point 2 « Files »):** no security-scoped bookmark is needed. The logbook lives in the app's container, which the app reaches without asking. Only « Importer » and « Exporter » go through the system dialogs (plus the backups and the sample logbook, inside the container). Remove any bookmark code already merged for reopening a logbook file, and the plain message « open the logbook again ».
 - **587:** nothing changes; check that no screen of it relies on « Ouvrir un carnet » or on the recent list (« Importer un carnet » and « Créer un carnet » on « Benthic Bureau acheté » stay; « Créer un carnet » is « Nouveau carnet » of task 589 on an empty logbook, so no replacement warning there).
 - **588:** point 2 (« Rouvrir votre carnet », « accès à confirmer » in « Carnets récents ») is withdrawn; its mock-up `bureau-mas-carnet-rouvrir` is deleted. Point 3 (« sur ce Mac » on « Ouvrir un carnet ») is withdrawn too: that screen no longer exists. Point 1 (account sheet of an App Store buyer) stays.
+
+**Done (13 December 2026).** 587: none of its mock-ups (`bureau-mas-*`, `bureau-compte-sans-forfait*`) nor its code relies on « Ouvrir un carnet » or on the recent list. 588: only point 1 was built; the mock-up `bureau-mas-carnet-rouvrir` is not in the repository.
 
 ## [x] 2026-12-13-591 Desktop « Remplacer ce carnet ? » (.benthic file): one row of buttons, Remplacer filled
 

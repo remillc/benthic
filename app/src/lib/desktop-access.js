@@ -33,6 +33,7 @@ export const KEYS = Object.freeze({
   planEndsOn: 'bc.desktopPlanEndsOn',
   /** Where Benthic+ was bought (`apple`, `google`): kept after the subscription ends, when the server no longer says it. */
   planStore: 'bc.desktopPlanStore',
+  bureauStore: 'bc.desktopBureauStore',
   /** The day the Benthic+ data of an ended subscription is deleted. */
   dataDeletedOn: 'bc.desktopDataDeletedOn',
 });
@@ -113,6 +114,7 @@ export function checkResult(right, now) {
     [KEYS.plan]: right.granted ? right.plan || 'plus' : '',
     [KEYS.planEndsOn]: right.granted ? right.endsOn ?? '' : '',
     [KEYS.dataDeletedOn]: right.granted ? '' : right.dataDeletedOn ?? '',
+    [KEYS.bureauStore]: right.granted ? right.bureauStore ?? '' : '',
     ...(right.store ? { [KEYS.planStore]: right.store } : {}),
   };
 }
@@ -120,7 +122,7 @@ export function checkResult(right, now) {
 /**
  * What the device remembers, read from a store with `getItem`.
  * @param {{ getItem: (key: string) => string|null }} store
- * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, store: import('./desktop-plan.js').Store, dataDeletedOn: string }}
+ * @returns {{ granted: boolean|null, endedOn: string, checkedAt: number|null, seenAt: number|null, plan: import('./desktop-plan.js').Plan, planEndsOn: string, store: import('./desktop-plan.js').Store, dataDeletedOn: string, bureauStore: 'apple'|'' }}
  */
 export function remembered(store) {
   const granted = store.getItem(KEYS.granted);
@@ -136,6 +138,7 @@ export function remembered(store) {
     planEndsOn: store.getItem(KEYS.planEndsOn) ?? '',
     store: planStore === 'apple' || planStore === 'google' ? planStore : '',
     dataDeletedOn: store.getItem(KEYS.dataDeletedOn) ?? '',
+    bureauStore: store.getItem(KEYS.bureauStore) === 'apple' ? 'apple' : '',
   };
 }
 

@@ -119,10 +119,16 @@
    "signedIn": true,
    "granted": false,
    "daysAgo": 0,
-   "endedOn": "2026-11-20",
+   "endedOn": "2026-11-03",
    "store": "google",
-   "dataDeletedOn": "2027-02-18"
-  }
+   "dataDeletedOn": "2026-12-03",
+   "email": "vous@exemple.com"
+  },
+  "setup": [
+   {
+    "click": ".bc-no-plan-account--button"
+   }
+  ]
  },
  {
   "mockup": "docs/mockups/bureau-carnet-exemple.dc.html",
@@ -331,12 +337,18 @@
    "signedIn": true,
    "granted": false,
    "daysAgo": 0,
-   "endedOn": "2026-11-20",
+   "endedOn": "2026-11-03",
    "store": "apple",
-   "dataDeletedOn": "2027-02-18"
+   "dataDeletedOn": "2026-12-03",
+   "email": "vous@exemple.com"
   },
   "platform": "darwin",
-  "chrome": 60
+  "chrome": 60,
+  "setup": [
+   {
+    "click": ".bc-no-plan-account--button"
+   }
+  ]
  },
  {
   "mockup": "docs/mockups/bureau-carnet-exemple-macos.dc.html",
@@ -390,6 +402,26 @@
    "granted": true,
    "daysAgo": 0,
    "plan": "bureau"
+  },
+  "platform": "darwin",
+  "setup": [
+   {
+    "click": ".bc-account-avatar"
+   }
+  ],
+  "chrome": 60
+ },
+ {
+  "mockup": "docs/mockups/bureau-mas-compte-bureau.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "access": {
+   "signedIn": true,
+   "granted": true,
+   "daysAgo": 0,
+   "plan": "bureau",
+   "bureauStore": "apple"
   },
   "platform": "darwin",
   "setup": [

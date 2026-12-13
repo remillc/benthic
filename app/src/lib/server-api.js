@@ -82,7 +82,7 @@ export function errorFromResponse(status, body) {
  *   storage?: { usedBytes?: number, limitBytes?: number },
  *   benthicPlus?: { active: boolean, endsOn?: string, endedOn?: string, storeName?: 'apple'|'google', dataDeletedOn?: string,
  *     store?: boolean, manualUntil?: string, manualReason?: string },
- *   benthicDesktop?: { purchased: boolean, purchasedOn?: string },
+ *   benthicDesktop?: { purchased: boolean, purchasedOn?: string, store?: 'apple'|'web' },
  *   desktopAccess?: { granted: boolean, source?: 'benthic_plus'|'benthic_desktop' },
  * }} AccountOverview
  * Tasks 2026-11-27-414 and 416: `benthicPlus` is the annual subscription (`endsOn`: the end of the period paid, `endedOn`: the day the last
@@ -160,6 +160,7 @@ export function overviewOf(r) {
   if (desktop && typeof desktop === 'object' && typeof desktop.purchased === 'boolean') {
     out.benthicDesktop = { purchased: desktop.purchased };
     if (day(desktop.purchasedOn)) out.benthicDesktop.purchasedOn = day(desktop.purchasedOn);
+    if (desktop.store === 'apple' || desktop.store === 'web') out.benthicDesktop.store = desktop.store;
   }
   const da = r?.desktopAccess;
   if (da && typeof da === 'object' && typeof da.granted === 'boolean') {
