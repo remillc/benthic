@@ -25,7 +25,8 @@ export function numberText(dive) {
 }
 
 /**
- * What a sync changed in a dive, as a sentence: « Compagnon ajouté : Michael », « Site : Northern Arch, auparavant « Site à préciser » ».
+ * What a sync changed in a dive, as a sentence: « Compagnon ajouté : Michael », « Site choisi, auparavant « Site à préciser » »
+ * (the site itself has its own line in the row, task 2026-12-13-593).
  * @param {FieldChange} c
  */
 export function changeText(c) {
@@ -33,7 +34,7 @@ export function changeText(c) {
   const from = c.from.replace(/\s+/g, ' ').trim();
   switch (c.key) {
     case 'site':
-      return !to ? t('backup.change.siteRemoved', { from }) : from ? t('backup.change.site', { to, from }) : t('backup.change.siteSet', { to });
+      return !to ? t('backup.change.siteRemoved', { from }) : t('backup.change.site', { from: from || t('dive.siteNotSet') });
     case 'buddy':
       return !from ? t('backup.change.buddyAdded', { to }) : !to ? t('backup.change.buddyRemoved', { from }) : t('backup.change.buddy', { to, from });
     case 'divemaster':

@@ -1676,8 +1676,7 @@
       "rowShort": "{number} · {site}"
     },
     "change": {
-      "site": "Tauchplatz: {to}, vorher „{from}“",
-      "siteSet": "Tauchplatz: {to}",
+      "site": "Tauchplatz gewählt, vorher „{from}“",
       "siteRemoved": "Tauchplatz entfernt, vorher „{from}“",
       "buddyAdded": "Buddy hinzugefügt: {to}",
       "buddyRemoved": "Buddy entfernt: {from}",
