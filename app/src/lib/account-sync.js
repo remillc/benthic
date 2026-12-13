@@ -77,6 +77,52 @@ export function workingCopyName(repositoryUrl) {
 /** @param {unknown} e @returns {string} */
 export const codeOf = (e) => String(/** @type {any} */ (e)?.code ?? /** @type {any} */ (e)?.message ?? '');
 
+/** Where the working copy is when its usual folder could not be used: `{ base, n }`, the folder `<base>-<n>`. Never synced. */
+const COPY_PATH = 'meta/working-copy.json';
+/** How many folders `freshCopy` tries. */
+const COPY_TRIES = 3;
+
+/** The number of the folder in use, 0 for the usual one. @param {import('./file-store.js').FileStore} store @param {string} base */
+async function copyNumber(store, base) {
+  const kept = await store.read(COPY_PATH).catch(() => null);
+  return kept?.base === base && Number.isInteger(kept.n) && kept.n > 0 ? kept.n : 0;
+}
+
+const copyName = (/** @type {string} */ base, /** @type {number} */ n) => (n ? `${base}-${n}` : base);
+
+/** The folder of this device's working copy of a repository. @param {import('./file-store.js').FileStore} store @param {string} repositoryUrl */
+export async function workingCopyOf(store, repositoryUrl) {
+  const base = workingCopyName(repositoryUrl);
+  return copyName(base, await copyNumber(store, base));
+}
+
+/**
+ * A new clone in place of this device's working copy, whatever state that copy is in. A folder the system will not let go
+ * (a file held open by another program, 13 December 2026) is left behind and another one is used from then on: the diver is
+ * never stuck on a folder. The server's answers (offline, access refused) are thrown as they are.
+ * @param {any} core @param {import('./file-store.js').FileStore} store
+ * @param {{ repositoryUrl: string, username: string, token: string }} access
+ * @returns {Promise<string>} the folder
+ */
+export async function freshCopy(core, store, access) {
+  const base = workingCopyName(access.repositoryUrl);
+  const first = await copyNumber(store, base);
+  for (let n = first; ; n++) {
+    const dir = copyName(base, n);
+    try {
+      await core.bgitRemove({ dir });
+      await core.bgitClone({ dir, username: access.username, token: access.token, branch: BRANCH, url: access.repositoryUrl });
+    } catch (e) {
+      // On this device only: the folder, not the server.
+      if (!/^(GIT_ERROR|EXISTS)/.test(codeOf(e)) || n + 1 >= first + COPY_TRIES) throw e;
+      console.warn('The working copy cannot be replaced, another folder is used', e);
+      continue;
+    }
+    if (n !== first) await store.write(COPY_PATH, { format: 1, base, n });
+    return dir;
+  }
+}
+
 /**
  * What a run reports.
  * @typedef {Object} SyncResult
@@ -812,8 +858,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     if (!access?.repositoryUrl || !access.token) return { status: 'noSession' };
     const accountKey = repositoryKey(access.repositoryUrl);
     currentAccountId = accountKey;
-    const dir = workingCopyName(access.repositoryUrl);
-    const gitAccess = { dir, username: access.username, token: access.token, branch: BRANCH };
+    let dir = await workingCopyOf(store, access.repositoryUrl);
+    let gitAccess = { dir, username: access.username, token: access.token, branch: BRANCH };
 
     try {
       await ensureShortIds(store, { now });
@@ -843,14 +889,13 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
       try {
         await core.bgitHead({ dir, branch: BRANCH });
       } catch (e) {
-        if (codeOf(e) !== 'NO_WORKING_COPY') throw e;
+        if (syncState && codeOf(e) !== 'NO_WORKING_COPY') throw e;
         present = false;
       }
-      if (present && !syncState) {
-        await core.bgitRemove({ dir });
-        present = false;
+      if (!present || !syncState) {
+        dir = await freshCopy(core, store, access);
+        gitAccess = { ...gitAccess, dir };
       }
-      if (!present) await core.bgitClone({ ...gitAccess, url: access.repositoryUrl });
 
       let keys = await readKeyState(dir);
       if (!pullOnly && syncState) await shortIdPass(dir, false);
@@ -1149,7 +1194,7 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     const access = await core.serverSessionAccess();
     if (!access?.repositoryUrl || !access.token) throw new Error('NOT_SIGNED_IN');
     currentAccountId = repositoryKey(access.repositoryUrl);
-    return { access, dir: workingCopyName(access.repositoryUrl) };
+    return { access, dir: await workingCopyOf(store, access.repositoryUrl) };
   }
 
   return {
@@ -1210,7 +1255,6 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
     fetchKeys() {
       const next = queue.then(async () => {
         const { access, dir } = await session();
-        const gitAccess = { dir, username: access.username, token: access.token, branch: BRANCH };
         let present = true;
         try {
           await core.bgitHead({ dir, branch: BRANCH });
@@ -1218,8 +1262,8 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
           if (codeOf(e) !== 'NO_WORKING_COPY') throw e;
           present = false;
         }
-        if (!present) await core.bgitClone({ ...gitAccess, url: access.repositoryUrl });
-        else await core.bgitPull({ ...gitAccess, ...author });
+        if (!present) return readKeyState(await freshCopy(core, store, access));
+        await core.bgitPull({ dir, username: access.username, token: access.token, branch: BRANCH, ...author });
         return readKeyState(dir);
       });
       queue = next.catch(() => {});
@@ -1287,19 +1331,10 @@ export function createAccountSync({ core, store, box, now = () => new Date(), se
      */
     takeAccount() {
       const next = queue.then(async () => {
-        const { access, dir } = await session();
+        const { access } = await session();
         const accountKey = repositoryKey(access.repositoryUrl);
-        const gitAccess = { dir, username: access.username, token: access.token, branch: BRANCH };
-        // A fresh copy: nothing of an earlier, unfinished run (a join that was not confirmed) is kept or sent.
-        let present = true;
-        try {
-          await core.bgitHead({ dir, branch: BRANCH });
-        } catch (e) {
-          if (codeOf(e) !== 'NO_WORKING_COPY') throw e;
-          present = false;
-        }
-        if (present) await core.bgitRemove({ dir });
-        await core.bgitClone({ ...gitAccess, url: access.repositoryUrl });
+        // A fresh copy: nothing of an earlier, unfinished run (a join that was not confirmed, a damaged folder) is kept or sent.
+        const dir = await freshCopy(core, store, access);
         const keys = await readKeyState(dir);
         const head = (await core.bgitHead({ dir, branch: BRANCH })).head ?? null;
         const remotePaths = (await core.bgitFiles({ dir })).files.filter(isSyncedPath);

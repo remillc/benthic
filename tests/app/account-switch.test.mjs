@@ -3,13 +3,15 @@
 // « Garder seulement les données de mon compte » replaces its copy with the signed-in account's without writing anything to either account.
 // The engine (app/src/lib/account-sync.js) runs over real git (tests/app/fake-bgit.mjs): one remote per account.
 import test from 'node:test';
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from 'node:assert/strict';
 import { createFileStore, memoryBackend } from '../../app/src/lib/file-store.js';
 import { createSecretBox, keyringOf, toBase64 } from '../../app/src/lib/secret-box.js';
 import { createProfile, emptyInfo } from '../../app/src/lib/profile.js';
 import { repositoryKey } from '../../app/src/lib/server-logbook.js';
 import { createInventory } from '../../app/src/lib/inventory.js';
-import { createAccountSync, isSyncedPath, pendingItemCount } from '../../app/src/lib/account-sync.js';
+import { createAccountSync, isSyncedPath, pendingItemCount, workingCopyName, workingCopyOf } from '../../app/src/lib/account-sync.js';
 import { takenSettings } from '../../app/src/lib/settings-sync.js';
 import { FakeBgit, FakeRemote } from './git-history-core.mjs';
 
@@ -239,6 +241,41 @@ test('« Prendre » offline changes nothing on the device', async () => {
     assert.deepEqual(await s.tablet.meta(), metaBefore);
     delete s.tablet.core.before.bgitClone;
     assert.equal((await s.tablet.sync.run()).status, 'differentAccount', 'the choice is still asked');
+  } finally {
+    s.cleanup();
+  }
+});
+
+test('« Prendre » with a folder the system will not let go: another folder is used, and the next syncs stay on it', async () => {
+  const s = await twoAccounts();
+  try {
+    s.tablet.signIn(s.remoteB, URL_B, 'vous@example.com');
+    const usual = workingCopyName(URL_B);
+    // What an interrupted removal left, and a file in it held open by another program.
+    mkdirSync(join(s.tablet.core.root, usual, '.git'), { recursive: true });
+    s.tablet.core.heldFolders.add(usual);
+    const taken = await s.tablet.sync.takeAccount();
+    assert.equal(taken.status, 'synced');
+    assert.equal(await workingCopyOf(s.tablet.store, URL_B), `${usual}-1`);
+    assert.ok(!(await s.tablet.names()).includes('Masque A'), 'the device holds B’s data');
+    await s.tablet.inventory.saveGear({ name: 'Lampe', type: 'light' });
+    const next = await s.tablet.sync.run();
+    assert.equal(next.status, 'synced');
+    assert.equal(next.sent, 1);
+    assert.ok(!isSyncedPath('meta/working-copy.json'));
+  } finally {
+    s.cleanup();
+  }
+});
+
+test('a first sync (« Ajouter ») with a folder the system will not let go uses another one too', async () => {
+  const s = await twoAccounts();
+  try {
+    s.tablet.signIn(s.remoteB, URL_B, 'vous@example.com');
+    s.tablet.core.heldFolders.add(workingCopyName(URL_B));
+    await s.tablet.store.remove('meta/sync.json');
+    assert.equal((await s.tablet.sync.run()).status, 'joinNeeded');
+    assert.equal(await workingCopyOf(s.tablet.store, URL_B), `${workingCopyName(URL_B)}-1`);
   } finally {
     s.cleanup();
   }

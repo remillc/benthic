@@ -16,7 +16,7 @@ import { repositoryKey } from './server-logbook.js';
 import { sameComputer } from './dc-model.js';
 import { recordKey, undersuitFields, undersuitIdsOf } from './inventory.js';
 import { fromBase64 } from './secret-box.js';
-import { BRANCH, SYNCED_PREFIXES, codeOf, isSyncedPath, workingCopyName } from './account-sync.js';
+import { BRANCH, SYNCED_PREFIXES, codeOf, freshCopy, isSyncedPath } from './account-sync.js';
 import { SETTINGS_PATH, mergeSettingsFile } from './settings-sync.js';
 import { typeKey } from './cylinder-type-files.js';
 import { isAutoPiece } from './auto-pieces.js';
@@ -168,7 +168,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
   const stamp = () => now().toISOString().replace(/\.\d{3}Z$/, 'Z');
   const author = { ...(authorName ? { authorName } : {}), ...(authorEmail ? { authorEmail } : {}) };
 
-  /** @returns {Promise<{ access: any, accountKey: string, dir: string }|JoinAnalysis>} */
+  /** @returns {Promise<{ access: any, accountKey: string }|JoinAnalysis>} */
   async function session() {
     /** @type {any} */
     let access;
@@ -182,22 +182,17 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     const syncState = await store.read('meta/sync.json');
     if (syncState?.accountKey && syncState.accountKey !== accountKey) return { state: 'DIFFERENT_ACCOUNT' };
     if (syncState?.accountKey) return { state: 'nothing' };
-    return { access, accountKey, dir: workingCopyName(access.repositoryUrl) };
+    return { access, accountKey };
   }
 
   /**
    * A fresh working copy of the server's branch: its synced files, and the synced paths the account deleted (present in
    * some commit of the branch's history, absent from its head): a device must not bring those back.
-   * @param {any} access @param {string} dir
-   * @returns {Promise<{ files: Map<string, Record<string, any>>, deleted: Set<string> }>}
+   * @param {any} access
+   * @returns {Promise<{ dir: string, files: Map<string, Record<string, any>>, deleted: Set<string> }>}
    */
-  async function freshRemote(access, dir) {
-    try {
-      await core.bgitRemove({ dir });
-    } catch {
-      // No copy to remove.
-    }
-    await core.bgitClone({ dir, username: access.username, token: access.token, branch: BRANCH, url: access.repositoryUrl });
+  async function freshRemote(access) {
+    const dir = await freshCopy(core, store, access);
     const paths = (await core.bgitFiles({ dir })).files.filter(isSyncedPath);
     const texts = paths.length ? (await core.bgitRead({ dir, paths })).texts : [];
     /** @type {Map<string, Record<string, any>>} */
@@ -212,7 +207,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
     // An older native core without the call cannot tell: nothing counts as deleted (the former behaviour).
     const deleted = new Set(typeof core.bgitDeletedPaths === 'function' ? (await core.bgitDeletedPaths({ dir, branch: BRANCH, prefixes: SYNCED_PREFIXES })).paths.filter(isSyncedPath) : []);
     for (const path of files.keys()) deleted.delete(path);
-    return { files, deleted };
+    return { dir, files, deleted };
   }
 
   /** The device's synced files. @returns {Promise<Map<string, Record<string, any>>>} */
@@ -608,7 +603,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       const s = await session();
       if ('state' in s) return s;
       try {
-        const { files: remote, deleted } = await freshRemote(s.access, s.dir);
+        const { files: remote, deleted } = await freshRemote(s.access);
         const local = await localFiles();
         if (!local.size || !remote.size) return { state: 'nothing' };
         const plan = await buildPlan(local, remote, new Map(), { reseal: false }, deleted);
@@ -636,7 +631,7 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
       const answers = answersOf(resolutions);
       try {
         for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
-          const { files: remote, deleted } = await freshRemote(s.access, s.dir);
+          const { dir, files: remote, deleted } = await freshRemote(s.access);
           const local = await localFiles();
           if (!local.size || !remote.size) return { state: 'nothing' };
           // Before the first push every existing file is pending: whatever happens next, nothing is forgotten.
@@ -647,16 +642,16 @@ export function createAccountJoin({ core, store, box, now = () => new Date(), au
           const remoteText = (/** @type {string} */ path) => (remote.has(path) ? sortedJson(remote.get(path)) : null);
           const writes = [...plan.finalFiles].filter(([path, v]) => remoteText(path) !== sortedJson(v)).map(([path, v]) => ({ path, text: sortedJson(v) }));
           if (writes.length) {
-            await core.bgitWrite({ dir: s.dir, files: writes });
-            await core.bgitCommit({ dir: s.dir, paths: writes.map((w) => w.path), message: JOIN_MESSAGE, ...author });
+            await core.bgitWrite({ dir, files: writes });
+            await core.bgitCommit({ dir, paths: writes.map((w) => w.path), message: JOIN_MESSAGE, ...author });
             try {
-              await core.bgitPush({ dir: s.dir, username: s.access.username, token: s.access.token, branch: BRANCH });
+              await core.bgitPush({ dir, username: s.access.username, token: s.access.token, branch: BRANCH });
             } catch (e) {
               if (codeOf(e) === 'REJECTED' && attempt < MAX_ATTEMPTS) continue; // the server moved: plan again from its new state
               throw e;
             }
           }
-          const { head } = await core.bgitHead({ dir: s.dir, branch: BRANCH });
+          const { head } = await core.bgitHead({ dir, branch: BRANCH });
 
           // The device now holds what the server holds, under the server's ids.
           /** @type {[string, string|null][]} */ const expected = [];
