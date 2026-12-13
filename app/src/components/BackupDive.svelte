@@ -112,6 +112,8 @@
           <div class="bc-backup--row" role="listitem">
             <span class="bc-backup--texts">
               <span class="bc-backup--row-title">{versionWhen(v.time)}</span>
+              <!-- The site as that version has it, above what the sync changed (Christian, 13 December 2026). -->
+              {#if v.dir}<span class="bc-backup--row-site" class:bc-backup--row-site-none={!v.site}>{v.site || t('dive.siteNotSet')}</span>{/if}
               <span class="bc-backup--row-line">{diveVersionLine(v)}</span>
             </span>
             {#if v.current}

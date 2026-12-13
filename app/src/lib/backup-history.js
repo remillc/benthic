@@ -353,6 +353,7 @@ export async function divesAt(core, commit) {
  * @property {boolean} current the dive as it is now
  * @property {FieldChange[]} changes what that sync changed in the dive
  * @property {string} computer the dive computer it was downloaded from, for a new dive; '' otherwise
+ * @property {string} site the name of the dive's site in that version; '' when it had none
  */
 
 /**
@@ -390,6 +391,7 @@ export async function diveVersions(core, key, { limit = 30, pageSize = 100, onfo
         current: false,
         changes: state === 'modified' ? diveFieldChanges({ dive: older.dive, computer: older.computer, sites: () => oldSite }, { dive: newer.dive, computer: newer.computer, sites: () => newSite }) : [],
         computer: state === 'new' ? computerModel(newer.computer) : '',
+        site: newSite,
       });
       // The newest entry is the dive as it is now when the dive exists in the current logbook.
       if (out.length === 1 && head && state !== 'deleted' && (await divesAt(core, head)).get(key)) out[0].current = true;
