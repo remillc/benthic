@@ -18,7 +18,6 @@
   import { freeTerms, withFreeTerms } from '../lib/free-terms.svelte.js';
   import ReleaseField from './ReleaseField.svelte';
   import WelcomeHelpLink from './WelcomeHelpLink.svelte';
-  import RecentLogbooks from './RecentLogbooks.svelte';
   import ImportFormats from './ImportFormats.svelte';
   import CsvImportDialog from './CsvImportDialog.svelte';
   import { pickCsvFiles } from '../lib/csv-import.js';
@@ -60,26 +59,21 @@
   import { deviceKind, deviceKey, iosPhone } from '../lib/first-launch-phone.js';
   import { layout, ios, desktopApp, desktopMac } from '../lib/layout.svelte.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
-  import { cloudErrorKey, creationErrorKey } from '../lib/desktop-logbooks.js';
-  import { DROP_STEPS, droppedFiles, nameFromGitUrl, parkPending, pendingFromSource, signInFailure, signInTo, PENDING_IMPORT_KEY, markNewLogbook, NEW_LOGBOOK_KEY } from '../lib/desktop-first-launch.js';
+  import { creationErrorKey } from '../lib/desktop-logbooks.js';
+  import { saveSnapshot } from '../lib/snapshot.js';
+  import { clearDetailSnapshot } from '../lib/detail-snapshot.js';
+  import { nameFromGitUrl, parkPending, pendingFromSource, PENDING_IMPORT_KEY, markNewLogbook, NEW_LOGBOOK_KEY } from '../lib/desktop-first-launch.js';
   import { addNewLogbookTypes } from '../lib/cylinder-type-library.svelte.js';
   import { t, currentLocale } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
   import { formatInstantDate } from '../lib/format.js';
-  import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
   import DesktopActivation from './DesktopActivation.svelte';
   import DesktopDiscoverPlus from './DesktopDiscoverPlus.svelte';
 
-  /**
-   * `recents`: the desktop window without a logbook, after first use (task 2026-11-16-241): the first step shows the
-   * recent logbooks above the three choices, which are compact and neutral, and no demo link.
-   * @type {{ f7router: any, recents?: boolean, shown?: boolean }}
-   */
-  let { f7router, recents = false, shown = true } = $props();
+  /** @type {{ f7router: any, shown?: boolean }} */
+  let { f7router, shown = true } = $props();
 
   const step = $derived(currentStep());
-  /** The desktop window without a logbook, opened read only (task 2026-11-27-414): nothing here creates or imports a logbook. */
-  const readOnlyBrowse = $derived(desktopApp && desktopReadOnly());
   /** « Retour » of the tablet's offer (task 2026-11-18-282), except right after a sign-in where the code is spent. */
   const tabletOfferBack = $derived(step === 'benthicPlusOffer' && !layout.narrow && !desktopApp && offerShowsSignIn(flow.stack));
   /** Benthic+ on a tablet and an iPad (task 2026-12-07-533): the offer's column is tightened to fit 800 dp, and « Tout ce qui est
@@ -101,7 +95,7 @@
   const service = $derived([ICLOUD_SERVICE, ...CLOUD_SERVICES].find((s) => s.key === flow.service) ?? CLOUD_SERVICES[0]);
   /**
    * The desktop app's window without a logbook: it takes the logbook this first launch makes (the main process
-   * creates it and the window reloads on it), and the cloud connection is the desktop app's own (desktop/cloud.cjs).
+   * creates it and the window reloads on it).
    */
   const windowTakes = desktopApp && noLogbook;
   const serviceName = $derived(t(service.text));
@@ -177,12 +171,6 @@
   /** @returns {any} the desktop app's bridge (window.benthicDesktop) */
   const bridge = () => /** @type {any} */ (globalThis).benthicDesktop;
 
-  /**
-   * The cloud connection is real in the desktop app's window without a logbook, on the path that creates a logbook:
-   * the main process signs in (desktop/cloud.cjs) and creates the file in the service. Opening a logbook of the
-   * account is not built yet (the main process cannot list an account's logbooks), so that path keeps its message.
-   */
-  const realCloud = $derived(windowTakes && (step === 'cloudConnect' || step === 'cloudConnected'));
   /** Another account is being chosen from the connected screen. */
   let switching = $state(false);
   /** Each sign-in has a number: the answer of one that was cancelled, or left with « Retour », is dropped. */
@@ -190,47 +178,16 @@
 
   /**
    * « Se connecter à {service} » and « Réessayer »: the provider's page opens in the browser and the screen
-   * waits for the answer. In the desktop app's window without a logbook the sign-in is real; elsewhere idea #74 is
-   * not built yet: nothing opens and the message says so.
+   * waits for the answer. Idea #74 is not built yet: nothing opens and the message says so (the desktop app has no cloud
+   * logbooks since 12 December 2026).
    */
   function signIn() {
-    if (realCloud) return void desktopSignIn(step === 'cloudConnected');
     if (!CLOUD_CONNECTION_AVAILABLE) return cloud();
     flow.connection = connectionNext(flow.connection, 'start');
   }
 
-  /** @param {boolean} another « Changer de compte »: the connected screen stays, the account changes */
-  async function desktopSignIn(another) {
-    const run = ++signInRun;
-    const provider = flow.service;
-    if (another) switching = true;
-    else flow.connection = connectionNext(flow.connection, 'start');
-    try {
-      const status = await signInTo(bridge().logbooks, provider, another);
-      if (run !== signInRun) return;
-      flow.account = status.account || serviceName;
-      if (!another) go('connected');
-    } catch (e) {
-      if (run !== signInRun) return;
-      const failure = signInFailure(e);
-      if (failure === 'unavailable') {
-        flow.connection = 'idle';
-        cloud();
-      } else if (failure === 'cancelled') {
-        flow.connection = 'idle';
-      } else if (another) {
-        showSnackbar(t(cloudErrorKey(/** @type {any} */ (e), provider)));
-      } else {
-        flow.connection = connectionNext(flow.connection, 'refused');
-      }
-    } finally {
-      if (run === signInRun) switching = false;
-    }
-  }
-
   /** « Rouvrir la page »: the provider's page again, in the browser. */
   function reopenPage() {
-    if (realCloud) return void bridge().logbooks.cloudReopenSignIn({ provider: flow.service });
     if (!CLOUD_CONNECTION_AVAILABLE) return cloud();
   }
 
@@ -238,7 +195,6 @@
   function abandonSignIn() {
     signInRun++;
     switching = false;
-    if (realCloud && flow.connection === 'waiting') bridge().logbooks.cloudCancelSignIn({ provider: flow.service });
   }
 
   /** « Annuler » of the connection in progress: back to « Se connecter ». */
@@ -304,9 +260,10 @@
   }
 
   /**
-   * The desktop app's window without a logbook: the main process creates the logbook (the system's save dialog, a
-   * git repository or a cloud service) and this window reloads on it. What the diver brought is parked first and
-   * imported once the logbook is open (lib/desktop-pending-import.js).
+   * The desktop app's start screen (the logbook closed): the main process makes the new logbook (on this computer, or
+   * the git repository of the Benthic server's account) in place of the one of this computer, once the diver confirmed
+   * « Remplacer le carnet ? », and this window reloads on it (desktop/windows.cjs). What the diver brought is parked
+   * first and imported once the logbook is open (lib/desktop-pending-import.js).
    * @param {Record<string, unknown>} where `where` and what it needs (provider, address…)
    * @param {string} [name] the logbook's name; the one typed by default
    * @returns {Promise<boolean>} false when the diver cancelled (the save dialog)
@@ -321,6 +278,10 @@
         parked = true;
       }
       markNewLogbook(sessionStorage);
+      // The pictures of the logbook shown at the last start (a cache) are not drawn while the new one loads; the window
+      // reloads as soon as the new logbook is made.
+      saveSnapshot(null);
+      clearDetailSnapshot();
       const result = await bridge().logbooks.create({ ...where, name });
       if (result.canceled || !result.opened) throw Object.assign(new Error(result.canceled ? 'CANCELLED' : 'NOT_OPENED'), { cancelled: !!result.canceled });
       return true;
@@ -343,30 +304,15 @@
     }
   }
 
-  /** The error of a creation in this window, as a message. @param {unknown} e @param {string} [provider] */
-  function creationFailed(e, provider = '') {
+  /** The error of a creation in this window, as a message. @param {unknown} e */
+  function creationFailed(e) {
     console.error('Creating the logbook', /** @type {any} */ (e)?.message);
-    showSnackbar(t(provider ? cloudErrorKey(/** @type {any} */ (e), provider) : creationErrorKey(/** @type {any} */ (e))));
+    showSnackbar(t(creationErrorKey(/** @type {any} */ (e))));
   }
 
-  /** « Créer le carnet » of the connected screen: in the desktop app's window the file is created in the service. */
-  async function createCloud() {
-    // iCloud Drive: the Mac's own account cannot be reached from here yet (no Mac to try it on): the message says so.
-    if (!windowTakes || service.key === 'icloud') return cloud();
-    if (busy || nameInvalid) return;
-    busy = true;
-    try {
-      await createInWindow({ where: 'cloud', provider: flow.service });
-    } catch (e) {
-      creationFailed(e, flow.service);
-    } finally {
-      busy = false;
-    }
-  }
-
-  /** The WebDAV form, in the window without a logbook: the logbook is created on the server, which checks the account. */
-  async function createWebdav() {
-    await createInWindow({ where: 'cloud', provider: 'webdav', server: flow.webdav.url.trim(), username: flow.webdav.user.trim(), password: flow.webdav.password });
+  /** « Créer le carnet » of the connected screen: a logbook in a cloud drive is not built yet, the message says so. */
+  function createCloud() {
+    return cloud();
   }
 
   /** The git form, in the window without a logbook (an empty repository gets the logbook; one that holds it is opened). */
@@ -594,43 +540,6 @@
     if (demoAsked) return;
     demoAsked = true;
     void canTryDemo().then((yes) => (demoOffered = yes));
-  });
-
-  /** A file is being dragged over the window, on a step that takes it (the drop line lights up). */
-  let dragging = $state(false);
-
-  // Desktop app: a file dropped on the first screen or on « Importer un carnet » starts the import with it. A drop
-  // anywhere is kept from opening the file in the window.
-  onMount(() => {
-    if (!desktopApp) return;
-    const takes = () => DROP_STEPS.includes(currentStep()) && !busy;
-    /** @param {DragEvent} e */
-    const over = (e) => {
-      if (!e.dataTransfer?.types?.includes('Files')) return;
-      e.preventDefault();
-      dragging = takes();
-    };
-    /** @param {DragEvent} e */
-    const drop = (e) => {
-      dragging = false;
-      if (!e.dataTransfer?.types?.includes('Files')) return;
-      e.preventDefault();
-      const files = droppedFiles(e.dataTransfer);
-      if (!files.length || !takes()) return;
-      if (currentStep() === 'start') go('import');
-      void bring(files);
-    };
-    const leave = (/** @type {DragEvent} */ e) => {
-      if (!e.relatedTarget) dragging = false;
-    };
-    window.addEventListener('dragover', over);
-    window.addEventListener('drop', drop);
-    window.addEventListener('dragleave', leave);
-    return () => {
-      window.removeEventListener('dragover', over);
-      window.removeEventListener('drop', drop);
-      window.removeEventListener('dragleave', leave);
-    };
   });
 
   // A logbook file another app shared (« Open with », « Share to », lib/open-link.js): « Importer un carnet »
@@ -954,13 +863,6 @@
   {/if}
 {/snippet}
 
-<!-- Desktop app, task 2026-11-16-228: a logbook file dropped on the window starts the import with that file. -->
-{#snippet dropLine()}
-  {#if desktopApp}
-    <p class="bc-first-launch--drop">{t('welcomeSteps.dropLine')}</p>
-  {/if}
-{/snippet}
-
 {#snippet logbookTitle()}
   <button type="button" class="bc-first-launch--name" aria-label={t('welcomeSteps.renameLabel')} onclick={editName}>
     <span class="bc-first-launch--title">{flow.name.trim() || t('welcomeSteps.defaultName')}</span>
@@ -1063,7 +965,7 @@
   {/if}
 {/snippet}
 
-<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--dragging={dragging} class:bc-first-launch--desktop={desktopApp} class:bc-first-launch--discover={desktopOffer} class:bc-first-launch--plus-offer={tabletPlusOffer} class:bc-first-launch--plus-all={tabletPlusAll}>
+<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--desktop={desktopApp} class:bc-first-launch--discover={desktopOffer} class:bc-first-launch--plus-offer={tabletPlusOffer} class:bc-first-launch--plus-all={tabletPlusAll}>
   <div class="bc-first-launch--stage">
     {#key step}
       <section class="bc-first-launch--step" data-step={step} in:move={{ kind: 'in' }} out:move={{ kind: 'out' }}>
@@ -1071,23 +973,11 @@
 
         {#if hasLogbookTitle(step)}
           {@render logbookTitle()}
-        {:else if step === 'start' && recents}
-          <RecentLogbooks />
         {:else if !OWN_HEADING.includes(step) && !(step === 'start' && flow.desktopAccess)}
           <h2 class="bc-first-launch--title">{t(titles[step])}</h2>
         {/if}
 
-        {#if step === 'start' && recents}
-          <h3 class="bc-first-launch--or">{t('desktopLogbooks.recents.orElse')}</h3>
-          <nav class="bc-first-launch--rows bc-first-launch--rows-compact" aria-label={t('desktopLogbooks.recents.otherChoices')}>
-            {#if !readOnlyBrowse}
-              <ReleaseChoiceRow compact icon="plus" title={t('welcomeSteps.createTitle')} help={t('welcomeSteps.createHelp')} onclick={() => go('create')} />
-              <ReleaseChoiceRow compact icon="upload" title={t('welcomeSteps.importTitle')} help={t('welcomeSteps.importHelp')} onclick={() => go('import')} />
-            {/if}
-            <ReleaseChoiceRow compact icon="logbook" title={t('welcomeSteps.openTitle')} help={t('welcomeSteps.openHelp')} onclick={() => go('open')} />
-          </nav>
-          {#if !readOnlyBrowse}{@render dropLine()}{/if}
-        {:else if step === 'start' && flow.desktopAccess}
+        {#if step === 'start' && flow.desktopAccess}
           <!-- The desktop app's activation (task 2026-12-03-483): « Pour commencer », the plan line, or « Aucun forfait actif ». -->
           <DesktopActivation />
         {:else if step === 'start'}
@@ -1105,7 +995,6 @@
             {/if}
             <button type="button" class="bc-first-launch--text-button" onclick={() => go('discover')}>{t('welcomeSteps.discoverPlus')}</button>
           </div>
-          {@render dropLine()}
         {:else if step === 'new' || step === 'importNew'}
           {@render nameStep()}
         {:else if step === 'cloudService'}
@@ -1127,7 +1016,7 @@
           {/if}
         {:else if step === 'webdav'}
           <h3 class="bc-first-launch--subtitle">{t('welcomeSteps.webdavTitle')}</h3>
-          <FirstLaunchWebdav create oncoming={cloud} onsubmit={windowTakes ? createWebdav : undefined} onfail={windowTakes ? (e) => creationFailed(e, 'webdav') : undefined} />
+          <FirstLaunchWebdav create oncoming={cloud} />
         {:else if step === 'git'}
           <h3 class="bc-first-launch--subtitle">{t('welcomeSteps.gitStepTitle')}</h3>
           <FirstLaunchGit create router={f7router} afterConnect={afterGit} onswitch={() => go('openLink')} onconnect={windowTakes ? createGit : undefined} />
@@ -1157,7 +1046,6 @@
             <ImportFormats />
             <ReleaseChoiceRow icon="globe" title={t('welcomeSteps.divelogsTitle')} help={t('welcomeSteps.divelogsHelp')} onclick={() => go('divelogs')} />
           </nav>
-          {@render dropLine()}
           <input type="file" multiple accept={importAccept(Capacitor.getPlatform())} class="bc-first-launch--file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
           {#if csv}
             <CsvImportDialog file={csv.file} companion={csv.companion} onclose={() => (csv = null)} onconfirm={csvConfirmed} onfail={(e) => { const file = csv?.file; csv = null; failed(e, file); }} />
@@ -1492,19 +1380,6 @@
 
     .bc-first-launch--free-heading-ios {
       margin-left: 16px;
-    }
-
-    /* The recent logbooks screen (task 2026-11-16-241): « Ou bien » and the three compact choices under the list. */
-    .bc-first-launch--or {
-      margin: 28px 0 10px;
-      font-size: 15px;
-      line-height: 20px;
-      font-weight: 600;
-      color: var(--bc-text-2);
-    }
-
-    .bc-first-launch--rows-compact {
-      gap: 8px;
     }
 
     :global(.bc-first-launch--name-field) {
@@ -1980,23 +1855,6 @@
         outline: 2px solid var(--bc-release-link);
         outline-offset: 2px;
       }
-    }
-
-    /* Desktop app (task 2026-11-16-228): the line under the choices of « Pour commencer » and « Importer un carnet »;
-       it lights up while a file is dragged over the window. */
-    :global(.bc-first-launch--drop) {
-      margin: 12px 0 0;
-      font-size: 14px;
-      line-height: 19px;
-      color: var(--bc-text-2);
-    }
-
-    .bc-first-launch--dragging :global(.bc-first-launch--drop) {
-      color: var(--bc-release-link);
-      font-weight: 600;
-      outline: 2px dashed var(--bc-release-link);
-      outline-offset: 8px;
-      border-radius: 4px;
     }
 
     .bc-first-launch--action {

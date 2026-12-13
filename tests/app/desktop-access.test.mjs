@@ -250,13 +250,14 @@ test('the desktop screens are gated by the right, and phones and tablets are not
   assert.match(store, /document\.documentElement\.classList\.toggle\('bc-access-read-only'/);
   // Task 483: the sample logbook is never read only (nothing of it is kept).
   assert.match(store, /const readOnly = state\.status === 'readOnly' && !desktopSample;\n\s+setCoreReadOnly\(readOnly\)/);
-  // The logbook page: no + button, no editing menu entries, shortcuts and drops do nothing.
+  // The logbook page: no + button, no editing menu entries, shortcuts do nothing.
   const logbook = read('pages/DesktopLogbook.svelte');
   assert.match(logbook, /!navigation\.over && !readOnly\}<FabMenu/);
   assert.match(logbook, /readOnly \? readOnlyEntries\(entries\) : entries/);
   assert.match(logbook, /readOnly && WRITE_COMMANDS\.has\(command\)/);
   assert.match(logbook, /readOnly && WRITE_COMMANDS\.has\(key\)/);
-  assert.match(logbook, /if \(readOnly\) return;\n\s+for \(const file of e\.dataTransfer\.files\)/);
+  // A drop imports nothing at all since task 2026-12-12-589.
+  assert.doesNotMatch(logbook, /dataTransfer\.files/);
   assert.match(logbook, /access\.exportRequests/);
   // Fields: plain text, an empty one shows a dash.
   const field = read('components/DesktopEditField.svelte');

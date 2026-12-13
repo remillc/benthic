@@ -2032,7 +2032,6 @@
     "dropbox": "Dropbox",
     "webdav": "WebDAV oder Nextcloud",
     "icloudAccountDesktop": "iCloud-Konto dieses Macs",
-    "dropLine": "Du kannst auch eine Logbuchdatei auf dieses Fenster ziehen.",
     "connectTitle": "Verbindung zu {service}",
     "notConnected": "Noch nicht verbunden",
     "connect": "Bei {service} anmelden",
@@ -2170,7 +2169,12 @@
       "plus": "„{name}“ ist das Logbuch deines Benthic+-Kontos: Es wird auf allen deinen Geräten ersetzt. Ausrüstung, Brevets und Profil bleiben unverändert.",
       "plusHint": "Über „Sichern und Wiederherstellen“ kannst du zum alten Logbuch zurückkehren.",
       "exportFirst": "Zuerst exportieren",
-      "action": "Ersetzen"
+      "action": "Ersetzen",
+      "deviceDesktop": {
+        "one": "„{name}“ und sein Tauchgang liegen nur auf diesem Computer. Das neue Logbuch ersetzt sie, und sie gehen verloren.",
+        "other": "„{name}“ und seine {n} Tauchgänge liegen nur auf diesem Computer. Das neue Logbuch ersetzt sie, und sie gehen verloren."
+      },
+      "deviceHintDesktop": "Um sie zu behalten: abbrechen, das Logbuch öffnen und zuerst exportieren."
     },
     "cloudSoon": "Die Cloud kommt in einer späteren Version.",
     "signInTitle": "Anmelden",
@@ -3197,7 +3201,7 @@
       "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto, und das technische Protokoll der App; die Beschreibung ist freiwillig; angetippt gleitet der Reiter nach rechts hinaus und kommt zurück, wenn der Dialog schließt.",
       "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet; das Auge eines Passwortfelds zeigt das Passwort an oder blendet es aus.",
       "Import von divelogs.de: Feldnamen in den Feldern; Schritt « Tauchplätze und Ausrüstung werden gelesen » während des Lesens; « Von divelogs.de laden » im leeren Logbuch fügt die Tauchgänge diesem Logbuch hinzu.",
-      "Verschiedenes: Ein neues Logbuch enthält zehn gängige Flaschentypen (AL80, 12L 232 bar…), die du umbenennen oder löschen kannst; als ungültig markierte Tauchgänge werden wie alle anderen angezeigt und in der Statistik gezählt; der Schalter « Ungültiger Tauchgang » und die Einstellung, die sie ausblendete, sind entfernt; iPad: Der Titel « Wartung » einer Erinnerung steht oben in ihrem Bereich, nicht mehr über der Liste; der UDDF-Export des ganzen Logbuchs enthält auch deine Ausrüstung und dein Taucherprofil (Brevets, Versicherungen, ärztliche Atteste), und jeder Tauchgang nennt die verwendete Ausrüstung; Export « Benthic-Datei »: Fortschritt beim Erstellen der Datei sichtbar, mit « Abbrechen »; Android-Tablet: In « Über » stehen « Auf GitHub ansehen » und « Website » über den zwei Spalten, und die Seite behält ihre Ränder, wenn sie beim ersten Start geöffnet wird, und passt im Querformat ohne Scrollen; Desktop: Das Logbuch-Menü erscheint über den Spaltenköpfen; Desktop: « Abmelden » ersetzt « Repository wechseln » im Kontobereich."
+      "Verschiedenes: Ein neues Logbuch enthält zehn gängige Flaschentypen (AL80, 12L 232 bar…), die du umbenennen oder löschen kannst; als ungültig markierte Tauchgänge werden wie alle anderen angezeigt und in der Statistik gezählt; der Schalter « Ungültiger Tauchgang » und die Einstellung, die sie ausblendete, sind entfernt; iPad: Der Titel « Wartung » einer Erinnerung steht oben in ihrem Bereich, nicht mehr über der Liste; der UDDF-Export des ganzen Logbuchs enthält auch deine Ausrüstung und dein Taucherprofil (Brevets, Versicherungen, ärztliche Atteste), und jeder Tauchgang nennt die verwendete Ausrüstung; Export « Benthic-Datei »: Fortschritt beim Erstellen der Datei sichtbar, mit « Abbrechen »; Android-Tablet: In « Über » stehen « Auf GitHub ansehen » und « Website » über den zwei Spalten, und die Seite behält ihre Ränder, wenn sie beim ersten Start geöffnet wird, und passt im Querformat ohne Scrollen; Desktop: Das Logbuch-Menü erscheint über den Spaltenköpfen; Desktop: « Abmelden » ersetzt « Repository wechseln » im Kontobereich; Desktop: ein Logbuch in einem Fenster; zum Wechseln ein Logbuch importieren, das das aktuelle ersetzt; „Logbuch öffnen…“, „Letzte Logbücher“, „Beim Start öffnen“ und das Öffnen einer .ssrf-Datei als Logbuch entfallen; „Logbuch schließen“ zeigt „Logbuch geschlossen“ mit „Öffnen“; „Neues Logbuch…“ bietet „Zuerst exportieren…“; eine auf das Fenster gezogene Datei wird nicht mehr importiert; nach dem Update wird die frühere Logbuchdatei einmal zum Import angeboten und nicht verändert; Fenstertitel: „Benthic“."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
@@ -4755,112 +4759,13 @@
       "save": "Umbenennen",
       "failed": "Das Logbuch konnte nicht umbenannt werden."
     },
-    "selector": {
-      "label": "Logbuch",
-      "change": "Logbuch wechseln",
-      "recentTitle": "Letzte Logbücher · jedes öffnet in eigenem Fenster",
-      "newLogbook": "Neues Logbuch…",
-      "openLogbook": "Logbuch öffnen…",
-      "closeLogbook": "Logbuch schließen",
-      "noRecent": "Kein letztes Logbuch"
-    },
     "menu": {
       "newLogbook": "Neues Logbuch…",
-      "openLogbook": "Logbuch öffnen…",
-      "recentLogbooks": "Letzte Logbücher",
-      "clearRecent": "Liste leeren",
       "closeLogbook": "Logbuch schließen",
-      "noRecent": "Kein letztes Logbuch"
-    },
-    "main": {
-      "missingTitle": "„{name}“ wurde nicht gefunden",
-      "missingText": "Die Datei wurde verschoben oder gelöscht. Sie wird aus den letzten Logbüchern entfernt.",
-      "accessLostTitle": "Benthic kann „{name}“ nicht mehr öffnen",
-      "accessLostText": "Die Datei wurde verschoben oder die Berechtigung zum Lesen ging verloren. Wählen Sie sie erneut aus, damit Benthic Zugriff erhält.",
-      "chooseAgain": "Datei auswählen…",
-      "ok": "OK",
-      "openTitle": "Logbuch öffnen",
-      "fileFilter": "Logbuch",
-      "newFileTitle": "Neues Logbuch",
-      "folderTitle": "Ordner wählen"
-    },
-    "start": {
-      "empty": "Kein Logbuch in diesem Fenster geöffnet",
-      "open": "Logbuch öffnen…",
-      "newLogbook": "Neues Logbuch…",
-      "recent": "Letzte Logbücher",
-      "drop": "Eine Logbuchdatei kann auch auf dieses Fenster gezogen werden.",
-      "notALogbook": "Diese Datei ist kein Logbuch (.ssrf oder .xml).",
-      "openFailed": "Dieses Logbuch konnte nicht geöffnet werden.",
-      "dropHere": "Datei ablegen, um sie zu öffnen",
-      "forget": "Aus der Liste entfernen",
-      "openHint": "Eine .ssrf- oder .xml-Datei oder ein Git-Repository-Ordner.",
-      "newHint": "Danach wird gewählt, wo es gespeichert wird."
-    },
-    "recents": {
-      "title": "Letzte Logbücher",
-      "orElse": "Oder",
-      "missingIn": "Nicht gefunden in {place}",
-      "missingTitle": "Logbuch nicht gefunden",
-      "missingText": "„{file}“ ist nicht mehr in {place}. Vielleicht wurde es verschoben, umbenannt oder gelöscht.",
-      "remove": "Aus der Liste entfernen",
-      "search": "Datei suchen…",
-      "otherChoices": "Weitere Optionen"
-    },
-    "source": {
-      "device": "Dieser Computer",
-      "file": "Datei",
-      "git": "Git-Repository",
-      "googleDrive": "Google Drive",
-      "oneDrive": "Microsoft OneDrive",
-      "dropbox": "Dropbox",
-      "iCloudDrive": "iCloud Drive",
-      "webdav": "WebDAV oder Nextcloud"
-    },
-    "when": {
-      "openNow": "jetzt geöffnet",
-      "closedNow": "gerade geschlossen",
-      "closedMinutes": "vor {n} Min. geschlossen",
-      "closedHours": "vor {n} Std. geschlossen",
-      "openedOn": "geöffnet am {date}"
+      "renameLogbook": "Logbuch umbenennen…",
+      "label": "Logbuch „{name}“"
     },
     "new": {
-      "step": "Schritt {n} von {total}",
-      "stepNamed": "Schritt {n} von {total} · {name}",
-      "title": "Neues Logbuch",
-      "nameLabel": "Logbuchname",
-      "nameHelp": "Er erscheint in der oberen Leiste und bei den letzten Logbüchern.",
-      "defaultName": "Mein Logbuch",
-      "whereLabel": "Wo speichern?",
-      "computer": "Auf diesem Computer",
-      "computerHelp": "Eine Logbuchdatei (.ssrf) im gewählten Ordner",
-      "cloud": "In der Cloud",
-      "cloudHelp": "{services} · zwischen Geräten synchronisiert",
-      "cloudServices": "Google Drive, OneDrive, Dropbox oder WebDAV",
-      "cloudServicesMac": "Google Drive, OneDrive, Dropbox, iCloud Drive oder WebDAV",
-      "git": "In einem Git-Repository",
-      "gitHelp": "Eigenes Repository · vollständiger Änderungsverlauf",
-      "answer": "Antworten",
-      "continue": "Weiter",
-      "cancel": "Abbrechen",
-      "back": "Zurück",
-      "closeLabel": "Erstellen des Logbuchs abbrechen",
-      "closeTip": "Abbrechen (Esc)",
-      "providerIntro": "Dienst wählen, in dem das Logbuch gespeichert wird.",
-      "connectTitle": "Bei {service} anmelden",
-      "connectTitleServer": "Beim Server anmelden",
-      "create": "Logbuch erstellen",
-      "creating": "Wird erstellt…",
-      "notAvailable": "Noch nicht verfügbar",
-      "folderLabel": "Ordner",
-      "gitUrl": "Repository-Adresse",
-      "gitUrlPlaceholder": "https://github.com/you/logbook.git",
-      "gitBranch": "Branch",
-      "gitToken": "Zugriffstoken",
-      "gitTokenHelp": "Das Token bleibt auf diesem Computer.",
-      "gitTokenLink": "Zugriffstoken erstellen",
-      "gitNote": "Das Repository muss leer sein oder schon ein Logbuch enthalten. Enthält es eins, wird es unverändert geöffnet.",
-      "errorUrl": "Die Adresse muss mit https:// beginnen",
       "errors": {
         "BAD_ADDRESS": "Unter dieser Adresse wurde kein Repository gefunden.",
         "BAD_CREDENTIALS": "Das Token wird abgelehnt.",
@@ -4870,87 +4775,50 @@
         "CREATE_FAILED": "Das Logbuch konnte in diesem Repository nicht erstellt werden.",
         "NOT_EMPTY": "Dieses Repository enthält schon etwas anderes als ein Logbuch.",
         "NETWORK": "Der Server antwortet nicht. Verbindung prüfen.",
-        "EXISTS": "Eine Datei mit diesem Namen existiert in diesem Ordner schon.",
         "other": "Das Logbuch konnte nicht erstellt werden."
-      }
+      },
+      "title": "Neues Logbuch",
+      "name": "Name des Logbuchs",
+      "defaultName": "Logbuch {year}",
+      "replaces": "„{name}“ und seine {n} Tauchgänge werden durch dieses leere Logbuch ersetzt. Exportieren Sie es zuerst, um es zu behalten.",
+      "replacesOne": "„{name}“ und sein Tauchgang werden durch dieses leere Logbuch ersetzt. Exportieren Sie es zuerst, um es zu behalten.",
+      "exportFirst": "Zuerst exportieren…",
+      "replace": "Ersetzen",
+      "create": "Erstellen",
+      "failed": "Das Logbuch konnte nicht ersetzt werden."
     },
     "ready": {
       "title": "Das Logbuch ist bereit",
-      "whereComputer": "„{name}“ wird auf diesem Computer in {where} gespeichert. Erste Tauchgänge hinzufügen:",
-      "whereCloud": "„{name}“ wird in {where} gespeichert. Erste Tauchgänge hinzufügen:",
-      "whereGit": "„{name}“ wird im Repository {where} gespeichert. Erste Tauchgänge hinzufügen:",
       "download": "Meine Tauchgänge laden",
       "downloadHelp": "Bluetooth oder USB-Kabel",
       "import": "Datei importieren",
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Tauchgang von Hand eintragen",
       "manualHelp": "Für einen Tauchgang ohne Computer",
-      "drop": "Eine Datei kann auch auf dieses Fenster gezogen werden."
-    }
-  },
-  "desktopCloud": {
-    "browserPage": {
-      "done": "Verbunden",
-      "doneText": "Dieser Tab kann geschlossen werden. Weiter in Benthic.",
-      "failed": "Anmeldung fehlgeschlagen",
-      "failedText": "Zurück zu Benthic und erneut versuchen."
+      "whereDevice": "„{name}“ wird auf diesem Computer gespeichert. Erste Tauchgänge hinzufügen:",
+      "whereAccount": "„{name}“ wird in deinem Benthic+-Konto gespeichert. Erste Tauchgänge hinzufügen:"
     },
-    "conflict": {
-      "title": "„{name}“ wurde an zwei Stellen geändert",
-      "local": "Kopie dieses Computers",
-      "remote": "Kopie bei {service}",
-      "later": "Später entscheiden",
-      "modified": "geändert am {date}",
-      "warning": "Die Kopie, die nicht behalten wird, wird ersetzt."
+    "closed": {
+      "title": "Logbuch geschlossen",
+      "open": "Öffnen",
+      "import": "Logbuch importieren…",
+      "note": "Ein Logbuch zu importieren oder ein neues zu erstellen ersetzt „{name}“, nach Bestätigung. Exportieren Sie es zuerst, um es zu behalten.",
+      "dives": "{n} Tauchgänge",
+      "diveOne": "1 Tauchgang",
+      "sites": "{n} Tauchplätze",
+      "siteOne": "1 Tauchplatz",
+      "here": "auf diesem Computer"
     },
-    "connect": {
-      "notYet": "Noch nicht angemeldet",
-      "notYetText": "Im Browser bei {service} anmelden, dann hierher zurückkehren, um das Logbuch zu erstellen.",
-      "waiting": "Anmeldung im Browser…",
-      "waitingText": "Die Anmeldeseite von {service} ist im Browser geöffnet.",
-      "ready": "Das Logbuch „{file}“ wird in einem Benthic-Ordner dieses Kontos erstellt.",
-      "noAccount": "Konto angemeldet",
-      "switchAccount": "Konto wechseln",
-      "signIn": "Bei {service} anmelden",
-      "cancel": "Anmeldung abbrechen",
-      "reopen": "Seite erneut öffnen",
-      "privacy": "Benthic greift nur auf Dateien zu, die es erstellt oder die geöffnet werden.",
-      "linkSign": "Verbindung zwischen Benthic und {service}"
-    },
-    "webdav": {
-      "intro": "Benthic erstellt die Datei „{file}“ in einem Benthic-Ordner auf dem Server.",
-      "server": "Serveradresse",
-      "serverPlaceholder": "https://cloud.example.com",
-      "username": "Benutzername",
-      "password": "Passwort",
-      "passwordHelp": "In Nextcloud ein App-Passwort unter Einstellungen › Sicherheit erstellen. Es bleibt auf diesem Computer.",
-      "errorAddress": "Diese Adresse ist ungültig."
-    },
-    "errors": {
-      "NOT_SIGNED_IN": "Zuerst bei diesem Dienst anmelden.",
-      "NOT_AVAILABLE": "Dieser Dienst ist noch nicht verfügbar.",
-      "SIGN_IN_DENIED": "Die Anmeldung wurde abgelehnt.",
-      "SIGN_IN_TIMEOUT": "Die Anmeldung wurde nicht abgeschlossen. Erneut versuchen.",
-      "SIGN_IN_EXPIRED": "Die Anmeldung ist abgelaufen. Erneut anmelden.",
-      "STATE_MISMATCH": "Die Antwort des Browsers gehört nicht zu dieser Anmeldung. Erneut versuchen.",
-      "PORT_BUSY": "Ein anderes Programm nutzt die Anmeldeadresse. Es schließen und erneut versuchen.",
-      "CREDENTIALS_NOT_SAVED": "Dieser Computer kann die Anmeldung nicht sicher speichern.",
-      "DENIED": "Der Dienst verweigert den Zugriff auf diesen Ordner.",
-      "NETWORK": "Der Dienst antwortet nicht. Verbindung prüfen.",
-      "EXISTS": "Eine Datei mit diesem Namen existiert in diesem Ordner schon.",
-      "other": "Das Logbuch konnte nicht erstellt werden.",
-      "SIGN_IN_CANCELLED": "Die Anmeldung wurde abgebrochen.",
-      "BAD_ADDRESS": "Diese Adresse gehört nicht zu einem WebDAV- oder Nextcloud-Server.",
-      "INSECURE_ADDRESS": "Die Adresse muss mit https:// beginnen. http:// wird nur für diesen Computer akzeptiert.",
-      "BAD_CREDENTIALS": "Benutzername oder Passwort wird abgelehnt.",
-      "SERVER": "Der Server hat mit einem Fehler geantwortet. Später erneut versuchen.",
-      "NETWORK_SERVER": "Keine Antwort unter dieser Adresse. Adresse und Verbindung prüfen."
-    },
-    "startup": {
-      "label": "Beim Start öffnen",
-      "text": "Das letzte Logbuch öffnet jedes beim Beenden geöffnete Logbuch erneut, in eigenem Fenster",
-      "last": "Das letzte Logbuch",
-      "ask": "Jedes Mal wählen"
+    "transition": {
+      "title": "Benthic verwahrt jetzt Ihr Logbuch",
+      "text": "Wie auf dem Telefon lebt Ihr Logbuch in Benthic. Ihre Datei „{file}“ bleibt unverändert in {folder}: Importieren Sie sie, um mit Ihren Tauchgängen weiterzumachen.",
+      "textCloud": "Wie auf dem Telefon lebt Ihr Logbuch in Benthic. Ihre Datei „{file}“ bleibt unverändert in {service}: Importieren Sie die heruntergeladene Kopie, um mit Ihren Tauchgängen weiterzumachen.",
+      "importFile": "{file} importieren",
+      "importOther": "Andere Datei importieren",
+      "importOtherHelp": "Eine .ssrf-, .xml-, UDDF- oder FIT-Datei oder Ihr divelogs.de-Konto.",
+      "empty": "Mit einem leeren Logbuch beginnen",
+      "emptyHelp": "Sie können später importieren.",
+      "last": "das zuletzt geöffnete Logbuch"
     }
   },
   "desktopDetail": {
@@ -5237,11 +5105,6 @@
       "large": "Groß",
       "keys": "{plus} und {minus}"
     },
-    "file": {
-      "title": "Logbuchdatei",
-      "location": "Speicherort",
-      "show": "Im Ordner anzeigen"
-    },
     "account": {
       "sheet": "Konto",
       "unmetered": "Nur über WLAN oder Kabel",
@@ -5518,7 +5381,6 @@
     "changeFailed": "Die Änderung war nicht möglich. Das Logbuch ist unverändert.",
     "newTrip": "Neue Reise",
     "columns": "Spalten",
-    "dropNote": "Logbuchdatei (.ssrf, .xml, .fit…) zum Importieren auf das Fenster ziehen.",
     "noMatch": "Kein Tauchgang passt zur Suche.",
     "resize": "Breite des Logbuchs",
     "numbers": "Nr. {numbers}",
@@ -7937,8 +7799,6 @@
     "divePhotos": "Fotos",
     "diveNote": "Wenn der Tauchgang schon im Logbuch ist, wird nichts hinzugefügt. Ausrüstungsteile, die Sie nicht haben, werden hinzugefügt.",
     "diveAction": "Hinzufügen",
-    "dropTitle": "Zum Importieren ablegen",
-    "dropText": "Danach wählen Sie: Tauchgänge hinzufügen oder das Logbuch ersetzen.",
     "doneAdd": {
       "one": "{n} Tauchgang zu « {name} » hinzugefügt.",
       "other": "{n} Tauchgänge zu « {name} » hinzugefügt."

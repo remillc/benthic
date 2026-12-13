@@ -3,7 +3,7 @@
 // Preload of the desktop app: window.benthicDesktop, the only door between the
 // renderer and the main process (the contract is documented at the top of
 // desktop/bridge.cjs). Sandbox-compatible: it uses only electron's modules.
-const { contextBridge, ipcRenderer, webUtils, webFrame } = require('electron');
+const { contextBridge, ipcRenderer, webFrame } = require('electron');
 
 /** Calls a handler of the bridge; its { ok, value } answer becomes a resolved value or an Error. */
 async function invoke(channel, ...args) {
@@ -39,12 +39,16 @@ ipcRenderer.on('bc:open-benthic', (_event, file) => {
 // A page that is not the app's (a window led away from it) gets no answer from the main process (web-security.cjs):
 // it gets no bridge either.
 const fromApp = ipcRenderer.sendSync('bc:paths');
-const { platform, logbook, ...paths } = fromApp || {};
+const { platform, logbook, adoptedFrom, transitionPending, ...paths } = fromApp || {};
 
 if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   platform,
   paths,
   logbook,
+  /** The id of the logbook of an older version that became the single logbook (logbooks.cjs adoptLegacyLogbook), or null. */
+  adoptedFrom,
+  /** The transition screen of a former file or cloud logbook is still to be answered (task 2026-12-12-589). */
+  transitionPending: transitionPending === true,
   core: (method, args) => invoke('bc:core', method, args),
   onCoreEvent(name, callback) {
     if (typeof callback !== 'function') return () => {};
@@ -181,35 +185,20 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
     },
   },
   placesSearch: (options) => invoke('bc:placesSearch', options),
-  /** Several logbooks (task 2026-11-15-173): one window per logbook; windows.cjs answers. */
+  /** The logbook (one logbook, one window since 12 December 2026); windows.cjs answers. */
   logbooks: {
+    /** The logbook as the start screen lists it: [] before it was ever opened. */
     recent: () => invoke('bc:logbooks', 'recent'),
-    open: (options) => invoke('bc:logbooks', 'open', options),
-    pickAndOpen: () => invoke('bc:logbooks', 'pickAndOpen'),
-    openPath: (options) => invoke('bc:logbooks', 'openPath', options),
-    close: () => invoke('bc:logbooks', 'close'),
+    /** The start screen opens the logbook again in this window. */
+    open: () => invoke('bc:logbooks', 'open'),
+    /** « Fermer le carnet »: the counts are what the « Carnet fermé » screen shows. @param {{ dives?: number, sites?: number }} [counts] */
+    close: (counts) => invoke('bc:logbooks', 'close', counts),
     rename: (options) => invoke('bc:logbooks', 'rename', options),
-    clearRecent: () => invoke('bc:logbooks', 'clearRecent'),
-    forget: (options) => invoke('bc:logbooks', 'forget', options),
-    exists: () => invoke('bc:logbooks', 'exists'),
-    relocate: (options) => invoke('bc:logbooks', 'relocate', options),
-    /** The personal clouds: { provider, available, connected, account } for each, never a token. */
-    cloudStatus: () => invoke('bc:logbooks', 'cloudStatus'),
-    cloudSignIn: (options) => invoke('bc:logbooks', 'cloudSignIn', options),
-    cloudSignOut: (options) => invoke('bc:logbooks', 'cloudSignOut', options),
-    cloudCancelSignIn: (options) => invoke('bc:logbooks', 'cloudCancelSignIn', options),
-    cloudReopenSignIn: (options) => invoke('bc:logbooks', 'cloudReopenSignIn', options),
-    /** « Ouvrir au démarrage »: { mode: 'last' | 'ask' }, kept in the main process. */
-    startup: () => invoke('bc:logbooks', 'startup'),
-    setStartup: (options) => invoke('bc:logbooks', 'setStartup', options),
+    /** The former file or cloud logbook the transition screen offers to import, or null (task 2026-12-12-589). */
+    transition: () => invoke('bc:logbooks', 'transition'),
+    transitionStage: () => invoke('bc:logbooks', 'transitionStage'),
+    transitionDone: () => invoke('bc:logbooks', 'transitionDone'),
+    /** The start screen's new logbook, which replaces the one of this computer once the diver confirmed. */
     create: (options) => invoke('bc:logbooks', 'create', options),
-    /** The path of a file dropped on the window (the renderer cannot read it). */
-    pathForFile: (file) => {
-      try {
-        return webUtils.getPathForFile(file);
-      } catch {
-        return '';
-      }
-    },
   },
 });

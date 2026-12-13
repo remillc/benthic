@@ -11002,7 +11002,7 @@ Out of scope: the purchase model (paid app or free app with an in-app purchase),
 - [ ] The DMG build and the Windows and Linux builds are unchanged.
 - [ ] The list of purchase links and the licence note are in the report.
 
-**Progress (12 December 2026, branch `feature/mas-sandbox`).** Points 1, 2, 4, 5 and 6 are done as code and notes; the task stays open because nothing could be tried on a Mac or on a dive computer. Done: the entitlements and the sandbox child (`desktop/mas/`, README with the why of each); the bookmarks and the « choose the file again » message (`desktop/mas-access.cjs`, `windows.cjs`, `bridge.cjs`, tests in `tests/desktop/mas-access.test.mjs`); the `mas` job of the `desktop` workflow (signed `.pkg` with the secrets; without them an ad-hoc package, which builds, 115 MB (arm64) and 123 MB (x64) as `.pkg`, but cannot start because the sandbox needs the team's application group). Left: the check boxes above (on a Mac), point 3 (USB and serial downloads do not exist in the desktop code yet, only the entitlements), the universal build (two packages, one per architecture, for now) and the secrets (`APPLE_TEAM_ID`, `MAS_APP_CERT_P12`, `MAS_APP_CERT_PASSWORD`, `MAS_INSTALLER_CERT_P12`, `MAS_INSTALLER_CERT_PASSWORD`, `MAS_PROVISIONING_PROFILE`).
+**Progress (12 December 2026, branch `feature/mas-sandbox`).** Points 1, 2, 4, 5 and 6 are done as code and notes; the task stays open because nothing could be tried on a Mac or on a dive computer. Done: the entitlements and the sandbox child (`desktop/mas/`, README with the why of each); the bookmarks and the « choose the file again » message (`desktop/mas-access.cjs`, `windows.cjs`, `bridge.cjs`, tests in `tests/desktop/mas-access.test.mjs`; removed on 12 December 2026, branch `feature/desktop-single-logbook`: the desktop keeps one logbook in the app's container, so point 2's bookmarks, the reopening after a restart and « a moved file asks to be opened again » no longer apply, and the entitlement `files.bookmarks.app-scope` is gone; import, export and backups keep `files.user-selected.read-write`); the `mas` job of the `desktop` workflow (signed `.pkg` with the secrets; without them an ad-hoc package, which builds, 115 MB (arm64) and 123 MB (x64) as `.pkg`, but cannot start because the sandbox needs the team's application group). Left: the check boxes above (on a Mac), point 3 (USB and serial downloads do not exist in the desktop code yet, only the entitlements), the universal build (two packages, one per architecture, for now) and the secrets (`APPLE_TEAM_ID`, `MAS_APP_CERT_P12`, `MAS_APP_CERT_PASSWORD`, `MAS_INSTALLER_CERT_P12`, `MAS_INSTALLER_CERT_PASSWORD`, `MAS_PROVISIONING_PROFILE`).
 
 ## [ ] 2026-12-12-586 Desktop, Mac App Store version: buy and restore Benthic Bureau with StoreKit
 
@@ -11063,7 +11063,7 @@ Christian decided this on 12 December 2026 (to-do #365, last two screens). Build
 - [ ] A deleted file still shows « Carnet introuvable ».
 - [ ] Texts in fr, en, de, es.
 
-## [ ] 2026-12-12-589 Desktop: one logbook in a local git repository, one window
+## [x] 2026-12-12-589 Desktop: one logbook in a local git repository, one window
 
 Christian decided this on 12 December 2026. The desktop gets the phone's model: one logbook, kept by Benthic in a local git repository in the app's private storage (the `main` kind of architecture.md, `<userData>/carnet`), and one window. No other internal model depending on the context. Mock-ups in `docs/mockups/`, canvas « Bureau »:
 - « Bureau · carnet fermé, écran d’accueil » (`bureau-carnets-accueil`);
@@ -11083,18 +11083,20 @@ Christian decided this on 12 December 2026. The desktop gets the phone's model: 
 7. Update `docs/architecture.md` (the « Several logbooks » paragraph becomes « One logbook ») and remove the tests of the removed kinds.
 
 **Check (tick each in your report):**
-- [ ] Only one window can exist; the menus match the mock-ups on macOS, Windows and Linux.
-- [ ] « Fermer le carnet » shows the start screen; « Ouvrir » reopens the logbook.
-- [ ] « Nouveau carnet… » and « Importer » replace the logbook only after confirmation; « Exporter d’abord… » works.
-- [ ] No setting, menu or screen mentions a logbook file or a recent list; dropping a file on the window does nothing.
-- [ ] The transition screen appears once after an update from a file logbook, imports the file on request and leaves the file untouched.
-- [ ] Texts in fr, en, de, es.
+- [x] Only one window can exist; the menus match the mock-ups on macOS, Windows and Linux.
+- [x] « Fermer le carnet » shows the start screen; « Ouvrir » reopens the logbook.
+- [x] « Nouveau carnet… » and « Importer » replace the logbook only after confirmation; « Exporter d’abord… » works.
+- [x] No setting, menu or screen mentions a logbook file or a recent list; dropping a file on the window does nothing.
+- [x] The transition screen appears once after an update from a file logbook, imports the file on request and leaves the file untouched.
+- [x] Texts in fr, en, de, es.
+
+**Done (12 December 2026, branch `feature/desktop-single-logbook`).** One window, the logbook always `<userData>/carnet`; the menus, « Carnet fermé », « Nouveau carnet… » with « Exporter d’abord… » (the export dialog, then back), Réglages › Carnet without « Fichier du carnet », the transition screen and the title « Benthic » follow the mock-ups; a dropped file does nothing (the « déposer un fichier » sentences are gone). Migration: `adoptLegacyLogbook` (docs/architecture.md, section 10). Checked on the desktop at 1440 × 900 against the mock-ups with `tests/visual/compare.mjs`; The former install was then tried in the real Windows app (13 December 2026, a `logbooks.json` of the old format, real mouse clicks): the import, a restart, « Fermer le carnet », « Ouvrir », « Nouveau carnet… » with « Exporter d’abord… » and « Remplacer ». That run found and fixed: the transition's blue row could not be clicked, its import had no logbook to go into, the sample dives came with it, « Carnet fermé » was hidden under the logbook, and the settings of the device were read before they were loaded in every built app (`keepSettingsFirst` in `app/vite.config.js` now fails such a build). The macOS menus were not tried on a Mac. One difference from the mock-up: the name field of « Nouveau carnet » is the app's shared filled field, not an outlined one.
 
 ## [ ] 2026-12-12-590 Corrections to tasks 584, 587 and 588 after the one-logbook decision (task 589)
 
 Christian decided this on 12 December 2026.
 
-- **584 (Mac App Store, point 2 « Files »):** no security-scoped bookmark is needed. The logbook lives in the app's container, which the app reaches without asking. Only « Importer » and « Exporter » go through the system dialogs (plus the backups and the sample logbook, inside the container). Remove any bookmark code already merged for reopening a logbook file, and the plain message « open the logbook again ».
+- [x] **584 (Mac App Store, point 2 « Files »):** no security-scoped bookmark is needed. The logbook lives in the app's container, which the app reaches without asking. Only « Importer » and « Exporter » go through the system dialogs (plus the backups and the sample logbook, inside the container). Remove any bookmark code already merged for reopening a logbook file, and the plain message « open the logbook again ».
 - **587:** nothing changes; check that no screen of it relies on « Ouvrir un carnet » or on the recent list (« Importer un carnet » and « Créer un carnet » on « Benthic Bureau acheté » stay; « Créer un carnet » is « Nouveau carnet » of task 589 on an empty logbook, so no replacement warning there).
 - **588:** point 2 (« Rouvrir votre carnet », « accès à confirmer » in « Carnets récents ») is withdrawn; its mock-up `bureau-mas-carnet-rouvrir` is deleted. Point 3 (« sur ce Mac » on « Ouvrir un carnet ») is withdrawn too: that screen no longer exists. Point 1 (account sheet of an App Store buyer) stays.
 

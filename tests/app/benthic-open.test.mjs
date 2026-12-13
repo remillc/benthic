@@ -90,7 +90,7 @@ test('photos listed, steps of the progress, Benthic data', () => {
 test('the dialog’s texts exist in French, English, German and Spanish, with the same keys', () => {
   const keys = (lang) => Object.keys(JSON.parse(read(`app/src/i18n/${lang}.json`)).openBenthic).sort();
   const fr = keys('fr');
-  for (const key of ['title', 'question', 'add', 'replace', 'replaceLockedServer', 'replaceLockedAccount', 'freeNote', 'exportFirst', 'replaceConfirm', 'progressNote', 'errorTitle', 'errorDamaged', 'otherFile', 'diveTitle', 'dropTitle']) assert.ok(fr.includes(key), key);
+  for (const key of ['title', 'question', 'add', 'replace', 'replaceLockedServer', 'replaceLockedAccount', 'freeNote', 'exportFirst', 'replaceConfirm', 'progressNote', 'errorTitle', 'errorDamaged', 'otherFile', 'diveTitle']) assert.ok(fr.includes(key), key);
   for (const lang of ['en', 'de', 'es']) assert.deepEqual(keys(lang), fr, lang);
 });
 
@@ -103,15 +103,16 @@ test('the wiring: the dialog is mounted once, open-link.js hands it the shared f
   assert.match(read('app/android/app/src/main/AndroidManifest.xml'), /application\/vnd\.benthic\+zip/);
 });
 
-test('desktop: the system’s .benthic files reach the dialog (double click, « Open with », a drop), a staged copy parked as it is', async () => {
+test('desktop: the system’s .benthic files reach the dialog (double click, « Open with », the import chooser; a drop does nothing), a staged copy parked as it is', async () => {
   const { createRequire } = await import('node:module');
-  const { isBenthicFile, isLogbookFile } = createRequire(import.meta.url)('../../desktop/logbooks.cjs');
+  const { isBenthicFile } = createRequire(import.meta.url)('../../desktop/logbooks.cjs');
   assert.equal(isBenthicFile('C:\\Users\\x\\Carnet complet 2026-11-20.benthic'), true);
   assert.equal(isBenthicFile('/home/x/CARNET.BENTHIC'), true);
   assert.equal(isBenthicFile('/home/x/carnet.ssrf'), false);
-  assert.equal(isLogbookFile('/home/x/carnet.benthic'), false, 'a .benthic file is not opened as a logbook of its own');
   const main = read('desktop/main.cjs');
-  assert.match(main, /isOpenableFile = \(file\) => isLogbookFile\(file\) \|\| isBenthicFile\(file\)/);
+  // One logbook since 12 December 2026: only a .benthic file is taken from the system (to import), never a .ssrf.
+  assert.match(main, /isOpenableFile = \(file\) => isBenthicFile\(file\);/);
+  assert.doesNotMatch(main, /isLogbookFile/);
   assert.match(main, /second-instance[\s\S]*?isOpenableFile\(arg\)/);
   assert.match(main, /process\.argv\.slice\(1\)\) if \(isOpenableFile\(arg\)\)/);
   assert.match(main, /'benthic', 'import'\)[\s\S]*?`import-\$\{Date\.now\(\)\}-/, 'copied where the plugin reads import files');
@@ -120,7 +121,9 @@ test('desktop: the system’s .benthic files reach the dialog (double click, « 
   assert.match(read('app/src/App.svelte'), /onOpenBenthic\?\.\(openBenthicInWindow\)/);
   const page = read('app/src/pages/DesktopLogbook.svelte');
   assert.match(page, /if \(await isBenthicFile\(file\)\) return openBenthicFromFile\(file\);/);
-  assert.match(page, /bc-desktop-logbook--drop-title">\{t\('openBenthic\.dropTitle'\)\}/);
+  // One logbook since 12 December 2026 (task 589): a file dropped on the window is only kept from the window, never imported.
+  assert.match(page, /window\.addEventListener\('drop', ignore\)/);
+  assert.doesNotMatch(page, /dataTransfer\.files/);
   const { pendingFromSource } = await import('../../app/src/lib/desktop-first-launch.js');
   const parked = await pendingFromSource(
     { kind: 'benthic', file: { name: 'a.benthic' }, stagedPath: '/tmp/benthic/import/import-1-a.benthic' },

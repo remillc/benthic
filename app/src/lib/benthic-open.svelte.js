@@ -12,8 +12,7 @@ import { replaceEligibility } from './replace-logbook.js';
 import { benthicPlusSubscriber } from './benthic-plus-state.svelte.js';
 import { access, accessEnforced, activationScreen } from './desktop-access.svelte.js';
 import { desktopApp, ios } from './layout.svelte.js';
-import { logbooks, noLogbook, windowLogbook } from './desktop-logbooks.svelte.js';
-import { displayName } from './desktop-logbooks.js';
+import { noLogbook } from './desktop-logbooks.svelte.js';
 import { sharedFile } from './shared-file.svelte.js';
 import { benthicProblemDialog } from './replace-logbook-ui.js';
 import { getLogbookName } from './settings.svelte.js';
@@ -70,17 +69,13 @@ export function hasBenthicPlus() {
   return benthicPlusSubscriber();
 }
 
-/** What « Remplacer » is for the open logbook (a desktop window on a git repository or a cloud file is an account's). */
+/** What « Remplacer » is for the open logbook. */
 function eligibility() {
-  const kind = desktopApp ? /** @type {any} */ (windowLogbook())?.kind : '';
-  if (kind === 'git' || kind === 'cloud') return 'account';
   return replaceEligibility(logbook);
 }
 
-/** The open logbook's name: on the desktop the window's (its title, « Mon carnet »), elsewhere the one of Settings. */
+/** The open logbook's name. */
 function logbookName() {
-  const entry = desktopApp ? /** @type {any} */ (logbooks.current ?? windowLogbook()) : null;
-  if (entry) return displayName(entry, t);
   return getLogbookName() || t('welcomeSteps.defaultName');
 }
 

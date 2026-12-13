@@ -18,20 +18,25 @@ test('the macOS File menu has neither « Télécharger mes plongées… » nor �
   const menu = source('desktop/menu.cjs');
   assert.doesNotMatch(menu, /saveCopy|m\.download|'download'/);
   assert.match(menu, /item\(m\.export, 'export', 'Shift\+Cmd\+E'\)/, 'Exporter… (⇧⌘E) stays');
+  // The Fichier menu of bureau-carnets-menu-fichier-macos (task 2026-12-12-589), in its order and groups.
+  assert.match(menu, /item\(l\.newLogbook, 'newLogbook', 'Shift\+Cmd\+N'\),\s*item\(l\.renameLogbook, 'renameLogbook'\),\s*\{ type: 'separator' \},\s*\{ label: l\.closeLogbook, accelerator: 'Cmd\+W'[^\n]*\},\s*\{ type: 'separator' \},\s*item\(m\.newDive, 'new', 'Cmd\+N'\),\s*item\(m\.import, 'import', 'Cmd\+I'\),\s*item\(m\.export, 'export', 'Shift\+Cmd\+E'\),\s*\{ type: 'separator' \},\s*item\(m\.print, 'print', 'Cmd\+P'\),/);
+  assert.doesNotMatch(menu, /openLogbook|recentLogbooks|clearRecent/);
   for (const lang of ['fr', 'en']) {
     const texts = json(lang);
     assert.equal(texts.desktop.macMenu.download, undefined);
     assert.equal(texts.desktopLogbooks.menu.saveCopy, undefined);
-    assert.equal(texts.desktopLogbooks.selector.saveCopy, undefined);
+    assert.equal(texts.desktopLogbooks.selector, undefined);
     assert.equal(texts.desktopLogbooks.copy, undefined);
   }
 });
 
-test('the Windows and Linux selector and the desktop ⋮ menu have no save-a-copy nor whole-logbook export item', () => {
-  const selector = source('app/src/components/DesktopLogbookSelector.svelte');
-  assert.doesNotMatch(selector, /saveCopy/);
-  assert.match(selector, /desktop\.export\.logbook[\s\S]{0,80}Ctrl\+Maj\+E/, 'Exporter le carnet… (Ctrl+Maj+E) stays');
+test('Windows and Linux: the logbook commands are in the « Mon carnet ▾ » menu (task 2026-12-12-589), « Exporter le carnet… » once, no save-a-copy', () => {
   const desktop = source('app/src/pages/DesktopLogbook.svelte');
-  assert.doesNotMatch(desktop, /key: 'exportWhole'/);
+  assert.match(desktop, /\{:else\}<DesktopLogbookSelector onimport=\{\(\) => choose\('import'\)\} onexport=\{\(\) => \(\(exportWhole = true\), \(exporting = true\)\)\} \/>/);
+  assert.doesNotMatch(desktop, /saveCopy|label: 'desktop\.export\.logbook'/, 'the ⋮ menu no longer holds the logbook commands');
+  const selector = source('app/src/components/DesktopLogbookSelector.svelte');
+  assert.equal((selector.match(/t\('desktop\.export\.logbook'\)/g) ?? []).length, 1);
+  assert.match(selector, /\{t\('desktop\.export\.logbook'\)\}<\/span><kbd>Ctrl\+Maj\+E<\/kbd>/, 'Exporter le carnet… (Ctrl+Maj+E)');
+  assert.doesNotMatch(selector, /saveCopy|exportWhole/);
   assert.doesNotMatch(source('desktop/preload.cjs') + source('desktop/windows.cjs') + source('desktop/bridge.cjs'), /saveCopy/);
 });

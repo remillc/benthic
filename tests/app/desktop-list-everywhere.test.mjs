@@ -16,11 +16,11 @@ test('the desktop logbook list is one component: the only table of dives, used b
   const sources = walk('app/src').filter((f) => f.endsWith('.svelte'));
   const tables = sources.filter((f) => /bc-desktop-logbook--table/.test(read(f)) && /<table/.test(read(f)));
   assert.deepEqual(tables, ['app/src/pages/DesktopLogbook.svelte']);
-  // Every other desktop screen that opens over the logbook (selector, export, columns, menus, editing in place,
+  // Every other desktop screen that opens over the logbook (export, columns, menus, editing in place,
   // account, server) is a component of that page, not a page with its own list of dives.
   const app = read('app/src/App.svelte');
   assert.equal((app.match(/wide: DesktopLogbook\b/g) ?? []).length, 1);
-  for (const f of ['DesktopLogbookSelector', 'DesktopExportDialog', 'DesktopContextMenu', 'DesktopAccountSheet', 'DesktopEditTogetherDialog']) {
+  for (const f of ['DesktopExportDialog', 'DesktopContextMenu', 'DesktopAccountSheet', 'DesktopEditTogetherDialog']) {
     assert.doesNotMatch(read(`app/src/components/${f}.svelte`), /<table|<DiveRow|<TripRow/, `${f} has no list of its own`);
   }
 });
@@ -35,11 +35,10 @@ test('the list: weekday in the date, year headings among the rows (no sticky yea
   assert.match(read('app/src/lib/desktop-table.js'), /key: 'profile'[^}]*defaultShown: false/);
 });
 
-test('the desktop logbook selector shows the current name instead of a separate logbook label', () => {
-  const selector = read('app/src/components/DesktopLogbookSelector.svelte');
-  const pill = selector.match(/class="bc-logbook-selector--pill"[\s\S]*?<\/button>/)?.[0] ?? '';
-  assert.match(pill, /current \? displayName\(current, t\) : t\('desktopLogbooks\.selector\.label'\)/);
-  assert.doesNotMatch(pill, /bc-logbook-selector--name/);
+test('the Carnet title: plain text on macOS and in the sample, the « Mon carnet ▾ » menu on Windows and Linux (task 2026-12-12-589)', () => {
+  assert.ok(fs.existsSync(path.join(root, 'app/src/components/DesktopLogbookSelector.svelte')));
+  const page = read('app/src/pages/DesktopLogbook.svelte');
+  assert.match(page, /\{#if desktopMac \|\| desktopSample\}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">\{t\('logbook\.title'\)\}<\/h1>\{:else\}<DesktopLogbookSelector /);
 });
 
 test('« Saucisse » gets the buoy icon wherever the app shows a piece, desktop included', () => {

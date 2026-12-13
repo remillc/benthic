@@ -1,21 +1,16 @@
 // SPDX-License-Identifier: GPL-2.0
-// Logbooks of the desktop app (task 2026-11-15-173): what a window holds, the list of recent
-// logbooks kept on this computer, and the pure helpers around them. Node only, no Electron: it is
-// tested on its own (tests/desktop/logbooks.test.mjs).
+// The logbook of the desktop app (decided on 12 December 2026): one logbook, kept by Benthic in a local git
+// repository, <userData>/carnet, as on the phones, in one window. Files enter only through « Importer » and leave
+// only through « Exporter ». Node only, no Electron: tested on its own (tests/desktop/logbooks.test.mjs).
 //
-// A logbook is a source. Its descriptor, as the interface sees it (window.benthicDesktop.logbook):
-//   { id, kind, name, location, provider? , branch? }
-//   kind 'main'  the logbook of this computer: <userData>/carnet, local or the Subsurface cloud account,
-//                exactly as the app had before there were several (id 'main')
-//   kind 'file'  a .ssrf file; the core works on a git copy in <userData>/logbooks/<id>/repo that the
-//                bridge writes back to the file after every save (bridge.cjs)
-//   kind 'git'   a git repository the diver owns (token in the keychain, scoped to this id)
-//   kind 'cloud' a .ssrf file in a personal cloud (Google Drive, OneDrive, Dropbox) reached through the
-//                service's API (desktop/cloud.cjs); the core works on a git copy built from a local
-//                working copy, <userData>/logbooks/<id>/logbook.ssrf, kept in step with the remote file
-// `location` is the file path, the repository address (without any token), or for a cloud logbook the
-// remote path shown to the diver ("Benthic/plongees.ssrf"). `provider` is the personal cloud of a
-// cloud logbook (or, in older recent lists, of a file in a synchronised folder).
+// The window's descriptor, as the interface sees it (window.benthicDesktop.logbook):
+//   { id: 'main', kind: 'main', name, location: '' }, or null while the logbook is closed (« Fermer le carnet »:
+//   the start screen).
+//
+// Until 12 December 2026 the desktop kept several logbooks, one window each: besides 'main', a .ssrf file ('file',
+// id f-…), a git repository of the diver ('git', g-…) and a .ssrf file in a personal cloud ('cloud', c-…), each with
+// a git copy in <userData>/logbooks/<id>/repo. adoptLegacyLogbook() makes the one the app showed the single logbook,
+// once (see its comment).
 'use strict';
 
 const crypto = require('node:crypto');
@@ -23,178 +18,40 @@ const fs = require('node:fs');
 const path = require('node:path');
 
 const MAIN_ID = 'main';
-const MAX_RECENT = 12;
 const STORE_FILE = 'logbooks.json';
-const PROVIDERS = ['googleDrive', 'oneDrive', 'dropbox', 'webdav'];
-/** What the start-up opens: the logbooks open at the last quit, or the start screen. */
-const STARTUP_MODES = ['last', 'ask'];
 
-/** The logbook of this computer, as before there were several. */
+/** The logbook of this computer. */
 const MAIN = Object.freeze({ id: MAIN_ID, kind: 'main', name: '', location: '' });
 
-/** @param {string} text */
-const digest = (text) => crypto.createHash('sha1').update(text).digest('hex').slice(0, 12);
+/** The repository of the logbook. @param {string} userData */
+const mainRepo = (userData) => path.join(userData, 'carnet');
 
-/** The same file gets the same id on every start: a path, in the case the system compares it. */
-function filePathKey(/** @type {string} */ file, platform = process.platform) {
-  const resolved = path.resolve(file);
-  return platform === 'win32' || platform === 'darwin' ? resolved.toLowerCase() : resolved;
-}
+/** The account files of the logbook (its own git repository or Subsurface cloud account), kept with it. */
+const MAIN_CREDENTIALS = ['git-remote.bin', 'cloud-account.bin'];
 
-/** @param {string} file @param {{ name?: string, provider?: string, platform?: string }} [options] */
-function fileDescriptor(file, options = {}) {
-  const resolved = path.resolve(file);
-  return {
-    id: `f-${digest(filePathKey(resolved, options.platform))}`,
-    kind: 'file',
-    name: options.name || path.basename(resolved),
-    location: resolved,
-    ...(options.provider && PROVIDERS.includes(options.provider) ? { provider: options.provider } : {}),
-  };
-}
-
-/** The address without its scheme-less trailing slashes, as the diver types it. @param {string} url */
-function normalGitUrl(url) {
-  return String(url || '').trim().replace(/\/+$/, '');
-}
-
-/** @param {{ url: string, branch: string, name?: string }} options */
-function gitDescriptor({ url, branch, name }) {
-  const address = normalGitUrl(url);
-  const short = address.replace(/^[a-z]+:\/\//i, '').replace(/\.git$/i, '');
-  return { id: `g-${digest(`${address.toLowerCase()}[${branch}]`)}`, kind: 'git', name: name || short.split('/').pop() || short, location: address, branch };
-}
-
-/** @param {unknown} value @returns {boolean} */
-function validId(value) {
-  return typeof value === 'string' && (value === MAIN_ID || /^[fgc]-[0-9a-f]{12}$/.test(value));
-}
-
-/**
- * A cloud logbook: a remote file in `folder` (a path inside the app's folder, or the folder Benthic
- * created on Google Drive), `fileName` its name there.
- * @param {{ provider: string, folder?: string, name: string, fileName?: string }} options
- */
-function cloudDescriptor({ provider, folder = '', name, fileName }) {
-  if (!PROVIDERS.includes(provider)) throw new Error('BAD_ARGUMENT: unknown service');
-  const dir = cleanRemoteFolder(folder);
-  const file = fileName || logbookFileName(name);
-  return {
-    id: `c-${digest(`${provider}:${dir.toLowerCase()}/${file.toLowerCase()}`)}`,
-    kind: 'cloud',
-    name: name || file,
-    location: dir ? `${dir}/${file}` : file,
-    provider,
-    folder: dir,
-    fileName: file,
-  };
-}
-
-/**
- * A folder path typed by the diver, as the services take it: segments joined by "/", no empty one, no
- * "." or "..", nothing a service refuses. '' is the root of the app's folder. Throws BAD_ARGUMENT.
- * @param {string} folder
- */
-function cleanRemoteFolder(folder) {
-  const segments = String(folder ?? '').replaceAll(String.fromCharCode(92), '/').split('/').map((s) => s.trim()).filter(Boolean);
-  const bad = (s) => s === '.' || s === '..' || s.length > 100 || [...s].some((c) => c.charCodeAt(0) < 32 || '<>:"|?*'.includes(c));
-  if (segments.length > 6 || segments.some(bad)) throw new Error('BAD_ARGUMENT: folder');
-  return segments.join('/');
-}
-
-/** A descriptor read from the file or built by the interface: only known fields, or null. @param {any} value */
+/** The descriptor of the logbook, with the name the diver gave it; anything else is null. @param {any} value */
 function cleanDescriptor(value) {
-  if (!value || typeof value !== 'object' || !validId(value.id)) return null;
-  const kind = value.id === MAIN_ID ? 'main' : value.id.startsWith('f-') ? 'file' : value.id.startsWith('c-') ? 'cloud' : 'git';
-  if (kind !== value.kind) return null;
-  const out = { id: value.id, kind, name: String(value.name ?? '').slice(0, 200), location: String(value.location ?? '').slice(0, 2000) };
-  if (kind === 'git' && typeof value.branch === 'string') out.branch = value.branch.slice(0, 200);
-  if (kind === 'file' && PROVIDERS.includes(value.provider)) out.provider = value.provider;
-  if (kind === 'cloud') {
-    if (!PROVIDERS.includes(value.provider) || typeof value.fileName !== 'string' || !value.fileName) return null;
-    try {
-      out.folder = cleanRemoteFolder(value.folder);
-    } catch {
-      return null;
-    }
-    out.provider = value.provider;
-    out.fileName = value.fileName.slice(0, 200);
-  }
-  if (kind !== 'main' && !out.location) return null;
-  return out;
+  if (!value || typeof value !== 'object' || value.id !== MAIN_ID || value.kind !== 'main') return null;
+  return { ...MAIN, name: String(value.name ?? '').slice(0, 200) };
 }
 
-/** <userData>/logbooks/<id>: the cache of a file logbook (its git copy) and its bookkeeping. */
-function cacheDir(/** @type {string} */ userData, /** @type {string} */ id) {
-  if (!validId(id) || id === MAIN_ID) throw new Error('BAD_ARGUMENT: not a logbook id');
-  return path.join(userData, 'logbooks', id);
-}
-
-/** The file the core's git copy is built from: the logbook's own file, or a cloud logbook's working copy. */
-function localFileOf(/** @type {string} */ userData, /** @type {any} */ descriptor) {
-  if (!descriptor) return null;
-  if (descriptor.kind === 'file') return descriptor.location;
-  if (descriptor.kind === 'cloud') return path.join(cacheDir(userData, descriptor.id), 'logbook.ssrf');
-  return null;
-}
-
-/** The bookkeeping of a file or cloud logbook: <cache>/meta.json. @returns {Record<string, any>} */
-function readMeta(/** @type {string} */ userData, /** @type {string} */ id) {
-  try {
-    return JSON.parse(fs.readFileSync(path.join(cacheDir(userData, id), 'meta.json'), 'utf8'));
-  } catch {
-    return {};
-  }
-}
-
-/** Merges `patch` into the bookkeeping. @returns {Record<string, any>} */
-function writeMeta(/** @type {string} */ userData, /** @type {string} */ id, /** @type {Record<string, any>} */ patch) {
-  const file = path.join(cacheDir(userData, id), 'meta.json');
-  const next = { ...readMeta(userData, id), ...patch };
-  fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, JSON.stringify(next));
-  return next;
-}
-
-/** A file name for a logbook called `name`: nothing a file system refuses, .ssrf added once. */
-function logbookFileName(/** @type {string} */ name) {
-  // eslint-disable-next-line no-control-regex
-  const base = String(name || '').trim().replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').replace(/[. ]+$/, '').slice(0, 120);
-  const stem = base.replace(/\.ssrf$/i, '') || 'carnet';
-  return `${stem}.ssrf`;
-}
-
-/** @param {string} file */
-function isLogbookFile(file) {
-  return /\.(ssrf|xml)$/i.test(String(file || ''));
-}
-
-/** A Benthic export (the full export, or one dive), opened in a logbook window's dialog (task 2026-12-11-572). @param {string} file */
+/** A Benthic export (the full export, or one dive), which the system may hand to the app (task 2026-12-11-572). @param {string} file */
 function isBenthicFile(file) {
   return /\.benthic$/i.test(String(file || ''));
 }
 
-/** What a new, empty .ssrf file holds: Subsurface reads it as a logbook without a dive. */
-const EMPTY_LOGBOOK = '<divelog program=\'subsurface\' version=\'3\'>\n<settings>\n</settings>\n<divesites>\n</divesites>\n<dives>\n</dives>\n</divelog>\n';
-
-/** SHA-1 of a file, for the bridge to know whether the file changed since it last wrote it. @param {string} file */
-function fileHash(file) {
-  return crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex');
-}
-
-/** The window's title bar text. @param {{ name?: string }|null} descriptor @param {string} [mainName] */
-function windowTitle(descriptor, mainName = '') {
-  if (!descriptor) return 'Benthic Log';
-  const name = descriptor.name || mainName;
-  return name ? `Benthic Log \u00b7 ${name}` : 'Benthic Log';
+/** The window's title bar text: « Benthic », without the logbook's name (task 2026-12-12-589). */
+function windowTitle() {
+  return 'Benthic';
 }
 
 /**
- * What this computer remembers about its logbooks: <userData>/logbooks.json.
- *   recent    the recent logbooks, newest first
- *   names     user-chosen display names by logbook id, independent of recent entries
- *   startup   'last' (reopen the logbooks open at the last quit, the default) or 'ask' (the start screen)
- *   lastOpen  the descriptors open at the last quit, in window order
+ * What this computer remembers about its logbook: <userData>/logbooks.json.
+ *   names     { main: the name the diver gave it }
+ *   recent    [the logbook, with when it was last opened], or [] before it was ever opened
+ *   counts    { dives, sites } of the logbook when it was last closed (the « Carnet fermé » screen shows them)
+ *   single    1 once adoptLegacyLogbook() ran; adoptedFrom: the id of the logbook whose git copy it took, if any;
+ *             transition: the former file or cloud logbook the transition screen offers to import (cleared once shown)
  */
 class LogbookStore {
   /** @param {string} userData @param {() => number} [now] */
@@ -215,141 +72,203 @@ class LogbookStore {
 
   /** @param {Record<string, any>} patch */
   save(patch) {
-    const data = { ...this.read(), version: 1, ...patch };
+    const data = { ...this.read(), version: 2, ...patch };
     fs.mkdirSync(path.dirname(this.file), { recursive: true });
     const tmp = `${this.file}.tmp`;
     fs.writeFileSync(tmp, JSON.stringify(data, null, 2));
     fs.renameSync(tmp, this.file);
   }
 
-  /** @returns {(ReturnType<typeof cleanDescriptor> & { openedAt: number })[]} */
+  /** The logbook, once it was opened (the start screen lists it). @returns {(typeof MAIN & { openedAt: number })[]} */
   list() {
     const data = this.read();
-    const seen = new Set();
-    const out = [];
-    for (const entry of Array.isArray(data.recent) ? data.recent : []) {
-      const d = cleanDescriptor(entry);
-      if (!d || seen.has(d.id)) continue;
-      seen.add(d.id);
-      out.push({ ...d, openedAt: Number.isFinite(entry.openedAt) ? entry.openedAt : 0 });
-    }
-    return out.slice(0, MAX_RECENT);
+    const entry = (Array.isArray(data.recent) ? data.recent : []).find((e) => cleanDescriptor(e));
+    if (!entry) return [];
+    const counts = data.counts && typeof data.counts === 'object' ? data.counts : {};
+    const count = (/** @type {unknown} */ n) => (Number.isInteger(n) && /** @type {number} */ (n) >= 0 ? /** @type {number} */ (n) : null);
+    return [{ .../** @type {typeof MAIN} */ (this.withSavedName()), openedAt: Number.isFinite(entry.openedAt) ? entry.openedAt : 0, dives: count(counts.dives), sites: count(counts.sites) }];
   }
 
-  /** @param {any[]} recent */
-  write(recent) {
-    this.save({ recent });
+  /** The logbook was opened. */
+  remember() {
+    this.save({ recent: [{ ...MAIN, openedAt: this.now() }] });
+    return this.list();
   }
 
-  /** A logbook was opened: first in the list. @param {any} descriptor */
-  remember(descriptor) {
-    const d = cleanDescriptor(descriptor);
-    if (!d) return this.list();
-    const recent = [{ ...d, openedAt: this.now() }, ...this.list().filter((e) => e.id !== d.id)].slice(0, MAX_RECENT);
-    this.write(recent);
-    return recent;
-  }
-
-  /** @param {string} id */
-  forget(id) {
-    const recent = this.list().filter((e) => e.id !== id);
-    this.write(recent);
-    return recent;
-  }
-
-  clear() {
-    this.write([]);
-    return [];
-  }
-
-  /** @param {string} id */
-  find(id) {
-    return this.list().find((e) => e.id === id) ?? null;
-  }
-
-  /** @param {any} descriptor */
-  withSavedName(descriptor) {
-    const d = cleanDescriptor(descriptor);
-    if (!d) return null;
+  /** The descriptor with the name the diver gave the logbook. */
+  withSavedName() {
     const names = this.read().names;
-    const name = names && typeof names === 'object' ? names[d.id] : undefined;
-    return typeof name === 'string' && name.trim() && name.length <= 100 ? { ...d, name } : d;
+    const name = names && typeof names === 'object' ? names[MAIN_ID] : undefined;
+    return typeof name === 'string' && name.trim() && name.length <= 100 ? { ...MAIN, name } : { ...MAIN };
   }
 
-  /** @param {any} descriptor @param {unknown} name */
-  rename(descriptor, name) {
-    const d = cleanDescriptor(descriptor);
-    if (!d || typeof name !== 'string' || !name.trim() || name.trim().length > 100) throw new Error('BAD_ARGUMENT: logbook name');
-    const renamed = { ...d, name: name.trim() };
+  /** @param {unknown} name */
+  rename(name) {
+    if (typeof name !== 'string' || !name.trim() || name.trim().length > 100) throw new Error('BAD_ARGUMENT: logbook name');
     const data = this.read();
     const names = data.names && typeof data.names === 'object' && !Array.isArray(data.names) ? data.names : {};
-    const recent = this.list().map((entry) => (entry.id === d.id ? { ...entry, name: renamed.name } : entry));
-    const lastOpen = this.lastOpen().map((entry) => (entry.id === d.id ? { ...entry, name: renamed.name } : entry));
-    this.save({ names: { ...names, [d.id]: renamed.name }, recent, lastOpen });
-    return renamed;
+    this.save({ names: { ...names, [MAIN_ID]: name.trim() } });
+    return { ...MAIN, name: name.trim() };
   }
 
-  /** « Ouvrir au démarrage » (Réglages › Carnet): 'last' unless the diver chose 'ask'. @returns {'last'|'ask'} */
-  startup() {
-    const mode = this.read().startup;
-    return STARTUP_MODES.includes(mode) ? mode : 'last';
+  /** What the page counted when the logbook was closed. @param {{ dives?: unknown, sites?: unknown }} counts */
+  setCounts(counts) {
+    const n = (/** @type {unknown} */ v) => (Number.isInteger(v) && /** @type {number} */ (v) >= 0 ? v : null);
+    this.save({ counts: { dives: n(counts?.dives), sites: n(counts?.sites) } });
   }
 
-  /** @param {string} mode */
-  setStartup(mode) {
-    if (!STARTUP_MODES.includes(mode)) throw new Error('BAD_ARGUMENT: start-up mode');
-    this.save({ startup: mode });
-    return mode;
+  /** The former file or cloud logbook the transition screen offers, until it was shown. */
+  transition() {
+    const t = this.read().transition;
+    return t && typeof t === 'object' && typeof t.file === 'string' ? t : null;
   }
 
-  /** The logbooks that were open at the last quit. @returns {NonNullable<ReturnType<typeof cleanDescriptor>>[]} */
-  lastOpen() {
-    const data = this.read();
-    const seen = new Set();
-    const out = [];
-    for (const entry of Array.isArray(data.lastOpen) ? data.lastOpen : []) {
-      const d = cleanDescriptor(entry);
-      if (!d || seen.has(d.id)) continue;
-      seen.add(d.id);
-      out.push(d);
+  transitionDone() {
+    this.save({ transition: null });
+  }
+}
+
+// --- From several logbooks to one (12 December 2026) --------------------------------------------------------------------
+
+const LEGACY_ID = /^[fgc]-[0-9a-f]{12}$/;
+
+/** SHA-1 of a file. @param {string} file */
+function fileHash(file) {
+  return crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex');
+}
+
+/** @param {string} file @returns {Record<string, any>} */
+function readJson(file) {
+  try {
+    const value = JSON.parse(fs.readFileSync(file, 'utf8'));
+    return value && typeof value === 'object' ? value : {};
+  } catch {
+    return {};
+  }
+}
+
+/** Moves a file or folder, across volumes too. @param {string} from @param {string} to */
+function move(from, to) {
+  fs.mkdirSync(path.dirname(to), { recursive: true });
+  try {
+    fs.renameSync(from, to);
+  } catch (e) {
+    if (/** @type {any} */ (e).code !== 'EXDEV') throw e;
+    fs.cpSync(from, to, { recursive: true });
+    fs.rmSync(from, { recursive: true, force: true });
+  }
+}
+
+/**
+ * Sets the logbook of this computer aside: its repository and its account files go into `folder` (emptied first), so
+ * that nothing is deleted outright. Answers whether there was anything to set aside.
+ * @param {string} userData @param {string} folder
+ */
+function setMainAside(userData, folder) {
+  const items = [path.basename(mainRepo(userData)), ...MAIN_CREDENTIALS].filter((name) => fs.existsSync(path.join(userData, name)));
+  if (!items.length) return false;
+  fs.rmSync(folder, { recursive: true, force: true });
+  for (const name of items) move(path.join(userData, name), path.join(folder, name));
+  return true;
+}
+
+/**
+ * The logbook the app showed at start before 12 December 2026: the first one open at the last quit, else the last one
+ * opened. @param {Record<string, any>} data the old logbooks.json
+ * @returns {{ id: string, kind: string, name: string, location: string }|null}
+ */
+function legacyCurrent(data) {
+  const valid = (/** @type {any} */ e) => e && typeof e === 'object' && typeof e.id === 'string' && (e.id === MAIN_ID || LEGACY_ID.test(e.id));
+  const open = (Array.isArray(data.lastOpen) ? data.lastOpen : []).filter(valid);
+  const recent = (Array.isArray(data.recent) ? data.recent : []).filter(valid).sort((a, b) => (Number(b.openedAt) || 0) - (Number(a.openedAt) || 0));
+  const pick = open[0] ?? recent[0] ?? null;
+  if (!pick) return null;
+  const kind = pick.id === MAIN_ID ? 'main' : /** @type {Record<string, string>} */ ({ f: 'file', g: 'git', c: 'cloud' })[pick.id[0]];
+  return { id: pick.id, kind, name: String(pick.name ?? ''), location: String(pick.location ?? '') };
+}
+
+/**
+ * Once, on the first start of a version with one logbook (task 2026-12-12-589), from the logbook the app showed:
+ *   - the logbook of this computer (<userData>/carnet), or none ever opened: nothing moves;
+ *   - a .ssrf file, or a file in a personal cloud, whose file Benthic can still read: the logbook of this computer, with
+ *     its account files, goes to <userData>/before-single-logbook/, so the app starts on an empty logbook, and the
+ *     transition screen (« Benthic garde maintenant votre carnet ») offers to import that file (a cloud logbook: the
+ *     copy Benthic downloaded, <userData>/logbooks/<id>/logbook.ssrf). Benthic never writes to the file again;
+ *   - such a logbook whose file is out of reach, or a git repository of the diver (alpha): its git copy
+ *     (<userData>/logbooks/<id>/repo) becomes <userData>/carnet (the logbook of this computer set aside first), and a git
+ *     repository keeps its token (git-remote-<id>.bin is copied to git-remote.bin), so nothing is lost.
+ * Nothing is deleted: the other copies stay in <userData>/logbooks/ and the files where they are.
+ * @param {string} userData
+ * @param {LogbookStore} store
+ * @returns {{ adoptedFrom: string|null, transition: Record<string, any>|null }}
+ */
+function adoptLegacyLogbook(userData, store) {
+  const data = store.read();
+  if (data.single) return { adoptedFrom: typeof data.adoptedFrom === 'string' ? data.adoptedFrom : null, transition: store.transition() };
+  const current = legacyCurrent(data);
+  const names = data.names && typeof data.names === 'object' && !Array.isArray(data.names) ? data.names : {};
+  /** @type {Record<string, any>} */
+  const next = {
+    single: 1,
+    recent: current ? [{ ...MAIN, openedAt: Date.now() }] : [],
+    names: typeof names[MAIN_ID] === 'string' ? { [MAIN_ID]: names[MAIN_ID] } : {},
+    lastOpen: undefined,
+    startup: undefined,
+  };
+  let adoptedFrom = null;
+  let transition = null;
+  if (current && current.kind !== 'main') {
+    const cache = path.join(userData, 'logbooks', current.id);
+    const repo = path.join(cache, 'repo');
+    const meta = readJson(path.join(cache, 'meta.json'));
+    const source = current.kind === 'file' ? current.location : current.kind === 'cloud' ? path.join(cache, 'logbook.ssrf') : '';
+    let readable = false;
+    if (source) {
+      try {
+        fs.accessSync(source, fs.constants.R_OK);
+        readable = true;
+      } catch {
+        // Moved, deleted, or out of reach: the git copy is the logbook.
+      }
     }
-    return out;
-  }
-
-  /** @param {any[]} descriptors */
-  setLastOpen(descriptors) {
-    const out = [];
-    for (const entry of descriptors) {
-      const d = cleanDescriptor(entry);
-      if (d && !out.some((e) => e.id === d.id)) out.push(d);
+    const name = typeof names[current.id] === 'string' && names[current.id].trim() ? names[current.id] : current.name;
+    if (readable) {
+      setMainAside(userData, path.join(userData, 'before-single-logbook'));
+      transition = {
+        kind: current.kind,
+        file: source,
+        fileName: current.kind === 'file' ? path.basename(current.location) : path.basename(current.location || source),
+        folder: current.kind === 'file' ? path.basename(path.dirname(current.location)) : '',
+        provider: current.kind === 'cloud' ? String(meta.provider ?? data.recent?.find?.((/** @type {any} */ e) => e?.id === current.id)?.provider ?? '') : '',
+        // The dives of the git copy, when it is the file as Benthic last wrote it.
+        repo: fs.existsSync(repo) && meta.hash && meta.hash === fileHash(source) ? `${repo}[main]` : '',
+      };
+      next.names = {};
+      next.recent = [];
+    } else if (fs.existsSync(repo) || current.kind === 'git') {
+      setMainAside(userData, path.join(userData, 'before-single-logbook'));
+      if (fs.existsSync(repo)) move(repo, mainRepo(userData));
+      const token = path.join(userData, `git-remote-${current.id}.bin`);
+      if (current.kind === 'git' && fs.existsSync(token)) fs.copyFileSync(token, path.join(userData, 'git-remote.bin'));
+      next.names = name ? { [MAIN_ID]: name.slice(0, 100) } : {};
+      adoptedFrom = current.id;
     }
-    this.save({ lastOpen: out });
-    return out;
   }
+  next.adoptedFrom = adoptedFrom;
+  next.transition = transition;
+  store.save(next);
+  return { adoptedFrom, transition };
 }
 
 module.exports = {
   MAIN,
   MAIN_ID,
-  MAX_RECENT,
-  PROVIDERS,
-  STARTUP_MODES,
-  cloudDescriptor,
-  cleanRemoteFolder,
-  localFileOf,
-  readMeta,
-  writeMeta,
-  EMPTY_LOGBOOK,
+  MAIN_CREDENTIALS,
   LogbookStore,
-  fileDescriptor,
-  gitDescriptor,
-  normalGitUrl,
   cleanDescriptor,
-  validId,
-  cacheDir,
-  logbookFileName,
-  isLogbookFile,
+  mainRepo,
+  setMainAside,
+  adoptLegacyLogbook,
   isBenthicFile,
-  fileHash,
   windowTitle,
 };

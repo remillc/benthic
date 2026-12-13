@@ -71,6 +71,11 @@ function followRenumbering() {
   forgetAllDives();
 }
 
+// The beta has its own key: after the alpha it starts from its first launch, whatever the alpha chose (the alpha's
+// files and settings stay as they were).
+// Declared before the state below, which reads it as it is made.
+const WELCOME_KEY = isRelease ? 'bc.welcomeBeta' : 'bc.welcome';
+
 export const logbook = $state({
   /** @type {Dive[]} */
   get dives() {
@@ -940,15 +945,14 @@ async function syncEdits() {
  * chosen, absent before the first start.
  * @returns {string|null}
  */
-// The beta has its own key: after the alpha it starts from its first launch, whatever the alpha chose (the alpha's
-// files and settings stay as they were).
-const WELCOME_KEY = isRelease ? 'bc.welcomeBeta' : 'bc.welcome';
 
 function readWelcomeState() {
-  // A window that holds a logbook of its own (a file or a git repository) or none has no first launch:
-  // that belongs to the logbook of this computer (task 2026-11-15-173).
+  // The desktop's start screen and the sample logbook have no first launch: that belongs to the logbook (task 2026-11-15-173).
   if (ownLogbookWindow()) return 'done';
   try {
+    // The desktop's start screen just made the logbook and the window reloaded on it (lib/desktop-first-launch.js): the first
+    // launch is done.
+    if (globalThis.sessionStorage?.getItem('bc.newLogbook') === '1' && deviceStore.getItem(WELCOME_KEY) !== 'done') deviceStore.setItem(WELCOME_KEY, 'done');
     return deviceStore.getItem(WELCOME_KEY);
   } catch {
     return 'done';

@@ -52,8 +52,11 @@ test('the beta never offers to open a logbook in a personal git repository: no r
   assert.match(account, /\{:else if !git\}/);
   const sheet = src('components/SyncFailureSheet.svelte');
   assert.match(sheet, /\} else if \(isRelease\) \{[^}]*navigate\('\/account'\)/);
-  // The desktop's « Nouveau carnet » keeps the computer only.
-  assert.match(src('components/DesktopNewLogbook.svelte'), /\{#if !isRelease\}[\s\S]*where === 'cloud'[\s\S]*where === 'git'[\s\S]*\{\/if\}/);
+  // The desktop's « Nouveau carnet » empties the logbook in place, as the phones' replace does, with its safety copy
+  // (one logbook since 12 December 2026, task 589): no git nor cloud of its own.
+  const desktop = src('lib/desktop-logbooks.svelte.js');
+  assert.match(desktop, /replaceOpenLogbook\(null\)/);
+  assert.doesNotMatch(desktop, /where: '(git|cloud)'/);
 });
 
 test('the error state of a dive has the app styling: own class, title font, tokens only, a way on', () => {

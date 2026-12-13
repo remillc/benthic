@@ -232,6 +232,9 @@ export async function setLogbookName(name, { changed = true } = {}) {
     throw e;
   }
   if (changed && name !== was) noteChanged(['app.logbookName']);
+  // The desktop app: the window's title bar and the main process's copy follow (desktop/windows.cjs, « rename »).
+  const desktop = /** @type {any} */ (globalThis).benthicDesktop;
+  if (name && desktop?.logbook && name !== desktop.logbook.name) await desktop.logbooks?.rename({ name }).catch(() => {});
 }
 
 export const settings = $state({

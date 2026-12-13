@@ -153,12 +153,12 @@ export function replaceQuestion(open) {
  * The dialog « Remplacer le carnet ? » as keys and values, for f7.dialog. Android: « Annuler », « Exporter d’abord », then
  * « Remplacer » in the error colour; iOS: an alert with its buttons stacked, « Exporter d’abord », « Remplacer »
  * (destructive), « Annuler » in bold. The Benthic+ logbook has no « Exporter d’abord ».
- * @param {{ kind: 'device'|'plus', name: string, n: number, device: 'phone'|'tablet'|'iphone'|'ipad', ios: boolean }} o
+ * @param {{ kind: 'device'|'plus', name: string, n: number, device: 'phone'|'tablet'|'iphone'|'ipad'|'desktop', ios: boolean }} o
  * @param {(key: string, params?: Record<string, unknown>) => string} t
  * @returns {{ title: string, text: string, vertical: boolean, buttons: { text: string, value: 'cancel'|'export'|'replace', bold?: boolean, danger?: boolean }[] }}
  */
 export function replaceDialog(o, t) {
-  const suffix = { phone: 'Phone', tablet: 'Tablet', iphone: 'Iphone', ipad: 'Ipad' }[o.device];
+  const suffix = { phone: 'Phone', tablet: 'Tablet', iphone: 'Iphone', ipad: 'Ipad', desktop: 'Desktop' }[o.device];
   const device = o.kind === 'device';
   const text = device
     ? [t(`welcomeSteps.menuReplace.device${suffix}`, { name: o.name, n: o.n }), t('welcomeSteps.menuReplace.deviceHint')]

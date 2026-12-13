@@ -2004,7 +2004,6 @@
     "dropbox": "Dropbox",
     "webdav": "WebDAV or Nextcloud",
     "icloudAccountDesktop": "iCloud account of this Mac",
-    "dropLine": "You can also drop a logbook file on this window.",
     "connectTitle": "Connecting to {service}",
     "notConnected": "Not connected yet",
     "connect": "Sign in to {service}",
@@ -2142,7 +2141,12 @@
       "plus": "“{name}” is the logbook of your Benthic+ account: it will be replaced on all your devices. Your equipment, certifications and profile do not change.",
       "plusHint": "You can go back to the old logbook from Backup and restore.",
       "exportFirst": "Export first",
-      "action": "Replace"
+      "action": "Replace",
+      "deviceDesktop": {
+        "one": "“{name}” and its dive are kept only on this computer. The new logbook replaces them, and they will be lost.",
+        "other": "“{name}” and its {n} dives are kept only on this computer. The new logbook replaces them, and they will be lost."
+      },
+      "deviceHintDesktop": "To keep them, cancel, open the logbook and export it first."
     },
     "cloudSoon": "The cloud is coming in a later version.",
     "signInTitle": "Sign in",
@@ -3169,7 +3173,7 @@
       "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot and the app’s technical log; the description is optional; when tapped, the tab slides out to the right and comes back when the dialog closes.",
       "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond; the eye of a password field shows or hides the password.",
       "Import from divelogs.de: field names inside the fields; « Reading sites and gear » step shown while it runs; « Download from divelogs.de » in the empty logbook adds the dives to that logbook.",
-      "Miscellaneous: a new logbook comes with ten common cylinder types (AL80, 12L 232 bar…), which you can rename or delete; dives marked invalid are shown and counted in statistics like any other; the « Invalid dive » switch and the setting that hid them are removed; iPad: a service reminder's « Service » title sits at the top of its pane, no longer over the list; the UDDF export of the whole logbook also holds your equipment and your diver profile (certifications, insurance, medical certificates), and each dive lists the gear it used; « Benthic file » export: progress shown while the file is created, with « Cancel »; Android tablet: in « About », « See on GitHub » and « Website » line up with the two columns, and the page keeps its margins when opened from the first launch and fits without scrolling in landscape; desktop: the logbook menu shows above the column headers; desktop: « Sign out » replaces « Change repository » in the account sheet."
+      "Miscellaneous: a new logbook comes with ten common cylinder types (AL80, 12L 232 bar…), which you can rename or delete; dives marked invalid are shown and counted in statistics like any other; the « Invalid dive » switch and the setting that hid them are removed; iPad: a service reminder's « Service » title sits at the top of its pane, no longer over the list; the UDDF export of the whole logbook also holds your equipment and your diver profile (certifications, insurance, medical certificates), and each dive lists the gear it used; « Benthic file » export: progress shown while the file is created, with « Cancel »; Android tablet: in « About », « See on GitHub » and « Website » line up with the two columns, and the page keeps its margins when opened from the first launch and fits without scrolling in landscape; desktop: the logbook menu shows above the column headers; desktop: « Sign out » replaces « Change repository » in the account sheet; desktop: one logbook, in one window; to change logbooks, import one that replaces the current one; “Open logbook…”, “Recent logbooks”, “Open at startup” and opening a .ssrf file as a logbook are removed; “Close Logbook” shows “Logbook closed”, with “Open”; “New Logbook…” offers “Export first…”; a file dropped on the window is no longer imported; after the update, the former logbook file is offered for import once, left unchanged; window title: “Benthic”."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
@@ -4727,112 +4731,13 @@
       "save": "Rename",
       "failed": "The logbook could not be renamed."
     },
-    "selector": {
-      "label": "Logbook",
-      "change": "Switch logbook",
-      "recentTitle": "Recent logbooks · each opens in its own window",
-      "newLogbook": "New logbook…",
-      "openLogbook": "Open a logbook…",
-      "closeLogbook": "Close the logbook",
-      "noRecent": "No recent logbook"
-    },
     "menu": {
       "newLogbook": "New Logbook…",
-      "openLogbook": "Open a Logbook…",
-      "recentLogbooks": "Recent Logbooks",
-      "clearRecent": "Clear List",
       "closeLogbook": "Close Logbook",
-      "noRecent": "No Recent Logbook"
-    },
-    "main": {
-      "missingTitle": "“{name}” cannot be found",
-      "missingText": "The file was moved or deleted. It is removed from the recent logbooks.",
-      "accessLostTitle": "Benthic cannot open “{name}” any more",
-      "accessLostText": "The file was moved, or the permission to read it was lost. Choose it again to give Benthic access.",
-      "chooseAgain": "Choose the file…",
-      "ok": "OK",
-      "openTitle": "Open a logbook",
-      "fileFilter": "Logbook",
-      "newFileTitle": "New logbook",
-      "folderTitle": "Choose the folder"
-    },
-    "start": {
-      "empty": "No logbook open in this window",
-      "open": "Open a logbook…",
-      "newLogbook": "New logbook…",
-      "recent": "Recent logbooks",
-      "drop": "You can also drop a logbook file on this window.",
-      "notALogbook": "This file is not a logbook (.ssrf or .xml).",
-      "openFailed": "This logbook could not be opened.",
-      "dropHere": "Drop the file to open it",
-      "forget": "Remove from the list",
-      "openHint": "An .ssrf or .xml file, or a git repository folder.",
-      "newHint": "You will then choose where to keep it."
-    },
-    "recents": {
-      "title": "Recent logbooks",
-      "orElse": "Or",
-      "missingIn": "Not found in {place}",
-      "missingTitle": "Logbook not found",
-      "missingText": "“{file}” is no longer in {place}. It may have been moved, renamed or deleted.",
-      "remove": "Remove from the list",
-      "search": "Look for the file…",
-      "otherChoices": "Other choices"
-    },
-    "source": {
-      "device": "This computer",
-      "file": "File",
-      "git": "Git repository",
-      "googleDrive": "Google Drive",
-      "oneDrive": "Microsoft OneDrive",
-      "dropbox": "Dropbox",
-      "iCloudDrive": "iCloud Drive",
-      "webdav": "WebDAV or Nextcloud"
-    },
-    "when": {
-      "openNow": "open now",
-      "closedNow": "closed just now",
-      "closedMinutes": "closed {n} min ago",
-      "closedHours": "closed {n} h ago",
-      "openedOn": "opened {date}"
+      "renameLogbook": "Rename logbook…",
+      "label": "Logbook “{name}”"
     },
     "new": {
-      "step": "Step {n} of {total}",
-      "stepNamed": "Step {n} of {total} · {name}",
-      "title": "New logbook",
-      "nameLabel": "Logbook name",
-      "nameHelp": "It shows in the top bar and in the recent logbooks.",
-      "defaultName": "My logbook",
-      "whereLabel": "Where to keep it?",
-      "computer": "On this computer",
-      "computerHelp": "A logbook file (.ssrf), in the folder you choose",
-      "cloud": "In your cloud",
-      "cloudHelp": "{services} · synced between your devices",
-      "cloudServices": "Google Drive, OneDrive, Dropbox or WebDAV",
-      "cloudServicesMac": "Google Drive, OneDrive, Dropbox, iCloud Drive or WebDAV",
-      "git": "In a git repository",
-      "gitHelp": "Your own repository · full history of changes",
-      "answer": "Answer",
-      "continue": "Continue",
-      "cancel": "Cancel",
-      "back": "Back",
-      "closeLabel": "Cancel creating the logbook",
-      "closeTip": "Cancel (Esc)",
-      "providerIntro": "Choose the service to keep the logbook in.",
-      "connectTitle": "Sign in to {service}",
-      "connectTitleServer": "Sign in to your server",
-      "create": "Create the logbook",
-      "creating": "Creating…",
-      "notAvailable": "Not available yet",
-      "folderLabel": "Folder",
-      "gitUrl": "Repository address",
-      "gitUrlPlaceholder": "https://github.com/you/logbook.git",
-      "gitBranch": "Branch",
-      "gitToken": "Access token",
-      "gitTokenHelp": "The token stays on this computer.",
-      "gitTokenLink": "Create an access token",
-      "gitNote": "The repository must be empty or already hold a logbook. If it holds one, it opens as it is.",
-      "errorUrl": "The address must start with https://",
       "errors": {
         "BAD_ADDRESS": "No repository found at this address.",
         "BAD_CREDENTIALS": "The token is refused.",
@@ -4842,87 +4747,50 @@
         "CREATE_FAILED": "The logbook could not be created in this repository.",
         "NOT_EMPTY": "This repository already holds something other than a logbook.",
         "NETWORK": "The server does not answer. Check the connection.",
-        "EXISTS": "A file with this name already exists in this folder.",
         "other": "The logbook could not be created."
-      }
+      },
+      "title": "New logbook",
+      "name": "Logbook name",
+      "defaultName": "Logbook {year}",
+      "replaces": "“{name}” and its {n} dives will be replaced by this empty logbook. Export it first to keep it.",
+      "replacesOne": "“{name}” and its dive will be replaced by this empty logbook. Export it first to keep it.",
+      "exportFirst": "Export first…",
+      "replace": "Replace",
+      "create": "Create",
+      "failed": "The logbook could not be replaced."
     },
     "ready": {
       "title": "Your logbook is ready",
-      "whereComputer": "“{name}” is kept on this computer, in {where}. Add your first dives:",
-      "whereCloud": "“{name}” is kept in {where}. Add your first dives:",
-      "whereGit": "“{name}” is kept in the repository {where}. Add your first dives:",
       "download": "Download my dives",
       "downloadHelp": "Bluetooth or USB cable",
       "import": "Import a file",
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Log a dive by hand",
       "manualHelp": "For a dive without a computer",
-      "drop": "You can also drop a file on this window."
-    }
-  },
-  "desktopCloud": {
-    "browserPage": {
-      "done": "Connected",
-      "doneText": "You can close this tab and go back to Benthic.",
-      "failed": "Sign-in failed",
-      "failedText": "Go back to Benthic and try again."
+      "whereDevice": "“{name}” is kept on this computer. Add your first dives:",
+      "whereAccount": "“{name}” is kept in your Benthic+ account. Add your first dives:"
     },
-    "conflict": {
-      "title": "“{name}” changed in two places",
-      "local": "This computer’s copy",
-      "remote": "The copy on {service}",
-      "later": "Decide later",
-      "modified": "modified {date}",
-      "warning": "The copy you do not keep is replaced."
+    "closed": {
+      "title": "Logbook closed",
+      "open": "Open",
+      "import": "Import a logbook…",
+      "note": "Importing a logbook or creating a new one replaces “{name}”, after you confirm. Export it first to keep it.",
+      "dives": "{n} dives",
+      "diveOne": "1 dive",
+      "sites": "{n} sites",
+      "siteOne": "1 site",
+      "here": "on this computer"
     },
-    "connect": {
-      "notYet": "Not signed in yet",
-      "notYetText": "Sign in to {service} in your browser, then come back here to create the logbook.",
-      "waiting": "Signing in, in your browser…",
-      "waitingText": "The sign-in page of {service} is open in your browser.",
-      "ready": "The logbook “{file}” will be created in a Benthic folder of this account.",
-      "noAccount": "Account signed in",
-      "switchAccount": "Switch account",
-      "signIn": "Sign in to {service}",
-      "cancel": "Cancel sign-in",
-      "reopen": "Open the page again",
-      "privacy": "Benthic only reaches the files it creates or that you open.",
-      "linkSign": "Link between Benthic and {service}"
-    },
-    "webdav": {
-      "intro": "Benthic will create the file “{file}” in a Benthic folder of your server.",
-      "server": "Server address",
-      "serverPlaceholder": "https://cloud.example.com",
-      "username": "Username",
-      "password": "Password",
-      "passwordHelp": "In Nextcloud, create an app password in Settings › Security. It stays on this computer.",
-      "errorAddress": "This address is not valid."
-    },
-    "errors": {
-      "NOT_SIGNED_IN": "Sign in to this service first.",
-      "NOT_AVAILABLE": "This service is not available yet.",
-      "SIGN_IN_DENIED": "The sign-in was refused.",
-      "SIGN_IN_TIMEOUT": "The sign-in did not finish. Try again.",
-      "SIGN_IN_EXPIRED": "The sign-in has expired. Sign in again.",
-      "STATE_MISMATCH": "The browser’s answer does not belong to this sign-in. Try again.",
-      "PORT_BUSY": "Another program uses the sign-in address. Close it and try again.",
-      "CREDENTIALS_NOT_SAVED": "This computer cannot keep the sign-in safely.",
-      "DENIED": "The service refuses access to this folder.",
-      "NETWORK": "The service does not answer. Check the connection.",
-      "EXISTS": "A file with this name already exists in this folder.",
-      "other": "The logbook could not be created.",
-      "SIGN_IN_CANCELLED": "The sign-in was cancelled.",
-      "BAD_ADDRESS": "This address is not a WebDAV or Nextcloud server.",
-      "INSECURE_ADDRESS": "The address must start with https://. http:// is only accepted for this computer.",
-      "BAD_CREDENTIALS": "The username or the password is refused.",
-      "SERVER": "The server answered with an error. Try again later.",
-      "NETWORK_SERVER": "No answer at this address. Check the address and the connection."
-    },
-    "startup": {
-      "label": "Open at start",
-      "text": "The last logbook reopens each logbook that was open at quit, in its own window",
-      "last": "The last logbook",
-      "ask": "Choose each time"
+    "transition": {
+      "title": "Benthic now keeps your logbook",
+      "text": "As on the phone, your logbook lives in Benthic. Your file “{file}” stays in {folder}, untouched: import it to go on with your dives.",
+      "textCloud": "As on the phone, your logbook lives in Benthic. Your file “{file}” stays in {service}, untouched: import the downloaded copy to go on with your dives.",
+      "importFile": "Import {file}",
+      "importOther": "Import another file",
+      "importOtherHelp": "A .ssrf, .xml, UDDF or FIT file, or your divelogs.de account.",
+      "empty": "Start with an empty logbook",
+      "emptyHelp": "You can import later.",
+      "last": "the last logbook opened"
     }
   },
   "desktopDetail": {
@@ -5186,11 +5054,6 @@
       "normal": "Normal",
       "large": "Large",
       "keys": "{plus} and {minus}"
-    },
-    "file": {
-      "title": "Logbook file",
-      "location": "Location",
-      "show": "Show in folder"
     },
     "account": {
       "sheet": "Account",
@@ -5468,7 +5331,6 @@
     "changeFailed": "The change could not be made. The logbook has not changed.",
     "newTrip": "New trip",
     "columns": "Columns",
-    "dropNote": "Drag a logbook file (.ssrf, .xml, .fit…) onto the window to import it.",
     "noMatch": "No dive matches the search.",
     "resize": "Logbook width",
     "numbers": "No. {numbers}",
@@ -7810,8 +7672,6 @@
     "divePhotos": "Photos",
     "diveNote": "If the dive is already in the logbook, nothing is added. The pieces of equipment you do not have are added.",
     "diveAction": "Add",
-    "dropTitle": "Drop to import",
-    "dropText": "You then choose: add the dives or replace the logbook.",
     "doneAdd": {
       "one": "{n} dive added to « {name} ».",
       "other": "{n} dives added to « {name} »."

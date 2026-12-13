@@ -1,42 +1,29 @@
 <script>
   // @ts-check
-  // The logbook selector of Windows and Linux (task 2026-11-15-173; docs/mockups/bureau-carnets-selecteur.dc.html):
-  // the Carnet title becomes « plongees.ssrf ▾ » on a pill. Its menu lists the recent logbooks (name,
-  // source and when, a check on the open one), then Nouveau carnet…, Ouvrir un carnet…, Exporter le carnet… (the whole
-  // logbook, a .benthic file among the formats) and Fermer le carnet with their shortcuts. The Mac has no selector: its menu bar does the same.
-  import { onMount, tick } from 'svelte';
+  // The logbook button of Windows and Linux (task 2026-12-12-589; docs/mockups/bureau-carnets-selecteur.dc.html): the Carnet
+  // title is « Mon carnet ▾ » on a pill, whose menu holds Nouveau carnet…, Renommer le carnet…, Importer…, Exporter le
+  // carnet… and Fermer le carnet with their shortcuts. One logbook since 12 December 2026: no recent logbooks, nothing
+  // opens another one. The Mac has no button: its menu bar does the same.
+  import { tick } from 'svelte';
   import Icon from './Icon.svelte';
   import { t } from '../lib/i18n.js';
-  import { formatInstantDate } from '../lib/format.js';
-  import {
-    logbooks,
-    windowLogbook,
-    refreshRecent,
-    openRecent,
-    openLogbookDialog,
-    closeLogbook,
-  } from '../lib/desktop-logbooks.svelte.js';
-  import { displayName, sourceText, whenText, selectorShortcuts } from '../lib/desktop-logbooks.js';
+  import { getLogbookName } from '../lib/settings.svelte.js';
+  import { logbooks, windowLogbook, newLogbook, closeLogbook } from '../lib/desktop-logbooks.svelte.js';
+  import { displayName } from '../lib/desktop-logbooks.js';
 
-  /** « Exporter le carnet… » (task 2026-11-15-189): the Carnet opens its export dialog on the whole logbook. */
-  let { onexport = undefined } = $props();
+  /** « Importer… » and « Exporter le carnet… »: the Carnet's own import and its export dialog on the whole logbook. */
+  let { onimport = () => {}, onexport = () => {} } = $props();
 
-  const current = $derived(windowLogbook());
-  const shortcuts = selectorShortcuts(false);
+  const name = $derived(getLogbookName() || displayName(windowLogbook() ?? { name: '' }, t));
   let open = $state(false);
-  let now = $state(Date.now());
   /** @type {HTMLElement|undefined} */
   let menu = $state();
   /** @type {HTMLButtonElement|undefined} */
   let pill = $state();
 
-  /** @param {number} time */
-
   async function toggle() {
     open = !open;
     if (!open) return;
-    now = Date.now();
-    refreshRecent();
     await tick();
     /** @type {HTMLElement|null|undefined} */ (menu?.querySelector('[role="menuitem"]'))?.focus();
   }
@@ -67,10 +54,6 @@
     }
   }
 
-  onMount(() => {
-    refreshRecent();
-  });
-
   /**
    * The menu is drawn in <body>, not in the blue band: the band is clipped while the list scrolls (clip-path, the collapsing
    * band), and a clip-path cuts even fixed descendants, so the menu was hidden under the column headers.
@@ -89,48 +72,32 @@
     bind:this={pill}
     aria-haspopup="menu"
     aria-expanded={open}
-    aria-label={t('desktopLogbooks.selector.change')}
-    title={t('desktopLogbooks.selector.change')}
+    aria-label={t('desktopLogbooks.menu.label', { name })}
     onclick={toggle}
   >
-    <span class="bc-logbook-selector--title">{current ? displayName(current, t) : t('desktopLogbooks.selector.label')}</span>
+    <span class="bc-logbook-selector--title">{name}</span>
     <Icon name="expand" size={20} />
   </button>
   {#if open}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="bc-logbook-selector--scrim" use:toBody onpointerdown={(e) => e.target === e.currentTarget && close()} oncontextmenu={(e) => (e.preventDefault(), close())}>
       <div class="bc-logbook-selector--menu" role="menu" tabindex="-1" bind:this={menu} onkeydown={keydown}>
-        <p class="bc-logbook-selector--heading">{t('desktopLogbooks.selector.recentTitle')}</p>
-        {#each logbooks.recent as entry (entry.id)}
-          {@const here = entry.id === current?.id}
-          <button type="button" role="menuitem" class="bc-logbook-selector--item bc-logbook-selector--recent" onclick={() => run(() => (here ? undefined : openRecent(entry.id)))}>
-            <span class="bc-logbook-selector--check">{#if here}<Icon name="check" size={18} weight={2} />{/if}</span>
-            <span class="bc-logbook-selector--text">
-              <span class="bc-logbook-selector--item-name">{displayName(entry, t)}</span>
-              <span class="bc-logbook-selector--item-source">{[sourceText(entry, t), whenText(entry, now, t, formatInstantDate)].filter(Boolean).join(' · ')}</span>
-            </span>
-          </button>
-        {:else}
-          <p class="bc-logbook-selector--none">{t('desktopLogbooks.selector.noRecent')}</p>
-        {/each}
-        <hr class="bc-logbook-selector--rule" />
-        <button type="button" role="menuitem" class="bc-logbook-selector--item" onclick={() => run(() => (logbooks.dialog = true))}>
-          <span class="bc-logbook-selector--label">{t('desktopLogbooks.selector.newLogbook')}</span><kbd>{shortcuts.newLogbook}</kbd>
-        </button>
-        <button type="button" role="menuitem" class="bc-logbook-selector--item" onclick={() => run(openLogbookDialog)}>
-          <span class="bc-logbook-selector--label">{t('desktopLogbooks.selector.openLogbook')}</span><kbd>{shortcuts.openLogbook}</kbd>
+        <button type="button" role="menuitem" class="bc-logbook-selector--item" onclick={() => run(() => void newLogbook())}>
+          <span class="bc-logbook-selector--label">{t('desktopLogbooks.menu.newLogbook')}</span><kbd>Ctrl+Maj+N</kbd>
         </button>
         <button type="button" role="menuitem" class="bc-logbook-selector--item" onclick={() => run(() => (logbooks.renameDialog = true))}>
-          <span class="bc-logbook-selector--label">{t('desktopLogbooks.rename.action')}</span>
+          <span class="bc-logbook-selector--label">{t('desktopLogbooks.menu.renameLogbook')}</span>
         </button>
-        {#if onexport}
-          <button type="button" role="menuitem" class="bc-logbook-selector--item" onclick={() => run(onexport)}>
-            <span class="bc-logbook-selector--label">{t('desktop.export.logbook')}</span><kbd>Ctrl+Maj+E</kbd>
-          </button>
-        {/if}
         <hr class="bc-logbook-selector--rule" />
-        <button type="button" role="menuitem" class="bc-logbook-selector--item" onclick={() => run(closeLogbook)}>
-          <span class="bc-logbook-selector--label">{t('desktopLogbooks.selector.closeLogbook')}</span><kbd>{shortcuts.closeLogbook}</kbd>
+        <button type="button" role="menuitem" class="bc-logbook-selector--item" onclick={() => run(onimport)}>
+          <span class="bc-logbook-selector--label">{t('desktop.macMenu.import')}</span><kbd>Ctrl+I</kbd>
+        </button>
+        <button type="button" role="menuitem" class="bc-logbook-selector--item" onclick={() => run(onexport)}>
+          <span class="bc-logbook-selector--label">{t('desktop.export.logbook')}</span><kbd>Ctrl+Maj+E</kbd>
+        </button>
+        <hr class="bc-logbook-selector--rule" />
+        <button type="button" role="menuitem" class="bc-logbook-selector--item" onclick={() => run(() => void closeLogbook())}>
+          <span class="bc-logbook-selector--label">{t('desktopLogbooks.menu.closeLogbook')}</span><kbd>Ctrl+W</kbd>
         </button>
       </div>
     </div>
@@ -199,19 +166,6 @@
       box-shadow: 0 4px 16px rgb(0 0 0 / 0.18);
       outline: none;
     }
-    .bc-logbook-selector--heading {
-      margin: 0;
-      padding: 8px 16px;
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
-    }
-    .bc-logbook-selector--none {
-      margin: 0;
-      padding: 8px 16px;
-      font-size: 14px;
-      color: var(--bc-text-2);
-    }
     .bc-logbook-selector--rule {
       margin: 8px 0;
       border: none;
@@ -222,8 +176,8 @@
       align-items: center;
       width: 100%;
       box-sizing: border-box;
-      min-height: 44px;
-      padding: 4px 16px;
+      min-height: 52px;
+      padding: 4px 16px 4px 46px;
       border: none;
       background: transparent;
       color: var(--bc-text);
@@ -235,28 +189,6 @@
         background: var(--bc-surface-2);
         outline: none;
       }
-    }
-    .bc-logbook-selector--check {
-      flex: none;
-      width: 28px;
-      color: var(--bc-selected);
-    }
-    .bc-logbook-selector--text {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-    .bc-logbook-selector--item-name {
-      font-size: 16px;
-      line-height: 20px;
-    }
-    .bc-logbook-selector--item-source {
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
     }
     .bc-logbook-selector--label {
       flex: 1;

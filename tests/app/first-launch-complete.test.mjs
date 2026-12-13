@@ -115,7 +115,7 @@ test('WebDAV: the codes tell the address or the password; the texts are the mock
   assert.match(form, /welcomeSteps\.createLogbook/);
   assert.match(form, /welcomeSteps\.seeLogbooks/);
   const steps = read('components/FirstLaunchSteps.svelte');
-  assert.match(steps, /<FirstLaunchWebdav create oncoming=\{cloud\} onsubmit=\{windowTakes \? createWebdav : undefined\} .*\/>/);
+  assert.match(steps, /<FirstLaunchWebdav create oncoming=\{cloud\} \/>/);
   assert.match(steps, /<FirstLaunchWebdav create=\{false\} oncoming=\{cloud\} \/>/);
   assert.match(steps, /go\(key === 'webdav' \? 'webdav' : key === 'icloud' \? 'icloud' : 'service'\)/);
 });

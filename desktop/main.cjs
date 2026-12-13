@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0
-// Benthic desktop (task 2026-11-15-169, Electron per task 170): one window per logbook
-// (task 173, windows.cjs) running the app's web interface (app/dist, or the Vite server in
-// development), the Subsurface core in one helper process per window (bridge.cjs), a native menu
-// bar on macOS only (menu.cjs).
+// Benthic desktop (task 2026-11-15-169, Electron per task 170): one window and one logbook (decided on
+// 12 December 2026, windows.cjs and logbooks.cjs) running the app's web interface (app/dist, or the Vite
+// server in development), the Subsurface core in a helper process (bridge.cjs), a native menu bar on
+// macOS only (menu.cjs).
 //
 // Development: run the Vite server (`npx vite --port 5180` in app/), then `npm run dev`
 // here. BC_HOST points at the helper (build/desktop/<target>/bin/benthic-host).
@@ -13,14 +13,12 @@ const fs = require('node:fs');
 const { app, BrowserWindow, ipcMain, safeStorage, shell, protocol, net, Menu, dialog, Notification, powerSaveBlocker } = require('electron');
 const { pathToFileURL } = require('node:url');
 const { setupBridge } = require('./bridge.cjs');
-const { createMasAccess } = require('./mas-access.cjs');
 const { setupBluetooth } = require('./bluetooth.cjs');
 const { setupPower } = require('./power.cjs');
 const { buildMenu } = require('./menu.cjs');
 const windowState = require('./window-state.cjs');
-const { LogbookStore, isLogbookFile, isBenthicFile } = require('./logbooks.cjs');
+const { LogbookStore, isBenthicFile, adoptLegacyLogbook } = require('./logbooks.cjs');
 const { createWindowManager } = require('./windows.cjs');
-const { createCloudService, loadClients } = require('./cloud.cjs');
 const { createProviderSignIn, setupProviderSignIn, loadSignInClient } = require('./provider-sign-in.cjs');
 const { createNetworkMonitor } = require('./network.cjs');
 const { createNotifier } = require('./notifications.cjs');
@@ -203,24 +201,26 @@ function menuTexts() {
   return JSON.parse(fs.readFileSync(path.join(dir, `${lang}.json`), 'utf8'));
 }
 
-/** The files the system asked to open (a double click on a .ssrf or a .benthic, "open with"), before and after the window exists. */
+/** The files the system asked to open (a double click on a .benthic, "open with"), before and after the window exists. */
 const pendingFiles = [];
 
-/** A file the system may hand to the app: a logbook (opened in a window of its own) or a Benthic export. @param {string} file */
-const isOpenableFile = (file) => isLogbookFile(file) || isBenthicFile(file);
+/**
+ * A file the system may hand to the app: a Benthic export, which the window offers to import. A logbook file (.ssrf) is
+ * not opened as a logbook (12 December 2026): files enter only through « Importer ». @param {string} file
+ */
+const isOpenableFile = (file) => isBenthicFile(file);
 
 function openRequestedFile(/** @type {string} */ file) {
   if (!isOpenableFile(file)) return;
   if (!windows) return void pendingFiles.push(path.resolve(file));
-  if (isBenthicFile(file)) return void openBenthic(path.resolve(file)).catch((e) => console.error('[desktop] Opening a .benthic file', e.message));
-  windows.openPath(path.resolve(file), BrowserWindow.getFocusedWindow()).catch((e) => console.error('[desktop]', e.message));
+  openBenthic(path.resolve(file)).catch((e) => console.error('[desktop] Opening a .benthic file', e.message));
 }
 
 /**
  * A .benthic file the system opened (a double click, « Open with », task 2026-12-11-572): copied into the import folder of the
  * temp area (the plugin reads and deletes only files there, plugins/benthic-core/desktop.js `isImportFile`), then handed to the
- * focused window (else the first one; none: a window without a logbook), whose page shows « Importer un fichier Benthic », or
- * « Nouveau carnet » when it holds no logbook. A window still loading gets it once loaded; the preload keeps it until the page
+ * window (opened as at start when there is none), whose page shows « Importer un fichier Benthic », or « Nouveau carnet » when
+ * the logbook is closed. A window still loading gets it once loaded; the preload keeps it until the page
  * listens (`onOpenBenthic`).
  * @param {string} file
  */
@@ -231,8 +231,7 @@ async function openBenthic(file) {
   const staged = path.join(dir, `import-${Date.now()}-${name.replace(/[^A-Za-z0-9._-]/g, '_')}`);
   await fs.promises.copyFile(file, staged);
   const { size } = await fs.promises.stat(staged);
-  const focused = BrowserWindow.getFocusedWindow();
-  const win = (focused && windows.all().includes(focused) ? focused : windows.all()[0]) ?? windows.openEmpty();
+  const win = windows.openWindow();
   windows.focus(win);
   const send = () => {
     if (!win.isDestroyed()) win.webContents.send('bc:open-benthic', { path: staged, size, name });
@@ -255,17 +254,17 @@ function rebuildMenu() {
   if (process.platform !== 'darwin' || !windows) return;
   Menu.setApplicationMenu(
     buildMenu(menuTexts(), sendMenu, {
-      recent: windows.recent(),
       profileAvailable,
       actions: {
         openProfile: () => openProfileWindow(),
-        pickAndOpen: () => windows.pickAndOpen(BrowserWindow.getFocusedWindow()),
-        openRecent: (id) => windows.handle({ sender: BrowserWindow.getFocusedWindow()?.webContents }, 'open', { id }).catch((e) => console.error('[desktop]', e.message)),
-        clearRecent: () => windows.handle({}, 'clearRecent'),
-        // A window without a logbook closes (the start screen has nothing left to close).
+        // « Fermer le carnet »: the window shows the start screen; on the start screen, or in a side window (Réglages, Profil),
+        // ⌘W closes the window, as anywhere.
         closeLogbook: () => {
           const win = BrowserWindow.getFocusedWindow();
-          if (win) windows.closeLogbook(win).then(() => {});
+          if (!win) return;
+          // The page closes it, with the counts « Carnet fermé » shows (lib/desktop-logbooks.svelte.js closeLogbook).
+          if (windows.all().includes(win) && windows.recent().some((e) => e.open)) win.webContents.send('bc:menu', 'closeLogbook');
+          else win.close();
         },
       },
     }),
@@ -307,22 +306,10 @@ app.whenReady().then(async () => {
     });
     if (handOver.status === 'failed') console.error('[desktop] Handing over the previous web storage', handOver.error);
   }
-  // The personal clouds (task 173): the client keys are read when asked, so a file put there while the app
-  // runs is found at the next sign-in. Never logged.
+  // The OAuth clients' keys (the Google sign-in, key googleSignIn): read when asked, so a file put there while the app runs
+  // is found at the next sign-in. Never logged.
   const clientsFiles = [path.join(__dirname, 'oauth-clients.local.json'), path.join(resources, 'oauth-clients.local.json'), path.join(app.getPath('userData'), 'oauth-clients.local.json')];
-  const cloud = createCloudService({
-    userData: app.getPath('userData'),
-    safeStorage,
-    openExternal: (url) => shell.openExternal(url),
-    clients: () => loadClients(clientsFiles.find((file) => fs.existsSync(file)) || clientsFiles[0]),
-    texts: menuTexts,
-    dialog,
-    parentOf: (webContents) => BrowserWindow.fromWebContents(webContents),
-    locale: app.getLocale(),
-    log: (text) => console.error('[desktop]', text),
-  });
-  // « Continuer avec Google » / « Continuer avec Apple »: the system browser and a loopback address (provider-sign-in.cjs). The Google client
-  // is in the same file as the clouds' (key googleSignIn); never logged.
+  // « Continuer avec Google » / « Continuer avec Apple »: the system browser and a loopback address (provider-sign-in.cjs).
   setupProviderSignIn({
     ipcMain,
     signIn: createProviderSignIn({
@@ -331,9 +318,25 @@ app.whenReady().then(async () => {
       log: (text) => console.error('[desktop]', text),
     }),
   });
-  // Mac App Store build only (`process.mas`): the bookmarks that keep the diver's files reachable under the App Sandbox.
-  const masAccess = createMasAccess({ app, userData: app.getPath('userData'), enabled: !!process.mas });
-  const bridge = setupBridge({ ipcMain, app, safeStorage, hostPath: hostPath(), resourcesDir: resources, cloud, masAccess, onHostCrash: (reason) => crashes.write('Core helper', reason) });
+  // One logbook (12 December 2026): the logbook an older version showed becomes the single one, once (logbooks.cjs).
+  const store = new LogbookStore(app.getPath('userData'));
+  let adopted = { adoptedFrom: null, transition: null };
+  try {
+    adopted = adoptLegacyLogbook(app.getPath('userData'), store);
+  } catch (e) {
+    console.error('[desktop] Moving to one logbook', e.message);
+  }
+  const bridge = setupBridge({
+    ipcMain,
+    app,
+    safeStorage,
+    hostPath: hostPath(),
+    resourcesDir: resources,
+    mas: !!process.mas,
+    adoptedFrom: adopted.adoptedFrom,
+    transitionPending: () => store.transition() !== null,
+    onHostCrash: (reason) => crashes.write('Core helper', reason),
+  });
   bridgeMedia = bridge.media;
   // The dive computer download over Bluetooth Low Energy: the device choice of Web Bluetooth (bluetooth.cjs).
   setupBluetooth({ ipcMain, log: (text) => console.error('[bluetooth]', text) });
@@ -417,9 +420,10 @@ app.whenReady().then(async () => {
     return { ok: true, value: true };
   });
   windows = createWindowManager({
+    stageDir: path.join(app.getPath('temp'), 'benthic', 'import'),
     electron: { BrowserWindow, dialog, shell },
     bridge,
-    store: new LogbookStore(app.getPath('userData')),
+    store,
     ipcMain,
     texts: menuTexts,
     userData: app.getPath('userData'),
@@ -430,12 +434,8 @@ app.whenReady().then(async () => {
     isAppUrl,
     windowState,
     onChange: rebuildMenu,
-    home: app.getPath('home'),
-    cloud,
-    masAccess,
   });
-  // The logbooks open now are what « Le dernier carnet » reopens at the next start.
-  app.on('before-quit', () => windows?.beforeQuit());
+  // Whether the logbook is open now is what the next start opens.
   // macOS has a menu bar; Windows and Linux none (task 2026-11-15-169, section 6).
   if (process.platform === 'darwin') rebuildMenu();
   else Menu.setApplicationMenu(null);
@@ -444,22 +444,18 @@ app.whenReady().then(async () => {
     const items = (menu) => menu?.items.map((i) => ({ label: i.label, accelerator: i.accelerator ?? '', role: i.role ?? '', type: i.type, submenu: items(i.submenu) }));
     fs.writeFileSync(devEnv('BC_DUMP_MENU'), JSON.stringify(items(Menu.getApplicationMenu()) ?? null, null, 2));
   }
-  // « Ouvrir au démarrage » (Réglages): the logbooks open at the last quit, or the start screen; a file given
-  // on the command line (or by the system) opens in a window of its own.
+  // « Ouvrir au démarrage » (Réglages): the logbook, or the start screen; a .benthic file given on the command line (or by
+  // the system) is offered to the window once it is open.
   for (const arg of process.argv.slice(1)) if (isOpenableFile(arg)) pendingFiles.push(path.resolve(arg));
-  windows.openStartup().then(
-    () => {
-      handingOver = false;
-      for (const file of pendingFiles.splice(0)) openRequestedFile(file);
-      updates.start();
-    },
-    (e) => {
-      console.error('[desktop] Opening the logbooks', e.message);
-      windows.openMain();
-      handingOver = false;
-      updates.start();
-    },
-  );
+  try {
+    windows.openStartup();
+  } catch (e) {
+    console.error('[desktop] Opening the window', e.message);
+    windows.openMain();
+  }
+  handingOver = false;
+  for (const file of pendingFiles.splice(0)) openRequestedFile(file);
+  updates.start();
   app.on('activate', () => {
     if (!BrowserWindow.getAllWindows().length) windows.openMain();
   });

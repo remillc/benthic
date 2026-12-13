@@ -8,7 +8,7 @@
  * The categories, in the order of the left column, in three groups as the desktop mock-ups draw them
  * (bureau-reglages*, task 2026-11-30-461): each group has a bold heading and its categories on one white card.
  * `groups` are the ids of the phone's groups of rows (pages/Settings.svelte) and of the few blocks that are not
- * rows (`unitSystem`, `textSize`, `logbookFile` (with the start-up choice), `decoGas`, `computersKnown`,
+ * rows (`unitSystem`, `textSize`, `decoGas`, `computersKnown`,
  * `reset`) shown in this category. `section`: the phone's subpage that shows the same settings (/settings/<section>).
  * `icon`: the inner elements of a 24 dp outline icon, copied from the mock-ups. `look`: how the category's mock-up draws
  * its rows: « tall » (72 px rows, 4 px inside the card), « compact » (56 px rows). Notifications takes « tall » (decided on 30 November 2026).
@@ -28,7 +28,7 @@ export const MENU = [
   {
     id: 'diving',
     categories: [
-      { id: 'logbook', look: 'tall', section: 'logbook', icon: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path>', groups: ['logbook', 'logbookFile'] },
+      { id: 'logbook', look: 'tall', section: 'logbook', icon: '<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"></path>', groups: ['logbook'] },
       { id: 'equipment', look: 'tall', section: 'equipment', icon: '<rect x="8" y="7" width="8" height="14" rx="3"></rect><path d="M10 4h4 M12 4v3"></path>', groups: ['equipment', 'cylinderTypes', 'weightTypes'] },
       // « Attente avant l’avion » ends the page (task 2026-11-30-461).
       { id: 'decompression', look: 'compact', section: 'decompression', icon: '<path d="M3 6h4l4 10h4l3-6h3"></path>', groups: ['deco', 'decoGas', 'flight'] },

@@ -511,7 +511,7 @@ The desktop app (Windows, macOS, Linux; docs/system-design.md, section 7) from 1
 - **Keyboard and mouse.** ↑ ↓ move between dives (Shift grows the selection); Entrée or a double click edits; Ctrl/⌘+F search (Échap empties it); Ctrl/⌘+N new dive; Ctrl/⌘+E edit; Suppr (⌘⌫) delete with the usual confirmation; Ctrl/⌘+Z undo, Ctrl/⌘+Maj+Z (and Ctrl+Y) redo; Ctrl/⌘+A select all; Ctrl/⌘+, Réglages; Ctrl/⌘+Maj+E export. Shift+click selects a range, Ctrl/⌘+click adds or removes a dive.
 - **Computer photos.** In a dive's Equipment tab on desktop, each dive computer shows its photo beside its name, using the same device photo or catalog photo as the phone and tablet.
 - **Right-click menu.** 12 dp corners, 44 dp items with an icon, a label and the shortcut on the right; first line « 2 plongées sélectionnées » or the dive's title. Items, only those that apply: Fusionner en une plongée (two dives or more), Ajouter à un voyage…, Modifier ensemble… (Modifier for one dive), separator, Copier, Exporter…, Partager…, separator, Supprimer in #B71C1C (`--bc-menu-danger`). Ajouter à un voyage… lists the logbook's trips, newest first, and « Nouveau voyage ».
-- **Files.** A file dropped on the window is imported, as « Importer un fichier ». The « + » stays a floating button at the bottom right.
+- **Files.** Files come in only through « Importer » (one logbook since 12 December 2026, task 2026-12-12-589): a file dropped on the window does nothing. The « + » stays a floating button at the bottom right.
 
 ### Desktop sites (decided on 15 November 2026)
 

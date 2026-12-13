@@ -112,7 +112,6 @@ const ALLOWED = new Set([
   'components/DatePickerDialog.svelte: formatDateInput(selected, locale, settings.dateFormat)',
   'components/DesktopBestMix.svelte: formatNumber(logbook.prefs.bestMixEndMm / mmPerUnit, feet ? 0 : 1)',
   'pages/GasBestMix.svelte: formatNumber(logbook.prefs.bestMixEndMm / mmPerUnit, feet ? 0 : 1)',
-  "components/DesktopNewLogbook.svelte: t('desktopLogbooks.new.defaultName')",
   "lib/first-launch.svelte.js: t('welcomeSteps.defaultName')",
 ]);
 // Where the language is first read.
