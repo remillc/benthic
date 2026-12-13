@@ -99,24 +99,29 @@
   async function save() {
     if (!canSave) return;
     saving = true;
-    if (nameIsAccounts()) {
-      // The name goes to the account (every place updates); the profile keeps none of its own.
-      const name = cleanFullName(fullName);
-      try {
-        if (name !== accountName()) await saveDiverName(name);
-      } catch (e) {
-        console.error('Saving the account name', e);
-        showSnackbar(t('account.manage.nameFailed'));
-        saving = false;
-        return;
-      }
-    }
+    const accounts = nameIsAccounts();
+    const name = cleanFullName(fullName);
     try {
-      await changeProfile((p) => p.saveInfo(nameIsAccounts() ? { ...draft, fullName: '' } : draft));
-      showSnackbar(t('diverProfile.info.saved'));
-      editing = false;
+      // The profile first, on this device: the server not answering never holds back the date of birth or the contact. With an
+      // account the profile keeps no name of its own, except one the account has not taken yet (lib/diver-name.js, nameMigration).
+      await changeProfile((p) => p.saveInfo(accounts ? { ...draft, fullName: accountName() ? '' : (diver.info.fullName ?? '') } : draft));
     } catch {
       showSnackbar(t('diverProfile.info.saveFailed'));
+      saving = false;
+      return;
+    }
+    try {
+      // The name goes to the account (every place updates), only when the diver changed it.
+      if (accounts && name !== cleanFullName(diverName())) {
+        await saveDiverName(name);
+        // The account has answered: a name still waiting in the profile must not replace this one at the next migration.
+        if (diver.info.fullName) await changeProfile((p) => p.saveInfo({ ...draft, fullName: '' }));
+      }
+      showSnackbar(t('diverProfile.info.saved'));
+      editing = false;
+    } catch (e) {
+      console.error('Saving the account name', e);
+      showSnackbar(t('account.manage.nameFailed'));
     } finally {
       saving = false;
     }
