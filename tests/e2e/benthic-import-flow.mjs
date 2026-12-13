@@ -151,7 +151,8 @@ export async function benthicImportFlows(h) {
 
   const only = (c) => !process.env.BC_BENTHIC_ONLY || c[0] === process.env.BC_BENTHIC_ONLY;
   let nextYears = 0;
-  for (const [label, width, height, mobile, desktop, theme] of configs.filter(only)) {
+  // BC_BENTHIC_OVER=1: only the part over an existing logbook.
+  for (const [label, width, height, mobile, desktop, theme] of process.env.BC_BENTHIC_OVER ? [] : configs.filter(only)) {
     const { good, brokenPath, diveCount } = await makeFiles((nextYears += 30));
     console.log(`.benthic import, first launch, ${label}`);
     const tab = await openTab(width, height, mobile, true, desktop, { theme });
@@ -304,6 +305,19 @@ export async function benthicImportFlows(h) {
     await press(tab, `${dialog} [data-action="continue"]`);
     expect(`${label}: the confirmation of « Remplacer »`, { step: 'confirm' }, { step: (await waitFor(tab, (d) => document.querySelector(`${d} [data-step="confirm"]`), dialog)) ? 'confirm' : await dialogStep(tab) });
     await snap(tab, `${tag}-open-confirm`);
+    if (desktop) {
+      // Task 2026-12-13-591: one row (export, « Annuler », « Remplacer » filled and not red), in the app's body font.
+      const row = await tab.run((d) => {
+        const at = (/** @type {string} */ a) => /** @type {HTMLElement} */ (document.querySelector(`${d} [data-action="${a}"]`));
+        const [exp, cancel, replace] = ['export', 'cancel', 'replace'].map(at);
+        if (!exp || !cancel || !replace) return null;
+        const x = [exp, cancel, replace].map((e) => e.getBoundingClientRect());
+        const style = getComputedStyle(replace);
+        const font = [exp, cancel, replace, /** @type {HTMLElement} */ (document.querySelector(`${d} .bc-open-benthic--text`))].every((e) => getComputedStyle(e).fontFamily.startsWith('"Source Sans 3"'));
+        return { line: x.every((r) => r.top === x[0].top), order: x[0].right < x[1].left && x[1].right < x[2].left, fill: style.backgroundColor, ink: style.color, side: style.paddingLeft, font };
+      }, dialog);
+      expect(`${label}: the confirmation's row of buttons`, { line: true, order: true, fill: 'rgb(17, 68, 119)', ink: 'rgb(255, 255, 255)', side: '24px', font: true }, row);
+    }
     await hold(tab);
     await press(tab, `${dialog} [data-action="replace"]`);
     expect(`${label}: the progress in the dialog`, { ok: true }, { ok: await waitFor(tab, (d) => document.querySelector(`${d} [data-step="progress"]`), dialog) });

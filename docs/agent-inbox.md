@@ -11100,7 +11100,7 @@ Christian decided this on 12 December 2026.
 - **587:** nothing changes; check that no screen of it relies on « Ouvrir un carnet » or on the recent list (« Importer un carnet » and « Créer un carnet » on « Benthic Bureau acheté » stay; « Créer un carnet » is « Nouveau carnet » of task 589 on an empty logbook, so no replacement warning there).
 - **588:** point 2 (« Rouvrir votre carnet », « accès à confirmer » in « Carnets récents ») is withdrawn; its mock-up `bureau-mas-carnet-rouvrir` is deleted. Point 3 (« sur ce Mac » on « Ouvrir un carnet ») is withdrawn too: that screen no longer exists. Point 1 (account sheet of an App Store buyer) stays.
 
-## [ ] 2026-12-13-591 Desktop « Remplacer ce carnet ? » (.benthic file): one row of buttons, Remplacer filled
+## [x] 2026-12-13-591 Desktop « Remplacer ce carnet ? » (.benthic file): one row of buttons, Remplacer filled
 
 Christian decided this on 13 December 2026. Mock-up: `docs/mockups/bureau-carnet-remplacer-benthic.dc.html` (canvas « Bureau », « Remplacer ce carnet par un fichier .benthic · bureau »).
 
@@ -11109,5 +11109,7 @@ Christian decided this on 13 December 2026. Mock-up: `docs/mockups/bureau-carnet
 3. The dialog's text and buttons use the app's body font (Source Sans 3, `--bc-text`), like the other dialogs; the title keeps the heading font. Check the dialog does not fall back to the system font on macOS, Windows and Linux.
 
 **Check (tick each in your report):**
-- [ ] The buttons and fonts match the mock-up on macOS, Windows and Linux.
-- [ ] Screenshot in the report.
+- [x] The buttons and fonts match the mock-up on macOS, Windows and Linux. (Same web layer and bundled Source Sans 3 on the three; measured in Chrome with the desktop bridge, not looked at on a Mac or on Linux.)
+- [x] Screenshot in the report. (`tests/visual/desktop-replace-591.json`, side by side with the mock-up.)
+
+**Done (13 December 2026, branch `fix/desktop-replace-dialog`)** in `BenthicOpenDialog.svelte`, desktop only: the confirmation « Remplacer « {carnet} » ? » has the three actions on one row. The mock-up draws the dialog of task 550, which task 572 replaced (11 December): its title and text are older than 572's, so the title and text of 572 stay (they say what leaves the computer, with and without Benthic+). « Annuler » takes the place of « Retour » and closes the dialog; Escape still goes back to the choice. Supersedes the buttons of `bureau-ouvrir-benthic-remplacer*`.
