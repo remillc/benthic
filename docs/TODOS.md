@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 368
+Next number: 370
 
 ## List
 
@@ -90,3 +90,4 @@ Next number: 368
 - #366 [design] Benthic Bureau : les acheteurs de ce forfait devraient pouvoir connecter leur carnet à un dépôt git, un service cloud ou un serveur WebDAV. À concilier avec le carnet unique en dépôt git local (tâche 589) : une destination de synchronisation du carnet unique, pas un retour aux carnets-fichiers. Noté le 12 déc. 2026.
 - #367 [design] Bureau : réfléchir à un modèle « un fichier .benthic » (le carnet complet, les deux branches git, dans un seul fichier que le plongeur ouvre et enregistre). Implique d’ajouter « Ouvrir… » et « Enregistrer sous… » au menu Fichier, qui n’acceptent que le format .benthic (les autres formats restent dans Importer et Exporter). À concilier avec le carnet unique en dépôt git local (tâche 589) et avec #366 (un fichier .benthic dans un service cloud ou WebDAV). Noté le 12 déc. 2026.
 - #368 [design] [à réfléchir] Bureau, Windows et Linux : ajouter une barre de menus (comme celle de macOS). Noté le 13 déc. 2026.
+- #369 [code] quand on désinstalle l'app desktop, s'assurer que la session usager soit déconnectée et terminée. Noté le 13 déc. 2026.
