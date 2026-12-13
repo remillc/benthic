@@ -36,6 +36,12 @@ test('a core failure that only says « account not configured » is not a report
   assert.ok(!isExpectedCoreMessage(undefined));
 });
 
+test('divelogs.de refusing the sign-in or out of reach is an answer, not a report; a file it damaged still reports', async () => {
+  const { isExpectedCoreMessage } = await import('../../plugins/benthic-core/core-api.js');
+  for (const message of ['LOGIN_FAILED', 'NETWORK']) assert.ok(isExpectedCoreMessage(message), message);
+  for (const message of ['INVALID_RESPONSE', 'INVALID_ARCHIVE', 'IMPORT_FAILED', 'NETWORKED']) assert.ok(!isExpectedCoreMessage(message), message);
+});
+
 test('the report of a core failure carries the JS caller', () => {
   assert.match(read('plugins/benthic-core/core-api.js'), /new Error\(\)\.stack/);
   assert.match(read('app/src/lib/error-reports.svelte.js'), /called from/);

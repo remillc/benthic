@@ -103,4 +103,6 @@ g++ $OBJS $FACADE "$B/obj/save_logbook_test.o" -o "$B/save-logbook" $LIBS
 g++ $OBJS $FACADE "$B/obj/bgit_test.o" -o "$B/bgit-test" $LIBS
 g++ $OBJS $FACADE "$B/obj/json_int64_test.o" -o "$B/json-int64" $LIBS
 g++ $OBJS $FACADE "$B/obj/uddf_pieces_test.o" -o "$B/uddf-pieces" $LIBS
+# No part of the core: the header alone.
+g++ -std=c++20 -O1 -I"$ROOT" "$ROOT/tests/http_response_test.cpp" -o "$B/http-response"
 echo "built $B/account $B/git-remote $B/stats $B/download $B/plan $B/tools $B/roundtrip $B/facade $B/cloud $B/edit-roundtrip $B/cloud-write $B/multi-dive $B/import-formats $B/import-csv $B/save-logbook"
