@@ -195,6 +195,8 @@ test('the versions of one dive say what each sync changed; restoring changes tha
       { key: 'buddy', from: '', to: 'Michael' },
     ]);
     assert.equal(versions[1].computer, 'Shearwater Perdix 2');
+    // Each version names its own site.
+    assert.deepEqual(versions.map((v) => v.site), ['Northern Arch', 'Site à préciser']);
     const typed = await diveVersions(lb, '2022-05-08 09:00:00');
     assert.equal(typed[0].computer, '');
     const r = await restoreDive(lb, { commit: v1, dir: versions[1].dir, key: '2022-04-24 10:30:00' });

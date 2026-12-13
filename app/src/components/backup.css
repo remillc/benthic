@@ -100,6 +100,17 @@
     line-height: 21px;
   }
 
+  .bc-backup--row-site {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--bc-text);
+  }
+
+  .bc-backup--row-site-none {
+    font-style: italic;
+    color: var(--bc-text-2);
+  }
+
   .bc-backup--row-line {
     font-size: 13px;
     line-height: 18px;
