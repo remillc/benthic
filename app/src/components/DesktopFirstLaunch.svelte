@@ -94,12 +94,12 @@
     {:else}
       <h1 class="bc-desktop-first-launch--headline">{t('welcomeRelease.headline')}</h1>
       <p class="bc-desktop-first-launch--intro">{t('welcomeRelease.intro')}</p>
-      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={!!logbooks.transition && !accessMode} chips={!logbooks.transition || !!accessMode} /></div>
+      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={logbooks.transitionPending && !accessMode} chips={!logbooks.transitionPending || !!accessMode} /></div>
     {/if}
   </section>
 
   <div class="bc-desktop-first-launch--steps">
-    {#if logbooks.transition && !accessMode}<DesktopTransition />{:else if mode || accessMode}<FirstLaunchSteps f7router={router} />{/if}
+    {#if logbooks.transitionPending && !accessMode}<DesktopTransition />{:else if mode || accessMode}<FirstLaunchSteps f7router={router} />{/if}
   </div>
 </main>
 

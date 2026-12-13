@@ -50,3 +50,31 @@ test('the screens read their lines from this module; « Carnets récents » is g
   assert.doesNotMatch(store, /recentRows|startMode/);
   for (const lang of ['fr', 'en', 'de', 'es']) assert.equal(langs[lang].desktopLogbooks.recents, undefined, lang);
 });
+
+test('the transition screen due: the first launch comes back once, so that no sample dives load before the answer', async () => {
+  const { adoptLegacyStorage } = await import('../../app/src/lib/window-logbook.js');
+  const { isRelease } = await import('../../app/src/lib/edition.js');
+  const box = (/** @type {Record<string, string>} */ o) => ({ o, getItem: (/** @type {string} */ k) => o[k] ?? null, setItem: (/** @type {string} */ k, /** @type {string} */ v) => void (o[k] = v), removeItem: (/** @type {string} */ k) => void delete o[k] });
+  const welcome = isRelease ? 'bc.welcomeBeta' : 'bc.welcome';
+  const store = box({ [welcome]: 'done' });
+  const storage = box({ 'bc.logbookSnapshot': 'old' });
+  const desktop = { logbook: { id: 'main', name: '' }, transitionPending: true };
+  adoptLegacyStorage({ store, storage, desktop });
+  assert.equal(store.o[welcome], 'show');
+  assert.equal(storage.o['bc.logbookSnapshot'], undefined);
+  // The logbook was made meanwhile (a first import that failed, a sign-in): it loads as usual at the next start.
+  store.o[welcome] = 'done';
+  adoptLegacyStorage({ store, storage, desktop });
+  assert.equal(store.o[welcome], 'done');
+});
+
+test('the transition screen makes the logbook before it imports, and is answered only after', () => {
+  const source = read('components/DesktopTransition.svelte');
+  assert.match(source, /await makeLogbook\(\(\) => importData\([\s\S]*?await transitionDone\(\)/);
+});
+
+test('the key of the first-launch state is declared before the state that reads it', () => {
+  // Declared after, the read failed silently: a first launch still to answer (« show ») started on the sample logbook.
+  const source = read('lib/logbook.svelte.js');
+  assert.ok(source.indexOf('const WELCOME_KEY') < source.indexOf('export const logbook = $state('));
+});

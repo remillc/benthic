@@ -1,0 +1,7 @@
+[
+ {"name":"bureau-transition-carnet-unique","mockup":"docs/mockups/bureau-transition-carnet-unique.dc.html","device":"desktop","route":"/","direct":true,"setup":[{"eval":"(async()=>{const m=await import('/src/lib/desktop-logbooks.svelte.js');m.logbooks.transition={kind:'file',file:'C:/Documents/plongees-2026.ssrf',fileName:'plongees-2026.ssrf',folder:'Documents',provider:'',dives:312};m.logbooks.transitionPending=true;await new Promise(r=>setTimeout(r,900));})()"}]},
+ {"name":"bureau-carnets-selecteur","mockup":"docs/mockups/bureau-carnets-selecteur.dc.html","device":"desktop","route":"/","direct":true,"setup":[{"eval":"(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"},{"click":".bc-logbook-selector--pill"}]},
+ {"name":"bureau-nouveau-carnet-remplacer","mockup":"docs/mockups/bureau-nouveau-carnet-remplacer.dc.html","device":"desktop","route":"/","direct":true,"setup":[{"eval":"(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));(await import('/src/lib/desktop-logbooks.svelte.js')).newLogbook();await new Promise(r=>setTimeout(r,700));})()"}]},
+ {"name":"bureau-carnets-accueil","mockup":"docs/mockups/bureau-carnets-accueil.dc.html","device":"desktop","route":"/","direct":true,"access":{"noLogbook":true,"signedIn":true,"granted":true,"plan":"bureau"}},
+ {"name":"bureau-reglages-carnet","mockup":"docs/mockups/bureau-reglages-carnet.dc.html","device":"desktop","route":"/","category":"logbook"}
+]

@@ -645,7 +645,7 @@
        core), the window shows its plain background, so the last logbook never flashes before « Pour commencer ». -->
   {#if accessEnforced && !access.ready && !noLogbook}<div class="bc-desktop-start-cover" aria-hidden="true"></div>{/if}
   <!-- The logbook closed: « Carnet fermé », unless the release edition's activation comes first (no plan, nobody signed in). -->
-  {#if desktopApp && noLogbook && (!isRelease || logbooks.recentLoaded) && !(isRelease && activationScreen(true, logbooks.recent.length > 0) !== '')}<DesktopLogbookClosed />{:else if desktopApp && ((isRelease && ((noLogbook && logbooks.recentLoaded) || activationScreen(false) !== '')) || logbooks.transition)}<DesktopFirstLaunch />{/if}
+  {#if desktopApp && noLogbook && (!isRelease || logbooks.recentLoaded) && !(isRelease && activationScreen(true, logbooks.recent.length > 0) !== '')}<DesktopLogbookClosed />{:else if desktopApp && ((isRelease && ((noLogbook && logbooks.recentLoaded) || activationScreen(false) !== '')) || logbooks.transitionPending)}<DesktopFirstLaunch />{/if}
   {#if desktopApp && logbooks.newDialog && !noLogbook}<DesktopNewLogbook current={getLogbookName() || t('desktopLogbooks.mainName')} dives={logbook.dives.length} initialName={logbooks.newName || t('desktopLogbooks.new.defaultName', { year: new Date().getFullYear() })} onexport={exportBeforeNew} onreplace={replaceWithEmpty} onclose={newDialogClosed} />{/if}
   {#if desktopApp && !sideWindow}<DesktopAccessBanner />{/if}
   <!-- « Mise à jour prête » (task 2026-12-08-558): the downloaded packages only, never a store package (desktop/updates.cjs). -->

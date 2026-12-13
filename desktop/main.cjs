@@ -334,6 +334,7 @@ app.whenReady().then(async () => {
     resourcesDir: resources,
     mas: !!process.mas,
     adoptedFrom: adopted.adoptedFrom,
+    transitionPending: () => store.transition() !== null,
     onHostCrash: (reason) => crashes.write('Core helper', reason),
   });
   bridgeMedia = bridge.media;

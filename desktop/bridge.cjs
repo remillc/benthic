@@ -60,7 +60,8 @@
 //
 // One window, one logbook (decided on 12 December 2026): `bc:paths` also returns `logbook`, the descriptor
 // of the window (desktop/logbooks.cjs; null on the start screen, after « Fermer le carnet ») and `adoptedFrom`
-// (the id of the older logbook that became the single one, logbooks.cjs adoptLegacyLogbook), and bc:core,
+// (the id of the older logbook that became the single one, logbooks.cjs adoptLegacyLogbook), `transitionPending`
+// (whether the transition screen is still to be answered), and bc:core,
 // bc:credentials and bc:fs run in the sender's context.
 //
 // The renderer is untrusted: methods are checked against the host's list, and
@@ -368,7 +369,7 @@ class HostProcess {
  *   adoptLegacyLogbook): the page moves that logbook's own keys once
  * @returns {{ call: (method: string, args?: object) => Promise<any>, stop: () => Promise<void>, paths: object }}
  */
-function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, onHostCrash, mas = false, adoptedFrom = null }) {
+function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, onHostCrash, mas = false, adoptedFrom = null, transitionPending = () => false }) {
   const userData = app.getPath('userData');
   const tempDir = path.join(app.getPath('temp'), 'benthic');
   const resources = resourcesDir
@@ -980,7 +981,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   };
 
   ipcMain.on('bc:paths', (event) => {
-    event.returnValue = { ...paths, platform: process.platform, logbook: contextFor(event).descriptor, adoptedFrom };
+    event.returnValue = { ...paths, platform: process.platform, logbook: contextFor(event).descriptor, adoptedFrom, transitionPending: transitionPending() };
   });
   ipcMain.handle('bc:core', answer((event, method, args) => coreCall(method, args, contextFor(event))));
   // Bluetooth packets for the download (web-bluetooth.js -> WindowBtTransport): one message per packet, in order,

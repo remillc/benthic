@@ -67,8 +67,8 @@
     .bc-logbook-closed {
       position: fixed;
       inset: 0 0 0 calc(var(--bc-nav-width) + var(--bc-safe-left));
-      /* Over the logbook's pages, under the rail's own layer. */
-      z-index: 5000;
+      /* Over the logbook's pages (Framework7's views: 5000, and they come after in the page), under the rail (6000). */
+      z-index: 5900;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -156,6 +156,8 @@
 
     .bc-logbook-closed--open {
       flex: none;
+      /* Framework7 makes every button 100 % wide. */
+      width: auto;
       height: 36px;
       padding: 0 18px;
       border: none;
@@ -176,6 +178,7 @@
     }
 
     .bc-logbook-closed--action {
+      width: auto;
       height: 38px;
       padding: 0 19px;
       border: 1px solid var(--bc-outline);

@@ -71,6 +71,11 @@ function followRenumbering() {
   forgetAllDives();
 }
 
+// The beta has its own key: after the alpha it starts from its first launch, whatever the alpha chose (the alpha's
+// files and settings stay as they were).
+// Declared before the state below, which reads it as it is made.
+const WELCOME_KEY = isRelease ? 'bc.welcomeBeta' : 'bc.welcome';
+
 export const logbook = $state({
   /** @type {Dive[]} */
   get dives() {
@@ -940,9 +945,6 @@ async function syncEdits() {
  * chosen, absent before the first start.
  * @returns {string|null}
  */
-// The beta has its own key: after the alpha it starts from its first launch, whatever the alpha chose (the alpha's
-// files and settings stay as they were).
-const WELCOME_KEY = isRelease ? 'bc.welcomeBeta' : 'bc.welcome';
 
 function readWelcomeState() {
   // The desktop's start screen and the sample logbook have no first launch: that belongs to the logbook (task 2026-11-15-173).

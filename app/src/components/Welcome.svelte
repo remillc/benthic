@@ -10,11 +10,15 @@
   import { logbook } from '../lib/logbook.svelte.js';
   import { accountFlow } from '../lib/account.js';
   import { markFirstScreenReady } from '../lib/launch.js';
+  import { logbooks } from '../lib/desktop-logbooks.svelte.js';
+
+  /** The desktop's transition screen (components/DesktopTransition.svelte) comes instead of the first launch. */
+  const opened = $derived((logbook.welcome || logbook.welcomeHold) && !logbooks.transitionPending);
 
   // The launch screen waits for the first real screen: this one when the app starts on the first launch (opened without
   // animation at start), nothing to wait for when it starts on the logbook.
   $effect(() => {
-    if (!logbook.welcome && !logbook.welcomeHold) markFirstScreenReady();
+    if (!opened) markFirstScreenReady();
   });
 
   /** Back to the three choices once closed, for the next time it opens. */
@@ -26,6 +30,6 @@
   }
 </script>
 
-<Popup class="bc-welcome" tabletFullscreen opened={logbook.welcome || logbook.welcomeHold} swipeToClose={false} closeByBackdropClick={false} onPopupClosed={reset} onPopupOpened={markFirstScreenReady}>
+<Popup class="bc-welcome" tabletFullscreen {opened} swipeToClose={false} closeByBackdropClick={false} onPopupClosed={reset} onPopupOpened={markFirstScreenReady}>
   <View name="welcome" url="/welcome" />
 </Popup>

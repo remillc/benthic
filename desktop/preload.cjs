@@ -39,7 +39,7 @@ ipcRenderer.on('bc:open-benthic', (_event, file) => {
 // A page that is not the app's (a window led away from it) gets no answer from the main process (web-security.cjs):
 // it gets no bridge either.
 const fromApp = ipcRenderer.sendSync('bc:paths');
-const { platform, logbook, adoptedFrom, ...paths } = fromApp || {};
+const { platform, logbook, adoptedFrom, transitionPending, ...paths } = fromApp || {};
 
 if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   platform,
@@ -47,6 +47,8 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   logbook,
   /** The id of the logbook of an older version that became the single logbook (logbooks.cjs adoptLegacyLogbook), or null. */
   adoptedFrom,
+  /** The transition screen of a former file or cloud logbook is still to be answered (task 2026-12-12-589). */
+  transitionPending: transitionPending === true,
   core: (method, args) => invoke('bc:core', method, args),
   onCoreEvent(name, callback) {
     if (typeof callback !== 'function') return () => {};

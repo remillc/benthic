@@ -36,6 +36,7 @@ export function logbookKey(key) {
 const LOCAL_KEYS = ['bc.logbookSnapshot', 'bc.logbookSnapshotBeta', 'bc.detailSnapshot', 'bc.detailSnapshotBeta'];
 const DEVICE_KEYS = ['bc.desktopColumns', 'bc.desktopColumnWidths'];
 const ADOPTED_KEY = 'bc.adoptedLogbook';
+const TRANSITION_KEY = 'bc.transitionStarted';
 
 /**
  * Once, after the main process made an older logbook the single one (desktop/logbooks.cjs adoptLegacyLogbook): its caches
@@ -63,6 +64,13 @@ export function adoptLegacyStorage(deps = {}) {
     }
     store.setItem(isRelease ? 'bc.welcomeBeta' : 'bc.welcome', 'done');
     store.setItem(ADOPTED_KEY, id);
+  }
+  // The transition screen comes (a former .ssrf or cloud logbook): no logbook is on this computer yet. Back to the first
+  // launch, once, so that nothing loads (a missing logbook would start from the sample dives) until the diver answers.
+  if (desktop.transitionPending === true && store.getItem(TRANSITION_KEY) !== '1') {
+    for (const key of LOCAL_KEYS) storage?.removeItem(key);
+    store.setItem(isRelease ? 'bc.welcomeBeta' : 'bc.welcome', 'show');
+    store.setItem(TRANSITION_KEY, '1');
   }
   const kept = store.getItem('bc.logbookName');
   if (typeof name === 'string' && name && kept !== name) store.setItem('bc.logbookName', name);

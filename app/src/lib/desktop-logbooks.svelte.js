@@ -45,6 +45,8 @@ export const logbooks = $state({
    * @type {{ kind: 'file'|'cloud', file: string, fileName: string, folder: string, provider: string, dives: number|null }|null}
    */
   transition: null,
+  /** The transition screen is still to be answered: known from the first paint, before `transition` is read. */
+  transitionPending: desktopApp && !desktopSample && !!initialLogbook && bridge()?.transitionPending === true,
   current: initialLogbook,
   /** @type {LogbookEntry[]} the logbook, as the start screen lists it ([] before it was ever opened) */
   recent: [],
@@ -60,11 +62,13 @@ export async function loadTransition() {
   } catch (e) {
     console.error('Reading the former logbook', e);
   }
+  if (!logbooks.transition) logbooks.transitionPending = false;
 }
 
 /** The transition screen was answered: it is not shown again. */
 export async function transitionDone() {
   logbooks.transition = null;
+  logbooks.transitionPending = false;
   try {
     await bridge().logbooks.transitionDone();
   } catch (e) {

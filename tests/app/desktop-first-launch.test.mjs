@@ -35,7 +35,7 @@ test('the window without a logbook: « Carnet fermé » after « Fermer le carne
   const app = read('App.svelte');
   // One logbook since 12 December 2026 (task 589): the app always opens it; without it, the window shows « Carnet fermé »,
   // unless the release edition's activation or plan screen stands in front, and the transition screen comes once.
-  assert.match(app, /\{#if desktopApp && noLogbook && \(!isRelease \|\| logbooks\.recentLoaded\) && !\(isRelease && activationScreen\(true, logbooks\.recent\.length > 0\) !== ''\)\}<DesktopLogbookClosed \/>\{:else if desktopApp && \(\(isRelease && \(\(noLogbook && logbooks\.recentLoaded\) \|\| activationScreen\(false\) !== ''\)\) \|\| logbooks\.transition\)\}<DesktopFirstLaunch \/>\{\/if\}/);
+  assert.match(app, /\{#if desktopApp && noLogbook && \(!isRelease \|\| logbooks\.recentLoaded\) && !\(isRelease && activationScreen\(true, logbooks\.recent\.length > 0\) !== ''\)\}<DesktopLogbookClosed \/>\{:else if desktopApp && \(\(isRelease && \(\(noLogbook && logbooks\.recentLoaded\) \|\| activationScreen\(false\) !== ''\)\) \|\| logbooks\.transitionPending\)\}<DesktopFirstLaunch \/>\{\/if\}/);
   // A logbook never opened (the release edition's plan screens) is told from a closed one by the list the main process keeps.
   assert.match(app, /if \(noLogbook\) void refreshRecent\(\);/);
   assert.doesNotMatch(app, /DesktopLogbookStart/);
