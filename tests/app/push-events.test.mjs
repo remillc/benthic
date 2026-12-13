@@ -485,3 +485,11 @@ test('live: true on the hello of the open connection, false when it drops, dies 
   channel.stop();
   assert.deepEqual(states, [true, false]);
 });
+
+test('iOS waits longer for data than the server leaves between two pings (it cut every quiet stream at 15 s)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const swift = readFileSync(new URL('../../plugins/benthic-core/ios/Plugin/PushStream.swift', import.meta.url), 'utf8');
+  const limit = Number(swift.match(/quietLimit: TimeInterval = (\d+)/)?.[1]);
+  assert.ok(limit >= 75);
+  assert.match(swift, /timeoutIntervalForRequest = PushStream\.quietLimit/);
+});
