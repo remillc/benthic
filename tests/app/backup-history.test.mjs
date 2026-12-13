@@ -360,3 +360,15 @@ test('the history is read after the server was asked, and still read when it fai
   await fetchFirst(() => new Promise(() => {}), { waitMs: 30 });
   assert.ok(Date.now() - t0 < 1000);
 });
+
+test('a sync already running is waited for, then the server is asked again before the history is read', async () => {
+  let running = true;
+  let asked = 0;
+  setTimeout(() => (running = false), 30);
+  await fetchFirst(async () => { assert.equal(running, false); asked++; }, { busy: () => running, pollMs: 5 });
+  assert.equal(asked, 1);
+  // It never ends: the screen lists what the device has, and no sync starts afterwards.
+  await fetchFirst(async () => asked++, { busy: () => true, pollMs: 5, waitMs: 30 });
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(asked, 1);
+});

@@ -613,18 +613,25 @@ export function restoredNumberCollisionPlan(key, dives) {
  * logbook's own exchange (send, fetch, merge: local changes are sent first and never lost). Never throws and never waits
  * longer than `waitMs`: offline or slow, the screen lists what the device has.
  * @param {(() => Promise<unknown>)|null} sync null: nothing to fetch (local logbook, no account)
- * @param {{ waitMs?: number }} [options]
+ * @param {{ waitMs?: number, busy?: () => boolean, pollMs?: number }} [options] `busy`: an exchange is already running (the
+ *   app just opened): its end is waited for, then the server is asked again, as it may have started before the change
  * @returns {Promise<void>}
  */
-export async function fetchFirst(sync, { waitMs = 20000 } = {}) {
+export async function fetchFirst(sync, { waitMs = 20000, busy = () => false, pollMs = 200 } = {}) {
   if (!sync) return;
   /** @type {any} */
   let timer;
+  let over = false;
+  const exchange = async () => {
+    while (busy() && !over) await new Promise((resolve) => setTimeout(resolve, pollMs));
+    if (!over) await sync();
+  };
   try {
-    await Promise.race([Promise.resolve().then(sync), new Promise((resolve) => (timer = setTimeout(resolve, waitMs)))]);
+    await Promise.race([exchange(), new Promise((resolve) => (timer = setTimeout(resolve, waitMs)))]);
   } catch (e) {
     console.warn('Fetching before reading the history', e);
   } finally {
+    over = true;
     clearTimeout(timer);
   }
 }
