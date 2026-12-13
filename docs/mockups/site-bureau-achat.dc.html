@@ -206,10 +206,65 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   padding-bottom: 4px;
 }
 
-.bc-site-header--language {
+.bc-site-language {
+  position: relative;
+}
+
+.bc-site-language--button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   color: var(--bc-text-2);
   font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bc-site-language--button::-webkit-details-marker {
+  display: none;
+}
+
+.bc-site-language[open] .bc-site-language--button svg {
+  transform: rotate(180deg);
+}
+
+.bc-site-language--label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bc-site-language--list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  margin: 4px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(31, 33, 36, 0.14);
+}
+
+.bc-site-language--option {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--bc-text);
+  font-size: 15px;
   text-decoration: none;
+}
+
+.bc-site-language--option[aria-current] {
+  font-weight: 700;
+  color: var(--bc-accent-strong, var(--bc-accent));
 }
 
 .bc-site-footer {
@@ -1504,7 +1559,7 @@ main.bc-buy { max-width: 1040px; }
 <a aria-current="page" class="bc-site-header--link" href="site-bureau.dc.html">Benthic Bureau</a>
 <a class="bc-site-header--link" href="site-comparer.dc.html">Benthic+</a>
 <a class="bc-site-header--link" href="site-aide.dc.html">Aide</a>
-<a class="bc-site-header--language" href="/desktop/buy" hreflang="en" lang="en">English</a>
+<details class="bc-site-language"><summary class="bc-site-language--button"><span class="bc-site-language--label">Langue : </span>Français<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><ul class="bc-site-language--list"><li><a class="bc-site-language--option" href="/" hreflang="en" lang="en">English</a></li><li><a class="bc-site-language--option" href="/fr/" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a class="bc-site-language--option" href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a class="bc-site-language--option" href="/es/" hreflang="es" lang="es">Español</a></li></ul></details>
 </nav>
 </header>
 <main class="bc-site-wide bc-buy"><div class="bc-buy--intro"><span class="bc-buy--eyebrow">Benthic Bureau</span><h1>Acheter Benthic Bureau</h1><p class="bc-buy--lead">Achat unique, sans abonnement. Windows, macOS et Linux.</p></div><div class="bc-buy--layout"><div class="bc-buy--checkout"><p class="bc-buy--step"><strong>Étape 1 sur 2</strong> · Vos coordonnées</p><div class="bc-buy-frame"><span class="bc-buy-frame--tag" role="note" title="Annotation de maquette : ce cadre est dessiné par Paddle (inline checkout). Benthic ne règle que le thème clair et la couleur principale #1F5C99.">Cadre de Paddle</span><div class="bc-pf-group"><span class="bc-pf-label">Courriel</span><div class="bc-pf-field bc-pf-field--focus">marie@exemple.ca</div></div><div class="bc-pf-row"><div><span class="bc-pf-label">Pays</span><div class="bc-pf-field" style="justify-content: space-between">Canada<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><div><span class="bc-pf-label">Code postal</span><div class="bc-pf-field bc-pf-field--empty">Code postal</div></div></div><div class="bc-pf-button">Continuer</div><div class="bc-pf-small">Paiement traité par Paddle.com</div></div><aside class="bc-buy-sheet" role="note" aria-label="Note de maquette">
