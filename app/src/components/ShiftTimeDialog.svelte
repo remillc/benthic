@@ -214,6 +214,7 @@
       padding: 0 8px;
 
       & button {
+        width: auto; /* Framework7's 100 % centred the text in its third of the bar */
         min-height: 44px;
         padding: 0 8px;
         border: 0;
