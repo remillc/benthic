@@ -14,10 +14,13 @@ installSafeArea();
 // The press ripple of the rows of the dive and site lists (lib/list-ripple.js).
 installListRipple();
 
-// The catalogs of the language start loading at once, beside the app's code (lib/language.js).
+// The catalogs of the language load first, then the app's code (lib/language.js).
 loadDeviceStore().then(async () => {
   // The desktop app: what an older version kept for the logbook that became the single one (lib/window-logbook.js).
   if (/** @type {any} */ (globalThis).benthicDesktop) (await import('./lib/window-logbook.js')).adoptLegacyStorage();
-  import('./lib/language.js');
+  // One after the other, never together: lib/language.js waits for its catalog at the top of the module, and iOS's WebKit runs
+  // a second import of the same file without waiting for it (a blank screen at start, 13 December 2026). Both files are
+  // preloaded by index.html, so nothing is fetched later.
+  await import('./lib/language.js');
   return import('./start.js');
 });
