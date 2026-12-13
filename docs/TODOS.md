@@ -92,4 +92,3 @@ Next number: 372
 - #368 [design] [à réfléchir] Bureau, Windows et Linux : ajouter une barre de menus (comme celle de macOS). Noté le 13 déc. 2026.
 - #369 [code] quand on désinstalle l'app desktop, s'assurer que la session usager soit déconnectée et terminée. Noté le 13 déc. 2026.
 - #370 [design] Bureau : refaire le visuel de la page Web de confirmation de connexion, affichée dans le navigateur après la connexion avec un fournisseur (vue avec un compte Google) : « Signed in. You can close this tab and go back to Benthic. ». Page actuelle sans style et en anglais seulement ; prévoir aussi l’état d’échec (« Go back to Benthic and try again. »). Code : `desktop/provider-sign-in.cjs`. Noté le 13 déc. 2026.
-- #371 [code] Bureau : menu Carnet > Ouvrir un carnet : autoriser l’extension .benthic. Noté le 13 déc. 2026.
