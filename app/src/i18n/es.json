@@ -1771,8 +1771,7 @@
       "rowShort": "{number} · {site}"
     },
     "change": {
-      "site": "Sitio: {to}, antes «{from}»",
-      "siteSet": "Sitio: {to}",
+      "site": "Sitio elegido, antes «{from}»",
       "siteRemoved": "Sitio quitado, antes «{from}»",
       "buddyAdded": "Compañero añadido: {to}",
       "buddyRemoved": "Compañero quitado: {from}",

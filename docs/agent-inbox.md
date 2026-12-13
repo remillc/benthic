@@ -11139,7 +11139,7 @@ Christian decided this on 13 December 2026. Mock-ups: `docs/mockups/bureau-profi
 
 **Report (13 December 2026).** `components/TripList.svelte` (the list of « Voyages », taken out of the page) is shown in the profile's frame beside the trip (`list="trips"`), from 1466 px (rail 96, profile 330, list 400, trip 640): at 1440 px the narrow layout stays, at 1920 px the two panes show. Each trip keeps its address, so resizing only swaps the layout. The ring uses `--bc-secondary` (#114477, the mock-up's colour): `--bc-accent` does not exist in the app. Checks: `node tests/e2e/navigation.mjs --trips-wide-only` and `tests/visual/trips-wide.json`.
 
-## [ ] 2026-12-13-593 « Sauvegarde et restauration », versions of a dive: show the site on each version
+## [x] 2026-12-13-593 « Sauvegarde et restauration », versions of a dive: show the site on each version
 
 Christian decided this on 13 December 2026. Mock-up: `docs/mockups/ios-sauvegarde-plongee.dc.html` (canvas « Téléphone », page iPhone, « Sauvegarde et restauration, versions d’une plongée »). Apply the same on Android, tablets and desktop.
 
@@ -11148,6 +11148,8 @@ Christian decided this on 13 December 2026. Mock-up: `docs/mockups/ios-sauvegard
 3. iOS: « Actuelle » uses the same size as « Restaurer » (17 px), in grey.
 
 **Check (tick each in your report):**
-- [ ] Each version shows the site it had at that time, on every device.
-- [ ] Texts in fr, en, de and es.
-- [ ] Screenshots in the report.
+- [x] Each version shows the site it had at that time, on every device.
+- [x] Texts in fr, en, de and es.
+- [x] Screenshots in the report.
+
+**Report (13 December 2026).** `components/BackupDive.svelte` (one component for every device), `changeText` in `lib/backup-text.js`. A version without a site before the choice also reads « auparavant « Site à préciser » ». Screenshots compared on the Android phone, the iPhone, the Android tablet and the desktop: `tests/visual/dive-versions.json`.
