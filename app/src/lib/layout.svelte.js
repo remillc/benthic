@@ -48,6 +48,12 @@ if (typeof document !== 'undefined') document.documentElement.style.setProperty(
 // The desktop app's own rules in CSS (the first-launch panel stays a row in any window shape, task 2026-11-16-242).
 if (desktopApp) document.documentElement.classList.add('bc-desktop-app');
 
+/**
+ * From this width the desktop app's « Voyages » shows its list and a trip side by side (task 2026-12-13-592): the rail, the
+ * profile's pane (330 px), the list (400 px) and at least 640 px for the trip.
+ */
+export const tripPanesBreakpoint = navWidth + 330 + 400 + 640;
+
 /** Width of the list pane of a list and detail pair (spec, section 3). */
 export const listWidth = 340;
 
@@ -105,6 +111,7 @@ const railQuery = typeof matchMedia === 'function' ? matchMedia(`(min-width: ${r
 const splitQuery = typeof matchMedia === 'function' ? matchMedia(androidPanes ? `(min-width: ${splitBreakpoint}px) and (min-height: ${splitMinHeight}px)` : `(min-width: ${splitBreakpoint}px)`) : null;
 const portraitQuery = typeof matchMedia === 'function' ? matchMedia('(orientation: portrait)') : null;
 const desktopQuery = desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${desktopBreakpoint}px)`) : null;
+const tripPanesQuery = desktopApp && typeof matchMedia === 'function' ? matchMedia(`(min-width: ${tripPanesBreakpoint}px)`) : null;
 
 export const layout = $state({
   phone: query ? query.matches : true,
@@ -121,6 +128,8 @@ export const layout = $state({
   portrait: portraitQuery ? portraitQuery.matches : true,
   /** Desktop app, wide enough for the logbook's table and the detail pane. */
   desktop: desktopQuery ? desktopQuery.matches : false,
+  /** Desktop app, wide enough for the trips' list beside the trip. */
+  tripPanes: tripPanesQuery ? tripPanesQuery.matches : false,
 });
 
 query?.addEventListener('change', (e) => {
@@ -171,4 +180,7 @@ portraitQuery?.addEventListener('change', (e) => {
 });
 desktopQuery?.addEventListener('change', (e) => {
   layout.desktop = e.matches;
+});
+tripPanesQuery?.addEventListener('change', (e) => {
+  layout.tripPanes = e.matches;
 });

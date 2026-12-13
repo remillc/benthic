@@ -61,7 +61,7 @@ test('the emergency card: a trip block with the numbers given, under « Voyage �
 });
 
 test('every translation key of the trip screens exists in French and in English', () => {
-  const files = ['pages/Trip.svelte', 'pages/Trips.svelte', 'pages/TripEdit.svelte', 'components/TripDocTile.svelte', 'components/TripCoverSheet.svelte', 'lib/trip-text.js', 'components/ProfileNav.svelte', 'pages/ProfileDiver.svelte'];
+  const files = ['pages/Trip.svelte', 'pages/Trips.svelte', 'components/TripList.svelte', 'pages/TripEdit.svelte', 'components/TripDocTile.svelte', 'components/TripCoverSheet.svelte', 'lib/trip-text.js', 'components/ProfileNav.svelte', 'pages/ProfileDiver.svelte'];
   const keys = new Set();
   for (const f of files) for (const m of src(f).matchAll(/\bt\('([a-zA-Z][\w.]+)'/g)) keys.add(m[1]);
   for (const k of ['trips.kinds.cruise', 'trips.kinds.centre', 'trips.kinds.shore', 'trips.kinds.expedition']) keys.add(k);
@@ -91,7 +91,7 @@ test('the trip map names its points from the names zoom', () => {
 // detail pane, in two columns, with every field of the phone; « J’y retournerais » is a toggle button with a thumb up.
 test('task 530: the wide editing screen takes the detail pane, in two columns, and asks before unsaved changes are lost', () => {
   const edit = src('pages/TripEdit.svelte');
-  assert.match(edit, /<ProfileFrame section="trips" bar="main">/);
+  assert.match(edit, /<ProfileFrame section="trips" list=\{panes [^>]*onpick=\{pickTrip\} bar="main">/);
   assert.doesNotMatch(edit, /bar="dialog"/);
   // The two columns: cover, Lieu, Photos, Organisation on the left; Souvenirs, Sur place, Sécurité, Notes on the right.
   const wide = edit.slice(edit.indexOf('<div class="bc-trip-edit--wide"'));
@@ -163,4 +163,15 @@ test('task 530, follow-up: the iPad profile list and the pane titles at the boar
   const frame = src('components/ProfileFrame.svelte');
   assert.match(frame, /:global\(html:not\(\.ios\) \.page:has\(\.bc-pf--bar-main\) > \.navbar\) \{\s*translate: 0 10px;/);
   assert.match(frame, /:global\(html:not\(\.ios\)\) \.bc-pf--padded \{\s*padding-top: calc\(var\(--f7-navbar-height, 56px\) \+ 10px\);/);
+});
+
+test('task 592: a wide desktop window shows the list of trips beside the trip and beside its form', () => {
+  const list = src('components/TripList.svelte');
+  assert.match(list, /\.bc-trips--pane \{\s*flex: none;\s*width: 400px;/);
+  assert.match(list, /a\[aria-current\] \{\s*box-shadow: 0 0 0 2px var\(--bc-secondary\);/);
+  // The router must not follow a card's link on its own: the form asks before its changes are lost.
+  assert.equal((list.match(/class:prevent-router=\{pane\}/g) ?? []).length, 2);
+  assert.match(src('lib/layout.svelte.js'), /tripPanesBreakpoint = navWidth \+ 330 \+ 400 \+ 640;/);
+  assert.match(src('pages/Trip.svelte'), /\{#if !panes\}<Link back/);
+  assert.match(src('pages/TripEdit.svelte'), /onpick=\{pickTrip\}/);
 });

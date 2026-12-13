@@ -39,8 +39,14 @@
   import { shareMedia } from '../lib/media-share.js';
   import { Share } from '@capacitor/share';
 
-  /** @type {{ f7route: { params: { id: string } }, f7router: any }} */
-  let { f7route, f7router } = $props();
+  // `embedded`: no page of its own, the trip shown beside the desktop's list of trips (pages/Trips.svelte, task
+  // 2026-12-13-592).
+  /** @type {{ f7route: { params: { id: string } }, f7router: any, embedded?: boolean }} */
+  let { f7route, f7router, embedded = false } = $props();
+  /** Two trips can be in the page stack (the list's, then the one chosen): each has its own menus. */
+  const uid = $props.id();
+  const menuClass = `bc-trip-menu-${uid}`;
+  const diveMenuClass = `bc-trip-dive-menu-${uid}`;
 
   const ios = theme.ios;
   let tripId = $state(Number(f7route.params.id));
@@ -77,6 +83,10 @@
   /** Wide in the profile: the profile's panes, the trip in the right one. */
   const inProfile = $derived(profileWide() && navigation.section === 'profile');
   const wide = $derived(profileWide() || layout.desktop);
+  /** A wide desktop window: the list of trips beside the trip, no Back arrow. */
+  const panes = $derived(embedded || (inProfile && layout.tripPanes));
+  /** Another trip of the list, in place of this one. @param {string} path */
+  const pickTrip = (path) => f7router.navigate(path, { reloadCurrent: true, animate: false });
 
   // ---- The sites, in dive order ----
   /** @type {{ n: number, name: string, latUdeg: number, lonUdeg: number }[]} */
@@ -173,7 +183,7 @@
       const result = await tripChange(options);
       const next = result.trip;
       if (!next || next.tripId === 0) {
-        f7router.back();
+        if (!embedded) f7router.back();
       } else {
         tripId = next.tripId;
         detail = next;
@@ -272,7 +282,7 @@
   /** @param {HTMLElement} target @param {{ id: number }} dive @param {number} index */
   function openDiveMenu(target, dive, index) {
     menuDive = { id: dive.id, index };
-    queueMicrotask(() => f7.popover.open('.bc-trip-dive-menu', target));
+    queueMicrotask(() => f7.popover.open(`.${diveMenuClass}`, target));
   }
   /** @param {PointerEvent} e @param {{ id: number }} dive @param {number} index */
   function pressStart(e, dive, index) {
@@ -364,21 +374,21 @@
 
 {#snippet coverButtons()}
   <div class="bc-trip--buttons">
-    <Link back class="bc-trip--round" iconOnly>
+    {#if !panes}<Link back class="bc-trip--round" iconOnly>
       {#if ios}<span class="bc-trip--back-ios"><Icon name="chevron" size={24} weight={2.4} /></span>{:else}<Icon name="arrowBack" size={24} />{/if}<span class="bc-sr-only">{t('detail.back')}</span>
-    </Link>
+    </Link>{/if}
     <span class="bc-trip--spacer"></span>
     {#if ios || wide}
       <Link href={editPath} class="bc-trip--pill"><span>{#if !ios}<Icon name="edit" size={18} />{/if}{t('detail.edit')}</span></Link>
       {#if wide && !ios}
         <Link class="bc-trip--round" iconOnly onClick={chooseDiveToAdd}><Icon name="plus" size={24} /><span class="bc-sr-only">{t('tripScreen.addDives')}</span></Link>
       {/if}
-      <Link class="bc-trip--round" iconOnly popoverOpen=".bc-trip-menu">
+      <Link class="bc-trip--round" iconOnly popoverOpen={`.${menuClass}`}>
         <Icon name={ios ? 'ellipsis' : 'more'} size={24} weight={ios ? 2 : 4} /><span class="bc-sr-only">{ios ? t('trips.moreOptionsIos') : t('trips.moreOptions')}</span>
       </Link>
     {:else}
       <Link href={editPath} class="bc-trip--round" iconOnly><Icon name="edit" size={22} /><span class="bc-sr-only">{t('tripScreen.edit')}</span></Link>
-      <Link class="bc-trip--round" iconOnly popoverOpen=".bc-trip-menu">
+      <Link class="bc-trip--round" iconOnly popoverOpen={`.${menuClass}`}>
         <Icon name="more" size={24} weight={4} /><span class="bc-sr-only">{t('trips.moreOptions')}</span>
       </Link>
     {/if}
@@ -615,15 +625,9 @@
   {/if}
 {/snippet}
 
-<Page class="bc-trip{ios ? ' bc-trip--ios' : ''}">
-  {#if inProfile}
-    <ProfileFrame section="trips" bar="none">{@render body()}</ProfileFrame>
-  {:else}
-    {@render body()}
-  {/if}
-
+{#snippet menus()}
   <!-- The trip's menu (⋮ on Android, ⋯ on iOS), and a dive's. -->
-  <Popover class="bc-menu bc-trip-menu" backdrop={false}>
+  <Popover class="bc-menu bc-trip-menu {menuClass}" backdrop={false}>
     <List noChevron>
       {#if photosOn}<MenuItem icon="camera" text={t('trips.changeCover')} onclick={changeCover} />{/if}
       {#if ios}<MenuItem icon="plus" text={t('tripScreen.addDives')} onclick={chooseDiveToAdd} />{/if}
@@ -633,7 +637,7 @@
       <MenuItem icon="ungroup" text={t('tripScreen.ungroup')} onclick={confirmUngroup} />
     </List>
   </Popover>
-  <Popover class="bc-menu bc-trip-dive-menu" backdrop={false}>
+  <Popover class="bc-menu bc-trip-dive-menu {diveMenuClass}" backdrop={false}>
     <List noChevron>
       {#if menuDive}
         {@const d = menuDive}
@@ -645,6 +649,20 @@
       {/if}
     </List>
   </Popover>
+{/snippet}
+
+{#if embedded}
+  <div class="bc-trip--embedded">{@render body()}</div>
+  {@render menus()}
+{:else}
+<Page class="bc-trip{ios ? ' bc-trip--ios' : ''}">
+  {#if inProfile}
+    <ProfileFrame section="trips" list={panes ? 'trips' : null} selected={String(tripId)} onpick={pickTrip} bar="none">{@render body()}</ProfileFrame>
+  {:else}
+    {@render body()}
+  {/if}
+
+  {@render menus()}
 
   {#snippet fixedContent()}
     {#if !ios && !wide && trip}
@@ -654,12 +672,13 @@
         actions={[
           { key: 'edit', icon: 'edit', label: t('tripScreen.edit'), text: t('detail.edit'), onclick: () => f7router.navigate(editPath) },
           { key: 'add', icon: 'plus', label: t('tripScreen.addDives'), onclick: chooseDiveToAdd },
-          { key: 'more', icon: 'more', label: t('trips.moreOptions'), menu: '.bc-trip-menu' },
+          { key: 'more', icon: 'more', label: t('trips.moreOptions'), menu: `.${menuClass}` },
         ]}
       />
     {/if}
   {/snippet}
 </Page>
+{/if}
 
 <input bind:this={coverInput} class="bc-sr-only" type="file" accept="image/*" tabindex="-1" aria-hidden="true" onchange={coverFromDevice} />
 <TripCoverSheet
@@ -677,7 +696,8 @@
 
 <style>
   @layer bc.components {
-    :global(.page.bc-trip) {
+    :global(.page.bc-trip),
+    .bc-trip--embedded {
       --bc-trip-card-radius: 20px;
       --bc-trip-gutter: 16px;
     }

@@ -7,24 +7,26 @@
   //
   // `bar`: where the page's own top bar goes. `main`: over the right pane (its title and buttons; the Back arrow goes,
   // the navigation rail leads out); `none`: no bar (the panes draw their own titles); `bottom`: a bottom dialog (task 2026-11-29-431): anchored at the bottom, centred, 640 px wide, drawing its own handle and header (the page's bar is hidden; `onclose` is the scrim's tap; `behind` is the screen under it); `dialog`: the dialog's header (the edit of a piece is `main` instead: it opens in the pane, task 2026-11-29-429); `steps`: a dialog that draws its own header and footer (a new piece's two steps), no page bar.
+  // `onpick`: opens the trip chosen in the trips' list (the desktop, task 2026-12-13-592).
   // `size`: the dialog's height, `s`, `m` or `l`.
   import ProfileNav from './ProfileNav.svelte';
   import ProfileGearList from './ProfileGearList.svelte';
   import ProfileMaintenanceList from './ProfileMaintenanceList.svelte';
+  import TripList from './TripList.svelte';
   import { t } from '../lib/i18n.js';
 
   /**
    * @type {{
-   *   section: 'gear'|'maintenance'|'trips'|'certs'|'info', list?: 'gear'|'maintenance'|null, selected?: string|null,
-   *   bar?: 'main'|'none'|'dialog'|'steps'|'bottom', size?: 's'|'m'|'l', onclose?: () => void, behind?: import('svelte').Snippet, children?: import('svelte').Snippet
+   *   section: 'gear'|'maintenance'|'trips'|'certs'|'info', list?: 'gear'|'maintenance'|'trips'|null, selected?: string|null,
+   *   bar?: 'main'|'none'|'dialog'|'steps'|'bottom', size?: 's'|'m'|'l', onclose?: () => void, onpick?: (path: string) => void, behind?: import('svelte').Snippet, children?: import('svelte').Snippet
    * }}
    */
-  let { section, list = null, selected = null, bar = 'main', size = 'm', onclose, behind, children } = $props();
+  let { section, list = null, selected = null, bar = 'main', size = 'm', onclose, onpick, behind, children } = $props();
 </script>
 
-<div class="bc-pf bc-pf--bar-{bar} bc-pf--size-{size}" class:bc-pf--three={!!list}>
+<div class="bc-pf bc-pf--bar-{bar} bc-pf--size-{size}" class:bc-pf--three={!!list} class:bc-pf--list-trips={list === 'trips'}>
   <ProfileNav {section} />
-  {#if list === 'gear'}<ProfileGearList {selected} />{:else if list === 'maintenance'}<ProfileMaintenanceList {selected} />{/if}
+  {#if list === 'gear'}<ProfileGearList {selected} />{:else if list === 'maintenance'}<ProfileMaintenanceList {selected} />{:else if list === 'trips'}<TripList pane selected={Number(selected)} {onpick} />{/if}
   {#if bar === 'steps'}
     <div class="bc-pf--main"></div>
     <div class="bc-pf--scrim"></div>
@@ -162,6 +164,9 @@
       :global(.page:has(.bc-pf--bar-main, .bc-pf--bar-dialog)) {
         --bc-pf-nav-width: 330px;
         --bc-pf-list-width: 440px;
+      }
+      :global(.page:has(.bc-pf--list-trips)) {
+        --bc-pf-list-width: 400px;
       }
     }
     @media (orientation: landscape) {
