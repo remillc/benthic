@@ -1,0 +1,78 @@
+[
+ {
+  "name": "bureau-profil-voyage-large",
+  "mockup": "docs/mockups/bureau-profil-voyage-large.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".bc-profile-nav--row",
+    "text": "Voyages"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector(\".page-current [data-trip=\\\"\"+window.__tripKey+\"\\\"]\").click();return 1})()"
+   },
+   {
+    "wait": 3500
+   }
+  ]
+ },
+ {
+  "name": "bureau-profil-voyage-modifier-large",
+  "mockup": "docs/mockups/bureau-profil-voyage-modifier-large.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".bc-profile-nav--row",
+    "text": "Voyages"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector(\".page-current [data-trip=\\\"\"+window.__tripKey+\"\\\"]\").click();return 1})()"
+   },
+   {
+    "wait": 3500
+   },
+   {
+    "eval": "(()=>{document.querySelector(\".page-current .bc-trip--pill\").click();return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ }
+]

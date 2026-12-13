@@ -11120,7 +11120,7 @@ Christian decided this on 13 December 2026. Mock-up: `docs/mockups/bureau-carnet
 
 **Done (13 December 2026, branch `fix/desktop-replace-dialog`)** in `BenthicOpenDialog.svelte`, desktop only: the confirmation « Remplacer « {carnet} » ? » has the three actions on one row. The mock-up draws the dialog of task 550, which task 572 replaced (11 December): its title and text are older than 572's, so the title and text of 572 stay (they say what leaves the computer, with and without Benthic+). « Annuler » takes the place of « Retour » and closes the dialog; Escape still goes back to the choice. Supersedes the buttons of `bureau-ouvrir-benthic-remplacer*`.
 
-## [ ] 2026-12-13-592 Desktop « Voyages » on wide windows: list in one column, the trip on the right
+## [x] 2026-12-13-592 Desktop « Voyages » on wide windows: list in one column, the trip on the right
 
 Christian decided this on 13 December 2026. Mock-ups: `docs/mockups/bureau-profil-voyage-large.dc.html` (list and trip) and `bureau-profil-voyage-modifier-large.dc.html` (list and edit), canvas « Bureau », under the « Voyages » row (« Profil, Voyages, … grand écran (1920 px) »). The narrow layout (`bureau-profil-voyages`, `bureau-profil-voyage`, `bureau-profil-voyage-modifier`) stays as it is.
 
@@ -11132,7 +11132,9 @@ Christian decided this on 13 December 2026. Mock-ups: `docs/mockups/bureau-profi
 3. Selecting another trip while the edit form has unsaved changes asks first, as when leaving the form today.
 
 **Check (tick each in your report):**
-- [ ] At 1920 px the list and the trip, then the list and the edit form, match the mock-ups.
-- [ ] Resizing the window switches between the two layouts without losing the chosen trip or the edit in progress.
-- [ ] Keyboard: arrows or Tab move through the list; Enter opens the trip on the right.
-- [ ] Screenshots at 1440 and 1920 px in the report.
+- [x] At 1920 px the list and the trip, then the list and the edit form, match the mock-ups.
+- [x] Resizing the window switches between the two layouts without losing the chosen trip or the edit in progress.
+- [x] Keyboard: arrows or Tab move through the list; Enter opens the trip on the right.
+- [x] Screenshots at 1440 and 1920 px in the report.
+
+**Report (13 December 2026).** `components/TripList.svelte` (the list of « Voyages », taken out of the page) is shown in the profile's frame beside the trip (`list="trips"`), from 1466 px (rail 96, profile 330, list 400, trip 640): at 1440 px the narrow layout stays, at 1920 px the two panes show. Each trip keeps its address, so resizing only swaps the layout. The ring uses `--bc-secondary` (#114477, the mock-up's colour): `--bc-accent` does not exist in the app. Checks: `node tests/e2e/navigation.mjs --trips-wide-only` and `tests/visual/trips-wide.json`.

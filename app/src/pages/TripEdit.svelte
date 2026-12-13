@@ -23,6 +23,7 @@
   import TripCoverSheet from '../components/TripCoverSheet.svelte';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
+  import { layout } from '../lib/layout.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { confirmActionSheet } from '../lib/dialogs.js';
@@ -98,7 +99,26 @@
   /** @type {any} */
   let guard = $state();
   const dirty = () => !!opened && isDirty(opened, snapshot());
-  const leave = () => f7router.back();
+  // A wide desktop window keeps the list of trips beside the form (task 2026-12-13-592): another trip chosen there opens once
+  // the form is left, asking first as the ✕ does.
+  const panes = $derived(inProfile && layout.tripPanes);
+  /** The trip chosen in the list, opened when the form is left. */
+  let next = '';
+  /** @param {string} path */
+  function pickTrip(path) {
+    next = path;
+    guard?.attempt();
+  }
+  function leave() {
+    const path = next;
+    next = '';
+    if (!path) return f7router.back();
+    // The trip's own page gives its place to the one chosen; opened from the list, the trip goes over the list.
+    const before = f7router.history.at(-2) ?? '';
+    const reloadCurrent = before.startsWith('/trips/');
+    f7router.once('pageAfterIn', () => setTimeout(() => f7router.navigate(path, { animate: false, reloadCurrent })));
+    f7router.back({ animate: false });
+  }
 
   const order = $derived(!!(arrivesOn && leavesOn && leavesOn < arrivesOn));
   const canSave = $derived(!!trip && !saving && !order);
@@ -267,8 +287,9 @@
       }
       opened = snapshot();
       showSnackbar(t('trips.edit.saved'));
-      f7router.back();
+      leave();
     } catch (e) {
+      next = '';
       const code = String(/** @type {any} */ (e)?.message ?? '');
       console.error('Save trip', code);
       showSnackbar(code.startsWith('WRITE_LOCKED') ? t('edit.writeLocked') : code === 'DOCUMENT_TOO_LARGE' ? t('trips.edit.tooLarge') : t('trips.edit.saveFailed'));
@@ -579,11 +600,11 @@
     {/snippet}
   </Navbar>
   {#if inProfile}
-    <ProfileFrame section="trips" bar="main">{@render body()}</ProfileFrame>
+    <ProfileFrame section="trips" list={panes ? 'trips' : null} selected={String(tripId)} onpick={pickTrip} bar="main">{@render body()}</ProfileFrame>
   {:else}
     {@render body()}
   {/if}
-  <LeaveGuard bind:this={guard} noun="trip" {dirty} save={() => save()} {leave} canSave={() => canSave} />
+  <LeaveGuard bind:this={guard} noun="trip" {dirty} save={() => save()} {leave} canSave={() => canSave} onstay={() => (next = '')} />
 </Page>
 
 <input bind:this={photoInput} class="bc-trip-edit--file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true" onchange={addPhotos} />
