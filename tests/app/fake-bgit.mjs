@@ -62,6 +62,8 @@ export class FakeBgit {
     this.clock = 1795000000;
     /** The next pushes to refuse, as if the server had moved. */
     this.rejectNextPush = 0;
+    /** Folders the system will not let go (a file held open by another program): they cannot be removed. @type {Set<string>} */
+    this.heldFolders = new Set();
   }
 
   /** @param {string} name */
@@ -291,8 +293,8 @@ export class FakeBgit {
     return { files: this.git(dir, ['ls-tree', '-r', '--name-only', 'HEAD']).split('\n').filter(Boolean) };
   }
 
-  /** @param {{ dir: string }} o */
   async bgitRemove({ dir }) {
+    if (this.heldFolders.has(dir)) throw fail('GIT_ERROR');
     rmSync(join(this.root, dir), { recursive: true, force: true });
   }
 
