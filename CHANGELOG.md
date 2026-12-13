@@ -8,6 +8,68 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-12-13
+
+### Added
+
+- The UDDF export of the whole logbook also holds the equipment and the diver's profile
+  (certifications, insurance, medical certificates), and each dive lists the gear it used
+  (to-do 175).
+- The « Fichier Benthic » export shows its progress while the file is built, with « Annuler »,
+  which deletes the partial file (to-do 323).
+- Every password field has a button that shows or hides the password (to-do 356).
+- Versions of a dive: each version names the site the dive had at that version, and the history is
+  read with a progress bar (task 593).
+- Desktop, wide windows: « Voyages » shows the list and, on the right, the chosen trip or its form
+  (task 592).
+- Desktop: the « Sauvegarde et restauration » dialog moves by its header.
+- Windows uninstaller: offers to delete all the user data (logbook, accounts, settings). « No » is
+  the default, and an update never asks.
+
+### Changed
+
+- Desktop: one logbook in one window. The diver changes logbook by importing one that replaces the
+  current one. « Fermer le carnet » shows a closed-logbook screen, and « Nouveau carnet… » offers
+  to export first. After the update, the former logbook file is offered for import once, unless it
+  is empty, and is never changed (tasks 589 and 591).
+- Desktop: the account sheet says « Se déconnecter » instead of « Changer de dépôt »; « Aucun
+  forfait actif » has the account menu; « Votre forfait » says when Benthic Bureau was bought in the
+  App Store (tasks 587 and 588).
+- Desktop: the sign-in opened over a logbook follows its mock-up, and « Revenir à l'accueil »
+  returns to the logbook.
+- Dive site dialog: the world map's sites read like the logbook's (country and dives), with one
+  scrollbar per column.
+- The « Feedback » tab shows the press, slides out to the right when tapped, and comes back when the
+  dialog closes.
+- iPhone: « Annuler » is on the left in « Site de la plongée » and « Décaler l'heure »; the field
+  names of the divelogs.de form are one-line placeholders.
+- Android tablet: « À propos » keeps its margins when opened from the first launch, lines its
+  buttons up with the columns and fits without scrolling in landscape.
+- Mac: one universal package, signed and notarised.
+
+### Removed
+
+- Desktop: « Ouvrir un carnet… », « Carnets récents », « Ouvrir au démarrage », the logbooks kept in
+  a file or a personal cloud, opening a .ssrf file as a logbook, and importing a file dropped on
+  the window.
+
+### Fixed
+
+- Versions of a dive: the page asks the server for its latest state, and waits for a running sync,
+  before reading the history, so a change made on another device is listed.
+- iOS: the stream that announces the changes of the other devices stays open between two pings of
+  the server; it was cut after 15 seconds without data.
+- When the Benthic server refuses a device's access, the app asks to sign in again and leaves the
+  logbook and its unsent changes as they are.
+- Windows: « Garder seulement les données de mon compte » no longer fails on read-only files, nor
+  after an interrupted try or when another program holds the folder.
+- Profile: the date of birth is saved even when the server does not respond, and choosing a month or
+  a year in the calendar moves the date.
+- divelogs.de import: a connection cut short is reported as a network error, no longer as an
+  unreadable logbook; a refused sign-in no longer sends an error report.
+- Desktop: the logbook menu is drawn above the column headers.
+- iPad: the « Entretien » title of a service reminder sits at the top of its own pane.
+
 ## [0.10.0] - 2026-12-12
 
 ### Added
