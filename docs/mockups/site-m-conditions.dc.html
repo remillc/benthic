@@ -206,10 +206,65 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   padding-bottom: 4px;
 }
 
-.bc-site-header--language {
+.bc-site-language {
+  position: relative;
+}
+
+.bc-site-language--button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
   color: var(--bc-text-2);
   font-size: 14px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.bc-site-language--button::-webkit-details-marker {
+  display: none;
+}
+
+.bc-site-language[open] .bc-site-language--button svg {
+  transform: rotate(180deg);
+}
+
+.bc-site-language--label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.bc-site-language--list {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  min-width: 160px;
+  margin: 4px 0 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--bc-surface);
+  border: 1px solid var(--bc-card-border);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(31, 33, 36, 0.14);
+}
+
+.bc-site-language--option {
+  display: block;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--bc-text);
+  font-size: 15px;
   text-decoration: none;
+}
+
+.bc-site-language--option[aria-current] {
+  font-weight: 700;
+  color: var(--bc-accent-strong, var(--bc-accent));
 }
 
 .bc-site-footer {
@@ -1682,7 +1737,7 @@ main.bc-site-wide:has(.bc-thanks) {
 <a class="bc-site-header--link" href="site-m-bureau.dc.html">Benthic Bureau</a>
 <a class="bc-site-header--link" href="site-m-comparer.dc.html">Benthic+</a>
 <a class="bc-site-header--link" href="site-m-aide.dc.html">Aide</a>
-<a class="bc-site-header--language" href="/en/desktop" hreflang="en" lang="en">Français</a>
+<details class="bc-site-language"><summary class="bc-site-language--button"><span class="bc-site-language--label">Langue : </span>Français<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg></summary><ul class="bc-site-language--list"><li><a class="bc-site-language--option" href="/" hreflang="en" lang="en">English</a></li><li><a class="bc-site-language--option" href="/fr/" hreflang="fr" lang="fr" aria-current="true">Français</a></li><li><a class="bc-site-language--option" href="/de/" hreflang="de" lang="de">Deutsch</a></li><li><a class="bc-site-language--option" href="/es/" hreflang="es" lang="es">Español</a></li></ul></details>
 </nav>
 </header>
 <main class="bc-site-full"><div class="bc-help-top"><svg class="bc-help-profile" aria-hidden="true" width="200" height="56" viewBox="0 0 620 200" preserveAspectRatio="none"><defs><linearGradient id="pf-conditions" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F5C99" stop-opacity="0.10"/><stop offset="1" stop-color="#1F5C99" stop-opacity="0"/></linearGradient></defs><path d="M0 18 L50 18 L120 186 L170 190 L210 150 L260 128 L320 120 L370 98 L420 92 L460 74 L520 70 L560 34 L620 18" fill="none" stroke="#1F5C99" stroke-opacity="0.35" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M0 18 L50 18 L120 186 L170 190 L210 150 L260 128 L320 120 L370 98 L420 92 L460 74 L520 70 L560 34 L620 18 L620 200 L0 200 Z" fill="url(#pf-conditions)"/></svg><section class="bc-legal-head"><h1>Conditions d’utilisation de Benthic+</h1><p>Les conditions de l’abonnement Benthic+ : votre carnet, vos données chiffrées et la carte mondiale des sites de plongée.</p><span class="bc-legal-updated">Version du 22 novembre 2026</span></section><svg class="bc-help-wave" aria-hidden="true" viewBox="0 0 1440 40" preserveAspectRatio="none" width="100%" height="40"><path d="M0 20 C 240 44, 480 0, 720 18 S 1200 40, 1440 14 L1440 40 L0 40 Z" fill="#F4F4F2"/></svg></div><div class="bc-legal-body"><article class="bc-legal-article">
