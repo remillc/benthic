@@ -2,6 +2,7 @@
 #include "benthic.h"
 #include "internal.h"
 #include "bgit.h"
+#include "remove_tree.h"
 
 #include "core/device.h"
 #include "core/dive.h"
@@ -1027,7 +1028,7 @@ int cloud_sign_out(bool delete_copy, std::string &error)
 				return -1;
 			}
 			std::error_code ec;
-			std::filesystem::remove_all(info.localdir, ec);
+			internal::remove_tree(info.localdir, ec);
 			if (ec) {
 				error = "DELETE_FAILED: " + ec.message();
 				return -1;
@@ -1118,7 +1119,7 @@ int cloud_delete_account(const std::string &password, const std::string &keep_di
 		struct git_info info;
 		if (is_git_repository(url.c_str(), &info)) {
 			std::error_code ec;
-			std::filesystem::remove_all(info.localdir, ec);
+			internal::remove_tree(info.localdir, ec);
 		}
 		std::string ignored;
 		cloud_sign_out(false, ignored);
@@ -1604,7 +1605,7 @@ int git_create_log(std::string &json, std::string &error)
 		current_log_path.clear();
 		internal::on_log_loaded();
 	}
-	std::filesystem::remove_all(info.localdir, ec);
+	internal::remove_tree(info.localdir, ec);
 	error = "CREATE_FAILED: " + (ret ? error : probe_error);
 	return -1;
 }
@@ -1832,7 +1833,7 @@ static std::string version_folder(const std::string &localdir)
 static void forget_versions(const std::string &localdir)
 {
 	std::error_code ec;
-	std::filesystem::remove_all(version_folder(localdir), ec);
+	internal::remove_tree(version_folder(localdir), ec);
 }
 
 int history_call(const std::string &action, const std::vector<std::string> &args, std::string &json, std::string &error)

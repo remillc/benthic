@@ -2,6 +2,7 @@
 // Git on the device over libgit2 (bgit.h). The TLS setup (Mbed TLS, the CA file) is the core's: set_ca_file() sets
 // libgit2's certificate locations once for the whole process, and certificates are always checked here.
 #include "core/libbenthic/bgit.h"
+#include "core/libbenthic/remove_tree.h"
 
 #include <git2.h>
 
@@ -417,11 +418,18 @@ int bgit_clone(const std::string &url, const std::string &dir, const std::string
 		error = "BAD_CREDENTIALS";
 		return -1;
 	}
-	if (has_working_copy(dir)) {
-		error = "EXISTS";
-		return -1;
-	}
 	Library lib;
+	// A `.git` that is no repository any more is what an interrupted removal left (see remove_tree()).
+	bool leftover = false;
+	if (has_working_copy(dir)) {
+		Repo existing;
+		std::string why;
+		leftover = open_repo(dir, existing, why) && why == "NO_WORKING_COPY";
+		if (!leftover) {
+			error = "EXISTS";
+			return -1;
+		}
+	}
 	Call call;
 	call.auth = &auth;
 	call.progress = progress;
@@ -433,6 +441,17 @@ int bgit_clone(const std::string &url, const std::string &dir, const std::string
 	if (rc) {
 		error = network_error(rc, call);
 		return -1;
+	}
+
+	// libgit2 refuses to clone into a folder that is not empty: without this the device could never get its copy back.
+	// Only now that the server has answered: offline, nothing changes.
+	if (leftover) {
+		internal::remove_tree(dir, ec);
+		if (ec) {
+			error = "GIT_ERROR: " + ec.message();
+			return -1;
+		}
+		dir_was_there = false;
 	}
 
 	if (!has) {
@@ -454,7 +473,7 @@ int bgit_clone(const std::string &url, const std::string &dir, const std::string
 		if (rc) {
 			repo.reset();
 			if (!dir_was_there)
-				std::filesystem::remove_all(dir, ec);
+				internal::remove_tree(dir, ec);
 			error = local_error(rc);
 			return -1;
 		}
@@ -477,9 +496,9 @@ int bgit_clone(const std::string &url, const std::string &dir, const std::string
 	if (rc) {
 		error = network_error(rc, call);
 		// A half-made working copy would pass for a complete one.
-		std::filesystem::remove_all(std::filesystem::path(dir) / ".git", ec);
+		internal::remove_tree(std::filesystem::path(dir) / ".git", ec);
 		if (!dir_was_there)
-			std::filesystem::remove_all(dir, ec);
+			internal::remove_tree(dir, ec);
 		return -1;
 	}
 	Repo repo(raw);
@@ -1046,7 +1065,7 @@ int bgit_remove(const std::string &dir, std::string &error)
 		return -1;
 	}
 	std::error_code ec;
-	std::filesystem::remove_all(dir, ec);
+	internal::remove_tree(dir, ec);
 	if (ec) {
 		error = "GIT_ERROR: " + ec.message();
 		return -1;
@@ -1674,7 +1693,7 @@ int bgit_history_borrow(const std::string &dir, const std::string &commit, const
 		return -1;
 	}
 	std::error_code ec;
-	std::filesystem::remove_all(into, ec);
+	internal::remove_tree(into, ec);
 	git_repository *raw = nullptr;
 	if (git_repository_init(&raw, into.c_str(), 1)) {
 		error = local_error(-1);
