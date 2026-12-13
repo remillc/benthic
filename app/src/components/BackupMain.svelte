@@ -7,7 +7,7 @@
   import './backup.css';
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
-  import { backup, loadVersions, loadDeleted } from '../lib/backup.svelte.js';
+  import { backup, loadVersions, loadDeleted, freshenHistory } from '../lib/backup.svelte.js';
   import { logbook, syncNow } from '../lib/logbook.svelte.js';
   import { formatShortAgo } from '../lib/format.js';
   import { useClock } from '../lib/clock.svelte.js';
@@ -20,8 +20,17 @@
   let { selected = null, oncarnet, ondive, ondeleted } = $props();
 
   onMount(() => {
-    loadVersions();
+    const first = loadVersions();
     if (backup.deleted === null) loadDeleted();
+    // Then the server's latest state (a change made on another device): the lists are read again if it brought any.
+    Promise.all([first, freshenHistory()]).then(async () => {
+      const before = backup.head;
+      await loadVersions();
+      if (backup.head !== before) {
+        backup.recent = null;
+        loadDeleted();
+      }
+    });
   });
 
   // « Enregistré il y a N min » moves on while it is shown (lib/clock.svelte.js).

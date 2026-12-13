@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   diveOfPath, siteOfPath, summarizeChanges, parseDiveFile, diveFieldChanges, computerModel,
   listVersions, versionDetail, diveVersions, deletedDives, restoreVersion, restoreDive, divesAt, keyOfDate,
-  restoredDiveNumberPlan, restoredNumberCollisionPlan, recentDives,
+  restoredDiveNumberPlan, fetchFirst, restoredNumberCollisionPlan, recentDives,
 } from '../../app/src/lib/backup-history.js';
 import { GitLogbook } from './git-history-core.mjs';
 
@@ -347,4 +347,16 @@ test('a restored dive keeps its number: the later dives that took it move up (ta
   // An unnumbered dive is the other plan's business.
   assert.equal(restoredNumberCollisionPlan('2023-06-11 09:45:00', [{ ...restored, number: 0 }, a, b, l1]), null);
   assert.equal(restoredNumberCollisionPlan('2000-01-01 00:00:00', [restored, a]), null);
+});
+
+test('the history is read after the server was asked, and still read when it fails, hangs or there is no account', async () => {
+  const order = [];
+  await fetchFirst(async () => order.push('sync'));
+  order.push('read');
+  assert.deepEqual(order, ['sync', 'read']);
+  await fetchFirst(null);
+  await fetchFirst(async () => { throw new Error('offline'); });
+  const t0 = Date.now();
+  await fetchFirst(() => new Promise(() => {}), { waitMs: 30 });
+  assert.ok(Date.now() - t0 < 1000);
 });
