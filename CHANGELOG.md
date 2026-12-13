@@ -59,6 +59,8 @@ in fewer words.
   before reading the history, so a change made on another device is listed.
 - iOS: the stream that announces the changes of the other devices stays open between two pings of
   the server; it was cut after 15 seconds without data.
+- iOS: the app starts on iPhone and iPad with the modules loaded one after the other; since the
+  split of the start files, after 0.10.0, it could stay on a blank screen.
 - When the Benthic server refuses a device's access, the app asks to sign in again and leaves the
   logbook and its unsent changes as they are.
 - Windows: « Garder seulement les données de mon compte » no longer fails on read-only files, nor
