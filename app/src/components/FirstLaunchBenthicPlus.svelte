@@ -349,10 +349,10 @@
 {/if}
 
 {#if step === 'benthicPlusConnect'}
-  <!-- The desktop app's activation (task 2026-12-03-483; bureau-btplus-connexion*.dc.html): its own lead, note and last link. -->
-  <h2 class="bc-plus--title">{t('benthicPlus.connect.title')}</h2>
-  <p class="bc-plus--lead">{t(flow.desktopAccess ? 'benthicPlus.connect.leadDesktop' : 'benthicPlus.connect.lead')}</p>
-  <div class="bc-plus--buttons" class:bc-plus--buttons-access={flow.desktopAccess}>
+  <!-- The desktop app (task 2026-12-03-483; bureau-btplus-connexion*.dc.html): its own lead, note and last link, with or without a logbook behind. -->
+  <h2 class="bc-plus--title" class:bc-plus--title-desktop={desktopApp}>{t('benthicPlus.connect.title')}</h2>
+  <p class="bc-plus--lead" class:bc-plus--lead-desktop={desktopApp}>{t(desktopApp ? 'benthicPlus.connect.leadDesktop' : 'benthicPlus.connect.lead')}</p>
+  <div class="bc-plus--buttons" class:bc-plus--buttons-desktop={desktopApp}>
     <!-- The official logos and rules of each provider (assets/brands/README.md): the logos are never altered. -->
     <!-- « Continuer avec Apple » first on iOS (task 2026-11-19-289, ios-odplus-connexion.dc.html). -->
     {#each providerOrder(ios) as which (which)}
@@ -371,9 +371,9 @@
       {/if}
     {/each}
   </div>
-  {#if flow.desktopAccess}
-    <p class="bc-plus--note">{t('benthicPlus.connect.noteDesktop')}</p>
-    <button type="button" class="bc-plus--text bc-plus--text-link" onclick={openSample}>{t('benthicPlus.connect.sampleDesktop')}</button>
+  {#if desktopApp}
+    <p class="bc-plus--note bc-plus--note-desktop">{t('benthicPlus.connect.noteDesktop')}</p>
+    <button type="button" class="bc-plus--text bc-plus--text-link bc-plus--text-link-desktop" onclick={openSample}>{t('benthicPlus.connect.sampleDesktop')}</button>
   {:else}
     <p class="bc-plus--note">{t('benthicPlus.connect.note')}</p>
     <button type="button" class="bc-plus--text bc-plus--text-link" onclick={onwithout}>{t('benthicPlus.connect.without')}</button>
@@ -584,13 +584,6 @@
 
     /* Google: white (light) or #131314 (dark) with a thin stroke. The supplied "G" is a 24 x 24 picture with a 1 px margin,
        shown at 22 x 22: the letter itself is about 20 px, the size the guidelines fix (custom button). */
-    /* The desktop activation's sign-in draws the e-mail choice outlined like the two others (bureau-btplus-connexion.dc.html). */
-    .bc-plus--buttons-access .bc-plus--provider-main {
-      border: 1px solid var(--bc-brand-google-border);
-      background: var(--bc-brand-google-bg);
-      color: var(--bc-brand-google-ink);
-    }
-
     .bc-plus--provider-google {
       gap: 10px;
       padding: 0 16px 0 12px;
@@ -714,6 +707,48 @@
       }
     }
 
+    /* The desktop's sign-in page (bureau-btplus-connexion.dc.html): three buttons outlined alike, 54 px high, a smaller note. */
+    .bc-plus--title-desktop {
+      margin-bottom: 6px;
+    }
+
+    .bc-plus--lead-desktop {
+      margin-bottom: 24px;
+    }
+
+    .bc-plus--buttons-desktop {
+      gap: 12px;
+
+      .bc-plus--provider {
+        gap: 10px;
+        height: 54px;
+        border: 1px solid var(--bc-brand-google-border);
+      }
+
+      .bc-plus--provider-main {
+        background: var(--bc-brand-google-bg);
+        color: var(--bc-brand-google-ink);
+
+        @media (hover: hover) {
+          &:hover {
+            background: var(--bc-brand-google-bg);
+            filter: brightness(0.96);
+          }
+        }
+      }
+    }
+
+    .bc-plus--note.bc-plus--note-desktop {
+      box-sizing: border-box;
+      margin: 16px 0 0;
+      padding: 0 4px;
+      font-size: 13px;
+      line-height: 18px;
+    }
+
+    .bc-plus--text-link-desktop {
+      margin-top: 20px;
+    }
 
     .bc-plus--text-centre {
       align-self: center;
