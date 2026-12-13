@@ -114,8 +114,11 @@ test('every place shows and edits the one name', () => {
   const info = read('pages/ProfileInfo.svelte');
   assert.match(info, /fullName = diverName\(\);/);
   // An empty name is saved too (2 December 2026): it clears the account's name.
-  assert.match(info, /if \(name !== accountName\(\)\) await saveDiverName\(name\);/);
-  assert.match(info, /p\.saveInfo\(nameIsAccounts\(\) \? \{ \.\.\.draft, fullName: '' \} : draft\)/);
+  assert.match(info, /if \(accounts && name !== cleanFullName\(diverName\(\)\)\) \{\s*await saveDiverName\(name\);/);
+  // The profile is saved first, on the device: a server that does not answer never holds back the date of birth (13 December
+  // 2026). Its own name goes once the account has one; a name the account has not taken yet stays.
+  assert.match(info, /p\.saveInfo\(accounts \? \{ \.\.\.draft, fullName: accountName\(\) \? '' : \(diver\.info\.fullName \?\? ''\) \} : draft\)/);
+  assert.ok(info.indexOf('p.saveInfo(accounts') < info.indexOf('await saveDiverName(name)'), 'the profile before the account');
   // The data key missing: the name still shows under the amber card.
   assert.match(info, /\{#snippet locked\([\s\S]*?<LockedDataCard \/>[\s\S]*?\{@render nameRow\(\)\}/);
   assert.match(read('lib/validation.svelte.js'), /return \{ name: diverName\(\), role:/);

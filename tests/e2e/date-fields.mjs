@@ -58,6 +58,30 @@ export async function dateFieldsFlows(h) {
     });
     const [y, m, d] = dive.date.split('-');
 
+    // The date of birth (13 December 2026): a year chosen in the calendar, then OK, changes the date; « Enregistrer » keeps it on
+    // the device although no server answers here for the account's name.
+    await tab.run(async () => {
+      const p = await import('/src/lib/profile.svelte.js');
+      await p.changeProfile((x) => x.saveInfo({ fullName: 'Sam Diver', dateOfBirth: '1980-05-17', emergency: { name: '', relation: '', phone: { country: 'CA', number: '' } }, bloodGroup: '' }));
+      (await import('/src/lib/navigation.svelte.js')).openOver('/profile/info');
+      return 1;
+    });
+    const tap = async (selector, start = '') => {
+      const there = ({ selector, start }) => [...document.querySelectorAll(selector)].filter((e) => e.getBoundingClientRect().width > 0 && e.textContent.trim().startsWith(start)).pop();
+      await waitFor(tab, `(a) => !!(${there})(a)`, { selector, start });
+      await tab.run(`(a) => { (${there})(a)?.click(); return 1; }`, { selector, start });
+      await sleep(400);
+    };
+    await tap('.bc-profile-info--edit-button');
+    await tap('.bc-profile-info--birth .bc-button-field--box');
+    await tap('.bc-date-picker--month-button', '1980');
+    await tap('.bc-date-picker--year', '1979');
+    await tap('.bc-date-picker .bc-md3-dialog--actions button:last-child');
+    await tap('.bc-profile-info--save');
+    await waitFor(tab, async () => (await import('/src/lib/profile.svelte.js')).diver.info.dateOfBirth !== '1980-05-17');
+    expect(`${label}: the date of birth takes the year chosen and is saved`, { born: '1979-05-17', editing: false }, await tab.run(async () => ({ born: (await import('/src/lib/profile.svelte.js')).diver.info.dateOfBirth, editing: !!document.querySelector('.bc-profile-info--editing') })));
+    await back(tab);
+
     for (const [choice, fmt] of Object.entries(FORMATS)) {
       await setFormat(tab, choice);
 
