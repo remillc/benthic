@@ -45,6 +45,8 @@ export const flow = $state({
   desktopAccess: false,
   /** « S’abonner » of the free account sheet (10 December 2026): after the e-mail code, the store's purchase sheet instead of the offer. */
   subscribe: false,
+  /** « Se reconnecter »: the server refused this device's access (lib/open-offer.svelte.js, reconnect). */
+  reconnect: false,
   /** The screen to show again when the first launch is left from its first step: the account sheet that opened it. */
   returnTo: /** @type {''|'account'} */ (''),
   /** « Découvrir Benthic+ » was opened from « Votre forfait » (desktop app): « Retour » and Escape show that sheet again. */
@@ -298,6 +300,7 @@ export function resetFlow() {
   flow.menuFile = null;
   flow.returnTo = '';
   flow.subscribe = false;
+  flow.reconnect = false;
   flow.fromPlanSheet = false;
   flow.reopenPlanSheet = false;
   flow.desktopAccess = false;

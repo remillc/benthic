@@ -9,6 +9,7 @@
   import DialogTitle from './DialogTitle.svelte';
   import { isRelease } from '../lib/edition.js';
   import { logbook, syncNow, syncFlavour } from '../lib/logbook.svelte.js';
+  import { reconnect } from '../lib/open-offer.svelte.js';
   import { t } from '../lib/i18n.js';
 
   /** What the sheet shows: it stays while the sheet closes. @type {import('../lib/sync-failure.js').SyncFailure} */
@@ -17,12 +18,13 @@
     if (logbook.syncFailure) cause = logbook.syncFailure;
   });
 
-  const ICONS = /** @type {const} */ ({ auth: 'lock', server: 'cloud', repository: 'git' });
+  const ICONS = /** @type {const} */ ({ auth: 'lock', server: 'cloud', repository: 'git', session: 'lock' });
   /** An own repository whose server does not answer: the texts say « dépôt git », the icon is git's. */
   const gitServer = $derived(cause === 'server' && logbook.mode === 'git');
   const flavour = $derived(gitServer ? syncFlavour() : '');
 
   const stays = $derived.by(() => {
+    if (cause === 'session') return logbook.pending ? t('sync.failure.session.stays', { n: logbook.pending }) : t('sync.failure.session.staysNone');
     if (!logbook.pending) return t('sync.failure.staysNone');
     return t(cause === 'auth' ? 'sync.failure.staysAuth' : 'sync.failure.stays', { n: logbook.pending });
   });
@@ -35,6 +37,8 @@
     close();
     if (cause === 'server') {
       syncNow();
+    } else if (cause === 'session') {
+      reconnect();
     } else if (isRelease) {
       // The beta has no git form to repair the access with: the account page holds « Se déconnecter ».
       f7.views.main.router.navigate('/account');
@@ -59,7 +63,7 @@
     </p>
     <div class="bc-sync-failure-sheet--actions">
       <button type="button" class="bc-sync-failure-sheet--text-button" onclick={close}>{t(cause === 'server' ? 'sync.failure.close' : 'sync.failure.later')}</button>
-      <button type="button" class="bc-sync-failure-sheet--tonal" onclick={act}>{cause !== 'server' && isRelease ? t('sync.failure.accountAction') : t(`sync.failure.${cause}.action`)}</button>
+      <button type="button" class="bc-sync-failure-sheet--tonal" onclick={act}>{(cause === 'auth' || cause === 'repository') && isRelease ? t('sync.failure.accountAction') : t(`sync.failure.${cause}.action`)}</button>
     </div>
   </div>
 </Sheet>

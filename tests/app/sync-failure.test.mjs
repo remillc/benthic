@@ -21,6 +21,12 @@ test('an own repository: a refusal goes to its form, an unreachable server is re
   assert.equal(failureCause({ online: true, gitMode: true, refused: false }), 'server');
 });
 
+test('the Benthic account: a refusal asks to sign in again, an unreachable server is retried', () => {
+  assert.equal(failureCause({ online: true, gitMode: true, refused: true, benthic: true }), 'session');
+  assert.equal(failureCause({ online: true, gitMode: true, refused: false, benthic: true }), 'server');
+  assert.equal(failureCause({ online: false, gitMode: true, refused: true, benthic: true }), null);
+});
+
 test('only the core\'s AUTH prefix counts as refused', () => {
   assert.equal(isRefused('AUTH: Credentials rejected by the server'), true);
   assert.equal(isRefused('failed to resolve address'), false);
