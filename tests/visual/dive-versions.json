@@ -1,0 +1,64 @@
+[
+ {
+  "name": "sauvegarde-plongee-android",
+  "mockup": "docs/mockups/sauvegarde-plongee-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n const { historyCore } = await import('/src/lib/backup.svelte.js');\n const dir = '2022/04/24-Sun-10=30=00';\n const now = Math.floor(Date.now() / 1000);\n const commits = [\n  { id: 'c3', time: now - 3600, parents: ['c2'], changes: [{ path: dir + '/Dive-7', state: 'modified' }] },\n  { id: 'c2', time: 1650852300, parents: ['c1'], changes: [{ path: dir + '/Dive-7', state: 'modified' }] },\n  { id: 'c1', time: 1650840000, parents: [], changes: [{ path: dir + '/Dive-7', state: 'new' }, { path: dir + '/Divecomputer', state: 'new' }] },\n ];\n const dive = { c3: 'buddy \"Michael\"\\ndivesiteid bbbb\\n', c2: 'buddy \"\"\\ndivesiteid bbbb\\n', c1: 'buddy \"\"\\ndivesiteid aaaa\\n' };\n let read = 0;\n historyCore.history = async (action, args) => {\n  \n  if (action === 'info') return { head: 'c3' };\n  if (action === 'log') return { commits, more: false };\n  if (action === 'files') return { files: [dir + '/Dive-7', dir + '/Divecomputer'] };\n  const [c, f] = args;\n  if (f.includes('Site-')) return { text: 'name \"' + (f.endsWith('bbbb') ? 'Northern Arch' : 'Site à préciser') + '\"\\n' };\n  return { text: f.endsWith('Divecomputer') ? 'model \"Shearwater Perdix 2\"\\n' : dive[c] };\n };\n (await import('/src/lib/backup-nav.js')).openDiveVersions('2022-04-24T10:30:00');\n return 1;\n})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "sauvegarde-plongee-android-lecture",
+  "mockup": "docs/mockups/sauvegarde-plongee-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n const { historyCore } = await import('/src/lib/backup.svelte.js');\n const dir = '2022/04/24-Sun-10=30=00';\n const now = Math.floor(Date.now() / 1000);\n const commits = [\n  { id: 'c3', time: now - 3600, parents: ['c2'], changes: [{ path: dir + '/Dive-7', state: 'modified' }] },\n  { id: 'c2', time: 1650852300, parents: ['c1'], changes: [{ path: dir + '/Dive-7', state: 'modified' }] },\n  { id: 'c1', time: 1650840000, parents: [], changes: [{ path: dir + '/Dive-7', state: 'new' }, { path: dir + '/Divecomputer', state: 'new' }] },\n ];\n const dive = { c3: 'buddy \"Michael\"\\ndivesiteid bbbb\\n', c2: 'buddy \"\"\\ndivesiteid bbbb\\n', c1: 'buddy \"\"\\ndivesiteid aaaa\\n' };\n let read = 0;\n historyCore.history = async (action, args) => {\n  if (action === 'read' && ++read > 4) await new Promise(() => {});\n  if (action === 'info') return { head: 'c3' };\n  if (action === 'log') return { commits, more: false };\n  if (action === 'files') return { files: [dir + '/Dive-7', dir + '/Divecomputer'] };\n  const [c, f] = args;\n  if (f.includes('Site-')) return { text: 'name \"' + (f.endsWith('bbbb') ? 'Northern Arch' : 'Site à préciser') + '\"\\n' };\n  return { text: f.endsWith('Divecomputer') ? 'model \"Shearwater Perdix 2\"\\n' : dive[c] };\n };\n (await import('/src/lib/backup-nav.js')).openDiveVersions('2022-04-24T10:30:00');\n return 1;\n})()"
+   },
+   {
+    "wait": 1500
+   }
+  ],
+  "note": "the history being read: the mock-ups do not draw it"
+ },
+ {
+  "name": "ios-sauvegarde-plongee",
+  "mockup": "docs/mockups/ios-sauvegarde-plongee.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n const { historyCore } = await import('/src/lib/backup.svelte.js');\n const dir = '2022/04/24-Sun-10=30=00';\n const now = Math.floor(Date.now() / 1000);\n const commits = [\n  { id: 'c3', time: now - 3600, parents: ['c2'], changes: [{ path: dir + '/Dive-7', state: 'modified' }] },\n  { id: 'c2', time: 1650852300, parents: ['c1'], changes: [{ path: dir + '/Dive-7', state: 'modified' }] },\n  { id: 'c1', time: 1650840000, parents: [], changes: [{ path: dir + '/Dive-7', state: 'new' }, { path: dir + '/Divecomputer', state: 'new' }] },\n ];\n const dive = { c3: 'buddy \"Michael\"\\ndivesiteid bbbb\\n', c2: 'buddy \"\"\\ndivesiteid bbbb\\n', c1: 'buddy \"\"\\ndivesiteid aaaa\\n' };\n let read = 0;\n historyCore.history = async (action, args) => {\n  \n  if (action === 'info') return { head: 'c3' };\n  if (action === 'log') return { commits, more: false };\n  if (action === 'files') return { files: [dir + '/Dive-7', dir + '/Divecomputer'] };\n  const [c, f] = args;\n  if (f.includes('Site-')) return { text: 'name \"' + (f.endsWith('bbbb') ? 'Northern Arch' : 'Site à préciser') + '\"\\n' };\n  return { text: f.endsWith('Divecomputer') ? 'model \"Shearwater Perdix 2\"\\n' : dive[c] };\n };\n (await import('/src/lib/backup-nav.js')).openDiveVersions('2022-04-24T10:30:00');\n return 1;\n})()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "ios-sauvegarde-plongee-lecture",
+  "mockup": "docs/mockups/ios-sauvegarde-plongee.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "plus": true,
+  "setup": [
+   {
+    "eval": "(async () => {\n const { historyCore } = await import('/src/lib/backup.svelte.js');\n const dir = '2022/04/24-Sun-10=30=00';\n const now = Math.floor(Date.now() / 1000);\n const commits = [\n  { id: 'c3', time: now - 3600, parents: ['c2'], changes: [{ path: dir + '/Dive-7', state: 'modified' }] },\n  { id: 'c2', time: 1650852300, parents: ['c1'], changes: [{ path: dir + '/Dive-7', state: 'modified' }] },\n  { id: 'c1', time: 1650840000, parents: [], changes: [{ path: dir + '/Dive-7', state: 'new' }, { path: dir + '/Divecomputer', state: 'new' }] },\n ];\n const dive = { c3: 'buddy \"Michael\"\\ndivesiteid bbbb\\n', c2: 'buddy \"\"\\ndivesiteid bbbb\\n', c1: 'buddy \"\"\\ndivesiteid aaaa\\n' };\n let read = 0;\n historyCore.history = async (action, args) => {\n  if (action === 'read' && ++read > 4) await new Promise(() => {});\n  if (action === 'info') return { head: 'c3' };\n  if (action === 'log') return { commits, more: false };\n  if (action === 'files') return { files: [dir + '/Dive-7', dir + '/Divecomputer'] };\n  const [c, f] = args;\n  if (f.includes('Site-')) return { text: 'name \"' + (f.endsWith('bbbb') ? 'Northern Arch' : 'Site à préciser') + '\"\\n' };\n  return { text: f.endsWith('Divecomputer') ? 'model \"Shearwater Perdix 2\"\\n' : dive[c] };\n };\n (await import('/src/lib/backup-nav.js')).openDiveVersions('2022-04-24T10:30:00');\n return 1;\n})()"
+   },
+   {
+    "wait": 1500
+   }
+  ],
+  "note": "the history being read: the mock-ups do not draw it"
+ }
+]

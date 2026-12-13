@@ -294,6 +294,15 @@
     color: var(--bc-ios-secondary-label);
   }
 
+  /* « Actuelle »: a grey text on the iPhone. */
+  .ios .bc-backup-dive .bc-backup--chip {
+    padding: 0;
+    background: none;
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--bc-ios-secondary-label);
+  }
+
   /* The history being read: the versions found so far come under the bar. */
   .bc-backup--progress {
     margin: 12px 32px 12px;
