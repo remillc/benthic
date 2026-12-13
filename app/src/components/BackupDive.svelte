@@ -9,7 +9,7 @@
   import LinearWavyProgress from './LinearWavyProgress.svelte';
   import Icon from './Icon.svelte';
   import { ios } from '../lib/layout.svelte.js';
-  import { backup, restoreOne, historyCore } from '../lib/backup.svelte.js';
+  import { backup, restoreOne, historyCore, freshenHistory } from '../lib/backup.svelte.js';
   import { diveVersions, keyOfDate } from '../lib/backup-history.js';
   import { diveVersionLine, versionWhen, versionDay } from '../lib/backup-text.js';
   import { logbook } from '../lib/logbook.svelte.js';
@@ -42,6 +42,8 @@
     reading = !!wanted;
     if (!wanted) return;
     try {
+      await freshenHistory();
+      if (mine !== run) return;
       const all = await diveVersions(historyCore, wanted, { onfound: (v) => mine === run && (versions = v) });
       if (mine === run) versions = all;
     } catch (e) {

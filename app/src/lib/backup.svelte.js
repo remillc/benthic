@@ -3,8 +3,8 @@
 // choice shown in the detail pane (a tablet's, a desktop's) — shared by the phone's pages, the tablet's page and the
 // desktop's dialog, which are the same screens. The reading and the restoring are lib/backup-history.js.
 import { BenthicCore } from 'benthic-core';
-import { listVersions, deletedDives, recentDives, restoreVersion, restoreDive } from './backup-history.js';
-import { afterRestore } from './logbook.svelte.js';
+import { fetchFirst, listVersions, deletedDives, recentDives, restoreVersion, restoreDive } from './backup-history.js';
+import { afterRestore, autoSyncing, logbook, syncNow } from './logbook.svelte.js';
 
 /** Versions read per page. */
 export const PAGE = 10;
@@ -63,6 +63,22 @@ const core = {
 };
 
 let reading = 0;
+
+/** @type {Promise<void>|null} */
+let fetching = null;
+
+/**
+ * The history screens call this before reading: the logbook's sync brings in the server's latest state (a change made on
+ * another device), so that the versions list it. One at a time; nothing for a logbook without a Benthic+ account, and
+ * nothing while a version is browsed or the connection setting forbids an automatic sync.
+ * @returns {Promise<void>}
+ */
+export function freshenHistory() {
+  if (fetching) return fetching;
+  const can = logbook.email && logbook.benthicPlus && !logbook.loading && !logbook.error && !logbook.welcome && autoSyncing();
+  fetching = fetchFirst(can ? () => syncNow() : null).finally(() => (fetching = null));
+  return fetching;
+}
 
 /** Reads the first page of the versions again (the screen opens, or a restore added one). */
 export async function loadVersions() {

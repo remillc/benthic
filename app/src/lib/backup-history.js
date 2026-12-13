@@ -606,3 +606,25 @@ export function restoredNumberCollisionPlan(key, dives) {
   }
   return ids.length ? { ids, numbers, number: dive.number } : null;
 }
+
+/**
+ * Brings in what the server has before the history is read: the history screens read the clone on the device, which holds
+ * only what a sync fetched (a change another device pushed was missing from the versions until the next sync). `sync` is the
+ * logbook's own exchange (send, fetch, merge: local changes are sent first and never lost). Never throws and never waits
+ * longer than `waitMs`: offline or slow, the screen lists what the device has.
+ * @param {(() => Promise<unknown>)|null} sync null: nothing to fetch (local logbook, no account)
+ * @param {{ waitMs?: number }} [options]
+ * @returns {Promise<void>}
+ */
+export async function fetchFirst(sync, { waitMs = 20000 } = {}) {
+  if (!sync) return;
+  /** @type {any} */
+  let timer;
+  try {
+    await Promise.race([Promise.resolve().then(sync), new Promise((resolve) => (timer = setTimeout(resolve, waitMs)))]);
+  } catch (e) {
+    console.warn('Fetching before reading the history', e);
+  } finally {
+    clearTimeout(timer);
+  }
+}
