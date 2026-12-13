@@ -11113,3 +11113,20 @@ Christian decided this on 13 December 2026. Mock-up: `docs/mockups/bureau-carnet
 - [x] Screenshot in the report. (`tests/visual/desktop-replace-591.json`, side by side with the mock-up.)
 
 **Done (13 December 2026, branch `fix/desktop-replace-dialog`)** in `BenthicOpenDialog.svelte`, desktop only: the confirmation « Remplacer « {carnet} » ? » has the three actions on one row. The mock-up draws the dialog of task 550, which task 572 replaced (11 December): its title and text are older than 572's, so the title and text of 572 stay (they say what leaves the computer, with and without Benthic+). « Annuler » takes the place of « Retour » and closes the dialog; Escape still goes back to the choice. Supersedes the buttons of `bureau-ouvrir-benthic-remplacer*`.
+
+## [ ] 2026-12-13-592 Desktop « Voyages » on wide windows: list in one column, the trip on the right
+
+Christian decided this on 13 December 2026. Mock-ups: `docs/mockups/bureau-profil-voyage-large.dc.html` (list and trip) and `bureau-profil-voyage-modifier-large.dc.html` (list and edit), canvas « Bureau », under the « Voyages » row (« Profil, Voyages, … grand écran (1920 px) »). The narrow layout (`bureau-profil-voyages`, `bureau-profil-voyage`, `bureau-profil-voyage-modifier`) stays as it is.
+
+1. When the window is wide enough to show the profile panel, a 400 px list and a trip panel of at least 640 px, « Voyages » becomes a list and detail view:
+   - The trip list goes in one column, 400 px wide, with a 1 px divider on its right; the cards keep their look, grouped by year as today.
+   - The chosen trip shows on the right. Its card in the list gets a 2 px `--bc-accent` ring and `aria-current`. Open the most recent trip by default.
+   - The trip page on the right has no « Retour » arrow; « Modifier » opens the edit form in the same right panel, with the list still visible. ✕ or « Enregistrer » brings back the trip page.
+2. Below that width, keep today's behaviour: the list in two columns, and the trip page and the edit form replace it.
+3. Selecting another trip while the edit form has unsaved changes asks first, as when leaving the form today.
+
+**Check (tick each in your report):**
+- [ ] At 1920 px the list and the trip, then the list and the edit form, match the mock-ups.
+- [ ] Resizing the window switches between the two layouts without losing the chosen trip or the edit in progress.
+- [ ] Keyboard: arrows or Tab move through the list; Enter opens the trip on the right.
+- [ ] Screenshots at 1440 and 1920 px in the report.
