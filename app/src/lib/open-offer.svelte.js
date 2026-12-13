@@ -3,7 +3,7 @@
 // opens the offer, « Se connecter » opens « Se connecter ou créer un compte ». The first launch opens over the logbook
 // as « Nouveau carnet » does, with a way out that leaves the logbook as it was.
 import { BenthicCore } from 'benthic-core';
-import { enterFromMenu, flow, prepareServerLogbook, resetFlow } from './first-launch.svelte.js';
+import { enterFromMenu, flow, goBackTo, prepareServerLogbook, resetFlow } from './first-launch.svelte.js';
 import { loadLogbook, logbook } from './logbook.svelte.js';
 import { benthicPlusAccount } from './benthic-plus-state.svelte.js';
 import { navigation } from './navigation.svelte.js';
@@ -43,6 +43,15 @@ export function leaveFirstLaunch() {
   if (toAccount) navigation.accountOpen = true;
   // The sign-in may have stopped halfway, with another logbook read by the core: the logbook on screen is read again.
   if (reconnecting) void loadLogbook();
+}
+
+/**
+ * « Revenir à l'accueil » of a stopped sign-in: opened over a logbook, that logbook; else the first step. « Pour commencer » is
+ * only for a first launch (13 December 2026).
+ */
+export function backHome() {
+  if (flow.origin === 'menu') leaveFirstLaunch();
+  else goBackTo('start');
 }
 
 /**

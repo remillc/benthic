@@ -121,7 +121,7 @@
     <span class="bc-desktop-activation--plan-line">{t(plan === 'bureau' ? (desktopMac ? 'desktopPlan.plan.bureauLineMac' : 'desktopPlan.plan.bureauLine') : 'desktopPlan.plan.plusLine')}</span>
     <button type="button" class="bc-desktop-activation--link" onclick={() => (sheet = true)}>{t('desktopPlan.plan.included')}</button>
   </div>
-  <p class="bc-desktop-activation--lead">{t('desktopPlan.plan.noLogbook')}</p>
+  {#if plan === 'bureau' || !flow.lookupFailed}<p class="bc-desktop-activation--lead">{t('desktopPlan.plan.noLogbook')}</p>{/if}
   <nav class="bc-first-launch--rows bc-desktop-activation--rows" aria-label={t('desktopPlan.activation.title')}>
     <ReleaseChoiceRow icon="monitorPlus" title={t(desktopMac ? 'desktopPlan.plan.createMac' : 'desktopPlan.plan.create')} help={t(plan === 'bureau' ? 'desktopPlan.plan.createBureauHelp' : 'desktopPlan.plan.createPlusHelp')} onclick={create} />
     <ReleaseChoiceRow icon="upload" title={t('desktopPlan.plan.import')} help={t('desktopPlan.plan.importHelp')} disabled={reading} onclick={importLogbook} />

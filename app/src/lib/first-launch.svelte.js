@@ -47,6 +47,8 @@ export const flow = $state({
   subscribe: false,
   /** « Se reconnecter »: the server refused this device's access (lib/open-offer.svelte.js, reconnect). */
   reconnect: false,
+  /** The account's logbook could not be read: « Pour commencer » does not say that the account has none. */
+  lookupFailed: false,
   /** The screen to show again when the first launch is left from its first step: the account sheet that opened it. */
   returnTo: /** @type {''|'account'} */ (''),
   /** « Découvrir Benthic+ » was opened from « Votre forfait » (desktop app): « Retour » and Escape show that sheet again. */
@@ -301,6 +303,7 @@ export function resetFlow() {
   flow.returnTo = '';
   flow.subscribe = false;
   flow.reconnect = false;
+  flow.lookupFailed = false;
   flow.fromPlanSheet = false;
   flow.reopenPlanSheet = false;
   flow.desktopAccess = false;
