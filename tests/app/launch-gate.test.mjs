@@ -40,3 +40,9 @@ test('the first launch popup and the Logbook both tell that the first screen is 
   assert.match(src, /const opened = \$derived\(\(logbook\.welcome \|\| logbook\.welcomeHold\) && !logbooks\.transitionPending\)/);
   assert.match(src, /if \(!opened\) markFirstScreenReady\(\)/);
 });
+
+test('the app is imported once the language is loaded, not beside it: iOS would run it too early (blank screen)', async () => {
+  const { readFileSync } = await import('node:fs');
+  const main = readFileSync(new URL('../../app/src/main.js', import.meta.url), 'utf8');
+  assert.match(main, /await import\('\.\/lib\/language\.js'\);\s*return import\('\.\/start\.js'\);/);
+});
