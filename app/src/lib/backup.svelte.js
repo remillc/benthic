@@ -75,8 +75,8 @@ let fetching = null;
  */
 export function freshenHistory() {
   if (fetching) return fetching;
-  const can = logbook.email && logbook.benthicPlus && !logbook.loading && !logbook.error && !logbook.welcome && autoSyncing();
-  fetching = fetchFirst(can ? () => syncNow() : null).finally(() => (fetching = null));
+  const can = logbook.email && logbook.benthicPlus && !logbook.error && !logbook.welcome && autoSyncing();
+  fetching = fetchFirst(can ? () => syncNow() : null, { busy: () => logbook.loading || logbook.sync === 'syncing' }).finally(() => (fetching = null));
   return fetching;
 }
 
