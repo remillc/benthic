@@ -104,7 +104,7 @@ test('a .ssrf file open at the quit, unchanged since Benthic wrote it: the trans
 
 test('a .ssrf file changed by another program: offered too, without a count from the stale copy', () => {
   const file = path.join(root, 'changed.ssrf');
-  writeFileSync(file, '<divelog>new</divelog>');
+  writeFileSync(file, "<divelog><dives><dive number='1'></dive></dives></divelog>");
   const { userData, store } = legacy('changed', { recent: [entry(F, file, 10), entry('main', '', 5)], lastOpen: [] });
   cache(userData, F, { hash: 'an older hash' });
   const { adoptedFrom, transition } = logbooks.adoptLegacyLogbook(userData, store);
@@ -138,6 +138,51 @@ test('a personal-cloud logbook: the transition screen offers the downloaded copy
   assert.equal(adoptedFrom, null);
   assert.deepEqual(transition, { kind: 'cloud', file: path.join(dir, 'logbook.ssrf'), fileName: 'a.ssrf', folder: '', provider: 'googleDrive', repo: '' });
   assert.ok(existsSync(path.join(userData, 'before-single-logbook', 'carnet', 'dive-main')));
+});
+
+const EMPTY = "<divelog program='subsurface' version='3'>\n<settings>\n</settings>\n<divesites>\n</divesites>\n<dives>\n</dives>\n</divelog>\n";
+
+test('a former logbook with no dive: no transition screen, the logbook of this computer stays and keeps its name', () => {
+  const { userData, store } = legacy('empty-cloud', { recent: [{ ...entry(C, 'Benthic/a.ssrf', 10, 'a.ssrf'), provider: 'dropbox' }, entry('main', '', 5)], lastOpen: [{ id: C }], names: { main: 'Club' } });
+  writeFileSync(path.join(cache(userData, C, {}), 'logbook.ssrf'), EMPTY);
+  assert.deepEqual(logbooks.adoptLegacyLogbook(userData, store), { adoptedFrom: null, transition: null });
+  assert.ok(existsSync(path.join(userData, 'carnet', 'dive-main')));
+  assert.ok(!existsSync(path.join(userData, 'before-single-logbook')));
+  assert.deepEqual(store.read().names, { main: 'Club' });
+  assert.equal(store.list().length, 1);
+
+  // No logbook on this computer either: the first launch.
+  const bare = legacy('empty-bare', { recent: [entry(C, 'Benthic/a.ssrf', 10, 'a.ssrf')], lastOpen: [] }, { main: false });
+  writeFileSync(path.join(cache(bare.userData, C, {}), 'logbook.ssrf'), EMPTY);
+  assert.deepEqual(logbooks.adoptLegacyLogbook(bare.userData, bare.store), { adoptedFrom: null, transition: null });
+  assert.deepEqual(bare.store.list(), []);
+});
+
+test('an empty former logbook already offered: the offer is withdrawn and the logbook set aside comes back, never over another one', () => {
+  for (const taken of [false, true]) {
+    const { userData, store } = legacy('offered', {}, { main: false });
+    const file = path.join(cache(userData, C, {}), 'logbook.ssrf');
+    writeFileSync(file, EMPTY);
+    const aside = path.join(userData, 'before-single-logbook');
+    mkdirSync(path.join(aside, 'carnet'), { recursive: true });
+    writeFileSync(path.join(aside, 'carnet', 'dive-main'), 'main');
+    if (taken) {
+      mkdirSync(path.join(userData, 'carnet'));
+      writeFileSync(path.join(userData, 'carnet', 'dive-new'), 'new');
+    }
+    store.save({ single: 1, adoptedFrom: null, transition: { kind: 'cloud', file, fileName: 'a.ssrf', folder: '', provider: 'dropbox', repo: '' } });
+    assert.deepEqual(logbooks.adoptLegacyLogbook(userData, store), { adoptedFrom: null, transition: null });
+    assert.equal(store.transition(), null);
+    assert.equal(existsSync(path.join(userData, 'carnet', 'dive-main')), !taken);
+    assert.equal(existsSync(path.join(aside, 'carnet', 'dive-main')), taken);
+    assert.equal(existsSync(path.join(userData, 'carnet', 'dive-new')), taken);
+  }
+});
+
+test('a former logbook with sites or dives is not empty', () => {
+  const { userData, store } = legacy('sites', { recent: [entry(C, 'Benthic/a.ssrf', 10, 'a.ssrf')], lastOpen: [] });
+  writeFileSync(path.join(cache(userData, C, {}), 'logbook.ssrf'), EMPTY.replace('<divesites>', "<divesites>\n<site uuid='1' name='x'></site>"));
+  assert.equal(logbooks.adoptLegacyLogbook(userData, store).transition?.kind, 'cloud');
 });
 
 test('a file out of reach: its git copy becomes the logbook, nothing lost; with no copy either, the logbook of this computer stays', () => {

@@ -172,6 +172,27 @@ function setMainAside(userData, folder) {
   return true;
 }
 
+/** Whether a .ssrf file is a logbook with no dive and no site (a logbook made once and never used). @param {string} file */
+function emptyLogbookFile(file) {
+  try {
+    const text = fs.readFileSync(file, 'utf8');
+    return /<divelog[\s>]/.test(text) && !/<(dive|site)[\s>]/.test(text);
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Puts the logbook of this computer back from `folder` (setMainAside), only where nothing has taken its place.
+ * @param {string} userData @param {string} folder
+ */
+function putMainBack(userData, folder) {
+  if (fs.existsSync(mainRepo(userData))) return;
+  for (const name of [path.basename(mainRepo(userData)), ...MAIN_CREDENTIALS]) {
+    if (fs.existsSync(path.join(folder, name)) && !fs.existsSync(path.join(userData, name))) move(path.join(folder, name), path.join(userData, name));
+  }
+}
+
 /**
  * The logbook the app showed at start before 12 December 2026: the first one open at the last quit, else the last one
  * opened. @param {Record<string, any>} data the old logbooks.json
@@ -190,6 +211,9 @@ function legacyCurrent(data) {
 /**
  * Once, on the first start of a version with one logbook (task 2026-12-12-589), from the logbook the app showed:
  *   - the logbook of this computer (<userData>/carnet), or none ever opened: nothing moves;
+ *   - a file or cloud logbook with no dive and no site: nothing moves either, there is nothing to import, and the logbook of
+ *     this computer shows (or the first launch). One already offered by the transition screen is withdrawn, and the logbook of
+ *     this computer set aside for it is put back (13 December 2026);
  *   - a .ssrf file, or a file in a personal cloud, whose file Benthic can still read: the logbook of this computer, with
  *     its account files, goes to <userData>/before-single-logbook/, so the app starts on an empty logbook, and the
  *     transition screen (« Benthic garde maintenant votre carnet ») offers to import that file (a cloud logbook: the
@@ -204,7 +228,14 @@ function legacyCurrent(data) {
  */
 function adoptLegacyLogbook(userData, store) {
   const data = store.read();
-  if (data.single) return { adoptedFrom: typeof data.adoptedFrom === 'string' ? data.adoptedFrom : null, transition: store.transition() };
+  if (data.single) {
+    const offered = store.transition();
+    if (offered && emptyLogbookFile(offered.file)) {
+      putMainBack(userData, path.join(userData, 'before-single-logbook'));
+      store.transitionDone();
+    }
+    return { adoptedFrom: typeof data.adoptedFrom === 'string' ? data.adoptedFrom : null, transition: store.transition() };
+  }
   const current = legacyCurrent(data);
   const names = data.names && typeof data.names === 'object' && !Array.isArray(data.names) ? data.names : {};
   /** @type {Record<string, any>} */
@@ -231,8 +262,11 @@ function adoptLegacyLogbook(userData, store) {
         // Moved, deleted, or out of reach: the git copy is the logbook.
       }
     }
+    const empty = readable && emptyLogbookFile(source);
     const name = typeof names[current.id] === 'string' && names[current.id].trim() ? names[current.id] : current.name;
-    if (readable) {
+    if (empty) {
+      if (!fs.existsSync(mainRepo(userData))) next.recent = [];
+    } else if (readable) {
       setMainAside(userData, path.join(userData, 'before-single-logbook'));
       transition = {
         kind: current.kind,
