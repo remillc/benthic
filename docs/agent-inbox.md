@@ -11099,3 +11099,15 @@ Christian decided this on 12 December 2026.
 - [x] **584 (Mac App Store, point 2 « Files »):** no security-scoped bookmark is needed. The logbook lives in the app's container, which the app reaches without asking. Only « Importer » and « Exporter » go through the system dialogs (plus the backups and the sample logbook, inside the container). Remove any bookmark code already merged for reopening a logbook file, and the plain message « open the logbook again ».
 - **587:** nothing changes; check that no screen of it relies on « Ouvrir un carnet » or on the recent list (« Importer un carnet » and « Créer un carnet » on « Benthic Bureau acheté » stay; « Créer un carnet » is « Nouveau carnet » of task 589 on an empty logbook, so no replacement warning there).
 - **588:** point 2 (« Rouvrir votre carnet », « accès à confirmer » in « Carnets récents ») is withdrawn; its mock-up `bureau-mas-carnet-rouvrir` is deleted. Point 3 (« sur ce Mac » on « Ouvrir un carnet ») is withdrawn too: that screen no longer exists. Point 1 (account sheet of an App Store buyer) stays.
+
+## [ ] 2026-12-13-591 Desktop « Remplacer ce carnet ? » (.benthic file): one row of buttons, Remplacer filled
+
+Christian decided this on 13 December 2026. Mock-up: `docs/mockups/bureau-carnet-remplacer-benthic.dc.html` (canvas « Bureau », « Remplacer ce carnet par un fichier .benthic · bureau »).
+
+1. Put the three actions on one line at the bottom of the dialog: « Exporter d’abord ce carnet » (text link button) on the left, then « Annuler » and « Remplacer » on the right.
+2. « Remplacer » becomes the filled primary button (`--bc-accent` #114477, white text, 24 px side padding). « Annuler » and « Exporter d’abord ce carnet » stay text buttons.
+3. The dialog's text and buttons use the app's body font (Source Sans 3, `--bc-text`), like the other dialogs; the title keeps the heading font. Check the dialog does not fall back to the system font on macOS, Windows and Linux.
+
+**Check (tick each in your report):**
+- [ ] The buttons and fonts match the mock-up on macOS, Windows and Linux.
+- [ ] Screenshot in the report.
