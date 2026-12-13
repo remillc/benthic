@@ -569,6 +569,7 @@
     .bc-dive-site-chooser--ios .bc-dive-site-chooser--cancel {
       position: absolute;
       inset-inline-start: 8px;
+      width: auto; /* Framework7 gives a <button> the full width, which centred the text over the title */
       min-height: 44px;
       padding: 0 8px;
       border: 0;
