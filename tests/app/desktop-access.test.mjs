@@ -113,7 +113,7 @@ test('Benthic+ only, Benthic Desktop only, both, neither, Benthic+ ended with Be
   assert.deepEqual([now.status, now.reason, now.endedOn], ['readOnly', 'ended', '2026-11-20'], 'Benthic+ ended alone: read only, naming the subscription');
   // A Benthic Desktop purchase has no end date: it never leads to the read-only reason "ended".
   // Task 483: the answer also names the plan, Benthic Bureau, with no end day, no store and no deletion day.
-  assert.deepEqual(answer(false, true), { granted: true, plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '' });
+  assert.deepEqual(answer(false, true), { granted: true, plan: 'bureau', endsOn: '', store: '', dataDeletedOn: '', bureauStore: '' });
   assert.equal(rightFromOverview(overviewOf({})), null, 'an answer that does not say gives no right');
 });
 
@@ -131,7 +131,7 @@ test('a check that says the right ended keeps the day it ended', () => {
 test('nothing remembered gives no right; garbage in the store is not trusted', () => {
   const empty = remembered({ getItem: () => null });
   // Task 483 adds the plan, its end day, its store and the day an ended Benthic+'s data goes: all empty.
-  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null, plan: '', planEndsOn: '', store: '', dataDeletedOn: '' });
+  assert.deepEqual(empty, { granted: null, endedOn: '', checkedAt: null, seenAt: null, plan: '', planEndsOn: '', store: '', dataDeletedOn: '', bureauStore: '' });
   const junk = remembered({ getItem: (k) => (k === KEYS.checkedAt ? 'soon' : k === KEYS.granted ? 'yes' : null) });
   assert.deepEqual([junk.granted, junk.checkedAt], [null, null]);
   // Granted with no check time: the grace is over, never an open door.

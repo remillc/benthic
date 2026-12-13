@@ -7,7 +7,7 @@
 //     address keeps nothing (no account before the purchase) and the screen only names it.
 import { BenthicCore } from 'benthic-core';
 import { flow } from './first-launch.svelte.js';
-import { accountChanged, noPlanSignedIn } from './desktop-access.svelte.js';
+import { access, accountChanged, noPlanSignedIn } from './desktop-access.svelte.js';
 import { keepsFreeSession } from './benthic-plus.js';
 import { keepFreeSession } from './benthic-plus-state.svelte.js';
 
@@ -48,6 +48,23 @@ export async function activationSignIn(session, save = saveServerSession) {
   flow.direction = 'forward';
   flow.stack = ['start'];
   return 'done';
+}
+
+/**
+ * « Se connecter avec un autre compte » and « Se déconnecter » of « Aucun forfait actif » (components/DesktopNoPlanAccount.svelte).
+ * The window holds no logbook: only the server's session is closed, the logbook of this computer stays as it is.
+ * @param {{ signIn: boolean }} next the sign-in step opens, else « Pour commencer »
+ */
+export async function leaveAccount({ signIn }) {
+  try {
+    if (access.signedIn) await BenthicCore.serverSessionClear();
+  } catch (e) {
+    console.error('Signing out', e);
+  }
+  noPlanSignedIn('');
+  await accountChanged();
+  flow.direction = 'forward';
+  flow.stack = signIn ? ['start', 'benthicPlusConnect'] : ['start'];
 }
 
 /** The account holds no logbook on the server (Benthic+ after the download found none): « Pour commencer » with the plan line. */

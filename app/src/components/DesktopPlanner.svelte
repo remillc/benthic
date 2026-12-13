@@ -618,7 +618,7 @@
   }
 
   // The conditions, editable on the iPad as on the phones (the desktop reads them from Réglages); the model in its sheet.
-  let water = $state('');
+  let water = $state(waterTypeOfSalinity(planner.salinity));
   $effect(() => {
     water = waterTypeOfSalinity(planner.salinity);
   });

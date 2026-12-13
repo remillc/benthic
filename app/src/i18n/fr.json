@@ -3184,7 +3184,7 @@
       "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option et le journal technique de l’app ; la description est facultative ; touché, l’onglet glisse vers la droite et revient quand la fenêtre se ferme.",
       "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas ; l’œil d’un champ de mot de passe affiche ou masque le mot de passe.",
       "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture ; « Télécharger depuis divelogs.de » du carnet vide ajoute les plongées à ce carnet.",
-      "Divers : un nouveau carnet contient dix types de bouteilles courants (AL80, 12L 232 bar…), modifiables et supprimables ; plongées marquées invalides affichées et comptées dans les statistiques comme les autres ; l’interrupteur « Plongée invalide » et le réglage qui les masquait sont retirés ; iPad : le titre « Entretien » d’un rappel est en haut de son volet, plus sur la liste ; l’export UDDF du carnet complet contient aussi votre équipement et votre profil de plongeur (brevets, assurances, certificats médicaux), et chaque plongée indique l’équipement utilisé ; export « Fichier Benthic » : avancement affiché pendant la création du fichier, avec « Annuler » ; tablette Android : dans « À propos », « Voir sur GitHub » et « Site Web » sont alignés sur les deux colonnes, et la page garde ses marges quand elle s’ouvre depuis le premier lancement et tient sans défilement en paysage ; bureau : le menu du carnet s’affiche par-dessus les en-têtes de colonnes ; bureau : « Se déconnecter » remplace « Changer de dépôt » dans la feuille du compte ; bureau : un seul carnet, dans une seule fenêtre ; pour changer de carnet, importez-en un qui remplace l’actuel ; « Ouvrir un carnet… », « Carnets récents », « Ouvrir au démarrage » et l’ouverture d’un fichier .ssrf comme carnet sont retirés ; « Fermer le carnet » affiche « Carnet fermé », avec « Ouvrir » ; « Nouveau carnet… » propose « Exporter d’abord… » ; un fichier déposé sur la fenêtre n’est plus importé ; après la mise à jour, l’ancien fichier carnet est proposé à l’import une fois, sauf s’il est vide, sans être modifié ; titre de la fenêtre : « Benthic » ; bureau sous Windows : « Garder seulement les données de mon compte » remplace les données de l’ordinateur, même après un essai échoué ou si un autre programme bloque le dossier ; quand le serveur n’accepte plus la connexion d’un appareil, « Synchro impossible : reconnectez-vous » ouvre la connexion au compte, sans toucher au carnet ; bureau : la connexion ouverte depuis le carnet a son panneau bleu sur la moitié de la fenêtre, et « Revenir à l’accueil » revient au carnet ; bureau : la page « Se connecter ou créer un compte » a trois boutons semblables et un lien vers le carnet d’exemple ; bureau : « Remplacer « … » ? » propose « Exporter d’abord ce carnet » ; profil : la date de naissance s’enregistre même quand le serveur ne répond pas ; calendrier : choisir un mois ou une année change la date, sans retoucher le jour."
+      "Divers : un nouveau carnet contient dix types de bouteilles courants (AL80, 12L 232 bar…), modifiables et supprimables ; plongées marquées invalides affichées et comptées dans les statistiques comme les autres ; l’interrupteur « Plongée invalide » et le réglage qui les masquait sont retirés ; iPad : le titre « Entretien » d’un rappel est en haut de son volet, plus sur la liste ; l’export UDDF du carnet complet contient aussi votre équipement et votre profil de plongeur (brevets, assurances, certificats médicaux), et chaque plongée indique l’équipement utilisé ; export « Fichier Benthic » : avancement affiché pendant la création du fichier, avec « Annuler » ; tablette Android : dans « À propos », « Voir sur GitHub » et « Site Web » sont alignés sur les deux colonnes, et la page garde ses marges quand elle s’ouvre depuis le premier lancement et tient sans défilement en paysage ; bureau : le menu du carnet s’affiche par-dessus les en-têtes de colonnes ; bureau : « Se déconnecter » remplace « Changer de dépôt » dans la feuille du compte ; bureau : un seul carnet, dans une seule fenêtre ; pour changer de carnet, importez-en un qui remplace l’actuel ; « Ouvrir un carnet… », « Carnets récents », « Ouvrir au démarrage » et l’ouverture d’un fichier .ssrf comme carnet sont retirés ; « Fermer le carnet » affiche « Carnet fermé », avec « Ouvrir » ; « Nouveau carnet… » propose « Exporter d’abord… » ; un fichier déposé sur la fenêtre n’est plus importé ; après la mise à jour, l’ancien fichier carnet est proposé à l’import une fois, sauf s’il est vide, sans être modifié ; titre de la fenêtre : « Benthic » ; bureau sous Windows : « Garder seulement les données de mon compte » remplace les données de l’ordinateur, même après un essai échoué ou si un autre programme bloque le dossier ; quand le serveur n’accepte plus la connexion d’un appareil, « Synchro impossible : reconnectez-vous » ouvre la connexion au compte, sans toucher au carnet ; bureau : la connexion ouverte depuis le carnet a son panneau bleu sur la moitié de la fenêtre, et « Revenir à l’accueil » revient au carnet ; bureau : la page « Se connecter ou créer un compte » a trois boutons semblables et un lien vers le carnet d’exemple ; bureau : « Remplacer « … » ? » propose « Exporter d’abord ce carnet » ; profil : la date de naissance s’enregistre même quand le serveur ne répond pas ; calendrier : choisir un mois ou une année change la date, sans retoucher le jour ; bureau, « Aucun forfait actif » : menu du compte pour changer de compte ou se déconnecter ; « Votre forfait » dit quand Benthic Bureau vient de l’App Store."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -5651,6 +5651,7 @@
     },
     "plan": {
       "oneTime": "Achat unique",
+      "oneTimeAppStore": "Achat unique dans l’App Store",
       "annual": "Abonnement annuel",
       "annualUntil": "Abonnement annuel · Jusqu’au {date}",
       "until": "Jusqu’au {date}",
@@ -5668,13 +5669,16 @@
     },
     "noPlan": {
       "title": "Aucun forfait actif",
-      "ended": "{email} · Votre abonnement Benthic+ a pris fin le {date}.",
+      "ended": "Votre abonnement Benthic+ a pris fin le {date}.",
       "renew": "Renouveler Benthic+",
       "renewAppStore": "14,99 $ US (1,25 $ par mois) dans l’App Store",
       "renewGooglePlay": "14,99 $ US (1,25 $ par mois) dans Google Play",
       "renewDevice": "14,99 $ US (1,25 $ par mois), sur votre téléphone ou votre tablette",
       "sampleHelp": "Votre propre carnet demande un forfait.",
-      "otherAccount": "Utiliser un autre compte",
+      "otherAccount": "Se connecter avec un autre compte",
+      "account": "Compte : {email}",
+      "accountNotice": "Compte : {email}, un avis",
+      "menu": "Compte",
       "dataKept": "Vos données Benthic+ (équipement, brevets) restent en lecture seule jusqu’au {date}, puis sont supprimées. Renouvelez pour les garder."
     },
     "sheet": {
@@ -7343,6 +7347,7 @@
   },
   "accountSync": {
     "push": {
+      "answer": "Répondre",
       "askTitle": "Être prévenu des demandes d’accès",
       "askText": "Quand un nouvel appareil demande l’accès à vos données chiffrées, Benthic vous prévient sur cet appareil, même s’il est fermé. Vous comparez le code et répondez.",
       "askNote": "Le serveur Benthic n’envoie aucune autre notification.",

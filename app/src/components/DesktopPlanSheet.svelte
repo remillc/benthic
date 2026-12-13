@@ -8,7 +8,7 @@
   import DesktopPlanPill from './DesktopPlanPill.svelte';
   import Icon from './Icon.svelte';
   import { access } from '../lib/desktop-access.svelte.js';
-  import { manageUrl, planFeatures } from '../lib/desktop-plan.js';
+  import { manageUrl, oneTimeKey, planFeatures } from '../lib/desktop-plan.js';
   import { desktopMac } from '../lib/layout.svelte.js';
   import { formatDateChoice } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
@@ -26,7 +26,7 @@
   {#snippet children()}
     <div class="bc-desktop-plan-sheet--kind">
       <DesktopPlanPill {plan} />
-      <span>{t(plan === 'bureau' ? 'desktopPlan.plan.oneTime' : 'desktopPlan.plan.annual')}</span>
+      <span>{t(plan === 'bureau' ? oneTimeKey(access.bureauStore) : 'desktopPlan.plan.annual')}</span>
     </div>
     <ul class="bc-desktop-plan-sheet--list">
       {#each features as key (key)}

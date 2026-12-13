@@ -26,6 +26,7 @@
   import { signInAsked } from '../lib/desktop-sample.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { t } from '../lib/i18n.js';
+  import DesktopNoPlanAccount from './DesktopNoPlanAccount.svelte';
   import DesktopTransition from './DesktopTransition.svelte';
 
   /** A page is open over the start screen: the token help of the git step (About is a popup, above this screen). */
@@ -100,6 +101,7 @@
 
   <div class="bc-desktop-first-launch--steps">
     {#if logbooks.transitionPending && !accessMode}<DesktopTransition />{:else if mode || accessMode}<FirstLaunchSteps f7router={router} />{/if}
+    {#if accessMode === 'noPlan' && flow.stack.length <= 1}<DesktopNoPlanAccount />{/if}
   </div>
 </main>
 
@@ -193,6 +195,7 @@
        column's CSS answer to the screen, not to the window: a desktop window is never a phone, but from 760 to
        767 dp wide it matches the phone query, so what those rules change is set again here. */
     .bc-desktop-first-launch--steps {
+      position: relative;
       flex: 1;
       min-width: 0;
       display: flex;

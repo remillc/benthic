@@ -1259,7 +1259,7 @@
         <button type="button" class="bc-desktop-logbook--filled" onclick={() => loadLogbook({ force: true })}>{t('logbook.retry')}</button>
       </div>
     {:else if !logbook.dives.length && readOnly}
-      <div class="bc-desktop-logbook--state"><p>{t('desktopAccess.required.browseEmpty')}</p></div>
+      <div class="bc-desktop-logbook--state"><p>{t('welcomeSteps.bandNoDives')}</p></div>
     {:else if !logbook.dives.length && !desktopSample}
       <!-- The empty logbook (one logbook since 12 December 2026: what « Nouveau carnet » leaves, and a logbook never filled). -->
       <DesktopLogbookReady ondownload={() => choose('download')} onimport={() => choose('import')} onmanual={() => choose('manual')} />

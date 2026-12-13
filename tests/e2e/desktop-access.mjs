@@ -158,18 +158,52 @@ export async function desktopAccessFlows(h) {
   await sleep(500);
   list = await rows(tab);
   r = await tab.run(() => ({
-    who: document.querySelector('.bc-desktop-activation--who')?.textContent?.trim(),
     note: document.querySelector('.bc-desktop-activation--note')?.textContent?.trim(),
     other: [...document.querySelectorAll('.bc-desktop-first-launch .bc-first-launch--text-button')].map((b) => b.textContent.trim()).join('|'),
   }));
-  expect('no plan: the account, the store’s renewal, the purchase, the sample, another account, when the data goes', {
-    who: 'diver@benthic.test · Votre abonnement Benthic+ a pris fin le 20 nov. 2026.',
+  expect('no plan: the store’s renewal, the purchase, the sample, when the data goes; no link under them', {
     rows: 'Renouveler Benthic+|Acheter Benthic Bureau|Essayer avec un carnet d’exemple',
     renew: 'https://play.google.com/store/account/subscriptions',
-    other: 'Utiliser un autre compte',
+    other: '',
     note: true,
-  }, { who: plain(r.who), rows: list.map((x) => x.title).join('|'), renew: list[0]?.href, other: r.other, note: /18 févr\. 2027/.test(plain(r.note) ?? '') });
+  }, { rows: list.map((x) => x.title).join('|'), renew: list[0]?.href, other: r.other, note: /18 févr\. 2027/.test(plain(r.note) ?? '') });
   if (process.env.BC_SHOTS) await shot(tab, 'access-11-sans-forfait');
+  // The account button and its menu (task 2026-12-12-587).
+  const menu = () => tab.run(() => {
+    const m = document.querySelector('.bc-no-plan-account--menu');
+    return {
+      open: !!m,
+      notice: m?.querySelector('.bc-no-plan-account--notice')?.textContent.trim(),
+      entries: [...(m?.querySelectorAll('[role="menuitem"]') ?? [])].map((b) => b.textContent.trim()).join('|'),
+      focus: document.activeElement?.textContent.trim(),
+    };
+  });
+  const press = (key) => tab.run((k) => { document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })); return 1; }, key);
+  expect('no plan: the account button names the account and its notice, with a red dot', { label: 'Compte : diver@benthic.test, un avis', dot: true },
+    await tab.run(() => ({ label: document.querySelector('.bc-no-plan-account--button')?.getAttribute('aria-label'), dot: !!document.querySelector('.bc-no-plan-account--dot') })));
+  await tab.run(() => { document.querySelector('.bc-no-plan-account--button').click(); return 1; });
+  await sleep(200);
+  r = await menu();
+  expect('no plan: the menu has the notice and the two entries, the first one focused', { open: true, notice: 'Votre abonnement Benthic+ a pris fin le 20 nov. 2026.', entries: 'Se connecter avec un autre compte|Se déconnecter', focus: 'Se connecter avec un autre compte' }, { ...r, notice: plain(r.notice) });
+  await press('ArrowDown');
+  expect('no plan: the arrows move in the menu', 'Se déconnecter', (await menu()).focus);
+  await press('Escape');
+  await sleep(100);
+  expect('no plan: Escape closes the menu', false, (await menu()).open);
+  await tab.run(() => { document.querySelector('.bc-no-plan-account--button').click(); return 1; });
+  await sleep(200);
+  await tab.run(() => { document.querySelectorAll('.bc-no-plan-account--entry')[0].click(); return 1; });
+  await waitFor(tab, () => !document.querySelector('.bc-no-plan-account') && !!document.querySelector('.bc-desktop-first-launch input[type="email"]'));
+  expect('no plan: « Se connecter avec un autre compte » opens the sign-in', true, await tab.run(() => !!document.querySelector('.bc-desktop-first-launch input[type="email"]')));
+  tab.ws.close();
+  tab = await open({ noLogbook: true, signedIn: true, granted: false, daysAgo: 0 });
+  await waitFor(tab, () => !!document.querySelector('.bc-no-plan-account--button'));
+  expect('no plan, nothing ended: no red dot', false, await tab.run(() => !!document.querySelector('.bc-no-plan-account--dot')));
+  await tab.run(() => { document.querySelector('.bc-no-plan-account--button').click(); return 1; });
+  await sleep(200);
+  await tab.run(() => { document.querySelectorAll('.bc-no-plan-account--entry')[1].click(); return 1; });
+  await waitFor(tab, () => /Pour commencer/.test(document.querySelector('.bc-desktop-first-launch .bc-first-launch--title')?.textContent ?? ''));
+  expect('no plan: « Se déconnecter » goes back to « Pour commencer »', false, await tab.run(() => !!document.querySelector('.bc-no-plan-account')));
   tab.ws.close();
 
   console.log('Desktop sample logbook (bureau-carnet-exemple)');
