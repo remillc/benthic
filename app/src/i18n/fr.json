@@ -2005,7 +2005,6 @@
     "dropbox": "Dropbox",
     "webdav": "WebDAV ou Nextcloud",
     "icloudAccountDesktop": "Compte iCloud de ce Mac",
-    "dropLine": "Vous pouvez aussi déposer un fichier carnet sur cette fenêtre.",
     "connectTitle": "Connexion à {service}",
     "notConnected": "Pas encore connecté",
     "connect": "Se connecter à {service}",
@@ -3175,7 +3174,7 @@
       "L’onglet « Feedback » envoie un bogue, un problème d’interface, une suggestion ou une idée, avec une capture de l’écran en option et le journal technique de l’app ; la description est facultative ; touché, l’onglet glisse vers la droite et revient quand la fenêtre se ferme.",
       "Connexion : un compte sans carnet sur le serveur se connecte ; « Le serveur ne répond pas » s’affiche seulement quand le serveur ne répond pas ; l’œil d’un champ de mot de passe affiche ou masque le mot de passe.",
       "Import depuis divelogs.de : noms des champs dans les champs ; étape « Lecture des sites et de l’équipement » affichée pendant la lecture ; « Télécharger depuis divelogs.de » du carnet vide ajoute les plongées à ce carnet.",
-      "Divers : un nouveau carnet contient dix types de bouteilles courants (AL80, 12L 232 bar…), modifiables et supprimables ; plongées marquées invalides affichées et comptées dans les statistiques comme les autres ; l’interrupteur « Plongée invalide » et le réglage qui les masquait sont retirés ; iPad : le titre « Entretien » d’un rappel est en haut de son volet, plus sur la liste ; l’export UDDF du carnet complet contient aussi votre équipement et votre profil de plongeur (brevets, assurances, certificats médicaux), et chaque plongée indique l’équipement utilisé ; export « Fichier Benthic » : avancement affiché pendant la création du fichier, avec « Annuler » ; tablette Android : dans « À propos », « Voir sur GitHub » et « Site Web » sont alignés sur les deux colonnes, et la page garde ses marges quand elle s’ouvre depuis le premier lancement et tient sans défilement en paysage ; bureau : un seul carnet, dans une seule fenêtre ; pour changer de carnet, importez-en un qui remplace l’actuel ; « Ouvrir un carnet… », « Carnets récents » et l’ouverture d’un fichier .ssrf comme carnet sont retirés."
+      "Divers : un nouveau carnet contient dix types de bouteilles courants (AL80, 12L 232 bar…), modifiables et supprimables ; plongées marquées invalides affichées et comptées dans les statistiques comme les autres ; l’interrupteur « Plongée invalide » et le réglage qui les masquait sont retirés ; iPad : le titre « Entretien » d’un rappel est en haut de son volet, plus sur la liste ; l’export UDDF du carnet complet contient aussi votre équipement et votre profil de plongeur (brevets, assurances, certificats médicaux), et chaque plongée indique l’équipement utilisé ; export « Fichier Benthic » : avancement affiché pendant la création du fichier, avec « Annuler » ; tablette Android : dans « À propos », « Voir sur GitHub » et « Site Web » sont alignés sur les deux colonnes, et la page garde ses marges quand elle s’ouvre depuis le premier lancement et tient sans défilement en paysage ; bureau : un seul carnet, dans une seule fenêtre ; pour changer de carnet, importez-en un qui remplace l’actuel ; « Ouvrir un carnet… », « Carnets récents », « Ouvrir au démarrage » et l’ouverture d’un fichier .ssrf comme carnet sont retirés ; « Fermer le carnet » affiche « Carnet fermé », avec « Ouvrir » ; « Nouveau carnet… » propose « Exporter d’abord… » ; un fichier déposé sur la fenêtre n’est plus importé ; après la mise à jour, l’ancien fichier carnet est proposé à l’import une fois, sans être modifié ; titre de la fenêtre : « Benthic »."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -4735,29 +4734,9 @@
     },
     "menu": {
       "newLogbook": "Nouveau carnet…",
-      "closeLogbook": "Fermer le carnet"
-    },
-    "start": {
-      "empty": "Le carnet est fermé",
-      "newLogbook": "Nouveau carnet…",
-      "drop": "Vous pouvez aussi déposer un fichier carnet sur cette fenêtre.",
-      "dropHere": "Déposez le fichier pour l'ouvrir",
-      "newHint": "Remplace le carnet de cet ordinateur."
-    },
-    "recents": {
-      "title": "Votre carnet",
-      "orElse": "Ou bien",
-      "otherChoices": "Autres choix"
-    },
-    "source": {
-      "device": "Cet ordinateur"
-    },
-    "when": {
-      "openNow": "ouvert maintenant",
-      "closedNow": "fermé à l'instant",
-      "closedMinutes": "fermé il y a {n} min",
-      "closedHours": "fermé il y a {n} h",
-      "openedOn": "ouvert le {date}"
+      "closeLogbook": "Fermer le carnet",
+      "renameLogbook": "Renommer le carnet…",
+      "label": "Carnet « {name} »"
     },
     "new": {
       "errors": {
@@ -4770,7 +4749,16 @@
         "NOT_EMPTY": "Ce dépôt contient déjà autre chose qu'un carnet.",
         "NETWORK": "Le serveur ne répond pas. Vérifiez la connexion.",
         "other": "Le carnet n'a pas pu être créé."
-      }
+      },
+      "title": "Nouveau carnet",
+      "name": "Nom du carnet",
+      "defaultName": "Carnet {year}",
+      "replaces": "« {name} » et ses {n} plongées seront remplacés par ce carnet vide. Exportez-le d’abord pour le garder.",
+      "replacesOne": "« {name} » et sa plongée seront remplacés par ce carnet vide. Exportez-le d’abord pour le garder.",
+      "exportFirst": "Exporter d’abord…",
+      "replace": "Remplacer",
+      "create": "Créer",
+      "failed": "Le carnet n’a pas pu être remplacé."
     },
     "ready": {
       "title": "Votre carnet est prêt",
@@ -4780,17 +4768,30 @@
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Noter une plongée à la main",
       "manualHelp": "Pour une plongée sans ordinateur",
-      "drop": "Vous pouvez aussi déposer un fichier sur cette fenêtre.",
       "whereDevice": "« {name} » est gardé sur cet ordinateur. Ajoutez vos premières plongées :",
       "whereAccount": "« {name} » est gardé dans votre compte Benthic+. Ajoutez vos premières plongées :"
-    }
-  },
-  "desktopCloud": {
-    "startup": {
-      "label": "Ouvrir au démarrage",
-      "text": "Le carnet s’ouvre au démarrage, sauf s’il était fermé quand vous avez quitté Benthic",
-      "last": "Le carnet",
-      "ask": "L’écran d’accueil"
+    },
+    "closed": {
+      "title": "Carnet fermé",
+      "open": "Ouvrir",
+      "import": "Importer un carnet…",
+      "note": "Importer un carnet ou en créer un nouveau remplace « {name} », après confirmation. Exportez-le d’abord pour le garder.",
+      "dives": "{n} plongées",
+      "diveOne": "1 plongée",
+      "sites": "{n} sites",
+      "siteOne": "1 site",
+      "here": "sur cet ordinateur"
+    },
+    "transition": {
+      "title": "Benthic garde maintenant votre carnet",
+      "text": "Comme sur le téléphone, votre carnet vit dans Benthic. Votre fichier « {file} » reste dans {folder}, intact : importez-le pour continuer avec vos plongées.",
+      "textCloud": "Comme sur le téléphone, votre carnet vit dans Benthic. Votre fichier « {file} » reste dans {service}, intact : importez la copie téléchargée pour continuer avec vos plongées.",
+      "importFile": "Importer {file}",
+      "importOther": "Importer un autre fichier",
+      "importOtherHelp": "Un fichier .ssrf, .xml, UDDF ou FIT, ou votre compte divelogs.de.",
+      "empty": "Commencer avec un carnet vide",
+      "emptyHelp": "Vous pourrez importer plus tard.",
+      "last": "le dernier carnet ouvert"
     }
   },
   "desktopDetail": {
@@ -5054,11 +5055,6 @@
       "normal": "Normale",
       "large": "Grande",
       "keys": "{plus} et {minus}"
-    },
-    "file": {
-      "title": "Fichier du carnet",
-      "location": "Emplacement",
-      "show": "Afficher dans le dossier"
     },
     "account": {
       "sheet": "Compte",
@@ -5336,7 +5332,6 @@
     "changeFailed": "La modification n'a pas pu être faite. Le carnet n'a pas changé.",
     "newTrip": "Nouveau voyage",
     "columns": "Colonnes",
-    "dropNote": "Glissez un fichier de carnet (.ssrf, .xml, .fit…) sur la fenêtre pour l'importer.",
     "noMatch": "Aucune plongée ne correspond à la recherche.",
     "resize": "Largeur du carnet",
     "numbers": "N° {numbers}",
@@ -7681,8 +7676,6 @@
     "divePhotos": "Photos",
     "diveNote": "Si la plongée est déjà dans le carnet, rien n’est ajouté. Les pièces d’équipement que vous n’avez pas sont ajoutées.",
     "diveAction": "Ajouter",
-    "dropTitle": "Déposez pour importer",
-    "dropText": "Vous choisirez ensuite : ajouter les plongées ou remplacer le carnet.",
     "doneAdd": {
       "one": "{n} plongée ajoutée à « {name} ».",
       "other": "{n} plongées ajoutées à « {name} »."

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
-// « Ouvrir au démarrage » (task 2026-11-15-202, Réglages > Carnet): « Le dernier carnet » opens the logbook unless the
-// diver closed it before quitting; « Choisir à chaque fois » opens the start screen. One logbook in one window since
-// 12 December 2026. The choice lives in the main process (<userData>/logbooks.json). Fake Electron.
+// The start of the desktop app: one logbook in one window since 12 December 2026. « Ouvrir au démarrage » left with the
+// logbook files (task 2026-12-12-589): the app always opens its logbook, even one closed before quitting. Fake Electron.
 // Run: node --test tests/desktop/startup.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -97,84 +96,37 @@ function run(base, platform = 'win32') {
 
 const logbookOf = (r, win) => r.bridge.descriptorOf(win.webContents.id);
 
-test('the choice defaults to « Le dernier carnet », is kept in the main process, and refuses another value', async () => {
-  const base = mkdtempSync(path.join(root, 'a-'));
-  const r = run(base);
-  assert.deepEqual(await r.wm.handle({}, 'startup'), { mode: 'last' });
-  assert.deepEqual(await r.wm.handle({}, 'setStartup', { mode: 'ask' }), { mode: 'ask' });
-  // Another run of the app on the same data folder.
-  assert.deepEqual(await run(base).wm.handle({}, 'startup'), { mode: 'ask' });
-  await assert.rejects(r.wm.handle({}, 'setStartup', { mode: 'always' }), /BAD_ARGUMENT/);
-  assert.deepEqual(await run(base).wm.handle({}, 'startup'), { mode: 'ask' });
-  // The logbook's row is untouched by the choice.
-  r.store.remember();
-  await r.wm.handle({}, 'setStartup', { mode: 'last' });
-  assert.equal(r.store.list().length, 1);
+test('no start-up choice any more: the operations are gone', async () => {
+  const r = run(mkdtempSync(path.join(root, 'a-')));
+  await assert.rejects(r.wm.handle({}, 'startup'), /Unknown logbook operation/);
+  await assert.rejects(r.wm.handle({}, 'setStartup', { mode: 'ask' }), /Unknown logbook operation/);
+  assert.equal(r.wm.beforeQuit, undefined);
   await r.bridge.stop();
 });
 
-test('the first start opens the logbook of this computer', async () => {
+test('the first start opens the logbook of this computer, in a window titled « Benthic »', async () => {
   const r = run(mkdtempSync(path.join(root, 'b-')));
   const win = r.wm.openStartup();
   assert.equal(r.fake.created.length, 1);
   assert.equal(logbookOf(r, win).kind, 'main');
+  assert.equal(win.title, 'Benthic');
   await r.bridge.stop();
 });
 
-test('« Le dernier carnet »: the logbook open at the quit comes back; the last window closing counts as the quit on Windows and Linux', async () => {
-  const base = mkdtempSync(path.join(root, 'c-'));
-  const first = run(base);
-  first.wm.openStartup().close();
-  assert.equal(first.store.wasOpen(), true);
-  await first.bridge.stop();
-
-  const second = run(base);
-  const win = second.wm.openStartup();
-  assert.equal(logbookOf(second, win).kind, 'main');
-  // On a Mac, before-quit comes first, then the window closes.
-  second.wm.beforeQuit();
-  win.close();
-  assert.equal(second.store.wasOpen(), true);
-  await second.bridge.stop();
-});
-
-test('a logbook closed before the quit is not reopened: the start screen', async () => {
+test('the app always opens its logbook, even when the diver closed it before quitting', async () => {
   const base = mkdtempSync(path.join(root, 'd-'));
   const first = run(base);
   const win = first.wm.openStartup();
-  await first.wm.closeLogbook(win); // the diver closes it on purpose
+  await first.wm.closeLogbook(win, { dives: 3, sites: 2 }); // « Fermer le carnet »
+  assert.equal(logbookOf(first, win), null);
   win.close();
-  assert.equal(first.store.wasOpen(), false);
   await first.bridge.stop();
 
   const second = run(base);
   const again = second.wm.openStartup();
-  assert.equal(logbookOf(second, again), null);
-  assert.equal(again.title, 'Benthic Log');
-  // Reopened from the start screen, it is what the next start opens.
-  await second.wm.handle({ sender: again.webContents }, 'open');
-  again.close();
-  await second.bridge.stop();
-  const third = run(base);
-  assert.equal(logbookOf(third, third.wm.openStartup()).kind, 'main');
-  await third.bridge.stop();
-});
-
-test('« Choisir à chaque fois »: one window on the start screen, nothing opened, the logbook\'s row kept', async () => {
-  const base = mkdtempSync(path.join(root, 'e-'));
-  const first = run(base);
-  const win = first.wm.openStartup();
-  first.wm.beforeQuit();
-  win.close();
-  await first.wm.handle({}, 'setStartup', { mode: 'ask' });
-  await first.bridge.stop();
-
-  const second = run(base);
-  const start = second.wm.openStartup();
-  assert.equal(second.fake.created.length, 1);
-  assert.equal(logbookOf(second, start), null);
-  assert.equal(start.title, 'Benthic Log');
+  assert.equal(logbookOf(second, again).kind, 'main');
+  assert.equal(again.title, 'Benthic');
   const recent = await second.wm.handle({}, 'recent');
-  assert.deepEqual(recent.map((e) => [e.kind, e.open]), [['main', false]]);
+  assert.deepEqual(recent.map((e) => [e.kind, e.open, e.dives, e.sites]), [['main', true, 3, 2]]);
   await second.bridge.stop();
 });

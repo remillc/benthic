@@ -6,18 +6,14 @@
   // a dive profile, then three pill buttons of decreasing weight at the bottom: filled,
   // outlined, tonal (task 2026-11-14-123), and under a thin divider the git link.
   // iOS: an inset grouped list with chevrons.
-  import { onMount } from 'svelte';
-  import { Page, theme, f7 } from 'framework7-svelte';
+  import { Page, theme } from 'framework7-svelte';
   import Icon from '../components/Icon.svelte';
   import WelcomeHelpLink from '../components/WelcomeHelpLink.svelte';
   import DesktopLanguageMenu from '../components/DesktopLanguageMenu.svelte';
   import FirstLaunchBand from '../components/FirstLaunchBand.svelte';
   import FirstLaunchPanel from '../components/FirstLaunchPanel.svelte';
-  import { logbook, startWithoutAccount, importFile } from '../lib/logbook.svelte.js';
-  import { offerUndo } from '../lib/undo.js';
-  import { importErrorKey } from '../lib/deep-link.js';
-  import { droppedFiles, startWithDrop } from '../lib/desktop-first-launch.js';
-  import { deviceSuffix } from '../lib/first-launch.js';
+  import { startWithoutAccount } from '../lib/logbook.svelte.js';
+    import { deviceSuffix } from '../lib/first-launch.js';
   import { t } from '../lib/i18n.js';
   import { layout, desktopApp, deviceKind } from '../lib/layout.svelte.js';
   import { decorativeProfilePath } from '../lib/smooth-path.js';
@@ -29,8 +25,6 @@
   const panel = $derived(!theme.ios && !band);
   /** This screen is the one on show (a step above it hides it), for the desktop's drop. */
   let shown = $state(false);
-  /** A file is being dragged over the window (desktop). */
-  let dragging = $state(false);
 
   /** @type {{ f7router: any }} */
   let { f7router } = $props();
@@ -47,44 +41,6 @@
     e.preventDefault();
     f7router.navigate(url);
   }
-
-  // Desktop (task 2026-11-16-242): a file dropped on the window starts the logbook of this computer and imports it.
-  onMount(() => {
-    if (!desktopApp) return;
-    /** @param {DragEvent} e */
-    const over = (e) => {
-      if (!(shown && logbook.welcome && e.dataTransfer?.types?.includes('Files'))) return;
-      e.preventDefault();
-      dragging = true;
-    };
-    const leave = (/** @type {DragEvent} */ e) => {
-      if (!e.relatedTarget) dragging = false;
-    };
-    /** @param {DragEvent} e */
-    const drop = async (e) => {
-      if (!shown || !logbook.welcome) return;
-      dragging = false;
-      const files = droppedFiles(e.dataTransfer);
-      if (!files.length) return;
-      // The logbook's own drop (pages/DesktopLogbook.svelte) must not take it as well.
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      const result = await startWithDrop(files, { start: startWithoutAccount, importFile });
-      if (result.error && !result.added) {
-        f7.dialog.create({ title: t('logbook.importTitle'), text: t(importErrorKey(result.error)), buttons: [{ text: t('dialog.ok') }] }).open();
-      } else {
-        offerUndo(t('logbook.imported', { n: result.added }));
-      }
-    };
-    window.addEventListener('dragover', over, true);
-    window.addEventListener('dragleave', leave, true);
-    window.addEventListener('drop', drop, true);
-    return () => {
-      window.removeEventListener('dragover', over, true);
-      window.removeEventListener('dragleave', leave, true);
-      window.removeEventListener('drop', drop, true);
-    };
-  });
 
   function withoutAccount(/** @type {MouseEvent} */ e) {
     e.preventDefault();
@@ -130,9 +86,6 @@
       </nav>
       <div class="bc-welcome-start--divider" role="presentation"></div>
       <a href="/welcome/git" class="bc-welcome-start--git-link" onclick={(e) => go(e, '/welcome/git')}>{t('welcome.ownGit')}</a>
-      {#if desktopApp}
-        <p class="bc-welcome-start--drop" class:bc-welcome-start--dragging={dragging}>{dragging ? t('desktopLogbooks.start.dropHere') : t('desktopLogbooks.start.drop')}</p>
-      {/if}
       </div>
       <!-- Phone (android-accueil-c.dc.html): 12 dp under the git link, 20 dp above the bottom edge. Tablet: pinned 28 dp from the edge. -->
       {#if desktopApp}
@@ -452,19 +405,6 @@
 
       .bc-welcome-start--pill {
         cursor: pointer;
-      }
-
-      /* « Vous pouvez aussi déposer un fichier carnet sur cette fenêtre. » (desktop). */
-      .bc-welcome-start--drop {
-        margin: 12px 0 0;
-        font-size: 14px;
-        line-height: 20px;
-        color: var(--bc-text-2);
-
-        &.bc-welcome-start--dragging {
-          color: var(--bc-action);
-          font-weight: 600;
-        }
       }
 
       /* The desktop app (task 2026-11-16-242): always the panel on the left and the choices beside it, in a window of

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0
 // One logbook, one window (decided on 12 December 2026): the bridge's helper per window, what the preload is given, the
 // logbook's credentials, what logbooks.json keeps, and the window manager with a fake Electron (open, close, reopen,
-// rename, the start screen's new logbook that replaces the logbook of this computer). The move from several logbooks is
-// tests/desktop/logbooks.test.mjs. Run: node --test tests/desktop/windows.test.mjs
+// rename, the transition screen's former logbook, the first launch's new logbook that replaces the logbook of this
+// computer; task 2026-12-12-589). The move from several logbooks is tests/desktop/logbooks.test.mjs. Run: node --test tests/desktop/windows.test.mjs
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
@@ -91,27 +91,20 @@ test('the logbook keeps its git token; the start screen has no logbook credentia
   await bridge.detach(62);
 });
 
-test('logbooks.json: the name, when the logbook was opened, whether it was open, the start-up choice; kept by a new store (a restart)', () => {
+test('logbooks.json: the name, when the logbook was opened, its counts at the last close; kept by a new store (a restart)', () => {
   const dir = path.join(root, 'store');
   const s = new logbooks.LogbookStore(dir, () => 5);
-  assert.deepEqual(s.list(), [], 'never opened: the start screen shows the first launch');
+  assert.deepEqual(s.list(), [], 'never opened: the first launch shows');
   s.remember();
-  assert.deepEqual(new logbooks.LogbookStore(dir).list(), [{ id: 'main', kind: 'main', name: '', location: '', openedAt: 5 }]);
+  assert.deepEqual(new logbooks.LogbookStore(dir).list(), [{ id: 'main', kind: 'main', name: '', location: '', openedAt: 5, dives: null, sites: null }]);
   assert.throws(() => s.rename('  '), /BAD_ARGUMENT/);
   assert.throws(() => s.rename('x'.repeat(101)), /BAD_ARGUMENT/);
   assert.deepEqual(s.rename('  My dives  '), { id: 'main', kind: 'main', name: 'My dives', location: '' });
+  s.setCounts({ dives: 12, sites: 4 });
   const again = new logbooks.LogbookStore(dir);
   assert.equal(again.withSavedName().name, 'My dives');
-  assert.equal(again.list()[0].name, 'My dives');
-  assert.equal(again.startup(), 'last');
-  assert.throws(() => again.setStartup('sometimes'), /BAD_ARGUMENT/);
-  again.setStartup('ask');
-  again.setOpen(true);
-  const third = new logbooks.LogbookStore(dir);
-  assert.equal(third.startup(), 'ask');
-  assert.equal(third.wasOpen(), true);
-  third.setOpen(false);
-  assert.equal(new logbooks.LogbookStore(dir).wasOpen(), false);
+  assert.deepEqual(again.list()[0], { id: 'main', kind: 'main', name: 'My dives', location: '', openedAt: 5, dives: 12, sites: 4 });
+  for (const gone of ['startup', 'setStartup', 'wasOpen', 'setOpen']) assert.equal(again[gone], undefined, gone);
   assert.equal(JSON.parse(readFileSync(path.join(dir, 'logbooks.json'), 'utf8')).version, 2);
 });
 
@@ -182,7 +175,7 @@ test('one window: opening again only brings it to the front', () => {
   const fake = fakeElectron();
   const wm = manager(fake);
   const win = wm.openMain();
-  assert.equal(win.title, 'Benthic Log · Main');
+  assert.equal(win.title, 'Benthic', 'the window title is « Benthic » (task 2026-12-12-589)');
   assert.equal(win.options.minWidth, 768);
   assert.equal(wm.openMain(), win);
   assert.equal(wm.openWindow(), win);
@@ -191,7 +184,7 @@ test('one window: opening again only brings it to the front', () => {
   assert.deepEqual(wm.all(), [win]);
 });
 
-test('renaming updates the title without restarting the helper or reloading, and survives a close and a reopen', async () => {
+test('renaming updates the logbook without restarting the helper or reloading, and survives a close and a reopen', async () => {
   const fake = fakeElectron();
   const wm = manager(fake);
   const win = wm.openMain();
@@ -199,7 +192,7 @@ test('renaming updates the title without restarting the helper or reloading, and
   const pid = await bridge.callFor(id, 'ping');
   const renamed = await wm.handle({ sender: win.webContents }, 'rename', { name: 'New name' });
   assert.deepEqual(renamed, { id: 'main', kind: 'main', name: 'New name', location: '' });
-  assert.equal(win.title, 'Benthic Log · New name');
+  assert.equal(win.title, 'Benthic');
   assert.equal(win.reloads, undefined);
   assert.equal(await bridge.callFor(id, 'ping'), pid);
   await assert.rejects(wm.handle({ sender: win.webContents }, 'rename', { name: '' }), /BAD_ARGUMENT/);
@@ -207,21 +200,21 @@ test('renaming updates the title without restarting the helper or reloading, and
   await wm.closeLogbook(win);
   await wm.handle({ sender: win.webContents }, 'open');
   assert.equal(bridge.descriptorOf(id).name, 'New name');
-  assert.equal(win.title, 'Benthic Log · New name');
+  assert.equal(win.title, 'Benthic');
   new logbooks.LogbookStore(userData).save({ names: {} });
 });
 
-test('« Fermer le carnet » leaves the start screen in the same window; its row reopens the logbook there', async () => {
+test('« Fermer le carnet » shows « Carnet fermé » in the same window, with the counts the page gave; « Ouvrir » reopens the logbook there', async () => {
   const fake = fakeElectron();
   const wm = manager(fake);
   const win = wm.openMain();
-  assert.equal(await wm.closeLogbook(win), true);
+  assert.equal(await wm.handle({ sender: win.webContents }, 'close', { dives: 312, sites: 48 }), true);
   assert.equal(bridge.descriptorOf(win.webContents.id), null);
-  assert.equal(win.title, 'Benthic Log');
+  assert.equal(win.title, 'Benthic');
   assert.equal(win.reloads, 1);
-  assert.equal(await wm.closeLogbook(win), false, 'already on the start screen');
+  assert.equal(await wm.closeLogbook(win), false, 'already closed');
   const recent = await wm.handle({ sender: win.webContents }, 'recent');
-  assert.deepEqual(recent.map((e) => [e.id, e.kind, e.open]), [['main', 'main', false]]);
+  assert.deepEqual(recent.map((e) => [e.id, e.kind, e.open, e.dives, e.sites]), [['main', 'main', false, 312, 48]]);
   assert.deepEqual(await wm.handle({ sender: win.webContents }, 'open'), { opened: true });
   assert.equal(fake.created.length, 1);
   assert.equal(bridge.descriptorOf(win.webContents.id).kind, 'main');
@@ -232,7 +225,7 @@ test('the messages of several logbooks are gone', async () => {
   const fake = fakeElectron();
   const wm = manager(fake);
   const win = wm.openMain();
-  for (const op of ['openDialog', 'openPath', 'exists', 'relocate', 'forget', 'clearRecent', 'saveCopy', 'cloudStatus', 'cloudSignIn']) {
+  for (const op of ['startup', 'setStartup', 'openDialog', 'openPath', 'exists', 'relocate', 'forget', 'clearRecent', 'saveCopy', 'cloudStatus', 'cloudSignIn']) {
     await assert.rejects(wm.handle({ sender: win.webContents }, op, {}), /Unknown logbook operation/, op);
   }
   for (const where of ['cloud', 'file', '']) {
@@ -240,7 +233,7 @@ test('the messages of several logbooks are gone', async () => {
   }
 });
 
-test('the start screen\'s new logbook: asked first when the logbook has dives; once confirmed, the old one is set aside in replaced/', async () => {
+test('the first launch\'s new logbook: asked first when the logbook has dives; once confirmed, the old one is set aside in replaced/', async () => {
   const data = path.join(root, 'replace');
   const map = new Map();
   const b = newBridge(data, map);
@@ -272,7 +265,7 @@ test('the start screen\'s new logbook: asked first when the logbook has dives; o
     assert.equal(readFileSync(path.join(data, 'replaced', 'cloud-account.bin'), 'utf8'), 'old account');
     assert.ok(!existsSync(path.join(data, 'cloud-account.bin')));
     assert.deepEqual(b.descriptorOf(win.webContents.id), { id: 'main', kind: 'main', name: 'Neuf', location: '' });
-    assert.equal(win.title, 'Benthic Log · Neuf');
+    assert.equal(win.title, 'Benthic');
     // An empty logbook is replaced without a question; only the last one replaced is kept.
     const asked = fake.dialogs.message.length;
     await wm.closeLogbook(win);
@@ -284,37 +277,35 @@ test('the start screen\'s new logbook: asked first when the logbook has dives; o
   }
 });
 
-test('a .ssrf file left to import by the move to one logbook is imported at the helper\'s first start, once', async () => {
-  const data = path.join(root, 'adopt');
-  mkdirSync(data, { recursive: true });
-  const file = path.join(root, 'old-logbook.ssrf');
-  writeFileSync(file, '<divelog>old</divelog>');
-  let pending = file;
-  const adoption = { adoptedFrom: 'f-0123456789ab', adoptFile: () => pending, adoptFileDone: () => (pending = null) };
+test('the transition screen: the former file with its dives, a staged copy to import, shown once; the file is never touched', async () => {
+  const data = path.join(root, 'transition');
   const map = new Map();
-  const b = newBridge(data, map, { adoption });
+  const b = newBridge(data, map);
   try {
-    // The start screen does not import: there is no logbook in the window.
-    const carnet = path.join(data, 'carnet');
-    b.attach(fakeContents(71), null);
-    await b.callFor(71, 'ping');
-    assert.ok(!existsSync(carnet));
-    assert.equal(pending, file);
-    // The logbook's helper imports the file into <userData>/carnet, then the file is no longer pending.
-    b.attach(fakeContents(72), logbooks.MAIN);
-    await b.callFor(72, 'ping');
-    assert.ok(existsSync(carnet));
-    assert.equal(pending, null);
-    const paths = { sender: { id: 72 } };
-    map.get('on:bc:paths')(paths);
-    assert.equal(paths.returnValue.adoptedFrom, 'f-0123456789ab');
-    // Not again: nothing is pending, and a logbook already there is never imported over.
-    pending = file;
-    await b.detach(72);
-    b.attach(fakeContents(73), logbooks.MAIN);
-    await b.callFor(73, 'ping');
-    assert.equal(pending, null);
-    assert.deepEqual(readdirSync(carnet), []);
+    const file = path.join(root, 'Documents', 'plongees.ssrf');
+    mkdirSync(path.dirname(file), { recursive: true });
+    writeFileSync(file, '<divelog>old</divelog>');
+    const repo = path.join(data, 'logbooks', 'f-0123456789ab', 'repo');
+    mkdirSync(repo, { recursive: true });
+    for (const name of ['dive-1', 'dive-2', 'dive-3']) writeFileSync(path.join(repo, name), 'x');
+    const store = new logbooks.LogbookStore(data);
+    store.save({ transition: { kind: 'file', file, fileName: 'plongees.ssrf', folder: 'Documents', provider: '', repo: `${repo}[main]` } });
+    const fake = fakeElectron();
+    const stageDir = path.join(root, 'stage');
+    const wm = createWindowManager({ electron: fake, bridge: b, store, ipcMain: { handle() {} }, texts: () => texts, userData: data, platform: 'win32', preload: 'p', icon: 'i', entryUrl: 'app://x/', isAppUrl: () => true, stageDir });
+    const win = wm.openMain();
+    const sender = { sender: win.webContents };
+    assert.deepEqual(await wm.handle(sender, 'transition'), { kind: 'file', file, fileName: 'plongees.ssrf', folder: 'Documents', provider: '', dives: 3 });
+    const staged = await wm.handle(sender, 'transitionStage');
+    assert.equal(staged.name, 'plongees.ssrf');
+    assert.equal(path.dirname(staged.path), stageDir);
+    assert.match(path.basename(staged.path), /^import-\d+-plongees\.ssrf$/);
+    assert.equal(readFileSync(staged.path, 'utf8'), '<divelog>old</divelog>');
+    assert.equal(await wm.handle(sender, 'transitionDone'), true);
+    assert.equal(await wm.handle(sender, 'transition'), null, 'shown once');
+    await assert.rejects(wm.handle(sender, 'transitionStage'), /NOT_FOUND/);
+    assert.equal(readFileSync(file, 'utf8'), '<divelog>old</divelog>', 'the file is left as it was');
+    assert.deepEqual(readdirSync(path.dirname(file)), ['plongees.ssrf']);
   } finally {
     await b.stop();
   }

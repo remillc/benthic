@@ -2005,7 +2005,6 @@
     "dropbox": "Dropbox",
     "webdav": "WebDAV or Nextcloud",
     "icloudAccountDesktop": "iCloud account of this Mac",
-    "dropLine": "You can also drop a logbook file on this window.",
     "connectTitle": "Connecting to {service}",
     "notConnected": "Not connected yet",
     "connect": "Sign in to {service}",
@@ -3175,7 +3174,7 @@
       "The « Feedback » tab sends a bug, an interface problem, a suggestion or an idea, with an optional screenshot and the app’s technical log; the description is optional; when tapped, the tab slides out to the right and comes back when the dialog closes.",
       "Sign-in: an account with no logbook on the server signs in; « The server is not responding » shows only when the server does not respond; the eye of a password field shows or hides the password.",
       "Import from divelogs.de: field names inside the fields; « Reading sites and gear » step shown while it runs; « Download from divelogs.de » in the empty logbook adds the dives to that logbook.",
-      "Miscellaneous: a new logbook comes with ten common cylinder types (AL80, 12L 232 bar…), which you can rename or delete; dives marked invalid are shown and counted in statistics like any other; the « Invalid dive » switch and the setting that hid them are removed; iPad: a service reminder's « Service » title sits at the top of its pane, no longer over the list; the UDDF export of the whole logbook also holds your equipment and your diver profile (certifications, insurance, medical certificates), and each dive lists the gear it used; « Benthic file » export: progress shown while the file is created, with « Cancel »; Android tablet: in « About », « See on GitHub » and « Website » line up with the two columns, and the page keeps its margins when opened from the first launch and fits without scrolling in landscape ; desktop: one logbook, in one window; to change logbooks, import one that replaces the current one; “Open logbook…”, “Recent logbooks” and opening a .ssrf file as a logbook are removed."
+      "Miscellaneous: a new logbook comes with ten common cylinder types (AL80, 12L 232 bar…), which you can rename or delete; dives marked invalid are shown and counted in statistics like any other; the « Invalid dive » switch and the setting that hid them are removed; iPad: a service reminder's « Service » title sits at the top of its pane, no longer over the list; the UDDF export of the whole logbook also holds your equipment and your diver profile (certifications, insurance, medical certificates), and each dive lists the gear it used; « Benthic file » export: progress shown while the file is created, with « Cancel »; Android tablet: in « About », « See on GitHub » and « Website » line up with the two columns, and the page keeps its margins when opened from the first launch and fits without scrolling in landscape ; desktop: one logbook, in one window; to change logbooks, import one that replaces the current one; “Open logbook…”, “Recent logbooks”, “Open at startup” and opening a .ssrf file as a logbook are removed; “Close Logbook” shows “Logbook closed”, with “Open”; “New Logbook…” offers “Export first…”; a file dropped on the window is no longer imported; after the update, the former logbook file is offered for import once, left unchanged; window title: “Benthic”."
     ],
     "source": "Source code",
     "issues": "Question / report a problem",
@@ -4735,29 +4734,9 @@
     },
     "menu": {
       "newLogbook": "New Logbook…",
-      "closeLogbook": "Close Logbook"
-    },
-    "start": {
-      "empty": "The logbook is closed",
-      "newLogbook": "New logbook…",
-      "drop": "You can also drop a logbook file on this window.",
-      "dropHere": "Drop the file to open it",
-      "newHint": "Replaces the logbook on this computer."
-    },
-    "recents": {
-      "title": "Your logbook",
-      "orElse": "Or",
-      "otherChoices": "Other choices"
-    },
-    "source": {
-      "device": "This computer"
-    },
-    "when": {
-      "openNow": "open now",
-      "closedNow": "closed just now",
-      "closedMinutes": "closed {n} min ago",
-      "closedHours": "closed {n} h ago",
-      "openedOn": "opened {date}"
+      "closeLogbook": "Close Logbook",
+      "renameLogbook": "Rename logbook…",
+      "label": "Logbook “{name}”"
     },
     "new": {
       "errors": {
@@ -4770,7 +4749,16 @@
         "NOT_EMPTY": "This repository already holds something other than a logbook.",
         "NETWORK": "The server does not answer. Check the connection.",
         "other": "The logbook could not be created."
-      }
+      },
+      "title": "New logbook",
+      "name": "Logbook name",
+      "defaultName": "Logbook {year}",
+      "replaces": "“{name}” and its {n} dives will be replaced by this empty logbook. Export it first to keep it.",
+      "replacesOne": "“{name}” and its dive will be replaced by this empty logbook. Export it first to keep it.",
+      "exportFirst": "Export first…",
+      "replace": "Replace",
+      "create": "Create",
+      "failed": "The logbook could not be replaced."
     },
     "ready": {
       "title": "Your logbook is ready",
@@ -4780,17 +4768,30 @@
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Log a dive by hand",
       "manualHelp": "For a dive without a computer",
-      "drop": "You can also drop a file on this window.",
       "whereDevice": "“{name}” is kept on this computer. Add your first dives:",
       "whereAccount": "“{name}” is kept in your Benthic+ account. Add your first dives:"
-    }
-  },
-  "desktopCloud": {
-    "startup": {
-      "label": "Open at start",
-      "text": "The logbook opens at start, unless it was closed when you quit Benthic",
-      "last": "The logbook",
-      "ask": "The start screen"
+    },
+    "closed": {
+      "title": "Logbook closed",
+      "open": "Open",
+      "import": "Import a logbook…",
+      "note": "Importing a logbook or creating a new one replaces “{name}”, after you confirm. Export it first to keep it.",
+      "dives": "{n} dives",
+      "diveOne": "1 dive",
+      "sites": "{n} sites",
+      "siteOne": "1 site",
+      "here": "on this computer"
+    },
+    "transition": {
+      "title": "Benthic now keeps your logbook",
+      "text": "As on the phone, your logbook lives in Benthic. Your file “{file}” stays in {folder}, untouched: import it to go on with your dives.",
+      "textCloud": "As on the phone, your logbook lives in Benthic. Your file “{file}” stays in {service}, untouched: import the downloaded copy to go on with your dives.",
+      "importFile": "Import {file}",
+      "importOther": "Import another file",
+      "importOtherHelp": "A .ssrf, .xml, UDDF or FIT file, or your divelogs.de account.",
+      "empty": "Start with an empty logbook",
+      "emptyHelp": "You can import later.",
+      "last": "the last logbook opened"
     }
   },
   "desktopDetail": {
@@ -5054,11 +5055,6 @@
       "normal": "Normal",
       "large": "Large",
       "keys": "{plus} and {minus}"
-    },
-    "file": {
-      "title": "Logbook file",
-      "location": "Location",
-      "show": "Show in folder"
     },
     "account": {
       "sheet": "Account",
@@ -5336,7 +5332,6 @@
     "changeFailed": "The change could not be made. The logbook has not changed.",
     "newTrip": "New trip",
     "columns": "Columns",
-    "dropNote": "Drag a logbook file (.ssrf, .xml, .fit…) onto the window to import it.",
     "noMatch": "No dive matches the search.",
     "resize": "Logbook width",
     "numbers": "No. {numbers}",
@@ -7678,8 +7673,6 @@
     "divePhotos": "Photos",
     "diveNote": "If the dive is already in the logbook, nothing is added. The pieces of equipment you do not have are added.",
     "diveAction": "Add",
-    "dropTitle": "Drop to import",
-    "dropText": "You then choose: add the dives or replace the logbook.",
     "doneAdd": {
       "one": "{n} dive added to « {name} ».",
       "other": "{n} dives added to « {name} »."

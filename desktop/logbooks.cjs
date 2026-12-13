@@ -19,8 +19,6 @@ const path = require('node:path');
 
 const MAIN_ID = 'main';
 const STORE_FILE = 'logbooks.json';
-/** What the start-up opens: the logbook, unless it was closed at the last quit, or the start screen. */
-const STARTUP_MODES = ['last', 'ask'];
 
 /** The logbook of this computer. */
 const MAIN = Object.freeze({ id: MAIN_ID, kind: 'main', name: '', location: '' });
@@ -42,21 +40,18 @@ function isBenthicFile(file) {
   return /\.benthic$/i.test(String(file || ''));
 }
 
-/** The window's title bar text. @param {{ name?: string }|null} descriptor @param {string} [mainName] */
-function windowTitle(descriptor, mainName = '') {
-  if (!descriptor) return 'Benthic Log';
-  const name = descriptor.name || mainName;
-  return name ? `Benthic Log · ${name}` : 'Benthic Log';
+/** The window's title bar text: « Benthic », without the logbook's name (task 2026-12-12-589). */
+function windowTitle() {
+  return 'Benthic';
 }
 
 /**
  * What this computer remembers about its logbook: <userData>/logbooks.json.
  *   names     { main: the name the diver gave it }
- *   recent    [the logbook, with when it was last opened], or [] before it was ever opened (the start screen lists it)
- *   startup   'last' (the default) or 'ask' (the start screen)
- *   lastOpen  [the logbook] when it was open at the last quit, else []
- *   single    1 once adoptLegacyLogbook() ran; adoptedFrom: the id of the logbook it adopted, if any; adoptFile: a
- *             file still to import into the logbook (cleared once imported)
+ *   recent    [the logbook, with when it was last opened], or [] before it was ever opened
+ *   counts    { dives, sites } of the logbook when it was last closed (the « Carnet fermé » screen shows them)
+ *   single    1 once adoptLegacyLogbook() ran; adoptedFrom: the id of the logbook whose git copy it took, if any;
+ *             transition: the former file or cloud logbook the transition screen offers to import (cleared once shown)
  */
 class LogbookStore {
   /** @param {string} userData @param {() => number} [now] */
@@ -89,7 +84,9 @@ class LogbookStore {
     const data = this.read();
     const entry = (Array.isArray(data.recent) ? data.recent : []).find((e) => cleanDescriptor(e));
     if (!entry) return [];
-    return [{ .../** @type {typeof MAIN} */ (this.withSavedName()), openedAt: Number.isFinite(entry.openedAt) ? entry.openedAt : 0 }];
+    const counts = data.counts && typeof data.counts === 'object' ? data.counts : {};
+    const count = (/** @type {unknown} */ n) => (Number.isInteger(n) && /** @type {number} */ (n) >= 0 ? /** @type {number} */ (n) : null);
+    return [{ .../** @type {typeof MAIN} */ (this.withSavedName()), openedAt: Number.isFinite(entry.openedAt) ? entry.openedAt : 0, dives: count(counts.dives), sites: count(counts.sites) }];
   }
 
   /** The logbook was opened. */
@@ -114,38 +111,20 @@ class LogbookStore {
     return { ...MAIN, name: name.trim() };
   }
 
-  /** « Ouvrir au démarrage » (Réglages › Carnet): 'last' unless the diver chose 'ask'. @returns {'last'|'ask'} */
-  startup() {
-    const mode = this.read().startup;
-    return STARTUP_MODES.includes(mode) ? mode : 'last';
+  /** What the page counted when the logbook was closed. @param {{ dives?: unknown, sites?: unknown }} counts */
+  setCounts(counts) {
+    const n = (/** @type {unknown} */ v) => (Number.isInteger(v) && /** @type {number} */ (v) >= 0 ? v : null);
+    this.save({ counts: { dives: n(counts?.dives), sites: n(counts?.sites) } });
   }
 
-  /** @param {string} mode */
-  setStartup(mode) {
-    if (!STARTUP_MODES.includes(mode)) throw new Error('BAD_ARGUMENT: start-up mode');
-    this.save({ startup: mode });
-    return mode;
+  /** The former file or cloud logbook the transition screen offers, until it was shown. */
+  transition() {
+    const t = this.read().transition;
+    return t && typeof t === 'object' && typeof t.file === 'string' ? t : null;
   }
 
-  /** Whether the logbook was open at the last quit. */
-  wasOpen() {
-    const data = this.read();
-    return Array.isArray(data.lastOpen) && data.lastOpen.some((e) => cleanDescriptor(e));
-  }
-
-  /** @param {boolean} open */
-  setOpen(open) {
-    this.save({ lastOpen: open ? [MAIN] : [] });
-  }
-
-  /** The file adoptLegacyLogbook() left to import, if any. @returns {string|null} */
-  adoptFile() {
-    const file = this.read().adoptFile;
-    return typeof file === 'string' && file ? file : null;
-  }
-
-  adoptFileDone() {
-    this.save({ adoptFile: null });
+  transitionDone() {
+    this.save({ transition: null });
   }
 }
 
@@ -209,77 +188,81 @@ function legacyCurrent(data) {
 }
 
 /**
- * Once, on the first start of a version with one logbook: the logbook the app showed becomes the single logbook, and
- * nothing is deleted.
- *   - The logbook of this computer (<userData>/carnet) was the one, or none was ever opened: nothing moves.
- *   - A .ssrf file, a personal-cloud file or a git repository was the one: its git copy (<userData>/logbooks/<id>/repo)
- *     becomes <userData>/carnet. The logbook of this computer, with its account files, goes to
- *     <userData>/before-single-logbook/ first. A git repository keeps its token (git-remote-<id>.bin is copied to the
- *     logbook's git-remote.bin), so it goes on syncing as before; a file or cloud logbook becomes a logbook of this
- *     computer, and its file is never written again. A file changed by another program since Benthic last wrote it (or
- *     without a git copy) is imported instead: `importFile` is returned, and the bridge imports it with the core when
- *     the logbook's helper first starts (bridge.cjs, `adoptFile`).
- * The other logbooks' copies stay in <userData>/logbooks/ and their files where they are.
+ * Once, on the first start of a version with one logbook (task 2026-12-12-589), from the logbook the app showed:
+ *   - the logbook of this computer (<userData>/carnet), or none ever opened: nothing moves;
+ *   - a .ssrf file, or a file in a personal cloud, whose file Benthic can still read: the logbook of this computer, with
+ *     its account files, goes to <userData>/before-single-logbook/, so the app starts on an empty logbook, and the
+ *     transition screen (« Benthic garde maintenant votre carnet ») offers to import that file (a cloud logbook: the
+ *     copy Benthic downloaded, <userData>/logbooks/<id>/logbook.ssrf). Benthic never writes to the file again;
+ *   - such a logbook whose file is out of reach, or a git repository of the diver (alpha): its git copy
+ *     (<userData>/logbooks/<id>/repo) becomes <userData>/carnet (the logbook of this computer set aside first), and a git
+ *     repository keeps its token (git-remote-<id>.bin is copied to git-remote.bin), so nothing is lost.
+ * Nothing is deleted: the other copies stay in <userData>/logbooks/ and the files where they are.
  * @param {string} userData
  * @param {LogbookStore} store
- * @returns {{ adoptedFrom: string|null, importFile: string|null }}
+ * @returns {{ adoptedFrom: string|null, transition: Record<string, any>|null }}
  */
 function adoptLegacyLogbook(userData, store) {
   const data = store.read();
-  if (data.single) return { adoptedFrom: typeof data.adoptedFrom === 'string' ? data.adoptedFrom : null, importFile: store.adoptFile() };
+  if (data.single) return { adoptedFrom: typeof data.adoptedFrom === 'string' ? data.adoptedFrom : null, transition: store.transition() };
   const current = legacyCurrent(data);
   const names = data.names && typeof data.names === 'object' && !Array.isArray(data.names) ? data.names : {};
-  const wasOpen = Array.isArray(data.lastOpen) && data.lastOpen.length > 0;
   /** @type {Record<string, any>} */
   const next = {
     single: 1,
     recent: current ? [{ ...MAIN, openedAt: Date.now() }] : [],
-    lastOpen: wasOpen ? [MAIN] : [],
     names: typeof names[MAIN_ID] === 'string' ? { [MAIN_ID]: names[MAIN_ID] } : {},
+    lastOpen: undefined,
+    startup: undefined,
   };
   let adoptedFrom = null;
-  let importFile = null;
+  let transition = null;
   if (current && current.kind !== 'main') {
     const cache = path.join(userData, 'logbooks', current.id);
     const repo = path.join(cache, 'repo');
     const meta = readJson(path.join(cache, 'meta.json'));
-    // The file of a file logbook, or the working copy of a cloud logbook: the source when the git copy is missing or stale.
     const source = current.kind === 'file' ? current.location : current.kind === 'cloud' ? path.join(cache, 'logbook.ssrf') : '';
     let readable = false;
-    let changed = false;
     if (source) {
       try {
         fs.accessSync(source, fs.constants.R_OK);
         readable = true;
-        changed = !meta.hash || meta.hash !== fileHash(source);
       } catch {
-        // The file is gone or out of reach (the Mac App Store sandbox without its bookmark): the git copy is the logbook.
+        // Moved, deleted, or out of reach: the git copy is the logbook.
       }
     }
-    const useRepo = fs.existsSync(repo) && !(readable && changed);
-    // A git repository's logbook is the core's copy of the remote (under <userData>/.subsurface, by its address): its
-    // token is enough to find it again.
-    if (useRepo || readable || current.kind === 'git') {
+    const name = typeof names[current.id] === 'string' && names[current.id].trim() ? names[current.id] : current.name;
+    if (readable) {
       setMainAside(userData, path.join(userData, 'before-single-logbook'));
-      if (useRepo) move(repo, mainRepo(userData));
-      else if (readable) importFile = source;
+      transition = {
+        kind: current.kind,
+        file: source,
+        fileName: current.kind === 'file' ? path.basename(current.location) : path.basename(current.location || source),
+        folder: current.kind === 'file' ? path.basename(path.dirname(current.location)) : '',
+        provider: current.kind === 'cloud' ? String(meta.provider ?? data.recent?.find?.((/** @type {any} */ e) => e?.id === current.id)?.provider ?? '') : '',
+        // The dives of the git copy, when it is the file as Benthic last wrote it.
+        repo: fs.existsSync(repo) && meta.hash && meta.hash === fileHash(source) ? `${repo}[main]` : '',
+      };
+      next.names = {};
+      next.recent = [];
+    } else if (fs.existsSync(repo) || current.kind === 'git') {
+      setMainAside(userData, path.join(userData, 'before-single-logbook'));
+      if (fs.existsSync(repo)) move(repo, mainRepo(userData));
       const token = path.join(userData, `git-remote-${current.id}.bin`);
       if (current.kind === 'git' && fs.existsSync(token)) fs.copyFileSync(token, path.join(userData, 'git-remote.bin'));
-      const name = typeof names[current.id] === 'string' && names[current.id].trim() ? names[current.id] : current.name;
       next.names = name ? { [MAIN_ID]: name.slice(0, 100) } : {};
       adoptedFrom = current.id;
     }
   }
   next.adoptedFrom = adoptedFrom;
-  next.adoptFile = importFile;
+  next.transition = transition;
   store.save(next);
-  return { adoptedFrom, importFile };
+  return { adoptedFrom, transition };
 }
 
 module.exports = {
   MAIN,
   MAIN_ID,
-  STARTUP_MODES,
   MAIN_CREDENTIALS,
   LogbookStore,
   cleanDescriptor,

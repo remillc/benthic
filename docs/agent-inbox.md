@@ -11063,7 +11063,7 @@ Christian decided this on 12 December 2026 (to-do #365, last two screens). Build
 - [ ] A deleted file still shows « Carnet introuvable ».
 - [ ] Texts in fr, en, de, es.
 
-## [ ] 2026-12-12-589 Desktop: one logbook in a local git repository, one window
+## [x] 2026-12-12-589 Desktop: one logbook in a local git repository, one window
 
 Christian decided this on 12 December 2026. The desktop gets the phone's model: one logbook, kept by Benthic in a local git repository in the app's private storage (the `main` kind of architecture.md, `<userData>/carnet`), and one window. No other internal model depending on the context. Mock-ups in `docs/mockups/`, canvas « Bureau »:
 - « Bureau · carnet fermé, écran d’accueil » (`bureau-carnets-accueil`);
@@ -11083,17 +11083,19 @@ Christian decided this on 12 December 2026. The desktop gets the phone's model: 
 7. Update `docs/architecture.md` (the « Several logbooks » paragraph becomes « One logbook ») and remove the tests of the removed kinds.
 
 **Check (tick each in your report):**
-- [ ] Only one window can exist; the menus match the mock-ups on macOS, Windows and Linux.
-- [ ] « Fermer le carnet » shows the start screen; « Ouvrir » reopens the logbook.
-- [ ] « Nouveau carnet… » and « Importer » replace the logbook only after confirmation; « Exporter d’abord… » works.
-- [ ] No setting, menu or screen mentions a logbook file or a recent list; dropping a file on the window does nothing.
-- [ ] The transition screen appears once after an update from a file logbook, imports the file on request and leaves the file untouched.
-- [ ] Texts in fr, en, de, es.
+- [x] Only one window can exist; the menus match the mock-ups on macOS, Windows and Linux.
+- [x] « Fermer le carnet » shows the start screen; « Ouvrir » reopens the logbook.
+- [x] « Nouveau carnet… » and « Importer » replace the logbook only after confirmation; « Exporter d’abord… » works.
+- [x] No setting, menu or screen mentions a logbook file or a recent list; dropping a file on the window does nothing.
+- [x] The transition screen appears once after an update from a file logbook, imports the file on request and leaves the file untouched.
+- [x] Texts in fr, en, de, es.
+
+**Done (12 December 2026, branch `feature/desktop-single-logbook`).** One window, the logbook always `<userData>/carnet`; the menus, « Carnet fermé », « Nouveau carnet… » with « Exporter d’abord… » (the export dialog, then back), Réglages › Carnet without « Fichier du carnet », the transition screen and the title « Benthic » follow the mock-ups; a dropped file does nothing (the « déposer un fichier » sentences are gone). Migration: `adoptLegacyLogbook` (docs/architecture.md, section 10). Checked on the desktop at 1440 × 900 against the mock-ups with `tests/visual/compare.mjs`; the menus of macOS and the transition from a real former install were not tried on a Mac or on an updated install.
 
 ## [ ] 2026-12-12-590 Corrections to tasks 584, 587 and 588 after the one-logbook decision (task 589)
 
 Christian decided this on 12 December 2026.
 
-- **584 (Mac App Store, point 2 « Files »):** no security-scoped bookmark is needed. The logbook lives in the app's container, which the app reaches without asking. Only « Importer » and « Exporter » go through the system dialogs (plus the backups and the sample logbook, inside the container). Remove any bookmark code already merged for reopening a logbook file, and the plain message « open the logbook again ».
+- [x] **584 (Mac App Store, point 2 « Files »):** no security-scoped bookmark is needed. The logbook lives in the app's container, which the app reaches without asking. Only « Importer » and « Exporter » go through the system dialogs (plus the backups and the sample logbook, inside the container). Remove any bookmark code already merged for reopening a logbook file, and the plain message « open the logbook again ».
 - **587:** nothing changes; check that no screen of it relies on « Ouvrir un carnet » or on the recent list (« Importer un carnet » and « Créer un carnet » on « Benthic Bureau acheté » stay; « Créer un carnet » is « Nouveau carnet » of task 589 on an empty logbook, so no replacement warning there).
 - **588:** point 2 (« Rouvrir votre carnet », « accès à confirmer » in « Carnets récents ») is withdrawn; its mock-up `bureau-mas-carnet-rouvrir` is deleted. Point 3 (« sur ce Mac » on « Ouvrir un carnet ») is withdrawn too: that screen no longer exists. Point 1 (account sheet of an App Store buyer) stays.

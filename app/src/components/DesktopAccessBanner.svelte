@@ -15,7 +15,6 @@
   import ExternalMark from './ExternalMark.svelte';
   import Icon from './Icon.svelte';
   import { logbooks, noLogbook } from '../lib/desktop-logbooks.svelte.js';
-  import { startMode } from '../lib/desktop-recents.js';
   import { access, accessEnforced, activationScreen, checkDesktopAccess, desktopPurchaseUrl, requestExport } from '../lib/desktop-access.svelte.js';
   import { readOnlyActions, renewalOf } from '../lib/desktop-plan.js';
   import { desktopSample, leaveSample } from '../lib/desktop-sample.js';
@@ -28,7 +27,7 @@
 
   /** The kind of band shown, '' for none. */
   // The activation screen has no band (bureau-premier-lancement-production.dc.html); the recent logbooks keep it.
-  const recents = $derived(startMode(logbooks.recentLoaded ? logbooks.recent : null) === 'recents');
+  const recents = $derived(logbooks.recent.length > 0);
   const mode = $derived(
     desktopSample ? 'sample'
     : !accessEnforced || !access.ready || activationScreen(noLogbook, recents) !== '' ? ''

@@ -40,7 +40,6 @@
       </li>
     {/each}
   </ul>
-  <p class="bc-logbook-ready--drop">{t('desktopLogbooks.ready.drop')}</p>
 </section>
 
 <style>
@@ -61,8 +60,7 @@
       line-height: 32px;
       font-weight: 500;
     }
-    .bc-logbook-ready--where,
-    .bc-logbook-ready--drop {
+    .bc-logbook-ready--where {
       margin: 0;
       font-size: 15px;
       line-height: 20px;

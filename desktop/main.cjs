@@ -262,7 +262,8 @@ function rebuildMenu() {
         closeLogbook: () => {
           const win = BrowserWindow.getFocusedWindow();
           if (!win) return;
-          if (windows.all().includes(win)) windows.closeLogbook(win).then((closed) => !closed && !win.isDestroyed() && win.close());
+          // The page closes it, with the counts « Carnet fermé » shows (lib/desktop-logbooks.svelte.js closeLogbook).
+          if (windows.all().includes(win) && windows.recent().some((e) => e.open)) win.webContents.send('bc:menu', 'closeLogbook');
           else win.close();
         },
       },
@@ -319,7 +320,7 @@ app.whenReady().then(async () => {
   });
   // One logbook (12 December 2026): the logbook an older version showed becomes the single one, once (logbooks.cjs).
   const store = new LogbookStore(app.getPath('userData'));
-  let adopted = { adoptedFrom: null, importFile: null };
+  let adopted = { adoptedFrom: null, transition: null };
   try {
     adopted = adoptLegacyLogbook(app.getPath('userData'), store);
   } catch (e) {
@@ -332,7 +333,7 @@ app.whenReady().then(async () => {
     hostPath: hostPath(),
     resourcesDir: resources,
     mas: !!process.mas,
-    adoption: { adoptedFrom: adopted.adoptedFrom, adoptFile: () => store.adoptFile(), adoptFileDone: () => store.adoptFileDone() },
+    adoptedFrom: adopted.adoptedFrom,
     onHostCrash: (reason) => crashes.write('Core helper', reason),
   });
   bridgeMedia = bridge.media;
@@ -418,6 +419,7 @@ app.whenReady().then(async () => {
     return { ok: true, value: true };
   });
   windows = createWindowManager({
+    stageDir: path.join(app.getPath('temp'), 'benthic', 'import'),
     electron: { BrowserWindow, dialog, shell },
     bridge,
     store,
@@ -433,7 +435,6 @@ app.whenReady().then(async () => {
     onChange: rebuildMenu,
   });
   // Whether the logbook is open now is what the next start opens.
-  app.on('before-quit', () => windows?.beforeQuit());
   // macOS has a menu bar; Windows and Linux none (task 2026-11-15-169, section 6).
   if (process.platform === 'darwin') rebuildMenu();
   else Menu.setApplicationMenu(null);

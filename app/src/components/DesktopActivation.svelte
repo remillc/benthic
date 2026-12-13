@@ -130,7 +130,6 @@
   {#if plan === 'bureau'}
     <div class="bc-first-launch--text-buttons"><button type="button" class="bc-first-launch--text-button" onclick={() => go('discover')}>{t('desktopPlan.activation.discover')}</button></div>
   {/if}
-  <p class="bc-first-launch--drop">{t('welcomeSteps.dropLine')}</p>
 {:else if view === 'noPlan'}
   <h2 class="bc-first-launch--title">{t('desktopPlan.noPlan.title')}</h2>
   <p class="bc-desktop-activation--who">{access.endedOn ? t('desktopPlan.noPlan.ended', { email, date: day(access.endedOn) }) : email}</p>

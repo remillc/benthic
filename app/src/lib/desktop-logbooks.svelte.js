@@ -1,12 +1,15 @@
 // @ts-check
 // The logbook of the desktop app (one logbook, one window, decided on 12 December 2026): what the window holds, and the
-// commands the Mac's menu bar, the « … » menu of the Carnet and the keyboard share: « Nouveau carnet… », « Renommer le
+// commands the Mac's menu bar, the « Mon carnet ▾ » menu of Windows and Linux and the keyboard share: « Nouveau carnet… », « Renommer le
 // carnet », « Fermer le carnet ». The main process (desktop/windows.cjs) opens and closes the logbook; this file only asks.
 import { t } from './i18n.js';
-import { desktopApp, desktopMac } from './layout.svelte.js';
+import { desktopApp, desktopMac, layout } from './layout.svelte.js';
+import { requestExport } from './desktop-access.svelte.js';
 import { logbookShortcut } from './desktop-logbooks.js';
 import { SAMPLE_LOGBOOK, desktopSample } from './desktop-sample.js';
-import { logbook } from './logbook.svelte.js';
+import { logbook, replaceOpenLogbook } from './logbook.svelte.js';
+import { addNewLogbookTypes } from './cylinder-type-library.svelte.js';
+import { BenthicCore } from 'benthic-core';
 import { getLogbookName, setLogbookName } from './settings.svelte.js';
 import { replaceQuestion, replaceDialog, confirmReplace } from './replace-logbook.js';
 import { exportOpenLogbook, askReplaceDialog } from './replace-logbook-ui.js';
@@ -31,12 +34,43 @@ export const noLogbook = desktopApp && initialLogbook === null;
 
 export const logbooks = $state({
   renameDialog: false,
+  /** « Nouveau carnet… »: its dialog is open. */
+  newDialog: false,
+  /** The name typed in « Nouveau carnet… », kept while « Exporter d’abord… » shows the export dialog. */
+  newName: '',
+  /** « Exporter d’abord… » opened the export dialog: « Nouveau carnet… » comes back when it closes. */
+  newAfterExport: false,
+  /**
+   * The former file or cloud logbook the transition screen offers to import, once (task 2026-12-12-589), or null.
+   * @type {{ kind: 'file'|'cloud', file: string, fileName: string, folder: string, provider: string, dives: number|null }|null}
+   */
+  transition: null,
   current: initialLogbook,
   /** @type {LogbookEntry[]} the logbook, as the start screen lists it ([] before it was ever opened) */
   recent: [],
   /** The list was read at least once (the start screen waits for it to choose its screen). */
   recentLoaded: false,
 });
+
+/** Whether the transition screen is due: read once, when the logbook's window starts. */
+export async function loadTransition() {
+  if (!desktopApp || noLogbook || desktopSample) return;
+  try {
+    logbooks.transition = (await bridge().logbooks.transition?.()) ?? null;
+  } catch (e) {
+    console.error('Reading the former logbook', e);
+  }
+}
+
+/** The transition screen was answered: it is not shown again. */
+export async function transitionDone() {
+  logbooks.transition = null;
+  try {
+    await bridge().logbooks.transitionDone();
+  } catch (e) {
+    console.error('Leaving the transition screen', e);
+  }
+}
 
 /** Reads the start screen's list again (the main process keeps it). */
 export async function refreshRecent() {
@@ -48,28 +82,53 @@ export async function refreshRecent() {
   logbooks.recentLoaded = true;
 }
 
-/** The start screen opens the logbook again in this window. */
-export async function openRecent() {
-  try {
-    await bridge().logbooks.open();
-  } catch (e) {
-    console.error('Opening the logbook', e);
-  }
-}
-
 /** « Renommer le carnet »: the name of the app (`bc.logbookName`) and of the window's title bar. @param {string} name */
 export async function renameLogbook(name) {
   await setLogbookName(name);
   if (logbooks.current) logbooks.current = { ...logbooks.current, name };
 }
 
-/** « Fermer le carnet »: the window goes back to its start screen. */
+/** « Fermer le carnet »: the window shows « Carnet fermé », with the counts of the logbook it read now. */
 export async function closeLogbook() {
+  /** @type {{ dives?: number, sites?: number }} */
+  const counts = { dives: logbook.dives.length };
   try {
-    await bridge().logbooks.close();
+    counts.sites = /** @type {unknown[]} */ (await BenthicCore.siteQuery({ kind: 'list' })).length;
+  } catch {
+    // Not fatal: the screen then shows the dives only.
+  }
+  try {
+    await bridge().logbooks.close(counts);
   } catch (e) {
     console.error('Closing the logbook', e);
   }
+}
+
+/** What the window does once the logbook is open again: the « Carnet fermé » screen's « Importer un carnet… » and « Nouveau carnet… ». */
+const AFTER_OPEN_KEY = 'bc.afterOpen';
+
+/**
+ * « Ouvrir » of the « Carnet fermé » screen, and its « Importer un carnet… » and « Nouveau carnet… », which open the
+ * logbook first and then ask (they replace it, after confirmation). @param {'import'|'newLogbook'|''} [then]
+ */
+export async function openRecent(then = '') {
+  try {
+    if (then) sessionStorage.setItem(AFTER_OPEN_KEY, then);
+    await bridge().logbooks.open();
+  } catch (e) {
+    sessionStorage.removeItem(AFTER_OPEN_KEY);
+    console.error('Opening the logbook', e);
+  }
+}
+
+/** Once the logbook has loaded: what « Carnet fermé » asked for, once. */
+export function runAfterOpen() {
+  if (!desktopApp || noLogbook) return;
+  const then = sessionStorage.getItem(AFTER_OPEN_KEY);
+  if (!then) return;
+  sessionStorage.removeItem(AFTER_OPEN_KEY);
+  if (then === 'newLogbook') void newLogbook();
+  else if (then === 'import') void importLogbook();
 }
 
 /** @param {'device'|'plus'} kind */
@@ -78,12 +137,10 @@ function askReplace(kind) {
 }
 
 /**
- * « Nouveau carnet… » with the logbook open: as on the phones (task 2026-12-07-535), « Remplacer le carnet ? » when it has
- * dives (with « Exporter d’abord »: the save dialog), then the name step of the first launch; « Créer le carnet » replaces
- * the logbook with an empty one, in place. On the start screen the first launch's own choices make it.
+ * « Importer un carnet… » of « Carnet fermé »: « Remplacer le carnet ? » when the logbook has dives (with « Exporter
+ * d’abord »), then the first launch's import of a whole logbook, which replaces it in place, as on the phones.
  */
-export async function newLogbook() {
-  if (noLogbook || desktopSample) return;
+export async function importLogbook() {
   const kind = replaceQuestion({ email: logbook.email, benthicPlus: logbook.benthicPlus, repository: logbook.repository, dives: logbook.dives.length });
   const go = await confirmReplace({
     kind,
@@ -91,8 +148,25 @@ export async function newLogbook() {
     exportFirst: () => exportOpenLogbook().catch((e) => console.error('Exporting the logbook first', e)),
   });
   if (!go) return;
-  enterFromMenu('new', { replace: true });
+  enterFromMenu('import', { replace: true });
   logbook.welcome = true;
+}
+
+/** « Nouveau carnet… » (task 2026-12-12-589, bureau-nouveau-carnet-remplacer): its dialog (components/DesktopNewLogbook.svelte). */
+export function newLogbook() {
+  if (noLogbook || desktopSample) return;
+  logbooks.newDialog = true;
+}
+
+/**
+ * « Remplacer » of « Nouveau carnet »: the logbook is emptied in place (the phones' « Remplacer ce carnet » path, its safety
+ * copy put back on failure) and takes the name typed. @param {string} name
+ */
+export async function replaceWithEmpty(name) {
+  await replaceOpenLogbook(null);
+  await setLogbookName(name);
+  if (logbooks.current) logbooks.current = { ...logbooks.current, name };
+  await addNewLogbookTypes().catch((/** @type {unknown} */ e) => console.error('Adding the cylinder types', e));
 }
 
 /** @param {'newLogbook'|'closeLogbook'|'renameLogbook'} command */
@@ -108,7 +182,7 @@ export function runCommand(command) {
 export function enableLogbookCommands() {
   if (!desktopApp) return () => {};
   const offMenu = bridge().onMenu?.((/** @type {string} */ command) => {
-    if (command === 'newLogbook' || command === 'renameLogbook') runCommand(command);
+    if (command === 'newLogbook' || command === 'renameLogbook' || command === 'closeLogbook') runCommand(command);
   });
   /** @param {KeyboardEvent} e */
   const keydown = (e) => {
@@ -125,4 +199,31 @@ export function enableLogbookCommands() {
     offMenu?.();
     window.removeEventListener('keydown', keydown);
   };
+}
+
+/**
+ * « Exporter d’abord… » of « Nouveau carnet… » (task 2026-12-12-589): the logbook's export dialog (pages/DesktopLogbook.svelte),
+ * then back to « Nouveau carnet… » with the name typed; below 1200 dp, where the tablet layout has no such dialog, the
+ * system's save dialog of a .ssrf, as the phones' « Exporter d’abord ».
+ * @param {string} name
+ */
+export async function exportBeforeNew(name) {
+  if (!layout.desktop) return exportOpenLogbook();
+  logbooks.newName = name;
+  logbooks.newAfterExport = true;
+  logbooks.newDialog = false;
+  requestExport();
+}
+
+/** The export dialog closed: « Nouveau carnet… » again if « Exporter d’abord… » opened it. */
+export function exportClosed() {
+  if (!logbooks.newAfterExport) return;
+  logbooks.newAfterExport = false;
+  logbooks.newDialog = true;
+}
+
+/** « Nouveau carnet… » closed (cancelled or done). */
+export function newDialogClosed() {
+  logbooks.newDialog = false;
+  logbooks.newName = '';
 }

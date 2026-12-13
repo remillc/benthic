@@ -26,7 +26,8 @@
   import DesktopStatistics from './pages/DesktopStatistics.svelte';
   import DesktopTools from './pages/DesktopTools.svelte';
   import DesktopSelection from './pages/DesktopSelection.svelte';
-  import DesktopLogbookStart from './components/DesktopLogbookStart.svelte';
+  import DesktopLogbookClosed from './components/DesktopLogbookClosed.svelte';
+  import DesktopNewLogbook from './components/DesktopNewLogbook.svelte';
   import DesktopFirstLaunch from './components/DesktopFirstLaunch.svelte';
   import DesktopAccessBanner from './components/DesktopAccessBanner.svelte';
   import { access, accessEnforced, activationScreen, accountChanged, checkDesktopAccess, startDesktopAccess } from './lib/desktop-access.svelte.js';
@@ -75,7 +76,7 @@
   import { accountGuard } from './lib/demo.svelte.js';
   import { layout, ios, listWidth, masterDetailWidth, bottomNav, ipad, desktopApp, desktopMac, settingsWindow, profileWindow, sideWindow } from './lib/layout.svelte.js';
   import { deviceStore } from './lib/device-store.js';
-  import { logbooks, noLogbook, enableLogbookCommands, renameLogbook } from './lib/desktop-logbooks.svelte.js';
+  import { logbooks, noLogbook, enableLogbookCommands, renameLogbook, replaceWithEmpty, runAfterOpen, loadTransition, refreshRecent, exportBeforeNew, newDialogClosed } from './lib/desktop-logbooks.svelte.js';
   import { displayName } from './lib/desktop-logbooks.js';
   import DesktopAccountSheet from './components/DesktopAccountSheet.svelte';
   import { releaseModalListeners } from './lib/f7-modal-cleanup.js';
@@ -428,6 +429,11 @@
     if (desktopApp && !noLogbook && !sideWindow && !logbook.loading && !logbook.welcome && !logbook.error) void resumePendingImport();
   });
 
+  // « Carnet fermé »'s « Importer un carnet… » and « Nouveau carnet… » ask once the logbook they opened has loaded (task 589).
+  $effect(() => {
+    if (desktopApp && !noLogbook && !sideWindow && !logbook.loading && !logbook.welcome && !logbook.error) runAfterOpen();
+  });
+
   // Dive validations (task 2026-11-19-309): read the records; once online and signed in, send the confirmations this phone
   // queued offline and ask the server about the validations still waiting.
   $effect(() => {
@@ -588,6 +594,11 @@
     deviceStore.removeItem('bc.offlineMapsSettings');
     // The logbook's commands (new, rename, close), from the keyboard and the Mac's menu bar.
     const stopCommands = enableLogbookCommands();
+    if (!sideWindow) {
+      void loadTransition();
+      // « Carnet fermé » or, in the release edition, the plan screens: which one depends on whether the logbook was ever opened.
+      if (noLogbook) void refreshRecent();
+    }
     return () => {
       stopCommands?.();
       stopOpenBenthic?.();
@@ -633,7 +644,9 @@
   <!-- Desktop, release edition (Christian, 11 December 2026): until the account's right is read (access.ready, a call to the
        core), the window shows its plain background, so the last logbook never flashes before « Pour commencer ». -->
   {#if accessEnforced && !access.ready && !noLogbook}<div class="bc-desktop-start-cover" aria-hidden="true"></div>{/if}
-  {#if desktopApp && (noLogbook || activationScreen(false) !== '')}{#if isRelease}<DesktopFirstLaunch />{:else}<DesktopLogbookStart />{/if}{/if}
+  <!-- The logbook closed: « Carnet fermé », unless the release edition's activation comes first (no plan, nobody signed in). -->
+  {#if desktopApp && noLogbook && (!isRelease || logbooks.recentLoaded) && !(isRelease && activationScreen(true, logbooks.recent.length > 0) !== '')}<DesktopLogbookClosed />{:else if desktopApp && ((isRelease && ((noLogbook && logbooks.recentLoaded) || activationScreen(false) !== '')) || logbooks.transition)}<DesktopFirstLaunch />{/if}
+  {#if desktopApp && logbooks.newDialog && !noLogbook}<DesktopNewLogbook current={getLogbookName() || t('desktopLogbooks.mainName')} dives={logbook.dives.length} initialName={logbooks.newName || t('desktopLogbooks.new.defaultName', { year: new Date().getFullYear() })} onexport={exportBeforeNew} onreplace={replaceWithEmpty} onclose={newDialogClosed} />{/if}
   {#if desktopApp && !sideWindow}<DesktopAccessBanner />{/if}
   <!-- « Mise à jour prête » (task 2026-12-08-558): the downloaded packages only, never a store package (desktop/updates.cjs). -->
   {#if desktopApp && !sideWindow}<DesktopUpdateNotice />{/if}

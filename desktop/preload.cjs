@@ -189,11 +189,13 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
     recent: () => invoke('bc:logbooks', 'recent'),
     /** The start screen opens the logbook again in this window. */
     open: () => invoke('bc:logbooks', 'open'),
-    close: () => invoke('bc:logbooks', 'close'),
+    /** « Fermer le carnet »: the counts are what the « Carnet fermé » screen shows. @param {{ dives?: number, sites?: number }} [counts] */
+    close: (counts) => invoke('bc:logbooks', 'close', counts),
     rename: (options) => invoke('bc:logbooks', 'rename', options),
-    /** « Ouvrir au démarrage »: { mode: 'last' | 'ask' }, kept in the main process. */
-    startup: () => invoke('bc:logbooks', 'startup'),
-    setStartup: (options) => invoke('bc:logbooks', 'setStartup', options),
+    /** The former file or cloud logbook the transition screen offers to import, or null (task 2026-12-12-589). */
+    transition: () => invoke('bc:logbooks', 'transition'),
+    transitionStage: () => invoke('bc:logbooks', 'transitionStage'),
+    transitionDone: () => invoke('bc:logbooks', 'transitionDone'),
     /** The start screen's new logbook, which replaces the one of this computer once the diver confirmed. */
     create: (options) => invoke('bc:logbooks', 'create', options),
   },

@@ -1,38 +1,34 @@
 // @ts-check
-// The logbook on the start screen (task 2026-11-16-241; mock-ups docs/mockups/bureau-premier-lancement-production-recents.dc.html):
-// which screen shows, and what the row says. One logbook since 12 December 2026: the list holds it alone, once it was opened.
-// Pure logic; the main process keeps the list (desktop/logbooks.cjs).
-import { sourceKind, sourceText, whenText, displayName } from './desktop-logbooks.js';
+// The logbook on « Carnet fermé » (task 2026-12-12-589; docs/mockups/bureau-carnets-accueil.dc.html): its second line,
+// « 312 plongées · 48 sites · sur cet ordinateur », from the counts the page gave when it closed the logbook
+// (desktop/logbooks.cjs). Pure logic.
 
-/** @typedef {import('./desktop-logbooks.js').LogbookEntry} LogbookEntry */
+/** @typedef {import('./desktop-logbooks.js').LogbookEntry & { dives?: number|null, sites?: number|null }} ClosedEntry */
 
 /**
- * Which screen the start screen shows: the first launch while the logbook was never opened, the logbook above the
- * choices from then on. `null` while the list is not read yet.
- * @param {LogbookEntry[]|null} recent
- * @returns {'first'|'recents'|null}
+ * @param {ClosedEntry|null} entry
+ * @param {(key: string, params?: Record<string, any>) => string} t
  */
-export function startMode(recent) {
-  if (recent === null) return null;
-  return recent.length ? 'recents' : 'first';
+export function closedDetail(entry, t) {
+  const parts = [];
+  if (Number.isInteger(entry?.dives)) parts.push(t(entry?.dives === 1 ? 'desktopLogbooks.closed.diveOne' : 'desktopLogbooks.closed.dives', { n: entry?.dives }));
+  if (Number.isInteger(entry?.sites)) parts.push(t(entry?.sites === 1 ? 'desktopLogbooks.closed.siteOne' : 'desktopLogbooks.closed.sites', { n: entry?.sites }));
+  parts.push(t('desktopLogbooks.closed.here'));
+  return parts.join(' · ');
 }
 
 /**
- * The row of the logbook: the icon of where it is kept, its name, the place with when it was last closed or opened.
- * @param {LogbookEntry[]} recent as the main process gives it
- * @param {number} now
+ * The line under « Importer {fichier} » on the transition screen: « 312 plongées · Documents · le dernier carnet ouvert »;
+ * a cloud logbook names its service.
+ * @param {{ kind: string, folder: string, dives: number|null }} former
+ * @param {string} service the service's name, for a cloud logbook
  * @param {(key: string, params?: Record<string, any>) => string} t
- * @param {(time: number) => string} formatDate
  */
-export function recentRows(recent, now, t, formatDate) {
-  return recent.slice(0, 1).map((entry) => {
-    const place = sourceText(entry, t);
-    return {
-      id: entry.id,
-      kind: sourceKind(entry),
-      name: displayName(entry, t),
-      place,
-      detail: [place, whenText(entry, now, t, formatDate)].filter(Boolean).join(' · '),
-    };
-  });
+export function transitionLine(former, service, t) {
+  const parts = [];
+  if (Number.isInteger(former.dives)) parts.push(t(former.dives === 1 ? 'desktopLogbooks.closed.diveOne' : 'desktopLogbooks.closed.dives', { n: former.dives }));
+  const place = former.kind === 'cloud' ? service : former.folder;
+  if (place) parts.push(place);
+  parts.push(t('desktopLogbooks.transition.last'));
+  return parts.join(' · ');
 }

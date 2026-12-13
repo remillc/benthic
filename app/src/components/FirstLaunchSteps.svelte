@@ -18,7 +18,6 @@
   import { freeTerms, withFreeTerms } from '../lib/free-terms.svelte.js';
   import ReleaseField from './ReleaseField.svelte';
   import WelcomeHelpLink from './WelcomeHelpLink.svelte';
-  import RecentLogbooks from './RecentLogbooks.svelte';
   import ImportFormats from './ImportFormats.svelte';
   import CsvImportDialog from './CsvImportDialog.svelte';
   import { pickCsvFiles } from '../lib/csv-import.js';
@@ -63,25 +62,18 @@
   import { creationErrorKey } from '../lib/desktop-logbooks.js';
   import { saveSnapshot } from '../lib/snapshot.js';
   import { clearDetailSnapshot } from '../lib/detail-snapshot.js';
-  import { DROP_STEPS, droppedFiles, nameFromGitUrl, parkPending, pendingFromSource, PENDING_IMPORT_KEY, markNewLogbook, NEW_LOGBOOK_KEY } from '../lib/desktop-first-launch.js';
+  import { nameFromGitUrl, parkPending, pendingFromSource, PENDING_IMPORT_KEY, markNewLogbook, NEW_LOGBOOK_KEY } from '../lib/desktop-first-launch.js';
   import { addNewLogbookTypes } from '../lib/cylinder-type-library.svelte.js';
   import { t, currentLocale } from '../lib/i18n.js';
   const locale = $derived(currentLocale());
   import { formatInstantDate } from '../lib/format.js';
-  import { desktopReadOnly } from '../lib/desktop-access.svelte.js';
   import DesktopActivation from './DesktopActivation.svelte';
   import DesktopDiscoverPlus from './DesktopDiscoverPlus.svelte';
 
-  /**
-   * `recents`: the desktop window without a logbook, after first use (task 2026-11-16-241): the first step shows the
-   * recent logbooks above the three choices, which are compact and neutral, and no demo link.
-   * @type {{ f7router: any, recents?: boolean, shown?: boolean }}
-   */
-  let { f7router, recents = false, shown = true } = $props();
+  /** @type {{ f7router: any, shown?: boolean }} */
+  let { f7router, shown = true } = $props();
 
   const step = $derived(currentStep());
-  /** The desktop window without a logbook, opened read only (task 2026-11-27-414): nothing here creates or imports a logbook. */
-  const readOnlyBrowse = $derived(desktopApp && desktopReadOnly());
   /** « Retour » of the tablet's offer (task 2026-11-18-282), except right after a sign-in where the code is spent. */
   const tabletOfferBack = $derived(step === 'benthicPlusOffer' && !layout.narrow && !desktopApp && offerShowsSignIn(flow.stack));
   /** Benthic+ on a tablet and an iPad (task 2026-12-07-533): the offer's column is tightened to fit 800 dp, and « Tout ce qui est
@@ -550,43 +542,6 @@
     void canTryDemo().then((yes) => (demoOffered = yes));
   });
 
-  /** A file is being dragged over the window, on a step that takes it (the drop line lights up). */
-  let dragging = $state(false);
-
-  // Desktop app: a file dropped on the first screen or on « Importer un carnet » starts the import with it. A drop
-  // anywhere is kept from opening the file in the window.
-  onMount(() => {
-    if (!desktopApp) return;
-    const takes = () => DROP_STEPS.includes(currentStep()) && !busy;
-    /** @param {DragEvent} e */
-    const over = (e) => {
-      if (!e.dataTransfer?.types?.includes('Files')) return;
-      e.preventDefault();
-      dragging = takes();
-    };
-    /** @param {DragEvent} e */
-    const drop = (e) => {
-      dragging = false;
-      if (!e.dataTransfer?.types?.includes('Files')) return;
-      e.preventDefault();
-      const files = droppedFiles(e.dataTransfer);
-      if (!files.length || !takes()) return;
-      if (currentStep() === 'start') go('import');
-      void bring(files);
-    };
-    const leave = (/** @type {DragEvent} */ e) => {
-      if (!e.relatedTarget) dragging = false;
-    };
-    window.addEventListener('dragover', over);
-    window.addEventListener('drop', drop);
-    window.addEventListener('dragleave', leave);
-    return () => {
-      window.removeEventListener('dragover', over);
-      window.removeEventListener('drop', drop);
-      window.removeEventListener('dragleave', leave);
-    };
-  });
-
   // A logbook file another app shared (« Open with », « Share to », lib/open-link.js): « Importer un carnet »
   // with the file already read, then « Nouveau carnet » with its summary. Nothing is created before the diver
   // confirms there. Waits while another file is being read.
@@ -908,13 +863,6 @@
   {/if}
 {/snippet}
 
-<!-- Desktop app, task 2026-11-16-228: a logbook file dropped on the window starts the import with that file. -->
-{#snippet dropLine()}
-  {#if desktopApp}
-    <p class="bc-first-launch--drop">{t('welcomeSteps.dropLine')}</p>
-  {/if}
-{/snippet}
-
 {#snippet logbookTitle()}
   <button type="button" class="bc-first-launch--name" aria-label={t('welcomeSteps.renameLabel')} onclick={editName}>
     <span class="bc-first-launch--title">{flow.name.trim() || t('welcomeSteps.defaultName')}</span>
@@ -1017,7 +965,7 @@
   {/if}
 {/snippet}
 
-<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--dragging={dragging} class:bc-first-launch--desktop={desktopApp} class:bc-first-launch--discover={desktopOffer} class:bc-first-launch--plus-offer={tabletPlusOffer} class:bc-first-launch--plus-all={tabletPlusAll}>
+<div class="bc-first-launch" class:bc-first-launch--first={step === 'start'} class:bc-first-launch--desktop={desktopApp} class:bc-first-launch--discover={desktopOffer} class:bc-first-launch--plus-offer={tabletPlusOffer} class:bc-first-launch--plus-all={tabletPlusAll}>
   <div class="bc-first-launch--stage">
     {#key step}
       <section class="bc-first-launch--step" data-step={step} in:move={{ kind: 'in' }} out:move={{ kind: 'out' }}>
@@ -1025,23 +973,11 @@
 
         {#if hasLogbookTitle(step)}
           {@render logbookTitle()}
-        {:else if step === 'start' && recents}
-          <RecentLogbooks />
         {:else if !OWN_HEADING.includes(step) && !(step === 'start' && flow.desktopAccess)}
           <h2 class="bc-first-launch--title">{t(titles[step])}</h2>
         {/if}
 
-        {#if step === 'start' && recents}
-          <h3 class="bc-first-launch--or">{t('desktopLogbooks.recents.orElse')}</h3>
-          <nav class="bc-first-launch--rows bc-first-launch--rows-compact" aria-label={t('desktopLogbooks.recents.otherChoices')}>
-            {#if !readOnlyBrowse}
-              <ReleaseChoiceRow compact icon="plus" title={t('welcomeSteps.createTitle')} help={t('welcomeSteps.createHelp')} onclick={() => go('create')} />
-              <ReleaseChoiceRow compact icon="upload" title={t('welcomeSteps.importTitle')} help={t('welcomeSteps.importHelp')} onclick={() => go('import')} />
-            {/if}
-            <ReleaseChoiceRow compact icon="logbook" title={t('welcomeSteps.openTitle')} help={t('welcomeSteps.openHelp')} onclick={() => go('open')} />
-          </nav>
-          {#if !readOnlyBrowse}{@render dropLine()}{/if}
-        {:else if step === 'start' && flow.desktopAccess}
+        {#if step === 'start' && flow.desktopAccess}
           <!-- The desktop app's activation (task 2026-12-03-483): « Pour commencer », the plan line, or « Aucun forfait actif ». -->
           <DesktopActivation />
         {:else if step === 'start'}
@@ -1059,7 +995,6 @@
             {/if}
             <button type="button" class="bc-first-launch--text-button" onclick={() => go('discover')}>{t('welcomeSteps.discoverPlus')}</button>
           </div>
-          {@render dropLine()}
         {:else if step === 'new' || step === 'importNew'}
           {@render nameStep()}
         {:else if step === 'cloudService'}
@@ -1111,7 +1046,6 @@
             <ImportFormats />
             <ReleaseChoiceRow icon="globe" title={t('welcomeSteps.divelogsTitle')} help={t('welcomeSteps.divelogsHelp')} onclick={() => go('divelogs')} />
           </nav>
-          {@render dropLine()}
           <input type="file" multiple accept={importAccept(Capacitor.getPlatform())} class="bc-first-launch--file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
           {#if csv}
             <CsvImportDialog file={csv.file} companion={csv.companion} onclose={() => (csv = null)} onconfirm={csvConfirmed} onfail={(e) => { const file = csv?.file; csv = null; failed(e, file); }} />
@@ -1446,19 +1380,6 @@
 
     .bc-first-launch--free-heading-ios {
       margin-left: 16px;
-    }
-
-    /* The recent logbooks screen (task 2026-11-16-241): « Ou bien » and the three compact choices under the list. */
-    .bc-first-launch--or {
-      margin: 28px 0 10px;
-      font-size: 15px;
-      line-height: 20px;
-      font-weight: 600;
-      color: var(--bc-text-2);
-    }
-
-    .bc-first-launch--rows-compact {
-      gap: 8px;
     }
 
     :global(.bc-first-launch--name-field) {
@@ -1934,23 +1855,6 @@
         outline: 2px solid var(--bc-release-link);
         outline-offset: 2px;
       }
-    }
-
-    /* Desktop app (task 2026-11-16-228): the line under the choices of « Pour commencer » and « Importer un carnet »;
-       it lights up while a file is dragged over the window. */
-    :global(.bc-first-launch--drop) {
-      margin: 12px 0 0;
-      font-size: 14px;
-      line-height: 19px;
-      color: var(--bc-text-2);
-    }
-
-    .bc-first-launch--dragging :global(.bc-first-launch--drop) {
-      color: var(--bc-release-link);
-      font-weight: 600;
-      outline: 2px dashed var(--bc-release-link);
-      outline-offset: 8px;
-      border-radius: 4px;
     }
 
     .bc-first-launch--action {

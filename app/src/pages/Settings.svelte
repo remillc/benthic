@@ -36,7 +36,6 @@
   const locale = $derived(currentLocale());
   import { MENU, CATEGORIES, categoryOf, searchBlocks, highlightParts, categoriesOf, TEXT_SIZES, textSizeOf } from '../lib/desktop-settings.js';
   import { textSize, setTextSize } from '../lib/text-size.svelte.js';
-  import { STARTUP_MODES } from '../lib/desktop-logbooks.js';
   import { logbook, isSubscriber } from '../lib/logbook.svelte.js';
   import { diveMediaEnabled } from '../lib/dive-media.svelte.js';
   import { policyOf, DEFAULT_POLICY } from '../lib/dive-media.js';
@@ -85,13 +84,6 @@
 
   onMount(async () => {
     void refreshPushPermission();
-    if (desktopApp) {
-      try {
-        startupMode = (await /** @type {any} */ (window).benthicDesktop.logbooks.startup()).mode;
-      } catch (e) {
-        console.error('Reading the start-up choice', e);
-      }
-    }
     // Tablet: the overview opens with its first subpage beside it; a subpage marks its row.
     if (section) selected.id = section;
     try {
@@ -119,8 +111,6 @@
   const section = f7route?.params?.section ?? '';
 
   let search = $state('');
-  /** « Ouvrir au démarrage » (desktop): kept by the main process, read here when the page opens. @type {'last'|'ask'} */
-  let startupMode = $state('last');
   const UNIT_SYSTEMS = /** @type {const} */ (['metric', 'imperial', 'personalize']);
 
   /** @type {{ kind: 'choice', row: Extract<Row, {kind: 'choice'}>, options: Option[], anchor: HTMLElement } | { kind: 'number', row: Extract<Row, {kind: 'number'}> } | null} */
@@ -1099,21 +1089,6 @@
   /** « Ctrl++ et Ctrl+- » (⌘ on the Mac): the keys of « Taille du texte ». */
   const textKeys = $derived(t('desktopSettings.textSize.keys', desktopMac ? { plus: '⌘+', minus: '⌘-' } : { plus: 'Ctrl++', minus: 'Ctrl+-' }));
 
-  /** Where the logbook is kept on this computer: the folder the bridge calls userData, then carnet. */
-  const logbookPath = (() => {
-    const base = /** @type {any} */ (typeof window === 'undefined' ? null : window).benthicDesktop?.paths?.userData ?? '';
-    return base ? `${base}${base.includes('\\') ? '\\' : '/'}carnet` : '';
-  })();
-
-  /** « Afficher dans le dossier »: the system's file manager, on the logbook's folder. */
-  async function showLogbookFolder() {
-    try {
-      await /** @type {any} */ (window).benthicDesktop.showInFolder({ path: logbookPath });
-    } catch (e) {
-      failed(e);
-    }
-  }
-
   /**
    * One block of the category pages: a group of the phone's rows, or one of the few rows that
    * exist on the desktop only. null when there is nothing to show.
@@ -1134,35 +1109,6 @@
       // card of its own, without a line between the two: Christian, 30 November 2026).
       case 'textSize':
         return null;
-      case 'startup':
-        return desktopApp
-          ? {
-              title: '',
-              rows: [
-                {
-                  kind: 'choice',
-                  id: 'startup',
-                  label: t('desktopCloud.startup.label'),
-                  text: t('desktopCloud.startup.text'),
-                  value: t(`desktopCloud.startup.${startupMode}`),
-                  current: startupMode,
-                  options: () => STARTUP_MODES.map((mode) => ({ value: mode, label: t(`desktopCloud.startup.${mode}`) })),
-                  set: async (/** @type {string} */ v) => {
-                    try {
-                      startupMode = (await /** @type {any} */ (window).benthicDesktop.logbooks.setStartup({ mode: v })).mode;
-                    } catch (e) {
-                      failed(e);
-                    }
-                  },
-                },
-              ],
-            }
-          : null;
-      // « Fichier du carnet »: the location, then « Ouvrir au démarrage » in the same card (bureau-reglages-carnet).
-      case 'logbookFile': {
-        const rows = [...(logbookPath ? [{ kind: 'file', id: 'logbookLocation', label: t('desktopSettings.file.location'), value: logbookPath }] : []), ...(deskBlock('startup')?.rows ?? [])];
-        return desktopApp && rows.length ? { title: t('desktopSettings.file.title'), rows } : null;
-      }
       // The remembered computers are rows of « Téléchargement », each with « Oublier » (bureau-reglages-ordinateurs).
       case 'computersKnown':
         return null;
@@ -1470,10 +1416,9 @@
   >
     <span class="bc-desktop-settings--texts">
       <span class="bc-desktop-settings--label">{@render hl(row.label)}</span>
-      {#if lead || (row.text && row.kind !== 'file' && !sample)}
-        <span class="bc-desktop-settings--helper">{#if lead}{lead}{#if row.text && row.kind !== 'file' && !sample}{' · '}{/if}{/if}{#if row.kind !== 'file' && !sample}{@render hl(row.text ?? '')}{/if}</span>
+      {#if lead || (row.text && !sample)}
+        <span class="bc-desktop-settings--helper">{#if lead}{lead}{#if row.text && !sample}{' · '}{/if}{/if}{#if !sample}{@render hl(row.text ?? '')}{/if}</span>
       {/if}
-      {#if row.kind === 'file'}<span class="bc-desktop-settings--helper bc-desktop-settings--path">{@render hl(row.value)}</span>{/if}
     </span>
     <span class="bc-desktop-settings--control" class:bc-desktop-settings--control-system={row.kind === 'unitSystem'}>
       {#if row.kind === 'switch'}
@@ -1491,8 +1436,6 @@
         <ButtonGroup ariaLabel={row.label} value={textSize.id} outlined look="desktop" options={TEXT_SIZES.map((s) => ({ value: s.id, label: t(`desktopSettings.textSize.${s.id}`) }))} onchange={(v) => setTextSize(textSizeOf(v))} />
       {:else if row.kind === 'bailout'}
         <button type="button" class="bc-desktop-settings--button" onclick={() => f7.views.current.router.navigate(row.href)}>{t('settings.defaultCylinder.bailoutEdit')}</button>
-      {:else if row.kind === 'file'}
-        <button type="button" class="bc-desktop-settings--button bc-desktop-settings--button-soft" onclick={showLogbookFolder}>{t('desktopSettings.file.show')}</button>
       {:else if row.kind === 'computer'}
         <!-- « Oublier » on the row (bureau-reglages-ordinateurs). -->
         <button
@@ -3031,10 +2974,6 @@
       line-height: 18px;
       color: var(--bc-text-2);
     }
-    .bc-desktop-settings--path {
-      overflow-wrap: anywhere;
-      user-select: text;
-    }
     .bc-desktop-settings--control {
       flex: none;
       display: flex;
@@ -3162,10 +3101,6 @@
         outline: 2px solid var(--bc-text);
         outline-offset: 2px;
       }
-    }
-    .bc-desktop-settings--button-soft {
-      height: 40px;
-      border-color: var(--bc-language-divider);
     }
     .bc-desktop-settings--button-strong {
       font-size: 14px;

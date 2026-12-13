@@ -5,7 +5,7 @@
   // table on the left, the selected dive's detail on the right (the detail route, as on a
   // tablet), with a handle between them. Columns sortable and chosen with the columns
   // button; trips as expandable rows; selection with Shift and Ctrl/⌘; right-click menu;
-  // keyboard shortcuts; a file dropped on the window is imported. Below 1200 dp the
+  // keyboard shortcuts; nothing happens to a file dropped on the window. Below 1200 dp the
   // tablet's Logbook.svelte shows instead (App.svelte).
   import { tick, untrack } from 'svelte';
   import { diveUrlOfCore } from '../lib/dive-id.js';
@@ -20,8 +20,9 @@
   import { WRITE_COMMANDS, readOnlyEntries } from '../lib/desktop-access.js';
   import DesktopEditTogetherDialog from '../components/DesktopEditTogetherDialog.svelte';
   import ShiftTimeDialog from '../components/ShiftTimeDialog.svelte';
-  import { logbooks as desktopLogbooks, newLogbook, closeLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { desktopSample } from '../lib/desktop-sample.js';
+  import DesktopLogbookSelector from '../components/DesktopLogbookSelector.svelte';
+  import { exportClosed } from '../lib/desktop-logbooks.svelte.js';
   import DesktopLogbookReady from '../components/DesktopLogbookReady.svelte';
   import FlightBanner from '../components/FlightBanner.svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
@@ -654,16 +655,6 @@
       ...(nearTrips.previous || nearTrips.next ? [{ key: 'separator' }] : []),
       ...(nearTrips.previous ? [{ key: 'mergePrevious', label: 'desktop.mergePreviousTrip', icon: 'merge' }] : []),
       ...(nearTrips.next ? [{ key: 'mergeNext', label: 'desktop.mergeNextTrip', icon: 'merge' }] : []),
-      // The logbook's own commands, which the Mac has in its File menu (the logbook selector until 12 December 2026).
-      ...(desktopMac || desktopSample
-        ? []
-        : [
-            { key: 'separator' },
-            { key: 'newLogbook', label: 'desktopLogbooks.menu.newLogbook', icon: 'plus', shortcut: 'Ctrl+Maj+N' },
-            { key: 'renameLogbook', label: 'desktopLogbooks.rename.action', icon: 'edit' },
-            { key: 'exportLogbook', label: 'desktop.export.logbook', icon: 'export', shortcut: 'Ctrl+Maj+E' },
-            { key: 'closeLogbook', label: 'desktopLogbooks.menu.closeLogbook', icon: 'close', shortcut: 'Ctrl+W' },
-          ]),
     ]),
   );
   const moreEntries = $derived(readOnly ? readOnlyEntries(moreEntriesAll) : moreEntriesAll);
@@ -675,10 +666,6 @@
     else if (key === 'filter') command('filter');
     else if (key === 'renumber') renumbering = true;
     else if (key === 'computers') f7router.navigate('/settings/computers/');
-    else if (key === 'newLogbook') void newLogbook();
-    else if (key === 'renameLogbook') desktopLogbooks.renameDialog = true;
-    else if (key === 'exportLogbook') ((exportWhole = true), (exporting = true));
-    else if (key === 'closeLogbook') void closeLogbook();
     else if (key === 'mergePrevious' || key === 'mergeNext') {
       const trip = key === 'mergePrevious' ? nearTrips.previous : nearTrips.next;
       if (!trip) return;
@@ -900,43 +887,18 @@
     await importOne(file);
   }
 
-  // A file dropped on the window is imported, as « Importer un fichier »; a .benthic file opens « Importer un fichier Benthic »
-  // (task 2026-12-11-572). The zone (bureau-ouvrir-benthic-glisser) shows while a file is dragged over the window: the name of a
-  // dragged file is hidden until the drop, its type only says whether it is a .benthic file (when the system knows the type).
-  let dropping = $state(false);
-  let droppingBenthic = $state(false);
-  /** The zone covers the window, not the page (a page is moved by a transform, which a fixed element follows). @param {HTMLElement} node */
-  function toBody(node) {
-    document.body.appendChild(node);
-    return { destroy: () => node.remove() };
-  }
+  // A file dropped on the window does nothing (task 2026-12-12-589): files come in only through « Importer ». The drop is
+  // taken so that the window never shows the file instead of the app.
   $effect(() => {
     if (!layout.desktop) return;
-    /** @param {DragEvent} e */
-    const over = (e) => {
-      if (!e.dataTransfer?.types.includes('Files')) return;
-      e.preventDefault();
-      dropping = true;
-      droppingBenthic = [...e.dataTransfer.items].some((i) => /benthic/i.test(i.type));
+    const ignore = (/** @type {DragEvent} */ e) => {
+      if (e.dataTransfer?.types.includes('Files')) e.preventDefault();
     };
-    const leave = (/** @type {DragEvent} */ e) => {
-      if (!e.relatedTarget) dropping = false;
-    };
-    /** @param {DragEvent} e */
-    const drop = async (e) => {
-      if (!e.dataTransfer?.files.length) return;
-      e.preventDefault();
-      dropping = false;
-      if (readOnly) return;
-      for (const file of e.dataTransfer.files) await importOne(file);
-    };
-    window.addEventListener('dragover', over);
-    window.addEventListener('dragleave', leave);
-    window.addEventListener('drop', drop);
+    window.addEventListener('dragover', ignore);
+    window.addEventListener('drop', ignore);
     return () => {
-      window.removeEventListener('dragover', over);
-      window.removeEventListener('dragleave', leave);
-      window.removeEventListener('drop', drop);
+      window.removeEventListener('dragover', ignore);
+      window.removeEventListener('drop', ignore);
     };
   });
 
@@ -1215,7 +1177,7 @@
       <div class="bc-desktop-logbook--titles">
         <!-- One logbook (12 December 2026): no logbook selector; « Nouveau carnet… », « Renommer… », « Exporter le carnet… » and
              « Fermer le carnet » are in the « … » menu on Windows and Linux, in the File menu on the Mac. -->
-        <h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>
+        {#if desktopMac || desktopSample}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>{:else}<DesktopLogbookSelector onimport={() => choose('import')} onexport={() => ((exportWhole = true), (exporting = true))} />{/if}
         {#each summaryLines as line, i (i)}<p class="bc-desktop-logbook--summary bc-desktop-header--summary bc-value" title={line}>{line}</p>{/each}
       </div>
       {#if !narrow || fieldOpen}
@@ -1305,7 +1267,6 @@
       <div class="bc-desktop-logbook--state">
         <h2 class="bc-state-title">{t('logbook.emptyTitle')}</h2>
         <p>{t('logbook.emptyText')}</p>
-        <p class="bc-desktop-logbook--drop-note">{t('desktop.dropNote')}</p>
       </div>
     {:else}
       <div class="bc-desktop-logbook--scroll bc-list-paper--desktop bc-list-ripple-host" data-bc-scroll class:bc-desktop-logbook--scroll-bar-hover={barHover} class:bc-desktop-logbook--keys={keys} bind:this={tableEl} onscroll={(e) => (scrollTop = e.currentTarget.scrollTop)} onpointermove={trackBar} onpointerleave={() => (barHover = false)}>
@@ -1445,15 +1406,6 @@
       onkeydown={resizeKey}
     ></div>
 
-    {#if dropping}
-      <div class="bc-desktop-logbook--drop" aria-hidden="true" use:toBody>
-        <div class="bc-desktop-logbook--drop-card">
-          <span class="bc-desktop-logbook--drop-icon"><Icon name="download" size={28} /></span>
-          <p class="bc-desktop-logbook--drop-title">{t('openBenthic.dropTitle')}</p>
-          {#if droppingBenthic}<p class="bc-desktop-logbook--drop-text">{t('openBenthic.dropText')}</p>{/if}
-        </div>
-      </div>
-    {/if}
     {#if dragging}
       <div class="bc-desktop-logbook--ghost" aria-hidden="true" style:left="{dragging.x - dragging.dx}px" style:top="{dragging.y - 18}px" style:width="{dragging.width}px">
         <span class="bc-desktop-logbook--grip-dots">⠿</span>{dragging.label}
@@ -1493,7 +1445,7 @@
       all={logbook.dives.map((d) => d.id)}
       prefs={logbook.prefs}
       whole={exportWhole}
-      onclose={() => ((exporting = false), (exportWhole = false))}
+      onclose={() => ((exporting = false), (exportWhole = false), exportClosed())}
     />
   {/if}
   {#if validating}
@@ -2092,54 +2044,6 @@
       text-align: start;
     }
     /* bureau-ouvrir-benthic-glisser: a dashed blue frame 12 dp inside the window, a pale blue veil, the card in the middle. */
-    .bc-desktop-logbook--drop {
-      position: fixed;
-      inset: 12px;
-      z-index: 12000;
-      display: grid;
-      place-items: center;
-      background: var(--bc-open-benthic-drop);
-      border: 3px dashed var(--bc-secondary);
-      border-radius: 24px;
-      pointer-events: none;
-    }
-    .bc-desktop-logbook--drop-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-      padding: 28px 36px;
-      border-radius: 28px;
-      background: var(--bc-background);
-      color: var(--bc-text);
-      box-shadow: 0 8px 28px rgb(0 0 0 / 0.25);
-
-      & p {
-        margin: 0;
-      }
-    }
-    .bc-desktop-logbook--drop-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      background: var(--bc-open-benthic-card);
-      color: var(--bc-secondary);
-    }
-    .bc-desktop-logbook--drop-title {
-      font-size: 22px;
-      line-height: 28px;
-    }
-    .bc-desktop-logbook--drop-text {
-      font-size: 13px;
-      line-height: 18px;
-      color: var(--bc-text-2);
-    }
-    .bc-desktop-logbook--drop-note {
-      font-size: 14px;
-    }
 
     /* Mouse: the Material 3 hover layer, 8 % of the content colour over the background. */
     @media (hover: hover) and (pointer: fine) {

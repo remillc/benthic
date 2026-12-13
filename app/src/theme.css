@@ -492,9 +492,6 @@
     /* The failed download (task 2026-11-24-378): the pale red disc and its crossed-out Bluetooth icon. Fixed, light and dark. */
     --bc-download-failed-disc: #F9DEDC;
     --bc-on-download-failed-disc: #B3261E;
-    --bc-start-fill: #1F5C99;
-    --bc-on-start-fill: #FFFFFF;
-    --bc-start-hover: rgb(31 33 36 / 0.06);
     /* The heat of « Où je plonge le plus »: blue (least) to red (most), 1 to 6, the lowest density
        fading out through light blue (task 2026-11-14-161). Same in dark mode for now. */
     --bc-heat-fade: #6FC3F0;
@@ -961,10 +958,6 @@
     --bc-update-failed-icon: #FF8A80;
     /* « À propos », card layout: the line between two rows (bureau-maj-apropos-telechargement-sombre). */
     --bc-about-row-divider: #2E3033;
-    /* The window without a logbook (task 2026-11-16-242). */
-    --bc-start-fill: #7FB0E6;
-    --bc-on-start-fill: #0C2A4A;
-    --bc-start-hover: rgb(255 255 255 / 0.08);
     --bc-primary: #F4F4F2;
     --bc-on-primary: #1F2124;
     --bc-primary-container: #2E3033;

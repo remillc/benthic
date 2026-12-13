@@ -91,7 +91,7 @@ Personal clouds (Google Drive, OneDrive, Dropbox, WebDAV) are no longer reached 
 
 A packaged app reads the file next to its resources: `scripts/prepare.cjs` stages it (`scripts/stage-oauth-clients.cjs`, from `BC_OAUTH_CLIENTS_JSON` when set, else `desktop/oauth-clients.local.json`) and electron-builder copies it there (`extraResources`). A build without it prints a WARNING, and in it « Continuer avec Google » answers « not available ». The macOS packages of the desktop workflow take it from the repository secret `DESKTOP_OAUTH_CLIENTS` (the file's content). Test: `node --test tests/desktop/stage-oauth-clients.test.mjs`.
 
-The logbook: `logbooks.cjs` and `windows.cjs`, tested by `tests/desktop/logbooks.test.mjs`, `tests/desktop/windows.test.mjs` and `tests/desktop/startup.test.mjs` (« Ouvrir au démarrage »).
+The logbook: `logbooks.cjs` and `windows.cjs`, tested by `tests/desktop/logbooks.test.mjs`, `tests/desktop/windows.test.mjs` and `tests/desktop/startup.test.mjs` (the app always opens its logbook; « Carnet fermé » after « Fermer le carnet », task 2026-12-12-589).
 
 ### Hover audit
 

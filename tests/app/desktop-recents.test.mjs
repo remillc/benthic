@@ -1,90 +1,52 @@
-// The logbook on the desktop start screen, release edition (task 2026-11-16-241; mock-ups
-// docs/mockups/bureau-premier-lancement-production-recents*.dc.html). One logbook since 12 December 2026: the card holds
-// the logbook of this computer alone, under « Votre carnet ». Which screen shows, what the row says, and the computer
-// icon. The screens need Framework7 and Electron: their markup is read from the source, the logic runs.
+// The logbook's lines on « Carnet fermé » and on the transition screen (task 2026-12-12-589; mock-ups
+// docs/mockups/bureau-carnets-accueil.dc.html and bureau-transition-carnet-unique.dc.html): « 312 plongées · 48 sites ·
+// sur cet ordinateur », and « 312 plongées · Documents · le dernier carnet ouvert ». The screens need Framework7 and
+// Electron: their markup is read from the source, the logic runs.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { startMode, recentRows } from '../../app/src/lib/desktop-recents.js';
+import { closedDetail, transitionLine } from '../../app/src/lib/desktop-recents.js';
 
 const root = new URL('../../app/src/', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
 const langs = Object.fromEntries(['fr', 'en', 'de', 'es'].map((l) => [l, JSON.parse(read(`i18n/${l}.json`))]));
+const get = (obj, path) => path.split('.').reduce((o, k) => o?.[k], obj);
+const tFor = (lang) => (key, params = {}) => String(get(langs[lang], key) ?? key).replace(/\{(\w+)\}/g, (_, k) => params[k]);
+const t = tFor('fr');
+const main = (dives, sites) => ({ id: 'main', kind: 'main', name: 'Mon carnet', location: '', dives, sites });
 
-const texts = {
-  'desktopLogbooks.mainName': 'Mon carnet',
-  'desktopLogbooks.source.device': 'Cet ordinateur',
-  'desktopLogbooks.when.openNow': 'ouvert maintenant',
-  'desktopLogbooks.when.closedNow': 'fermé à l’instant',
-  'desktopLogbooks.when.closedMinutes': 'fermé il y a {n} min',
-  'desktopLogbooks.when.closedHours': 'fermé il y a {n} h',
-  'desktopLogbooks.when.openedOn': 'ouvert le {date}',
-};
-const t = (key, params = {}) => (texts[key] ?? key).replace(/\{(\w+)\}/g, (_, k) => params[k]);
-const date = () => '2 nov.';
-const NOW = 1_800_000_000_000;
-const main = (name, openedAt) => ({ id: 'main', kind: 'main', name, location: '', openedAt });
-
-test('first launch while the logbook was never opened, the logbook card after; nothing decided until the list is read', () => {
-  assert.equal(startMode(null), null);
-  assert.equal(startMode([]), 'first');
-  assert.equal(startMode([main('', 1)]), 'recents');
+test('« Carnet fermé »: the counts saved when the logbook closed, then « sur cet ordinateur »', () => {
+  assert.equal(closedDetail(main(312, 48), t), '312 plongées · 48 sites · sur cet ordinateur');
+  assert.equal(closedDetail(main(1, 1), t), '1 plongée · 1 site · sur cet ordinateur');
+  assert.equal(closedDetail(main(0, 0), t), '0 plongées · 0 sites · sur cet ordinateur');
+  // Never counted (closed before 12 December 2026, or nothing read yet): only where it is.
+  assert.equal(closedDetail(main(undefined, null), t), 'sur cet ordinateur');
+  assert.equal(closedDetail(null, t), 'sur cet ordinateur');
+  assert.equal(closedDetail(main(312, 48), tFor('en')), '312 dives · 48 sites · on this computer');
 });
 
-test('the card has one row: the logbook of this computer, its name and when it was last closed or opened', () => {
-  assert.deepEqual(recentRows([main('', NOW - 20 * 24 * 3_600_000)], NOW, t, date).map((r) => [r.kind, r.name, r.detail]), [['device', 'Mon carnet', 'Cet ordinateur · ouvert le 2 nov.']]);
-  assert.deepEqual(recentRows([main('Club 2024', NOW - 2 * 60_000)], NOW, t, date).map((r) => [r.name, r.detail]), [['Club 2024', 'Cet ordinateur · fermé il y a 2 min']]);
-  // An older list from the main process never shows more than the one logbook.
-  assert.equal(recentRows([main('a', NOW - 1000), main('b', NOW - 2000)], NOW, t, date).length, 1);
+test('the transition line: the dives, the folder or the service, « le dernier carnet ouvert »', () => {
+  assert.equal(transitionLine({ kind: 'file', folder: 'Documents', dives: 312 }, '', t), '312 plongées · Documents · le dernier carnet ouvert');
+  assert.equal(transitionLine({ kind: 'cloud', folder: 'x', dives: 1 }, 'Google Drive', t), '1 plongée · Google Drive · le dernier carnet ouvert');
+  // The git copy was not current: no count, never a wrong one.
+  assert.equal(transitionLine({ kind: 'file', folder: 'Documents', dives: null }, '', t), 'Documents · le dernier carnet ouvert');
 });
 
-test('the texts of the card are in the four languages', () => {
-  for (const lang of ['fr', 'en', 'de', 'es']) {
-    const r = langs[lang].desktopLogbooks.recents;
-    for (const key of ['title', 'orElse', 'otherChoices']) assert.ok(r[key], `${lang} ${key}`);
-    for (const gone of ['missingIn', 'missingTitle', 'missingText', 'remove', 'search']) assert.equal(r[gone], undefined, `${lang} ${gone}`);
+test('the texts of both screens exist in the four languages, with the same keys', () => {
+  const keys = (lang, group) => Object.keys(langs[lang].desktopLogbooks[group]).sort();
+  for (const group of ['closed', 'transition', 'new', 'menu']) {
+    for (const lang of ['en', 'de', 'es']) assert.deepEqual(keys(lang, group), keys('fr', group), `${lang} ${group}`);
   }
-  assert.equal(langs.fr.desktopLogbooks.recents.title, 'Votre carnet');
-  assert.equal(langs.fr.desktopLogbooks.recents.orElse, 'Ou bien');
+  const fr = langs.fr.desktopLogbooks.transition;
+  assert.equal(fr.title, 'Benthic garde maintenant votre carnet');
+  assert.equal(fr.importOther, 'Importer un autre fichier');
+  assert.equal(fr.empty, 'Commencer avec un carnet vide');
 });
 
-test('the window picks its screen from the list, and the profile is still on the logbook screen', () => {
-  const window = read('components/DesktopFirstLaunch.svelte');
-  assert.match(window, /startMode\(logbooks\.recentLoaded \? logbooks\.recent : null\)/);
-  assert.match(window, /void refreshRecent\(\)/);
-  // The activation screen (an access code) plays the opening too, since 5 December 2026.
-  assert.match(window, /<ReleaseProfile still=\{mode === 'recents' && !accessMode\}[^>]*\/>/);
-  // Task 483: an activation screen (no plan, or nobody signed in) takes the place of the logbook card.
-  assert.match(window, /\{#if mode \|\| accessMode\}<FirstLaunchSteps f7router=\{router\} recents=\{mode === 'recents' && !accessMode\} \/>\{\/if\}/);
-  assert.match(read('components/ReleaseProfile.svelte'), /bc-release-profile--still/);
-});
-
-test('the logbook screen: the card, « Ou bien », three compact neutral choices, the drop line (an import), no demo link', () => {
-  const steps = read('components/FirstLaunchSteps.svelte');
-  const block = steps.slice(steps.indexOf("{#if step === 'start' && recents}"), steps.indexOf("{:else if step === 'start'}"));
-  assert.match(block, /bc-first-launch--or/);
-  assert.equal((block.match(/<ReleaseChoiceRow compact /g) ?? []).length, 3);
-  assert.ok(!/<ReleaseChoiceRow[^>]*\bmain\b/.test(block), 'no filled primary choice');
-  assert.match(block, /dropLine/);
-  assert.ok(!/demo/i.test(block), 'no demo link');
-  assert.match(steps, /\{:else if step === 'start' && recents\}\s*<RecentLogbooks \/>/);
-  const row = read('components/ReleaseChoiceRow.svelte');
-  assert.match(row, /bc-release-row--compact[\s\S]*padding-block: 10px[\s\S]*width: 40px/);
-});
-
-test('the row opens the logbook again in this window; no missing-file dialog is left', () => {
-  const list = read('components/RecentLogbooks.svelte');
-  assert.match(list, /onclick=\{\(\) => void openRecent\(\)\}/);
-  assert.match(list, /<Icon name="desktop"/);
-  assert.ok(!/missing|forgetRecent|relocateRecent/.test(list));
-  assert.match(list, /cursor: pointer/);
-  assert.match(list, /prefers-reduced-motion/);
-  const state = read('lib/desktop-logbooks.svelte.js');
-  assert.match(state, /bridge\(\)\.logbooks\.open\(\)/);
-  assert.ok(!/logbooks\.(exists|forget|relocate)\(/.test(state));
-});
-
-test('« Seulement sur cet ordinateur » has the computer-screen icon on the desktop, the phone with a plus on a phone, the tablet icon elsewhere', () => {
-  assert.match(read('components/FirstLaunchSteps.svelte'), /const deviceIcon = \$derived\(kind === 'desktop' \? 'desktop' : layout\.narrow \? 'handsetPlus' : 'tablet'\)/);
-  assert.match(read('components/Icon.svelte'), /desktop: 'M4 5h16v10H4zM2 19h20'/);
+test('the screens read their lines from this module; « Carnets récents » is gone', () => {
+  assert.match(read('components/DesktopLogbookClosed.svelte'), /closedDetail\(entry, t\)/);
+  assert.match(read('components/DesktopTransition.svelte'), /transitionLine\(/);
+  const store = read('lib/desktop-logbooks.svelte.js');
+  assert.doesNotMatch(store, /recentRows|startMode/);
+  for (const lang of ['fr', 'en', 'de', 'es']) assert.equal(langs[lang].desktopLogbooks.recents, undefined, lang);
 });

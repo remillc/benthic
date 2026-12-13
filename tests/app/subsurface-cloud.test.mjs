@@ -52,9 +52,10 @@ test('the beta never offers to open a logbook in a personal git repository: no r
   assert.match(account, /\{:else if !git\}/);
   const sheet = src('components/SyncFailureSheet.svelte');
   assert.match(sheet, /\} else if \(isRelease\) \{[^}]*navigate\('\/account'\)/);
-  // The desktop's « Nouveau carnet » is the phones' flow (one logbook since 12 December 2026): no git nor cloud of its own.
+  // The desktop's « Nouveau carnet » empties the logbook in place, as the phones' replace does, with its safety copy
+  // (one logbook since 12 December 2026, task 589): no git nor cloud of its own.
   const desktop = src('lib/desktop-logbooks.svelte.js');
-  assert.match(desktop, /enterFromMenu\('new', \{ replace: true \}\)/);
+  assert.match(desktop, /replaceOpenLogbook\(null\)/);
   assert.doesNotMatch(desktop, /where: '(git|cloud)'/);
 });
 

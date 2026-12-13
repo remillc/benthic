@@ -2139,7 +2139,6 @@
     "dropbox": "Dropbox",
     "webdav": "WebDAV o Nextcloud",
     "icloudAccountDesktop": "Cuenta de iCloud de este Mac",
-    "dropLine": "También puedes soltar un archivo de diario en esta ventana.",
     "connectTitle": "Conexión con {service}",
     "notConnected": "Aún sin conexión",
     "connect": "Iniciar sesión en {service}",
@@ -3368,7 +3367,7 @@
       "La pestaña « Feedback » envía un error, un problema de interfaz, una sugerencia o una idea, con captura de pantalla opcional y el registro técnico de la app; la descripción es opcional; al tocarla, la pestaña se desliza a la derecha y vuelve cuando se cierra el diálogo.",
       "Inicio de sesión: una cuenta sin diario en el servidor inicia sesión; « El servidor no responde » aparece solo cuando el servidor no responde; el ojo de un campo de contraseña muestra u oculta la contraseña.",
       "Importar desde divelogs.de: nombres de los campos dentro de los campos; paso « Leyendo sitios y equipo » visible durante la lectura; « Descargar de divelogs.de » en el diario vacío añade las inmersiones a ese diario.",
-      "Varios: un diario nuevo incluye diez tipos de botella habituales (AL80, 12L 232 bar…), que puedes renombrar o borrar; inmersiones marcadas como no válidas se muestran y cuentan en las estadísticas como las demás; se quitan el interruptor « Inmersión no válida » y el ajuste que las ocultaba; iPad: el título « Mantenimiento » de un recordatorio está arriba de su panel, ya no sobre la lista; la exportación UDDF del diario completo incluye también tu equipo y tu perfil de buceador (certificaciones, seguros, certificados médicos), y cada inmersión indica el equipo usado; exportación « Archivo Benthic »: progreso visible mientras se crea el archivo, con « Cancelar »; tableta Android: en « Acerca de », « Ver en GitHub » y « Sitio web » se alinean con las dos columnas, y la página conserva sus márgenes al abrirse desde el primer inicio y cabe sin desplazarse en horizontal ; escritorio: un solo diario, en una sola ventana; para cambiar de diario, importa uno que reemplace el actual; se retiran «Abrir diario…», «Diarios recientes» y la apertura de un archivo .ssrf como diario."
+      "Varios: un diario nuevo incluye diez tipos de botella habituales (AL80, 12L 232 bar…), que puedes renombrar o borrar; inmersiones marcadas como no válidas se muestran y cuentan en las estadísticas como las demás; se quitan el interruptor « Inmersión no válida » y el ajuste que las ocultaba; iPad: el título « Mantenimiento » de un recordatorio está arriba de su panel, ya no sobre la lista; la exportación UDDF del diario completo incluye también tu equipo y tu perfil de buceador (certificaciones, seguros, certificados médicos), y cada inmersión indica el equipo usado; exportación « Archivo Benthic »: progreso visible mientras se crea el archivo, con « Cancelar »; tableta Android: en « Acerca de », « Ver en GitHub » y « Sitio web » se alinean con las dos columnas, y la página conserva sus márgenes al abrirse desde el primer inicio y cabe sin desplazarse en horizontal ; escritorio: un solo diario, en una sola ventana; para cambiar de diario, importa uno que reemplace el actual; se retiran «Abrir diario…», «Diarios recientes», «Abrir al iniciar» y la apertura de un archivo .ssrf como diario; «Cerrar diario» muestra «Diario cerrado», con «Abrir»; «Nuevo diario…» ofrece «Exportar antes…»; un archivo soltado en la ventana ya no se importa; tras la actualización, el antiguo archivo de diario se ofrece para importar una vez, sin modificarlo; título de la ventana: «Benthic»."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",
@@ -4963,29 +4962,9 @@
     },
     "menu": {
       "newLogbook": "Nuevo diario…",
-      "closeLogbook": "Cerrar diario"
-    },
-    "start": {
-      "empty": "El diario está cerrado",
-      "newLogbook": "Nuevo diario…",
-      "drop": "También se puede soltar un archivo de diario en esta ventana.",
-      "dropHere": "Soltar el archivo para abrirlo",
-      "newHint": "Reemplaza el diario de este equipo."
-    },
-    "recents": {
-      "title": "Tu diario",
-      "orElse": "O bien",
-      "otherChoices": "Otras opciones"
-    },
-    "source": {
-      "device": "Este equipo"
-    },
-    "when": {
-      "openNow": "abierto ahora",
-      "closedNow": "cerrado hace un momento",
-      "closedMinutes": "cerrado hace {n} min",
-      "closedHours": "cerrado hace {n} h",
-      "openedOn": "abierto el {date}"
+      "closeLogbook": "Cerrar diario",
+      "renameLogbook": "Cambiar nombre del diario…",
+      "label": "Diario «{name}»"
     },
     "new": {
       "errors": {
@@ -4998,7 +4977,16 @@
         "NOT_EMPTY": "Este repositorio ya contiene algo distinto de un diario.",
         "NETWORK": "El servidor no responde. Revisar la conexión.",
         "other": "No se pudo crear el diario."
-      }
+      },
+      "title": "Nuevo diario",
+      "name": "Nombre del diario",
+      "defaultName": "Diario {year}",
+      "replaces": "«{name}» y sus {n} inmersiones se reemplazarán por este diario vacío. Expórtalo antes para conservarlo.",
+      "replacesOne": "«{name}» y su inmersión se reemplazarán por este diario vacío. Expórtalo antes para conservarlo.",
+      "exportFirst": "Exportar antes…",
+      "replace": "Reemplazar",
+      "create": "Crear",
+      "failed": "No se pudo reemplazar el diario."
     },
     "ready": {
       "title": "El diario está listo",
@@ -5008,17 +4996,30 @@
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Anotar una inmersión a mano",
       "manualHelp": "Para una inmersión sin ordenador de buceo",
-      "drop": "También se puede soltar un archivo en esta ventana.",
       "whereDevice": "“{name}” se guarda en este equipo. Añadir las primeras inmersiones:",
       "whereAccount": "“{name}” se guarda en tu cuenta Benthic+. Añadir las primeras inmersiones:"
-    }
-  },
-  "desktopCloud": {
-    "startup": {
-      "label": "Abrir al iniciar",
-      "text": "El diario se abre al iniciar, salvo si estaba cerrado al salir de Benthic",
-      "last": "El diario",
-      "ask": "La pantalla de inicio"
+    },
+    "closed": {
+      "title": "Diario cerrado",
+      "open": "Abrir",
+      "import": "Importar un diario…",
+      "note": "Importar un diario o crear uno nuevo reemplaza «{name}», tras confirmar. Expórtalo antes para conservarlo.",
+      "dives": "{n} inmersiones",
+      "diveOne": "1 inmersión",
+      "sites": "{n} sitios",
+      "siteOne": "1 sitio",
+      "here": "en este ordenador"
+    },
+    "transition": {
+      "title": "Benthic guarda ahora tu diario",
+      "text": "Como en el teléfono, tu diario vive en Benthic. Tu archivo «{file}» sigue en {folder}, intacto: impórtalo para seguir con tus inmersiones.",
+      "textCloud": "Como en el teléfono, tu diario vive en Benthic. Tu archivo «{file}» sigue en {service}, intacto: importa la copia descargada para seguir con tus inmersiones.",
+      "importFile": "Importar {file}",
+      "importOther": "Importar otro archivo",
+      "importOtherHelp": "Un archivo .ssrf, .xml, UDDF o FIT, o tu cuenta de divelogs.de.",
+      "empty": "Empezar con un diario vacío",
+      "emptyHelp": "Podrás importar más tarde.",
+      "last": "el último diario abierto"
     }
   },
   "desktopDetail": {
@@ -5308,11 +5309,6 @@
       "large": "Grande",
       "keys": "{plus} y {minus}"
     },
-    "file": {
-      "title": "Archivo del diario",
-      "location": "Ubicación",
-      "show": "Mostrar en la carpeta"
-    },
     "account": {
       "sheet": "Cuenta",
       "unmetered": "Solo con Wi-Fi o cable",
@@ -5598,7 +5594,6 @@
     "changeFailed": "No se pudo hacer el cambio. El diario no ha cambiado.",
     "newTrip": "Nuevo viaje",
     "columns": "Columnas",
-    "dropNote": "Arrastrar un archivo de diario (.ssrf, .xml, .fit…) a la ventana para importarlo.",
     "noMatch": "Ninguna inmersión coincide con la búsqueda.",
     "resize": "Ancho del diario",
     "numbers": "N.º {numbers}",
@@ -8089,8 +8084,6 @@
     "divePhotos": "Fotos",
     "diveNote": "Si la inmersión ya está en el diario, no se añade nada. Se añaden las piezas de equipo que usted no tiene.",
     "diveAction": "Añadir",
-    "dropTitle": "Suelte para importar",
-    "dropText": "Después elegirá: añadir las inmersiones o reemplazar el diario.",
     "doneAdd": {
       "one": "{n} inmersión añadida a « {name} ».",
       "other": "{n} inmersiones añadidas a « {name} »."

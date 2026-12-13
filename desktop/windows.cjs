@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0
 // The window of the desktop app: one window, one logbook (decided on 12 December 2026; desktop/logbooks.cjs). The window
-// holds the logbook, or nothing after « Fermer le carnet » (the start screen). This module opens the window and answers
-// the interface's 'bc:logbooks' messages: reopen, close, rename, the start-up choice, and the new logbook of the start
-// screen, which replaces the logbook of this computer once the diver confirmed. Electron's objects are passed in, so
+// holds the logbook, or nothing after « Fermer le carnet » (« Carnet fermé »). This module opens the window and answers
+// the interface's 'bc:logbooks' messages: reopen, close (with the counts « Carnet fermé » shows), rename, the transition
+// screen's former logbook (task 2026-12-12-589), and the first launch's new logbook, which replaces the logbook of this
+// computer once the diver confirmed. Electron's objects are passed in, so
 // that tests/desktop/windows.test.mjs runs it with a fake Electron.
 'use strict';
 
@@ -25,36 +26,20 @@ const logbooks = require('./logbooks.cjs');
  * @param {(url: string) => boolean} options.isAppUrl
  * @param {{ load: Function, track: Function }} [options.windowState]
  * @param {() => void} [options.onChange] the logbook was opened, closed or renamed (the Mac menu is rebuilt)
+ * @param {string} [options.stageDir] where files are copied for the core to import (the plugin's import area)
  */
-function createWindowManager({ electron, bridge, store, ipcMain, texts, userData, platform, preload, icon, entryUrl, isAppUrl, windowState, onChange = () => {} }) {
+function createWindowManager({ electron, bridge, store, ipcMain, texts, userData, platform, preload, icon, entryUrl, isAppUrl, windowState, onChange = () => {}, stageDir = path.join(require('node:os').tmpdir(), 'benthic', 'import') }) {
   const { BrowserWindow, dialog, shell } = electron;
   /** @type {any} the one window */
   let window = null;
 
-  const mainName = () => texts().desktopLogbooks.mainName;
-  /** True from the moment the app quits: whether the logbook is open then is what the next start opens. */
-  let quitting = false;
-
   const alive = () => (window && !window.isDestroyed() ? window : null);
 
-  /** « Ouvrir au démarrage » > « Le dernier carnet »: whether the logbook is open is kept, unless the app is quitting. */
-  function rememberOpen() {
-    const win = alive();
-    if (quitting || !win) return;
-    try {
-      store.setOpen(bridge.descriptorOf(win.webContents.id) !== null);
-    } catch (e) {
-      console.error('[desktop] Keeping whether the logbook is open', e.message);
-    }
-  }
+  const mainName = () => texts().desktopLogbooks.mainName;
+  const notify = () => onChange();
 
-  const notify = () => {
-    rememberOpen();
-    onChange();
-  };
-
-  function titleOf(/** @type {any} */ descriptor) {
-    return logbooks.windowTitle(descriptor, mainName());
+  function titleOf() {
+    return logbooks.windowTitle();
   }
 
   function focus(/** @type {any} */ win) {
@@ -78,7 +63,7 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
       minWidth: 768,
       minHeight: 560,
       show: false,
-      title: titleOf(descriptor),
+      title: titleOf(),
       icon,
       backgroundColor: '#F5F4F0',
       autoHideMenuBar: platform !== 'darwin',
@@ -105,10 +90,6 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
         if (/^https?:/.test(url)) shell.openExternal(url);
       }
     });
-    // Closing the window quits the app on Windows and Linux: whether the logbook is open now is what the next start opens.
-    win.on('close', () => {
-      if (platform !== 'darwin') beforeQuit();
-    });
     win.on('closed', () => {
       if (window === win) window = null;
       bridge.detach(key);
@@ -125,29 +106,12 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
     return create(true);
   }
 
-  /**
-   * The window of the start: the logbook, unless the diver closed it before quitting (after the logbook was opened
-   * once) or chose « Choisir à chaque fois »: then the start screen.
-   */
-  function openStartup() {
-    const closed = store.list().length > 0 && !store.wasOpen();
-    return create(!(store.startup() === 'ask' || closed));
-  }
-
-  /** The app is quitting: whether the logbook is open now is what the next start opens. */
-  function beforeQuit() {
-    if (quitting) return;
-    rememberOpen();
-    quitting = true;
-  }
-
   /** The window holds the logbook again (the start screen's « reopen »), or the logbook made anew. @param {any} win */
   async function openIn(win) {
     const key = win.webContents.id;
     const d = store.withSavedName();
     await bridge.setDescriptor(key, d);
     store.remember();
-    win.setTitle(titleOf(d));
     win.webContents.reload();
     notify();
     return d;
@@ -157,11 +121,11 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
    * « Fermer le carnet »: the window shows the start screen (nothing is asked; changes are already saved). Answers false
    * when the window was already on the start screen. @param {any} win
    */
-  async function closeLogbook(win) {
+  async function closeLogbook(win, /** @type {any} */ counts) {
     const key = win.webContents.id;
     if (bridge.descriptorOf(key) === null) return false;
+    if (counts) store.setCounts(counts);
     await bridge.setDescriptor(key, null);
-    win.setTitle(titleOf(null));
     win.webContents.reload();
     notify();
     return true;
@@ -261,6 +225,24 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
     return store.list().map((e) => ({ ...e, open }));
   }
 
+  /**
+   * The former file or cloud logbook of the transition screen (task 2026-12-12-589), with its dives when Benthic's copy of
+   * it is current, or null. @param {any} win
+   */
+  async function transition(win) {
+    const t = store.transition();
+    if (!t) return null;
+    let dives = null;
+    if (t.repo && win) {
+      try {
+        dives = Number(await bridge.callFor(win.webContents.id, 'countDives', { log: t.repo }));
+      } catch {
+        dives = null;
+      }
+    }
+    return { kind: t.kind, file: t.file, fileName: t.fileName, folder: t.folder, provider: t.provider, dives: Number.isFinite(dives) ? dives : null };
+  }
+
   /** @param {any} event @param {string} op @param {any} [options] */
   async function handle(event, op, options = {}) {
     const win = fromEvent(event) ?? alive();
@@ -272,21 +254,32 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
         await openIn(win);
         return { opened: true };
       case 'close':
-        if (win) await closeLogbook(win);
+        if (win) await closeLogbook(win, options);
         return true;
       case 'rename': {
         const renamed = store.rename(options.name);
         if (win && bridge.descriptorOf(win.webContents.id)) {
           bridge.setDescriptorName(win.webContents.id, renamed.name);
-          win.setTitle(titleOf(renamed));
         }
         notify();
         return renamed;
       }
-      case 'startup':
-        return { mode: store.startup() };
-      case 'setStartup':
-        return { mode: store.setStartup(String(options.mode)) };
+      case 'transition':
+        return transition(win);
+      case 'transitionStage': {
+        // « Importer {fichier} »: a copy of the former logbook's file where the plugin imports from; the file itself is
+        // never written to nor deleted.
+        const t = store.transition();
+        if (!t) throw new Error('NOT_FOUND');
+        await fs.promises.mkdir(stageDir, { recursive: true, mode: 0o700 });
+        const name = path.basename(t.fileName || t.file);
+        const staged = path.join(stageDir, `import-${Date.now()}-${name.replace(/[^A-Za-z0-9._-]/g, '_')}`);
+        await fs.promises.copyFile(t.file, staged);
+        return { path: staged, name };
+      }
+      case 'transitionDone':
+        store.transitionDone();
+        return true;
       case 'create':
         return createLogbook(options, win);
       default:
@@ -298,8 +291,8 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
 
   return {
     openMain,
-    openStartup,
-    beforeQuit,
+    /** The start always opens the logbook (task 2026-12-12-589: no start-up choice). */
+    openStartup: openMain,
     closeLogbook,
     recent,
     handle,
@@ -307,7 +300,7 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
     focused: () => BrowserWindow.getFocusedWindow(),
     all: () => (alive() ? [alive()] : []),
     /** The window, opened as at start when there is none (a .benthic file opened while no window is open, task 2026-12-11-572). */
-    openWindow: () => alive() ?? openStartup(),
+    openWindow: () => alive() ?? openMain(),
     focus,
     titleOf,
   };

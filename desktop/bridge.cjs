@@ -364,11 +364,11 @@ class HostProcess {
  *   BrowserWindows
  * @param {() => any} [options.electron] the electron module, for BrowserWindow (tests replace it)
  * @param {boolean} [options.mas] the Mac App Store build (`process.mas`): « Enregistrer dans Téléchargements » asks where
- * @param {{ adoptFile: () => string|null, adoptFileDone: () => void, adoptedFrom?: string|null }} [options.adoption] the file
- *   an older logbook left to import into the logbook, once (logbooks.cjs adoptLegacyLogbook)
+ * @param {string|null} [options.adoptedFrom] the id of the logbook whose git copy became the logbook (logbooks.cjs
+ *   adoptLegacyLogbook): the page moves that logbook's own keys once
  * @returns {{ call: (method: string, args?: object) => Promise<any>, stop: () => Promise<void>, paths: object }}
  */
-function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, onHostCrash, mas = false, adoption }) {
+function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resourcesDir, broadcast, electron, onHostCrash, mas = false, adoptedFrom = null }) {
   const userData = app.getPath('userData');
   const tempDir = path.join(app.getPath('temp'), 'benthic');
   const resources = resourcesDir
@@ -440,10 +440,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
         onHostCrash?.(reason);
         emit(ctx, 'bc:core-event', 'coreRestarted', {});
       },
-      async onStart(sendRaw) {
-        await coreSetup(sendRaw);
-        if (ctx.descriptor) await importAdoptedFile(sendRaw);
-      },
+      onStart: (sendRaw) => coreSetup(sendRaw),
     });
     contexts.set(key, ctx);
     return ctx;
@@ -494,26 +491,6 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (!ctx?.descriptor) throw new Error('NO_LOGBOOK');
     ctx.descriptor = { ...ctx.descriptor, name };
     return ctx.descriptor;
-  }
-
-  // --- The logbook kept in a file before 12 December 2026 (logbooks.cjs adoptLegacyLogbook) ---
-
-  /**
-   * At the first start of the logbook's helper after the move to one logbook: a .ssrf file that had changed since
-   * Benthic last wrote it is imported into the logbook, once. A failure is logged and not tried again: the file is
-   * still where it was, for « Importer ».
-   */
-  async function importAdoptedFile(sendRaw) {
-    const file = adoption?.adoptFile();
-    if (!file) return;
-    const repo = logbooks.mainRepo(userData);
-    try {
-      if (!fs.existsSync(repo)) await sendRaw('importFile', { source: file, repo: `${repo}[main]` });
-    } catch (e) {
-      log(`The logbook file could not be imported: ${e.message}`);
-    } finally {
-      adoption?.adoptFileDone();
-    }
   }
 
   /**
@@ -1003,7 +980,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   };
 
   ipcMain.on('bc:paths', (event) => {
-    event.returnValue = { ...paths, platform: process.platform, logbook: contextFor(event).descriptor, adoptedFrom: adoption?.adoptedFrom ?? null };
+    event.returnValue = { ...paths, platform: process.platform, logbook: contextFor(event).descriptor, adoptedFrom };
   });
   ipcMain.handle('bc:core', answer((event, method, args) => coreCall(method, args, contextFor(event))));
   // Bluetooth packets for the download (web-bluetooth.js -> WindowBtTransport): one message per packet, in order,

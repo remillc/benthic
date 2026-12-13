@@ -2033,7 +2033,6 @@
     "dropbox": "Dropbox",
     "webdav": "WebDAV oder Nextcloud",
     "icloudAccountDesktop": "iCloud-Konto dieses Macs",
-    "dropLine": "Du kannst auch eine Logbuchdatei auf dieses Fenster ziehen.",
     "connectTitle": "Verbindung zu {service}",
     "notConnected": "Noch nicht verbunden",
     "connect": "Bei {service} anmelden",
@@ -3203,7 +3202,7 @@
       "Der Reiter « Feedback » sendet einen Fehler, ein Problem der Oberfläche, einen Vorschlag oder eine Idee, wahlweise mit Bildschirmfoto, und das technische Protokoll der App; die Beschreibung ist freiwillig; angetippt gleitet der Reiter nach rechts hinaus und kommt zurück, wenn der Dialog schließt.",
       "Anmeldung: Ein Konto ohne Logbuch auf dem Server meldet sich an; « Der Server antwortet nicht » erscheint nur, wenn der Server nicht antwortet; das Auge eines Passwortfelds zeigt das Passwort an oder blendet es aus.",
       "Import von divelogs.de: Feldnamen in den Feldern; Schritt « Tauchplätze und Ausrüstung werden gelesen » während des Lesens; « Von divelogs.de laden » im leeren Logbuch fügt die Tauchgänge diesem Logbuch hinzu.",
-      "Verschiedenes: Ein neues Logbuch enthält zehn gängige Flaschentypen (AL80, 12L 232 bar…), die du umbenennen oder löschen kannst; als ungültig markierte Tauchgänge werden wie alle anderen angezeigt und in der Statistik gezählt; der Schalter « Ungültiger Tauchgang » und die Einstellung, die sie ausblendete, sind entfernt; iPad: Der Titel « Wartung » einer Erinnerung steht oben in ihrem Bereich, nicht mehr über der Liste; der UDDF-Export des ganzen Logbuchs enthält auch deine Ausrüstung und dein Taucherprofil (Brevets, Versicherungen, ärztliche Atteste), und jeder Tauchgang nennt die verwendete Ausrüstung; Export « Benthic-Datei »: Fortschritt beim Erstellen der Datei sichtbar, mit « Abbrechen »; Android-Tablet: In « Über » stehen « Auf GitHub ansehen » und « Website » über den zwei Spalten, und die Seite behält ihre Ränder, wenn sie beim ersten Start geöffnet wird, und passt im Querformat ohne Scrollen ; Desktop: ein Logbuch in einem Fenster; zum Wechseln ein Logbuch importieren, das das aktuelle ersetzt; „Logbuch öffnen…“, „Letzte Logbücher“ und das Öffnen einer .ssrf-Datei als Logbuch entfallen."
+      "Verschiedenes: Ein neues Logbuch enthält zehn gängige Flaschentypen (AL80, 12L 232 bar…), die du umbenennen oder löschen kannst; als ungültig markierte Tauchgänge werden wie alle anderen angezeigt und in der Statistik gezählt; der Schalter « Ungültiger Tauchgang » und die Einstellung, die sie ausblendete, sind entfernt; iPad: Der Titel « Wartung » einer Erinnerung steht oben in ihrem Bereich, nicht mehr über der Liste; der UDDF-Export des ganzen Logbuchs enthält auch deine Ausrüstung und dein Taucherprofil (Brevets, Versicherungen, ärztliche Atteste), und jeder Tauchgang nennt die verwendete Ausrüstung; Export « Benthic-Datei »: Fortschritt beim Erstellen der Datei sichtbar, mit « Abbrechen »; Android-Tablet: In « Über » stehen « Auf GitHub ansehen » und « Website » über den zwei Spalten, und die Seite behält ihre Ränder, wenn sie beim ersten Start geöffnet wird, und passt im Querformat ohne Scrollen ; Desktop: ein Logbuch in einem Fenster; zum Wechseln ein Logbuch importieren, das das aktuelle ersetzt; „Logbuch öffnen…“, „Letzte Logbücher“, „Beim Start öffnen“ und das Öffnen einer .ssrf-Datei als Logbuch entfallen; „Logbuch schließen“ zeigt „Logbuch geschlossen“ mit „Öffnen“; „Neues Logbuch…“ bietet „Zuerst exportieren…“; eine auf das Fenster gezogene Datei wird nicht mehr importiert; nach dem Update wird die frühere Logbuchdatei einmal zum Import angeboten und nicht verändert; Fenstertitel: „Benthic“."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
@@ -4763,29 +4762,9 @@
     },
     "menu": {
       "newLogbook": "Neues Logbuch…",
-      "closeLogbook": "Logbuch schließen"
-    },
-    "start": {
-      "empty": "Das Logbuch ist geschlossen",
-      "newLogbook": "Neues Logbuch…",
-      "drop": "Eine Logbuchdatei kann auch auf dieses Fenster gezogen werden.",
-      "dropHere": "Datei ablegen, um sie zu öffnen",
-      "newHint": "Ersetzt das Logbuch auf diesem Computer."
-    },
-    "recents": {
-      "title": "Dein Logbuch",
-      "orElse": "Oder",
-      "otherChoices": "Weitere Optionen"
-    },
-    "source": {
-      "device": "Dieser Computer"
-    },
-    "when": {
-      "openNow": "jetzt geöffnet",
-      "closedNow": "gerade geschlossen",
-      "closedMinutes": "vor {n} Min. geschlossen",
-      "closedHours": "vor {n} Std. geschlossen",
-      "openedOn": "geöffnet am {date}"
+      "closeLogbook": "Logbuch schließen",
+      "renameLogbook": "Logbuch umbenennen…",
+      "label": "Logbuch „{name}“"
     },
     "new": {
       "errors": {
@@ -4798,7 +4777,16 @@
         "NOT_EMPTY": "Dieses Repository enthält schon etwas anderes als ein Logbuch.",
         "NETWORK": "Der Server antwortet nicht. Verbindung prüfen.",
         "other": "Das Logbuch konnte nicht erstellt werden."
-      }
+      },
+      "title": "Neues Logbuch",
+      "name": "Name des Logbuchs",
+      "defaultName": "Logbuch {year}",
+      "replaces": "„{name}“ und seine {n} Tauchgänge werden durch dieses leere Logbuch ersetzt. Exportieren Sie es zuerst, um es zu behalten.",
+      "replacesOne": "„{name}“ und sein Tauchgang werden durch dieses leere Logbuch ersetzt. Exportieren Sie es zuerst, um es zu behalten.",
+      "exportFirst": "Zuerst exportieren…",
+      "replace": "Ersetzen",
+      "create": "Erstellen",
+      "failed": "Das Logbuch konnte nicht ersetzt werden."
     },
     "ready": {
       "title": "Das Logbuch ist bereit",
@@ -4808,17 +4796,30 @@
       "importHelp": "Subsurface, UDDF, divelogs.de, Garmin .fit…",
       "manual": "Tauchgang von Hand eintragen",
       "manualHelp": "Für einen Tauchgang ohne Computer",
-      "drop": "Eine Datei kann auch auf dieses Fenster gezogen werden.",
       "whereDevice": "„{name}“ wird auf diesem Computer gespeichert. Erste Tauchgänge hinzufügen:",
       "whereAccount": "„{name}“ wird in deinem Benthic+-Konto gespeichert. Erste Tauchgänge hinzufügen:"
-    }
-  },
-  "desktopCloud": {
-    "startup": {
-      "label": "Beim Start öffnen",
-      "text": "Das Logbuch öffnet sich beim Start, außer es war beim Beenden von Benthic geschlossen",
-      "last": "Das Logbuch",
-      "ask": "Der Startbildschirm"
+    },
+    "closed": {
+      "title": "Logbuch geschlossen",
+      "open": "Öffnen",
+      "import": "Logbuch importieren…",
+      "note": "Ein Logbuch zu importieren oder ein neues zu erstellen ersetzt „{name}“, nach Bestätigung. Exportieren Sie es zuerst, um es zu behalten.",
+      "dives": "{n} Tauchgänge",
+      "diveOne": "1 Tauchgang",
+      "sites": "{n} Tauchplätze",
+      "siteOne": "1 Tauchplatz",
+      "here": "auf diesem Computer"
+    },
+    "transition": {
+      "title": "Benthic verwahrt jetzt Ihr Logbuch",
+      "text": "Wie auf dem Telefon lebt Ihr Logbuch in Benthic. Ihre Datei „{file}“ bleibt unverändert in {folder}: Importieren Sie sie, um mit Ihren Tauchgängen weiterzumachen.",
+      "textCloud": "Wie auf dem Telefon lebt Ihr Logbuch in Benthic. Ihre Datei „{file}“ bleibt unverändert in {service}: Importieren Sie die heruntergeladene Kopie, um mit Ihren Tauchgängen weiterzumachen.",
+      "importFile": "{file} importieren",
+      "importOther": "Andere Datei importieren",
+      "importOtherHelp": "Eine .ssrf-, .xml-, UDDF- oder FIT-Datei oder Ihr divelogs.de-Konto.",
+      "empty": "Mit einem leeren Logbuch beginnen",
+      "emptyHelp": "Sie können später importieren.",
+      "last": "das zuletzt geöffnete Logbuch"
     }
   },
   "desktopDetail": {
@@ -5105,11 +5106,6 @@
       "large": "Groß",
       "keys": "{plus} und {minus}"
     },
-    "file": {
-      "title": "Logbuchdatei",
-      "location": "Speicherort",
-      "show": "Im Ordner anzeigen"
-    },
     "account": {
       "sheet": "Konto",
       "unmetered": "Nur über WLAN oder Kabel",
@@ -5386,7 +5382,6 @@
     "changeFailed": "Die Änderung war nicht möglich. Das Logbuch ist unverändert.",
     "newTrip": "Neue Reise",
     "columns": "Spalten",
-    "dropNote": "Logbuchdatei (.ssrf, .xml, .fit…) zum Importieren auf das Fenster ziehen.",
     "noMatch": "Kein Tauchgang passt zur Suche.",
     "resize": "Breite des Logbuchs",
     "numbers": "Nr. {numbers}",
@@ -7805,8 +7800,6 @@
     "divePhotos": "Fotos",
     "diveNote": "Wenn der Tauchgang schon im Logbuch ist, wird nichts hinzugefügt. Ausrüstungsteile, die Sie nicht haben, werden hinzugefügt.",
     "diveAction": "Hinzufügen",
-    "dropTitle": "Zum Importieren ablegen",
-    "dropText": "Danach wählen Sie: Tauchgänge hinzufügen oder das Logbuch ersetzen.",
     "doneAdd": {
       "one": "{n} Tauchgang zu « {name} » hinzugefügt.",
       "other": "{n} Tauchgänge zu « {name} » hinzugefügt."

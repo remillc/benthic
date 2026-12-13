@@ -21,24 +21,26 @@
   import FirstLaunchSteps from './FirstLaunchSteps.svelte';
   import { navigation } from '../lib/navigation.svelte.js';
   import { logbooks, refreshRecent } from '../lib/desktop-logbooks.svelte.js';
-  import { startMode } from '../lib/desktop-recents.js';
   import { flow } from '../lib/first-launch.svelte.js';
   import { activationScreen } from '../lib/desktop-access.svelte.js';
   import { signInAsked } from '../lib/desktop-sample.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { t } from '../lib/i18n.js';
+  import DesktopTransition from './DesktopTransition.svelte';
 
   /** A page is open over the start screen: the token help of the git step (About is a popup, above this screen). */
   let pushed = $state(false);
   const visible = $derived(navigation.section !== 'account' && !pushed);
   /** The screen: the first launch, or the recent logbooks; null until the list is read. */
   const plusPanel = $derived(currentStep() === 'benthicPlusReady');
-  const mode = $derived(startMode(logbooks.recentLoaded ? logbooks.recent : null));
+  // Since 12 December 2026 the window without a logbook is « Carnet fermé » (components/DesktopLogbookClosed.svelte): this
+  // screen shows only the first launch and the activation.
+  const mode = 'first';
   // Task 2026-12-03-483: the activation. Nobody signed in, an account with no plan, or an account with a plan and no logbook yet:
   // the first step is components/DesktopActivation.svelte (« Pour commencer », « Aucun forfait actif », or the plan line). An
   // account with a plan and recent logbooks keeps the recent logbooks. The steps a sign-in started are never cut: only the
   // first step is set when the screen comes, and nothing is reset when it goes.
-  const accessMode = $derived(activationScreen(noLogbook, mode === 'recents'));
+  const accessMode = $derived(activationScreen(noLogbook, logbooks.recent.length > 0));
   /** The sample's « Se connecter » loaded the window again to sign in: the sign-in step opens once. */
   let signInPending = signInAsked;
   $effect(() => {
@@ -92,12 +94,12 @@
     {:else}
       <h1 class="bc-desktop-first-launch--headline">{t('welcomeRelease.headline')}</h1>
       <p class="bc-desktop-first-launch--intro">{t('welcomeRelease.intro')}</p>
-      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={mode === 'recents' && !accessMode} chips={mode !== 'recents' || !!accessMode} /></div>
+      <div class="bc-desktop-first-launch--profile"><ReleaseProfile still={!!logbooks.transition && !accessMode} chips={!logbooks.transition || !!accessMode} /></div>
     {/if}
   </section>
 
   <div class="bc-desktop-first-launch--steps">
-    {#if mode || accessMode}<FirstLaunchSteps f7router={router} recents={mode === 'recents' && !accessMode} />{/if}
+    {#if logbooks.transition && !accessMode}<DesktopTransition />{:else if mode || accessMode}<FirstLaunchSteps f7router={router} />{/if}
   </div>
 </main>
 
