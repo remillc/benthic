@@ -11356,4 +11356,20 @@ Christian decided this on 14 December 2026. Work in `main`, in `site/`. Do it af
 - [ ] No Google request before « Accepter » nor after « Refuser » (network tab, screenshots).
 - [ ] Banner as drawn, four languages, computer and phone; buttons of equal weight.
 - [ ] « Témoins » / « Cookies » in every footer reopens the banner; withdrawing removes the cookies.
-- [ ] Privacy policy section shown to Christian.
+- [x] Privacy policy section shown to Christian.
+
+**Privacy policy text approved by Christian on 14 December 2026** (French word for word; the English file is its translation). New section:
+
+> **Mesure d'audience du site web**
+>
+> Cette section concerne seulement le site benthicdivelog.app, pas l'application.
+>
+> Si vous choisissez « Accepter », le site utilise Google Analytics pour compter les visites : pages vues, site d'où vous venez, pays ou région approximatifs, type d'appareil et de navigateur. Google traite ces données pour nous, et ses serveurs peuvent se trouver hors de votre pays. Elles sont conservées 14 mois.
+>
+> Avant votre choix, ou si vous choisissez « Refuser », rien n'est envoyé à Google et aucun témoin de mesure n'est déposé. Votre choix est gardé 12 mois dans votre navigateur. Pour le changer, ouvrez « Témoins » au bas de chaque page. Si vous refusez après avoir accepté, les témoins de Google Analytics sont effacés.
+
+In « En bref », the line « Pas de publicité, pas de mesure d'audience, pas de traceur. » becomes:
+
+> Pas de publicité. Dans l'application, pas de mesure d'audience ni de traceur. Sur le site web, une mesure d'audience seulement si vous l'acceptez.
+
+Before going online: the data retention of the Google Analytics property must be set to 14 months (Christian).
