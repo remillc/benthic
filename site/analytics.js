@@ -6,6 +6,9 @@
 //   scripts, checks). The kept choice does not change.
 // - Google gets the address of a page without its parameters (a link of the app can hold a dive's date or a plan), except utm_*, and the
 //   site the visitor comes from without the page. Only the published site is measured, never a local copy or a preview.
+// - The purchase of Benthic Bureau: `view_item` (its page), then from the purchase page (build.mjs, buyBody) `begin_checkout`,
+//   `add_payment_info`, `purchase`, `checkout_error`; `desktop_download` on a click on an installer. Never a name, an
+//   address or a card.
 (function () {
   var ID = 'G-YLDTTJQ5FG';
   var KEY = 'bc.analytics';
@@ -17,6 +20,9 @@
   var measured = banner.getAttribute('data-measured') === 'yes';
   var fromFooter = false;
   var loaded = false;
+  /** @type {[string, object][]} the events of this page before « Accepter »: sent after it, never without it. */
+  var waiting = [];
+  var ITEM = { item_id: 'benthic-bureau', item_name: 'Benthic Bureau', quantity: 1 };
 
   /** A storage the browser refuses (private mode, setting) reads as empty. */
   function read(store, key) { try { return window[store].getItem(key); } catch (e) { return null; } }
@@ -59,7 +65,29 @@
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID;
     document.head.appendChild(script);
+    waiting.splice(0).forEach(function (e) { window.gtag('event', e[0], e[1]); });
   }
+
+  /**
+   * Measures a step, if the visitor accepted. `done` runs once Google has it, after 600 ms at most, or at once when nothing is sent:
+   * for a page that leaves right after.
+   */
+  window.bcMeasure = function (name, params, done) {
+    var on = loaded && window['ga-disable-' + ID] === false;
+    if (!on) {
+      if (!choice()) waiting.push([name, params]);
+      if (done) done();
+      return;
+    }
+    if (done) {
+      var once = function () { if (done) { var f = done; done = null; f(); } };
+      params = Object.assign({}, params, { event_callback: once });
+      setTimeout(once, 600);
+    }
+    window.gtag('event', name, params);
+  };
+  /** The product, with a price. */
+  window.bcMeasureItem = function (price) { return [Object.assign({}, ITEM, { price: price })]; };
 
   function stop() {
     window['ga-disable-' + ID] = true;
@@ -88,6 +116,14 @@
     banner.querySelector('[data-choice="no"]').focus({ preventScroll: true });
   });
 
+  document.addEventListener('click', function (e) {
+    var installer = e.target.closest && e.target.closest('a[href*="/desktop/latest/"]');
+    if (installer) window.bcMeasure('desktop_download', { system: installer.href.split('/').pop() });
+  });
+
   if (choice() === 'yes') start();
   else if (!choice() && measured && !off) banner.hidden = false;
+
+  var price = Number(banner.getAttribute('data-item-price'));
+  if (price) window.bcMeasure('view_item', { currency: 'USD', value: price, items: window.bcMeasureItem(price) });
 })();
