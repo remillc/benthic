@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 380
+Next number: 381
 
 ## List
 
@@ -90,3 +90,4 @@ Next number: 380
 - #377 [code] Bureau : « Séparer » (menu Plongée) est toujours gris : la façade du cœur n’a pas de fonction pour séparer une plongée. Noté le 14 déc. 2026 (tâche 597).
 - #378 [design] Benthic Bureau, Windows et Linux : renommer le carnet depuis les menus (aucune commande aujourd’hui ; un carnet en dépôt git garde le nom du carnet). Noté le 14 déc. 2026 (tâche 596).
 - #379 [design] Bureau : Importer, Exporter, Imprimer et Colonnes sont gris quand la fenêtre fait moins de 1200 px de large (disposition de la tablette). Noté le 14 déc. 2026 (tâche 597).
+- #380 [design] Refaire le visuel du courriel de rappel envoyé 14 jours avant la suppression des données, après la fin de Benthic+ (aujourd’hui en texte simple, les quatre langues à la suite ; benthic-server, api/src/ended-data.js, reminderMail). À faire en même temps que #373 (courriel « New sign-in to your Benthic account »), pour que les courriels de Benthic aient la même allure. Noté le 14 déc. 2026.
