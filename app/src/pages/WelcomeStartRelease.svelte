@@ -245,6 +245,46 @@
       padding: calc(max(var(--f7-safe-area-top, 0px), 24px) + 16px) 40px 0;
     }
 
+    /* A small tablet in landscape (to-do #32; docs/system-design.md, section 7): under 700 dp high, the panel gives width to the
+       steps and its texts and margins shrink with it, so that « Pour commencer » does not scroll. A phone held sideways is under
+       500 dp and the desktop app has its own rules: neither changes. */
+    @media (orientation: landscape) and (min-width: 768px) and (min-height: 500px) and (max-height: 699.98px) {
+      :global(html:not(.bc-desktop-app)) {
+        .bc-welcome-release--panel {
+          width: 45%;
+          padding: calc(max(var(--f7-safe-area-top, 0px), 24px) + 16px) 40px 0;
+        }
+
+        .bc-welcome-release--headline {
+          margin-top: 24px;
+          font-size: 28px;
+          line-height: 34px;
+        }
+
+        .bc-welcome-release--chip {
+          margin-top: 20px;
+        }
+
+        .bc-welcome-release--headline-offer {
+          margin-top: 12px;
+        }
+
+        .bc-welcome-release--intro-offer {
+          margin-top: 10px;
+          font-size: 16px;
+          line-height: 22px;
+        }
+
+        /* The room under the profile is its depth chip's. */
+        .bc-welcome-release--profile {
+          flex: 1;
+          height: auto;
+          min-height: 80px;
+          margin: 24px 0 92px;
+        }
+      }
+    }
+
     /* Phone (tasks 2026-11-16-227, 230 and 244; mock-ups docs/mockups/android-premier-lancement-production*.dc.html, 390 x 844):
        the hatched dark blue of the alpha across the top (--bc-first-band, its sheen and its hatching; no wave, no faint
        profile, a straight bottom edge) on the first step; the steps take the section band's look (task 251, below), 330 dp on the first step (the status bar's 24 dp included) and 140 dp on the
