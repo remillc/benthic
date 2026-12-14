@@ -30,6 +30,7 @@ in fewer words.
   (task 594).
 - macOS: the app is named « Benthic », no longer « Benthic Log », in the menu bar, the Dock and the Finder
   (task 595).
+- Desktop: the messages at the bottom of the window are centred (to-do 376).
 
 ### Fixed
 
