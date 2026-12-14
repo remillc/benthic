@@ -13,7 +13,7 @@
 // Pure parts first (the tests run them), then the share itself.
 import { diveKeyOf, recordKey, undersuitIdsOf } from './inventory.js';
 import { formatGas } from './format.js';
-import { itemsOf, mediaPathOf } from './dive-media.js';
+import { MEDIA_EXTENSIONS, itemsOf, mediaPathOf } from './dive-media.js';
 
 /** @typedef {import('benthic-core').DiveDetail} DiveDetail */
 /** @typedef {import('benthic-core').Prefs} Prefs */
@@ -175,7 +175,6 @@ export function diveCsv(dive, prefs, t) {
 
 // --- Photos and videos ----------------------------------------------------------------------------------------------
 
-const MEDIA_EXTENSIONS = /** @type {Record<string, string>} */ ({ 'image/jpeg': 'jpg', 'image/png': 'png', 'image/heic': 'heic', 'image/heif': 'heif', 'image/webp': 'webp', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/quicktime': 'mov', 'video/webm': 'webm', 'video/x-m4v': 'm4v' });
 
 /**
  * The objects of a dive's photos and videos to put in its file: each original and each thumbnail, once, named by its hash

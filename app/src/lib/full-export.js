@@ -97,6 +97,8 @@ const enc = new TextEncoder();
  * @property {import('./trip-store.js').TripStore} [trips] the trip files, to open their documents; copied as stored when missing
  * @property {boolean} [mediaRefs] the store's `media/` reference files are copied as stored (one dive shared as a file, whose
  *   originals go in `dive-media/`: lib/dive-file.js)
+ * @property {boolean} [keepSealed] the diver's logbook document (lib/desktop-document.js): an item this device cannot open does not
+ *   stop the export and is not left out, its file is copied as it is stored, still sealed, under `benthic/sealed/`
  */
 
 /**
@@ -156,6 +158,10 @@ export async function collectData(deps) {
       const documents = [];
       let n = 0;
       for (const d of trip.documents ?? []) {
+        if (deps.keepSealed && !(await trips.readDocument(d))) {
+          documents.push(d);
+          continue;
+        }
         const file = `trips/documents/${trip.id}-${++n}.${fileExtension(d.mime)}`;
         documents.push({ name: d.name, mime: d.mime, size: d.size, file });
         out.push({
@@ -183,10 +189,38 @@ export async function collectData(deps) {
   }
 
   if (profile) out.push(...(await profileData(deps, profile)));
+  if (profile && deps.keepSealed) out.push(...(await sealedLeftOvers(deps, profile)));
 
   // The settings of the device.
   if (deps.settings) out.push(jsonEntry('benthic/settings.json', 'settings', { format: 1, ...(await deps.settings()) }));
   return out.sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/**
+ * What the rest of the export could not open, as it is stored: the profile's block, a certification, a document that no card nor
+ * trip it opened names.
+ * @param {ExportDeps} deps @param {import('./profile.js').Profile} profile
+ * @returns {Promise<DataEntry[]>}
+ */
+async function sealedLeftOvers({ store, trips }, profile) {
+  /** @type {string[]} */
+  const paths = [];
+  if (!(await profile.canOpenInfo())) paths.push('profile/diver.json');
+  const opened = new Set();
+  for (const path of await store.list('certifications/')) {
+    const card = await profile.openCertification(await store.read(path));
+    if (!card) paths.push(path);
+    for (const d of card?.documents ?? []) if (await profile.readPhoto(card.id, d.hash)) opened.add(d.hash);
+  }
+  for (const trip of (await trips?.list()) ?? []) for (const d of trip.documents ?? []) if (await trips?.readDocument(d)) opened.add(d.hash);
+  for (const path of await store.list('documents/')) if (!opened.has(path.slice('documents/'.length, -'.json'.length))) paths.push(path);
+  /** @type {DataEntry[]} */
+  const out = [];
+  for (const path of paths) {
+    const value = await store.read(path);
+    if (value) out.push(jsonEntry(`benthic/sealed/${path}`, 'other', value));
+  }
+  return out;
 }
 
 /**
@@ -203,7 +237,7 @@ async function profileData(deps, profile) {
   const fullName = deps.diverName?.() || info.fullName;
   const consent = await profile.readConsent();
   const diverFile = await store.read('profile/diver.json');
-  if (diverFile) {
+  if (diverFile && (!deps.keepSealed || (await profile.canOpenInfo()))) {
     out.push(
       jsonEntry(
         'benthic/profile/diver.json',
@@ -226,6 +260,7 @@ async function profileData(deps, profile) {
   for (const c of await profile.listCertifications()) {
     const documents = [];
     for (const d of c.documents) {
+      if (deps.keepSealed && !(await profile.readPhoto(c.id, d.hash))) continue;
       // A page of a medical certificate is `<id>-page-2.jpg`; a PDF keeps its extension (task 2026-11-19-309).
       const file = `certifications/photos/${c.id}-${d.side}${d.page ? `-${d.page}` : ''}.${fileExtension(d.mime)}`;
       documents.push({ side: d.side, ...(d.page ? { page: d.page } : {}), mime: d.mime, size: d.size, file });
