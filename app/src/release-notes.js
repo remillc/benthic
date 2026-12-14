@@ -283,10 +283,10 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'new',
-          fr: 'L’œil d’un champ de mot de passe affiche ou masque le mot de passe.',
-          en: 'The eye of a password field shows or hides the password.',
-          de: 'Das Auge eines Passwortfelds zeigt das Passwort an oder blendet es aus.',
-          es: 'El ojo de un campo de contraseña muestra u oculta la contraseña.',
+          fr: 'Un bouton permet d’afficher le mot de passe que vous tapez.',
+          en: 'A button lets you show the password you are typing.',
+          de: 'Mit einer Schaltfläche kannst du das eingegebene Passwort anzeigen.',
+          es: 'Un botón permite mostrar la contraseña que escribes.',
         },
         {
           label: 'improved',
