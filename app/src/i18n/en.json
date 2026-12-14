@@ -7856,7 +7856,8 @@
       "forget": "Remove “{name}” from the list"
     },
     "backup": {
-      "name": "Logbook saved in this git repository"
+      "name": "Logbook saved in this git repository",
+      "note": "A version is kept each time you save. Nothing is lost when you restore: the current logbook is kept too."
     },
     "errors": {
       "saveTitle": "The logbook is not saved",

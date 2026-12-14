@@ -7859,7 +7859,8 @@
       "forget": "Retirer « {name} » de la liste"
     },
     "backup": {
-      "name": "Carnet enregistré dans ce dépôt git"
+      "name": "Carnet enregistré dans ce dépôt git",
+      "note": "Une version est gardée à chaque enregistrement. Rien n’est perdu en restaurant : le carnet actuel est gardé lui aussi."
     },
     "errors": {
       "saveTitle": "Le carnet n’est pas enregistré",

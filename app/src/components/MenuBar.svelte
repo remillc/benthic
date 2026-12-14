@@ -89,7 +89,11 @@
 
   /** @param {string} key @param {{ keyboard?: boolean }} [o] */
   async function show(key, { keyboard = false } = {}) {
-    if (!open) before = look();
+    if (!open) {
+      const el = look();
+      // From the bar itself (Alt, then an arrow): the focus still goes back to the page.
+      if (!bar?.contains(el)) before = el;
+    }
     open = key;
     subOpen = false;
     subAt = -1;
@@ -222,6 +226,12 @@
         subOpen = false;
         subAt = -1;
         void focusItem();
+      } else if (open && letters && e.key === 'Escape') {
+        // Opened from the keyboard: back on the bar first, like the system's own menus.
+        const button = /** @type {HTMLElement|null|undefined} */ (bar?.querySelector(`[data-menu="${open}"]`));
+        close({ refocus: false });
+        letters = true;
+        button?.focus();
       } else if (open) close();
       else leave();
     } else if (!open) {

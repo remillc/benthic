@@ -7983,7 +7983,8 @@
       "forget": "„{name}“ aus der Liste entfernen"
     },
     "backup": {
-      "name": "In diesem Git-Repository gespeichertes Logbuch"
+      "name": "In diesem Git-Repository gespeichertes Logbuch",
+      "note": "Bei jedem Speichern bleibt eine Version erhalten. Beim Wiederherstellen geht nichts verloren: Auch das aktuelle Logbuch bleibt erhalten."
     },
     "errors": {
       "saveTitle": "Das Logbuch ist nicht gespeichert",

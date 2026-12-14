@@ -8267,7 +8267,8 @@
       "forget": "Quitar «{name}» de la lista"
     },
     "backup": {
-      "name": "Diario guardado en este repositorio git"
+      "name": "Diario guardado en este repositorio git",
+      "note": "Cada vez que guardas se conserva una versión. Al restaurar no se pierde nada: el diario actual también se conserva."
     },
     "errors": {
       "saveTitle": "El diario no se ha guardado",

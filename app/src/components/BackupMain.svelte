@@ -111,5 +111,5 @@
       <span class="bc-backup--chevron"><Icon name="chevron" size={20} /></span>
     </button>
   </div>
-  <p class="bc-backup--note bc-backup--footnote">{t('backup.hub.note')}</p>
+  <p class="bc-backup--note bc-backup--footnote">{t(doc.on ? 'document.backup.note' : 'backup.hub.note')}</p>
 </div>
