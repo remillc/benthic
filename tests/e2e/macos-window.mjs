@@ -109,7 +109,8 @@ const STATES = [
   { name: 'sample', plain: true, access: { noLogbook: true, signedIn: false }, query: 'sample=1' },
   { name: 'read-only', plain: true, access: { signedIn: true, granted: false, daysAgo: 3, endedOn: '2026-11-20', store: 'apple' } },
   { name: 'warning', plain: true, access: { signedIn: true, granted: true, daysAgo: 26, plan: 'plus' } },
-  { name: 'closed', plain: true, access: { noLogbook: true, signedIn: true, granted: true, daysAgo: 0, plan: 'plus' }, steps: ["import('/src/lib/desktop-logbooks.svelte.js').then((m) => { m.logbooks.recent = [{ id: 'main', kind: 'main', name: 'Mon carnet', dives: 40, sites: 8, open: false }]; return 1; })"] },
+  // « Carnet fermé » lies over the logbook, the rail beside it.
+  { name: 'closed', steps: [mount('/src/components/DesktopLogbookClosed.svelte', '{}')] },
 ];
 // The window's size in the page's px: « Grande » text is a zoom, which makes the page smaller.
 const SIZES = [['large', 1440, 900], ['small', 768, 560], ['small-zoomed', 668, 487]];
@@ -125,6 +126,7 @@ for (const state of STATES) {
     const open = state.plain ? openTab : openPlusTab;
     const tab = await open(width, height, false, false, true, { theme: 'md', scale: 1, platform: 'darwin', access: state.access, query: state.query });
     try {
+      for (let i = 0; i < 40 && !(await tab.run(() => !!document.querySelector('.bc-window-drag')).catch(() => false)); i++) await sleep(250);
       await sleep(1200);
       for (const step of state.steps ?? []) {
         const done = await tab.run(new Function(`return (async () => (${step}))()`));
