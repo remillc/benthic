@@ -33,9 +33,10 @@ const MAC_WINDOW = { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 
  * @param {(url: string) => boolean} options.isAppUrl
  * @param {{ load: Function, track: Function }} [options.windowState]
  * @param {() => void} [options.onChange] the logbook was opened, closed or renamed (the Mac menu is rebuilt)
+ * @param {() => boolean} [options.startsClosed] the start shows the start screen: the document was closed (document.cjs)
  * @param {string} [options.stageDir] where files are copied for the core to import (the plugin's import area)
  */
-function createWindowManager({ electron, bridge, store, ipcMain, texts, userData, platform, preload, icon, entryUrl, isAppUrl, windowState, onChange = () => {}, stageDir = path.join(require('node:os').tmpdir(), 'benthic', 'import') }) {
+function createWindowManager({ electron, bridge, store, ipcMain, texts, userData, platform, preload, icon, entryUrl, isAppUrl, windowState, onChange = () => {}, startsClosed = () => false, stageDir = path.join(require('node:os').tmpdir(), 'benthic', 'import') }) {
   const { BrowserWindow, dialog, shell } = electron;
   /** @type {any} the one window */
   let window = null;
@@ -229,6 +230,19 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
     return { canceled: false, created, descriptor, opened: true };
   }
 
+  /** The window has no logbook for a moment, or for good, then has one again: the document's changes (document.cjs). */
+  async function setWindow(/** @type {number} */ key, /** @type {boolean} */ open) {
+    await bridge.setDescriptor(key, open ? store.withSavedName() : null);
+    if (open) store.remember();
+  }
+
+  /** The page starts again, on what the window holds now. */
+  function reload(/** @type {number} */ key) {
+    const win = alive();
+    if (win && win.webContents.id === key) win.webContents.reload();
+    notify();
+  }
+
   const answer = (work) => async (event, ...args) => {
     try {
       return { ok: true, value: await work(event, ...args) };
@@ -310,8 +324,12 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
 
   return {
     openMain,
-    /** The start always opens the logbook (task 2026-12-12-589: no start-up choice). */
-    openStartup: openMain,
+    /** The start opens the logbook (task 2026-12-12-589: no start-up choice); the start screen when the document was closed (task 2026-12-14-596). */
+    openStartup: () => create(!startsClosed()),
+    setWindow,
+    reload,
+    /** Whether a message comes from the window of the logbook, not from one of the Mac's side windows. @param {any} event */
+    isMain: (event) => !!alive() && alive().webContents.id === event?.sender?.id,
     closeLogbook,
     recent,
     handle,

@@ -200,6 +200,9 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
     },
   },
   placesSearch: (options) => invoke('bc:placesSearch', options),
+  /** The logbook document of Benthic Bureau (document.cjs `ops`, task 2026-12-14-596). Answers `{ ok, value }` or `{ ok: false, code, error,
+   *  reason, modified }` as they are: an Error would lose its fields on the way to the page (app/src/lib/desktop-document.svelte.js). */
+  document: (op, options) => ipcRenderer.invoke('bc:document', op, options),
   /** The logbook (one logbook, one window since 12 December 2026); windows.cjs answers. */
   logbooks: {
     /** The logbook as the start screen lists it: [] before it was ever opened. */

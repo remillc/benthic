@@ -19,6 +19,8 @@ const { buildMenu } = require('./menu.cjs');
 const windowState = require('./window-state.cjs');
 const { LogbookStore, isBenthicFile, adoptLegacyLogbook } = require('./logbooks.cjs');
 const { createWindowManager } = require('./windows.cjs');
+const { createDocuments, setupDocumentIpc } = require('./document.cjs');
+const { createMasAccess } = require('./mas-access.cjs');
 const { createProviderSignIn, setupProviderSignIn, loadSignInClient } = require('./provider-sign-in.cjs');
 const { createNetworkMonitor } = require('./network.cjs');
 const { createNotifier } = require('./notifications.cjs');
@@ -419,7 +421,31 @@ app.whenReady().then(async () => {
     openSettingsWindow();
     return { ok: true, value: true };
   });
+  // The logbook document of Benthic Bureau (document.cjs, task 2026-12-14-596): nothing of it runs before the interface adopts the
+  // logbook, which it does for a Benthic Bureau buyer only (app/src/lib/desktop-access.js `documentMode`).
+  const masAccess = createMasAccess({ app, userData: path.join(app.getPath('userData'), 'document'), enabled: !!process.mas });
+  const documents = createDocuments({
+    userData: app.getPath('userData'),
+    tempDir: path.join(app.getPath('temp'), 'benthic'),
+    newHelper: bridge.newHelper,
+    vault: bridge.vault,
+    accountLogbook: bridge.hasLogbookAccess,
+    setWindow: (key, open) => windows.setWindow(key, open),
+    reload: (key) => windows.reload(key),
+    electron: () => ({ dialog, BrowserWindow }),
+    documentsFolder: () => app.getPath('documents'),
+    mas: masAccess,
+    allowHttp: () => !app.isPackaged,
+    log: (text) => console.error('[document]', text),
+  });
+  documents.boot();
+  setupDocumentIpc({ ipcMain, documents, isMain: (event) => windows.isMain(event) });
+  app.on('will-quit', () => {
+    void documents.stop();
+    masAccess.endAll();
+  });
   windows = createWindowManager({
+    startsClosed: () => documents.startsClosed(),
     stageDir: path.join(app.getPath('temp'), 'benthic', 'import'),
     electron: { BrowserWindow, dialog, shell },
     bridge,
