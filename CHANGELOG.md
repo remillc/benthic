@@ -14,6 +14,8 @@ in fewer words.
   top left of the app, whose content starts at the top of the window; the strip at the top moves the
   window. « Aide » holds « À propos de Benthic » only, without the search field macOS adds, and the items of « Fenêtre » follow the app's language
   (task 594).
+- macOS: the app is named « Benthic », no longer « Benthic Log », in the menu bar, the Dock and the Finder
+  (task 595).
 
 ## [0.11.0] - 2026-12-13
 

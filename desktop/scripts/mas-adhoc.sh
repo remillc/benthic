@@ -24,6 +24,7 @@ cd "$here"
 export CSC_IDENTITY_AUTO_DISCOVERY=false
 appVersion="$(node -p "require('../app/package.json').version")"
 npx electron-builder --mac dir "--$arch" --publish never \
+  -c.productName=Benthic \
   -c.electronDist="$work/electron" \
   -c.extraMetadata.version="$appVersion"
 
