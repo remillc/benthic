@@ -11172,3 +11172,16 @@ Every other macOS mock-up (`*-macos.dc.html`, `bureau-mas-*.dc.html`) was update
 - [ ] No title inside the open menus.
 - [ ] « Aide » without the search field, or the reason it stays.
 - [ ] Screenshots on macOS in the report.
+
+## [ ] 2026-12-14-595 macOS desktop: the app is named « Benthic » (correction to task 594)
+
+Christian decided this on 14 December 2026. Correction to task 594, which still said « Benthic Log ».
+
+1. On macOS the app's name is **« Benthic »**, not « Benthic Log »: in the menu bar (the bold app menu), in that menu's items (« Masquer Benthic », « Quitter Benthic ») and wherever macOS shows the app's name (Dock, ⌘Tab, Finder). Change `productName` (or the macOS bundle name) and the `desktop.macMenu` texts accordingly, in fr, en, de and es. Say in the report what else the change touches (bundle id, install folder, Mac App Store build, updates from the current « Benthic Log » install); do not change the bundle id if that breaks updates or the App Store listing — ask first.
+2. Mock-ups updated: every `docs/mockups/*-macos.dc.html` and `bureau-mas-*.dc.html`, and `bureau-menus-macos.dc.html` for the menus.
+3. Also fixed in the mock-ups: `bureau-carnet-profil-droite.dc.html` (« Carnet · bureau (Windows, Linux) ») had its Windows title bar drawn at the bottom; it is now at the top. No code change.
+
+**Check (tick each in your report):**
+- [ ] The menu bar and the app menu read « Benthic » on a Mac.
+- [ ] fr, en, de and es.
+- [ ] Updates from an installed « Benthic Log » still work (or the reason, asked first).
