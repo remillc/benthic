@@ -20,7 +20,7 @@
 //   build/site/_headers                 a year of cache for the fingerprinted assets; application/json for the two .well-known files
 //   build/site/robots.txt, sitemap.xml  search engines (robots forbids them until SITE_INDEX=1); the indexed pages with their hreflang
 //   build/site/open.html                the page of an app link opened without the app (every language)
-//   build/site/.well-known/             assetlinks.json (Android App Links), apple-app-site-association (iOS)
+//   build/site/.well-known/             assetlinks.json (Android App Links), apple-app-site-association (iOS), Paddle's Apple Pay file
 //   build/site/assets/                  the app's body font and logo, site.css, the store badges, the pictures of the app (tablet, desktop)
 // Cloudflare Pages serves page.html at /page and folder/index.html at
 // /folder/: a page (a resource) has no trailing slash, a collection has one.
@@ -2908,6 +2908,7 @@ await write(
   // pages keep Cloudflare's default (revalidated on each visit): a Cache-Control here would be joined to that rule's.
   '/assets/*\n  Cache-Control: public, max-age=31536000, immutable\n\n' +
     '/.well-known/assetlinks.json\n  Content-Type: application/json\n\n/.well-known/apple-app-site-association\n  Content-Type: application/json\n' +
+    '\n/.well-known/apple-developer-merchantid-domain-association\n  Content-Type: text/plain\n' +
     (hasTesterSample
       ? '\n/carnet-exemple.benthic\n  Content-Type: application/vnd.benthic+zip\n  Content-Disposition: attachment; filename="carnet-exemple.benthic"\n  X-Robots-Tag: noindex\n'
       : '') +
@@ -2930,6 +2931,8 @@ await write(
   '.well-known/apple-app-site-association',
   JSON.stringify({ applinks: { details: [{ appIDs: [`${APPLE_TEAM_ID}.${IOS_BUNDLE_ID}`], components: APP_PATHS.map((p) => ({ '/': p })) }] } }, null, 2) + '\n',
 );
+// Apple Pay on the purchase page: Paddle's domain association file, as downloaded from developer.paddle.com (14 December 2026).
+await copyFile(join(root, 'site', 'apple-developer-merchantid-domain-association'), join(out, '.well-known', 'apple-developer-merchantid-domain-association'));
 // Without a 404 page, Cloudflare Pages answers any unknown address with the home page.
 await write('404.html', chooser.replace('FOOTER', siteFooter('en')).replace('<title>Benthic</title>', '<title>Benthic: page not found / page introuvable</title>').replace('bc-site-simple"><p>', 'bc-site-simple"><p>Page not found. Page introuvable.</p><p>'));
 
