@@ -3246,6 +3246,12 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
     position: relative;
     top: var(--bc-window-top);
     height: calc(100% - var(--bc-window-top));
+
+    /* The shade of Framework7's dialogs covers the whole window, the title bar too, as the mock-ups draw it. */
+    & > :is(.popup-backdrop, .sheet-backdrop, .dialog-backdrop) {
+      top: calc(-1 * var(--bc-window-top));
+      height: calc(100% + var(--bc-window-top));
+    }
   }
 
   html:is(.bc-menu-bar-on, .bc-has-access-banner) .bc-nav-rail {

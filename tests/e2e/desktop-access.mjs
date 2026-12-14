@@ -242,7 +242,8 @@ export async function desktopAccessFlows(h) {
   expect('access: from day 25 the yellow band asks to connect, with Réessayer', {
     band: 'Benthic n’a pas pu vérifier votre compte depuis 26 jours. Connectez-vous à Internet d’ici 4 jours pour garder l’accès.', retry: 'Réessayer', readOnlyClass: false, rowsEditable: true,
   }, { band: r.band, retry: r.retry.join('|'), readOnlyClass: r.readOnlyClass, rowsEditable: r.rowsEditable });
-  expect('access: the band is at the top of the window and pushes the rail down', { bandTop: 0, railBelow: true, plus: true }, { bandTop: r.bandTop, railBelow: r.railTop >= r.bandH, plus: r.plus });
+  // Under the 36 px title bar that holds the menus (task 2026-12-14-601: the app draws it, so it is in the page now).
+  expect('access: the band is right under the title bar and pushes the rail down', { bandTop: 36, railBelow: true, plus: true }, { bandTop: r.bandTop, railBelow: r.railTop >= r.bandTop + r.bandH, plus: r.plus });
   if (process.env.BC_SHOTS) await shot(tab, 'access-3-avertissement');
   tab.ws.close();
 

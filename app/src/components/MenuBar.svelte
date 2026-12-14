@@ -282,12 +282,18 @@
     };
     const soon = () => {
       clearTimeout(timer);
-      timer = setTimeout(tell, 30);
+      timer = setTimeout(() => {
+        tell();
+        // Framework7's shade fades out, then is hidden without leaving the page.
+        timer = setTimeout(tell, 600);
+      }, 30);
     };
     const seen = new MutationObserver(soon);
     seen.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     // The dialogs are put at the end of the body.
     seen.observe(document.body, { childList: true });
+    const pages = document.querySelector('.framework7-root');
+    if (pages) seen.observe(pages, { childList: true });
     window.addEventListener('resize', soon);
     soon();
     return () => {
@@ -428,8 +434,8 @@
     .bc-menu-bar {
       position: fixed;
       inset: 0 0 auto 0;
-      /* Over the pages and Framework7's popups, under the app's dialogs, whose scrim covers it as in the mock-ups. */
-      z-index: 12900;
+      /* Over the pages, under the dialogs, whose shade covers it as in the mock-ups. */
+      z-index: 10400;
       box-sizing: border-box;
       height: var(--bc-menu-bar-h);
       padding-left: 14px;
@@ -443,8 +449,14 @@
       -webkit-app-region: drag;
     }
 
+    /* The first launch is a popup over the whole window, where « Ouvrir… » and « Quitter » still work. */
+    :global(html:has(.popup.bc-welcome.modal-in)) .bc-menu-bar {
+      z-index: 12900;
+    }
+
     /* A press beside an open menu closes it: the window's own move would take it. */
     .bc-menu-bar--open {
+      z-index: 12900;
       -webkit-app-region: no-drag;
     }
 

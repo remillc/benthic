@@ -63,9 +63,10 @@ export async function desktopHeaderFlows(h) {
     const r = await read(page);
     expect(`${label}: the shared band header, white title, on the first column only, no grey bar`, { header: true, band: true, gradient: true, tiled: true, white: true, columnOnly: true, fits: true, oldBar: false }, { header: r.header, band: r.band, gradient: r.gradient, tiled: r.tiled, white: r.white, columnOnly: r.columnOnly, fits: r.fits, oldBar: r.oldBar });
     if (!r.fits) console.log('   ', r.rects);
-    // The mock-ups measure 156 (Carnet, two summary lines), 128 (Sites), 134 (Statistiques, Outils on one summary line):
+    // The mock-ups measure 128 (Carnet: a 72 px row with the plain heading and two summary lines, since the boards redrawn on 14 December 2026 for
+    // tasks 597 and 601; 156 with the « Mon carnet ▾ » pill), 128 (Sites), 134 (Statistiques, Outils on one summary line):
     // 4 px above the row, 52 px under it for the dive profile and the wave. A few px for the fonts.
-    const mock = { Carnet: 156, Sites: 128, Statistiques: 134, Outils: 134 }[label];
+    const mock = { Carnet: 128, Sites: 128, Statistiques: 134, Outils: 134 }[label];
     expect(`${label}: the header is as high as the mock-up (${mock} px, within 8 px)`, "ok", Math.abs(r.height - mock) <= 8 ? "ok" : `${r.height} px`);
     expect(`${label}: the wave is one 400 px tile repeated (a wave every 200 px), not stretched`, '400px 18px', r.waveTile);
     if (process.env.BC_SHOTS) await shot(tab, `desktop-header-${name ?? 'logbook'}`);

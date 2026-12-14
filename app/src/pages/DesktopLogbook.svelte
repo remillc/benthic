@@ -195,7 +195,7 @@
   const offsets = $derived(rowOffsets(rows));
 
   // --- The blue band follows the scroll, as the Android tablet's (BandBackdrop, Logbook.svelte's stickyMonth): it rises
-  // until it is BAND_COLLAPSED high, its counts rise and fade out, and the month of the rows under the column titles fades
+  // until it is BAND_COLLAPSED high (at 128 px it already is lower and stays; `travel` is then 0), its counts rise and fade out, and the month of the rows under the column titles fades
   // in. The header keeps its full height drawn but takes only the collapsed one in the layout: the table's top starts
   // under it, with a spacer of `travel` px above the column titles, so that the band and the rows rise together.
   /** The band's full height, measured. */
@@ -1007,8 +1007,9 @@
         return true;
       case 'export':
         // The dialog offers the selection, the filtered dives or the whole logbook (task 189). From the menu bar of Windows and Linux
-        // it opens on the whole logbook when nothing is selected, as « Exporter le carnet… » of the logbook's menu did.
-        exportWhole = !desktopMac && desk.selection.ids.length === 0;
+        // it opens on the whole logbook unless several dives are selected, as « Exporter le carnet… » of the logbook's menu did:
+        // the dive on screen is always selected, and has its own button.
+        exportWhole = !desktopMac && desk.selection.ids.length < 2;
         exporting = true;
         return true;
       case 'print':
@@ -1496,13 +1497,15 @@
       margin: 0;
       font-family: var(--bc-title-font);
       font-size: 22px;
+      line-height: 26px;
       font-weight: 500;
       color: var(--bc-text);
     }
     /* Two lines (task 2026-11-29-438), each one cut with an ellipsis, never a third. */
     .bc-desktop-logbook--summary {
-      margin: 2px 0 0;
+      margin: 0;
       font-size: 13px;
+      line-height: 16px;
       color: var(--bc-text-2);
       white-space: nowrap;
       overflow: hidden;
