@@ -14,6 +14,9 @@ in fewer words.
   Google Play on it (on Google Chrome for Android 7 to 9), instead of the app failing at start.
 - Site: « Quoi de neuf ? », in the menu of every page, with a page of release notes for Benthic, Benthic+ and Benthic
   Bureau, in English, French, German and Spanish (task 600).
+- Site: Google Analytics, only after « Accepter » in a banner; « Témoins » in the footer changes the choice, and
+  `?no-analytics` in an address turns the measurement off for the tab. The privacy policy has a section about it. The app
+  measures nothing (task 602).
 
 ### Changed
 

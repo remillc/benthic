@@ -11345,7 +11345,7 @@ Christian decided this on 14 December 2026. **Correction to task 597** (and to t
 - [ ] Linux: GNOME/KDE, X11/Wayland, and what differs.
 - [ ] Screenshots on Windows and Linux in the report.
 
-## [ ] 2026-12-14-602 Site: Google Analytics with a cookie consent banner (TODO #318)
+## [x] 2026-12-14-602 Site: Google Analytics with a cookie consent banner (TODO #318)
 
 Christian decided this on 14 December 2026. Work in `main`, in `site/`. Do it after task 600 (the footer and header of 600 are in the same mock-ups). Interface work: open each mock-up and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-temoins`, `site-m-temoins` (French, on the home page), `site-temoins-langues`, `site-m-temoins-langues` (English, German, Spanish); the footer of every `site-*` page.
 
@@ -11358,10 +11358,10 @@ Christian decided this on 14 December 2026. Work in `main`, in `site/`. Do it af
 6. **URL parameter `?no-analytics`** (added by Christian on 14 December 2026): turns Google Analytics off, whatever the choice kept in the browser: no Google script, no request, no cookie, and no banner. It holds for the whole tab (sessionStorage), so the next pages opened from links stay off too; it does not change the kept choice. Agents and scripts that open the public site **always** use it (write it in AGENTS.md and `site/README.md`); a test of the banner itself runs on a local build with the requests to Google blocked.
 
 **Check (tick each in your report):**
-- [ ] `?no-analytics`: nothing sent to Google even after « Accepter », on the next pages of the tab too.
-- [ ] No Google request before « Accepter » nor after « Refuser » (network tab, screenshots).
-- [ ] Banner as drawn, four languages, computer and phone; buttons of equal weight.
-- [ ] « Témoins » / « Cookies » in every footer reopens the banner; withdrawing removes the cookies.
+- [x] `?no-analytics`: nothing sent to Google even after « Accepter », on the next pages of the tab too.
+- [x] No Google request before « Accepter » nor after « Refuser » (network tab, screenshots).
+- [x] Banner as drawn, four languages, computer and phone; buttons of equal weight.
+- [x] « Témoins » / « Cookies » in every footer reopens the banner; withdrawing removes the cookies.
 - [x] Privacy policy section shown to Christian.
 
 **Privacy policy text approved by Christian on 14 December 2026** (French word for word; the English file is its translation). New section:
@@ -11379,3 +11379,5 @@ In « En bref », the line « Pas de publicité, pas de mesure d'audience, pas d
 > Pas de publicité. Dans l'application, pas de mesure d'audience ni de traceur. Sur le site web, une mesure d'audience seulement si vous l'acceptez.
 
 Before going online: the data retention of the Google Analytics property must be set to 14 months (Christian).
+
+**Report (14 December 2026, branch `feature/site-analytics-602`).** `site/analytics.js`, checked in Chrome by `tests/visual/site-consent.mjs` (Google answered by a stub, never reached); pictures beside the mock-ups in `F:/projets/benthic-claude/visual-602`. Difference from the mock-ups: German and Spanish say « deiner » and « tu », not « Ihrer » and « su », as the rest of the site. Added: the pages of the app's links and the 404 page are never measured, and Google gets the addresses without their parameters. The retention is set to 14 months in the property (Christian, 14 December 2026).

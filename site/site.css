@@ -60,6 +60,8 @@
   --bc-shadow-soft: 0 1px 2px rgba(12, 56, 102, 0.06), 0 4px 16px rgba(12, 56, 102, 0.06);
   /* The count of the current link of the compatibility page's head, on blue (task 510). */
   --bc-on-accent-soft: rgba(255, 255, 255, 0.22);
+  /* Above the banner of Google Analytics (task 2026-12-14-602). */
+  --bc-shadow-consent: 0 -8px 24px rgba(6, 24, 48, 0.12);
   --bc-title-font: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color-scheme: light;
 }
@@ -331,6 +333,78 @@ li {
   flex: 1;
 }
 
+/* « Témoins » is a button that looks like the links beside it. */
+.bc-site-footer--consent {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bc-text-2);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.bc-site-footer--consent:focus-visible,
+.bc-consent--button:focus-visible {
+  outline: 2px solid var(--bc-accent);
+  outline-offset: 2px;
+}
+
+/* --- The banner of Google Analytics (task 2026-12-14-602, docs/mockups/site-temoins.dc.html) ---
+   At the bottom of the window, and after the footer at the end of the page, so it never hides the footer. */
+
+.bc-consent {
+  position: sticky;
+  bottom: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  margin-top: auto;
+  padding-block: 20px;
+  background: var(--bc-surface);
+  border-top: 1px solid var(--bc-card-border);
+  box-shadow: var(--bc-shadow-consent);
+}
+
+/* A page shorter than the window: the banner stays at its bottom. */
+body:has(> .bc-consent:not([hidden])) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+.bc-consent--text {
+  flex: 1;
+  margin: 0;
+}
+
+.bc-consent--text a {
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.bc-consent--actions {
+  flex: none;
+  display: flex;
+  gap: 12px;
+}
+
+.bc-consent--button {
+  box-sizing: border-box;
+  min-width: 140px;
+  height: 44px;
+  padding: 0 24px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--bc-accent-strong);
+  color: var(--bc-on-accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
 @media (max-width: 720px) {
   .bc-site-header {
     padding-block: 14px;
@@ -351,6 +425,23 @@ li {
 
   .bc-site-footer--copyright {
     flex-basis: 100%;
+  }
+
+  .bc-consent {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14px;
+    padding-block: 18px 20px;
+  }
+
+  .bc-consent--text {
+    font-size: 15px;
+    line-height: 22px;
+  }
+
+  .bc-consent--button {
+    flex: 1;
+    min-width: 0;
   }
 }
 
