@@ -11344,3 +11344,35 @@ Christian decided this on 14 December 2026. **Correction to task 597** (and to t
 - [ ] Keyboard: Alt, Alt+letter, arrows, Enter, Échap, every shortcut; screen reader roles.
 - [ ] Linux: GNOME/KDE, X11/Wayland, and what differs.
 - [ ] Screenshots on Windows and Linux in the report.
+
+## [ ] 2026-12-14-602 Site: Google Analytics with a cookie consent banner (TODO #318)
+
+Christian decided this on 14 December 2026. Work in `main`, in `site/`. Do it after task 600 (the footer and header of 600 are in the same mock-ups). Interface work: open each mock-up and compare before merging. Mock-ups (canvas « Benthic — Site public »): `site-temoins`, `site-m-temoins` (French, on the home page), `site-temoins-langues`, `site-m-temoins-langues` (English, German, Spanish); the footer of every `site-*` page.
+
+1. **Google Analytics** on the public site only (measurement ID `G-YLDTTJQ5FG`), loaded **only after « Accepter »**. Before a choice, and after « Refuser », no Google script, no cookie, no request to Google. Nothing in the app (desktop, phone, tablet).
+2. **Banner** at the bottom of the window on the visitor's first page, until a choice: one sentence, a link to the privacy policy of the page's language (German and Spanish link to the English one), and **two buttons of equal weight**, same style and size, « Refuser » then « Accepter » (en: Decline / Accept; de: Ablehnen / Akzeptieren; es: Rechazar / Aceptar). Texts in the four languages exactly as in the mock-ups. On a phone the text sits above the two buttons, each half the width. No ✕, no « more options »: closing the banner without a choice is not possible, and the page stays usable under it.
+3. **The choice** is kept in the browser (localStorage or a first-party cookie, 12 months), then asked again. « Refuser » must be as easy as « Accepter » (EU, Québec Loi 25).
+4. **Footer:** a new link « Témoins » (en, de, es: « Cookies ») right after the privacy policy, on every page; it opens the banner again to change one's mind. Choosing « Refuser » after « Accepter » removes the Analytics cookies (`_ga*`) and stops measuring.
+5. **Privacy policy** (`app/public/privacy/en.html`, `fr.html`): add a short section on the site's Analytics (what is measured, Google as processor, the choice and how to change it, kept 14 months in Google Analytics). Show Christian the text before merging; the app shows the same files, so say in the section that it concerns the website only.
+
+**Check (tick each in your report):**
+- [ ] No Google request before « Accepter » nor after « Refuser » (network tab, screenshots).
+- [ ] Banner as drawn, four languages, computer and phone; buttons of equal weight.
+- [ ] « Témoins » / « Cookies » in every footer reopens the banner; withdrawing removes the cookies.
+- [x] Privacy policy section shown to Christian.
+
+**Privacy policy text approved by Christian on 14 December 2026** (French word for word; the English file is its translation). New section:
+
+> **Mesure d'audience du site web**
+>
+> Cette section concerne seulement le site benthicdivelog.app, pas l'application.
+>
+> Si vous choisissez « Accepter », le site utilise Google Analytics pour compter les visites : pages vues, site d'où vous venez, pays ou région approximatifs, type d'appareil et de navigateur. Google traite ces données pour nous, et ses serveurs peuvent se trouver hors de votre pays. Elles sont conservées 14 mois.
+>
+> Avant votre choix, ou si vous choisissez « Refuser », rien n'est envoyé à Google et aucun témoin de mesure n'est déposé. Votre choix est gardé 12 mois dans votre navigateur. Pour le changer, ouvrez « Témoins » au bas de chaque page. Si vous refusez après avoir accepté, les témoins de Google Analytics sont effacés.
+
+In « En bref », the line « Pas de publicité, pas de mesure d'audience, pas de traceur. » becomes:
+
+> Pas de publicité. Dans l'application, pas de mesure d'audience ni de traceur. Sur le site web, une mesure d'audience seulement si vous l'acceptez.
+
+Before going online: the data retention of the Google Analytics property must be set to 14 months (Christian).
