@@ -11217,13 +11217,15 @@ Who is concerned: **only the desktop app of a Benthic Bureau buyer** (Windows, L
 **Do not:** add autosave for Benthic Bureau; offer a « Service cloud » destination; open two logbooks at once; change anything for Benthic+ or on the phone and tablet.
 
 **Check (tick each in your report):**
-- [ ] Your plan and questions answered by Christian before the code.
+- [x] Your plan and questions answered by Christian before the code.
 - [ ] Save, Save as and Open in all three places (file, git, WebDAV), each compared with its mock-up.
 - [ ] No save without Ctrl+S / ⌘S or a menu item; the dot in the title; the close/quit question; recovery after a forced stop; the conflict warning.
 - [ ] A Benthic+ subscriber's desktop app unchanged (automatic sync, no Ouvrir or Enregistrer).
 - [ ] Screenshots on Windows and macOS in the report.
 
-### 596: plan and questions (14 December 2026, waiting for Christian's go; no code written)
+### 596: plan and questions (14 December 2026)
+
+**Christian's go: 14 December 2026. The nine recommended answers are accepted**, with the two texts the mock-ups do not have (the photos stay on the computer, in the « Dépôt git » dialog; the warning about sensitive data at the first save to a file). The certifications count as sensitive data: never in the git repository.
 
 **Principle.** The working copy and the saved document are two things. Edits keep going to the local working copy as today (`<userData>/carnet` and the Benthic data beside it), so nothing is lost in a crash. That copy is the recovery copy. Only « Enregistrer » writes the diver's document. Nearly all the screens of the app stay as they are, and the core does not change.
 
@@ -11239,12 +11241,12 @@ Who is concerned: **only the desktop app of a Benthic Bureau buyer** (Windows, L
 
 On Windows and Linux the Fichier menu needs the menu bar of task 597, so 596 alone cannot be delivered there.
 
-**Questions** (the recommended answer is what will be done if Christian accepts it)
+**Questions** (the recommended answers are the decisions)
 
 1. **Existing buyers.** At the update, what becomes of the logbook the app keeps today? *Recommended:* it opens as « Mon carnet », not saved yet, with the dot; the first « Enregistrer » asks where. Nothing is moved or deleted.
 2. **At start-up.** *Recommended:* reopen the last logbook. If its file or its server cannot be reached, say so and show the start screen with the recent logbooks.
 3. **Photos and videos.** *Recommended:* always in the `.benthic` file, on the computer or on WebDAV, so the file is complete; every save then rewrites the whole file, which is long with large videos over WebDAV. In git: not stored, since a git repository keeps every video for ever; the « Dépôt git » dialog must then say that the photos stay on the computer, a text the mock-up does not have.
-4. **What Subsurface does not know** (equipment, maintenance, profile, certifications) in a git repository. *Recommended:* in a second branch named `benthic`, as on our server; Subsurface ignores it. Without it, a logbook opened from git on another computer would lose these data.
+4. **What Subsurface does not know** (equipment, maintenance, profile without the sensitive data of question 5) in a git repository. *Recommended:* in a second branch named `benthic`, as on our server; Subsurface ignores it. Without it, a logbook opened from git on another computer would lose these data.
 5. **Sensitive data** (emergency contact, blood group, certifications). The full export writes them in clear after a warning. *Recommended:* in clear in the `.benthic` file, as in the export, with the warning once, at the first save; left out of the git repository, which may be public by mistake. A text to add to the mock-ups.
 6. **« Ignorer » on the recovery.** *Recommended:* the last saved version opens and the unsaved changes are deleted for good, as in any document app.
 7. **« Ne pas enregistrer » on a logbook never saved.** *Recommended:* it asks as drawn and the logbook is then lost, except for an existing buyer's logbook of question 1: set aside in the app's folder, not deleted.
