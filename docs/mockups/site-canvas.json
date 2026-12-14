@@ -337,6 +337,38 @@
       "w": 390,
       "x": 8930,
       "y": 0
+    },
+    "site-temoins.dc.html": {
+      "h": 900,
+      "page": "desktop",
+      "title": "Bandeau des témoins · site Web",
+      "w": 1440,
+      "x": 21280,
+      "y": 0
+    },
+    "site-temoins-langues.dc.html": {
+      "h": 503,
+      "page": "desktop",
+      "title": "Bandeau des témoins, anglais, allemand, espagnol · site Web",
+      "w": 1440,
+      "x": 22800,
+      "y": 0
+    },
+    "site-m-temoins.dc.html": {
+      "h": 844,
+      "page": "mobile",
+      "title": "Bandeau des témoins · site mobile",
+      "w": 390,
+      "x": 9870,
+      "y": 0
+    },
+    "site-m-temoins-langues.dc.html": {
+      "h": 699,
+      "page": "mobile",
+      "title": "Bandeau des témoins, anglais, allemand, espagnol · site mobile",
+      "w": 390,
+      "x": 10340,
+      "y": 0
     }
   },
   "createdOnFiles": {
@@ -409,7 +441,11 @@
     "site-nouveautes-btplus.dc.html",
     "site-m-quoi-de-neuf.dc.html",
     "site-m-nouveautes-benthic.dc.html",
-    "site-m-nouveautes-btplus.dc.html"
+    "site-m-nouveautes-btplus.dc.html",
+    "site-temoins.dc.html",
+    "site-temoins-langues.dc.html",
+    "site-m-temoins.dc.html",
+    "site-m-temoins-langues.dc.html"
   ],
   "pages": [
     {
