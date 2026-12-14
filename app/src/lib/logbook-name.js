@@ -33,7 +33,7 @@ export function sanitiseLogbookName(name) {
  * The file name for a logbook: the sanitised name plus `.ssrf`; when a file of that name already
  * exists (case ignored, as on most devices) « (2) », then « (3) »… is added before the extension.
  * @param {string} name what the diver typed
- * @param {string[]} existing the file names already in the OpenDives folder
+ * @param {string[]} existing the file names already in the Benthic folder
  * @returns {string} '' when the name holds nothing a file name can keep
  */
 export function logbookFileName(name, existing = []) {

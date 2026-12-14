@@ -7,7 +7,6 @@ Task 2026-11-19-316 renamed what the diver reads (texts, names under the icon, l
 | Name | Where | Why it stays |
 |---|---|---|
 | `opendives.app` (the old domain) | Android intent filters, `App.entitlements`, `parseLink` (`OLD_LINK_HOST`), `SUPPORT_EMAIL` and similar texts | The domain, not a name to clean. It must redirect (Cloudflare) and keep serving `/.well-known/assetlinks.json` and the Apple association file for as long as old links are in circulation. |
-| Folder `OpenDives` on Google Drive and WebDAV, and in the iCloud container (`desktop/cloud.cjs` `DEFAULT_FOLDER`, `BenthicCorePlugin.swift`) | alpha edition only (the beta never offers a personal cloud) | A folder in the diver's own storage: renaming it would hide the logbooks already there. Not in the step 2 brief. |
 | `~/.opendives/cloud-dev.env` | `poc/README.md`, `app/README.md` | A development file in the developer's home folder, not shipped. |
 | Filter rule types `od_country`, `od_region`, `od_trip` | `app/src/lib/filter.svelte.js`, `core/libbenthic/filter.cpp`, `benthic.h` | Names of rules saved inside filter presets of the logbook: renaming them would orphan saved presets. Not in the step 2 brief. |
 | Cloudflare Pages project `opendives`, `remillc/opendives-test` (a fake test address) | `site/README.md`, `tests/` | The project is renamed in the Cloudflare dashboard, not in the code; the address is a fixture. |
