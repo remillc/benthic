@@ -4,7 +4,7 @@
 // - The choice is kept 12 months in localStorage (`bc.analytics`), then asked again.
 // - `?no-analytics` in an address turns the measurement off for the tab, without the banner: for our own visits (agents,
 //   scripts, checks). The kept choice does not change.
-// - Google gets the address of a page without its parameters (a link of the app can hold a code), except utm_*, and the
+// - Google gets the address of a page without its parameters (a link of the app can hold a dive's date or a plan), except utm_*, and the
 //   site the visitor comes from without the page. Only the published site is measured, never a local copy or a preview.
 (function () {
   var ID = 'G-YLDTTJQ5FG';
