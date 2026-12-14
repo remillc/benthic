@@ -24,6 +24,8 @@ in fewer words.
 
 ### Fixed
 
+- Terms of the free version, in the app and on the site: the logbook is kept on the device; they no longer name the cloud or
+  a git repository.
 - « Doublons possibles »: the pair being merged leaves the list as soon as the merge is confirmed. On a
   large logbook the merge takes several seconds, and a second one could start on a site already gone.
 
