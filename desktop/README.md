@@ -85,6 +85,13 @@ node --test tests/desktop/bluetooth.test.mjs   # the device choice, with a fake 
 BENTHIC_HOST=build/desktop/win-x64/bin/benthic-host.exe node --import ./tests/app/register.mjs --test tests/desktop/ble-download.test.mjs
 ```
 
+### Uninstall
+
+The Windows uninstaller (`nsis/uninstall.nsh`) runs the installed program once with `--benthic-uninstall-sign-out` before
+removing it (never for an update). `uninstall-sign-out.cjs` ends the Benthic server session of this device
+(`POST /v1/auth/sign-out`, 4 s at most), deletes the stored credentials and exits (8 s at most); the logbook is untouched.
+Details and the other packages: docs/architecture.md, section 10. Test: `node --test tests/desktop/uninstall-sign-out.test.mjs`.
+
 ### Sign-in clients
 
 Personal clouds (Google Drive, OneDrive, Dropbox, WebDAV) are no longer reached by the desktop app: its cloud logbooks were removed on 12 December 2026 (one logbook, see docs/architecture.md, section 10). `desktop/oauth-clients.local.json` (git-ignored, never logged) holds the client of « Continuer avec Google » (`desktop/provider-sign-in.cjs`, system browser and loopback with PKCE): `{ "googleSignIn": { "clientId": "...", "clientSecret": "..." } }`; without it the button answers « not available ». « Continuer avec Apple » on the desktop needs `VITE_APPLE_SERVICES_ID` (app/README.md, "Sign in with Google and Apple"). Test: `node --test tests/desktop/provider-sign-in.test.mjs`.

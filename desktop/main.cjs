@@ -47,6 +47,20 @@ const resources = app.isPackaged
   : process.env.BC_STAGE || path.join(__dirname, '..', 'build', 'desktop', 'stage');
 const webRoot = path.join(resources, 'web');
 
+// The Windows uninstaller signs this device out through this switch, with no window (uninstall-sign-out.cjs, to-do #369).
+const uninstallSignOut = require('./uninstall-sign-out.cjs');
+if (uninstallSignOut.requested(process.argv)) {
+  if (devEnv('BC_USER_DATA')) app.setPath('userData', devEnv('BC_USER_DATA'));
+  uninstallSignOut.runAndExit({
+    app,
+    safeStorage,
+    net,
+    resources,
+    devServer: devEnv('BC_SERVER_URL'),
+  });
+  return;
+}
+
 /** The helper: BC_HOST in development, else the one shipped with the app. */
 function hostPath() {
   if (devEnv('BC_HOST')) return devEnv('BC_HOST');
