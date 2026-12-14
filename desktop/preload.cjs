@@ -52,6 +52,8 @@ const { platform, logbook, adoptedFrom, transitionPending, ...paths } = fromApp 
 
 if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   platform,
+  /** Who draws the title bar: 'page' (Windows and Linux, components/MenuBar.svelte), or 'system' (the Mac, and a Linux desktop that keeps its own). */
+  titleBar: process.platform === 'darwin' || process.argv.includes('--bc-system-title-bar') ? 'system' : 'page',
   paths,
   logbook,
   /** The id of the logbook of an older version that became the single logbook (logbooks.cjs adoptLegacyLogbook), or null. */
@@ -219,8 +221,9 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
     ipcRenderer.on('bc:closing', listener);
     return () => ipcRenderer.removeListener('bc:closing', listener);
   },
-  /** What the in-app menu bar of Windows and Linux asks of the window: 'cut', 'copy', 'paste', 'fullScreen', 'quit'. */
-  windowAction: (action) => invoke('bc:windowAction', action),
+  /** What the in-app menu bar of Windows and Linux asks of the window: 'cut', 'copy', 'paste', 'fullScreen', 'quit'; and 'titleBar' with `{ dark, dimmed }`,
+   *  the colours of the system's buttons over the page's bar. */
+  windowAction: (action, look) => invoke('bc:windowAction', action, look),
   /** The logbook (one logbook, one window since 12 December 2026); windows.cjs answers. */
   logbooks: {
     /** The logbook as the start screen lists it: [] before it was ever opened. */

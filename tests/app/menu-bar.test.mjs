@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { findItem, keysText, menuBar, menuKey, nextItem } from '../../app/src/lib/menu-bar.js';
+import { findItem, keysText, letterItem, menuBar, menuKey, menuLetters, nextItem } from '../../app/src/lib/menu-bar.js';
 
 const texts = (lang) => {
   const all = JSON.parse(fs.readFileSync(new URL(`../../app/src/i18n/${lang}.json`, import.meta.url), 'utf8'));
@@ -74,6 +74,18 @@ test('the keys, as each language writes them, and the commands they give', () =>
   assert.equal(key('s', { altKey: true }), '');
   // The pages keep theirs.
   for (const k of ['n', 'e', 'z', 'c', 'v', 'f', 'a']) assert.equal(key(k), '', k);
+});
+
+test('Alt and a letter: one letter for each menu in the four languages, and the letters of an open menu', () => {
+  const letters = (lang) => menuLetters(menuBar(state, texts(lang)).map((m) => m.label)).map((l) => l.letter).join('');
+  assert.equal(letters('fr'), 'feapi');
+  for (const lang of ['fr', 'en', 'de', 'es']) assert.equal(new Set(letters(lang)).size, 5, `${lang}: ${letters(lang)}`);
+  const { items } = menuBar(state, fr)[0];
+  const at = (from, letter) => items[letterItem(items, from, letter)]?.label;
+  assert.equal(at(-1, 'e'), 'Enregistrer');
+  assert.equal(at(4, 'E'), 'Enregistrer sous…');
+  assert.equal(at(5, 'e'), 'Exporter…');
+  assert.equal(at(-1, 'z'), undefined);
 });
 
 test('every label and key exists in the four languages, and the arrows skip what is dimmed', () => {

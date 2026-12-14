@@ -19,6 +19,22 @@ const logbooks = require('./logbooks.cjs');
 const MAC_WINDOW = { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 5 } };
 
 /**
+ * Windows and Linux (task 2026-12-14-601): no system title bar either. The page draws one 36 px bar, with the logo, the menus and the
+ * title (app/src/components/MenuBar.svelte), and the system draws Réduire, Agrandir and Fermer over its right end: their snap layouts,
+ * hover and tooltips stay the system's. The colours are the bar's (--bc-title-bar, app/src/theme.css), and the same under a dialog's
+ * scrim, which cannot cover the system's buttons.
+ */
+const TITLE_BAR_HEIGHT = 36;
+const TITLE_BAR = {
+  light: { color: '#ECEAE4', symbolColor: '#1F2124' },
+  dark: { color: '#2E3033', symbolColor: '#F4F4F2' },
+  lightDimmed: { color: '#A09F9B', symbolColor: '#151618' },
+  darkDimmed: { color: '#1F2123', symbolColor: '#A6A6A5' },
+};
+/** @param {{ dark?: boolean, dimmed?: boolean }} [look] */
+const titleBarOverlay = ({ dark = false, dimmed = false } = {}) => ({ ...TITLE_BAR[dark ? (dimmed ? 'darkDimmed' : 'dark') : dimmed ? 'lightDimmed' : 'light'], height: TITLE_BAR_HEIGHT });
+
+/**
  * @param {object} options
  * @param {{ BrowserWindow: any, dialog: any, shell: any }} options.electron
  * @param {ReturnType<import('./bridge.cjs').setupBridge>} options.bridge
@@ -35,9 +51,11 @@ const MAC_WINDOW = { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 
  * @param {() => void} [options.onChange] the logbook was opened, closed or renamed (the Mac menu is rebuilt)
  * @param {{ isQuitting: () => boolean, keepOpen: () => void, quit: () => void }} [options.quitting] the app's own quit, which a question in the window can hold back
  * @param {() => boolean} [options.startsClosed] the start shows the start screen: the document was closed (document.cjs)
+ * @param {boolean} [options.systemTitleBar] Linux: a desktop where the buttons cannot be drawn over the page keeps its own title bar, and the menus go under it
+ * @param {() => boolean} [options.startsDark] the system's theme, until the page says its own
  * @param {string} [options.stageDir] where files are copied for the core to import (the plugin's import area)
  */
-function createWindowManager({ electron, bridge, store, ipcMain, texts, userData, platform, preload, icon, entryUrl, isAppUrl, windowState, onChange = () => {}, startsClosed = () => false, quitting = { isQuitting: () => false, keepOpen: () => {}, quit: () => {} }, stageDir = path.join(require('node:os').tmpdir(), 'benthic', 'import') }) {
+function createWindowManager({ electron, bridge, store, ipcMain, texts, userData, platform, preload, icon, entryUrl, isAppUrl, windowState, onChange = () => {}, startsClosed = () => false, systemTitleBar = false, startsDark = () => false, quitting = { isQuitting: () => false, keepOpen: () => {}, quit: () => {} }, stageDir = path.join(require('node:os').tmpdir(), 'benthic', 'import') }) {
   const { BrowserWindow, dialog, shell } = electron;
   /** @type {any} the one window */
   let window = null;
@@ -146,10 +164,9 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
       title: titleOf(),
       icon,
       backgroundColor: '#F5F4F0',
-      autoHideMenuBar: platform !== 'darwin',
-      ...(platform === 'darwin' ? MAC_WINDOW : {}),
+      ...(platform === 'darwin' ? MAC_WINDOW : systemTitleBar ? {} : { titleBarStyle: 'hidden', titleBarOverlay: titleBarOverlay({ dark: startsDark() }) }),
       ...(state.x !== undefined ? { x: state.x, y: state.y } : {}),
-      webPreferences: { preload, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: true },
+      webPreferences: { preload, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: true, ...(systemTitleBar ? { additionalArguments: ['--bc-system-title-bar'] } : {}) },
     });
     window = win;
     doc = { on: false, name: '', modified: false, recents: [] };
@@ -420,10 +437,14 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
   // The in-app menu bar of Windows and Linux: what only the window can do.
   ipcMain.handle(
     'bc:windowAction',
-    answer(async (event, action) => {
+    answer(async (event, action, look) => {
       const win = fromEvent(event);
       if (!win) return false;
-      if (action === 'fullScreen') win.setFullScreen(!win.isFullScreen());
+      if (action === 'titleBar') {
+        // The page's theme, and whether a dialog's scrim is over the bar.
+        if (platform === 'darwin' || systemTitleBar) return false;
+        win.setTitleBarOverlay?.(titleBarOverlay({ dark: look?.dark === true, dimmed: look?.dimmed === true }));
+      } else if (action === 'fullScreen') win.setFullScreen(!win.isFullScreen());
       else if (action === 'quit') quitting.quit();
       else if (['cut', 'copy', 'paste'].includes(action)) win.webContents[action]();
       else return false;
@@ -454,4 +475,4 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
   };
 }
 
-module.exports = { createWindowManager, MAC_WINDOW };
+module.exports = { createWindowManager, MAC_WINDOW, titleBarOverlay };

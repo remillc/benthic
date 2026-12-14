@@ -10,7 +10,7 @@
 
 const path = require('node:path');
 const fs = require('node:fs');
-const { app, BrowserWindow, ipcMain, safeStorage, shell, protocol, net, Menu, dialog, Notification, powerSaveBlocker } = require('electron');
+const { app, BrowserWindow, ipcMain, safeStorage, shell, protocol, net, Menu, dialog, Notification, powerSaveBlocker, nativeTheme } = require('electron');
 const { pathToFileURL } = require('node:url');
 const { setupBridge } = require('./bridge.cjs');
 const { setupBluetooth } = require('./bluetooth.cjs');
@@ -470,10 +470,13 @@ app.whenReady().then(async () => {
     entryUrl: devUrl || 'app://benthic/index.html',
     isAppUrl,
     windowState,
+    // `--system-title-bar`: a Linux desktop where the window's buttons are missing or misplaced over the page (task 2026-12-14-601).
+    systemTitleBar: process.platform === 'linux' && app.commandLine.hasSwitch('system-title-bar'),
+    startsDark: () => nativeTheme.shouldUseDarkColors,
     onChange: rebuildMenu,
   });
   // Whether the logbook is open now is what the next start opens.
-  // macOS has a menu bar; Windows and Linux none (task 2026-11-15-169, section 6).
+  // macOS has a menu bar; on Windows and Linux the page draws the menus (task 2026-12-14-601).
   if (process.platform === 'darwin') rebuildMenu();
   else Menu.setApplicationMenu(null);
   // Checks without a screen (desktop/scripts/screenshots.mjs): the menu bar's items, as a file.

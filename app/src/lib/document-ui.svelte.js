@@ -147,8 +147,12 @@ let watching = false;
 function watch() {
   if (watching) return;
   watching = true;
+  // Hidden, the window is looked at once more: the last edit may be younger than the last look.
+  let seen = true;
   const look = async () => {
-    if (!working && !document.hidden) await refresh().catch((e) => console.error('Reading the logbook document', codeOf(e)));
+    const visible = !document.hidden;
+    if (!working && (visible || seen)) await refresh().catch((e) => console.error('Reading the logbook document', codeOf(e)));
+    if (!working) seen = visible;
     setTimeout(look, 1500);
   };
   setTimeout(look, 1500);

@@ -1,6 +1,6 @@
 // @ts-check
 // The menu bar of the desktop app on Windows and Linux (task 2026-12-14-597; docs/mockups/bureau-menus.dc.html and
-// bureau-menus-benthic-plus.dc.html): its menus, what each item can do now, and the keys. Pure, so that node:test reads it; the Mac's
+// bureau-menus-btplus.dc.html): its menus, what each item can do now, and the keys. Pure, so that node:test reads it; the Mac's
 // bar is desktop/menu.cjs and components/MenuBar.svelte draws this one. Below 1200 px the logbook is the tablet's, without import,
 // export, print, columns, selection or search field of the table: those items stay, dimmed.
 
@@ -144,6 +144,34 @@ export function menuKey(e, { documents, profile }) {
   if (key === 'i') return 'import';
   if (!documents) return '';
   return key === 'o' ? 'openLogbook' : key === 's' ? 'save' : key === 'w' ? 'closeLogbook' : '';
+}
+
+/** A letter without its accent, in lower case. @param {string} c */
+const plain = (c) => c.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/**
+ * The letter that Alt opens each menu with: the first of its name no menu before it has. @param {string[]} labels
+ * @returns {{ at: number, letter: string }[]} where it is in the name (-1: none left)
+ */
+export function menuLetters(labels) {
+  /** @type {Set<string>} */
+  const taken = new Set();
+  return labels.map((label) => {
+    const at = [...label].findIndex((c) => /\p{L}/u.test(c) && !taken.has(plain(c)));
+    const letter = at < 0 ? '' : plain([...label][at]);
+    if (letter) taken.add(letter);
+    return { at, letter };
+  });
+}
+
+/** The next item that starts with the letter typed in an open menu, round the end; -1: none. @param {(Item|null)[]} items @param {number} at @param {string} letter */
+export function letterItem(items, at, letter) {
+  for (let i = 1; i <= items.length; i++) {
+    const next = (at + i + items.length) % items.length;
+    const item = items[next];
+    if (item && !item.disabled && plain(item.label.charAt(0)) === plain(letter)) return next;
+  }
+  return -1;
 }
 
 /** The item of a command, wherever it is. @param {Menu[]} menus @param {string} command @returns {Item|undefined} */

@@ -198,10 +198,11 @@ test('one window: opening again only brings it to the front', () => {
   assert.deepEqual(wm.all(), [win]);
 });
 
-test('macOS: no title bar, the buttons 14 px from the left, full screen told to the page; Windows and Linux keep their title bar (task 2026-12-14-594)', () => {
+test('macOS: no title bar, the buttons 14 px from the left, full screen told to the page; Windows and Linux draw theirs in the page (tasks 2026-12-14-594 and 601)', () => {
   for (const platform of ['win32', 'linux']) {
     const win = manager(fakeElectron(), userData, bridge, platform).openMain();
-    assert.equal(win.options.titleBarStyle, undefined, platform);
+    assert.equal(win.options.titleBarStyle, 'hidden', platform);
+    assert.deepEqual(win.options.titleBarOverlay, { color: '#ECEAE4', symbolColor: '#1F2124', height: 36 }, platform);
     assert.equal(win.options.trafficLightPosition, undefined, platform);
     assert.equal(win.handlers['enter-full-screen'], undefined, platform);
   }

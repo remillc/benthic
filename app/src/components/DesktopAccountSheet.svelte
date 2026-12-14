@@ -547,7 +547,7 @@
       width: max-content;
       min-width: 380px;
       max-width: calc(100vw - var(--bc-nav-width) - var(--bc-safe-left) - 24px);
-      max-height: calc(100vh - 32px);
+      max-height: calc(100vh - 32px - var(--bc-menu-bar-h));
       overflow-y: auto;
       box-sizing: border-box;
       padding: 16px 0 8px;

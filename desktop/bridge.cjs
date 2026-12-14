@@ -405,6 +405,8 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   /** @typedef {{ key: number, descriptor: any, webContents: any, host: HostProcess }} WindowContext */
   /** @type {Map<number, WindowContext>} */
   const contexts = new Map();
+  /** The helpers of the closed windows, still finishing: the quit waits for them too. @type {Set<Promise<any>>} */
+  const leaving = new Set();
   const DEFAULT_KEY = 0;
 
   /** To the window of the context; to every window when it has none. */
@@ -480,7 +482,13 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     const ctx = contexts.get(key);
     if (!ctx) return;
     contexts.delete(key);
-    await ctx.host.stop();
+    const stopped = ctx.host.stop();
+    leaving.add(stopped);
+    try {
+      await stopped;
+    } finally {
+      leaving.delete(stopped);
+    }
   }
 
   /** The logbook of a window (null: none open). */
@@ -1121,7 +1129,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
 
   /** Every helper finishes what it was given (a save in progress), then exits. */
   async function stopAll() {
-    await Promise.all([...contexts.values()].map((ctx) => ctx.host.stop()));
+    await Promise.allSettled([...leaving, ...[...contexts.values()].map((ctx) => ctx.host.stop())]);
   }
 
   // Quit: the helpers finish what they were given, then the app goes.
@@ -1130,7 +1138,8 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (quitting) return;
     quitting = true;
     event.preventDefault();
-    stopAll().finally(() => app.quit());
+    // Not in the same turn: while the event runs, Electron still counts itself as quitting and ignores the call (the windows closed, the app stayed).
+    stopAll().finally(() => setImmediate(() => app.quit()));
   });
 
   return {
