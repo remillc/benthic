@@ -11355,7 +11355,10 @@ Christian decided this on 14 December 2026. Work in `main`, in `site/`. Do it af
 4. **Footer:** a new link « Témoins » (en, de, es: « Cookies ») right after the privacy policy, on every page; it opens the banner again to change one's mind. Choosing « Refuser » after « Accepter » removes the Analytics cookies (`_ga*`) and stops measuring.
 5. **Privacy policy** (`app/public/privacy/en.html`, `fr.html`): add a short section on the site's Analytics (what is measured, Google as processor, the choice and how to change it, kept 14 months in Google Analytics). Show Christian the text before merging; the app shows the same files, so say in the section that it concerns the website only.
 
+6. **URL parameter `?no-analytics`** (added by Christian on 14 December 2026): turns Google Analytics off, whatever the choice kept in the browser: no Google script, no request, no cookie, and no banner. It holds for the whole tab (sessionStorage), so the next pages opened from links stay off too; it does not change the kept choice. Agents and scripts that open the public site **always** use it (write it in AGENTS.md and `site/README.md`); a test of the banner itself runs on a local build with the requests to Google blocked.
+
 **Check (tick each in your report):**
+- [ ] `?no-analytics`: nothing sent to Google even after « Accepter », on the next pages of the tab too.
 - [ ] No Google request before « Accepter » nor after « Refuser » (network tab, screenshots).
 - [ ] Banner as drawn, four languages, computer and phone; buttons of equal weight.
 - [ ] « Témoins » / « Cookies » in every footer reopens the banner; withdrawing removes the cookies.
