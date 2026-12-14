@@ -3377,7 +3377,7 @@
       "Exportaciones: la exportación UDDF del diario completo incluye también tu equipo y tu perfil de buceador, y cada inmersión indica el equipo usado; la exportación « Archivo Benthic » muestra su progreso, con « Cancelar ».",
       "Escritorio: un solo diario en una sola ventana; para cambiar de diario, importa uno que sustituya al actual; se quitan la apertura de otros diarios y la lista de diarios recientes; después de actualizar, el antiguo archivo de diario se propone para importar una vez, sin modificarlo; en una ventana ancha, los viajes y el viaje elegido se ven lado a lado; la ventana de copia de seguridad se mueve por su título.",
       "Cuenta: el ojo de un campo de contraseña muestra u oculta la contraseña; si el servidor rechaza el dispositivo, la app abre el inicio de sesión sin tocar el diario; en Windows, conservar solo los datos de la cuenta funciona también después de un intento fallido; la fecha de nacimiento del perfil se guarda aunque el servidor no responda.",
-      "Varios: sitio de una inmersión: los sitios del mapa mundial se escriben como los del diario; importación de divelogs.de: una conexión cortada ya no se toma por un diario ilegible; la pestaña « Feedback » se desliza a la derecha al tocarla; iPhone: « Cancelar » está a la izquierda al elegir el sitio y al desplazar la hora; iPad: el título « Mantenimiento » está arriba de su panel; tableta Android: « Acerca de » cabe sin desplazamiento en horizontal; Mac: la ventana ya no tiene barra de título."
+      "Varios: sitio de una inmersión: los sitios del mapa mundial se escriben como los del diario; importación de divelogs.de: una conexión cortada ya no se toma por un diario ilegible; la pestaña « Feedback » se desliza a la derecha al tocarla; iPhone: « Cancelar » está a la izquierda al elegir el sitio y al desplazar la hora; iPad: el título « Mantenimiento » está arriba de su panel; tableta Android: « Acerca de » cabe sin desplazamiento en horizontal; Mac: la ventana ya no tiene barra de título; en Mac, la app se llama « Benthic »."
     ],
     "source": "Código fuente",
     "issues": "Pregunta / informar de un problema",
@@ -5651,10 +5651,10 @@
       "settings": "Ajustes…",
       "profile": "Mi perfil de buceador…",
       "services": "Servicios",
-      "hide": "Ocultar Benthic Log",
+      "hide": "Ocultar Benthic",
       "hideOthers": "Ocultar otros",
       "showAll": "Mostrar todo",
-      "quit": "Salir de Benthic Log",
+      "quit": "Salir de Benthic",
       "file": "Archivo",
       "newDive": "Nueva inmersión",
       "import": "Importar…",

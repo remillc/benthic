@@ -138,8 +138,8 @@ jobs:
         continue-on-error: true
         run: |
           app=desktop/node_modules/electron/dist/Electron.app
-          plutil -replace CFBundleName -string "Benthic Log" "$app/Contents/Info.plist"
-          plutil -replace CFBundleDisplayName -string "Benthic Log" "$app/Contents/Info.plist"
+          plutil -replace CFBundleName -string "Benthic" "$app/Contents/Info.plist"
+          plutil -replace CFBundleDisplayName -string "Benthic" "$app/Contents/Info.plist"
           codesign --force --deep --sign - "$app"
       - name: Screenshots
         timeout-minutes: 12
@@ -252,7 +252,7 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         # The one source of the version is app/package.json (AGENTS.md): given to electron-builder here.
-        run: npx electron-builder --mac dmg zip --universal --publish never -c.extraMetadata.version="$(node -p "require('../app/package.json').version")"
+        run: npx electron-builder --mac dmg zip --universal --publish never -c.productName=Benthic -c.extraMetadata.version="$(node -p "require('../app/package.json').version")"
       - name: Universal package, signed with Developer ID (notarised when the API key is there)
         if: steps.signing.outputs.signed == 'true'
         working-directory: desktop
@@ -266,7 +266,7 @@ jobs:
             export APPLE_API_KEY="$RUNNER_TEMP/AuthKey_$APPLE_API_KEY_ID.p8"
             echo "$APPLE_API_KEY_P8" | base64 --decode > "$APPLE_API_KEY"
           fi
-          npx electron-builder --mac dmg zip --universal --publish never \
+          npx electron-builder --mac dmg zip --universal --publish never -c.productName=Benthic \
             -c.mac.notarize="$NOTARIZE" \
             -c.extraMetadata.version="$(node -p "require('../app/package.json').version")"
           rm -f "$RUNNER_TEMP"/AuthKey_*.p8
@@ -278,6 +278,7 @@ jobs:
           app="$(ls -d build/desktop/dist/mac-universal/*.app)"
           echo "App: $app"
           main="$app/Contents/MacOS/$(defaults read "$PWD/$app/Contents/Info" CFBundleExecutable)"
+          echo "--- names (task 2026-12-14-595: « Benthic » on macOS)"; basename "$app"; for k in CFBundleName CFBundleDisplayName CFBundleIdentifier; do defaults read "$PWD/$app/Contents/Info" $k; done
           echo "--- lipo, main binary"; lipo -info "$main"
           echo "--- lipo, benthic-host"; lipo -info "$app/Contents/Resources/bin/benthic-host"
           echo "--- sizes"; ls -l build/desktop/dist/*.dmg build/desktop/dist/*.zip | tee -a "$GITHUB_STEP_SUMMARY"
@@ -366,7 +367,7 @@ jobs:
           profile="$RUNNER_TEMP/embedded.provisionprofile"
           echo "$MAS_PROVISIONING_PROFILE" | base64 --decode > "$profile"
           node scripts/mas-entitlements.cjs "$RUNNER_TEMP/main.plist" "$APPLE_TEAM_ID"
-          npx electron-builder --mac mas --${{ matrix.arch }} --publish never \
+          npx electron-builder --mac mas --${{ matrix.arch }} --publish never -c.productName=Benthic \
             -c.mas.entitlements="$RUNNER_TEMP/main.plist" \
             -c.mas.provisioningProfile="$profile" \
             -c.mas.extendInfo.ElectronTeamID="$APPLE_TEAM_ID" \

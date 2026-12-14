@@ -11189,6 +11189,10 @@ Christian decided this on 14 December 2026. Correction to task 594, which still 
 3. Also fixed in the mock-ups: `bureau-carnet-profil-droite.dc.html` (« Carnet · bureau (Windows, Linux) ») had its Windows title bar drawn at the bottom; it is now at the top. No code change.
 
 **Check (tick each in your report):**
-- [ ] The menu bar and the app menu read « Benthic » on a Mac.
-- [ ] fr, en, de and es.
+- [x] The menu bar and the app menu read « Benthic » on a Mac.
+- [x] fr, en, de and es.
 - [ ] Updates from an installed « Benthic Log » still work (or the reason, asked first).
+
+**Progress (14 December 2026, branch `feature/macos-app-name-595`).** « Benthic » in the menu bar, « Masquer Benthic », « Quitter Benthic » (fr, en, de, es), seen on macOS 15 (workflow `desktop`, system `mac-screens`, run 49301256097, from the sources). Every macOS build command passes `-c.productName=Benthic` (dmg and zip, Mac App Store, ad hoc); Windows and Linux stay « Benthic Log ».
+- **What the change touches:** the installed file becomes `Benthic.app` (a diver who installs the new .dmg by hand over « Benthic Log.app » keeps both until the old one is put in the Trash). Not touched: the bundle id `app.benthicdivelog`, the diver's data folder (`benthic-desktop`), the file names of the installers, the App Store listing.
+- **Left:** the names of the packaged app (the `mac-app` job now prints them) and the last check: the only published Mac package (0.11.0) is unsigned and macOS updates signed apps only, so it has to be tried from one signed version to the next.

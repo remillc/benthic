@@ -24,7 +24,7 @@ function menuTemplate(texts, send, logbooks = {}) {
   });
   return [
     {
-      label: 'Benthic Log',
+      label: 'Benthic',
       submenu: [
         item(m.about, 'about'),
         { type: 'separator' },

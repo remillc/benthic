@@ -13,7 +13,7 @@ const shown = template.filter((m) => m.visible !== false);
 const names = (menu) => menu.submenu.filter((i) => i.type !== 'separator').map((i) => i.label);
 
 test('the menus of the mock-up, in its order', () => {
-  assert.deepEqual(shown.map((m) => m.label), ['Benthic Log', 'Fichier', 'Édition', 'Affichage', 'Plongée', 'Fenêtre', 'Aide']);
+  assert.deepEqual(shown.map((m) => m.label), ['Benthic', 'Fichier', 'Édition', 'Affichage', 'Plongée', 'Fenêtre', 'Aide']);
 });
 
 test('« Fenêtre » is translated', () => {
