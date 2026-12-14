@@ -8,9 +8,9 @@ import { documentMode } from './desktop-access.js';
 import { createDesktopDocument, DocumentError } from './desktop-document.js';
 import { desktopSample } from './desktop-sample.js';
 import { deviceMedia } from './benthic-import.svelte.js';
-import { mediaSrc } from './dive-media.svelte.js';
 import { desktopSink } from './full-export.js';
 import { services } from './profile.svelte.js';
+import { fromBase64 } from './secret-box.js';
 
 const bridge = () => /** @type {any} */ (globalThis).window?.benthicDesktop ?? null;
 
@@ -38,14 +38,13 @@ export function desktopDocument() {
     removeFile: (path) => bridge().fs.remove({ path }),
     media: {
       stat: (hash) => core.mediaStat({ hash }),
-      async *read(hash, mime) {
-        const response = await fetch(mediaSrc({ hash, path: '', mime }));
-        if (!response.ok || !response.body) throw new Error('MEDIA_READ');
-        const reader = response.body.getReader();
-        for (;;) {
-          const { done, value } = await reader.read();
-          if (done) return;
-          yield value;
+      async *read(hash) {
+        for (let offset = 0; ; ) {
+          const { data } = await bridge().media.call('readChunk', { hash, offset });
+          if (!data) return;
+          const bytes = fromBase64(data);
+          offset += bytes.length;
+          yield bytes;
         }
       },
       keep: () => /** @type {import('./benthic-import.js').MediaDeps} */ (deviceMedia()),

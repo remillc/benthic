@@ -14,6 +14,8 @@ const { pipeline } = require('node:stream/promises');
 const HASH = /^[0-9a-f]{64}$/;
 /** The largest object kept: a video of the phone. */
 const MAX_OBJECT = 8 * 1024 ** 3;
+/** The most one `readChunk` answers. */
+const MAX_CHUNK = 4 * 1024 * 1024;
 
 /** @param {string} code @param {string} [message] */
 function fail(code, message) {
@@ -124,6 +126,26 @@ function createMedia({ userData, tempDir }) {
         return { exists: true, size: st.size, path: file };
       } catch {
         return { exists: false, size: 0, path: '' };
+      }
+    },
+
+    /**
+     * A piece of an object, for the logbook saved as a .benthic file (app/src/lib/desktop-document.svelte.js): the page cannot fetch
+     * app://media, another origin than its own. '' at the end.
+     * @param {{ hash: string, offset?: number }} o
+     */
+    async readChunk(o) {
+      let handle;
+      try {
+        handle = await fs.promises.open(fileOf(o?.hash), 'r');
+      } catch (e) {
+        throw /** @type {any} */ (e).code === 'ENOENT' ? fail('NOT_FOUND') : e;
+      }
+      try {
+        const { buffer, bytesRead } = await handle.read(Buffer.alloc(MAX_CHUNK), 0, MAX_CHUNK, Math.max(0, Math.floor(Number(o.offset) || 0)));
+        return { data: buffer.toString('base64', 0, bytesRead) };
+      } finally {
+        await handle.close();
       }
     },
 
