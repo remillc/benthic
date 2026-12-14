@@ -2163,12 +2163,12 @@ function desktopBody(lang) {
     <div class="bc-bureau-side--card">
       <h3>${d.havePlus}</h3>
       <p>${d.havePlusText}</p>
-      <a class="bc-bureau-side--link" href="${download}">${d.downloadLink}</a>
+      <a class="bc-bureau-side--link" href="${download}">${DOWNLOAD_ICON}<span>${d.downloadLink}</span></a>
     </div>
     <div class="bc-bureau-side--card">
       <h3>${d.tryFirst}</h3>
       <p>${d.tryFirstText}</p>
-      <a class="bc-bureau-side--link" href="${download}">${d.downloadLink}</a>
+      <a class="bc-bureau-side--link" href="${download}">${DOWNLOAD_ICON}<span>${d.downloadLink}</span></a>
     </div>
     <div class="bc-bureau-side--card bc-bureau-side--systems">
       <h3>${d.systems}</h3>
