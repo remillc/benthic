@@ -14,11 +14,12 @@
    *   label: string,
    *   value: string,
    *   supporting?: string,
+   *   invalid?: boolean,
    *   suggest: (text: string) => { value: string, count?: number, detail?: string, key?: string }[],
    *   onchoose?: (proposal: any) => void,
    * }}
    */
-  let { label, value = $bindable(), supporting = '', suggest, onchoose } = $props();
+  let { label, value = $bindable(), supporting = '', invalid = false, suggest, onchoose } = $props();
 
   const listId = `bc-suggest-${Math.random().toString(36).slice(2, 9)}`;
   let focused = $state(false);
@@ -26,6 +27,8 @@
   let closed = $state(false);
   let active = $state(-1);
   const proposals = $derived(focused && value && !closed ? suggest(value).filter((p) => onchoose || p.value !== value) : []);
+  /** An unfinished text is not an error while there are proposals to choose from. */
+  const choosing = $derived(invalid && proposals.length > 0);
   const keyOf = (/** @type {{ value: string, key?: string }} */ p) => p.key ?? p.value;
 
   /** @param {{ value: string }} p */
@@ -60,7 +63,7 @@
 
 <!-- The list floats under the field: typing never changes the height of the form. -->
 <div class="bc-suggest-field" onfocusin={() => (focused = true)} onfocusout={() => ((focused = false), (active = -1))}>
-  <TextField {label} bind:value {supporting} oninput={() => ((closed = false), (active = -1))} onkeydown={keydown} combobox={{ listId, expanded: proposals.length > 0, activeId: active >= 0 && proposals.length ? `${listId}-${active}` : '' }} />
+  <TextField {label} bind:value supporting={choosing ? '' : supporting} invalid={invalid && !choosing} oninput={() => ((closed = false), (active = -1))} onkeydown={keydown} combobox={{ listId, expanded: proposals.length > 0, activeId: active >= 0 && proposals.length ? `${listId}-${active}` : '' }} />
   {#if proposals.length}
     <ul class="bc-suggest-field--list" id={listId} role="listbox" aria-label={t('diveSite.suggestions')}>
       {#each proposals as p, i (keyOf(p))}

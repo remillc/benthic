@@ -56,7 +56,10 @@
   let root = $state();
   onMount(() => {
     if (!pane || !root) return;
-    root.scrollTop = kept.top;
+    const { top } = kept;
+    root.scrollTop = top;
+    // The router then moves the new page in the document, which sends the list back to its top: put back before it is painted.
+    requestAnimationFrame(() => root && (root.scrollTop = top));
     if (!kept.focus) return;
     kept = { top: kept.top, focus: false };
     // A page on its way in cannot hold the focus: given again until it stays, unless something else took it.

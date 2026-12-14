@@ -28,6 +28,9 @@ in fewer words.
 
 ### Changed
 
+- Desktop, edit a trip: « Pays » is typed and completed (a text that names no country cannot be saved); « Région » is completed
+  from the regions of the trips, then of the logbook's sites.
+- Edit a trip: the helper « Aussi dans le carnet Subsurface. » is gone (phones, tablets, desktop).
 - Windows and Linux: one 36 px title bar holds the logo, the menus, the logbook's name and the window's buttons.
   « Réglages » leaves the rail for « Fichier », « À propos de Benthic » is in « Aide », and the « Mon carnet ▾ » selector is
   now a plain heading (tasks 597 and 601).
@@ -51,6 +54,7 @@ in fewer words.
 
 ### Fixed
 
+- Desktop, profile, « Voyages » beside the trip: choosing a trip low in a long list no longer sends the list back to its top.
 - Terms of the free version, in the app and on the site: the logbook is kept on the device; they no longer name the cloud or
   a git repository.
 - « Doublons possibles »: the pair being merged leaves the list as soon as the merge is confirmed. On a
