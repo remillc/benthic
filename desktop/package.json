@@ -64,7 +64,8 @@
         "from": "../build/desktop/stage",
         "to": ".",
         "filter": [
-          "oauth-clients.local.json"
+          "oauth-clients.local.json",
+          "server-url.json"
         ]
       }
     ],

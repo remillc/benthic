@@ -86,6 +86,14 @@ export const RELEASE_NOTES = {
           de: 'Auf dem Mac blieb das Menü „Fenster“ zum Teil in der Systemsprache: Es folgt jetzt der Sprache der App.',
           es: 'En Mac, parte del menú «Ventana» seguía en el idioma del sistema: ahora sigue el de la app.',
         },
+        {
+          label: 'improved',
+          only: 'desktop',
+          fr: 'Sous Windows, désinstaller Benthic ferme aussi votre session : cet ordinateur n’apparaît plus connecté à votre compte.',
+          en: 'On Windows, uninstalling Benthic also ends your session: this computer no longer shows as signed in to your account.',
+          de: 'Unter Windows beendet das Deinstallieren von Benthic auch deine Sitzung: Dieser Computer gilt nicht mehr als bei deinem Konto angemeldet.',
+          es: 'En Windows, desinstalar Benthic también cierra tu sesión: este ordenador ya no figura como conectado a tu cuenta.',
+        },
       ],
     },
     {

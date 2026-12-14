@@ -31,6 +31,12 @@ in fewer words.
 - macOS: the app is named « Benthic », no longer « Benthic Log », in the menu bar, the Dock and the Finder
   (task 595).
 - Desktop: the messages at the bottom of the window are centred (to-do 376).
+- Windows: uninstalling Benthic signs this device out first (to-do 369). The uninstaller starts the installed program once,
+  with no window, to end the Benthic server session of this device (the same call as « Se déconnecter », which also drops its
+  push tokens) and to delete the stored credentials (server session, git access, Subsurface cloud account), whether or not the
+  data are deleted; the logbook and the data key stay when the data are kept. Offline, or with a server that does not answer,
+  the credentials are still deleted and the uninstall waits 8 seconds at most. An update never signs out. The Microsoft
+  Store, macOS and Linux packages have no uninstall step: their session stays listed until it is ended or expires.
 
 ### Fixed
 

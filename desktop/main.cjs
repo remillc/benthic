@@ -37,6 +37,20 @@ guardProcessPipes(process);
 const devEnv = (name) => (app.isPackaged ? '' : process.env[name] || '');
 
 const devUrl = devEnv('BC_DEV_URL');
+
+// The Windows uninstaller signs this device out through this switch, with no window (uninstall-sign-out.cjs, to-do #369).
+const uninstallSignOut = require('./uninstall-sign-out.cjs');
+if (uninstallSignOut.requested(process.argv)) {
+  if (devEnv('BC_USER_DATA')) app.setPath('userData', devEnv('BC_USER_DATA'));
+  uninstallSignOut.runAndExit({
+    app,
+    safeStorage,
+    net,
+    resources: app.isPackaged ? process.resourcesPath : process.env.BC_STAGE || path.join(__dirname, '..', 'build', 'desktop', 'stage'),
+    devServer: devEnv('BC_SERVER_URL'),
+  });
+  return;
+}
 // The app's own addresses (web-security.cjs): every window stays on them, and only their frames reach the IPC
 // handlers. The previous origin (app://opendives) only serves the one-time hand-over page (legacy-migration.cjs).
 const isAppUrl = createAppUrlCheck({ devUrl, legacyHosts: ['opendives'] });

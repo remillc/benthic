@@ -8,6 +8,12 @@
 
 !macro customUnInstall
   ${ifNot} ${isUpdated}
+    ; Sign this device out first, whatever the answer below (to-do #369): the installed program ends the Benthic session on
+    ; the server and removes the stored credentials (desktop/uninstall-sign-out.cjs; it exits by itself after 8 seconds at most).
+    ; The logbook is not touched. Nothing here can stop the uninstall: a missing program or an error is ignored.
+    ${if} ${FileExists} "$INSTDIR\${APP_EXECUTABLE_FILENAME}"
+      ExecWait '"$INSTDIR\${APP_EXECUTABLE_FILENAME}" --benthic-uninstall-sign-out' $R9
+    ${endIf}
     StrCpy $R8 "Also delete all your Benthic data on this computer: your logbook, your accounts and your settings?$\r$\n$\r$\nExport your logbook first if you want to keep it. This cannot be undone."
     ${if} $LANGUAGE == 1036
     ${orIf} $LANGUAGE == 3084

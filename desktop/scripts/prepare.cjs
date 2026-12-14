@@ -35,6 +35,19 @@ execSync('npx vite build --mode production', {
 if (devSwitches) console.log('development switches of app/.env.local kept (BC_DEV_SWITCHES=1): not a release build');
 fs.cpSync(path.join(root, 'app', 'dist'), path.join(stage, 'web'), { recursive: true });
 
+// The server's address, for the uninstaller's sign-out (uninstall-sign-out.cjs): the release's one, or with the development
+// switches the one in the environment or in app/.env.local (empty: the uninstaller then only removes the local session).
+let serverUrl = '';
+if (!devSwitches) serverUrl = require(path.join(root, 'app', 'scripts', 'release-env.cjs')).PRODUCTION_SERVER_URL;
+else {
+  serverUrl = process.env.VITE_SERVER_URL || '';
+  try {
+    const env = fs.readFileSync(path.join(root, 'app', '.env.local'), 'utf8');
+    serverUrl = serverUrl || (/^VITE_SERVER_URL=(\S+)/m.exec(env)?.[1] ?? '');
+  } catch {}
+}
+fs.writeFileSync(path.join(stage, 'server-url.json'), JSON.stringify({ url: serverUrl }));
+
 const host = path.join(root, 'build', 'desktop', target, 'bin', `benthic-host${exe}`);
 if (!fs.existsSync(host)) throw new Error(`missing ${host}: run native/desktop/build.sh ${target}`);
 fs.copyFileSync(host, path.join(stage, 'bin', `benthic-host${exe}`));
