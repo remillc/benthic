@@ -2850,12 +2850,13 @@ ${siteFooter('en')}
 </html>
 `,
 );
+// To /open, not /open.html: Cloudflare Pages redirects an address in .html, and the link would lose its path.
 // The addresses of the policy before the language folders, and the app's links: a 200 rewrite
 // serves the page without changing the address, so the browser keeps the link as it was.
 await write(
   '_redirects',
   '/privacy/ /privacy 301\n/privacy/fr /fr/privacy 301\n/privacy/fr/ /fr/privacy 301\n' +
-    APP_PATHS.map((p) => `${p} /open.html 200`).join('\n') +
+    APP_PATHS.map((p) => `${p} /open 200`).join('\n') +
     '\n',
 );
 // Search engines stay out until the launch (decided on 4 December 2026): the site is published to be

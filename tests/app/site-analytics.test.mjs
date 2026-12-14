@@ -28,3 +28,7 @@ test('the privacy policy says it is on the website only', () => {
   assert.match(read('app/public/privacy/fr.html'), /seulement le site benthicdivelog\.app, pas l'application/);
   assert.match(read('app/public/privacy/en.html'), /the website benthicdivelog\.app only, not the app/);
 });
+
+test('a link of the app opened without the app keeps its address: Cloudflare Pages redirects an address in .html', () => {
+  assert.match(read('site/build.mjs'), /`\$\{p\} \/open 200`/);
+});
