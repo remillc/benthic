@@ -44,6 +44,7 @@
   import { navigation, onSectionReset } from '../lib/navigation.svelte.js';
   import { connection } from '../lib/online.svelte.js';
   import { desktopMac, layout } from '../lib/layout.svelte.js';
+  import { onMenuCommand } from '../lib/menu-commands.js';
   import { formatDepth, formatDate, currentLocale } from '../lib/format.js';
   const locale = $derived(currentLocale());
   import { showSnackbar } from '../lib/snackbar.js';
@@ -408,10 +409,10 @@
       if (cmd && command(cmd)) e.preventDefault();
     };
     window.addEventListener('keydown', keydown);
-    const off = /** @type {any} */ (window).benthicDesktop?.onMenu?.((/** @type {string} */ c) => inUse() && command(c));
+    const off = onMenuCommand((c) => void (inUse() && command(c)));
     return () => {
       window.removeEventListener('keydown', keydown);
-      off?.();
+      off();
     };
   });
 

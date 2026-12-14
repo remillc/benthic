@@ -7802,7 +7802,7 @@
       "title": "Enregistrer les modifications de « {name} » ?",
       "text": "Si vous n’enregistrez pas, les modifications faites depuis le dernier enregistrement sont perdues.",
       "textNever": "Ce carnet n’a jamais été enregistré. Si vous ne l’enregistrez pas, il est perdu.",
-      "textAside": "Ce carnet n’a jamais été enregistré. Si vous ne l’enregistrez pas, Benthic en garde une copie dans son dossier sur cet ordinateur.",
+      "textAside": "Ce carnet n’a jamais été enregistré. Si vous ne l’enregistrez pas, Benthic le garde dans son dossier sur cet ordinateur.",
       "dont": "Ne pas enregistrer"
     },
     "recovery": {

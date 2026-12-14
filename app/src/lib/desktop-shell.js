@@ -4,7 +4,8 @@
 // d'Benthic » and the text size. On the Mac, a change made in the separate Réglages window
 // reaches this window through the shared storage.
 import { desktopApp, desktopMac, macWindow, sideWindow } from './layout.svelte.js';
-import { openSettings, openAbout } from './navigation.svelte.js';
+import { openSettings, openAbout, showSection } from './navigation.svelte.js';
+import { onMenuCommand } from './menu-commands.js';
 import { applyTextSize, stepSize } from './text-size.svelte.js';
 
 /** @param {KeyboardEvent} e @returns {1|-1|0|null} */
@@ -52,8 +53,9 @@ export function startDesktopShell() {
     stepSize(direction);
   });
 
-  bridge.onMenu?.((/** @type {string} */ command) => {
+  onMenuCommand((command) => {
     if (command === 'about' && !sideWindow) openAbout();
+    else if (command.startsWith('section:') && !sideWindow) showSection(/** @type {any} */ (command.slice('section:'.length)));
     else if (command === 'text:bigger') stepSize(1);
     else if (command === 'text:smaller') stepSize(-1);
     else if (command === 'text:actual') stepSize(0);

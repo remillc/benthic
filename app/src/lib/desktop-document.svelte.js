@@ -55,12 +55,12 @@ export function desktopDocument() {
   return opened;
 }
 
-/**
- * Whether this window's logbook is a document (lib/desktop-access.js `documentMode`, the one gate). Asked once the right is read (`access.ready`).
- * @param {{ account: boolean }} o `account`: the logbook belongs to an account or a repository of before the documents
- */
-export async function documentOn({ account }) {
+/** What the main process knows of the document, without reading the app's data. */
+export const documentState = () => main('state');
+
+/** Whether this window's logbook is a document (lib/desktop-access.js `documentMode`, the one gate). Asked once the right is read (`access.ready`). */
+export async function documentOn() {
   if (!accessEnforced) return false;
-  const { active } = await main('state');
+  const { active, account } = await main('state');
   return documentMode({ enforced: accessEnforced, sample: !!desktopSample, plan: access.plan, account, hasDocument: active });
 }

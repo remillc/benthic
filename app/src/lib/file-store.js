@@ -473,6 +473,17 @@ export function indexedDbBackend(factory = globalThis.indexedDB) {
   };
 }
 
+/** The writes of the stores of this window, and when the last one was (ms): the logbook document reads the data again only when it moved. */
+export const storeWrites = { count: 0, at: 0 };
+
+/** @template T @param {Promise<T>} write @returns {Promise<T>} */
+const noted = (write) =>
+  write.then((result) => {
+    storeWrites.count++;
+    storeWrites.at = Date.now();
+    return result;
+  });
+
 /**
  * The store: JSON objects by path, over a backend.
  * @param {FileBackend} backend
@@ -511,28 +522,28 @@ export function createFileStore(backend) {
     /** @param {string} prefix */
     list: (prefix) => backend.list(prefix),
     /** @param {string} path @param {unknown} value */
-    write: (path, value) => backend.apply([[path, sortedJson(value)]], []),
+    write: (path, value) => noted(backend.apply([[path, sortedJson(value)]], [])),
     /** @param {string} path */
-    remove: (path) => backend.apply([], [path]),
+    remove: (path) => noted(backend.apply([], [path])),
     /** Every file as it is stored, at one moment, in path order (lib/desktop-document-data.js). */
     entries: () => backend.entries(),
     /** Files written as given, not read again nor sorted; recorded as changes like any edit. @param {[string, string][]} writes @param {string[]} removes */
-    replaceTexts: (writes, removes) => backend.applyTracked(writes, removes),
+    replaceTexts: (writes, removes) => noted(backend.applyTracked(writes, removes)),
     /** Several changes at once, all or none. @param {{ writes?: [string, unknown][], removes?: string[] }} changes */
-    batch: ({ writes = [], removes = [] }) => backend.apply(writes.map(([p, v]) => [p, sortedJson(v)]), removes),
+    batch: ({ writes = [], removes = [] }) => noted(backend.apply(writes.map(([p, v]) => [p, sortedJson(v)]), removes)),
     /** Changes and their pending paths in one transaction. @param {{ writes?: [string, unknown][], removes?: string[] }} changes */
-    trackedBatch: ({ writes = [], removes = [] }) => backend.applyTracked(writes.map(([p, v]) => [p, sortedJson(v)]), removes),
+    trackedBatch: ({ writes = [], removes = [] }) => noted(backend.applyTracked(writes.map(([p, v]) => [p, sortedJson(v)]), removes)),
     /** @param {[string, string|null][]} expected @param {{ writes?: [string, unknown][], removes?: string[] }} changes */
     trackedBatchIfUnchanged: (expected, { writes = [], removes = [] }) =>
-      backend.applyTrackedIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes),
+      noted(backend.applyTrackedIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes)),
     /** Several changes, all or none, only if the files still hold the texts read. Nothing is added to the pending list. @param {[string, string|null][]} expected @param {{ writes?: [string, unknown][], removes?: string[] }} changes */
-    batchIfUnchanged: (expected, { writes = [], removes = [] }) => backend.applyIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes),
+    batchIfUnchanged: (expected, { writes = [], removes = [] }) => noted(backend.applyIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes)),
     snapshotPending: () => backend.snapshotPending(),
     /** @param {[string, string|null][]} snapshot */
     acknowledgePending: (snapshot) => backend.acknowledgePending(snapshot),
     /** @param {[string, string|null][]} expected @param {{ writes?: [string, unknown][], removes?: string[] }} changes @param {[string, string|null][]} acknowledged */
     applySyncedIfUnchanged: (expected, { writes = [], removes = [] }, acknowledged) =>
-      backend.applySyncedIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes, acknowledged),
+      noted(backend.applySyncedIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes, acknowledged)),
   };
 }
 

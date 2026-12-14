@@ -455,7 +455,7 @@ test('the free sheet opens the offer for both Benthic+ rows; the subscriber shee
   assert.doesNotMatch(desktopSheet, /leaveTo\(openProfile\)/);
   assert.match(read('lib/navigation.svelte.js'), /export function openBackup\(\) \{\s*if \(layout\.desktop\) navigation\.backupOpen = true;\s*else openOver\('\/account\/backup'\);/);
   // The subscriber's entries carry no chip, whatever the platform; the history icon and the new texts are on all three sheets.
-  for (const [name, source] of [['Android', sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'))], ['iPhone', sheet.slice(0, sheet.indexOf('<div class="bc-account-sheet--content"'))], ['desktop', desktopSheet]]) {
+  for (const [name, source] of [['Android', sheet.slice(sheet.indexOf('<div class="bc-account-sheet--content"'))], ['iPhone', sheet.slice(0, sheet.indexOf('<div class="bc-account-sheet--content"'))], ['desktop', desktopSheet.slice(desktopSheet.indexOf('navigation.accountOpen && subscriber}'))]]) {
     const at = source.indexOf("t('account.sheet.backup')");
     const profileAt = source.lastIndexOf("t('gear.profile.title')", at + 2000) >= 0 && source.indexOf("t('gear.profile.title')", at - 1500) >= 0 ? source.indexOf("t('gear.profile.title')", at - 1500) : at;
     const rows = source.slice(Math.min(at, profileAt) - 400, Math.max(at, profileAt) + 400);

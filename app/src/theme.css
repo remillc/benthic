@@ -382,6 +382,10 @@
     --bc-menu-danger: #B71C1C;
     /* Desktop table (task 2026-11-15-193): a buddy's initial badge, the trip band. */
     --bc-table-divider: #E3E1DC;
+    /* The menu bar of Windows and Linux (task 2026-12-14-597): an open menu, its edge, the keys of an item. */
+    --bc-menu-panel: #FBFAF7;
+    --bc-menu-panel-edge: rgb(0 0 0 / 0.08);
+    --bc-menu-keys: #6A6D71;
     --bc-scrollbar-thumb: #B8B6AF;
     /* Desktop first launch (task 2026-11-16-246): the thin divider between the help link and the language button. */
     --bc-language-divider: #C8C6BF;
@@ -1141,6 +1145,9 @@
     --bc-desk-stats-tip-hint: #2B66AD;
     --bc-menu-danger: #FF8A80;
     --bc-table-divider: #3A3C40;
+    --bc-menu-panel: #26282B;
+    --bc-menu-panel-edge: rgb(255 255 255 / 0.12);
+    --bc-menu-keys: #A3A6AA;
     --bc-scrollbar-thumb: #5A5C60;
     --bc-trip-band: #26282B;
     --bc-chip-fill: #2A2B2E;
@@ -3220,18 +3227,27 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
   padding-bottom: 10px;
 }
 
-/* The band about the right to the desktop app (components/DesktopAccessBanner.svelte) is fixed at the top of the window: the app starts under it. */
+/* The menu bar of Windows and Linux (components/MenuBar.svelte, task 2026-12-14-597) and, under it, the band about the right to the
+   desktop app (components/DesktopAccessBanner.svelte) are fixed at the top of the window: the app starts under them. */
 @layer bc.components {
-  /* Moved down with `top`, not a margin: the margin went through #app to the body, which then overflowed by the band's
-     height and scrolled the whole window by it. */
-  html.bc-has-access-banner .framework7-root {
-    position: relative;
-    top: var(--bc-access-banner-h, 0px);
-    height: calc(100% - var(--bc-access-banner-h, 0px));
+  :root {
+    --bc-menu-bar-h: 0px;
+    --bc-window-top: calc(var(--bc-menu-bar-h) + var(--bc-access-banner-h, 0px));
+  }
+  html.bc-menu-bar-on {
+    --bc-menu-bar-h: 28px;
   }
 
-  html.bc-has-access-banner .bc-nav-rail {
-    top: var(--bc-access-banner-h, 0px);
+  /* Moved down with `top`, not a margin: the margin went through #app to the body, which then overflowed by the band's
+     height and scrolled the whole window by it. */
+  html:is(.bc-menu-bar-on, .bc-has-access-banner) .framework7-root {
+    position: relative;
+    top: var(--bc-window-top);
+    height: calc(100% - var(--bc-window-top));
+  }
+
+  html:is(.bc-menu-bar-on, .bc-has-access-banner) .bc-nav-rail {
+    top: var(--bc-window-top);
   }
 }
 

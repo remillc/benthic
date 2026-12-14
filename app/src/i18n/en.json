@@ -7799,7 +7799,7 @@
       "title": "Save the changes to “{name}”?",
       "text": "If you don’t save, the changes made since the last save are lost.",
       "textNever": "This logbook was never saved. If you don’t save it, it is lost.",
-      "textAside": "This logbook was never saved. If you don’t save it, Benthic keeps a copy in its folder on this computer.",
+      "textAside": "This logbook was never saved. If you don’t save it, Benthic keeps it in its folder on this computer.",
       "dont": "Don’t save"
     },
     "recovery": {

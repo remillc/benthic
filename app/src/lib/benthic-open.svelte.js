@@ -13,6 +13,8 @@ import { benthicPlusSubscriber } from './benthic-plus-state.svelte.js';
 import { access, accessEnforced, activationScreen } from './desktop-access.svelte.js';
 import { desktopApp, ios } from './layout.svelte.js';
 import { noLogbook } from './desktop-logbooks.svelte.js';
+import { doc } from './document-state.svelte.js';
+import { openDocumentFile } from './document-ui.svelte.js';
 import { sharedFile } from './shared-file.svelte.js';
 import { benthicProblemDialog } from './replace-logbook-ui.js';
 import { getLogbookName } from './settings.svelte.js';
@@ -207,11 +209,16 @@ export async function openBenthicFromStaged(staged) {
  * A .benthic file the desktop's main process handed to this window (a double click, « Open with »; desktop/main.cjs
  * `openBenthic`): the dialog on the window's logbook, or, in a window without a logbook (or whose logbook is not made yet) or under « Pour commencer » (no right yet,
  * task 2026-12-03-483), « Nouveau carnet » of that screen (components/FirstLaunchSteps.svelte, as a file dropped there).
- * @param {{ path: string, size: number, name: string }} staged
+ * @param {{ path: string, size: number, name: string, choice?: string }} staged `choice`: the file itself, for « Ouvrir » (desktop/document.cjs)
  */
 export async function openBenthicInWindow(staged) {
   // A file opened at start comes before the window knows its right and has read its logbook: it waits for both (10 s at most).
   for (let waited = 0; ((accessEnforced && !access.ready) || logbook.loading) && waited < 10000; waited += 100) await new Promise((r) => setTimeout(r, 100));
+  // Benthic Bureau (task 2026-12-14-596): the logbook is a document, so a whole logbook opens in its place, after the question about the
+  // changes; one dive shared as a file is still added.
+  if (doc.on && !logbook.welcome && activationScreen(noLogbook, true) === '' && staged.choice && (await isWholeLogbook(staged))) {
+    if (await openDocumentFile(staged)) return;
+  }
   if (!noLogbook && !logbook.welcome && activationScreen(false) === '') return openBenthicFromStaged(staged);
   try {
     const inspection = await openBenthicSource(stagedSource(/** @type {any} */ (BenthicCore), staged.path, staged.size));
@@ -219,6 +226,15 @@ export async function openBenthicInWindow(staged) {
   } catch (e) {
     void BenthicCore.discardImport({ path: staged.path }).catch(() => {});
     benthicProblemDialog(staged.name, e);
+  }
+}
+
+/** @param {{ path: string, size: number }} staged @returns {Promise<boolean>} false too when it cannot be read: the dialog then says why */
+async function isWholeLogbook(staged) {
+  try {
+    return !isDiveFile(await openBenthicSource(stagedSource(/** @type {any} */ (BenthicCore), staged.path, staged.size)));
+  } catch {
+    return false;
   }
 }
 

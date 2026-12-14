@@ -35,10 +35,10 @@ test('the list: weekday in the date, year headings among the rows (no sticky yea
   assert.match(read('app/src/lib/desktop-table.js'), /key: 'profile'[^}]*defaultShown: false/);
 });
 
-test('the Carnet title: plain text on macOS and in the sample, the « Mon carnet ▾ » menu on Windows and Linux (task 2026-12-12-589)', () => {
-  assert.ok(fs.existsSync(path.join(root, 'app/src/components/DesktopLogbookSelector.svelte')));
+test('the Carnet title: « Carnet » on macOS and in the sample, the logbook\'s name on Windows and Linux, always plain text (task 2026-12-14-597)', () => {
+  assert.ok(!fs.existsSync(path.join(root, 'app/src/components/DesktopLogbookSelector.svelte')));
   const page = read('app/src/pages/DesktopLogbook.svelte');
-  assert.match(page, /\{#if desktopMac \|\| desktopSample\}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">\{t\('logbook\.title'\)\}<\/h1>\{:else\}<DesktopLogbookSelector /);
+  assert.match(page, /<h1 class="bc-desktop-logbook--title bc-desktop-header--title">\{desktopMac \|\| desktopSample \? t\('logbook\.title'\) : logbookTitle\}<\/h1>/);
 });
 
 test('« Saucisse » gets the buoy icon wherever the app shows a piece, desktop included', () => {

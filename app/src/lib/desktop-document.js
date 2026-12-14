@@ -379,12 +379,14 @@ export function createDesktopDocument(deps) {
 
     /** The versions of a git document, as lib/backup-history.js reads them (`listVersions(document)`). @param {string} action @param {string[]} [args] */
     history: (action, args = []) => coded(() => main('history', { action, args })),
-    /** The dives of an earlier version come back, as an unsaved change; the window starts again. @param {string} commit */
-    restoreVersion: (commit) =>
+    /** The dives of an earlier version come back, as an unsaved change; the window starts again. @param {string} commit @param {string} [dir] one dive only: its folder in that version */
+    restoreVersion: (commit, dir) =>
       coded(async () => {
         await flush();
-        return main('restoreVersion', { commit });
+        return main('restoreVersion', { commit, ...(dir ? { dir } : {}) });
       }),
+    /** The print of the Benthic data now, read only when the store changed (`state().document.data` is the saved one). */
+    print: () => coded(async () => (await snapshotOf(store)).print),
   };
   return api;
 }

@@ -95,6 +95,8 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
   const memory = new Map();
   /** The save or the opening in progress. @type {any} */
   let session = null;
+  /** The logbook was already opened since the app started: unsaved changes then come from no interruption, and the window only starts again. */
+  let alive = false;
   /** The transfer with a WebDAV server in progress, which `cancel` stops. @type {AbortController|null} */
   let transfer = null;
 
@@ -190,6 +192,16 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     }
   }
 
+  /** When the dives last changed (ms since the epoch), 0 when it cannot tell. */
+  function divesAt() {
+    try {
+      const head = headNow();
+      return head ? /** @type {GitRepo} */ (carnet()).commit(head.commit).time * 1000 : 0;
+    } catch {
+      return 0;
+    }
+  }
+
   /** @param {unknown} print the print of the renderer's data now */
   const isModified = (print) => !!store.state.current && (divesModified() || print !== store.state.current.baseline?.data);
 
@@ -199,6 +211,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     return {
       active: s.active,
       applying: !!s.apply,
+      account: !s.active && accountLogbook(),
       document: doc && {
         id: doc.id,
         name: doc.name,
@@ -209,6 +222,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
         adopted: doc.adopted,
         data: doc.baseline?.data ?? null,
         divesModified: divesModified(),
+        divesAt: divesAt(),
       },
       recent: s.recent.map((d) => ({ id: d.id, name: d.name, place: publicPlace(d.place), savedAt: d.savedAt, openedAt: d.openedAt, pendingPush: d.pendingPush })),
     };
@@ -568,7 +582,12 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       if (!store.state.current) return answer('closed');
       await finishSaving();
       const doc = /** @type {Current} */ (store.state.current);
-      if (isModified(print) && !doc.adopted) return answer('recover');
+      if (isModified(print) && !doc.adopted) {
+        if (!alive) return answer('recover');
+        // Opened from another app, brought back from a version, or the window reloaded: the changes stay, and the save compares the place.
+        if (!store.state.session) store.update({ session: true });
+        return answer('ready');
+      }
       let more = {};
       if (doc.place) {
         try {
@@ -583,12 +602,14 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
           more = { offline: code === 'NETWORK', code };
         }
       }
+      alive = true;
       if (!store.state.session) store.update({ session: true });
       return answer('ready', more);
     },
 
     /** « Récupérer »: the working copy stays as it is, modified. */
     async recover() {
+      alive = true;
       store.update({ session: true });
       return state();
     },
@@ -966,6 +987,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     async applied(_o, key) {
       if (!store.state.apply) return state();
       store.finishApply();
+      alive = true;
       reload(key);
       return state();
     },
@@ -979,8 +1001,12 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       return git.history(doc.id, doc.place.branch, String(action), Array.isArray(args) ? args.map(String) : []);
     },
 
-    /** The dives of an earlier version come back into the open logbook, as an unsaved change. @param {{ commit?: string }} o @param {number} key */
-    async restoreVersion({ commit }, key) {
+    /**
+     * The dives of an earlier version come back into the open logbook, as an unsaved change. `dir`: one dive only, by its folder in that
+     * version; the folder it has now (another number, another trip) is replaced.
+     * @param {{ commit?: string, dir?: string }} o @param {number} key
+     */
+    async restoreVersion({ commit, dir }, key) {
       idle();
       const doc = store.state.current;
       const from = doc?.place?.kind === 'git' ? git.repoOf(doc.id, 'logbook') : null;
@@ -992,7 +1018,8 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
         const repo = /** @type {GitRepo} */ (carnet());
         const version = from.commit(id);
         await repo.copyTree(from, version.tree);
-        repo.setRef('refs/heads/main', repo.writeCommit({ tree: version.tree, parents: [/** @type {string} */ (repo.head('main'))], author: AUTHOR, message: `Restore: ${version.message.split('\n')[0]}` }));
+        const tree = dir === undefined ? version.tree : oneDive(repo, version.tree, String(dir));
+        repo.setRef('refs/heads/main', repo.writeCommit({ tree, parents: [/** @type {string} */ (repo.head('main'))], author: AUTHOR, message: `Restore: ${version.message.split('\n')[0]}` }));
       } finally {
         await setWindow(key, true);
       }
@@ -1000,6 +1027,21 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       return state();
     },
   };
+
+  /** The logbook now with one dive of another tree. @param {GitRepo} repo @param {string} tree @param {string} dir YYYY/MM/[trip/]DD-Ddd-HH=MM=SS */
+  function oneDive(repo, tree, dir) {
+    const parts = dir.split('/');
+    const month = parts.slice(0, 2).join('/');
+    const [, day] = /^(\d{2}-[A-Z][a-z]{2}-\d{2}=\d{2}=\d{2})/.exec(parts.at(-1) ?? '') ?? [];
+    const theirs = [...repo.files(tree)].filter(([p]) => p.startsWith(`${dir}/`));
+    if (parts.length < 3 || !day || !theirs.length) throw coded('BAD_ARGUMENT', 'dive');
+    const files = new Map(repo.files(/** @type {any} */ (headNow()).tree));
+    for (const p of files.keys()) if (p.startsWith(`${month}/`) && p.split('/').some((part) => part.startsWith(day))) files.delete(p);
+    for (const [p, file] of theirs) files.set(p, file);
+    // The trip the dive was in, when the logbook no longer has it.
+    for (const [p, file] of repo.files(tree)) if (parts.length > 3 && p === `${parts.slice(0, -1).join('/')}/00-Trip` && !files.has(p)) files.set(p, file);
+    return repo.writeTree(files);
+  }
 
   /**
    * Before any window opens: a change that was interrupted finishes its folders. The renderer writes the data next (`start` answers

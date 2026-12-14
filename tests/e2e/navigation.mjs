@@ -1594,15 +1594,15 @@ async function exportFlows(expect) {
     });
     await sleep(500);
     await tab.run((desktop) => {
-      // The desktop's whole-logbook export is in the logbook selector (task 2026-11-22-323), no longer in the ⋮ menu.
-      const button = document.querySelector(desktop ? '.bc-logbook-selector--pill' : '.page-current [data-popover=".bc-logbook-menu"], .page-master [data-popover=".bc-logbook-menu"]');
+      // The desktop's whole-logbook export is in the Fichier menu of its menu bar (task 2026-12-14-597).
+      const button = document.querySelector(desktop ? '.bc-menu-bar [data-menu="file"]' : '.page-current [data-popover=".bc-logbook-menu"], .page-master [data-popover=".bc-logbook-menu"]');
       if (!button) throw new Error('logbook menu button missing');
       button.click();
     }, desktop);
     await sleep(500);
     await tab.run((desktop) => {
-      const menu = document.querySelector(desktop ? '.bc-logbook-selector--menu' : '.bc-logbook-menu');
-      const item = [...menu.querySelectorAll('a, button')].find((el) => /Exporter le carnet|Export the logbook/.test(el.textContent));
+      const menu = document.querySelector(desktop ? '.bc-menu-bar--panel' : '.bc-logbook-menu');
+      const item = [...menu.querySelectorAll('a, button')].find((el) => /Exporter( le carnet|…)|Export( the logbook|…)/.test(el.textContent));
       if (!item) throw new Error('whole logbook export missing');
       item.click();
     }, desktop);
@@ -1668,12 +1668,12 @@ async function divelogsFlows(expect) {
   /** The export dialog of the whole logbook, divelogs.de chosen, « Continuer » pressed. */
   const openConnection = async (tab, desktop, dialog) => {
     await tab.run((desktop) => {
-      document.querySelector(desktop ? '.bc-logbook-selector--pill' : '.page-current [data-popover=".bc-logbook-menu"], .page-master [data-popover=".bc-logbook-menu"]').click();
+      document.querySelector(desktop ? '.bc-menu-bar [data-menu="file"]' : '.page-current [data-popover=".bc-logbook-menu"], .page-master [data-popover=".bc-logbook-menu"]').click();
     }, desktop);
     await sleep(500);
     await tab.run((desktop) => {
-      const menu = document.querySelector(desktop ? '.bc-logbook-selector--menu' : '.bc-logbook-menu');
-      [...menu.querySelectorAll('a, button')].find((el) => /Exporter le carnet|Export the logbook/.test(el.textContent)).click();
+      const menu = document.querySelector(desktop ? '.bc-menu-bar--panel' : '.bc-logbook-menu');
+      [...menu.querySelectorAll('a, button')].find((el) => /Exporter( le carnet|…)|Export( the logbook|…)/.test(el.textContent)).click();
     }, desktop);
     await sleep(600);
   };

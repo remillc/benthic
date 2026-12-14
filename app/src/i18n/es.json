@@ -8210,7 +8210,7 @@
       "title": "¿Guardar los cambios de «{name}»?",
       "text": "Si no guardas, se pierden los cambios hechos desde la última vez que guardaste.",
       "textNever": "Este diario nunca se ha guardado. Si no lo guardas, se pierde.",
-      "textAside": "Este diario nunca se ha guardado. Si no lo guardas, Benthic conserva una copia en su carpeta de este ordenador.",
+      "textAside": "Este diario nunca se ha guardado. Si no lo guardas, Benthic lo conserva en su carpeta de este ordenador.",
       "dont": "No guardar"
     },
     "recovery": {

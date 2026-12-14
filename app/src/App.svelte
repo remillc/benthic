@@ -29,6 +29,9 @@
   import DesktopLogbookClosed from './components/DesktopLogbookClosed.svelte';
   import DesktopNewLogbook from './components/DesktopNewLogbook.svelte';
   import DesktopFirstLaunch from './components/DesktopFirstLaunch.svelte';
+  import MenuBar from './components/MenuBar.svelte';
+  import DocumentHost from './components/DocumentHost.svelte';
+  import { doc } from './lib/document-state.svelte.js';
   import DesktopAccessBanner from './components/DesktopAccessBanner.svelte';
   import { access, accessEnforced, activationScreen, accountChanged, checkDesktopAccess, startDesktopAccess } from './lib/desktop-access.svelte.js';
   import AdaptivePage from './components/AdaptivePage.svelte';
@@ -618,6 +621,8 @@
        bottom bar; iPhone: the tab bar (task 2026-11-14-127). The account sheet: phones and
        Android tablets (tasks 2026-11-14-120, 126, 127); on iPad a popover from the sidebar (task 2026-11-30-463). The ☰ side menu only remains for a
        window between the phone and tablet layouts that has no rail. -->
+  <!-- The menu bar of Windows and Linux (task 2026-12-14-597); the Mac has the system's. -->
+  {#if desktopApp && !desktopMac}<MenuBar />{/if}
   {#if layout.rail}<NavRail />{:else if !bottomNav()}<NavMenu />{/if}
   {#if layout.desktop}<DesktopAccountSheet />{:else if bottomNav() || layout.rail}<AccountSheet />{/if}
   {#if bottomNav() && navigation.atRoot}<NavigationBar />{/if}
@@ -645,8 +650,9 @@
        core), the window shows its plain background, so the last logbook never flashes before « Pour commencer ». -->
   {#if accessEnforced && !access.ready && !noLogbook}<div class="bc-desktop-start-cover" aria-hidden="true"></div>{/if}
   <!-- The logbook closed: « Carnet fermé », unless the release edition's activation comes first (no plan, nobody signed in). -->
-  {#if desktopApp && noLogbook && (!isRelease || logbooks.recentLoaded) && !(isRelease && activationScreen(true, logbooks.recent.length > 0) !== '')}<DesktopLogbookClosed />{:else if desktopApp && ((isRelease && ((noLogbook && logbooks.recentLoaded) || activationScreen(false) !== '')) || logbooks.transitionPending)}<DesktopFirstLaunch />{/if}
+  {#if desktopApp && noLogbook && (!isRelease || logbooks.recentLoaded) && !(isRelease && activationScreen(true, doc.on || logbooks.recent.length > 0) !== '')}<DesktopLogbookClosed />{:else if desktopApp && ((isRelease && ((noLogbook && logbooks.recentLoaded) || activationScreen(false) !== '')) || logbooks.transitionPending)}<DesktopFirstLaunch />{/if}
   {#if desktopApp && logbooks.newDialog && !noLogbook}<DesktopNewLogbook current={getLogbookName() || t('desktopLogbooks.mainName')} dives={logbook.dives.length} initialName={logbooks.newName || t('desktopLogbooks.new.defaultName', { year: new Date().getFullYear() })} onexport={exportBeforeNew} onreplace={replaceWithEmpty} onclose={newDialogClosed} />{/if}
+  {#if desktopApp}<DocumentHost />{/if}
   {#if desktopApp && !sideWindow}<DesktopAccessBanner />{/if}
   <!-- « Mise à jour prête » (task 2026-12-08-558): the downloaded packages only, never a store package (desktop/updates.cjs). -->
   {#if desktopApp && !sideWindow}<DesktopUpdateNotice />{/if}

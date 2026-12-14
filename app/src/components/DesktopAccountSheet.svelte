@@ -29,6 +29,7 @@
   import DesktopPlanSheet from './DesktopPlanSheet.svelte';
   import { access, accessEnforced } from '../lib/desktop-access.svelte.js';
   import { desktopMac } from '../lib/layout.svelte.js';
+  import { doc } from '../lib/document-state.svelte.js';
   import { formatDateChoice, formatTimeOfDay } from '../lib/format.js';
   import { openBenthicPlus as discoverPlus } from '../lib/open-offer.svelte.js';
 
@@ -185,6 +186,14 @@
     {#if devAccounts}{#await import('./DevToolsRow.svelte') then dev}{@const DevToolsRow = dev.default}<DevToolsRow />{/await}{/if}
 
     <div class="bc-desktop-account--group">
+      {#if doc.open && doc.saved && doc.place?.kind === 'git'}
+        <!-- The versions of a logbook document kept in a git repository (task 2026-12-14-596). -->
+        <button type="button" class="bc-desktop-account--entry" onclick={() => leaveTo(openBackup)}>
+          <span class="bc-desktop-account--tile"><Icon name="history" size={22} /></span>
+          <span class="bc-desktop-account--row-texts"><span class="bc-desktop-account--entry-title">{t('account.sheet.backup')}</span><span class="bc-desktop-account--row-line">{t('account.sheet.backupTextGit')}</span></span>
+          <Icon name="chevron" size={20} />
+        </button>
+      {/if}
       <button type="button" class="bc-desktop-account--entry" onclick={() => leaveTo(openSettings)}>
         <span class="bc-desktop-account--tile"><Icon name="settings" size={22} /></span>
         <span class="bc-desktop-account--row-texts"><span class="bc-desktop-account--entry-title">{t('settings.title')}</span></span>

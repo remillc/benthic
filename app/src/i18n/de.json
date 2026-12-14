@@ -7926,7 +7926,7 @@
       "title": "Änderungen an „{name}“ speichern?",
       "text": "Wenn du nicht speicherst, gehen die Änderungen seit dem letzten Speichern verloren.",
       "textNever": "Dieses Logbuch wurde noch nie gespeichert. Wenn du es nicht speicherst, geht es verloren.",
-      "textAside": "Dieses Logbuch wurde noch nie gespeichert. Wenn du es nicht speicherst, behält Benthic eine Kopie in seinem Ordner auf diesem Computer.",
+      "textAside": "Dieses Logbuch wurde noch nie gespeichert. Wenn du es nicht speicherst, behält Benthic es in seinem Ordner auf diesem Computer.",
       "dont": "Nicht speichern"
     },
     "recovery": {

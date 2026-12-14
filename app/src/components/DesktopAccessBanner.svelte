@@ -102,7 +102,7 @@
   @layer bc.components {
     .bc-access-banner {
       position: fixed;
-      top: 0;
+      top: var(--bc-menu-bar-h);
       left: 0;
       right: 0;
       /* Above the first-launch screen (6100) and the rail (6000). */

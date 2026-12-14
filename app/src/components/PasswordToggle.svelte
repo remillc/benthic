@@ -19,10 +19,12 @@
    *   controls?: string,
    *   disabled?: boolean,
    *   class?: string,
+   *   line?: boolean,
    * }}
-   * input: the field, focused again after a tap. controls: its id (aria-controls).
+   * input: the field, focused again after a tap. controls: its id (aria-controls). line: the eye drawn
+   * with a line, 22 px, of the desktop's document dialogs (bureau-enregistrer-git.dc.html).
    */
-  let { shown = $bindable(false), value, input = null, controls, disabled = false, class: extra = '' } = $props();
+  let { shown = $bindable(false), value, input = null, controls, disabled = false, class: extra = '', line = false } = $props();
 
   /** Whether the field had the focus when the button was pressed: it keeps it. */
   let refocus = false;
@@ -64,7 +66,7 @@
   }}
   onclick={toggle}
 >
-  <Icon name={revealIcon(shown, ios)} />
+  {#if line}<Icon name={shown ? 'eyeLineOff' : 'eyeLine'} size={22} />{:else}<Icon name={revealIcon(shown, ios)} />{/if}
 </button>
 
 <style>
