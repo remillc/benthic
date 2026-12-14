@@ -1,12 +1,14 @@
 <script>
   // @ts-check
   // The sub-screens of About that show a text: the release notes of this
-  // version (items from the translations), the full text of the GNU GPL
+  // version (app/src/release-notes.js, the lines of this platform, the same as on the site), the full text of the GNU GPL
   // version 2 (public/licenses/gpl-2.0.txt, the one in Subsurface's LICENSE)
   // and the privacy policy (public/privacy/<language>.html, also the source
   // of the public web page built by site/build.mjs).
   import { Page, Navbar, Link } from 'framework7-svelte';
-  import { currentLanguage, t, tIfExists } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  import { desktopApp } from '../lib/layout.svelte.js';
+  import { releaseNotes } from '../lib/release-notes.js';
   const language = $derived(currentLanguage());
 
   /** @type {{ which: 'notes'|'licence'|'privacy' }} */
@@ -34,17 +36,8 @@
       .catch((e) => console.error('Privacy policy', e));
   });
 
-  /** The release notes: about.releaseNotes.0, .1, … */
-  /** @type {string[]} */
-  const notes = $derived.by(() => {
-    const list = [];
-    for (let i = 0; ; i++) {
-      const item = tIfExists(`about.releaseNotes.${i}`);
-      if (!item) break;
-      list.push(item);
-    }
-    return list;
-  });
+  /** The release notes of this version: the desktop app shows what the site's Benthic Bureau page shows, a phone or a tablet what its Benthic page shows. */
+  const notes = $derived(releaseNotes(__APP_VERSION__, desktopApp ? 'desktop' : 'mobile', language));
 </script>
 
 <Page data-bc-scroll class="bc-about-text">
@@ -58,16 +51,23 @@
   </Navbar>
 
   {#if which === 'notes'}
-    <div class="bc-about-text--text">
+    <div class="bc-about-text--text bc-release-notes">
       <!-- The version of app/package.json, the one source of the version; its date from CHANGELOG.md. -->
       <h2>
         {__APP_RELEASE_DATE__
           ? t('about.versionDated', { version: __APP_VERSION__, date: __APP_RELEASE_DATE__ })
           : t('about.version', { version: __APP_VERSION__ })}
       </h2>
-      <ul>
-        {#each notes as note, i (i)}<li>{note}</li>{/each}
-      </ul>
+      {#each notes as group (group.title)}
+        <section class="bc-release-notes--group">
+          <h3>{group.title}</h3>
+          <ul>
+            {#each group.lines as line (line.text)}
+              <li><span class="bc-release-notes--label" data-label={line.label}>{t(`about.releaseLabels.${line.label}`)}</span> {line.text}</li>
+            {/each}
+          </ul>
+        </section>
+      {/each}
     </div>
   {:else if which === 'privacy'}
     <!-- The app's own file (public/privacy), not text from elsewhere. -->
@@ -91,6 +91,66 @@
 
       li {
         margin-bottom: 8px;
+      }
+    }
+
+    /* The groups of docs/mockups/site-nouveautes.dc.html, without its card: the page of the app is already a surface. */
+    .bc-release-notes {
+      h2 {
+        margin: 16px 0 4px;
+      }
+
+      h3 {
+        margin: 0 0 8px;
+        font-size: 18px;
+        line-height: 24px;
+        font-weight: 700;
+      }
+
+      ul {
+        margin: 0;
+        padding-left: 22px;
+      }
+
+      li {
+        margin: 8px 0;
+      }
+    }
+
+    .bc-release-notes--group {
+      padding: 16px 0;
+
+      & + & {
+        border-top: 1px solid var(--bc-separator);
+      }
+    }
+
+    .bc-release-notes--label {
+      display: inline-block;
+      min-width: 64px;
+      margin-right: 4px;
+      padding: 1px 8px;
+      box-sizing: border-box;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 18px;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: 1px;
+
+      &[data-label='new'] {
+        background: var(--bc-note-new);
+        color: var(--bc-on-note-new);
+      }
+
+      &[data-label='improved'] {
+        background: var(--bc-note-improved);
+        color: var(--bc-on-note-improved);
+      }
+
+      &[data-label='fixed'] {
+        background: var(--bc-note-fixed);
+        color: var(--bc-on-note-fixed);
       }
     }
 

@@ -1523,7 +1523,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     /// iCloud Drive (task 2026-11-16-261; UNTESTED: written without a Mac, to be run on a device signed in to
-    /// iCloud). Creates `<name>` in the OpenDives folder of the app's ubiquity container, so that it shows in the
+    /// iCloud). Creates `<name>` in the folder of the app's ubiquity container, so that it shows in the
     /// Files app under iCloud Drive › Benthic. No sign-in: the container belongs to the device's Apple account.
     /// `url(forUbiquityContainerIdentifier:)` may block, so it runs off the main thread; it returns nil when iCloud
     /// Drive is off, the account is signed out, or the iCloud entitlement is missing (NOT_AVAILABLE).

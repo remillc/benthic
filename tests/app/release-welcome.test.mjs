@@ -152,7 +152,7 @@ test('logbook name → file name: the extension, the characters a file name cann
   assert.equal(logbookFileName('???'), '');
   assert.equal(logbookFileName('. .'), '');
   assert.equal(sanitiseLogbookName('x'.repeat(300)).length, 100);
-  // A file of that name already exists in the OpenDives folder: « (2) », then « (3) »; case is ignored.
+  // A file of that name already exists in the Benthic folder: « (2) », then « (3) »; case is ignored.
   assert.equal(logbookFileName('Mon carnet', ['Mon carnet.ssrf']), 'Mon carnet (2).ssrf');
   assert.equal(logbookFileName('Mon carnet', ['Mon carnet.ssrf', 'Mon carnet (2).ssrf']), 'Mon carnet (3).ssrf');
   assert.equal(logbookFileName('mon CARNET', ['Mon carnet.ssrf']), 'mon CARNET (2).ssrf');

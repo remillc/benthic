@@ -429,7 +429,7 @@ Pages that do not use the blue band (Réglages and its subpages, Compte, Dépôt
 
 Every snackbar in the app uses one style, the one of `docs/mockups/sites-nettoyer-pas-doublons-android.dc.html`:
 
-- Container: inverse surface, `--bc-inverse-surface` #2E3033 in light mode (#E8E8E5 in dark mode), 4 dp corners, shadow 0 2 6 rgba(0, 0, 0, 0.25). Floating 16 dp from the left and right edges and 24 dp above the bottom of the screen, or above the FAB when there is one.
+- Container: inverse surface, `--bc-inverse-surface` #2E3033 in light mode (#E8E8E5 in dark mode), 4 dp corners, shadow 0 2 6 rgba(0, 0, 0, 0.25). Floating 16 dp from the left and right edges and 24 dp above the bottom of the screen, or above the FAB when there is one. On the desktop (Windows, macOS, Linux) it is centred in the window (Christian, 14 December 2026).
 - Height at least 48 dp; padding 8 dp top and bottom, 16 dp left, 8 dp right. Text on up to two lines.
 - Text: 14 sp, line height 20 sp, `--bc-inverse-on-surface` #F4F4F2 (dark mode #1F2124).
 - Action: a text button, 40 dp high, 12 dp side padding, 14 sp semibold, in `--bc-inverse-primary` #8AB4F8 (dark mode #2F6DB5). At most one action, usually "Annuler".

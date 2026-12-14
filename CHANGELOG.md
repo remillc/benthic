@@ -20,18 +20,34 @@ in fewer words.
   and 601).
 - Android: with an « Android System WebView » older than version 111, which cannot run the app, a page says so and opens
   Google Play on it (on Google Chrome for Android 7 to 9), instead of the app failing at start.
+- Site: « Quoi de neuf ? », in the menu of every page, with a page of release notes for Benthic, Benthic+ and Benthic
+  Bureau, in English, French, German and Spanish (task 600).
+- Site: Google Analytics, only after « Accepter » in a banner; « Témoins » in the footer changes the choice, and
+  `?no-analytics` in an address turns the measurement off for the tab. The privacy policy has a section about it. The app
+  measures nothing (task 602). The steps of a purchase of Benthic Bureau and the clicks on its installers are measured too.
 
 ### Changed
 
 - Windows and Linux: one 36 px title bar holds the logo, the menus, the logbook's name and the window's buttons.
   « Réglages » leaves the rail for « Fichier », « À propos de Benthic » is in « Aide », and the « Mon carnet ▾ » selector is
   now a plain heading (tasks 597 and 601).
+- « À propos », « Nouveautés »: the changes are grouped by subject, each with a label « Nouveau », « Amélioré » or « Corrigé », and
+  each app shows the changes of its platform. The app and the site read the same list (task 600).
+- Site, download page: one button for the visitor's system, the other systems as links, the picture of the app, and the
+  three steps after the installation (task 600).
 - macOS desktop: the main window has no title bar any more. The system's three buttons lie over the
   top left of the app, whose content starts at the top of the window; the strip at the top moves the
   window. « Aide » holds « À propos de Benthic » only, without the search field macOS adds, and the items of « Fenêtre » follow the app's language
   (task 594).
 - macOS: the app is named « Benthic », no longer « Benthic Log », in the menu bar, the Dock and the Finder
   (task 595).
+- Desktop: the messages at the bottom of the window are centred (to-do 376).
+- Windows: uninstalling Benthic signs this device out first (to-do 369). The uninstaller starts the installed program once,
+  with no window, to end the Benthic server session of this device (the same call as « Se déconnecter », which also drops its
+  push tokens) and to delete the stored credentials (server session, git access, Subsurface cloud account), whether or not the
+  data are deleted; the logbook and the data key stay when the data are kept. Offline, or with a server that does not answer,
+  the credentials are still deleted and the uninstall waits 8 seconds at most. An update never signs out. The Microsoft
+  Store, macOS and Linux packages have no uninstall step: their session stays listed until it is ended or expires.
 
 ### Fixed
 
