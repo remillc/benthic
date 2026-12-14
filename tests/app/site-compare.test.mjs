@@ -14,7 +14,7 @@ const rows = (key) => {
 };
 
 test('the encrypted information, the kits, the undergarment and the trips are rows; the public profile is gone', () => {
-  assert.deepEqual(rows('devices'), ['onDevice', 'sync', 'history', 'encrypted', 'desktopApp', 'media']);
+  assert.deepEqual(rows('devices'), ['onDevice', 'sync', 'anywhere', 'history', 'encrypted', 'desktopApp', 'media']);
   assert.deepEqual(rows('gear'), ['inventory', 'kits', 'otherGear', 'reminders', 'certifications', 'profile', 'trips', 'gasAnalyses']);
   assert.deepEqual(rows('buddies'), ['validation']);
   for (const key of ['encrypted', 'kits', 'otherGear', 'trips']) assert.match(groups, new RegExp(`\\['${key}', false, false, true\\]`), `${key}: Benthic+ only`);
@@ -28,6 +28,21 @@ test('the names, French and English', () => {
     "encrypted: 'End-to-end encrypted information'", "kits: 'Equipment kits'", "otherGear: 'Undergarment and other equipment'",
     "profile: 'Emergency card'", "trips: 'Trips'", "validation: 'Signed by a dive buddy'",
   ]) assert.ok(build.includes(text), text);
+});
+
+// Task 2026-12-14-599: a Benthic Bureau buyer saves the logbook where they want; a git repository keeps its versions.
+test('the logbook saved anywhere is Benthic Bureau only, and its history comes with a git repository', () => {
+  assert.match(groups, /\['anywhere', false, true, false\]/);
+  assert.match(groups, /\['history', false, 'withGit', true\]/);
+  assert.equal(build.match(/^ {10}anywhere: '/gm)?.length, 4, 'one name per language');
+  assert.equal(build.match(/withGit: '/g)?.length, 4, 'one cell text per language');
+});
+
+// The desktop app links to this anchor (« Où trouver cette adresse ? »): it never changes.
+test('the Help page has the section #webdav in every language', () => {
+  assert.match(build, /const HELP_WEBDAV = 'webdav';/);
+  assert.match(build, /id="\$\{HELP_WEBDAV\}"/);
+  assert.equal(build.match(/^ {8}webdav: \{/gm)?.length, 4);
 });
 
 test('the striped rows restart after each group heading', () => {

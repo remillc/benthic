@@ -38,6 +38,10 @@ in fewer words.
   each app shows the changes of its platform. The app and the site read the same list (task 600).
 - Site, download page: one button for the visitor's system, the other systems as links, the picture of the app, and the
   three steps after the installation (task 600).
+- Site: Benthic Bureau saves the logbook where the diver wants (a file, a git repository or a WebDAV server), on the home
+  page, the Benthic Bureau page, its purchase page, Help and the comparison, which has a new row for it. The Benthic Bureau
+  page answers « Où puis-je enregistrer mon carnet ? », and Help says where Nextcloud, ownCloud, kDrive, Koofr, pCloud and
+  Synology show their WebDAV address (task 599).
 - macOS desktop: the main window has no title bar any more. The system's three buttons lie over the
   top left of the app, whose content starts at the top of the window; the strip at the top moves the
   window. « Aide » holds « À propos de Benthic » only, without the search field macOS adds, and the items of « Fenêtre » follow the app's language

@@ -11303,7 +11303,8 @@ Christian decided these on 14 December 2026. Read `docs/offre-gratuite.md` in th
 **Check (tick each in your report):**
 - [ ] Eye button in every password field.
 - [ ] Branch combobox; WebDAV « Parcourir… » and help link.
-- [ ] App texts in four languages; site texts in four languages; Comparer table as drawn.
+- [ ] App texts in four languages.
+- [x] Site texts in four languages; Comparer table as drawn.
 - [ ] Screenshots in the report.
 
 ## [x] 2026-12-14-600 Site: a new download page, « Quoi de neuf ? » and one release-notes list shared by the app and the site
