@@ -3,7 +3,7 @@
 // « Nouveautés », the site's « Quoi de neuf ? » (site/build.mjs) and TestFlight's « What to Test »
 // (native/ios/testflight-distribute.mjs) all read them here, so the same platform always gets the same groups, labels
 // and words. Pure functions, tested in tests/app/release-notes.test.mjs.
-import { RELEASE_NOTES } from '../release-notes.js';
+import { PLUS_FIRST, RELEASE_NOTES } from '../release-notes.js';
 import { NBSP } from './nbsp.js';
 
 /** The labels, in the order of the lines of a group; their words are `about.releaseLabels` in app/src/i18n. */
@@ -26,16 +26,20 @@ function typeset(text, language) {
 
 /**
  * The notes of a version for an audience: Benthic+ sees every line, the others the lines without a marker and their
- * own. Lines sorted new, improved, fixed; a group without any line left is not there.
+ * own. Lines sorted new, improved, fixed; a group without any line left is not there. Benthic+ has its own first groups
+ * (PLUS_FIRST).
  * @param {string} version @param {Audience} audience @param {string} language @param {typeof RELEASE_NOTES} [source]
  * @returns {NotesGroup[]}
  */
 export function releaseNotes(version, audience, language, source = RELEASE_NOTES) {
   const base = /** @type {(typeof NOTE_LANGUAGES)[number]} */ (language.split('-')[0]);
   const lang = NOTE_LANGUAGES.includes(base) ? base : 'en';
-  return (source[version] ?? [])
+  const first = audience === 'plus' ? [...PLUS_FIRST.keys()] : [];
+  const rank = (/** @type {{ title: object }} */ g) => (first.findIndex((t) => t === g.title) + 1) || first.length + 1;
+  return [...(source[version] ?? [])]
+    .sort((a, b) => rank(a) - rank(b))
     .map(({ title, lines }) => ({
-      title: typeset(title[lang], lang),
+      title: typeset(((audience === 'plus' && PLUS_FIRST.get(title)) || title)[lang], lang),
       lines: lines
         .filter((l) => audience === 'plus' || !l.only || l.only === audience)
         .sort((a, b) => LABELS.indexOf(a.label) - LABELS.indexOf(b.label))

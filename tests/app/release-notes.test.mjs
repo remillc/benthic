@@ -64,6 +64,15 @@ test('the markers filter, the labels sort, a group without a line is not there',
   assert.deepEqual(shown('plus'), [['A', 'a new', 'a desktop', 'a plus', 'a mobile', 'a fixed'], ['B', 'b «\u00a0desktop\u00a0»']]);
 });
 
+test('the Benthic+ page starts with the account and sync, the others keep the order of the version', () => {
+  const titles = (audience) => releaseNotes(version, audience, 'fr').map((g) => g.title);
+  const plus = titles('plus');
+  if (plus.includes('Compte et synchro')) assert.equal(plus[0], 'Compte et synchro');
+  assert.ok(!plus.includes('Compte'));
+  for (const audience of ['mobile', 'desktop']) assert.ok(!titles(audience).includes('Compte et synchro'));
+  assert.equal(plus.length, RELEASE_NOTES[version].length);
+});
+
 test('the highlights: the new lines first, completed with the others', () => {
   assert.deepEqual(highlights(releaseNotes('1', 'plus', 'en', /** @type {any} */ (SAMPLE))), ['a new', 'a desktop', 'b «\u00a0desktop\u00a0»']);
   assert.deepEqual(highlights(releaseNotes('1', 'mobile', 'en', /** @type {any} */ (SAMPLE))), ['a new', 'a mobile', 'a fixed']);

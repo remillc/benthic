@@ -25,6 +25,16 @@ const EXPORTS = { fr: 'Exports', en: 'Exports', de: 'Exporte', es: 'Exportacione
 const ACCOUNT = { fr: 'Compte', en: 'Account', de: 'Konto', es: 'Cuenta' };
 const OTHER = { fr: 'Divers', en: 'Other changes', de: 'Verschiedenes', es: 'Varios' };
 
+/**
+ * The Benthic+ page starts with what the subscription brings, as its mock-up draws it: these groups come first there, in
+ * this order and under these titles; the others follow in the order of the version.
+ * @type {Map<Texts, Texts>}
+ */
+export const PLUS_FIRST = new Map([
+  [ACCOUNT, { fr: 'Compte et synchro', en: 'Account and sync', de: 'Konto und Synchronisierung', es: 'Cuenta y sincronización' }],
+  [VERSIONS, VERSIONS],
+]);
+
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
   next: [
