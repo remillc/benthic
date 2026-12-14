@@ -243,6 +243,13 @@
     --bc-first-row-line: #F0EEE9;
     --bc-first-tile: #E6EEF7;
     --bc-first-tile-warn: #FBEFD9;
+    /* The labels of « Nouveautés » (task 2026-12-14-600), as on the site (site/site.css): new, improved, fixed. */
+    --bc-note-new: #DDF0E2;
+    --bc-on-note-new: #1E6B35;
+    --bc-note-improved: #E3ECF6;
+    --bc-on-note-improved: #114477;
+    --bc-note-fixed: #F4EAD6;
+    --bc-on-note-fixed: #7A5410;
     /* The band about the right to the desktop app (task 2026-11-27-414; bureau-acces-*.dc.html): yellow warning, grey read only. */
     --bc-access-warning: #FFF4D6;
     --bc-site-notice: #FFF3D6;
@@ -1054,6 +1061,12 @@
     --bc-first-row-line: #2A2C2F;
     --bc-first-tile: #1E3552;
     --bc-first-tile-warn: #4A3216;
+    --bc-note-new: #1F3D29;
+    --bc-on-note-new: #A3DDB3;
+    --bc-note-improved: #1E3A57;
+    --bc-on-note-improved: #BFD6F0;
+    --bc-note-fixed: #443516;
+    --bc-on-note-fixed: #F0CF8E;
     --bc-access-warning: #3A2E12;
     --bc-site-notice: #3A2E12;
     --bc-access-warning-icon: #E5B04A;
