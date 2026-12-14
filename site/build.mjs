@@ -47,6 +47,8 @@ const CHANGELOG = `${SOURCE}/blob/main/CHANGELOG.md`;
 /** The address of « Nous écrire » / « Write to us » in the footer of every page (task 489). */
 const SUPPORT = 'support@benthicdivelog.app';
 const appVersion = JSON.parse(await readFile(join(root, 'app', 'package.json'), 'utf8')).version;
+/** Google Analytics and its banner, the same script in every page (task 2026-12-14-602), without its comments. */
+const ANALYTICS_SCRIPT = (await readFile(join(root, 'site', 'analytics.js'), 'utf8')).replace(/\r\n/g, '\n').replace(/^\s*\/\/.*\n|^\s*\/\*\*.*\*\/\n/gm, '');
 /** The app's texts (app/src/i18n), for the names of the file formats (task 510). */
 const APP_TEXTS = {
   en: JSON.parse(await readFile(join(root, 'app', 'src', 'i18n', 'en.json'), 'utf8')),
@@ -286,6 +288,7 @@ const languages = {
       name: 'English',
       languageLabel: 'Language',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: 'What’s new', help: 'Help' },
+      consent: { title: 'Cookies', text: 'With your consent, this site uses Google Analytics cookies to see which pages are visited. The Benthic app itself measures nothing.', policy: 'Privacy policy', no: 'Decline', yes: 'Accept' },
       footer: { privacy: 'Privacy policy', terms: 'Benthic+ terms of use', freeTerms: 'Free version terms of use', saleTerms: 'Terms of sale', source: 'Source code', write: 'Write to us' },
       badges: { appStore: 'Download on the App Store', googlePlay: 'Get it on Google Play' },
       price: { plus: '$14.99 US', plusPer: 'a year ($1.25 a month)', bureau: '$29.99 US', once: 'once' },
@@ -577,6 +580,7 @@ const languages = {
       name: 'Français',
       languageLabel: 'Langue',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: 'Quoi de neuf ?', help: 'Aide' },
+      consent: { title: 'Témoins', text: 'Avec votre accord, ce site utilise des témoins de Google Analytics pour savoir quelles pages sont consultées. L’app Benthic, elle, ne mesure rien.', policy: 'Politique de confidentialité', no: 'Refuser', yes: 'Accepter' },
       footer: { privacy: 'Politique de confidentialité', terms: 'Conditions d’utilisation de Benthic+', freeTerms: 'Conditions de la version gratuite', saleTerms: 'Conditions de vente', source: 'Code source', write: 'Nous écrire' },
       badges: { appStore: 'Télécharger dans l’App Store', googlePlay: 'Disponible sur Google Play' },
       price: { plus: '14,99 $ US', plusPer: 'par an (1,25 $ par mois)', bureau: '29,99 $ US', once: 'une fois' },
@@ -867,6 +871,7 @@ const languages = {
       name: 'Deutsch',
       languageLabel: 'Sprache',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: 'Neuheiten', help: 'Hilfe' },
+      consent: { title: 'Cookies', text: 'Mit deiner Einwilligung verwendet diese Website Cookies von Google Analytics, um zu sehen, welche Seiten besucht werden. Die App Benthic selbst misst nichts.', policy: 'Datenschutzerklärung', no: 'Ablehnen', yes: 'Akzeptieren' },
       footer: { privacy: 'Datenschutzerklärung (Englisch)', terms: 'Nutzungsbedingungen von Benthic+', freeTerms: 'Bedingungen der kostenlosen Version', saleTerms: 'Verkaufsbedingungen', source: 'Quellcode', write: 'Schreib uns' },
       badges: { appStore: 'Laden im App Store', googlePlay: 'Jetzt bei Google Play' },
       price: { plus: '$14.99 US', plusPer: 'pro Jahr ($1.25 pro Monat)', bureau: '$29.99 US', once: 'einmalig' },
@@ -1157,6 +1162,7 @@ const languages = {
       name: 'Español',
       languageLabel: 'Idioma',
       nav: { desktop: 'Benthic Bureau', plus: 'Benthic+', news: 'Novedades', help: 'Ayuda' },
+      consent: { title: 'Cookies', text: 'Con tu consentimiento, este sitio usa cookies de Google Analytics para saber qué páginas se visitan. La app Benthic no mide nada.', policy: 'Política de privacidad', no: 'Rechazar', yes: 'Aceptar' },
       footer: { privacy: 'Política de privacidad (en inglés)', terms: 'Condiciones de uso de Benthic+', freeTerms: 'Condiciones de la versión gratuita', saleTerms: 'Condiciones de venta', source: 'Código fuente', write: 'Escríbenos' },
       badges: { appStore: 'Descárgalo en el App Store', googlePlay: 'Disponible en Google Play' },
       price: { plus: '$14.99 US', plusPer: 'al año ($1.25 al mes)', bureau: '$29.99 US', once: 'pago único' },
@@ -1673,8 +1679,9 @@ const LANGUAGE_MENU_SCRIPT = `<script>
 
 /**
  * The footer of every page; « Write to us » opens a message to the support address. The link of the current page is
- * marked (task 507).
- * @param {string} lang @param {string} [key] the page
+ * marked (task 507). After it, the banner of Google Analytics (task 2026-12-14-602), shown by its script until a choice, and
+ * again from « Témoins ».
+ * @param {string} lang @param {string} [key] the page; none (open.html, 404.html): the page is never measured
  */
 function siteFooter(lang, key) {
   const f = languages[lang].footer;
@@ -1682,12 +1689,31 @@ function siteFooter(lang, key) {
   return `<footer class="bc-site-section bc-site-footer">
   <span class="bc-site-footer--copyright">© ${new Date().getFullYear()} Benthic</span>
   <a${current('privacy')} href="${href(lang, 'privacy')}">${f.privacy}</a>
+  <button type="button" class="bc-site-footer--consent">${languages[lang].consent.title}</button>
   <a${current('freeTerms')} href="${href(lang, 'freeTerms')}">${f.freeTerms}</a>
   <a${current('terms')} href="${href(lang, 'terms')}">${f.terms}</a>
   <a${current('saleTerms')} href="${href(lang, 'saleTerms')}">${f.saleTerms}</a>
   <a href="${SOURCE}">${f.source}</a>
   <a href="mailto:${SUPPORT}">${f.write}</a>
-</footer>`;
+</footer>
+${consentBanner(lang, !!key)}`;
+}
+
+/**
+ * The banner that asks for Google Analytics (docs/mockups/site-temoins.dc.html): hidden until site/analytics.js shows it.
+ * @param {string} lang @param {boolean} measured whether the page can be measured
+ */
+function consentBanner(lang, measured) {
+  const c = languages[lang].consent;
+  return `<div class="bc-site-section bc-consent" role="region" aria-label="${c.title}" data-measured="${measured ? 'yes' : 'no'}" hidden>
+  <p class="bc-consent--text">${c.text} <a href="${href(lang, 'privacy')}">${c.policy}</a></p>
+  <div class="bc-consent--actions">
+    <button type="button" class="bc-consent--button" data-choice="no">${c.no}</button>
+    <button type="button" class="bc-consent--button" data-choice="yes">${c.yes}</button>
+  </div>
+</div>
+<script>
+${ANALYTICS_SCRIPT}</script>`;
 }
 
 /**
