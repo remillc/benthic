@@ -3212,7 +3212,7 @@
       "Exporte: Der UDDF-Export des ganzen Logbuchs enthält auch deine Ausrüstung und dein Taucherprofil, und jeder Tauchgang nennt die verwendete Ausrüstung; der Export « Benthic-Datei » zeigt seinen Fortschritt, mit « Abbrechen ».",
       "Desktop: ein Logbuch in einem Fenster; zum Wechseln importierst du ein Logbuch, das das aktuelle ersetzt; das Öffnen anderer Logbücher und die Liste der letzten Logbücher sind entfernt; nach dem Update wird die frühere Logbuchdatei einmal zum Import angeboten und nicht verändert; in einem breiten Fenster stehen die Reisen und die gewählte Reise nebeneinander; das Fenster der Sicherung lässt sich am Titel verschieben.",
       "Konto: Das Auge eines Passwortfelds zeigt das Passwort an oder blendet es aus; lehnt der Server das Gerät ab, öffnet die App die Anmeldung und lässt das Logbuch unverändert; unter Windows lassen sich auch nach einem Fehlversuch nur die Daten des Kontos behalten; das Geburtsdatum im Profil wird auch gespeichert, wenn der Server nicht antwortet.",
-      "Verschiedenes: Tauchplatz: Die Plätze der Weltkarte stehen wie die des Logbuchs in der Liste; Import von divelogs.de: Eine getrennte Verbindung gilt nicht mehr als unlesbares Logbuch; der Reiter « Feedback » gleitet beim Antippen nach rechts; iPhone: « Abbrechen » steht bei der Wahl des Tauchplatzes und beim Verschieben der Uhrzeit links; iPad: Der Titel « Wartung » steht oben in seinem Bereich; Android-Tablet: « Über » passt im Querformat ohne Scrollen; Mac: Das Fenster hat keine Titelleiste mehr; auf dem Mac heißt die App « Benthic »; doppelte Plätze: Das zusammengeführte Paar verlässt die Liste sofort."
+      "Verschiedenes: Tauchplatz: Die Plätze der Weltkarte stehen wie die des Logbuchs in der Liste; Import von divelogs.de: Eine getrennte Verbindung gilt nicht mehr als unlesbares Logbuch; der Reiter « Feedback » gleitet beim Antippen nach rechts; iPhone: « Abbrechen » steht bei der Wahl des Tauchplatzes und beim Verschieben der Uhrzeit links; iPad: Der Titel « Wartung » steht oben in seinem Bereich; Android-Tablet: « Über » passt im Querformat ohne Scrollen; Mac: Das Fenster hat keine Titelleiste mehr; auf dem Mac heißt die App « Benthic »; doppelte Plätze: Das zusammengeführte Paar verlässt die Liste sofort; Android: Ist « Android System WebView » zu alt, bietet die App das Aktualisieren an."
     ],
     "source": "Quellcode",
     "issues": "Frage / Problem melden",
@@ -7852,5 +7852,12 @@
     "failedTitle": "Senden nicht möglich",
     "failedText": "Versuchen Sie es später erneut. Ihr Text bleibt erhalten.",
     "retry": "Erneut versuchen"
+  },
+  "oldWebView": {
+    "title": "Aktualisiere Android System WebView",
+    "text": "Benthic braucht eine neuere Version dieser Android-Komponente. Aktualisiere sie in Google Play und öffne Benthic dann erneut.",
+    "chromeTitle": "Aktualisiere Google Chrome",
+    "chromeText": "Benthic braucht eine neuere Version von Google Chrome. Aktualisiere es in Google Play und öffne Benthic dann erneut.",
+    "action": "Google Play öffnen"
   }
 }

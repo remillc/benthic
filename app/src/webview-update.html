@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!-- The page an Android WebView too old for the app gets (public/webview-check.js). Its styles and script are plain and old
+     on purpose: nothing of the app's theme works there. vite.config.js writes it into the build with the texts
+     oldWebView.* of src/i18n; its colours are those of src/theme.css (--bc-background, --bc-text, --bc-action). -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Benthic</title>
+    <style>
+      html, body { height: 100%; margin: 0; }
+      body { background: #F5F4F0; color: #1F2124; font-family: Roboto, sans-serif; font-size: 16px; line-height: 24px; }
+      .bc-webview-update { box-sizing: border-box; min-height: 100%; max-width: 480px; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; justify-content: center; }
+      .bc-webview-update--logo { width: 72px; height: 72px; margin-bottom: 24px; }
+      .bc-webview-update--title { margin: 0 0 12px; font-size: 28px; line-height: 36px; font-weight: 700; }
+      .bc-webview-update--text { margin: 0 0 32px; }
+      .bc-webview-update--action { display: block; padding: 16px 24px; border-radius: 28px; background: #1F2124; color: #FFFFFF; font-weight: 500; text-align: center; text-decoration: none; }
+      .bc-webview-update--action:focus { outline: 3px solid #2D5E90; outline-offset: 3px; }
+      @media (prefers-color-scheme: dark) {
+        body { background: #121314; color: #F4F4F2; }
+        .bc-webview-update--action { background: #F4F4F2; color: #1F2124; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="bc-webview-update">
+      <img class="bc-webview-update--logo" src="favicon.svg" alt="" />
+      <h1 class="bc-webview-update--title" id="title"></h1>
+      <p class="bc-webview-update--text" id="text"></p>
+      <a class="bc-webview-update--action" id="action"></a>
+    </main>
+    <script type="application/json" id="texts">%BC_TEXTS%</script>
+    <script src="webview-update.js"></script>
+  </body>
+</html>

@@ -43,7 +43,9 @@ test('what the app needs: the map and its workers, pictures, the desktop media, 
 test('index.html carries the policy right after its charset, filled in by vite.config.js', () => {
   const html = readFileSync(new URL('../../app/index.html', import.meta.url), 'utf8');
   assert.match(html, /<meta charset="utf-8" \/>\s*<!--[^>]*-->\s*<meta http-equiv="Content-Security-Policy" content="%BC_CSP%" \/>/);
-  assert.doesNotMatch(html.replace(/<script type="module" src="\/src\/main\.js"><\/script>/, ''), /<script/, 'no other script, none inline');
+  // The app, and the check of the Android WebView before it (webview-check.js), both files of the app.
+  const own = /<script (?:type="module" src="\/src\/main\.js"|src="\.\/webview-check\.js")><\/script>/g;
+  assert.doesNotMatch(html.replace(own, ''), /<script/, 'no other script, none inline');
   const config = readFileSync(new URL('../../app/vite.config.js', import.meta.url), 'latin1');
   assert.match(config, /contentSecurityPolicyMeta\(env\.VITE_SERVER_URL/);
 });
