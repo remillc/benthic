@@ -8,7 +8,7 @@
       "title": "Accueil, grand écran (1920 px) · site Web",
       "w": 1920,
       "x": 0,
-      "y": 1960
+      "y": 2190
     },
     "site-accueil.dc.html": {
       "h": 1432,
@@ -32,10 +32,10 @@
       "title": "Benthic Bureau, merci et téléchargement · site Web",
       "w": 1440,
       "x": 9120,
-      "y": 6822
+      "y": 7052
     },
     "site-bureau.dc.html": {
-      "h": 1940,
+      "h": 2110,
       "page": "desktop",
       "title": "Benthic Bureau · site Web",
       "w": 1440,
@@ -43,7 +43,7 @@
       "y": 0
     },
     "site-comparer.dc.html": {
-      "h": 3395,
+      "h": 3434,
       "page": "desktop",
       "title": "Benthic, Benthic Bureau ou Benthic+, comparaison · site Web",
       "w": 1440,
@@ -91,7 +91,7 @@
       "y": 0
     },
     "site-m-aide.dc.html": {
-      "h": 3631,
+      "h": 3703,
       "page": "mobile",
       "title": "Aide · site mobile",
       "w": 390,
@@ -107,7 +107,7 @@
       "y": 0
     },
     "site-m-bureau.dc.html": {
-      "h": 2871,
+      "h": 3109,
       "page": "mobile",
       "title": "Benthic Bureau · site mobile",
       "w": 390,
@@ -115,7 +115,7 @@
       "y": 0
     },
     "site-m-comparer.dc.html": {
-      "h": 5788,
+      "h": 5877,
       "page": "mobile",
       "title": "Comparaison · site mobile",
       "w": 390,
@@ -168,7 +168,7 @@
       "title": "Benthic Bureau, achat, coordonnées · site Web",
       "w": 1440,
       "x": 0,
-      "y": 6822
+      "y": 7052
     },
     "site-bureau-achat-chargement.dc.html": {
       "h": 1132,
@@ -176,7 +176,7 @@
       "title": "Benthic Bureau, achat, chargement · site Web",
       "w": 1440,
       "x": 1520,
-      "y": 6822
+      "y": 7052
     },
     "site-bureau-achat-paiement.dc.html": {
       "h": 1260,
@@ -184,7 +184,7 @@
       "title": "Benthic Bureau, achat, paiement · site Web",
       "w": 1440,
       "x": 3040,
-      "y": 6822
+      "y": 7052
     },
     "site-bureau-achat-en-cours.dc.html": {
       "h": 1260,
@@ -192,7 +192,7 @@
       "title": "Benthic Bureau, achat, paiement en cours · site Web",
       "w": 1440,
       "x": 6080,
-      "y": 6822
+      "y": 7052
     },
     "site-bureau-achat-erreur.dc.html": {
       "h": 1132,
@@ -200,7 +200,7 @@
       "title": "Benthic Bureau, achat, formulaire introuvable · site Web",
       "w": 1440,
       "x": 7600,
-      "y": 6822
+      "y": 7052
     },
     "site-m-bureau-achat.dc.html": {
       "h": 2028,
@@ -248,7 +248,7 @@
       "title": "Benthic Bureau, achat, paiement refusé · site Web",
       "w": 1440,
       "x": 4560,
-      "y": 6822
+      "y": 7052
     },
     "site-m-bureau-achat-refus.dc.html": {
       "h": 1672,
@@ -256,6 +256,22 @@
       "title": "Benthic Bureau, achat, paiement refusé · site mobile",
       "w": 390,
       "x": 5640,
+      "y": 0
+    },
+    "site-accueil-langue.dc.html": {
+      "h": 1432,
+      "page": "desktop",
+      "title": "Accueil, menu Langue ouvert · site Web",
+      "w": 1440,
+      "x": 13680,
+      "y": 0
+    },
+    "site-m-accueil-langue.dc.html": {
+      "h": 2456,
+      "page": "mobile",
+      "title": "Accueil, menu Langue ouvert · site mobile",
+      "w": 390,
+      "x": 7520,
       "y": 0
     }
   },
@@ -319,7 +335,9 @@
     "site-m-bureau-achat-en-cours.dc.html",
     "site-m-bureau-achat-erreur.dc.html",
     "site-bureau-merci.dc.html",
-    "site-m-bureau-merci.dc.html"
+    "site-m-bureau-merci.dc.html",
+    "site-accueil-langue.dc.html",
+    "site-m-accueil-langue.dc.html"
   ],
   "pages": [
     {
