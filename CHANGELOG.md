@@ -8,6 +8,11 @@ in fewer words.
 
 ## [Unreleased]
 
+### Added
+
+- Android: with an « Android System WebView » older than version 111, which cannot run the app, a page says so and opens
+  Google Play on it (on Google Chrome for Android 7 to 9), instead of the app failing at start.
+
 ### Changed
 
 - macOS desktop: the main window has no title bar any more. The system's three buttons lie over the

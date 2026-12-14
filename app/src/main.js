@@ -16,6 +16,8 @@ installListRipple();
 
 // The catalogs of the language load first, then the app's code (lib/language.js).
 loadDeviceStore().then(async () => {
+  // An Android WebView too old for the app: webview-update.html takes its place (public/webview-check.js).
+  if (/** @type {any} */ (globalThis).bcWebViewTooOld) return;
   // The desktop app: what an older version kept for the logbook that became the single one (lib/window-logbook.js).
   if (/** @type {any} */ (globalThis).benthicDesktop) (await import('./lib/window-logbook.js')).adoptLegacyStorage();
   // One after the other, never together: lib/language.js waits for its catalog at the top of the module, and iOS's WebKit runs
