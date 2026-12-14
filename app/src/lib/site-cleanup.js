@@ -20,6 +20,18 @@ export function pairsGone(before, after, uuid) {
 }
 
 /**
+ * The pairs without those that name a site a running merge is removing. A merge takes several seconds on a large
+ * logbook; until it ends, its pair and the others of that site cannot be merged again (the core answers NOT_FOUND:
+ * error report of 13 December 2026).
+ * @template {{a: {uuid: number}, b: {uuid: number}}} P
+ * @param {P[]} pairs @param {Set<number>} leaving the sites the running merges remove
+ * @returns {P[]}
+ */
+export function withoutLeaving(pairs, leaving) {
+  return pairs.filter((p) => !leaving.has(p.a.uuid) && !leaving.has(p.b.uuid));
+}
+
+/**
  * The four problems « Nettoyer les sites » can list, in the order of the status page
  * (task 2026-11-24-395). Each has a route, a round icon and the text keys of its row.
  */

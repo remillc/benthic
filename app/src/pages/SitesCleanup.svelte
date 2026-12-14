@@ -11,7 +11,7 @@
   import { t } from '../lib/i18n.js';
   import { confirmAction } from '../lib/dialogs.js';
   import { offerUndo } from '../lib/undo.js';
-  import { pairsGone } from '../lib/site-cleanup.js';
+  import { pairsGone, withoutLeaving } from '../lib/site-cleanup.js';
   import Icon from '../components/Icon.svelte';
   import ChoiceRow from '../components/ChoiceRow.svelte';
   import DuplicateStrip from '../components/DuplicateStrip.svelte';
@@ -30,8 +30,11 @@
    */
   let editing = null;
 
+  /** The sites the running merges remove: their pairs leave the list as soon as the merge is confirmed. @type {Set<number>} */
+  const leaving = new Set();
+
   async function load() {
-    pairs = await possibleDuplicates();
+    pairs = withoutLeaving(await possibleDuplicates(), leaving);
     loaded = true;
     const done = editing;
     editing = null;
@@ -97,12 +100,18 @@
       text: t('sites.mergeText', { keep: keep.name || t('sites.noName'), other: other.name || t('sites.noName') }),
       action: t('sites.merge'),
       onConfirm: async () => {
+        leaving.add(other.uuid);
+        pairs = withoutLeaving(pairs, leaving);
         try {
           await siteChange({ action: 'merge', uuid: keep.uuid, other: other.uuid });
           offerSiteUndo();
         } catch (e) {
           console.error('Merge sites', e);
           showSnackbar(t('edit.failed'));
+          leaving.delete(other.uuid);
+          await load(); // the pair is back
+        } finally {
+          leaving.delete(other.uuid);
         }
       },
     });

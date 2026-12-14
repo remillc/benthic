@@ -17,6 +17,11 @@ in fewer words.
 - macOS: the app is named « Benthic », no longer « Benthic Log », in the menu bar, the Dock and the Finder
   (task 595).
 
+### Fixed
+
+- « Doublons possibles »: the pair being merged leaves the list as soon as the merge is confirmed. On a
+  large logbook the merge takes several seconds, and a second one could start on a site already gone.
+
 ## [0.11.0] - 2026-12-13
 
 ### Added

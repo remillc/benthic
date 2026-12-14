@@ -1,7 +1,7 @@
 // Clean up the sites: the groups an edit made disappear.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { pairsGone } from '../../app/src/lib/site-cleanup.js';
+import { pairsGone, withoutLeaving } from '../../app/src/lib/site-cleanup.js';
 
 const pair = (a, b) => ({ a: { uuid: a }, b: { uuid: b } });
 
@@ -21,4 +21,10 @@ test('a pair that left without involving the edited site is not reported', () =>
 
 test('a pair absent before (dismissed earlier) is not reported', () => {
   assert.deepEqual(pairsGone([pair(3, 4)], [], 1), []);
+});
+
+test('during a merge, every pair of the site that goes away leaves the list, the others stay', () => {
+  const pairs = [pair(1, 2), pair(2, 3), pair(1, 4), pair(5, 6)];
+  assert.deepEqual(withoutLeaving(pairs, new Set([2])), [pair(1, 4), pair(5, 6)]);
+  assert.deepEqual(withoutLeaving(pairs, new Set()), pairs);
 });
