@@ -35,6 +35,15 @@ ipcRenderer.on('bc:open-benthic', (_event, file) => {
   else openBenthicQueue.push(file);
 });
 
+// The Mac's main window enters or leaves full screen (windows.cjs): kept until the page listens.
+let fullScreen = false;
+/** @type {((on: boolean) => void) | null} */
+let fullScreenListener = null;
+ipcRenderer.on('bc:full-screen', (_event, on) => {
+  fullScreen = on === true;
+  fullScreenListener?.(fullScreen);
+});
+
 // `logbook`: what this window holds (bridge.cjs, logbooks.cjs); null: the start screen.
 // A page that is not the app's (a window led away from it) gets no answer from the main process (web-security.cjs):
 // it gets no bridge either.
@@ -129,6 +138,12 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
     const listener = (_event, command) => callback(command);
     ipcRenderer.on('bc:menu', listener);
     return () => ipcRenderer.removeListener('bc:menu', listener);
+  },
+  /** The Mac's main window in full screen or not: called now, then at each change. */
+  onFullScreen(callback) {
+    if (typeof callback !== 'function') return;
+    fullScreenListener = callback;
+    callback(fullScreen);
   },
   /** A .benthic file the system opened (main.cjs `openBenthic`, task 2026-12-11-572): `{ path, size, name }` of its staged copy in
    *  the import folder. One that comes before the page listens is kept and given to the first listener. Returns an unsubscribe. */

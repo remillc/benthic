@@ -212,8 +212,7 @@
    "noLogbook": true,
    "signedIn": false
   },
-  "platform": "darwin",
-  "chrome": 60
+  "platform": "darwin"
  },
  {
   "mockup": "docs/mockups/bureau-activation-hors-ligne-macos.dc.html",
@@ -229,8 +228,7 @@
    {
     "eval": "import('/src/lib/online.svelte.js').then((m) => { m.connection.online = false; return 1; })"
    }
-  ],
-  "chrome": 60
+  ]
  },
  {
   "mockup": "docs/mockups/bureau-btplus-connexion-macos.dc.html",
@@ -250,8 +248,7 @@
    {
     "wait": 2000
    }
-  ],
-  "chrome": 60
+  ]
  },
  {
   "mockup": "docs/mockups/bureau-premier-lancement-macos.dc.html",
@@ -265,8 +262,7 @@
    "daysAgo": 0,
    "plan": "bureau"
   },
-  "platform": "darwin",
-  "chrome": 60
+  "platform": "darwin"
  },
  {
   "mockup": "docs/mockups/bureau-premier-lancement-macos-btplus.dc.html",
@@ -282,8 +278,7 @@
    "planEndsOn": "2027-12-03",
    "store": "apple"
   },
-  "platform": "darwin",
-  "chrome": 60
+  "platform": "darwin"
  },
  {
   "mockup": "docs/mockups/bureau-forfait-macos.dc.html",
@@ -302,8 +297,7 @@
    {
     "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
    }
-  ],
-  "chrome": 60
+  ]
  },
  {
   "mockup": "docs/mockups/bureau-forfait-macos-btplus.dc.html",
@@ -324,8 +318,7 @@
    {
     "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"
    }
-  ],
-  "chrome": 60
+  ]
  },
  {
   "mockup": "docs/mockups/bureau-compte-sans-forfait-macos.dc.html",
@@ -343,7 +336,6 @@
    "email": "vous@exemple.com"
   },
   "platform": "darwin",
-  "chrome": 60,
   "setup": [
    {
     "click": ".bc-no-plan-account--button"
@@ -360,8 +352,7 @@
    "signedIn": false
   },
   "platform": "darwin",
-  "query": "sample=1",
-  "chrome": 60
+  "query": "sample=1"
  },
  {
   "mockup": "docs/mockups/bureau-acces-lecture-seule-macos.dc.html",
@@ -375,8 +366,7 @@
    "endedOn": "2026-11-20",
    "store": "apple"
   },
-  "platform": "darwin",
-  "chrome": 60
+  "platform": "darwin"
  },
  {
   "mockup": "docs/mockups/bureau-acces-avertissement-macos.dc.html",
@@ -389,8 +379,7 @@
    "daysAgo": 26,
    "plan": "plus"
   },
-  "platform": "darwin",
-  "chrome": 60
+  "platform": "darwin"
  },
  {
   "mockup": "docs/mockups/bureau-compte-bureau-macos.dc.html",
@@ -408,8 +397,7 @@
    {
     "click": ".bc-account-avatar"
    }
-  ],
-  "chrome": 60
+  ]
  },
  {
   "mockup": "docs/mockups/bureau-mas-compte-bureau.dc.html",
@@ -428,8 +416,7 @@
    {
     "click": ".bc-account-avatar"
    }
-  ],
-  "chrome": 60
+  ]
  },
  {
   "mockup": "docs/mockups/bureau-compte-btplus-macos.dc.html",
@@ -450,7 +437,6 @@
    {
     "click": ".bc-account-avatar"
    }
-  ],
-  "chrome": 60
+  ]
  }
 ]

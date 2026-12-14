@@ -70,7 +70,7 @@
     }
 
     .bc-doc-full--top {
-      padding: calc(12px + var(--bc-safe-top, 0px)) 8px 8px 20px;
+      padding: calc(12px + var(--bc-safe-top, 0px)) 8px 8px max(20px, var(--bc-window-buttons-width));
       display: flex;
       align-items: flex-start;
       gap: 12px;

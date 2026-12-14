@@ -56,7 +56,6 @@
    "signedIn": false
   },
   "platform": "darwin",
-  "chrome": 60,
   "setup": [
    {
     "click": ".bc-first-launch--text-button",
@@ -78,7 +77,6 @@
    "signedIn": false
   },
   "platform": "darwin",
-  "chrome": 60,
   "setup": [
    {
     "eval": "import('/src/lib/i18n.js').then((m) => m.setLanguage('en')).then(() => 1)"
@@ -269,7 +267,6 @@
    "signedIn": false
   },
   "platform": "darwin",
-  "chrome": 60,
   "setup": [
    {
     "click": ".bc-first-launch--text-button",
@@ -301,7 +298,6 @@
    "plan": "bureau"
   },
   "platform": "darwin",
-  "chrome": 60,
   "setup": [
    {
     "click": ".bc-first-launch--text-button",
@@ -327,7 +323,6 @@
    "plan": "bureau"
   },
   "platform": "darwin",
-  "chrome": 60,
   "setup": [
    {
     "click": ".bc-desktop-activation--plan .bc-desktop-activation--link"

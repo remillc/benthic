@@ -120,7 +120,7 @@ function fakeElectron() {
       created.push(this);
     }
     once() {}
-    on() {}
+    on(event, f) { (this.handlers ??= {})[event] = f; }
     loadURL(u) { this.url = u; }
     show() {}
     focus() { this.focused = true; }
@@ -155,7 +155,7 @@ const texts = {
   },
 };
 
-function manager(fake, data = userData, b = bridge) {
+function manager(fake, data = userData, b = bridge, platform = 'win32') {
   return createWindowManager({
     electron: fake,
     bridge: b,
@@ -163,7 +163,7 @@ function manager(fake, data = userData, b = bridge) {
     ipcMain: { handle: (c, f) => handlers.set(`wm:${c}`, f) },
     texts: () => texts,
     userData: data,
-    platform: 'win32',
+    platform,
     preload: 'p',
     icon: 'i',
     entryUrl: 'app://x/',
@@ -182,6 +182,23 @@ test('one window: opening again only brings it to the front', () => {
   assert.equal(fake.created.length, 1);
   assert.equal(win.focused, true);
   assert.deepEqual(wm.all(), [win]);
+});
+
+test('macOS: no title bar, the buttons 14 px from the left, full screen told to the page; Windows and Linux keep their title bar (task 2026-12-14-594)', () => {
+  for (const platform of ['win32', 'linux']) {
+    const win = manager(fakeElectron(), userData, bridge, platform).openMain();
+    assert.equal(win.options.titleBarStyle, undefined, platform);
+    assert.equal(win.options.trafficLightPosition, undefined, platform);
+    assert.equal(win.handlers['enter-full-screen'], undefined, platform);
+  }
+  const win = manager(fakeElectron(), userData, bridge, 'darwin').openMain();
+  assert.equal(win.options.titleBarStyle, 'hidden');
+  assert.equal(win.options.trafficLightPosition.x, 14);
+  const sent = [];
+  win.webContents.send = (channel, value) => sent.push([channel, value]);
+  win.handlers['enter-full-screen']();
+  win.handlers['leave-full-screen']();
+  assert.deepEqual(sent, [['bc:full-screen', true], ['bc:full-screen', false]]);
 });
 
 test('renaming updates the logbook without restarting the helper or reloading, and survives a close and a reopen', async () => {

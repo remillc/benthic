@@ -152,9 +152,9 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   for (const key of ['ended', 'otherAccount', 'accountNotice', 'title']) assert.match(account, new RegExp(`desktopPlan\\.noPlan\\.${key}'`), key);
   assert.match(account, /\{#if ended\}<span class="bc-no-plan-account--dot"/);
   assert.match(read('components/DesktopFirstLaunch.svelte'), /accessMode === 'noPlan' && flow\.stack\.length <= 1\}<DesktopNoPlanAccount \/>/);
-  // The « Votre forfait » sheet opens 140 dp below the app's top on Windows, 104 on macOS (its mock-ups measure from under the menu bar).
+  // The « Votre forfait » sheet opens 140 dp below the app's top on every system: the Mac's window has no title bar (task 2026-12-14-594; 104 before, under one).
   assert.match(read('components/DesktopPlanSheet.svelte'), /\.bc-desktop-plan-sheet\.bc-md3-dialog\) \{[^}]*padding-top: 140px;/);
-  assert.match(read('components/DesktopPlanSheet.svelte'), /\.bc-desktop-plan-sheet--mac\.bc-md3-dialog\) \{\s*padding-top: 104px;/);
+  assert.doesNotMatch(read('components/DesktopPlanSheet.svelte'), /bc-desktop-plan-sheet--mac/);
   for (const lang of ['fr', 'en']) assert.equal(langs[lang].welcomeRelease.durationLabelDesktop, "Nitrox 32 %", lang);
 });
 

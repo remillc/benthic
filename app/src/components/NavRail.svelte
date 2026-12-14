@@ -111,10 +111,11 @@
         flex-shrink: 0;
       }
 
-      /* A low window (the desktop app's smallest is 560 dp, less its title bar): closer items keep the account button in view. */
+      /* A low window (the desktop app's smallest is 560 dp, less its title bar): closer items keep the account button in view.
+         On the Mac the window's buttons keep their room above the first item. */
       @media (max-height: 520px) {
         gap: 4px;
-        padding-top: calc(var(--f7-safe-area-top) + 12px);
+        padding-top: max(calc(var(--f7-safe-area-top) + 12px), var(--bc-window-buttons-height));
       }
     }
 

@@ -19,7 +19,8 @@
 // frame taller than 844 px (a page drawn scrolled) gives a taller phone. The mock-ups' fonts (« /_blob/<hash> ») are
 // served from docs/brand/fonts by weight. The system bars a mock-up draws are given to the app too: the status bar as
 // --f7-safe-area-top (32 px Android phone, 54 iPhone, 24 tablets); the desktop window's title bar (36 px, `chrome`) is
-// left blank above the app's picture. In Git Bash, set MSYS_NO_PATHCONV=1 so that --route /settings/… stays a route.
+// left blank above the app's picture
+// (macOS: the 24 px menu bar, and the window's buttons drawn over the app where the system draws them, desktop/windows.cjs). In Git Bash, set MSYS_NO_PATHCONV=1 so that --route /settings/… stays a route.
 //
 // The app runs as tests/e2e/navigation.mjs runs it (it is imported for its harness: the development server on
 // BC_E2E_PORT, the core host BENTHIC_HOST, the sample logbook, Chrome).
@@ -41,6 +42,7 @@
 // `access` puts the desktop app in a state of its right and plan (the options of tests/e2e/navigation.mjs openTab, task 483).
 
 import { spawnSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
@@ -48,6 +50,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
+const { MAC_WINDOW } = createRequire(import.meta.url)('../../desktop/windows.cjs');
 const argv = process.argv.slice(2);
 const opt = (name) => {
   const i = argv.indexOf(`--${name}`);
@@ -227,6 +230,15 @@ function score(a, b) {
   return n / (size[0] * size[1]);
 }
 
+/** The Mac's three window buttons, as the system draws them over the app: 12 px discs, 20 px apart, in 14 x 16 px buttons. */
+function drawWindowButtons(/** @type {{ x: number, y: number }} */ at) {
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;left:${at.x + 1}px;top:${at.y + 2}px;z-index:2147483647;display:flex;gap:8px;pointer-events:none`;
+  for (const c of ['#FF5F57', '#FEBC2E', '#28C840']) el.insertAdjacentHTML('beforeend', `<span style="width:12px;height:12px;border-radius:6px;background:${c}"></span>`);
+  document.documentElement.append(el);
+  return 1;
+}
+
 mkdirSync(out, { recursive: true });
 // A first tab warms the development server: the dependencies it optimises on first sight would otherwise reload the
 // first entry's page halfway (« Failed to fetch dynamically imported module »).
@@ -251,7 +263,9 @@ for (const e of entries) {
     // and the picture is cut around `crop.selector`, `crop.top` px above it, as high as the frame.
     // The window's title bar a desktop mock-up draws (36 px on Windows) is the system's, not the app's: the app gets the rest
     // of the frame, and its picture is put under a blank bar of that height.
-    const chrome = e.chrome ?? d.chrome ?? 0;
+    // On the Mac, the 24 px of the system's menu bar; the window has no title bar (its side windows, query « …-window », do).
+    const macWindow = e.platform === 'darwin' && !/-window/.test(e.query ?? '');
+    const chrome = e.chrome ?? (macWindow ? 24 : d.chrome) ?? 0;
     const height = e.crop ? Math.max(d.height, frame.height) : frame.height - chrome;
     const open = e.plus ? openPlusTab : openTab;
     const tab = await open(width, height, d.mobile, false, d.desktop, { theme: e.theme ?? d.theme, scale: d.scale, platform: e.platform, query: e.query, access: e.access });
@@ -260,6 +274,7 @@ for (const e of entries) {
       // --bc-safe-top too: the app's own panes (the profile's, ProfileFrame) read it, as on the device where both are the same.
       if (d.inset) await tab.run((px) => { document.documentElement.style.setProperty('--f7-safe-area-top', `${px}px`); document.documentElement.style.setProperty('--bc-safe-top', `${px}px`); return 1; }, d.inset);
       await setUp(tab, e, e.device);
+      if (macWindow) await tab.run(drawWindowButtons, MAC_WINDOW.trafficLightPosition);
       let y = 0;
       if (e.crop) {
         y = await tab.run((sel, text, top) => {

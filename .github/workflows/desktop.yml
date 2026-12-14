@@ -7,8 +7,12 @@ on:
       system:
         description: Which system to build
         type: choice
-        options: [all, linux, windows, mac, mac-app, linux-app, mas]
+        options: [all, linux, windows, mac, mac-screens, mac-app, linux-app, mas]
         default: all
+      core_run:
+        description: mac-screens only, the run whose benthic-host-mac-arm64 artifact is used (empty, the core is built)
+        type: string
+        default: ''
 
 jobs:
   linux-x64:
@@ -90,6 +94,67 @@ jobs:
           path: |
             build/desktop/screenshots/*.png
             build/desktop/screenshots/menu.json
+
+  # Pictures of the app on a real Mac (task 2026-12-14-594): the window, the menus of the menu bar open, full screen, the smallest
+  # window, and what desktop/scripts/screenshots.mjs measures (report.json). Nothing is packaged, signed or published. Run by
+  # hand with system mac-screens; never part of « all ». A step of the script that fails is in report.json, not a failed run.
+  mac-screens:
+    if: inputs.system == 'mac-screens'
+    runs-on: macos-15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          submodules: recursive
+      - name: The core of an earlier run
+        if: inputs.core_run != ''
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: benthic-host-mac-arm64
+          path: build/desktop/mac-arm64/bin
+          run-id: ${{ inputs.core_run }}
+          github-token: ${{ github.token }}
+      - name: The core, built
+        if: inputs.core_run == ''
+        run: |
+          brew install ninja autoconf automake libtool pkg-config
+          native/desktop/build.sh mac-arm64
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+      - name: App dependencies
+        run: |
+          npm ci --prefix app
+          npm ci --prefix desktop
+      - name: Stage the app, with and without the check of the right to it
+        run: |
+          chmod +x build/desktop/mac-arm64/bin/benthic-host
+          node desktop/scripts/prepare.cjs mac-arm64
+          BC_STAGE=build/desktop/stage-free VITE_DESKTOP_ACCESS=off node desktop/scripts/prepare.cjs mac-arm64
+      - name: The app's name in the menu bar
+        # Run from the sources, the first menu takes the name of Electron's own package.
+        continue-on-error: true
+        run: |
+          app=desktop/node_modules/electron/dist/Electron.app
+          plutil -replace CFBundleName -string "Benthic Log" "$app/Contents/Info.plist"
+          plutil -replace CFBundleDisplayName -string "Benthic Log" "$app/Contents/Info.plist"
+          codesign --force --deep --sign - "$app"
+      - name: Screenshots
+        timeout-minutes: 12
+        continue-on-error: true
+        env:
+          BC_STAGE: build/desktop/stage
+          BC_STAGE_FREE: build/desktop/stage-free
+        run: node desktop/scripts/screenshots.mjs build/desktop/screenshots
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        if: always()
+        with:
+          name: desktop-mac-screens
+          path: |
+            build/desktop/screenshots/*.png
+            build/desktop/screenshots/*.json
 
   # The desktop app for macOS, sold outside the Mac App Store as a .dmg (12 December 2026): ONE universal package
   # (Apple silicon + Intel). mac-core builds the core's helper (benthic-host) for each architecture; mac-app merges the two
