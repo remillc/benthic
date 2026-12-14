@@ -11223,6 +11223,34 @@ Who is concerned: **only the desktop app of a Benthic Bureau buyer** (Windows, L
 - [ ] A Benthic+ subscriber's desktop app unchanged (automatic sync, no Ouvrir or Enregistrer).
 - [ ] Screenshots on Windows and macOS in the report.
 
+### 596: plan and questions (14 December 2026, waiting for Christian's go; no code written)
+
+**Principle.** The working copy and the saved document are two things. Edits keep going to the local working copy as today (`<userData>/carnet` and the Benthic data beside it), so nothing is lost in a crash. That copy is the recovery copy. Only « Enregistrer » writes the diver's document. Nearly all the screens of the app stay as they are, and the core does not change.
+
+**Plan, in stages (one branch, merged when all of it is checked)**
+
+1. **The document** (`desktop/logbooks.cjs`, `windows.cjs`). For the open logbook: its place (file, git, WebDAV or none yet), the state at the last save (the working copy's commit and a fingerprint of the Benthic data) and the remote version seen then. « Modified » is the difference between the two. The recent logbooks come back. Passwords and tokens are kept encrypted by the system (`safeStorage`), never in the list of recents.
+2. **File.** Save uses the full export (`full-export.js`), open uses the `.benthic` import (`benthic-import.js`): same format, no second one. The new file is written beside the old one, then takes its place, so a failed save never damages the old file. Conflict: size, date, then SHA-256.
+3. **WebDAV.** The WebDAV part of `desktop/cloud.cjs` and its tests come back from the git history (before 662f268b), without Google Drive, OneDrive and Dropbox. Conflict: ETag and `If-Match`.
+4. **Git.** The dives in Subsurface's format on the chosen branch, through the core's git functions. One « Enregistrer », one version, whatever the number of edits since the last one; then the push. « Sauvegarde et restauration » reads that history. Conflict: the remote branch moved since the opening. « Remplacer quand même » adds a version on top of the remote one, never a forced push, so the other version stays in the history.
+5. **Interface:** Fichier menu on macOS, the place, git and WebDAV dialogs, the title and its dot, the close/quit question, the recovery and the conflict, in four languages. All of it only for a Benthic Bureau buyer; a Benthic+ subscriber keeps the code path of today.
+6. **Mac App Store:** the security-scoped bookmarks (`mas-access.cjs`) come back, or a recent file could not be reopened after a restart.
+7. **Tests:** every save and open on a fake WebDAV server and a local git repository, a forced stop, a full disk, a lost network, a conflict in each place, Benthic+ unchanged. Then side by side with each mock-up, on Windows and macOS.
+
+On Windows and Linux the Fichier menu needs the menu bar of task 597, so 596 alone cannot be delivered there.
+
+**Questions** (the recommended answer is what will be done if Christian accepts it)
+
+1. **Existing buyers.** At the update, what becomes of the logbook the app keeps today? *Recommended:* it opens as « Mon carnet », not saved yet, with the dot; the first « Enregistrer » asks where. Nothing is moved or deleted.
+2. **At start-up.** *Recommended:* reopen the last logbook. If its file or its server cannot be reached, say so and show the start screen with the recent logbooks.
+3. **Photos and videos.** *Recommended:* always in the `.benthic` file, on the computer or on WebDAV, so the file is complete; every save then rewrites the whole file, which is long with large videos over WebDAV. In git: not stored, since a git repository keeps every video for ever; the « Dépôt git » dialog must then say that the photos stay on the computer, a text the mock-up does not have.
+4. **What Subsurface does not know** (equipment, maintenance, profile, certifications) in a git repository. *Recommended:* in a second branch named `benthic`, as on our server; Subsurface ignores it. Without it, a logbook opened from git on another computer would lose these data.
+5. **Sensitive data** (emergency contact, blood group, certifications). The full export writes them in clear after a warning. *Recommended:* in clear in the `.benthic` file, as in the export, with the warning once, at the first save; left out of the git repository, which may be public by mistake. A text to add to the mock-ups.
+6. **« Ignorer » on the recovery.** *Recommended:* the last saved version opens and the unsaved changes are deleted for good, as in any document app.
+7. **« Ne pas enregistrer » on a logbook never saved.** *Recommended:* it asks as drawn and the logbook is then lost, except for an existing buyer's logbook of question 1: set aside in the app's folder, not deleted.
+8. **A buyer whose access cannot be checked** (more than 30 days offline) or who lost it. *Recommended:* the logbook opens read only; « Enregistrer sous… » stays available for unsaved changes.
+9. **Delivery.** *Recommended:* 596, 597, 598 and 599 in one version of the app, the site changes published the same day. Otherwise the site and the app would contradict each other.
+
 ## [ ] 2026-12-14-597 Desktop, Windows and Linux: a menu bar, no « Mon carnet ▾ » selector, no « Réglages » in the rail
 
 Christian decided this on 14 December 2026, with task 596 (do it after 596). TODO #368 is no longer « à réfléchir ». Read `docs/offre-gratuite.md` in the private benthic-server repository first.
