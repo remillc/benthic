@@ -95,3 +95,4 @@ Next number: 376
 - #372 [code] sur l’outil de feedback, enregistrer l’url où l’usager signale le problème. Noté le 13 déc. 2026.
 - #373 [design] Revoir le visuel du courriel « New sign-in to your Benthic account » (avis de nouvelle connexion). Noté le 13 déc. 2026.
 - #374 [design] Plongées, téléphone et tablette seulement : revenir à des écrans d’édition séparés de l’écran de consultation. L’ordinateur garde la modification sur place, dans le détail. Noté le 13 déc. 2026.
+- #376 [bureau] Centrer horizontalement les snackbars dans l’app de bureau (Windows, Linux, macOS). Demandé par Christian le 14 déc. 2026.
