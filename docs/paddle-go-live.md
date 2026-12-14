@@ -27,7 +27,8 @@ To do before Paddle reviews the domain: the terms of sale (`site/sale-terms/en.h
 1. Open **Checkout** → **Checkout settings**:
    - set the default payment link to `https://benthicdivelog.app/desktop/buy`;
    - check that `benthicdivelog.app` appears in the approved domains (the verification approves it).
-   - under **Checkout configuration** → **Payment methods**, turn on **PayPal** (off by default; do it in the Sandbox too to try it, with a PayPal sandbox account).
+   - under **Checkout configuration** → **Payment methods**: PayPal, Apple Pay, Google Pay and Bancontact (Christian turned them on on 14 December 2026; check that they are on in the live account). Bancontact shows only to buyers in Belgium and only for a price in euros;
+   - Apple Pay: host Paddle's domain association file at `https://benthicdivelog.app/.well-known/apple-developer-merchantid-domain-association`, then **My account** → **Settings** → **Website approval** → **Confirm verification**. Without it, Apple Pay opens in a pop-up on a Paddle.com domain.
 2. Open **Checkout settings** → **Styling** and set the values of `PADDLE_STYLING` in `site/build.mjs`, which are the ones set in the Sandbox.
 3. Open **Developer tools** → **Authentication** and create a **client-side token**. It starts with `live_`; a Sandbox token starts with `test_`.
 
