@@ -49,6 +49,14 @@ export const RELEASE_NOTES = {
           de: 'Android: Ist „Android System WebView“ zu alt, bietet die App das Update an.',
           es: 'Android: si «Android System WebView» es demasiado antiguo, la app propone actualizarlo.',
         },
+        {
+          label: 'fixed',
+          only: 'mobile',
+          fr: 'Petite tablette à l’horizontale : l’écran « Pour commencer » tient en entier, sans défiler.',
+          en: 'Small tablet held sideways: the “Get started” screen fits without scrolling.',
+          de: 'Kleines Tablet im Querformat: „Erste Schritte“ passt ganz auf den Bildschirm, ohne Scrollen.',
+          es: 'Tableta pequeña en horizontal: la pantalla «Para empezar» cabe entera, sin desplazarse.',
+        },
       ],
     },
     {

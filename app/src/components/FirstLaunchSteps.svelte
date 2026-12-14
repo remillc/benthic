@@ -1944,6 +1944,41 @@
 
     }
 
+    /* A small tablet in landscape (to-do #32; docs/system-design.md, section 7): smaller margins (36 dp, clear of the beta's « Feedback » tab), the two text buttons of the
+       first step side by side, so that it does not scroll. The column ends where the help link starts, above the system bar. */
+    @media (orientation: landscape) and (min-width: 768px) and (min-height: 500px) and (max-height: 699.98px) {
+      :global(html:not(.bc-desktop-app)) {
+        .bc-first-launch:not(.bc-first-launch--plus-all) {
+          padding: max(var(--f7-safe-area-top, 0px), 24px) 36px calc(56px + var(--f7-safe-area-bottom, 0px));
+        }
+
+        .bc-first-launch--rows {
+          gap: 10px;
+        }
+
+        .bc-first-launch--rows-start {
+          margin-top: 8px;
+        }
+
+        .bc-first-launch--free-heading {
+          margin-top: 2px;
+        }
+
+        .bc-first-launch--text-buttons {
+          flex-flow: row wrap;
+          justify-content: center;
+          gap: 0 8px;
+          margin: 8px 0 0;
+        }
+
+        /* 48 dp: side by side, nothing around them enlarges the target. */
+        .bc-first-launch--text-button {
+          height: 48px;
+          border-radius: 24px;
+        }
+      }
+    }
+
     /* Phone (task 2026-11-16-227; mock-ups docs/mockups/android-premier-lancement-production*.dc.html): the column
        has 16 dp side margins (task 2026-11-16-248, MD3 compact) and its content starts at the top (16 dp under the 96 dp band, 20 dp under the
        330 dp one); the page scrolls when a step is taller than the screen, and the help link follows the

@@ -60,6 +60,8 @@ in fewer words.
 
 ### Fixed
 
+- Small tablet in landscape (under 700 px high): « Pour commencer » fits without scrolling, and the help link no longer
+  lies over the column above a navigation bar (to-do #32).
 - Desktop, profile, « Voyages » beside the trip: choosing a trip low in a long list no longer sends the list back to its top.
 - Terms of the free version, in the app and on the site: the logbook is kept on the device; they no longer name the cloud or
   a git repository.

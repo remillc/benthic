@@ -257,3 +257,22 @@ test('« Tout ce qui est inclus »: « Continuer sans abonnement » under « S�
   assert.match(footer, /margin-top: 16px;/);
   assert.doesNotMatch(footer, /margin-top: auto/);
 });
+
+test('a small tablet in landscape: tighter panel, column and rows, 48 dp text buttons, never on the desktop (to-do #32)', () => {
+  const query = '@media (orientation: landscape) and (min-width: 768px) and (min-height: 500px) and (max-height: 699.98px) {';
+  /** The block of the size, up to its closing brace at the same indent. @param {string} source */
+  const block = (source) => {
+    const text = source.replaceAll('\r\n', '\n');
+    assert.equal(text.split(query).length, 2);
+    const at = text.indexOf(query);
+    return text.slice(at, text.indexOf('\n    }\n', at));
+  };
+  for (const source of [steps, row, read('pages/WelcomeStartRelease.svelte')]) {
+    assert.match(block(source), /^[^{]*\{\s+:global\(html:not\(\.bc-desktop-app\)\) \{/);
+  }
+  assert.match(block(read('pages/WelcomeStartRelease.svelte')), /\.bc-welcome-release--panel \{\s+width: 45%;/);
+  // The column ends above the help link's 48 dp row and the system bar.
+  assert.match(block(steps), /padding: max\(var\(--f7-safe-area-top, 0px\), 24px\) 36px calc\(56px \+ var\(--f7-safe-area-bottom, 0px\)\);/);
+  assert.match(block(steps), /\.bc-first-launch--text-button \{\s+height: 48px;/);
+  assert.match(block(row), /\.bc-release-row--title \{\s+font-size: 20px;\s+line-height: 26px;/);
+});
