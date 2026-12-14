@@ -6,12 +6,12 @@
 //   - `writeSnapshot`: a document's data put in the store in place of the one that leaves;
 //   - `toGit` / `fromGit`: the same data as the files of the git repository's `benthic` branch.
 //
-// What goes to the git repository (decided by Christian on 14 December 2026): everything but the diver's personal data. The
-// certifications and the photos of their cards are written in clear, whether the repository is private or public: keeping it
-// private is the diver's choice (the interface warns at the connection). What stays on this computer is `residue`, kept by the
-// main process for the document and put back when it is opened here: the profile (date of birth, emergency contact, blood
-// group), the insurance, the medical certificates and the other documents, and the files joined to trips. A certification this
-// device cannot open is written sealed, as it is, and comes back unchanged.
+// What goes to the git repository (decided by Christian on 14 December 2026): everything but the diver's profile. The
+// certifications, the insurance, the medical certificates, the other documents, the files of trips, and their scans and PDFs are
+// written in clear, whether the repository is private or public: keeping it private is the diver's choice (the interface warns at
+// the connection). What stays on this computer is `residue`, kept by the main process for the document and put back when it is
+// opened here: the profile (date of birth, emergency contact, blood group). The dives' photos and videos stay too, in their own
+// folder. An item or a file this device cannot open is written sealed, as it is, and comes back unchanged.
 import { sortedJson } from './file-store.js';
 import { fromBase64, toBase64 } from './secret-box.js';
 import { LOGBOOK_DATA_FOLDERS } from './benthic-import.js';
@@ -66,7 +66,9 @@ export async function writeSnapshot(store, data) {
 /** The file names the branch takes (desktop/document.cjs has the same rule); a file with another name stays on this computer. */
 const GIT_NAME = /^[a-z][a-z-]*\/[A-Za-z0-9._-]+\.json$/;
 const CARD = /^certifications\/[^/]+\.json$/;
-const PHOTO = /^certifications\/photos\/[^/]+\.json$/;
+const TRIP = /^trips\/[^/]+\.json$/;
+/** An attached file in clear: a photo of a card, a scan or a PDF, a file of a trip. */
+const ATTACHED = /^(certifications\/photos|trips\/files)\/[^/]+\.json$/;
 
 /** @param {string|undefined} text @returns {any} null when it is not an object of JSON */
 function parsed(text) {
@@ -82,6 +84,59 @@ function parsed(text) {
 const sealIdOf = (card) => card.sealId ?? card.id;
 
 /**
+ * The attached files of an item, opened and written beside it in clear. A file this device cannot open keeps its reference, and its
+ * sealed file goes to the branch too.
+ * @param {any[]} documents @param {{ name: (n: number) => string, sealId: (d: any) => string }} how
+ * @param {Map<string, string>} stored @param {import('./secret-box.js').SecretBox} box
+ * @param {(path: string, text: string, sealed: string) => void} add
+ */
+async function openFiles(documents, { name, sealId }, stored, box, add) {
+  const out = [];
+  for (const d of documents) {
+    const from = `documents/${d?.hash}.json`;
+    const sealed = parsed(stored.get(from));
+    let bytes = null;
+    try {
+      if (sealed?.enc) bytes = await box.openBytes(sealed.enc, { id: sealId(d), format: 1 });
+    } catch {
+      // Sealed with another key.
+    }
+    if (!bytes) {
+      out.push(d);
+      continue;
+    }
+    const { hash: _hash, ...rest } = d;
+    const file = name(out.length + 1);
+    out.push({ ...rest, file });
+    add(file, sortedJson({ format: 1, mime: d.mime ?? 'image/jpeg', data: toBase64(bytes) }), from);
+  }
+  return out;
+}
+
+/**
+ * @param {any[]} documents as the branch holds them @param {(d: any) => string} sealId @param {Map<string, string>} branch
+ * @param {import('./secret-box.js').SecretBox} box @param {(path: string, text: string) => void} add
+ */
+async function sealFiles(documents, sealId, branch, box, add) {
+  const out = [];
+  for (const d of documents) {
+    const open = typeof d?.file === 'string' && ATTACHED.test(d.file) ? parsed(branch.get(d.file)) : null;
+    if (typeof open?.data !== 'string') {
+      out.push(d);
+      continue;
+    }
+    const sealed = await box.sealBytes(fromBase64(open.data), { id: sealId(d), format: 1 });
+    const hash = await sha256Hex(fromBase64(sealed.ct));
+    add(`documents/${hash}.json`, sortedJson({ format: 1, enc: sealed }));
+    const { file: _file, ...rest } = d;
+    out.push({ ...rest, hash });
+  }
+  return out;
+}
+
+const listOf = (/** @type {unknown} */ value) => (Array.isArray(value) ? value : []);
+
+/**
  * @param {Pairs} data a document's data
  * @param {import('./secret-box.js').SecretBox} box
  * @returns {Promise<{ files: Pairs, residue: Pairs }>} `files`: the whole content of the branch; `residue`: what stays on this computer
@@ -90,81 +145,60 @@ export async function toGit(data, box) {
   /** @type {Pairs} */
   const files = [];
   const stored = new Map(data);
-  /** The files that are in the branch, under their name or inside a card. */
+  /** The files that are in the branch, under their name or inside an item. */
   const there = new Set();
+  const add = (/** @type {string} */ path, /** @type {string} */ text, /** @type {string} */ from) => {
+    files.push([path, text]);
+    there.add(from);
+  };
   for (const [path, text] of data) {
     if (path.startsWith('profile/') || path.startsWith('documents/') || !GIT_NAME.test(path)) continue;
-    const card = CARD.test(path) ? parsed(text) : null;
+    const name = path.slice(path.indexOf('/') + 1, -'.json'.length);
+    const item = CARD.test(path) || TRIP.test(path) ? parsed(text) : null;
+    if (item && TRIP.test(path) && listOf(item.documents).length) {
+      const documents = await openFiles(item.documents, { name: (n) => `trips/files/${name}-${n}.json`, sealId: (d) => d.sealId ?? item.id }, stored, box, add);
+      add(path, sortedJson({ ...item, documents }), path);
+      continue;
+    }
     let content = null;
     try {
-      if (card?.enc) content = await box.open(card.enc, { id: sealIdOf(card), format: card.format ?? 1 });
+      if (CARD.test(path) && item?.enc) content = await box.open(item.enc, { id: sealIdOf(item), format: item.format ?? 1 });
     } catch {
       // Sealed with another key: written as it is.
     }
-    if (!card || !content) {
-      files.push([path, text]);
-      there.add(path);
+    if (!content) {
+      add(path, text, path);
       continue;
     }
-    // An insurance, a medical certificate or another document: personal, it stays here.
-    if (content.kind && content.kind !== 'certification') continue;
-    const documents = [];
-    for (const d of Array.isArray(content.documents) ? content.documents : []) {
-      const sealed = parsed(stored.get(`documents/${d.hash}.json`));
-      let bytes = null;
-      try {
-        if (sealed?.enc) bytes = await box.openBytes(sealed.enc, { id: sealIdOf(card), format: 1 });
-      } catch {
-        // Its reference stays in the card, and the sealed file stays here.
-      }
-      if (!bytes) {
-        documents.push(d);
-        continue;
-      }
-      const { hash, ...rest } = d;
-      const photo = `certifications/photos/${path.slice('certifications/'.length, -'.json'.length)}-${documents.length + 1}.json`;
-      documents.push({ ...rest, file: photo });
-      files.push([photo, sortedJson({ format: 1, mime: d.mime ?? 'image/jpeg', data: toBase64(bytes) })]);
-      there.add(`documents/${hash}.json`);
-    }
-    const { enc: _sealed, ...outside } = card;
-    files.push([path, sortedJson({ ...outside, clear: { ...content, documents } })]);
-    there.add(path);
+    const documents = await openFiles(listOf(content.documents), { name: (n) => `certifications/photos/${name}-${n}.json`, sealId: () => sealIdOf(item) }, stored, box, add);
+    const { enc: _sealed, ...outside } = item;
+    add(path, sortedJson({ ...outside, clear: { ...content, documents } }), path);
   }
+  // The attached files nothing here could open: sealed, as they are, so that they are never lost.
+  for (const [path, text] of data) if (path.startsWith('documents/') && !there.has(path) && GIT_NAME.test(path)) add(path, text, path);
   return { files: inOrder(files), residue: data.filter(([path]) => !there.has(path) && !inFolders(path, SHARED_FOLDERS)) };
 }
 
 /**
  * @param {Pairs} files the files of the branch @param {Pairs} residue what this computer kept for the document
- * @param {import('./secret-box.js').SecretBox} box this device's: the certifications are sealed with it again
+ * @param {import('./secret-box.js').SecretBox} box this device's: what must be sealed in its store is sealed with it again
  * @returns {Promise<Pairs>} the document's data, as the store keeps it
  */
 export async function fromGit(files, residue, box) {
   /** @type {Map<string, string>} */
   const out = new Map();
   const branch = new Map(files);
+  const add = (/** @type {string} */ path, /** @type {string} */ text) => void out.set(path, text);
   for (const [path, text] of files) {
-    if (PHOTO.test(path) || path.startsWith('profile/') || !(inFolders(path, LOGBOOK_DATA_FOLDERS) || inFolders(path, SHARED_FOLDERS))) continue;
-    const card = CARD.test(path) ? parsed(text) : null;
-    if (!card?.clear || typeof card.id !== 'string') {
-      out.set(path, text);
-      continue;
-    }
-    const documents = [];
-    for (const d of Array.isArray(card.clear.documents) ? card.clear.documents : []) {
-      const photo = typeof d.file === 'string' && PHOTO.test(d.file) ? parsed(branch.get(d.file)) : null;
-      if (typeof photo?.data !== 'string') {
-        documents.push(d);
-        continue;
-      }
-      const sealed = await box.sealBytes(fromBase64(photo.data), { id: sealIdOf(card), format: 1 });
-      const hash = await sha256Hex(fromBase64(sealed.ct));
-      out.set(`documents/${hash}.json`, sortedJson({ format: 1, enc: sealed }));
-      const { file: _file, ...rest } = d;
-      documents.push({ ...rest, hash });
-    }
-    const { clear, ...outside } = card;
-    out.set(path, sortedJson({ ...outside, enc: await box.seal({ ...clear, documents }, { id: sealIdOf(card), format: card.format ?? 1 }) }));
+    if (ATTACHED.test(path) || path.startsWith('profile/') || !(inFolders(path, LOGBOOK_DATA_FOLDERS) || inFolders(path, SHARED_FOLDERS))) continue;
+    const item = CARD.test(path) || TRIP.test(path) ? parsed(text) : null;
+    if (item && TRIP.test(path) && listOf(item.documents).some((d) => d?.file)) {
+      add(path, sortedJson({ ...item, documents: await sealFiles(item.documents, (d) => d.sealId ?? item.id, branch, box, add) }));
+    } else if (CARD.test(path) && item?.clear && typeof item.id === 'string') {
+      const documents = await sealFiles(listOf(item.clear.documents), () => sealIdOf(item), branch, box, add);
+      const { clear, ...outside } = item;
+      add(path, sortedJson({ ...outside, enc: await box.seal({ ...clear, documents }, { id: sealIdOf(item), format: item.format ?? 1 }) }));
+    } else add(path, text);
   }
   // What the branch says wins; this computer adds what the branch does not hold.
   for (const [path, text] of residue) if (inFolders(path, LOGBOOK_DATA_FOLDERS) && !out.has(path)) out.set(path, text);

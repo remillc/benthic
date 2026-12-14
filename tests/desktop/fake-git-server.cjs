@@ -2,7 +2,7 @@
 // A git server over http on this computer, for the tests of the logbook document: bare repositories served by git's own
 // `http-backend`, with Basic authentication. `access.mode` says who reads without an account: 'private' (nobody, 401), 'hidden' (404,
 // as GitHub answers for a private repository), 'public' (everyone) or 'broken' (500). `access.down` cuts every connection;
-// `access.readOnly` refuses the pushes; `access.cutPush` cuts the pushes after that many.
+// `access.readOnly` refuses the pushes; `access.tooLong` answers 413 to what a push sends; `access.cutPush` cuts the pushes after that many.
 'use strict';
 const http = require('node:http');
 const fs = require('node:fs');
@@ -24,7 +24,7 @@ function gitBackend() {
 /** @param {string} root the folder of the bare repositories */
 function startGitServer(root, { user = 'diver', token = 'git-token-123' } = {}) {
   const backend = /** @type {string} */ (gitBackend());
-  const access = { mode: 'private', down: false, readOnly: false, cutPush: Infinity };
+  const access = { mode: 'private', down: false, readOnly: false, cutPush: Infinity, tooLong: false };
   const expected = `Basic ${Buffer.from(`${user}:${token}`).toString('base64')}`;
   /** @type {any[]} */
   const requests = [];
@@ -43,6 +43,7 @@ function startGitServer(root, { user = 'diver', token = 'git-token-123' } = {}) 
       if (access.mode === 'private' || push) return refuse(401);
     }
     if (push && access.readOnly) return refuse(403);
+    if (push && request.method === 'POST' && access.tooLong) return void request.resume().on('end', () => refuse(413));
     if (push && request.method === 'POST' && ++pushes > access.cutPush) return void request.socket.destroy();
     const child = spawn(backend, [], {
       windowsHide: true,
@@ -94,6 +95,13 @@ function startGitServer(root, { user = 'diver', token = 'git-token-123' } = {}) 
           git(['init', '--bare', '-b', 'main', dir]);
           git(['-C', dir, 'config', 'http.receivepack', 'true']);
           return dir;
+        },
+        /** Refuses a push that brings a file over this size, as GitHub does: a hook. @param {string} name @param {number} bytes 0: no limit */
+        limit(name, bytes) {
+          const hook = path.join(root, name, 'hooks', 'pre-receive');
+          const script = `#!/bin/sh\nwhile read old new ref; do\n  big=$(git rev-list --objects $new --not --all | cut -d' ' -f1 | git cat-file --batch-check='%(objecttype) %(objectsize)' | awk '$1=="blob" && $2>${bytes}')\n  [ -n "$big" ] && echo 'GH001: Large files detected.' >&2 && exit 1\ndone\nexit 0\n`;
+          if (bytes) fs.writeFileSync(hook, script, { mode: 0o755 });
+          else fs.rmSync(hook, { force: true });
         },
         /** A commit made by someone else on a branch. @param {string} name @param {string} branch @param {Record<string, string>} files */
         commit(name, branch, files) {

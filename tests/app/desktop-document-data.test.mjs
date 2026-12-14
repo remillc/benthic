@@ -59,14 +59,16 @@ test('opening replaces the diver’s data, adds to the device’s lists, and lea
   assert.deepEqual(await store.entries(), once);
 });
 
-test('the git files: the certification and its card in clear, nothing personal; all of it comes back on this computer', async () => {
+test('the git files: the certification, its card and the insurance in clear, the profile never; all of it comes back on this computer', async () => {
   const a = await filled();
   const { data } = await snapshotOf(a.store);
   const { files, residue } = await toGit(data, a.box);
   const text = files.map((f) => f.join('\n')).join('\n');
   assert.ok(text.includes('CARD-A1'));
+  // Every document goes there since the decision of 14 December 2026 on the insurance and the other documents.
+  assert.ok(text.includes('POLICY-9'));
   assert.ok(files.some(([p]) => p.startsWith('certifications/photos/')));
-  for (const secret of ['Alex Emergency', '5145551234', '1980-05-17', 'O+', 'POLICY-9', 'DAN', 'Sam Diver']) assert.ok(!text.includes(secret), secret);
+  for (const secret of ['Alex Emergency', '5145551234', '1980-05-17', 'O+', 'Sam Diver']) assert.ok(!text.includes(secret), secret);
   assert.ok(!files.some(([p]) => /^(profile|documents)\//.test(p)));
   assert.ok(residue.some(([p]) => p === 'profile/diver.json'));
   // The same data gives the same files: no commit when nothing changed.
@@ -75,7 +77,7 @@ test('the git files: the certification and its card in clear, nothing personal; 
   // Another computer: the certification sealed with its own key.
   const b = device();
   await writeSnapshot(b.store, await fromGit(files, [], b.box));
-  const [c] = await b.profile.listCertifications();
+  const [c] = (await b.profile.listCertifications()).filter((x) => x.kind === 'certification');
   assert.equal(c.number, 'CARD-A1');
   assert.equal(Buffer.compare(Buffer.from(await b.profile.readPhoto(c.id, c.documents[0].hash)), Buffer.from(front)), 0);
   assert.ok(!JSON.stringify(await b.store.entries()).includes('CARD-A1'));

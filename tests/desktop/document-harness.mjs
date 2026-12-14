@@ -95,7 +95,7 @@ function fakeHelper() {
       const text = String(e.stderr ?? e.message);
       // A repository without that branch yet: an empty copy, as the core makes.
       if (/Remote branch .* not found/.test(text)) return void GitRepo.init(args.at(-1), { url: args.at(-2), branch: 'main' });
-      throw new Error(/rejected|fetch first/.test(text) ? 'REJECTED: not fast forward' : /403/.test(text) ? 'REFUSED: no' : 'UNREACHABLE: no answer');
+      throw new Error(/fetch first|non-fast-forward/.test(text) ? 'REJECTED: not fast forward' : / 413/.test(text) ? 'UNREACHABLE: unexpected http status code: 413' : /403|hook declined/.test(text) ? 'REFUSED: refs/heads/x: pre-receive hook declined' : 'UNREACHABLE: no answer');
     }
   }
   return { call: (method, args = {}) => (calls[method] ? calls[method](args) : Promise.reject(new Error(`Unknown method ${method}`))), stop: async () => {} };
@@ -141,6 +141,7 @@ export function createMachine(dir, options = {}) {
     mas: createMasAccess({ app: {}, userData: path.join(userData, 'document'), enabled: false }),
     allowHttp: () => true,
     io: options.io,
+    fileLimit: options.fileLimit,
     log: (t) => logs.push(t),
     step(point) {
       if (point !== stopPoint) return;
@@ -312,10 +313,40 @@ export function createMachine(dir, options = {}) {
       await profile.saveDocument({ kind: 'insurance', insurer: 'DAN', policyNumber: 'POLICY-9', expiresOn: '2031-01-01' });
       return { image, hash };
     },
+    /** The document's local copy of a branch, and how many objects it holds. @param {'logbook'|'benthic'} part */
+    gitCopy(part) {
+      const base = path.join(userData, 'document', 'git');
+      const dir = path.join(base, readdirSafe(base).find((n) => n.startsWith('g-')), part);
+      return { objectCount: () => readdirSync(dir, { recursive: true }).filter((n) => /objects[\\/][0-9a-f]{2}[\\/][0-9a-f]{38}$/.test(n)).length };
+    },
+    /** One document of each kind with its file, and a trip with one (decided on 14 December 2026: they go to git too). */
+    async giveDocuments() {
+      const scan = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, ...Buffer.from('a scan')]);
+      const pdf = (text) => new Uint8Array(Buffer.from(`%PDF-1.4 ${text}`));
+      await profile.saveDocument({ kind: 'insurance', insurer: 'DAN', policyNumber: 'POLICY-10', expiresOn: '2031-01-01', files: [{ side: 'page', page: 1, bytes: pdf('the policy'), mime: 'application/pdf' }] });
+      await profile.saveDocument({ kind: 'medical', doctor: 'Dr Reed', issuedOn: '2026-01-10', expiresOn: '2027-01-10', files: [{ side: 'page', page: 1, bytes: scan }, { side: 'page', page: 2, bytes: pdf('the results'), mime: 'application/pdf' }] });
+      await profile.saveDocument({ kind: 'other', title: 'Waiver', notes: 'signed', files: [{ side: 'page', page: 1, bytes: pdf('the waiver'), mime: 'application/pdf' }] });
+      await trips.save({ id: 'trip1', trip: { key: 0, location: 'Tobermory', autogen: false, start: '', end: '', dives: [] }, fields: {}, files: [{ bytes: pdf('a boarding pass'), mime: 'application/pdf', name: 'Pass' }, { bytes: scan, mime: 'image/jpeg', name: 'Map' }] });
+    },
+    /** Every document with the bytes of its files, by what it says. */
+    async papers() {
+      const out = [];
+      for (const c of await profile.listCertifications()) {
+        const files = [];
+        for (const d of c.documents) files.push([d.mime, d.side, d.page, d.size, Buffer.from((await profile.readPhoto(c.id, d.hash)) ?? []).toString('base64')]);
+        out.push([c.kind, c.id, c.policyNumber, c.number, c.doctor, c.title, c.notes, c.expiresOn, files]);
+      }
+      for (const t of await store.readAll('trips/')) {
+        const files = [];
+        for (const d of t.documents ?? []) files.push([d.mime, d.name, d.size, Buffer.from((await trips.readDocument(d)) ?? []).toString('base64')]);
+        out.push(['trip', t.id, files]);
+      }
+      return out.sort((x, y) => (JSON.stringify(x) < JSON.stringify(y) ? -1 : 1));
+    },
     /** The Benthic data in clear, comparable between two computers (each seals with its own key). */
     async data() {
       const open = [];
-      for (const [p, text] of await store.entries()) if (!/^(documents|certifications|profile|meta)\//.test(p)) open.push([p, text]);
+      for (const [p, text] of await store.entries()) if (!/^(documents|certifications|profile|meta)\//.test(p)) open.push([p, p.startsWith('trips/') ? text.replace(/"hash": ?"[0-9a-f]+"/g, '') : text]);
       const info = await profile.readInfo();
       const cards = [];
       for (const c of await profile.listCertifications()) cards.push(c);
@@ -377,7 +408,7 @@ async function cardPhoto(machine) {
   return Buffer.from(await machine.profile.readPhoto(card.id, card.documents[0].hash));
 }
 
-/** Everything a document holds is the same on both computers. `personal: false`: what the git repository has (no profile, no insurance). */
+/** Everything a document holds is the same on both computers. `personal: false`: what the git repository has (no profile). */
 export async function sameLogbook(a, b, { personal = true } = {}) {
   // Not assert.equal: its message would be the two whole logbooks.
   const [theirs, ours] = [(await b.dives()).split('\n'), (await a.dives()).split('\n')];
@@ -386,9 +417,8 @@ export async function sameLogbook(a, b, { personal = true } = {}) {
   const [da, db] = [await a.data(), await b.data()];
   assert.ok(da.open.length >= 3);
   assert.deepEqual(db.open, da.open);
-  const cards = (d) => d.cards.filter((c) => personal || c.kind === 'certification' || !c.kind);
-  assert.ok(cards(da).length);
-  assert.deepEqual(cards(db), cards(da));
+  assert.ok(da.cards.length);
+  assert.deepEqual(db.cards, da.cards);
   assert.equal(Buffer.compare(await cardPhoto(a), await cardPhoto(b)), 0);
   if (personal) assert.deepEqual(db.info, da.info);
 }

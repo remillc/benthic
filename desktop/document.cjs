@@ -29,9 +29,11 @@ const SAVE_REF = 'benthic-document-save';
 const AUTHOR = 'Benthic <benthic@localhost>';
 const FILTERS = [{ name: 'Benthic', extensions: ['benthic'] }];
 /** The files the `benthic` branch may hold, as the renderer names them. */
-const GIT_FILE = /^[a-z][a-z-]*\/(photos\/)?[A-Za-z0-9._-]+\.json$/;
-/** Never written nor removed there: the profile (personal data), and what another app sealed or manages. */
+const GIT_FILE = /^[a-z][a-z-]*\/((photos|files)\/)?[A-Za-z0-9._-]+\.json$/;
+/** Never removed there: the profile (personal data, never written either), and what another app sealed or manages. */
 const GIT_FOREIGN = /^(documents|profile|meta|keys)\//;
+/** An attached file this computer could not open, still sealed: read and written, never removed. */
+const GIT_SEALED = /^documents\/[0-9a-f]+\.json$/;
 
 /** @typedef {import('./document-store.cjs').Place} Place */
 /** @typedef {import('./document-store.cjs').Current} Current */
@@ -74,11 +76,12 @@ const authorOf = (who) => who.replace(/ \d+ [+-]\d{4}$/, '') || AUTHOR;
  * @param {ReturnType<import('./mas-access.cjs').createMasAccess>} options.mas
  * @param {() => boolean} [options.allowHttp] git over http to this computer: the sources only
  * @param {() => boolean} [options.accountLogbook] the logbook belongs to an account or an older git access: never adopted
+ * @param {number} [options.fileLimit] the largest file a git host takes; the tests give a small one
  * @param {typeof fs.promises} [options.io] the tests give one that fails
  * @param {(point: string) => void} [options.step] the tests stop the work at a point
  * @param {(text: string) => void} [options.log]
  */
-function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () => {}, vault, electron, documentsFolder, mas, allowHttp = () => false, accountLogbook = () => false, io, step = () => {}, log = () => {} }) {
+function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () => {}, vault, electron, documentsFolder, mas, allowHttp = () => false, accountLogbook = () => false, fileLimit, io, step = () => {}, log = () => {} }) {
   const store = new DocumentStore(userData);
   const files = createFilePlace({ io });
   const stageDir = path.join(tempDir, 'import');
@@ -98,7 +101,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       await helper.stop(5000).catch(() => {});
     }
   }
-  const git = createGitPlace({ dir: path.join(store.dir, 'git'), withHost, allowHttp });
+  const git = createGitPlace({ dir: path.join(store.dir, 'git'), withHost, allowHttp, fileLimit });
 
   let stagedCount = 0;
   /** A new name in the folder the plugin reads staged files from. @param {string} ending */
@@ -447,7 +450,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
   /** @param {any} s the save @param {any} baseline @param {unknown} gitFiles @param {unknown} residue @returns {Promise<Current>} */
   async function saveToGit(s, baseline, gitFiles, residue) {
     const { id } = s.doc;
-    if (!isPairs(gitFiles) || !gitFiles.every(([p]) => managed(p)) || !isPairs(residue)) throw coded('BAD_ARGUMENT', 'files');
+    if (!isPairs(gitFiles) || !gitFiles.every(([p]) => managed(p) || GIT_SEALED.test(p)) || !isPairs(residue)) throw coded('BAD_ARGUMENT', 'files');
     // First: what the repository will not hold is on this computer before anything else says the document is saved.
     store.writeResidue(id, residue);
     const done = await git.save({
@@ -788,7 +791,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
         if (place.kind === 'git') {
           const opened = await git.open({ id: docId, access, seen: known?.seen ?? null, sent: known?.sent ?? null, pending: known?.pendingPush ?? false, prefer });
           session = { ...base, opened, seen: opened.seen, sent: opened.sent, pending: opened.pending, staged };
-          return { token, kind: 'git', files: opened.files.filter(([p]) => managed(p) || /^documents\/[0-9a-f]+\.json$/.test(p)), residue: store.readResidue(docId), offline: opened.offline, pending: opened.pending };
+          return { token, kind: 'git', files: opened.files.filter(([p]) => managed(p) || GIT_SEALED.test(p)), residue: store.readResidue(docId), offline: opened.offline, pending: opened.pending };
         }
         const file = stageName('.benthic');
         staged.push(file);

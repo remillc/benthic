@@ -24,7 +24,7 @@ describe('a git repository', { skip: gitBackend() ? false : 'git is not installe
   const bare = path.join(root.dir, 'bare');
   before(async () => (server = await startGitServer(bare)));
   after(() => server.close());
-  beforeEach(() => Object.assign(server.access, { mode: 'private', down: false, readOnly: false, cutPush: Infinity }));
+  beforeEach(() => Object.assign(server.access, { mode: 'private', down: false, readOnly: false, cutPush: Infinity, tooLong: false }));
   const connect = async (m, name, more = {}) => {
     const checked = await m.api.checkGit({ url: server.url(name), username: server.user, token: server.token, write: true, ...more });
     return { checked, ...(await m.api.target({ choice: checked.choice })) };
@@ -69,8 +69,8 @@ describe('a git repository', { skip: gitBackend() ? false : 'git is not installe
     inRepo('round', 'fsck', '--full');
 
     const everything = inRepo('round', 'log', 'main', 'benthic', '-p', '--format=%an %ae %B');
-    for (const secret of ['Alex Emergency', '5145551234', '1980-05-17', 'bloodGroup', 'POLICY-9', 'Sam Diver', server.token]) assert.ok(!everything.includes(secret), secret);
-    assert.ok(everything.includes('CARD-A1'));
+    for (const secret of ['Alex Emergency', '5145551234', '1980-05-17', 'bloodGroup', 'Sam Diver', server.token]) assert.ok(!everything.includes(secret), secret);
+    assert.ok(everything.includes('CARD-A1') && everything.includes('POLICY-9'));
     assert.ok(everything.includes('certifications/photos/'));
 
     const b = await other();
@@ -92,6 +92,103 @@ describe('a git repository', { skip: gitBackend() ? false : 'git is not installe
     // What was not in the repository is still on the first computer.
     assert.equal((await back.profile.readInfo()).emergency.name, 'Alex Emergency');
     assert.deepEqual((await back.profile.listCertifications()).map((c) => c.policyNumber || c.number).sort(), ['CARD-A1', 'POLICY-9']);
+  });
+
+  test('the insurance, the medical certificate, the other document and the files of a trip, with their scans and PDFs', async () => {
+    server.create('papers');
+    const a = await newMachine(root.dir, fresh());
+    await a.giveDocuments();
+    const papers = await a.papers();
+    assert.equal(papers.length, 6);
+    assert.ok(!JSON.stringify(papers).includes('""]'), 'every file has its bytes');
+    await save(a, 'papers');
+    const names = inRepo('papers', 'ls-tree', '-r', '--name-only', 'benthic').split('\n');
+    assert.equal(names.filter((n) => n.startsWith('certifications/photos/')).length, 5);
+    assert.equal(names.filter((n) => n.startsWith('trips/files/')).length, 2);
+    assert.ok(!names.some((n) => /^(documents|profile|media-files)\//.test(n)));
+    const text = inRepo('papers', 'log', 'benthic', '-p');
+    for (const said of ['POLICY-10', 'Dr Reed', 'Waiver', Buffer.from('%PDF-1.4 a boarding pass').toString('base64')]) assert.ok(text.includes(said), said);
+    for (const secret of ['Alex Emergency', '1980-05-17', 'bloodGroup', 'Sam Diver']) assert.ok(!text.includes(secret), secret);
+
+    const b = await other();
+    await open(b, 'papers');
+    assert.deepEqual(await b.papers(), papers);
+    await sameLogbook(a, b, { personal: false });
+    // Sealed in its store: no document in clear there.
+    const stored = JSON.stringify(await b.store.entries());
+    for (const said of ['POLICY-10', 'Dr Reed', 'Waiver', Buffer.from('%PDF-1.4 a boarding pass').toString('base64')]) assert.ok(!stored.includes(said), said);
+
+    // Saved there with another key: nothing changed, so no new file and no commit on the branch.
+    const count = () => inRepo('papers', 'count-objects', '-v').replace(/\n[\s\S]*in-pack: /, '+').split('\n')[0];
+    const [head, objects] = [inRepo('papers', 'rev-parse', 'benthic'), count()];
+    const local = () => b.gitCopy('benthic').objectCount();
+    const here = local();
+    await b.api.save();
+    assert.equal(local(), here);
+    b.editDives('on b');
+    await b.api.save();
+    assert.equal(inRepo('papers', 'rev-parse', 'benthic'), head);
+    assert.equal(local(), here);
+    assert.notEqual(count(), objects);
+
+    // One document changed and one removed there, read again on the first computer.
+    const other1 = (await b.profile.listCertifications()).find((c) => c.kind === 'other');
+    await b.profile.deleteCertification(other1.id);
+    await b.api.save();
+    const back = await a.restart();
+    assert.equal((await back.api.start({ name: 'x' })).action, 'restarting');
+    assert.deepEqual(await back.papers(), papers.filter((p) => p[0] !== 'other'));
+    assert.equal((await back.profile.readInfo()).emergency.name, 'Alex Emergency');
+  });
+
+  test('a document of each kind this computer cannot open: kept sealed, with its file, through two computers', async () => {
+    server.create('foreign');
+    const a = await newMachine(root.dir, fresh());
+    const c = await other();
+    await c.giveDocuments();
+    const foreign = (await c.store.entries()).filter(([p]) => /^(certifications|documents|trips)\//.test(p));
+    assert.equal(foreign.length, 10);
+    await a.store.replaceTexts(foreign, []);
+    await save(a, 'foreign');
+    const b = await other();
+    await open(b, 'foreign');
+    b.editDives('on b');
+    await b.store.write('gear/more.json', { format: 1, id: 'more' });
+    await b.api.save();
+    const there = new Map(await b.store.entries());
+    for (const [p, text] of foreign) {
+      // A trip is in clear: only its files are sealed.
+      if (p.startsWith('trips/')) assert.deepEqual(JSON.parse(there.get(p)), JSON.parse(text));
+      else assert.equal(there.get(p), text, p);
+      assert.deepEqual(JSON.parse(inRepo('foreign', 'show', `benthic:${p}`)), JSON.parse(text), p);
+    }
+  });
+
+  test('a file too big for the server is told as such, and nothing is lost', async () => {
+    server.create('big');
+    const a = await newMachine(root.dir, fresh(), { fileLimit: 20000 });
+    await save(a, 'big');
+    const heads = () => [inRepo('big', 'rev-parse', 'main'), inRepo('big', 'rev-parse', 'benthic')];
+    const before = heads();
+    server.limit('big', 20000);
+    await a.profile.saveDocument({ kind: 'other', title: 'Big', files: [{ side: 'page', page: 1, bytes: new Uint8Array(30000).fill(37), mime: 'application/pdf' }] });
+    a.editDives('with it');
+    const [dives, papers] = [await a.dives(), await a.papers()];
+    assert.equal(await codeOf(a.api.save()), 'TOO_BIG');
+    assert.deepEqual(heads(), before);
+    assert.equal((await a.api.status()).modified, true);
+    assert.equal(await a.dives(), dives);
+    assert.deepEqual(await a.papers(), papers);
+    server.limit('big', 0);
+    server.access.tooLong = true;
+    assert.equal(await codeOf(a.api.save()), 'TOO_BIG');
+    server.access.tooLong = false;
+    // The place takes it now: the same save, whole.
+    await a.api.save();
+    assert.equal((await a.api.status()).modified, false);
+    const b = await other();
+    await open(b, 'big');
+    assert.deepEqual(await b.papers(), papers);
   });
 
   test('a certification this computer cannot open is written back as it is', async () => {

@@ -7,7 +7,7 @@
 // The server's branches are read with git's smart HTTP protocol (`info/refs`), which says the heads without fetching anything;
 // clone and push are the core's libgit2 (bgitClone, bgitPush), run in a helper of their own; the commits are written by
 // git-objects.cjs from the logbook's own objects, byte for byte. Errors: BAD_ADDRESS, INSECURE_ADDRESS, BAD_CREDENTIALS, DENIED,
-// NOT_FOUND, NETWORK, SERVER, NOT_A_LOGBOOK, BAD_BRANCH, CONFLICT. Never logged: an address, a user, a token.
+// NOT_FOUND, NETWORK, SERVER, NOT_A_LOGBOOK, BAD_BRANCH, CONFLICT, TOO_BIG (a file over the host's limit). Never logged: an address, a user, a token.
 // Run: node --test tests/desktop/document-git.test.mjs
 'use strict';
 
@@ -21,6 +21,8 @@ const TIMEOUT_MS = 20 * 1000;
 const VISIBILITY_TIMEOUT_MS = 8 * 1000;
 const MAX_REFS = 8 * 1024 * 1024;
 const BENTHIC = 'benthic';
+/** GitHub, GitLab.com and Bitbucket refuse a file over 100 MB. */
+const HOST_FILE_LIMIT = 100 * 1000 * 1000;
 /** The file every logbook in Subsurface's git format has. */
 const LOGBOOK_FILE = '00-Subsurface';
 /** What a server puts in a repository it just made: not a logbook, nothing to lose. */
@@ -148,8 +150,9 @@ const headsOf = (remote, branch) => ({ logbook: remote.branches.get(branch) ?? n
  * @param {string} options.dir <userData>/document/git
  * @param {<T>(work: (call: (method: string, args: any) => Promise<any>) => Promise<T>) => Promise<T>} options.withHost a helper of the core for the time of `work`
  * @param {() => boolean} options.allowHttp
+ * @param {number} [options.fileLimit]
  */
-function createGitPlace({ dir, withHost, allowHttp }) {
+function createGitPlace({ dir, withHost, allowHttp, fileLimit = HOST_FILE_LIMIT }) {
   /** @param {string} id @param {'logbook'|'benthic'} part */
   const folder = (id, part) => {
     if (!/^[a-z]-[0-9a-f]{16}$/.test(id)) throw coded('BAD_ARGUMENT', 'document');
@@ -165,10 +168,19 @@ function createGitPlace({ dir, withHost, allowHttp }) {
     const message = String(/** @type {any} */ (e)?.message ?? e);
     const code = message.split(':')[0].trim();
     if (code === 'REJECTED') return coded('CONFLICT', '', { reason: 'changed' });
+    // The request too long for the server (413), or the host's own words.
+    if (/\b413\b|too large|too big|exceeds|maximum allowed size|file size limit/i.test(message)) return coded('TOO_BIG');
     if (code === 'REFUSED') return coded('DENIED');
     if (code === 'BAD_ADDRESS' || code === 'NOT_FOUND') return coded(code);
     if (['UNREACHABLE', 'TIMEOUT', 'TLS', 'CANCELLED'].includes(code) || /not running|stopped/.test(message)) return coded('NETWORK');
     return coded('SERVER', code.slice(0, 40));
+  }
+
+  /** Whether a commit brings a file the hosts refuse, which the server's answer does not say (« pre-receive hook declined »). @param {GitRepo} repo @param {string} commit @param {string|null} known */
+  function bringsBigFile(repo, commit, known) {
+    const old = new Set(known && repo.has(known) ? [...repo.files(repo.commit(known).tree).values()].map((f) => f.sha) : []);
+    for (const { sha } of repo.files(repo.commit(commit).tree).values()) if (!old.has(sha) && repo.read(sha).data.length > fileLimit) return true;
+    return false;
   }
 
   /** The local copy of a branch, made again from the server beside the old one, then in its place. @param {string} id @param {'logbook'|'benthic'} part @param {GitAccess} access */
@@ -216,7 +228,7 @@ function createGitPlace({ dir, withHost, allowHttp }) {
    * @param {string} o.id @param {GitAccess} o.access @param {Heads|null} o.seen the server's heads as last seen, null for a first save there
    * @param {Heads|null} o.sent the heads of the last push, whatever became of it
    * @param {{ repo: GitRepo, commit: string }} o.from
-   * @param {[string, string][]} o.files the whole content the `benthic` branch must have, in the folders it manages
+   * @param {[string, string][]} o.files the whole content the `benthic` branch must have, in the folders it manages, and what it adds beside them
    * @param {(path: string) => boolean} o.managed
    * @param {boolean} [o.replace] « replace anyway »
    * @param {(sent: Heads) => void} o.onSend recorded before anything leaves
@@ -275,7 +287,6 @@ function createGitPlace({ dir, withHost, allowHttp }) {
         const old = before.benthic ? benthic.files(benthic.commit(before.benthic).tree) : new Map();
         const next = new Map([...old].filter(([p]) => !managed(p)));
         for (const [p, text] of files) {
-          if (!managed(p)) throw coded('BAD_ARGUMENT', 'file');
           next.set(p, { mode: '100644', sha: benthic.write('blob', Buffer.from(text, 'utf8')) });
         }
         const tree = benthic.writeTree(next);
@@ -294,7 +305,8 @@ function createGitPlace({ dir, withHost, allowHttp }) {
         try {
           await withHost((call) => call('bgitPush', { dir: folder(id, part), branch: branch[part], username: access.username, token: access.token, allowHttp: allowHttp() }));
         } catch (e) {
-          const error = gitError(e);
+          let error = gitError(e);
+          if (error.code === 'DENIED' && bringsBigFile(/** @type {GitRepo} */ (repoOf(id, part)), /** @type {string} */ (heads[part]), remote[part])) error = coded('TOO_BIG');
           // Cut on the way: the version is here, and what was sent is remembered, so the next save finishes it. A place whose
           // first save did not arrive is not saved.
           if (error.code === 'NETWORK' && seen) return { seen, sent: { ...heads }, pending: true };
