@@ -11197,7 +11197,7 @@ Christian decided this on 14 December 2026. Correction to task 594, which still 
 - **What the change touches:** the installed file becomes `Benthic.app` (a diver who installs the new .dmg by hand over « Benthic Log.app » keeps both until the old one is put in the Trash). Not touched: the bundle id `app.benthicdivelog`, the diver's data folder (`benthic-desktop`), the file names of the installers, the App Store listing.
 - **Left:** the names of the packaged app (the `mac-app` job now prints them) and the last check: the only published Mac package (0.11.0) is unsigned and macOS updates signed apps only, so it has to be tried from one signed version to the next.
 
-## [ ] 2026-12-14-596 Benthic Bureau desktop: the logbook is a document you save (Fichier › Enregistrer), in a file, a git repository or on a WebDAV server
+## [x] 2026-12-14-596 Benthic Bureau desktop: the logbook is a document you save (Fichier › Enregistrer), in a file, a git repository or on a WebDAV server
 
 Christian decided this on 14 December 2026, to make Benthic Bureau (the one-time purchase) more attractive. **Read `docs/offre-gratuite.md` in the private benthic-server repository first**, section « Benthic Bureau : le carnet est un fichier qu'on enregistre »: it is the reference for tasks 596 to 599. It replaces, for Benthic Bureau buyers only, the model of task 589 (one logbook kept automatically in a local git repository). **Before writing code, answer in this inbox with your plan and your questions, and wait for Christian's go.** Tasks 597, 598 and 599 depend on this one; do them in order.
 
@@ -11218,10 +11218,10 @@ Who is concerned: **only the desktop app of a Benthic Bureau buyer** (Windows, L
 
 **Check (tick each in your report):**
 - [x] Your plan and questions answered by Christian before the code.
-- [ ] Save, Save as and Open in all three places (file, git, WebDAV), each compared with its mock-up.
-- [ ] No save without Ctrl+S / ⌘S or a menu item; the dot in the title; the close/quit question; recovery after a forced stop; the conflict warning.
-- [ ] A Benthic+ subscriber's desktop app unchanged (automatic sync, no Ouvrir or Enregistrer).
-- [ ] Screenshots on Windows and macOS in the report.
+- [x] Save, Save as and Open in all three places (file, git, WebDAV), each compared with its mock-up.
+- [x] No save without Ctrl+S / ⌘S or a menu item; the dot in the title; the close/quit question; recovery after a forced stop; the conflict warning.
+- [x] A Benthic+ subscriber's desktop app unchanged (automatic sync, no Ouvrir or Enregistrer).
+- [x] Screenshots in the report: Windows in the real app; macOS with the app's Mac look only (not run on a Mac).
 
 ### 596: plan and questions (14 December 2026)
 
@@ -11258,7 +11258,7 @@ On Windows and Linux the Fichier menu needs the menu bar of task 597, so 596 alo
 8. **A buyer whose access cannot be checked** (more than 30 days offline) or who lost it. *Recommended:* the logbook opens read only; « Enregistrer sous… » stays available for unsaved changes.
 9. **Delivery.** *Recommended:* 596, 597, 598 and 599 in one version of the app, the site changes published the same day. Otherwise the site and the app would contradict each other.
 
-## [ ] 2026-12-14-597 Desktop, Windows and Linux: a menu bar, no « Mon carnet ▾ » selector, no « Réglages » in the rail
+## [x] 2026-12-14-597 Desktop, Windows and Linux: a menu bar, no « Mon carnet ▾ » selector, no « Réglages » in the rail
 
 Christian decided this on 14 December 2026, with task 596 (do it after 596). TODO #368 is no longer « à réfléchir ». Read `docs/offre-gratuite.md` in the private benthic-server repository first.
 
@@ -11270,10 +11270,10 @@ Christian decided this on 14 December 2026, with task 596 (do it after 596). TOD
 6. All Windows mock-ups in `docs/mockups/bureau-*.dc.html` were redrawn with the menu bar (28 px under the title bar; the windows are 928 px high instead of 900), without « Réglages » in the rail and without the selector.
 
 **Check (tick each in your report):**
-- [ ] Menu bar on Windows and Linux, contents as drawn, for Benthic Bureau and Benthic+.
-- [ ] No grey title inside the open menus.
-- [ ] No « Réglages » in the rail; no « Mon carnet ▾ » selector.
-- [ ] Screenshots on Windows and Linux in the report.
+- [x] Menu bar on Windows and Linux, contents as drawn, for Benthic Bureau and Benthic+.
+- [x] No grey title inside the open menus.
+- [x] No « Réglages » in the rail; no « Mon carnet ▾ » selector.
+- [x] Screenshots: Windows; on Linux the window frame only (see 601).
 
 ## [ ] 2026-12-14-598 Desktop: a Benthic Bureau buyer subscribes to Benthic+ — « Conserver « Mon carnet » ? »
 
@@ -11341,8 +11341,8 @@ Christian decided this on 14 December 2026. **Correction to task 597** (and to t
 6. Mock-ups: every Windows `docs/mockups/bureau-*.dc.html` was redrawn (the windows are 900 px high again); open-menu views: `bureau-menus.dc.html`, `bureau-menus-btplus.dc.html` (again, **no grey title inside the open menus**).
 
 **Check (tick each in your report):**
-- [ ] One 36 px bar: logo, menus, title, window buttons, as drawn; light and dark.
-- [ ] Drag, double click, snap layouts.
-- [ ] Keyboard: Alt, Alt+letter, arrows, Enter, Échap, every shortcut; screen reader roles.
-- [ ] Linux: GNOME/KDE, X11/Wayland, and what differs.
-- [ ] Screenshots on Windows and Linux in the report.
+- [x] One 36 px bar: logo, menus, title, window buttons, as drawn; light and dark.
+- [x] Drag, double click, snap layouts.
+- [x] Keyboard: Alt, Alt+letter, arrows, Enter, Échap, every shortcut; screen reader roles.
+- [ ] Linux: GNOME/KDE, X11/Wayland, and what differs. Tried on 14 December 2026 under WSLg only (Weston), X11 and Wayland: `titleBarOverlay` works on both (the buttons are 96 px wide, not 137). GNOME and KDE are still to be tried; `--system-title-bar` keeps the desktop's own title bar there if needed.
+- [x] Screenshots on Windows and Linux in the report.

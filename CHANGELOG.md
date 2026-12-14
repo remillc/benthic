@@ -10,11 +10,22 @@ in fewer words.
 
 ### Added
 
+- Benthic Bureau on the desktop: the logbook is a document the diver saves with « Enregistrer » (Ctrl+S, ⌘S), in a
+  `.benthic` file, a git repository or on a WebDAV server. « Ouvrir… », « Ouvrir un carnet récent » and « Enregistrer
+  sous… »; a dot before the name when there are unsaved changes, and a question before they are left; after a forced stop,
+  the next start offers to recover them; a warning when the logbook changed elsewhere; progress and « Annuler » for a long
+  save. The logbook a buyer already has opens as an unsaved document; nothing is moved or deleted (task 596).
+- Benthic Bureau: « Sauvegarde et restauration » shows the versions of a logbook kept in a git repository (task 596).
+- Windows and Linux: the menus Fichier, Édition, Affichage, Plongée and Aide, with their keyboard shortcuts (tasks 597
+  and 601).
 - Android: with an « Android System WebView » older than version 111, which cannot run the app, a page says so and opens
   Google Play on it (on Google Chrome for Android 7 to 9), instead of the app failing at start.
 
 ### Changed
 
+- Windows and Linux: one 36 px title bar holds the logo, the menus, the logbook's name and the window's buttons.
+  « Réglages » leaves the rail for « Fichier », « À propos de Benthic » is in « Aide », and the « Mon carnet ▾ » selector is
+  now a plain heading (tasks 597 and 601).
 - macOS desktop: the main window has no title bar any more. The system's three buttons lie over the
   top left of the app, whose content starts at the top of the window; the strip at the top moves the
   window. « Aide » holds « À propos de Benthic » only, without the search field macOS adds, and the items of « Fenêtre » follow the app's language
