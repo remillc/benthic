@@ -41,6 +41,7 @@ benthic/certifications/<id>.json      certification cards and other documents
 benthic/certifications/photos/<file>  their photos, scans and PDFs
 benthic/settings.json                 always
 benthic/<folder>/<file>.json          any other folder of the Benthic data (see 2.2)
+benthic/sealed/<path>.json            items the device could not open, in a logbook document only (see 2.2)
 dive-media/<name>                     originals of the dives' photos and videos (see 2.3)
 ```
 
@@ -68,6 +69,8 @@ Every file of the app's store is exported as `benthic/<path>`, with the exceptio
 | `benthic/dive-validations/<id>.json` | The signatures and QR confirmations of dives: `{ format, id, method: 'signature'\|'qr', status: 'confirmed'\|'pending', signer: { name, role, instructorNumber }, signature (a PNG data URL, '' for QR), at, dives: [{ benthicId \| start, hash }], createdAt, updatedAt, ... }`. |
 | `benthic/dismissed-suits/`, `benthic/dismissed-computers/` | Bookkeeping files that remember what the diver deleted so that it is not offered again. |
 | `benthic/settings/settings.json` | The settings that follow a Benthic+ account (not the same file as `benthic/settings.json`). |
+
+A logbook saved by Benthic Bureau (docs/architecture.md, section 10) has no `benthic/settings.json`, and may hold `benthic/sealed/profile/`, `benthic/sealed/certifications/` and `benthic/sealed/documents/`: the files this device could not open (sealed with the key of another one), as stored, so that nothing is lost. Only the device that has the key can read them; an import leaves them out.
 
 A reader must treat any `benthic/**/*.json` it does not know as opaque. The app may add folders without raising the format version (see 4).
 
