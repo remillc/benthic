@@ -787,7 +787,7 @@ export function withWaterType(result) {
  * @property {(options: {path: string}) => Promise<void>} discardImport
  *   Deletes a downloaded file (cancelled or failed import).
  * @property {(options: {name: string}) => Promise<{path: string, created: boolean}>} createIcloudLogbook
- *   iOS only (task 2026-11-16-261): the logbook `name` (a file name) is created in the OpenDives folder of the
+ *   iOS only (task 2026-11-16-261): the logbook `name` (a file name) is created in the Benthic folder of the
  *   app's iCloud Drive container, which uses the device's Apple account, so there is no sign-in. `path` is the
  *   folder's path; `created` is false when it already existed. Rejects with NOT_AVAILABLE (Android, or iCloud Drive
  *   turned off or signed out on the iPhone) or BAD_REQUEST (empty name). Only the iOS side has an implementation;

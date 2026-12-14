@@ -1081,7 +1081,7 @@
         {:else if step === 'openChoose'}
           <p class="bc-first-launch--lead">{t('welcomeSteps.chooseHelp', { account: flow.account, service: serviceName })}</p>
           {#if chooseOutcome(flow.found) === 'none'}
-            <!-- Nothing in the OpenDives folder (mock-up …-ouvrir-aucun-carnet-paysage). -->
+            <!-- Nothing in the Benthic folder (mock-up …-ouvrir-aucun-carnet-paysage). -->
             <div class="bc-first-launch--empty">
               <span class="bc-first-launch--empty-tile"><Icon name="logbook" size={24} /></span>
               <p class="bc-first-launch--empty-title">{t('welcomeSteps.noLogbookTitle')}</p>
