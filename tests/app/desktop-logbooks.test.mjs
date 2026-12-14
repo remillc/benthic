@@ -53,7 +53,7 @@ test('« Nouveau carnet… »: « Exporter d’abord… » opens the export dial
   assert.match(store, /export async function exportBeforeNew\(name\) \{\s*if \(!layout\.desktop\) return exportOpenLogbook\(\);\s*logbooks\.newName = name;\s*logbooks\.newAfterExport = true;\s*logbooks\.newDialog = false;\s*requestExport\(\);/);
   assert.match(store, /export function exportClosed\(\) \{\s*if \(!logbooks\.newAfterExport\) return;\s*logbooks\.newAfterExport = false;\s*logbooks\.newDialog = true;/);
   assert.match(store, /await replaceOpenLogbook\(null\);/);
-  assert.match(read('pages/DesktopLogbook.svelte'), /onclose=\{\(\) => \(\(exporting = false\), \(exportWhole = false\), exportClosed\(\)\)\}/);
+  assert.match(read('pages/DesktopLogbook.svelte'), /onclose=\{\(\) => \(\(exporting = false\), \(exportWhole = false\), \(exportFormat = ''\), exportClosed\(\)\)\}/);
   const app = read('App.svelte');
   assert.match(app, /initialName=\{logbooks\.newName \|\| t\('desktopLogbooks\.new\.defaultName'/);
   assert.match(app, /onexport=\{exportBeforeNew\} onreplace=\{replaceWithEmpty\} onclose=\{newDialogClosed\}/);

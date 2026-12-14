@@ -157,7 +157,7 @@
 
     .bc-document-field--label {
       font-size: 13px;
-      line-height: 17px;
+      line-height: 16px;
       color: var(--bc-text-2);
 
       .bc-document-field:has(input:focus) & {

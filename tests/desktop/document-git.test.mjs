@@ -403,5 +403,14 @@ describe('a git repository', { skip: gitBackend() ? false : 'git is not installe
     assert.equal((await a.api.status()).modified, true);
     await a.api.save();
     assert.equal(inRepo('history', 'rev-list', '--count', 'main'), '3');
+    // One dive only, by its folder.
+    a.editDives('third');
+    await a.api.save();
+    const repo = a.carnet();
+    const dive = [...repo.files(repo.commit(repo.head('main')).tree).keys()].find((p) => /\/Dive-\d+$/.test(p));
+    assert.equal(await codeOf(a.api.restoreVersion(commits[1].id, '2026/07')), 'BAD_ARGUMENT');
+    await a.api.restoreVersion(commits[1].id, dive.slice(0, dive.lastIndexOf('/')));
+    assert.equal(await a.dives(), first);
+    assert.equal((await a.api.status()).modified, true);
   });
 });

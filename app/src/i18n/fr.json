@@ -5521,8 +5521,7 @@
       },
       "savedLogbook": "Carnet exporté",
       "fileDives": "plongees",
-      "fileLogbook": "carnet",
-      "logbook": "Exporter le carnet…"
+      "fileLogbook": "carnet"
     },
     "resizeColumn": "Redimensionner la colonne « {column} »"
   },

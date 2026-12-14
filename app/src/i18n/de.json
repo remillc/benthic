@@ -5571,8 +5571,7 @@
       },
       "savedLogbook": "Logbuch exportiert",
       "fileDives": "tauchgaenge",
-      "fileLogbook": "logbuch",
-      "logbook": "Logbuch exportieren…"
+      "fileLogbook": "logbuch"
     },
     "resizeColumn": "Spalte „{column}“ in der Größe ändern"
   },

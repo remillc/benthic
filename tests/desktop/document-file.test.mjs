@@ -117,7 +117,9 @@ test('a conflict: size and date first, then the content', async () => {
   // The same content with another date (a copy, a synchronised folder) is not a change.
   utimesSync(file, new Date(), new Date(Date.now() - 100000));
   assert.equal((await place.compare(file, seen)).changed, false);
+  // Written within the same millisecond, the same size and date would hide it: a date of its own.
   writeFileSync(file, 'els');
+  utimesSync(file, new Date(), new Date(Date.now() - 50000));
   const now = await place.compare(file, seen);
   assert.equal(now.changed, true);
   assert.ok(now.modified);

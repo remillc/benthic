@@ -90,6 +90,9 @@ describe('the life of a document, in a file', () => {
     assert.equal(Buffer.compare(readFileSync(file), bytes), 0);
     const count = (text) => (realHost ? text.match(/<dive /g) : text.match(/Dive-\d+"/g)).length;
     assert.equal(count(await b.dives()), count(await a.dives()));
+    // The window that starts again on it asks nothing; the app closed by force does.
+    assert.equal((await b.api.start({ name: 'x' })).action, 'ready');
+    assert.equal((await (await b.restart()).api.start({ name: 'x' })).action, 'recover');
   });
 
   test('a file the system opened is a choice like another', async () => {

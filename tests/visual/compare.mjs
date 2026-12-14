@@ -18,8 +18,8 @@
 // their inline style; `frame` is the index among them (0 by default). The app's viewport is the frame's size: a phone
 // frame taller than 844 px (a page drawn scrolled) gives a taller phone. The mock-ups' fonts (« /_blob/<hash> ») are
 // served from docs/brand/fonts by weight. The system bars a mock-up draws are given to the app too: the status bar as
-// --f7-safe-area-top (32 px Android phone, 54 iPhone, 24 tablets); the desktop window's title bar (36 px, `chrome`) is
-// left blank above the app's picture
+// --f7-safe-area-top (32 px Android phone, 54 iPhone, 24 tablets); the desktop window's title bar is the app's,
+// with the system's three buttons drawn over it
 // (macOS: the 24 px menu bar, and the window's buttons drawn over the app where the system draws them, desktop/windows.cjs). In Git Bash, set MSYS_NO_PATHCONV=1 so that --route /settings/… stays a route.
 //
 // The app runs as tests/e2e/navigation.mjs runs it (it is imported for its harness: the development server on
@@ -80,7 +80,7 @@ const DEVICES = {
   'phone-360': { width: 360, height: 640, theme: 'md', mobile: true, desktop: false, scale: 2, inset: 32 },
   tablet: { width: 1280, height: 800, theme: 'md', mobile: false, desktop: false, scale: 1, inset: 24 },
   ipad: { width: 1180, height: 820, theme: 'ios', mobile: false, desktop: false, scale: 1, inset: 24 },
-  desktop: { width: 1440, height: 900, theme: 'md', mobile: false, desktop: true, scale: 1, inset: 0, chrome: 36 },
+  desktop: { width: 1440, height: 900, theme: 'md', mobile: false, desktop: true, scale: 1, inset: 0 },
 };
 
 // --- The mock-ups, served with their fonts ------------------------------------------------------------------------
@@ -239,6 +239,16 @@ function drawWindowButtons(/** @type {{ x: number, y: number }} */ at) {
   return 1;
 }
 
+/** Réduire, Agrandir and Fermer, as Windows draws them over the app's title bar (`titleBarOverlay`, desktop/windows.cjs): 46 x 36 px each. */
+function drawCaptionButtons() {
+  const el = document.createElement('div');
+  el.style.cssText = `position:fixed;right:0;top:0;height:36px;z-index:2147483647;display:flex;pointer-events:none;color:${getComputedStyle(document.body).color}`;
+  for (const d of ['M0 5.5h10', 'M.5 .5h9v9h-9z', 'M0 0l10 10M10 0L0 10'])
+    el.insertAdjacentHTML('beforeend', `<svg width="46" height="36" viewBox="-18 -13 46 36" fill="none" stroke="currentColor"><path d="${d}"/></svg>`);
+  document.documentElement.append(el);
+  return 1;
+}
+
 mkdirSync(out, { recursive: true });
 // A first tab warms the development server: the dependencies it optimises on first sight would otherwise reload the
 // first entry's page halfway (« Failed to fetch dynamically imported module »).
@@ -261,11 +271,12 @@ for (const e of entries) {
     const width = d.desktop || d.width === frame.width ? frame.width : d.width;
     // A frame that draws only a part of a screen (a row and its menu, a dialog alone): the app runs at its usual height
     // and the picture is cut around `crop.selector`, `crop.top` px above it, as high as the frame.
-    // The window's title bar a desktop mock-up draws (36 px on Windows) is the system's, not the app's: the app gets the rest
-    // of the frame, and its picture is put under a blank bar of that height.
-    // On the Mac, the 24 px of the system's menu bar; the window has no title bar (its side windows, query « …-window », do).
+    // The title bar a Windows mock-up draws is the app's own (task 2026-12-14-601); only the system's three buttons are drawn here.
+    // A side window (query « …-window ») keeps the system's: the app gets the rest of the frame, under a blank bar of 36 px.
+    // On the Mac, the 24 px of the system's menu bar; the window has no title bar.
     const macWindow = e.platform === 'darwin' && !/-window/.test(e.query ?? '');
-    const chrome = e.chrome ?? (macWindow ? 24 : d.chrome) ?? 0;
+    const sideWindow = d.desktop && /-window/.test(e.query ?? '');
+    const chrome = e.chrome ?? (macWindow ? 24 : sideWindow ? 36 : 0);
     const height = e.crop ? Math.max(d.height, frame.height) : frame.height - chrome;
     const open = e.plus ? openPlusTab : openTab;
     const tab = await open(width, height, d.mobile, false, d.desktop, { theme: e.theme ?? d.theme, scale: d.scale, platform: e.platform, query: e.query, access: e.access });
@@ -275,6 +286,7 @@ for (const e of entries) {
       if (d.inset) await tab.run((px) => { document.documentElement.style.setProperty('--f7-safe-area-top', `${px}px`); document.documentElement.style.setProperty('--bc-safe-top', `${px}px`); return 1; }, d.inset);
       await setUp(tab, e, e.device);
       if (macWindow) await tab.run(drawWindowButtons, MAC_WINDOW.trafficLightPosition);
+      else if (d.desktop && !sideWindow) await tab.run(drawCaptionButtons);
       let y = 0;
       if (e.crop) {
         y = await tab.run((sel, text, top) => {

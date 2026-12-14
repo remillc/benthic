@@ -5521,8 +5521,7 @@
       },
       "savedLogbook": "Logbook exported",
       "fileDives": "dives",
-      "fileLogbook": "logbook",
-      "logbook": "Export the logbook…"
+      "fileLogbook": "logbook"
     },
     "resizeColumn": "Resize the “{column}” column"
   },
