@@ -5,16 +5,15 @@
 // have no menu bar.
 'use strict';
 
-const { Menu } = require('electron');
-
 /**
+ * The menu bar's content (tests/desktop/menu.test.mjs reads it without Electron).
  * @param {any} texts the app's translations (app/src/i18n/<lang>.json)
  * @param {(command: string) => void} send
  * @param {{ profileAvailable?: boolean, actions?: { openProfile?: () => void, closeLogbook?: () => void } }} [logbooks]
  *   what the logbook items do in the main process (one logbook since 12 December 2026)
- * @returns {Menu}
+ * @returns {import('electron').MenuItemConstructorOptions[]}
  */
-function buildMenu(texts, send, logbooks = {}) {
+function menuTemplate(texts, send, logbooks = {}) {
   const m = texts.desktop.macMenu;
   const l = texts.desktopLogbooks.menu;
   const actions = logbooks.actions ?? {};
@@ -23,8 +22,7 @@ function buildMenu(texts, send, logbooks = {}) {
     ...(accelerator ? { accelerator } : {}),
     click: () => send(command),
   });
-  /** @type {import('electron').MenuItemConstructorOptions[]} */
-  const template = [
+  return [
     {
       label: 'Benthic Log',
       submenu: [
@@ -94,10 +92,20 @@ function buildMenu(texts, send, logbooks = {}) {
       label: m.dive,
       submenu: [item(m.editDive, 'edit', 'Cmd+E'), item(m.merge, 'merge'), item(m.split, 'split'), item(m.addToTrip, 'addToTrip')],
     },
-    { role: 'windowMenu', label: m.window },
-    { role: 'help', label: m.help, submenu: [item(m.helpAbout, 'about')] },
+    // Electron's own window menu is in English only.
+    {
+      role: 'window',
+      label: m.window,
+      submenu: [{ role: 'minimize', label: m.minimize }, { role: 'zoom', label: m.zoom }, { type: 'separator' }, { role: 'front', label: m.bringAllToFront }],
+    },
+    // « Aide » holds « À propos » only (task 2026-12-14-594). macOS puts its search field in the menu declared as the Help
+    // menu, and in one of its own choosing when none is: a hidden menu is declared instead.
+    { label: m.help, submenu: [item(m.helpAbout, 'about')] },
+    { role: 'help', label: 'Help', visible: false, submenu: [{ label: 'Help', visible: false }] },
   ];
-  return Menu.buildFromTemplate(template);
 }
 
-module.exports = { buildMenu };
+/** @param {Parameters<typeof menuTemplate>} args @returns {import('electron').Menu} */
+const buildMenu = (...args) => require('electron').Menu.buildFromTemplate(menuTemplate(...args));
+
+module.exports = { buildMenu, menuTemplate };

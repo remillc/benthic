@@ -12,6 +12,13 @@ const path = require('node:path');
 const logbooks = require('./logbooks.cjs');
 
 /**
+ * The Mac's main window has no title bar (task 2026-12-14-594, docs/mockups/bureau-*-macos.dc.html): the system's menu bar
+ * cannot hold the window's buttons, so they lie over the top left of the app, 14 px from the left as in the mock-ups, in the
+ * 24 px the rail keeps free. The app gives the strip that moves the window (app/src/theme.css, html.bc-mac-window).
+ */
+const MAC_WINDOW = { titleBarStyle: 'hidden', trafficLightPosition: { x: 14, y: 5 } };
+
+/**
  * @param {object} options
  * @param {{ BrowserWindow: any, dialog: any, shell: any }} options.electron
  * @param {ReturnType<import('./bridge.cjs').setupBridge>} options.bridge
@@ -67,6 +74,7 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
       icon,
       backgroundColor: '#F5F4F0',
       autoHideMenuBar: platform !== 'darwin',
+      ...(platform === 'darwin' ? MAC_WINDOW : {}),
       ...(state.x !== undefined ? { x: state.x, y: state.y } : {}),
       webPreferences: { preload, contextIsolation: true, sandbox: true, nodeIntegration: false, spellcheck: true },
     });
@@ -96,6 +104,17 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
       notify();
     });
     win.on('focus', () => notify());
+    if (platform === 'darwin') {
+      // In full screen the system hides the buttons: the app takes their room back. Said again after each load of the page.
+      let full = false;
+      const tell = (on = full) => {
+        full = on;
+        if (!win.isDestroyed()) win.webContents.send('bc:full-screen', full);
+      };
+      win.on('enter-full-screen', () => tell(true));
+      win.on('leave-full-screen', () => tell(false));
+      win.webContents.on('did-finish-load', () => tell());
+    }
     win.loadURL(entryUrl);
     notify();
     return win;
@@ -306,4 +325,4 @@ function createWindowManager({ electron, bridge, store, ipcMain, texts, userData
   };
 }
 
-module.exports = { createWindowManager };
+module.exports = { createWindowManager, MAC_WINDOW };

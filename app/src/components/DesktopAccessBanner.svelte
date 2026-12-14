@@ -189,7 +189,8 @@
     /* The sample logbook (bureau-carnet-exemple): light blue, the whole width under the title bar, 32 dp buttons. */
     .bc-access-banner--sample {
       min-height: 48px;
-      padding: 0 16px 0 20px;
+      /* On the Mac the window's buttons are at its left. */
+      padding: 0 16px 0 max(20px, var(--bc-window-buttons-width));
       background: var(--bc-access-sample);
       border-bottom-color: var(--bc-access-sample-line);
       line-height: 19px;

@@ -36,6 +36,14 @@ export const profileWindow = desktopApp && new URLSearchParams(location.search).
 /** A window that shows one screen of the app and leaves the logbook to the main window. */
 export const sideWindow = settingsWindow || profileWindow;
 
+/**
+ * The Mac's main window (task 2026-12-14-594): no title bar, its three buttons lie over the app (desktop/windows.cjs). The
+ * side windows keep the system's title bar. The class brings the room the buttons need and the strip that moves the window
+ * (theme.css).
+ */
+export const macWindow = desktopMac && !sideWindow;
+if (macWindow) document.documentElement.classList.add('bc-mac-window');
+
 /** From this width the desktop app shows the logbook as a table beside the detail; below, the tablet layout. */
 export const desktopBreakpoint = 1200;
 

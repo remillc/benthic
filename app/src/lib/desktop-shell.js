@@ -3,7 +3,7 @@
 // Ctrl++ / Ctrl+- / Ctrl+0 change « Taille du texte », and the Mac's menu bar commands « À propos
 // d'Benthic » and the text size. On the Mac, a change made in the separate Réglages window
 // reaches this window through the shared storage.
-import { desktopApp, desktopMac, sideWindow } from './layout.svelte.js';
+import { desktopApp, desktopMac, macWindow, sideWindow } from './layout.svelte.js';
 import { openSettings, openAbout } from './navigation.svelte.js';
 import { applyTextSize, stepSize } from './text-size.svelte.js';
 
@@ -15,11 +15,27 @@ export function zoomDirection(e) {
   return null;
 }
 
+/**
+ * The strip at the top of the Mac's main window that moves it, as a title bar does (theme.css, .bc-window-drag). First in the
+ * page: the browser adds and takes away the areas in the order of the document, so the buttons, fields and maps that come
+ * after it stay clickable.
+ */
+function addDragStrip() {
+  const strip = document.createElement('div');
+  strip.className = 'bc-window-drag';
+  strip.setAttribute('aria-hidden', 'true');
+  document.body.prepend(strip);
+}
+
 /** Starts the shortcuts and the menu commands; once, from App.svelte. */
 export function startDesktopShell() {
   if (!desktopApp) return;
   applyTextSize();
   const bridge = /** @type {any} */ (window).benthicDesktop;
+  if (macWindow) {
+    addDragStrip();
+    bridge.onFullScreen?.((/** @type {boolean} */ on) => document.documentElement.classList.toggle('bc-full-screen', on));
+  }
 
   window.addEventListener('keydown', (e) => {
     if (!(desktopMac ? e.metaKey : e.ctrlKey) || e.altKey) return;

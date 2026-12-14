@@ -55,6 +55,9 @@
     --bc-safe-left: env(safe-area-inset-left, 0px);
     /* The width the tablet's navigation takes beside the views: the rail; none on iPad, whose sidebar is folded (task 2026-12-01-470). */
     --bc-rail-room: var(--bc-nav-width, 96px);
+    /* The room the window's buttons take at the top left of the app: only in the Mac's main window (below). */
+    --bc-window-buttons-width: 0px;
+    --bc-window-buttons-height: 0px;
     --f7-safe-area-top: var(--bc-safe-top);
     --f7-safe-area-bottom: var(--bc-safe-bottom);
   }
@@ -3229,6 +3232,55 @@ html.md.bc-bottom-nav .navbar .left:not(:has(a, button)) + .title {
 
   html.bc-has-access-banner .bc-nav-rail {
     top: var(--bc-access-banner-h, 0px);
+  }
+}
+
+/* The Mac's main window has no title bar (task 2026-12-14-594, bureau-*-macos.dc.html): the app starts at the top of the
+   window and the system draws the three buttons over it, 14 px from the left, in the 24 px the rail keeps free above its first
+   item (desktop/windows.cjs). What lies at the top left without the rail reads --bc-window-buttons-*. In full screen the
+   system hides the buttons and the room is given back. */
+@layer bc.components {
+  html.bc-mac-window {
+    --bc-window-buttons-width: 84px;
+    --bc-window-buttons-height: 24px;
+
+    &.bc-full-screen {
+      --bc-window-buttons-width: 0px;
+      --bc-window-buttons-height: 0px;
+    }
+
+    /* The title bar's place: dragging it moves the window, a double click does what the Mac's settings say. */
+    .bc-window-drag {
+      position: fixed;
+      inset: 0 0 auto 0;
+      height: 28px;
+      pointer-events: none;
+      -webkit-app-region: drag;
+    }
+
+    /* The popups that cover the whole window start their bar under the buttons: the photo gallery of a window under 1200 px, and
+       every popup of a window lower or narrower than 630 px (Framework7). The photo viewer's bar starts beside them. */
+    .popup-tablet-fullscreen:not(.bc-media-viewer) {
+      --f7-safe-area-top: var(--bc-window-buttons-height);
+    }
+    @media (max-height: 629px), (max-width: 629px) {
+      .popup:not(.popup-tablet-fullscreen) {
+        --f7-safe-area-top: var(--bc-window-buttons-height);
+      }
+    }
+
+    /* The smallest window with « Grande » text is under 768 px: the phone layout, without the rail. The buttons then take the
+       place of a status bar, except under the band about the right to the app, which already starts the app lower. */
+    @media (max-width: 767.98px) {
+      &:not(.bc-has-access-banner) {
+        --bc-safe-top: var(--bc-window-buttons-height);
+      }
+    }
+
+    :is(button, a, input, select, textarea, label, summary, video, canvas, iframe, [tabindex], [draggable='true'], [contenteditable='true'],
+      [role='button'], [role='link'], [role='row'], [role='option'], [role='tab'], [role='slider'], [role='separator'], [role^='menuitem'], .maplibregl-map) {
+      -webkit-app-region: no-drag;
+    }
   }
 }
 

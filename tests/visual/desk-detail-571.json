@@ -47,6 +47,7 @@
   "route": "/",
   "direct": true,
   "platform": "darwin",
+  "chrome": 36,
   "setup": [
    {
     "wait": 1500
@@ -67,6 +68,7 @@
   "route": "/",
   "direct": true,
   "platform": "darwin",
+  "chrome": 36,
   "setup": [
    {
     "wait": 1500

@@ -58,8 +58,9 @@
     }
 
     .bc-account-manage-dialog--head {
-      height: 64px;
-      padding: 8px 8px 0 24px;
+      /* The safe area: only when the window is too low for a dialog and the popup covers it. */
+      height: calc(64px + var(--f7-safe-area-top, 0px));
+      padding: calc(8px + var(--f7-safe-area-top, 0px)) 8px 0 24px;
       box-sizing: border-box;
       display: flex;
       align-items: center;
@@ -87,7 +88,7 @@
     }
 
     .bc-account-manage-dialog--body {
-      height: calc(100% - 64px);
+      height: calc(100% - 64px - var(--f7-safe-area-top, 0px));
       overflow: auto;
     }
 

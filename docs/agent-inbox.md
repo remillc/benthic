@@ -11154,7 +11154,7 @@ Christian decided this on 13 December 2026. Mock-up: `docs/mockups/ios-sauvegard
 
 **Report (13 December 2026).** `components/BackupDive.svelte` (one component for every device), `changeText` in `lib/backup-text.js`. A version without a site before the choice also reads « auparavant « Site à préciser » ». Screenshots compared on the Android phone, the iPhone, the Android tablet and the desktop: `tests/visual/dive-versions.json`.
 
-## [ ] 2026-12-14-594 macOS desktop: window buttons in the menu bar, menus as drawn, account button size
+## [x] 2026-12-14-594 macOS desktop: window buttons in the menu bar, menus as drawn, account button size
 
 Christian decided this on 14 December 2026. Canvas « Bureau », new page « Bureau (macOS) »:
 - row « Écrans principaux »: `docs/mockups/bureau-carnet-principal-macos.dc.html`, `bureau-sites-macos.dc.html`, `bureau-stats-macos.dc.html`, `bureau-outils-macos.dc.html`;
@@ -11168,10 +11168,17 @@ Every other macOS mock-up (`*-macos.dc.html`, `bureau-mas-*.dc.html`) was update
 5. **No « Réglages » in the macOS rail** (it is in the « Benthic Log » menu, ⌘,), as the code does already; the old macOS mock-ups were corrected.
 
 **Check (tick each in your report):**
-- [ ] On a Mac, the window buttons and the menu bar are as close as possible to the mock-ups; differences listed.
-- [ ] No title inside the open menus.
-- [ ] « Aide » without the search field, or the reason it stays.
-- [ ] Screenshots on macOS in the report.
+- [x] On a Mac, the window buttons and the menu bar are as close as possible to the mock-ups; differences listed.
+- [x] No title inside the open menus.
+- [x] « Aide » without the search field, or the reason it stays.
+- [x] Screenshots on macOS in the report.
+
+Built on 14 December 2026, branch `feature/macos-window-bar-594`; merged the same day: Christian accepted the differences below.
+- **Window.** No title bar (`titleBarStyle: 'hidden'`); the system's buttons lie over the app, 14 px from the left, in the 24 px free above the rail's first item, so nothing in the app moves from the mock-ups. Without the rail (sample band, photos, popups of a low window, « Grande » text in the smallest window) the app leaves their room; in full screen it takes it back. The top 28 px move the window, except on buttons, fields and maps; a double click zooms.
+- **Differences macOS imposes.** The buttons are just under the menu bar, not in it; the sample band's text starts 64 px further right; macOS adds « Remplir », « Démarrer Dictée… », « Emoji et symboles » to « Édition », a second « Plein écran » (fn F) to « Affichage » (its documented switch changed nothing), and its window placement items to « Fenêtre ».
+- **Aide.** No search field: a hidden menu is declared as the Help menu. Lost: the search of menu items from « Aide ». « Fenêtre » was in English (Electron's own menu); its items are now translated.
+- **Checked on macOS 15** (workflow `desktop`, system `mac-screens`, run 49298572160, artifact `desktop-mac-screens`): start screen, sample, four sections, drag, double click, 768x560, full screen, Réglages window, each menu open. The runner's screen is 1024x768 and the app runs from the sources: the 1440 px layout was compared in simulation only, the packaged app was not run, nor was the « Mon profil de plongeur » window.
+- `tests/e2e/macos-window.mjs`: 27 screens in 3 window sizes, nothing under the buttons.
 
 ## [ ] 2026-12-14-595 macOS desktop: the app is named « Benthic » (correction to task 594)
 

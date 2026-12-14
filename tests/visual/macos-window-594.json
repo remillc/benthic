@@ -1,0 +1,6 @@
+[
+ { "mockup": "docs/mockups/bureau-carnet-principal-macos.dc.html", "device": "desktop", "route": "/", "direct": true, "platform": "darwin", "plus": true, "window": { "top": 0, "height": 924 } },
+ { "mockup": "docs/mockups/bureau-sites-macos.dc.html", "device": "desktop", "route": "/sites/", "direct": true, "platform": "darwin", "plus": true, "setup": [{ "click": ".bc-nav-rail--item[href=\"#sites\"]", "wait": 4000 }] },
+ { "mockup": "docs/mockups/bureau-stats-macos.dc.html", "device": "desktop", "route": "/statistics/", "direct": true, "platform": "darwin", "plus": true, "setup": [{ "click": ".bc-nav-rail--item[href=\"#statistics\"]", "wait": 2500 }] },
+ { "mockup": "docs/mockups/bureau-outils-macos.dc.html", "device": "desktop", "route": "/tools/", "direct": true, "platform": "darwin", "plus": true, "setup": [{ "click": ".bc-nav-rail--item[href=\"#tools\"]", "wait": 1500 }] }
+]

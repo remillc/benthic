@@ -431,7 +431,8 @@
       display: flex;
       align-items: center;
       gap: 4px;
-      padding: calc(var(--f7-safe-area-top, 0px) + 4px) 4px 24px;
+      /* On the Mac the window's buttons are at its left. */
+      padding: calc(var(--f7-safe-area-top, 0px) + 4px) 4px 24px max(4px, var(--bc-window-buttons-width));
       background: linear-gradient(rgb(0 0 0 / 65%), rgb(0 0 0 / 0%));
     }
 
