@@ -1509,7 +1509,7 @@ function siteHeader(lang, key, current) {
   const l = languages[lang];
   const nav = (/** @type {string} */ k, /** @type {string} */ text) =>
     `<a class="bc-site-header--link"${current === k ? ' aria-current="page"' : ''} href="${href(lang, /** @type {any} */ (k))}">${text}</a>`;
-  return `<header class="bc-site-header">
+  return `<header class="bc-site-section bc-site-header">
   <a class="bc-site-header--home" href="${href(lang, 'home')}"><img src="/assets/logo-light.svg" alt="" width="32" height="32"><span>Benthic</span></a>
   <nav class="bc-site-header--nav">
     ${nav('desktop', l.nav.desktop)}
@@ -1555,7 +1555,7 @@ const LANGUAGE_MENU_SCRIPT = `<script>
 function siteFooter(lang, key) {
   const f = languages[lang].footer;
   const current = (/** @type {string} */ k) => (key === k ? ' aria-current="page"' : '');
-  return `<footer class="bc-site-footer">
+  return `<footer class="bc-site-section bc-site-footer">
   <span class="bc-site-footer--copyright">© ${new Date().getFullYear()} Benthic</span>
   <a${current('privacy')} href="${href(lang, 'privacy')}">${f.privacy}</a>
   <a${current('freeTerms')} href="${href(lang, 'freeTerms')}">${f.freeTerms}</a>
@@ -1571,13 +1571,12 @@ function siteFooter(lang, key) {
  * @param {keyof typeof PATHS} key the page
  * @param {{ title: string, description: string, heading?: string }} p
  * @param {string} body
- * @param {{ current?: string, layout?: 'wide'|'full', mainClass?: string, head?: string, noindex?: boolean }} [o] the nav entry to mark;
- *   layout: wide = a centred column without the white sheet, full = the body brings its whole layout; mainClass: one
- *   more class on <main> (the page's own)
+ * @param {{ current?: string, simple?: boolean, head?: string, noindex?: boolean }} [o] the nav entry to mark;
+ *   simple: the body is one block, put in the page's section here. Any other body brings its own blocks, each a
+ *   .bc-site-section (site.css): the sides of every page come from that class alone
  */
 function page(lang, key, p, body, o = {}) {
-  const classes = [o.layout ? `bc-site-${o.layout}` : '', o.mainClass ?? ''].filter(Boolean).join(' ');
-  const cls = classes ? ` class="${classes}"` : '';
+  const content = `${p.heading ? `<h1>${p.heading}</h1>\n` : ''}${body}`;
   const seo = !o.noindex && indexed(lang, key) ? SEO[lang][key] : null;
   const title = seo?.title ?? p.title;
   const description = seo?.description ?? p.description;
@@ -1611,8 +1610,8 @@ ${APP_BANNER_PAGES.has(key) ? `<meta name="apple-itunes-app" content="app-id=${A
 ${seo ? structuredData(lang, key) : ''}${o.head ?? ''}</head>
 <body>
 ${siteHeader(lang, key, o.current)}
-<main${cls}>
-${p.heading ? `<h1>${p.heading}</h1>\n` : ''}${body}
+<main>
+${o.simple ? `<div class="bc-site-section bc-site-simple">\n${content}\n</div>` : content}
 </main>
 ${siteFooter(lang, key)}
 ${LANGUAGE_MENU_SCRIPT}
@@ -1930,7 +1929,7 @@ function buyBody(lang) {
 function homeBody(lang) {
   const l = languages[lang];
   const h = l.home;
-  return `<section class="bc-home-hero">
+  return `<section class="bc-site-section bc-home-hero">
   <div class="bc-home-hero--text">
     <h1>${h.heading}</h1>
     <p class="bc-home-hero--sub">${h.sub}</p>
@@ -1941,7 +1940,7 @@ function homeBody(lang) {
   </div>
   ${tabletShot(lang)}
 </section>
-<section class="bc-home-plans">
+<section class="bc-site-section bc-home-plans">
   <h2>${h.choose}</h2>
   <p class="bc-home-plans--sub">${h.chooseSub} <a href="${href(lang, 'compare')}">${h.compareLink}</a></p>
   <div class="bc-home-plans--cards">
@@ -1973,7 +1972,7 @@ function desktopBody(lang) {
   const l = languages[lang];
   const d = l.desktop;
   const download = href(lang, 'download');
-  return `<section class="bc-bureau-hero">
+  return `<section class="bc-site-section bc-bureau-hero">
   <div class="bc-bureau-hero--text">
     <span class="bc-bureau-hero--badge"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 20h8 M12 16v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>${d.badge}</span>
     <h1>${d.heading}</h1>
@@ -1986,7 +1985,7 @@ function desktopBody(lang) {
   </div>
   ${desktopShot(lang)}
 </section>
-<section class="bc-bureau-offer">
+<section class="bc-site-section bc-bureau-offer">
   <div class="bc-bureau-price">
     <p class="bc-bureau-price--price"><strong>${l.price.bureau}</strong> <span>${d.priceLine}</span></p>
     ${checkList(d.items, 'bc-site-checklist--large')}
@@ -2012,7 +2011,7 @@ function desktopBody(lang) {
     </div>
   </div>
 </section>
-<section class="bc-bureau-faq">
+<section class="bc-site-section bc-bureau-faq">
   <h2>${d.questions}</h2>
   <div class="bc-bureau-faq--list">
 ${d.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${typeof a === 'function' ? a(`<a href="${href(lang, 'compatible')}">${d.compatibleLink}</a>`) : a}</p></div>`).join('\n')}
@@ -2040,14 +2039,14 @@ const HELP_RAYS = '<svg class="bc-help-contact--rays" aria-hidden="true" viewBox
 /** The Help page (docs/mockups/site-aide.dc.html): four topics, their questions, and a way to write to us. @param {string} lang */
 function helpBody(lang) {
   const h = languages[lang].help;
-  return `${surfaceHead(lang, 'help', `<section class="bc-help-intro">
+  return `${surfaceHead(lang, 'help', `<section class="bc-site-section bc-help-intro">
   <h1>${h.heading}</h1>
   <p class="bc-help-intro--sub">${h.sub}</p>
   <div class="bc-help-topics">
 ${h.topics.map((t, i) => `    <a class="bc-help-topic" href="#${t.id}"><span class="bc-help-topic--icon"><svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24"><path d="${HELP_ICONS[i]}" fill="currentColor"/></svg></span><span class="bc-help-topic--title">${t.title}</span><span class="bc-help-topic--text">${t.text}</span></a>`).join('\n')}
   </div>
 </section>`)}
-<div class="bc-help-answers">
+<div class="bc-site-section bc-help-answers">
 ${h.topics
   .map(
     (t) => `<section class="bc-bureau-faq" id="${t.id}">
@@ -2059,7 +2058,7 @@ ${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${
   )
   .join('\n')}
 </div>
-<section class="bc-help-contact">
+<section class="bc-site-section bc-help-contact">
   <div class="bc-help-contact--card">
     ${HELP_RAYS}
     <div class="bc-help-contact--text">
@@ -2109,12 +2108,12 @@ function compatibleBody(lang) {
   <div class="bc-compat-brand--grid">${models.map((m, i) => tile(m, i, capDesktop, capPhone, withVendor)).join('')}</div>${button}
 </section>`;
   };
-  return `${surfaceHead(lang, 'compatible', `<section class="bc-compat-head">
+  return `${surfaceHead(lang, 'compatible', `<section class="bc-site-section bc-compat-head">
   <h1>${c.heading}</h1>
   <p>${c.sub}</p>
   <nav class="bc-compat-jump" aria-label="${languages[lang].onThisPage}"><a href="#${c.computersId}" aria-current="true">${c.computers} <span>${CATALOG.length}</span></a><a href="#${c.formatsId}">${c.formats} <span>${IMPORT_FORMAT_COUNT}</span></a></nav>
 </section>`)}
-<div class="bc-compat-list" id="${c.computersId}">
+<div class="bc-site-section bc-compat-list" id="${c.computersId}">
 <p class="bc-compat-intro">${c.intro(CATALOG.length, brands.length)}</p>
 <div class="bc-compat-find">
   <label class="bc-compat-search">${'<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.47 6.47 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" fill="currentColor"/></svg>'}<input class="bc-compat-search--input" type="search" placeholder="${c.search}" data-short="${c.searchShort}" aria-label="${c.searchShort}" autocomplete="off"></label>
@@ -2190,7 +2189,7 @@ function formatsSection(lang) {
     column(c.exportDives, DIVE_FORMATS.map(exportRow)),
     column(c.exportElsewhere, c.exportOthers.map((/** @type {[string, string, string[]]} */ [name, text, list]) => two(name, text, ext(list)))),
   ];
-  return `<section class="bc-fmt" id="${c.formatsId}">
+  return `<section class="bc-site-section bc-fmt" id="${c.formatsId}">
   <h2>${c.formats}</h2>
   <p class="bc-fmt-lead">${c.formatsLead}</p>
   <div class="bc-fmt-card bc-fmt-card--import"><h3>${c.import} <span>${c.formatCount(IMPORT_FORMAT_COUNT)}</span></h3><p>${c.importWhere}</p><div class="bc-fmt-cols">${imports.join('')}</div></div>
@@ -2221,12 +2220,12 @@ function legalBody(lang, key, html) {
     return `<h2 id="${id}">${t}</h2>`;
   });
   if (key === 'privacy') text = text.replace(/(<h2 id="[^"]+">[\s\S]*?<\/h2>\s*<ul>[\s\S]*?<\/ul>)/, '<div class="bc-legal-brief">$1</div>');
-  return `${surfaceHead(lang, key, `<section class="bc-legal-head">
+  return `${surfaceHead(lang, key, `<section class="bc-site-section bc-legal-head">
   <h1>${p.heading}</h1>
   <p>${p.description}</p>
 ${updated ? `  <span class="bc-legal-updated">${updated}</span>
 ` : ''}</section>`)}
-<div class="bc-legal-body">
+<div class="bc-site-section bc-legal-body">
   <nav class="bc-legal-toc" aria-label="${l.onThisPage}"><strong>${l.onThisPage}</strong>${toc.map((e, i) => `<a href="#${e.id}"${i ? '' : ' aria-current="true"'}>${e.title}</a>`).join('')}</nav>
   <article class="bc-legal-article">
 ${text}
@@ -2401,7 +2400,7 @@ ${g.rows
   )
   .join('\n')}`,
   ).join('\n');
-  return `<section class="bc-compare-hero">
+  return `<section class="bc-site-section bc-compare-hero">
   <h1>${c.heading}</h1>
   <p>${c.sub}</p>
 </section>
@@ -2522,8 +2521,8 @@ const chooser = `<!doctype html>
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<header class="bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
-<main><p>${codes.map((c) => `<a href="${langRoot(c)}" lang="${c}">${languages[c].name}</a>`).join(' · ')}</p></main>
+<header class="bc-site-section bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
+<main class="bc-site-section bc-site-simple"><p>${codes.map((c) => `<a href="${langRoot(c)}" lang="${c}">${languages[c].name}</a>`).join(' · ')}</p></main>
 FOOTER
 </body>
 </html>
@@ -2552,23 +2551,23 @@ for (const lang of codes) {
   // German and Spanish have no policy of their own yet (it is being rewritten): their links lead to the English one.
   if (PRIVACY_LANGS.has(lang)) {
     const policy = await readFile(join(root, 'app', 'public', 'privacy', `${lang}.html`), 'utf8');
-    await writePage(lang, 'privacy', page(lang, 'privacy', { title: l.privacy.title, description: l.privacy.description }, legalBody(lang, 'privacy', content(policy)), { layout: 'full' }));
+    await writePage(lang, 'privacy', page(lang, 'privacy', { title: l.privacy.title, description: l.privacy.description }, legalBody(lang, 'privacy', content(policy))));
   }
   const terms = await readFile(join(root, 'app', 'public', 'terms', `${lang}.html`), 'utf8');
-  await writePage(lang, 'terms', page(lang, 'terms', { title: l.terms.title, description: l.terms.description }, legalBody(lang, 'terms', content(terms)), { layout: 'full' }));
+  await writePage(lang, 'terms', page(lang, 'terms', { title: l.terms.title, description: l.terms.description }, legalBody(lang, 'terms', content(terms))));
   // The terms of the free version (task 2026-12-09-565): app/public/terms/free/<language>.html.
   const freeTerms = await readFile(join(root, 'app', 'public', 'terms', 'free', `${lang}.html`), 'utf8');
-  await writePage(lang, 'freeTerms', page(lang, 'freeTerms', { title: l.freeTerms.title, description: l.freeTerms.description }, legalBody(lang, 'freeTerms', content(freeTerms)), { layout: 'full' }));
+  await writePage(lang, 'freeTerms', page(lang, 'freeTerms', { title: l.freeTerms.title, description: l.freeTerms.description }, legalBody(lang, 'freeTerms', content(freeTerms))));
   const saleTerms = await readFile(join(root, 'site', 'sale-terms', `${lang}.html`), 'utf8');
-  await writePage(lang, 'saleTerms', page(lang, 'saleTerms', { title: l.saleTerms.title, description: l.saleTerms.description }, legalBody(lang, 'saleTerms', content(saleTerms)), { layout: 'full' }));
-  await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { layout: 'full', head: heroPreload('tablet', lang) }));
-  await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', layout: 'full', head: heroPreload('desktop', lang) }));
-  await writePage(lang, 'buy', page(lang, 'buy', { title: l.buy.title, description: l.buy.description }, buyBody(lang), { current: 'desktop', layout: 'wide', mainClass: 'bc-buy', noindex: true }));
-  await writePage(lang, 'thanks', page(lang, 'thanks', { title: l.thanks.title, description: l.thanks.description }, thanksBody(lang), { current: 'desktop', layout: 'wide', noindex: true }));
-  await writePage(lang, 'compare', page(lang, 'compare', { title: l.compare.title, description: l.compare.description }, compareBody(lang), { current: 'compare', layout: 'full' }));
-  await writePage(lang, 'download', page(lang, 'download', l.download, downloadBody(lang), { current: 'desktop', layout: 'wide' }));
-  await writePage(lang, 'compatible', page(lang, 'compatible', { title: l.compatible.title, description: l.compatible.description }, compatibleBody(lang), { layout: 'full' }));
-  await writePage(lang, 'help', page(lang, 'help', { title: l.help.title, description: l.help.description }, helpBody(lang), { current: 'help', layout: 'full' }));
+  await writePage(lang, 'saleTerms', page(lang, 'saleTerms', { title: l.saleTerms.title, description: l.saleTerms.description }, legalBody(lang, 'saleTerms', content(saleTerms))));
+  await writePage(lang, 'home', page(lang, 'home', { title: l.home.title, description: l.home.description }, homeBody(lang), { head: heroPreload('tablet', lang) }));
+  await writePage(lang, 'desktop', page(lang, 'desktop', { title: l.desktop.title, description: l.desktop.description }, desktopBody(lang), { current: 'desktop', head: heroPreload('desktop', lang) }));
+  await writePage(lang, 'buy', page(lang, 'buy', { title: l.buy.title, description: l.buy.description }, buyBody(lang), { current: 'desktop', simple: true, noindex: true }));
+  await writePage(lang, 'thanks', page(lang, 'thanks', { title: l.thanks.title, description: l.thanks.description }, thanksBody(lang), { current: 'desktop', simple: true, noindex: true }));
+  await writePage(lang, 'compare', page(lang, 'compare', { title: l.compare.title, description: l.compare.description }, compareBody(lang), { current: 'compare' }));
+  await writePage(lang, 'download', page(lang, 'download', l.download, downloadBody(lang), { current: 'desktop', simple: true }));
+  await writePage(lang, 'compatible', page(lang, 'compatible', { title: l.compatible.title, description: l.compatible.description }, compatibleBody(lang)));
+  await writePage(lang, 'help', page(lang, 'help', { title: l.help.title, description: l.help.description }, helpBody(lang), { current: 'help' }));
 }
 
 // An app link opened in a browser (the app is not installed, or does not handle it): one page,
@@ -2596,8 +2595,8 @@ await write(
 <link rel="stylesheet" href="/assets/site.css">
 </head>
 <body>
-<header class="bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
-<main>
+<header class="bc-site-section bc-site-plain-header"><img src="/assets/logo-light.svg" alt="" width="56" height="56"><p class="name">Benthic</p></header>
+<main class="bc-site-section bc-site-simple">
 ${codes.map(openSection).join('\n')}
 </main>
 ${siteFooter('en')}
@@ -2680,7 +2679,7 @@ await write(
   JSON.stringify({ applinks: { details: [{ appIDs: [`${APPLE_TEAM_ID}.${IOS_BUNDLE_ID}`], components: APP_PATHS.map((p) => ({ '/': p })) }] } }, null, 2) + '\n',
 );
 // Without a 404 page, Cloudflare Pages answers any unknown address with the home page.
-await write('404.html', chooser.replace('FOOTER', siteFooter('en')).replace('<title>Benthic</title>', '<title>Benthic: page not found / page introuvable</title>').replace('<main><p>', '<main><p>Page not found. Page introuvable.</p><p>'));
+await write('404.html', chooser.replace('FOOTER', siteFooter('en')).replace('<title>Benthic</title>', '<title>Benthic: page not found / page introuvable</title>').replace('bc-site-simple"><p>', 'bc-site-simple"><p>Page not found. Page introuvable.</p><p>'));
 
 await copyFile(join(root, 'app', 'src', 'fonts', 'SourceSans3VF-Upright.ttf.woff2'), join(out, 'assets', 'SourceSans3VF-Upright.ttf.woff2'));
 await copyFile(join(root, 'app', 'src', 'fonts', 'OFL.txt'), join(out, 'assets', 'OFL.txt'));
