@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   assignFiles, cleanFields, combineTrips, currentTripSafety, planReconcile, tripDays, tripFigures, tripPath, tripSitePoints, tripsByYear, tripsOf,
-  utcLabel, writeTrip, zoneOffsetMinutes, zoneShiftOffer, countryOptions, isBare,
+  utcLabel, writeTrip, zoneOffsetMinutes, zoneShiftOffer, countryCodeOf, countryOptions, isBare,
 } from '../../app/src/lib/trips.js';
 
 const NOW = '2026-12-06T10:00:00.000Z';
@@ -174,4 +174,13 @@ test('the countries are named in the interface’s language', () => {
   assert.equal(fr.find((c) => c.value === 'MX')?.label, 'Mexique');
   assert.ok(fr.length > 200);
   assert.equal(countryOptions('en').find((c) => c.value === 'BQ')?.label.includes('Caribbean'), true);
+});
+
+test('a typed country gives its code, whatever its case and accents; any other text gives none', () => {
+  const fr = countryOptions('fr');
+  assert.equal(countryCodeOf('Mexique', fr), 'MX');
+  assert.equal(countryCodeOf(' mexique ', fr), 'MX');
+  assert.equal(countryCodeOf('egypte', fr), 'EG');
+  assert.equal(countryCodeOf('Mexi', fr), '');
+  assert.equal(countryCodeOf('', fr), '');
 });

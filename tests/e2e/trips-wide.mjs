@@ -122,5 +122,75 @@ export async function tripsWideFlows(h) {
   await tab.run(() => document.querySelector('.views > .view.tab-active > .page-current .navbar .bc-trip-edit--pane-close')?.click());
   await sleep(700);
   expect('✕ brings the trip back', at({ ringed: 1 }), { ...(await state()), focused: -1 });
+
+  // A list longer than the window: a trip chosen low in it, with the pointer, leaves the list where it was.
+  await tab.run(async () => {
+    const { logbook, tripChange } = await import('/src/lib/logbook.svelte.js');
+    for (let i = 0; i < 16; i++) await tripChange({ action: 'create', diveIds: [logbook.dives.filter((d) => !d.trip)[0].id] });
+  });
+  await sleep(900);
+  const pane = () => tab.run(() => {
+    const p = document.querySelector('.views > .view.tab-active .page-current .bc-trips--pane');
+    const selected = p.querySelector('[aria-current="true"]');
+    return { top: Math.round(p.scrollTop), long: p.scrollHeight > p.clientHeight + 300, selected: selected?.dataset.trip ?? '' };
+  });
+  for (const [what, fromList] of [['from a trip', false], ['from « Voyages »', true]]) {
+    if (fromList) {
+      await tab.run(() => [...document.querySelectorAll('.page-current .bc-profile-nav--row')].find((r) => /Voyages|Trips/.test(r.textContent)).click());
+      await sleep(900);
+    }
+    const spot = await tab.run(() => {
+      const p = document.querySelector('.views > .view.tab-active .page-current .bc-trips--pane');
+      p.scrollTop = p.scrollHeight;
+      const low = [...p.querySelectorAll('[data-trip]')].filter((a) => a.getAttribute('aria-current') !== 'true').at(-2);
+      const r = low.getBoundingClientRect();
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, trip: low.dataset.trip };
+    });
+    const before = await pane();
+    for (const type of ['mousePressed', 'mouseReleased']) await tab.send('Input.dispatchMouseEvent', { type, x: spot.x, y: spot.y, button: 'left', clickCount: 1 });
+    await sleep(1200);
+    expect(`long list, ${what}: the trip chosen low in it opens and the list stays in place`, { top: before.top, long: true, selected: spot.trip }, await pane());
+  }
+
+  // The form on the desktop: Pays is typed and completed, a text that names no country cannot be saved; Région is completed
+  // from the regions of the trips.
+  const fill = async (field, text) => {
+    await tab.run((n) => {
+      const input = document.querySelectorAll('.views > .view.tab-active .page-current .bc-trip-edit--pair input')[n];
+      input.focus();
+      input.select();
+    }, field);
+    await tab.send('Input.insertText', { text });
+    await sleep(300);
+    return tab.run(() => [...document.querySelectorAll('.page-current .bc-suggest-field--value')].map((x) => x.textContent));
+  };
+  const form = () => tab.run(() => {
+    const page = document.querySelector('.views > .view.tab-active .page-current');
+    const inputs = [...page.querySelectorAll('.bc-trip-edit--pair input')];
+    return { region: inputs[0].value, country: inputs[1].value, invalid: inputs[1].getAttribute('aria-invalid') === 'true', canSave: !page.querySelector('.bc-trip-edit--save').disabled };
+  });
+  const codes = () => tab.run(async () => (await import('/src/lib/trips.svelte.js')).tripsState.files.map((x) => [x.region, x.country]).filter(([r]) => r));
+  await click('.bc-trip--pill');
+  const french = await tab.run(() => document.documentElement.lang.startsWith('fr'));
+  const mexico = french ? 'Mexique' : 'Mexico';
+  expect('Pays: the country is proposed from its first letters', true, (await fill(1, 'mexi')).includes(mexico));
+  await sleep(900);
+  expect('Pays: an unfinished name with a proposal is no error yet, and cannot be saved', { region: '', country: 'mexi', invalid: false, canSave: false }, await form());
+  await tab.run(() => /** @type {HTMLElement} */ (document.activeElement).blur());
+  await sleep(200);
+  expect('Pays: left unfinished, it is an error', { region: '', country: 'mexi', invalid: true, canSave: false }, await form());
+  await fill(1, 'mexi');
+  await key('ArrowDown');
+  await key('Enter');
+  await sleep(200);
+  expect('Pays: the proposal fills the field', { region: '', country: mexico, invalid: false, canSave: true }, await form());
+  await fill(0, 'Yucatan');
+  await tab.run(() => document.querySelector('.views > .view.tab-active .page-current .bc-trip-edit--save').click());
+  await sleep(2500);
+  expect('the trip keeps the region and the code of the country', 'Yucatan MX', (await codes()).map((x) => x.join(' ')).join());
+  await click('.bc-trips--pane [data-trip]', 0);
+  await sleep(900);
+  await click('.bc-trip--pill');
+  expect('Région: the region of another trip is proposed', ['Yucatan'], await fill(0, 'yu'));
   await tab.close?.();
 }

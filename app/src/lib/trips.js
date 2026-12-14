@@ -13,6 +13,8 @@
 //   - a file none of whose dives is in a trip any more is removed (its documents with it), as the data of a deleted dive.
 // A file whose list only follows its trip keeps its `updatedAt`: two devices that run the same plan write the same bytes.
 
+import { normalise } from './site-search.js';
+
 /** @typedef {'cruise'|'centre'|'shore'|'expedition'} TripKind */
 
 /** « Croisière », « Séjour en centre de plongée », « Plongée du bord », « Expédition ». @type {TripKind[]} */
@@ -429,6 +431,16 @@ export const COUNTRY_CODES = 'AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA
 export function countryOptions(language) {
   const names = countryNamer(language);
   return COUNTRY_CODES.map((code) => ({ value: code, label: names(code) })).sort((a, b) => a.label.localeCompare(b.label, language));
+}
+
+/**
+ * The code of a country from its name as typed (case, accents and outer spaces do not count): '' when it is none of them.
+ * @param {string} text @param {{ value: string, label: string }[]} options countryOptions()
+ * @returns {string}
+ */
+export function countryCodeOf(text, options) {
+  const q = normalise(text.trim());
+  return q ? (options.find((o) => normalise(o.label) === q)?.value ?? '') : '';
 }
 
 /** A function that names a country code in a language (the code itself when the system cannot). @param {string} language */

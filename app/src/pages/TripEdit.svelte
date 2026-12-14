@@ -23,16 +23,21 @@
   import TripCoverSheet from '../components/TripCoverSheet.svelte';
   import ProfileFrame from '../components/ProfileFrame.svelte';
   import { profileWide } from '../lib/profile-frame.js';
-  import { layout } from '../lib/layout.svelte.js';
+  import { desktopApp, layout } from '../lib/layout.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { confirmActionSheet } from '../lib/dialogs.js';
-  import { tripChange } from '../lib/logbook.svelte.js';
+  import { logbook, tripChange } from '../lib/logbook.svelte.js';
   import { diver, loadProfile } from '../lib/profile.svelte.js';
   import { kindLabel, documentTitle } from '../lib/documents-text.js';
   import { t, currentLanguage } from '../lib/i18n.js';
-  import { TRIP_KINDS, countryOptions, cleanList } from '../lib/trips.js';
-  import { loadTrips, tripWithFile, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos } from '../lib/trips.svelte.js';
+  import { TRIP_KINDS, countryCodeOf, countryNamer, countryOptions, cleanList } from '../lib/trips.js';
+  import SuggestField from '../components/SuggestField.svelte';
+  import { completions, countValues } from '../lib/desktop-sites.js';
+  import { deskSites, loadRegions } from '../lib/desktop-sites.svelte.js';
+  import { cachedSites } from '../lib/core-cache.js';
+  import { liveError } from '../lib/live-validation.svelte.js';
+  import { loadTrips, tripsState, tripWithFile, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos } from '../lib/trips.svelte.js';
   import { zoneOptions } from '../lib/trip-text.js';
   import { mediaState } from '../lib/dive-media.svelte.js';
   import { gear } from '../lib/inventory.svelte.js';
@@ -90,7 +95,7 @@
 
   /** The values the form compares to know whether something changed (lib/leave-guard.js). */
   const snapshot = () => ({
-    location, notes, region, country, kind, centre, centreContact, accommodation, arrivesOn, leavesOn, timeZone, wildlife, favoriteDiveId,
+    location, notes, region, country, countryDraft: countryDraft ?? '', kind, centre, centreContact, accommodation, arrivesOn, leavesOn, timeZone, wildlife, favoriteDiveId,
     rating, wouldReturn, companions, certificationId, rentedGear, documents: documents.map((d) => d.hash), added: added.map((d) => d.key),
     emergencyNumber, chamber, insuranceLine, coverHash,
   });
@@ -121,12 +126,33 @@
   }
 
   const order = $derived(!!(arrivesOn && leavesOn && leavesOn < arrivesOn));
-  const canSave = $derived(!!trip && !saving && !order);
+  const canSave = $derived(!!trip && !saving && !order && countryValid);
   const inProfile = profileWide() && navigation.section === 'profile';
 
   // ---- Choices ----
   const none = $derived({ value: '', label: t('trips.edit.none') });
-  const countries = $derived([none, ...countryOptions(currentLanguage())]);
+  const worldCountries = $derived(countryOptions(currentLanguage()));
+  const countries = $derived([none, ...worldCountries]);
+  // Desktop: the country is typed, completed from the trips' countries first, then the world's. The trip keeps its code: a text
+  // that names no country is an error and cannot be saved.
+  /** The text typed in Pays while it is not exactly a country's name; null: the field shows the name of `country`. */
+  let countryDraft = $state(/** @type {string|null} */ (null));
+  const countryText = $derived(countryDraft ?? countryNamer(currentLanguage())(country));
+  /** @param {string} text */
+  function typeCountry(text) {
+    country = countryCodeOf(text, worldCountries);
+    countryDraft = worldCountries.some((o) => o.label === text) ? null : text;
+  }
+  const countryKnown = (/** @type {string} */ text) => !text.trim() || countryDraft === null || countryCodeOf(text, worldCountries) !== '';
+  const countryError = liveError(() => countryText, (text) => (countryKnown(text) ? '' : t('trips.edit.countryUnknown')));
+  const countryValid = $derived(!desktopApp || countryKnown(countryText));
+  const countryCounts = $derived(countValues(tripsState.files.map((x) => worldCountries.find((o) => o.value === x.country)?.label ?? ''), currentLanguage()));
+  const completeCountry = (/** @type {string} */ text) => completions(text, countryCounts, worldCountries.map((o) => o.label));
+  // Desktop: the regions of the other trips first (their count shown), then those of the logbook's sites.
+  const regionCounts = $derived(countValues(tripsState.files.map((x) => (x.region ?? '').trim()), currentLanguage()));
+  const siteRegions = $derived(countValues([...deskSites.regions.values()], currentLanguage()).map((x) => x.value));
+  const completeRegion = (/** @type {string} */ text) => completions(text, regionCounts, siteRegions);
+  if (desktopApp) cachedSites().then((/** @type {any[]} */ list) => loadRegions(list, logbook.sitesVersion)).catch((/** @type {unknown} */ e) => console.error('Sites', e));
   const kinds = $derived([none, ...TRIP_KINDS.map((k) => ({ value: k, label: t(`trips.kinds.${k}`) }))]);
   const zones = $derived([none, ...zoneOptions(trip?.start ?? '')]);
   const dives = $derived([none, ...(trip?.dives ?? []).filter((d) => d.benthicId).map((d) => ({ value: d.benthicId, label: [d.site || t('dive.siteNotSet'), d.number ? t('detail.number', { number: d.number }) : ''].filter(Boolean).join(' · ') }))]);
@@ -417,7 +443,6 @@
     {@render iosText(t('trips.edit.region'), region, (v) => (region = v))}
     {@render iosSelect(t('trips.edit.country'), country, countries, (v) => (country = v))}
   </div>
-  <p class="bc-trip-edit--ios-note">{t('trips.edit.placeHelperIos')}</p>
 {/snippet}
 
 {#snippet iosPhotos()}
@@ -482,11 +507,16 @@
 {#snippet mdPlace()}
   <h2 class="bc-trip-edit--title">{t('trips.edit.place')}</h2>
   <div class="bc-trip-edit--fields">
-    <TextField label={t('trips.edit.place')} bind:value={location} supporting={t('trips.edit.placeHelper')} />
+    <TextField label={t('trips.edit.place')} bind:value={location} />
     <!-- Wide (bureau- and tablette-profil-voyage-modifier): Région and Pays side by side. -->
     <div class:bc-trip-edit--pair={inProfile}>
-      <TextField label={t('trips.edit.region')} bind:value={region} />
-      <SelectField label={t('trips.edit.country')} bind:value={country} options={countries} searchLabel={t('trips.edit.countrySearch')} />
+      {#if desktopApp}
+        <SuggestField label={t('trips.edit.region')} bind:value={region} suggest={completeRegion} />
+        <SuggestField label={t('trips.edit.country')} bind:value={() => countryText, typeCountry} suggest={completeCountry} invalid={!!countryError.error} supporting={countryError.error} />
+      {:else}
+        <TextField label={t('trips.edit.region')} bind:value={region} />
+        <SelectField label={t('trips.edit.country')} bind:value={country} options={countries} searchLabel={t('trips.edit.countrySearch')} />
+      {/if}
     </div>
   </div>
 {/snippet}
@@ -546,7 +576,7 @@
 {#snippet mdNotes()}
   <h2 class="bc-trip-edit--title">{t('trips.notes')}</h2>
   <div class="bc-trip-edit--fields">
-    <TextField label={t('trips.notes')} bind:value={notes} multiline supporting={t('trips.edit.placeHelper')} />
+    <TextField label={t('trips.notes')} bind:value={notes} multiline />
   </div>
 {/snippet}
 
