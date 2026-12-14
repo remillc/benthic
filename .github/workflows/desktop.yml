@@ -131,9 +131,9 @@ jobs:
     env:
       MAC_DEVID_CERT_P12: ${{ secrets.MAC_DEVID_CERT_P12 }}
       MAC_DEVID_CERT_PASSWORD: ${{ secrets.MAC_DEVID_CERT_PASSWORD }}
-      APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
-      APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
-      APPLE_API_ISSUER: ${{ secrets.APPLE_API_ISSUER }}
+      APPLE_API_KEY_P8: ${{ secrets.ASC_KEY_P8_BASE64 }}
+      APPLE_API_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      APPLE_API_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -176,10 +176,10 @@ jobs:
           fi
           if [ -n "$MAC_DEVID_CERT_P12" ] && [ -n "$APPLE_API_KEY_P8" ] && [ -n "$APPLE_API_KEY_ID" ] && [ -n "$APPLE_API_ISSUER" ]; then
             echo "notarize=true" >> "$GITHUB_OUTPUT"
-            echo "App Store Connect API key found: the app will be notarised."
+            echo "App Store Connect API key found (the one of TestFlight): the app will be notarised."
           else
             echo "notarize=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::Signing or APPLE_API_KEY_P8 / APPLE_API_KEY_ID / APPLE_API_ISSUER missing: the package will NOT be notarised (Gatekeeper blocks a downloaded copy)."
+            echo "::warning::Signing or ASC_KEY_P8_BASE64 / ASC_KEY_ID / ASC_ISSUER_ID missing: the package will NOT be notarised (Gatekeeper blocks a downloaded copy)."
           fi
       - name: Universal package, unsigned (.dmg and the .zip of the updates)
         if: steps.signing.outputs.signed != 'true'
