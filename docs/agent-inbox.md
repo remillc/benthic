@@ -11196,3 +11196,77 @@ Christian decided this on 14 December 2026. Correction to task 594, which still 
 **Progress (14 December 2026, branch `feature/macos-app-name-595`).** « Benthic » in the menu bar, « Masquer Benthic », « Quitter Benthic » (fr, en, de, es), seen on macOS 15 (workflow `desktop`, system `mac-screens`, run 49301256097, from the sources). Every macOS build command passes `-c.productName=Benthic` (dmg and zip, Mac App Store, ad hoc); Windows and Linux stay « Benthic Log ».
 - **What the change touches:** the installed file becomes `Benthic.app` (a diver who installs the new .dmg by hand over « Benthic Log.app » keeps both until the old one is put in the Trash). Not touched: the bundle id `app.benthicdivelog`, the diver's data folder (`benthic-desktop`), the file names of the installers, the App Store listing.
 - **Left:** the names of the packaged app (the `mac-app` job now prints them) and the last check: the only published Mac package (0.11.0) is unsigned and macOS updates signed apps only, so it has to be tried from one signed version to the next.
+
+## [ ] 2026-12-14-596 Benthic Bureau desktop: the logbook is a document you save (Fichier › Enregistrer), in a file, a git repository or on a WebDAV server
+
+Christian decided this on 14 December 2026, to make Benthic Bureau (the one-time purchase) more attractive. **Read `docs/offre-gratuite.md` in the private benthic-server repository first**, section « Benthic Bureau : le carnet est un fichier qu'on enregistre »: it is the reference for tasks 596 to 599. It replaces, for Benthic Bureau buyers only, the model of task 589 (one logbook kept automatically in a local git repository). **Before writing code, answer in this inbox with your plan and your questions, and wait for Christian's go.** Tasks 597, 598 and 599 depend on this one; do them in order.
+
+Who is concerned: **only the desktop app of a Benthic Bureau buyer** (Windows, Linux, macOS). Benthic+ subscribers on the desktop keep automatic sync, unchanged. Phone and tablet unchanged.
+
+1. **Document model.** The diver opens a logbook, changes it, then saves it himself: Fichier › Enregistrer (Ctrl+S, ⌘S). **No automatic save** for Benthic Bureau. One logbook open at a time: opening another one closes the first, asking to save if it has changes.
+2. **Fichier menu of Benthic Bureau:** Nouveau carnet (Ctrl+Maj+N), Ouvrir… (Ctrl+O), Ouvrir un carnet récent ›, Enregistrer (Ctrl+S), Enregistrer sous… (Ctrl+Maj+S), Fermer le carnet (Ctrl+W), then Nouvelle plongée, Importer…, Exporter…, Imprimer…, Réglages…, Quitter (Windows, Linux). On macOS the same items with ⌘, Réglages and Quitter staying in the « Benthic » menu. Mock-ups: `bureau-menus.dc.html` (Windows, Linux) and `bureau-menus-macos.dc.html`. As in task 594, the small grey title at the top of each open menu only tells the menus apart in the mock-up: **do not add these titles to the app's menus.**
+3. **Where to save.** « Enregistrer sous… » (and « Enregistrer » the first time) first asks where: **Fichier sur cet ordinateur**, **Dépôt git** or **Serveur WebDAV** (`bureau-enregistrer-enregistrer-sous`). « Ouvrir… » asks the same way (`bureau-enregistrer-ouvrir`).
+   - **File:** a `.benthic` file, through the system's save dialog, anywhere the diver chooses. **No « Service cloud » choice, nor any variant**: a diver who wants his logbook in Dropbox, OneDrive or Google Drive picks that service's synced folder himself, as for any document. Benthic connects to none of these services.
+   - **Git repository** (`bureau-enregistrer-git`), in the git format of today (Subsurface's): repository address, branch, user name, token or password. « Enregistrer » makes a version in the local copy and pushes it in one step; offline, the version leaves at the next « Enregistrer » with a network. « Sauvegarde et restauration » shows the versions from the git history.
+   - **WebDAV server** (`bureau-enregistrer-webdav`): server address, file (with « Parcourir… »), user name, password.
+4. **Unsaved changes:** a dot before the window title (« • Mon carnet — Benthic », `bureau-enregistrer-titre`); on macOS the dot in the red button (`bureau-enregistrer-titre-macos`). On closing the logbook or quitting: « Enregistrer les modifications de « Mon carnet » ? » with Ne pas enregistrer, Annuler, Enregistrer (`bureau-enregistrer-modifications`).
+5. **Recovery copy:** if the app stops before an « Enregistrer », the next launch offers to recover the unsaved changes (`bureau-enregistrer-recuperation`).
+6. **Conflict:** if the file, the repository or the WebDAV file changed elsewhere since it was opened, « Enregistrer » warns: Remplacer quand même, Enregistrer sous un autre nom, Annuler (`bureau-enregistrer-conflit`).
+7. Every board above also exists for macOS (`*-macos.dc.html`, canvas page « Bureau (macOS) »).
+
+**Do not:** add autosave for Benthic Bureau; offer a « Service cloud » destination; open two logbooks at once; change anything for Benthic+ or on the phone and tablet.
+
+**Check (tick each in your report):**
+- [ ] Your plan and questions answered by Christian before the code.
+- [ ] Save, Save as and Open in all three places (file, git, WebDAV), each compared with its mock-up.
+- [ ] No save without Ctrl+S / ⌘S or a menu item; the dot in the title; the close/quit question; recovery after a forced stop; the conflict warning.
+- [ ] A Benthic+ subscriber's desktop app unchanged (automatic sync, no Ouvrir or Enregistrer).
+- [ ] Screenshots on Windows and macOS in the report.
+
+## [ ] 2026-12-14-597 Desktop, Windows and Linux: a menu bar, no « Mon carnet ▾ » selector, no « Réglages » in the rail
+
+Christian decided this on 14 December 2026, with task 596 (do it after 596). TODO #368 is no longer « à réfléchir ». Read `docs/offre-gratuite.md` in the private benthic-server repository first.
+
+1. **Menu bar on Windows and Linux**, under the window title bar, on every screen, **for both offers**: Fichier, Édition, Affichage, Plongée, Aide. Only the Fichier menu differs: Benthic Bureau as in task 596; **Benthic+** has no Ouvrir and no Enregistrer (automatic sync) and keeps Nouvelle plongée, Importer…, Exporter…, Imprimer…, Réglages…, Quitter. Mock-ups: `bureau-menus.dc.html` (Benthic Bureau, every menu open) and `bureau-menus-btplus.dc.html` (Benthic+: Fichier and Affichage open). Again, **no grey title inside the open menus.**
+2. **Where things go on Windows and Linux:** Réglages… (Ctrl+,) and Quitter (Ctrl+Q) in Fichier; « À propos de Benthic » in Aide; « Mon profil de plongeur » (Ctrl+Maj+P) in Affichage, Benthic+ only.
+3. **No « Réglages » in the rail** on Windows and Linux any more (it is in Fichier), as on macOS.
+4. **The « Mon carnet ▾ » selector is gone** from the blue header of the logbook: the header shows the logbook's name as a plain heading (« Mon carnet »), without pill or chevron; the Fichier menu does its work. The board « Carnet · bureau (Windows, Linux), menu du carnet » (`bureau-carnets-selecteur.dc.html`) is deleted from the repo.
+5. **Window title:** « Mon carnet — Benthic » for Benthic Bureau (with the dot of task 596 when there are changes); « Benthic » for Benthic+.
+6. All Windows mock-ups in `docs/mockups/bureau-*.dc.html` were redrawn with the menu bar (28 px under the title bar; the windows are 928 px high instead of 900), without « Réglages » in the rail and without the selector.
+
+**Check (tick each in your report):**
+- [ ] Menu bar on Windows and Linux, contents as drawn, for Benthic Bureau and Benthic+.
+- [ ] No grey title inside the open menus.
+- [ ] No « Réglages » in the rail; no « Mon carnet ▾ » selector.
+- [ ] Screenshots on Windows and Linux in the report.
+
+## [ ] 2026-12-14-598 Desktop: a Benthic Bureau buyer subscribes to Benthic+ — « Conserver « Mon carnet » ? »
+
+Christian decided this on 14 December 2026. Read `docs/offre-gratuite.md` in the private benthic-server repository first. Do it after task 596. Mock-ups (canvas « Bureau », row « Passer à Benthic+ : transférer le carnet », Windows only; macOS follows the same flow with its own chrome): `bureau-transfert-offre`, `bureau-transfert-progres`, `bureau-transfert-termine`.
+
+1. **Right after the subscription**, the app asks « Conserver « Mon carnet » ? ». Benthic+ keeps the logbook on the account and saves it automatically, so the diver cannot keep a local, unsynced logbook: **the dialog has no Annuler, no ✕, and Échap does not close it.** Two buttons only: « Ne pas conserver » and « Conserver » (filled). No « Exporter d'abord » option: the `.benthic` file stays as an archive.
+2. **Conserver:** the open logbook (with its unsaved changes) is sent to the account, with progress (`bureau-transfert-progres`), then « Votre carnet est dans Benthic+ » (`bureau-transfert-termine`). The window title becomes « Benthic »; the Fichier menu becomes the Benthic+ one (task 597).
+3. **Ne pas conserver:** the app opens the account's logbook if there is one (rare), otherwise a new empty one, and syncs.
+4. **In both cases** the file « Mon carnet.benthic » (or the git repository, or the WebDAV file) stays where it is and is no longer used: Benthic does not delete it and does not write to it any more.
+
+**Check (tick each in your report):**
+- [ ] The dialog cannot be dismissed without a choice.
+- [ ] Conserver: logbook on the account, title « Benthic », Benthic+ menus.
+- [ ] Ne pas conserver: account logbook or empty logbook; the old file untouched.
+- [ ] Screenshots in the report.
+
+## [ ] 2026-12-14-599 Desktop and site: smaller changes that go with tasks 596–598
+
+Christian decided these on 14 December 2026. Read `docs/offre-gratuite.md` in the private benthic-server repository first. Interface work: open each mock-up and compare before merging.
+
+1. **Show password:** every password field (git, WebDAV, divelogs.de sign-in and error, first launch « Importer depuis divelogs.de », macOS divelogs import) has an eye button at its right that shows the password. Mock-ups: `bureau-enregistrer-git`, `bureau-enregistrer-webdav`, `bureau-carnet-divelogs-connexion`, `bureau-carnet-divelogs-erreur`, `bureau-importer-divelogs-macos`, `bureau-importer-divelogs-erreur-macos`, `bureau-premier-lancement-production-importer-divelogs*`.
+2. **Git, « Branche »** is a combobox: the diver types a name or picks one of the repository's branches; the default branch is marked « par défaut ». Mock-ups: `bureau-enregistrer-git-branche.dc.html` (menu open) and its `-macos` version.
+3. **WebDAV:** the example address is `https://dav.exemple.com`; the « Fichier » field has a « Parcourir… » button that lists the server's folders; under the address, a link « Où trouver cette adresse ? » opens the help (write a short help page: Nextcloud, ownCloud and the usual providers, where each shows its WebDAV address). Mock-ups: `bureau-enregistrer-webdav` and its `-macos` version.
+4. **Texts of the Benthic Bureau offer in the app** (fr, en, de, es). Key sentence: « Votre carnet, enregistré où vous voulez : sur votre ordinateur, dans un dépôt git ou sur un serveur WebDAV. » The « Pour commencer » choices become « Nouveau carnet » (« Vous choisirez où l'enregistrer. ») and « Ouvrir un carnet » (« Un fichier .benthic, un dépôt git, un serveur WebDAV, ou un carnet d'une autre app. »). The account sheet says « Carnet enregistré où vous voulez ». A new empty logbook says « Ce carnet n'est pas encore enregistré : Fichier › Enregistrer (Ctrl+S) pour choisir où le garder. » Mock-ups: `bureau-apres-connexion`, `bureau-forfait`, `bureau-forfait-macos`, `bureau-premier-lancement-macos`, `bureau-compte-forfait-bureau`, `bureau-compte-bureau-macos`, `bureau-mas-compte-bureau`, `bureau-mas-achat-reussi`, `bureau-nouveau-carnet-vide`.
+5. **Site** (`site/`, fr, en, de, es): « Votre carnet, enregistré où vous voulez » replaces « gardé sur votre ordinateur » / « reste sur votre ordinateur » (home, Bureau page, purchase pages, Comparer); the Bureau page has a new FAQ « Où puis-je enregistrer mon carnet ? » and the box « Pas de synchro automatique : enregistrez sur un ordinateur, ouvrez sur l'autre… »; the Aide page explains moving a logbook between two computers with Fichier › Ouvrir. The site alone may give the example « par exemple votre dossier Dropbox ou OneDrive »; the app does not name these services. **Comparer table:** new row « Carnet enregistré où vous voulez (fichier, dépôt git, WebDAV) » (Benthic ✗, Benthic Bureau ✓, Benthic+ ✗, keep the zebra stripes right), and « Historique des versions et restauration » reads « Avec un dépôt git » under Benthic Bureau. Mock-ups: `site-accueil*`, `site-m-accueil*`, `site-bureau*`, `site-m-bureau*`, `site-aide`, `site-m-aide`, `site-comparer`, `site-m-comparer`.
+
+**Check (tick each in your report):**
+- [ ] Eye button in every password field.
+- [ ] Branch combobox; WebDAV « Parcourir… » and help link.
+- [ ] App texts in four languages; site texts in four languages; Comparer table as drawn.
+- [ ] Screenshots in the report.
