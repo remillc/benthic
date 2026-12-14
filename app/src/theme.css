@@ -2930,6 +2930,13 @@ html.md {
       }
     }
 
+    /* The desktop app (to-do #376): every snackbar is centred in the window, the first launch's too. */
+    html.bc-desktop-app & {
+      left: 16px;
+      right: 16px;
+      margin-inline: auto;
+    }
+
     /* Three lines for a notice that names an item. */
     &.bc-snackbar-long .toast-text {
       -webkit-line-clamp: 3;

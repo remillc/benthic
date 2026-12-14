@@ -71,6 +71,14 @@ export const RELEASE_NOTES = {
           es: 'En Mac, la app se llama «Benthic», ya no «Benthic Log».',
         },
         {
+          label: 'improved',
+          only: 'desktop',
+          fr: 'Les messages au bas de la fenêtre sont centrés.',
+          en: 'The messages at the bottom of the window are centred.',
+          de: 'Die Meldungen unten im Fenster sind zentriert.',
+          es: 'Los mensajes de la parte inferior de la ventana están centrados.',
+        },
+        {
           label: 'fixed',
           only: 'desktop',
           fr: 'Sur Mac, le menu « Fenêtre » restait en partie dans la langue du système : il suit maintenant celle de l’app.',
