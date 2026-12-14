@@ -111,7 +111,8 @@ test('only a Benthic Bureau buyer, on the desktop, has a document', () => {
   const buyer = { enforced: true, sample: false, plan: /** @type {const} */ ('bureau'), account: false, hasDocument: false };
   assert.equal(documentMode(buyer), true);
   assert.equal(documentMode({ ...buyer, plan: 'plus' }), false);
-  assert.equal(documentMode({ ...buyer, plan: 'plus', hasDocument: true }), false);
+  // A buyer who subscribed to Benthic+: the document stays one until it is moved to the account (task 2026-12-14-598).
+  assert.equal(documentMode({ ...buyer, plan: 'plus', hasDocument: true }), true);
   assert.equal(documentMode({ ...buyer, enforced: false }), false); // phones, tablets, the alpha
   assert.equal(documentMode({ ...buyer, sample: true }), false);
   assert.equal(documentMode({ ...buyer, account: true }), false);

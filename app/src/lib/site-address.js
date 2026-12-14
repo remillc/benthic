@@ -10,19 +10,20 @@ const SITE = 'https://benthicdivelog.app';
 
 /** Each site language's path of each page. English is the fallback. */
 const SITE_PAGES = {
-  en: { home: '/', desktop: '/desktop', compare: '/compare' },
-  fr: { home: '/fr/', desktop: '/fr/bureau', compare: '/fr/comparer' },
-  de: { home: '/de/', desktop: '/de/desktop', compare: '/de/vergleich' },
-  es: { home: '/es/', desktop: '/es/escritorio', compare: '/es/comparar' },
+  en: { home: '/', desktop: '/desktop', compare: '/compare', help: '/help' },
+  fr: { home: '/fr/', desktop: '/fr/bureau', compare: '/fr/comparer', help: '/fr/aide' },
+  de: { home: '/de/', desktop: '/de/desktop', compare: '/de/vergleich', help: '/de/hilfe' },
+  es: { home: '/es/', desktop: '/es/escritorio', compare: '/es/comparar', help: '/es/ayuda' },
 };
 
 /**
  * @param {string} [language] the app's language (`fr`, `fr-CA`, `en`, `de`…)
- * @param {'home'|'desktop'|'compare'} [page]
+ * @param {'home'|'desktop'|'compare'|'help'} [page]
+ * @param {string} [section] the part of the page to show (`webdav`)
  * @returns {string}
  */
-export function siteUrl(language = 'en', page = 'home') {
+export function siteUrl(language = 'en', page = 'home', section = '') {
   const base = String(language).toLowerCase().split(/[-_]/)[0];
   const pages = SITE_PAGES[/** @type {keyof typeof SITE_PAGES} */ (base)] ?? SITE_PAGES.en;
-  return SITE + pages[page];
+  return SITE + pages[page] + (section ? `#${section}` : '');
 }

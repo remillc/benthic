@@ -67,7 +67,7 @@ test('renewing Benthic+ from this computer: Google Play anywhere, the App Store 
 
 test('« Votre forfait » lists what the plan holds; the Mac says « ce Mac »', () => {
   assert.deepEqual(planFeatures('bureau', false), ['bureauApp', 'bureauLogbook', 'bureauFiles']);
-  assert.deepEqual(planFeatures('bureau', true), ['bureauAppMac', 'bureauLogbookMac', 'bureauFiles']);
+  assert.deepEqual(planFeatures('bureau', true), ['bureauAppMac', 'bureauLogbook', 'bureauFiles']);
   assert.deepEqual(planFeatures('plus', false), ['plusDevices', 'plusSync', 'plusGear', 'plusNotifications']);
   assert.deepEqual(planFeatures('plus', true), ['plusDevicesMac', 'plusSync', 'plusGear', 'plusNotifications']);
   assert.deepEqual(planFeatures('', false), []);
@@ -129,7 +129,7 @@ test('the screens: activation, no plan, plan line, account sheet, no account ava
   const sheet = read('components/DesktopAccountSheet.svelte');
   assert.match(sheet, /desktopPlan\.account\.row/);
   assert.match(sheet, /<DesktopPlanSheet /);
-  assert.match(sheet, /desktopMac \? 'desktopPlan\.account\.keptMac' : 'desktopPlan\.account\.kept'/);
+  assert.match(sheet, /t\('desktopPlan\.account\.kept'\)/);
   assert.match(read('components/NavRail.svelte'), /desktopSample/);
   // The texts the task names.
   assert.equal(langs.fr.desktopPlan.noPlan.title, 'Aucun forfait actif');

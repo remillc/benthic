@@ -9,6 +9,9 @@
 // pinned at its start, so an edit made meanwhile leaves the document modified. Two kinds of session, one at a time:
 //   save   saveBegin -> saveLogbook (file, WebDAV) -> saveCommit, or saveCancel
 //   open   openBegin -> openBuild -> openCommit -> data -> applied, or openCancel (before openCommit)
+// A diver who subscribes to Benthic+ leaves the documents (task 2026-12-14-598): transferBegin -> the renderer connects the account's
+// repository and, for « Conserver », sends the logbook -> leave, or transferStop. The document itself is neither written nor deleted,
+// and until `leave` it stays the logbook of this computer: a stop in between leaves it whole, and the next start goes on.
 // The other operations are listed in `ops`. Every answer to the renderer goes through `publicPlace`: no password, no token.
 // Nothing here is used before `adopt`: a Benthic+ subscriber's desktop app never has a document.json.
 'use strict';
@@ -16,7 +19,7 @@
 const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
-const { DocumentStore, writeAtomic, renameSync, coded, isPairs } = require('./document-store.cjs');
+const { DocumentStore, LEFT, writeAtomic, renameSync, coded, isPairs } = require('./document-store.cjs');
 const { GitRepo } = require('./git-objects.cjs');
 const { createFilePlace, sha256, fileError } = require('./document-file.cjs');
 const webdav = require('./document-webdav.cjs');
@@ -79,13 +82,14 @@ const authorOf = (who) => who.replace(/ \d+ [+-]\d{4}$/, '') || AUTHOR;
  * @param {ReturnType<import('./mas-access.cjs').createMasAccess>} options.mas
  * @param {() => boolean} [options.allowHttp] git over http to this computer: the sources only
  * @param {() => boolean} [options.accountLogbook] the logbook belongs to an account or an older git access: never adopted
+ * @param {() => void} [options.forgetAccount] forgets the access to the account's repository (a transfer that did not finish)
  * @param {number} [options.fileLimit] the largest file a git host takes; the tests give a small one
  * @param {typeof fs.promises} [options.io] the tests give one that fails
  * @param {(point: string) => void} [options.step] the tests stop the work at a point
  * @param {(key: number, progress: { phase: string, done: number, total: number }) => void} [options.onProgress] what a transfer has sent or received
  * @param {(text: string) => void} [options.log]
  */
-function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () => {}, vault, electron, documentsFolder, mas, allowHttp = () => false, accountLogbook = () => false, fileLimit, io, step = () => {}, onProgress = () => {}, log = () => {} }) {
+function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () => {}, vault, electron, documentsFolder, mas, allowHttp = () => false, accountLogbook = () => false, forgetAccount = () => {}, fileLimit, io, step = () => {}, onProgress = () => {}, log = () => {} }) {
   const store = new DocumentStore(userData);
   const files = createFilePlace({ io });
   const stageDir = path.join(tempDir, 'import');
@@ -212,6 +216,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       active: s.active,
       applying: !!s.apply,
       account: !s.active && accountLogbook(),
+      transfer: s.transfer,
       document: doc && {
         id: doc.id,
         name: doc.name,
@@ -257,14 +262,15 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
 
   /**
    * @param {number} key the window
-   * @param {{ carnet: boolean, reset?: string, data: [string, string][], dataPrint: string, next: Current|null, current: { print?: string, data?: [string, string][] }, discard: boolean }} change
+   * @param {{ carnet: boolean, reset?: string, data: [string, string][], dataPrint: string, next: Current|null, current: { print?: string, data?: [string, string][] }, discard: boolean, leaves?: boolean }} change
+   *   `leaves`: the logbook is the account's from here (Benthic+); what was not saved at the document's place is set aside
    */
-  async function beginApply(key, { carnet: opens, reset, data, dataPrint: print, next, current, discard }) {
+  async function beginApply(key, { carnet: opens, reset, data, dataPrint: print, next, current, discard, leaves = false }) {
     const prior = store.state.current;
     if (prior && !discard && isModified(current.print)) throw coded('UNSAVED');
     let setAside = '';
     let previousData = '';
-    if (prior?.adopted && !reset) {
+    if (prior && !reset && (prior.adopted || (leaves && (!prior.place || prior.pendingPush || isModified(current.print))))) {
       // The logbook of before the documents, that its owner leaves without saving it: kept whole in the app's folder.
       if (!isPairs(current.data) || typeof current.print !== 'string') throw coded('BAD_ARGUMENT', 'the data of the logbook set aside');
       store.keepData(current.data, current.print);
@@ -277,7 +283,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       step('before the journal');
       store.update({
         active: true,
-        apply: { id: crypto.randomBytes(8).toString('hex'), carnet: opens, ...(reset ? { reset } : {}), data: print, prior, next, setAside, previousData },
+        apply: { id: crypto.randomBytes(8).toString('hex'), carnet: opens, ...(leaves ? { leaves } : {}), ...(reset ? { reset } : {}), data: print, prior, next, setAside, previousData },
         current: next,
         recent: next?.place ? store.withRecent(next) : store.state.recent,
         saving: null,
@@ -533,6 +539,23 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     }
   }
 
+  /** The account's repository is forgotten: the window holds the document again, or nothing. @param {number} key */
+  async function backToDocument(key) {
+    await setWindow(key, false);
+    forgetAccount();
+    if (store.state.current) await setWindow(key, true);
+  }
+
+  /** The passwords of the documents' places: nothing uses them with Benthic+. */
+  function dropPasswords() {
+    memory.clear();
+    try {
+      fs.rmSync(path.join(store.dir, 'access'), { recursive: true, force: true });
+    } catch {
+      // Held by another program: encrypted, and unused.
+    }
+  }
+
   const ops = {
     state: async () => state(),
 
@@ -570,15 +593,17 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
 
     /**
      * What the start finds. `print`: the print of the renderer's data now.
-     * @param {{ print?: string }} o
+     * @param {{ print?: string }} o @param {number} key
      * @returns {Promise<{ action: 'none'|'apply'|'closed'|'recover'|'unreachable'|'changed'|'ready', code?: string, offline?: boolean, state: any }>}
      *   `apply`: a change was interrupted, its data is still to be written (`data`, `applied`); `recover`: the app stopped with unsaved
      *   changes; `unreachable`: the place does not answer (`code`); `changed`: another computer saved since, the document is opened again
      */
-    async start({ print }) {
+    async start({ print }, key) {
       const answer = (/** @type {any} */ action, more = {}) => ({ action, ...more, state: state() });
       if (!store.state.active) return answer('none');
       if (store.state.apply) return answer('apply');
+      // The page started again in the middle of a transfer: the document, not the account's logbook, is this window's.
+      if (store.state.transfer && accountLogbook()) await backToDocument(key);
       if (!store.state.current) return answer('closed');
       await finishSaving();
       const doc = /** @type {Current} */ (store.state.current);
@@ -980,16 +1005,67 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     /** The Benthic data a change leaves the renderer to write; null when there is none. */
     async data() {
       const { apply } = store.state;
-      return apply ? { data: store.readData(apply.data) } : null;
+      return apply ? { data: store.readData(apply.data), leaves: !!apply.leaves } : null;
     },
 
     /** The renderer wrote the data: the change is done, the window is shown again. @param {any} _o @param {number} key */
     async applied(_o, key) {
       if (!store.state.apply) return state();
+      const { leaves } = store.state.apply;
       store.finishApply();
+      if (leaves) {
+        dropPasswords();
+        await setWindow(key, true);
+      }
       alive = true;
       reload(key);
       return state();
+    },
+
+    // --- Benthic+: the logbook becomes the account's (task 2026-12-14-598) ---
+
+    /**
+     * The diver answered « Conserver » (`keep`) or « Ne pas conserver »: remembered before the account's repository is touched, so that a
+     * stop is known for what it is. `replace`: the logbook the account holds may be replaced, not asked twice.
+     * @param {{ keep?: boolean, replace?: boolean }} o @param {number} key
+     */
+    async transferBegin({ keep, replace }, key) {
+      idle();
+      if (!store.state.active || (keep && !store.state.current)) throw coded('NO_DOCUMENT');
+      store.update({ transfer: { keep: keep === true, replace: replace === true } });
+      // A closed window has no logbook to connect to the account's repository.
+      if (!store.state.current) await setWindow(key, true);
+      return state();
+    },
+
+    /** The account did not answer and the diver goes on with the document; the question comes back later. @param {any} _o @param {number} key */
+    async transferStop(_o, key) {
+      idle();
+      if (!store.state.transfer) return state();
+      await backToDocument(key);
+      store.update({ transfer: null });
+      reload(key);
+      return state();
+    },
+
+    /**
+     * The account's repository is connected, and holds the logbook when it was kept: the window goes to it. The document stays at its
+     * place. Kept, the working copy stays too. Not kept, it leaves as at « Fermer le carnet », set aside when its place does not have
+     * all of it; the renderer then empties its data (`data`, `applied`).
+     * @param {{ print?: string, data?: [string, string][] }} o @param {number} key
+     * @returns {Promise<{ data: [string, string][] }|null>} null: the window starts again
+     */
+    async leave({ print, data }, key) {
+      idle();
+      const { transfer: going, current } = store.state;
+      if (!going || !accountLogbook()) throw coded('BAD_ARGUMENT', 'no transfer');
+      if (current && !going.keep) return beginApply(key, { carnet: false, data: [], dataPrint: EMPTY_PRINT, next: null, current: { print, data }, discard: true, leaves: true });
+      step('leaving');
+      store.update(LEFT);
+      dropPasswords();
+      store.sweepData();
+      reload(key);
+      return null;
     },
 
     // --- The versions of a git document ---
@@ -1048,13 +1124,16 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
    * `apply`).
    */
   function boot() {
-    if (!store.state.apply) return;
-    try {
-      store.swapFolders();
-    } catch (e) {
-      log(`Finishing the change of logbook: ${/** @type {any} */ (e).code}`);
-      store.giveUpApply();
+    if (store.state.apply) {
+      try {
+        store.swapFolders();
+      } catch (e) {
+        log(`Finishing the change of logbook: ${/** @type {any} */ (e).code}`);
+        store.giveUpApply();
+      }
     }
+    // A transfer to the account that did not finish: the document is still the logbook of this computer.
+    if (store.state.transfer && !store.state.apply) forgetAccount();
   }
 
   let queue = Promise.resolve();
@@ -1073,6 +1152,8 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     boot,
     /** Whether the window opens on the start screen: the diver closed the logbook. */
     startsClosed: () => store.state.active && !store.state.current,
+    /** Whether this computer's logbook is a document, whatever the plan is now. */
+    active: () => store.state.active,
     /** A file the system opened, as if the diver had chosen it: the word of the choice, never its path. @param {string} file */
     offer: (file) => keepChoice({ place: { kind: 'file', path: path.resolve(file) }, access: null }),
     /** The app quits: the operation in progress ends, then the helper of an unfinished session goes. */
@@ -1087,6 +1168,8 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
  * @param {{ ipcMain: any, documents: ReturnType<typeof createDocuments>, isMain: (event: any) => boolean }} options
  */
 function setupDocumentIpc({ ipcMain, documents, isMain }) {
+  // Read by the preload before the page: a new Benthic+ subscriber's start then asks about the document first.
+  ipcMain.on?.('bc:document-active', (/** @type {any} */ event) => (event.returnValue = isMain(event) && documents.active()));
   ipcMain.handle('bc:document', async (/** @type {any} */ event, /** @type {any} */ op, /** @type {any} */ options) => {
     if (!isMain(event)) return { ok: false, code: 'BAD_ARGUMENT', error: 'BAD_ARGUMENT' };
     try {

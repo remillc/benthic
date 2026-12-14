@@ -7,7 +7,8 @@
   //     Benthic Bureau » (the site, in the browser), « Essayer avec un carnet d'exemple », « Découvrir Benthic+ ». Offline
   //     (bureau-activation-hors-ligne*): an amber notice, and the first two dimmed; only the sample works;
   //   - `plan`, an account with a plan and no logbook yet (bureau-apres-connexion*, bureau-premier-lancement-macos*): the plan line
-  //     (pill, kind, one line, « Ce qui est inclus »), then « Commencer un carnet sur cet ordinateur » and « Importer un carnet »;
+  //     (pill, kind, one line, « Ce qui est inclus »), then « Nouveau carnet » and « Ouvrir un carnet » (Benthic+: « Commencer
+  //     un carnet sur cet ordinateur » and « Importer un carnet »);
   //   - `noPlan`, an account with no plan (bureau-compte-sans-forfait*): « Aucun forfait actif », the store's renewal, the purchase
   //     on the site, the sample and when the Benthic+ data goes. The account and the way out of it are in the account button's menu
   //     (components/DesktopNoPlanAccount.svelte, task 2026-12-12-587).
@@ -30,6 +31,8 @@
   import { stageFile } from '../lib/staged-file.js';
   import { nameFromFile } from '../lib/logbook-name.js';
   import { importErrorKey } from '../lib/deep-link.js';
+  import { doc } from '../lib/document-state.svelte.js';
+  import { openDocument } from '../lib/document-ui.svelte.js';
   import { t } from '../lib/i18n.js';
 
   const view = $derived(accountView());
@@ -68,9 +71,9 @@
   let fileInput = $state();
   let reading = $state(false);
 
-  /** « Importer un carnet »: the import of the first launch (Benthic Bureau), or a Subsurface file sent to the server (Benthic+). */
+  /** « Ouvrir un carnet »: a file, a git repository or a WebDAV server (Benthic Bureau, whose logbook is a document); « Importer un carnet »: a Subsurface file sent to the server (Benthic+). */
   function importLogbook() {
-    if (plan === 'bureau') return go('import');
+    if (plan === 'bureau') return void (doc.on ? openDocument() : go('import'));
     fileInput?.click();
   }
 
@@ -104,13 +107,13 @@
       <DesktopPlanPill {plan} />
       <span>{plan === 'bureau' ? t(oneTimeKey(access.bureauStore)) : access.planEndsOn ? t('desktopPlan.plan.annualUntil', { date: day(access.planEndsOn) }) : t('desktopPlan.plan.annual')}</span>
     </div>
-    <span class="bc-desktop-activation--plan-line">{t(plan === 'bureau' ? (desktopMac ? 'desktopPlan.plan.bureauLineMac' : 'desktopPlan.plan.bureauLine') : 'desktopPlan.plan.plusLine')}</span>
+    <span class="bc-desktop-activation--plan-line">{t(plan === 'bureau' ? 'desktopPlan.plan.bureauLine' : 'desktopPlan.plan.plusLine')}</span>
     <button type="button" class="bc-desktop-activation--link" onclick={() => (sheet = true)}>{t('desktopPlan.plan.included')}</button>
   </div>
   {#if plan === 'bureau' || !flow.lookupFailed}<p class="bc-desktop-activation--lead">{t('desktopPlan.plan.noLogbook')}</p>{/if}
   <nav class="bc-first-launch--rows bc-desktop-activation--rows" aria-label={t('desktopPlan.activation.title')}>
-    <ReleaseChoiceRow icon="monitorPlus" title={t(desktopMac ? 'desktopPlan.plan.createMac' : 'desktopPlan.plan.create')} help={t(plan === 'bureau' ? 'desktopPlan.plan.createBureauHelp' : 'desktopPlan.plan.createPlusHelp')} onclick={create} />
-    <ReleaseChoiceRow icon="upload" title={t('desktopPlan.plan.import')} help={t('desktopPlan.plan.importHelp')} disabled={reading} onclick={importLogbook} />
+    <ReleaseChoiceRow icon="monitorPlus" title={t(plan === 'bureau' ? 'desktopPlan.plan.createBureau' : desktopMac ? 'desktopPlan.plan.createMac' : 'desktopPlan.plan.create')} help={t(plan === 'bureau' ? 'desktopPlan.plan.createBureauHelp' : 'desktopPlan.plan.createPlusHelp')} onclick={create} />
+    <ReleaseChoiceRow icon="upload" title={t(plan === 'bureau' ? 'desktopPlan.plan.open' : 'desktopPlan.plan.import')} help={t(plan === 'bureau' ? 'desktopPlan.plan.openHelp' : 'desktopPlan.plan.importHelp')} disabled={reading} onclick={importLogbook} />
   </nav>
   <input type="file" accept={sendAccept()} class="bc-desktop-activation--file" tabindex="-1" aria-hidden="true" bind:this={fileInput} onchange={fileChosen} />
   {#if plan === 'bureau'}

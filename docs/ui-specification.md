@@ -528,6 +528,16 @@ Desktop, Benthic Bureau buyers only; mock-ups `bureau-enregistrer-*` and their `
 - **A long save or opening** shows its progress with « Annuler »; cancelled, nothing has changed.
 - **Start.** The last logbook opens again. A file or a server that does not answer is said, with « Autres carnets », « Enregistrer sous… » and « Réessayer ». Without the right to Benthic Bureau, the logbook is read only; « Enregistrer sous… » still works.
 - **Sauvegarde et restauration** (account sheet) for a logbook in a git repository: its versions; a restored one comes back as an unsaved change.
+- **After the sign-in, with no logbook yet:** « Nouveau carnet » and « Ouvrir un carnet » (a `.benthic` file, a git repository, a WebDAV server, another app's logbook). A new empty logbook says it is not saved yet, with the menu and the shortcut.
+- **« Où trouver cette adresse ? »** (WebDAV) opens the site's help page, at its WebDAV section, in the app's language.
+
+**A buyer subscribes to Benthic+ (task 2026-12-14-598; mock-ups `bureau-transfert-offre`, `-progres`, `-termine`).** As soon as the app knows the subscription: « Conserver « Mon carnet » ? », with « Ne pas conserver » and « Conserver », and no other way out (no « Annuler », no ✕; Échap and a click beside do nothing).
+
+- **Conserver:** the logbook with its unsaved changes goes to the account, with its progress, then « Votre carnet est dans Benthic+ ». When the account already holds dives or sites, « Votre compte contient déjà un carnet » asks first: « Remplacer » (the former one stays in « Sauvegarde et restauration ») or « Ne pas conserver ».
+- **Ne pas conserver:** the account's logbook opens, or a new empty one.
+- The file, the git repository or the WebDAV file stays as it is and is no longer used. The title bar shows no logbook name any more, and the menus are those of Benthic+.
+- **A failure** says why, with « Plus tard » and « Réessayer »: the logbook is whole on this computer. Put off, it is asked again when the network returns or at the next start. A stop during « Conserver » is finished at the next start.
+- A closed logbook, or an empty one, is not asked about: the account's opens.
 
 ### Desktop sites (decided on 15 November 2026)
 

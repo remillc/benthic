@@ -2,6 +2,7 @@
   // @ts-check
   // The look of the logbook document's dialogs (Benthic Bureau, task 2026-12-14-596; docs/mockups/bureau-enregistrer-*.dc.html) over the
   // common dialog (Md3Dialog): the page's background, 24 px around, link-coloured buttons and a filled one.
+  import BenthicPlusChip from './BenthicPlusChip.svelte';
   import Md3Dialog from './Md3Dialog.svelte';
 
   /**
@@ -11,15 +12,19 @@
    *   width?: number,
    *   role?: 'dialog'|'alertdialog',
    *   oncancel?: () => void,
+   *   chip?: boolean,
    *   children?: import('svelte').Snippet,
-   *   actions: import('svelte').Snippet,
+   *   actions?: import('svelte').Snippet,
    * }}
-   * `oncancel`: Escape and a click beside; left out when the diver has to answer.
+   * `chip`: the « Benthic+ » chip above the title (docs/mockups/bureau-transfert-*.dc.html). `oncancel`: Escape and a click beside; left out when the diver has to answer. No `actions`: a dialog that closes by itself.
    */
-  let { title, text = '', width = 560, role = 'dialog', oncancel = () => {}, children, actions } = $props();
+  let { title, text = '', width = 560, role = 'dialog', oncancel = () => {}, chip = false, children, actions } = $props();
 </script>
 
-<Md3Dialog {title} {role} {oncancel} class="bc-document-dialog bc-document-dialog--{width}" {actions}>
+{#snippet none()}{/snippet}
+{#snippet plus()}<span class="bc-document-dialog--chip"><BenthicPlusChip onSheet star /></span>{/snippet}
+
+<Md3Dialog {title} {role} {oncancel} class="bc-document-dialog bc-document-dialog--{width}" icon={chip ? plus : undefined} centered={false} actions={actions ?? none}>
   {#if text}<p class="bc-document-dialog--text" class:bc-document-dialog--before={!!children}>{text}</p>{/if}
   {@render children?.()}
 </Md3Dialog>
@@ -46,6 +51,10 @@
 
     :global(.bc-md3-dialog.bc-document-dialog .bc-md3-dialog--actions) {
       margin: 24px 24px 0;
+
+      &:not(:has(:global(button))) {
+        display: none;
+      }
 
       :global(button) {
         color: var(--bc-dialog-link);
@@ -79,8 +88,18 @@
       overflow-wrap: anywhere;
     }
 
+    .bc-document-dialog--chip {
+      display: block;
+      margin-bottom: 12px;
+      line-height: 0;
+    }
+
     .bc-document-dialog--before {
       margin-bottom: 16px;
+
+      &:has(+ :global(.bc-document-transfer--text)) {
+        margin-bottom: 12px;
+      }
     }
 
     /* The forms of a place (DocumentGit, DocumentWebdav, the password asked again). */

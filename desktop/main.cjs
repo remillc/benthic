@@ -450,6 +450,7 @@ app.whenReady().then(async () => {
     newHelper: bridge.newHelper,
     vault: bridge.vault,
     accountLogbook: bridge.hasLogbookAccess,
+    forgetAccount: () => bridge.forgetGitAccess({ id: 'main', kind: 'main' }),
     setWindow: (key, open) => windows.setWindow(key, open),
     reload: (key) => windows.reload(key),
     electron: () => ({ dialog, BrowserWindow }),

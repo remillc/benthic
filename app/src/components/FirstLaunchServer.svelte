@@ -28,6 +28,8 @@
   import { failureOf } from '../lib/failure-kind.js';
   import { serverTransport } from '../lib/server-transport.js';
   import { serverUrl } from '../lib/server-url.js';
+  import { doc } from '../lib/document-state.svelte.js';
+  import { signedInOverDocument } from '../lib/document-ui.svelte.js';
   import { currentDevice } from '../lib/device-session.js';
   import { ServerLogbookError, isServerRepository, openServerLogbook } from '../lib/server-logbook.js';
   import { DOWNLOAD_START, downloadFinished, downloadRows, serverDownloadProgress } from '../lib/server-download-progress.js';
@@ -253,6 +255,8 @@
     cancelled = false;
     Object.assign(d, { refused: false, progress: DOWNLOAD_START });
     flow.lookupFailed = false;
+    // A document of Benthic Bureau is open: the diver says first whether it is kept (task 2026-12-14-598).
+    if (doc.on && (await signedInOverDocument(flow.plus.email))) return;
     /** @type {{ remove: () => Promise<void> }|null} */
     let listener = null;
     try {

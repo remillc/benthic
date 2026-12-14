@@ -146,14 +146,15 @@ export function remembered(store) {
  * Whether the logbook of this window is a document the diver saves (Benthic Bureau, task 2026-12-14-596). The one place that tells a
  * Benthic Bureau buyer from a Benthic+ subscriber, whose logbook is the account's and stays as it is: everything of the document
  * asks here (lib/desktop-document.svelte.js `documentOn`). A buyer whose right cannot be checked, or who signed out, keeps the
- * document that is open (read only, « Enregistrer sous… » still offered).
+ * document that is open (read only, « Enregistrer sous… » still offered), and so does one who subscribed to Benthic+ until « Conserver
+ * « Mon carnet » ? » is answered (task 2026-12-14-598).
  * @param {{ enforced: boolean, sample: boolean, plan: import('./desktop-plan.js').Plan, account: boolean, hasDocument: boolean }} state
  *   `enforced`: the desktop app's own window, where the right applies; `account`: the logbook belongs to an account or a repository of
  *   before the documents; `hasDocument`: this computer has a document already
  */
 export function documentMode({ enforced, sample, plan, account, hasDocument }) {
   if (!enforced || sample || account) return false;
-  return plan === 'bureau' || (plan === '' && hasDocument);
+  return plan === 'bureau' || hasDocument;
 }
 
 /**

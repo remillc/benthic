@@ -11275,7 +11275,7 @@ Christian decided this on 14 December 2026, with task 596 (do it after 596). TOD
 - [x] No « Réglages » in the rail; no « Mon carnet ▾ » selector.
 - [x] Screenshots: Windows; on Linux the window frame only (see 601).
 
-## [ ] 2026-12-14-598 Desktop: a Benthic Bureau buyer subscribes to Benthic+ — « Conserver « Mon carnet » ? »
+## [x] 2026-12-14-598 Desktop: a Benthic Bureau buyer subscribes to Benthic+ — « Conserver « Mon carnet » ? »
 
 Christian decided this on 14 December 2026. Read `docs/offre-gratuite.md` in the private benthic-server repository first. Do it after task 596. Mock-ups (canvas « Bureau », row « Passer à Benthic+ : transférer le carnet », Windows only; macOS follows the same flow with its own chrome): `bureau-transfert-offre`, `bureau-transfert-progres`, `bureau-transfert-termine`.
 
@@ -11285,10 +11285,12 @@ Christian decided this on 14 December 2026. Read `docs/offre-gratuite.md` in the
 4. **In both cases** the file « Mon carnet.benthic » (or the git repository, or the WebDAV file) stays where it is and is no longer used: Benthic does not delete it and does not write to it any more.
 
 **Check (tick each in your report):**
-- [ ] The dialog cannot be dismissed without a choice.
-- [ ] Conserver: logbook on the account, title « Benthic », Benthic+ menus.
-- [ ] Ne pas conserver: account logbook or empty logbook; the old file untouched.
-- [ ] Screenshots in the report.
+- [x] The dialog cannot be dismissed without a choice.
+- [x] Conserver: logbook on the account, title « Benthic », Benthic+ menus.
+- [x] Ne pas conserver: account logbook or empty logbook; the old file untouched.
+- [x] Screenshots in the report.
+
+Added, with no mock-up (to confirm): an account that already holds a logbook asks before it is replaced (« Votre compte contient déjà un carnet »); a failure offers « Plus tard » and « Réessayer »; a computer signed in before the subscription asks to sign in again, because its session does not hold the address of the account's logbook.
 
 ## [ ] 2026-12-14-599 Desktop and site: smaller changes that go with tasks 596–598
 
@@ -11301,9 +11303,10 @@ Christian decided these on 14 December 2026. Read `docs/offre-gratuite.md` in th
 5. **Site** (`site/`, fr, en, de, es): « Votre carnet, enregistré où vous voulez » replaces « gardé sur votre ordinateur » / « reste sur votre ordinateur » (home, Bureau page, purchase pages, Comparer); the Bureau page has a new FAQ « Où puis-je enregistrer mon carnet ? » and the box « Pas de synchro automatique : enregistrez sur un ordinateur, ouvrez sur l'autre… »; the Aide page explains moving a logbook between two computers with Fichier › Ouvrir. The site alone may give the example « par exemple votre dossier Dropbox ou OneDrive »; the app does not name these services. **Comparer table:** new row « Carnet enregistré où vous voulez (fichier, dépôt git, WebDAV) » (Benthic ✗, Benthic Bureau ✓, Benthic+ ✗, keep the zebra stripes right), and « Historique des versions et restauration » reads « Avec un dépôt git » under Benthic Bureau. Mock-ups: `site-accueil*`, `site-m-accueil*`, `site-bureau*`, `site-m-bureau*`, `site-aide`, `site-m-aide`, `site-comparer`, `site-m-comparer`.
 
 **Check (tick each in your report):**
-- [ ] Eye button in every password field.
-- [ ] Branch combobox; WebDAV « Parcourir… » and help link.
-- [ ] App texts in four languages; site texts in four languages; Comparer table as drawn.
+- [x] Eye button in every password field (done with 596).
+- [x] Branch combobox; WebDAV « Parcourir… » (done with 596) and help link (to the site's help page, section `#webdav`).
+- [x] App texts in four languages (`bureau-mas-achat-reussi`: that screen is not in the app yet).
+- [ ] Site texts in four languages; Comparer table as drawn.
 - [ ] Screenshots in the report.
 
 ## [x] 2026-12-14-600 Site: a new download page, « Quoi de neuf ? » and one release-notes list shared by the app and the site

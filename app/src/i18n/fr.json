@@ -4781,7 +4781,9 @@
       "manual": "Noter une plongée à la main",
       "manualHelp": "Pour une plongée sans ordinateur",
       "whereDevice": "« {name} » est gardé sur cet ordinateur. Ajoutez vos premières plongées :",
-      "whereAccount": "« {name} » est gardé dans votre compte Benthic+. Ajoutez vos premières plongées :"
+      "whereAccount": "« {name} » est gardé dans votre compte Benthic+. Ajoutez vos premières plongées :",
+      "whereUnsaved": "Ce carnet n’est pas encore enregistré : {menu} › Enregistrer ({shortcut}) pour choisir où le garder. Ajoutez vos premières plongées :",
+      "whereSaved": "Ajoutez vos premières plongées :"
     },
     "closed": {
       "title": "Carnet fermé",
@@ -5671,17 +5673,19 @@
       "annual": "Abonnement annuel",
       "annualUntil": "Abonnement annuel · Jusqu’au {date}",
       "until": "Jusqu’au {date}",
-      "bureauLine": "Votre carnet est gardé sur cet ordinateur.",
-      "bureauLineMac": "Votre carnet est gardé sur ce Mac.",
+      "bureauLine": "Votre carnet, enregistré où vous voulez : sur votre ordinateur, dans un dépôt git ou sur un serveur WebDAV.",
       "plusLine": "Votre carnet, synchronisé et sauvegardé sur tous vos appareils.",
       "included": "Ce qui est inclus",
       "noLogbook": "Votre compte n’a pas encore de carnet.",
       "create": "Commencer un carnet sur cet ordinateur",
       "createMac": "Commencer un carnet sur ce Mac",
-      "createBureauHelp": "Gardé ici, même sans réseau.",
+      "createBureau": "Nouveau carnet",
+      "createBureauHelp": "Vous choisirez où l’enregistrer.",
       "createPlusHelp": "Synchronisé avec vos autres appareils.",
       "import": "Importer un carnet",
-      "importHelp": "Un fichier de Benthic ou d’une autre app, ou divelogs.de."
+      "importHelp": "Un fichier de Benthic ou d’une autre app, ou divelogs.de.",
+      "open": "Ouvrir un carnet",
+      "openHelp": "Un fichier .benthic, un dépôt git, un serveur WebDAV, ou un carnet d’une autre app."
     },
     "noPlan": {
       "title": "Aucun forfait actif",
@@ -5701,8 +5705,7 @@
       "title": "Votre forfait",
       "bureauApp": "L’app Benthic sur cet ordinateur",
       "bureauAppMac": "L’app Benthic sur ce Mac",
-      "bureauLogbook": "Votre carnet, gardé sur cet ordinateur",
-      "bureauLogbookMac": "Votre carnet, gardé sur ce Mac",
+      "bureauLogbook": "Votre carnet, enregistré où vous voulez : sur votre ordinateur, dans un dépôt git ou sur un serveur WebDAV",
       "bureauFiles": "Exportation et importation de carnets",
       "bureauMore": "Benthic+ ajoute la synchro entre appareils, la sauvegarde automatique, l’équipement et les brevets.",
       "plusDevices": "Benthic sur tous vos appareils, ordinateurs compris",
@@ -5720,8 +5723,7 @@
         "one": "Benthic Bureau · {n} plongée",
         "other": "Benthic Bureau · {n} plongées"
       },
-      "kept": "Carnet gardé sur cet ordinateur",
-      "keptMac": "Carnet gardé sur ce Mac",
+      "kept": "Carnet enregistré où vous voulez",
       "checkedAt": "Forfait vérifié à {time}"
     },
     "sample": {
@@ -7779,13 +7781,12 @@
       "saveTitle": "Enregistrer sur un serveur WebDAV",
       "openTitle": "Ouvrir depuis un serveur WebDAV",
       "address": "Adresse du serveur",
+      "example": "https://dav.exemple.com",
       "file": "Fichier",
       "browse": "Parcourir…",
       "username": "Identifiant",
       "password": "Mot de passe",
       "where": "Où trouver cette adresse ?",
-      "help": "Nextcloud : dans « Fichiers », ouvrez les réglages en bas à gauche et copiez l’adresse « WebDAV ». L’adresse de votre Nextcloud suffit aussi.",
-      "helpOther": "Autre serveur : cherchez « WebDAV » dans l’aide de votre hébergeur ou de votre NAS.",
       "folderTitle": "Choisir un dossier",
       "fileTitle": "Choisir un fichier",
       "up": "Dossier parent",
@@ -7853,6 +7854,52 @@
       "recent": "Carnets récents",
       "none": "Aucun carnet récent",
       "forget": "Retirer « {name} » de la liste"
+    },
+    "transfer": {
+      "signInTitle": "Reconnectez-vous à Benthic+",
+      "signInText": "Votre abonnement est actif. Reconnectez-vous sur cet ordinateur pour ouvrir le carnet de votre compte.",
+      "signIn": "Se connecter",
+      "later": "Plus tard",
+      "title": "Conserver « {name} » ?",
+      "text": "Avec Benthic+, Benthic garde votre carnet sur votre compte et l’enregistre automatiquement. Conservez « {name} » pour l’envoyer à votre compte. Sinon, Benthic ouvre le carnet de votre compte, ou un carnet vide s’il n’y en a pas.",
+      "file": "Dans les deux cas, le fichier « {file} » reste sur votre ordinateur et ne sera plus utilisé.",
+      "webdav": "Dans les deux cas, le fichier « {file} » reste sur {host} et ne sera plus utilisé.",
+      "git": "Dans les deux cas, le dépôt {repository} reste tel quel et ne sera plus utilisé.",
+      "none": "« {name} » n’est enregistré nulle part. Si vous ne le conservez pas, Benthic le garde dans son dossier sur cet ordinateur.",
+      "modified": "Si vous le conservez, vos modifications non enregistrées partent avec lui.",
+      "dont": "Ne pas conserver",
+      "keep": "Conserver",
+      "replaceTitle": "Votre compte contient déjà un carnet",
+      "replaceText": {
+        "one": "Le carnet de votre compte a {n} plongée. « {name} » le remplace sur tous vos appareils. L’ancien reste dans l’historique du compte, et Sauvegarde et restauration permet d’y revenir.",
+        "other": "Le carnet de votre compte a {n} plongées. « {name} » le remplace sur tous vos appareils. L’ancien reste dans l’historique du compte, et Sauvegarde et restauration permet d’y revenir."
+      },
+      "replace": "Remplacer",
+      "progressTitle": "Transfert du carnet",
+      "sending": "Transfert de « {name} »",
+      "count": {
+        "one": "{done} sur {n} plongée",
+        "other": "{done} sur {n} plongées"
+      },
+      "openingTitle": "Ouverture du carnet",
+      "opening": "Ouverture du carnet de votre compte",
+      "keepOpen": "Gardez l’app ouverte jusqu’à la fin.",
+      "failedTitle": "Le transfert n’a pas abouti",
+      "failedText": "« {name} » est intact sur cet ordinateur.",
+      "failedPlain": "Rien n’a été modifié sur cet ordinateur.",
+      "UNREACHABLE": "Le serveur Benthic ne répond pas. Vérifiez la connexion à Internet.",
+      "SERVER": "Le serveur Benthic a répondu par une erreur.",
+      "REFUSED": "Le serveur a refusé cet accès. Reconnectez-vous à Benthic+.",
+      "FAILED": "Une erreur s’est produite sur cet ordinateur.",
+      "retry": "Réessayer",
+      "doneTitle": "Votre carnet est dans Benthic+",
+      "doneText": {
+        "one": "Votre plongée se synchronise maintenant sur tous vos appareils. Plus besoin d’enregistrer : Benthic garde chaque modification tout de suite.",
+        "other": "Vos {n} plongées se synchronisent maintenant sur tous vos appareils. Plus besoin d’enregistrer : Benthic garde chaque modification tout de suite."
+      },
+      "doneTextNone": "Votre carnet se synchronise maintenant sur tous vos appareils. Plus besoin d’enregistrer : Benthic garde chaque modification tout de suite.",
+      "doneFile": "Le fichier « {file} » n’est plus utilisé. Gardez-le comme copie ou supprimez-le.",
+      "doneGit": "Le dépôt {repository} n’est plus utilisé. Gardez-le comme copie ou supprimez-le."
     },
     "backup": {
       "name": "Carnet enregistré dans ce dépôt git",

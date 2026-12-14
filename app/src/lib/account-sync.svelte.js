@@ -14,6 +14,7 @@ import { createAccountSyncRunner, initialState } from './account-sync-runner.js'
 import { onAccountData } from './account-sync-signal.js';
 import { isRelease } from './edition.js';
 import { benthicPlusAccount } from './benthic-plus-state.svelte.js';
+import { doc } from './document-state.svelte.js';
 import { autoSyncing, logbook } from './logbook.svelte.js';
 import { onSyncAllowedAgain } from './sync-network.svelte.js';
 import { onPushLive } from './push-state.js';
@@ -41,6 +42,8 @@ let started = false;
 /** Whether this device may sync its account data at all now. @param {{ manual: boolean }} options */
 function allowed({ manual }) {
   if (!isRelease || sideWindow) return false;
+  // The logbook is still a document of Benthic Bureau: its data goes to the account only once the diver answered « Conserver » (task 2026-12-14-598).
+  if (doc.on) return false;
   // Signed in without a subscription (its Benthic+ ended): nothing is synced.
   if (!benthicPlusAccount.signedIn || !benthicPlusAccount.subscribed) return false;
   if (logbook.loading || logbook.welcome || logbook.error || logbook.browsing) return false;

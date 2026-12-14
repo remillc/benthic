@@ -194,8 +194,11 @@ export function startDesktopAccess() {
   }));
 }
 
-/** Whether this window's logbook may be a document (Benthic Bureau, lib/document-ui.svelte.js): false at once for a Benthic+ subscriber, whose start waits for nothing. */
-export const mayHaveDocument = () => accessEnforced && !desktopSample && remembered(deviceStore).plan !== 'plus';
+/**
+ * Whether this window's logbook may be a document (Benthic Bureau, lib/document-ui.svelte.js): false at once for a Benthic+ subscriber,
+ * whose start waits for nothing, unless this computer still has one from before the subscription (task 2026-12-14-598).
+ */
+export const mayHaveDocument = () => accessEnforced && !desktopSample && (remembered(deviceStore).plan !== 'plus' || /** @type {any} */ (globalThis).benthicDesktop?.documentActive === true);
 
 // Development builds only: lets a headless check put the device in any state of the right.
 // @ts-ignore import.meta.env is added by Vite; absent under node:test.
