@@ -253,7 +253,7 @@ export async function listsPaperFlows(h) {
   // among the rows instead of the sticky year line.
   expect('desktop logbook: blocks on the pane, sticky rounded column titles, year headings that scroll', { paper: 'rgba(0, 0, 0, 0)', head: 'rgb(255, 255, 255) sticky 16px', block: 'rgb(255, 255, 255)', stickyYear: false, heading: 'static 14px' }, { paper: deskPaper.paper, head: deskPaper.head, block: deskPaper.block, stickyYear: deskPaper.stickyYear, heading: deskPaper.heading });
   expect('desktop logbook: an open trip header is #E6EEF7', { trip: 'rgb(230, 238, 247)' }, { trip: deskPaper.trip });
-  // The blue band follows the scroll as the Android tablet's: it rises, its counts fade out and the month of the rows under
+  // The blue band follows the scroll as the Android tablet's: its counts fade out and the month of the rows under
   // the column titles fades in (lib/desktop-table.js bandCollapse, bandMonth); the year headings scroll with the rows.
   const bandScroll = await tab.run(async () => {
     const scroll = document.querySelector('.bc-desktop-logbook--scroll');
@@ -274,7 +274,8 @@ export async function listsPaperFlows(h) {
       count: line?.querySelector('.bc-desktop-header--month-count')?.textContent.trim().replace(/\s/g, ' ') ?? '',
       monthOpacity: line ? getComputedStyle(line).opacity : '',
       summary: getComputedStyle(summary).opacity,
-      // The band is BAND_COLLAPSED (140) px high once risen, from the top of its header.
+      // At most BAND_COLLAPSED (140) px high once risen, from the top of its header. The Carnet's header is 128 px high since the boards
+      // redrawn for tasks 2026-12-14-597 and 601 (156 before): already under that height, it stays, and the month takes the counts' place.
       collapsed: bottom() - Math.round(document.querySelector('.bc-desktop-logbook--bar').getBoundingClientRect().top),
       rose: atTop.bottom - bottom() > 0,
       yearScrolls: getComputedStyle(document.querySelector('.bc-desktop-logbook--year')).position,
@@ -283,7 +284,14 @@ export async function listsPaperFlows(h) {
     await sleep(300);
     return out;
   });
-  expect('desktop logbook: scrolled, the band collapses and shows the month of the top rows', { atTop: false, summaryAtTop: '1', month: 'Janvier 2026', count: '3 plongées', monthOpacity: '1', summary: '0', collapsed: 140, rose: true, yearScrolls: 'static' }, bandScroll);
+  if (process.env.BC_SHOTS) {
+    await tab.run(() => ((document.querySelector('.bc-desktop-logbook--scroll').scrollTop = 200), 1));
+    await sleep(300);
+    await shot(tab, 'desktop-logbook-scrolled');
+    await tab.run(() => ((document.querySelector('.bc-desktop-logbook--scroll').scrollTop = 0), 1));
+    await sleep(300);
+  }
+  expect('desktop logbook: scrolled, the band shows the month of the top rows', { atTop: false, summaryAtTop: '1', month: 'Janvier 2026', count: '3 plongées', monthOpacity: '1', summary: '0', collapsed: 128, rose: false, yearScrolls: 'static' }, bandScroll);
   const clickRow = async (selector, index) => {
     const at = await read(tab, selector, index);
     await mouse(tab, 'mousePressed', at.x, at.y);

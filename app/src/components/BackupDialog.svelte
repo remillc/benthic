@@ -10,6 +10,7 @@
   import { logbook } from '../lib/logbook.svelte.js';
   import { navigation } from '../lib/navigation.svelte.js';
   import { backup } from '../lib/backup.svelte.js';
+  import { doc } from '../lib/document-state.svelte.js';
   import { dragDialog } from '../lib/dialog-drag.js';
   import { t } from '../lib/i18n.js';
 
@@ -36,7 +37,7 @@
     </button>
   </div>
   <div class="bc-backup-dialog--body">
-    {#if shown}{#if logbook.benthicPlus}<BackupPanes onbrowse={browse} />{:else}<BackupNotOnServer />{/if}{/if}
+    {#if shown}{#if doc.on && doc.place?.kind === 'git'}<BackupPanes />{:else if logbook.benthicPlus}<BackupPanes onbrowse={browse} />{:else}<BackupNotOnServer />{/if}{/if}
   </div>
 </Popup>
 

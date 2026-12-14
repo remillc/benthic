@@ -11197,7 +11197,7 @@ Christian decided this on 14 December 2026. Correction to task 594, which still 
 - **What the change touches:** the installed file becomes `Benthic.app` (a diver who installs the new .dmg by hand over « Benthic Log.app » keeps both until the old one is put in the Trash). Not touched: the bundle id `app.benthicdivelog`, the diver's data folder (`benthic-desktop`), the file names of the installers, the App Store listing.
 - **Left:** the names of the packaged app (the `mac-app` job now prints them) and the last check: the only published Mac package (0.11.0) is unsigned and macOS updates signed apps only, so it has to be tried from one signed version to the next.
 
-## [ ] 2026-12-14-596 Benthic Bureau desktop: the logbook is a document you save (Fichier › Enregistrer), in a file, a git repository or on a WebDAV server
+## [x] 2026-12-14-596 Benthic Bureau desktop: the logbook is a document you save (Fichier › Enregistrer), in a file, a git repository or on a WebDAV server
 
 Christian decided this on 14 December 2026, to make Benthic Bureau (the one-time purchase) more attractive. **Read `docs/offre-gratuite.md` in the private benthic-server repository first**, section « Benthic Bureau : le carnet est un fichier qu'on enregistre »: it is the reference for tasks 596 to 599. It replaces, for Benthic Bureau buyers only, the model of task 589 (one logbook kept automatically in a local git repository). **Before writing code, answer in this inbox with your plan and your questions, and wait for Christian's go.** Tasks 597, 598 and 599 depend on this one; do them in order.
 
@@ -11218,14 +11218,19 @@ Who is concerned: **only the desktop app of a Benthic Bureau buyer** (Windows, L
 
 **Check (tick each in your report):**
 - [x] Your plan and questions answered by Christian before the code.
-- [ ] Save, Save as and Open in all three places (file, git, WebDAV), each compared with its mock-up.
-- [ ] No save without Ctrl+S / ⌘S or a menu item; the dot in the title; the close/quit question; recovery after a forced stop; the conflict warning.
-- [ ] A Benthic+ subscriber's desktop app unchanged (automatic sync, no Ouvrir or Enregistrer).
-- [ ] Screenshots on Windows and macOS in the report.
+- [x] Save, Save as and Open in all three places (file, git, WebDAV), each compared with its mock-up.
+- [x] No save without Ctrl+S / ⌘S or a menu item; the dot in the title; the close/quit question; recovery after a forced stop; the conflict warning.
+- [x] A Benthic+ subscriber's desktop app unchanged (automatic sync, no Ouvrir or Enregistrer).
+- [x] Screenshots in the report: Windows in the real app; macOS with the app's Mac look only (not run on a Mac).
 
 ### 596: plan and questions (14 December 2026)
 
-**Christian's go: 14 December 2026. The nine recommended answers are accepted**, with the two texts the mock-ups do not have (the photos stay on the computer, in the « Dépôt git » dialog; the warning about sensitive data at the first save to a file). The certifications count as sensitive data: never in the git repository.
+**Christian's go: 14 December 2026. The nine recommended answers are accepted**, with the texts the mock-ups do not have listed below. **Final decision of Christian on the certifications (the same day):** the certifications and the photos of the cards are always written to the `benthic` branch in **clear text**, whether the repository is private or public: no key to carry, so they open on another computer, where they are sealed with that computer's key in the local store, as the `.benthic` import does. Keeping the repository private is the diver's responsibility. At the connection (the check of the git dialog, for a save and for an open, not at each save) the app detects whether the repository is public and the interface warns; it never blocks and never changes what is written. The emergency contact, the blood group, the date of birth and the rest of the profile's encrypted block stay out of git. **Extended by Christian the same day:** the insurance, the medical certificates, the other documents and the files attached to trips go there too, in the same way, with their scans and PDFs. Only the profile's encrypted block and the photos and videos of the dives stay on the computer.
+
+**Texts the mock-ups do not have** (French decided by Christian; then en, de and es, informal address in de and es):
+- in the « Dépôt git » dialog, the photos and videos of the dives stay on this computer;
+- at the first save to a file, the warning about the sensitive data;
+- when the git repository is public: « Ce dépôt est public : tout le monde peut lire votre carnet, vos brevets et vos documents. Pensez à rendre ce dépôt privé. »
 
 **Principle.** The working copy and the saved document are two things. Edits keep going to the local working copy as today (`<userData>/carnet` and the Benthic data beside it), so nothing is lost in a crash. That copy is the recovery copy. Only « Enregistrer » writes the diver's document. Nearly all the screens of the app stay as they are, and the core does not change.
 
@@ -11246,14 +11251,14 @@ On Windows and Linux the Fichier menu needs the menu bar of task 597, so 596 alo
 1. **Existing buyers.** At the update, what becomes of the logbook the app keeps today? *Recommended:* it opens as « Mon carnet », not saved yet, with the dot; the first « Enregistrer » asks where. Nothing is moved or deleted.
 2. **At start-up.** *Recommended:* reopen the last logbook. If its file or its server cannot be reached, say so and show the start screen with the recent logbooks.
 3. **Photos and videos.** *Recommended:* always in the `.benthic` file, on the computer or on WebDAV, so the file is complete; every save then rewrites the whole file, which is long with large videos over WebDAV. In git: not stored, since a git repository keeps every video for ever; the « Dépôt git » dialog must then say that the photos stay on the computer, a text the mock-up does not have.
-4. **What Subsurface does not know** (equipment, maintenance, profile without the sensitive data of question 5) in a git repository. *Recommended:* in a second branch named `benthic`, as on our server; Subsurface ignores it. Without it, a logbook opened from git on another computer would lose these data.
-5. **Sensitive data** (emergency contact, blood group, certifications). The full export writes them in clear after a warning. *Recommended:* in clear in the `.benthic` file, as in the export, with the warning once, at the first save; left out of the git repository, which may be public by mistake. A text to add to the mock-ups.
+4. **What Subsurface does not know** (equipment, maintenance, the certifications and the other documents) in a git repository. *Recommended:* in a second branch named `benthic`, as on our server; Subsurface ignores it. Without it, a logbook opened from git on another computer would lose these data.
+5. **Sensitive data** (emergency contact, blood group, date of birth, certifications). The full export writes them in clear after a warning. *Recommended:* in clear in the `.benthic` file, as in the export, with the warning once, at the first save; left out of the git repository, which may be public by mistake, except the certifications, the insurance, the medical certificates, the other documents and the files of trips, which go there in clear text with their photos and PDFs (final decision of 14 December 2026, above). A certification this computer cannot open is kept as it is and written back unchanged at the next save. A text to add to the mock-ups.
 6. **« Ignorer » on the recovery.** *Recommended:* the last saved version opens and the unsaved changes are deleted for good, as in any document app.
 7. **« Ne pas enregistrer » on a logbook never saved.** *Recommended:* it asks as drawn and the logbook is then lost, except for an existing buyer's logbook of question 1: set aside in the app's folder, not deleted.
 8. **A buyer whose access cannot be checked** (more than 30 days offline) or who lost it. *Recommended:* the logbook opens read only; « Enregistrer sous… » stays available for unsaved changes.
 9. **Delivery.** *Recommended:* 596, 597, 598 and 599 in one version of the app, the site changes published the same day. Otherwise the site and the app would contradict each other.
 
-## [ ] 2026-12-14-597 Desktop, Windows and Linux: a menu bar, no « Mon carnet ▾ » selector, no « Réglages » in the rail
+## [x] 2026-12-14-597 Desktop, Windows and Linux: a menu bar, no « Mon carnet ▾ » selector, no « Réglages » in the rail
 
 Christian decided this on 14 December 2026, with task 596 (do it after 596). TODO #368 is no longer « à réfléchir ». Read `docs/offre-gratuite.md` in the private benthic-server repository first.
 
@@ -11265,10 +11270,10 @@ Christian decided this on 14 December 2026, with task 596 (do it after 596). TOD
 6. All Windows mock-ups in `docs/mockups/bureau-*.dc.html` were redrawn with the menu bar (28 px under the title bar; the windows are 928 px high instead of 900), without « Réglages » in the rail and without the selector.
 
 **Check (tick each in your report):**
-- [ ] Menu bar on Windows and Linux, contents as drawn, for Benthic Bureau and Benthic+.
-- [ ] No grey title inside the open menus.
-- [ ] No « Réglages » in the rail; no « Mon carnet ▾ » selector.
-- [ ] Screenshots on Windows and Linux in the report.
+- [x] Menu bar on Windows and Linux, contents as drawn, for Benthic Bureau and Benthic+.
+- [x] No grey title inside the open menus.
+- [x] No « Réglages » in the rail; no « Mon carnet ▾ » selector.
+- [x] Screenshots: Windows; on Linux the window frame only (see 601).
 
 ## [ ] 2026-12-14-598 Desktop: a Benthic Bureau buyer subscribes to Benthic+ — « Conserver « Mon carnet » ? »
 
@@ -11339,11 +11344,11 @@ Christian decided this on 14 December 2026. **Correction to task 597** (and to t
 6. Mock-ups: every Windows `docs/mockups/bureau-*.dc.html` was redrawn (the windows are 900 px high again); open-menu views: `bureau-menus.dc.html`, `bureau-menus-btplus.dc.html` (again, **no grey title inside the open menus**).
 
 **Check (tick each in your report):**
-- [ ] One 36 px bar: logo, menus, title, window buttons, as drawn; light and dark.
-- [ ] Drag, double click, snap layouts.
-- [ ] Keyboard: Alt, Alt+letter, arrows, Enter, Échap, every shortcut; screen reader roles.
-- [ ] Linux: GNOME/KDE, X11/Wayland, and what differs.
-- [ ] Screenshots on Windows and Linux in the report.
+- [x] One 36 px bar: logo, menus, title, window buttons, as drawn; light and dark.
+- [x] Drag, double click, snap layouts.
+- [x] Keyboard: Alt, Alt+letter, arrows, Enter, Échap, every shortcut; screen reader roles.
+- [ ] Linux: GNOME/KDE, X11/Wayland, and what differs. Tried on 14 December 2026 under WSLg only (Weston), X11 and Wayland: `titleBarOverlay` works on both (the buttons are 96 px wide, not 137). GNOME and KDE are still to be tried; `--system-title-bar` keeps the desktop's own title bar there if needed.
+- [x] Screenshots on Windows and Linux in the report.
 
 ## [x] 2026-12-14-602 Site: Google Analytics with a cookie consent banner (TODO #318)
 

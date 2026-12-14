@@ -1,6 +1,6 @@
 // @ts-check
 // The logbook of the desktop app (one logbook, one window, decided on 12 December 2026): what the window holds, and the
-// commands the Mac's menu bar, the « Mon carnet ▾ » menu of Windows and Linux and the keyboard share: « Nouveau carnet… », « Renommer le
+// commands the Mac's menu bar and the keyboard of Windows and Linux share: « Nouveau carnet… », « Renommer le
 // carnet », « Fermer le carnet ». The main process (desktop/windows.cjs) opens and closes the logbook; this file only asks.
 import { t } from './i18n.js';
 import { desktopApp, desktopMac, layout } from './layout.svelte.js';
@@ -14,6 +14,8 @@ import { getLogbookName, setLogbookName } from './settings.svelte.js';
 import { replaceQuestion, replaceDialog, confirmReplace } from './replace-logbook.js';
 import { exportOpenLogbook, askReplaceDialog } from './replace-logbook-ui.js';
 import { enterFromMenu } from './first-launch.svelte.js';
+import { doc } from './document-state.svelte.js';
+import { onMenuCommand } from './menu-commands.js';
 
 /** @typedef {import('./desktop-logbooks.js').LogbookEntry} LogbookEntry */
 
@@ -185,12 +187,14 @@ export function runCommand(command) {
  */
 export function enableLogbookCommands() {
   if (!desktopApp) return () => {};
-  const offMenu = bridge().onMenu?.((/** @type {string} */ command) => {
+  // A logbook that is a document has its own commands (lib/document-ui.svelte.js documentCommand).
+  const offMenu = onMenuCommand((command) => {
+    if (doc.on) return;
     if (command === 'newLogbook' || command === 'renameLogbook' || command === 'closeLogbook') runCommand(command);
   });
   /** @param {KeyboardEvent} e */
   const keydown = (e) => {
-    if (desktopMac) return;
+    if (desktopMac || doc.on) return;
     const command = logbookShortcut(e);
     if (!command) return;
     // Ctrl+W on the start screen closes the window, as in any application.
@@ -200,7 +204,7 @@ export function enableLogbookCommands() {
   };
   window.addEventListener('keydown', keydown);
   return () => {
-    offMenu?.();
+    offMenu();
     window.removeEventListener('keydown', keydown);
   };
 }

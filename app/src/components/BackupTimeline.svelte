@@ -7,6 +7,7 @@
   import { onMount } from 'svelte';
   import Icon from './Icon.svelte';
   import { backup, loadVersions, moreVersions } from '../lib/backup.svelte.js';
+  import { doc } from '../lib/document-state.svelte.js';
   import { isoOfEpoch } from '../lib/backup-text.js';
   import { formatDate, formatTimeOfDay, localNowIso, oneLine } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
@@ -116,6 +117,6 @@
         </li>
       {/if}
     </ol>
-    <p class="bc-backup--note">{t('backup.timeline.note')} {t('backup.media')}</p>
+    <p class="bc-backup--note">{t('backup.timeline.note')}{#if !doc.on}{' '}{t('backup.media')}{/if}</p>
   {/if}
 </div>

@@ -81,7 +81,7 @@
     .bc-plans-panel {
       position: fixed;
       z-index: 13001;
-      top: 0;
+      top: var(--bc-menu-bar-h);
       right: 0;
       bottom: 0;
       width: min(440px, 100%);

@@ -36,7 +36,8 @@ import { signOutPush } from './push-notifications.svelte.js';
 import { assignMissingIds, idsLookIncomplete, noteIdsList, useDives } from './dive-id.js';
 import { newId } from './short-id.js';
 import { replaceLogbookContents } from './replace-logbook.js';
-import { desktopReadOnly } from './desktop-access.svelte.js';
+import { desktopReadOnly, mayHaveDocument } from './desktop-access.svelte.js';
+import { doc } from './document-state.svelte.js';
 import { onSessionEnded, reportDevice } from './device-session.js';
 
 /** @typedef {import('benthic-core').Dive} Dive */
@@ -968,6 +969,9 @@ function readWelcome() {
   return readWelcomeState() !== 'done';
 }
 
+/** The first launch is over: the window starts again on a logbook opened from elsewhere. */
+export const welcomeDone = () => writeWelcomeState('done');
+
 /** @param {'show'|'done'} value */
 function writeWelcomeState(value) {
   if (ownLogbookWindow()) return;
@@ -1642,11 +1646,18 @@ export async function loadLogbook({ force = false } = {}) {
   undoCleared();
   // The snapshot is for the first load only; a reload shows the loading bars.
   if (loadStarted) logbook.preview = null;
-  const pre = early;
+  let pre = early;
   early = null;
   loadStarted = true;
   logbook.loading = true;
   logbook.error = null;
+  // Benthic Bureau: the logbook is a document, whose start may ask something first (task 2026-12-14-596). Nobody else comes here.
+  if (mayHaveDocument()) {
+    const { documentGate } = await import('./document-ui.svelte.js');
+    if (!(await documentGate())) return;
+    // The core may have started again on the document: what was asked at the very start is asked again.
+    if (doc.on) pre = null;
+  }
   try {
     if (await loadCloud(force, pre)) {
       await countPending();

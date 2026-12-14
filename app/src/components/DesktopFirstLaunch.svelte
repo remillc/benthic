@@ -113,7 +113,7 @@
       /* Above the rail (6000): the mock-ups show the first launch without it. */
       z-index: 6100;
       /* The band about the right to the desktop app sits above (components/DesktopAccessBanner.svelte). */
-      top: var(--bc-access-banner-h, 0px);
+      top: var(--bc-window-top);
       display: flex;
       background: var(--bc-background);
       color: var(--bc-text);

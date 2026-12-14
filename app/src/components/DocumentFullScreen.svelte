@@ -61,7 +61,7 @@
   @layer bc.components {
     .bc-doc-full {
       position: fixed;
-      inset: 0;
+      inset: var(--bc-menu-bar-h) 0 0;
       z-index: 20000;
       display: flex;
       flex-direction: column;

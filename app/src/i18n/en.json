@@ -4741,6 +4741,11 @@
       "failed": "The logbook could not be renamed."
     },
     "menu": {
+      "newDocument": "New Logbook",
+      "open": "Open…",
+      "openRecent": "Open Recent Logbook",
+      "save": "Save",
+      "saveAs": "Save As…",
       "newLogbook": "New Logbook…",
       "closeLogbook": "Close Logbook",
       "renameLogbook": "Rename logbook…",
@@ -5330,6 +5335,18 @@
     "recentDivesLine": "These dives are part of the calculation. Click one to open it."
   },
   "desktop": {
+    "menuBar": {
+      "label": "Menu bar",
+      "file": "File",
+      "undo": "Undo",
+      "paste": "Paste",
+      "view": "View",
+      "profile": "My Diver Profile",
+      "quit": "Quit",
+      "ctrl": "Ctrl",
+      "shift": "Shift",
+      "deleteKey": "Del"
+    },
     "dateTime": "{date} · {time}",
     "noSite": "Site not set",
     "selected": {
@@ -5502,8 +5519,7 @@
       },
       "savedLogbook": "Logbook exported",
       "fileDives": "dives",
-      "fileLogbook": "logbook",
-      "logbook": "Export the logbook…"
+      "fileLogbook": "logbook"
     },
     "resizeColumn": "Resize the “{column}” column"
   },
@@ -7723,6 +7739,163 @@
     "failedTitle": "Could not send",
     "failedText": "Try again later. Your text is kept.",
     "retry": "Try again"
+  },
+  "document": {
+    "save": "Save",
+    "open": "Open",
+    "places": {
+      "saveTitle": "Where do you want to save “{name}”?",
+      "openTitle": "Open a logbook",
+      "openText": "“{name}” will close. You have no changes to save.",
+      "openTextDiscard": "“{name}” will close. Its changes are not saved.",
+      "file": "File on this computer",
+      "git": "Git repository",
+      "webdav": "WebDAV server",
+      "fileSave": "A .benthic file, in the folder you choose.",
+      "gitSave": "Each save keeps a version.",
+      "webdavSave": "Your server or your host’s.",
+      "fileOpen": "A .benthic file, or a logbook from another app.",
+      "gitOpen": "The address of the repository where the logbook is saved.",
+      "webdavOpen": "The address of the server and the file.",
+      "filter": "Dive logbooks"
+    },
+    "git": {
+      "saveTitle": "Save to a git repository",
+      "openTitle": "Open from a git repository",
+      "address": "Repository address",
+      "branch": "Branch",
+      "branches": "Branches of the repository",
+      "suggestions": "Branch suggestions",
+      "default": "default",
+      "username": "User name",
+      "token": "Token or password",
+      "note": "Each save adds a version to the repository. Offline, it is sent with the next save.",
+      "media": "The photos and videos of the dives stay on this computer.",
+      "public": "This repository is public: anyone can read your logbook, your certifications and your documents. Consider making it private."
+    },
+    "webdav": {
+      "saveTitle": "Save to a WebDAV server",
+      "openTitle": "Open from a WebDAV server",
+      "address": "Server address",
+      "file": "File",
+      "browse": "Browse…",
+      "username": "User name",
+      "password": "Password",
+      "where": "Where do I find this address?",
+      "help": "Nextcloud: in “Files”, open the settings at the bottom left and copy the “WebDAV” address. The address of your Nextcloud works too.",
+      "helpOther": "Another server: search for “WebDAV” in the help of your host or your NAS.",
+      "folderTitle": "Choose a folder",
+      "fileTitle": "Choose a file",
+      "up": "Parent folder",
+      "empty": "No folder or logbook here.",
+      "choose": "Choose this folder",
+      "loading": "Reading the folder…"
+    },
+    "checking": "Connecting to the server…",
+    "question": {
+      "title": "Save the changes to “{name}”?",
+      "text": "If you don’t save, the changes made since the last save are lost.",
+      "textNever": "This logbook was never saved. If you don’t save it, it is lost.",
+      "textAside": "This logbook was never saved. If you don’t save it, Benthic keeps it in its folder on this computer.",
+      "dont": "Don’t save"
+    },
+    "recovery": {
+      "title": "Recover the unsaved changes?",
+      "text": "Benthic closed before you saved “{name}”. The changes made until {date} at {time} can be recovered.",
+      "textNoTime": "Benthic closed before you saved “{name}”. The changes can be recovered.",
+      "ignore": "Discard",
+      "recover": "Recover"
+    },
+    "conflict": {
+      "title": "“{name}” changed elsewhere",
+      "text": "Another version was saved there since you opened it, for example on another computer. Replacing it erases those changes.",
+      "existsTitle": "There is already a logbook there",
+      "existsText": "Replacing it erases its content.",
+      "existsTextGit": "Your logbook becomes the last version of the repository. The earlier versions stay in its history.",
+      "replace": "Replace anyway",
+      "as": "Save under another name",
+      "pendingText": "This computer has versions that are not in the repository yet, and another version was saved there. Which one do you want to open?",
+      "mine": "This computer’s",
+      "theirs": "The repository’s"
+    },
+    "password": {
+      "title": "Password for “{name}”",
+      "text": "{place} asks for the password or token of {user}.",
+      "textNoUser": "{place} asks for a password or token."
+    },
+    "personal": {
+      "title": "This file holds sensitive data",
+      "text": "Anyone who has the file can read your profile, your emergency contact, your blood group, your certifications and your documents."
+    },
+    "progress": {
+      "saving": "Saving “{name}”",
+      "opening": "Opening the logbook",
+      "prepare": "Preparing the file…",
+      "send": "Writing the logbook…",
+      "fetch": "Reading the logbook…",
+      "verify": "Checking the file…",
+      "media": "Copying the photos and videos…",
+      "build": "Reading the dives…"
+    },
+    "saved": "Logbook saved",
+    "savedOffline": "Version kept on this computer. It is sent with the next save online.",
+    "savedMissing": "Logbook saved. Photos or videos not on this computer: {n}.",
+    "savedPassword": "Logbook saved. The password will be asked at the next start.",
+    "offline": "Offline: this computer’s last version",
+    "unreachable": {
+      "title": "“{name}” cannot be opened",
+      "retry": "Try again",
+      "others": "Other logbooks"
+    },
+    "closed": {
+      "recent": "Recent logbooks",
+      "none": "No recent logbook",
+      "forget": "Remove “{name}” from the list"
+    },
+    "backup": {
+      "name": "Logbook saved in this git repository",
+      "note": "A version is kept each time you save. Nothing is lost when you restore: the current logbook is kept too."
+    },
+    "errors": {
+      "saveTitle": "The logbook is not saved",
+      "openTitle": "The logbook does not open",
+      "otherTitle": "The action was not done",
+      "kept": "Your changes are kept in Benthic.",
+      "required": "This field is required.",
+      "fileName": "This file name is not valid.",
+      "UNSAVED": "This logbook has unsaved changes.",
+      "NO_PLACE": "Choose where to save this logbook.",
+      "CONFLICT": "Another version was saved there.",
+      "UNSENT": "This logbook has versions that are not in its repository yet. Open it and save it online first.",
+      "NO_VERSION": "This logbook has no saved version.",
+      "NO_DOCUMENT": "No logbook is open.",
+      "NOT_AVAILABLE": "This logbook cannot be saved elsewhere.",
+      "NOT_A_LOGBOOK": "There is no dive logbook there.",
+      "BAD_LOGBOOK": "This logbook cannot be read.",
+      "NOT_BENTHIC": "This file is not a Benthic logbook.",
+      "INCOMPLETE": "This file is damaged or incomplete.",
+      "TOO_NEW": "This logbook comes from a newer version of Benthic. Update the app.",
+      "CANCELLED": "Operation cancelled.",
+      "NOT_SAVED_LOCALLY": "The last change could not be written on this computer. Check the free space.",
+      "CREDENTIALS_NEEDED": "The password is needed.",
+      "BAD_CREDENTIALS": "The user name, password or token is refused.",
+      "DENIED": "This account is not allowed to write there.",
+      "BAD_ADDRESS": "This address is not valid.",
+      "INSECURE_ADDRESS": "The address must start with https://.",
+      "BAD_BRANCH": "This branch name is not valid.",
+      "NETWORK": "The server does not answer. Check the internet connection.",
+      "SERVER": "The server refused the request. Try again later.",
+      "NOT_FOUND": "Nothing was found there. The logbook may have been moved or deleted.",
+      "NOT_READABLE": "Benthic is not allowed to read this file.",
+      "NOT_WRITABLE": "Benthic is not allowed to write in this folder.",
+      "DISK_FULL": "There is not enough free space.",
+      "BUSY": "The logbook is in use by another operation or another app. Try again in a moment.",
+      "WRITE_FAILED": "The file could not be written. The old one is intact.",
+      "TOO_BIG": "A document is too big for this repository (100 MB at most on GitHub). Remove it, or save the logbook to a file.",
+      "NO_REPOSITORY": "This logbook is not in a git repository.",
+      "UNKNOWN_COMMIT": "This version no longer exists.",
+      "FAILED": "An unexpected error occurred. Try again."
+    }
   },
   "oldWebView": {
     "title": "Update Android System WebView",

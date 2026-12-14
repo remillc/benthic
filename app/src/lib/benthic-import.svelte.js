@@ -128,7 +128,7 @@ export function openBenthicSource(source) {
  * as a file carries its reference file too (`media/`), written by addDiveFileData.
  * @returns {import('./benthic-import.js').MediaDeps|undefined}
  */
-function deviceMedia() {
+export function deviceMedia() {
   const core = /** @type {any} */ (BenthicCore);
   if (typeof core.mediaAdopt !== 'function') return undefined;
   /** @type {string[]} */

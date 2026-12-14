@@ -31,7 +31,7 @@ export async function desktopHeaderFlows(h) {
       const box = head?.getBoundingClientRect();
       const frame = root?.getBoundingClientRect();
       const colour = (el) => (el ? getComputedStyle(el).color : '');
-      const title = head?.querySelector('.bc-desktop-header--title, .bc-logbook-selector--pill');
+      const title = head?.querySelector('.bc-desktop-header--title');
       return {
         header: !!head,
         band: !!band,
@@ -63,9 +63,10 @@ export async function desktopHeaderFlows(h) {
     const r = await read(page);
     expect(`${label}: the shared band header, white title, on the first column only, no grey bar`, { header: true, band: true, gradient: true, tiled: true, white: true, columnOnly: true, fits: true, oldBar: false }, { header: r.header, band: r.band, gradient: r.gradient, tiled: r.tiled, white: r.white, columnOnly: r.columnOnly, fits: r.fits, oldBar: r.oldBar });
     if (!r.fits) console.log('   ', r.rects);
-    // The mock-ups measure 156 (Carnet, two summary lines), 128 (Sites), 134 (Statistiques, Outils on one summary line):
+    // The mock-ups measure 128 (Carnet: a 72 px row with the plain heading and two summary lines, since the boards redrawn on 14 December 2026 for
+    // tasks 597 and 601; 156 with the « Mon carnet ▾ » pill), 128 (Sites), 134 (Statistiques, Outils on one summary line):
     // 4 px above the row, 52 px under it for the dive profile and the wave. A few px for the fonts.
-    const mock = { Carnet: 156, Sites: 128, Statistiques: 134, Outils: 134 }[label];
+    const mock = { Carnet: 128, Sites: 128, Statistiques: 134, Outils: 134 }[label];
     expect(`${label}: the header is as high as the mock-up (${mock} px, within 8 px)`, "ok", Math.abs(r.height - mock) <= 8 ? "ok" : `${r.height} px`);
     expect(`${label}: the wave is one 400 px tile repeated (a wave every 200 px), not stretched`, '400px 18px', r.waveTile);
     if (process.env.BC_SHOTS) await shot(tab, `desktop-header-${name ?? 'logbook'}`);
@@ -104,7 +105,7 @@ export async function desktopHeaderFlows(h) {
       return new Promise((resolve) =>
         setTimeout(() => {
           const lines = [...head.querySelectorAll('.bc-desktop-logbook--summary')];
-          const pill = head.querySelector('.bc-logbook-selector--pill')?.getBoundingClientRect();
+          const title = head.querySelector('.bc-desktop-logbook--title')?.getBoundingClientRect();
           const box = head.getBoundingClientRect();
           const first = lines[0]?.getBoundingClientRect();
           const next = head.nextElementSibling?.getBoundingClientRect();
@@ -113,8 +114,8 @@ export async function desktopHeaderFlows(h) {
             rows: lines.map((l) => Math.round(l.getBoundingClientRect().height)),
             colour: lines.map((l) => getComputedStyle(l).color),
             size: lines.map((l) => getComputedStyle(l).fontSize),
-            gap: pill && first ? Math.round(first.top - pill.bottom) : -1,
-            pillLabel: head.querySelector('.bc-logbook-selector--title')?.textContent.trim(),
+            gap: title && first ? Math.round(first.top - title.bottom) : -1,
+            label: head.querySelector('.bc-desktop-logbook--title')?.textContent.trim(),
             inside: !!first && lines.every((l) => l.getBoundingClientRect().bottom <= box.bottom + 0.5),
             clear: !next || next.top >= box.bottom - 40,
           });
@@ -123,9 +124,9 @@ export async function desktopHeaderFlows(h) {
     }, width);
     expect(`Carnet at ${width} px: two summary lines, the second with a capital`, true, r.lines.length === 2 && /^\d+ /.test(r.lines[0]) && /·/.test(r.lines[0]) && /^[A-Z]/.test(r.lines[1]));
     expect(`Carnet at ${width} px: 13 px, #D4E2F2, one line each (no wrap)`, { size: '13px 13px', colour: 'rgb(212, 226, 242) rgb(212, 226, 242)', oneLine: true }, { size: r.size.join(' '), colour: r.colour.join(' '), oneLine: r.rows.every((h) => h < 26) });
-    expect(`Carnet at ${width} px: 10 px between the pill and the first line (2 px + the 8 px added)`, 10, r.gap);
+    expect(`Carnet at ${width} px: 2 px between the title and the first line, as on the Mac (the pill of the logbook's menu left with task 2026-12-14-597)`, 2, r.gap);
     expect(`Carnet at ${width} px: the lines are inside the header, the list is not covered`, true, r.inside && r.clear);
-    expect(`Carnet at ${width} px: the pill reads « Mon carnet » for a logbook without a name`, 'Mon carnet', r.pillLabel);
+    expect(`Carnet at ${width} px: the title reads « Mon carnet » for a logbook without a name`, 'Mon carnet', r.label);
     if (process.env.BC_SHOTS) await shot(tab, `desktop-header-carnet-${width}`);
   }
 

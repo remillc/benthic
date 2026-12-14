@@ -866,7 +866,7 @@
        under the status bar, over every bar of the app. */
     .bc-site-map.bc-map-fullscreen {
       position: fixed;
-      inset: 0;
+      inset: var(--bc-menu-bar-h) 0 0;
       z-index: 12000;
     }
 

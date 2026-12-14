@@ -85,6 +85,10 @@ test('every password field of the app has the button', () => {
     assert.match(src, re, file);
     assert.match(src, /type=\{revealedType\(type, shown\)\}/, file);
   }
+  // The desktop's document dialogs (task 2026-12-14-596): a field of text or of password.
+  const documentField = read('app/src/components/DocumentField.svelte');
+  assert.match(documentField, /\{#if type === 'password'\}\s*<PasswordToggle/);
+  assert.match(documentField, /type=\{revealedType\(type === 'password' \? 'password' : 'text', shown\)\}/);
   // AccountField's iOS row and outlined field each have one; its filled field is TextField's.
   assert.equal(read('app/src/components/AccountField.svelte').match(/<PasswordToggle/g)?.length, 2);
   // A raw <input type="password"> anywhere else would have no button.
@@ -94,7 +98,7 @@ test('every password field of the app has the button', () => {
       assert.doesNotMatch(m[0], /type="password"/, `${file}: a raw password input without its show/hide button`);
     }
     if (/type="password"/.test(src)) {
-      assert.match(src, /<(ReleaseField|TextField|AccountField)\b/, `${file} uses a field component with the button`);
+      assert.match(src, /<(ReleaseField|TextField|AccountField|DocumentField)\b/, `${file} uses a field component with the button`);
     }
   }
 });

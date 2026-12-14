@@ -278,6 +278,13 @@ export function createProfile(store, box, { now = () => new Date(), id = newId }
       return !!file && Object.hasOwn(file, 'dateOfBirth');
     },
 
+    /** Whether this device can open the sealed block of the profile (true when there is none). */
+    async canOpenInfo() {
+      const file = await store.read(DIVER);
+      if (!file?.enc) return true;
+      return readSealed(file, true).then(() => true, () => false);
+    },
+
     /** Removes the blood group from the sealed block; the rest of the file stays. */
     async deleteBloodGroup() {
       await migrateBirthDate();
@@ -307,9 +314,9 @@ export function createProfile(store, box, { now = () => new Date(), id = newId }
       return info;
     },
 
-    /** Saves the information. @param {DiverInfo} info */
-    async saveInfo(info) {
-      const problems = infoProblems(info, now().toISOString().slice(0, 10));
+    /** Saves the information. `check: false`: what a saved logbook holds is taken as it is. @param {DiverInfo} info @param {{ check?: boolean }} [options] */
+    async saveInfo(info, { check = true } = {}) {
+      const problems = check ? infoProblems(info, now().toISOString().slice(0, 10)) : {};
       if (Object.keys(problems).length) throw new Error(`INVALID_INFO:${Object.keys(problems).join(',')}`);
       const file = (await store.readStrict(DIVER)) ?? { format: 1 };
       const sealed = await readSealed(file, true);
@@ -399,11 +406,12 @@ export function createProfile(store, box, { now = () => new Date(), id = newId }
      * new (a JPEG, or a PDF with `mime`); a kept file that is not in the list is removed. Without `files`, `photos` (by
      * side) works as in `saveCertification` and the other files stay.
      * @param {{ id?: string, kind: DocumentKind, agency?: string, agencyName?: string, level?: string, number?: string, issuedOn?: string, instructor?: string, instructorNumber?: string, instructorCert?: boolean, title?: string, expiresOn?: string, notifyDays?: number, insurer?: string, plan?: string, policyNumber?: string, emergencyPhone?: string, startsOn?: string, doctor?: string, notes?: string, photos?: { front?: Uint8Array|null, back?: Uint8Array|null }, files?: { side: 'front'|'back'|'page', page?: number, hash?: string, bytes?: Uint8Array, mime?: string }[] }} f
+     * @param {{ check?: boolean }} [options] `check: false`: what a saved logbook holds is taken as it is, even a field left empty
      * @returns {Promise<Certification>}
      */
-    async saveDocument(f) {
+    async saveDocument(f, { check = true } = {}) {
       const kind = DOCUMENT_KINDS.includes(f.kind) ? f.kind : 'certification';
-      const problems = documentProblems(kind, { ...f, agency: f.agency ?? '', level: f.level ?? '', number: f.number ?? '' }, now().toISOString().slice(0, 10));
+      const problems = !check ? {} : documentProblems(kind, { ...f, agency: f.agency ?? '', level: f.level ?? '', number: f.number ?? '' }, now().toISOString().slice(0, 10));
       if (Object.keys(problems).length) throw new Error(`INVALID_CERTIFICATION:${Object.keys(problems).join(',')}`);
       const existingFile = f.id ? await cardFile(f.id, true) : null;
       const existing = existingFile ? await api.openCertification(existingFile, true) : null;

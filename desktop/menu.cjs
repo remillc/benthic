@@ -2,15 +2,16 @@
 // The macOS menu bar (task 2026-11-15-169, section 6; docs/system-design.md, section 7).
 // Each item sends a command to the interface, which acts as its own shortcut does (Undo
 // in a text field undoes the typing, in the logbook the last change). Windows and Linux
-// have no menu bar.
+// have their menu bar in the page (app/src/components/MenuBar.svelte, task 2026-12-14-597).
 'use strict';
 
 /**
  * The menu bar's content (tests/desktop/menu.test.mjs reads it without Electron).
  * @param {any} texts the app's translations (app/src/i18n/<lang>.json)
  * @param {(command: string) => void} send
- * @param {{ profileAvailable?: boolean, actions?: { openProfile?: () => void, closeLogbook?: () => void } }} [logbooks]
- *   what the logbook items do in the main process (one logbook since 12 December 2026)
+ * @param {{ profileAvailable?: boolean, documents?: { on: boolean, recents: { id: string, name: string }[] }, actions?: { openProfile?: () => void, closeLogbook?: () => void } }} [logbooks]
+ *   what the logbook items do in the main process (one logbook since 12 December 2026); `documents`: the logbook is a document
+ *   of Benthic Bureau (task 2026-12-14-596), with its own Fichier menu
  * @returns {import('electron').MenuItemConstructorOptions[]}
  */
 function menuTemplate(texts, send, logbooks = {}) {
@@ -22,6 +23,19 @@ function menuTemplate(texts, send, logbooks = {}) {
     ...(accelerator ? { accelerator } : {}),
     click: () => send(command),
   });
+  const closeItem = { label: l.closeLogbook, accelerator: 'Cmd+W', click: () => actions.closeLogbook?.() };
+  const recents = logbooks.documents?.recents ?? [];
+  const logbookItems = logbooks.documents?.on
+    ? [
+        item(l.newDocument, 'newLogbook', 'Shift+Cmd+N'),
+        item(l.open, 'openLogbook', 'Cmd+O'),
+        { label: l.openRecent, enabled: recents.length > 0, submenu: recents.map((r) => item(r.name, `openRecent:${r.id}`)) },
+        { type: 'separator' },
+        item(l.save, 'save', 'Cmd+S'),
+        item(l.saveAs, 'saveAs', 'Shift+Cmd+S'),
+        closeItem,
+      ]
+    : [item(l.newLogbook, 'newLogbook', 'Shift+Cmd+N'), item(l.renameLogbook, 'renameLogbook'), { type: 'separator' }, closeItem];
   return [
     {
       label: 'Benthic',
@@ -43,10 +57,7 @@ function menuTemplate(texts, send, logbooks = {}) {
     {
       label: m.file,
       submenu: [
-        item(l.newLogbook, 'newLogbook', 'Shift+Cmd+N'),
-        item(l.renameLogbook, 'renameLogbook'),
-        { type: 'separator' },
-        { label: l.closeLogbook, accelerator: 'Cmd+W', click: () => actions.closeLogbook?.() },
+        ...logbookItems,
         { type: 'separator' },
         item(m.newDive, 'new', 'Cmd+N'),
         item(m.import, 'import', 'Cmd+I'),

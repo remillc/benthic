@@ -16,6 +16,16 @@ test('the menus of the mock-up, in its order', () => {
   assert.deepEqual(shown.map((m) => m.label), ['Benthic', 'Fichier', 'Édition', 'Affichage', 'Plongée', 'Fenêtre', 'Aide']);
 });
 
+test('« Fichier » of a Benthic Bureau buyer: the logbook is a document (task 2026-12-14-596); nobody else has those items', () => {
+  const sent = [];
+  const file = menuTemplate(texts, (c) => sent.push(c), { documents: { on: true, recents: [{ id: 'f-1', name: 'Club' }] } })[1];
+  assert.deepEqual(names(file).slice(0, 6), ['Nouveau carnet', 'Ouvrir…', 'Ouvrir un carnet récent', 'Enregistrer', 'Enregistrer sous…', 'Fermer le carnet']);
+  const recent = file.submenu.find((i) => i.submenu);
+  recent.submenu[0].click();
+  assert.deepEqual(sent, ['openRecent:f-1']);
+  for (const menu of [template[1], menuTemplate(texts, () => {}, { documents: { on: false, recents: [] } })[1]]) assert.deepEqual(names(menu).slice(0, 3), ['Nouveau carnet…', 'Renommer le carnet…', 'Fermer le carnet']);
+});
+
 test('« Fenêtre » is translated', () => {
   assert.deepEqual(names(shown[5]), ['Réduire', 'Zoom', 'Tout ramener au premier plan']);
 });

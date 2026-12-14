@@ -21,8 +21,10 @@
   import DesktopEditTogetherDialog from '../components/DesktopEditTogetherDialog.svelte';
   import ShiftTimeDialog from '../components/ShiftTimeDialog.svelte';
   import { desktopSample } from '../lib/desktop-sample.js';
-  import DesktopLogbookSelector from '../components/DesktopLogbookSelector.svelte';
-  import { exportClosed } from '../lib/desktop-logbooks.svelte.js';
+  import { exportClosed, windowLogbook } from '../lib/desktop-logbooks.svelte.js';
+  import { displayName } from '../lib/desktop-logbooks.js';
+  import { getLogbookName } from '../lib/settings.svelte.js';
+  import { onMenuCommand } from '../lib/menu-commands.js';
   import DesktopLogbookReady from '../components/DesktopLogbookReady.svelte';
   import FlightBanner from '../components/FlightBanner.svelte';
   import ChoiceDialog from '../components/ChoiceDialog.svelte';
@@ -193,7 +195,7 @@
   const offsets = $derived(rowOffsets(rows));
 
   // --- The blue band follows the scroll, as the Android tablet's (BandBackdrop, Logbook.svelte's stickyMonth): it rises
-  // until it is BAND_COLLAPSED high, its counts rise and fade out, and the month of the rows under the column titles fades
+  // until it is BAND_COLLAPSED high (at 128 px it already is lower and stays; `travel` is then 0), its counts rise and fade out, and the month of the rows under the column titles fades
   // in. The header keeps its full height drawn but takes only the collapsed one in the layout: the table's top starts
   // under it, with a spacer of `travel` px above the column titles, so that the band and the rows rise together.
   /** The band's full height, measured. */
@@ -551,6 +553,9 @@
 
   let exporting = $state(false);
   let exportWhole = $state(false);
+  /** « Imprimer… »: the dialog opens on the PDF. */
+  let exportFormat = $state('');
+  const logbookTitle = $derived(getLogbookName() || displayName(windowLogbook() ?? { name: '' }, t));
 
   // The right to the desktop app (task 2026-11-27-414): without it the logbook is read only. Nothing that writes is offered here,
   // and the core refuses the writes under the screens (plugins/benthic-core/read-only.js).
@@ -1001,7 +1006,15 @@
         pasteDives();
         return true;
       case 'export':
-        // The dialog offers the selection, the filtered dives or the whole logbook (task 189).
+        // The dialog offers the selection, the filtered dives or the whole logbook (task 189). From the menu bar of Windows and Linux
+        // it opens on the whole logbook unless several dives are selected, as « Exporter le carnet… » of the logbook's menu did:
+        // the dive on screen is always selected, and has its own button.
+        exportWhole = !desktopMac && desk.selection.ids.length < 2;
+        exporting = true;
+        return true;
+      case 'print':
+        // The logbook on paper is its PDF: the same dialog, on that format.
+        exportFormat = 'pdf';
         exporting = true;
         return true;
       case 'addToTrip':
@@ -1108,12 +1121,12 @@
     /** @param {Event} e */
     const fromDetail = (e) => command(/** @type {CustomEvent<string>} */ (e).detail);
     window.addEventListener('bc-desktop-command', fromDetail);
-    const off = /** @type {any} */ (window).benthicDesktop?.onMenu?.((/** @type {string} */ c) => inUse() && command(c));
+    const off = onMenuCommand((c) => void (inUse() && command(c)));
     return () => {
       window.removeEventListener('keydown', keydown);
       window.removeEventListener('paste', paste);
       window.removeEventListener('bc-desktop-command', fromDetail);
-      off?.();
+      off();
     };
   });
 
@@ -1175,9 +1188,8 @@
     <DesktopHeader class="bc-desktop-logbook--bar{narrow ? ' bc-desktop-logbook--narrow' : ''}{fieldOpen ? ' bc-desktop-logbook--searching' : ''}" bind:el={barEl} sync collapse={band} month={bandLine}>
       <!-- The list column's own header (task 2026-11-15-192): the title, the count on one line under it. -->
       <div class="bc-desktop-logbook--titles">
-        <!-- One logbook (12 December 2026): no logbook selector; « Nouveau carnet… », « Renommer… », « Exporter le carnet… » and
-             « Fermer le carnet » are in the « … » menu on Windows and Linux, in the File menu on the Mac. -->
-        {#if desktopMac || desktopSample}<h1 class="bc-desktop-logbook--title bc-desktop-header--title">{t('logbook.title')}</h1>{:else}<DesktopLogbookSelector onimport={() => choose('import')} onexport={() => ((exportWhole = true), (exporting = true))} />{/if}
+        <!-- The logbook's name (task 2026-12-14-597): what is done with the logbook is in the menu bar. The Mac and the sample say « Carnet ». -->
+        <h1 class="bc-desktop-logbook--title bc-desktop-header--title">{desktopMac || desktopSample ? t('logbook.title') : logbookTitle}</h1>
         {#each summaryLines as line, i (i)}<p class="bc-desktop-logbook--summary bc-desktop-header--summary bc-value" title={line}>{line}</p>{/each}
       </div>
       {#if !narrow || fieldOpen}
@@ -1445,7 +1457,8 @@
       all={logbook.dives.map((d) => d.id)}
       prefs={logbook.prefs}
       whole={exportWhole}
-      onclose={() => ((exporting = false), (exportWhole = false), exportClosed())}
+      format={exportFormat}
+      onclose={() => ((exporting = false), (exportWhole = false), (exportFormat = ''), exportClosed())}
     />
   {/if}
   {#if validating}
@@ -1484,13 +1497,15 @@
       margin: 0;
       font-family: var(--bc-title-font);
       font-size: 22px;
+      line-height: 26px;
       font-weight: 500;
       color: var(--bc-text);
     }
     /* Two lines (task 2026-11-29-438), each one cut with an ellipsis, never a third. */
     .bc-desktop-logbook--summary {
-      margin: 2px 0 0;
+      margin: 0;
       font-size: 13px;
+      line-height: 16px;
       color: var(--bc-text-2);
       white-space: nowrap;
       overflow: hidden;

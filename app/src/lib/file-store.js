@@ -10,6 +10,7 @@
 //
 // The contract of a backend (paths are text, contents are text):
 //  - get(path) -> text|null; list(prefix) -> paths that start with prefix;
+//  - entries() -> every [path, text], read in one transaction: one moment of the store;
 //  - apply(writes, removes): all the changes or none (one transaction), so a crash never leaves half a change.
 //  - applyTracked(writes, removes): apply changes and add their paths to meta/pending.json in the same transaction.
 //  - applyTrackedIfUnchanged(expected, writes, removes): the same, only if all files still match expected.
@@ -22,6 +23,7 @@
  * @typedef {Object} FileBackend
  * @property {(path: string) => Promise<string|null>} get
  * @property {(prefix: string) => Promise<string[]>} list
+ * @property {() => Promise<[string, string][]>} entries
  * @property {(writes: [string, string][], removes: string[]) => Promise<void>} apply
  * @property {(writes: [string, string][], removes: string[]) => Promise<void>} applyTracked
  * @property {(expected: [string, string|null][], writes: [string, string][], removes: string[]) => Promise<boolean>} applyTrackedIfUnchanged
@@ -115,6 +117,9 @@ export function memoryBackend() {
     },
     async list(prefix) {
       return [...files.keys()].filter((p) => p.startsWith(prefix)).sort();
+    },
+    async entries() {
+      return [...files].sort(([a], [b]) => (a < b ? -1 : 1));
     },
     async apply(writes, removes) {
       for (const [path, text] of writes) files.set(path, text);
@@ -259,6 +264,25 @@ export function indexedDbBackend(factory = globalThis.indexedDB) {
     async list(prefix) {
       const keys = await run('readonly', (s) => s.getAllKeys(IDBKeyRange.bound(prefix, `${prefix}￿`)));
       return keys.map(String).sort();
+    },
+    async entries() {
+      const db = await open();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE, 'readonly');
+        const store = tx.objectStore(STORE);
+        const keys = store.getAllKeys();
+        const values = store.getAll();
+        tx.oncomplete = () => {
+          /** @type {[string, string][]} */
+          const all = [];
+          keys.result.forEach((key, i) => {
+            if (typeof values.result[i] === 'string') all.push([String(key), values.result[i]]);
+          });
+          resolve(all.sort(([a], [b]) => (a < b ? -1 : 1)));
+        };
+        tx.onerror = () => reject(tx.error);
+        tx.onabort = () => reject(tx.error);
+      });
     },
     async apply(writes, removes) {
       const db = await open();
@@ -449,6 +473,17 @@ export function indexedDbBackend(factory = globalThis.indexedDB) {
   };
 }
 
+/** The writes of the stores of this window, and when the last one was (ms): the logbook document reads the data again only when it moved. */
+export const storeWrites = { count: 0, at: 0 };
+
+/** @template T @param {Promise<T>} write @returns {Promise<T>} */
+const noted = (write) =>
+  write.then((result) => {
+    storeWrites.count++;
+    storeWrites.at = Date.now();
+    return result;
+  });
+
 /**
  * The store: JSON objects by path, over a backend.
  * @param {FileBackend} backend
@@ -487,24 +522,28 @@ export function createFileStore(backend) {
     /** @param {string} prefix */
     list: (prefix) => backend.list(prefix),
     /** @param {string} path @param {unknown} value */
-    write: (path, value) => backend.apply([[path, sortedJson(value)]], []),
+    write: (path, value) => noted(backend.apply([[path, sortedJson(value)]], [])),
     /** @param {string} path */
-    remove: (path) => backend.apply([], [path]),
+    remove: (path) => noted(backend.apply([], [path])),
+    /** Every file as it is stored, at one moment, in path order (lib/desktop-document-data.js). */
+    entries: () => backend.entries(),
+    /** Files written as given, not read again nor sorted; recorded as changes like any edit. @param {[string, string][]} writes @param {string[]} removes */
+    replaceTexts: (writes, removes) => noted(backend.applyTracked(writes, removes)),
     /** Several changes at once, all or none. @param {{ writes?: [string, unknown][], removes?: string[] }} changes */
-    batch: ({ writes = [], removes = [] }) => backend.apply(writes.map(([p, v]) => [p, sortedJson(v)]), removes),
+    batch: ({ writes = [], removes = [] }) => noted(backend.apply(writes.map(([p, v]) => [p, sortedJson(v)]), removes)),
     /** Changes and their pending paths in one transaction. @param {{ writes?: [string, unknown][], removes?: string[] }} changes */
-    trackedBatch: ({ writes = [], removes = [] }) => backend.applyTracked(writes.map(([p, v]) => [p, sortedJson(v)]), removes),
+    trackedBatch: ({ writes = [], removes = [] }) => noted(backend.applyTracked(writes.map(([p, v]) => [p, sortedJson(v)]), removes)),
     /** @param {[string, string|null][]} expected @param {{ writes?: [string, unknown][], removes?: string[] }} changes */
     trackedBatchIfUnchanged: (expected, { writes = [], removes = [] }) =>
-      backend.applyTrackedIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes),
+      noted(backend.applyTrackedIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes)),
     /** Several changes, all or none, only if the files still hold the texts read. Nothing is added to the pending list. @param {[string, string|null][]} expected @param {{ writes?: [string, unknown][], removes?: string[] }} changes */
-    batchIfUnchanged: (expected, { writes = [], removes = [] }) => backend.applyIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes),
+    batchIfUnchanged: (expected, { writes = [], removes = [] }) => noted(backend.applyIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes)),
     snapshotPending: () => backend.snapshotPending(),
     /** @param {[string, string|null][]} snapshot */
     acknowledgePending: (snapshot) => backend.acknowledgePending(snapshot),
     /** @param {[string, string|null][]} expected @param {{ writes?: [string, unknown][], removes?: string[] }} changes @param {[string, string|null][]} acknowledged */
     applySyncedIfUnchanged: (expected, { writes = [], removes = [] }, acknowledged) =>
-      backend.applySyncedIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes, acknowledged),
+      noted(backend.applySyncedIfUnchanged(expected, writes.map(([p, v]) => [p, sortedJson(v)]), removes, acknowledged)),
   };
 }
 

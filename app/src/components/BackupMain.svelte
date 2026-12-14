@@ -9,6 +9,7 @@
   import Icon from './Icon.svelte';
   import { backup, loadVersions, loadDeleted, freshenHistory } from '../lib/backup.svelte.js';
   import { logbook, syncNow } from '../lib/logbook.svelte.js';
+  import { doc } from '../lib/document-state.svelte.js';
   import { formatShortAgo } from '../lib/format.js';
   import { useClock } from '../lib/clock.svelte.js';
   import { t } from '../lib/i18n.js';
@@ -38,6 +39,8 @@
 
   /** The state of the backup: what the logbook tells about its last sync. */
   const status = $derived.by(() => {
+    // A logbook document kept in a git repository (Benthic Bureau, task 2026-12-14-596): saved by « Enregistrer », nothing to send here.
+    if (doc.on) return { kind: 'saved', title: t('document.backup.name'), line: String(doc.place?.url ?? '').replace(/^https?:\/\//, '') };
     if (logbook.syncFailure) return { kind: 'failed', title: t('backup.status.failed'), line: t('backup.status.failedLine') };
     if (logbook.sync === 'offline') return { kind: 'pending', title: t('backup.status.offline'), line: t('backup.status.offlineLine') };
     if (logbook.pending > 0) return { kind: 'pending', title: t('backup.status.pending', { n: logbook.pending }), line: t('backup.status.pendingLine') };
@@ -60,15 +63,17 @@
 <div class="bc-backup bc-backup-main">
   <div class="bc-backup--card bc-backup-main--status">
     <span class="bc-backup--status-icon" class:bc-backup--pending={status.kind !== 'saved'} aria-hidden="true">
-      <Icon name={status.kind === 'saved' ? 'cloudCheck' : 'cloud'} size={24} weight={1.8} />
+      <Icon name={doc.on ? 'branchLine' : status.kind === 'saved' ? 'cloudCheck' : 'cloud'} size={24} weight={1.8} />
     </span>
     <span class="bc-backup--texts">
       <span class="bc-backup--title">{status.title}</span>
       <span class="bc-backup--line">{status.line}</span>
     </span>
-    <button type="button" class="bc-backup--sync" disabled={syncing} aria-busy={syncing} aria-label={t('backup.status.syncNow')} onclick={backUpNow}>
-      <Icon name="sync" size={22} weight={2} />
-    </button>
+    {#if !doc.on}
+      <button type="button" class="bc-backup--sync" disabled={syncing} aria-busy={syncing} aria-label={t('backup.status.syncNow')} onclick={backUpNow}>
+        <Icon name="sync" size={22} weight={2} />
+      </button>
+    {/if}
   </div>
 
   <h2 class="bc-backup--section">{t('backup.hub.title')}</h2>
@@ -106,5 +111,5 @@
       <span class="bc-backup--chevron"><Icon name="chevron" size={20} /></span>
     </button>
   </div>
-  <p class="bc-backup--note bc-backup--footnote">{t('backup.hub.note')}</p>
+  <p class="bc-backup--note bc-backup--footnote">{t(doc.on ? 'document.backup.note' : 'backup.hub.note')}</p>
 </div>

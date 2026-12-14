@@ -10,7 +10,7 @@
 
 const path = require('node:path');
 const fs = require('node:fs');
-const { app, BrowserWindow, ipcMain, safeStorage, shell, protocol, net, Menu, dialog, Notification, powerSaveBlocker } = require('electron');
+const { app, BrowserWindow, ipcMain, safeStorage, shell, protocol, net, Menu, dialog, Notification, powerSaveBlocker, nativeTheme } = require('electron');
 const { pathToFileURL } = require('node:url');
 const { setupBridge } = require('./bridge.cjs');
 const { setupBluetooth } = require('./bluetooth.cjs');
@@ -19,6 +19,8 @@ const { buildMenu } = require('./menu.cjs');
 const windowState = require('./window-state.cjs');
 const { LogbookStore, isBenthicFile, adoptLegacyLogbook } = require('./logbooks.cjs');
 const { createWindowManager } = require('./windows.cjs');
+const { createDocuments, setupDocumentIpc } = require('./document.cjs');
+const { createMasAccess } = require('./mas-access.cjs');
 const { createProviderSignIn, setupProviderSignIn, loadSignInClient } = require('./provider-sign-in.cjs');
 const { createNetworkMonitor } = require('./network.cjs');
 const { createNotifier } = require('./notifications.cjs');
@@ -114,6 +116,8 @@ process.on('unhandledRejection', (reason) => {
 // While the app quits, Electron ends its child processes: what they report then is no crash (to-do #334).
 let quitting = false;
 app.on('before-quit', () => { quitting = true; });
+/** The diver kept the window open when its document asked about its changes. */
+const quitControl = { isQuitting: () => quitting, keepOpen: () => { quitting = false; }, quit: () => app.quit() };
 app.on('will-quit', () => { quitting = true; });
 app.on('render-process-gone', (_event, _contents, details) => {
   if (isCrashWorthReport(details, quitting)) crashes.write('Window process gone', `${details.reason} (${details.exitCode})`);
@@ -126,6 +130,8 @@ app.on('child-process-gone', (_event, details) => {
 /** The media folder of the bridge (dive photos and videos), set once the bridge exists. @type {{ fileFor: (hash: string) => string }|null} */
 let bridgeMedia = null;
 let windows = null;
+/** @type {ReturnType<typeof createDocuments>|null} */
+let documents = null;
 
 /** @type {import('electron').BrowserWindow|null} */
 let settingsWin = null;
@@ -245,10 +251,11 @@ async function openBenthic(file) {
   const staged = path.join(dir, `import-${Date.now()}-${name.replace(/[^A-Za-z0-9._-]/g, '_')}`);
   await fs.promises.copyFile(file, staged);
   const { size } = await fs.promises.stat(staged);
+  const choice = documents?.offer(file);
   const win = windows.openWindow();
   windows.focus(win);
   const send = () => {
-    if (!win.isDestroyed()) win.webContents.send('bc:open-benthic', { path: staged, size, name });
+    if (!win.isDestroyed()) win.webContents.send('bc:open-benthic', { path: staged, size, name, choice });
   };
   if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
   else send();
@@ -269,6 +276,7 @@ function rebuildMenu() {
   Menu.setApplicationMenu(
     buildMenu(menuTexts(), sendMenu, {
       profileAvailable,
+      documents: windows.documentMenu(),
       actions: {
         openProfile: () => openProfileWindow(),
         // « Fermer le carnet »: the window shows the start screen; on the start screen, or in a side window (Réglages, Profil),
@@ -277,7 +285,7 @@ function rebuildMenu() {
           const win = BrowserWindow.getFocusedWindow();
           if (!win) return;
           // The page closes it, with the counts « Carnet fermé » shows (lib/desktop-logbooks.svelte.js closeLogbook).
-          if (windows.all().includes(win) && windows.recent().some((e) => e.open)) win.webContents.send('bc:menu', 'closeLogbook');
+          if (windows.all().includes(win) && (windows.documentMenu().on || windows.recent().some((e) => e.open))) win.webContents.send('bc:menu', 'closeLogbook');
           else win.close();
         },
       },
@@ -433,7 +441,36 @@ app.whenReady().then(async () => {
     openSettingsWindow();
     return { ok: true, value: true };
   });
+  // The logbook document of Benthic Bureau (document.cjs, task 2026-12-14-596): nothing of it runs before the interface adopts the
+  // logbook, which it does for a Benthic Bureau buyer only (app/src/lib/desktop-access.js `documentMode`).
+  const masAccess = createMasAccess({ app, userData: path.join(app.getPath('userData'), 'document'), enabled: !!process.mas });
+  documents = createDocuments({
+    userData: app.getPath('userData'),
+    tempDir: path.join(app.getPath('temp'), 'benthic'),
+    newHelper: bridge.newHelper,
+    vault: bridge.vault,
+    accountLogbook: bridge.hasLogbookAccess,
+    setWindow: (key, open) => windows.setWindow(key, open),
+    reload: (key) => windows.reload(key),
+    electron: () => ({ dialog, BrowserWindow }),
+    documentsFolder: () => app.getPath('documents'),
+    mas: masAccess,
+    allowHttp: () => !app.isPackaged,
+    onProgress: (key, progress) => {
+      const win = windows?.all()[0];
+      if (win && win.webContents.id === key) win.webContents.send('bc:document-progress', progress);
+    },
+    log: (text) => console.error('[document]', text),
+  });
+  documents.boot();
+  setupDocumentIpc({ ipcMain, documents, isMain: (event) => windows.isMain(event) });
+  app.on('will-quit', () => {
+    void documents.stop();
+    masAccess.endAll();
+  });
   windows = createWindowManager({
+    quitting: quitControl,
+    startsClosed: () => documents.startsClosed(),
     stageDir: path.join(app.getPath('temp'), 'benthic', 'import'),
     electron: { BrowserWindow, dialog, shell },
     bridge,
@@ -447,10 +484,13 @@ app.whenReady().then(async () => {
     entryUrl: devUrl || 'app://benthic/index.html',
     isAppUrl,
     windowState,
+    // `--system-title-bar`: a Linux desktop where the window's buttons are missing or misplaced over the page (task 2026-12-14-601).
+    systemTitleBar: process.platform === 'linux' && app.commandLine.hasSwitch('system-title-bar'),
+    startsDark: () => nativeTheme.shouldUseDarkColors,
     onChange: rebuildMenu,
   });
   // Whether the logbook is open now is what the next start opens.
-  // macOS has a menu bar; Windows and Linux none (task 2026-11-15-169, section 6).
+  // macOS has a menu bar; on Windows and Linux the page draws the menus (task 2026-12-14-601).
   if (process.platform === 'darwin') rebuildMenu();
   else Menu.setApplicationMenu(null);
   // Checks without a screen (desktop/scripts/screenshots.mjs): the menu bar's items, as a file.

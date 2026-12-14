@@ -2,7 +2,7 @@
 // Réglages as the mock-ups draw it, run by tests/e2e/navigation.mjs (`--desktop-settings-only`):
 //   - the desktop menu (bureau-reglages*, tasks 2026-11-30-461 and 462): three groups with their headings, in order, each
 //     on a white card; every row has its summary under its name, both on one line; 340 px wide, rows 56 px high, no scroll
-//     bar at 1440x864 (the default window, its title bar taken) and 1400x900; a summary follows the settings (Unités to
+//     bar at 1440x900 (the default window; the 36 px title bar is in the page since task 2026-12-14-601, so 864 became 900) and 1400x900; a summary follows the settings (Unités to
 //     Impérial); each row opens its page (Outils: Type d’eau and Altitude only; Profil et décompression ends with
 //     « Attente avant l’avion »; Gaz et recycleur: Pressions partielles then Recycleur); with Benthic+ there is no
 //     « Ordinateurs du carnet » (task 2026-12-03-481), without it the row opens its page in the pane, a computer opens
@@ -10,7 +10,7 @@
 //     « Contraste élevé » is a segmented button, « Système » first;
 //   - the Mac's settings window (bureau-reglages-macos): its compact sidebar, rows 40 px, 11 px summaries;
 //   - the altitude of Outils (Christian, 30 November 2026): no list, no unit menu; its unit follows Unités (m, then ft);
-//   - Notifications on the template of the other pages (Christian, 30 November 2026), at 1440x864, 1400x900 and 1200x864
+//   - Notifications on the template of the other pages (Christian, 30 November 2026), at 1440x900, 1400x900 and 1200x900
 //     (the narrowest desktop layout): the title, group titles, cards, rows, labels, helpers and lines measure as on
 //     Affichage and Carnet, every row 72 px, « Délai par défaut » an outlined segmented button on the right of its row,
 //     a note under each card, nothing cut off;
@@ -142,7 +142,7 @@ export async function desktopSettingsFlows(h) {
     expect(`desktop ${label}: « Délai par défaut » keeps its outlined segmented button, on the right of its row as « Thème »`, { onTheRight: true, outline: '1px solid', height: 42, options: ['2 semaines', '30 jours', '60 jours'] }, delay);
   };
 
-  for (const [w, hgt, label] of [[1440, 864, 'the default window (1440x900, its title bar taken)'], [1400, 900, '1400x900']]) {
+  for (const [w, hgt, label] of [[1440, 900, 'the default window (1440x900, its title bar in the page)'], [1400, 900, '1400x900']]) {
     console.log(`Desktop ${w}x${hgt}: the Réglages menu`);
     const tab = await openPlusTab(w, hgt, false, false, true, { theme: 'md', scale: 1 });
     try {
@@ -274,14 +274,14 @@ export async function desktopSettingsFlows(h) {
     }
   }
 
-  console.log('Desktop 1200x864 (the narrowest desktop layout): Notifications');
+  console.log('Desktop 1200x900 (the narrowest desktop layout): Notifications');
   {
-    const tab = await openPlusTab(1200, 864, false, false, true, { theme: 'md', scale: 1 });
+    const tab = await openPlusTab(1200, 900, false, false, true, { theme: 'md', scale: 1 });
     try {
       await go(tab, '/settings/');
       await until(tab, () => !!document.querySelector('.page-current .bc-desktop-settings--category'));
       await sleep(600);
-      await checkNotifications(tab, '1200x864');
+      await checkNotifications(tab, '1200x900');
     } finally {
       await tab.send('Page.close').catch(() => {});
       tab.ws.close();

@@ -10,6 +10,7 @@
   import Icon from './Icon.svelte';
   import { ios } from '../lib/layout.svelte.js';
   import { backup, restoreOne, historyCore, freshenHistory } from '../lib/backup.svelte.js';
+  import { doc } from '../lib/document-state.svelte.js';
   import { diveVersions, keyOfDate } from '../lib/backup-history.js';
   import { diveVersionLine, versionWhen, versionDay } from '../lib/backup-text.js';
   import { logbook } from '../lib/logbook.svelte.js';
@@ -128,5 +129,5 @@
         <p class="bc-backup--empty">{t('backup.dive.none')}</p>
       {/if}
     {/if}
-    <p class="bc-backup--note">{t('backup.dive.note')} {t('backup.media')}</p>
+    <p class="bc-backup--note">{t('backup.dive.note')}{#if !doc.on}{' '}{t('backup.media')}{/if}</p>
 </div>

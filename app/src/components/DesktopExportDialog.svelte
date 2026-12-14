@@ -27,17 +27,19 @@
    *   all: number[],
    *   prefs: any,
    *   whole?: boolean,
+   *   format?: string,
    *   onclose: () => void,
    * }}
    */
-  let { selected, filtered, all, prefs, whole = false, onclose } = $props();
+  let { selected, filtered, all, prefs, whole = false, format: asked = '', onclose } = $props();
 
   const FORMAT_KEY = 'bc.desktopExportFormat';
 
   // svelte-ignore state_referenced_locally
   let scope = $state(whole ? 'all' : defaultScope(selected.length, !!filtered));
   // Stored as chosen; what is written is `usableFormat`: .benthic only exists for the whole logbook.
-  let chosenFormat = $state(String(deviceStore.getItem(FORMAT_KEY) ?? ''));
+  // svelte-ignore state_referenced_locally
+  let chosenFormat = $state(asked || String(deviceStore.getItem(FORMAT_KEY) ?? ''));
   // « Inclure les photos et vidéos »: on by default, in the .benthic row only.
   let withMedia = $state(true);
   const wholeLogbook = $derived(scope === 'all');
@@ -68,7 +70,7 @@
       return;
     }
     busy = true;
-    if (rememberable(format)) deviceStore.setItem(FORMAT_KEY, format);
+    if (rememberable(format) && format !== asked) deviceStore.setItem(FORMAT_KEY, format);
     try {
       const day = localDay();
       const entry = windowLogbook();

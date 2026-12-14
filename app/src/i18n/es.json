@@ -4969,6 +4969,11 @@
       "failed": "No se pudo renombrar el diario."
     },
     "menu": {
+      "newDocument": "Nuevo diario",
+      "open": "Abrir…",
+      "openRecent": "Abrir diario reciente",
+      "save": "Guardar",
+      "saveAs": "Guardar como…",
       "newLogbook": "Nuevo diario…",
       "closeLogbook": "Cerrar diario",
       "renameLogbook": "Cambiar nombre del diario…",
@@ -5591,6 +5596,18 @@
     "recentDivesLine": "Estas inmersiones entran en el cálculo. Haz clic en una para abrirla."
   },
   "desktop": {
+    "menuBar": {
+      "label": "Barra de menús",
+      "file": "Archivo",
+      "undo": "Deshacer",
+      "paste": "Pegar",
+      "view": "Ver",
+      "profile": "Mi perfil de buceador",
+      "quit": "Salir",
+      "ctrl": "Ctrl",
+      "shift": "Mayús",
+      "deleteKey": "Supr"
+    },
     "dateTime": "{date} · {time}",
     "noSite": "Sitio sin indicar",
     "selected": {
@@ -5767,8 +5784,7 @@
       },
       "savedLogbook": "Diario exportado",
       "fileDives": "inmersiones",
-      "fileLogbook": "diario",
-      "logbook": "Exportar el diario…"
+      "fileLogbook": "diario"
     },
     "resizeColumn": "Cambiar el tamaño de la columna “{column}”"
   },
@@ -8134,6 +8150,163 @@
     "failedTitle": "No se pudo enviar",
     "failedText": "Inténtelo más tarde. Su texto se conserva.",
     "retry": "Reintentar"
+  },
+  "document": {
+    "save": "Guardar",
+    "open": "Abrir",
+    "places": {
+      "saveTitle": "¿Dónde quieres guardar «{name}»?",
+      "openTitle": "Abrir un diario",
+      "openText": "«{name}» se cierra. No tienes cambios que guardar.",
+      "openTextDiscard": "«{name}» se cierra. Sus cambios no se guardan.",
+      "file": "Archivo en este ordenador",
+      "git": "Repositorio git",
+      "webdav": "Servidor WebDAV",
+      "fileSave": "Un archivo .benthic, en la carpeta que elijas.",
+      "gitSave": "Cada vez que guardas queda una versión.",
+      "webdavSave": "Tu servidor o el de tu proveedor.",
+      "fileOpen": "Un archivo .benthic o un diario de otra app.",
+      "gitOpen": "La dirección del repositorio donde está guardado el diario.",
+      "webdavOpen": "La dirección del servidor y del archivo.",
+      "filter": "Diarios de buceo"
+    },
+    "git": {
+      "saveTitle": "Guardar en un repositorio git",
+      "openTitle": "Abrir desde un repositorio git",
+      "address": "Dirección del repositorio",
+      "branch": "Rama",
+      "branches": "Ramas del repositorio",
+      "suggestions": "Sugerencias de ramas",
+      "default": "por defecto",
+      "username": "Usuario",
+      "token": "Token o contraseña",
+      "note": "Cada vez que guardas se añade una versión al repositorio. Sin conexión, se envía la próxima vez que guardes.",
+      "media": "Las fotos y los vídeos de las inmersiones se quedan en este ordenador.",
+      "public": "Este repositorio es público: cualquiera puede leer tu diario, tus certificaciones y tus documentos. Considera hacerlo privado."
+    },
+    "webdav": {
+      "saveTitle": "Guardar en un servidor WebDAV",
+      "openTitle": "Abrir desde un servidor WebDAV",
+      "address": "Dirección del servidor",
+      "file": "Archivo",
+      "browse": "Examinar…",
+      "username": "Usuario",
+      "password": "Contraseña",
+      "where": "¿Dónde encuentro esta dirección?",
+      "help": "Nextcloud: en «Archivos», abre los ajustes abajo a la izquierda y copia la dirección «WebDAV». También basta con la dirección de tu Nextcloud.",
+      "helpOther": "Otro servidor: busca «WebDAV» en la ayuda de tu proveedor o de tu NAS.",
+      "folderTitle": "Elegir una carpeta",
+      "fileTitle": "Elegir un archivo",
+      "up": "Carpeta superior",
+      "empty": "Aquí no hay carpetas ni diarios.",
+      "choose": "Elegir esta carpeta",
+      "loading": "Leyendo la carpeta…"
+    },
+    "checking": "Conectando con el servidor…",
+    "question": {
+      "title": "¿Guardar los cambios de «{name}»?",
+      "text": "Si no guardas, se pierden los cambios hechos desde la última vez que guardaste.",
+      "textNever": "Este diario nunca se ha guardado. Si no lo guardas, se pierde.",
+      "textAside": "Este diario nunca se ha guardado. Si no lo guardas, Benthic lo conserva en su carpeta de este ordenador.",
+      "dont": "No guardar"
+    },
+    "recovery": {
+      "title": "¿Recuperar los cambios sin guardar?",
+      "text": "Benthic se cerró antes de que guardaras «{name}». Se pueden recuperar los cambios hechos hasta el {date} a las {time}.",
+      "textNoTime": "Benthic se cerró antes de que guardaras «{name}». Los cambios se pueden recuperar.",
+      "ignore": "Descartar",
+      "recover": "Recuperar"
+    },
+    "conflict": {
+      "title": "«{name}» ha cambiado en otro sitio",
+      "text": "Se ha guardado otra versión en ese lugar desde que lo abriste, por ejemplo en otro ordenador. Si la reemplazas, esos cambios se borran.",
+      "existsTitle": "Ya hay un diario en ese lugar",
+      "existsText": "Si lo reemplazas, su contenido se borra.",
+      "existsTextGit": "Tu diario pasa a ser la última versión del repositorio. Las versiones anteriores siguen en su historial.",
+      "replace": "Reemplazar de todos modos",
+      "as": "Guardar con otro nombre",
+      "pendingText": "Este ordenador tiene versiones que aún no están en el repositorio, y allí se ha guardado otra versión. ¿Cuál quieres abrir?",
+      "mine": "La de este ordenador",
+      "theirs": "La del repositorio"
+    },
+    "password": {
+      "title": "Contraseña de «{name}»",
+      "text": "{place} pide la contraseña o el token de {user}.",
+      "textNoUser": "{place} pide una contraseña o un token."
+    },
+    "personal": {
+      "title": "Este archivo contiene datos sensibles",
+      "text": "Cualquiera que tenga el archivo puede leer tu perfil, tu contacto de emergencia, tu grupo sanguíneo, tus certificaciones y tus documentos."
+    },
+    "progress": {
+      "saving": "Guardando «{name}»",
+      "opening": "Abriendo el diario",
+      "prepare": "Preparando el archivo…",
+      "send": "Escribiendo el diario…",
+      "fetch": "Leyendo el diario…",
+      "verify": "Comprobando el archivo…",
+      "media": "Copiando las fotos y los vídeos…",
+      "build": "Leyendo las inmersiones…"
+    },
+    "saved": "Diario guardado",
+    "savedOffline": "Versión guardada en este ordenador. Se envía la próxima vez que guardes con conexión.",
+    "savedMissing": "Diario guardado. Fotos o vídeos que no están en este ordenador: {n}.",
+    "savedPassword": "Diario guardado. Se pedirá la contraseña en el próximo inicio.",
+    "offline": "Sin conexión: última versión de este ordenador",
+    "unreachable": {
+      "title": "No se puede abrir «{name}»",
+      "retry": "Reintentar",
+      "others": "Otros diarios"
+    },
+    "closed": {
+      "recent": "Diarios recientes",
+      "none": "Ningún diario reciente",
+      "forget": "Quitar «{name}» de la lista"
+    },
+    "backup": {
+      "name": "Diario guardado en este repositorio git",
+      "note": "Cada vez que guardas se conserva una versión. Al restaurar no se pierde nada: el diario actual también se conserva."
+    },
+    "errors": {
+      "saveTitle": "El diario no se ha guardado",
+      "openTitle": "El diario no se abre",
+      "otherTitle": "La acción no se ha realizado",
+      "kept": "Tus cambios se conservan en Benthic.",
+      "required": "Este campo es obligatorio.",
+      "fileName": "Este nombre de archivo no es válido.",
+      "UNSAVED": "Este diario tiene cambios sin guardar.",
+      "NO_PLACE": "Elige dónde guardar este diario.",
+      "CONFLICT": "Se ha guardado otra versión en ese lugar.",
+      "UNSENT": "Este diario tiene versiones que aún no están en su repositorio. Ábrelo y guárdalo con conexión primero.",
+      "NO_VERSION": "Este diario no tiene ninguna versión guardada.",
+      "NO_DOCUMENT": "No hay ningún diario abierto.",
+      "NOT_AVAILABLE": "Este diario no se puede guardar en otro lugar.",
+      "NOT_A_LOGBOOK": "No hay ningún diario de buceo en ese lugar.",
+      "BAD_LOGBOOK": "Este diario no se puede leer.",
+      "NOT_BENTHIC": "Este archivo no es un diario de Benthic.",
+      "INCOMPLETE": "Este archivo está dañado o incompleto.",
+      "TOO_NEW": "Este diario viene de una versión más reciente de Benthic. Actualiza la app.",
+      "CANCELLED": "Operación cancelada.",
+      "NOT_SAVED_LOCALLY": "El último cambio no se ha podido escribir en este ordenador. Comprueba el espacio libre.",
+      "CREDENTIALS_NEEDED": "Se necesita la contraseña.",
+      "BAD_CREDENTIALS": "El usuario, la contraseña o el token no se acepta.",
+      "DENIED": "Esta cuenta no tiene permiso para escribir ahí.",
+      "BAD_ADDRESS": "Esta dirección no es válida.",
+      "INSECURE_ADDRESS": "La dirección debe empezar por https://.",
+      "BAD_BRANCH": "Este nombre de rama no es válido.",
+      "NETWORK": "El servidor no responde. Comprueba la conexión a Internet.",
+      "SERVER": "El servidor ha rechazado la petición. Inténtalo más tarde.",
+      "NOT_FOUND": "No se ha encontrado nada ahí. Quizá el diario se ha movido o eliminado.",
+      "NOT_READABLE": "Benthic no tiene permiso para leer este archivo.",
+      "NOT_WRITABLE": "Benthic no tiene permiso para escribir en esta carpeta.",
+      "DISK_FULL": "No hay suficiente espacio libre.",
+      "BUSY": "Otra operación u otra app está usando el diario. Inténtalo en un momento.",
+      "WRITE_FAILED": "No se ha podido escribir el archivo. El anterior está intacto.",
+      "TOO_BIG": "Un documento es demasiado grande para este repositorio (100 MB como máximo en GitHub). Quítalo o guarda el diario en un archivo.",
+      "NO_REPOSITORY": "Este diario no está en un repositorio git.",
+      "UNKNOWN_COMMIT": "Esta versión ya no existe.",
+      "FAILED": "Se ha producido un error inesperado. Inténtalo de nuevo."
+    }
   },
   "oldWebView": {
     "title": "Actualiza Android System WebView",

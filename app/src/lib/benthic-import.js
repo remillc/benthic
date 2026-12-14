@@ -270,7 +270,7 @@ export async function stageEntry(core, source, entry, name, onBytes, signal) {
 const IMAGE_MIME = /** @type {Record<string, string>} */ ({ jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' });
 
 /** Folders of the archive's Benthic data that are not copied as they are. */
-const NOT_COPIED = ['profile/', 'certifications/', 'documents/', 'meta/', 'media/', 'gear-photos/', 'trips/', 'settings.json'];
+const NOT_COPIED = ['profile/', 'certifications/', 'documents/', 'meta/', 'media/', 'gear-photos/', 'trips/', 'sealed/', 'settings.json'];
 
 /** The folders of the store that hold the equipment and what the dives used; the profile and the certifications are the other group. */
 const EQUIPMENT_FOLDERS = ['gear/', 'kits/', 'maintenance/', 'dive-equipment/', 'dive-validations/', 'gear-photos/'];
@@ -294,11 +294,12 @@ export const LOGBOOK_DATA_FOLDERS = [...EQUIPMENT_FOLDERS, 'trips/', ...PROFILE_
  * Step 3 of the list on screen, « Équipement, profil et brevets »: reads the archive's data and builds the store's files. The
  * sensitive items are sealed with this device's key into a scratch store; nothing real is written.
  * @param {Inspection} inspection
- * @param {{ box: import('./secret-box.js').SecretBox, now?: () => Date }} deps
+ * @param {{ box: import('./secret-box.js').SecretBox, now?: () => Date, document?: boolean }} deps `document`: the file is the diver's own logbook document
+ *   (lib/desktop-document.js): its records are taken as they are, unchecked, and the items it kept sealed (`benthic/sealed/`) come back as they were
  * @param {{ onBytes?: (bytes: number) => void, signal?: AbortSignal }} [options]
  * @returns {Promise<StagedData>}
  */
-export async function stageData(inspection, { box, now = () => new Date() }, { onBytes, signal } = {}) {
+export async function stageData(inspection, { box, now = () => new Date(), document = false }, { onBytes, signal } = {}) {
   const { source, entries, files, exportedAt } = inspection;
   const dec = new TextDecoder();
   /** @param {string} path */
@@ -351,7 +352,7 @@ export async function stageData(inspection, { box, now = () => new Date() }, { o
       dateOfBirth: typeof diver.dateOfBirth === 'string' ? diver.dateOfBirth : '',
       emergency: { name: diver.emergencyContact?.name ?? '', relation: diver.emergencyContact?.relation ?? '', phone: { country: diver.emergencyContact?.phone?.country ?? 'CA', number: diver.emergencyContact?.phone?.number ?? '' } },
       bloodGroup: typeof diver.bloodGroup === 'string' ? diver.bloodGroup : '',
-    });
+    }, { check: !document });
     // The file keeps the time of the last change made in the exported logbook (the sync's rules compare it).
     const written = await scratch.read('profile/diver.json');
     if (typeof diver.updatedAt === 'string' && diver.updatedAt) await scratch.write('profile/diver.json', { ...written, updatedAt: diver.updatedAt });
@@ -370,7 +371,7 @@ export async function stageData(inspection, { box, now = () => new Date() }, { o
     }
     const id = card.id;
     const profile = createProfile(scratch, box, { now, id: () => id });
-    await profile.saveDocument({ ...card, id: undefined, files: photos });
+    await profile.saveDocument({ ...card, id: undefined, files: photos }, { check: !document });
     const written = await scratch.read(`certifications/${id}.json`);
     if (typeof card.updatedAt === 'string' && card.updatedAt) await scratch.write(`certifications/${id}.json`, { ...written, updatedAt: card.updatedAt });
     profileGroup = true;
@@ -386,7 +387,10 @@ export async function stageData(inspection, { box, now = () => new Date() }, { o
     if (typeof trip.id !== 'string' || !trip.id || !Array.isArray(trip.dives)) throw new BenthicImportError('INCOMPLETE', { bad: [{ path, reason: 'unreadable' }] });
     /** @type {{ bytes: Uint8Array, mime: string, name: string }[]} */
     const docs = [];
+    /** Documents the file kept sealed: their files are in `benthic/sealed/`. @type {any[]} */
+    const sealedDocs = [];
     for (const d of Array.isArray(trip.documents) ? trip.documents : []) {
+      if (document && typeof d.hash === 'string' && d.hash) sealedDocs.push(d);
       if (typeof d.file !== 'string' || d.file.includes('..')) continue;
       docs.push({ bytes: await bytesOf(`${DATA}${d.file}`), mime: d.mime === 'application/pdf' ? 'application/pdf' : 'image/jpeg', name: String(d.name ?? '') });
     }
@@ -394,7 +398,7 @@ export async function stageData(inspection, { box, now = () => new Date() }, { o
     await tripStore.save({ id: trip.id, trip: { key: 0, location: '', autogen: false, start: '', end: '', dives: trip.dives.map((/** @type {string} */ b, /** @type {number} */ i) => ({ id: i, benthicId: b, date: '', trip: null })) }, fields, files: docs });
     const written = await scratch.read(`trips/${trip.id}.json`);
     // The file keeps the keys the app does not know and the time of its last change in the exported logbook.
-    await scratch.write(`trips/${trip.id}.json`, { ...trip, ...written, ...(typeof trip.updatedAt === 'string' && trip.updatedAt ? { updatedAt: trip.updatedAt } : {}) });
+    await scratch.write(`trips/${trip.id}.json`, { ...trip, ...written, ...(sealedDocs.length ? { documents: [...(written.documents ?? []), ...sealedDocs] } : {}), ...(typeof trip.updatedAt === 'string' && trip.updatedAt ? { updatedAt: trip.updatedAt } : {}) });
     trips = true;
     equipment = true;
   }
@@ -402,6 +406,15 @@ export async function stageData(inspection, { box, now = () => new Date() }, { o
 
   for (const folder of ['profile/', 'certifications/', 'documents/']) {
     for (const path of await scratch.list(folder)) writes.push([path, await scratch.read(path)]);
+  }
+
+  if (document) {
+    const have = new Set(writes.map(([p]) => p));
+    for (const { path } of files) {
+      const rel = path.startsWith(`${DATA}sealed/`) && !path.includes('..') ? path.slice(`${DATA}sealed/`.length) : '';
+      if (!/^(profile|certifications|documents)\/[^/]+\.json$/.test(rel) || have.has(rel)) continue;
+      writes.push([rel, await jsonOf(path)]);
+    }
   }
 
   /** @type {string[]} */

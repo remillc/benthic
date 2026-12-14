@@ -179,19 +179,23 @@ export function noPlanSignedIn(email) {
   access.noPlanEmail = email;
 }
 
-let started = false;
+/** @type {Promise<void>|null} */
+let started = null;
 
-/** Starts the right: once, from App.svelte. */
-export async function startDesktopAccess() {
-  if (!accessEnforced || started) return;
-  started = true;
-  await readSession();
-  access.ready = true;
-  refreshAccessState();
-  void checkDesktopAccess();
-  // The grace period runs while the app stays open.
-  setInterval(refreshAccessState, 10 * 60 * 1000);
+/** Starts the right, once: from App.svelte, or from the logbook's load where the logbook may be a document. Resolves once the session is read. */
+export function startDesktopAccess() {
+  if (!accessEnforced) return Promise.resolve();
+  return (started ??= readSession().then(() => {
+    access.ready = true;
+    refreshAccessState();
+    void checkDesktopAccess();
+    // The grace period runs while the app stays open.
+    setInterval(refreshAccessState, 10 * 60 * 1000);
+  }));
 }
+
+/** Whether this window's logbook may be a document (Benthic Bureau, lib/document-ui.svelte.js): false at once for a Benthic+ subscriber, whose start waits for nothing. */
+export const mayHaveDocument = () => accessEnforced && !desktopSample && remembered(deviceStore).plan !== 'plus';
 
 // Development builds only: lets a headless check put the device in any state of the right.
 // @ts-ignore import.meta.env is added by Vite; absent under node:test.

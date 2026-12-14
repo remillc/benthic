@@ -173,6 +173,9 @@ function inside(child, root) {
   return relative !== '' && !relative.startsWith('..') && !path.isAbsolute(relative);
 }
 
+/** @param {string} a @param {string} b */
+const samePath = (a, b) => path.relative(a, b) === '';
+
 /** A file name without any directory part, and without characters a file system refuses. */
 function safeName(name, fallback) {
   // eslint-disable-next-line no-control-regex
@@ -402,6 +405,8 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
   /** @typedef {{ key: number, descriptor: any, webContents: any, host: HostProcess }} WindowContext */
   /** @type {Map<number, WindowContext>} */
   const contexts = new Map();
+  /** The helpers of the closed windows, still finishing: the quit waits for them too. @type {Set<Promise<any>>} */
+  const leaving = new Set();
   const DEFAULT_KEY = 0;
 
   /** To the window of the context; to every window when it has none. */
@@ -477,7 +482,13 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     const ctx = contexts.get(key);
     if (!ctx) return;
     contexts.delete(key);
-    await ctx.host.stop();
+    const stopped = ctx.host.stop();
+    leaving.add(stopped);
+    try {
+      await stopped;
+    } finally {
+      leaving.delete(stopped);
+    }
   }
 
   /** The logbook of a window (null: none open). */
@@ -521,6 +532,9 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     }
   }
 
+  /** A helper of the core of its own, for the logbook document (document.cjs): the window's keeps its logbook. */
+  const newHelper = () => new HostProcess({ hostPath, hostArgs, log, onStart: (sendRaw) => coreSetup(sendRaw) });
+
   // --- The path policy ---
 
   /** @param {string} value a path from the renderer, [branch] allowed @param {'data'|'read'|'write'|'temp'} kind */
@@ -528,6 +542,9 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (typeof value !== 'string' || value === '' || value.includes('\0')) return false;
     const plain = path.resolve(value.replace(/\[[^\]/\\]*\]$/, ''));
     if (SECRET_FILES.has(path.basename(plain)) || SECRET_PATTERN.test(path.basename(plain)) || SECRET_CLOUD.test(path.basename(plain)) || DEV_FILES.has(path.basename(plain))) return false;
+    // The logbook document's places, passwords and saved versions (document-store.cjs): the main process only.
+    const held = path.join(userData, 'document');
+    if (samePath(plain, held) || inside(plain, held)) return false;
     if (kind === 'temp') return inside(plain, tempDir);
     if (kind === 'data') return inside(plain, userData) || plain === userData;
     if (kind === 'write') return inside(plain, userData) || inside(plain, tempDir);
@@ -1112,7 +1129,7 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
 
   /** Every helper finishes what it was given (a save in progress), then exits. */
   async function stopAll() {
-    await Promise.all([...contexts.values()].map((ctx) => ctx.host.stop()));
+    await Promise.allSettled([...leaving, ...[...contexts.values()].map((ctx) => ctx.host.stop())]);
   }
 
   // Quit: the helpers finish what they were given, then the app goes.
@@ -1121,7 +1138,8 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     if (quitting) return;
     quitting = true;
     event.preventDefault();
-    stopAll().finally(() => app.quit());
+    // Not in the same turn: while the event runs, Electron still counts itself as quitting and ignores the call (the windows closed, the app stayed).
+    stopAll().finally(() => setImmediate(() => app.quit()));
   });
 
   return {
@@ -1138,6 +1156,15 @@ function setupBridge({ ipcMain, app, safeStorage, hostPath, hostArgs = [], resou
     /** The core call of a window, as the renderer's, without the path checks (the main process asks). */
     callFor: (key, method, args) => coreCall(method, args ?? {}, contexts.get(key) || contextFor()),
     probeGit,
+    newHelper,
+    /** The system's keychain, for the document's passwords. */
+    vault: {
+      available: encryptionAvailable,
+      encrypt: (text) => safeStorage.encryptString(text),
+      decrypt: (bytes) => safeStorage.decryptString(bytes),
+    },
+    /** Whether the logbook has the access of an account or of a git repository of before the documents. */
+    hasLogbookAccess: () => ['cloud', 'git'].some((kind) => fs.existsSync(path.join(userData, CREDENTIAL_FILES[kind]))),
     /** The access of the logbook's git repository, from the start screen (the token never goes back to a renderer). */
     storeGitAccess: (descriptor, access) => writeCredentials('git', access, { descriptor }),
     forgetGitAccess: (descriptor) => clearCredentials('git', { descriptor }),

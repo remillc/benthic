@@ -227,7 +227,7 @@
     /* Above the pages, the first launch and the sheets; below the dialogs (Framework7's backdrop is at 13000). */
     .bc-encrypted-step {
       position: fixed;
-      inset: 0;
+      inset: var(--bc-menu-bar-h) 0 0;
       z-index: 12900;
       overflow-y: auto;
       background: var(--bc-background);
