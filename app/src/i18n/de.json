@@ -4771,6 +4771,11 @@
       "failed": "Das Logbuch konnte nicht umbenannt werden."
     },
     "menu": {
+      "newDocument": "Neues Logbuch",
+      "open": "Öffnen…",
+      "openRecent": "Letztes Logbuch öffnen",
+      "save": "Speichern",
+      "saveAs": "Speichern unter…",
       "newLogbook": "Neues Logbuch…",
       "closeLogbook": "Logbuch schließen",
       "renameLogbook": "Logbuch umbenennen…",
@@ -5382,6 +5387,18 @@
     "recentDivesLine": "Diese Tauchgänge fließen in die Berechnung ein. Anklicken zum Öffnen."
   },
   "desktop": {
+    "menuBar": {
+      "label": "Menüleiste",
+      "file": "Datei",
+      "undo": "Rückgängig",
+      "paste": "Einfügen",
+      "view": "Ansicht",
+      "profile": "Mein Taucherprofil",
+      "quit": "Beenden",
+      "ctrl": "Strg",
+      "shift": "Umschalt",
+      "deleteKey": "Entf"
+    },
     "dateTime": "{date} · {time}",
     "noSite": "Tauchplatz offen",
     "selected": {
@@ -7852,5 +7869,161 @@
     "failedTitle": "Senden nicht möglich",
     "failedText": "Versuchen Sie es später erneut. Ihr Text bleibt erhalten.",
     "retry": "Erneut versuchen"
+  },
+  "document": {
+    "save": "Speichern",
+    "open": "Öffnen",
+    "places": {
+      "saveTitle": "Wo möchtest du „{name}“ speichern?",
+      "openTitle": "Logbuch öffnen",
+      "openText": "„{name}“ wird geschlossen. Du hast keine Änderungen zu speichern.",
+      "openTextDiscard": "„{name}“ wird geschlossen. Die Änderungen werden nicht gespeichert.",
+      "file": "Datei auf diesem Computer",
+      "git": "Git-Repository",
+      "webdav": "WebDAV-Server",
+      "fileSave": "Eine .benthic-Datei in einem Ordner deiner Wahl.",
+      "gitSave": "Jedes Speichern behält eine Version.",
+      "webdavSave": "Dein Server oder der deines Anbieters.",
+      "fileOpen": "Eine .benthic-Datei oder ein Logbuch aus einer anderen App.",
+      "gitOpen": "Die Adresse des Repositorys, in dem das Logbuch gespeichert ist.",
+      "webdavOpen": "Die Adresse des Servers und der Datei.",
+      "filter": "Tauchlogbücher"
+    },
+    "git": {
+      "saveTitle": "In einem Git-Repository speichern",
+      "openTitle": "Aus einem Git-Repository öffnen",
+      "address": "Adresse des Repositorys",
+      "branch": "Branch",
+      "branches": "Branches des Repositorys",
+      "suggestions": "Branch-Vorschläge",
+      "default": "Standard",
+      "username": "Benutzername",
+      "token": "Token oder Passwort",
+      "note": "Jedes Speichern fügt dem Repository eine Version hinzu. Offline wird sie beim nächsten Speichern gesendet.",
+      "media": "Die Fotos und Videos der Tauchgänge bleiben auf diesem Computer.",
+      "public": "Dieses Repository ist öffentlich: Jeder kann dein Logbuch, deine Brevets und deine Dokumente lesen. Stelle es am besten auf privat."
+    },
+    "webdav": {
+      "saveTitle": "Auf einem WebDAV-Server speichern",
+      "openTitle": "Von einem WebDAV-Server öffnen",
+      "address": "Adresse des Servers",
+      "file": "Datei",
+      "browse": "Durchsuchen…",
+      "username": "Benutzername",
+      "password": "Passwort",
+      "where": "Wo finde ich diese Adresse?",
+      "help": "Nextcloud: Öffne in „Dateien“ unten links die Einstellungen und kopiere die Adresse „WebDAV“. Die Adresse deiner Nextcloud genügt auch.",
+      "helpOther": "Anderer Server: Suche in der Hilfe deines Anbieters oder deines NAS nach „WebDAV“.",
+      "folderTitle": "Ordner auswählen",
+      "fileTitle": "Datei auswählen",
+      "up": "Übergeordneter Ordner",
+      "empty": "Hier gibt es weder Ordner noch Logbuch.",
+      "choose": "Diesen Ordner wählen",
+      "loading": "Ordner wird gelesen…"
+    },
+    "checking": "Verbindung zum Server…",
+    "question": {
+      "title": "Änderungen an „{name}“ speichern?",
+      "text": "Wenn du nicht speicherst, gehen die Änderungen seit dem letzten Speichern verloren.",
+      "textNever": "Dieses Logbuch wurde noch nie gespeichert. Wenn du es nicht speicherst, geht es verloren.",
+      "textAside": "Dieses Logbuch wurde noch nie gespeichert. Wenn du es nicht speicherst, behält Benthic eine Kopie in seinem Ordner auf diesem Computer.",
+      "dont": "Nicht speichern"
+    },
+    "recovery": {
+      "title": "Nicht gespeicherte Änderungen wiederherstellen?",
+      "text": "Benthic wurde geschlossen, bevor du „{name}“ gespeichert hast. Die Änderungen bis {date} um {time} können wiederhergestellt werden.",
+      "textNoTime": "Benthic wurde geschlossen, bevor du „{name}“ gespeichert hast. Die Änderungen können wiederhergestellt werden.",
+      "ignore": "Verwerfen",
+      "recover": "Wiederherstellen"
+    },
+    "conflict": {
+      "title": "„{name}“ wurde anderswo geändert",
+      "text": "Dort wurde seit dem Öffnen eine andere Version gespeichert, zum Beispiel auf einem anderen Computer. Beim Ersetzen werden diese Änderungen gelöscht.",
+      "existsTitle": "Dort gibt es schon ein Logbuch",
+      "existsText": "Beim Ersetzen wird sein Inhalt gelöscht.",
+      "existsTextGit": "Dein Logbuch wird die letzte Version des Repositorys. Die früheren Versionen bleiben im Verlauf.",
+      "replace": "Trotzdem ersetzen",
+      "as": "Unter anderem Namen speichern",
+      "pendingText": "Dieser Computer hat Versionen, die noch nicht im Repository sind, und dort wurde eine andere Version gespeichert. Welche möchtest du öffnen?",
+      "mine": "Die dieses Computers",
+      "theirs": "Die des Repositorys"
+    },
+    "password": {
+      "title": "Passwort für „{name}“",
+      "text": "{place} verlangt das Passwort oder Token von {user}.",
+      "textNoUser": "{place} verlangt ein Passwort oder Token."
+    },
+    "personal": {
+      "title": "Diese Datei enthält sensible Daten",
+      "text": "Jeder, der die Datei hat, kann dein Profil, deinen Notfallkontakt, deine Blutgruppe, deine Brevets und deine Dokumente lesen."
+    },
+    "progress": {
+      "saving": "„{name}“ wird gespeichert",
+      "opening": "Logbuch wird geöffnet",
+      "prepare": "Datei wird vorbereitet…",
+      "send": "Logbuch wird geschrieben…",
+      "fetch": "Logbuch wird gelesen…",
+      "verify": "Datei wird geprüft…",
+      "media": "Fotos und Videos werden kopiert…",
+      "build": "Tauchgänge werden gelesen…"
+    },
+    "saved": "Logbuch gespeichert",
+    "savedOffline": "Version auf diesem Computer behalten. Sie wird beim nächsten Speichern online gesendet.",
+    "savedMissing": "Logbuch gespeichert. Fotos oder Videos, die auf diesem Computer fehlen: {n}.",
+    "savedPassword": "Logbuch gespeichert. Das Passwort wird beim nächsten Start verlangt.",
+    "offline": "Offline: letzte Version dieses Computers",
+    "unreachable": {
+      "title": "„{name}“ kann nicht geöffnet werden",
+      "retry": "Erneut versuchen",
+      "others": "Andere Logbücher"
+    },
+    "closed": {
+      "recent": "Letzte Logbücher",
+      "none": "Keine letzten Logbücher",
+      "forget": "„{name}“ aus der Liste entfernen"
+    },
+    "backup": {
+      "name": "In diesem Git-Repository gespeichertes Logbuch"
+    },
+    "errors": {
+      "saveTitle": "Das Logbuch ist nicht gespeichert",
+      "openTitle": "Das Logbuch wird nicht geöffnet",
+      "otherTitle": "Die Aktion wurde nicht ausgeführt",
+      "kept": "Deine Änderungen bleiben in Benthic erhalten.",
+      "required": "Dieses Feld ist erforderlich.",
+      "fileName": "Dieser Dateiname ist nicht gültig.",
+      "UNSAVED": "Dieses Logbuch hat nicht gespeicherte Änderungen.",
+      "NO_PLACE": "Wähle, wo dieses Logbuch gespeichert wird.",
+      "CONFLICT": "Dort wurde eine andere Version gespeichert.",
+      "UNSENT": "Dieses Logbuch hat Versionen, die noch nicht im Repository sind. Öffne es und speichere es zuerst online.",
+      "NO_VERSION": "Dieses Logbuch hat keine gespeicherte Version.",
+      "NO_DOCUMENT": "Es ist kein Logbuch geöffnet.",
+      "NOT_AVAILABLE": "Dieses Logbuch kann nicht woanders gespeichert werden.",
+      "NOT_A_LOGBOOK": "Dort gibt es kein Tauchlogbuch.",
+      "BAD_LOGBOOK": "Dieses Logbuch kann nicht gelesen werden.",
+      "NOT_BENTHIC": "Diese Datei ist kein Benthic-Logbuch.",
+      "INCOMPLETE": "Diese Datei ist beschädigt oder unvollständig.",
+      "TOO_NEW": "Dieses Logbuch stammt aus einer neueren Version von Benthic. Aktualisiere die App.",
+      "CANCELLED": "Vorgang abgebrochen.",
+      "NOT_SAVED_LOCALLY": "Die letzte Änderung konnte auf diesem Computer nicht geschrieben werden. Prüfe den freien Speicher.",
+      "CREDENTIALS_NEEDED": "Das Passwort wird benötigt.",
+      "BAD_CREDENTIALS": "Benutzername, Passwort oder Token wird abgelehnt.",
+      "DENIED": "Dieses Konto darf dort nicht schreiben.",
+      "BAD_ADDRESS": "Diese Adresse ist nicht gültig.",
+      "INSECURE_ADDRESS": "Die Adresse muss mit https:// beginnen.",
+      "BAD_BRANCH": "Dieser Branch-Name ist nicht gültig.",
+      "NETWORK": "Der Server antwortet nicht. Prüfe die Internetverbindung.",
+      "SERVER": "Der Server hat die Anfrage abgelehnt. Versuche es später erneut.",
+      "NOT_FOUND": "Dort wurde nichts gefunden. Das Logbuch wurde vielleicht verschoben oder gelöscht.",
+      "NOT_READABLE": "Benthic darf diese Datei nicht lesen.",
+      "NOT_WRITABLE": "Benthic darf nicht in diesen Ordner schreiben.",
+      "DISK_FULL": "Es ist nicht genug Speicher frei.",
+      "BUSY": "Das Logbuch wird von einem anderen Vorgang oder einer anderen App verwendet. Versuche es gleich noch einmal.",
+      "WRITE_FAILED": "Die Datei konnte nicht geschrieben werden. Die alte ist unverändert.",
+      "TOO_BIG": "Ein Dokument ist zu groß für dieses Repository (höchstens 100 MB bei GitHub). Entferne es oder speichere das Logbuch in einer Datei.",
+      "NO_REPOSITORY": "Dieses Logbuch ist nicht in einem Git-Repository.",
+      "UNKNOWN_COMMIT": "Diese Version gibt es nicht mehr.",
+      "FAILED": "Ein unerwarteter Fehler ist aufgetreten. Versuche es erneut."
+    }
   }
 }

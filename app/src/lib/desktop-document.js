@@ -23,7 +23,7 @@ import { documentData, fromGit, snapshotOf, toGit, writeSnapshot } from './deskt
  *   From the main process: UNSAVED (the open document has changes: save, or ask again with `discard`), NO_PLACE (the first save asks where),
  *   CONFLICT (`reason`: `changed`, `exists`, `pending`; `modified`: the other version's date), CREDENTIALS_NEEDED, BAD_CREDENTIALS, DENIED,
  *   BAD_ADDRESS, INSECURE_ADDRESS, BAD_BRANCH, NETWORK, SERVER, NOT_FOUND, NOT_A_LOGBOOK, NOT_READABLE, NOT_WRITABLE, DISK_FULL, BUSY,
- *   WRITE_FAILED, BAD_LOGBOOK, NO_VERSION, UNSENT, NO_DOCUMENT, NOT_AVAILABLE, NO_REPOSITORY, UNKNOWN_COMMIT, FAILED.
+ *   WRITE_FAILED, TOO_BIG (a file over the git host's limit), BAD_LOGBOOK, NO_VERSION, UNSENT, NO_DOCUMENT, NOT_AVAILABLE, NO_REPOSITORY, UNKNOWN_COMMIT, FAILED.
  *   From here: NOT_BENTHIC, INCOMPLETE (a damaged file), TOO_NEW, CANCELLED, NOT_SAVED_LOCALLY (the last edit could not be written).
  */
 export class DocumentError extends Error {
@@ -66,6 +66,7 @@ async function coded(work) {
  * @property {(path: string) => Promise<unknown>} removeFile deletes a file `openFile` wrote
  * @property {{ stat: (hash: string) => Promise<{ exists: boolean, size: number }>, read: (hash: string, mime: string) => AsyncIterable<Uint8Array>, keep: () => import('./benthic-import.js').MediaDeps }} media
  *   the photos and videos of this computer, by the hash of their content
+ * @property {(listener: (p: DocumentProgress) => void) => () => void} [onTransfer] what the main process sends or receives; returns what stops it
  * @property {() => Promise<unknown>} flush writes the edits that wait (the logbook's save of each edit)
  * @property {string} appVersion
  * @property {() => Date} [now]
@@ -189,6 +190,26 @@ export function createDesktopDocument(deps) {
     return main('applied');
   }
 
+  /**
+   * One operation of the main process that moves a whole file: its progress, and the diver's « Annuler ».
+   * @param {string} op @param {any} options @param {{ onProgress?: (p: DocumentProgress) => void, signal?: AbortSignal }} o
+   */
+  async function transfer(op, options, { onProgress, signal }) {
+    if (signal?.aborted) throw new DocumentError('CANCELLED');
+    const cancel = () => void main('cancel').catch(() => {});
+    signal?.addEventListener('abort', cancel, { once: true });
+    const stop = onProgress ? deps.onTransfer?.(onProgress) : undefined;
+    try {
+      return await main(op, options);
+    } finally {
+      stop?.();
+      signal?.removeEventListener('abort', cancel);
+    }
+  }
+
+  /** Whether the data holds what only its owner should read: the profile, the certifications, the documents. @param {Pairs} data */
+  const isPersonal = (data) => data.some(([p]) => /^(profile|certifications|documents)\//.test(p));
+
   const api = {
     /** The document, the recent ones, and whether it has unsaved changes (the dot). */
     status: () =>
@@ -225,15 +246,16 @@ export function createDesktopDocument(deps) {
 
     /**
      * « Enregistrer », « Enregistrer sous… » (`choice`), « Remplacer quand même » (`replace`).
-     * @param {{ choice?: string, replace?: boolean, onProgress?: (p: DocumentProgress) => void, signal?: AbortSignal }} [o]
+     * @param {{ choice?: string, replace?: boolean, onProgress?: (p: DocumentProgress) => void, signal?: AbortSignal, confirmPersonal?: () => Promise<boolean> }} [o]
+     *   `confirmPersonal`: asked before the first file that holds the personal data in clear; false: CANCELLED
      * @returns {Promise<any>} the state; `accessKept: false`: the password will be asked again at the next start; `missingMedia`: the photos and
      *   videos the logbook names that this computer does not have, left out of the file
      */
-    save: ({ choice, replace = false, onProgress, signal } = {}) =>
+    save: ({ choice, replace = false, onProgress, signal, confirmPersonal } = {}) =>
       coded(async () => {
         await flush();
         const { data, print } = await snapshotOf(store);
-        const { token, kind } = await main('saveBegin', { choice, replace });
+        const { token, kind, firstFile } = await main('saveBegin', { choice, replace });
         /** @type {{ path: string }|null} */
         let archive = null;
         try {
@@ -242,13 +264,14 @@ export function createDesktopDocument(deps) {
             onProgress?.({ phase: 'send', done: 0, total: 0 });
             return { ...(await main('saveCommit', { token, files, residue, data, print })), missingMedia: 0 };
           }
+          if (firstFile && confirmPersonal && isPersonal(data) && !(await confirmPersonal())) throw new DocumentError('CANCELLED');
           onProgress?.({ phase: 'prepare', done: 0, total: 0 });
           const logbook = await main('saveLogbook', { token });
           const { file, skipped } = await buildArchive(data, logbook, { onProgress, signal });
           archive = file;
           if (signal?.aborted) throw new DocumentError('CANCELLED');
           onProgress?.({ phase: 'send', done: 0, total: 0 });
-          return { ...(await main('saveCommit', { token, file: file.path, data, print })), missingMedia: skipped.length };
+          return { ...(await transfer('saveCommit', { token, file: file.path, data, print }, { onProgress, signal })), missingMedia: skipped.length };
         } catch (e) {
           await main('saveCancel', { token }).catch(() => {});
           throw e;
@@ -268,13 +291,17 @@ export function createDesktopDocument(deps) {
           if (signal?.aborted) throw new DocumentError('CANCELLED');
         };
         onProgress?.({ phase: 'fetch', done: 0, total: 0 });
-        const from = await main('openBegin', { choice, id, prefer });
+        const from = await transfer('openBegin', { choice, id, prefer }, { onProgress, signal });
         /** @type {string|null} */
         let logbook = null;
         try {
           /** @type {Pairs} */
           let data;
-          if (from.kind === 'git') data = await fromGit(from.files, from.residue, box);
+          if (from.kind === 'other') {
+            // The logbook of another app: its dives and sites, and no Benthic data.
+            logbook = from.path;
+            data = [];
+          } else if (from.kind === 'git') data = await fromGit(from.files, from.residue, box);
           else {
             const inspection = await inspectBenthic(stagedSource(core, from.path, from.size));
             if (isDiveFile(inspection)) throw new DocumentError('NOT_A_LOGBOOK');
@@ -295,7 +322,7 @@ export function createDesktopDocument(deps) {
           await main('openCancel', { token: from.token }).catch(() => {});
           throw e;
         } finally {
-          if (logbook) await core.discardImport({ path: logbook }).catch(() => {});
+          if (logbook && from.kind !== 'other') await core.discardImport({ path: logbook }).catch(() => {});
         }
         return finishChange();
       }),
@@ -335,8 +362,8 @@ export function createDesktopDocument(deps) {
     // Where a document is, or goes: the main process asks, checks and remembers (desktop/document.cjs `ops`).
     /** @param {{ name?: string }} [o] @returns {Promise<{ canceled: boolean, choice?: string, place?: any, exists?: boolean }>} */
     chooseSave: (o = {}) => coded(() => main('chooseSave', o)),
-    /** @returns {Promise<{ canceled: boolean, choice?: string, place?: any }>} */
-    chooseOpen: () => coded(() => main('chooseOpen')),
+    /** @param {{ filter?: string }} [o] @returns {Promise<{ canceled: boolean, choice?: string, place?: any }>} */
+    chooseOpen: (o = {}) => coded(() => main('chooseOpen', o)),
     /** @param {{ url: string, username?: string, token: string, write?: boolean }} o @returns {Promise<{ choice: string, visibility: 'public'|'private'|'unknown', branches: string[], defaultBranch: string, empty: boolean }>} */
     checkGit: (o) => coded(() => main('checkGit', o)),
     /** @param {{ server: string, username: string, password: string }} o @returns {Promise<{ choice: string, host: string, username: string }>} */

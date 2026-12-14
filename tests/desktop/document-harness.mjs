@@ -125,6 +125,8 @@ export function createMachine(dir, options = {}) {
   const dialogs = [];
   const logs = [];
   const windowLog = [];
+  /** @type {Set<(p: any) => void>} */
+  const transfers = new Set();
   let stopPoint = '';
   let snapshot = null;
 
@@ -142,6 +144,7 @@ export function createMachine(dir, options = {}) {
     allowHttp: () => true,
     io: options.io,
     fileLimit: options.fileLimit,
+    onProgress: (_key, p) => transfers.forEach((f) => f(p)),
     log: (t) => logs.push(t),
     step(point) {
       if (point !== stopPoint) return;
@@ -225,6 +228,7 @@ export function createMachine(dir, options = {}) {
         };
       },
     },
+    onTransfer: (f) => (transfers.add(f), () => transfers.delete(f)),
     flush: async () => {},
     appVersion: '0.0.0-test',
   });

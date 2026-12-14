@@ -102,6 +102,8 @@ process.on('unhandledRejection', (reason) => {
 // While the app quits, Electron ends its child processes: what they report then is no crash (to-do #334).
 let quitting = false;
 app.on('before-quit', () => { quitting = true; });
+/** The diver kept the window open when its document asked about its changes. */
+const quitControl = { isQuitting: () => quitting, keepOpen: () => { quitting = false; }, quit: () => app.quit() };
 app.on('will-quit', () => { quitting = true; });
 app.on('render-process-gone', (_event, _contents, details) => {
   if (isCrashWorthReport(details, quitting)) crashes.write('Window process gone', `${details.reason} (${details.exitCode})`);
@@ -114,6 +116,8 @@ app.on('child-process-gone', (_event, details) => {
 /** The media folder of the bridge (dive photos and videos), set once the bridge exists. @type {{ fileFor: (hash: string) => string }|null} */
 let bridgeMedia = null;
 let windows = null;
+/** @type {ReturnType<typeof createDocuments>|null} */
+let documents = null;
 
 /** @type {import('electron').BrowserWindow|null} */
 let settingsWin = null;
@@ -233,10 +237,11 @@ async function openBenthic(file) {
   const staged = path.join(dir, `import-${Date.now()}-${name.replace(/[^A-Za-z0-9._-]/g, '_')}`);
   await fs.promises.copyFile(file, staged);
   const { size } = await fs.promises.stat(staged);
+  const choice = documents?.offer(file);
   const win = windows.openWindow();
   windows.focus(win);
   const send = () => {
-    if (!win.isDestroyed()) win.webContents.send('bc:open-benthic', { path: staged, size, name });
+    if (!win.isDestroyed()) win.webContents.send('bc:open-benthic', { path: staged, size, name, choice });
   };
   if (win.webContents.isLoading()) win.webContents.once('did-finish-load', send);
   else send();
@@ -257,6 +262,7 @@ function rebuildMenu() {
   Menu.setApplicationMenu(
     buildMenu(menuTexts(), sendMenu, {
       profileAvailable,
+      documents: windows.documentMenu(),
       actions: {
         openProfile: () => openProfileWindow(),
         // « Fermer le carnet »: the window shows the start screen; on the start screen, or in a side window (Réglages, Profil),
@@ -265,7 +271,7 @@ function rebuildMenu() {
           const win = BrowserWindow.getFocusedWindow();
           if (!win) return;
           // The page closes it, with the counts « Carnet fermé » shows (lib/desktop-logbooks.svelte.js closeLogbook).
-          if (windows.all().includes(win) && windows.recent().some((e) => e.open)) win.webContents.send('bc:menu', 'closeLogbook');
+          if (windows.all().includes(win) && (windows.documentMenu().on || windows.recent().some((e) => e.open))) win.webContents.send('bc:menu', 'closeLogbook');
           else win.close();
         },
       },
@@ -424,7 +430,7 @@ app.whenReady().then(async () => {
   // The logbook document of Benthic Bureau (document.cjs, task 2026-12-14-596): nothing of it runs before the interface adopts the
   // logbook, which it does for a Benthic Bureau buyer only (app/src/lib/desktop-access.js `documentMode`).
   const masAccess = createMasAccess({ app, userData: path.join(app.getPath('userData'), 'document'), enabled: !!process.mas });
-  const documents = createDocuments({
+  documents = createDocuments({
     userData: app.getPath('userData'),
     tempDir: path.join(app.getPath('temp'), 'benthic'),
     newHelper: bridge.newHelper,
@@ -436,6 +442,10 @@ app.whenReady().then(async () => {
     documentsFolder: () => app.getPath('documents'),
     mas: masAccess,
     allowHttp: () => !app.isPackaged,
+    onProgress: (key, progress) => {
+      const win = windows?.all()[0];
+      if (win && win.webContents.id === key) win.webContents.send('bc:document-progress', progress);
+    },
     log: (text) => console.error('[document]', text),
   });
   documents.boot();
@@ -445,6 +455,7 @@ app.whenReady().then(async () => {
     masAccess.endAll();
   });
   windows = createWindowManager({
+    quitting: quitControl,
     startsClosed: () => documents.startsClosed(),
     stageDir: path.join(app.getPath('temp'), 'benthic', 'import'),
     electron: { BrowserWindow, dialog, shell },

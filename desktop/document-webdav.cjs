@@ -72,11 +72,12 @@ const sameVersion = (a, b) => (a.etag && b.etag ? bare(a.etag) === bare(b.etag) 
 /**
  * One request. A body is a file, sent as a stream with its length, or a text.
  * @param {WebdavAccess} access @param {string} method @param {string} url
- * @param {{ headers?: Record<string, string>, text?: string, file?: string, timeoutMs?: number }} [options]
+ * @param {{ headers?: Record<string, string>, text?: string, file?: string, timeoutMs?: number, signal?: AbortSignal, onBytes?: (n: number) => void }} [options]
  * @returns {Promise<import('node:http').IncomingMessage>}
  */
-function send(access, method, url, { headers = {}, text, file, timeoutMs = REQUEST_TIMEOUT_MS } = {}) {
+function send(access, method, url, { headers = {}, text, file, timeoutMs = REQUEST_TIMEOUT_MS, signal, onBytes } = {}) {
   return new Promise((resolve, reject) => {
+    if (signal?.aborted) return void reject(coded('CANCELLED'));
     const target = new URL(url);
     if (target.protocol !== 'https:' && !local(target)) return void reject(coded('INSECURE_ADDRESS'));
     const all = { 'User-Agent': 'Benthic', Authorization: `Basic ${Buffer.from(`${access.username}:${access.password}`, 'utf8').toString('base64')}`, ...headers };
@@ -88,9 +89,18 @@ function send(access, method, url, { headers = {}, text, file, timeoutMs = REQUE
     });
     request.setTimeout(REQUEST_TIMEOUT_MS, () => request.destroy(coded('NETWORK')));
     const whole = setTimeout(() => request.destroy(coded('NETWORK')), timeoutMs);
-    request.on('close', () => clearTimeout(whole));
-    request.on('error', (e) => reject(coded('NETWORK', /** @type {any} */ (e).code ?? '')));
-    if (file !== undefined) fs.createReadStream(file).on('error', () => request.destroy(coded('NETWORK'))).pipe(request);
+    const abort = () => request.destroy(coded('CANCELLED'));
+    signal?.addEventListener('abort', abort, { once: true });
+    request.on('close', () => {
+      clearTimeout(whole);
+      signal?.removeEventListener('abort', abort);
+    });
+    request.on('error', (e) => reject(signal?.aborted ? coded('CANCELLED') : coded('NETWORK', /** @type {any} */ (e).code ?? '')));
+    if (file !== undefined)
+      fs.createReadStream(file)
+        .on('error', () => request.destroy(coded('NETWORK')))
+        .on('data', (chunk) => onBytes?.(chunk.length))
+        .pipe(request);
     else request.end(text);
   });
 }
@@ -201,19 +211,26 @@ async function ensureFolder(access, folder) {
   }
 }
 
-/** @param {WebdavAccess} access @param {string} remote @param {string} target @returns {Promise<SeenRemote>} the version that was read */
-async function download(access, remote, target) {
+/**
+ * @param {WebdavAccess} access @param {string} remote @param {string} target
+ * @param {{ signal?: AbortSignal, onProgress?: (done: number, total: number) => void }} [options]
+ * @returns {Promise<SeenRemote>} the version that was read
+ */
+async function download(access, remote, target, { signal, onProgress } = {}) {
   const before = await stat(access, remote);
   if (!before) throw coded('NOT_FOUND');
-  const response = await send(access, 'GET', urlOf(access, remote), { timeoutMs: TRANSFER_TIMEOUT_MS });
+  const response = await send(access, 'GET', urlOf(access, remote), { timeoutMs: TRANSFER_TIMEOUT_MS, signal });
   if (response.statusCode !== 200) {
     response.resume();
     throw refused(response.statusCode ?? 0);
   }
   try {
-    await pipeline(response, fs.createWriteStream(target, { mode: 0o600 }));
+    let done = 0;
+    response.on('data', (chunk) => onProgress?.((done += chunk.length), before.size));
+    await pipeline(response, fs.createWriteStream(target, { mode: 0o600 }), { signal });
   } catch (e) {
     fs.rmSync(target, { force: true });
+    if (signal?.aborted) throw coded('CANCELLED');
     throw /** @type {any} */ (e).code === 'ENOSPC' ? coded('DISK_FULL') : coded('NETWORK');
   }
   // Replaced while it was read: the version seen must be the one read.
@@ -228,17 +245,21 @@ async function download(access, remote, target) {
 /**
  * Sends the file. `expected`: the version it replaces (If-Match), null when there must be none (If-None-Match), undefined to replace
  * whatever is there.
- * @param {WebdavAccess} access @param {string} remote @param {string} source @param {{ expected?: SeenRemote|null }} [options]
+ * @param {WebdavAccess} access @param {string} remote @param {string} source
+ * @param {{ expected?: SeenRemote|null, signal?: AbortSignal, onProgress?: (done: number, total: number) => void }} [options]
+ *   `signal`: CANCELLED; the server may have the whole file all the same when it comes late (document.cjs looks)
  * @returns {Promise<SeenRemote>}
  */
-async function upload(access, remote, source, { expected } = {}) {
+async function upload(access, remote, source, { expected, signal, onProgress } = {}) {
   /** @type {Record<string, string>} */
   const headers = { 'Content-Type': 'application/octet-stream' };
   if (expected === null) headers['If-None-Match'] = '*';
   else if (expected && strong(expected.etag)) headers['If-Match'] = expected.etag;
   const folder = remote.includes('/') ? remote.slice(0, remote.lastIndexOf('/')) : '';
+  const total = fs.statSync(source).size;
   const put = async () => {
-    const response = await send(access, 'PUT', urlOf(access, remote), { headers, file: source, timeoutMs: TRANSFER_TIMEOUT_MS });
+    let done = 0;
+    const response = await send(access, 'PUT', urlOf(access, remote), { headers, file: source, timeoutMs: TRANSFER_TIMEOUT_MS, signal, onBytes: (n) => onProgress?.((done += n), total) });
     response.resume();
     return response.statusCode ?? 0;
   };

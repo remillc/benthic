@@ -28,6 +28,9 @@ const EMPTY_PRINT = crypto.createHash('sha256').update('[]').digest('hex');
 const SAVE_REF = 'benthic-document-save';
 const AUTHOR = 'Benthic <benthic@localhost>';
 const FILTERS = [{ name: 'Benthic', extensions: ['benthic'] }];
+/** The logbooks of other apps « Ouvrir… » takes (app/src/lib/import-formats.js: the ones that hold a whole logbook and need no question). */
+const OTHER_LOGBOOKS = ['ssrf', 'xml', 'uddf', 'udcf', 'sde', 'db', 'log', 'dld', 'divelogs', 'jlb', 'sql'];
+const isBenthic = (/** @type {string} */ file) => /\.benthic$/i.test(file);
 /** The files the `benthic` branch may hold, as the renderer names them. */
 const GIT_FILE = /^[a-z][a-z-]*\/((photos|files)\/)?[A-Za-z0-9._-]+\.json$/;
 /** Never removed there: the profile (personal data, never written either), and what another app sealed or manages. */
@@ -56,7 +59,7 @@ function publicPlace(place) {
 /** The name a document takes from its place: its file's, or its repository's. @param {Place} place */
 function nameOf(place) {
   const last = (place.kind === 'file' ? path.basename(place.path) : (place.kind === 'git' ? new URL(place.url).pathname : place.path).split('/').pop()) ?? '';
-  return last.replace(/\.(benthic|git)$/i, '') || last;
+  return last.replace(place.kind === 'file' ? /\.[A-Za-z0-9]+$/ : /\.(benthic|git)$/i, '') || last;
 }
 
 /** The author of a commit, without its date. @param {string} who */
@@ -79,9 +82,10 @@ const authorOf = (who) => who.replace(/ \d+ [+-]\d{4}$/, '') || AUTHOR;
  * @param {number} [options.fileLimit] the largest file a git host takes; the tests give a small one
  * @param {typeof fs.promises} [options.io] the tests give one that fails
  * @param {(point: string) => void} [options.step] the tests stop the work at a point
+ * @param {(key: number, progress: { phase: string, done: number, total: number }) => void} [options.onProgress] what a transfer has sent or received
  * @param {(text: string) => void} [options.log]
  */
-function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () => {}, vault, electron, documentsFolder, mas, allowHttp = () => false, accountLogbook = () => false, fileLimit, io, step = () => {}, log = () => {} }) {
+function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () => {}, vault, electron, documentsFolder, mas, allowHttp = () => false, accountLogbook = () => false, fileLimit, io, step = () => {}, onProgress = () => {}, log = () => {} }) {
   const store = new DocumentStore(userData);
   const files = createFilePlace({ io });
   const stageDir = path.join(tempDir, 'import');
@@ -91,6 +95,29 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
   const memory = new Map();
   /** The save or the opening in progress. @type {any} */
   let session = null;
+  /** The transfer with a WebDAV server in progress, which `cancel` stops. @type {AbortController|null} */
+  let transfer = null;
+
+  /**
+   * A transfer that can be stopped and says how far it is. @template T @param {number} key @param {string} phase
+   * @param {(options: { signal: AbortSignal, onProgress: (done: number, total: number) => void }) => Promise<T>} work @returns {Promise<T>}
+   */
+  async function transferring(key, phase, work) {
+    const own = (transfer = new AbortController());
+    let told = 0;
+    try {
+      return await work({
+        signal: own.signal,
+        onProgress: (done, total) => {
+          if (Date.now() - told < 100 && done < total) return;
+          told = Date.now();
+          onProgress(key, { phase, done, total });
+        },
+      });
+    } finally {
+      if (transfer === own) transfer = null;
+    }
+  }
 
   /** @template T @param {(call: (method: string, args?: any) => Promise<any>) => Promise<T>} work @returns {Promise<T>} */
   async function withHost(work) {
@@ -434,10 +461,10 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       store.update({ saving: intent });
       step('saving');
       try {
-        seen = await webdav.upload(s.access, place.path, source, { expected });
+        seen = await transferring(s.key, 'send', (options) => webdav.upload(s.access, place.path, source, { expected, ...options }));
       } catch (e) {
         const code = /** @type {any} */ (e).code;
-        if (!['NETWORK', 'SERVER', 'CONFLICT'].includes(code)) throw e;
+        if (!['NETWORK', 'SERVER', 'CONFLICT', 'CANCELLED'].includes(code)) throw e;
         // The answer was lost, or a proxy sent the file twice: what the server holds says whether it arrived.
         seen = await arrived(s.access, place.path, intent).catch(() => null);
         if (!seen) throw code === 'CONFLICT' ? coded('CONFLICT', '', { reason: s.isNew ? 'exists' : 'changed', modified: '' }) : e;
@@ -503,8 +530,12 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       if (store.state.active) return state();
       if (accountLogbook()) throw coded('NOT_AVAILABLE');
       const title = cleanName(name);
-      if (headNow()) {
-        store.update({ active: true, current: newDocument({ name: title }, { adopted: true }), session: true });
+      const here = headNow();
+      if (here) {
+        // An empty logbook has nothing to lose: not modified, and no question when it leaves.
+        const empty = print === EMPTY_PRINT && [.../** @type {GitRepo} */ (carnet()).files(here.tree).keys()].every((p) => p === '00-Subsurface');
+        if (empty) store.keepData([], EMPTY_PRINT);
+        store.update({ active: true, current: newDocument({ name: title }, empty ? { baseline: { ...here, data: EMPTY_PRINT } } : { adopted: true }), session: true });
         return state();
       }
       // No logbook yet: an empty one, which is nothing to save until something is added to it.
@@ -585,9 +616,10 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       return { canceled: false, choice: keepChoice({ place, access: null, bookmark: chosen.bookmark, exists, confirmed: !exists }), place: publicPlace(place), exists };
     },
 
-    /** « Ouvrir… », a file. @param {any} _o @param {number} _key @param {any} event */
-    async chooseOpen(_o, _key, event) {
-      const chosen = await electron().dialog.showOpenDialog(windowOf(event), { defaultPath: documentsFolder(), properties: ['openFile'], filters: FILTERS, ...mas.dialogOptions() });
+    /** « Ouvrir… », a file: a .benthic, or the logbook of another app. @param {{ filter?: string }} o `filter`: the name of these files in the dialog @param {number} _key @param {any} event */
+    async chooseOpen({ filter }, _key, event) {
+      const filters = [{ name: String(filter ?? 'Benthic').slice(0, 60), extensions: ['benthic', ...OTHER_LOGBOOKS] }, ...FILTERS];
+      const chosen = await electron().dialog.showOpenDialog(windowOf(event), { defaultPath: documentsFolder(), properties: ['openFile'], filters, ...mas.dialogOptions() });
       const file = chosen.filePaths?.[0];
       if (chosen.canceled || !file) return { canceled: true };
       /** @type {Place} */
@@ -682,7 +714,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
      *   personal data in clear (the warning shown once)
      * @throws CONFLICT with `reason` (`changed`, `exists`) and `modified`; NO_PLACE: the first save asks where
      */
-    async saveBegin({ choice: choiceId, replace = false }) {
+    async saveBegin({ choice: choiceId, replace = false }, key) {
       idle();
       const current = store.state.current;
       if (!current) throw coded('NO_DOCUMENT');
@@ -712,7 +744,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       if (!head || !repo) throw coded('BAD_LOGBOOK');
       repo.setRef(`refs/heads/${SAVE_REF}`, head.commit);
       const name = isNew && place.kind !== 'git' ? nameOf(place) : current.name;
-      session = { kind: 'save', token: crypto.randomBytes(16).toString('hex'), doc, access, isNew, replace, head, staged: [], name };
+      session = { kind: 'save', key, token: crypto.randomBytes(16).toString('hex'), doc, access, isNew, replace, head, staged: [], name };
       step('save begun');
       return { token: session.token, kind: place.kind, place: publicPlace(place), firstFile: place.kind !== 'git' && !store.state.recent.some((d) => d.place && d.place.kind !== 'git') };
     },
@@ -772,7 +804,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
      * @param {{ choice?: string, id?: string, prefer?: 'mine'|'theirs' }} o
      * @throws CONFLICT with `reason: 'pending'`: versions of this computer were never sent and the server changed; `prefer` answers
      */
-    async openBegin({ choice: choiceId, id, prefer }) {
+    async openBegin({ choice: choiceId, id, prefer }, key) {
       idle();
       const choice = choiceId ? placedChoice(choiceId) : null;
       const current = store.state.current;
@@ -793,7 +825,8 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
           session = { ...base, opened, seen: opened.seen, sent: opened.sent, pending: opened.pending, staged };
           return { token, kind: 'git', files: opened.files.filter(([p]) => managed(p) || GIT_SEALED.test(p)), residue: store.readResidue(docId), offline: opened.offline, pending: opened.pending };
         }
-        const file = stageName('.benthic');
+        const other = place.kind === 'file' && !isBenthic(place.path);
+        const file = stageName(other ? path.extname(place.path).toLowerCase() : '.benthic');
         staged.push(file);
         /** @type {any} */
         let seen;
@@ -805,9 +838,9 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
           const after = await files.stat(place.path);
           if (!after || after.size !== before.size || after.mtimeMs !== before.mtimeMs) throw coded('BUSY');
           seen = { ...after, sha256: await sha256(file) };
-        } else seen = await webdav.download(access, place.path, file);
-        session = { ...base, seen, sent: null, pending: false, staged };
-        return { token, kind: place.kind, path: file, size: fs.statSync(file).size, name: nameOf(place) };
+        } else seen = await transferring(key, 'fetch', (options) => webdav.download(access, place.path, file, options));
+        session = { ...base, other, seen, sent: null, pending: false, staged };
+        return { token, kind: other ? 'other' : place.kind, path: file, size: fs.statSync(file).size, name: nameOf(place) };
       } catch (e) {
         for (const file of staged) fs.rmSync(file, { force: true });
         if (['EACCES', 'EPERM'].includes(/** @type {any} */ (e).code)) throw coded('NOT_READABLE');
@@ -839,6 +872,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
         }
         const list = JSON.parse(await s.helper.call('listDives', { repo: `${target}[main]` }));
         const audit = JSON.parse(await s.helper.call('benthicIds', { action: 'audit', assignments: '{}' }));
+        if (s.other && !list.length) throw new Error('no dive in this file');
         s.built = target;
         return { dives: list.length, audit };
       } catch (e) {
@@ -866,6 +900,8 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
         await s.helper.stop(10000);
         s.helper = null;
         const baseline = { ...builtHead(s.built), data: print };
+        // The logbook of another app is read, never written: it becomes a logbook that was not saved yet.
+        if (s.other) return await beginApply(key, { carnet: true, data, dataPrint: print, next: newDocument({ name: s.name }, {}), current: current ?? {}, discard });
         const next = newDocument({ name: s.name, place: s.place }, { seen: s.seen, sent: s.sent, pendingPush: s.pending, baseline, savedAt: store.known(s.id)?.savedAt ?? '' });
         keepAccess(s.id, s.access);
         return await beginApply(key, { carnet: true, data, dataPrint: print, next, current: current ?? {}, discard });
@@ -982,7 +1018,9 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
   let queue = Promise.resolve();
   /** One operation at a time, in order. @param {any} event @param {string} op @param {any} [options] @returns {Promise<any>} */
   function handle(event, op, options) {
-    if (typeof op !== 'string' || !Object.hasOwn(ops, op)) return Promise.reject(coded('BAD_ARGUMENT', 'unknown operation'));
+    if (typeof op !== 'string' || (op !== 'cancel' && !Object.hasOwn(ops, op))) return Promise.reject(coded('BAD_ARGUMENT', 'unknown operation'));
+    // Not behind the transfer it stops.
+    if (op === 'cancel') return Promise.resolve((transfer?.abort(), true));
     const run = queue.then(() => /** @type {any} */ (ops)[op](options && typeof options === 'object' ? options : {}, event.sender.id, event));
     queue = run.then(() => undefined, () => undefined);
     return run;
@@ -993,6 +1031,8 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
     boot,
     /** Whether the window opens on the start screen: the diver closed the logbook. */
     startsClosed: () => store.state.active && !store.state.current,
+    /** A file the system opened, as if the diver had chosen it: the word of the choice, never its path. @param {string} file */
+    offer: (file) => keepChoice({ place: { kind: 'file', path: path.resolve(file) }, access: null }),
     /** The app quits: the operation in progress ends, then the helper of an unfinished session goes. */
     stop: () => queue.then(() => endSession()),
     store,

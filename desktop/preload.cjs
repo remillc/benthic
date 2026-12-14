@@ -145,8 +145,8 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
     fullScreenListener = callback;
     callback(fullScreen);
   },
-  /** A .benthic file the system opened (main.cjs `openBenthic`, task 2026-12-11-572): `{ path, size, name }` of its staged copy in
-   *  the import folder. One that comes before the page listens is kept and given to the first listener. Returns an unsubscribe. */
+  /** A .benthic file the system opened (main.cjs `openBenthic`, task 2026-12-11-572): `{ path, size, name, choice }` of its staged copy in
+   *  the import folder (`choice`: the file itself, for a window whose logbook is a document). One that comes before the page listens is kept and given to the first listener. Returns an unsubscribe. */
   onOpenBenthic(callback) {
     if (typeof callback !== 'function') return () => {};
     openBenthicListener = callback;
@@ -203,6 +203,24 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   /** The logbook document of Benthic Bureau (document.cjs `ops`, task 2026-12-14-596). Answers `{ ok, value }` or `{ ok: false, code, error,
    *  reason, modified }` as they are: an Error would lose its fields on the way to the page (app/src/lib/desktop-document.svelte.js). */
   document: (op, options) => ipcRenderer.invoke('bc:document', op, options),
+  /** What a transfer with a WebDAV server sent or received: `{ phase, done, total }`, in bytes. Returns an unsubscribe. */
+  onDocumentProgress(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const listener = (_event, progress) => callback(progress);
+    ipcRenderer.on('bc:document-progress', listener);
+    return () => ipcRenderer.removeListener('bc:document-progress', listener);
+  },
+  /** What the window says of its document (windows.cjs `windowState`): `{ on, name, modified, recents }`, the title and the question before closing. */
+  setDocumentWindow: (options) => invoke('bc:documentWindow', options),
+  /** The window is asked to close (its button, « Quitter », the system): the page asks its question, then answers with `setDocumentWindow`. Returns an unsubscribe. */
+  onClosing(callback) {
+    if (typeof callback !== 'function') return () => {};
+    const listener = () => callback();
+    ipcRenderer.on('bc:closing', listener);
+    return () => ipcRenderer.removeListener('bc:closing', listener);
+  },
+  /** What the in-app menu bar of Windows and Linux asks of the window: 'cut', 'copy', 'paste', 'fullScreen', 'quit'. */
+  windowAction: (action) => invoke('bc:windowAction', action),
   /** The logbook (one logbook, one window since 12 December 2026); windows.cjs answers. */
   logbooks: {
     /** The logbook as the start screen lists it: [] before it was ever opened. */

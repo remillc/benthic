@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { existsSync, promises, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { codeOf, emptyMachine, listing, newMachine, openFile, sameLogbook, saveToFile, tempRoot } from './document-harness.mjs';
+import { codeOf, emptyMachine, listing, newMachine, openFile, sameLogbook, saveToFile, realHost, tempRoot } from './document-harness.mjs';
 
 const require = createRequire(import.meta.url);
 const { startFakeWebdav } = require('./fake-webdav.cjs');
@@ -44,6 +44,61 @@ describe('the life of a document, in a file', () => {
     assert.equal(s.document.saved, false);
     await m.store.write('gear/x.json', { format: 1, id: 'x' });
     assert.equal((await m.api.status()).modified, true);
+  });
+
+  test('an empty logbook leaves without a question, and nothing is set aside', async () => {
+    const m = await other('empty');
+    await m.api.close();
+    assert.equal((await m.api.status()).document, null);
+    assert.deepEqual(listing(path.join(m.userData, 'document', 'set-aside')), []);
+  });
+
+  test('the first file with personal data is asked about once; « Annuler » writes nothing; the second file is not asked about', async () => {
+    const a = await newMachine(root.dir, fresh('personal'));
+    let asked = 0;
+    const save = async (name, answer) => {
+      a.dialogs.push({ canceled: false, filePath: a.documentsFile(name) });
+      const { choice } = await a.api.chooseSave();
+      return a.api.save({ choice, confirmPersonal: async () => (asked++, answer) });
+    };
+    assert.equal(await codeOf(save('one.benthic', false)), 'CANCELLED');
+    assert.equal(existsSync(a.documentsFile('one.benthic')), false);
+    assert.equal((await a.api.status()).document.saved, false);
+    await save('one.benthic', true);
+    await save('two.benthic', true);
+    assert.equal(asked, 2);
+    const plain = await newMachine(root.dir, fresh('plain'), { data: false });
+    plain.dialogs.push({ canceled: false, filePath: plain.documentsFile('p.benthic') });
+    const { choice } = await plain.api.chooseSave();
+    await plain.api.save({ choice, confirmPersonal: () => assert.fail('nothing personal') });
+  });
+
+  test('the logbook of another app: its dives in a logbook that was never saved; the file is not touched', async () => {
+    const a = await newMachine(root.dir, fresh('a'));
+    const file = a.documentsFile('From another app.ssrf');
+    writeFileSync(file, await a.dives());
+    const bytes = readFileSync(file);
+    const b = await other();
+    await openFile(b, file);
+    const s = await b.api.status();
+    assert.equal(s.document.name, 'From another app');
+    assert.equal(s.document.saved, false);
+    assert.equal(s.document.place, null);
+    assert.equal(s.modified, true);
+    assert.equal(await codeOf(b.api.save()), 'NO_PLACE');
+    assert.equal(await codeOf(b.api.close()), 'UNSAVED');
+    assert.equal(Buffer.compare(readFileSync(file), bytes), 0);
+    const count = (text) => (realHost ? text.match(/<dive /g) : text.match(/Dive-\d+"/g)).length;
+    assert.equal(count(await b.dives()), count(await a.dives()));
+  });
+
+  test('a file the system opened is a choice like another', async () => {
+    const a = await newMachine(root.dir, fresh('a'));
+    const file = await saveToFile(a);
+    const b = await other();
+    await b.api.open({ choice: b.documents.offer(file) });
+    await sameLogbook(a, b);
+    assert.equal((await b.api.status()).document.saved, true);
   });
 
   test('saved, opened on another computer: dives, sites, equipment, photos, certifications, profile', async () => {
@@ -463,6 +518,40 @@ describe('a WebDAV server', () => {
     const back = await a.restart();
     assert.equal((await back.api.start({ name: 'x' })).action, 'restarting');
     await sameLogbook(again, back);
+  });
+
+  test('a long transfer says how far it is, and « Annuler » stops it: nothing changed here nor there, and the next one works', async () => {
+    const a = await newMachine(root.dir, fresh('dav'));
+    await save(a, 'cancel');
+    const first = server.files.get('Dives/cancel.benthic').bytes;
+    a.editDives('more');
+    const seen = [];
+    const stop = new AbortController();
+    const onProgress = (p) => {
+      seen.push(p.phase);
+      if (p.phase === 'send' && p.done) stop.abort();
+    };
+    server.trouble.PUT = 'stall';
+    assert.equal(await codeOf(a.api.save({ signal: stop.signal, onProgress })), 'CANCELLED');
+    assert.ok(seen.includes('prepare') && seen.includes('send'), seen.join());
+    assert.equal(Buffer.compare(server.files.get('Dives/cancel.benthic').bytes, first), 0);
+    assert.equal((await a.api.status()).modified, true);
+    delete server.trouble.PUT;
+    await a.api.save();
+    assert.equal((await a.api.status()).modified, false);
+
+    const b = await other();
+    const before = await b.dives();
+    const stopOpen = new AbortController();
+    server.trouble.GET = 'stall';
+    setTimeout(() => stopOpen.abort(), 600);
+    assert.equal(await codeOf(open(b, 'cancel', { signal: stopOpen.signal })), 'CANCELLED');
+    assert.equal(await b.dives(), before);
+    delete server.trouble.GET;
+    const steps = [];
+    await open(b, 'cancel', { onProgress: (p) => steps.push(p) });
+    assert.ok(steps.some((p) => p.phase === 'fetch' && p.done > 0 && p.done === p.total), JSON.stringify(steps.slice(0, 4)));
+    await sameLogbook(a, b);
   });
 
   test('a conflict is refused, « replace anyway » replaces, and each save names the version it replaces', async () => {

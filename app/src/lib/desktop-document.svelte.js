@@ -1,7 +1,6 @@
 // @ts-check
 // The logbook document in the app (task 2026-12-14-596; docs/architecture.md, section 10): lib/desktop-document.js with this window's
-// store, core and main process. Nothing calls it yet: the screens of tasks 597 to 599 do, and they ask `documentOn` first. The
-// start of the window must call `desktopDocument().start(...)` before the logbook is loaded.
+// store, core and main process. Its screens and the one gate of the start are lib/document-ui.svelte.js, which asks `documentOn` first.
 import { BenthicCore } from 'benthic-core';
 import { access, accessEnforced } from './desktop-access.svelte.js';
 import { documentMode } from './desktop-access.js';
@@ -34,6 +33,7 @@ export function desktopDocument() {
     store,
     box,
     core,
+    onTransfer: (listener) => bridge().onDocumentProgress?.(listener) ?? (() => {}),
     openFile: desktopSink(bridge()),
     removeFile: (path) => bridge().fs.remove({ path }),
     media: {

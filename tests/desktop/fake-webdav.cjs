@@ -18,7 +18,7 @@ function startFakeWebdav({ root = '/remote.php/dav/files/alice/', user = 'alice'
   const requests = [];
   /**
    * What goes wrong, by method: a status; 'cut' (the connection falls before anything is done); 'lost' (the work is done, the answer
-   * never comes). @type {Record<string, number|'cut'|'lost'>}
+   * never comes); 'stall' (the request is never answered). @type {Record<string, number|'cut'|'lost'|'stall'>}
    */
   const trouble = {};
   const expected = `Basic ${Buffer.from(`${user}:${password}`).toString('base64')}`;
@@ -28,6 +28,8 @@ function startFakeWebdav({ root = '/remote.php/dav/files/alice/', user = 'alice'
     const chunks = [];
     const wrong = trouble[String(request.method)];
     if (wrong === 'cut') return void request.socket.destroy();
+    // The body is taken and no answer ever comes: what a transfer that is too long looks like.
+    if (wrong === 'stall') return void request.resume().on('error', () => {});
     request.on('error', () => {});
     request.on('data', (c) => chunks.push(c));
     request.on('end', () => {

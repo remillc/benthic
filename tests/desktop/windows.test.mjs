@@ -115,7 +115,9 @@ function fakeElectron() {
   class FakeWindow {
     constructor(options) {
       this.options = options;
-      this.webContents = { id: nextId++, send() {}, reload: () => (this.reloads = (this.reloads || 0) + 1), setWindowOpenHandler() {}, on() {}, isDestroyed: () => false };
+      this.sent = [];
+      this.page = {};
+      this.webContents = { id: nextId++, send: (...args) => this.sent.push(args), reload: () => (this.reloads = (this.reloads || 0) + 1), setWindowOpenHandler() {}, on: (event, f) => (this.page[event] = f), isDestroyed: () => false };
       this.title = options.title;
       created.push(this);
     }
@@ -126,7 +128,18 @@ function fakeElectron() {
     focus() { this.focused = true; }
     restore() {}
     isMinimized() { return false; }
-    isDestroyed() { return false; }
+    isDestroyed() { return !!this.destroyed; }
+    setDocumentEdited(on) { this.edited = on; }
+    isFullScreen() { return !!this.full; }
+    setFullScreen(on) { this.full = on; }
+    /** The close button: the window goes unless something holds it back. */
+    close() {
+      let held = false;
+      this.handlers.close?.({ preventDefault: () => (held = true) });
+      if (held) return;
+      this.destroyed = true;
+      this.handlers.closed?.();
+    }
     getBounds() { return { x: 10, y: 10, width: 800, height: 600 }; }
     setTitle(t) { this.title = t; }
     maximize() {}
@@ -155,7 +168,7 @@ const texts = {
   },
 };
 
-function manager(fake, data = userData, b = bridge, platform = 'win32') {
+function manager(fake, data = userData, b = bridge, platform = 'win32', more = {}) {
   return createWindowManager({
     electron: fake,
     bridge: b,
@@ -168,6 +181,7 @@ function manager(fake, data = userData, b = bridge, platform = 'win32') {
     icon: 'i',
     entryUrl: 'app://x/',
     isAppUrl: () => true,
+    ...more,
   });
 }
 
@@ -199,6 +213,90 @@ test('macOS: no title bar, the buttons 14 px from the left, full screen told to 
   win.handlers['enter-full-screen']();
   win.handlers['leave-full-screen']();
   assert.deepEqual(sent, [['bc:full-screen', true], ['bc:full-screen', false]]);
+});
+
+test('a logbook that is a document: its name and « • » in the title, the dot of the Mac’s red button; everyone else keeps « Benthic »', async () => {
+  for (const platform of ['win32', 'darwin']) {
+    const win = manager(fakeElectron(), userData, bridge, platform).openMain();
+    assert.equal(win.title, 'Benthic');
+    const say = (o) => invoke(win.webContents, 'wm:bc:documentWindow', o);
+    await say({ on: true, name: 'Mon carnet', modified: false, recents: [] });
+    assert.equal(win.title, 'Mon carnet — Benthic');
+    await say({ on: true, name: 'Mon carnet', modified: true, recents: [] });
+    assert.equal(win.title, platform === 'darwin' ? 'Mon carnet — Benthic' : '• Mon carnet — Benthic');
+    assert.equal(win.edited, platform === 'darwin' ? true : undefined);
+    await say({ on: false });
+    assert.equal(win.title, 'Benthic');
+    assert.equal(await invoke({ id: 1 }, 'wm:bc:documentWindow', { on: true, name: 'x' }), false, 'only the window of the logbook is heard');
+  }
+});
+
+test('a document closes after its question: cancelled, let go, and after the change in progress', async () => {
+  const open = async () => {
+    const quit = { on: false, kept: 0, quits: 0 };
+    const win = manager(fakeElectron(), userData, bridge, 'win32', { quitting: { isQuitting: () => quit.on, keepOpen: () => { quit.on = false; quit.kept++; }, quit: () => quit.quits++ } }).openMain();
+    const say = (o) => invoke(win.webContents, 'wm:bc:documentWindow', o);
+    await say({ on: true, name: 'x', modified: true, recents: [] });
+    return { win, quit, say };
+  };
+  const a = await open();
+  a.quit.on = true;
+  a.win.close();
+  assert.ok(!a.win.destroyed);
+  assert.deepEqual(a.win.sent.at(-1), ['bc:closing']);
+  await a.say({ closing: 'heard' });
+  await a.say({ closing: 'cancel' });
+  assert.ok(!a.win.destroyed);
+  assert.equal(a.quit.kept, 1, 'the quit is given up too');
+  a.quit.on = true;
+  a.win.close();
+  await a.say({ closing: 'now' });
+  assert.ok(a.win.destroyed);
+  assert.equal(a.quit.quits, 1, 'and goes on once the window is gone');
+
+  // The close discards the changes: the window goes where the page would start again.
+  const b = await open();
+  b.win.close();
+  await b.say({ closing: 'afterChange' });
+  assert.ok(!b.win.destroyed);
+
+  // A page that crashed or starts again cannot hold the window.
+  const c = await open();
+  c.win.page['render-process-gone']();
+  c.win.close();
+  assert.ok(c.win.destroyed);
+
+  // Windows shuts down: only a logbook with something to save asks.
+  const d = await open();
+  let held = 0;
+  d.win.handlers['query-session-end']({ preventDefault: () => held++ });
+  assert.equal(held, 1);
+  await d.say({ closing: 'cancel' });
+  await d.say({ on: true, name: 'x', modified: false, recents: [] });
+  d.win.handlers['query-session-end']({ preventDefault: () => held++ });
+  assert.equal(held, 1);
+});
+
+test('a page that never answers does not hold the window; one that answered keeps it', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const win = manager(fakeElectron()).openMain();
+  const say = (o) => invoke(win.webContents, 'wm:bc:documentWindow', o);
+  await say({ on: true, name: 'x', modified: true, recents: [] });
+  win.close();
+  await say({ closing: 'heard' });
+  t.mock.timers.tick(60_000);
+  assert.ok(!win.destroyed, 'the question is on screen');
+  await say({ closing: 'cancel' });
+  win.close();
+  t.mock.timers.tick(60_000);
+  assert.ok(win.destroyed);
+});
+
+test('a document never opens, closes or is made through the messages of the single logbook', async () => {
+  const win = manager(fakeElectron()).openMain();
+  await invoke(win.webContents, 'wm:bc:documentWindow', { on: true, name: 'x', modified: true, recents: [] });
+  for (const op of ['open', 'close', 'create']) await assert.rejects(invoke(win.webContents, 'wm:bc:logbooks', op, {}), { code: 'NOT_AVAILABLE' });
+  assert.equal(win.reloads, undefined);
 });
 
 test('renaming updates the logbook without restarting the helper or reloading, and survives a close and a reopen', async () => {
