@@ -12,9 +12,15 @@ in fewer words.
 
 - Android: with an « Android System WebView » older than version 111, which cannot run the app, a page says so and opens
   Google Play on it (on Google Chrome for Android 7 to 9), instead of the app failing at start.
+- Site: « Quoi de neuf ? », in the menu of every page, with a page of release notes for Benthic, Benthic+ and Benthic
+  Bureau, in English, French, German and Spanish (task 600).
 
 ### Changed
 
+- « À propos », « Nouveautés »: the changes are grouped by subject, each with a label « Nouveau », « Amélioré » or « Corrigé », and
+  each app shows the changes of its platform. The app and the site read the same list (task 600).
+- Site, download page: one button for the visitor's system, the other systems as links, the picture of the app, and the
+  three steps after the installation (task 600).
 - macOS desktop: the main window has no title bar any more. The system's three buttons lie over the
   top left of the app, whose content starts at the top of the window; the strip at the top moves the
   window. « Aide » holds « À propos de Benthic » only, without the search field macOS adds, and the items of « Fenêtre » follow the app's language

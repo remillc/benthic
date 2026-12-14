@@ -1,0 +1,85 @@
+[
+ {
+  "name": "app-notes",
+  "note": "The app's « Nouveautés » beside the site's page of the same platform (no mock-up of the app's screen).",
+  "mockup": "docs/mockups/site-m-nouveautes-benthic.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "navigate": "/about/notes"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "app-notes-iphone",
+  "note": "The app's « Nouveautés » beside the site's page of the same platform (no mock-up of the app's screen).",
+  "mockup": "docs/mockups/site-m-nouveautes-benthic.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "navigate": "/about/notes"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "app-notes",
+  "note": "The app's « Nouveautés » beside the site's page of the same platform (no mock-up of the app's screen).",
+  "mockup": "docs/mockups/site-nouveautes-benthic.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "navigate": "/about/notes"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "app-notes",
+  "note": "The app's « Nouveautés » beside the site's page of the same platform (no mock-up of the app's screen).",
+  "mockup": "docs/mockups/site-nouveautes.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "navigate": "/about/notes"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "app-notes-dark",
+  "note": "The app's « Nouveautés » beside the site's page of the same platform (no mock-up of the app's screen).",
+  "mockup": "docs/mockups/site-nouveautes.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(document.documentElement.classList.add('dark'), 1)"
+   },
+   {
+    "navigate": "/about/notes"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ }
+]

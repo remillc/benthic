@@ -18,7 +18,7 @@ test('<main> has no width of its own', () => {
 });
 
 test('the header, the footer and the blocks of the pages are sections of the layout', () => {
-  const blocks = ['site-header', 'site-footer', 'site-plain-header', 'home-hero', 'home-plans', 'bureau-hero', 'bureau-offer', 'compare-hero', 'help-intro', 'help-answers', 'help-contact', 'compat-head', 'compat-list', 'fmt', 'legal-head', 'legal-body', 'site-simple'];
+  const blocks = ['site-header', 'site-footer', 'site-plain-header', 'home-hero', 'home-plans', 'bureau-hero', 'bureau-offer', 'compare-hero', 'help-intro', 'help-answers', 'help-contact', 'compat-head', 'compat-list', 'download-systems', 'download-after', 'news', 'fmt', 'legal-head', 'legal-body', 'site-simple'];
   for (const block of blocks) {
     const uses = [...build.matchAll(new RegExp(`class="([^"]*\\bbc-${block})"`, 'g'))];
     assert.ok(uses.length, block);

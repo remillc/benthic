@@ -11301,7 +11301,7 @@ Christian decided these on 14 December 2026. Read `docs/offre-gratuite.md` in th
 - [ ] App texts in four languages; site texts in four languages; Comparer table as drawn.
 - [ ] Screenshots in the report.
 
-## [ ] 2026-12-14-600 Site: a new download page, « Quoi de neuf ? » and one release-notes list shared by the app and the site
+## [x] 2026-12-14-600 Site: a new download page, « Quoi de neuf ? » and one release-notes list shared by the app and the site
 
 Christian decided this on 14 December 2026. Work in `main`, in `site/` and `app/`. Interface work: open each mock-up and compare before merging. Mock-ups (canvas « Benthic — Site public », copied in `docs/mockups/`; sizes in `site-canvas.json`): `site-telecharger`, `site-quoi-de-neuf`, `site-nouveautes-benthic`, `site-nouveautes-btplus`, `site-nouveautes` (Benthic Bureau), and their `site-m-` versions. The header of every other site page changed too (point 2).
 
@@ -11318,11 +11318,14 @@ Christian decided this on 14 December 2026. Work in `main`, in `site/` and `app/
 6. The lines in the mock-ups are samples taken from today's list; use the real changelog.
 
 **Check (tick each in your report):**
-- [ ] Download page as drawn on a computer and on a phone; system detection kept.
-- [ ] « Quoi de neuf ? » in every page's header, current on its four pages.
-- [ ] One source for the notes; markers filter as described; app and site identical for the same platform.
-- [ ] Labels and sort order; « Nouveautés des versions précédentes » leads to the changelog.
-- [ ] fr, en, de, es; screenshots in the report.
+- [x] Download page as drawn on a computer and on a phone; system detection kept.
+- [x] « Quoi de neuf ? » in every page's header, current on its four pages.
+- [x] One source for the notes; markers filter as described; app and site identical for the same platform.
+- [x] Labels and sort order; « Nouveautés des versions précédentes » leads to the changelog.
+- [x] fr, en, de, es; screenshots in the report.
+
+**Report (14 December 2026, merged into `main`; site not published yet).** The notes are in `app/src/release-notes.js`: an entry for 0.11.0 and `next`, the version being prepared, which nothing shows. `lib/release-notes.js` filters and sorts for the app, the site and TestFlight's « What to Test »; `tests/app/release-notes.test.mjs` compares the app's list with the built pages for each platform and language. New addresses: `/whats-new`, `/fr/quoi-de-neuf`, `/de/neuheiten`, `/es/novedades`, then `/benthic`, `/benthic-plus`, `/benthic-bureau`. Screenshots beside the mock-ups: `F:/projets/benthic-claude/visual-600` (the app: `tests/visual/about-notes-600.json`).
+Differences from the mock-ups: the pages have the site's shared width (Christian, 14 December 2026); « Synchro impossible… » and « Un changement fait sur un autre appareil… » are Benthic+ lines, so the Benthic Bureau page does not show them; on a phone, the language menu stays on the right, as on the other pages. No mock-up draws the app's « Nouveautés ».
 
 ## [ ] 2026-12-14-601 Desktop, Windows and Linux: the menus go in the title bar (correction to tasks 597 and 599)
 

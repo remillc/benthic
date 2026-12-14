@@ -2,7 +2,8 @@
 // Christian, 11 December 2026: external testers received only the builds added to their group by hand, so they stayed on 0.4.0.
 // Steps, through the App Store Connect API with the upload's own key:
 //   1. wait until App Store Connect has processed the build (processingState VALID);
-//   2. write « What to Test » in English and French from the app's release notes (about.releaseNotes);
+//   2. write « What to Test » in English and French from the app's release notes (app/src/release-notes.js, the
+//      phone and tablet lines);
 //   3. add the build to every external beta group of the app;
 //   (an older build still waiting for Beta App Review is expired first: only one may wait)
 //   4. submit it to Beta App Review (Apple then releases it to those groups; a later build of an approved version usually passes
@@ -13,6 +14,7 @@ import { createPrivateKey, sign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { releaseNotes } from '../../app/src/lib/release-notes.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const BUNDLE_ID = 'app.benthicdivelog';
@@ -40,10 +42,13 @@ async function call(method, url, body) {
   return json;
 }
 
-/** « What to Test »: the release notes of the version, one line each (TestFlight allows 4000 characters). */
+/** « What to Test »: the release notes of the version for a phone or a tablet, by group, one line each (TestFlight allows 4000 characters). */
 function whatsNew(lang) {
-  const notes = JSON.parse(readFileSync(path.join(ROOT, `app/src/i18n/${lang}.json`), 'utf8')).about?.releaseNotes ?? [];
-  return `${VERSION}\n\n${notes.map((n) => `• ${n}`).join('\n')}`.slice(0, 4000);
+  const labels = JSON.parse(readFileSync(path.join(ROOT, `app/src/i18n/${lang}.json`), 'utf8')).about.releaseLabels;
+  const groups = releaseNotes(VERSION, 'mobile', lang);
+  if (!groups.length) console.warn(`app/src/release-notes.js has no entry for ${VERSION}: « What to Test » holds the version only`);
+  const text = groups.map((g) => [g.title, ...g.lines.map((l) => `• ${labels[l.label]}${lang === 'fr' ? '\u00a0' : ''}: ${l.text}`)].join('\n')).join('\n\n');
+  return `${VERSION}\n\n${text}`.slice(0, 4000);
 }
 
 const app = (await call('GET', `/apps?filter[bundleId]=${BUNDLE_ID}`)).data[0];

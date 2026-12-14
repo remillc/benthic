@@ -84,13 +84,13 @@ Do not write that dives or data are never sent to Benthic, or similar promises a
 
 ### 10. Release notes speak to the diver
 
-Applies to « Nouveautés » (`about.releaseNotes`), `CHANGELOG.md` and the GitHub release notes (decided on 5 December 2026).
+Applies to « Nouveautés » and the site's « Quoi de neuf ? » (`app/src/release-notes.js`), `CHANGELOG.md` and the GitHub release notes (decided on 5 December 2026).
 
 - Say clearly what changed: a short sentence with an active verb (« Vous pouvez maintenant… », « La liste s’ouvre plus vite. ») or a short phrase that names the change (« Ajout de… », « Harmonisation de la présentation des boutons segmentés sur tous les appareils. »). Short and direct wins.
 - No strings of loose noun phrases that do not name the change (« la date et l’heure d’une nouvelle plongée sur tous les appareils, une plongée de départ qui s’ouvre vite »): the reader cannot tell what changed.
 - No internal words: no « maquette », « mock-up », « dp », task numbers, component or file names, « style de lecture », « feuille », « snackbar ».
 - Say added, changed, removed or fixed plainly. A fix says what went wrong before: « L’export ne prenait pas le bon carnet : il exporte maintenant celui affiché. »
-- In the app, one line per theme, starting with the theme in bold or before a colon.
+- In the app and on the site, one change per line, under the title of its subject, with its label « Nouveau », « Amélioré » or « Corrigé » (decided on 14 December 2026; AGENTS.md, « Release notes »). A line reads alone, without its title: the first « Nouveau » lines are also shown on the cards of « Quoi de neuf ? ».
 
 - Rewritten on 5 December 2026: « Planificateur : la date et l’heure d’une nouvelle plongée sur tous les appareils, une plongée de départ qui s’ouvre vite et la décompression sur une seule ligne » → « Planificateur : vous pouvez choisir la date et l’heure d’une nouvelle plongée sur tous les appareils. La liste des plongées de départ s’ouvre plus vite. »
 

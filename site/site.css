@@ -45,6 +45,15 @@
   --bc-on-hero-soft: rgba(255, 255, 255, 0.18);
   --bc-on-hero-border: rgba(255, 255, 255, 0.25);
   --bc-shadow-desktop: 0 24px 48px rgba(6, 24, 48, 0.4);
+  /* On the blue hero: the small lines under the button of the download page (task 2026-12-14-600). */
+  --bc-on-hero-text: rgba(255, 255, 255, 0.85);
+  --bc-step: #D4E2F2;
+  /* The labels of the release notes: new, improved, fixed (the app's theme.css has the same). */
+  --bc-note-new: #DDF0E2;
+  --bc-on-note-new: #1E6B35;
+  --bc-note-improved: #E3ECF6;
+  --bc-note-fixed: #F4EAD6;
+  --bc-on-note-fixed: #7A5410;
   --bc-tablet-frame: #1B1D20;
   --bc-shadow-tablet: 0 24px 48px rgba(6, 24, 48, 0.35);
   /* A light shadow under the cards on the pale blue head (task 509). */
@@ -345,24 +354,102 @@ li {
   }
 }
 
-/* --- Download page (task 489, docs/mockups/site-telecharger.dc.html) --- */
+/* --- Download page (task 2026-12-14-600, docs/mockups/site-telecharger.dc.html): the hero of Benthic Bureau's page --- */
 
-.bc-download {
+.bc-download--others {
+  margin: 4px 0 0;
+  font-size: 15px;
+  line-height: 22px;
+  color: var(--bc-on-hero-text);
+}
+
+.bc-download--others a {
+  color: var(--bc-on-accent);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.bc-download--news {
+  line-height: 22px;
+}
+
+.bc-bureau-hero--actions .bc-site-button svg {
+  margin-right: 8px;
+}
+
+/* A computer whose system is not recognised is already on the right device. */
+@media (hover: hover) and (pointer: fine) {
+  .bc-download--on-computer {
+    display: none;
+  }
+}
+
+.bc-download-systems {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block: 64px 0;
+}
+
+.bc-download-after {
+  padding-block: 64px 72px;
+}
+
+.bc-download-after h2 {
+  margin: 0 0 20px;
+  font-size: 28px;
+  line-height: 35px;
+}
+
+.bc-download-after--steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin: 0 0 28px;
+  padding: 0;
+  list-style: none;
+}
+
+.bc-download-step {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-}
-
-.bc-download--intro {
-  margin-top: 8px;
-}
-
-.bc-download--sub {
-  margin: 0;
-  font-size: 18px;
+  gap: 8px;
+  margin: 0 0 6px;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--bc-surface);
   color: var(--bc-text-2);
+  font-size: 15px;
+  line-height: 22px;
 }
 
+.bc-download-step strong {
+  color: var(--bc-text);
+  font-size: 18px;
+  line-height: 24px;
+}
+
+.bc-download-step--number {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: var(--bc-step);
+  color: var(--bc-accent-strong);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+/* The small line at the end of a page: a question, the older versions. */
+.bc-site-small {
+  margin: 0;
+  color: var(--bc-text-2);
+  font-size: 15px;
+}
+
+/* The big card of the visitor's system, on the thank-you page. */
 .bc-download-featured {
   display: flex;
   flex-wrap: wrap;
@@ -415,24 +502,6 @@ li {
   white-space: nowrap;
 }
 
-.bc-download--systems {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.bc-download--others {
-  font-size: 15px;
-  font-weight: 700;
-  color: var(--bc-text-2);
-}
-
-.bc-download--cards {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
 .bc-download-card {
   flex: 1 1 220px;
   display: flex;
@@ -469,29 +538,184 @@ li {
   color: var(--bc-accent);
 }
 
-.bc-download--after {
+/* --- « Quoi de neuf ? » and the release notes (task 2026-12-14-600, docs/mockups/site-quoi-de-neuf.dc.html, site-nouveautes*.dc.html) --- */
+
+.bc-news {
+  padding-block: 64px 88px;
+}
+
+.bc-news--notes {
+  padding-bottom: 80px;
+}
+
+.bc-news h1 {
+  margin: 0;
+  font-size: 48px;
+  line-height: 1.15;
+}
+
+.bc-news--sub {
+  margin: 12px 0 32px;
+  color: var(--bc-text-2);
+  font-size: 18px;
+  line-height: 26px;
+}
+
+.bc-news--notes .bc-news--sub {
+  margin-bottom: 28px;
+}
+
+.bc-news--cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 32px;
+}
+
+.bc-news-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  padding: 24px 28px;
+  gap: 12px;
+  padding: 28px;
+  border: 1px solid var(--bc-card-border);
+  border-radius: 20px;
+  background: var(--bc-surface);
+  color: var(--bc-text-2);
+  font-size: 15px;
+  line-height: 22px;
+  text-decoration: none;
+}
+
+.bc-news-card h2 {
+  margin: 0;
+  color: var(--bc-text);
+  font-family: inherit;
+  font-size: 26px;
+  line-height: 32px;
+}
+
+.bc-news-card p {
+  margin: 0;
+}
+
+.bc-news-card ul {
+  flex: 1;
+  margin: 4px 0 0;
+}
+
+.bc-news-card li {
+  margin: 6px 0;
+}
+
+.bc-news-card--version {
+  align-self: flex-start;
+  padding: 3px 12px;
+  border-radius: 12px;
+  background: var(--bc-note-improved);
+  color: var(--bc-accent-strong);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 700;
+}
+
+.bc-news-card--version-plus {
+  background: var(--bc-accent-strong);
+  color: var(--bc-on-accent);
+}
+
+.bc-news-card--all,
+.bc-news--previous {
+  color: var(--bc-accent);
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.bc-news-card--all {
+  margin-top: 8px;
+}
+
+.bc-news--back {
+  display: inline-block;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.bc-news--actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin-top: 28px;
+}
+
+.bc-notes {
+  padding: 8px 32px;
   border-radius: 20px;
   background: var(--bc-surface);
 }
 
-.bc-download--after h2 {
-  margin: 0;
-  font-size: 20px;
+.bc-notes--group {
+  padding: 20px 0;
+}
+
+.bc-notes--group + .bc-notes--group {
+  border-top: 1px solid var(--bc-rule);
+}
+
+.bc-notes--group h2 {
+  margin: 0 0 8px;
+  font-size: 19px;
   line-height: 26px;
 }
 
-.bc-download--after p,
-.bc-download--more {
+.bc-notes--group ul {
   margin: 0;
+  padding-left: 22px;
   color: var(--bc-text-2);
 }
 
-.bc-download--more {
-  font-size: 15px;
+.bc-notes--group li {
+  margin: 8px 0;
+}
+
+.bc-notes--label {
+  display: inline-block;
+  min-width: 64px;
+  margin-right: 4px;
+  padding: 1px 8px;
+  box-sizing: border-box;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+  text-align: center;
+  vertical-align: 1px;
+}
+
+.bc-notes--label[data-label='new'] {
+  background: var(--bc-note-new);
+  color: var(--bc-on-note-new);
+}
+
+.bc-notes--label[data-label='improved'] {
+  background: var(--bc-note-improved);
+  color: var(--bc-accent-strong);
+}
+
+.bc-notes--label[data-label='fixed'] {
+  background: var(--bc-note-fixed);
+  color: var(--bc-on-note-fixed);
+}
+
+@media (max-width: 900px) {
+  .bc-news--cards,
+  .bc-download-after--steps {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 720px) {
@@ -502,6 +726,35 @@ li {
   .bc-site-simple > h1 {
     font-size: 32px;
     line-height: 38px;
+  }
+
+  .bc-download-systems {
+    padding-block: 32px 0;
+  }
+
+  .bc-download-after {
+    padding-block: 40px 48px;
+  }
+
+  .bc-download-after h2 {
+    font-size: 24px;
+    line-height: 30px;
+  }
+
+  .bc-news {
+    padding-block: 32px 48px;
+  }
+
+  .bc-news--notes {
+    padding-bottom: 48px;
+  }
+
+  .bc-news h1 {
+    font-size: 34px;
+  }
+
+  .bc-notes {
+    padding: 8px 20px;
   }
 }
 
