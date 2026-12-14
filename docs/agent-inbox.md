@@ -11153,3 +11153,22 @@ Christian decided this on 13 December 2026. Mock-up: `docs/mockups/ios-sauvegard
 - [x] Screenshots in the report.
 
 **Report (13 December 2026).** `components/BackupDive.svelte` (one component for every device), `changeText` in `lib/backup-text.js`. A version without a site before the choice also reads « auparavant « Site à préciser » ». Screenshots compared on the Android phone, the iPhone, the Android tablet and the desktop: `tests/visual/dive-versions.json`.
+
+## [ ] 2026-12-14-594 macOS desktop: window buttons in the menu bar, menus as drawn, account button size
+
+Christian decided this on 14 December 2026. Canvas « Bureau », new page « Bureau (macOS) »:
+- row « Écrans principaux »: `docs/mockups/bureau-carnet-principal-macos.dc.html`, `bureau-sites-macos.dc.html`, `bureau-stats-macos.dc.html`, `bureau-outils-macos.dc.html`;
+- row « Barre de menus, tous les menus ouverts »: `docs/mockups/bureau-menus-macos.dc.html`.
+Every other macOS mock-up (`*-macos.dc.html`, `bureau-mas-*.dc.html`) was updated the same way.
+
+1. **One bar at the top.** The mock-ups no longer draw a separate window title bar under the menu bar: the three window buttons (close, minimise, zoom) sit at the left of the menu bar, before « Benthic Log », and the app's content starts right under it (the 28–36 px of the title bar go to the content). macOS draws its menu bar itself, so propose how to get closest to this (for example `titleBarStyle: 'hiddenInset'` with the window buttons over the app's own top strip) and say in the report what differs from the mock-up. The separate windows « Mon profil de plongeur » and « Réglages » keep their own title bar.
+2. **Menus.** The menu titles and items are the ones in `desktop/menu.cjs` today; the mock-up only shows them all open at once. The small grey title at the top of each open menu (« Benthic Log », « Fichier », « Édition »…) is only there to tell the menus apart in the mock-up: **do not add these titles to the app's menus.**
+3. **Aide** shows only « À propos de Benthic », without the search field macOS adds to a Help menu. If that field can only be removed by not using `role: 'help'`, do that; say in the report what is lost (for example the search of menu items).
+4. **Account button in the rail:** the mock-ups now draw it as the code does (64 px circle in an 80 px target, initial 28 px), on Windows, Linux and macOS. No change expected; check it matches.
+5. **No « Réglages » in the macOS rail** (it is in the « Benthic Log » menu, ⌘,), as the code does already; the old macOS mock-ups were corrected.
+
+**Check (tick each in your report):**
+- [ ] On a Mac, the window buttons and the menu bar are as close as possible to the mock-ups; differences listed.
+- [ ] No title inside the open menus.
+- [ ] « Aide » without the search field, or the reason it stays.
+- [ ] Screenshots on macOS in the report.
