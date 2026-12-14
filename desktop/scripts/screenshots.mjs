@@ -148,7 +148,10 @@ async function firstStart() {
       await app.until(`document.querySelector('.bc-desktop-activation--rows')`);
       await wait(3000);
       await app.shot('01-start');
-      return app.bounds();
+      // The first drawing is slow on a runner: the same again later.
+      await wait(12000);
+      await app.shot('01-start-later');
+      return { ...(await app.bounds()), visibility: await app.run('document.visibilityState'), title: await app.run(`document.querySelector('.bc-first-launch--title')?.textContent`) };
     });
     await step('sample logbook', async () => {
       if (!(await app.click('.bc-release-row', 'exemple'))) throw new Error('no « carnet d’exemple »');
@@ -195,7 +198,7 @@ async function logbook() {
       await app.events('set size of window 1 to {900, 600}');
       await wait(800);
       const before = await app.bounds();
-      await drag(before.x + 250, before.y + 4, 30, 20);
+      await drag(before.x + 250, before.y + 4, 80, 40);
       await wait(800);
       const after = await app.bounds();
       return { start: a, before, after, moved: [after.x - before.x, after.y - before.y] };

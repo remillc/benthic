@@ -3184,7 +3184,7 @@
       "Exports : l’export UDDF du carnet complet contient aussi votre équipement et votre profil de plongeur, et chaque plongée indique l’équipement utilisé ; l’export « Fichier Benthic » affiche son avancement, avec « Annuler ».",
       "Bureau : un seul carnet, dans une seule fenêtre ; pour changer de carnet, importez-en un qui remplace l’actuel ; « Ouvrir un carnet… » et « Carnets récents » sont retirés ; après la mise à jour, l’ancien fichier carnet est proposé à l’import une fois, sans être modifié ; sur une grande fenêtre, « Voyages » montre la liste et le voyage choisi côte à côte ; la fenêtre « Sauvegarde et restauration » se déplace par son titre.",
       "Compte : l’œil d’un champ de mot de passe affiche ou masque le mot de passe ; « Synchro impossible : reconnectez-vous » ouvre la connexion sans toucher au carnet ; sous Windows, « Garder seulement les données de mon compte » fonctionne aussi après un essai échoué ; la date de naissance du profil s’enregistre même quand le serveur ne répond pas.",
-      "Divers : site d’une plongée : les sites de la carte mondiale s’écrivent comme ceux du carnet ; import divelogs.de : une connexion coupée n’est plus prise pour un carnet illisible ; l’onglet « Feedback » glisse vers la droite quand on le touche ; iPhone : « Annuler » est à gauche dans « Site de la plongée » et « Décaler l’heure » ; iPad : le titre « Entretien » est en haut de son volet ; tablette Android : « À propos » tient sans défilement en paysage."
+      "Divers : site d’une plongée : les sites de la carte mondiale s’écrivent comme ceux du carnet ; import divelogs.de : une connexion coupée n’est plus prise pour un carnet illisible ; l’onglet « Feedback » glisse vers la droite quand on le touche ; iPhone : « Annuler » est à gauche dans « Site de la plongée » et « Décaler l’heure » ; iPad : le titre « Entretien » est en haut de son volet ; tablette Android : « À propos » tient sans défilement en paysage ; Mac : la fenêtre n’a plus de barre de titre."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -5423,6 +5423,9 @@
       "split": "Séparer",
       "addToTrip": "Ajouter à un voyage…",
       "window": "Fenêtre",
+      "minimize": "Réduire",
+      "zoom": "Zoom",
+      "bringAllToFront": "Tout ramener au premier plan",
       "help": "Aide",
       "helpAbout": "À propos de Benthic"
     },

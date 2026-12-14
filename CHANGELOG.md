@@ -8,6 +8,12 @@ in fewer words.
 
 ## [Unreleased]
 
+### Changed
+
+- macOS desktop: the main window has no title bar any more. The system's three buttons lie over the
+  top left of the app, whose content starts at the top of the window; the strip at the top moves the
+  window. « Aide » holds « À propos de Benthic » only, without the search field macOS adds (task 594).
+
 ## [0.11.0] - 2026-12-13
 
 ### Added

@@ -75,7 +75,7 @@ function drawButtons(at) {
 }
 
 const over = (p) => `import('/src/lib/navigation.svelte.js').then((m) => { m.openOver('${p}'); return 1; })`;
-const click = (selector) => `(document.querySelector(${JSON.stringify(selector)})?.click(), !!document.querySelector(${JSON.stringify(selector)}))`;
+const click = (selector) => `[...document.querySelectorAll(${JSON.stringify(selector)})].filter((e) => e.getClientRects().length).slice(0, 1).map((e) => (e.click(), true))[0] ?? false`;
 const nav = (change) => `import('/src/lib/navigation.svelte.js').then((m) => { ${change}; return 1; })`;
 /** A component alone, mounted in the page (the full-screen viewers, without photos in the sample logbook). */
 const mount = (file, props) => `Promise.all([import('/@id/svelte'), import('${file}')]).then(([s, c]) => { s.mount(c.default, { target: document.body, props: ${props} }); return 1; })`;
@@ -84,10 +84,10 @@ const PICTURE = 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" widt
 /** @type {{ name: string, access?: any, query?: string, plain?: boolean, steps?: string[] }[]} */
 const STATES = [
   { name: 'logbook' },
-  { name: 'sites', steps: [click('.bc-nav-rail--item[href="#sites"]')] },
-  { name: 'profile', steps: [click('.bc-nav-rail--item[href="#profile"]')] },
-  { name: 'statistics', steps: [click('.bc-nav-rail--item[href="#statistics"]')] },
-  { name: 'tools', steps: [click('.bc-nav-rail--item[href="#tools"]')] },
+  { name: 'sites', steps: [click('a[href="#sites"]')] },
+  { name: 'profile', steps: [click('a[href="#profile"]')] },
+  { name: 'statistics', steps: [click('a[href="#statistics"]')] },
+  { name: 'tools', steps: [click('a[href="#tools"]')] },
   { name: 'dive', steps: [click('.bc-desktop-logbook--row, .bc-list-row')] },
   { name: 'about', steps: [over('/about')] },
   { name: 'new-dive', steps: [over('/dives/new')] },
@@ -95,7 +95,7 @@ const STATES = [
   { name: 'edit-dive', steps: [over('/dives/5/edit')] },
   { name: 'filter', steps: [over('/filter')] },
   { name: 'new-site', steps: [over('/sites/new')] },
-  { name: 'new-statistic', steps: [click('.bc-nav-rail--item[href="#statistics"]'), over('/statistics/new')] },
+  { name: 'new-statistic', steps: [click('a[href="#statistics"]'), over('/statistics/new')] },
   { name: 'import', steps: [over('/account/import')] },
   { name: 'account-sheet', steps: [click('.bc-account-avatar')] },
   { name: 'manage-account', steps: [nav('m.openManageAccount()')] },

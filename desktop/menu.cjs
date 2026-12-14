@@ -92,7 +92,12 @@ function menuTemplate(texts, send, logbooks = {}) {
       label: m.dive,
       submenu: [item(m.editDive, 'edit', 'Cmd+E'), item(m.merge, 'merge'), item(m.split, 'split'), item(m.addToTrip, 'addToTrip')],
     },
-    { role: 'windowMenu', label: m.window },
+    // Electron's own window menu is in English only.
+    {
+      role: 'window',
+      label: m.window,
+      submenu: [{ role: 'minimize', label: m.minimize }, { role: 'zoom', label: m.zoom }, { type: 'separator' }, { role: 'front', label: m.bringAllToFront }],
+    },
     // « Aide » holds « À propos » only (task 2026-12-14-594). macOS puts its search field in the menu declared as the Help
     // menu, and in one of its own choosing when none is: a hidden menu is declared instead.
     { label: m.help, submenu: [item(m.helpAbout, 'about')] },

@@ -16,6 +16,10 @@ test('the menus of the mock-up, in its order', () => {
   assert.deepEqual(shown.map((m) => m.label), ['Benthic Log', 'Fichier', 'Édition', 'Affichage', 'Plongée', 'Fenêtre', 'Aide']);
 });
 
+test('« Fenêtre » is translated', () => {
+  assert.deepEqual(names(shown[5]), ['Réduire', 'Zoom', 'Tout ramener au premier plan']);
+});
+
 test('no menu opens on its own title', () => {
   for (const menu of shown.filter((m) => m.submenu)) assert.ok(!names(menu).includes(menu.label), menu.label);
 });
