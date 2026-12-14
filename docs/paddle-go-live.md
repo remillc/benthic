@@ -27,6 +27,7 @@ To do before Paddle reviews the domain: the terms of sale (`site/sale-terms/en.h
 1. Open **Checkout** → **Checkout settings**:
    - set the default payment link to `https://benthicdivelog.app/desktop/buy`;
    - check that `benthicdivelog.app` appears in the approved domains (the verification approves it).
+   - under **Checkout configuration** → **Payment methods**, turn on **PayPal** (off by default; do it in the Sandbox too to try it, with a PayPal sandbox account).
 2. Open **Checkout settings** → **Styling** and set the values of `PADDLE_STYLING` in `site/build.mjs`, which are the ones set in the Sandbox.
 3. Open **Developer tools** → **Authentication** and create a **client-side token**. It starts with `live_`; a Sandbox token starts with `test_`.
 
