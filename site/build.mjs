@@ -1696,16 +1696,17 @@ function siteFooter(lang, key) {
   <a href="${SOURCE}">${f.source}</a>
   <a href="mailto:${SUPPORT}">${f.write}</a>
 </footer>
-${consentBanner(lang, !!key)}`;
+${consentBanner(lang, !!key, key === 'desktop' ? Number(BUREAU_PRICE) : 0)}`;
 }
 
 /**
  * The banner that asks for Google Analytics (docs/mockups/site-temoins.dc.html): hidden until site/analytics.js shows it.
  * @param {string} lang @param {boolean} measured whether the page can be measured
+ * @param {number} price on Benthic Bureau's page, its price: the page counts as the product's view
  */
-function consentBanner(lang, measured) {
+function consentBanner(lang, measured, price) {
   const c = languages[lang].consent;
-  return `<div class="bc-site-section bc-consent" role="region" aria-label="${c.title}" data-measured="${measured ? 'yes' : 'no'}" hidden>
+  return `<div class="bc-site-section bc-consent" role="region" aria-label="${c.title}" data-measured="${measured ? 'yes' : 'no'}"${price ? ` data-item-price="${price}"` : ''} hidden>
   <p class="bc-consent--text">${c.text} <a href="${href(lang, 'privacy')}">${c.policy}</a></p>
   <div class="bc-consent--actions">
     <button type="button" class="bc-consent--button" data-choice="no">${c.no}</button>
@@ -1948,7 +1949,18 @@ function buyBody(lang) {
   var step = $('.bc-buy--step'), frame = $('.bc-buy-frame'), loading = $('.bc-buy-loading'), target = $('.' + cfg.settings.frameTarget);
   var error = $('.bc-buy-error'), summary = $('.bc-buy-summary'), toggle = $('.bc-buy-summary--toggle'), note = $('.bc-buy-summary--note');
   var field = function (name) { return $('[data-buy="' + name + '"]'); };
-  var timer = 0, initialized = false;
+  var timer = 0, initialized = false, measured = {};
+
+  // Google Analytics, if the visitor accepted (site/analytics.js): each step once, never with Paddle's sandbox. The value is
+  // without taxes, in the buyer's currency; nothing about the buyer.
+  function measure(name, d, more, done) {
+    var send = window.bcMeasure && !cfg.sandbox && !measured[name];
+    if (!send) { if (done) done(); return; }
+    measured[name] = true;
+    var totals = (d && d.totals) || {}, value = (totals.subtotal || 0) - (totals.discount || 0), params = Object.assign({}, more);
+    if (value && d.currency_code) Object.assign(params, { currency: d.currency_code, value: value, items: window.bcMeasureItem(value) });
+    window.bcMeasure(name, params, done);
+  }
 
   // An amount in the buyer's currency, written for the page's language: dollars as the site writes them
   // (« 41,99 $ CA » in French, « $41.99 CA » otherwise), other currencies as the browser writes them.
@@ -2010,6 +2022,7 @@ function buyBody(lang) {
   // Paddle's script or frame did not load: our card in place of the frame; the summary stays, without taxes.
   function fail() {
     clearTimeout(timer);
+    measure('checkout_error', null, { reason: 'not_loaded' });
     try { if (window.Paddle) Paddle.Checkout.close(); } catch (e) {}
     target.innerHTML = '';
     frame.hidden = true;
@@ -2030,19 +2043,19 @@ function buyBody(lang) {
   function onEvent(e) {
     var d = (e && e.data) || {};
     switch (e && e.name) {
-      case 'checkout.loaded': ready(); showTotals(d); break;
-      case 'checkout.customer.created': case 'checkout.customer.updated': setStep(2); setOpen(true); showTotals(d); break;
+      case 'checkout.loaded': ready(); showTotals(d); measure('begin_checkout', d); break;
+      case 'checkout.customer.created': case 'checkout.customer.updated': setStep(2); setOpen(true); showTotals(d); measure('add_payment_info', d); break;
       case 'checkout.customer.removed': setStep(1); setOpen(true); resetTotals(); break;
       case 'checkout.items.updated': case 'checkout.updated': showTotals(d); break;
       // The payment in progress and a declined card are drawn by Paddle in its frame: the page only folds its summary.
       case 'checkout.payment.initiated': frame.setAttribute('aria-busy', 'true'); setOpen(false); break;
-      case 'checkout.payment.failed': case 'checkout.payment.error': frame.setAttribute('aria-busy', 'false'); break;
+      case 'checkout.payment.failed': case 'checkout.payment.error': frame.setAttribute('aria-busy', 'false'); measure('checkout_error', null, { reason: 'payment_failed' }); break;
       case 'checkout.error': if (loading.hidden === false) fail(); break;
       case 'checkout.completed':
         var q = new URLSearchParams();
         if (d.customer && d.customer.email) q.set('email', d.customer.email);
         if (d.transaction_id) q.set('order', d.transaction_id);
-        location.href = cfg.thanks + (q.toString() ? '?' + q : '');
+        measure('purchase', d, { transaction_id: d.transaction_id, tax: (d.totals && d.totals.tax) || 0 }, function () { location.href = cfg.thanks + (q.toString() ? '?' + q : ''); });
         break;
     }
   }
@@ -2061,7 +2074,7 @@ function buyBody(lang) {
   }
   function load() {
     showLoading();
-    if (!cfg.token || !cfg.priceId) return fail();
+    if (!cfg.token || !cfg.priceId) { cfg.sandbox = true; return fail(); }
     if (window.Paddle) return open();
     var s = document.createElement('script');
     s.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
@@ -2150,12 +2163,12 @@ function desktopBody(lang) {
     <div class="bc-bureau-side--card">
       <h3>${d.havePlus}</h3>
       <p>${d.havePlusText}</p>
-      <a class="bc-bureau-side--link" href="${download}">${d.downloadLink}</a>
+      <a class="bc-bureau-side--link" href="${download}">${DOWNLOAD_ICON}<span>${d.downloadLink}</span></a>
     </div>
     <div class="bc-bureau-side--card">
       <h3>${d.tryFirst}</h3>
       <p>${d.tryFirstText}</p>
-      <a class="bc-bureau-side--link" href="${download}">${d.downloadLink}</a>
+      <a class="bc-bureau-side--link" href="${download}">${DOWNLOAD_ICON}<span>${d.downloadLink}</span></a>
     </div>
     <div class="bc-bureau-side--card bc-bureau-side--systems">
       <h3>${d.systems}</h3>

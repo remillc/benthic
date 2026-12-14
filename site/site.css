@@ -1259,8 +1259,15 @@ body:has(> .bc-consent:not([hidden])) {
 }
 
 .bc-bureau-side--link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   align-self: flex-start;
   font-weight: 600;
+
+  & svg {
+    flex: none;
+  }
 }
 
 .bc-bureau-side--systems {

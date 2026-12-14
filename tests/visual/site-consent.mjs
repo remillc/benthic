@@ -2,7 +2,8 @@
 // The banner of Google Analytics on the public site (task 2026-12-14-602), in Chrome: what is sent to Google, the cookies, the
 // choice and its 12 months, « Témoins », `?no-analytics`, then the pictures beside the mock-ups.
 //
-//   node site/build.mjs && node tests/visual/site-consent.mjs [--out <folder>]
+//   PADDLE_CLIENT_TOKEN=stub PADDLE_PRICE_ID=pri_stub PADDLE_ENVIRONMENT=production node site/build.mjs
+//   node tests/visual/site-consent.mjs [--out <folder>]
 //
 // Nothing leaves the computer: every request of the tab is answered here, https://benthicdivelog.app from build/site, Google's
 // script by a stub that sets a `_ga` cookie, as the real one does. ImageMagick 7 (`magick`) joins the pictures.
@@ -82,7 +83,8 @@ async function newTab(width = 1440, height = 900, scale = 1) {
       void reply(types[path.extname(file)] ?? 'application/octet-stream', readFileSync(file));
     } else {
       if (/google/.test(url.hostname)) google.push(request.url);
-      if (url.hostname === 'www.googletagmanager.com') void reply('text/javascript', STUB);
+      if (url.hostname === 'cdn.paddle.com') void reply('text/javascript', readFileSync(path.join(root, 'tests/visual/paddle-stub.js')));
+      else if (url.hostname === 'www.googletagmanager.com') void reply('text/javascript', STUB);
       else void send('Fetch.failRequest', { requestId, errorReason: 'BlockedByClient' }).catch(() => {});
     }
   });
@@ -193,6 +195,41 @@ await check('the banner never hides the end of the page, nor floats on a short o
     const r = await t.run("(scrollTo({ top: 1e6, behavior: 'instant' }), (() => { const b = document.querySelector('.bc-consent').getBoundingClientRect(), f = document.querySelector('.bc-site-footer').getBoundingClientRect(); return { over: f.bottom - b.top, bottom: Math.round(b.bottom), wide: document.documentElement.scrollWidth - innerWidth }; })())");
     assert.ok(r.over <= 0.5 && r.bottom === h && r.wide <= 0, `${w}×${h}: ${JSON.stringify(r)}`);
   }
+});
+
+await check('the purchase of Benthic Bureau: each step once, with the amount, nothing about the buyer', async (t) => {
+  const events = () => t.run("JSON.stringify((window.dataLayer || []).map((a) => [...a]).filter((a) => a[0] === 'event').map(([, n, p]) => [n, { ...p, event_callback: undefined }]))").then(JSON.parse);
+  await t.go('/fr/bureau');
+  assert.deepEqual(await events(), []);
+  await t.press(YES);
+  assert.deepEqual(await events(), [['view_item', { currency: 'USD', value: 29.99, items: [{ item_id: 'benthic-bureau', item_name: 'Benthic Bureau', quantity: 1, price: 29.99 }] }]]);
+  await t.go('/fr/telecharger');
+  await t.run("document.addEventListener('click', (e) => e.preventDefault()); document.querySelector('a[href$=\"/desktop/latest/linux\"]').click()");
+  assert.deepEqual(await events(), [['desktop_download', { system: 'linux' }]]);
+  await t.go('/fr/bureau/achat');
+  if (!(await t.run('!!window.__paddleStub'))) { console.log('     purchase page skipped: build with PADDLE_CLIENT_TOKEN, PADDLE_PRICE_ID and PADDLE_ENVIRONMENT=production (any values)'); return; }
+  for (const s of ['payment', 'declined', 'payment']) await t.run(`window.__paddleStub.go('${s}')`);
+  // The last event is read before the page leaves for the thank-you page (600 ms at most, Google's stub never answers).
+  await t.run("window.__paddleStub.go('completed')");
+  const got = await events();
+  assert.deepEqual(got.map(([n]) => n), ['begin_checkout', 'add_payment_info', 'checkout_error', 'purchase']);
+  assert.deepEqual([got[0][1].currency, got[0][1].value], ['USD', 29.99]);
+  const { items, ...purchase } = got[3][1];
+  assert.deepEqual(purchase, { transaction_id: 'txn_stub', tax: 6.29, currency: 'CAD', value: 41.99 });
+  assert.doesNotMatch(JSON.stringify(got), /marie|H2X/);
+  await sleep(1200);
+  assert.match(await t.run('location.href'), /\/fr\/bureau\/merci\?email=/);
+  const config = JSON.parse(await t.run("JSON.stringify([...dataLayer].map((a) => [...a]).find((a) => a[0] === 'config'))"));
+  assert.equal(config[2].page_location, `${HOST}/fr/bureau/merci`);
+});
+await check('a purchase without « Accepter »: nothing sent, and no wait before the thank-you page', async (t) => {
+  await t.go('/fr/bureau/achat');
+  if (!(await t.run('!!window.__paddleStub'))) return;
+  await t.press(NO);
+  await t.run("window.__paddleStub.go('payment'); window.__paddleStub.go('completed')");
+  await sleep(900);
+  assert.match(await t.run('location.pathname'), /merci/);
+  assert.deepEqual(t.google, []);
 });
 
 // --- The pictures ------------------------------------------------------------------------
