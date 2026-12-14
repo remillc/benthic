@@ -11305,3 +11305,44 @@ Christian decided these on 14 December 2026. Read `docs/offre-gratuite.md` in th
 - [ ] Branch combobox; WebDAV « Parcourir… » and help link.
 - [ ] App texts in four languages; site texts in four languages; Comparer table as drawn.
 - [ ] Screenshots in the report.
+
+## [ ] 2026-12-14-600 Site: a new download page, « Quoi de neuf ? » and one release-notes list shared by the app and the site
+
+Christian decided this on 14 December 2026. Work in `main`, in `site/` and `app/`. Interface work: open each mock-up and compare before merging. Mock-ups (canvas « Benthic — Site public », copied in `docs/mockups/`; sizes in `site-canvas.json`): `site-telecharger`, `site-quoi-de-neuf`, `site-nouveautes-benthic`, `site-nouveautes-btplus`, `site-nouveautes` (Benthic Bureau), and their `site-m-` versions. The header of every other site page changed too (point 2).
+
+1. **Download page, redrawn** (`site-telecharger`, `site-m-telecharger`). A blue hero like the Benthic Bureau page, with the picture of the app on the right: badge « Benthic Bureau · Version 0.10 », title « Benthic Bureau pour Windows » (the system the page detects, as today), one large button « Télécharger pour Windows ». Under the button, small: « Autres systèmes : macOS · Linux (AppImage) » as plain links, then « Nouveautés de la version 0.10 » (to the Benthic Bureau release-notes page). The cards of the other systems are gone, and so is the sentence « L'app est la même pour Benthic Bureau et pour Benthic+ ». « Après l'installation » becomes three numbered cards (Installez Benthic, Connectez-vous, Entrez le code). On a phone (`site-m-telecharger`): title « Télécharger Benthic Bureau », « Ouvrez cette page sur votre ordinateur pour installer l'app. », then the three systems as a list.
+2. **Menu:** a new entry **« Quoi de neuf ? »** before « Aide », in the header of every page (computer and phone). It is the current entry on the four pages below.
+3. **« Quoi de neuf ? »** (`site-quoi-de-neuf`): three cards, Benthic (free, phone and tablet), Benthic+ and Benthic Bureau; each shows its latest version, one line about the offer, three highlights (the first « Nouveau » lines of its list) and « Toutes les nouveautés › » to its page; under the cards, a link to the changelog on GitHub.
+4. **Release-notes pages** (`site-nouveautes-benthic`, `site-nouveautes-btplus`, `site-nouveautes`): back link « ‹ Quoi de neuf ? », title « Nouveautés de … », « Ce qui a changé dans la version x.y », the notes, a button (Découvrez Benthic / Découvrez Benthic+ / Téléchargez Benthic Bureau) and **« Nouveautés des versions précédentes »**, which leads to `CHANGELOG.md` on GitHub. Only the current version is on the page.
+5. **The notes themselves.** One list per version, written by you from `CHANGELOG.md` at each release, in plain words for divers, in fr, en, de and es. It replaces today's `about.releaseNotes`.
+   - **Groups** by subject (Bureau, Versions d'une plongée, Exports, Compte…), each a heading with a bulleted list, one change per bullet.
+   - **Each bullet starts with a label:** « Nouveau » (a new feature), « Amélioré » (other changes), « Corrigé » (a bug fix); within a group, sorted Nouveau, then Amélioré, then Corrigé. Colours as in the mock-ups.
+   - **A platform marker on the lines that are not for everyone:** « Bureau », « Mobile » or « Benthic+ ». A line that concerns every version has no marker. The marker only filters; the diver never sees it.
+   - **Who sees what:** the desktop app and `site-nouveautes` (Benthic Bureau): lines without marker and « Bureau ». The phone and tablet app and `site-nouveautes-benthic`: lines without marker and « Mobile ». `site-nouveautes-btplus` (Benthic+): every line.
+   - **The app's « À propos › Nouveautés » and the site's page must be identical** for the same platform: same groups, same labels, same words. Build both from the same source file.
+6. The lines in the mock-ups are samples taken from today's list; use the real changelog.
+
+**Check (tick each in your report):**
+- [ ] Download page as drawn on a computer and on a phone; system detection kept.
+- [ ] « Quoi de neuf ? » in every page's header, current on its four pages.
+- [ ] One source for the notes; markers filter as described; app and site identical for the same platform.
+- [ ] Labels and sort order; « Nouveautés des versions précédentes » leads to the changelog.
+- [ ] fr, en, de, es; screenshots in the report.
+
+## [ ] 2026-12-14-601 Desktop, Windows and Linux: the menus go in the title bar (correction to tasks 597 and 599)
+
+Christian decided this on 14 December 2026. **Correction to task 597** (and to the mock-ups listed in 596, 598 and 599): there is no separate menu bar under the window title bar any more. Do this instead of 597's point 1 layout; the menus' contents do not change.
+
+1. **One bar of 36 px** at the top of the window, as VS Code does: on the left the Benthic logo alone (no « Benthic » text: it is not clickable), right after it the menus Fichier, Édition, Affichage, Plongée, Aide; in the middle, the window title when a logbook is open (« Mon carnet — Benthic », « • Mon carnet — Benthic » with unsaved changes); on the right the system's Réduire, Agrandir, Fermer buttons. On screens without a document (Benthic+, Sites, sign-in…) the middle is empty.
+2. **How:** hide the system title bar (`titleBarStyle: 'hidden'`) and keep the system's window buttons with `titleBarOverlay` (Windows and Linux), colours matched to the bar (light and dark themes). Draw the bar and the menus in the app (HTML), not with the native `Menu`. The empty parts of the bar move the window (`-webkit-app-region: drag`, menus and buttons `no-drag`); a double click maximises; on Windows 11 the snap layouts must still show on the Agrandir button.
+3. **The HTML menus must behave like native ones:** Alt shows the underlined letters and puts focus on Fichier; Alt+letter opens a menu; arrows move between menus and items; Enter runs, Échap closes; sub-menus (« Ouvrir un carnet récent ›»); every shortcut of tasks 596–597 still works without opening a menu; screen readers announce `menubar`, `menu`, `menuitem`.
+4. **Linux:** check GNOME and KDE, X11 and Wayland. If `titleBarOverlay` does not work on one of them, keep the native title bar there with the HTML menus right under it, and say which in the report.
+5. **macOS unchanged** (menus in the system's menu bar, task 594).
+6. Mock-ups: every Windows `docs/mockups/bureau-*.dc.html` was redrawn (the windows are 900 px high again); open-menu views: `bureau-menus.dc.html`, `bureau-menus-btplus.dc.html` (again, **no grey title inside the open menus**).
+
+**Check (tick each in your report):**
+- [ ] One 36 px bar: logo, menus, title, window buttons, as drawn; light and dark.
+- [ ] Drag, double click, snap layouts.
+- [ ] Keyboard: Alt, Alt+letter, arrows, Enter, Échap, every shortcut; screen reader roles.
+- [ ] Linux: GNOME/KDE, X11/Wayland, and what differs.
+- [ ] Screenshots on Windows and Linux in the report.

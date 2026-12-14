@@ -8,6 +8,11 @@ in fewer words.
 
 ## [Unreleased]
 
+### Added
+
+- Android: with an « Android System WebView » older than version 111, which cannot run the app, a page says so and opens
+  Google Play on it (on Google Chrome for Android 7 to 9), instead of the app failing at start.
+
 ### Changed
 
 - macOS desktop: the main window has no title bar any more. The system's three buttons lie over the
@@ -19,6 +24,8 @@ in fewer words.
 
 ### Fixed
 
+- Terms of the free version, in the app and on the site: the logbook is kept on the device; they no longer name the cloud or
+  a git repository.
 - « Doublons possibles »: the pair being merged leaves the list as soon as the merge is confirmed. On a
   large logbook the merge takes several seconds, and a second one could start on a site already gone.
 

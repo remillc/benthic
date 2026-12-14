@@ -16,7 +16,8 @@
 }
 
 :root {
-  /* Side padding of the wide pages: 80 px, then wider so the content is at most 1600 px, centred (tasks 503, 504). */
+  /* The sides of every page, from the header to the footer: 80 px, then wider so the content is at most 1600 px, centred
+     (tasks 503, 504); 20 px on a phone (below). Used by .bc-site-section only, and by what is placed against its edges. */
   --bc-site-gutter: max(80px, calc((100% - 1600px) / 2));
   --bc-background: #F4F4F2;
   --bc-surface: #FFFFFF;
@@ -65,6 +66,12 @@ html {
   }
 }
 
+@media (max-width: 720px) {
+  :root {
+    --bc-site-gutter: 20px;
+  }
+}
+
 body {
   margin: 0;
   background: var(--bc-background);
@@ -82,11 +89,26 @@ a {
   color: var(--bc-accent);
 }
 
-.bc-site-plain-header,
+/* The one layout of the site: <main> takes the window's width, and each block of a page (the header and the footer too) is
+   a .bc-site-section, which holds the sides. A block's own rule sets its top and bottom only (padding-block), so every
+   page has the same width (Christian, 14 December 2026). */
 main {
-  max-width: 720px;
-  margin: 0 auto;
-  padding: 0 20px;
+  margin: 0;
+}
+
+.bc-site-section {
+  padding-inline: var(--bc-site-gutter);
+}
+
+/* A page without a band at its top: download, purchase, thank you, 404. */
+.bc-site-simple {
+  padding-block: 56px 72px;
+}
+
+.bc-site-simple > h1 {
+  margin: 0;
+  font-size: 40px;
+  line-height: 46px;
 }
 
 .bc-site-plain-header {
@@ -107,14 +129,6 @@ main {
 .other {
   color: var(--bc-text);
   font-size: 14px;
-}
-
-main {
-  margin-top: 24px;
-  margin-bottom: 48px;
-  padding: 8px 24px 24px;
-  border-radius: 20px;
-  background: var(--bc-surface);
 }
 
 h1,
@@ -165,7 +179,7 @@ li {
   text-decoration: none;
 }
 
-main:not(.bc-site-full):not(.bc-site-wide) section + section {
+.bc-site-simple > section + section {
   margin-top: 32px;
   padding-top: 8px;
   border-top: 1px solid var(--bc-separator);
@@ -179,7 +193,7 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   flex-wrap: wrap;
   align-items: center;
   gap: 12px 32px;
-  padding: 0 var(--bc-site-gutter);
+  padding-block: 0;
   background: var(--bc-surface);
   border-bottom: 1px solid var(--bc-separator);
 }
@@ -294,7 +308,7 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   display: flex;
   flex-wrap: wrap;
   gap: 8px 28px;
-  padding: 32px var(--bc-site-gutter) 48px;
+  padding-block: 32px 48px;
   border-top: 1px solid var(--bc-separator);
   font-size: 14px;
   color: var(--bc-text-2);
@@ -310,7 +324,7 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
 
 @media (max-width: 720px) {
   .bc-site-header {
-    padding: 14px 20px;
+    padding-block: 14px;
   }
 
   .bc-site-header--nav {
@@ -323,27 +337,12 @@ main:not(.bc-site-full):not(.bc-site-wide) section + section {
   }
 
   .bc-site-footer {
-    padding: 24px 20px 40px;
+    padding-block: 24px 40px;
   }
 
   .bc-site-footer--copyright {
     flex-basis: 100%;
   }
-}
-
-/* A page that brings its own layout: no white sheet around it. */
-main.bc-site-wide {
-  max-width: 880px;
-  margin: 0 auto;
-  padding: 56px 0 72px;
-  border-radius: 0;
-  background: none;
-}
-
-main.bc-site-wide > h1 {
-  margin: 0;
-  font-size: 40px;
-  line-height: 46px;
 }
 
 /* --- Download page (task 489, docs/mockups/site-telecharger.dc.html) --- */
@@ -495,12 +494,12 @@ main.bc-site-wide > h1 {
   font-size: 15px;
 }
 
-@media (max-width: 920px) {
-  main.bc-site-wide {
-    padding: 32px 20px 48px;
+@media (max-width: 720px) {
+  .bc-site-simple {
+    padding-block: 32px 48px;
   }
 
-  main.bc-site-wide > h1 {
+  .bc-site-simple > h1 {
     font-size: 32px;
     line-height: 38px;
   }
@@ -517,15 +516,6 @@ main.bc-site-wide > h1 {
 }
 
 /* --- Shared pieces of the pages of task 486 (docs/mockups/site-*.dc.html) --- */
-
-/* A page that brings its whole layout: full-width sections. */
-main.bc-site-full {
-  max-width: none;
-  margin: 0;
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
 
 .bc-site-button {
   display: inline-flex;
@@ -610,7 +600,7 @@ main.bc-site-full {
   display: flex;
   align-items: center;
   gap: 64px;
-  padding: 80px var(--bc-site-gutter) 96px;
+  padding-block: 80px 96px;
   background: var(--bc-hero);
   color: var(--bc-on-accent);
 }
@@ -667,7 +657,7 @@ main.bc-site-full {
 }
 
 .bc-home-plans {
-  padding: 72px var(--bc-site-gutter);
+  padding-block: 72px;
 }
 
 .bc-home-plans h2 {
@@ -756,7 +746,7 @@ main.bc-site-full {
   display: flex;
   align-items: center;
   gap: 64px;
-  padding: 80px var(--bc-site-gutter) 96px;
+  padding-block: 80px 96px;
   background: var(--bc-hero);
   color: var(--bc-on-accent);
 }
@@ -851,7 +841,7 @@ main.bc-site-full {
   display: flex;
   align-items: stretch;
   gap: 24px;
-  padding: 64px var(--bc-site-gutter) 56px;
+  padding-block: 64px 56px;
 }
 
 /* The price card keeps its own height: no empty space under its button (task 505). */
@@ -934,7 +924,7 @@ main.bc-site-full {
 }
 
 .bc-bureau-faq {
-  padding: 0 var(--bc-site-gutter) 72px;
+  padding-block: 0 72px;
 }
 
 .bc-bureau-faq h2 {
@@ -981,7 +971,7 @@ main.bc-site-full {
 
 /* --- Thank you and download (task 486, docs/mockups/site-bureau-merci.dc.html) --- */
 
-main.bc-site-wide:has(.bc-thanks) {
+.bc-site-simple:has(> .bc-thanks) {
   padding-top: 64px;
 }
 
@@ -1173,7 +1163,7 @@ main.bc-site-wide:has(.bc-thanks) {
 /* --- Comparison (task 491, docs/mockups/site-comparer.dc.html) --- */
 
 .bc-compare-hero {
-  padding: 64px var(--bc-site-gutter) 150px;
+  padding-block: 64px 150px;
   background: linear-gradient(180deg, var(--bc-accent-light) 0%, var(--bc-accent) 40%, var(--bc-deep) 100%);
   color: var(--bc-on-accent);
   text-align: center;
@@ -1616,7 +1606,7 @@ main.bc-site-wide:has(.bc-thanks) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 48px;
     align-items: start;
-    padding: 0 var(--bc-site-gutter) 72px;
+    padding-block: 0 72px;
   }
 
   .bc-help-answers > .bc-bureau-faq {
@@ -1625,7 +1615,7 @@ main.bc-site-wide:has(.bc-thanks) {
 }
 
 .bc-help-intro {
-  padding: 48px var(--bc-site-gutter) 24px;
+  padding-block: 48px 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1689,7 +1679,7 @@ main.bc-site-wide:has(.bc-thanks) {
 }
 
 .bc-help-contact {
-  padding: 0 var(--bc-site-gutter) 64px;
+  padding-block: 0 64px;
 }
 
 .bc-help-contact--card {
@@ -1749,7 +1739,7 @@ main.bc-site-wide:has(.bc-thanks) {
 /* --- Compatibility: dive computers and file formats (tasks 506 and 510, docs/mockups/site-compatibles.dc.html) --- */
 
 .bc-compat-head {
-  padding: 48px var(--bc-site-gutter) 16px;
+  padding-block: 48px 16px;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -1877,7 +1867,7 @@ main.bc-site-wide:has(.bc-thanks) {
 }
 
 .bc-compat-list {
-  padding: 8px var(--bc-site-gutter) 64px;
+  padding-block: 8px 64px;
   display: flex;
   flex-direction: column;
   gap: 36px;
@@ -1981,7 +1971,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
 /* « Formats de fichiers »: what the app imports and exports, in two white cards (task 510). */
 .bc-fmt {
-  padding: 16px var(--bc-site-gutter) 72px;
+  padding-block: 16px 72px;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -2108,7 +2098,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
 @media (max-width: 720px) {
   .bc-compat-head {
-    padding: 32px 20px 16px;
+    padding-block: 32px 16px;
   }
 
   .bc-compat-intro,
@@ -2118,7 +2108,7 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
   .bc-fmt {
-    padding: 16px 20px 48px;
+    padding-block: 16px 48px;
   }
 
   .bc-fmt h2 {
@@ -2152,7 +2142,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
   .bc-compat-list {
     gap: 28px;
-    padding: 8px 20px 48px;
+    padding-block: 8px 48px;
   }
 
   .bc-compat-brand h2 {
@@ -2203,7 +2193,7 @@ main.bc-site-wide:has(.bc-thanks) {
 /* --- Privacy policy and terms (task 507, docs/mockups/site-confidentialite.dc.html, site-conditions.dc.html) --- */
 
 .bc-legal-head {
-  padding: 48px var(--bc-site-gutter) 8px;
+  padding-block: 48px 8px;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -2239,7 +2229,7 @@ main.bc-site-wide:has(.bc-thanks) {
 }
 
 .bc-legal-body {
-  padding: 24px var(--bc-site-gutter) 72px;
+  padding-block: 24px 72px;
   display: grid;
   grid-template-columns: 220px minmax(0, 696px);
   gap: 48px;
@@ -2343,7 +2333,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
 @media (max-width: 720px) {
   .bc-legal-head {
-    padding: 32px 20px 8px;
+    padding-block: 32px 8px;
   }
 
   .bc-legal-head h1 {
@@ -2357,7 +2347,7 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
   .bc-legal-body {
-    padding: 24px 20px 48px;
+    padding-block: 24px 48px;
     grid-template-columns: 1fr;
   }
 
@@ -2444,7 +2434,7 @@ main.bc-site-wide:has(.bc-thanks) {
 @media (max-width: 720px) {
   .bc-home-hero {
     gap: 40px;
-    padding: 48px 20px 56px;
+    padding-block: 48px 56px;
   }
 
   .bc-home-shot {
@@ -2458,7 +2448,7 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
   .bc-help-intro {
-    padding: 48px 20px 24px;
+    padding-block: 48px 24px;
   }
 
   .bc-help-topics {
@@ -2481,7 +2471,7 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
   .bc-help-contact {
-    padding: 0 20px 64px;
+    padding-block: 0 64px;
   }
 
   .bc-home-hero h1 {
@@ -2501,7 +2491,7 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
   .bc-home-plans {
-    padding: 48px 20px;
+    padding-block: 48px;
   }
 
   .bc-home-plans h2 {
@@ -2517,7 +2507,7 @@ main.bc-site-wide:has(.bc-thanks) {
 
   .bc-bureau-hero {
     gap: 40px;
-    padding: 40px 20px 56px;
+    padding-block: 40px 56px;
   }
 
   .bc-bureau-hero h1 {
@@ -2526,7 +2516,7 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
   .bc-bureau-offer {
-    padding: 64px 20px 48px;
+    padding-block: 64px 48px;
   }
 
   .bc-bureau-price--price strong,
@@ -2536,14 +2526,14 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
   .bc-bureau-faq {
-    padding: 0 20px 48px;
+    padding-block: 0 48px;
   }
 
   .bc-bureau-faq--item {
     padding: 18px 20px;
   }
 
-  main.bc-site-wide:has(.bc-thanks) {
+  .bc-site-simple:has(> .bc-thanks) {
     padding-top: 40px;
   }
 
@@ -2565,7 +2555,7 @@ main.bc-site-wide:has(.bc-thanks) {
   }
 
   .bc-compare-hero {
-    padding: 48px 20px 130px;
+    padding-block: 48px 130px;
   }
 
   .bc-compare-hero h1 {
@@ -2635,10 +2625,6 @@ main.bc-site-wide:has(.bc-thanks) {
 /* --- Purchase page of Benthic Bureau (task 541, docs/mockups/site-bureau-achat*.dc.html, site-m-bureau-achat*) ---
    Our summary and trust lines around Paddle's inline checkout; Paddle draws everything inside its frame. */
 
-main.bc-buy {
-  max-width: 1040px;
-}
-
 .bc-buy--intro {
   display: flex;
   flex-direction: column;
@@ -2675,7 +2661,7 @@ main.bc-buy {
 }
 
 .bc-buy--checkout {
-  flex: 0 0 500px;
+  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -2995,10 +2981,6 @@ main.bc-buy {
 
 /* One column: the summary (folding), then the frame, then the trust lines. */
 @media (max-width: 900px) {
-  main.bc-buy {
-    padding: 28px 20px 48px;
-  }
-
   .bc-buy--intro h1 {
     font-size: 32px;
     line-height: 38px;

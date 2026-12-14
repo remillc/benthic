@@ -95,4 +95,3 @@ Next number: 376
 - #372 [code] sur l’outil de feedback, enregistrer l’url où l’usager signale le problème. Noté le 13 déc. 2026.
 - #373 [design] Revoir le visuel du courriel « New sign-in to your Benthic account » (avis de nouvelle connexion). Noté le 13 déc. 2026.
 - #374 [design] Plongées, téléphone et tablette seulement : revenir à des écrans d’édition séparés de l’écran de consultation. L’ordinateur garde la modification sur place, dans le détail. Noté le 13 déc. 2026.
-- #375 [design] Android : écran qui demande de mettre à jour « Android System WebView » quand il est trop vieux, au lieu de l’app qui plante au démarrage (les styles demandent la version 99 ; vu dans les rapports d’erreurs sur Android 11). Côté code, Capacitor le permet : `android.minWebViewVersion` et une page d’erreur. Noté le 13 déc. 2026.

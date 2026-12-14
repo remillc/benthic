@@ -2819,7 +2819,7 @@
     "freeTitle": "Un logiciel libre",
     "freeText": "Benthic est publié sous la licence GPL. Son code source est public.",
     "yoursTitle": "Votre carnet reste à vous",
-    "yoursText": "Il est gardé sur cet appareil, ou dans le nuage que vous choisissez. Vos plongées ne passent jamais par Benthic.",
+    "yoursText": "Il est gardé sur cet appareil. Vos plongées ne passent jamais par Benthic.",
     "warrantyTitle": "Sans garantie",
     "warrantyText": "Benthic est fourni tel quel. Il ne remplace ni votre ordinateur de plongée ni votre formation.",
     "readAll": "Lire les conditions complètes",
@@ -3184,7 +3184,7 @@
       "Exports : l’export UDDF du carnet complet contient aussi votre équipement et votre profil de plongeur, et chaque plongée indique l’équipement utilisé ; l’export « Fichier Benthic » affiche son avancement, avec « Annuler ».",
       "Bureau : un seul carnet, dans une seule fenêtre ; pour changer de carnet, importez-en un qui remplace l’actuel ; « Ouvrir un carnet… » et « Carnets récents » sont retirés ; après la mise à jour, l’ancien fichier carnet est proposé à l’import une fois, sans être modifié ; sur une grande fenêtre, « Voyages » montre la liste et le voyage choisi côte à côte ; la fenêtre « Sauvegarde et restauration » se déplace par son titre.",
       "Compte : l’œil d’un champ de mot de passe affiche ou masque le mot de passe ; « Synchro impossible : reconnectez-vous » ouvre la connexion sans toucher au carnet ; sous Windows, « Garder seulement les données de mon compte » fonctionne aussi après un essai échoué ; la date de naissance du profil s’enregistre même quand le serveur ne répond pas.",
-      "Divers : site d’une plongée : les sites de la carte mondiale s’écrivent comme ceux du carnet ; import divelogs.de : une connexion coupée n’est plus prise pour un carnet illisible ; l’onglet « Feedback » glisse vers la droite quand on le touche ; iPhone : « Annuler » est à gauche dans « Site de la plongée » et « Décaler l’heure » ; iPad : le titre « Entretien » est en haut de son volet ; tablette Android : « À propos » tient sans défilement en paysage ; Mac : la fenêtre n’a plus de barre de titre ; sur Mac, l’app s’appelle « Benthic » ; doublons de sites : la paire fusionnée quitte la liste tout de suite."
+      "Divers : site d’une plongée : les sites de la carte mondiale s’écrivent comme ceux du carnet ; import divelogs.de : une connexion coupée n’est plus prise pour un carnet illisible ; l’onglet « Feedback » glisse vers la droite quand on le touche ; iPhone : « Annuler » est à gauche dans « Site de la plongée » et « Décaler l’heure » ; iPad : le titre « Entretien » est en haut de son volet ; tablette Android : « À propos » tient sans défilement en paysage ; Mac : la fenêtre n’a plus de barre de titre ; sur Mac, l’app s’appelle « Benthic » ; doublons de sites : la paire fusionnée quitte la liste tout de suite ; Android : si « Android System WebView » est trop ancien, l’app propose de le mettre à jour."
     ],
     "source": "Code source",
     "issues": "Question / signaler un problème",
@@ -7901,5 +7901,12 @@
       "UNKNOWN_COMMIT": "Cette version n’existe plus.",
       "FAILED": "Une erreur inattendue s’est produite. Réessayez."
     }
+  },
+  "oldWebView": {
+    "title": "Mettez à jour Android System WebView",
+    "text": "Benthic a besoin d’une version plus récente de ce composant d’Android. Mettez-le à jour dans Google Play, puis rouvrez Benthic.",
+    "chromeTitle": "Mettez à jour Google Chrome",
+    "chromeText": "Benthic a besoin d’une version plus récente de Google Chrome pour fonctionner. Mettez-le à jour dans Google Play, puis rouvrez Benthic.",
+    "action": "Ouvrir Google Play"
   }
 }
