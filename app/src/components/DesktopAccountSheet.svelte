@@ -28,7 +28,6 @@
   import DesktopPlanPill from './DesktopPlanPill.svelte';
   import DesktopPlanSheet from './DesktopPlanSheet.svelte';
   import { access, accessEnforced } from '../lib/desktop-access.svelte.js';
-  import { desktopMac } from '../lib/layout.svelte.js';
   import { doc } from '../lib/document-state.svelte.js';
   import { formatDateChoice, formatTimeOfDay } from '../lib/format.js';
   import { openBenthicPlus as discoverPlus } from '../lib/open-offer.svelte.js';
@@ -178,7 +177,7 @@
       <div class="bc-desktop-account--syncline bc-desktop-account--kept">
         <span class="bc-desktop-account--kept-icon"><Icon name="check" size={18} weight={2.4} /></span>
         <span class="bc-desktop-account--plan-texts">
-          <span class="bc-desktop-account--kept-title">{t(desktopMac ? 'desktopPlan.account.keptMac' : 'desktopPlan.account.kept')}</span>
+          <span class="bc-desktop-account--kept-title">{t('desktopPlan.account.kept')}</span>
           {#if access.checkedAt}<span class="bc-desktop-account--kept-line">{t('desktopPlan.account.checkedAt', { time: checkedTime(access.checkedAt) })}</span>{/if}
         </span>
       </div>

@@ -15,6 +15,7 @@
 import { sortedJson } from './file-store.js';
 import { fromBase64, toBase64 } from './secret-box.js';
 import { LOGBOOK_DATA_FOLDERS } from './benthic-import.js';
+import { isSyncedPath } from './account-sync.js';
 
 /**
  * The device's own lists, saved with the document so that another computer has them, but not part of it: opening one adds what is
@@ -59,6 +60,17 @@ export async function writeSnapshot(store, data) {
   const writes = data.filter(([p, text]) => (own.has(p) ? here.get(p) !== text : inFolders(p, SHARED_FOLDERS) && !here.has(p)));
   const removes = [...here.keys()].filter((p) => inFolders(p, LOGBOOK_DATA_FOLDERS) && !own.has(p));
   if (writes.length || removes.length) await store.replaceTexts(writes, removes);
+}
+
+/**
+ * The store starts anew with an account (task 2026-12-14-598): what waited to be sent and the state of an earlier sync go, so that the first
+ * sync joins both sides and never deletes the account's data for what a document did not hold.
+ * @param {import('./file-store.js').FileStore} store
+ */
+export async function forgetAccountSync(store) {
+  const pending = /** @type {any} */ (await store.read('meta/pending.json'));
+  const paths = (Array.isArray(pending?.paths) ? pending.paths : []).filter((/** @type {unknown} */ p) => !isSyncedPath(p));
+  await store.batch({ writes: [['meta/pending.json', { ...pending, format: 1, paths }]], removes: ['meta/sync.json'] });
 }
 
 // --- The git repository's `benthic` branch -------------------------------------------------------------------------------

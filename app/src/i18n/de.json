@@ -4809,7 +4809,9 @@
       "manual": "Tauchgang von Hand eintragen",
       "manualHelp": "Für einen Tauchgang ohne Computer",
       "whereDevice": "„{name}“ wird auf diesem Computer gespeichert. Erste Tauchgänge hinzufügen:",
-      "whereAccount": "„{name}“ wird in deinem Benthic+-Konto gespeichert. Erste Tauchgänge hinzufügen:"
+      "whereAccount": "„{name}“ wird in deinem Benthic+-Konto gespeichert. Erste Tauchgänge hinzufügen:",
+      "whereUnsaved": "Dieses Logbuch ist noch nicht gespeichert: {menu} › Speichern ({shortcut}), um zu wählen, wo es liegt. Füge deine ersten Tauchgänge hinzu:",
+      "whereSaved": "Füge deine ersten Tauchgänge hinzu:"
     },
     "closed": {
       "title": "Logbuch geschlossen",
@@ -5721,17 +5723,19 @@
       "annual": "Jahresabo",
       "annualUntil": "Jahresabo · Bis {date}",
       "until": "Bis {date}",
-      "bureauLine": "Dein Logbuch liegt auf diesem Computer.",
-      "bureauLineMac": "Dein Logbuch liegt auf diesem Mac.",
+      "bureauLine": "Dein Logbuch, gespeichert, wo du willst: auf deinem Computer, in einem Git-Repository oder auf einem WebDAV-Server.",
       "plusLine": "Dein Logbuch, synchronisiert und gesichert auf all deinen Geräten.",
       "included": "Was enthalten ist",
       "noLogbook": "Dein Konto hat noch kein Logbuch.",
       "create": "Logbuch auf diesem Computer beginnen",
       "createMac": "Logbuch auf diesem Mac beginnen",
-      "createBureauHelp": "Hier gespeichert, auch offline.",
+      "createBureau": "Neues Logbuch",
+      "createBureauHelp": "Du wählst später, wo es gespeichert wird.",
       "createPlusHelp": "Mit deinen anderen Geräten synchronisiert.",
       "import": "Logbuch importieren",
-      "importHelp": "Eine Datei aus Benthic oder einer anderen App, oder divelogs.de."
+      "importHelp": "Eine Datei aus Benthic oder einer anderen App, oder divelogs.de.",
+      "open": "Logbuch öffnen",
+      "openHelp": "Eine .benthic-Datei, ein Git-Repository, ein WebDAV-Server oder ein Logbuch aus einer anderen App."
     },
     "noPlan": {
       "title": "Kein aktiver Tarif",
@@ -5751,8 +5755,7 @@
       "title": "Dein Abo",
       "bureauApp": "Die Benthic-App auf diesem Computer",
       "bureauAppMac": "Die Benthic-App auf diesem Mac",
-      "bureauLogbook": "Dein Logbuch, auf diesem Computer gespeichert",
-      "bureauLogbookMac": "Dein Logbuch, auf diesem Mac gespeichert",
+      "bureauLogbook": "Dein Logbuch, gespeichert, wo du willst: auf deinem Computer, in einem Git-Repository oder auf einem WebDAV-Server",
       "bureauFiles": "Export und Import von Logbüchern",
       "bureauMore": "Benthic+ bietet Sync zwischen Geräten, automatische Sicherung, Ausrüstung und Brevets.",
       "plusDevices": "Benthic auf allen Geräten, auch auf Computern",
@@ -5770,8 +5773,7 @@
         "one": "Benthic Bureau · {n} Tauchgang",
         "other": "Benthic Bureau · {n} Tauchgänge"
       },
-      "kept": "Logbuch auf diesem Computer gespeichert",
-      "keptMac": "Logbuch auf diesem Mac gespeichert",
+      "kept": "Logbuch gespeichert, wo du willst",
       "checkedAt": "Abo geprüft um {time}"
     },
     "sample": {
@@ -7903,13 +7905,12 @@
       "saveTitle": "Auf einem WebDAV-Server speichern",
       "openTitle": "Von einem WebDAV-Server öffnen",
       "address": "Adresse des Servers",
+      "example": "https://dav.example.com",
       "file": "Datei",
       "browse": "Durchsuchen…",
       "username": "Benutzername",
       "password": "Passwort",
       "where": "Wo finde ich diese Adresse?",
-      "help": "Nextcloud: Öffne in „Dateien“ unten links die Einstellungen und kopiere die Adresse „WebDAV“. Die Adresse deiner Nextcloud genügt auch.",
-      "helpOther": "Anderer Server: Suche in der Hilfe deines Anbieters oder deines NAS nach „WebDAV“.",
       "folderTitle": "Ordner auswählen",
       "fileTitle": "Datei auswählen",
       "up": "Übergeordneter Ordner",
@@ -7977,6 +7978,52 @@
       "recent": "Letzte Logbücher",
       "none": "Keine letzten Logbücher",
       "forget": "„{name}“ aus der Liste entfernen"
+    },
+    "transfer": {
+      "signInTitle": "Melde dich wieder bei Benthic+ an",
+      "signInText": "Dein Abo ist aktiv. Melde dich auf diesem Computer wieder an, um das Logbuch deines Kontos zu öffnen.",
+      "signIn": "Anmelden",
+      "later": "Später",
+      "title": "„{name}“ behalten?",
+      "text": "Mit Benthic+ behält Benthic dein Logbuch in deinem Konto und speichert es automatisch. Behalte „{name}“, um es an dein Konto zu senden. Sonst öffnet Benthic das Logbuch deines Kontos oder ein leeres, wenn es keines gibt.",
+      "file": "In beiden Fällen bleibt die Datei „{file}“ auf deinem Computer und wird nicht mehr verwendet.",
+      "webdav": "In beiden Fällen bleibt die Datei „{file}“ auf {host} und wird nicht mehr verwendet.",
+      "git": "In beiden Fällen bleibt das Repository {repository}, wie es ist, und wird nicht mehr verwendet.",
+      "none": "„{name}“ ist nirgends gespeichert. Wenn du es nicht behältst, lässt Benthic es in seinem Ordner auf diesem Computer.",
+      "modified": "Wenn du es behältst, werden deine nicht gespeicherten Änderungen mitgesendet.",
+      "dont": "Nicht behalten",
+      "keep": "Behalten",
+      "replaceTitle": "Dein Konto hat schon ein Logbuch",
+      "replaceText": {
+        "one": "Das Logbuch deines Kontos hat {n} Tauchgang. „{name}“ ersetzt es auf all deinen Geräten. Das alte bleibt im Verlauf des Kontos, und mit Sicherung und Wiederherstellung kommst du zu ihm zurück.",
+        "other": "Das Logbuch deines Kontos hat {n} Tauchgänge. „{name}“ ersetzt es auf all deinen Geräten. Das alte bleibt im Verlauf des Kontos, und mit Sicherung und Wiederherstellung kommst du zu ihm zurück."
+      },
+      "replace": "Ersetzen",
+      "progressTitle": "Logbuch wird übertragen",
+      "sending": "„{name}“ wird übertragen",
+      "count": {
+        "one": "{done} von {n} Tauchgang",
+        "other": "{done} von {n} Tauchgängen"
+      },
+      "openingTitle": "Logbuch wird geöffnet",
+      "opening": "Logbuch deines Kontos wird geöffnet",
+      "keepOpen": "Lass die App bis zum Ende geöffnet.",
+      "failedTitle": "Die Übertragung wurde nicht abgeschlossen",
+      "failedText": "„{name}“ ist auf diesem Computer unverändert.",
+      "failedPlain": "Auf diesem Computer wurde nichts geändert.",
+      "UNREACHABLE": "Der Benthic-Server antwortet nicht. Prüfe die Internetverbindung.",
+      "SERVER": "Der Benthic-Server hat mit einem Fehler geantwortet.",
+      "REFUSED": "Der Server hat diesen Zugang abgelehnt. Melde dich wieder bei Benthic+ an.",
+      "FAILED": "Auf diesem Computer ist ein Fehler aufgetreten.",
+      "retry": "Erneut versuchen",
+      "doneTitle": "Dein Logbuch ist in Benthic+",
+      "doneText": {
+        "one": "Dein Tauchgang wird jetzt auf all deinen Geräten synchronisiert. Speichern ist nicht mehr nötig: Benthic behält jede Änderung sofort.",
+        "other": "Deine {n} Tauchgänge werden jetzt auf all deinen Geräten synchronisiert. Speichern ist nicht mehr nötig: Benthic behält jede Änderung sofort."
+      },
+      "doneTextNone": "Dein Logbuch wird jetzt auf all deinen Geräten synchronisiert. Speichern ist nicht mehr nötig: Benthic behält jede Änderung sofort.",
+      "doneFile": "Die Datei „{file}“ wird nicht mehr verwendet. Behalte sie als Kopie oder lösche sie.",
+      "doneGit": "Das Repository {repository} wird nicht mehr verwendet. Behalte es als Kopie oder lösche es."
     },
     "backup": {
       "name": "In diesem Git-Repository gespeichertes Logbuch",

@@ -83,7 +83,7 @@ export const manageUrl = (where) => renewalOf(where).url;
  * @returns {string[]}
  */
 export function planFeatures(plan, mac) {
-  if (plan === 'bureau') return mac ? ['bureauAppMac', 'bureauLogbookMac', 'bureauFiles'] : ['bureauApp', 'bureauLogbook', 'bureauFiles'];
+  if (plan === 'bureau') return [mac ? 'bureauAppMac' : 'bureauApp', 'bureauLogbook', 'bureauFiles'];
   if (plan === 'plus') return [mac ? 'plusDevicesMac' : 'plusDevices', 'plusSync', 'plusGear', 'plusNotifications'];
   return [];
 }

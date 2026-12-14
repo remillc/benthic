@@ -9,6 +9,7 @@ import { createServerApi } from './server-api.js';
 import { serverTransport } from './server-transport.js';
 import { serverUrl } from './server-url.js';
 import { deviceStore } from './device-store.js';
+import { doc } from './document-state.svelte.js';
 import { storedDemo } from './demo.js';
 import { isRelease } from './edition.js';
 import { benthicPlusSubscriber } from './benthic-plus-state.svelte.js';
@@ -82,7 +83,8 @@ let queued = false;
  * account sync, at start, when the network comes back and after a file is added.
  */
 export function runMediaSync() {
-  if (!diveMediaEnabled() || queued) return;
+  // A document's photos go to the account with it (lib/document-ui.svelte.js offerTransfer).
+  if (!diveMediaEnabled() || queued || doc.on) return;
   queued = true;
   Promise.resolve()
     .then(async () => {

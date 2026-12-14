@@ -3,24 +3,26 @@
   // The dialogs of the logbook document of Benthic Bureau (task 2026-12-14-596; docs/mockups/bureau-enregistrer-*.dc.html), one at a time:
   // each answers the question lib/document-ui.svelte.js asked (`doc.dialog.done`), and the progress of a long save or opening. It also
   // gives that file the menu's commands and the moments the window's right or logbook becomes known. Mounted on the desktop only; for a
-  // Benthic+ subscriber nothing here ever shows.
+  // Benthic+ subscriber nothing here ever shows, but the move of a former document (DocumentTransfer.svelte).
   import { onMount, untrack } from 'svelte';
   import DocumentDialog from './DocumentDialog.svelte';
   import DocumentField from './DocumentField.svelte';
   import DocumentGit from './DocumentGit.svelte';
   import DocumentPlaces from './DocumentPlaces.svelte';
+  import DocumentTransfer from './DocumentTransfer.svelte';
   import DocumentWebdav from './DocumentWebdav.svelte';
   import LinearWavyProgress from './LinearWavyProgress.svelte';
   import { t } from '../lib/i18n.js';
-  import { access, mayHaveDocument } from '../lib/desktop-access.svelte.js';
+  import { access, checkDesktopAccess, mayHaveDocument } from '../lib/desktop-access.svelte.js';
   import { desktopDocument } from '../lib/desktop-document.svelte.js';
   import { noLogbook } from '../lib/desktop-logbooks.svelte.js';
   import { doc } from '../lib/document-state.svelte.js';
-  import { documentCommand, documentGate, documentsOffered, errorText } from '../lib/document-ui.svelte.js';
+  import { documentCommand, documentGate, documentsOffered, errorText, offerTransfer, transferAgain, transferDone } from '../lib/document-ui.svelte.js';
   import { sizeText } from '../lib/benthic-import-text.js';
   import { formatNumber, formatTimeOfDay, formatWeekdayDate } from '../lib/format.js';
   import { loadLogbook, logbook } from '../lib/logbook.svelte.js';
   import { onMenuCommand } from '../lib/menu-commands.js';
+  import { connection } from '../lib/online.svelte.js';
 
   const dialog = $derived(doc.dialog);
   const props = $derived(dialog?.props ?? {});
@@ -44,6 +46,30 @@
       else if (!email && !error) void loadLogbook();
     });
   });
+
+  // A Benthic Bureau buyer who has Benthic+ now: « Conserver « Mon carnet » ? » (task 2026-12-14-598), as soon as the logbook is there and
+  // the server can answer.
+  let seenOnline = false;
+  $effect(() => {
+    if (!connection.online) {
+      if (seenOnline) transferAgain();
+      return;
+    }
+    seenOnline = true;
+    if (!doc.on || !access.ready || !access.signedIn || access.plan !== 'plus' || logbook.welcome || (!noLogbook && logbook.loading)) return;
+    untrack(() => void offerTransfer());
+  });
+  $effect(() => {
+    if (!doc.on && !noLogbook && !logbook.loading && !logbook.welcome && !logbook.error) untrack(() => void transferDone());
+  });
+
+  // The subscription is bought on the phone: the right is read again when the diver comes back to this window.
+  let checked = Date.now();
+  function focused() {
+    if (!doc.on || access.plan !== 'bureau' || !connection.online || Date.now() - checked < 60000) return;
+    checked = Date.now();
+    void checkDesktopAccess();
+  }
 
   // --- The last changes, in the diver's own date and time ---
   const when = $derived.by(() => {
@@ -89,6 +115,8 @@
   const known = $derived(!!progress?.total);
   const size = (/** @type {number} */ bytes) => sizeText(bytes, t, (/** @type {number} */ n) => formatNumber(n, Number.isInteger(n) ? 0 : 1));
 </script>
+
+<svelte:window onfocus={focused} />
 
 {#snippet cancelButton()}<button type="button" onclick={cancel}>{t('dialog.cancel')}</button>{/snippet}
 
@@ -156,6 +184,8 @@
           <button type="button" class="bc-document-dialog--main" onclick={() => done(true)}>{t('document.save')}</button>
         {/snippet}
       </DocumentDialog>
+    {:else if dialog.kind.startsWith('transfer')}
+      <DocumentTransfer kind={dialog.kind} {props} {done} />
     {:else if dialog.kind === 'unreachable'}
       <DocumentDialog width={620} role="alertdialog" title={t('document.unreachable.title', { name: props.name })} text={props.text}>
         {#snippet actions()}
