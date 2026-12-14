@@ -11323,3 +11323,21 @@ Christian decided this on 14 December 2026. Work in `main`, in `site/` and `app/
 - [ ] One source for the notes; markers filter as described; app and site identical for the same platform.
 - [ ] Labels and sort order; « Nouveautés des versions précédentes » leads to the changelog.
 - [ ] fr, en, de, es; screenshots in the report.
+
+## [ ] 2026-12-14-601 Desktop, Windows and Linux: the menus go in the title bar (correction to tasks 597 and 599)
+
+Christian decided this on 14 December 2026. **Correction to task 597** (and to the mock-ups listed in 596, 598 and 599): there is no separate menu bar under the window title bar any more. Do this instead of 597's point 1 layout; the menus' contents do not change.
+
+1. **One bar of 36 px** at the top of the window, as VS Code does: on the left the Benthic logo alone (no « Benthic » text: it is not clickable), right after it the menus Fichier, Édition, Affichage, Plongée, Aide; in the middle, the window title when a logbook is open (« Mon carnet — Benthic », « • Mon carnet — Benthic » with unsaved changes); on the right the system's Réduire, Agrandir, Fermer buttons. On screens without a document (Benthic+, Sites, sign-in…) the middle is empty.
+2. **How:** hide the system title bar (`titleBarStyle: 'hidden'`) and keep the system's window buttons with `titleBarOverlay` (Windows and Linux), colours matched to the bar (light and dark themes). Draw the bar and the menus in the app (HTML), not with the native `Menu`. The empty parts of the bar move the window (`-webkit-app-region: drag`, menus and buttons `no-drag`); a double click maximises; on Windows 11 the snap layouts must still show on the Agrandir button.
+3. **The HTML menus must behave like native ones:** Alt shows the underlined letters and puts focus on Fichier; Alt+letter opens a menu; arrows move between menus and items; Enter runs, Échap closes; sub-menus (« Ouvrir un carnet récent ›»); every shortcut of tasks 596–597 still works without opening a menu; screen readers announce `menubar`, `menu`, `menuitem`.
+4. **Linux:** check GNOME and KDE, X11 and Wayland. If `titleBarOverlay` does not work on one of them, keep the native title bar there with the HTML menus right under it, and say which in the report.
+5. **macOS unchanged** (menus in the system's menu bar, task 594).
+6. Mock-ups: every Windows `docs/mockups/bureau-*.dc.html` was redrawn (the windows are 900 px high again); open-menu views: `bureau-menus.dc.html`, `bureau-menus-btplus.dc.html` (again, **no grey title inside the open menus**).
+
+**Check (tick each in your report):**
+- [ ] One 36 px bar: logo, menus, title, window buttons, as drawn; light and dark.
+- [ ] Drag, double click, snap layouts.
+- [ ] Keyboard: Alt, Alt+letter, arrows, Enter, Échap, every shortcut; screen reader roles.
+- [ ] Linux: GNOME/KDE, X11/Wayland, and what differs.
+- [ ] Screenshots on Windows and Linux in the report.
