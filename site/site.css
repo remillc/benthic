@@ -318,6 +318,7 @@ li {
 .bc-site-footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 8px 28px;
   padding-block: 32px 48px;
   border-top: 1px solid var(--bc-separator);
@@ -330,7 +331,13 @@ li {
 }
 
 .bc-site-footer--copyright {
-  flex: 1;
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+
+/* German names its links at length: a narrower gap keeps them on one row at 1440 px. */
+.bc-site-footer:lang(de) {
+  column-gap: 24px;
 }
 
 /* « Témoins » is a button that looks like the links beside it. */
