@@ -4,7 +4,7 @@
   // 2026-12-06-520; docs/account-sync.md, « Another account on a device that already synced »; Benthic+ only): the diver has just
   // signed in on a device whose account data come from another account, so nothing is sent until they choose.
   // « Ajouter les données de cet appareil à mon compte » (the first choice) goes on to the join step; « Garder seulement les données
-  // de mon compte » (destructive: red, a trash icon, its own line, an outlined card apart on Android) replaces this device's copy
+  // de mon compte » (drawn as the first choice, with a download icon, task 2026-12-15-605; its own line says what it removes) replaces this device's copy
   // with the signed-in account's. Closing (« Fermer », Back, the scrim) leaves the choice pending.
   // Four containers (compte-autre-* mock-ups): iPhone, a bottom sheet with « Fermer » at the top left (compte-autre-ios,
   // compte-autre-se-*-ios); iPad, a form sheet of 540 pt with the same layout (tablette-compte-autre*); Android phone, a modal bottom
@@ -111,11 +111,12 @@
       </button>
       {#if ios}<div class="bc-other-data--choice-line"></div>{/if}
       <button type="button" class="bc-other-data--choice bc-other-data--take" data-action="take" disabled={busy} onclick={ontake}>
-        <svg class="bc-other-data--choice-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6" /><path d="M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>
+        <svg class="bc-other-data--choice-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M7 11l5 5 5-5" /><path d="M5 14v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4" /></svg>
         <span class="bc-other-data--choice-texts">
           <span class="bc-other-data--choice-title">{t('accountSync.different.take')}</span>
           <span class="bc-other-data--choice-text">{t('accountSync.different.takeText')}</span>
         </span>
+        {#if ios}<svg class="bc-other-data--chevron" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>{/if}
       </button>
     </div>
     {#if !ios}<div class="bc-other-data--actions">{@render close()}</div>{/if}
@@ -239,15 +240,6 @@
       display: flex;
       gap: 10px;
       align-items: flex-start;
-    }
-
-    /* The destructive choice: red label and trash icon, and its own line saying what it removes. */
-    .bc-other-data--take .bc-other-data--choice-title {
-      color: var(--bc-other-data-destructive);
-    }
-
-    .bc-other-data--take .bc-other-data--choice-icon {
-      stroke: var(--bc-other-data-destructive);
     }
 
     /* --- iPhone (bottom sheet) and iPad (form sheet of 540 pt): compte-autre-ios, compte-autre-se-*-ios, tablette-compte-autre*. */
@@ -379,11 +371,12 @@
       line-height: 22px;
     }
 
-    .bc-other-data--ios .bc-other-data--add .bc-other-data--choice-title {
+    /* Both choices blue (task 2026-12-15-605). */
+    .bc-other-data--ios .bc-other-data--choice-title {
       color: var(--bc-secondary);
     }
 
-    .bc-other-data--ios .bc-other-data--add .bc-other-data--choice-icon {
+    .bc-other-data--ios .bc-other-data--choice-icon {
       stroke: var(--bc-secondary);
     }
 
@@ -527,20 +520,15 @@
         color: var(--bc-text-2);
       }
 
-      /* The first choice tonal, the destructive one outlined and apart: never the colour alone. */
-      .bc-other-data--add {
+      /* Both choices the same tonal card (task 2026-12-15-605). */
+      .bc-other-data--choice {
         border: none;
         background: var(--bc-secondary-container);
         color: var(--bc-other-data-add-ink);
       }
 
-      .bc-other-data--add .bc-other-data--choice-icon {
+      .bc-other-data--choice-icon {
         stroke: var(--bc-other-data-add-ink);
-      }
-
-      .bc-other-data--take {
-        border: 1px solid var(--bc-other-data-take-line);
-        background: var(--bc-surface);
       }
 
       .bc-other-data--close {

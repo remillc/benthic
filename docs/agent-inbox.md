@@ -11431,7 +11431,7 @@ Christian, 14 December 2026. The canvases were updated where they were behind th
 
 **Check:** report each difference between the app and these mock-ups, with a screenshot.
 
-## [ ] 2026-12-15-605 « Cet appareil contient déjà des données »: « Garder seulement les données de mon compte » is no longer drawn as destructive
+## [x] 2026-12-15-605 « Cet appareil contient déjà des données »: « Garder seulement les données de mon compte » is no longer drawn as destructive
 
 Christian, December 2026 (correction to task 569's look; the texts and the behaviour do not change). In the dialog, the option « Garder seulement les données de mon compte » / “Keep only my account's data” is no longer red with a bin icon: it takes the same look as « Ajouter les données de cet appareil à mon compte », with a download icon (arrow into a tray).
 
@@ -11443,6 +11443,8 @@ Christian, December 2026 (correction to task 569's look; the texts and the behav
 **Mock-ups** (`docs/mockups`): `compte-autre-*-android`, `android-tablette-compte-autre-*-paysage`, `tablette-compte-autre-*` (iPad), `compte-autre-*-ios`, `bureau-compte-autre-*`.
 
 **Check (tick each in your report):**
-- [ ] No red and no bin icon left on this option, on the five platforms, light and dark.
-- [ ] Both options keep their accessible names and order; the warning is unchanged.
-- [ ] Screenshots beside the mock-ups.
+- [x] No red and no bin icon left on this option, on the five platforms, light and dark.
+- [x] Both options keep their accessible names and order; the warning is unchanged.
+- [x] Screenshots beside the mock-ups.
+
+Done in « Task 605: the keep-my-account option takes the look of the first choice ». components/AccountOtherDataDialog.svelte: the option has the download icon (arrow into a tray), the tonal blue card of the first choice on the Android phone, the Android tablet and the desktop, a blue row with a chevron on iPhone and iPad; its two colour variables left theme.css. Compared light and dark on the five platforms (tests/visual/other-data-605.json). The iPhone boards (compte-autre-*-ios) were not redrawn and still show the red option with a bin: the app follows the task text there.

@@ -210,6 +210,14 @@ export const RELEASE_NOTES = {
           es: 'Sitios duplicados: la pareja fusionada sale de la lista enseguida.',
         },
         {
+          label: 'improved',
+          only: 'plus',
+          fr: '« Cet appareil contient déjà des données » : « Garder seulement les données de mon compte » n’est plus en rouge et prend la même forme que l’autre choix.',
+          en: '“This device already has data”: “Keep only my account’s data” is no longer red and looks like the other choice.',
+          de: '„Dieses Gerät enthält bereits Daten“: „Nur die Daten meines Kontos behalten“ ist nicht mehr rot und sieht aus wie die andere Wahl.',
+          es: '«Este dispositivo ya tiene datos»: «Conservar solo los datos de mi cuenta» ya no está en rojo y se ve como la otra opción.',
+        },
+        {
           label: 'fixed',
           only: 'mobile',
           fr: 'Les conditions de la version gratuite disent maintenant que le carnet est conservé sur l’appareil.',
