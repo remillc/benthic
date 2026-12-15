@@ -212,7 +212,8 @@ function typeset(texts, french) {
  * The rows of the comparison table (task 491, docs/mockups/site-comparer.dc.html), exactly as
  * the mock-up draws them; the names are the app's « Tout ce qui est inclus » (task 488). A
  * cell is true (included), false (not included) or the key of a short text.
- * Columns: Benthic, Benthic Bureau, Benthic+.
+ * Columns: Benthic, Benthic Bureau, Benthic+. Each group restarts the stripes on a white row, except where the mock-ups
+ * start it on a grey one (`altFirst`: « Équipement et plongeur » and « Compagnons », Christian, 15 December 2026).
  */
 const COMPARE_GROUPS = [
   {
@@ -259,6 +260,7 @@ const COMPARE_GROUPS = [
   },
   {
     key: 'gear',
+    altFirst: true,
     icon: 'M8 3h8 M9 3v3a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8.4A5 5 0 0 0 15 6V3 M10 13h4',
     rows: [
       ['inventory', false, false, true],
@@ -274,6 +276,7 @@ const COMPARE_GROUPS = [
   },
   {
     key: 'buddies',
+    altFirst: true,
     icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20a6 6 0 0 1 12 0 M16 11a3 3 0 1 0 0-6 M18 20a5 5 0 0 0-3-4.6',
     rows: [
       ['validation', 'qr', 'qr', 'online'],
@@ -2628,7 +2631,7 @@ function compareBody(lang) {
 ${g.rows
   .map(
     ([key, ...cells], i) =>
-      `<tr class="bc-compare-table--row${i % 2 ? ' bc-compare-table--alt' : ''}"><th scope="row">${c.rows[/** @type {keyof typeof c.rows} */ (key)]}</th>${cells
+      `<tr class="bc-compare-table--row${(i + (g.altFirst ? 1 : 0)) % 2 ? ' bc-compare-table--alt' : ''}"><th scope="row">${c.rows[/** @type {keyof typeof c.rows} */ (key)]}</th>${cells
         .map((v, i) => cell(/** @type {boolean|string} */ (v), i))
         .join('')}</tr>`,
   )

@@ -45,6 +45,10 @@ test('the Help page has the section #webdav in every language', () => {
   assert.equal(build.match(/^ {8}webdav: \{/gm)?.length, 4);
 });
 
-test('the striped rows restart after each group heading', () => {
-  assert.match(build, /\(\[key, \.\.\.cells\], i\) =>\s*`<tr class="bc-compare-table--row\$\{i % 2 \? ' bc-compare-table--alt' : ''\}">/);
+// Christian chose the mock-ups (15 December 2026): each group restarts the stripes, but « Équipement et plongeur »
+// and « Compagnons » start on a grey row, as docs/mockups/site-comparer.dc.html and site-m-comparer.dc.html draw them.
+test('the striped rows restart after each group heading, on a grey row for the gear and the buddies', () => {
+  assert.match(build, /\(\[key, \.\.\.cells\], i\) =>\s*`<tr class="bc-compare-table--row\$\{\(i \+ \(g\.altFirst \? 1 : 0\)\) % 2 \? ' bc-compare-table--alt' : ''\}">/);
+  const altFirst = [...groups.matchAll(/key: '(\w+)',\n\s*altFirst: true/g)].map((m) => m[1]);
+  assert.deepEqual(altFirst, ['gear', 'buddies']);
 });
