@@ -2248,7 +2248,7 @@ async function gearTypeDialogFlows(expect) {
   ]) {
     const tab = await openPlusTab(width, height, mobile, false, desktop, { theme });
     await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-    await waitIn(tab, () => document.querySelectorAll('.bc-piece-edit--tile').length > 0);
+    await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
     const initial = await tab.run(() => {
       const page = document.querySelector('.page-current.bc-piece-edit');
       window.__gearSurface = page.querySelector('.bc-piece-edit--stage');
@@ -2330,7 +2330,7 @@ async function gearTypeDialogFlows(expect) {
     }, `Dialog ${label}`);
     expect(`${label}: the piece saves its type details`, { found: true, type: 'suit', serial: 'S-123', suitType: 'dry' }, saved);
     await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-    await waitIn(tab, () => document.querySelectorAll('.bc-piece-edit--tile').length > 0);
+    await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
     await selectType('other');
     const otherFields = await tab.run(async (name) => {
       const { t } = await import('/src/lib/i18n.js');
@@ -2381,7 +2381,7 @@ async function gearTypeDialogFlows(expect) {
     {
       // Task 2026-11-22-324 and 397: a Recycleur is added with its last service and gets its service reminder; its O₂ cells are a piece of their own.
       await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-      await waitIn(tab, () => document.querySelectorAll('.bc-piece-edit--tile').length > 0);
+      await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
       if (label === 'Android tablet') {
         const grid = await tab.run(async () => {
           const { t } = await import('/src/lib/i18n.js');
@@ -2483,7 +2483,7 @@ async function gearTypeDialogFlows(expect) {
     {
       // Task 397: « Cellules O₂ »: brand, number, the two dates; the card reads the date of the earlier rule; the reminder is saved with them.
       await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-      await waitIn(tab, () => document.querySelectorAll('.bc-piece-edit--tile').length > 0);
+      await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
       await selectType('o2Cells');
       await tab.run(async (label) => {
         const { t } = await import('/src/lib/i18n.js');
@@ -2580,7 +2580,7 @@ async function gearTypeDialogFlows(expect) {
       // Task 334: the cylinder has a brand and no model; the scooter, the camera and the surface buoy only have the common fields.
       for (const [type, expected] of [['cylinder', { brand: true, model: false }], ['scooter', { brand: true, model: true, extra: 0 }], ['camera', { brand: true, model: true, extra: 0 }], ['floatBuoy', { brand: true, model: true, extra: 0 }]]) {
         await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-        await waitIn(tab, () => document.querySelectorAll('.bc-piece-edit--tile').length > 0);
+        await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
         await selectType(type);
         const labels = await tab.run(() => [...document.querySelectorAll('.page-current .bc-piece-edit--stage label')].map((element) => element.textContent.trim()));
         const texts = await tab.run(async () => { const { t } = await import('/src/lib/i18n.js'); return { brand: t('gear.pieceEdit.brand'), model: t('gear.pieceEdit.model'), name: t('gear.pieceEdit.name'), colour: 'Couleur', speed: 'Vitesse', battery: t('gear.field.battery'), housing: 'Profondeur du caisson' }; });
@@ -2595,7 +2595,7 @@ async function gearTypeDialogFlows(expect) {
       // The fields of every type are in tests/app/gear-fields.test.mjs; one without the usual fields shows the form's wiring.
       for (const type of ['compass']) {
         await tab.run(async () => { (await import('/src/lib/navigation.svelte.js')).openOver('/profile/gear/new'); });
-        await waitIn(tab, () => document.querySelectorAll('.bc-piece-edit--tile').length > 0);
+        await waitIn(tab, () => document.querySelectorAll('.page-current.bc-piece-edit .bc-piece-edit--tile').length > 0);
         await selectType(type);
         const dialog = await tab.run(async (type) => {
           const { t } = await import('/src/lib/i18n.js');
