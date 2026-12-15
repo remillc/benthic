@@ -442,11 +442,14 @@
   </div>
 
   <div class="bc-dive-profile--frame" use:widthOf>
+    <!-- Desktop: the chart is scaled to the pane; geometricPrecision scales its text with it (no hinting), so « Sortie »
+         stays aligned with the axis's end at any pane width. -->
     <svg
       bind:this={svgEl}
       width={hover ? '100%' : width}
       height={hover ? undefined : HEIGHT + (gasLayer ? BAND + 4 : 0)}
       style:height={hover ? 'auto' : undefined}
+      style:text-rendering={hover ? 'geometricPrecision' : undefined}
       viewBox={hover ? `0 0 ${width} ${HEIGHT + (gasLayer ? BAND + 4 : 0)}` : undefined}
       role="img"
       aria-label={description}
