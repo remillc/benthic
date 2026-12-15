@@ -11446,3 +11446,11 @@ Christian, December 2026 (correction to task 569's look; the texts and the behav
 - [ ] No red and no bin icon left on this option, on the five platforms, light and dark.
 - [ ] Both options keep their accessible names and order; the warning is unchanged.
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-15-606 iPad: the dive profile of the blue half-screen panel must not run to its right edge
+
+Christian, 15 December 2026. On iPad (landscape), the blue panel on the left of the sign-in and Benthic+ screens is narrower than on the Android tablet (620 or 600 px instead of 700), but the dive profile kept its width and ran to the panel's right edge. Size the profile to the panel: the same 56 px margin on the left and on the right, whatever the panel's width (do not draw it at a fixed width); the dot at the deepest point and the two chips (« 32,4 m · Profondeur max. », « 54 min ») follow the curve.
+
+Applies to every screen with this panel on iPad (and check the Android tablet in portrait and any narrow window). Mock-ups redrawn: `ipad-serveur-conserver*`, `ipad-serveur-deux-carnets*`, `tablette-btplus-{offre,connexion,achat-apple}`.
+
+**Check:** screenshots on iPad landscape beside the mock-ups; the curve ends 56 px before the panel's edge.
