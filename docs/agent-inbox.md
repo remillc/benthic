@@ -11389,3 +11389,44 @@ In « En bref », the line « Pas de publicité, pas de mesure d'audience, pas d
 Before going online: the data retention of the Google Analytics property must be set to 14 months (Christian).
 
 **Report (14 December 2026, branch `feature/site-analytics-602`).** `site/analytics.js`, checked in Chrome by `tests/visual/site-consent.mjs` (Google answered by a stub, never reached); pictures beside the mock-ups in `F:/projets/benthic-claude/visual-602`. Difference from the mock-ups: German and Spanish say « deiner » and « tu », not « Ihrer » and « su », as the rest of the site. Added: the pages of the app's links and the 404 page are never measured, and Google gets the addresses without their parameters. The retention is set to 14 months in the property (Christian, 14 December 2026).
+
+## [ ] 2026-12-15-603 After the sign-in to Benthic+: ask before sending the device's logbook, and « Exporter ce carnet » instead of the automatic copy
+
+Christian decided this on 15 December 2026. It changes the decision of 9 December 2026 (case 2) and task 567 (case 4). After a successful sign-in, the app looks at the device and the account, then:
+
+1. **No logbook on the device (or one without dives) and none on the account:** unchanged, an empty logbook is created on the account. No screen.
+2. **A logbook with dives on the device, none on the account:** no longer sent at once. New screen « Conserver votre carnet ? » (same layout as « Quel carnet gardez-vous ? »): one card for the device's logbook, an amber note, then « Conserver » (filled) and « Ne pas conserver » (outlined).
+   - « Conserver »: the existing upload (createSend, with its progress and stops).
+   - « Ne pas conserver »: an empty logbook replaces it and is synchronised; the device's logbook is removed from the app.
+   - « Exporter ce carnet » (the card's footer): the system's save dialog (Android's file picker, iOS's document picker) for « Mon carnet.benthic »; then back to the same screen, with the message « Carnet exporté : « Mon carnet.benthic » » at the bottom. The user still has to choose.
+3. **A logbook on the account only:** unchanged, it is downloaded. No screen.
+4. **A logbook on both:** « Quel carnet gardez-vous ? » stays, with these changes:
+   - **no automatic copy any more**: keeping the account's logbook removes the device's from the app, without saving it to Téléchargements / Fichiers › Benthic. Remove the « Enregistrement du carnet de … » step from the progress screen; the end screen says « Le carnet du compte est ouvert sur ce téléphone. Celui qui s'y trouvait a été retiré de l'app. » (cette tablette, cet iPhone, cet iPad);
+   - each card has a footer « ⤓ Exporter ce carnet » (separated by a line, inside the card): it exports that logbook (the account's or the device's) as in case 2, and back to this screen with the same message. **Tapping the footer must not select the card** (only the upper part is the radio);
+   - cards redrawn: an icon (cloud for the account, phone for the device), « **312** plongées · **64** sites », « Dernière modification il y a … » on its own line (the logbook's last change, not the last dive), the radio at the top right;
+   - the consequence of each choice in a box inside the card: amber with a warning icon « Si vous gardez ce carnet, celui de ce téléphone est retiré de l'app. »; grey with a history icon « Si vous gardez ce carnet, il remplace celui du compte. L'ancien reste dans Sauvegarde et restauration. »;
+   - full-width buttons; the main one says what it does: « Garder le carnet du compte » / « Garder le carnet de ce téléphone »; « Garder ce carnet » greyed while nothing is chosen.
+5. **Desktop: unchanged** (its transfer dialog of task 598 and its « Quel carnet gardez-vous ? » keep their current behaviour).
+
+**Mock-ups** (in `docs/mockups`): phone `android-serveur-conserver*`, `android-serveur-deux-carnets*`; Android tablet `android-tablette-serveur-conserver*-paysage`, `android-tablette-serveur-deux-carnets*-paysage`; iPhone `ios-serveur-conserver*`, `ios-serveur-deux-carnets*`; iPad `ipad-serveur-conserver*`, `ipad-serveur-deux-carnets*` (the new `-exporte` boards show the message after an export).
+
+**Check (tick each in your report):**
+- [ ] The four cases after a sign-in (e-mail code, Google, Apple, after a purchase), on phone, tablet, iPhone, iPad.
+- [ ] Case 2: Conserver, Ne pas conserver, export then back to the screen with the message; cancelling the save dialog changes nothing.
+- [ ] Case 4: no file written unless « Exporter ce carnet »; the footer does not select the card; both cards export.
+- [ ] fr.json texts and the other languages; screenshots beside the mock-ups.
+
+## [ ] 2026-12-15-604 Mock-ups brought up to date with the code (TODOs 310, 315, 320, 344, 345, 346, 348, 357)
+
+Christian, 14 December 2026. The canvases were updated where they were behind the code; most of these are drawing only, so check that the app matches and say where it does not.
+
+1. **#344**: « Aucun compte n'est créé. » removed from the Benthic+ offer (phone, Android tablet, iPhone); on the tablet offer « Une question ? » stays 16 px above the bottom. The sign-in screens keep their note (still in fr.json).
+2. **#345**: « D'où viennent vos plongées ? » removed under the import title (phone, tablet, iPhone, desktop).
+3. **#346**: the .benthic file card shows the logo alone (no tile) and « 312 plongées et 48 sites » (no count on the right), in every « Importer » / « Ouvrir un carnet Benthic » board.
+4. **#357**: divelogs.de import: « Importer » greyed and disabled while the fields are empty (`android-premier-lancement-production-importer-divelogs`).
+5. **#348**: « Gérer le compte, accès accordé » (pill Benthic+, « Accès bêta-testeur », « Jusqu'au 1 déc. 2035 », « Accordé par Benthic. Rien à payer. », no price, no store link): `compte-android-acces-accorde`, `android-tablette-compte-gerer-acces-accorde-paysage`, `compte-ios-acces-accorde`, `tablette-compte-gerer-acces-accorde`, `bureau-compte-gerer-acces-accorde`.
+6. **#320**: iOS gauge camera, from the implementation: `ios-manometre-{autorisation,photo,illisible,resultat,resultat-deux}`, `tablette-manometre-photo` (iPad, landscape), and the camera button after « Au départ » / « À la sortie » in `ios-detail-bouteille`.
+7. **#315**: StoreKit: `ios-btplus-achat-apple` (the App Store sheet, drawn for reference), the four bottom messages `ios-btplus-{achat-echec,achat-approbation,achat-autre-compte,restaurer-rien}`; iPad `tablette-btplus-{offre,connexion,achat-apple}` (Apple first; « Payé avec votre compte Apple … Restaurer les achats » under the offer).
+8. **#310**: `site-courriel-code` (the sign-in code e-mail, from `api/src/code-mail.js`). The admin dialogs already match the code (selectable list, 10 December 2026): nothing to do.
+
+**Check:** report each difference between the app and these mock-ups, with a screenshot.
