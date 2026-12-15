@@ -8,8 +8,13 @@ in fewer words.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-15
+
 ### Added
 
+- Phones and tablets, signing in to Benthic+ (task 603): with no logbook on the account, « Conserver votre carnet ? »
+  asks before the device's logbook is sent; with a logbook on both, « Quel carnet gardez-vous ? » no longer saves a copy
+  in Téléchargements or Fichiers, and « Exporter ce carnet » under each logbook saves a copy where the diver chooses.
 - Benthic Bureau on the desktop: the logbook is a document the diver saves with « Enregistrer » (Ctrl+S, ⌘S), in a
   `.benthic` file, a git repository or on a WebDAV server. « Ouvrir… », « Ouvrir un carnet récent » and « Enregistrer
   sous… »; a dot before the name when there are unsaved changes, and a question before they are left; after a forced stop,
@@ -31,6 +36,13 @@ in fewer words.
 
 ### Changed
 
+- Phones and tablets: after « Se déconnecter » of Benthic+ (without « Effacer aussi la copie de cet appareil »), and after
+  deleting the account, the logbook stays open on the device without an account; nothing is sent.
+- Tablet in landscape: the Carnet's list of dives is about 30 % wider (468 dp on Android, 442 pt on iPad); the iPad's two
+  Équipement columns start at 900 pt.
+- « Cet appareil contient déjà des données »: « Garder seulement les données de mon compte » is no longer red, and has the
+  look of the other choice (task 605). The Benthic file card shows the logo alone; divelogs.de's « Importer » stays greyed
+  while its fields are empty (task 604).
 - Terms of sale of Benthic Bureau (15 December 2026): the logbook is saved where the buyer chooses (the computer, a git
   repository or a WebDAV server). Privacy policy: without Benthic+, the logbook stays on the device or where the diver
   saves it; the server keeps the app's language, for the emails it sends unasked. Comparison table: « Équipement et
@@ -68,6 +80,12 @@ in fewer words.
 
 ### Fixed
 
+- « Quel carnet gardez-vous ? »: « Annuler la connexion » really signs out, and the device's logbook stays as it was; the
+  server session is ended too.
+- « Gérer le compte »: after « Se déconnecter » the page closes and the Carnet shows.
+- Android phone: the bottom bar (Carnet, Sites, Statistiques, Outils) shows as soon as the logbook opens after the first
+  launch.
+- « Se déconnecter »: with « Effacer aussi la copie de cet appareil » checked, the text says the copy is erased.
 - Site: the picture of Benthic Bureau no longer shows the logbook menu « Mon carnet ▾ » removed with task 597, nor the
   « Feedback » tab, in English, French, German and Spanish. The German footer stays on one row at 1440 px, with
   « Témoins » (« Cookies ») aligned with the other links.
