@@ -212,9 +212,11 @@
       cursor: pointer;
       transition: opacity 0.15s;
 
+      /* Empty fields: the Material disabled button, greyed (task 2026-12-15-604, …-importer-divelogs). */
       &:disabled {
         cursor: default;
-        opacity: 0.38;
+        background: var(--bc-release-disabled-bg);
+        color: var(--bc-release-disabled-text);
       }
 
       @media (hover: hover) {

@@ -23,10 +23,10 @@
       display: flex;
       gap: 14px;
       align-items: center;
-      padding: 14px 16px;
-      border: 1px solid var(--bc-surface-container-highest);
+      padding: 12px 16px;
       border-radius: 16px;
-      background: var(--bc-surface);
+      /* A tinted card, no outline (task 2026-12-15-604, *-importer-benthic* boards). */
+      background: var(--bc-release-tile);
     }
 
     /* The logo alone, no tile (Christian, 9 December 2026). */
@@ -45,8 +45,8 @@
     }
 
     .bc-benthic-file-card--name {
-      font-size: 16px;
-      line-height: 21px;
+      font-size: 15px;
+      line-height: 20px;
       font-weight: 600;
       overflow-wrap: anywhere;
     }

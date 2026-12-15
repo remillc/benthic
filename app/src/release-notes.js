@@ -218,6 +218,20 @@ export const RELEASE_NOTES = {
           es: '«Este dispositivo ya tiene datos»: «Conservar solo los datos de mi cuenta» ya no está en rojo y se ve como la otra opción.',
         },
         {
+          label: 'improved',
+          fr: 'Importer un fichier Benthic : la carte du fichier montre le logo seul, sur un fond bleu pâle.',
+          en: 'Importing a Benthic file: the file card shows the logo alone, on a pale blue background.',
+          de: 'Benthic-Datei importieren: Die Dateikarte zeigt nur das Logo, auf hellblauem Grund.',
+          es: 'Importar un archivo Benthic: la tarjeta del archivo muestra solo el logotipo, sobre fondo azul pálido.',
+        },
+        {
+          label: 'improved',
+          fr: 'Import depuis divelogs.de : « Importer » reste grisé tant que les deux champs sont vides.',
+          en: 'Import from divelogs.de: “Import” stays greyed out while the two fields are empty.',
+          de: 'Import von divelogs.de: „Importieren“ bleibt ausgegraut, solange die beiden Felder leer sind.',
+          es: 'Importar desde divelogs.de: «Importar» sigue en gris mientras los dos campos estén vacíos.',
+        },
+        {
           label: 'fixed',
           only: 'mobile',
           fr: 'Les conditions de la version gratuite disent maintenant que le carnet est conservé sur l’appareil.',
