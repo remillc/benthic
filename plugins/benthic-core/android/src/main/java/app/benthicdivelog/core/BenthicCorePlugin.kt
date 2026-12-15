@@ -1729,7 +1729,8 @@ class BenthicCorePlugin : Plugin() {
     fun deviceLog(call: PluginCall) = onCoreThread(call) {
         val exists = NativeCore.logExists(repo)
         when (call.getString("action")) {
-            "exists" -> call.resolve(JSObject().put("exists", exists))
+            // `changed`: when the logbook last changed (ms), for « Dernière modification » (inbox task 2026-12-15-603).
+            "exists" -> call.resolve(JSObject().put("exists", exists).put("changed", if (exists) deviceLogChanged() else 0L))
             "count" -> call.resolve(JSObject().put("count", if (exists) NativeCore.countDives(repo) else 0))
             "import" -> {
                 if (!exists) {
@@ -2637,6 +2638,81 @@ class BenthicCorePlugin : Plugin() {
         var kept = chosen
         resolver.query(uri, arrayOf(column), null, null, null)?.use { c -> if (c.moveToFirst()) kept = c.getString(0) ?: chosen }
         return kept
+    }
+
+    /**
+     * When the device's logbook last changed (ms since 1970, 0 when unknown): every save is a commit, which rewrites the
+     * branch's reference (or its reflog), so the newest of those files is the last change.
+     */
+    private fun deviceLogChanged(): Long {
+        val names = listOf("refs/heads/main", "packed-refs", "logs/HEAD", "logs/refs/heads/main")
+        return names.flatMap { listOf(File(repoDir, it), File(repoDir, ".git/$it")) }.filter { it.isFile }.maxOfOrNull { it.lastModified() } ?: 0L
+    }
+
+    /** The file of the app's cache a call names, or null when it is not one (a file:// address could point anywhere). */
+    private fun cacheFileOf(source: String): File? {
+        val file = File(Uri.parse(source).path.orEmpty()).canonicalFile
+        val cache = context.cacheDir.canonicalPath + File.separator
+        return if (file.isFile && file.path.startsWith(cache)) file else null
+    }
+
+    /**
+     * « Exporter ce carnet » (inbox task 2026-12-15-603): the system's save dialog (the Storage Access Framework's « create
+     * document » picker) for a file of the app's cache, offered under `name`. The person picks the folder and may change the
+     * name; the file is then copied there. Resolves { saved: false } when the picker is closed, { saved: true, name } with the
+     * name kept; rejects BAD_ARGUMENT (not a file of the app's cache) or FAILED. The cache file stays (the caller deletes it).
+     */
+    @PluginMethod
+    fun saveFileAs(call: PluginCall) {
+        val name = File(call.getString("name").orEmpty()).name
+        if (name.isEmpty() || cacheFileOf(call.getString("uri").orEmpty()) == null) {
+            call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+            return
+        }
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            addCategory(Intent.CATEGORY_OPENABLE)
+            // octet-stream: the picker keeps the « .benthic » extension (a known type would get its own).
+            type = call.getString("mime") ?: "application/octet-stream"
+            putExtra(Intent.EXTRA_TITLE, name)
+        }
+        startActivityForResult(call, intent, "saveFileAsResult")
+    }
+
+    @ActivityCallback
+    private fun saveFileAsResult(call: PluginCall, result: ActivityResult) {
+        val target = result.data?.data
+        if (result.resultCode != android.app.Activity.RESULT_OK || target == null) {
+            call.resolve(JSObject().put("saved", false))
+            return
+        }
+        val name = File(call.getString("name").orEmpty()).name
+        Thread {
+            try {
+                val file = cacheFileOf(call.getString("uri").orEmpty()) ?: throw IllegalStateException("source")
+                val resolver = context.contentResolver
+                // "wt": a file the person chose to replace is truncated first.
+                val out = resolver.openOutputStream(target, "wt") ?: throw IllegalStateException("open")
+                out.use { stream -> file.inputStream().use { it.copyTo(stream) } }
+                var kept = name
+                try {
+                    resolver.query(target, arrayOf(android.provider.OpenableColumns.DISPLAY_NAME), null, null, null)?.use { c ->
+                        if (c.moveToFirst()) kept = c.getString(0) ?: name
+                    }
+                } catch (e: Exception) {
+                    // The provider does not say the name: the one offered.
+                }
+                Log.i(TAG, "saveFileAs: ${file.length()} bytes saved")
+                call.resolve(JSObject().put("saved", true).put("name", kept))
+            } catch (e: Exception) {
+                Log.w(TAG, "saveFileAs: ${e.javaClass.simpleName}")
+                // A document the picker created but that could not be written is removed, not left empty.
+                try {
+                    android.provider.DocumentsContract.deleteDocument(context.contentResolver, target)
+                } catch (ignored: Exception) {
+                }
+                call.reject("FAILED", "FAILED")
+            }
+        }.start()
     }
 
     @Suppress("DEPRECATION")

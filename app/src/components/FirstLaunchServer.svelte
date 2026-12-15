@@ -16,8 +16,9 @@
   import BenthicPlusChip from './BenthicPlusChip.svelte';
   import { flow, go, goBack, goBackTo, goOffer, goReplace, goServerLogbook, newTwoLogbooks, resetFlow } from '../lib/first-launch.svelte.js';
   import { afterServerLookup, readDeviceLogbook } from '../lib/server-create.js';
-  import { backupFileName, deviceLogbookAccount, failureCode, forgetDeviceAccount, keepAccount, keepDevice, logbookSummary, placeKey, rememberDeviceAccount, sameAccount } from '../lib/two-logbooks.js';
-  import { writeDeviceBackup } from '../lib/two-logbooks-file.js';
+  import { accountChanged, backupFileName, deviceLogbookAccount, failureCode, forgetDeviceAccount, keepAccount, keepDevice, logbookSummary, placeKey, rememberDeviceAccount, sameAccount } from '../lib/two-logbooks.js';
+  import { exportFileName, exportLogbook, writeDeviceBackup } from '../lib/two-logbooks-file.js';
+  import { showSnackbar } from '../lib/snackbar.js';
   import { pushToServer } from '../lib/server-logbook.js';
   import { nextProgress } from '../lib/sync-progress.js';
   import { formatTimeAgo } from '../lib/format.js';
@@ -273,10 +274,20 @@
       if (cancelled) return;
       if (opened.state === 'none') {
         // No logbook on the account: on the desktop app's activation screen, its plan line and the two choices (task
-        // 2026-12-03-483). Elsewhere no choice screen (Christian, 9 December 2026; lib/server-create.js): the logbook of this
-        // device is sent when it holds dives, else an empty logbook is created on the server. The desktop window without a
-        // logbook holds none: an empty logbook, made by its main process.
+        // 2026-12-03-483). Elsewhere (Christian, 9 December 2026; lib/server-create.js) an empty logbook is created on the server
+        // when this device holds no dives. A device logbook with dives: the desktop app sends it at once; phones and tablets ask
+        // first, « Conserver votre carnet ? » (inbox task 2026-12-15-603). The desktop window without a logbook holds none: an
+        // empty logbook, made by its main process.
         if (!activationNoLogbook()) {
+          if (!desktopApp && device && device.dives > 0) {
+            flow.two = {
+              ...newTwoLogbooks(),
+              single: true,
+              device: { name: device.name, dives: device.dives, sites: device.sites, last: device.last, changed: device.changed },
+            };
+            goReplace('serverTwoLogbooks');
+            return;
+          }
           // The session is saved: the account is signed in and subscribed from here on (5 December 2026).
           if (flow.plus.email) setBenthicPlusAccount({ signedIn: true, email: flow.plus.email, subscribed: true });
           goServerLogbook(device);
@@ -294,12 +305,14 @@
       // last synced with this same account is not different: it is synced as before.
       const same = sameAccount(deviceLogbookAccount(), access.repositoryUrl);
       if (!windowTakes && device && afterServerLookup({ serverHasLogbook: true, deviceDives: device.dives, sameAccount: same }) === 'choose') {
+        // When the account's logbook last changed: its newest version, read while the core holds it (before the dives below).
+        const changed = await accountChanged(BenthicCore);
         const rows = (await BenthicCore.listCloudDives({ cached: true })).dives ?? [];
         if (cancelled) return;
         flow.two = {
           ...newTwoLogbooks(),
-          account: { name: t('twoLogbooks.accountName'), ...logbookSummary(rows) },
-          device: { name: device.name, dives: device.dives, sites: device.sites, last: device.last },
+          account: { name: t('twoLogbooks.accountName'), ...logbookSummary(rows), changed },
+          device: { name: device.name, dives: device.dives, sites: device.sites, last: device.last, changed: device.changed },
           fileName: backupFileName(t, currentLocale()),
         };
         goReplace('serverTwoLogbooks');
@@ -388,7 +401,9 @@
         });
         await keepAccount(
           {
-            writeDeviceFile: () => writeDeviceBackup(BenthicCore, two.fileName),
+            // The desktop app writes the device's logbook to Downloads first; phones and tablets write no file (inbox task
+            // 2026-12-15-603): « Exporter ce carnet » on each card is the diver's own copy.
+            writeDeviceFile: desktopApp ? () => writeDeviceBackup(BenthicCore, two.fileName) : null,
             downloadAccount: () => openServerLogbook(BenthicCore, access),
             removeDeviceLogbook: () => BenthicCore.deviceLog({ action: 'remove' }),
             forgetDeviceAccount: () => forgetDeviceAccount(),
@@ -435,6 +450,53 @@
       twoBusy = false;
       void listener?.remove();
     }
+  }
+
+  /**
+   * « Exporter ce carnet » of a card (inbox task 2026-12-15-603): that logbook as a .benthic file, through the system's save
+   * dialog; then this screen as it was, with « Carnet exporté : « … » ». A closed dialog changes nothing and says nothing. The
+   * card is not picked by it (the footer is outside the radio).
+   * @param {'account'|'device'} which
+   */
+  async function exportCard(which) {
+    if (twoBusy || two.exporting) return;
+    two.exporting = which;
+    try {
+      const log = which === 'account' ? two.account : two.device;
+      const result = await exportLogbook(BenthicCore, which, exportFileName(log.name, t('twoLogbooks.accountName')));
+      if (result.saved) showSnackbar(t('twoLogbooks.exported', { file: result.name }));
+    } catch (e) {
+      console.error('Exporting a logbook', which, failureCode(e), e);
+      showSnackbar(t('twoLogbooks.exportFailed'));
+    } finally {
+      two.exporting = '';
+    }
+  }
+
+  /** « Conserver »: the account holds no logbook, this device's is sent to it (the upload, with its progress and stops). */
+  function keepOne() {
+    if (twoBusy || two.exporting) return;
+    if (flow.plus.email) setBenthicPlusAccount({ signedIn: true, email: flow.plus.email, subscribed: true });
+    goServerLogbook({ name: two.device.name, dives: two.device.dives });
+  }
+
+  /** « Ne pas conserver »: an empty logbook is made on the account, and the device's is removed from the app once it is there. */
+  function dropOne() {
+    if (twoBusy || two.exporting) return;
+    if (flow.plus.email) setBenthicPlusAccount({ signedIn: true, email: flow.plus.email, subscribed: true });
+    goServerLogbook({ name: two.device.name, dives: two.device.dives }, { drop: true });
+  }
+
+  /**
+   * A count of a card with its number in bold, as the mock-ups draw it (« **312** plongées »): the text before the number, the
+   * number, the text after.
+   * @param {string} key
+   * @param {number} n
+   */
+  function countParts(key, n) {
+    const text = t(key, { n });
+    const at = text.indexOf(String(n));
+    return at < 0 ? [text, '', ''] : [text.slice(0, at), String(n), text.slice(at + String(n).length)];
   }
 
   /** « Réessayer »: back to the choice, the card of the way that failed picked. */
@@ -600,9 +662,31 @@
     <button type="button" class="bc-first-launch-server--cancel" onclick={cancel}>{t('welcomeSteps.cancel')}</button>
   {/if}
 {:else if step === 'serverTwoLogbooks'}
-  {#if two.phase === 'choose'}
-    <!-- « Quel carnet gardez-vous ? » (to-do #347; mock-ups docs/mockups/*-serveur-deux-carnets*): two cards picked by a tap,
-         the account's first; under each, what becomes of the other logbook. -->
+  {#if two.phase === 'choose' && !desktopApp}
+    <!-- Phones and tablets (inbox task 2026-12-15-603; mock-ups docs/mockups/*-serveur-conserver*, *-serveur-deux-carnets*):
+         « Conserver votre carnet ? » (the account holds no logbook: the device's card alone, « Conserver », « Ne pas conserver »)
+         or « Quel carnet gardez-vous ? » (two cards picked by a tap, the account's first). Each card: its icon, what it holds,
+         what keeping it does, and « Exporter ce carnet » in its footer, outside the radio. -->
+    <div class="bc-first-launch-server--chip"><BenthicPlusChip onLight /></div>
+    {#if two.single}
+      <h2 class="bc-first-launch-server--heading">{t('twoLogbooks.oneTitle')}</h2>
+      <p class="bc-two-logbooks--one-lead">{t(dk('oneLead'))}</p>
+      <div class="bc-two-logbooks bc-two-logbooks--cards">{@render card('device')}</div>
+      <button type="button" class="bc-first-launch-server--action bc-two-logbooks--wide" disabled={!!two.exporting} onclick={keepOne}>{t('twoLogbooks.oneKeep')}</button>
+      <button type="button" class="bc-two-logbooks--outlined bc-two-logbooks--wide" disabled={!!two.exporting} onclick={dropOne}>{t('twoLogbooks.oneDrop')}</button>
+    {:else}
+      <h2 class="bc-first-launch-server--heading bc-two-logbooks--heading">{t('twoLogbooks.title')}</h2>
+      <div class="bc-two-logbooks bc-two-logbooks--cards" role="radiogroup" aria-label={t('twoLogbooks.title')}>
+        {@render card('account')}
+        {@render card('device')}
+      </div>
+      <button type="button" class="bc-first-launch-server--action bc-two-logbooks--wide" disabled={!two.pick || twoBusy || !!two.exporting} aria-busy={twoBusy} onclick={keepPicked}>{t(two.pick === 'account' ? 'twoLogbooks.accountKeep' : two.pick === 'device' ? dk('keepDevice') : 'twoLogbooks.keep')}</button>
+      <button type="button" class="bc-first-launch-server--quiet bc-two-logbooks--wide bc-two-logbooks--cancel-line" disabled={twoBusy || !!two.exporting} onclick={twoSignOut}>{t('twoLogbooks.cancel')}</button>
+    {/if}
+  {:else if two.phase === 'choose'}
+    <!-- The desktop app (unchanged by inbox task 2026-12-15-603): « Quel carnet gardez-vous ? » (to-do #347; mock-ups
+         docs/mockups/bureau-serveur-deux-carnets*): two cards picked by a tap, the account's first; under each, what becomes of
+         the other logbook. -->
     <div class="bc-first-launch-server--chip"><BenthicPlusChip onLight /></div>
     <h2 class="bc-first-launch-server--heading bc-two-logbooks--heading">{t('twoLogbooks.title')}</h2>
     <div class="bc-two-logbooks" role="radiogroup" aria-label={t('twoLogbooks.title')}>
@@ -627,7 +711,10 @@
     <h2 class="bc-first-launch-server--heading">{t(two.phase === 'account' ? 'serverSteps.progressDownload' : 'serverCreate.sendingTitle')}</h2>
     <div class="bc-first-launch-server--paper">
       {#if two.phase === 'account'}
-        {@const saving = two.stage === 'saving' || two.stage === ''}
+        <!-- The desktop app saves the device's logbook to Downloads first; phones and tablets write no file (inbox task
+             2026-12-15-603): no « Enregistrement du carnet de … » step. -->
+        {@const saving = desktopApp && (two.stage === 'saving' || two.stage === '')}
+        {#if desktopApp}
         <div class="bc-first-launch-server--step">
           {#if saving}
             <span class="bc-first-launch-server--mark bc-first-launch-server--current"><span class="bc-first-launch-server--dot"></span></span>
@@ -642,7 +729,8 @@
         {#if saving}
           <div class="bc-first-launch-server--bar">{@render bar(0, true, t(dk('saving')))}</div>
         {/if}
-        {@const downloading = two.stage === 'download' && twoRows.download === 'current'}
+        {/if}
+        {@const downloading = (two.stage === 'download' || (!desktopApp && two.stage === '')) && twoRows.download === 'current'}
         <div class="bc-first-launch-server--step">
           {#if saving}
             <span class="bc-first-launch-server--mark"></span>
@@ -722,12 +810,54 @@
         <button type="button" class="bc-first-launch-server--quiet bc-two-logbooks--back" disabled={twoBusy} onclick={twoSignOut}>{t(dk('back'))}</button>
       {:else}
         <h2 class="bc-first-launch-server--heading">{t(two.phase === 'accountDone' ? 'twoLogbooks.accountDoneTitle' : 'twoLogbooks.deviceDoneTitle')}</h2>
-        <p class="bc-two-logbooks--lead">{two.phase === 'accountDone' ? t(dk('accountDone'), { place, file: fileShown }) : t(dk('deviceDone'))}</p>
+        <p class="bc-two-logbooks--lead">{two.phase === 'accountDone' ? (desktopApp ? t(dk('accountDone'), { place, file: fileShown }) : t(dk('removed'))) : t(dk('deviceDone'))}</p>
         <button type="button" class="bc-first-launch-server--action bc-two-logbooks--end-action" disabled={twoBusy} aria-busy={twoBusy} onclick={twoOpen}>{t('twoLogbooks.open')}</button>
       {/if}
     </div>
   {/if}
 {/if}
+
+{#snippet card(/** @type {'account'|'device'} */ which)}
+  <!-- One logbook's card on phones and tablets (inbox task 2026-12-15-603): the upper part is the radio (none in « Conserver votre
+       carnet ? »), the footer « Exporter ce carnet » is apart, so that a tap on it never picks the card. -->
+  {@const log = which === 'account' ? two.account : two.device}
+  {@const picked = !two.single && two.pick === which}
+  {@const when = log.changed || log.last}
+  {@const dives = countParts('twoLogbooks.dives', log.dives)}
+  {@const sites = countParts('twoLogbooks.sites', log.sites)}
+  {@const warn = two.single || which === 'account'}
+  <div class="bc-two-logbooks--card" class:bc-two-logbooks--picked={picked} class:bc-two-logbooks--single={two.single}>
+    {#snippet body()}
+      <span class="bc-two-logbooks--head">
+        <span class="bc-two-logbooks--tile" aria-hidden="true"><Icon name={which === 'account' ? 'cloudLine' : 'phoneLine'} size={24} weight={1.9} /></span>
+        <span class="bc-two-logbooks--text">
+          <span class="bc-two-logbooks--label" id="bc-two-logbooks-{which}">{which === 'account' ? t('twoLogbooks.accountLabel', { email: s.email || flow.plus.email }) : t(dk('label'))}</span>
+          <span class="bc-two-logbooks--name">{log.name}</span>
+          <span class="bc-two-logbooks--counts">{dives[0]}<strong>{dives[1]}</strong>{dives[2]} · {sites[0]}<strong>{sites[1]}</strong>{sites[2]}</span>
+          {#if when}<span class="bc-two-logbooks--changed">{t('twoLogbooks.changed', { ago: formatTimeAgo(when) })}</span>{/if}
+        </span>
+      </span>
+      <span class="bc-two-logbooks--consequence" class:bc-two-logbooks--warn={warn}>
+        <Icon name={warn ? 'warningLine' : 'historyLine'} size={18} weight={2} />
+        <span>{two.single ? t('twoLogbooks.oneNote') : which === 'account' ? t(dk('keepNote')) : t('twoLogbooks.deviceKeepNote')}</span>
+      </span>
+    {/snippet}
+    {#if two.single}
+      <div class="bc-two-logbooks--choice">{@render body()}</div>
+    {:else}
+      <button type="button" role="radio" aria-checked={picked} class="bc-two-logbooks--choice" disabled={twoBusy} onclick={() => (two.pick = which)}>
+        <span class="bc-two-logbooks--radio" aria-hidden="true">{#if picked}<Icon name="check" size={16} weight={2.6} />{/if}</span>
+        {@render body()}
+      </button>
+    {/if}
+    <div class="bc-two-logbooks--foot">
+      <button type="button" class="bc-two-logbooks--export" aria-describedby="bc-two-logbooks-{which}" disabled={twoBusy || !!two.exporting} aria-busy={two.exporting === which} onclick={() => exportCard(which)}>
+        <Icon name="exportLine" size={20} weight={2} />
+        <span>{t('twoLogbooks.export')}</span>
+      </button>
+    </div>
+  </div>
+{/snippet}
 
 {#snippet bar(/** @type {number} */ value, /** @type {boolean} */ indeterminate, /** @type {string} */ label)}
   {#if wavy}
@@ -1152,6 +1282,244 @@
 
     .bc-first-launch-server--action.bc-two-logbooks--keep {
       margin-top: 0;
+    }
+
+    /* Phones and tablets (inbox task 2026-12-15-603; mock-ups docs/mockups/*-serveur-conserver*, *-serveur-deux-carnets*): the
+       cards redrawn, the buttons as wide as the column on every size. The desktop keeps the cards above. */
+    .bc-two-logbooks--one-lead {
+      margin: 0 0 16px;
+      font-size: 16px;
+      line-height: 23px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-two-logbooks.bc-two-logbooks--cards {
+      gap: 16px;
+      margin-bottom: 24px;
+
+      .bc-two-logbooks--card {
+        display: block;
+        position: relative;
+        box-sizing: border-box;
+        padding: 16px;
+        overflow: hidden;
+        cursor: default;
+      }
+
+      .bc-two-logbooks--picked {
+        padding: 15px;
+      }
+
+      .bc-two-logbooks--choice {
+        display: block;
+        position: relative;
+        box-sizing: border-box;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        border: none;
+        border-radius: 12px;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-align: start;
+        cursor: pointer;
+
+        &:focus-visible {
+          outline: 2px solid var(--bc-release-row-main);
+          outline-offset: 4px;
+        }
+      }
+
+      div.bc-two-logbooks--choice {
+        cursor: default;
+      }
+
+      .bc-two-logbooks--radio {
+        position: absolute;
+        top: -2px;
+        right: -2px;
+      }
+
+      .bc-two-logbooks--head {
+        display: flex;
+        gap: 14px;
+        align-items: flex-start;
+        padding-right: 32px;
+      }
+
+      .bc-two-logbooks--single .bc-two-logbooks--head {
+        padding-right: 0;
+      }
+
+      .bc-two-logbooks--tile {
+        flex: none;
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--bc-two-logbooks-tile);
+        color: var(--bc-two-logbooks-tile-icon);
+      }
+
+      .bc-two-logbooks--picked .bc-two-logbooks--tile {
+        background: var(--bc-two-logbooks-tile-picked);
+      }
+
+      .bc-two-logbooks--label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow-wrap: normal;
+      }
+
+      .bc-two-logbooks--name {
+        font-size: 19px;
+        line-height: 25px;
+      }
+
+      .bc-two-logbooks--counts {
+        margin-top: 2px;
+        font-size: 15px;
+        line-height: 20px;
+        color: var(--bc-text);
+
+        strong {
+          font-weight: 700;
+        }
+      }
+
+      .bc-two-logbooks--changed {
+        font-size: 13px;
+        line-height: 18px;
+        color: var(--bc-two-logbooks-changed);
+      }
+
+      .bc-two-logbooks--consequence {
+        margin-top: 12px;
+        display: flex;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: var(--bc-two-logbooks-note);
+        color: var(--bc-two-logbooks-note-text);
+        font-size: 14px;
+        line-height: 19px;
+
+        :global(.bc-icon) {
+          margin-top: 1px;
+          color: var(--bc-two-logbooks-note-icon);
+        }
+      }
+
+      .bc-two-logbooks--warn {
+        background: var(--bc-two-logbooks-warn);
+        color: var(--bc-two-logbooks-warn-text);
+
+        :global(.bc-icon) {
+          color: var(--bc-two-logbooks-warn-icon);
+        }
+      }
+
+      /* « Exporter ce carnet »: the card's footer, across its whole width, under a line. */
+      .bc-two-logbooks--foot {
+        display: flex;
+        align-items: center;
+        height: 48px;
+        margin: 14px -16px -16px;
+        padding: 0 16px;
+        border-top: 1px solid var(--bc-two-logbooks-foot-line);
+      }
+
+      .bc-two-logbooks--picked .bc-two-logbooks--foot {
+        margin: 14px -15px -15px;
+        padding: 0 15px;
+        border-top-color: var(--bc-two-logbooks-foot-line-picked);
+      }
+
+      .bc-two-logbooks--export {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        margin-left: -10px;
+        padding: 0 10px;
+        border: none;
+        border-radius: 20px;
+        background: transparent;
+        color: var(--bc-release-row-main);
+        font: inherit;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+
+        &:disabled {
+          cursor: default;
+          opacity: 0.5;
+        }
+
+        &[aria-busy='true'] {
+          opacity: 1;
+        }
+
+        @media (hover: hover) {
+          &:hover:not(:disabled) {
+            background: var(--bc-release-hover);
+          }
+        }
+
+        &:focus-visible {
+          outline: 2px solid var(--bc-release-row-main);
+          outline-offset: 2px;
+        }
+      }
+    }
+
+    /* The buttons under the cards: as wide as the column, 52 dp, on every size. */
+    .bc-first-launch-server--action.bc-two-logbooks--wide {
+      align-self: stretch;
+      justify-content: center;
+      height: 52px;
+      margin-top: 0;
+      border-radius: 26px;
+      font-size: 16px;
+    }
+
+    .bc-two-logbooks--outlined {
+      align-self: stretch;
+      height: 52px;
+      margin-top: 10px;
+      border: 1px solid var(--bc-two-logbooks-outline);
+      border-radius: 26px;
+      background: transparent;
+      color: var(--bc-text);
+      font: inherit;
+      font-size: 16px;
+      font-weight: 500;
+      cursor: pointer;
+
+      &:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+
+      @media (hover: hover) {
+        &:hover:not(:disabled) {
+          background: var(--bc-release-hover);
+        }
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--bc-release-row-main);
+        outline-offset: 2px;
+      }
+    }
+
+    .bc-first-launch-server--quiet.bc-two-logbooks--cancel-line {
+      align-self: stretch;
+      margin-top: 6px;
     }
 
     /* The ends and the failure: centred in the step's room, the texts centred, the buttons at the end of the line. */

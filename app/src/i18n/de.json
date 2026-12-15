@@ -2231,6 +2231,9 @@
     },
     "titleServer": "Vom Benthic-Server abmelden?",
     "textNoneServer": "Das Logbuch bleibt auf dem Server. Eine Kopie bleibt auf diesem Gerät, ausgeblendet, und wird bei erneuter Anmeldung genutzt. Der Zugang wird von diesem Gerät gelöscht.",
+    "textNoneErased": "Das Logbuch bleibt in der Cloud. Seine Kopie wird von diesem Gerät gelöscht.",
+    "textNoneGitErased": "Das Logbuch bleibt im Repository. Seine Kopie und das Token werden von diesem Gerät gelöscht.",
+    "textNoneServerErased": "Das Logbuch bleibt auf dem Server. Seine Kopie wird von diesem Gerät gelöscht.",
     "textPendingServer": {
       "one": "{n} Änderung ist noch nicht an den Server gesendet. Wenn du dich trotzdem abmeldest, wird sie bei der nächsten Anmeldung von diesem Gerät aus gesendet. Der Zugang wird von diesem Gerät gelöscht.",
       "other": "{n} Änderungen sind noch nicht an den Server gesendet. Wenn du dich trotzdem abmeldest, werden sie bei der nächsten Anmeldung von diesem Gerät aus gesendet. Der Zugang wird von diesem Gerät gelöscht."
@@ -7702,6 +7705,16 @@
     "accountDoneTitle": "Logbuch des Kontos geöffnet",
     "deviceDoneTitle": "Logbuch gesendet",
     "open": "Logbuch öffnen",
+    "changed": "Zuletzt geändert {ago}",
+    "accountKeep": "Logbuch des Kontos behalten",
+    "deviceKeepNote": "Wenn Sie dieses Logbuch behalten, ersetzt es das des Kontos. Das alte bleibt unter Sicherung und Wiederherstellung.",
+    "export": "Dieses Logbuch exportieren",
+    "exported": "Logbuch exportiert: „{file}“",
+    "exportFailed": "Der Export ist fehlgeschlagen. Nichts wurde geändert.",
+    "oneTitle": "Ihr Logbuch behalten?",
+    "oneNote": "Wenn Sie es nicht behalten, ersetzt es ein leeres Logbuch, und dieses wird aus der App entfernt.",
+    "oneKeep": "Behalten",
+    "oneDrop": "Nicht behalten",
     "device": {
       "phone": {
         "label": "Auf diesem Telefon",
@@ -7713,7 +7726,11 @@
         "deviceDone": "Das Logbuch dieses Telefons ist jetzt das Logbuch des Kontos. Das alte finden Sie unter Sicherung und Wiederherstellung.",
         "failed": "Nichts wurde gelöscht. Das Logbuch dieses Telefons ist weiterhin in der App geöffnet.",
         "check": "Prüfen Sie, ob dieses Telefon mit dem Internet verbunden ist, und versuchen Sie es dann erneut.",
-        "back": "Zurück zum Logbuch dieses Telefons"
+        "back": "Zurück zum Logbuch dieses Telefons",
+        "keepNote": "Wenn Sie dieses Logbuch behalten, wird das dieses Telefons aus der App entfernt.",
+        "keepDevice": "Logbuch dieses Telefons behalten",
+        "removed": "Das Logbuch des Kontos ist auf diesem Telefon geöffnet. Das bisherige wurde aus der App entfernt.",
+        "oneLead": "Ihr Konto hat noch kein Logbuch. Behalten Sie das dieses Telefons, um es dorthin zu senden."
       },
       "tablet": {
         "label": "Auf diesem Tablet",
@@ -7725,7 +7742,11 @@
         "deviceDone": "Das Logbuch dieses Tablets ist jetzt das Logbuch des Kontos. Das alte finden Sie unter Sicherung und Wiederherstellung.",
         "failed": "Nichts wurde gelöscht. Das Logbuch dieses Tablets ist weiterhin in der App geöffnet.",
         "check": "Prüfen Sie, ob dieses Tablet mit dem Internet verbunden ist, und versuchen Sie es dann erneut.",
-        "back": "Zurück zum Logbuch dieses Tablets"
+        "back": "Zurück zum Logbuch dieses Tablets",
+        "keepNote": "Wenn Sie dieses Logbuch behalten, wird das dieses Tablets aus der App entfernt.",
+        "keepDevice": "Logbuch dieses Tablets behalten",
+        "removed": "Das Logbuch des Kontos ist auf diesem Tablet geöffnet. Das bisherige wurde aus der App entfernt.",
+        "oneLead": "Ihr Konto hat noch kein Logbuch. Behalten Sie das dieses Tablets, um es dorthin zu senden."
       },
       "iphone": {
         "label": "Auf diesem iPhone",
@@ -7737,7 +7758,11 @@
         "deviceDone": "Das Logbuch dieses iPhones ist jetzt das Logbuch des Kontos. Das alte finden Sie unter Sicherung und Wiederherstellung.",
         "failed": "Nichts wurde gelöscht. Das Logbuch dieses iPhones ist weiterhin in der App geöffnet.",
         "check": "Prüfen Sie, ob dieses iPhone mit dem Internet verbunden ist, und versuchen Sie es dann erneut.",
-        "back": "Zurück zum Logbuch dieses iPhones"
+        "back": "Zurück zum Logbuch dieses iPhones",
+        "keepNote": "Wenn Sie dieses Logbuch behalten, wird das dieses iPhones aus der App entfernt.",
+        "keepDevice": "Logbuch dieses iPhones behalten",
+        "removed": "Das Logbuch des Kontos ist auf diesem iPhone geöffnet. Das bisherige wurde aus der App entfernt.",
+        "oneLead": "Ihr Konto hat noch kein Logbuch. Behalten Sie das dieses iPhones, um es dorthin zu senden."
       },
       "ipad": {
         "label": "Auf diesem iPad",
@@ -7749,7 +7774,11 @@
         "deviceDone": "Das Logbuch dieses iPads ist jetzt das Logbuch des Kontos. Das alte finden Sie unter Sicherung und Wiederherstellung.",
         "failed": "Nichts wurde gelöscht. Das Logbuch dieses iPads ist weiterhin in der App geöffnet.",
         "check": "Prüfen Sie, ob dieses iPad mit dem Internet verbunden ist, und versuchen Sie es dann erneut.",
-        "back": "Zurück zum Logbuch dieses iPads"
+        "back": "Zurück zum Logbuch dieses iPads",
+        "keepNote": "Wenn Sie dieses Logbuch behalten, wird das dieses iPads aus der App entfernt.",
+        "keepDevice": "Logbuch dieses iPads behalten",
+        "removed": "Das Logbuch des Kontos ist auf diesem iPad geöffnet. Das bisherige wurde aus der App entfernt.",
+        "oneLead": "Ihr Konto hat noch kein Logbuch. Behalten Sie das dieses iPads, um es dorthin zu senden."
       },
       "desktop": {
         "label": "Auf diesem Computer",
@@ -7761,7 +7790,11 @@
         "deviceDone": "Das Logbuch dieses Computers ist jetzt das Logbuch des Kontos. Das alte finden Sie unter Sicherung und Wiederherstellung.",
         "failed": "Nichts wurde gelöscht. Das Logbuch dieses Computers ist weiterhin in der App geöffnet.",
         "check": "Prüfen Sie, ob dieser Computer mit dem Internet verbunden ist, und versuchen Sie es dann erneut.",
-        "back": "Zurück zum Logbuch dieses Computers"
+        "back": "Zurück zum Logbuch dieses Computers",
+        "keepNote": "Wenn Sie dieses Logbuch behalten, wird das dieses Computers aus der App entfernt.",
+        "keepDevice": "Logbuch dieses Computers behalten",
+        "removed": "Das Logbuch des Kontos ist auf diesem Computer geöffnet. Das bisherige wurde aus der App entfernt.",
+        "oneLead": "Ihr Konto hat noch kein Logbuch. Behalten Sie das dieses Computers, um es dorthin zu senden."
       }
     }
   },

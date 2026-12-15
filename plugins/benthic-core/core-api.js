@@ -794,7 +794,8 @@ export function withWaterType(result) {
  *   the JavaScript calls it on an iPhone only.
  * @property {(options: {source: 'empty'|'import'|'device', path?: string}) => Promise<CloudDives & {imported: number}>} createLog
  * @property {(options: {action: 'exists'|'count'|'import'|'remove'|'keepOpen', replace?: boolean}) => Promise<any>} deviceLog
- *   The dives logged on this device without an account: "exists" ({exists}) checks for a logbook without loading it,
+ *   The dives logged on this device without an account: "exists" ({exists, changed}) checks for a logbook without loading it
+ *   (`changed`: when it last changed, ms since 1970; 0 or missing when unknown),
  *   "count" ({count}), "remove" ({removed}: the device's own logbook is deleted from the app; only after it was
  *   written to a .benthic file and the account's logbook is on the device, to-do #347),
  *   read apart; "import" adds them to the account's log, one undoable step (EditResult).
@@ -890,6 +891,11 @@ export function withWaterType(result) {
  *   (MediaStore), the app's Documents folder on iOS (Files › Benthic), the Downloads folder on the desktop. `name` is the
  *   file's name; when it is taken, « name (2).ext », « name (3).ext »… The name kept comes back. The cache file stays (the
  *   caller deletes it). Rejects BAD_ARGUMENT (not a file of the app's cache), FAILED.
+ * @property {(options: {uri: string, name: string, mime?: string}) => Promise<{saved: boolean, name?: string}>} saveFileAs
+ *   « Exporter ce carnet » (inbox task 2026-12-15-603): the system's save dialog for a file of the app's cache (a staged
+ *   export), offered under `name`: Android's file picker (create document), iOS's document picker (export mode), the
+ *   desktop's save dialog. `saved` is false when the person closed it; `name` is the name kept (they may change it). The
+ *   cache file stays (the caller deletes it). Rejects BAD_ARGUMENT (not a file of the app's cache), FAILED.
  * @property {(options: {uri: string, mime: string}) => Promise<{apps: number}>} grantShareFile
  *   Lasting read access to a shared file for the app chosen in the next share sheet (Gmail sends attachments later);
  *   Android: the file must be in the share folder (writeShareFile, exportDives, htmlToPdf, the full export).
@@ -1345,6 +1351,7 @@ export const BenthicCore = {
   htmlToPdf: (options) => native.htmlToPdf(options),
   grantShareFile: (options) => native.grantShareFile(options),
   saveVisibleFile: (options) => native.saveVisibleFile(options),
+  saveFileAs: (options) => native.saveFileAs(options),
   exportDives: (options) => native.exportDives(options),
   /** Desktop only: the extra columns of the logbook's table, for every listed dive. */
   async diveColumns() {

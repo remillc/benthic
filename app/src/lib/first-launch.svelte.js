@@ -100,17 +100,21 @@ export const flow = $state({
    *   sent: number,
    *   deviceReady: boolean,
    *   fresh: boolean,
+   *   dropDevice: boolean,
    *   retry: (() => void)|null,
    * }}
+   * `dropDevice`: « Ne pas conserver » of « Conserver votre carnet ? » (inbox task 2026-12-15-603): once the empty logbook is
+   * made on the server, the device's own logbook is removed from the app.
    */
-  create: { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, retry: null },
+  create: { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, dropDevice: false, retry: null },
   /**
    * « Quel carnet gardez-vous ? » (to-do #347, lib/two-logbooks.js): the account and this device each hold a different
    * logbook. `phase`: the choice, one of the two ways running, its end, or the failure. `pick`: the card picked; `way`: the
    * way that ran last (« Réessayer » goes back to the choice with it picked). `account` and `device`: what each card says.
    * `file`: the .benthic file the device's logbook was written to (kept by « Réessayer », never written twice). `stage`:
    * the step of the way running; `progress`: the download's (lib/server-download-progress.js); `sent`: the push's (0 to 1)
-   * and `objects` its count.
+   * and `objects` its count. `single`: « Conserver votre carnet ? » (inbox task 2026-12-15-603), the account holds no logbook
+   * and only the device's card is shown. `exporting`: the card whose « Exporter ce carnet » runs.
    */
   two: newTwoLogbooks(),
   /**
@@ -143,10 +147,12 @@ export const flow = $state({
  * The state of « Quel carnet gardez-vous ? » before anything is known.
  * @returns {{
  *   phase: 'choose'|'account'|'device'|'accountDone'|'deviceDone'|'failed',
+ *   single: boolean,
+ *   exporting: ''|'account'|'device',
  *   pick: ''|'account'|'device',
  *   way: ''|'account'|'device',
- *   account: { name: string, dives: number, sites: number, last: string },
- *   device: { name: string, dives: number, sites: number, last: string },
+ *   account: { name: string, dives: number, sites: number, last: string, changed?: string },
+ *   device: { name: string, dives: number, sites: number, last: string, changed?: string },
  *   fileName: string,
  *   file: { name: string, place: 'downloads'|'files' }|null,
  *   stage: ''|'saving'|'download'|'removing'|'connect'|'send',
@@ -158,6 +164,8 @@ export const flow = $state({
 export function newTwoLogbooks() {
   return {
     phase: 'choose',
+    single: false,
+    exporting: '',
     pick: '',
     way: '',
     account: { name: '', dives: 0, sites: 0, last: '' },
@@ -200,11 +208,13 @@ export function goReplace(step) {
 
 /**
  * What is sent when the account holds no logbook (Christian, 9 December 2026; lib/server-create.js): the device's logbook when
- * it has dives, else an empty logbook under the default name.
+ * it has dives, else an empty logbook under the default name. `drop`: « Ne pas conserver » (inbox task 2026-12-15-603), an
+ * empty logbook replaces the device's, which is removed from the app once the empty one is on the server.
  * @param {{ name: string, dives: number }|null} device the logbook on this device
+ * @param {{ drop?: boolean }} [options]
  */
-export function prepareServerLogbook(device) {
-  const send = afterServerLookup({ serverHasLogbook: false, deviceDives: device?.dives ?? 0 }) === 'send';
+export function prepareServerLogbook(device, { drop = false } = {}) {
+  const send = !drop && afterServerLookup({ serverHasLogbook: false, deviceDives: device?.dives ?? 0 }) === 'send';
   Object.assign(flow.create, {
     source: send ? 'device' : 'blank',
     file: null,
@@ -213,16 +223,19 @@ export function prepareServerLogbook(device) {
     done: 0,
     sent: 0,
     deviceReady: false,
+    dropDevice: drop && !!device,
     retry: null,
   });
 }
 
 /**
- * A signed-in account without a logbook: no choice screen, the upload starts (the device's logbook, or an empty one).
+ * A signed-in account without a logbook: the upload starts (the device's logbook, or an empty one; with `drop`, an empty one
+ * that replaces the device's).
  * @param {{ name: string, dives: number }|null} device the logbook on this device
+ * @param {{ drop?: boolean }} [options]
  */
-export function goServerLogbook(device) {
-  prepareServerLogbook(device);
+export function goServerLogbook(device, options) {
+  prepareServerLogbook(device, options);
   flow.direction = 'forward';
   flow.stack = enterSend(flow.stack);
 }
@@ -318,7 +331,7 @@ export function resetFlow() {
   Object.assign(flow.server, { email: '', emailError: false, code: '', error: '', resendAt: 0, lockedUntil: 0, retry: null, failure: 'unreachable' });
   flow.found = [];
   flow.source = null;
-  Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, retry: null });
+  Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, dropDevice: false, retry: null });
   flow.two = newTwoLogbooks();
   Object.assign(flow.plus, { email: '', purchased: false, counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } });
   Object.assign(flow.divelogs, { user: '', password: '', total: 0, done: 0, phase: 'download', error: '', interrupted: false, progress: newDownloadProgress() });

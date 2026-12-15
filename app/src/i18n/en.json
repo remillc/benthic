@@ -2203,6 +2203,9 @@
     },
     "titleServer": "Sign out of the Benthic server?",
     "textNoneServer": "The logbook stays on the server. A copy stays on this device, not shown, and is used if you sign in again. The access is erased from this device.",
+    "textNoneErased": "The logbook stays in the cloud. Its copy is deleted from this device.",
+    "textNoneGitErased": "The logbook stays in the repository. Its copy and the token are deleted from this device.",
+    "textNoneServerErased": "The logbook stays on the server. Its copy is deleted from this device.",
     "textPendingServer": {
       "one": "{n} change is not sent to the server yet. If you sign out anyway, it will be sent the next time you sign in from this device. The access is erased from this device.",
       "other": "{n} changes are not sent to the server yet. If you sign out anyway, they will be sent the next time you sign in from this device. The access is erased from this device."
@@ -7575,6 +7578,16 @@
     "accountDoneTitle": "Account’s logbook open",
     "deviceDoneTitle": "Logbook sent",
     "open": "Open the logbook",
+    "changed": "Last changed {ago}",
+    "accountKeep": "Keep the account’s logbook",
+    "deviceKeepNote": "If you keep this logbook, it replaces the account’s. The old one stays in Backup and restore.",
+    "export": "Export this logbook",
+    "exported": "Logbook exported: “{file}”",
+    "exportFailed": "The export failed. Nothing has changed.",
+    "oneTitle": "Keep your logbook?",
+    "oneNote": "If you don’t keep it, an empty logbook replaces it and this one is removed from the app.",
+    "oneKeep": "Keep",
+    "oneDrop": "Don’t keep",
     "device": {
       "phone": {
         "label": "On this phone",
@@ -7586,7 +7599,11 @@
         "deviceDone": "The logbook of this phone is now the account’s logbook. The old one is in Backup and restore.",
         "failed": "Nothing was erased. The logbook of this phone is still open in the app.",
         "check": "Check that this phone is connected to the internet, then try again.",
-        "back": "Back to the logbook of this phone"
+        "back": "Back to the logbook of this phone",
+        "keepNote": "If you keep this logbook, the one on this phone is removed from the app.",
+        "keepDevice": "Keep the logbook of this phone",
+        "removed": "The account’s logbook is open on this phone. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this phone to send it there."
       },
       "tablet": {
         "label": "On this tablet",
@@ -7598,7 +7615,11 @@
         "deviceDone": "The logbook of this tablet is now the account’s logbook. The old one is in Backup and restore.",
         "failed": "Nothing was erased. The logbook of this tablet is still open in the app.",
         "check": "Check that this tablet is connected to the internet, then try again.",
-        "back": "Back to the logbook of this tablet"
+        "back": "Back to the logbook of this tablet",
+        "keepNote": "If you keep this logbook, the one on this tablet is removed from the app.",
+        "keepDevice": "Keep the logbook of this tablet",
+        "removed": "The account’s logbook is open on this tablet. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this tablet to send it there."
       },
       "iphone": {
         "label": "On this iPhone",
@@ -7610,7 +7631,11 @@
         "deviceDone": "The logbook of this iPhone is now the account’s logbook. The old one is in Backup and restore.",
         "failed": "Nothing was erased. The logbook of this iPhone is still open in the app.",
         "check": "Check that this iPhone is connected to the internet, then try again.",
-        "back": "Back to the logbook of this iPhone"
+        "back": "Back to the logbook of this iPhone",
+        "keepNote": "If you keep this logbook, the one on this iPhone is removed from the app.",
+        "keepDevice": "Keep the logbook of this iPhone",
+        "removed": "The account’s logbook is open on this iPhone. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this iPhone to send it there."
       },
       "ipad": {
         "label": "On this iPad",
@@ -7622,7 +7647,11 @@
         "deviceDone": "The logbook of this iPad is now the account’s logbook. The old one is in Backup and restore.",
         "failed": "Nothing was erased. The logbook of this iPad is still open in the app.",
         "check": "Check that this iPad is connected to the internet, then try again.",
-        "back": "Back to the logbook of this iPad"
+        "back": "Back to the logbook of this iPad",
+        "keepNote": "If you keep this logbook, the one on this iPad is removed from the app.",
+        "keepDevice": "Keep the logbook of this iPad",
+        "removed": "The account’s logbook is open on this iPad. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this iPad to send it there."
       },
       "desktop": {
         "label": "On this computer",
@@ -7634,7 +7663,11 @@
         "deviceDone": "The logbook of this computer is now the account’s logbook. The old one is in Backup and restore.",
         "failed": "Nothing was erased. The logbook of this computer is still open in the app.",
         "check": "Check that this computer is connected to the internet, then try again.",
-        "back": "Back to the logbook of this computer"
+        "back": "Back to the logbook of this computer",
+        "keepNote": "If you keep this logbook, the one on this computer is removed from the app.",
+        "keepDevice": "Keep the logbook of this computer",
+        "removed": "The account’s logbook is open on this computer. The one that was here has been removed from the app.",
+        "oneLead": "Your account has no logbook yet. Keep the one on this computer to send it there."
       }
     }
   },

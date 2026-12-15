@@ -1,8 +1,9 @@
 // @ts-check
 // « Quel carnet gardez-vous ? » (inbox task 2026-12-10-567, to-do #347): a sign-in to Benthic+ where the account holds a
 // logbook and this device holds another one with dives. The diver keeps one:
-//   - the account's: the device's logbook is first written to a .benthic file the diver can see (Downloads, or Files ›
-//     Benthic on iOS), the account's logbook is copied to the device, and only then is the device's removed from the app;
+//   - the account's: the account's logbook is copied to the device, and only then is the device's removed from the app. On
+//     the desktop app the device's logbook is first written to a .benthic file in Downloads; phones and tablets write no
+//     file (inbox task 2026-12-15-603): the diver exports either logbook from its card (« Exporter ce carnet ») before choosing;
 //   - the device's: it replaces the account's logbook on the server as a new version (never a forced push), so the old one
 //     stays in the account's history, where « Sauvegarde et restauration » brings it back.
 // Nothing is erased on a failure. This file holds the rules and the order of the work, pure apart from what it is given,
@@ -66,6 +67,32 @@ export function logbookSummary(rows) {
 }
 
 /**
+ * A moment (ms since 1970) as a local date and time without zone, as the cards' « Dernière modification » reads it
+ * (lib/format.js, formatTimeAgo); '' when unknown.
+ * @param {number|undefined|null} ms
+ */
+export function localIsoOf(ms) {
+  if (!ms || !Number.isFinite(ms) || ms <= 0) return '';
+  const d = new Date(ms);
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 19);
+}
+
+/**
+ * When the account's logbook last changed: its newest version (the core's history of the logbook it holds, after the
+ * download). '' when it cannot be read: the card then says when its latest dive was.
+ * @param {{ history: (action: string, args?: string[]) => Promise<any> }} core
+ */
+export async function accountChanged(core) {
+  try {
+    const log = await core.history('log', ['0', '1', '0']);
+    const time = Number(log?.commits?.[0]?.time);
+    return localIsoOf(time > 0 ? time * 1000 : 0);
+  } catch {
+    return '';
+  }
+}
+
+/**
  * The name of the .benthic file the device's logbook is written to: « Carnet du 10 déc. 2026.benthic » (the words from
  * the translations, the date short, in the language shown). The platform makes it free (« (2) ») where it saves it.
  * @param {(key: string, values?: Record<string, unknown>) => string} t
@@ -99,32 +126,33 @@ export function failureCode(e) {
 
 /**
  * @typedef {Object} KeepAccountDeps
- * @property {() => Promise<{ name: string, place: 'downloads'|'files' }>} writeDeviceFile writes the device's logbook to a
- *   .benthic file the diver sees; rejects when it could not be written
+ * @property {(() => Promise<{ name: string, place: 'downloads'|'files' }>)|null} [writeDeviceFile] writes the device's logbook to
+ *   a .benthic file the diver sees; rejects when it could not be written. Only the desktop app gives it: phones and tablets
+ *   write no file (inbox task 2026-12-15-603)
  * @property {() => Promise<unknown>} downloadAccount the account's logbook copied to the device (the core's git sync)
  * @property {() => Promise<unknown>} removeDeviceLogbook the device's own logbook removed from the app
  * @property {() => void} forgetDeviceAccount the marker goes with the device's logbook
  */
 
 /**
- * « Garder ce carnet » on the account's card. The order is the safety (inbox task, point 5): the file first; the account's
- * logbook fully copied; only then the device's logbook removed. A failure at any step throws, and what came before stays
- * (the file where it was written, the device's logbook in the app).
+ * « Garder ce carnet » on the account's card. The order is the safety (inbox task, point 5): the file first (desktop only); the
+ * account's logbook fully copied; only then the device's logbook removed. A failure at any step throws, and what came before
+ * stays (the file where it was written, the device's logbook in the app).
  * @param {KeepAccountDeps} deps
  * @param {{ onStage?: (stage: 'saving'|'download'|'removing', file?: { name: string, place: 'downloads'|'files' }) => void, file?: { name: string, place: 'downloads'|'files' }|null }} [options]
  *   `file`: the file an earlier try already wrote (« Réessayer »): it is not written twice
- * @returns {Promise<{ name: string, place: 'downloads'|'files' }>} the file
+ * @returns {Promise<{ name: string, place: 'downloads'|'files' }|null>} the file; null when none is written
  */
 export async function keepAccount(deps, { onStage, file = null } = {}) {
   let saved = file;
-  if (!saved) {
+  if (!saved && deps.writeDeviceFile) {
     onStage?.('saving');
     saved = await deps.writeDeviceFile();
     if (!saved?.name) throw Object.assign(new Error('FAILED'), { code: 'FAILED' });
   }
-  onStage?.('download', saved);
+  onStage?.('download', saved ?? undefined);
   await deps.downloadAccount();
-  onStage?.('removing', saved);
+  onStage?.('removing', saved ?? undefined);
   await deps.removeDeviceLogbook();
   deps.forgetDeviceAccount();
   return saved;
