@@ -212,7 +212,8 @@ function typeset(texts, french) {
  * The rows of the comparison table (task 491, docs/mockups/site-comparer.dc.html), exactly as
  * the mock-up draws them; the names are the app's « Tout ce qui est inclus » (task 488). A
  * cell is true (included), false (not included) or the key of a short text.
- * Columns: Benthic, Benthic Bureau, Benthic+.
+ * Columns: Benthic, Benthic Bureau, Benthic+. Each group restarts the stripes on a white row, except where the mock-ups
+ * start it on a grey one (`altFirst`: « Équipement et plongeur » and « Compagnons », Christian, 15 December 2026).
  */
 const COMPARE_GROUPS = [
   {
@@ -250,7 +251,8 @@ const COMPARE_GROUPS = [
     rows: [
       ['onDevice', true, 'onComputer', true],
       ['sync', false, false, true],
-      ['history', false, false, true],
+      ['anywhere', false, true, false],
+      ['history', false, 'withGit', true],
       ['encrypted', false, false, true],
       ['desktopApp', 'withBureau', true, true],
       ['media', false, false, 'tenGB'],
@@ -258,6 +260,7 @@ const COMPARE_GROUPS = [
   },
   {
     key: 'gear',
+    altFirst: true,
     icon: 'M8 3h8 M9 3v3a5 5 0 0 0-3 4.6V19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-8.4A5 5 0 0 0 15 6V3 M10 13h4',
     rows: [
       ['inventory', false, false, true],
@@ -273,6 +276,7 @@ const COMPARE_GROUPS = [
   },
   {
     key: 'buddies',
+    altFirst: true,
     icon: 'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z M3 20a6 6 0 0 1 12 0 M16 11a3 3 0 1 0 0-6 M18 20a5 5 0 0 0-3-4.6',
     rows: [
       ['validation', 'qr', 'qr', 'online'],
@@ -306,7 +310,7 @@ const languages = {
         freeItems: ['Phone and tablet, Android and iPhone', 'Downloads from your dive computer', 'Planner, gas tools and statistics', 'Your logbook, kept on the device'],
         mostComplete: 'The most complete',
         plusItems: ['All of Benthic, plus the desktop app', 'Sync between devices and automatic backup', 'Equipment, services and certifications', 'Service notifications'],
-        bureauItems: ['The desktop app: Windows, macOS and Linux', 'Your logbook, kept on your computer', 'Logbook export and import', 'No subscription'],
+        bureauItems: ['The desktop app: Windows, macOS and Linux', 'Your logbook, saved where you want', 'Logbook export and import', 'No subscription'],
         discover: 'Discover Benthic Bureau',
       },
       desktop: {
@@ -314,9 +318,9 @@ const languages = {
         description: 'Benthic Bureau, the dive log for Windows, macOS and Linux: $29.99 US once, no subscription.',
         badge: 'Benthic Bureau',
         heading: 'Your dive log, full size, on your computer.',
-        sub: 'Download your dives, compare your profiles and plan on a big screen. Your logbook stays on your computer, with no subscription.',
+        sub: 'Download your dives, compare your profiles and plan on a big screen. Save your logbook where you want, for example in your Dropbox or OneDrive folder, with no subscription.',
         priceLine: 'once, no subscription',
-        items: ['The Benthic app on your computers: Windows, macOS and Linux', 'Your logbook, kept on your computer', 'Downloads from your dive computer, planner, statistics', `Import from ${IMPORT_FORMAT_COUNT} logbook formats, export to UDDF, Subsurface, CSV and PDF`],
+        items: ['The Benthic app on your computers: Windows, macOS and Linux', 'Your logbook, saved where you want', 'Downloads from your dive computer, planner, statistics', `Import from ${IMPORT_FORMAT_COUNT} logbook formats, export to UDDF, Subsurface, CSV and PDF`],
         buy: 'Buy Benthic Bureau',
         secure: ['Secure payment by Paddle.', 'Your account is created with the purchase.'],
         havePlus: 'Already have Benthic+?',
@@ -331,8 +335,9 @@ const languages = {
         shotAlt: 'Benthic Bureau on Windows: the logbook and the details of a dive',
         questions: 'Questions',
         faq: [
-          ['Benthic Bureau or Benthic+?', 'Benthic Bureau is a one-time purchase for the computer; your logbook stays on that computer. Benthic+ is a subscription that syncs your logbook between your devices, phone and computer included.'],
-          ['Can I install it on several computers?', 'Yes, on all your computers, with no limit: sign in with the email of your purchase. <strong>Note: logbooks don’t sync.</strong> A dive added on one computer doesn’t appear on the others. For one logbook on all your devices, choose Benthic+.'],
+          ['Benthic Bureau or Benthic+?', 'Benthic Bureau is a one-time purchase for the computer: you open and save your logbook yourself. Benthic+ is a subscription that syncs it on its own across all your devices, phone included.'],
+          ['Where can I save my logbook?', 'Wherever you want: in a .benthic file on your computer, for example in your Dropbox or OneDrive folder, in a git repository or on a WebDAV server. Save with File › Save (Ctrl+S, or ⌘S on a Mac).'],
+          ['Can I install it on several computers?', 'Yes, on all your computers, with no limit: sign in with the email of your purchase. <strong>No automatic sync:</strong> save on one computer, open on the other. If the logbook has changed in the meantime, Benthic warns you. For one logbook on all your devices, choose Benthic+.'],
           ['Is my dive computer compatible?', (/** @type {string} */ link) => `Benthic Bureau reads most dive computers, over USB or Bluetooth, thanks to the libdivecomputer library. Look for yours in the ${link}.`],
         ],
         compatibleLink: 'list of compatible dive computers',
@@ -348,7 +353,7 @@ const languages = {
         loading: 'Loading the payment form…',
         summary: 'Your order',
         productSub: 'One-time purchase · no subscription',
-        items: ['Windows, macOS and Linux', 'On all your computers', 'Your logbook stays on your computer'],
+        items: ['Windows, macOS and Linux', 'On all your computers', 'Your logbook, saved where you want'],
         price: 'Price',
         taxes: 'Taxes',
         total: 'Total',
@@ -386,7 +391,7 @@ const languages = {
         sub: 'The mobile app is free, and stays free for good. Benthic Bureau puts it on your computer, with no subscription. Benthic+ adds everything that needs our servers: sync, backup, your equipment and sharing.',
         free: 'Free',
         freeText: 'The full logbook, the planner and the tools, on phone and tablet.',
-        bureauText: 'The desktop app, with no subscription. Windows, macOS and Linux; your logbook stays on your computer.',
+        bureauText: 'The desktop app, with no subscription. Windows, macOS and Linux; save your logbook where you want.',
         buy: 'Buy Benthic Bureau',
         buyNote: 'Secure payment by Paddle · No subscription',
         mostComplete: 'The most complete',
@@ -417,6 +422,7 @@ const languages = {
           worldMap: 'World map of dive sites',
           onDevice: 'Logbook kept on the device',
           sync: 'Sync between devices and automatic backup',
+          anywhere: 'Logbook saved where you want (file, git repository, WebDAV)',
           history: 'Version history and restore',
           encrypted: 'End-to-end encrypted information',
           desktopApp: 'Desktop app: Windows, macOS and Linux',
@@ -431,7 +437,7 @@ const languages = {
           gasAnalyses: 'Gas analyses',
           validation: 'Signed by a dive buddy',
         },
-        cells: { onComputer: 'On the computer', withBureau: 'With Benthic Bureau', tenGB: '10 GB', qr: 'QR code', online: 'Verifiable online' },
+        cells: { onComputer: 'On the computer', withBureau: 'With Benthic Bureau', withGit: 'With a git repository', tenGB: '10 GB', qr: 'QR code', online: 'Verifiable online' },
         tryTitle: 'A Subsurface alternative, free on mobile',
         tryText: 'Benthic imports your Subsurface logbook (.ssrf, .xml) and exports to its format. Its dive core comes from the open-source code of Subsurface. Benthic is not affiliated with the Subsurface project.',
       },
@@ -494,7 +500,7 @@ const languages = {
           ] },
           { id: 'desktop', title: 'Benthic Bureau', text: 'Activate the desktop app, change computers.', faq: [
             ['How do I activate Benthic Bureau?', 'Open the desktop app and tap “Sign in” with the email of your purchase.'],
-            ['How do I move my logbook from one computer to another?', 'Export it, then open “Import a logbook” on the other computer.'],
+            ['How do I move my logbook from one computer to another?', 'Save it in a folder that both computers can see (for example Dropbox or OneDrive), in a git repository or on a WebDAV server, then open it on the other computer with File › Open.'],
             ['Do I need the Internet?', 'To activate the app, then at least once every 30 days.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Subscribe, manage or cancel the subscription.', faq: [
@@ -504,6 +510,18 @@ const languages = {
             ['What happens to my data if I stop?', 'Your logbook stays on your devices. Your Benthic+ data stays available read-only for 30 days; export it before then.'],
           ] },
         ],
+        webdav: {
+          title: 'Where to find the WebDAV address',
+          items: [
+            ['Nextcloud', 'In Files, open the settings and copy the address of the WebDAV section. Use an app password rather than your own.'],
+            ['ownCloud', 'The address of your ownCloud, followed by <code>/remote.php/webdav</code>.'],
+            ['kDrive (Infomaniak)', '<code>https://123456.connect.kdrive.infomaniak.com</code>: replace 123456 with the number that follows “/drive/” in the address of your kDrive in the browser. WebDAV is not included in every plan.'],
+            ['Koofr', '<code>https://app.koofr.net/dav/Koofr</code>, with your email and an application-specific password, created in your account’s preferences.'],
+            ['pCloud', '<code>https://webdav.pcloud.com</code> for an account in the United States, <code>https://ewebdav.pcloud.com</code> for an account in Europe.'],
+            ['Synology NAS', 'The address of your NAS, with <code>https://</code> in front and <code>:5006</code> after it. First turn on HTTPS in the WebDAV Server package.'],
+            ['Another provider', 'Search for “WebDAV” in its help.'],
+          ],
+        },
         notFound: 'Can’t find your answer?',
         notFoundText: 'Write to us: a person answers you, not a robot.',
       },
@@ -598,7 +616,7 @@ const languages = {
         freeItems: ['Téléphone et tablette, Android et iPhone', 'Téléchargement depuis votre ordinateur de plongée', 'Planificateur, outils de gaz et statistiques', 'Votre carnet, gardé sur l’appareil'],
         mostComplete: 'Le plus complet',
         plusItems: ['Tout Benthic, plus l’app de bureau', 'Synchro entre appareils et sauvegarde automatique', 'Équipement, entretiens et brevets', 'Notifications d’entretien'],
-        bureauItems: ['L’app de bureau : Windows, macOS et Linux', 'Votre carnet, gardé sur votre ordinateur', 'Exportation et importation de carnets', 'Aucun abonnement'],
+        bureauItems: ['L’app de bureau : Windows, macOS et Linux', 'Votre carnet, enregistré où vous voulez', 'Exportation et importation de carnets', 'Aucun abonnement'],
         discover: 'Découvrir Benthic Bureau',
       },
       desktop: {
@@ -606,9 +624,9 @@ const languages = {
         description: 'Benthic Bureau, le carnet de plongée pour Windows, macOS et Linux : 29,99 $ US une fois, sans abonnement.',
         badge: 'Benthic Bureau',
         heading: 'Votre carnet de plongée, en grand, sur votre ordinateur.',
-        sub: 'Téléchargez vos plongées, comparez vos profils et planifiez sur un grand écran. Votre carnet reste sur votre ordinateur, sans abonnement.',
+        sub: 'Téléchargez vos plongées, comparez vos profils et planifiez sur un grand écran. Enregistrez votre carnet où vous voulez, par exemple dans votre dossier Dropbox ou OneDrive, sans abonnement.',
         priceLine: 'une fois, sans abonnement',
-        items: ['L’app Benthic sur vos ordinateurs : Windows, macOS et Linux', 'Votre carnet, gardé sur votre ordinateur', 'Téléchargement depuis votre ordinateur de plongée, planificateur, statistiques', `Importation depuis ${IMPORT_FORMAT_COUNT} formats de carnets, exportation en UDDF, Subsurface, CSV et PDF`],
+        items: ['L’app Benthic sur vos ordinateurs : Windows, macOS et Linux', 'Votre carnet, enregistré où vous voulez', 'Téléchargement depuis votre ordinateur de plongée, planificateur, statistiques', `Importation depuis ${IMPORT_FORMAT_COUNT} formats de carnets, exportation en UDDF, Subsurface, CSV et PDF`],
         buy: 'Acheter Benthic Bureau',
         secure: ['Paiement sécurisé par Paddle.', 'Votre compte est créé avec l’achat.'],
         havePlus: 'Vous avez déjà Benthic+ ?',
@@ -623,8 +641,9 @@ const languages = {
         shotAlt: 'Benthic Bureau sur Windows : le carnet et le détail d’une plongée',
         questions: 'Questions',
         faq: [
-          ['Benthic Bureau ou Benthic+ ?', 'Benthic Bureau est un achat unique pour l’ordinateur ; votre carnet reste sur cet ordinateur. Benthic+ est un abonnement qui synchronise votre carnet entre vos appareils, téléphone et ordinateur compris.'],
-          ['Puis-je l’installer sur plusieurs ordinateurs ?', 'Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. <strong>Attention : les carnets ne se synchronisent pas.</strong> Une plongée ajoutée sur un ordinateur n’apparaît pas sur les autres. Pour un seul carnet sur tous vos appareils, prenez Benthic+.'],
+          ['Benthic Bureau ou Benthic+ ?', 'Benthic Bureau est un achat unique pour l’ordinateur : vous ouvrez et enregistrez votre carnet vous-même. Benthic+ est un abonnement qui le synchronise tout seul sur tous vos appareils, téléphone compris.'],
+          ['Où puis-je enregistrer mon carnet ?', 'Où vous voulez : dans un fichier .benthic sur votre ordinateur, par exemple dans votre dossier Dropbox ou OneDrive, dans un dépôt git ou sur un serveur WebDAV. Enregistrez avec Fichier › Enregistrer (Ctrl+S, ou ⌘S sur Mac).'],
+          ['Puis-je l’installer sur plusieurs ordinateurs ?', 'Oui, sur tous vos ordinateurs, sans limite : connectez-vous avec le courriel de votre achat. <strong>Pas de synchro automatique :</strong> enregistrez sur un ordinateur, ouvrez sur l’autre. Si le carnet a changé entre-temps, Benthic vous avertit. Pour un seul carnet sur tous vos appareils, prenez Benthic+.'],
           ['Mon ordinateur de plongée est-il compatible ?', (/** @type {string} */ link) => `Benthic Bureau lit la plupart des ordinateurs de plongée, en USB ou en Bluetooth, grâce à la bibliothèque libdivecomputer. Cherchez le vôtre dans la ${link}.`],
         ],
         compatibleLink: 'liste des ordinateurs compatibles',
@@ -640,7 +659,7 @@ const languages = {
         loading: 'Chargement du formulaire de paiement…',
         summary: 'Votre commande',
         productSub: 'Achat unique · sans abonnement',
-        items: ['Windows, macOS et Linux', 'Sur tous vos ordinateurs', 'Votre carnet reste sur votre ordinateur'],
+        items: ['Windows, macOS et Linux', 'Sur tous vos ordinateurs', 'Votre carnet, enregistré où vous voulez'],
         price: 'Prix',
         taxes: 'Taxes',
         total: 'Total',
@@ -678,7 +697,7 @@ const languages = {
         sub: 'L’app mobile est gratuite, et le reste pour toujours. Benthic Bureau la met sur votre ordinateur, sans abonnement. Benthic+ ajoute tout ce qui demande nos serveurs : la synchro, la sauvegarde, votre équipement et le partage.',
         free: 'Gratuit',
         freeText: 'Le carnet complet, le planificateur et les outils, sur téléphone et tablette.',
-        bureauText: 'L’app de bureau, sans abonnement. Windows, macOS et Linux ; votre carnet reste sur votre ordinateur.',
+        bureauText: 'L’app de bureau, sans abonnement. Windows, macOS et Linux ; enregistrez votre carnet où vous voulez.',
         buy: 'Acheter Benthic Bureau',
         buyNote: 'Paiement sécurisé par Paddle · Sans abonnement',
         mostComplete: 'Le plus complet',
@@ -709,6 +728,7 @@ const languages = {
           worldMap: 'Carte mondiale des sites de plongée',
           onDevice: 'Carnet gardé sur l’appareil',
           sync: 'Synchro entre appareils et sauvegarde automatique',
+          anywhere: 'Carnet enregistré où vous voulez (fichier, dépôt git, WebDAV)',
           history: 'Historique des versions et restauration',
           encrypted: 'Informations chiffrées de bout en bout',
           desktopApp: 'App de bureau : Windows, macOS et Linux',
@@ -723,7 +743,7 @@ const languages = {
           gasAnalyses: 'Analyses de gaz',
           validation: 'Signature par un buddy de plongée',
         },
-        cells: { onComputer: 'Sur l’ordinateur', withBureau: 'Avec Benthic Bureau', tenGB: '10 Go', qr: 'Code QR', online: 'Vérifiable en ligne' },
+        cells: { onComputer: 'Sur l’ordinateur', withBureau: 'Avec Benthic Bureau', withGit: 'Avec un dépôt git', tenGB: '10 Go', qr: 'Code QR', online: 'Vérifiable en ligne' },
         tryTitle: 'Une alternative à Subsurface, gratuite sur mobile',
         tryText: 'Benthic importe votre carnet Subsurface (.ssrf, .xml) et exporte dans son format. Son moteur de plongée vient du code libre de Subsurface. Benthic n’est pas affilié au projet Subsurface.',
       },
@@ -785,7 +805,7 @@ const languages = {
           ] },
           { id: 'bureau', title: 'Benthic Bureau', text: 'Activer l’app de bureau, changer d’ordinateur.', faq: [
             ['Comment activer Benthic Bureau ?', 'Ouvrez l’app de bureau et touchez « Se connecter » avec le courriel de votre achat.'],
-            ['Comment passer mon carnet d’un ordinateur à l’autre ?', 'Exportez-le, puis ouvrez « Importer un carnet » sur l’autre ordinateur.'],
+            ['Comment passer mon carnet d’un ordinateur à l’autre ?', 'Enregistrez-le dans un dossier que vos deux ordinateurs voient (par exemple Dropbox ou OneDrive), dans un dépôt git ou sur un serveur WebDAV, puis ouvrez-le sur l’autre ordinateur avec Fichier › Ouvrir.'],
             ['Ai-je besoin d’Internet ?', 'Pour activer l’app, puis au moins une fois tous les 30 jours.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'S’abonner, gérer ou annuler l’abonnement.', faq: [
@@ -795,6 +815,18 @@ const languages = {
             ['Que deviennent mes données si j’arrête ?', 'Votre carnet reste sur vos appareils. Les données de Benthic+ restent accessibles en lecture seule pendant 30 jours ; exportez-les avant.'],
           ] },
         ],
+        webdav: {
+          title: 'Où trouver l’adresse WebDAV',
+          items: [
+            ['Nextcloud', 'Dans Fichiers, ouvrez les paramètres et copiez l’adresse de la section WebDAV. Utilisez un mot de passe d’application plutôt que le vôtre.'],
+            ['ownCloud', 'L’adresse de votre ownCloud, suivie de <code>/remote.php/webdav</code>.'],
+            ['kDrive (Infomaniak)', '<code>https://123456.connect.kdrive.infomaniak.com</code> : remplacez 123456 par le nombre qui suit « /drive/ » dans l’adresse de votre kDrive, dans le navigateur. WebDAV n’est pas compris dans tous les forfaits.'],
+            ['Koofr', '<code>https://app.koofr.net/dav/Koofr</code>, avec votre courriel et un mot de passe d’application, créé dans les préférences de votre compte.'],
+            ['pCloud', '<code>https://webdav.pcloud.com</code> pour un compte aux États-Unis, <code>https://ewebdav.pcloud.com</code> pour un compte en Europe.'],
+            ['NAS Synology', 'L’adresse de votre NAS, précédée de <code>https://</code> et suivie de <code>:5006</code>. Activez d’abord HTTPS dans le paquet WebDAV Server.'],
+            ['Autre hébergeur', 'Cherchez « WebDAV » dans son aide.'],
+          ],
+        },
         notFound: 'Vous ne trouvez pas votre réponse ?',
         notFoundText: 'Écrivez-nous : une personne vous répond, pas un robot.',
       },
@@ -889,7 +921,7 @@ const languages = {
         freeItems: ['Smartphone und Tablet, Android und iPhone', 'Download vom Tauchcomputer', 'Planer, Gas-Tools und Statistik', 'Dein Logbuch, auf dem Gerät gespeichert'],
         mostComplete: 'Am vollständigsten',
         plusItems: ['Alles von Benthic, plus die Desktop-App', 'Sync zwischen Geräten und automatische Sicherung', 'Ausrüstung, Wartung und Brevets', 'Hinweise zur Wartung'],
-        bureauItems: ['Die Desktop-App: Windows, macOS und Linux', 'Dein Logbuch, auf deinem Computer gespeichert', 'Export und Import von Logbüchern', 'Kein Abo'],
+        bureauItems: ['Die Desktop-App: Windows, macOS und Linux', 'Dein Logbuch, gespeichert, wo du willst', 'Export und Import von Logbüchern', 'Kein Abo'],
         discover: 'Benthic Bureau entdecken',
       },
       desktop: {
@@ -897,9 +929,9 @@ const languages = {
         description: 'Benthic Bureau, das Tauchlogbuch für Windows, macOS und Linux: $29.99 US einmalig, ohne Abo.',
         badge: 'Benthic Bureau',
         heading: 'Dein Tauchlogbuch, groß, auf deinem Computer.',
-        sub: 'Lade deine Tauchgänge, vergleiche deine Profile und plane auf einem großen Bildschirm. Dein Logbuch bleibt auf deinem Computer, ohne Abo.',
+        sub: 'Lade deine Tauchgänge, vergleiche deine Profile und plane auf einem großen Bildschirm. Speichere dein Logbuch, wo du willst, zum Beispiel in deinem Dropbox- oder OneDrive-Ordner, ohne Abo.',
         priceLine: 'einmalig, ohne Abo',
-        items: ['Die App Benthic auf deinen Computern: Windows, macOS und Linux', 'Dein Logbuch, auf deinem Computer gespeichert', 'Download vom Tauchcomputer, Planer, Statistik', `Import aus ${IMPORT_FORMAT_COUNT} Logbuchformaten, Export als UDDF, Subsurface, CSV und PDF`],
+        items: ['Die App Benthic auf deinen Computern: Windows, macOS und Linux', 'Dein Logbuch, gespeichert, wo du willst', 'Download vom Tauchcomputer, Planer, Statistik', `Import aus ${IMPORT_FORMAT_COUNT} Logbuchformaten, Export als UDDF, Subsurface, CSV und PDF`],
         buy: 'Benthic Bureau kaufen',
         secure: ['Sichere Zahlung über Paddle.', 'Dein Konto wird mit dem Kauf erstellt.'],
         havePlus: 'Du hast schon Benthic+?',
@@ -914,8 +946,9 @@ const languages = {
         shotAlt: 'Benthic Bureau unter Windows: das Logbuch und die Details eines Tauchgangs',
         questions: 'Fragen',
         faq: [
-          ['Benthic Bureau oder Benthic+?', 'Benthic Bureau ist ein einmaliger Kauf für den Computer; dein Logbuch bleibt auf diesem Computer. Benthic+ ist ein Abo, das dein Logbuch zwischen deinen Geräten synchronisiert, Smartphone und Computer inklusive.'],
-          ['Kann ich es auf mehreren Computern installieren?', 'Ja, auf all deinen Computern, ohne Grenze: Melde dich mit der E-Mail-Adresse deines Kaufs an. <strong>Achtung: Die Logbücher werden nicht synchronisiert.</strong> Ein Tauchgang, den du auf einem Computer hinzufügst, erscheint nicht auf den anderen. Für ein Logbuch auf all deinen Geräten wähle Benthic+.'],
+          ['Benthic Bureau oder Benthic+?', 'Benthic Bureau ist ein einmaliger Kauf für den Computer: Du öffnest und speicherst dein Logbuch selbst. Benthic+ ist ein Abo, das es von allein auf all deinen Geräten synchronisiert, Smartphone inklusive.'],
+          ['Wo kann ich mein Logbuch speichern?', 'Wo du willst: in einer .benthic-Datei auf deinem Computer, zum Beispiel in deinem Dropbox- oder OneDrive-Ordner, in einem Git-Repository oder auf einem WebDAV-Server. Speichere mit Datei › Speichern (Strg+S, auf dem Mac ⌘S).'],
+          ['Kann ich es auf mehreren Computern installieren?', 'Ja, auf all deinen Computern, ohne Grenze: Melde dich mit der E-Mail-Adresse deines Kaufs an. <strong>Kein automatischer Sync:</strong> Speichere auf einem Computer, öffne auf dem anderen. Hat sich das Logbuch inzwischen geändert, warnt dich Benthic. Für ein Logbuch auf all deinen Geräten wähle Benthic+.'],
           ['Ist mein Tauchcomputer kompatibel?', (/** @type {string} */ link) => `Benthic Bureau liest die meisten Tauchcomputer, über USB oder Bluetooth, dank der Bibliothek libdivecomputer. Such deinen in der ${link}.`],
         ],
         compatibleLink: 'Liste der kompatiblen Tauchcomputer',
@@ -931,7 +964,7 @@ const languages = {
         loading: 'Zahlungsformular wird geladen…',
         summary: 'Deine Bestellung',
         productSub: 'Einmaliger Kauf · ohne Abo',
-        items: ['Windows, macOS und Linux', 'Auf all deinen Computern', 'Dein Logbuch bleibt auf deinem Computer'],
+        items: ['Windows, macOS und Linux', 'Auf all deinen Computern', 'Dein Logbuch, gespeichert, wo du willst'],
         price: 'Preis',
         taxes: 'Steuern',
         total: 'Gesamt',
@@ -969,7 +1002,7 @@ const languages = {
         sub: 'Die mobile App ist kostenlos, und das bleibt so. Benthic Bureau bringt sie auf deinen Computer, ohne Abo. Benthic+ fügt alles hinzu, wofür es unsere Server braucht: Sync, Sicherung, deine Ausrüstung und Teilen.',
         free: 'Kostenlos',
         freeText: 'Das ganze Logbuch, der Planer und die Tools, auf Smartphone und Tablet.',
-        bureauText: 'Die Desktop-App, ohne Abo. Windows, macOS und Linux; dein Logbuch bleibt auf deinem Computer.',
+        bureauText: 'Die Desktop-App, ohne Abo. Windows, macOS und Linux; speichere dein Logbuch, wo du willst.',
         buy: 'Benthic Bureau kaufen',
         buyNote: 'Sichere Zahlung über Paddle · Ohne Abo',
         mostComplete: 'Am vollständigsten',
@@ -1000,6 +1033,7 @@ const languages = {
           worldMap: 'Weltkarte der Tauchplätze',
           onDevice: 'Logbuch auf dem Gerät gespeichert',
           sync: 'Sync zwischen Geräten und automatische Sicherung',
+          anywhere: 'Logbuch, gespeichert, wo du willst (Datei, Git-Repository, WebDAV)',
           history: 'Versionsverlauf und Wiederherstellen',
           encrypted: 'Ende-zu-Ende-verschlüsselte Angaben',
           desktopApp: 'Desktop-App: Windows, macOS und Linux',
@@ -1014,7 +1048,7 @@ const languages = {
           gasAnalyses: 'Gasanalysen',
           validation: 'Von einem Tauchpartner signiert',
         },
-        cells: { onComputer: 'Auf dem Computer', withBureau: 'Mit Benthic Bureau', tenGB: '10 GB', qr: 'QR-Code', online: 'Online prüfbar' },
+        cells: { onComputer: 'Auf dem Computer', withBureau: 'Mit Benthic Bureau', withGit: 'Mit einem Git-Repository', tenGB: '10 GB', qr: 'QR-Code', online: 'Online prüfbar' },
         tryTitle: 'Eine Alternative zu Subsurface, kostenlos auf dem Smartphone',
         tryText: 'Benthic importiert dein Subsurface-Logbuch (.ssrf, .xml) und exportiert in sein Format. Sein Rechenkern stammt aus dem offenen Quellcode von Subsurface. Benthic ist nicht mit dem Projekt Subsurface verbunden.',
       },
@@ -1076,7 +1110,7 @@ const languages = {
           ] },
           { id: 'bureau', title: 'Benthic Bureau', text: 'Die Desktop-App aktivieren, den Computer wechseln.', faq: [
             ['Wie aktiviere ich Benthic Bureau?', 'Öffne die Desktop-App und tippe auf „Anmelden“ mit der E-Mail-Adresse deines Kaufs.'],
-            ['Wie bringe ich mein Logbuch auf einen anderen Computer?', 'Exportiere es, dann öffne „Logbuch importieren“ auf dem anderen Computer.'],
+            ['Wie bringe ich mein Logbuch auf einen anderen Computer?', 'Speichere es in einem Ordner, den beide Computer sehen (zum Beispiel Dropbox oder OneDrive), in einem Git-Repository oder auf einem WebDAV-Server, dann öffne es auf dem anderen Computer mit Datei › Öffnen.'],
             ['Brauche ich Internet?', 'Zum Aktivieren der App, dann mindestens einmal alle 30 Tage.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Abo abschließen, verwalten oder kündigen.', faq: [
@@ -1086,6 +1120,18 @@ const languages = {
             ['Was passiert mit meinen Daten, wenn ich aufhöre?', 'Dein Logbuch bleibt auf deinen Geräten. Deine Daten von Benthic+ bleiben 30 Tage lang lesbar; exportiere sie vorher.'],
           ] },
         ],
+        webdav: {
+          title: 'Wo du die WebDAV-Adresse findest',
+          items: [
+            ['Nextcloud', 'Öffne in „Dateien“ die Einstellungen und kopiere die Adresse im Abschnitt WebDAV. Nimm ein App-Passwort statt deines eigenen.'],
+            ['ownCloud', 'Die Adresse deiner ownCloud, gefolgt von <code>/remote.php/webdav</code>.'],
+            ['kDrive (Infomaniak)', '<code>https://123456.connect.kdrive.infomaniak.com</code>: Ersetze 123456 durch die Zahl, die in der Adresse deines kDrive im Browser auf „/drive/“ folgt. WebDAV ist nicht in jedem Tarif enthalten.'],
+            ['Koofr', '<code>https://app.koofr.net/dav/Koofr</code>, mit deiner E-Mail-Adresse und einem App-Passwort, das du in den Einstellungen deines Kontos erstellst.'],
+            ['pCloud', '<code>https://webdav.pcloud.com</code> für ein Konto in den USA, <code>https://ewebdav.pcloud.com</code> für ein Konto in Europa.'],
+            ['Synology NAS', 'Die Adresse deines NAS, mit <code>https://</code> davor und <code>:5006</code> dahinter. Aktiviere zuerst HTTPS im Paket WebDAV Server.'],
+            ['Anderer Anbieter', 'Suche in seiner Hilfe nach „WebDAV“.'],
+          ],
+        },
         notFound: 'Keine Antwort gefunden?',
         notFoundText: 'Schreib uns: Ein Mensch antwortet dir, kein Roboter.',
       },
@@ -1180,7 +1226,7 @@ const languages = {
         freeItems: ['Móvil y tableta, Android y iPhone', 'Descarga desde tu ordenador de buceo', 'Planificador, herramientas de gas y estadísticas', 'Tu diario, guardado en el dispositivo'],
         mostComplete: 'El más completo',
         plusItems: ['Todo Benthic, más la app de escritorio', 'Sincronización entre dispositivos y copia de seguridad automática', 'Equipo, mantenimiento y certificaciones', 'Avisos de mantenimiento'],
-        bureauItems: ['La app de escritorio: Windows, macOS y Linux', 'Tu diario, guardado en tu ordenador', 'Exportación e importación de diarios', 'Sin suscripción'],
+        bureauItems: ['La app de escritorio: Windows, macOS y Linux', 'Tu diario, guardado donde quieras', 'Exportación e importación de diarios', 'Sin suscripción'],
         discover: 'Descubrir Benthic Bureau',
       },
       desktop: {
@@ -1188,9 +1234,9 @@ const languages = {
         description: 'Benthic Bureau, el diario de buceo para Windows, macOS y Linux: $29.99 US en un pago único, sin suscripción.',
         badge: 'Benthic Bureau',
         heading: 'Tu diario de buceo, en grande, en tu ordenador.',
-        sub: 'Descarga tus inmersiones, compara tus perfiles y planifica en una pantalla grande. Tu diario se queda en tu ordenador, sin suscripción.',
+        sub: 'Descarga tus inmersiones, compara tus perfiles y planifica en una pantalla grande. Guarda tu diario donde quieras, por ejemplo en tu carpeta de Dropbox o OneDrive, sin suscripción.',
         priceLine: 'pago único, sin suscripción',
-        items: ['La app Benthic en tus ordenadores: Windows, macOS y Linux', 'Tu diario, guardado en tu ordenador', 'Descarga desde tu ordenador de buceo, planificador, estadísticas', `Importación desde ${IMPORT_FORMAT_COUNT} formatos de diario, exportación a UDDF, Subsurface, CSV y PDF`],
+        items: ['La app Benthic en tus ordenadores: Windows, macOS y Linux', 'Tu diario, guardado donde quieras', 'Descarga desde tu ordenador de buceo, planificador, estadísticas', `Importación desde ${IMPORT_FORMAT_COUNT} formatos de diario, exportación a UDDF, Subsurface, CSV y PDF`],
         buy: 'Comprar Benthic Bureau',
         secure: ['Pago seguro con Paddle.', 'Tu cuenta se crea con la compra.'],
         havePlus: '¿Ya tienes Benthic+?',
@@ -1205,8 +1251,9 @@ const languages = {
         shotAlt: 'Benthic Bureau en Windows: el diario y los detalles de una inmersión',
         questions: 'Preguntas',
         faq: [
-          ['¿Benthic Bureau o Benthic+?', 'Benthic Bureau es una compra única para el ordenador; tu diario se queda en ese ordenador. Benthic+ es una suscripción que sincroniza tu diario entre tus dispositivos, móvil y ordenador incluidos.'],
-          ['¿Puedo instalarlo en varios ordenadores?', 'Sí, en todos tus ordenadores, sin límite: inicia sesión con el correo de tu compra. <strong>Atención: los diarios no se sincronizan.</strong> Una inmersión añadida en un ordenador no aparece en los otros. Para un solo diario en todos tus dispositivos, elige Benthic+.'],
+          ['¿Benthic Bureau o Benthic+?', 'Benthic Bureau es una compra única para el ordenador: tú abres y guardas tu diario. Benthic+ es una suscripción que lo sincroniza solo en todos tus dispositivos, móvil incluido.'],
+          ['¿Dónde puedo guardar mi diario?', 'Donde quieras: en un archivo .benthic en tu ordenador, por ejemplo en tu carpeta de Dropbox o OneDrive, en un repositorio git o en un servidor WebDAV. Guarda con Archivo › Guardar (Ctrl+S, o ⌘S en Mac).'],
+          ['¿Puedo instalarlo en varios ordenadores?', 'Sí, en todos tus ordenadores, sin límite: inicia sesión con el correo de tu compra. <strong>Sin sincronización automática:</strong> guarda en un ordenador y abre en el otro. Si el diario ha cambiado entretanto, Benthic te avisa. Para un solo diario en todos tus dispositivos, elige Benthic+.'],
           ['¿Es compatible mi ordenador de buceo?', (/** @type {string} */ link) => `Benthic Bureau lee la mayoría de los ordenadores de buceo, por USB o Bluetooth, gracias a la biblioteca libdivecomputer. Busca el tuyo en la ${link}.`],
         ],
         compatibleLink: 'lista de ordenadores de buceo compatibles',
@@ -1222,7 +1269,7 @@ const languages = {
         loading: 'Cargando el formulario de pago…',
         summary: 'Tu pedido',
         productSub: 'Pago único · sin suscripción',
-        items: ['Windows, macOS y Linux', 'En todos tus ordenadores', 'Tu diario se queda en tu ordenador'],
+        items: ['Windows, macOS y Linux', 'En todos tus ordenadores', 'Tu diario, guardado donde quieras'],
         price: 'Precio',
         taxes: 'Impuestos',
         total: 'Total',
@@ -1260,7 +1307,7 @@ const languages = {
         sub: 'La app móvil es gratis, y lo seguirá siendo. Benthic Bureau la lleva a tu ordenador, sin suscripción. Benthic+ añade todo lo que requiere nuestros servidores: sincronización, copia de seguridad, tu equipo y compartir.',
         free: 'Gratis',
         freeText: 'El diario completo, el planificador y las herramientas, en móvil y tableta.',
-        bureauText: 'La app de escritorio, sin suscripción. Windows, macOS y Linux; tu diario se queda en tu ordenador.',
+        bureauText: 'La app de escritorio, sin suscripción. Windows, macOS y Linux; guarda tu diario donde quieras.',
         buy: 'Comprar Benthic Bureau',
         buyNote: 'Pago seguro con Paddle · Sin suscripción',
         mostComplete: 'El más completo',
@@ -1291,6 +1338,7 @@ const languages = {
           worldMap: 'Mapa mundial de sitios de buceo',
           onDevice: 'Diario guardado en el dispositivo',
           sync: 'Sincronización entre dispositivos y copia de seguridad automática',
+          anywhere: 'Diario guardado donde quieras (archivo, repositorio git, WebDAV)',
           history: 'Historial de versiones y restauración',
           encrypted: 'Información cifrada de extremo a extremo',
           desktopApp: 'App de escritorio: Windows, macOS y Linux',
@@ -1305,7 +1353,7 @@ const languages = {
           gasAnalyses: 'Análisis de gas',
           validation: 'Firmado por un compañero de buceo',
         },
-        cells: { onComputer: 'En el ordenador', withBureau: 'Con Benthic Bureau', tenGB: '10 GB', qr: 'Código QR', online: 'Verificable en línea' },
+        cells: { onComputer: 'En el ordenador', withBureau: 'Con Benthic Bureau', withGit: 'Con un repositorio git', tenGB: '10 GB', qr: 'Código QR', online: 'Verificable en línea' },
         tryTitle: 'Una alternativa a Subsurface, gratis en el móvil',
         tryText: 'Benthic importa tu diario de Subsurface (.ssrf, .xml) y exporta a su formato. Su motor de buceo viene del código abierto de Subsurface. Benthic no está afiliado al proyecto Subsurface.',
       },
@@ -1367,7 +1415,7 @@ const languages = {
           ] },
           { id: 'bureau', title: 'Benthic Bureau', text: 'Activar la app de escritorio, cambiar de ordenador.', faq: [
             ['¿Cómo activo Benthic Bureau?', 'Abre la app de escritorio y toca «Iniciar sesión» con el correo de tu compra.'],
-            ['¿Cómo paso mi diario de un ordenador a otro?', 'Expórtalo y luego abre «Importar un diario» en el otro ordenador.'],
+            ['¿Cómo paso mi diario de un ordenador a otro?', 'Guárdalo en una carpeta que vean los dos ordenadores (por ejemplo, Dropbox o OneDrive), en un repositorio git o en un servidor WebDAV, y ábrelo en el otro ordenador con Archivo › Abrir.'],
             ['¿Necesito internet?', 'Para activar la app, y luego al menos una vez cada 30 días.'],
           ] },
           { id: 'benthic-plus', title: 'Benthic+', text: 'Suscribirse, gestionar o cancelar la suscripción.', faq: [
@@ -1377,6 +1425,18 @@ const languages = {
             ['¿Qué pasa con mis datos si lo dejo?', 'Tu diario se queda en tus dispositivos. Tus datos de Benthic+ siguen disponibles en solo lectura durante 30 días; expórtalos antes.'],
           ] },
         ],
+        webdav: {
+          title: 'Dónde encontrar la dirección WebDAV',
+          items: [
+            ['Nextcloud', 'En Archivos, abre los ajustes y copia la dirección de la sección WebDAV. Usa una contraseña de aplicación en lugar de la tuya.'],
+            ['ownCloud', 'La dirección de tu ownCloud, seguida de <code>/remote.php/webdav</code>.'],
+            ['kDrive (Infomaniak)', '<code>https://123456.connect.kdrive.infomaniak.com</code>: cambia 123456 por el número que sigue a «/drive/» en la dirección de tu kDrive, en el navegador. WebDAV no está incluido en todos los planes.'],
+            ['Koofr', '<code>https://app.koofr.net/dav/Koofr</code>, con tu correo y una contraseña de aplicación, creada en las preferencias de tu cuenta.'],
+            ['pCloud', '<code>https://webdav.pcloud.com</code> para una cuenta en Estados Unidos, <code>https://ewebdav.pcloud.com</code> para una cuenta en Europa.'],
+            ['NAS Synology', 'La dirección de tu NAS, con <code>https://</code> delante y <code>:5006</code> detrás. Activa antes HTTPS en el paquete WebDAV Server.'],
+            ['Otro proveedor', 'Busca «WebDAV» en su ayuda.'],
+          ],
+        },
         notFound: '¿No encuentras tu respuesta?',
         notFoundText: 'Escríbenos: te responde una persona, no un robot.',
       },
@@ -2201,7 +2261,13 @@ const HELP_ICONS = [
  */
 const HELP_RAYS = '<svg class="bc-help-contact--rays" aria-hidden="true" viewBox="0 0 390 1000" preserveAspectRatio="xMinYMin slice"><g fill="#fff"><polygon points="760,-900 -414,1000 -591.6,1000" fill-opacity="0.05"/><polygon points="760,-900 -190,1000 -290.4,1000" fill-opacity="0.045"/><polygon points="760,-900 72.6,1000 -112.8,1000" fill-opacity="0.06"/><polygon points="760,-900 188.5,1000 10.8,1000" fill-opacity="0.05"/></g></svg>';
 
-/** The Help page (docs/mockups/site-aide.dc.html): four topics, their questions, and a way to write to us. @param {string} lang */
+/**
+ * The section of the Help page that says where each provider shows its WebDAV address (task 599). The desktop app's
+ * « Où trouver cette adresse ? » opens it: the id is the same in every language and never changes.
+ */
+const HELP_WEBDAV = 'webdav';
+
+/** The Help page (docs/mockups/site-aide.dc.html): four topics, their questions, the WebDAV addresses, and a way to write to us. @param {string} lang */
 function helpBody(lang) {
   const h = languages[lang].help;
   return `${surfaceHead(lang, 'help', `<section class="bc-site-section bc-help-intro">
@@ -2222,6 +2288,12 @@ ${t.faq.map(([q, a]) => `    <div class="bc-bureau-faq--item"><h3>${q}</h3><p>${
 </section>`,
   )
   .join('\n')}
+<section class="bc-bureau-faq bc-help-webdav" id="${HELP_WEBDAV}">
+  <h2>${h.webdav.title}</h2>
+  <div class="bc-bureau-faq--list">
+${h.webdav.items.map(([name, text]) => `    <div class="bc-bureau-faq--item"><h3>${name}</h3><p>${text}</p></div>`).join('\n')}
+  </div>
+</section>
 </div>
 <section class="bc-site-section bc-help-contact">
   <div class="bc-help-contact--card">
@@ -2559,7 +2631,7 @@ function compareBody(lang) {
 ${g.rows
   .map(
     ([key, ...cells], i) =>
-      `<tr class="bc-compare-table--row${i % 2 ? ' bc-compare-table--alt' : ''}"><th scope="row">${c.rows[/** @type {keyof typeof c.rows} */ (key)]}</th>${cells
+      `<tr class="bc-compare-table--row${(i + (g.altFirst ? 1 : 0)) % 2 ? ' bc-compare-table--alt' : ''}"><th scope="row">${c.rows[/** @type {keyof typeof c.rows} */ (key)]}</th>${cells
         .map((v, i) => cell(/** @type {boolean|string} */ (v), i))
         .join('')}</tr>`,
   )

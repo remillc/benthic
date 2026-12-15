@@ -31,6 +31,10 @@ in fewer words.
 
 ### Changed
 
+- Terms of sale of Benthic Bureau (15 December 2026): the logbook is saved where the buyer chooses (the computer, a git
+  repository or a WebDAV server). Privacy policy: without Benthic+, the logbook stays on the device or where the diver
+  saves it; the server keeps the app's language, for the emails it sends unasked. Comparison table: « Équipement et
+  plongeur » and « Compagnons » start on a grey row, as the mock-ups draw them (task 599).
 - Benthic Bureau: the app says the logbook is saved where the diver wants (computer, git repository, WebDAV server); the first choices
   are « Nouveau carnet » and « Ouvrir un carnet », and a new logbook says it is not saved yet. WebDAV: « Où trouver cette
   adresse ? » opens the help page of the site (task 599).
@@ -44,6 +48,10 @@ in fewer words.
   each app shows the changes of its platform. The app and the site read the same list (task 600).
 - Site, download page: one button for the visitor's system, the other systems as links, the picture of the app, and the
   three steps after the installation (task 600).
+- Site: Benthic Bureau saves the logbook where the diver wants (a file, a git repository or a WebDAV server), on the home
+  page, the Benthic Bureau page, its purchase page, Help and the comparison, which has a new row for it. The Benthic Bureau
+  page answers « Où puis-je enregistrer mon carnet ? », and Help says where Nextcloud, ownCloud, kDrive, Koofr, pCloud and
+  Synology show their WebDAV address (task 599).
 - macOS desktop: the main window has no title bar any more. The system's three buttons lie over the
   top left of the app, whose content starts at the top of the window; the strip at the top moves the
   window. « Aide » holds « À propos de Benthic » only, without the search field macOS adds, and the items of « Fenêtre » follow the app's language
@@ -60,6 +68,9 @@ in fewer words.
 
 ### Fixed
 
+- Site: the picture of Benthic Bureau no longer shows the logbook menu « Mon carnet ▾ » removed with task 597, nor the
+  « Feedback » tab, in English, French, German and Spanish. The German footer stays on one row at 1440 px, with
+  « Témoins » (« Cookies ») aligned with the other links.
 - Small tablet in landscape (under 700 px high): « Pour commencer » fits without scrolling, and the help link no longer
   lies over the column above a navigation bar (to-do #32).
 - Desktop, profile, « Voyages » beside the trip: choosing a trip low in a long list no longer sends the list back to its top.

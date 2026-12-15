@@ -318,6 +318,7 @@ li {
 .bc-site-footer {
   display: flex;
   flex-wrap: wrap;
+  align-items: baseline;
   gap: 8px 28px;
   padding-block: 32px 48px;
   border-top: 1px solid var(--bc-separator);
@@ -330,7 +331,13 @@ li {
 }
 
 .bc-site-footer--copyright {
-  flex: 1;
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+
+/* German names its links at length: a narrower gap keeps them on one row at 1440 px. */
+.bc-site-footer:lang(de) {
+  column-gap: 24px;
 }
 
 /* « Témoins » is a button that looks like the links beside it. */
@@ -1963,6 +1970,29 @@ body:has(> .bc-consent:not([hidden])) {
   .bc-help-answers > .bc-bureau-faq {
     padding: 0;
   }
+
+  /* The WebDAV addresses, under the four groups, across both columns: the provider on the left of its text. */
+  .bc-help-answers > .bc-help-webdav {
+    grid-column: 1 / -1;
+  }
+
+  .bc-help-webdav .bc-bureau-faq--item {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    column-gap: 24px;
+  }
+
+  .bc-help-webdav .bc-bureau-faq--item h3 {
+    margin: 0;
+  }
+}
+
+/* An address is long and has no spaces: it breaks anywhere rather than overflow a phone. */
+.bc-help-webdav code {
+  font-family: ui-monospace, Consolas, Menlo, monospace;
+  font-size: 0.92em;
+  color: var(--bc-text);
+  overflow-wrap: anywhere;
 }
 
 .bc-help-intro {

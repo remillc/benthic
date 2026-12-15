@@ -11306,7 +11306,7 @@ Christian decided these on 14 December 2026. Read `docs/offre-gratuite.md` in th
 - [x] Eye button in every password field (done with 596).
 - [x] Branch combobox; WebDAV « Parcourir… » (done with 596) and help link (to the site's help page, section `#webdav`).
 - [x] App texts in four languages (`bureau-mas-achat-reussi`: that screen is not in the app yet).
-- [ ] Site texts in four languages; Comparer table as drawn.
+- [x] Site texts in four languages; Comparer table as drawn.
 - [ ] Screenshots in the report.
 
 ## [x] 2026-12-14-600 Site: a new download page, « Quoi de neuf ? » and one release-notes list shared by the app and the site

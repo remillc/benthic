@@ -165,6 +165,10 @@ To make it again: convert the logbook to XML (`build/poc/roundtrip "<cloud repos
 
 After a change: `node site/build.mjs && node tests/visual/site-consent.mjs` checks in Chrome what is sent, the cookies and the choice, without reaching Google, and writes the pictures beside the mock-ups.
 
+## Help: the WebDAV addresses
+
+The Help page has, under its questions, a section « Où trouver l'adresse WebDAV » (task 599; no mock-up draws it), which says where Nextcloud, ownCloud and other providers show their WebDAV address. The desktop app links to it: its id, `webdav`, is the same in every language and never changes (`/help#webdav`, `/fr/aide#webdav`, `/de/hilfe#webdav`, `/es/ayuda#webdav`). Each line was checked on the provider's own documentation; check it there again before changing it.
+
 ## Search engines and sharing (SEO)
 
 `build.mjs` writes, for every language (10 December 2026):

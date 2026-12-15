@@ -60,6 +60,7 @@ try {
     const tab = await openTab(WIDTH, HEIGHT, false, false, false, { theme: 'md', scale: SCALE });
     try {
       await tab.run(async (v) => (await import('/src/lib/settings.svelte.js')).setAppSetting('language', v), lang);
+      await tab.run(hideFeedbackTab);
       await sleep(800);
       await selectDive(tab);
       await sleep(1500);
@@ -73,6 +74,7 @@ try {
     const tab = await openTab(DESKTOP.width, DESKTOP.height, false, false, true, { theme: 'md', scale: DESKTOP.scale, platform: 'win32' });
     try {
       await tab.run(async (v) => (await import('/src/lib/settings.svelte.js')).setAppSetting('language', v), lang);
+      await tab.run(hideFeedbackTab);
       await sleep(800);
       await selectDesktopDive(tab);
       await sleep(2000);
@@ -86,6 +88,14 @@ try {
   cleanup();
 }
 process.exit(0);
+
+/** No picture on the site shows the « Feedback » tab (as the store pictures, site/screenshots/store.mjs). */
+function hideFeedbackTab() {
+  const style = document.createElement('style');
+  style.textContent = '.bc-feedback-tab { display: none !important; }';
+  document.head.append(style);
+  return 1;
+}
 
 /**
  * Writes site/images/<name>-<width>.webp for each width from a PNG screenshot (base64) and prints their sizes.

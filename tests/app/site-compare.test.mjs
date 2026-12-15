@@ -14,7 +14,7 @@ const rows = (key) => {
 };
 
 test('the encrypted information, the kits, the undergarment and the trips are rows; the public profile is gone', () => {
-  assert.deepEqual(rows('devices'), ['onDevice', 'sync', 'history', 'encrypted', 'desktopApp', 'media']);
+  assert.deepEqual(rows('devices'), ['onDevice', 'sync', 'anywhere', 'history', 'encrypted', 'desktopApp', 'media']);
   assert.deepEqual(rows('gear'), ['inventory', 'kits', 'otherGear', 'reminders', 'certifications', 'profile', 'trips', 'gasAnalyses']);
   assert.deepEqual(rows('buddies'), ['validation']);
   for (const key of ['encrypted', 'kits', 'otherGear', 'trips']) assert.match(groups, new RegExp(`\\['${key}', false, false, true\\]`), `${key}: Benthic+ only`);
@@ -30,6 +30,25 @@ test('the names, French and English', () => {
   ]) assert.ok(build.includes(text), text);
 });
 
-test('the striped rows restart after each group heading', () => {
-  assert.match(build, /\(\[key, \.\.\.cells\], i\) =>\s*`<tr class="bc-compare-table--row\$\{i % 2 \? ' bc-compare-table--alt' : ''\}">/);
+// Task 2026-12-14-599: a Benthic Bureau buyer saves the logbook where they want; a git repository keeps its versions.
+test('the logbook saved anywhere is Benthic Bureau only, and its history comes with a git repository', () => {
+  assert.match(groups, /\['anywhere', false, true, false\]/);
+  assert.match(groups, /\['history', false, 'withGit', true\]/);
+  assert.equal(build.match(/^ {10}anywhere: '/gm)?.length, 4, 'one name per language');
+  assert.equal(build.match(/withGit: '/g)?.length, 4, 'one cell text per language');
+});
+
+// The desktop app links to this anchor (« Où trouver cette adresse ? »): it never changes.
+test('the Help page has the section #webdav in every language', () => {
+  assert.match(build, /const HELP_WEBDAV = 'webdav';/);
+  assert.match(build, /id="\$\{HELP_WEBDAV\}"/);
+  assert.equal(build.match(/^ {8}webdav: \{/gm)?.length, 4);
+});
+
+// Christian chose the mock-ups (15 December 2026): each group restarts the stripes, but « Équipement et plongeur »
+// and « Compagnons » start on a grey row, as docs/mockups/site-comparer.dc.html and site-m-comparer.dc.html draw them.
+test('the striped rows restart after each group heading, on a grey row for the gear and the buddies', () => {
+  assert.match(build, /\(\[key, \.\.\.cells\], i\) =>\s*`<tr class="bc-compare-table--row\$\{\(i \+ \(g\.altFirst \? 1 : 0\)\) % 2 \? ' bc-compare-table--alt' : ''\}">/);
+  const altFirst = [...groups.matchAll(/key: '(\w+)',\n\s*altFirst: true/g)].map((m) => m[1]);
+  assert.deepEqual(altFirst, ['gear', 'buddies']);
 });
