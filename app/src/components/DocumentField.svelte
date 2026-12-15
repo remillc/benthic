@@ -19,11 +19,12 @@
    *   list?: { label: string, button: string, options: { value: string, note?: string }[] }|null,
    *   beside?: import('svelte').Snippet,
    *   below?: import('svelte').Snippet,
+   *   placeholder?: string,
    *   focused?: boolean,
    * }}
    * `focused`: the field takes the focus when the dialog opens.
    */
-  let { label, value = $bindable(), error = '', type = 'text', onchange, onpaste, list = null, beside, below, focused = false } = $props();
+  let { label, value = $bindable(), error = '', type = 'text', onchange, onpaste, list = null, beside, below, placeholder = '', focused = false } = $props();
 
   const id = `bc-document-field-${Math.random().toString(36).slice(2, 9)}`;
   /** @type {HTMLInputElement|undefined} */
@@ -88,6 +89,7 @@
         bind:value
         type={revealedType(type === 'password' ? 'password' : 'text', shown)}
         inputmode={type === 'url' ? 'url' : undefined}
+        placeholder={placeholder || undefined}
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
@@ -202,6 +204,11 @@
         caret-color: var(--bc-dialog-link);
         font: inherit;
         font-size: 15px;
+
+        &::placeholder {
+          color: var(--bc-text-2);
+          opacity: 1;
+        }
       }
     }
 

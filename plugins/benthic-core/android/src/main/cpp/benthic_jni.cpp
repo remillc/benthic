@@ -441,6 +441,15 @@ Java_app_benthicdivelog_core_NativeCore_cloudSignOut(JNIEnv *env, jobject, jbool
 		throw_core_error(env, error);
 }
 
+// Signing out of Benthic+, the copy kept: the log in memory saved as a new log without account (keep_open_log).
+JNIEXPORT void JNICALL
+Java_app_benthicdivelog_core_NativeCore_keepOpenLog(JNIEnv *env, jobject, jstring log)
+{
+	std::string error;
+	if (benthic::keep_open_log(to_string(env, log), error))
+		throw_core_error(env, error);
+}
+
 JNIEXPORT jstring JNICALL
 Java_app_benthicdivelog_core_NativeCore_cloudDeleteAccount(JNIEnv *env, jobject, jstring password, jstring keepDivesIn)
 {

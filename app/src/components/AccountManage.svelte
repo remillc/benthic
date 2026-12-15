@@ -131,7 +131,8 @@
     const pending = logbook.pending;
     confirmAction({
       title: t('signOut.titleServer'),
-      text: pending ? t('signOut.textPendingServer', { n: pending }) : t('signOut.textNoneServer'),
+      // Phones and tablets keep a copy of the account's logbook, open without account (lib/sign-out-keep.js); the desktop does not.
+      text: pending ? t(desktopApp ? 'signOut.textPendingServer' : 'signOut.textPendingServerKept', { n: pending }) : t(desktopApp ? 'signOut.textNoneServer' : 'signOut.textNoneServerKept'),
       action: t('signOut.confirm'),
       onConfirm: async () => {
         try {

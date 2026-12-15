@@ -66,6 +66,8 @@ NS_ASSUME_NONNULL_BEGIN
 /** The versions of the configured logbook (benthic.h, history_call). */
 + (nullable NSString *)history:(NSString *)action args:(NSArray<NSString *> *)args error:(NSError **)error NS_SWIFT_NAME(history(_:args:));
 + (BOOL)cloudSignOut:(BOOL)deleteCopy error:(NSError **)error NS_SWIFT_NAME(cloudSignOut(deleteCopy:));
+/** Signing out of Benthic+, the copy kept: the log in memory saved as a new log without account (benthic.h, keep_open_log). */
++ (BOOL)keepOpenLog:(NSString *)log error:(NSError **)error NS_SWIFT_NAME(keepOpenLog(_:));
 + (nullable NSString *)cloudDeleteAccount:(NSString *)password
 			      keepDivesIn:(NSString *)keepDivesIn
 				    error:(NSError **)error NS_SWIFT_NAME(cloudDeleteAccount(password:keepDivesIn:));

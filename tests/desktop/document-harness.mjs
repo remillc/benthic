@@ -146,6 +146,8 @@ export function createMachine(dir, options = {}) {
     fileLimit: options.fileLimit,
     onProgress: (_key, p) => transfers.forEach((f) => f(p)),
     log: (t) => logs.push(t),
+    accountLogbook: () => existsSync(path.join(userData, 'account-access')),
+    forgetAccount: () => rmSync(path.join(userData, 'account-access'), { force: true }),
     step(point) {
       if (point !== stopPoint) return;
       stopPoint = '';
@@ -258,6 +260,9 @@ export function createMachine(dir, options = {}) {
       if (!snapshot) throw new Error('it was not stopped');
       return createMachine(snapshot.dir, { ...options, from: { store: snapshot.store, key: snapshot.key } });
     },
+    /** The window's repository is the account's, as after the app's `connectRepository` (bridge.cjs). */
+    connectAccount: () => writeFileSync(path.join(userData, 'account-access'), ''),
+    accountConnected: () => existsSync(path.join(userData, 'account-access')),
     /** The app closed and started again. */
     async restart(more = {}) {
       await documents.stop();

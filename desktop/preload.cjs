@@ -48,6 +48,7 @@ ipcRenderer.on('bc:full-screen', (_event, on) => {
 // A page that is not the app's (a window led away from it) gets no answer from the main process (web-security.cjs):
 // it gets no bridge either.
 const fromApp = ipcRenderer.sendSync('bc:paths');
+const documentActive = !!fromApp && ipcRenderer.sendSync('bc:document-active') === true;
 const { platform, logbook, adoptedFrom, transitionPending, ...paths } = fromApp || {};
 
 if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
@@ -60,6 +61,8 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
   adoptedFrom,
   /** The transition screen of a former file or cloud logbook is still to be answered (task 2026-12-12-589). */
   transitionPending: transitionPending === true,
+  /** The logbook of this computer is a document (document.cjs), even for an account that has Benthic+ since (task 2026-12-14-598). */
+  documentActive,
   core: (method, args) => invoke('bc:core', method, args),
   onCoreEvent(name, callback) {
     if (typeof callback !== 'function') return () => {};

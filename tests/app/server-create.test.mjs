@@ -46,8 +46,14 @@ test('after a sign-in the app decides: send the device’s logbook, create an em
 
 test('the device’s logbook is read with its name and its number of dives, null when there is none', async () => {
   // Its sites and its latest dive too, for the card of « Quel carnet gardez-vous ? » (to-do #347).
-  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}, {}, {}] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 3, sites: 0, last: '' });
-  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 0, sites: 0, last: '' });
+  // `changed`: when the logbook last changed, as the platform says it (inbox task 2026-12-15-603); '' when it does not.
+  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}, {}, {}] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 3, sites: 0, last: '', changed: '' });
+  assert.deepEqual(await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [] }) }, 'Mon carnet'), { name: 'Mon carnet', dives: 0, sites: 0, last: '', changed: '' });
+  const at = new Date(2026, 11, 1, 9, 30).getTime();
+  const changed = await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}] }), deviceLog: async () => ({ exists: true, changed: at }) }, 'Mon carnet');
+  assert.equal(changed?.changed, '2026-12-01T09:30:00');
+  const unknown = await readDeviceLogbook({ listDives: async () => ({ exists: true, dives: [{}] }), deviceLog: async () => { throw new Error('old plugin'); } }, 'Mon carnet');
+  assert.equal(unknown?.changed, '');
   assert.equal(await readDeviceLogbook({ listDives: async () => ({ exists: false, dives: [] }) }, 'Mon carnet'), null);
   assert.equal(await readDeviceLogbook({ listDives: async () => { throw new Error('no core'); } }, 'Mon carnet'), null);
 });

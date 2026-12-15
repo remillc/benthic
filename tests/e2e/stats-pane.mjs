@@ -25,14 +25,16 @@ export async function statsPaneFlows(h) {
     return false;
   };
 
-  console.log('Tablet, 1280x800: Statistics, the charts and « Où je plonge le plus » in the right pane');
-  const tab = await openTab(1280, 800, false);
-  await settled(tab, 'stats pane: logbook at start', { split: true });
+  // The logbook's band in the narrow list (to-do #211), read on an Android phone held sideways (915 x 412, the 360 dp list):
+  // since 15 December 2026 a tablet's list is 468 dp wide in landscape (App.svelte) and the sample logbook's summary fits on
+  // one line there, so the tablet no longer shows the wrap this checks. The expectation is the same.
+  const narrow = await openTab(915, 412, true);
+  await settled(narrow, 'stats pane: logbook at start, phone held sideways', { split: true });
   // The logbook's band in the narrow list (to-do #211): a part of the summary that starts a line has no « · » before it
   // on screen and begins with a capital (« Dernière plongée … »); every other part stays on its predecessor's line.
-  await until(tab, () => document.querySelectorAll('.page-master.bc-logbook .bc-section-band--summary .bc-section-band--part').length > 0);
+  await until(narrow, () => document.querySelectorAll('.page-master.bc-logbook .bc-section-band--summary .bc-section-band--part').length > 0);
   await sleep(300);
-  const band = await tab.run(() => {
+  const band = await narrow.run(() => {
     const parts = [...document.querySelectorAll('.page-master.bc-logbook .bc-section-band--summary .bc-section-band--part')];
     const starts = parts.filter((p) => p.classList.contains('bc-section-band--line-start'));
     return {
@@ -43,8 +45,12 @@ export async function statsPaneFlows(h) {
       sameLine: parts.every((p, i) => !i || p.classList.contains('bc-section-band--line-start') || Math.abs(p.getBoundingClientRect().top - parts[i - 1].getBoundingClientRect().top) < 2),
     };
   });
-  expect('tablet: the band summary wraps without a « · » at the end of a line, the next line starting with a capital', { parts: 3, wrapped: true, sepHidden: true, capital: true, sameLine: true }, band);
-  if (process.env.BC_SHOTS) await shot(tab, 'band-summary-tablet');
+  expect('narrow list: the band summary wraps without a « · » at the end of a line, the next line starting with a capital', { parts: 3, wrapped: true, sepHidden: true, capital: true, sameLine: true }, band);
+  if (process.env.BC_SHOTS) await shot(narrow, 'band-summary-narrow');
+  narrow.ws.close();
+  console.log('Tablet, 1280x800: Statistics, the charts and « Où je plonge le plus » in the right pane');
+  const tab = await openTab(1280, 800, false);
+  await settled(tab, 'stats pane: logbook at start', { split: true });
   await tapText(tab, '^\\s*Statistiques\\s*$', 'body');
   await reach(tab, '/statistics/');
   await until(tab, () => !!document.querySelector('.page-master .bc-statistics--chart-link'));

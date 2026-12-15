@@ -18,7 +18,7 @@
   import { backHome } from '../lib/open-offer.svelte.js';
   import { logbook, importFile as importLogbookFile } from '../lib/logbook.svelte.js';
   import { ServerLogbookError, createServerLogbook, pushToServer } from '../lib/server-logbook.js';
-  import { rememberDeviceAccount } from '../lib/two-logbooks.js';
+  import { forgetDeviceAccount, rememberDeviceAccount } from '../lib/two-logbooks.js';
   import { nextProgress } from '../lib/sync-progress.js';
   import { stopScreen } from '../lib/server-create.js';
   import { logbookFileName, sanitiseLogbookName } from '../lib/logbook-name.js';
@@ -134,6 +134,17 @@
         // An empty logbook (the account holds none and this device has no dives): the core creates it and this device keeps its copy.
         const access = await BenthicCore.serverSessionAccess();
         await createServerLogbook(BenthicCore, access, { source: 'blank' });
+        // « Ne pas conserver » (inbox task 2026-12-15-603): the empty logbook is on the server, the device's own is removed
+        // from the app. Not after « Ne pas attendre »: nothing the diver stopped is undone behind the screen.
+        if (c.dropDevice && !cancelled) {
+          try {
+            await BenthicCore.deviceLog({ action: 'remove' });
+            forgetDeviceAccount();
+          } catch (e) {
+            // The empty logbook is the account's all the same; the next sign-in asks which logbook to keep.
+            console.error('Removing the device logbook', e);
+          }
+        }
       } else {
         const access = await BenthicCore.serverSessionAccess();
         const file = c.file;

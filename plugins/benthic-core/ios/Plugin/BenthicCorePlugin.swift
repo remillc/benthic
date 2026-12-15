@@ -158,6 +158,7 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "writeShareFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "grantShareFile", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "saveVisibleFile", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "saveFileAs", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "exportDives", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "htmlToPdf", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "openNotificationSettings", returnType: CAPPluginReturnPromise),
@@ -740,13 +741,29 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
 
     /// The dives logged on this device without an account, once an account is used:
     /// "count" reads them apart; "import" adds them to the account's log in memory.
+    /// When the device's logbook last changed (ms since 1970, 0 when unknown): every save is a commit, which rewrites the
+    /// branch's reference (or its reflog), so the newest of those files is the last change.
+    private func deviceLogChanged() -> Double {
+        let names = ["refs/heads/main", "packed-refs", "logs/HEAD", "logs/refs/heads/main"]
+        var newest: Double = 0
+        for name in names {
+            for path in [repoDir.appendingPathComponent(name), repoDir.appendingPathComponent(".git").appendingPathComponent(name)] {
+                if let date = (try? FileManager.default.attributesOfItem(atPath: path.path))?[.modificationDate] as? Date {
+                    newest = max(newest, (date.timeIntervalSince1970 * 1000).rounded())
+                }
+            }
+        }
+        return newest
+    }
+
     @objc func deviceLog(_ call: CAPPluginCall) {
         let action = call.getString("action")
         onCoreThread(call) { [self] in
             let exists = BenthicNative.logExists(repo)
             switch action {
             case "exists":
-                call.resolve(["exists": exists])
+                // `changed`: when the logbook last changed (ms), for « Dernière modification » (inbox task 2026-12-15-603).
+                call.resolve(["exists": exists, "changed": exists ? deviceLogChanged() : 0])
             case "count":
                 let count = exists ? try BenthicNative.countDives(repo).intValue : 0
                 call.resolve(["count": count])
@@ -768,6 +785,29 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                     }
                 }
                 call.resolve(["removed": exists])
+            case "keepOpen":
+                // « Se déconnecter » of Benthic+, the copy kept (15 December 2026): the account's logbook in memory becomes
+                // this device's own, saved apart (carnet.new, then moved). The account's local copy is not touched. A device
+                // logbook already there is replaced only when the web layer says so, and is moved aside, never deleted.
+                if exists && !call.getBool("replace", false) {
+                    call.reject("EXISTS", "EXISTS")
+                    return
+                }
+                let fileManager = FileManager.default
+                let kept = home.appendingPathComponent("carnet.new")
+                if fileManager.fileExists(atPath: kept.path) { try? fileManager.removeItem(at: kept) }
+                try BenthicNative.keepOpenLog(kept.path + "[main]")
+                do {
+                    if fileManager.fileExists(atPath: repoDir.path) {
+                        try fileManager.moveItem(at: repoDir, to: home.appendingPathComponent("carnet.before-\(timestamp())"))
+                    }
+                    try fileManager.moveItem(at: kept, to: repoDir)
+                } catch {
+                    try? fileManager.removeItem(at: kept)
+                    call.reject("FAILED", "FAILED")
+                    return
+                }
+                call.resolve(["kept": true])
             default:
                 call.reject("BAD_REQUEST", "BAD_REQUEST")
             }
@@ -2341,6 +2381,50 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
             } catch {
                 call.reject("FAILED", "FAILED")
             }
+        }
+    }
+
+    /// « Exporter ce carnet » (inbox task 2026-12-15-603): the system's document picker (export mode) for a file of the app's
+    /// cache, offered under `name`. The file is first copied under that name to a folder of its own in the temporary directory
+    /// (the picker names the copy after the file), removed once the picker closes. Resolves { saved: false } when the picker is
+    /// closed, { saved: true, name } with the name kept; rejects BAD_ARGUMENT or FAILED. The cache file stays.
+    @objc func saveFileAs(_ call: CAPPluginCall) {
+        let source = call.getString("uri") ?? ""
+        let name = ((call.getString("name") ?? "") as NSString).lastPathComponent
+        let fm = FileManager.default
+        let url = (source.hasPrefix("file:") ? URL(string: source) : URL(fileURLWithPath: source))?.standardizedFileURL.resolvingSymlinksInPath()
+        let caches = fm.urls(for: .cachesDirectory, in: .userDomainMask)[0].standardizedFileURL.resolvingSymlinksInPath().path + "/"
+        let temporary = fm.temporaryDirectory.standardizedFileURL.resolvingSymlinksInPath().path + "/"
+        guard let file = url, !name.isEmpty, fm.fileExists(atPath: file.path),
+              file.path.hasPrefix(caches) || file.path.hasPrefix(temporary) else {
+            call.reject("Not a file of the app's cache", "BAD_ARGUMENT")
+            return
+        }
+        let folder = fm.temporaryDirectory.appendingPathComponent("save-\(UUID().uuidString)", isDirectory: true)
+        let named = folder.appendingPathComponent(name)
+        do {
+            try fm.createDirectory(at: folder, withIntermediateDirectories: true)
+            try fm.copyItem(at: file, to: named)
+        } catch {
+            try? fm.removeItem(at: folder)
+            call.reject("FAILED", "FAILED")
+            return
+        }
+        DispatchQueue.main.async { [self] in
+            guard let host = bridge?.viewController else {
+                try? fm.removeItem(at: folder)
+                call.reject("No screen to show the picker", "FAILED")
+                return
+            }
+            let picker = SaveFileController(file: named) { kept in
+                try? fm.removeItem(at: folder)
+                if let kept {
+                    call.resolve(["saved": true, "name": kept.isEmpty ? name : kept])
+                } else {
+                    call.resolve(["saved": false])
+                }
+            }
+            host.present(picker.viewController, animated: true)
         }
     }
 

@@ -219,6 +219,20 @@
       }
     }
 
+    /* A small tablet in landscape (to-do #32): 20 sp titles and 12 dp above and below, so that the first step does not scroll. */
+    @media (orientation: landscape) and (min-width: 768px) and (min-height: 500px) and (max-height: 699.98px) {
+      :global(html:not(.bc-desktop-app)) {
+        .bc-release-row {
+          padding-block: 12px;
+        }
+
+        .bc-release-row--title {
+          font-size: 20px;
+          line-height: 26px;
+        }
+      }
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .bc-release-row {
         transition: none;

@@ -2351,10 +2351,19 @@
     },
     "titleServer": "¿Cerrar sesión en el servidor Benthic?",
     "textNoneServer": "El diario permanece en el servidor. Una copia queda en este dispositivo, oculta, y se usa si vuelves a iniciar sesión. El acceso se borra de este dispositivo.",
+    "textNoneErased": "El diario permanece en la nube. Su copia se elimina de este dispositivo.",
+    "textNoneGitErased": "El diario permanece en el repositorio. Su copia y el token se eliminan de este dispositivo.",
+    "textNoneServerErased": "El diario permanece en el servidor. Su copia se elimina de este dispositivo.",
     "textPendingServer": {
       "one": "{n} cambio aún no se ha enviado al servidor. Si cierras sesión de todos modos, se enviará la próxima vez que inicies sesión desde este dispositivo. El acceso se borra de este dispositivo.",
       "many": "{n} cambios aún no se han enviado al servidor. Si cierras sesión de todos modos, se enviarán la próxima vez que inicies sesión desde este dispositivo. El acceso se borra de este dispositivo.",
       "other": "{n} cambios aún no se han enviado al servidor. Si cierras sesión de todos modos, se enviarán la próxima vez que inicies sesión desde este dispositivo. El acceso se borra de este dispositivo."
+    },
+    "textNoneServerKept": "El diario permanece en el servidor. Este dispositivo guarda una copia, abierta sin cuenta: tus cambios se quedan aquí y no se envía nada.",
+    "textPendingServerKept": {
+      "one": "{n} cambio aún no se ha enviado al servidor. Si cierras sesión de todos modos, se enviará la próxima vez que inicies sesión desde este dispositivo. Este dispositivo guarda una copia del diario, abierta sin cuenta.",
+      "many": "{n} cambios aún no se han enviado al servidor. Si cierras sesión de todos modos, se enviarán la próxima vez que inicies sesión desde este dispositivo. Este dispositivo guarda una copia del diario, abierta sin cuenta.",
+      "other": "{n} cambios aún no se han enviado al servidor. Si cierras sesión de todos modos, se enviarán la próxima vez que inicies sesión desde este dispositivo. Este dispositivo guarda una copia del diario, abierta sin cuenta."
     }
   },
   "deleteAccount": {
@@ -5009,7 +5018,9 @@
       "manual": "Anotar una inmersión a mano",
       "manualHelp": "Para una inmersión sin ordenador de buceo",
       "whereDevice": "“{name}” se guarda en este equipo. Añadir las primeras inmersiones:",
-      "whereAccount": "“{name}” se guarda en tu cuenta Benthic+. Añadir las primeras inmersiones:"
+      "whereAccount": "“{name}” se guarda en tu cuenta Benthic+. Añadir las primeras inmersiones:",
+      "whereUnsaved": "Este diario aún no está guardado: {menu} › Guardar ({shortcut}) para elegir dónde guardarlo. Añade tus primeras inmersiones:",
+      "whereSaved": "Añade tus primeras inmersiones:"
     },
     "closed": {
       "title": "Diario cerrado",
@@ -5936,17 +5947,19 @@
       "annual": "Suscripción anual",
       "annualUntil": "Suscripción anual · Hasta el {date}",
       "until": "Hasta el {date}",
-      "bureauLine": "Tu diario se guarda en este ordenador.",
-      "bureauLineMac": "Tu diario se guarda en este Mac.",
+      "bureauLine": "Tu diario, guardado donde quieras: en tu ordenador, en un repositorio git o en un servidor WebDAV.",
       "plusLine": "Tu diario, sincronizado y con copia de seguridad en todos tus dispositivos.",
       "included": "Qué incluye",
       "noLogbook": "Tu cuenta aún no tiene diario.",
       "create": "Empezar un diario en este ordenador",
       "createMac": "Empezar un diario en este Mac",
-      "createBureauHelp": "Se guarda aquí, incluso sin conexión.",
+      "createBureau": "Nuevo diario",
+      "createBureauHelp": "Elegirás dónde guardarlo.",
       "createPlusHelp": "Sincronizado con tus otros dispositivos.",
       "import": "Importar un diario",
-      "importHelp": "Un archivo de Benthic o de otra app, o divelogs.de."
+      "importHelp": "Un archivo de Benthic o de otra app, o divelogs.de.",
+      "open": "Abrir un diario",
+      "openHelp": "Un archivo .benthic, un repositorio git, un servidor WebDAV o un diario de otra app."
     },
     "noPlan": {
       "title": "Ningún plan activo",
@@ -5966,8 +5979,7 @@
       "title": "Tu plan",
       "bureauApp": "La app Benthic en este ordenador",
       "bureauAppMac": "La app Benthic en este Mac",
-      "bureauLogbook": "Tu diario, guardado en este ordenador",
-      "bureauLogbookMac": "Tu diario, guardado en este Mac",
+      "bureauLogbook": "Tu diario, guardado donde quieras: en tu ordenador, en un repositorio git o en un servidor WebDAV",
       "bureauFiles": "Exportación e importación de diarios",
       "bureauMore": "Benthic+ añade sincronización entre dispositivos, copia de seguridad automática, equipo y certificaciones.",
       "plusDevices": "Benthic en todos tus dispositivos, ordenadores incluidos",
@@ -5986,8 +5998,7 @@
         "many": "Benthic Bureau · {n} inmersiones",
         "other": "Benthic Bureau · {n} inmersiones"
       },
-      "kept": "Diario guardado en este ordenador",
-      "keptMac": "Diario guardado en este Mac",
+      "kept": "Diario guardado donde quieras",
       "checkedAt": "Plan verificado a las {time}"
     },
     "sample": {
@@ -7979,6 +7990,16 @@
     "accountDoneTitle": "Diario de la cuenta abierto",
     "deviceDoneTitle": "Diario enviado",
     "open": "Abrir el diario",
+    "changed": "Última modificación {ago}",
+    "accountKeep": "Conservar el diario de la cuenta",
+    "deviceKeepNote": "Si conserva este diario, sustituye al de la cuenta. El anterior queda en Copia de seguridad y restauración.",
+    "export": "Exportar este diario",
+    "exported": "Diario exportado: «{file}»",
+    "exportFailed": "No se pudo exportar. No ha cambiado nada.",
+    "oneTitle": "¿Conservar su diario?",
+    "oneNote": "Si no lo conserva, un diario vacío lo sustituye y este se quita de la app.",
+    "oneKeep": "Conservar",
+    "oneDrop": "No conservar",
     "device": {
       "phone": {
         "label": "En este teléfono",
@@ -7990,7 +8011,11 @@
         "deviceDone": "El diario de este teléfono es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de este teléfono sigue abierto en la app.",
         "check": "Compruebe que este teléfono está conectado a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de este teléfono"
+        "back": "Volver al diario de este teléfono",
+        "keepNote": "Si conserva este diario, el de este teléfono se quita de la app.",
+        "keepDevice": "Conservar el diario de este teléfono",
+        "removed": "El diario de la cuenta está abierto en este teléfono. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de este teléfono para enviarlo a ella."
       },
       "tablet": {
         "label": "En esta tableta",
@@ -8002,7 +8027,11 @@
         "deviceDone": "El diario de esta tableta es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de esta tableta sigue abierto en la app.",
         "check": "Compruebe que esta tableta está conectada a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de esta tableta"
+        "back": "Volver al diario de esta tableta",
+        "keepNote": "Si conserva este diario, el de esta tableta se quita de la app.",
+        "keepDevice": "Conservar el diario de esta tableta",
+        "removed": "El diario de la cuenta está abierto en esta tableta. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de esta tableta para enviarlo a ella."
       },
       "iphone": {
         "label": "En este iPhone",
@@ -8014,7 +8043,11 @@
         "deviceDone": "El diario de este iPhone es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de este iPhone sigue abierto en la app.",
         "check": "Compruebe que este iPhone está conectado a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de este iPhone"
+        "back": "Volver al diario de este iPhone",
+        "keepNote": "Si conserva este diario, el de este iPhone se quita de la app.",
+        "keepDevice": "Conservar el diario de este iPhone",
+        "removed": "El diario de la cuenta está abierto en este iPhone. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de este iPhone para enviarlo a ella."
       },
       "ipad": {
         "label": "En este iPad",
@@ -8026,7 +8059,11 @@
         "deviceDone": "El diario de este iPad es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de este iPad sigue abierto en la app.",
         "check": "Compruebe que este iPad está conectado a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de este iPad"
+        "back": "Volver al diario de este iPad",
+        "keepNote": "Si conserva este diario, el de este iPad se quita de la app.",
+        "keepDevice": "Conservar el diario de este iPad",
+        "removed": "El diario de la cuenta está abierto en este iPad. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de este iPad para enviarlo a ella."
       },
       "desktop": {
         "label": "En este ordenador",
@@ -8038,7 +8075,11 @@
         "deviceDone": "El diario de este ordenador es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de este ordenador sigue abierto en la app.",
         "check": "Compruebe que este ordenador está conectado a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de este ordenador"
+        "back": "Volver al diario de este ordenador",
+        "keepNote": "Si conserva este diario, el de este ordenador se quita de la app.",
+        "keepDevice": "Conservar el diario de este ordenador",
+        "removed": "El diario de la cuenta está abierto en este ordenador. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de este ordenador para enviarlo a ella."
       }
     }
   },
@@ -8187,13 +8228,12 @@
       "saveTitle": "Guardar en un servidor WebDAV",
       "openTitle": "Abrir desde un servidor WebDAV",
       "address": "Dirección del servidor",
+      "example": "https://dav.example.com",
       "file": "Archivo",
       "browse": "Examinar…",
       "username": "Usuario",
       "password": "Contraseña",
       "where": "¿Dónde encuentro esta dirección?",
-      "help": "Nextcloud: en «Archivos», abre los ajustes abajo a la izquierda y copia la dirección «WebDAV». También basta con la dirección de tu Nextcloud.",
-      "helpOther": "Otro servidor: busca «WebDAV» en la ayuda de tu proveedor o de tu NAS.",
       "folderTitle": "Elegir una carpeta",
       "fileTitle": "Elegir un archivo",
       "up": "Carpeta superior",
@@ -8261,6 +8301,55 @@
       "recent": "Diarios recientes",
       "none": "Ningún diario reciente",
       "forget": "Quitar «{name}» de la lista"
+    },
+    "transfer": {
+      "signInTitle": "Vuelve a iniciar sesión en Benthic+",
+      "signInText": "Tu suscripción está activa. Vuelve a iniciar sesión en este ordenador para abrir el diario de tu cuenta.",
+      "signIn": "Iniciar sesión",
+      "later": "Más tarde",
+      "title": "¿Conservar «{name}»?",
+      "text": "Con Benthic+, Benthic guarda tu diario en tu cuenta y lo actualiza automáticamente. Conserva «{name}» para enviarlo a tu cuenta. Si no, Benthic abre el diario de tu cuenta, o uno vacío si no hay ninguno.",
+      "file": "En ambos casos, el archivo «{file}» se queda en tu ordenador y dejará de usarse.",
+      "webdav": "En ambos casos, el archivo «{file}» se queda en {host} y dejará de usarse.",
+      "git": "En ambos casos, el repositorio {repository} se queda como está y dejará de usarse.",
+      "none": "«{name}» no está guardado en ningún sitio. Si no lo conservas, Benthic lo deja en su carpeta de este ordenador.",
+      "modified": "Si lo conservas, tus cambios sin guardar se envían con él.",
+      "dont": "No conservar",
+      "keep": "Conservar",
+      "replaceTitle": "Tu cuenta ya tiene un diario",
+      "replaceText": {
+        "one": "El diario de tu cuenta tiene {n} inmersión. «{name}» lo sustituye en todos tus dispositivos. El anterior queda en el historial de la cuenta, y Copia de seguridad y restauración permite volver a él.",
+        "many": "El diario de tu cuenta tiene {n} inmersiones. «{name}» lo sustituye en todos tus dispositivos. El anterior queda en el historial de la cuenta, y Copia de seguridad y restauración permite volver a él.",
+        "other": "El diario de tu cuenta tiene {n} inmersiones. «{name}» lo sustituye en todos tus dispositivos. El anterior queda en el historial de la cuenta, y Copia de seguridad y restauración permite volver a él."
+      },
+      "replace": "Sustituir",
+      "progressTitle": "Transferencia del diario",
+      "sending": "Transfiriendo «{name}»",
+      "count": {
+        "one": "{done} de {n} inmersión",
+        "many": "{done} de {n} inmersiones",
+        "other": "{done} de {n} inmersiones"
+      },
+      "openingTitle": "Abriendo el diario",
+      "opening": "Abriendo el diario de tu cuenta",
+      "keepOpen": "Mantén la app abierta hasta el final.",
+      "failedTitle": "La transferencia no ha terminado",
+      "failedText": "«{name}» está intacto en este ordenador.",
+      "failedPlain": "No se ha cambiado nada en este ordenador.",
+      "UNREACHABLE": "El servidor de Benthic no responde. Comprueba la conexión a Internet.",
+      "SERVER": "El servidor de Benthic ha respondido con un error.",
+      "REFUSED": "El servidor ha rechazado este acceso. Vuelve a iniciar sesión en Benthic+.",
+      "FAILED": "Se ha producido un error en este ordenador.",
+      "retry": "Reintentar",
+      "doneTitle": "Tu diario está en Benthic+",
+      "doneText": {
+        "one": "Tu inmersión se sincroniza ahora en todos tus dispositivos. Ya no hace falta guardar: Benthic conserva cada cambio al momento.",
+        "many": "Tus {n} inmersiones se sincronizan ahora en todos tus dispositivos. Ya no hace falta guardar: Benthic conserva cada cambio al momento.",
+        "other": "Tus {n} inmersiones se sincronizan ahora en todos tus dispositivos. Ya no hace falta guardar: Benthic conserva cada cambio al momento."
+      },
+      "doneTextNone": "Tu diario se sincroniza ahora en todos tus dispositivos. Ya no hace falta guardar: Benthic conserva cada cambio al momento.",
+      "doneFile": "El archivo «{file}» ya no se usa. Consérvalo como copia o elimínalo.",
+      "doneGit": "El repositorio {repository} ya no se usa. Consérvalo como copia o elimínalo."
     },
     "backup": {
       "name": "Diario guardado en este repositorio git",

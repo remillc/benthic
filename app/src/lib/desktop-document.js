@@ -16,7 +16,7 @@ import { readChunks } from './staged-file.js';
 import { entryChunks, stagedSource } from './zip-read.js';
 import { MEDIA_EXTENSIONS, itemsOf } from './dive-media.js';
 import { planBenthicIds } from './dive-id.js';
-import { documentData, fromGit, snapshotOf, toGit, writeSnapshot } from './desktop-document-data.js';
+import { documentData, forgetAccountSync, fromGit, snapshotOf, toGit, writeSnapshot } from './desktop-document-data.js';
 
 /**
  * Why an operation did not happen. Nothing changed: neither the document at its place nor the logbook of this computer.
@@ -187,6 +187,7 @@ export function createDesktopDocument(deps) {
   async function finishChange() {
     const change = await main('data');
     if (change) await writeSnapshot(store, change.data);
+    if (change?.leaves) await forgetAccountSync(store);
     return main('applied');
   }
 
@@ -357,6 +358,24 @@ export function createDesktopDocument(deps) {
       coded(async () => {
         await flush();
         return main('end', { print: (await snapshotOf(store)).print });
+      }),
+
+    // --- Benthic+ (task 2026-12-14-598; lib/document-transfer.js has the order) ---
+
+    /** Writes the edits that wait: what is sent is the logbook as it is on screen. */
+    flush: () => coded(flush),
+    /** The diver's answer, remembered before the account is touched. @param {{ keep: boolean, replace?: boolean }} o */
+    transferBegin: (o) => coded(() => main('transferBegin', o)),
+    /** The document stays the logbook of this computer for now; the window starts again. */
+    transferStop: () => coded(() => main('transferStop')),
+    /** The logbook is the account's from here; the window starts again. `keep`: the Benthic data stays, and joins the account's at the first sync. @param {{ keep: boolean }} o */
+    leave: ({ keep }) =>
+      coded(async () => {
+        // What the account gets is not the history of this computer's store.
+        await forgetAccountSync(store);
+        const now = await snapshotOf(store);
+        const change = await main('leave', keep ? {} : { print: now.print, data: now.data });
+        return change ? finishChange() : null;
       }),
 
     // Where a document is, or goes: the main process asks, checks and remembers (desktop/document.cjs `ops`).

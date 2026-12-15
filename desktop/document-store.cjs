@@ -22,6 +22,8 @@ const { GitRepo } = require('./git-objects.cjs');
 
 const VERSION = 1;
 const MAX_RECENT = 10;
+/** The state once the logbook is the account's: no document any more; the recent list stays, for a diver who comes back to Benthic Bureau. */
+const LEFT = { active: false, current: null, session: false, saving: null, transfer: null };
 /** Errors of a file another program holds for a moment (an antivirus, an indexer, a synchronised folder). */
 const BUSY = new Set(['EBUSY', 'EPERM', 'EACCES', 'ENOTEMPTY']);
 
@@ -77,8 +79,9 @@ const isPairs = (value) => Array.isArray(value) && value.every((p) => Array.isAr
  * @typedef {{ commit: string, tree: string, data: string }} Baseline the logbook's commit and tree, and the print of its Benthic data
  * @typedef {{ id: string, name: string, place: Place|null, seen: any, sent: any, pendingPush: boolean, savedAt: string, openedAt: number }} Known a document with a place, as the recent list keeps it
  * @typedef {Known & { adopted: boolean, baseline: Baseline|null }} Current `adopted`: the logbook of this computer from before the documents, never saved yet
- * @typedef {{ id: string, carnet: boolean, reset?: string, data: string, prior: Current|null, next: Current|null, setAside: string, previousData: string }} Apply `carnet`: a logbook opens (false: none); `reset`: the open one goes back to this commit instead, its folder stays; `prior`: the document before, to give the change up while only folders moved
- * @typedef {{ version: number, active: boolean, current: Current|null, session: boolean, apply: Apply|null, saving: any, recent: Known[] }} State
+ * @typedef {{ id: string, carnet: boolean, leaves?: boolean, reset?: string, data: string, prior: Current|null, next: Current|null, setAside: string, previousData: string }} Apply `carnet`: a logbook opens (false: none); `leaves`: the logbook is no document any more (Benthic+); `reset`: the open one goes back to this commit instead, its folder stays; `prior`: the document before, to give the change up while only folders moved
+ * @typedef {{ keep: boolean, replace: boolean }} Transfer the document goes to the account of a new Benthic+ subscriber: `keep`: « Conserver », resumed after a stop; `replace`: the account's own logbook may be replaced
+ * @typedef {{ version: number, active: boolean, current: Current|null, session: boolean, apply: Apply|null, saving: any, transfer: Transfer|null, recent: Known[] }} State
  */
 
 class DocumentStore {
@@ -95,7 +98,7 @@ class DocumentStore {
   /** @returns {State} */
   readState() {
     /** @type {State} */
-    const empty = { version: VERSION, active: false, current: null, session: false, apply: null, saving: null, recent: [] };
+    const empty = { version: VERSION, active: false, current: null, session: false, apply: null, saving: null, transfer: null, recent: [] };
     let text;
     try {
       text = fs.readFileSync(this.file, 'utf8');
@@ -247,7 +250,8 @@ class DocumentStore {
       if (fs.existsSync(before) && !fs.existsSync(path.join(target, 'carnet'))) renameSync(before, path.join(target, 'carnet'));
       if (apply.previousData && !fs.existsSync(path.join(target, 'benthic-data.json'))) fs.copyFileSync(this.dataFile(apply.previousData), path.join(target, 'benthic-data.json'));
     }
-    this.update({ apply: null });
+    // With Benthic+, the logbook is the account's from here: the same write ends the change and the documents.
+    this.update({ apply: null, ...(apply.leaves ? LEFT : {}) });
     this.sweepData();
     // Left-overs only: a folder that cannot go now goes next time.
     for (const dir of [path.join(this.dir, 'previous'), this.opening()]) {
@@ -260,4 +264,4 @@ class DocumentStore {
   }
 }
 
-module.exports = { DocumentStore, writeAtomic, renameSync, dataPrint, isPairs, coded, pause, BUSY };
+module.exports = { DocumentStore, LEFT, writeAtomic, renameSync, dataPrint, isPairs, coded, pause, BUSY };

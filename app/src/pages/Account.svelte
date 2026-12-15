@@ -9,7 +9,7 @@
   import { showSnackbar } from '../lib/snackbar.js';
   import Icon from '../components/Icon.svelte';
   import MenuButton from '../components/MenuButton.svelte';
-  import { bottomNav, layout, ios, deviceKind } from '../lib/layout.svelte.js';
+  import { bottomNav, layout, ios, deviceKind, desktopApp } from '../lib/layout.svelte.js';
   import { deviceSuffix } from '../lib/first-launch.js';
   import SectionBand from '../components/SectionBand.svelte';
   import BandBackdrop from '../components/BandBackdrop.svelte';
@@ -109,7 +109,11 @@
   function confirmSignOut(e) {
     e?.preventDefault();
     const pending = logbook.pending;
-    const text = pending ? t(server ? 'signOut.textPendingServer' : git ? 'signOut.textPendingGit' : 'signOut.textPending', { n: pending }) : t(server ? 'signOut.textNoneServer' : git ? 'signOut.textNoneGit' : 'signOut.textNone');
+    // Phones and tablets keep a copy of the account's logbook, open without account (lib/sign-out-keep.js); the desktop does not.
+    const kept = server && !desktopApp ? 'Kept' : '';
+    const text = pending ? t(server ? `signOut.textPendingServer${kept}` : git ? 'signOut.textPendingGit' : 'signOut.textPending', { n: pending }) : t(server ? `signOut.textNoneServer${kept}` : git ? 'signOut.textNoneGit' : 'signOut.textNone');
+    // The text follows « Effacer aussi la copie de cet appareil » (15 December 2026): checked, the device keeps no copy.
+    const erasedText = t(server ? 'signOut.textNoneServerErased' : git ? 'signOut.textNoneGitErased' : 'signOut.textNoneErased');
     // Android, cloud (task 2026-11-14-165; compte-android-deconnexion.dc.html): the waiting changes
     // in a box of the pending family (bc-sign-out-dialog--pending), in place of the sentence.
     const box = pending && !git && !ios;
@@ -140,7 +144,15 @@
     const title = escapeHtml(t(server ? 'signOut.titleServer' : git ? 'signOut.titleGit' : 'signOut.title'));
     // Android: the Material 3 dialog with icon, the sign-out icon centred over a centred title; iOS keeps its alert.
     const heroTitle = ios ? title : `<svg class="bc-sign-out-dialog--icon" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="${LOGOUT}"/></svg><span>${title}</span>`;
-    f7.dialog.create({ title: trustedHtml(heroTitle), content, buttons, verticalButtons: pending > 0, cssClass: `bc-account--signout${ios ? '' : ' bc-sign-out-dialog'}` }).open();
+    const dialog = f7.dialog.create({ title: trustedHtml(heroTitle), content, buttons, verticalButtons: pending > 0, cssClass: `bc-account--signout${ios ? '' : ' bc-sign-out-dialog'}` });
+    if (!pending) {
+      const copyBox = /** @type {HTMLInputElement|undefined} */ (dialog.$el.find('input[type="checkbox"]')[0]);
+      const paragraph = /** @type {HTMLElement|undefined} */ (dialog.$el.find('.bc-account--signout-text')[0]);
+      copyBox?.addEventListener('change', () => {
+        if (paragraph) paragraph.textContent = copyBox.checked ? erasedText : text;
+      });
+    }
+    dialog.open();
   }
 
   /** @param {boolean} deleteCopy */

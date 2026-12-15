@@ -2,11 +2,12 @@
 // What follows a sign-in to Benthic+ once the server has been looked at (Christian, 9 December 2026). The screen « Aucun
 // carnet sur votre compte » and its choices are gone: the app decides by itself, except when the account and the device
 // each hold a different logbook (10 December 2026, to-do #347). Pure, apart from reading the device's logbook.
-import { logbookSummary } from './two-logbooks.js';
+import { localIsoOf, logbookSummary } from './two-logbooks.js';
 
 /**
- * The four cases (Christian, 9 and 10 December 2026):
- *   1. no logbook on the server, a logbook with dives on this device: the device's logbook is sent (`send`);
+ * The four cases (Christian, 9 and 10 December 2026; case 1 changed on 15 December 2026, inbox task 603):
+ *   1. no logbook on the server, a logbook with dives on this device: `send`. The desktop app sends it at once; phones and
+ *      tablets first ask « Conserver votre carnet ? » (`Conserver` sends it, `Ne pas conserver` creates an empty logbook);
  *   2. no logbook on the server, none on this device (or one without dives): an empty logbook is created on the server (`blank`);
  *   3. a logbook on the server, none on this device, one without dives, or a device logbook last synced with this same
  *      account (`sameAccount`, lib/two-logbooks.js): the server's is downloaded and synced as before (`download`);
@@ -35,16 +36,18 @@ export function stopScreen(code, deviceReady) {
 }
 
 /**
- * The logbook on this device, its name, its number of dives and sites, and the date of its latest dive; null when there
- * is none or it cannot be read.
- * @param {{ listDives: () => Promise<{ exists: boolean, dives: { site?: string, date?: string }[] }> }} core
+ * The logbook on this device, its name, its number of dives and sites, the date of its latest dive, and when it last
+ * changed (`changed`, '' when the platform does not say); null when there is none or it cannot be read.
+ * @param {{ listDives: () => Promise<{ exists: boolean, dives: { site?: string, date?: string }[] }>, deviceLog?: (o: { action: 'exists' }) => Promise<{ exists: boolean, changed?: number }> }} core
  * @param {string} name the logbook's name as the settings keep it, or the default name
- * @returns {Promise<{ name: string, dives: number, sites: number, last: string }|null>}
+ * @returns {Promise<{ name: string, dives: number, sites: number, last: string, changed: string }|null>}
  */
 export async function readDeviceLogbook(core, name) {
   try {
     const listed = await core.listDives();
-    return listed.exists ? { name, ...logbookSummary(listed.dives ?? []) } : null;
+    if (!listed.exists) return null;
+    const changed = core.deviceLog ? localIsoOf((await core.deviceLog({ action: 'exists' }).catch(() => null))?.changed) : '';
+    return { name, ...logbookSummary(listed.dives ?? []), changed };
   } catch {
     return null;
   }

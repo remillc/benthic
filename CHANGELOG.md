@@ -15,6 +15,9 @@ in fewer words.
   sous… »; a dot before the name when there are unsaved changes, and a question before they are left; after a forced stop,
   the next start offers to recover them; a warning when the logbook changed elsewhere; progress and « Annuler » for a long
   save. The logbook a buyer already has opens as an unsaved document; nothing is moved or deleted (task 596).
+- Benthic Bureau, after a subscription to Benthic+: « Conserver « Mon carnet » ? ». « Conserver » sends the logbook, with its
+  unsaved changes, to the account; « Ne pas conserver » opens the account's logbook or a new one. The file, git repository or
+  WebDAV file is neither changed nor deleted, and a transfer that stops starts again (task 598).
 - Benthic Bureau: « Sauvegarde et restauration » shows the versions of a logbook kept in a git repository (task 596).
 - Windows and Linux: the menus Fichier, Édition, Affichage, Plongée and Aide, with their keyboard shortcuts (tasks 597
   and 601).
@@ -28,6 +31,9 @@ in fewer words.
 
 ### Changed
 
+- Benthic Bureau: the app says the logbook is saved where the diver wants (computer, git repository, WebDAV server); the first choices
+  are « Nouveau carnet » and « Ouvrir un carnet », and a new logbook says it is not saved yet. WebDAV: « Où trouver cette
+  adresse ? » opens the help page of the site (task 599).
 - Desktop, edit a trip: « Pays » is typed and completed (a text that names no country cannot be saved); « Région » is completed
   from the regions of the trips, then of the logbook's sites.
 - Edit a trip: the helper « Aussi dans le carnet Subsurface. » is gone (phones, tablets, desktop).
@@ -58,6 +64,8 @@ in fewer words.
 
 ### Fixed
 
+- Small tablet in landscape (under 700 px high): « Pour commencer » fits without scrolling, and the help link no longer
+  lies over the column above a navigation bar (to-do #32).
 - Desktop, profile, « Voyages » beside the trip: choosing a trip low in a long list no longer sends the list back to its top.
 - Terms of the free version, in the app and on the site: the logbook is kept on the device; they no longer name the cloud or
   a git repository.

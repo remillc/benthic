@@ -6,6 +6,7 @@ import { BenthicCore } from 'benthic-core';
 import { enterFromMenu, flow, goBackTo, prepareServerLogbook, resetFlow } from './first-launch.svelte.js';
 import { loadLogbook, logbook } from './logbook.svelte.js';
 import { benthicPlusAccount } from './benthic-plus-state.svelte.js';
+import { doc } from './document-state.svelte.js';
 import { navigation } from './navigation.svelte.js';
 import { readDeviceLogbook } from './server-create.js';
 import { getLogbookName } from './settings.svelte.js';
@@ -60,6 +61,12 @@ export function backHome() {
  * attendre » before anything was sent leaves the logbook as it was.
  */
 export async function openMoveToServer() {
+  // A document of Benthic Bureau is asked about first (task 2026-12-14-598).
+  if (doc.on) {
+    const { offerTransfer, transferAgain } = await import('./document-ui.svelte.js');
+    transferAgain();
+    return offerTransfer();
+  }
   const device = await readDeviceLogbook(BenthicCore, getLogbookName() || t('welcomeSteps.defaultName'));
   enterFromMenu('move');
   prepareServerLogbook(device);

@@ -4,7 +4,7 @@
 // through this file: the menus, the keyboard, the start screen, a double-clicked file and the window's own close. The work is
 // lib/desktop-document.js; the dialogs are components/DocumentHost.svelte, one at a time, each answering the promise of `ask`.
 import { BenthicCore } from 'benthic-core';
-import { access, desktopReadOnly, mayHaveDocument, startDesktopAccess } from './desktop-access.svelte.js';
+import { access, accountChanged, desktopReadOnly, mayHaveDocument, startDesktopAccess } from './desktop-access.svelte.js';
 import { deviceStore } from './device-store.js';
 import { desktopDocument, documentOn, documentState } from './desktop-document.svelte.js';
 import { doc } from './document-state.svelte.js';
@@ -14,6 +14,12 @@ import { applyDeviceSettings, getLogbookName, setLogbookName } from './settings.
 import { logbook, welcomeDone } from './logbook.svelte.js';
 import { noLogbookWindow } from './window-logbook.js';
 import { showSnackbar } from './snackbar.js';
+import { anyDirty } from './leave-guard.js';
+import { setBenthicPlusAccount } from './benthic-plus-state.svelte.js';
+import { divesSent, placeWords, transferDocument, transferFailure } from './document-transfer.js';
+import { createServerLogbook, openServerLogbook, pushToServer } from './server-logbook.js';
+import { forgetDeviceAccount, rememberDeviceAccount } from './two-logbooks.js';
+import { connection } from './online.svelte.js';
 import { t } from './i18n.js';
 
 /** The last change of the app's own data (ms), for « Les modifications faites jusqu’au … »: the dives have their commit's time. */
@@ -147,13 +153,15 @@ let watching = false;
 function watch() {
   if (watching) return;
   watching = true;
+  const stopped = () => !doc.on || transferring;
   // Hidden, the window is looked at once more: the last edit may be younger than the last look.
   let seen = true;
   const look = async () => {
     const visible = !document.hidden;
-    if (!working && (visible || seen)) await refresh().catch((e) => console.error('Reading the logbook document', codeOf(e)));
+    if (!working && !stopped() && (visible || seen)) await refresh().catch((e) => console.error('Reading the logbook document', codeOf(e)));
     if (!working) seen = visible;
-    setTimeout(look, 1500);
+    if (doc.on) setTimeout(look, 1500);
+    else watching = false;
   };
   setTimeout(look, 1500);
 }
@@ -375,6 +383,8 @@ export function documentCommand(command) {
 async function closing() {
   const say = (/** @type {string} */ word) => bridge().setDocumentWindow({ closing: word });
   await say('heard');
+  // The move to the account is not a question of this window: the document stays whole, and the next start asks again or goes on.
+  if (transferring) return say('now');
   // A save in progress goes first; another dialog is answered first.
   if (working) await working;
   if (doc.dialog || busy) return say('cancel');
@@ -448,6 +458,11 @@ async function start() {
     if (!before.active) await applyDeviceSettings();
     await renamed(found.state.document?.name);
     await refresh();
+    // A new subscriber's unsaved changes are part of what is sent, and the copy of this computer is enough: nothing is asked twice.
+    if (becomesPlus() && (found.action === 'recover' || found.action === 'unreachable')) {
+      await service.recover();
+      break;
+    }
     if (found.action === 'recover') {
       if (await recoverFlow(found.state.document)) break;
       return false;
@@ -504,6 +519,182 @@ async function unreachableFlow(code) {
       }
     }
   }
+}
+
+// --- Benthic+: « Conserver « Mon carnet » ? » (task 2026-12-14-598; docs/mockups/bureau-transfert-*.dc.html) ---
+
+/** The question was put off (a failure, or the sign-in not done now): not asked again before the network returns or the next start. */
+const LATER_KEY = 'bc.transferLater';
+/** What the window says once it has started again on the account's logbook. */
+const DONE_KEY = 'bc.transferDone';
+const EMPTY_PRINT = '4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945';
+
+/** The move is on screen: its question, its progress or its failure. */
+let transferring = false;
+let offering = false;
+
+/** The account has Benthic+ and this computer's logbook is still a document. */
+const becomesPlus = () => access.signedIn && access.plan === 'plus';
+
+/** The network came back: the question that was put off may be asked again. */
+export const transferAgain = () => sessionStorage.removeItem(LATER_KEY);
+
+/**
+ * Asks, once everything on screen is settled (components/DocumentHost.svelte calls it when the plan, the network or the logbook changes).
+ * A form with unsaved changes, a dialog or a save in progress goes first.
+ */
+export async function offerTransfer() {
+  if (offering) return;
+  offering = true;
+  try {
+    const due = () => doc.on && becomesPlus() && connection.online && !logbook.welcome && !sessionStorage.getItem(LATER_KEY);
+    while (due() && (busy || doc.dialog || doc.progress || working || anyDirty())) await new Promise((r) => setTimeout(r, 500));
+    if (due()) await alone(transferFlow);
+  } finally {
+    offering = false;
+  }
+}
+
+/** The sign-in over the document, the account's address filled. */
+async function signInAgain() {
+  sessionStorage.setItem(LATER_KEY, '1');
+  const [{ openBenthicPlus }, { flow }] = await Promise.all([import('./open-offer.svelte.js'), import('./first-launch.svelte.js')]);
+  openBenthicPlus('signIn');
+  flow.server.email = access.email;
+}
+
+async function transferFlow() {
+  const { active, document: open, transfer } = await documentState();
+  if (!active) return releaseDocuments();
+  const service = desktopDocument();
+  const session = await BenthicCore.serverSessionAccess();
+  // A session of before the subscription does not hold the address of the account's logbook: only a sign-in gives it.
+  if (!session.repositoryUrl || !session.token) {
+    if ((await ask('transferSignIn')) === 'signIn') return signInAgain();
+    sessionStorage.setItem(LATER_KEY, '1');
+    return;
+  }
+  transferring = true;
+  try {
+    await service.flush();
+    if (open) await refresh();
+    const { name, place, modified } = doc;
+    const words = { name, ...placeWords(place) };
+    const dives = logbook.dives.length;
+    const sites = open ? /** @type {any[]} */ (await BenthicCore.siteQuery({ kind: 'list' })).length : 0;
+    // Nothing to keep: the account's logbook opens, without a question.
+    const empty = !open || (!dives && !sites && (await service.print()) === EMPTY_PRINT);
+    let keep = !empty && !!transfer?.keep;
+    let replace = keep && !!transfer?.replace;
+    let asking = !empty && !keep;
+    for (;;) {
+      if (asking) keep = (await ask('transferOffer', { ...words, modified: modified && !!place })) === 'keep';
+      asking = false;
+      void ask('transferProgress', { name, keep, email: access.email, stage: 'connect', dives, sent: 0 });
+      const shown = /** @type {any} */ (doc.dialog);
+      const listener = await BenthicCore.addListener('syncProgress', (/** @type {{ message: string }} */ { message }) => {
+        if (shown.props.stage === 'send') shown.props.sent = divesSent(message, dives, shown.props.sent);
+      });
+      try {
+        const result = await transferDocument(
+          { keep, replace },
+          {
+            begin: (o) => service.transferBegin(o),
+            access: async () => session,
+            open: (a) => openServerLogbook(BenthicCore, a),
+            create: (a) => createServerLogbook(BenthicCore, a, { source: 'blank' }),
+            history: (action, args) => BenthicCore.history(action, args),
+            push: () => pushToServer(BenthicCore),
+            remember: (url) => rememberDeviceAccount(url),
+            forget: () => forgetDeviceAccount(),
+            leave: (o) => leaveDocument(o, { ...words, dives }),
+          },
+          { onStage: (stage) => (shown.props.stage = stage) },
+        );
+        // The window starts again: the progress stays until then.
+        if (result.state === 'done') return;
+        shown.done(null);
+        if ((await ask('transferReplace', { name, dives: result.dives })) === 'replace') replace = true;
+        else keep = false;
+      } catch (e) {
+        shown.done(null);
+        const code = transferFailure(e);
+        console.error('Moving the logbook to the account', code, /** @type {any} */ (e)?.code ?? '', e);
+        const answer = await ask('transferFailed', { name: open ? name : '', code });
+        if (answer === 'signIn') {
+          transferring = false;
+          return signInAgain();
+        }
+        if (answer !== 'retry') {
+          sessionStorage.setItem(LATER_KEY, '1');
+          await service.transferStop();
+          return;
+        }
+      } finally {
+        void listener?.remove();
+      }
+    }
+  } catch (e) {
+    transferring = false;
+    throw e;
+  }
+}
+
+/** The window becomes the one of a Benthic+ subscriber, then starts again. @param {{ keep: boolean }} o @param {any} words */
+async function leaveDocument({ keep }, words) {
+  setBenthicPlusAccount({ signedIn: true, email: access.email, subscribed: true });
+  welcomeDone();
+  // The account's logbook is not the document that stays behind.
+  if (!keep) await setLogbookName(t('desktopLogbooks.mainName'), { changed: false });
+  sessionStorage.setItem(DONE_KEY, JSON.stringify({ keep, ...words }));
+  toldMain = '';
+  await bridge().setDocumentWindow?.({ on: false, name: '', modified: false, recents: [] });
+  try {
+    await desktopDocument().leave({ keep });
+  } catch (e) {
+    sessionStorage.removeItem(DONE_KEY);
+    await refresh().catch(() => {});
+    throw e;
+  }
+}
+
+/** The account's logbook is open: « Votre carnet est dans Benthic+ », then the encrypted-data step when this computer lacks the account's key. */
+export async function transferDone() {
+  const text = sessionStorage.getItem(DONE_KEY);
+  if (!text) return;
+  sessionStorage.removeItem(DONE_KEY);
+  const { keep, ...words } = JSON.parse(text);
+  await alone(async () => {
+    if (keep) await ask('transferDone', words);
+    const { askUnlock, probeSignInKeys } = await import('./account-sync-flows.svelte.js');
+    if ((await probeSignInKeys()).pairNeeded) askUnlock();
+  });
+}
+
+/** No document in this window any more: the menus and the title of everyone else. */
+function releaseDocuments() {
+  Object.assign(doc, { on: false, open: false, name: '', modified: false, recents: [] });
+  toldMain = '';
+  return bridge().setDocumentWindow?.({ on: false, name: '', modified: false, recents: [] });
+}
+
+/**
+ * A Benthic+ sign-in while this computer's logbook is a document: the first launch must neither download over it nor send it unasked.
+ * The window goes back to the document, and the question comes.
+ * @param {string} email @returns {Promise<boolean>} false: no document here, the first launch goes on
+ */
+export async function signedInOverDocument(email) {
+  if (!doc.on) return false;
+  if (!(await documentState()).active) {
+    await releaseDocuments();
+    return false;
+  }
+  transferAgain();
+  if (email) setBenthicPlusAccount({ signedIn: true, email, subscribed: true });
+  const { leaveFirstLaunch } = await import('./open-offer.svelte.js');
+  leaveFirstLaunch();
+  await accountChanged();
+  return true;
 }
 
 /** The first launch of a Benthic Bureau buyer: no logbook yet, but one saved elsewhere can be opened. */

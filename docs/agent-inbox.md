@@ -11275,7 +11275,7 @@ Christian decided this on 14 December 2026, with task 596 (do it after 596). TOD
 - [x] No « Réglages » in the rail; no « Mon carnet ▾ » selector.
 - [x] Screenshots: Windows; on Linux the window frame only (see 601).
 
-## [ ] 2026-12-14-598 Desktop: a Benthic Bureau buyer subscribes to Benthic+ — « Conserver « Mon carnet » ? »
+## [x] 2026-12-14-598 Desktop: a Benthic Bureau buyer subscribes to Benthic+ — « Conserver « Mon carnet » ? »
 
 Christian decided this on 14 December 2026. Read `docs/offre-gratuite.md` in the private benthic-server repository first. Do it after task 596. Mock-ups (canvas « Bureau », row « Passer à Benthic+ : transférer le carnet », Windows only; macOS follows the same flow with its own chrome): `bureau-transfert-offre`, `bureau-transfert-progres`, `bureau-transfert-termine`.
 
@@ -11285,10 +11285,12 @@ Christian decided this on 14 December 2026. Read `docs/offre-gratuite.md` in the
 4. **In both cases** the file « Mon carnet.benthic » (or the git repository, or the WebDAV file) stays where it is and is no longer used: Benthic does not delete it and does not write to it any more.
 
 **Check (tick each in your report):**
-- [ ] The dialog cannot be dismissed without a choice.
-- [ ] Conserver: logbook on the account, title « Benthic », Benthic+ menus.
-- [ ] Ne pas conserver: account logbook or empty logbook; the old file untouched.
-- [ ] Screenshots in the report.
+- [x] The dialog cannot be dismissed without a choice.
+- [x] Conserver: logbook on the account, title « Benthic », Benthic+ menus.
+- [x] Ne pas conserver: account logbook or empty logbook; the old file untouched.
+- [x] Screenshots in the report.
+
+Added, with no mock-up (to confirm): an account that already holds a logbook asks before it is replaced (« Votre compte contient déjà un carnet »); a failure offers « Plus tard » and « Réessayer »; a computer signed in before the subscription asks to sign in again, because its session does not hold the address of the account's logbook.
 
 ## [ ] 2026-12-14-599 Desktop and site: smaller changes that go with tasks 596–598
 
@@ -11301,9 +11303,9 @@ Christian decided these on 14 December 2026. Read `docs/offre-gratuite.md` in th
 5. **Site** (`site/`, fr, en, de, es): « Votre carnet, enregistré où vous voulez » replaces « gardé sur votre ordinateur » / « reste sur votre ordinateur » (home, Bureau page, purchase pages, Comparer); the Bureau page has a new FAQ « Où puis-je enregistrer mon carnet ? » and the box « Pas de synchro automatique : enregistrez sur un ordinateur, ouvrez sur l'autre… »; the Aide page explains moving a logbook between two computers with Fichier › Ouvrir. The site alone may give the example « par exemple votre dossier Dropbox ou OneDrive »; the app does not name these services. **Comparer table:** new row « Carnet enregistré où vous voulez (fichier, dépôt git, WebDAV) » (Benthic ✗, Benthic Bureau ✓, Benthic+ ✗, keep the zebra stripes right), and « Historique des versions et restauration » reads « Avec un dépôt git » under Benthic Bureau. Mock-ups: `site-accueil*`, `site-m-accueil*`, `site-bureau*`, `site-m-bureau*`, `site-aide`, `site-m-aide`, `site-comparer`, `site-m-comparer`.
 
 **Check (tick each in your report):**
-- [ ] Eye button in every password field.
-- [ ] Branch combobox; WebDAV « Parcourir… » and help link.
-- [ ] App texts in four languages.
+- [x] Eye button in every password field (done with 596).
+- [x] Branch combobox; WebDAV « Parcourir… » (done with 596) and help link (to the site's help page, section `#webdav`).
+- [x] App texts in four languages (`bureau-mas-achat-reussi`: that screen is not in the app yet).
 - [x] Site texts in four languages; Comparer table as drawn.
 - [ ] Screenshots in the report.
 
@@ -11387,3 +11389,72 @@ In « En bref », the line « Pas de publicité, pas de mesure d'audience, pas d
 Before going online: the data retention of the Google Analytics property must be set to 14 months (Christian).
 
 **Report (14 December 2026, branch `feature/site-analytics-602`).** `site/analytics.js`, checked in Chrome by `tests/visual/site-consent.mjs` (Google answered by a stub, never reached); pictures beside the mock-ups in `F:/projets/benthic-claude/visual-602`. Difference from the mock-ups: German and Spanish say « deiner » and « tu », not « Ihrer » and « su », as the rest of the site. Added: the pages of the app's links and the 404 page are never measured, and Google gets the addresses without their parameters. The retention is set to 14 months in the property (Christian, 14 December 2026).
+
+## [x] 2026-12-15-603 After the sign-in to Benthic+: ask before sending the device's logbook, and « Exporter ce carnet » instead of the automatic copy
+
+Christian decided this on 15 December 2026. It changes the decision of 9 December 2026 (case 2) and task 567 (case 4). After a successful sign-in, the app looks at the device and the account, then:
+
+1. **No logbook on the device (or one without dives) and none on the account:** unchanged, an empty logbook is created on the account. No screen.
+2. **A logbook with dives on the device, none on the account:** no longer sent at once. New screen « Conserver votre carnet ? » (same layout as « Quel carnet gardez-vous ? »): one card for the device's logbook, an amber note, then « Conserver » (filled) and « Ne pas conserver » (outlined).
+   - « Conserver »: the existing upload (createSend, with its progress and stops).
+   - « Ne pas conserver »: an empty logbook replaces it and is synchronised; the device's logbook is removed from the app.
+   - « Exporter ce carnet » (the card's footer): the system's save dialog (Android's file picker, iOS's document picker) for « Mon carnet.benthic »; then back to the same screen, with the message « Carnet exporté : « Mon carnet.benthic » » at the bottom. The user still has to choose.
+3. **A logbook on the account only:** unchanged, it is downloaded. No screen.
+4. **A logbook on both:** « Quel carnet gardez-vous ? » stays, with these changes:
+   - **no automatic copy any more**: keeping the account's logbook removes the device's from the app, without saving it to Téléchargements / Fichiers › Benthic. Remove the « Enregistrement du carnet de … » step from the progress screen; the end screen says « Le carnet du compte est ouvert sur ce téléphone. Celui qui s'y trouvait a été retiré de l'app. » (cette tablette, cet iPhone, cet iPad);
+   - each card has a footer « ⤓ Exporter ce carnet » (separated by a line, inside the card): it exports that logbook (the account's or the device's) as in case 2, and back to this screen with the same message. **Tapping the footer must not select the card** (only the upper part is the radio);
+   - cards redrawn: an icon (cloud for the account, phone for the device), « **312** plongées · **64** sites », « Dernière modification il y a … » on its own line (the logbook's last change, not the last dive), the radio at the top right;
+   - the consequence of each choice in a box inside the card: amber with a warning icon « Si vous gardez ce carnet, celui de ce téléphone est retiré de l'app. »; grey with a history icon « Si vous gardez ce carnet, il remplace celui du compte. L'ancien reste dans Sauvegarde et restauration. »;
+   - full-width buttons; the main one says what it does: « Garder le carnet du compte » / « Garder le carnet de ce téléphone »; « Garder ce carnet » greyed while nothing is chosen.
+5. **Desktop: unchanged** (its transfer dialog of task 598 and its « Quel carnet gardez-vous ? » keep their current behaviour).
+
+**Mock-ups** (in `docs/mockups`): phone `android-serveur-conserver*`, `android-serveur-deux-carnets*`; Android tablet `android-tablette-serveur-conserver*-paysage`, `android-tablette-serveur-deux-carnets*-paysage`; iPhone `ios-serveur-conserver*`, `ios-serveur-deux-carnets*`; iPad `ipad-serveur-conserver*`, `ipad-serveur-deux-carnets*` (the new `-exporte` boards show the message after an export).
+
+**Check (tick each in your report):**
+- [x] The four cases after a sign-in (e-mail code, Google, Apple, after a purchase), on phone, tablet, iPhone, iPad.
+- [x] Case 2: Conserver, Ne pas conserver, export then back to the screen with the message; cancelling the save dialog changes nothing.
+- [x] Case 4: no file written unless « Exporter ce carnet »; the footer does not select the card; both cards export.
+- [x] fr.json texts and the other languages; screenshots beside the mock-ups.
+
+## [ ] 2026-12-15-604 Mock-ups brought up to date with the code (TODOs 310, 315, 320, 344, 345, 346, 348, 357)
+
+Christian, 14 December 2026. The canvases were updated where they were behind the code; most of these are drawing only, so check that the app matches and say where it does not.
+
+1. **#344**: « Aucun compte n'est créé. » removed from the Benthic+ offer (phone, Android tablet, iPhone); on the tablet offer « Une question ? » stays 16 px above the bottom. The sign-in screens keep their note (still in fr.json).
+2. **#345**: « D'où viennent vos plongées ? » removed under the import title (phone, tablet, iPhone, desktop).
+3. **#346**: the .benthic file card shows the logo alone (no tile) and « 312 plongées et 48 sites » (no count on the right), in every « Importer » / « Ouvrir un carnet Benthic » board.
+4. **#357**: divelogs.de import: « Importer » greyed and disabled while the fields are empty (`android-premier-lancement-production-importer-divelogs`).
+5. **#348**: « Gérer le compte, accès accordé » (pill Benthic+, « Accès bêta-testeur », « Jusqu'au 1 déc. 2035 », « Accordé par Benthic. Rien à payer. », no price, no store link): `compte-android-acces-accorde`, `android-tablette-compte-gerer-acces-accorde-paysage`, `compte-ios-acces-accorde`, `tablette-compte-gerer-acces-accorde`, `bureau-compte-gerer-acces-accorde`.
+6. **#320**: iOS gauge camera, from the implementation: `ios-manometre-{autorisation,photo,illisible,resultat,resultat-deux}`, `tablette-manometre-photo` (iPad, landscape), and the camera button after « Au départ » / « À la sortie » in `ios-detail-bouteille`.
+7. **#315**: StoreKit: `ios-btplus-achat-apple` (the App Store sheet, drawn for reference), the four bottom messages `ios-btplus-{achat-echec,achat-approbation,achat-autre-compte,restaurer-rien}`; iPad `tablette-btplus-{offre,connexion,achat-apple}` (Apple first; « Payé avec votre compte Apple … Restaurer les achats » under the offer).
+8. **#310**: `site-courriel-code` (the sign-in code e-mail, from `api/src/code-mail.js`). The admin dialogs already match the code (selectable list, 10 December 2026): nothing to do.
+
+**Check:** report each difference between the app and these mock-ups, with a screenshot.
+
+Checked on 15 December 2026 (branch `feature/mockups-sync-604`; side-by-side images in `F:\projets\benthic-claude\visual-604\p1-…p8-*`). Fixed in the app: the « Nouveau carnet » file card (pale blue tile, no border, as drawn), the file card of « Importer un fichier Benthic » (logo alone, no tile), the divelogs.de « Importer » greyed while disabled. Still open, waiting for Christian: the phone offer draws « Déjà abonné ? » before « Continuer sans abonnement » (against the order decided on 9 December); the import boards add « CSV » to the formats line (a test forbids it, task 224); the importer-benthic boards' rows, note wording, button and progress title; the grant dialog is drawn 800/760 px wide (the app is 920/880 since the account dialog was widened); the iOS bottom messages drawn in an iOS style (the app has one snackbar style); the iPad sign-in lead text and e-mail button; the gauge sheet's buttons and the frozen photo behind it; the camera screens and `ios-detail-bouteille` not rendered (need an iPhone). `docs/mockups-release/` still holds the older offer and importer boards.
+
+## [x] 2026-12-15-605 « Cet appareil contient déjà des données »: « Garder seulement les données de mon compte » is no longer drawn as destructive
+
+Christian, December 2026 (correction to task 569's look; the texts and the behaviour do not change). In the dialog, the option « Garder seulement les données de mon compte » / “Keep only my account's data” is no longer red with a bin icon: it takes the same look as « Ajouter les données de cet appareil à mon compte », with a download icon (arrow into a tray).
+
+- **Android phone and Android tablet:** both options are the same tonal blue card (`#D4E2F2`-like container, blue title, grey second line), icon on the left.
+- **iPhone and iPad:** both options are blue rows of the inset list, icon on the left, chevron on the right.
+- **Desktop:** same as Android (its mock-ups were already updated with task 601).
+- The amber warning above the options (« … efface N modifications pas encore envoyées. ») stays as it is.
+
+**Mock-ups** (`docs/mockups`): `compte-autre-*-android`, `android-tablette-compte-autre-*-paysage`, `tablette-compte-autre-*` (iPad), `compte-autre-*-ios`, `bureau-compte-autre-*`.
+
+**Check (tick each in your report):**
+- [x] No red and no bin icon left on this option, on the five platforms, light and dark.
+- [x] Both options keep their accessible names and order; the warning is unchanged.
+- [x] Screenshots beside the mock-ups.
+
+Done in « Task 605: the keep-my-account option takes the look of the first choice ». components/AccountOtherDataDialog.svelte: the option has the download icon (arrow into a tray), the tonal blue card of the first choice on the Android phone, the Android tablet and the desktop, a blue row with a chevron on iPhone and iPad; its two colour variables left theme.css. Compared light and dark on the five platforms (tests/visual/other-data-605.json). The iPhone boards (compte-autre-*-ios) were not redrawn and still show the red option with a bin: the app follows the task text there.
+
+## [ ] 2026-12-15-606 iPad: the dive profile of the blue half-screen panel must not run to its right edge
+
+Christian, 15 December 2026. On iPad (landscape), the blue panel on the left of the sign-in and Benthic+ screens is narrower than on the Android tablet (620 or 600 px instead of 700), but the dive profile kept its width and ran to the panel's right edge. Size the profile to the panel: the same 56 px margin on the left and on the right, whatever the panel's width (do not draw it at a fixed width); the dot at the deepest point and the two chips (« 32,4 m · Profondeur max. », « 54 min ») follow the curve.
+
+Applies to every screen with this panel on iPad (and check the Android tablet in portrait and any narrow window). Mock-ups redrawn: `ipad-serveur-conserver*`, `ipad-serveur-deux-carnets*`, `tablette-btplus-{offre,connexion,achat-apple}`.
+
+**Check:** screenshots on iPad landscape beside the mock-ups; the curve ends 56 px before the panel's edge.

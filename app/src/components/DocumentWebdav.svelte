@@ -6,7 +6,8 @@
   import DocumentDialog from './DocumentDialog.svelte';
   import DocumentField from './DocumentField.svelte';
   import Icon from './Icon.svelte';
-  import { t } from '../lib/i18n.js';
+  import { currentLanguage, t } from '../lib/i18n.js';
+  import { siteUrl } from '../lib/site-address.js';
   import { desktopDocument } from '../lib/desktop-document.svelte.js';
   import { addressError, joinRemote, remoteFileError, remoteFileName, splitRemote } from '../lib/document-form.js';
   import { errorText } from '../lib/document-ui.svelte.js';
@@ -22,7 +23,6 @@
   let file = $state(mode === 'save' ? remoteFileName(name) : '');
   let username = $state('');
   let password = $state('');
-  let help = $state(false);
 
   /** @type {{ for: string, choice: string }|null} */
   let seen = $state(null);
@@ -166,10 +166,10 @@
 {:else}
   <DocumentDialog title={t(save ? 'document.webdav.saveTitle' : 'document.webdav.openTitle')} oncancel={() => done(null)}>
     <form id={form} class="bc-document-form" novalidate onsubmit={submit}>
-      <DocumentField label={t('document.webdav.address')} type="url" bind:value={server} error={serverError} onchange={() => void check()} onpaste={() => void check()} focused>
+      <DocumentField label={t('document.webdav.address')} type="url" placeholder={t('document.webdav.example')} bind:value={server} error={serverError} onchange={() => void check()} onpaste={() => void check()} focused>
         {#snippet below()}
-          <button type="button" class="bc-document-form--link" aria-expanded={help} onclick={() => (help = !help)}>{t('document.webdav.where')}</button>
-          {#if help}<p class="bc-document-form--help">{t('document.webdav.help')}</p><p class="bc-document-form--help">{t('document.webdav.helpOther')}</p>{/if}
+          <!-- The site's Aide page, where each kind of server is explained (task 2026-12-14-599). -->
+          <a class="bc-document-form--link external" href={siteUrl(currentLanguage(), 'help', 'webdav')} target="_blank" rel="noopener noreferrer">{t('document.webdav.where')}</a>
         {/snippet}
       </DocumentField>
       <DocumentField label={t('document.webdav.file')} bind:value={file} error={fileError}>

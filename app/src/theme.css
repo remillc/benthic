@@ -182,8 +182,6 @@
     --bc-other-data-note-icon: #6B3A00;
     --bc-other-data-grabber: #75787C;
     --bc-other-data-add-ink: #0B2E52;
-    --bc-other-data-take-line: #E8B4AE;
-    --bc-other-data-destructive: #B3261E;
     /* Opening a .benthic file (task 2026-12-11-572; *-ouvrir-benthic-*): the file card and the info note (#1F3A5C on #E3ECF6:
        10:1), the icon tile of a row (idle, and the red one of « Remplacer »), the red of « Remplacer » (#B3261E on white: 6.5:1),
        a greyed row, the progress marks (a done step, the spinner's track, a waiting ring and its text), the bar, the drop zone. */
@@ -616,6 +614,23 @@
     --bc-plus-green-icon: #1E6B3A;
     --bc-plus-amber: #F4E6D2;
     --bc-plus-amber-icon: #8A4B0F;
+    /* The logbook cards after a sign-in (inbox task 2026-12-15-603; *-serveur-conserver*, *-serveur-deux-carnets*): the tile of the
+       cloud or phone (deeper on the card picked), the amber box (« … est retiré de l’app. ») and the grey one (« … Sauvegarde et
+       restauration »), the line over « Exporter ce carnet » (blue-grey on the card picked), « Dernière modification … », and the
+       outline of « Ne pas conserver ». */
+    --bc-two-logbooks-tile: #E6EEF7;
+    --bc-two-logbooks-tile-picked: #D4E2F2;
+    --bc-two-logbooks-tile-icon: #114477;
+    --bc-two-logbooks-warn: #FBF0DA;
+    --bc-two-logbooks-warn-text: #5C3D00;
+    --bc-two-logbooks-warn-icon: #8A5A00;
+    --bc-two-logbooks-note: #EFEEEA;
+    --bc-two-logbooks-note-text: #3A3936;
+    --bc-two-logbooks-note-icon: #4B4A47;
+    --bc-two-logbooks-foot-line: #ECEAE4;
+    --bc-two-logbooks-foot-line-picked: #C9D7E8;
+    --bc-two-logbooks-changed: #6B6A66;
+    --bc-two-logbooks-outline: #8F8D86;
     /* Certification cards (task 2026-11-24-381): the diagonal gradient of each agency tone, light to deep; the same in light and dark. */
     --bc-cert-blue-from: #1A5A99;
     --bc-cert-blue-to: #0B2A4A;
@@ -939,6 +954,19 @@
     --bc-plus-green-icon: #7FCB9C;
     --bc-plus-amber: #43301B;
     --bc-plus-amber-icon: #E8B46E;
+    --bc-two-logbooks-tile: #1E2E44;
+    --bc-two-logbooks-tile-picked: #27405F;
+    --bc-two-logbooks-tile-icon: #A9C4E2;
+    --bc-two-logbooks-warn: #3A2E12;
+    --bc-two-logbooks-warn-text: #F2D9A6;
+    --bc-two-logbooks-warn-icon: #E5B04A;
+    --bc-two-logbooks-note: #2C2D30;
+    --bc-two-logbooks-note-text: #D9DBDE;
+    --bc-two-logbooks-note-icon: #B5B8BC;
+    --bc-two-logbooks-foot-line: #34363A;
+    --bc-two-logbooks-foot-line-picked: #2F4A6B;
+    --bc-two-logbooks-changed: #9A9DA1;
+    --bc-two-logbooks-outline: #6F7277;
     --bc-plus-violet: #33284A;
     --bc-plus-violet-icon: #C2A8EA;
     --bc-maintenance: #4A2723;
@@ -1015,8 +1043,6 @@
     --bc-other-data-note-icon: #FFB870;
     --bc-other-data-grabber: #9A9DA1;
     --bc-other-data-add-ink: #D4E2F2;
-    --bc-other-data-take-line: #7A3A35;
-    --bc-other-data-destructive: #FF8A80;
     --bc-open-benthic-card: #1E3552;
     --bc-open-benthic-note-ink: #D4E2F2;
     --bc-open-benthic-tile-idle: #2E3033;
@@ -2927,6 +2953,18 @@ html.md {
         right: auto;
         bottom: calc(24px + var(--f7-safe-area-bottom));
         width: max-content;
+      }
+    }
+
+    /* « Carnet exporté » on the first launch (inbox task 2026-12-15-603): across the column, 76 dp above the foot (the help link's row
+       under it); in landscape, from 16 dp after the blue panel. */
+    @media (min-width: 768px) {
+      &.bc-snackbar-column {
+        left: var(--bc-snackbar-column-left, 16px);
+        right: 16px;
+        bottom: calc(76px + var(--f7-safe-area-bottom));
+        width: auto;
+        max-width: none;
       }
     }
 

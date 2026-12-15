@@ -293,7 +293,7 @@ test('the encrypted-data step opens only at the first launch and when the diver 
     }
   };
   walk(app);
-  assert.deepEqual(callers.sort(), ['components/FirstLaunchServer.svelte', 'lib/account-sync-flows.svelte.js']);
+  assert.deepEqual(callers.sort(), ['components/FirstLaunchServer.svelte', 'lib/account-sync-flows.svelte.js', 'lib/document-ui.svelte.js']); // The last: a document moved to the account (task 2026-12-14-598), its first time on this computer.
   const flows = readFileSync(new URL('lib/account-sync-flows.svelte.js', app), 'utf8');
   // In the flows, askUnlock is only defined and handed to the locked card and Compte (`accountLock.onpair`).
   assert.deepEqual([...flows.matchAll(/askUnlock\(\)/g)].length, 2);
