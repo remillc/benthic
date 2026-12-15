@@ -428,6 +428,9 @@ export function trackSection() {
   f7.on('routeChanged', updateAtRoot);
   f7.on('pageAfterIn', updateAtRoot);
   f7.on('pageAfterOut', updateAtRoot);
+  // A popup with its own view (the first launch, components/Welcome.svelte) is the current view while it shows: its
+  // pages hide the bar, and closing it fires none of the events above, so the section's view is read again.
+  f7.on('popupClosed', updateAtRoot);
   updateAtRoot();
 }
 
