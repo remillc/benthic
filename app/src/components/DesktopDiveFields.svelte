@@ -910,8 +910,8 @@
   /**
    * The Équipement tab in two columns (task 2026-12-02-478; mock-ups bureau-carnet-onglet-equipement-large and
    * tablette-plongee-equipement-large): Kit, Ordinateurs de plongée and Lest at the left, Protection thermique and Autre
-   * équipement at the right. On the desktop from a dive pane of 900 px, on iPad from about 1000 pt (a 13-inch iPad in
-   * landscape); the width is the pane's (the fields' first laid-out parent: the detail's body is display: contents), followed
+   * équipement at the right. On the desktop from a dive pane of 900 px, on iPad from 900 pt too (a 13-inch iPad in
+   * landscape, 924 pt beside the 442 pt list; 1000 pt until the wider list of 15 December 2026, Christian's choice); the width is the pane's (the fields' first laid-out parent: the detail's body is display: contents), followed
    * live, so dragging the table's handle switches it.
    */
   let hostWidth = $state(0);
@@ -923,7 +923,7 @@
     observer.observe(host);
     return () => observer.disconnect();
   });
-  const gearColumns = $derived(twoColumns || (layout.desktop && !reading && hostWidth >= 900) || (reading && hostWidth >= 1000));
+  const gearColumns = $derived(twoColumns || (layout.desktop && !reading && hostWidth >= 900) || (reading && hostWidth >= 900));
   /** Lest in the first column: with the two columns, and in the iPad's one column (its mock-ups' order). */
   const weightsFirst = $derived(gearColumns || reading);
   const wideReading = $derived(reading && gearColumns && tab === 'equipment');
