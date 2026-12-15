@@ -79,8 +79,10 @@ export async function equipmentColumnsFlows(h) {
       return 1;
     });
     await tab.run(() => (document.querySelector('.bc-desktop-logbook--row')?.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true })), 1));
-    await waitFor(tab, () => !!document.querySelector('.bc-dive-detail [role="tab"][data-tab="equipment"]'));
-    await tab.run(() => (/** @type {HTMLElement|null} */ (document.querySelector('.bc-dive-detail [role="tab"][data-tab="equipment"]'))?.click(), 1));
+    // The detail pane that is on screen: while the pane of the row opens, the page can still hold the previous pane (hidden, with its
+    // own tab row); the first match of a selector was that one and the click went to a tab nobody sees.
+    await waitFor(tab, () => [...document.querySelectorAll('.bc-dive-detail [role="tab"][data-tab="equipment"]')].some((t) => !t.closest('.bc-pane-opening') && t.getBoundingClientRect().width > 0));
+    await tab.run(() => ([...document.querySelectorAll('.bc-dive-detail [role="tab"][data-tab="equipment"]')].filter((t) => !t.closest('.bc-pane-opening') && t.getBoundingClientRect().width > 0).pop()?.click(), 1));
     await waitFor(tab, () => !!document.querySelector('[data-card="kit"]') && !!document.querySelector('[data-card="other-gear"]'));
     await sleep(600);
     let s = await tab.run(read);

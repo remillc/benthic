@@ -498,8 +498,8 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
             clear: async (kind) => localStorage.removeItem(key(kind)),
           };
         })(),
-        // The recent logbooks (the desktop layout reads them at start): none, as on a first run.
-        logbooks: { recent: async () => [], exists: async () => ({}), forget: async () => [], clearRecent: async () => [] },
+        // The recent logbooks (the desktop layout reads them at start): none, as on a first run. `rename` is called at start once a logbook has a name (after a .benthic import); without it the boot threw.
+        logbooks: { recent: async () => [], exists: async () => ({}), forget: async () => [], clearRecent: async () => [], rename: async () => null },
         fs: new Proxy({}, { get: (_, op) => (o) => call('fs', op, o) }),
         media: { call: (op, o) => call('media', op, o) },
         mediaUrl: (hash, mime) => `http://127.0.0.1:${mediaPort}/${hash}?type=${encodeURIComponent(mime || '')}`,
@@ -4204,7 +4204,7 @@ if (isMain) {
       ['desktop equipment', '--equipment-only', 25, !phoneOnly && !tabletOnly && !welcomeOnly, () => desktopEquipmentFlows({ ...harness, shot })],
       // The import of a .benthic file, on every device (tests/e2e/benthic-import-flow.mjs).
       ['benthic import', '--benthic-import-only', 90, !phoneOnly && !tabletOnly && !welcomeOnly, async () => {
-        try { await benthicImportFlows({ ...harness, shot, work, core, seeded }); } finally {
+        try { await benthicImportFlows({ ...harness, shot, work, core, seeded, home }); } finally {
           // The « Remplacer » flows leave the harness core with the file's dives (no cylinders); the blocks that follow in this process
           // (cylinder types, ...) expect the sample logbook, which is loaded again into the same repository (the app reopens it at start).
           await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
