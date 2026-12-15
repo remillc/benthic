@@ -455,6 +455,9 @@
       await signOut({ deleteCopy: false });
     } catch (e) {
       console.error('Signing out', e);
+      // The sign-in is cancelled all the same: the session it saved is forgotten on this device.
+      await BenthicCore.serverSessionClear().catch(() => {});
+      setBenthicPlusAccount({ signedIn: false });
     }
     try {
       await startWithoutAccount();

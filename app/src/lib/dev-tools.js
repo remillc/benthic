@@ -87,7 +87,7 @@ export function createDevTools(deps) {
         return;
       } else {
         if (s.signedIn) await app.signOut({ deleteCopy: false });
-        // The session is forgotten even when the logbook was never connected through it (app.signOut only clears it then).
+        // The session is forgotten here too: a development session store that app.signOut does not reach.
         if (s.signedIn) await session.clear?.();
         store.removeItem(SUBSCRIBED_KEY);
         setAccount({ signedIn: false, email: '', subscribed: false });

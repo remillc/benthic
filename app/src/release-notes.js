@@ -211,6 +211,13 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'fixed',
+          fr: '« Quel carnet gardez-vous ? » : « Annuler la connexion » vous déconnecte vraiment, et le carnet de l’appareil reste tel quel.',
+          en: '“Which logbook do you keep?”: “Cancel sign-in” really signs you out, and the device’s logbook stays as it was.',
+          de: '„Welches Logbuch behalten Sie?“: „Anmeldung abbrechen“ meldet dich wirklich ab, und das Logbuch auf dem Gerät bleibt unverändert.',
+          es: '«¿Qué diario conserva?»: «Cancelar el inicio de sesión» cierra tu sesión de verdad, y el diario del dispositivo queda como estaba.',
+        },
+        {
+          label: 'fixed',
           only: 'mobile',
           fr: 'Les conditions de la version gratuite disent maintenant que le carnet est conservé sur l’appareil.',
           en: 'The terms of the free version now say that the logbook is kept on the device.',

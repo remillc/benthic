@@ -1078,8 +1078,12 @@ export async function startApp() {
  */
 export async function signOut({ deleteCopy = false } = {}) {
   await BenthicCore.signOut({ deleteCopy });
-  // The Benthic server's session goes with the logbook that was connected through it (the tokens are erased).
-  if (logbook.benthicPlus || benthicPlusAccount.signedIn) {
+  // The Benthic server's session goes too (the tokens are erased): the one of the logbook connected through it, of the account
+  // shown signed in, and any session this device still holds. « Annuler la connexion » of « Quel carnet gardez-vous ? » comes
+  // after the sign-in saved its session but before anything says signed in: kept, it signed the device in again as soon as
+  // the device's logbook opened, and at every start (15 December 2026).
+  const token = await savedSessionToken();
+  if (logbook.benthicPlus || benthicPlusAccount.signedIn || token) {
     // The server ends the session and drops this device's push tokens (never waited for long, never fatal).
     await signOutPush();
     // Also when no push token was sent (the push client ends the session only then): the console must not list this device any more.
