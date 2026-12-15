@@ -192,7 +192,8 @@ export async function benthicImportFlows(h) {
         // The day is written in the date format of Settings (« system » by default): 2026-11-20 or 20 nov. 2026, whatever the locale.
         detail: /(Export complet de Benthic|Full Benthic export), .*(2026-11-20|20 nov|20\/11\/2026|11\/20\/2026|Nov(ember)? 20)/.test(page),
         title: text('benthicImport.contentsTitle').test(page),
-        dives: new RegExp(`${diveCount} · 48`).test(page),
+        // One sentence since 9 December 2026 (4e4ca17e): « 312 plongées et 48 sites ».
+        dives: new RegExp(`${diveCount} (plongées?|dives?) (et|and) 48 sites?`).test(page),
         equipment: /(2 pièces · 1 kit|2 items · 1 kit)/.test(page),
         profile: /(3 brevets|3 certifications)/.test(page),
         note: text('benthicImport.note').test(page) || text('benthicImport.notePhone').test(page) || text('benthicImport.noteDesktop').test(page) || text('benthicImport.noteIphone').test(page),

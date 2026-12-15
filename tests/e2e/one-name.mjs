@@ -198,12 +198,12 @@ export async function oneNameFlows(h) {
     expect(`${name}: « Équipement réuni » after the join`, {
       shown: true,
       title: 'Équipement réuni',
-      texts: [
+      texts: JSON.stringify([
         'L’équipement de cet appareil est maintenant dans votre compte et se synchronise avec vos autres appareils : 12 pièces reconnues, 3 ajoutées.',
         '2 pièces semblables sont gardées séparément. Si c’est la même pièce, fusionnez-les depuis leur fiche dans Équipement.',
-      ],
-      buttons: ['OK'],
-    }, { shown, ...dialog });
+      ]),
+      buttons: JSON.stringify(['OK']),
+    }, { shown, ...dialog, texts: JSON.stringify(dialog.texts), buttons: JSON.stringify(dialog.buttons) });
     await snap(tab, `${name}-joined`);
     await tab.run(() => (document.querySelector('.bc-joined [data-action="ok"]').click(), 1));
     await sleep(600);

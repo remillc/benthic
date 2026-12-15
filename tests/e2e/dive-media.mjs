@@ -128,7 +128,8 @@ export async function diveMediaFlows(h) {
     tab.run(async () => {
       // The tablet's tabs: the pictures belong to Notes (task 2026-11-27-413).
       if (!document.querySelector('.bc-dive-media') && innerWidth >= 768) {
-        document.querySelector('.bc-dive-detail [role="tab"][data-tab="notes"]')?.click();
+        // The visible one: a second, hidden detail page also holds a Notes tab on the desktop.
+        [...document.querySelectorAll('.bc-dive-detail [role="tab"][data-tab="notes"]')].find((x) => x.getClientRects().length)?.click();
         await new Promise((r) => setTimeout(r, 600));
       }
       const root = document.querySelector('.bc-dive-media') ?? document.querySelector('.bc-dive-detail--end');

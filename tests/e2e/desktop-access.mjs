@@ -103,7 +103,7 @@ export async function desktopAccessFlows(h) {
     line: document.querySelector('.bc-desktop-activation--plan-line')?.textContent?.trim(),
   }));
   expect('plan Bureau: the plan line, then create or import', {
-    title: 'Pour commencer', pill: 'Benthic Bureau', kind: 'Achat unique', line: 'Votre carnet est gardé sur cet ordinateur.', rows: 'Commencer un carnet sur cet ordinateur|Importer un carnet',
+    title: 'Pour commencer', pill: 'Benthic Bureau', kind: 'Achat unique', line: 'Votre carnet, enregistré où vous voulez : sur votre ordinateur, dans un dépôt git ou sur un serveur WebDAV.', rows: 'Nouveau carnet|Ouvrir un carnet',
   }, { title: await title(tab), ...r, rows: list.map((x) => x.title).join('|') });
   if (process.env.BC_SHOTS) await shot(tab, 'access-7-forfait-bureau');
   await tab.run(() => document.querySelector('.bc-desktop-activation--plan .bc-desktop-activation--link')?.click());
@@ -114,7 +114,7 @@ export async function desktopAccessFlows(h) {
     items: [...document.querySelectorAll('.bc-desktop-plan-sheet li')].map((e) => e.textContent.trim()).join('|'),
   }));
   expect('plan Bureau: « Ce qui est inclus » opens « Votre forfait »', {
-    sheetTitle: 'Votre forfait', items: 'L’app Benthic sur cet ordinateur|Votre carnet, gardé sur cet ordinateur|Exportation et importation de carnets',
+    sheetTitle: 'Votre forfait', items: 'L’app Benthic sur cet ordinateur|Votre carnet, enregistré où vous voulez : sur votre ordinateur, dans un dépôt git ou sur un serveur WebDAV|Exportation et importation de carnets',
   }, r);
   if (process.env.BC_SHOTS) await shot(tab, 'access-8-votre-forfait-bureau');
   tab.ws.close();
@@ -125,7 +125,7 @@ export async function desktopAccessFlows(h) {
   await waitFor(tab, () => !!document.querySelector('.bc-desktop-activation--plan'));
   await sleep(500);
   list = await rows(tab);
-  expect('plan Bureau on a Mac: the texts say « ce Mac »', { line: 'Votre carnet est gardé sur ce Mac.', create: 'Commencer un carnet sur ce Mac' },
+  expect('plan Bureau on a Mac: the texts say « ce Mac »', { line: 'Votre carnet, enregistré où vous voulez : sur votre ordinateur, dans un dépôt git ou sur un serveur WebDAV.', create: 'Nouveau carnet' },
     { line: await tab.run(() => document.querySelector('.bc-desktop-activation--plan-line')?.textContent?.trim()), create: list[0]?.title });
   if (process.env.BC_SHOTS) await shot(tab, 'access-7m-forfait-bureau-mac');
   tab.ws.close();
@@ -359,7 +359,7 @@ export async function desktopAccessFlows(h) {
     backup: [...document.querySelectorAll('.bc-desktop-account--entry-title')].map((e) => e.textContent.trim()).join('|'),
   }));
   expect('account Bureau: the plan, the logbook kept here, when the plan was checked, no backup', {
-    status: true, row: 'Votre forfait', pill: 'Benthic Bureau', kind: 'Achat unique', kept: 'Carnet gardé sur cet ordinateur', checked: true, backup: 'Réglages|À propos',
+    status: true, row: 'Votre forfait', pill: 'Benthic Bureau', kind: 'Achat unique', kept: 'Carnet enregistré où vous voulez', checked: true, backup: 'Réglages|À propos',
   }, { ...r, status: /^Benthic Bureau · \d+ plongées?$/.test(plain(r.status) ?? '') });
   if (process.env.BC_SHOTS) await shot(tab, 'access-13-compte-bureau');
   await tab.run(() => document.querySelector('.bc-desktop-account--plan')?.click());
