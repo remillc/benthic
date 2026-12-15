@@ -1748,6 +1748,29 @@ class BenthicCorePlugin : Plugin() {
                 Log.i(TAG, "deviceLog: the device's logbook removed (it existed: $exists)")
                 call.resolve(JSObject().put("removed", exists))
             }
+            "keepOpen" -> {
+                // « Se déconnecter » of Benthic+, the copy kept (15 December 2026): the account's logbook in memory becomes
+                // this device's own, saved apart (carnet.new, then renamed). The account's local copy is not touched. A
+                // device logbook already there is replaced only when the web layer says so, and is moved aside, never deleted.
+                if (exists && call.getBoolean("replace", false) != true) {
+                    call.reject("EXISTS", "EXISTS")
+                    return@onCoreThread
+                }
+                val kept = File(context.filesDir, "carnet.new")
+                if (kept.exists()) kept.deleteRecursively()
+                NativeCore.keepOpenLog("${kept.absolutePath}[main]")
+                if (repoDir.exists() && !repoDir.renameTo(File(context.filesDir, "carnet.before-${System.currentTimeMillis()}"))) {
+                    kept.deleteRecursively()
+                    call.reject("FAILED", "FAILED")
+                    return@onCoreThread
+                }
+                if (!kept.renameTo(repoDir)) {
+                    call.reject("FAILED", "FAILED")
+                    return@onCoreThread
+                }
+                Log.i(TAG, "deviceLog: the open logbook kept as the device's (replaced: $exists)")
+                call.resolve(JSObject().put("kept", true))
+            }
             else -> call.reject("BAD_REQUEST", "BAD_REQUEST")
         }
     }

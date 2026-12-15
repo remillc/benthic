@@ -2234,6 +2234,11 @@
     "textPendingServer": {
       "one": "{n} Änderung ist noch nicht an den Server gesendet. Wenn du dich trotzdem abmeldest, wird sie bei der nächsten Anmeldung von diesem Gerät aus gesendet. Der Zugang wird von diesem Gerät gelöscht.",
       "other": "{n} Änderungen sind noch nicht an den Server gesendet. Wenn du dich trotzdem abmeldest, werden sie bei der nächsten Anmeldung von diesem Gerät aus gesendet. Der Zugang wird von diesem Gerät gelöscht."
+    },
+    "textNoneServerKept": "Das Logbuch bleibt auf dem Server. Dieses Gerät behält eine Kopie, ohne Konto geöffnet: Deine Änderungen bleiben hier, nichts wird gesendet.",
+    "textPendingServerKept": {
+      "one": "{n} Änderung ist noch nicht an den Server gesendet. Wenn du dich trotzdem abmeldest, wird sie bei der nächsten Anmeldung von diesem Gerät aus gesendet. Dieses Gerät behält eine Kopie des Logbuchs, ohne Konto geöffnet.",
+      "other": "{n} Änderungen sind noch nicht an den Server gesendet. Wenn du dich trotzdem abmeldest, werden sie bei der nächsten Anmeldung von diesem Gerät aus gesendet. Dieses Gerät behält eine Kopie des Logbuchs, ohne Konto geöffnet."
     }
   },
   "deleteAccount": {

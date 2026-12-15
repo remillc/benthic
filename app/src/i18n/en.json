@@ -2206,6 +2206,11 @@
     "textPendingServer": {
       "one": "{n} change is not sent to the server yet. If you sign out anyway, it will be sent the next time you sign in from this device. The access is erased from this device.",
       "other": "{n} changes are not sent to the server yet. If you sign out anyway, they will be sent the next time you sign in from this device. The access is erased from this device."
+    },
+    "textNoneServerKept": "The logbook stays on the server. This device keeps a copy, open without an account: your changes stay here, nothing is sent.",
+    "textPendingServerKept": {
+      "one": "{n} change is not sent to the server yet. If you sign out anyway, it will be sent the next time you sign in from this device. This device keeps a copy of the logbook, open without an account.",
+      "other": "{n} changes are not sent to the server yet. If you sign out anyway, they will be sent the next time you sign in from this device. This device keeps a copy of the logbook, open without an account."
     }
   },
   "deleteAccount": {

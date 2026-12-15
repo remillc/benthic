@@ -31,6 +31,8 @@ import { sheetVariant } from './account-sheet.js';
 import { loadBenthicPlusAccount, benthicPlusAccount, benthicPlusSubscriber, endDroppedSession, savedSessionToken, setBenthicPlusAccount } from './benthic-plus-state.svelte.js';
 import { isIgnoredCloudAccount } from './subsurface-cloud.js';
 import { isServerRepository } from './server-logbook.js';
+import { afterSignOut } from './sign-out-keep.js';
+import { deviceLogbookAccount, forgetDeviceAccount, sameAccount } from './two-logbooks.js';
 import { signalAccountData } from './account-sync-signal.js';
 import { signOutPush } from './push-notifications.svelte.js';
 import { assignMissingIds, idsLookIncomplete, noteIdsList, useDives } from './dive-id.js';
@@ -1072,11 +1074,18 @@ export async function startApp() {
 
 /**
  * Signs out (spec, section 4, "Sign out"): the core closes the log and forgets
- * the account, the credentials are forgotten, and first launch is shown. The
- * device copy is kept, unless deleteCopy (refused while changes are not sent).
+ * the account, and the credentials are forgotten. The account's device copy is
+ * kept for the next sign-in, unless deleteCopy (refused while changes are not
+ * sent). On the release edition's phones and tablets, without deleteCopy, the
+ * app then stays open on a logbook of this device, without account
+ * (lib/sign-out-keep.js): a copy of the account's logbook, or the device's own;
+ * otherwise first launch is shown.
  * @param {{ deleteCopy?: boolean }} [options]
+ * @returns {Promise<'welcome'|'keep'|'device'>} what is on screen after: first launch, the copy of the account's logbook,
+ *   or the device's own logbook
  */
 export async function signOut({ deleteCopy = false } = {}) {
+  const after = await keepLogbookAtSignOut(deleteCopy);
   await BenthicCore.signOut({ deleteCopy });
   // The Benthic server's session goes too (the tokens are erased): the one of the logbook connected through it, of the account
   // shown signed in, and any session this device still holds. « Annuler la connexion » of « Quel carnet gardez-vous ? » comes
@@ -1091,7 +1100,51 @@ export async function signOut({ deleteCopy = false } = {}) {
     await BenthicCore.serverSessionClear();
   }
   setBenthicPlusAccount({ signedIn: false });
-  forgetAccount(true);
+  if (after === 'welcome') {
+    forgetAccount(true);
+    return after;
+  }
+  forgetAccount(false);
+  try {
+    await startWithoutAccount();
+  } catch (e) {
+    // Signed out all the same: the logbook's own error screen says what failed.
+    console.error('Opening the device logbook after signing out', e);
+  }
+  return after;
+}
+
+/**
+ * Before the core closes the account's logbook: what signing out leaves (lib/sign-out-keep.js), and for `keep` the copy of
+ * the account's logbook as this device's own, written while it is still in memory. A copy that fails leaves the first
+ * launch, as before: nothing is lost, the account's hidden copy is still there.
+ * @param {boolean} deleteCopy
+ * @returns {Promise<'welcome'|'keep'|'device'>}
+ */
+async function keepLogbookAtSignOut(deleteCopy) {
+  const desktop = !!(/** @type {any} */ (globalThis).benthicDesktop);
+  if (!isRelease || desktop || deleteCopy) return 'welcome';
+  try {
+    const device = await BenthicCore.deviceLog({ action: 'exists' });
+    const deviceDives = device.exists ? (await BenthicCore.deviceLog({ action: 'count' })).count : 0;
+    const after = afterSignOut({
+      release: isRelease,
+      desktop,
+      deleteCopy,
+      accountOpen: logbook.benthicPlus && !logbook.loading && !logbook.error,
+      deviceExists: !!device.exists,
+      deviceDives,
+      sameAccount: sameAccount(deviceLogbookAccount(), logbook.repository),
+    });
+    if (after !== 'keep') return after;
+    await BenthicCore.deviceLog({ action: 'keepOpen', replace: !!device.exists });
+    // The copy is a logbook of its own: the next sign-in asks which one to keep.
+    forgetDeviceAccount();
+    return 'keep';
+  } catch (e) {
+    console.error('Keeping the logbook on this device', e);
+    return 'welcome';
+  }
 }
 
 /**

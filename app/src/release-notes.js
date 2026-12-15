@@ -50,6 +50,14 @@ export const RELEASE_NOTES = {
           es: 'Android: si «Android System WebView» es demasiado antiguo, la app propone actualizarlo.',
         },
         {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Après « Se déconnecter » de Benthic+, votre carnet reste ouvert sur l’appareil, sans compte : vous le consultez et le modifiez, rien n’est envoyé.',
+          en: 'After “Sign out” of Benthic+, your logbook stays open on the device, without an account: you view and edit it, nothing is sent.',
+          de: 'Nach „Abmelden“ von Benthic+ bleibt dein Logbuch auf dem Gerät geöffnet, ohne Konto: Du kannst es ansehen und ändern, nichts wird gesendet.',
+          es: 'Tras «Cerrar sesión» en Benthic+, tu diario sigue abierto en el dispositivo, sin cuenta: lo consultas y lo editas, y no se envía nada.',
+        },
+        {
           label: 'fixed',
           only: 'mobile',
           fr: 'Petite tablette à l’horizontale : l’écran « Pour commencer » tient en entier, sans défiler.',
