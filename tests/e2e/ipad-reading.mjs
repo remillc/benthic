@@ -260,6 +260,14 @@ export async function ipadReadingFlows(h) {
     await waitFor(tab, () => !!document.querySelector('#view-logbook > .page-current.bc-dive-detail .bc-desktop-dive-fields'));
     await sleep(1200);
     expect(`${name}: the selected dive #D4E2F2`, { selected: 'rgb(212, 226, 242)' }, await tab.run(selectedColour));
+    // The list 30 % wider in landscape (Christian, 15 December 2026, over tablette-carnet's 340 pt): 442 pt; 320 in portrait.
+    const panes = await tab.run(() => {
+      const list = document.querySelector('#view-logbook > .page-master')?.getBoundingClientRect();
+      const page = [...document.querySelectorAll('#view-logbook > .page.bc-dive-detail')].find((x) => /page-current/.test(x.className))?.getBoundingClientRect();
+      return { list: Math.round(list?.width ?? -1), diveLeft: Math.round(page?.left ?? -1), diveWidth: Math.round(page?.width ?? -1) };
+    });
+    const listWidth = height > width ? 320 : 442;
+    expect(`${name}: the list ${listWidth} pt wide, the dive the rest`, { list: listWidth, diveLeft: listWidth, diveWidth: width - listWidth }, panes);
     await goTab(tab, 'info');
     await scrollDive(tab, 0);
     const d = await tab.run(dive);
