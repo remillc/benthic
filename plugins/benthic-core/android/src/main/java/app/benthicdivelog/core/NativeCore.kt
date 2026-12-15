@@ -29,6 +29,7 @@ internal object NativeCore {
     external fun alphaCacheOpen(id: String): String
     external fun pendingChanges(): String
     external fun cloudSignOut(deleteCopy: Boolean)
+    external fun keepOpenLog(log: String)
     external fun editDive(id: Int, changes: String): String
     external fun undo(redo: Boolean): String
     external fun getTrip(id: Int): String

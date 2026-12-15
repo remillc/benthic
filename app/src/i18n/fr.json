@@ -2206,6 +2206,11 @@
     "textPendingServer": {
       "one": "{n} modification n’est pas encore envoyée au serveur. Si vous vous déconnectez quand même, elle sera envoyée à votre prochaine connexion depuis cet appareil. L’accès est effacé de cet appareil.",
       "other": "{n} modifications ne sont pas encore envoyées au serveur. Si vous vous déconnectez quand même, elles seront envoyées à votre prochaine connexion depuis cet appareil. L’accès est effacé de cet appareil."
+    },
+    "textNoneServerKept": "Le carnet reste sur le serveur. Cet appareil en garde une copie, ouverte sans compte : vos modifications restent ici, rien n’est envoyé.",
+    "textPendingServerKept": {
+      "one": "{n} modification n’est pas encore envoyée au serveur. Si vous vous déconnectez quand même, elle sera envoyée à votre prochaine connexion depuis cet appareil. Cet appareil garde une copie du carnet, ouverte sans compte.",
+      "other": "{n} modifications ne sont pas encore envoyées au serveur. Si vous vous déconnectez quand même, elles seront envoyées à votre prochaine connexion depuis cet appareil. Cet appareil garde une copie du carnet, ouverte sans compte."
     }
   },
   "deleteAccount": {

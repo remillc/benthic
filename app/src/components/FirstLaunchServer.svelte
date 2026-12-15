@@ -451,13 +451,19 @@
   async function twoSignOut() {
     if (twoBusy) return;
     twoBusy = true;
+    /** @type {'welcome'|'keep'|'device'} */
+    let after = 'welcome';
     try {
-      await signOut({ deleteCopy: false });
+      after = await signOut({ deleteCopy: false });
     } catch (e) {
       console.error('Signing out', e);
+      // The sign-in is cancelled all the same: the session it saved is forgotten on this device.
+      await BenthicCore.serverSessionClear().catch(() => {});
+      setBenthicPlusAccount({ signedIn: false });
     }
     try {
-      await startWithoutAccount();
+      // The phones and tablets already opened the device's logbook while signing out.
+      if (after === 'welcome') await startWithoutAccount();
     } finally {
       twoBusy = false;
       resetFlow();

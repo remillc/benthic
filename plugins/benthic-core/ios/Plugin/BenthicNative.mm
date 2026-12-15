@@ -386,6 +386,12 @@ static void send_import_progress(int done, int total)
 	return ok_or_fail(benthic::cloud_sign_out(deleteCopy, message), message, error);
 }
 
++ (BOOL)keepOpenLog:(NSString *)log error:(NSError **)error
+{
+	std::string message;
+	return ok_or_fail(benthic::keep_open_log(str(log), message), message, error);
+}
+
 + (NSString *)cloudDeleteAccount:(NSString *)password keepDivesIn:(NSString *)keepDivesIn error:(NSError **)error
 {
 	std::string json, message;

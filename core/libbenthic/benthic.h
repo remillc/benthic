@@ -150,6 +150,12 @@ int alpha_cache_open(const std::string &id, std::string &json, std::string &erro
 // The app forgets the stored credentials itself.
 int cloud_sign_out(bool delete_copy, std::string &error);
 
+// Signing out of Benthic+ without erasing the copy (15 December 2026): the log in memory (the account's) is saved as a
+// new log without account at `log` ("path[branch]"), as cloud_delete_account keeps the dives: every dive, trip, site
+// and setting, written by Subsurface's own save, local only (no remote). Refused when a log is already there
+// (KEEP_TARGET_EXISTS); the log in memory is not changed. The account's own local copy is not touched.
+int keep_open_log(const std::string &log, std::string &error);
+
 // Deletes the cloud account (spec, section 4, "Delete the account"). NEVER
 // called by automated tests. `password` is the password typed again; it must
 // be the account's (WRONG_PASSWORD, no request). Refused while changes are not

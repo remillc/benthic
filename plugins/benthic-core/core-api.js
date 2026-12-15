@@ -793,11 +793,14 @@ export function withWaterType(result) {
  *   turned off or signed out on the iPhone) or BAD_REQUEST (empty name). Only the iOS side has an implementation;
  *   the JavaScript calls it on an iPhone only.
  * @property {(options: {source: 'empty'|'import'|'device', path?: string}) => Promise<CloudDives & {imported: number}>} createLog
- * @property {(options: {action: 'exists'|'count'|'import'|'remove'}) => Promise<any>} deviceLog
+ * @property {(options: {action: 'exists'|'count'|'import'|'remove'|'keepOpen', replace?: boolean}) => Promise<any>} deviceLog
  *   The dives logged on this device without an account: "exists" ({exists}) checks for a logbook without loading it,
  *   "count" ({count}), "remove" ({removed}: the device's own logbook is deleted from the app; only after it was
  *   written to a .benthic file and the account's logbook is on the device, to-do #347),
  *   read apart; "import" adds them to the account's log, one undoable step (EditResult).
+ *   "keepOpen" ({kept}, signing out of Benthic+ on a phone or tablet, lib/sign-out-keep.js): the logbook in memory (the
+ *   account's) is saved as the device's own logbook, without account; rejects with EXISTS when the device holds one,
+ *   unless `replace` (the old one is moved aside, never deleted). Not on the desktop (BAD_REQUEST).
  *   First logbook of the new account (the only step that writes to it), then its
  *   credentials are stored. "import": the downloaded file, deleted afterwards.
  * @property {(options: {id: number, changes: Record<string, string|number|string[]>}) => Promise<EditResult>} editDive
@@ -1262,6 +1265,7 @@ export const BenthicCore = {
     const result = await native.deviceLog(options);
     if (options.action === 'exists') return { exists: result.exists };
     if (options.action === 'remove') return { removed: result.removed === true };
+    if (options.action === 'keepOpen') return { kept: result.kept === true };
     return options.action === 'count' ? { count: result.count } : JSON.parse(result.json);
   },
   async deleteAccount(options) {

@@ -183,7 +183,7 @@ test('state: with a session the server decides, whatever the device flag says; t
 });
 
 test('free signed out, from a session the logbook never connected: the session is forgotten anyway', async () => {
-  // app.signOut only clears the session of a logbook opened through it: the dev tool clears it itself.
+  // The dev tool clears the session itself, whatever app.signOut does.
   const t = setup({ session: { email: 'essai-a@benthic.test', token: 'tok' } });
   await t.tools.toFree('signOut');
   assert.equal((await t.tools.state()).signedIn, false);

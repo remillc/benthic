@@ -1052,6 +1052,23 @@ int cloud_sign_out(bool delete_copy, std::string &error)
 	return 0;
 }
 
+int keep_open_log(const std::string &log, std::string &error)
+{
+	if (log.find('[') == std::string::npos) {
+		error = "NOT_GIT";
+		return -1;
+	}
+	if (log_exists(log.substr(0, log.find('[')))) {
+		error = "KEEP_TARGET_EXISTS";
+		return -1;
+	}
+	if (git_create_local_repo(log) || save_as(log, error)) {
+		error = "KEEP_FAILED: " + error;
+		return -1;
+	}
+	return 0;
+}
+
 // Port of CloudStorageAuthenticate::deleteAccount() (core/cloudstorage.cpp):
 // POST "email password" as text/plain to cloud_base_url + "/delete-account",
 // the same URL as Subsurface (the base ends with "/", hence "//").

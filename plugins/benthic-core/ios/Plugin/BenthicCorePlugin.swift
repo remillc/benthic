@@ -768,6 +768,29 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
                     }
                 }
                 call.resolve(["removed": exists])
+            case "keepOpen":
+                // « Se déconnecter » of Benthic+, the copy kept (15 December 2026): the account's logbook in memory becomes
+                // this device's own, saved apart (carnet.new, then moved). The account's local copy is not touched. A device
+                // logbook already there is replaced only when the web layer says so, and is moved aside, never deleted.
+                if exists && !call.getBool("replace", false) {
+                    call.reject("EXISTS", "EXISTS")
+                    return
+                }
+                let fileManager = FileManager.default
+                let kept = home.appendingPathComponent("carnet.new")
+                if fileManager.fileExists(atPath: kept.path) { try? fileManager.removeItem(at: kept) }
+                try BenthicNative.keepOpenLog(kept.path + "[main]")
+                do {
+                    if fileManager.fileExists(atPath: repoDir.path) {
+                        try fileManager.moveItem(at: repoDir, to: home.appendingPathComponent("carnet.before-\(timestamp())"))
+                    }
+                    try fileManager.moveItem(at: kept, to: repoDir)
+                } catch {
+                    try? fileManager.removeItem(at: kept)
+                    call.reject("FAILED", "FAILED")
+                    return
+                }
+                call.resolve(["kept": true])
             default:
                 call.reject("BAD_REQUEST", "BAD_REQUEST")
             }

@@ -2355,6 +2355,12 @@
       "one": "{n} cambio aún no se ha enviado al servidor. Si cierras sesión de todos modos, se enviará la próxima vez que inicies sesión desde este dispositivo. El acceso se borra de este dispositivo.",
       "many": "{n} cambios aún no se han enviado al servidor. Si cierras sesión de todos modos, se enviarán la próxima vez que inicies sesión desde este dispositivo. El acceso se borra de este dispositivo.",
       "other": "{n} cambios aún no se han enviado al servidor. Si cierras sesión de todos modos, se enviarán la próxima vez que inicies sesión desde este dispositivo. El acceso se borra de este dispositivo."
+    },
+    "textNoneServerKept": "El diario permanece en el servidor. Este dispositivo guarda una copia, abierta sin cuenta: tus cambios se quedan aquí y no se envía nada.",
+    "textPendingServerKept": {
+      "one": "{n} cambio aún no se ha enviado al servidor. Si cierras sesión de todos modos, se enviará la próxima vez que inicies sesión desde este dispositivo. Este dispositivo guarda una copia del diario, abierta sin cuenta.",
+      "many": "{n} cambios aún no se han enviado al servidor. Si cierras sesión de todos modos, se enviarán la próxima vez que inicies sesión desde este dispositivo. Este dispositivo guarda una copia del diario, abierta sin cuenta.",
+      "other": "{n} cambios aún no se han enviado al servidor. Si cierras sesión de todos modos, se enviarán la próxima vez que inicies sesión desde este dispositivo. Este dispositivo guarda una copia del diario, abierta sin cuenta."
     }
   },
   "deleteAccount": {
