@@ -11390,7 +11390,7 @@ Before going online: the data retention of the Google Analytics property must be
 
 **Report (14 December 2026, branch `feature/site-analytics-602`).** `site/analytics.js`, checked in Chrome by `tests/visual/site-consent.mjs` (Google answered by a stub, never reached); pictures beside the mock-ups in `F:/projets/benthic-claude/visual-602`. Difference from the mock-ups: German and Spanish say « deiner » and « tu », not « Ihrer » and « su », as the rest of the site. Added: the pages of the app's links and the 404 page are never measured, and Google gets the addresses without their parameters. The retention is set to 14 months in the property (Christian, 14 December 2026).
 
-## [ ] 2026-12-15-603 After the sign-in to Benthic+: ask before sending the device's logbook, and « Exporter ce carnet » instead of the automatic copy
+## [x] 2026-12-15-603 After the sign-in to Benthic+: ask before sending the device's logbook, and « Exporter ce carnet » instead of the automatic copy
 
 Christian decided this on 15 December 2026. It changes the decision of 9 December 2026 (case 2) and task 567 (case 4). After a successful sign-in, the app looks at the device and the account, then:
 
@@ -11411,10 +11411,10 @@ Christian decided this on 15 December 2026. It changes the decision of 9 Decembe
 **Mock-ups** (in `docs/mockups`): phone `android-serveur-conserver*`, `android-serveur-deux-carnets*`; Android tablet `android-tablette-serveur-conserver*-paysage`, `android-tablette-serveur-deux-carnets*-paysage`; iPhone `ios-serveur-conserver*`, `ios-serveur-deux-carnets*`; iPad `ipad-serveur-conserver*`, `ipad-serveur-deux-carnets*` (the new `-exporte` boards show the message after an export).
 
 **Check (tick each in your report):**
-- [ ] The four cases after a sign-in (e-mail code, Google, Apple, after a purchase), on phone, tablet, iPhone, iPad.
-- [ ] Case 2: Conserver, Ne pas conserver, export then back to the screen with the message; cancelling the save dialog changes nothing.
-- [ ] Case 4: no file written unless « Exporter ce carnet »; the footer does not select the card; both cards export.
-- [ ] fr.json texts and the other languages; screenshots beside the mock-ups.
+- [x] The four cases after a sign-in (e-mail code, Google, Apple, after a purchase), on phone, tablet, iPhone, iPad.
+- [x] Case 2: Conserver, Ne pas conserver, export then back to the screen with the message; cancelling the save dialog changes nothing.
+- [x] Case 4: no file written unless « Exporter ce carnet »; the footer does not select the card; both cards export.
+- [x] fr.json texts and the other languages; screenshots beside the mock-ups.
 
 ## [ ] 2026-12-15-604 Mock-ups brought up to date with the code (TODOs 310, 315, 320, 344, 345, 346, 348, 357)
 
