@@ -98,6 +98,14 @@ export const RELEASE_NOTES = {
           es: 'Tableta pequeña en horizontal: la pantalla «Para empezar» cabe entera, sin desplazarse.',
         },
         {
+          label: 'fixed',
+          only: 'mobile',
+          fr: 'Téléphone Android : la barre du bas (Carnet, Sites, Statistiques, Outils) s’affiche dès la première ouverture du carnet.',
+          en: 'Android phone: the bottom bar (Logbook, Sites, Statistics, Tools) shows from the first time the logbook opens.',
+          de: 'Android-Smartphone: Die untere Leiste (Logbuch, Tauchplätze, Statistik, Werkzeuge) erscheint schon beim ersten Öffnen des Logbuchs.',
+          es: 'Móvil Android: la barra inferior (Diario, Sitios, Estadísticas, Herramientas) aparece desde la primera apertura del diario.',
+        },
+        {
           label: 'improved',
           only: 'mobile',
           fr: 'Tablette à l’horizontale : la liste des plongées du Carnet est plus large.',
