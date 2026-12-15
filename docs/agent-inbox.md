@@ -11430,3 +11430,19 @@ Christian, 14 December 2026. The canvases were updated where they were behind th
 8. **#310**: `site-courriel-code` (the sign-in code e-mail, from `api/src/code-mail.js`). The admin dialogs already match the code (selectable list, 10 December 2026): nothing to do.
 
 **Check:** report each difference between the app and these mock-ups, with a screenshot.
+
+## [ ] 2026-12-15-605 « Cet appareil contient déjà des données »: « Garder seulement les données de mon compte » is no longer drawn as destructive
+
+Christian, December 2026 (correction to task 569's look; the texts and the behaviour do not change). In the dialog, the option « Garder seulement les données de mon compte » / “Keep only my account's data” is no longer red with a bin icon: it takes the same look as « Ajouter les données de cet appareil à mon compte », with a download icon (arrow into a tray).
+
+- **Android phone and Android tablet:** both options are the same tonal blue card (`#D4E2F2`-like container, blue title, grey second line), icon on the left.
+- **iPhone and iPad:** both options are blue rows of the inset list, icon on the left, chevron on the right.
+- **Desktop:** same as Android (its mock-ups were already updated with task 601).
+- The amber warning above the options (« … efface N modifications pas encore envoyées. ») stays as it is.
+
+**Mock-ups** (`docs/mockups`): `compte-autre-*-android`, `android-tablette-compte-autre-*-paysage`, `tablette-compte-autre-*` (iPad), `compte-autre-*-ios`, `bureau-compte-autre-*`.
+
+**Check (tick each in your report):**
+- [ ] No red and no bin icon left on this option, on the five platforms, light and dark.
+- [ ] Both options keep their accessible names and order; the warning is unchanged.
+- [ ] Screenshots beside the mock-ups.
