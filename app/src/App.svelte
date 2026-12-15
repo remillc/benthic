@@ -713,7 +713,8 @@
       margin-left: 0;
       width: 100%;
     }
-    /* iPad: the Carnet's list 340 pt wide in landscape, 320 in portrait (tablette-carnet, tablette-plongee-lecture-portrait). */
+    /* iPad: the Carnet's list 320 pt wide in portrait (tablette-plongee-lecture-portrait); 340 in landscape on a phone held sideways
+       with the iOS tablet layout; 442 on an iPad in landscape (below, Christian, 15 December 2026; tablette-carnet draws 340). */
     :global(html.bc-ipad .views.bc-tablet #view-logbook) {
       --f7-page-master-width: 340px;
     }
@@ -726,6 +727,18 @@
     @media (orientation: landscape) {
       :global(:where(html:not(.bc-desktop-app) .views.bc-tablet #view-logbook)) {
         --f7-page-master-width: 360px;
+      }
+    }
+    /* Tablets in landscape: the Carnet's list 30 % wider, 468 dp on Android (360 + 30 %) and 442 pt on iPad (340 + 30 %).
+       Christian's decision of 15 December 2026, which wins over the mock-ups on this point (android-tablette-* and
+       tablette-carnet draw the old 360 and 340). Portrait, phones held sideways (html without .bc-tablet-screen), the desktop
+       app and the other sections keep their widths. */
+    @media (orientation: landscape) {
+      :global(html.bc-tablet-screen:not(.bc-ipad) .views.bc-tablet #view-logbook) {
+        --f7-page-master-width: 468px;
+      }
+      :global(html.bc-tablet-screen.bc-ipad .views.bc-tablet #view-logbook) {
+        --f7-page-master-width: 442px;
       }
     }
     /* Réglages: the list as wide as its longest name and summary on one line, measured in French and English (« Voyages ·

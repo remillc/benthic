@@ -81,6 +81,14 @@ const tabletScreen = typeof screen !== 'undefined' && Math.min(screen.width, scr
  */
 export const androidPanes = !ios && !desktopApp && tabletScreen;
 
+/**
+ * A tablet (Android or iPad), read from the screen like `tabletScreen`: `html.bc-tablet-screen`. The Carnet's wider list in
+ * landscape (Christian, 15 December 2026, App.svelte) is for tablets only: a phone held sideways, which has the rail or the
+ * sidebar too, and the desktop app keep their list width.
+ */
+export const tabletDevice = !desktopApp && tabletScreen;
+if (tabletDevice && typeof document !== 'undefined') document.documentElement.classList.add('bc-tablet-screen');
+
 /** Width under which the phone layout shows: 600 dp on Android (Material 3 compact), 768 px elsewhere. */
 export const phoneBreakpoint = androidPanes ? 600 : 768;
 

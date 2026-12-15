@@ -65,6 +65,14 @@ export const RELEASE_NOTES = {
           de: 'Kleines Tablet im Querformat: „Erste Schritte“ passt ganz auf den Bildschirm, ohne Scrollen.',
           es: 'Tableta pequeña en horizontal: la pantalla «Para empezar» cabe entera, sin desplazarse.',
         },
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Tablette à l’horizontale : la liste des plongées du Carnet est plus large.',
+          en: 'Tablet held sideways: the dive list in Logbook is wider.',
+          de: 'Tablet im Querformat: Die Tauchgangsliste im Logbuch ist breiter.',
+          es: 'Tableta en horizontal: la lista de inmersiones del Diario es más ancha.',
+        },
       ],
     },
     {
