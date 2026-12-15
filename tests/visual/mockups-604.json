@@ -1,0 +1,498 @@
+[
+ {
+  "name": "p1-offre-android",
+  "mockup": "docs/mockups/android-btplus-offre.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p1-offre-tablette",
+  "mockup": "docs/mockups/android-tablette-btplus-offre-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p1-offre-iphone",
+  "mockup": "docs/mockups/ios-btplus-offre.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p2-importer-android",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p2-importer-tablette",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-importer-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p2-importer-iphone",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ],
+  "note": "no iPhone board of this screen: the Android one"
+ },
+ {
+  "name": "p2-importer-bureau",
+  "mockup": "docs/mockups/bureau-premier-lancement-production-importer.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p2-importer-bureau-macos",
+  "mockup": "docs/mockups/bureau-importer-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ],
+  "platform": "darwin"
+ },
+ {
+  "name": "p3-benthic-android",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer-benthic.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; await new Promise((r) => setTimeout(r, 600)); f.importIsRead({ kind: 'benthic', file: { name: 'Mon carnet.benthic' }, inspection: { exportedAt: '2026-11-20T15:00:00Z', counts: {dives:312,sites:48,gear:14,kits:2,maintenance:5,certifications:3,documents:0,profile:true,media:420,mediaBytes:1300000000,files:900,bytes:1300000000}, sensitive: true }, name: 'Mon carnet', summary: { dives: 312, sites: 48 } }); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p3-benthic-progres-android",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer-benthic-progres.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; const b = await import('/src/lib/benthic-import.svelte.js'); Object.assign(b.benthicRun, { active: true, fileName: 'Mon carnet.benthic', exportedAt: '2026-11-20T15:00:00Z', counts: {dives:312,sites:48,gear:14,kits:2,maintenance:5,certifications:3,documents:0,profile:true,media:420,mediaBytes:1300000000,files:900,bytes:1300000000}, phase: 'data', verified: true, verifyFiles: 900, verifyTotal: 900, fraction: 0.4, done: 120, total: 312 }); await new Promise((r) => setTimeout(r, 600)); f.goReplace('importBenthic'); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p3-benthic-tablette",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-importer-benthic-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; await new Promise((r) => setTimeout(r, 600)); f.importIsRead({ kind: 'benthic', file: { name: 'Mon carnet.benthic' }, inspection: { exportedAt: '2026-11-20T15:00:00Z', counts: {dives:312,sites:48,gear:14,kits:2,maintenance:5,certifications:3,documents:0,profile:true,media:420,mediaBytes:1300000000,files:900,bytes:1300000000}, sensitive: true }, name: 'Mon carnet', summary: { dives: 312, sites: 48 } }); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p3-benthic-progres-tablette",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-importer-benthic-progres-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; const b = await import('/src/lib/benthic-import.svelte.js'); Object.assign(b.benthicRun, { active: true, fileName: 'Mon carnet.benthic', exportedAt: '2026-11-20T15:00:00Z', counts: {dives:312,sites:48,gear:14,kits:2,maintenance:5,certifications:3,documents:0,profile:true,media:420,mediaBytes:1300000000,files:900,bytes:1300000000}, phase: 'data', verified: true, verifyFiles: 900, verifyTotal: 900, fraction: 0.4, done: 120, total: 312 }); await new Promise((r) => setTimeout(r, 600)); f.goReplace('importBenthic'); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p3-benthic-bureau",
+  "mockup": "docs/mockups/bureau-premier-lancement-production-importer-benthic.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; await new Promise((r) => setTimeout(r, 600)); f.importIsRead({ kind: 'benthic', file: { name: 'Mon carnet.benthic' }, inspection: { exportedAt: '2026-11-20T15:00:00Z', counts: {dives:312,sites:48,gear:14,kits:2,maintenance:5,certifications:3,documents:0,profile:true,media:420,mediaBytes:1300000000,files:900,bytes:1300000000}, sensitive: true }, name: 'Mon carnet', summary: { dives: 312, sites: 48 } }); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p3-benthic-progres-bureau",
+  "mockup": "docs/mockups/bureau-premier-lancement-production-importer-benthic-progres.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; const b = await import('/src/lib/benthic-import.svelte.js'); Object.assign(b.benthicRun, { active: true, fileName: 'Mon carnet.benthic', exportedAt: '2026-11-20T15:00:00Z', counts: {dives:312,sites:48,gear:14,kits:2,maintenance:5,certifications:3,documents:0,profile:true,media:420,mediaBytes:1300000000,files:900,bytes:1300000000}, phase: 'data', verified: true, verifyFiles: 900, verifyTotal: 900, fraction: 0.4, done: 120, total: 312 }); await new Promise((r) => setTimeout(r, 600)); f.goReplace('importBenthic'); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p3-benthic-bureau-macos",
+  "mockup": "docs/mockups/bureau-importer-benthic-macos.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; await new Promise((r) => setTimeout(r, 600)); f.importIsRead({ kind: 'benthic', file: { name: 'Mon carnet.benthic' }, inspection: { exportedAt: '2026-11-20T15:00:00Z', counts: {dives:312,sites:48,gear:14,kits:2,maintenance:5,certifications:3,documents:0,profile:true,media:420,mediaBytes:1300000000,files:900,bytes:1300000000}, sensitive: true }, name: 'Mon carnet', summary: { dives: 312, sites: 48 } }); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ],
+  "platform": "darwin"
+ },
+ {
+  "name": "p4-divelogs-android",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer-divelogs.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.resetFlow(); const l = await import('/src/lib/logbook.svelte.js'); l.logbook.welcome = true; f.flow.stack = ['start', 'import', 'importDivelogs']; return 1; })()"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "p5-acces-accorde-android",
+  "mockup": "docs/mockups/compte-android-acces-accorde.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: { email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', benthicPlus: { active: true, store: false, manualUntil: '2035-12-01', manualReason: 'beta' }, storage: { usedBytes: 2469606195, limitBytes: 10737418240 } } }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async () => { const d = await import('/src/lib/diver-name.svelte.js'); Object.assign(d.accountIdentity, { email: 'vous@exemple.com' }); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "p5-acces-accorde-tablette",
+  "mockup": "docs/mockups/android-tablette-compte-gerer-acces-accorde-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: { email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', benthicPlus: { active: true, store: false, manualUntil: '2035-12-01', manualReason: 'beta' }, storage: { usedBytes: 2469606195, limitBytes: 10737418240 } } }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "p5-acces-accorde-iphone",
+  "mockup": "docs/mockups/compte-ios-acces-accorde.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: { email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'apple', benthicPlus: { active: true, store: false, manualUntil: '2035-12-01', manualReason: 'beta' }, storage: { usedBytes: 2469606195, limitBytes: 10737418240 } } }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async () => { const d = await import('/src/lib/diver-name.svelte.js'); Object.assign(d.accountIdentity, { email: 'vous@exemple.com' }); return 1; })()"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ },
+ {
+  "name": "p5-acces-accorde-ipad",
+  "mockup": "docs/mockups/tablette-compte-gerer-acces-accorde.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: { email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'apple', benthicPlus: { active: true, store: false, manualUntil: '2035-12-01', manualReason: 'beta' }, storage: { usedBytes: 2469606195, limitBytes: 10737418240 } } }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "p5-acces-accorde-bureau",
+  "mockup": "docs/mockups/bureau-compte-gerer-acces-accorde.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { await import('/src/lib/benthic-plus-state.svelte.js'); window.__benthicPlusAccount({ signedIn: true, subscribed: true, email: 'vous@exemple.com' }); await new Promise((r) => setTimeout(r, 300)); const d = await import('/src/lib/diver-name.svelte.js'); d.refreshAccountName = async () => null; Object.assign(d.accountIdentity, { email: 'vous@exemple.com', name: 'Valérie Tremblay', overview: { email: 'vous@exemple.com', name: 'Valérie Tremblay', signInMethod: 'google', benthicPlus: { active: true, store: false, manualUntil: '2035-12-01', manualReason: 'beta' }, storage: { usedBytes: 2469606195, limitBytes: 10737418240 } } }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "eval": "import('/src/lib/navigation.svelte.js').then((m) => { m.openManageAccount(); return 1; })"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "p7-achat-echec-iphone",
+  "mockup": "docs/mockups/ios-btplus-achat-echec.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "Promise.all([import('/src/lib/snackbar.js'), import('/src/lib/i18n.js')]).then(([s, i]) => { s.showSnackbar(i.t('benthicPlus.purchaseFailed')); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "p7-achat-approbation-iphone",
+  "mockup": "docs/mockups/ios-btplus-achat-approbation.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "Promise.all([import('/src/lib/snackbar.js'), import('/src/lib/i18n.js')]).then(([s, i]) => { s.showSnackbar(i.t('benthicPlus.purchasePending')); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "p7-achat-autre-compte-iphone",
+  "mockup": "docs/mockups/ios-btplus-achat-autre-compte.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "Promise.all([import('/src/lib/snackbar.js'), import('/src/lib/i18n.js')]).then(([s, i]) => { s.showSnackbar(i.t('benthicPlus.purchaseOtherAccount')); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "p7-restaurer-rien-iphone",
+  "mockup": "docs/mockups/ios-btplus-restaurer-rien.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "Promise.all([import('/src/lib/snackbar.js'), import('/src/lib/i18n.js')]).then(([s, i]) => { s.showSnackbar(i.t('benthicPlus.restoreNothing')); return 1; })"
+   },
+   {
+    "wait": 1200
+   }
+  ]
+ },
+ {
+  "name": "p7-offre-ipad",
+  "mockup": "docs/mockups/tablette-btplus-offre.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p7-connexion-ipad",
+  "mockup": "docs/mockups/tablette-btplus-connexion.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('signIn'); return 1; })"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "p7-offre-ipad-bas",
+  "mockup": "docs/mockups/tablette-btplus-offre.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/open-offer.svelte.js').then((m) => { m.openBenthicPlus('offer'); return 1; })"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "([...document.querySelectorAll(\"*\")].forEach((e)=>{if(e.scrollHeight>e.clientHeight+20&&/auto|scroll/.test(getComputedStyle(e).overflowY))e.scrollTop=1e6}),1)"
+   },
+   {
+    "wait": 600
+   }
+  ],
+  "note": "scrolled to the end: the App Store terms and « Restaurer les achats »"
+ }
+]

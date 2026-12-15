@@ -11431,7 +11431,9 @@ Christian, 14 December 2026. The canvases were updated where they were behind th
 
 **Check:** report each difference between the app and these mock-ups, with a screenshot.
 
-## [ ] 2026-12-15-605 « Cet appareil contient déjà des données »: « Garder seulement les données de mon compte » is no longer drawn as destructive
+Checked on 15 December 2026 (branch `feature/mockups-sync-604`; side-by-side images in `F:\projets\benthic-claude\visual-604\p1-…p8-*`). Fixed in the app: the « Nouveau carnet » file card (pale blue tile, no border, as drawn), the file card of « Importer un fichier Benthic » (logo alone, no tile), the divelogs.de « Importer » greyed while disabled. Still open, waiting for Christian: the phone offer draws « Déjà abonné ? » before « Continuer sans abonnement » (against the order decided on 9 December); the import boards add « CSV » to the formats line (a test forbids it, task 224); the importer-benthic boards' rows, note wording, button and progress title; the grant dialog is drawn 800/760 px wide (the app is 920/880 since the account dialog was widened); the iOS bottom messages drawn in an iOS style (the app has one snackbar style); the iPad sign-in lead text and e-mail button; the gauge sheet's buttons and the frozen photo behind it; the camera screens and `ios-detail-bouteille` not rendered (need an iPhone). `docs/mockups-release/` still holds the older offer and importer boards.
+
+## [x] 2026-12-15-605 « Cet appareil contient déjà des données »: « Garder seulement les données de mon compte » is no longer drawn as destructive
 
 Christian, December 2026 (correction to task 569's look; the texts and the behaviour do not change). In the dialog, the option « Garder seulement les données de mon compte » / “Keep only my account's data” is no longer red with a bin icon: it takes the same look as « Ajouter les données de cet appareil à mon compte », with a download icon (arrow into a tray).
 
@@ -11443,9 +11445,11 @@ Christian, December 2026 (correction to task 569's look; the texts and the behav
 **Mock-ups** (`docs/mockups`): `compte-autre-*-android`, `android-tablette-compte-autre-*-paysage`, `tablette-compte-autre-*` (iPad), `compte-autre-*-ios`, `bureau-compte-autre-*`.
 
 **Check (tick each in your report):**
-- [ ] No red and no bin icon left on this option, on the five platforms, light and dark.
-- [ ] Both options keep their accessible names and order; the warning is unchanged.
-- [ ] Screenshots beside the mock-ups.
+- [x] No red and no bin icon left on this option, on the five platforms, light and dark.
+- [x] Both options keep their accessible names and order; the warning is unchanged.
+- [x] Screenshots beside the mock-ups.
+
+Done in « Task 605: the keep-my-account option takes the look of the first choice ». components/AccountOtherDataDialog.svelte: the option has the download icon (arrow into a tray), the tonal blue card of the first choice on the Android phone, the Android tablet and the desktop, a blue row with a chevron on iPhone and iPad; its two colour variables left theme.css. Compared light and dark on the five platforms (tests/visual/other-data-605.json). The iPhone boards (compte-autre-*-ios) were not redrawn and still show the red option with a bin: the app follows the task text there.
 
 ## [ ] 2026-12-15-606 iPad: the dive profile of the blue half-screen panel must not run to its right edge
 

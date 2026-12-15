@@ -159,7 +159,7 @@
 </script>
 
 {#snippet logo()}
-  <svg class="bc-open-benthic--logo" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M5 13q3.5-3 7 0t7 0" /></svg>
+  <svg class="bc-open-benthic--logo" width="36" height="36" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" /><path d="M5 13q3.5-3 7 0t7 0" /></svg>
 {/snippet}
 
 {#snippet icon(/** @type {string} */ kind, size = 20)}
@@ -179,7 +179,7 @@
 
 {#snippet fileCard()}
   <div class="bc-open-benthic--file">
-    <span class="bc-open-benthic--file-tile">{@render logo()}</span>
+    <span class="bc-open-benthic--file-logo">{@render logo()}</span>
     <span class="bc-open-benthic--file-text">
       <span class="bc-open-benthic--file-name">{openDialog.fileName}</span>
       {#if cardDetail}<span class="bc-open-benthic--file-detail">{cardDetail}</span>{/if}
@@ -512,7 +512,7 @@
       height: 16px;
     }
 
-    /* The file card: the logo on a tile, the name on one line, what the file is. */
+    /* The file card: the logo alone, no tile (task 2026-12-15-604, as BenthicFileCard), the name on one line, what the file is. */
     .bc-open-benthic--file {
       display: flex;
       align-items: center;
@@ -522,7 +522,15 @@
       background: var(--bc-open-benthic-card);
     }
 
-    .bc-open-benthic--file-tile,
+    .bc-open-benthic--file-logo {
+      width: 36px;
+      height: 36px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
     .bc-open-benthic--tile {
       width: 36px;
       height: 36px;

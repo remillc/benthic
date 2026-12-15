@@ -258,6 +258,28 @@ export const RELEASE_NOTES = {
           es: 'Sitios duplicados: la pareja fusionada sale de la lista enseguida.',
         },
         {
+          label: 'improved',
+          only: 'plus',
+          fr: '« Cet appareil contient déjà des données » : « Garder seulement les données de mon compte » n’est plus en rouge et prend la même forme que l’autre choix.',
+          en: '“This device already has data”: “Keep only my account’s data” is no longer red and looks like the other choice.',
+          de: '„Dieses Gerät enthält bereits Daten“: „Nur die Daten meines Kontos behalten“ ist nicht mehr rot und sieht aus wie die andere Wahl.',
+          es: '«Este dispositivo ya tiene datos»: «Conservar solo los datos de mi cuenta» ya no está en rojo y se ve como la otra opción.',
+        },
+        {
+          label: 'improved',
+          fr: 'Importer un fichier Benthic : la carte du fichier montre le logo seul, sur un fond bleu pâle.',
+          en: 'Importing a Benthic file: the file card shows the logo alone, on a pale blue background.',
+          de: 'Benthic-Datei importieren: Die Dateikarte zeigt nur das Logo, auf hellblauem Grund.',
+          es: 'Importar un archivo Benthic: la tarjeta del archivo muestra solo el logotipo, sobre fondo azul pálido.',
+        },
+        {
+          label: 'improved',
+          fr: 'Import depuis divelogs.de : « Importer » reste grisé tant que les deux champs sont vides.',
+          en: 'Import from divelogs.de: “Import” stays greyed out while the two fields are empty.',
+          de: 'Import von divelogs.de: „Importieren“ bleibt ausgegraut, solange die beiden Felder leer sind.',
+          es: 'Importar desde divelogs.de: «Importar» sigue en gris mientras los dos campos estén vacíos.',
+        },
+        {
           label: 'fixed',
           fr: '« Quel carnet gardez-vous ? » : « Annuler la connexion » vous déconnecte vraiment, et le carnet de l’appareil reste tel quel.',
           en: '“Which logbook do you keep?”: “Cancel sign-in” really signs you out, and the device’s logbook stays as it was.',
