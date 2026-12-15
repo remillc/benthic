@@ -1269,7 +1269,7 @@ export const BenthicCore = {
   },
   async deviceLog(options) {
     const result = await native.deviceLog(options);
-    if (options.action === 'exists') return { exists: result.exists };
+    if (options.action === 'exists') return { exists: result.exists, changed: Number(result.changed) || 0 };
     if (options.action === 'remove') return { removed: result.removed === true };
     if (options.action === 'keepOpen') return { kept: result.kept === true };
     return options.action === 'count' ? { count: result.count } : JSON.parse(result.json);

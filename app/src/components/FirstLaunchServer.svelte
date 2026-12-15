@@ -464,10 +464,10 @@
     try {
       const log = which === 'account' ? two.account : two.device;
       const result = await exportLogbook(BenthicCore, which, exportFileName(log.name, t('twoLogbooks.accountName')));
-      if (result.saved) showSnackbar(t('twoLogbooks.exported', { file: result.name }));
+      if (result.saved) showSnackbar(t('twoLogbooks.exported', { file: result.name }), { placement: 'column' });
     } catch (e) {
       console.error('Exporting a logbook', which, failureCode(e), e);
-      showSnackbar(t('twoLogbooks.exportFailed'));
+      showSnackbar(t('twoLogbooks.exportFailed'), { placement: 'column' });
     } finally {
       two.exporting = '';
     }

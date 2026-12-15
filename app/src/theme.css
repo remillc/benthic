@@ -2960,6 +2960,18 @@ html.md {
       }
     }
 
+    /* « Carnet exporté » on the first launch (inbox task 2026-12-15-603): across the column, 76 dp above the foot (the help link's row
+       under it); in landscape, from 16 dp after the blue panel. */
+    @media (min-width: 768px) {
+      &.bc-snackbar-column {
+        left: var(--bc-snackbar-column-left, 16px);
+        right: 16px;
+        bottom: calc(76px + var(--f7-safe-area-bottom));
+        width: auto;
+        max-width: none;
+      }
+    }
+
     /* The notice « modifié sur deux appareils » (task 2026-11-23-338): centred, 560 dp, on a tablet and the desktop. */
     @media (min-width: 768px) {
       &.bc-snackbar-center {

@@ -184,7 +184,7 @@ test('a closed save dialog changes nothing and says nothing', async () => {
     const result = await exportLogbook(core, 'device', 'Mon carnet.benthic', { deps: fakeDeps(dir, []) });
     assert.deepEqual(result, { saved: false, name: 'Mon carnet.benthic' });
     const screen = read('components/FirstLaunchServer.svelte');
-    assert.match(screen, /if \(result\.saved\) showSnackbar\(t\('twoLogbooks\.exported', \{ file: result\.name \}\)\);/);
+    assert.match(screen, /if \(result\.saved\) showSnackbar\(t\('twoLogbooks\.exported', \{ file: result\.name \}\), \{ placement: 'column' \}\);/);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -212,6 +212,8 @@ test('« Dernière modification » is the logbook’s last change: the account�
   assert.match(kotlin, /"exists" -> call\.resolve\(JSObject\(\)\.put\("exists", exists\)\.put\("changed", if \(exists\) deviceLogChanged\(\) else 0L\)\)/);
   const swift = repo('plugins/benthic-core/ios/Plugin/BenthicCorePlugin.swift');
   assert.match(swift, /call\.resolve\(\["exists": exists, "changed": exists \? deviceLogChanged\(\) : 0\]\)/);
+  // ... and the plugin's JavaScript side passes it on (it once kept only « exists »).
+  assert.match(repo('plugins/benthic-core/core-api.js'), /if \(options\.action === 'exists'\) return \{ exists: result\.exists, changed: Number\(result\.changed\) \|\| 0 \};/);
   // The card falls back on its latest dive when the change is not known.
   assert.match(read('components/FirstLaunchServer.svelte'), /\{@const when = log\.changed \|\| log\.last\}/);
 });
