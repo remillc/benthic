@@ -2351,6 +2351,9 @@
     },
     "titleServer": "¿Cerrar sesión en el servidor Benthic?",
     "textNoneServer": "El diario permanece en el servidor. Una copia queda en este dispositivo, oculta, y se usa si vuelves a iniciar sesión. El acceso se borra de este dispositivo.",
+    "textNoneErased": "El diario permanece en la nube. Su copia se elimina de este dispositivo.",
+    "textNoneGitErased": "El diario permanece en el repositorio. Su copia y el token se eliminan de este dispositivo.",
+    "textNoneServerErased": "El diario permanece en el servidor. Su copia se elimina de este dispositivo.",
     "textPendingServer": {
       "one": "{n} cambio aún no se ha enviado al servidor. Si cierras sesión de todos modos, se enviará la próxima vez que inicies sesión desde este dispositivo. El acceso se borra de este dispositivo.",
       "many": "{n} cambios aún no se han enviado al servidor. Si cierras sesión de todos modos, se enviarán la próxima vez que inicies sesión desde este dispositivo. El acceso se borra de este dispositivo.",
@@ -7987,6 +7990,16 @@
     "accountDoneTitle": "Diario de la cuenta abierto",
     "deviceDoneTitle": "Diario enviado",
     "open": "Abrir el diario",
+    "changed": "Última modificación {ago}",
+    "accountKeep": "Conservar el diario de la cuenta",
+    "deviceKeepNote": "Si conserva este diario, sustituye al de la cuenta. El anterior queda en Copia de seguridad y restauración.",
+    "export": "Exportar este diario",
+    "exported": "Diario exportado: «{file}»",
+    "exportFailed": "No se pudo exportar. No ha cambiado nada.",
+    "oneTitle": "¿Conservar su diario?",
+    "oneNote": "Si no lo conserva, un diario vacío lo sustituye y este se quita de la app.",
+    "oneKeep": "Conservar",
+    "oneDrop": "No conservar",
     "device": {
       "phone": {
         "label": "En este teléfono",
@@ -7998,7 +8011,11 @@
         "deviceDone": "El diario de este teléfono es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de este teléfono sigue abierto en la app.",
         "check": "Compruebe que este teléfono está conectado a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de este teléfono"
+        "back": "Volver al diario de este teléfono",
+        "keepNote": "Si conserva este diario, el de este teléfono se quita de la app.",
+        "keepDevice": "Conservar el diario de este teléfono",
+        "removed": "El diario de la cuenta está abierto en este teléfono. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de este teléfono para enviarlo a ella."
       },
       "tablet": {
         "label": "En esta tableta",
@@ -8010,7 +8027,11 @@
         "deviceDone": "El diario de esta tableta es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de esta tableta sigue abierto en la app.",
         "check": "Compruebe que esta tableta está conectada a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de esta tableta"
+        "back": "Volver al diario de esta tableta",
+        "keepNote": "Si conserva este diario, el de esta tableta se quita de la app.",
+        "keepDevice": "Conservar el diario de esta tableta",
+        "removed": "El diario de la cuenta está abierto en esta tableta. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de esta tableta para enviarlo a ella."
       },
       "iphone": {
         "label": "En este iPhone",
@@ -8022,7 +8043,11 @@
         "deviceDone": "El diario de este iPhone es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de este iPhone sigue abierto en la app.",
         "check": "Compruebe que este iPhone está conectado a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de este iPhone"
+        "back": "Volver al diario de este iPhone",
+        "keepNote": "Si conserva este diario, el de este iPhone se quita de la app.",
+        "keepDevice": "Conservar el diario de este iPhone",
+        "removed": "El diario de la cuenta está abierto en este iPhone. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de este iPhone para enviarlo a ella."
       },
       "ipad": {
         "label": "En este iPad",
@@ -8034,7 +8059,11 @@
         "deviceDone": "El diario de este iPad es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de este iPad sigue abierto en la app.",
         "check": "Compruebe que este iPad está conectado a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de este iPad"
+        "back": "Volver al diario de este iPad",
+        "keepNote": "Si conserva este diario, el de este iPad se quita de la app.",
+        "keepDevice": "Conservar el diario de este iPad",
+        "removed": "El diario de la cuenta está abierto en este iPad. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de este iPad para enviarlo a ella."
       },
       "desktop": {
         "label": "En este ordenador",
@@ -8046,7 +8075,11 @@
         "deviceDone": "El diario de este ordenador es ahora el de la cuenta. El anterior está en Copia de seguridad y restauración.",
         "failed": "No se ha borrado nada. El diario de este ordenador sigue abierto en la app.",
         "check": "Compruebe que este ordenador está conectado a Internet y vuelva a intentarlo.",
-        "back": "Volver al diario de este ordenador"
+        "back": "Volver al diario de este ordenador",
+        "keepNote": "Si conserva este diario, el de este ordenador se quita de la app.",
+        "keepDevice": "Conservar el diario de este ordenador",
+        "removed": "El diario de la cuenta está abierto en este ordenador. El que había se ha quitado de la app.",
+        "oneLead": "Su cuenta aún no tiene diario. Conserve el de este ordenador para enviarlo a ella."
       }
     }
   },

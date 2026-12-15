@@ -1056,6 +1056,22 @@ export class BenthicCoreDesktop extends WebPlugin {
     }
   }
 
+  /**
+   * The system's save dialog for a staged file (core-api.js, saveFileAs).
+   * @param {{uri?: string, name?: string}} options
+   */
+  async saveFileAs(options) {
+    if (!options?.uri || !options?.name) throw reject('Missing uri or name', 'BAD_ARGUMENT');
+    let result;
+    try {
+      result = await this.bridge.saveAs({ path: options.uri, name: options.name });
+    } catch (e) {
+      throw reject(String(/** @type {any} */ (e)?.message ?? e), /BAD_ARGUMENT/.test(String(/** @type {any} */ (e)?.message ?? e)) ? 'BAD_ARGUMENT' : 'FAILED');
+    }
+    if (!result?.saved) return { saved: false };
+    return { saved: true, name: String(result.path ?? options.name).split(/[\\/]/).pop() || options.name };
+  }
+
   /** There is no share sheet to grant access to on the desktop. @param {{uri?: string}} options */
   async grantShareFile(options) {
     if (!options?.uri) throw reject('Missing uri', 'BAD_ARGUMENT');

@@ -232,9 +232,9 @@ test('the screen: the account’s card first, « Garder ce carnet » disabled un
   assert.match(screen, /onclick=\{twoSignOut\}>\{t\(dk\('back'\)\)\}/);
   // « Réessayer » goes back to the choice, the way that failed picked.
   assert.match(screen, /function twoAgain\(\) \{\s*two\.pick = two\.way;[\s\S]*?two\.phase = 'choose';/);
-  // The keep-the-account's way writes the .benthic file through the platform's visible folder, and removes the device's
-  // logbook through the core.
-  assert.match(screen, /writeDeviceFile: \(\) => writeDeviceBackup\(BenthicCore, two\.fileName\)/);
+  // The keep-the-account's way writes the .benthic file through the platform's visible folder on the desktop only (phones and
+  // tablets write none since inbox task 2026-12-15-603), and removes the device's logbook through the core.
+  assert.match(screen, /writeDeviceFile: desktopApp \? \(\) => writeDeviceBackup\(BenthicCore, two\.fileName\) : null/);
   assert.match(screen, /removeDeviceLogbook: \(\) => BenthicCore\.deviceLog\(\{ action: 'remove' \}\)/);
   // Android draws the wavy bar, iOS and the desktop the flat one.
   assert.match(screen, /const wavy = !ios && !desktopApp;/);
