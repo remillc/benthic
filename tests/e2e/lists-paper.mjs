@@ -151,8 +151,13 @@ export async function listsPaperFlows(h) {
     await tab.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 });
     const at = await read(tab, selector, index);
     await tab.touch('touchStart', at.x, at.y);
-    await sleep(300);
-    const down = await read(tab, selector, index);
+    // The layer and the ripple come with the touch: read again for up to two seconds, a processor shared with other runs paints them late.
+    let down = null;
+    for (let i = 0; i < 10; i++) {
+      await sleep(300);
+      down = await read(tab, selector, index);
+      if (near(down.layer.alpha, 0.1) && down.ripples > 0) break;
+    }
     await tab.send('Input.dispatchTouchEvent', { type: 'touchCancel', touchPoints: [] });
     await sleep(900);
     expect(`${label}: a touch lays 10 % and the ripple`, { alpha: true, ripple: true }, { alpha: near(down.layer.alpha, 0.1), ripple: down.ripples > 0 });

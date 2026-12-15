@@ -10,6 +10,18 @@
  * @param {object} h the harness of navigation.mjs
  */
 export async function desktopDetailFlows(h) {
+  /** The trip this block makes, so that it can be dissolved: the core of the run is shared with the blocks after it. @type {{ tab: any, ids: number[] } | null} */
+  const made = { tab: null, ids: [] };
+  try {
+    return await flows(h, made);
+  } finally {
+    // The two dives stay in a trip otherwise, and the logbook of the next blocks lists a card less (lists paper read its second row as the first of a year).
+    if (made.tab && made.ids.length) await made.tab.run(async (ids) => (await (await import('/src/lib/logbook.svelte.js')).tripChange({ action: 'remove', diveIds: ids }), 1), made.ids).catch(() => {});
+  }
+}
+
+/** @param {object} h the harness of navigation.mjs @param {{ tab: any, ids: number[] }} made */
+async function flows(h, made) {
   const { openTab, closeOtherTabs, sleep, expect, shot } = h;
   console.log('Desktop, 1440x900: the logbook list with a trip, and the right pane');
   const tab = await openTab(1440, 900, false, false, true, { theme: 'md' });
@@ -35,12 +47,13 @@ export async function desktopDetailFlows(h) {
 
   // --- 374: a trip between dives ------------------------------------------------------------------------------------
   // Two dives, the third and fourth of the list, become a trip.
-  await tab.run(async () => {
+  made.tab = tab;
+  made.ids = await tab.run(async () => {
     const lb = await import('/src/lib/logbook.svelte.js');
     // Two dives inside the first year (task 2026-12-08-564: a year heading would come between the trip and the dive after it).
     const ids = [...document.querySelectorAll('.bc-desktop-logbook--row')].slice(1, 3).map((r) => Number(r.getAttribute('data-dive')));
     await lb.tripChange({ action: 'create', diveIds: ids });
-    return 1;
+    return ids;
   });
   await waitFor(() => !!window.__live('.bc-desktop-logbook--trip'));
   const lines = () =>

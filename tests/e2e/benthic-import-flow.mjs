@@ -20,9 +20,9 @@ const escape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** A pattern for a text in either language (the browser's language is not fixed); `{x}` placeholders match anything. */
 const text = (key) => new RegExp(`(${[fr, en].map((o) => escape(String(pick(o, key))).replace(/\\\{\w+\\\}/g, '.+')).join('|')})`);
 
-/** @param {object} h the harness of navigation.mjs, plus `work`, `core`, `seeded` */
+/** @param {object} h the harness of navigation.mjs, plus `work`, `core`, `seeded`, `home` */
 export async function benthicImportFlows(h) {
-  const { openTab, sleep, expect, shot, work, core, seeded, tapText } = h;
+  const { openTab, sleep, expect, shot, work, core, seeded, home, tapText } = h;
   mkdirSync(work, { recursive: true });
 
   // --- The files: a real export of a device with equipment and a profile, and a damaged copy of it. -----------------------
@@ -263,9 +263,15 @@ export async function benthicImportFlows(h) {
   for (const [label, width, height, mobile, desktop, theme] of configs.filter((c) => c[0] !== 'iPhone' && only(c))) {
     const { good, diveCount } = await makeFiles((nextYears += 30));
     console.log(`.benthic import, replace the logbook, ${label}`);
+    // Each device starts from the sample logbook: the « Remplacer » of the device before left the core with the file's dives, and a tab that
+    // starts after it reads the logbook again from the repository, where the replaced logbook is not the sample (0 dives on the tablet).
+    await core('importFile', { source: seeded, repo: `${path.join(home, 'carnet')}[main]` });
     const tab = await openTab(width, height, mobile, false, desktop, { theme });
     const tag = label.replace(/ /g, '-');
     await sleep(800);
+    // The logbook is read from the core after the first screen: under load (shards, a core holding the earlier device's import) it was
+    // still empty after the fixed pause.
+    await waitFor(tab, async () => ((await import('/src/lib/logbook.svelte.js')).logbook.dives.length > 0));
     // The harness logbook (the sample dives) is what the file replaces; the file's dives are dated sixty years on.
     const before = await tab.run(async () => {
       const { logbook } = await import('/src/lib/logbook.svelte.js');
