@@ -11556,3 +11556,59 @@ The code already lists most of these (task 535); align it with the mock-ups and 
 - [ ] « Renommer le carnet… » is no longer anywhere in the Fichier menu.
 - [ ] Android phone: the ⋮ menu matches the mock-ups, free and Benthic+.
 - [ ] Screenshots beside the mock-ups.
+
+## [ ] 2026-12-16-612 Download by USB cable: the Android phone and tablet screens, and the missing desktop states
+
+Christian, 16 December 2026. The branch `feature/usb-download` already downloads by USB cable on Android (USB serial cables: FTDI, CP210x, PL2303, CH340…) and on the desktop (serial ports and USB HID computers). Here are the mock-ups it was waiting for. Adapt `Download.svelte` to them, compare side by side, then merge the branch.
+
+**Decisions:**
+- **Choice screen:** a section « Branché par USB » above « À proximité, en Bluetooth », only while a cable is plugged in.
+  - A row shows the computer recognised from the cable (« Petrel 3 », « Shearwater · câble USB », « Télécharger »). When the cable does not tell the model, the row shows the chip's maker (« FTDI · câble USB », « Modèle inconnu », « Choisir le modèle »).
+  - A known computer plugged in by USB stays in « Votre ordinateur », with the USB icon and « Branché par USB, prêt » in place of « À portée, prêt », and is not repeated in the USB section.
+- **« Choisir le modèle »** opens « Choisir le fabricant » (only the makers with computers downloading by USB, with a search), then « Choisir le modèle » (that maker's USB models). Touching a model starts the download. Benthic remembers the model for that cable (its USB vendor/product id and serial number when there is one).
+- **Unsupported cable:** an unknown chip, or a device that is not a dive computer, shows a greyed row that cannot be touched (aria-disabled): « Appareil USB inconnu » (or the name the device gives), « Pas un ordinateur de plongée pris en charge ».
+- **Cable plugged in, Bluetooth off:** only the USB section, plus the line « Le Bluetooth est désactivé : seuls les ordinateurs branchés s'affichent. » with the link « Activer le Bluetooth ». No « Bluetooth désactivé » screen in this case.
+- **Android's USB permission:** no screen before Android's own request. It comes when the row is touched. After a refusal, the screen « Autorisation refusée » (USB icon): « Réessayer » asks Android again, « Choisir un autre ordinateur » goes back to the choice.
+- **Download in progress by USB:** the chip « Gardez le câble branché jusqu'à la fin » (USB icon) replaces the Bluetooth chip « Gardez … près de … ».
+- **Cable unplugged during the download:** « Câble débranché », on the model of « Connexion perdue »: the dives already received stay in the logbook; « Réessayer » resumes where it stopped once the cable is back; « Fermer ».
+- Out of scope: iPhone and iPad (no USB serial on iOS), the computers' photos.
+
+**Mock-ups** (`docs/mockups`):
+- **Android phone:** `android-telechargement-usb-{choix,connu,inconnu,fabricant,modele,non-pris-en-charge,sans-bluetooth,refusee,encours,debranche}`.
+- **Android tablet:** `android-tablette-telechargement-usb-{…}-paysage` (same ten), and `android-tablette-telechargement-usb-choix-portrait`.
+- **Desktop:** `bureau-telechargement-usb-{inconnu,fabricant,modele,non-pris-en-charge,encours,debranche}`. The pickers open inside the same dialog, with a back arrow. There is no permission screen. The choice screen is `bureau-telechargement`, as before. macOS: same as the desktop.
+
+**Texts** (« téléphone » / « tablette » / « cet ordinateur » follow the device; N is the dive count; <maker> and <model> come from the cable or the choice):
+
+| fr | en | de | es |
+|---|---|---|---|
+| Branché par USB | Plugged in by USB | Per USB angeschlossen | Conectado por USB |
+| Branchez l'ordinateur par câble USB, ou mettez-le en mode transfert Bluetooth près du téléphone. | Plug the dive computer in with a USB cable, or put it in Bluetooth transfer mode near the phone. | Schließen Sie den Tauchcomputer per USB-Kabel an oder versetzen Sie ihn in der Nähe des Telefons in den Bluetooth-Übertragungsmodus. | Conecte el ordenador de buceo con un cable USB o póngalo en modo de transferencia Bluetooth cerca del teléfono. |
+| Branché par USB, prêt | Plugged in by USB, ready | Per USB angeschlossen, bereit | Conectado por USB, listo |
+| <maker> · câble USB | <maker> · USB cable | <maker> · USB-Kabel | <maker> · cable USB |
+| Modèle inconnu | Unknown model | Unbekanntes Modell | Modelo desconocido |
+| Choisir le modèle | Choose the model | Modell wählen | Elegir el modelo |
+| Appareil USB inconnu | Unknown USB device | Unbekanntes USB-Gerät | Dispositivo USB desconocido |
+| Pas un ordinateur de plongée pris en charge | Not a supported dive computer | Kein unterstützter Tauchcomputer | No es un ordenador de buceo compatible |
+| Ordinateur branché par câble USB. | Computer plugged in by USB cable. | Computer per USB-Kabel angeschlossen. | Ordenador conectado por cable USB. |
+| Le Bluetooth est désactivé : seuls les ordinateurs branchés s'affichent. | Bluetooth is off: only plugged-in computers are shown. | Bluetooth ist aus: Nur angeschlossene Computer werden angezeigt. | El Bluetooth está desactivado: solo se muestran los ordenadores conectados. |
+| Choisir le fabricant | Choose the manufacturer | Hersteller wählen | Elegir el fabricante |
+| Seuls les fabricants dont les ordinateurs se téléchargent par câble USB sont listés. | Only manufacturers whose computers download by USB cable are listed. | Nur Hersteller, deren Computer sich per USB-Kabel herunterladen lassen, werden aufgeführt. | Solo se muestran los fabricantes cuyos ordenadores se descargan por cable USB. |
+| Rechercher un fabricant | Search manufacturers | Hersteller suchen | Buscar un fabricante |
+| Fabricants | Manufacturers | Hersteller | Fabricantes |
+| Modèles <maker> par câble USB | <maker> models by USB cable | <maker>-Modelle per USB-Kabel | Modelos de <maker> por cable USB |
+| Rechercher un modèle | Search models | Modell suchen | Buscar un modelo |
+| Benthic retient ce modèle pour ce câble : la prochaine fois, il apparaîtra directement. | Benthic remembers this model for this cable: next time it will show up directly. | Benthic merkt sich dieses Modell für dieses Kabel: Beim nächsten Mal erscheint es direkt. | Benthic recuerda este modelo para este cable: la próxima vez aparecerá directamente. |
+| Sans l'autorisation USB, Benthic ne peut pas lire l'ordinateur branché. Touchez Réessayer : Android vous la demandera de nouveau. | Without USB permission, Benthic can't read the plugged-in computer. Tap Try again: Android will ask you again. | Ohne USB-Berechtigung kann Benthic den angeschlossenen Computer nicht lesen. Tippen Sie auf „Erneut versuchen“: Android fragt Sie noch einmal. | Sin el permiso USB, Benthic no puede leer el ordenador conectado. Toque Reintentar: Android se lo volverá a pedir. |
+| Gardez le câble branché jusqu'à la fin | Keep the cable plugged in until the end | Lassen Sie das Kabel bis zum Ende angeschlossen | Mantenga el cable conectado hasta el final |
+| Câble débranché | Cable unplugged | Kabel getrennt | Cable desconectado |
+| Les N plongées reçues sont gardées dans le carnet. Rebranchez le câble : le téléchargement reprendra où il s'est arrêté. | The N dives received are kept in the logbook. Plug the cable back in: the download will resume where it stopped. | Die N empfangenen Tauchgänge bleiben im Logbuch. Schließen Sie das Kabel wieder an: Der Download wird dort fortgesetzt, wo er aufgehört hat. | Las N inmersiones recibidas se guardan en el diario. Vuelva a conectar el cable: la descarga se reanudará donde se detuvo. |
+
+« Autorisation refusée », « Réessayer », « Choisir un autre ordinateur », « Fermer », « Activer le Bluetooth » and « À proximité, en Bluetooth » already exist; reuse them. Check the de and es wording against the existing strings (Tauchcomputer, ordenador de buceo, inmersiones) and keep the app's terms where they differ.
+
+**Check (tick each in your report):**
+- [ ] Android phone and tablet: a recognised cable, an FTDI cable with no model (fabricant then modèle, remembered next time), an unsupported device, Bluetooth off with a cable.
+- [ ] Refusing Android's permission, then « Réessayer ».
+- [ ] Unplugging during a download: the dives received stay, « Réessayer » resumes after replugging.
+- [ ] Desktop: the same states (no permission).
+- [ ] Screenshots beside the mock-ups; then merge `feature/usb-download`.
