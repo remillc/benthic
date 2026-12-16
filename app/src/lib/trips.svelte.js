@@ -93,7 +93,8 @@ async function reconcileNow() {
   if (!canReconcile()) return;
   try {
     if (!tripsState.ready) await loadTrips();
-    if (await tripStore().reconcile(logTrips())) {
+    const diveIds = new Set(logbook.dives.map((d) => d.benthicId).filter((id) => typeof id === 'string' && id !== ''));
+    if (await tripStore().reconcile(logTrips(), diveIds)) {
       await loadTrips();
       signalAccountData('edit');
     }

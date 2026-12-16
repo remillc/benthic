@@ -79,10 +79,20 @@ test('two devices that run the same plan write the same files', () => {
 test('clean-up: a file whose dives are in no trip goes, with its documents', () => {
   const trips = tripsOf([dive(1, 'a', '2026-03-10T09:00:00', 0)]);
   const doc = { hash: 'a'.repeat(64), mime: 'image/jpeg', size: 1, name: 'Reçu', sealId: 'gone' };
-  const plan = planReconcile([file('gone', ['a', 'zz'], { documents: [doc] })], trips);
+  const plan = planReconcile([file('gone', ['a', 'zz'], { documents: [doc] })], trips, new Set(['a']));
   assert.deepEqual(plan.removes, [tripPath('gone')]);
   assert.deepEqual(plan.removedDocuments, [doc]);
   assert.deepEqual(plan.writes, []);
+});
+
+test('another logbook on screen: the files whose dives it does not hold all stay', () => {
+  // The sample logbook opened over the account's data (15 December 2026): none of the files' dives is in it.
+  const trips = tripsOf([dive(1, 's1', '2024-05-10T09:00:00', 3), dive(2, 's2', '2024-05-11T09:00:00', 3)]);
+  const files = [file('mine1', ['a', 'b'], { region: 'Yucatan', country: 'MX' }), file('mine2', ['c'], { country: 'BQ' })];
+  const plan = planReconcile(files, trips, new Set(['s1', 's2']));
+  assert.deepEqual(plan.removes, []);
+  assert.deepEqual(plan.writes, []);
+  assert.deepEqual(planReconcile(files, [], undefined).removes, [], 'without the dives of the logbook, nothing goes');
 });
 
 test('a dive added in Subsurface desktop to the trip keeps the trip’s data', () => {
