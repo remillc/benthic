@@ -18,6 +18,7 @@
 
 #include "core/device.h"
 #include "core/extradata.h"
+#include <tuple>
 #include <cmath>
 #include <map>
 #include <set>
@@ -4622,11 +4623,40 @@ void set_uddf_chunking(size_t min_bytes, size_t target_bytes)
 	uddf_chunk_target_bytes = target_bytes;
 }
 
+// A file read file by file (a divelogs.de archive holds one file per dive) gives each dive its own copy of a site
+// that several dives share: the same name, GPS position, description and notes. They become one site, the first
+// read, as divelog::add_imported_dives() does against the logbook (dive_site_table::get_same). Taxonomy is not
+// compared, as there it is not.
+static void join_same_sites(struct divelog &log)
+{
+	std::map<std::tuple<std::string, int, int, std::string, std::string>, dive_site *> first;
+	std::vector<dive_site *> duplicates;
+	for (const auto &ds : log.sites) {
+		auto key = std::make_tuple(ds->name, (int)ds->location.lat.udeg, (int)ds->location.lon.udeg, ds->description, ds->notes);
+		auto it = first.find(key);
+		if (it == first.end()) {
+			first.emplace(key, ds.get());
+			continue;
+		}
+		std::vector<dive *> moved = ds->dives;
+		for (dive *d : moved) {
+			unregister_dive_from_dive_site(d);
+			it->second->add_dive(d);
+		}
+		duplicates.push_back(ds.get());
+		if (it->second->taxonomy.empty())
+			it->second->taxonomy = ds->taxonomy;
+	}
+	for (dive_site *ds : duplicates)
+		log.sites.pull(ds);
+}
+
 bool read_import_file(const std::string &path, struct divelog &log)
 {
 	int ret = 0;
 	if (!read_uddf_in_pieces(path, log, ret))
 		ret = parse_file(path.c_str(), &log);
+	join_same_sites(log);
 	return ret != 0 && log.dives.empty();
 }
 

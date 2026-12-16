@@ -32,6 +32,8 @@ rm -rf "$OUT/headers"
 mkdir -p "$OUT/assets/xslt" "$OUT/headers/core/libbenthic" "$OUT/headers/core/compat"
 cp "$(dirname "$0")/../../core/sample/SampleLogbook.ssrf" "$OUT/assets/SampleDivesV2.ssrf"
 cp "$SS"/xslt/*.xsl* "$OUT/assets/xslt/"
+# Benthic's own copies (core/compat/xslt/) replace Subsurface's of the same name.
+cp "$(dirname "$0")"/../../core/compat/xslt/*.xsl* "$OUT/assets/xslt/"
 # TLS is the system's (Secure Transport): no list of authorities ships with the app. The file stays,
 # empty, for the extra authority of a development build (see the workflow).
 : > "$OUT/assets/cacert.pem"

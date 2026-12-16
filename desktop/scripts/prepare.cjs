@@ -54,6 +54,9 @@ fs.copyFileSync(host, path.join(stage, 'bin', `benthic-host${exe}`));
 
 const xslt = path.join(root, 'third_party', 'subsurface', 'xslt');
 for (const name of fs.readdirSync(xslt).filter((n) => /\.xslt?$/.test(n))) fs.copyFileSync(path.join(xslt, name), path.join(stage, 'xslt', name));
+// Benthic's own copies (core/compat/xslt/) replace Subsurface's of the same name.
+const ownXslt = path.join(root, 'core', 'compat', 'xslt');
+for (const name of fs.readdirSync(ownXslt).filter((n) => /\.xslt?$/.test(n))) fs.copyFileSync(path.join(ownXslt, name), path.join(stage, 'xslt', name));
 
 // The sample logbook (« Essayer avec des plongées d'exemple »), as on Android.
 fs.copyFileSync(path.join(root, 'core', 'sample', 'SampleLogbook.ssrf'), path.join(stage, 'SampleDivesV2.ssrf'));

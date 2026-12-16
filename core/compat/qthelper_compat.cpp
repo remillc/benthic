@@ -195,8 +195,18 @@ void uiNotification(const QString &msg)
 // Stylesheets are read from a directory instead of Qt resources: the
 // Subsurface tree of the build, or where the app copied them on the device
 // (benthic::set_xslt_dir).
+//
+// Benthic's own copies of some of Subsurface's stylesheets (core/compat/xslt/, each says what differs) are read in
+// priority, by the same name. A build that reads Subsurface's tree (the proof of concept) gives their folder
+// (BENTHIC_XSLT_OVERRIDE) and it is searched first. In the apps the stylesheets are copied to one folder, Benthic's
+// over Subsurface's of the same name (native/build-android.sh, native/ios/build-ios.sh, desktop/scripts/prepare.cjs),
+// so BENTHIC_XSLT_OVERRIDE is empty there and nothing is searched first.
+#ifndef BENTHIC_XSLT_OVERRIDE
+#define BENTHIC_XSLT_OVERRIDE ""
+#endif
 namespace benthic_compat {
 std::string xslt_dir = SUBSURFACE_SOURCE "/xslt/";
+std::string xslt_override_dir = BENTHIC_XSLT_OVERRIDE[0] ? BENTHIC_XSLT_OVERRIDE "/" : "";
 }
 
 static xmlDocPtr get_stylesheet_doc(const xmlChar *uri, xmlDictPtr, int, void *, xsltLoadType)
@@ -208,6 +218,13 @@ static xmlDocPtr get_stylesheet_doc(const xmlChar *uri, xmlDictPtr, int, void *,
 		name = name.substr(name.size() > 10 && name[9] == ':' ? 8 : 7);
 	bool absolute = !name.empty() && (name[0] == '/' || name[0] == '\\' ||
 		(name.size() > 2 && std::isalpha((unsigned char)name[0]) && name[1] == ':' && (name[2] == '/' || name[2] == '\\')));
+	if (!absolute && !benthic_compat::xslt_override_dir.empty()) {
+		std::string own = benthic_compat::xslt_override_dir + name;
+		if (FILE *f = fopen(own.c_str(), "rb")) {
+			fclose(f);
+			return xmlParseFile(own.c_str());
+		}
+	}
 	std::string filename = absolute ? name : benthic_compat::xslt_dir + name;
 	return xmlParseFile(filename.c_str());
 }

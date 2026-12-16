@@ -39,6 +39,25 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: { fr: 'Import depuis divelogs.de', en: 'Import from divelogs.de', de: 'Import von divelogs.de', es: 'Importar desde divelogs.de' },
+      lines: [
+        {
+          label: 'improved',
+          fr: 'Import depuis divelogs.de : le site de plongée porte son nom seul (« Nohoch Nah Chich »), et le lieu (« Mexique ») va dans ses informations de lieu, pays ou région. Les carnets déjà importés ne changent pas.',
+          en: 'Import from divelogs.de: the dive site keeps its own name alone (“Nohoch Nah Chich”), and the place (“Mexico”) goes into its place details, country or region. Logbooks already imported do not change.',
+          de: 'Import von divelogs.de: Der Tauchplatz behält allein seinen Namen („Nohoch Nah Chich“), und der Ort („Mexiko“) kommt in seine Ortsangaben, Land oder Region. Bereits importierte Logbücher ändern sich nicht.',
+          es: 'Importar desde divelogs.de: el sitio de inmersión conserva solo su nombre («Nohoch Nah Chich») y el lugar («México») pasa a sus datos de lugar, país o región. Los diarios ya importados no cambian.',
+        },
+        {
+          label: 'improved',
+          fr: 'Envoi vers divelogs.de : le lieu envoyé est le pays du site, ou à défaut sa région.',
+          en: 'Upload to divelogs.de: the place sent is the site’s country, or its region when it has none.',
+          de: 'Hochladen zu divelogs.de: Als Ort wird das Land des Tauchplatzes gesendet, sonst seine Region.',
+          es: 'Enviar a divelogs.de: el lugar enviado es el país del sitio o, si no tiene, su región.',
+        },
+      ],
+    },
+    {
       title: DESKTOP,
       lines: [
         {

@@ -28,6 +28,8 @@ fi
 # 2. Generated headers.
 # Written only when its text changes, so that its date does not rebuild every object that includes it.
 defs=$(printf '#define SUBSURFACE_SOURCE "%s"' "$SS")
+defs="$defs
+$(printf '#define BENTHIC_XSLT_OVERRIDE "%s"' "$COMPAT/xslt")"
 [ "$(cat "$B/gen/build-defs.h" 2>/dev/null)" = "$defs" ] || printf '%s\n' "$defs" > "$B/gen/build-defs.h"
 
 # 3. Subsurface core files, compiled as they are.
