@@ -96,6 +96,13 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'improved',
+          fr: 'Profil d’une plongée : le bouton Plafond est toujours là, grisé quand la plongée n’a pas de plafond.',
+          en: 'Dive profile: the Ceiling button is always there, greyed out when the dive has no ceiling.',
+          de: 'Tauchprofil: Die Schaltfläche Deckelung ist immer da, ausgegraut, wenn der Tauchgang keine Deckelung hat.',
+          es: 'Perfil de una inmersión: el botón Techo siempre está, en gris cuando la inmersión no tiene techo.',
+        },
+        {
+          label: 'improved',
           only: 'mobile',
           fr: 'Partage par code QR : les codes défilent plus vite, la plongée passe en moins de temps.',
           en: 'Sharing by QR code: the codes go by faster, so the dive transfers in less time.',

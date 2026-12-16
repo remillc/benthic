@@ -601,7 +601,8 @@
       <span class="bc-dive-profile--face-off" class:bc-dive-profile--face-shown={!on} aria-hidden={on}><span class="chip-label">{label}</span></span>
     </span>
   {/snippet}
-  {#if temperatureAvailable || gasAvailable || ppo2Available || ceilingAvailable || tissuesAvailable}
+  <!-- Plafond is always offered on a profile, greyed out when the dive has no ceiling (Christian, 16 December 2026). -->
+  {#if times.length || temperatureAvailable || gasAvailable || ppo2Available || ceilingAvailable || tissuesAvailable}
     <div class="bc-dive-profile--layers" role="group" aria-label={t('profile.layers')}>
       <!-- MD3 filter chips, 48 px targets around 32 px chips (spec, section 3); the row scrolls sideways. -->
       {#if temperatureAvailable}
@@ -635,13 +636,17 @@
           </span>
         </button>
       {/if}
-      {#if ceilingAvailable}
-        <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={ceilingLayer} onclick={() => remember('ceiling', !ceilingLayer)}>
-          <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!ceilingLayer} class:bc-dive-profile--chip-ceiling={ceilingLayer}>
-            {@render face(ceilingLayer, t('profile.ceiling'))}
-          </span>
-        </button>
-      {/if}
+      <button
+        type="button"
+        class="bc-dive-profile--filter no-ripple"
+        disabled={!ceilingAvailable}
+        aria-pressed={ceilingAvailable && ceilingLayer}
+        onclick={() => remember('ceiling', !ceilingLayer)}
+      >
+        <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!(ceilingAvailable && ceilingLayer)} class:bc-dive-profile--chip-ceiling={ceilingAvailable && ceilingLayer}>
+          {@render face(ceilingAvailable && ceilingLayer, t('profile.ceiling'))}
+        </span>
+      </button>
       {#if tissuesAvailable}
         <button type="button" class="bc-dive-profile--filter no-ripple" aria-pressed={tissuesLayer} onclick={() => remember('tissues', !tissuesLayer)}>
           <span class="chip bc-dive-profile--chip" class:bc-dive-profile--chip-outline={!tissuesLayer} class:bc-dive-profile--chip-ink={tissuesLayer}>
@@ -1008,6 +1013,15 @@
       /* The 48 dp target is not what the finger sees: no grey square under it, neither the system's highlight nor
          Framework7's ripple (the no-ripple class; to-do #210); the press shows on the chip itself (below). */
       -webkit-tap-highlight-color: transparent;
+
+      /* Material 3's disabled chip: content and outline at 38 % (Plafond on a dive without a ceiling). */
+      &:disabled {
+        cursor: default;
+
+        .bc-dive-profile--chip {
+          opacity: 0.38;
+        }
+      }
     }
   }
 
@@ -1019,12 +1033,12 @@
        while pressed (to-do #210). Drawn as a background image, so a selected chip keeps its coloured border (an inset
        shadow). */
     @media (hover: hover) and (pointer: fine) {
-      .bc-dive-profile--filter:hover .bc-dive-profile--chip {
+      .bc-dive-profile--filter:not(:disabled):hover .bc-dive-profile--chip {
         background-image: linear-gradient(color-mix(in srgb, currentColor 8%, transparent), color-mix(in srgb, currentColor 8%, transparent));
       }
     }
     /* :active, and Framework7's active-state class (set while a touch rests on it). */
-    .bc-dive-profile--filter:is(:active, :global(.active-state)) .bc-dive-profile--chip {
+    .bc-dive-profile--filter:not(:disabled):is(:active, :global(.active-state)) .bc-dive-profile--chip {
       background-image: linear-gradient(color-mix(in srgb, currentColor 10%, transparent), color-mix(in srgb, currentColor 10%, transparent));
     }
     @media (prefers-reduced-motion: reduce) {
