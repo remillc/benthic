@@ -140,9 +140,11 @@
       color: var(--bc-release-chip-caption);
     }
 
-    /* Landscape: the depth chip sits under the dot, the duration chip near the end of the line. */
+    /* Landscape: the depth chip sits under the dot, the duration chip near the end of the line. Both are a share of the
+       box's width, so they follow the curve whatever the panel's width (task 2026-12-15-606: 28 / 588, 24 / 508 and
+       23 / 488 in the mock-ups, 700, 620 and 600 dp panels). */
     .bc-release-profile--chip-depth {
-      left: calc(13.3% - 50px);
+      left: 4.8%;
       top: calc(94.9% + 20px);
     }
 

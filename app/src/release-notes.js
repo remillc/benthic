@@ -92,6 +92,22 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'fixed',
+          only: 'mobile',
+          fr: 'Tablette : sur les écrans de connexion et de Benthic+, l’étiquette « Profondeur max. » suit le profil de plongée du panneau bleu, quelle que soit sa largeur.',
+          en: 'Tablet: on the sign-in and Benthic+ screens, the “Max. depth” label follows the dive profile of the blue panel, whatever its width.',
+          de: 'Tablet: Auf den Anmelde- und Benthic+-Bildschirmen folgt die Beschriftung „Max. Tiefe“ dem Tauchprofil der blauen Fläche, egal wie breit sie ist.',
+          es: 'Tableta: en las pantallas de inicio de sesión y de Benthic+, la etiqueta «Prof. máx.» sigue el perfil de inmersión del panel azul, sea cual sea su ancho.',
+        },
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'iPad : sur les écrans de connexion et de Benthic+, le panneau bleu est plus étroit et laisse plus de place à droite. Son profil de plongée est un peu moins haut.',
+          en: 'iPad: on the sign-in and Benthic+ screens, the blue panel is narrower and leaves more room on the right. Its dive profile is a little less tall.',
+          de: 'iPad: Auf den Anmelde- und Benthic+-Bildschirmen ist die blaue Fläche schmaler und lässt rechts mehr Platz. Ihr Tauchprofil ist etwas niedriger.',
+          es: 'iPad: en las pantallas de inicio de sesión y de Benthic+, el panel azul es más estrecho y deja más espacio a la derecha. Su perfil de inmersión es un poco más bajo.',
+        },
+        {
+          label: 'fixed',
           fr: '« Nettoyer les sites » : après une fusion, la liste des doublons ne remet plus un site déjà fusionné.',
           en: '“Clean up sites”: after a merge, the list of duplicates no longer brings back a site that was already merged.',
           de: '„Orte aufräumen“: Nach einem Zusammenführen zeigt die Liste der Duplikate keinen bereits zusammengeführten Ort mehr.',
