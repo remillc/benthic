@@ -96,6 +96,13 @@ export const RELEASE_NOTES = {
       lines: [
         {
           label: 'improved',
+          fr: 'Connexion avec Google ou Apple : le message d’échec a une icône d’erreur rouge.',
+          en: 'Sign-in with Google or Apple: the failure message has a red error icon.',
+          de: 'Anmeldung mit Google oder Apple: Die Fehlermeldung hat ein rotes Fehlersymbol.',
+          es: 'Inicio de sesión con Google o Apple: el mensaje de error tiene un icono de error rojo.',
+        },
+        {
+          label: 'improved',
           fr: 'Profil d’une plongée : le bouton Plafond est toujours là, grisé quand la plongée n’a pas de plafond.',
           en: 'Dive profile: the Ceiling button is always there, greyed out when the dive has no ceiling.',
           de: 'Tauchprofil: Die Schaltfläche Deckelung ist immer da, ausgegraut, wenn der Tauchgang keine Deckelung hat.',
