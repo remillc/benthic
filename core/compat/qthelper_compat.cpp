@@ -225,6 +225,15 @@ static xmlDocPtr get_stylesheet_doc(const xmlChar *uri, xmlDictPtr, int, void *,
 			return xmlParseFile(own.c_str());
 		}
 	}
+	// A Benthic stylesheet (found in the override folder) includes Subsurface's commonTemplates.xsl: resolved
+	// against the override folder, the name is not there, so it is read from Subsurface's folder.
+	const std::string &over = benthic_compat::xslt_override_dir;
+	if (absolute && !over.empty() && name.rfind(over, 0) == 0) {
+		if (FILE *f = fopen(name.c_str(), "rb"))
+			fclose(f);
+		else
+			name = benthic_compat::xslt_dir + name.substr(over.size());
+	}
 	std::string filename = absolute ? name : benthic_compat::xslt_dir + name;
 	return xmlParseFile(filename.c_str());
 }

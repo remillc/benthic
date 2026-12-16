@@ -39,7 +39,7 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
-      title: { fr: 'Import depuis divelogs.de', en: 'Import from divelogs.de', de: 'Import von divelogs.de', es: 'Importar desde divelogs.de' },
+      title: { fr: 'Import de fichiers', en: 'File import', de: 'Dateiimport', es: 'Importar archivos' },
       lines: [
         {
           label: 'improved',
@@ -47,6 +47,13 @@ export const RELEASE_NOTES = {
           en: 'Import from divelogs.de: the dive site keeps its own name alone (“Nohoch Nah Chich”), and the place (“Mexico”) goes into its place details, country or region. Logbooks already imported do not change.',
           de: 'Import von divelogs.de: Der Tauchplatz behält allein seinen Namen („Nohoch Nah Chich“), und der Ort („Mexiko“) kommt in seine Ortsangaben, Land oder Region. Bereits importierte Logbücher ändern sich nicht.',
           es: 'Importar desde divelogs.de: el sitio de inmersión conserva solo su nombre («Nohoch Nah Chich») y el lugar («México») pasa a sus datos de lugar, país o región. Los diarios ya importados no cambian.',
+        },
+        {
+          label: 'improved',
+          fr: 'Import de fichiers UDDF, MacDive, Diving Log, DiveLog, Suunto, JDiveLog, Shearwater et Cobalt : le site de plongée porte son nom seul, et le pays, la région et la ville vont dans ses informations de lieu. Les carnets déjà importés ne changent pas.',
+          en: 'Importing UDDF, MacDive, Diving Log, DiveLog, Suunto, JDiveLog, Shearwater and Cobalt files: the dive site keeps its own name alone, and the country, region and city go into its place details. Logbooks already imported do not change.',
+          de: 'Import von UDDF-, MacDive-, Diving-Log-, DiveLog-, Suunto-, JDiveLog-, Shearwater- und Cobalt-Dateien: Der Tauchplatz behält allein seinen Namen, und Land, Region und Stadt kommen in seine Ortsangaben. Bereits importierte Logbücher ändern sich nicht.',
+          es: 'Importar archivos UDDF, MacDive, Diving Log, DiveLog, Suunto, JDiveLog, Shearwater y Cobalt: el sitio de inmersión conserva solo su nombre, y el país, la región y la ciudad pasan a sus datos de lugar. Los diarios ya importados no cambian.',
         },
         {
           label: 'improved',
