@@ -397,7 +397,7 @@ jobs:
         with:
           submodules: recursive
       - name: Tools
-        run: sudo apt-get update && sudo apt-get install -y ninja-build autoconf automake libtool pkg-config
+        run: sudo apt-get update && sudo apt-get install -y ninja-build autoconf automake libtool pkg-config libudev-dev
       - name: Core
         run: native/desktop/build.sh linux-x64
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
