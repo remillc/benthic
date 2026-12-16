@@ -57,6 +57,13 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'improved',
+          fr: 'Import de fichiers UDDF : un gros fichier (plus de 1000 plongées) se lit en quelques secondes au lieu de plusieurs heures.',
+          en: 'Importing UDDF files: a large file (more than 1000 dives) is read in seconds instead of hours.',
+          de: 'Import von UDDF-Dateien: Eine große Datei (mehr als 1000 Tauchgänge) wird in Sekunden statt in Stunden gelesen.',
+          es: 'Importar archivos UDDF: un archivo grande (más de 1000 inmersiones) se lee en segundos en lugar de horas.',
+        },
+        {
+          label: 'improved',
           fr: 'Envoi vers divelogs.de : le lieu envoyé est le pays du site, ou à défaut sa région.',
           en: 'Upload to divelogs.de: the place sent is the site’s country, or its region when it has none.',
           de: 'Hochladen zu divelogs.de: Als Ort wird das Land des Tauchplatzes gesendet, sonst seine Region.',
