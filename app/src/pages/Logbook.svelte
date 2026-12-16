@@ -1374,6 +1374,11 @@
 
   /** @param {unknown} e */
   function csvFailed(e) {
+    if (isCancelled(e)) {
+      csv = null;
+      showSnackbar(t('importFlow.cancelled'));
+      return;
+    }
     const code = String(/** @type {any} */ (e)?.message ?? '');
     console.error('Import a CSV file', code);
     csv = null;

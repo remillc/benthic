@@ -162,7 +162,8 @@ const sharedDeps = {
   keep: (/** @type {Record<string, any>} */ sites) => deviceStore.setItem(SITES_KEY, JSON.stringify(sites)),
   listSites: () => BenthicCore.siteQuery({ kind: 'list' }),
   siteChange,
-  importData,
+  // A dive file shared with the app: its progress screen (task 2026-12-16-609).
+  importData: (/** @type {string} */ name, /** @type {{ path: string }} */ data) => importData(name, data, { name, size: 0, dives: 0 }),
   toFirstLaunch: (/** @type {string} */ name, /** @type {{ path: string, size: number }} */ staged, /** @type {any} */ summary) => {
     sharedFile.staged = { path: staged.path, size: staged.size, name, summary };
   },

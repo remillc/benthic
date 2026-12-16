@@ -6254,6 +6254,26 @@
     "cancel": "Cancelar",
     "cancelled": "Importación cancelada. No se modificó ninguna inmersión."
   },
+  "fileImport": {
+    "title": "Importación del diario",
+    "stepRead": "Lectura del archivo",
+    "stepDives": "Inmersiones",
+    "stepDivesSites": "Inmersiones y sitios",
+    "stepSave": "Guardado del diario",
+    "readDone": {
+      "one": "Formato {format} reconocido, {count} inmersión",
+      "many": "Formato {format} reconocido, {count} inmersiones",
+      "other": "Formato {format} reconocido, {count} inmersiones"
+    },
+    "readFormat": "Formato {format} reconocido",
+    "readDives": {
+      "one": "{count} inmersión",
+      "many": "{count} inmersiones",
+      "other": "{count} inmersiones"
+    },
+    "card": "{format}, {size}",
+    "group": "Progreso de la importación del archivo"
+  },
   "exportFlow": {
     "prepare": "Preparando el diario",
     "write": "Creando el archivo",

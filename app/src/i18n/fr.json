@@ -5985,6 +5985,24 @@
     "cancel": "Annuler",
     "cancelled": "Import annulé. Aucune plongée n’a été modifiée."
   },
+  "fileImport": {
+    "title": "Import du carnet",
+    "stepRead": "Lecture du fichier",
+    "stepDives": "Plongées",
+    "stepDivesSites": "Plongées et sites",
+    "stepSave": "Enregistrement du carnet",
+    "readDone": {
+      "one": "Format {format} reconnu, {count} plongée",
+      "other": "Format {format} reconnu, {count} plongées"
+    },
+    "readFormat": "Format {format} reconnu",
+    "readDives": {
+      "one": "{count} plongée",
+      "other": "{count} plongées"
+    },
+    "card": "{format}, {size}",
+    "group": "Progression de l’import du fichier"
+  },
   "exportFlow": {
     "prepare": "Préparation du carnet",
     "write": "Création du fichier",

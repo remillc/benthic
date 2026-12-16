@@ -5985,6 +5985,24 @@
     "cancel": "Cancel",
     "cancelled": "Import cancelled. No dive was changed."
   },
+  "fileImport": {
+    "title": "Logbook import",
+    "stepRead": "Reading the file",
+    "stepDives": "Dives",
+    "stepDivesSites": "Dives and sites",
+    "stepSave": "Saving the logbook",
+    "readDone": {
+      "one": "{format} format recognised, {count} dive",
+      "other": "{format} format recognised, {count} dives"
+    },
+    "readFormat": "{format} format recognised",
+    "readDives": {
+      "one": "{count} dive",
+      "other": "{count} dives"
+    },
+    "card": "{format}, {size}",
+    "group": "File import progress"
+  },
   "exportFlow": {
     "prepare": "Preparing the logbook",
     "write": "Creating the file",
