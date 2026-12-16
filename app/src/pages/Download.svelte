@@ -1100,7 +1100,7 @@
                       <span class="bc-download--supporting">{known ? usbCableLine(row.computer?.vendor ?? '') : t('download.unknownModel')}</span>
                     </span>
                     {#if known}
-                      <button type="button" class="bc-tonal-button" aria-label={t('download.downloadFrom', { name: row.computer?.product ?? '' })} onclick={() => pickUsb(row)}>{t('download.action')}</button>
+                      <button type="button" class="bc-tonal-button bc-download--get" aria-label={t('download.downloadFrom', { name: row.computer?.product ?? '' })} onclick={() => pickUsb(row)}>{t('download.action')}</button>
                     {:else}
                       <button type="button" class="bc-outlined-button" onclick={() => pickUsb(row)}>{t('download.chooseModel')}</button>
                     {/if}
@@ -1137,7 +1137,7 @@
                     </span>
                   </span>
                   {#if d.computer}
-                    <button type="button" class="bc-tonal-button" aria-label={t('download.downloadFrom', { name: d.computer.product })} onclick={() => pick(d)}>{t('download.action')}</button>
+                    <button type="button" class="bc-tonal-button bc-download--get" aria-label={t('download.downloadFrom', { name: d.computer.product })} onclick={() => pick(d)}>{t('download.action')}</button>
                   {:else}
                     <button type="button" class="bc-outlined-button" onclick={() => pick(d)}>{t('download.chooseModel')}</button>
                   {/if}
@@ -1348,6 +1348,12 @@
       padding-bottom: calc(168px + var(--f7-safe-area-bottom, 0px));
     }
 
+    /* A row's « Télécharger » (android-telechargement-usb-choix, android-telechargement): the selection's pale blue, not the grey tint. */
+    .bc-tonal-button.bc-download--get {
+      background: var(--bc-table-selected);
+      color: var(--bc-on-table-selected);
+      font-weight: 600;
+    }
     .bc-download--actions {
       display: flex;
       gap: 8px;
