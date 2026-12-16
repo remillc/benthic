@@ -11458,3 +11458,16 @@ Christian, 15 December 2026. On iPad (landscape), the blue panel on the left of 
 Applies to every screen with this panel on iPad (and check the Android tablet in portrait and any narrow window). Mock-ups redrawn: `ipad-serveur-conserver*`, `ipad-serveur-deux-carnets*`, `tablette-btplus-{offre,connexion,achat-apple}`.
 
 **Check:** screenshots on iPad landscape beside the mock-ups; the curve ends 56 px before the panel's edge.
+
+## [ ] 2026-12-16-609 Import of a dive file: show its progress
+
+Christian, 16 December 2026. Importing a file (Subsurface .ssrf, UDDF, FIT, CSV, divelogs.de export…) can take a while, and today nothing shows that it is working. Show a progress screen, the same form as the existing .benthic import progress on each platform:
+
+- **Android phone and tablet, desktop (Windows and Linux):** the screen « Import du carnet » (as `…importer-benthic-progres`): a card for the file (file icon, its name, « <format>, <size> »), then the steps with a check, the current one with « N sur M » and « N s restantes » and the wave progress bar, the next ones greyed: « Lecture du fichier » (« Format <format> reconnu, N plongées »), « Plongées », « Sites », « Équipement et bouteilles » (show only the steps the format has). « Gardez l'app ouverte jusqu'à la fin. Si l'import s'arrête, rien n'est ajouté. » and « Annuler ».
+- **iPhone and iPad:** the « Importation » sheet (as `ios-ouvrir-benthic-progres` / `tablette-ouvrir-benthic-progres`) with the same file card and steps, « Annuler » at the top left.
+- The same screen both at first launch and when importing from the logbook's menu. Cancelling adds nothing.
+- Adjust the steps to what the import really does, and say so in your report.
+
+**Mock-ups** (`docs/mockups`): `android-premier-lancement-production-importer-fichier-progres`, `android-tablette-premier-lancement-production-importer-fichier-progres-paysage`, `ios-importer-fichier-progres`, `tablette-importer-fichier-progres` (iPad), `bureau-premier-lancement-production-importer-fichier-progres`. macOS: same as the desktop one, in the macOS window.
+
+**Check:** a large .ssrf (300+ dives) on each platform; cancel midway adds nothing; screenshots beside the mock-ups.
