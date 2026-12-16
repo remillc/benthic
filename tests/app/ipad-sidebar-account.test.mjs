@@ -29,6 +29,11 @@ test('the account row opens the account popover and shows the e-mail and the syn
   assert.doesNotMatch(row, /sync\.cloud/);
 });
 
+test('the account avatar toggles the menu: a second click closes it (the desktop sheet ignores pointerdowns on the avatar)', () => {
+  assert.match(read('components/AccountAvatar.svelte'), /onclick=\{\(\) => \(navigation\.accountOpen = !navigation\.accountOpen\)\}/);
+  assert.match(read('components/DesktopAccountSheet.svelte'), /!target\.closest\('\.bc-account-avatar'\)/);
+});
+
 test('iPad: the account content in a popover, without OK, Réglages and À propos; the iPhone keeps its sheet', () => {
   const sheet = read('components/AccountSheet.svelte');
   assert.match(sheet, /\{#if ios && layout\.rail\}\s*<!--[^>]*-->\s*<Popover[\s\S]*\{@render iosBody\(true\)\}/);

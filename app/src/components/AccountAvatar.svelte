@@ -39,7 +39,7 @@
 </script>
 
 {#if shown}
-  <button type="button" class="bc-account-avatar" class:bc-account-avatar--rail={rail} class:bc-account-avatar--tablet={rail && !desktopApp} class:bc-account-avatar--ios={ios} aria-label={label} aria-haspopup="dialog" onclick={() => (navigation.accountOpen = true)}>
+  <button type="button" class="bc-account-avatar" class:bc-account-avatar--rail={rail} class:bc-account-avatar--tablet={rail && !desktopApp} class:bc-account-avatar--ios={ios} aria-label={label} aria-haspopup="dialog" onclick={() => (navigation.accountOpen = !navigation.accountOpen)}>
     <span class="bc-account-avatar--circle">
       {#if initial}{initial}{:else}<Icon name="account" size={rail ? (desktopApp ? 38 : 44) : 30} weight={2} />{/if}
     </span>

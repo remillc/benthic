@@ -192,6 +192,14 @@ export const RELEASE_NOTES = {
         {
           label: 'fixed',
           only: 'desktop',
+          fr: 'Un second clic sur l’icône du compte ferme son menu.',
+          en: 'A second click on the account icon closes its menu.',
+          de: 'Ein zweiter Klick auf das Kontosymbol schließt sein Menü.',
+          es: 'Un segundo clic en el icono de la cuenta cierra su menú.',
+        },
+        {
+          label: 'fixed',
+          only: 'desktop',
           fr: 'Dans une grande fenêtre, les textes du profil de plongée gardent leur taille.',
           en: 'In a large window, the text of the dive profile keeps its size.',
           de: 'In einem großen Fenster behalten die Texte des Tauchprofils ihre Größe.',
