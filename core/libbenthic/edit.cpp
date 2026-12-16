@@ -4521,17 +4521,23 @@ int import_dives_files(const std::vector<std::string> &files, const std::string 
 namespace internal {
 
 // A big UDDF file is read in pieces. Subsurface turns UDDF into its own XML with uddf.xslt, whose dive
-// templates look things up with `//gasdefinitions/mix[@id=...]`, `//dive_site[@id=...]` and the like for
-// every waypoint: each lookup walks the whole document, so the time grows with the square of the file
-// (206 dives, 18 MB: over 5 minutes; a tenth of it: 0.4 s). Each piece is the file's own header and
-// trailer around a few whole repetition groups, handed to the same parser, so every dive goes through the
-// same stylesheet and only the lookups get shorter. Subsurface's files are not touched.
+// templates looked things up with `//gasdefinitions/mix[@id=...]`, `//dive_site[@id=...]` and the like for
+// every waypoint: each lookup walks the whole document, so the time grew with the square of the file
+// (206 dives, 18 MB: over 5 minutes; a tenth of it: 0.4 s). Benthic's copy of the stylesheet
+// (core/compat/xslt/uddf.xslt) now uses keys, so the pieces matter mostly for memory: libxml2 holds the
+// parsed file and the transformed one at once (1.7 GB for a 116 MB file read whole), a piece only a few
+// hundred kilobytes. Each piece is the file's own header and trailer around a few whole repetition groups,
+// handed to the same parser, so every dive goes through the same stylesheet. Subsurface's files are not
+// touched.
 //
 // Files the pieces could read differently are left whole: the stylesheet counts the dives of the document
 // for the D-TWIN fallback, so a file naming D-TWIN is never cut, nor one without the plain
 // /uddf/profiledata/repetitiongroup layout.
 static size_t uddf_chunk_min_bytes = 2u << 20;
-static size_t uddf_chunk_target_bytes = 256u << 10;
+// 1 MB: every piece repeats the file's header (sites, buddies, gases: 84 KB in a divelogs.de export of 1338 dives),
+// so small pieces cost time (that file: 29 s at 256 KB, 15 s at 1 MB, 11 s at 4 MB), and big ones give the progress
+// bar few steps. Memory hardly moves (315 to 350 MB; 1.7 GB read whole).
+static size_t uddf_chunk_target_bytes = 1u << 20;
 
 static benthic::import_progress import_progress_target = nullptr;
 
@@ -4556,7 +4562,10 @@ static bool read_uddf_in_pieces(const std::string &path, struct divelog &log, in
 		head.resize(4096);
 		head.resize(static_cast<size_t>(in.read(&head[0], 4096).gcount()));
 	}
-	if (head.find("http://www.streit.cc/uddf/") == std::string::npos)
+	// A UDDF file: the UDDF namespace, or a <uddf> root without one (divelogs.de writes <uddf version="3.2.1">).
+	size_t root = head.find("<uddf");
+	bool uddf_root = root != std::string::npos && root + 5 < head.size() && (head[root + 5] == ' ' || head[root + 5] == '>');
+	if (head.find("http://www.streit.cc/uddf/") == std::string::npos && !uddf_root)
 		return false;
 	std::string text;
 	{
