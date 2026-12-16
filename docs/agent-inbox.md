@@ -11424,7 +11424,9 @@ Christian decided this on 15 December 2026. It changes the decision of 9 Decembe
 - [x] Case 4: no file written unless « Exporter ce carnet »; the footer does not select the card; both cards export.
 - [x] fr.json texts and the other languages; screenshots beside the mock-ups.
 
-## [ ] 2026-12-15-604 Mock-ups brought up to date with the code (TODOs 310, 315, 320, 344, 345, 346, 348, 357)
+## [x] 2026-12-15-604 Mock-ups brought up to date with the code (TODOs 310, 315, 320, 344, 345, 346, 348, 357)
+
+Done in Close inbox task 604: Christian agreed on 16 December 2026 to every remaining difference listed below; the app stays as it is.
 
 Christian, 14 December 2026. The canvases were updated where they were behind the code; most of these are drawing only, so check that the app matches and say where it does not.
 
