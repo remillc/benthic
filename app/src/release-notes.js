@@ -70,6 +70,14 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'fixed',
+          only: 'mobile',
+          fr: 'Tablette : la fenêtre « Plongée reçue » d’un code QR montre tout son contenu, boutons compris.',
+          en: 'Tablet: the “Dive received” window of a QR code shows all its content, buttons included.',
+          de: 'Tablet: Das Fenster „Tauchgang empfangen“ eines QR-Codes zeigt den ganzen Inhalt, Schaltflächen inklusive.',
+          es: 'Tableta: la ventana «Inmersión recibida» de un código QR muestra todo su contenido, botones incluidos.',
+        },
+        {
+          label: 'fixed',
           fr: '« Nettoyer les sites » : après une fusion, la liste des doublons ne remet plus un site déjà fusionné.',
           en: '“Clean up sites”: after a merge, the list of duplicates no longer brings back a site that was already merged.',
           de: '„Orte aufräumen“: Nach einem Zusammenführen zeigt die Liste der Duplikate keinen bereits zusammengeführten Ort mehr.',

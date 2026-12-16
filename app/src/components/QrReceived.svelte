@@ -39,10 +39,15 @@
     if (preview.samples) out.push([t('qr.profile'), t('qr.profileFull', { n: String(preview.samples) })]);
     return out;
   });
+
+  // Tablet: as high as its content (the bar, then the card, the note and the buttons), at most the window less 32 px, then
+  // it scrolls; Framework7's fixed 630 px cut the buttons in portrait (16 December 2026).
+  let contentHeight = $state(0);
+  const style = $derived(contentHeight ? `--f7-popup-tablet-height: min(calc(var(--f7-navbar-height) + ${contentHeight}px), calc(100vh - 32px));` : '');
 </script>
 
 {#if received.open && preview}
-  <Popup opened onPopupClosed={dismissReceived} class="bc-qr-received">
+  <Popup opened onPopupClosed={dismissReceived} class="bc-qr-received" {style}>
     <Page>
       <Navbar title={t(isPlan ? 'qr.receivedPlan' : 'qr.receivedDive')}>
         {#snippet left()}
@@ -52,6 +57,7 @@
         {/snippet}
       </Navbar>
 
+      <div class="bc-qr-received--content" bind:offsetHeight={contentHeight}>
       {#if received.duplicate}
         <p class="bc-qr-received--duplicate" role="status">
           <strong>{t('qr.duplicateTitle')}</strong>
@@ -97,6 +103,7 @@
           {received.duplicate ? t('qr.addAnyway') : t(isPlan ? 'qr.addPlan' : 'qr.addDive')}
         </button>
       </div>
+      </div>
     </Page>
   </Popup>
 {/if}
@@ -105,6 +112,11 @@
   @layer bc.components {
     :global(.bc-qr-received .page) {
       background: var(--bc-background);
+    }
+
+    /* Measured for the tablet's height: its margins stay inside it. */
+    .bc-qr-received--content {
+      display: flow-root;
     }
 
     .bc-qr-received--duplicate {
