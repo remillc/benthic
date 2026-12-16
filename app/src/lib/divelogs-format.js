@@ -9,7 +9,9 @@
 //
 // Where Subsurface's own behaviour depends on its settings, the default is used: the geocoding categories are none
 // (`geocoding_prefs_t`), so no `geo` element reaches the stylesheet and the place is the dive site's name split at its last
-// slash; the units of the file are always metric (the .ssrf format), which is what the stylesheet reads.
+// slash. Benthic's own change (16 December 2026): a site that carries a country or a first administrative level in its
+// taxonomy (what the divelogs.de import writes) gives that as the place, and its name whole as the dive site.
+// The units of the file are always metric (the .ssrf format), which is what the stylesheet reads.
 import { parseXml, attr, elements, textOf } from './xml-light.js';
 
 /** @typedef {import('./xml-light.js').XmlElement} XmlElement */
@@ -97,6 +99,21 @@ function sensorPressure(dc, cylinder, last) {
   return (last ? found[found.length - 1] : found[0]) ?? '';
 }
 
+/** The taxonomy categories of core/taxonomy.h that make the place. */
+const TC_COUNTRY = '2';
+const TC_ADMIN_L1 = '3';
+
+/**
+ * The place of a dive site from its taxonomy: the country, else the first administrative level; '' when it has neither.
+ * @param {XmlElement} site
+ */
+function taxonomyPlace(site) {
+  const geo = elements(site, 'geo');
+  const value = (/** @type {string} */ cat) => geo.find((g) => attr(g, 'cat') === cat && (attr(g, 'value') ?? '') !== '');
+  const found = value(TC_COUNTRY) ?? value(TC_ADMIN_L1);
+  return found ? (attr(found, 'value') ?? '') : '';
+}
+
 /**
  * One dive, the stylesheet's `dive` template.
  * @param {XmlElement} dive @param {Map<string, XmlElement>} sites the dive sites by uuid
@@ -113,7 +130,13 @@ function diveOut(dive, sites) {
   const kids = [out('date', [attr(dive, 'date') ?? '']), out('time', [attr(dive, 'time') ?? ''])];
   if (models.some((m) => m !== '')) kids.push(out('dc_model', [models[0] ?? '']));
   kids.push(out('duration', [xstr(duration)]));
-  if (location.includes('/')) {
+  // The place is the site's country, else its first administrative level (the taxonomy the import from divelogs.de fills,
+  // core/compat/xslt/divelogs.xslt); the site's name is then the dive site whole. A site without them (a logbook imported
+  // before that, or typed by hand): the name is split at its last slash, as Subsurface's stylesheet does.
+  const place = site ? taxonomyPlace(site) : '';
+  if (place !== '') {
+    kids.push(out('divesite', [location]), out('location', [place]));
+  } else if (location.includes('/')) {
     const name = location.slice(location.lastIndexOf('/') + 1);
     kids.push(out('divesite', [name]));
     // substring($location, 0, string-length($location) - string-length($site)): the characters before the last slash.

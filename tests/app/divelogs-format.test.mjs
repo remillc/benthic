@@ -56,6 +56,26 @@ Line 2</notes>
   assert.deepEqual(dive.sampledata, [0, { d: 3.2, t: 18 }]);
 });
 
+test('a site with a taxonomy: the country (else the first administrative level) is the place, the name stays whole', () => {
+  const dive = (/** @type {string} */ geo, name = 'Nohoch Nah Chich') => `<divelog><divesites><site uuid='1' name='${name}' gps='20.2 -87.4'>${geo}</site></divesites><dives>
+    <dive number='1' date='2025-06-01' time='10:15:00' duration='45:30 min' divesiteid='1'></dive></dives></divelog>`;
+  const parse = (/** @type {string} */ ssrf) => JSON.parse(divelogsDives(ssrf)[0]);
+  const both = parse(dive(`<geo cat='2' origin='2' value='Mexico'/><geo cat='3' origin='2' value='Quintana Roo'/>`));
+  assert.equal(both.divesite, 'Nohoch Nah Chich');
+  assert.equal(both.location, 'Mexico');
+  const region = parse(dive(`<geo cat='3' origin='2' value='Quintana Roo Tulum'/>`));
+  assert.equal(region.divesite, 'Nohoch Nah Chich');
+  assert.equal(region.location, 'Quintana Roo Tulum');
+  // A slash in the name of a site with a place is part of the name.
+  const slash = parse(dive(`<geo cat='2' origin='2' value='France'/>`, 'Nice/Rauba'));
+  assert.equal(slash.divesite, 'Nice/Rauba');
+  assert.equal(slash.location, 'France');
+  // Other categories (ocean, town) do not make the place: the name is split as before.
+  const other = parse(dive(`<geo cat='1' origin='0' value='Caribbean Sea'/>`, 'Mexico/Nohoch Nah Chich'));
+  assert.equal(other.divesite, 'Nohoch Nah Chich');
+  assert.equal(other.location, 'Mexico');
+});
+
 test('the reader keeps entities, CDATA and the attributes in order', () => {
   const root = parseXml(`<?xml version="1.0"?><a x='1 &amp; 2' y="&#233;"><!-- c --><b><![CDATA[<raw>]]></b><c/></a>`);
   assert.deepEqual(root.attrs, [['x', '1 & 2'], ['y', 'é']]);

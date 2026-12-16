@@ -36,6 +36,8 @@ adb shell "rm -rf $DIR && mkdir -p $DIR/work" >/dev/null
 adb push "$(winpath "$B/import_formats_test")" "$DIR/import_formats_test" >/dev/null 2>&1
 adb push "$(winpath "$ROOT/third_party/subsurface/dives")" "$DIR/dives" >/dev/null 2>&1
 adb push "$(winpath "$ROOT/third_party/subsurface/xslt")" "$DIR/xslt" >/dev/null 2>&1
+# Benthic's own copies replace Subsurface's of the same name, as in the app.
+for f in "$ROOT"/core/compat/xslt/*.xsl*; do adb push "$(winpath "$f")" "$DIR/xslt/$(basename "$f")" >/dev/null 2>&1; done
 adb shell "chmod 755 $DIR/import_formats_test"
 
 adb shell "cd $DIR && ./import_formats_test $DIR/dives $DIR/work $DIR/xslt 2>/dev/null; echo EXIT=\$?" | tr -d '\r' > "$B/import_formats_test.log"
