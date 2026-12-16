@@ -676,6 +676,36 @@ export function importData(name, data, file = null) {
 }
 
 /**
+ * The files of a divelogs.de download added to the open logbook (the empty logbook's « Télécharger depuis divelogs.de »),
+ * one undoable step each, without the import line: the progress screen draws the step's own bar. `import` adds one file
+ * and gives the dives it added; `finish` reads the list again and saves once, after the last file (or a failure).
+ * @param {string} name the files' name; the core reads the format from its extension
+ */
+export function quietImporter(name) {
+  let count = logbook.dives.length;
+  let changed = false;
+  return {
+    /** @param {string} path a staged file the core reads where it is (and deletes) */
+    async import(path) {
+      const result = await BenthicCore.importDives({ name, path });
+      changed = true;
+      logbook.undoText = result.undo;
+      logbook.redoText = result.redo ?? '';
+      const after = result.list?.dives ?? count;
+      const added = Math.max(0, after - count);
+      count = after;
+      return added;
+    },
+    async finish() {
+      if (!changed) return;
+      logbook.dives = await BenthicCore.listLoadedDives();
+      logbook.sitesVersion++;
+      await persistChanges();
+    },
+  };
+}
+
+/**
  * A CSV file with the column mapping the diver chose (components/CsvImportDialog.svelte, task 2026-11-16-224):
  * the core's CSV import, one undoable step, saved and synced like any import. The files are staged in the app's
  * cache for the call and discarded after it.

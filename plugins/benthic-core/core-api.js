@@ -740,12 +740,13 @@ export function withWaterType(result) {
  *   Asks again for the account being created, so that the server mails its code again.
  * @property {(options: {pin: string}) => Promise<{status: 'verified'|'need_pin'|'incorrect'}>} verifyPin
  *   The confirmation code of the account being created; need_pin: wrong code.
- * @property {(options: {user: string, password: string}) => Promise<{dives: number, path: string}>} divelogsDownload
+ * @property {(options: {user: string, password: string, ids?: string[]}) => Promise<{dives: number, path: string}>} divelogsDownload
  *   Import step 1: the divelogs.de logbook, downloaded once into the app's cache (path empty
- *   without dives). The credentials are only passed through. Rejects with LOGIN_FAILED,
- *   NETWORK, INVALID_RESPONSE, INVALID_ARCHIVE.
- * @property {(options: {user: string, password: string}) => Promise<{dives: number}>} divelogsCheck
- *   Checks the divelogs.de credentials before the import (LOGIN_FAILED, NETWORK…).
+ *   without dives). `ids`: only those dives (one batch of the ids divelogsCheck gave: the app downloads batch by
+ *   batch to show its progress); none: every dive. The credentials are only passed through. Rejects with
+ *   LOGIN_FAILED, NETWORK, INVALID_RESPONSE, INVALID_ARCHIVE.
+ * @property {(options: {user: string, password: string}) => Promise<{dives: number, ids: string[]}>} divelogsCheck
+ *   Checks the divelogs.de credentials before the import (LOGIN_FAILED, NETWORK…); `ids`: the account's dives.
  * @property {(options: {name?: string, data: string, path?: string, append?: boolean}) => Promise<{path: string}>} stageImport
  *   A picked file (base64 data) written to the app's cache for the import steps. A big file goes in pieces
  *   (lib/staged-file.js): the first call gives `name` and the first piece, the next ones `path` and

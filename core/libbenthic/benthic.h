@@ -225,7 +225,7 @@ std::string divelogs_request_body(const std::string &user, const std::string &pa
 divelogs_list divelogs_parse_list(const std::string &xml);
 
 // Checks the divelogs.de credentials with the first request of the download
-// (the list of dives), before anything else: writes {"dives":n}. Same errors
+// (the list of dives), before anything else: writes {"dives":n, "ids":[…]}. Same errors
 // as divelogs_download, LOGIN_FAILED when divelogs.de refuses them.
 int divelogs_check(const std::string &user, const std::string &password, std::string &json, std::string &error);
 
@@ -236,6 +236,11 @@ int divelogs_check(const std::string &user, const std::string &password, std::st
 // LOGIN_FAILED, INVALID_RESPONSE, INVALID_ARCHIVE, WRITE_FAILED.
 int divelogs_download(const std::string &user, const std::string &password, const std::string &out_path,
 		      std::string &json, std::string &error);
+// The same download for some of the dives only: `ids`, comma-separated, as divelogs_check lists them (one batch of the
+// app's resumable download, which reports its progress batch by batch). The list is not asked for again; an empty
+// `ids` downloads every dive. Writes {"dives": number of ids, "bytes":…}.
+int divelogs_download(const std::string &user, const std::string &password, const std::string &ids,
+		      const std::string &out_path, std::string &json, std::string &error);
 
 // Read-only, network only: asks the server for the head of the log branch of
 // the account set by cloud_configure(). Writes {"exists":…, "head":…}.

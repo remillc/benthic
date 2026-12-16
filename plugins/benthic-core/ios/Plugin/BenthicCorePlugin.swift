@@ -1423,14 +1423,16 @@ public class BenthicCorePlugin: CAPPlugin, CAPBridgedPlugin {
     // MARK: - Import (divelogs.de, files) and the account's first logbook
 
     /// Import, step 1: downloads the divelogs.de logbook once into the app's cache.
-    /// The credentials are only passed to the core, never kept or logged.
+    /// The credentials are only passed to the core, never kept or logged. `ids` (optional): one batch of the list
+    /// divelogsCheck gave, the app's download batch by batch (its progress).
     @objc func divelogsDownload(_ call: CAPPluginCall) {
         let user = call.getString("user") ?? ""
         let password = call.getString("password") ?? ""
+        let ids = (call.getArray("ids") ?? []).compactMap { $0 as? String }.joined(separator: ",")
         onCoreThread(call) { [self] in
             let target = cacheDir.appendingPathComponent("\(importPrefix)\(timestamp()).dld")
             do {
-                let json = try BenthicNative.divelogsDownload(user: user, password: password, outPath: target.path)
+                let json = try BenthicNative.divelogsDownload(user: user, password: password, ids: ids, outPath: target.path)
                 let dives = parseObject(json)["dives"] as? Int ?? 0
                 call.resolve(["dives": dives, "path": dives > 0 ? target.path : ""])
             } catch {

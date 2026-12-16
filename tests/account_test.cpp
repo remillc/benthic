@@ -119,6 +119,11 @@ int main(int argc, char **argv)
 		      error == "INVALID_CREDENTIALS");
 
 	error.clear();
+	check("download of some ids without credentials: refused",
+	      benthic::divelogs_download("", "", "1,2", "/nonexistent/x.dld", json, error) == -1 &&
+		      error == "INVALID_CREDENTIALS");
+
+	error.clear();
 	check("divelogs check without credentials: refused",
 	      benthic::divelogs_check("", "", json, error) == -1 && error == "INVALID_CREDENTIALS");
 

@@ -514,11 +514,12 @@ Java_app_benthicdivelog_core_NativeCore_divelogsCheck(JNIEnv *env, jobject, jstr
 }
 
 JNIEXPORT jstring JNICALL
-Java_app_benthicdivelog_core_NativeCore_divelogsDownload(JNIEnv *env, jobject, jstring user, jstring password, jstring outPath)
+Java_app_benthicdivelog_core_NativeCore_divelogsDownload(JNIEnv *env, jobject, jstring user, jstring password, jstring ids,
+							  jstring outPath)
 {
 	std::string json, error;
-	int ret = benthic::divelogs_download(to_string(env, user), to_string(env, password), to_string(env, outPath), json,
-					       error);
+	int ret = benthic::divelogs_download(to_string(env, user), to_string(env, password), to_string(env, ids),
+					       to_string(env, outPath), json, error);
 	return json_or_throw(env, ret, json, error);
 }
 

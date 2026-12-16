@@ -11,6 +11,9 @@ import { gitProblem, gitProblemFromCode } from '../../app/src/lib/first-launch-g
 import {
   DOWNLOAD_BATCH,
   canResume,
+  readFraction,
+  READ_COUNT_SHARE,
+  READ_IMPORT_END,
   discardParts,
   downloadDivelogsResumable,
   failureKind,
@@ -179,10 +182,12 @@ test('divelogs.de (task 2026-12-12-583): the labels sit inside the empty fields,
   assert.match(field, /placeholder=\{inset \? \(iphone \? label : ' '\) : undefined\}/);
   assert.match(field, /\{#if inset && iphone\}\s*<!--[^>]*-->\s*<label class="bc-sr-only" for=\{id\}>\{label\}<\/label>/);
   assert.match(field, /\.bc-release-field--input:placeholder-shown:not\(:focus\) \+ \.bc-release-field--label \{\s+top: 0;/);
-  // Reading: the download shows the number of dives and no bar; the read step has an indeterminate bar.
+  // Reading: the download shows the number of dives and no bar; the read step has its own determinate bar (the files
+  // read one after the other, 16 December 2026: it was indeterminate and did not move on a big account).
   assert.match(divelogs, /\{#if d\.phase === 'read'\}[\s\S]*?t\('welcomeSteps\.progressDives', \{ n: d\.done \}\)/);
   assert.match(divelogs, /\{#if d\.phase !== 'read'\}\s*<div class="bc-first-launch-divelogs--bar">\s*<LinearWavyProgress value=/);
-  assert.match(divelogs, /\{#if d\.phase === 'read' && !d\.interrupted\}[\s\S]*?<LinearWavyProgress indeterminate label=\{t\('welcomeSteps\.progressRead'\)\}/);
+  assert.match(divelogs, /\{#if d\.phase === 'read' && !d\.interrupted\}[\s\S]*?<LinearWavyProgress value=\{d\.read\} label=\{t\('welcomeSteps\.progressRead'\)\}/);
+  assert.doesNotMatch(divelogs, /LinearWavyProgress indeterminate/);
 });
 
 // --- The download that resumes -----------------------------------------------------------------------------
@@ -232,6 +237,7 @@ test('« Reprendre » downloads only the dives still missing', async () => {
   assert.equal(read.dives, DOWNLOAD_BATCH + 2);
   assert.ok(seen.includes(`download:${DOWNLOAD_BATCH * 2}/${DOWNLOAD_BATCH * 3}`));
   assert.equal(seen.at(-1), `read:${DOWNLOAD_BATCH * 3}/${DOWNLOAD_BATCH * 3}`);
+  assert.ok(seen.includes(`download:${DOWNLOAD_BATCH}/${DOWNLOAD_BATCH * 3}`), 'the download step moves batch by batch');
   assert.deepEqual(log.discarded, []);
 });
 
@@ -262,13 +268,37 @@ test('an interruption needs dives already received; a loss before the first one 
   assert.equal(failureKind('INVALID_ARCHIVE', 184), 'form');
 });
 
-test('the plugin cannot resume yet: the capability is read, not assumed', () => {
+test('the download goes by batches of ids: the list from divelogsCheck, the batches through divelogsDownload', () => {
   assert.equal(canResume({}), false);
   assert.equal(canResume({ list() {}, downloadIds() {} }), true);
   const divelogs = read('components/FirstLaunchDivelogs.svelte');
-  assert.match(divelogs, /\(BenthicCore\)\)?\.divelogsList\) === 'function'/);
-  const api = readFileSync(new URL('../../plugins/benthic-core/core-api.js', import.meta.url), 'utf8');
-  assert.doesNotMatch(api, /divelogsList/, 'when the plugin gains divelogsList, wire its by-ids download and update this test');
+  assert.match(divelogs, /list: async \(\/\*\* @type \{any\} \*\/ o\) => \(\{ ids: \(await BenthicCore\.divelogsCheck\(o\)\)\.ids \?\? \[\] \}\)/);
+  assert.match(divelogs, /downloadIds: \(\/\*\* @type \{any\} \*\/ o\) => BenthicCore\.divelogsDownload\(o\)/);
+  // Every platform passes the ids on to the core.
+  const plugin = (p) => readFileSync(new URL(`../../plugins/benthic-core/${p}`, import.meta.url), 'utf8');
+  assert.match(plugin('core-api.js'), /divelogsDownload\n \*   Import step 1[\s\S]*?`ids`/);
+  assert.match(plugin('desktop.js'), /'divelogsDownload', \{ user: [^}]*ids, outPath: target \}/);
+  assert.match(plugin('android/src/main/java/app/benthicdivelog/core/BenthicCorePlugin.kt'), /val ids = call\.paths\("ids"\)\.joinToString\(","\)/);
+  assert.match(plugin('ios/Plugin/BenthicCorePlugin.swift'), /BenthicNative\.divelogsDownload\(user: user, password: password, ids: ids, outPath: target\.path\)/);
+});
+
+test('the read step\'s bar: the count fills it, or its first part when the import into the open logbook follows', () => {
+  assert.equal(readFraction('count', 0.5, false), 0.5);
+  assert.equal(readFraction('count', 1, false), 1);
+  assert.equal(readFraction('count', 1, true), READ_COUNT_SHARE);
+  assert.equal(readFraction('import', 0, true), READ_COUNT_SHARE);
+  assert.equal(readFraction('import', 1, true), READ_IMPORT_END);
+  assert.ok(readFraction('import', 0.5, true) > READ_COUNT_SHARE && readFraction('import', 0.5, true) < READ_IMPORT_END);
+  assert.equal(readFraction('count', 2, false), 1);
+  assert.equal(readFraction('count', -1, false), 0);
+});
+
+test('the read step reports each file counted', async () => {
+  const ids = Array.from({ length: DOWNLOAD_BATCH * 4 }, (_, i) => `id${i}`);
+  const { calls } = fakeDivelogs({ ids });
+  const reads = [];
+  await downloadDivelogsResumable(calls, { user: 'u', password: 'p' }, newDownloadProgress(), (s) => s.phase === 'read' && reads.push(s.read), () => false);
+  assert.deepEqual(reads, [0, 0.25, 0.5, 0.75, 1]);
 });
 
 test('the interrupted screen: the mock-up’s texts, « Annuler » and « Reprendre »', () => {
@@ -281,7 +311,11 @@ test('the interrupted screen: the mock-up’s texts, « Annuler » and « Repren
   assert.match(divelogs, /welcomeSteps\.resume/);
   assert.match(divelogs, /\{#if d\.interrupted\}/);
   // On mount, an interrupted download is not started again by itself.
-  assert.match(divelogs, /step === 'importProgress' && !d\.interrupted/);
+  assert.match(divelogs, /shown === 'importProgress' && !d\.interrupted/);
+  // The step the instance was made for, not the reactive one: the leaving step of the slide gets the new `step` and must
+  // not end the download (16 December 2026: its clean-up deleted the batches the new step was downloading).
+  assert.match(divelogs, /const shown = step;/);
+  assert.doesNotMatch(divelogs.slice(divelogs.indexOf('onMount(')), /\bif \(step ===/);
 });
 
 test('portrait: from the second step the blue panel is a 540 dp hero, the first step keeps 640 dp', () => {

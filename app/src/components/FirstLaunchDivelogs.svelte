@@ -14,7 +14,7 @@
   import LinearWavyProgress from './LinearWavyProgress.svelte';
   import ProgressLine from './ProgressLine.svelte';
   import { flow, go, goBack } from '../lib/first-launch.svelte.js';
-  import { canResume, checkDivelogs, discardParts, downloadDivelogs, downloadDivelogsResumable, failureKind } from '../lib/first-launch-import.js';
+  import { canResume, checkDivelogs, discardParts, downloadDivelogs, downloadDivelogsResumable, failureKind, readFraction } from '../lib/first-launch-import.js';
   import { errorCode } from '../lib/account.js';
   import { t } from '../lib/i18n.js';
   import { desktopApp } from '../lib/layout.svelte.js';
@@ -33,14 +33,10 @@
     download: (/** @type {any} */ o) => BenthicCore.divelogsDownload(o),
     count: (/** @type {any} */ o) => BenthicCore.importCount(o),
     discard: (/** @type {any} */ o) => BenthicCore.discardImport(o),
-    // The resumable download needs the plugin to list the account's dives and to download by ids; it has neither
-    // yet (plugins/benthic-core/core-api.js), so a lost connection keeps nothing and goes back to the form.
-    ...(typeof (/** @type {any} */ (BenthicCore).divelogsList) === 'function'
-      ? {
-          list: (/** @type {any} */ o) => /** @type {any} */ (BenthicCore).divelogsList(o),
-          downloadIds: (/** @type {any} */ o) => BenthicCore.divelogsDownload(o),
-        }
-      : {}),
+    // The download by batches of ids: the account's dives as the check lists them, then one request per batch, so that the
+    // download step counts the dives as they come and a lost connection keeps the batches received.
+    list: async (/** @type {any} */ o) => ({ ids: (await BenthicCore.divelogsCheck(o)).ids ?? [] }),
+    downloadIds: (/** @type {any} */ o) => BenthicCore.divelogsDownload(o),
   };
 
   const ready = $derived(!!d.user.trim() && !!d.password && !busy);
@@ -68,10 +64,12 @@
     cancelled = false;
     d.interrupted = false;
     const credentials = { user: d.user, password: d.password };
-    const report = (/** @type {{ phase: 'download'|'read', done: number, total: number }} */ s) => {
+    const report = (/** @type {{ phase: 'download'|'read', done: number, total: number, read?: number }} */ s) => {
       d.phase = s.phase;
       d.done = s.done;
       d.total = s.total;
+      // The read step's bar: the files counted (and, into the open logbook, imported next: FirstLaunchSteps.svelte).
+      d.read = s.phase === 'read' ? readFraction('count', s.read ?? 0, flow.intoOpen) : 0;
     };
     try {
       const read = canResume(calls)
@@ -109,12 +107,15 @@
   }
 
   onMount(() => {
-    if (step === 'importProgress' && !d.interrupted) void run();
+    // The step this instance was made for: while the column slides, the leaving step is drawn with the new `step`
+    // (FirstLaunchSteps.svelte, {#key step}), and its end must not stop the download the new step runs.
+    const shown = step;
+    if (shown === 'importProgress' && !d.interrupted) void run();
     return () => {
       // The form is left for anything but the progress screen: the password is forgotten.
-      if (step === 'importDivelogs' && flow.stack[flow.stack.length - 1] !== 'importProgress') d.password = '';
+      if (shown === 'importDivelogs' && flow.stack[flow.stack.length - 1] !== 'importProgress') d.password = '';
       // Left in any way: the password never outlives the screen.
-      if (step === 'importProgress') {
+      if (shown === 'importProgress') {
         cancelled = cancelled || d.phase !== 'read';
         d.password = '';
         if (d.phase !== 'read') void discardParts(calls, d.progress);
@@ -175,9 +176,9 @@
       </span>
     </div>
     {#if d.phase === 'read' && !d.interrupted}
-      <!-- The core gives no count while it reads the file: an indeterminate bar. -->
+      <!-- The files of the download read one after the other (and, into the open logbook, imported): a determinate bar. -->
       <div class="bc-first-launch-divelogs--bar">
-        <LinearWavyProgress indeterminate label={t('welcomeSteps.progressRead')} />
+        <LinearWavyProgress value={d.read} label={t('welcomeSteps.progressRead')} />
       </div>
     {/if}
   </div>

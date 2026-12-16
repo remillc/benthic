@@ -178,6 +178,18 @@ export const RELEASE_NOTES = {
         },
       ],
     },
+    {
+      title: OTHER,
+      lines: [
+        {
+          label: 'fixed',
+          fr: 'Import depuis divelogs.de : la progression avance pendant le téléchargement et la lecture des plongées.',
+          en: 'Import from divelogs.de: the progress moves while the dives are downloaded and read.',
+          de: 'Import von divelogs.de: Der Fortschritt bewegt sich, während die Tauchgänge heruntergeladen und gelesen werden.',
+          es: 'Importar desde divelogs.de: el progreso avanza mientras se descargan y se leen las inmersiones.',
+        },
+      ],
+    },
   ],
   '0.12.0': [
     {
