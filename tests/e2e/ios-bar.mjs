@@ -26,6 +26,8 @@ export async function iosBarFlows(h) {
   const open = async (tab, path) => {
     await tab.run(async (p) => (await import('/src/lib/navigation.svelte.js')).openOver(p), path);
     await sleep(1200);
+    // The bar read next is the page's own: wait for the router to be on it (a slow machine took longer than the pause).
+    await wait(tab, (p) => [...document.querySelectorAll('.view')].some((v) => /** @type {any} */ (v).f7View?.router?.currentRoute?.url?.startsWith(p.split('?')[0])), path, 25);
   };
   // Back, then the views at rest: a page opened while the Back still ran was dropped by the router guard.
   const back = async (tab) => {
