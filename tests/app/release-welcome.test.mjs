@@ -456,7 +456,8 @@ test('the tablet empty logbook: the dive computer button and the three ways, ove
 });
 
 test('a new device logbook loses the sample’s sites with its dives: no « site sans plongée » in an empty logbook', () => {
-  assert.equal([...sources.steps.matchAll(/remove: removeSample,/g)].length, 2);
+  // Three new-logbook paths: the empty one, the import of a .benthic and the import of a dive file (task 609).
+  assert.equal([...sources.steps.matchAll(/remove: removeSample,/g)].length, 3);
   const lib = read('lib/logbook.svelte.js');
   const fn = lib.slice(lib.indexOf('export async function removeSample('), lib.indexOf('\n}\n', lib.indexOf('export async function removeSample(')));
   assert.match(fn, /await deleteDives\(ids\)[\s\S]*siteQuery\(\{ kind: 'list' \}\)[\s\S]*filter\(\(s\) => !s\.dives\)[\s\S]*siteAction\(\{ action: 'delete', uuids: unused \}\)/);
