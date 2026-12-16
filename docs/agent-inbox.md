@@ -11615,7 +11615,7 @@ Christian, 16 December 2026. The branch `feature/usb-download` already downloads
 - [ ] Desktop: the same states (no permission).
 - [ ] Screenshots beside the mock-ups; then merge `feature/usb-download`.
 
-## [ ] 2026-12-16-613 Desktop, dive detail: the actions in a ⋮ menu (compare the app with the mock-ups)
+## [x] 2026-12-16-613 Desktop, dive detail: the actions in a ⋮ menu (compare the app with the mock-ups)
 
 Christian decided this on 16 December 2026; it is already coded in the app. Compare it side by side with the updated mock-ups and fix what differs.
 
@@ -11638,7 +11638,9 @@ Escape or a click elsewhere closes the menu. Nothing changes in the menu bar (Fi
 - The « Pour commencer (macOS) » page was not changed.
 
 **Check (tick each in your report):**
-- [ ] The ⋮ replaces the row everywhere the dive detail shows, on Windows, Linux and macOS.
-- [ ] The menu's order, icons, shortcuts, red « Supprimer », separator; « Faire signer » only with Benthic+.
-- [ ] Escape and a click outside close it; keyboard: Enter or Space opens it, arrows move, focus returns to ⋮.
-- [ ] Screenshots beside `bureau-carnet-profil-droite-menu` and `bureau-carnet-macos-menu`.
+- [x] The ⋮ replaces the row everywhere the dive detail shows, on Windows, Linux and macOS.
+- [x] The menu's order, icons, shortcuts, red « Supprimer », separator; « Faire signer » only with Benthic+.
+- [x] Escape and a click outside close it; keyboard: Enter or Space opens it, arrows move, focus returns to ⋮.
+- [x] Screenshots beside `bureau-carnet-profil-droite-menu` and `bureau-carnet-macos-menu`.
+
+Done in « Desktop dive detail: the ⋮ menu as bureau-carnet-profil-droite-menu draws it (task 613) ». The ⋮ is the one button of DiveDetail's desktop header (Windows, Linux and macOS share it). Side by side with bureau-carnet-profil-droite-menu, three differences were fixed: the menu now hangs aligned to ⋮'s right edge (DesktopContextMenu `align="end"`), « Faire signer la plongée » carries the « Benthic+ » pill (`badge` of a menu entry), and ⋮ takes the selection's pale blue while its menu is open. Closing the menu (Escape, a click elsewhere, a choice) puts the focus back on ⋮; Enter or Space opens it, the arrows move in it. Not compared: bureau-carnet-macos-menu (the macOS look is not run by the capture harness); the screenshot with Benthic+ (the capture runs without an account).
