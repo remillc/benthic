@@ -10984,6 +10984,8 @@ Christian decided this on 12 December 2026. Mock-ups in `docs/mockups/`: `androi
 
 ## [ ] 2026-12-12-584 Desktop: prepare the Mac App Store version (sandbox, files, dive computers, signing)
 
+**Wait** (Christian, 16 December 2026): the Mac App Store version is on hold. There will be no Mac hardware, only the macOS VM, which never holds an Apple account, so StoreKit and the sandboxed MAS build cannot be tried. Nothing more is done on it until Christian says so. The DMG sold on the site through Paddle covers macOS.
+
 Christian decided this on 12 December 2026: Benthic Bureau will also be offered on the Mac App Store, beside the DMG of the site. This task is the technical groundwork; it does not depend on the mock-ups (to-do #365) nor on the purchase model, which come later. Target: the existing `mas` target of `desktop/package.json`.
 
 1. **App Sandbox.** Turn on the App Sandbox for the `mas` target with only the rights Benthic needs: files the diver chooses (read and write), outgoing network, USB, serial and Bluetooth. `benthic-host` is signed as a child of the sandbox (`com.apple.security.inherit`). List the entitlements in your report and why each one is there.
@@ -11006,6 +11008,8 @@ Out of scope: the purchase model (paid app or free app with an in-app purchase),
 
 ## [ ] 2026-12-12-586 Desktop, Mac App Store version: buy and restore Benthic Bureau with StoreKit
 
+**Wait** (Christian, 16 December 2026): the Mac App Store version is on hold. There will be no Mac hardware, only the macOS VM, which never holds an Apple account, so StoreKit and the sandboxed MAS build cannot be tried. Nothing is done on it until Christian says so. The DMG sold on the site through Paddle covers macOS.
+
 Christian decided this on 12 December 2026 (to-do #365): in the Mac App Store, Benthic is free and Benthic Bureau is unlocked by a one-time in-app purchase, product `app.benthicdivelog.desktop`. The server side is task 585 of `benthic-server`. Builds on task 584 (sandbox, signing). The screens come later with #365: for now, wire the purchase behind the existing purchase entry points, with plain texts.
 
 1. **MAS build only** (`process.mas`): the purchase goes through Electron's `inAppPurchase` (StoreKit), with the signed-in account's appAccountToken (the `username` option, a UUID; the server gives it, as on iPhone). Other builds keep Paddle and the site, unchanged.
@@ -11022,6 +11026,8 @@ Christian decided this on 12 December 2026 (to-do #365): in the Mac App Store, B
 - [ ] No link to the site's purchase or to Paddle remains in the MAS build; the DMG, Windows and Linux builds are unchanged.
 
 ## [ ] 2026-12-12-587 Desktop: the account button and menu on the « Aucun forfait actif » screens; Mac App Store screens of Benthic Bureau (corrects 586)
+
+**Wait** (Christian, 16 December 2026): the Mac App Store version is on hold. There will be no Mac hardware, only the macOS VM, which never holds an Apple account, so StoreKit and the sandboxed MAS build cannot be tried. The part left (point 4 and « Restaurer les achats ») waits; points 1, 2, 3 and 5 are done. The DMG sold on the site through Paddle covers macOS.
 
 Christian decided this on 12 December 2026 (to-do #365). Corrects task 586 on one point: « Restaurer les achats » is not a link on the screens; it is an entry of the account menu, in the Mac App Store build only. Everything else of 586 stands. Mock-ups in `docs/mockups/`, canvas « Bureau », page « Pour commencer (macOS) », group « Version Mac App Store », and page « Pour commencer »:
 - « Premier lancement · Mac App Store », « Compte sans forfait actif · Mac App Store » (menu open), « Achat de Benthic Bureau annulé · Mac App Store », « Benthic Bureau acheté · Mac App Store » (`bureau-mas-*`);
