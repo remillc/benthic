@@ -1,6 +1,6 @@
 // « Partager par code QR » fits on screen with no scrolling (8 December 2026): the phone's full-screen task shrinks its
 // card, the tablet and the desktop use the share sheet's bottom dialog (android-tablette-partage-qr-paysage); the codes
-// rotate six times a second.
+// rotate eight times a second.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,8 +9,8 @@ const read = (p) => readFileSync(new URL(`../../${p}`, import.meta.url), 'utf8')
 const qr = read('app/src/components/QrShare.svelte');
 const css = qr.slice(qr.indexOf('<style>'));
 
-test('the codes rotate six times a second', () => {
-  assert.match(qr, /const RATE = 6;/);
+test('the codes rotate eight times a second', () => {
+  assert.match(qr, /const RATE = 8;/);
   assert.match(qr, /setInterval\([^\n]*1000 \/ RATE\)/);
 });
 
