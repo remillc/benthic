@@ -41,6 +41,17 @@
     timers = [];
   };
 
+  /** The line fills, stays, then fades out. */
+  const complete = () => {
+    phase = 'completing';
+    timers.push(
+      setTimeout(() => {
+        phase = 'fading';
+        timers.push(setTimeout(() => (phase = 'idle'), SYNC_LINE.fadeMs));
+      }, SYNC_LINE.completeMs + SYNC_LINE.holdMs),
+    );
+  };
+
   $effect(() => {
     const on = active;
     const bad = failed;
@@ -48,15 +59,29 @@
       const next = nextLinePhase(phase, on, { reduced, failed: bad });
       if (next === phase) return;
       clear();
-      phase = next;
-      if (next === 'completing') {
-        timers.push(
-          setTimeout(() => {
-            phase = 'fading';
-            timers.push(setTimeout(() => (phase = 'idle'), SYNC_LINE.fadeMs));
-          }, SYNC_LINE.completeMs + SYNC_LINE.holdMs),
-        );
-      }
+      if (next === 'completing') complete();
+      else phase = next;
+    });
+  });
+
+  // An exchange that started and ended between two drawings (`pulling` back to false before this effect saw it) still shows:
+  // the line slides for a moment, then completes, as when the exchange is seen.
+  let seenRuns = untrack(() => logbook.pullRuns);
+  $effect(() => {
+    const runs = logbook.pullRuns;
+    untrack(() => {
+      if (runs === seenRuns) return;
+      seenRuns = runs;
+      if (active || phase !== 'idle' || failed || reduced) return;
+      clear();
+      phase = 'running';
+      timers.push(
+        setTimeout(() => {
+          if (active || phase !== 'running') return;
+          clear();
+          complete();
+        }, SYNC_LINE.minRunMs),
+      );
     });
   });
 
