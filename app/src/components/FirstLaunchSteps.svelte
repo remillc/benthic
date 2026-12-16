@@ -51,6 +51,7 @@
   import { offerUndo } from '../lib/undo.js';
   import { isCancelled } from '../lib/import-progress.js';
   import { isRelease } from '../lib/edition.js';
+  import { importedFile, stageForImport, showFirstLaunchAgain } from '../lib/logbook.svelte.js';
   import { showSnackbar } from '../lib/snackbar.js';
   import { importErrorKey, isSubsurfaceXml } from '../lib/deep-link.js';
   import { errorCode } from '../lib/account.js';
@@ -348,6 +349,7 @@
   async function createOnDevice() {
     if (busy) return;
     if (flow.source?.kind === 'benthic' && !windowTakes) return void runBenthicNew();
+    if ((flow.source?.kind === 'file' || flow.source?.kind === 'staged') && !windowTakes) return void runFileNew();
     if (flow.replace && !windowTakes) return void replaceFromMenu();
     busy = true;
     if (windowTakes) {
@@ -452,6 +454,71 @@
         f7.dialog.create({ title: t('benthicImport.failedTitle'), text: t(code === 'BAD_LOGBOOK' ? 'benthicImport.badLogbook' : 'benthicImport.failed'), buttons: [{ text: t('dialog.ok') }] }).open();
       }
     } finally {
+      busy = false;
+    }
+  }
+
+  /**
+   * « Importer le carnet » for a dive file (.ssrf, UDDF, FIT, CSV…; task 2026-12-16-609): its progress screen (the .benthic one's
+   * form, FirstLaunchBenthic.svelte), then the logbook. The file is copied into the app before the logbook is made, so that
+   * « Annuler » during the copy leaves nothing; during the core's import it undoes what was added (lib/logbook.svelte.js). A
+   * cancelled or failed import goes back to « Nouveau carnet »; from the logbook's menu, the logbook replaced is put back.
+   */
+  async function runFileNew() {
+    const source = flow.source;
+    if (!source || (source.kind !== 'file' && source.kind !== 'staged') || busy) return;
+    busy = true;
+    const replacing = flow.replace;
+    const file = source.kind === 'file' ? importedFile(source.file, source.summary.dives) : { name: source.fileName, size: 0, dives: source.summary.dives };
+    go('importing');
+    // Making the device's logbook closes the first launch (startWithoutAccount): it stays on screen until the import ends.
+    logbook.welcomeHold = true;
+    try {
+      await importProgress.session(
+        ['copy', 'import', 'save'],
+        file.name,
+        async () => {
+          const bring =
+            source.kind === 'staged'
+              ? () => importData(source.fileName, { path: source.path })
+              : source.csv
+                ? () => importCsvFile(source.file, source.csv.params, source.csv.companion)
+                : await stageForImport(source.file);
+          if (replacing) {
+            await replaceOpenLogbook(bring);
+            await addNewLogbookTypes();
+            rememberName();
+            logbook.welcome = false;
+            return;
+          }
+          rememberName();
+          await createDeviceLogbook(
+            {
+              deviceLogExists: async () => (await BenthicCore.listDives()).exists,
+              start: startWithoutAccount,
+              sampleIds: () => logbook.dives.map((d) => d.id),
+              remove: removeSample,
+              created: addNewLogbookTypes,
+            },
+            bring,
+          );
+        },
+        file,
+      );
+      const name = sanitiseLogbookName(flow.name);
+      logbook.welcomeHold = false;
+      resetFlow();
+      if (!replacing) await goToSection('logbook');
+      showSnackbar(t(logbook.dives.length ? 'benthicImport.done' : 'benthicImport.doneNoDives', { name, n: logbook.dives.length }));
+    } catch (e) {
+      // The logbook made for the import stays closed: the first launch is shown again, on « Nouveau carnet ».
+      if (!replacing && !logbook.welcome) showFirstLaunchAgain();
+      logbook.welcomeHold = false;
+      goBack();
+      if (isCancelled(e)) showSnackbar(t('importFlow.cancelled'));
+      else failed(e);
+    } finally {
+      logbook.welcomeHold = false;
       busy = false;
     }
   }
@@ -716,6 +783,7 @@
     importDivelogs: 'welcomeSteps.divelogsFormTitle',
     importProgress: 'welcomeSteps.divelogsFormTitle',
     importBenthic: 'welcomeSteps.importTitle',
+    importFile: 'fileImport.title',
     open: 'welcomeSteps.openTitle',
     openCloudService: 'welcomeSteps.openTitle',
     openCloudConnect: 'welcomeSteps.openTitle',
@@ -1052,6 +1120,8 @@
           {/if}
         {:else if step === 'importBenthic'}
           <FirstLaunchBenthic />
+        {:else if step === 'importFile'}
+          <FirstLaunchBenthic file />
         {:else if step === 'importDivelogs' || step === 'importProgress'}
           <FirstLaunchDivelogs {step} onread={divelogsRead} />
         {:else if step === 'open'}

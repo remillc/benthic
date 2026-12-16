@@ -42,6 +42,13 @@ export const RELEASE_NOTES = {
       title: { fr: 'Import de fichiers', en: 'File import', de: 'Dateiimport', es: 'Importar archivos' },
       lines: [
         {
+          label: 'new',
+          fr: 'Import d’un fichier de plongées (Subsurface, UDDF, FIT, CSV…) : un écran montre où en est l’import, étape par étape. Annuler n’ajoute aucune plongée.',
+          en: 'Importing a dive file (Subsurface, UDDF, FIT, CSV…): a screen shows how far the import has got, step by step. Cancel adds no dive.',
+          de: 'Import einer Tauchgangsdatei (Subsurface, UDDF, FIT, CSV…): Ein Bildschirm zeigt Schritt für Schritt, wie weit der Import ist. Abbrechen fügt keinen Tauchgang hinzu.',
+          es: 'Importar un archivo de inmersiones (Subsurface, UDDF, FIT, CSV…): una pantalla muestra paso a paso cómo va la importación. Cancelar no añade ninguna inmersión.',
+        },
+        {
           label: 'improved',
           fr: 'Import depuis divelogs.de : le site de plongée porte son nom seul (« Nohoch Nah Chich »), et le lieu (« Mexique ») va dans ses informations de lieu, pays ou région. Les carnets déjà importés ne changent pas.',
           en: 'Import from divelogs.de: the dive site keeps its own name alone (“Nohoch Nah Chich”), and the place (“Mexico”) goes into its place details, country or region. Logbooks already imported do not change.',

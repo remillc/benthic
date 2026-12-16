@@ -17,6 +17,9 @@
   import { benthicRun } from '../lib/benthic-import.svelte.js';
   import { logbook } from '../lib/logbook.svelte.js';
   import { desktopApp } from '../lib/layout.svelte.js';
+  import { importProgress, importState } from '../lib/import-progress.svelte.js';
+  import { fileCardDetail, fileStepViews } from '../lib/file-import-steps.js';
+  import { getLogbookName } from '../lib/settings.svelte.js';
   import {
     openDialog,
     choose,
@@ -39,9 +42,16 @@
   /** A count, or a size with its one decimal (« 1,2 Go »). @param {number} n */
   const format = (n) => formatNumber(n, Number.isInteger(n) ? 0 : 1);
 
-  const step = $derived(openDialog.step);
+  // The import of a dive file on an iPhone or an iPad (task 2026-12-16-609, ios-importer-fichier-progres,
+  // tablette-importer-fichier-progres): this sheet's progress step, with the file's card and its steps (lib/file-import-steps.js);
+  // « Annuler » stops the import and nothing is added. Android and the desktop draw BenthicImportOverlay.svelte.
+  const fileRun = $derived(ios && !!importState.file && importState.active && importState.visible && !benthicRun.active && !openDialog.open);
+  /** @param {number} bytes */
+  const bytes = (bytes) => sizeText(bytes, t, format);
+  const fileSteps = $derived(fileRun ? fileStepViews(importState, t, (n) => formatNumber(n), bytes) : []);
+  const step = $derived(fileRun ? 'progress' : openDialog.step);
   const counts = $derived(openDialog.counts);
-  const name = $derived(openDialog.logbookName);
+  const name = $derived(fileRun ? getLogbookName() || t('welcomeSteps.defaultName') : openDialog.logbookName);
   const rows = $derived(counts ? contentsRows(counts, t, format) : []);
   const added = $derived(counts ? addRows(counts, openDialog.plus, t, format) : []);
   const steps = $derived(
@@ -50,7 +60,10 @@
       : [],
   );
   /** The iOS confirmation is the system's alert: the sheet steps aside meanwhile. */
-  const shown = $derived(openDialog.open && !(ios && step === 'confirm') && !(ios && step === 'error'));
+  const shown = $derived(fileRun || (openDialog.open && !(ios && step === 'confirm') && !(ios && step === 'error')));
+  /** « Annuler » of the progress: the dive file's import, else the .benthic run (lib/benthic-open.svelte.js). */
+  const cancelProgress = () => (fileRun ? importProgress.cancel() : cancelOpen());
+  const progressLocked = $derived(fileRun ? importState.cancelling || !importState.cancellable : benthicRun.cancelling || benthicRun.phase === 'write');
 
   const title = $derived.by(() => {
     if (step === 'add') return t('openBenthic.add', { logbook: name });
@@ -62,11 +75,13 @@
   });
   const lead = $derived.by(() => {
     if (step === 'add') return t('openBenthic.addLead');
+    if (fileRun) return t('openBenthic.progressAdd', { logbook: name });
     if (step === 'progress') return t(benthicRun.mode === 'replace' ? 'openBenthic.progressReplace' : 'openBenthic.progressAdd', { logbook: name });
     if (step === 'dive') return t(desktopApp ? 'openBenthic.diveLeadDesktop' : 'openBenthic.diveLead', { logbook: name });
     return '';
   });
   const cardDetail = $derived.by(() => {
+    if (fileRun) return fileCardDetail(importState.file, t, bytes);
     if (step === 'dive') return t('openBenthic.diveCard');
     if (step === 'error') return t('openBenthic.errorCard', { size: sizeText(openDialog.fileSize, t, format) });
     return openDialog.exportedAt ? t('benthicImport.fileCardDetail', { date: exportDay(openDialog.exportedAt) }) : '';
@@ -102,7 +117,7 @@
 
   /** The scrim: closes like « Annuler », except while the import runs. */
   function scrim() {
-    if (step !== 'progress') cancelOpen();
+    if (step !== 'progress' && !fileRun) cancelOpen();
   }
 
   /** @param {HTMLElement} node */
@@ -127,6 +142,7 @@
 
   /** Back and Escape: one step back (a confirmation goes back to the choice), else closes. */
   function back() {
+    if (fileRun) return void importProgress.cancel();
     if (step === 'add' || step === 'confirm') backToChoice();
     else cancelOpen();
   }
@@ -179,9 +195,11 @@
 
 {#snippet fileCard()}
   <div class="bc-open-benthic--file">
-    <span class="bc-open-benthic--file-logo">{@render logo()}</span>
+    <span class="bc-open-benthic--file-logo">
+      {#if fileRun}<svg class="bc-open-benthic--file-icon" width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z M14 3v4h4" /></svg>{:else}{@render logo()}{/if}
+    </span>
     <span class="bc-open-benthic--file-text">
-      <span class="bc-open-benthic--file-name">{openDialog.fileName}</span>
+      <span class="bc-open-benthic--file-name">{fileRun ? (importState.file?.name ?? '') : openDialog.fileName}</span>
       {#if cardDetail}<span class="bc-open-benthic--file-detail">{cardDetail}</span>{/if}
     </span>
   </div>
@@ -221,7 +239,7 @@
           {#if step === 'add'}
             <button type="button" class="bc-open-benthic--bar-button" data-action="back" onclick={backToChoice}>‹ {t('openBenthic.back')}</button>
           {:else}
-            <button type="button" class="bc-open-benthic--bar-button" data-action="cancel" disabled={step === 'progress' && (benthicRun.cancelling || benthicRun.phase === 'write')} onclick={cancelOpen}>{t('dialog.cancel')}</button>
+            <button type="button" class="bc-open-benthic--bar-button" data-action="cancel" disabled={step === 'progress' && progressLocked} onclick={step === 'progress' ? cancelProgress : cancelOpen}>{t('dialog.cancel')}</button>
           {/if}
           <h2 {id} class="bc-open-benthic--bar-title">{title}</h2>
           {#if step === 'choice'}
@@ -300,6 +318,30 @@
           </ul>
         {:else if step === 'confirm'}
           <p class="bc-open-benthic--text">{confirmText()}</p>
+        {:else if fileRun}
+          {@render fileCard()}
+          <div class="bc-open-benthic--gap"></div>
+          <ul class="bc-open-benthic--list" aria-label={t('fileImport.group')}>
+            {#each fileSteps as s (s.key)}
+              <li class="bc-open-benthic--row bc-open-benthic--row-tall bc-open-benthic--step" data-step={s.key} data-state={s.state}>
+                {#if s.state === 'done'}<span class="bc-open-benthic--done">{@render icon('check')}</span>
+                {:else if s.state === 'current'}<span class="bc-open-benthic--spinner" aria-hidden="true"></span>
+                {:else}<span class="bc-open-benthic--waiting" aria-hidden="true"></span>{/if}
+                <span class="bc-open-benthic--row-texts">
+                  <span class="bc-open-benthic--step-line">
+                    <span class="bc-open-benthic--row-label">{s.title}</span>
+                    {#if s.state === 'current' && (s.line || s.detail)}<span class="bc-open-benthic--step-count">{s.line ? s.line.count : s.detail}</span>{/if}
+                  </span>
+                  {#if s.state === 'current' && !s.indeterminate}
+                    <span class="bc-open-benthic--bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow={Math.round(s.fraction * 100)} aria-label={s.title}>
+                      <span class="bc-open-benthic--bar-fill" style:width="{Math.round(s.fraction * 100)}%"></span>
+                    </span>
+                  {/if}
+                </span>
+              </li>
+            {/each}
+          </ul>
+          <p class="bc-open-benthic--ios-note">{t('openBenthic.progressNote')}</p>
         {:else if step === 'progress'}
           {@render fileCard()}
           <div class="bc-open-benthic--gap"></div>
@@ -529,6 +571,13 @@
       display: flex;
       align-items: center;
       justify-content: center;
+    }
+
+    .bc-open-benthic--file-icon {
+      fill: none;
+      stroke: var(--bc-secondary);
+      stroke-width: 1.8;
+      stroke-linejoin: round;
     }
 
     .bc-open-benthic--tile {

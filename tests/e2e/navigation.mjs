@@ -20,7 +20,7 @@
 // when it is not in a usual place. Never uses the ports 5180, 9333, 8080 and 3443.
 import { spawn, spawnSync } from 'node:child_process';
 import { createInterface } from 'node:readline';
-import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -418,6 +418,10 @@ async function openTab(width, height, mobile, welcome = false, desktop = false, 
         mkdirSync(path.dirname(p), { recursive: true });
         writeFileSync(p, Buffer.from(a.base64, 'base64'));
         reply = { ok: true, v: { path: p } };
+      } else if (method === 'appendFile') {
+        // The next piece of a big file staged for an import (desktop/bridge.cjs appends it the same way).
+        appendFileSync(a.path, Buffer.from(a.base64, 'base64'));
+        reply = { ok: true, v: true };
       } else if (method === 'exists') reply = { ok: true, v: existsSync(a.path) };
       // The export read back as text (the divelogs.de upload): what desktop/bridge.cjs answers.
       else if (method === 'readChunk') {

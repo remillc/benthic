@@ -1,0 +1,97 @@
+[
+ {
+  "name": "fichier-progres-android",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer-fichier-progres.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; const p = (await import('/src/lib/import-progress.svelte.js')).importProgress; p.begin(['copy', 'import', 'save'], 'plongees.ssrf', { name: 'plongees.ssrf', size: 3565158, dives: 312 }); p.phase('copy', 3565158); p.report(3565158); p.phase('import', 0, true); p.piece(184, 312); await new Promise((r) => setTimeout(r, 600)); f.goReplace('importFile'); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "fichier-progres-tablette",
+  "mockup": "docs/mockups/android-tablette-premier-lancement-production-importer-fichier-progres-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; const p = (await import('/src/lib/import-progress.svelte.js')).importProgress; p.begin(['copy', 'import', 'save'], 'plongees.ssrf', { name: 'plongees.ssrf', size: 3565158, dives: 312 }); p.phase('copy', 3565158); p.report(3565158); p.phase('import', 0, true); p.piece(184, 312); await new Promise((r) => setTimeout(r, 600)); f.goReplace('importFile'); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "fichier-progres-bureau",
+  "mockup": "docs/mockups/bureau-premier-lancement-production-importer-fichier-progres.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.enterFromMenu('import'); (await import('/src/lib/logbook.svelte.js')).logbook.welcome = true; const p = (await import('/src/lib/import-progress.svelte.js')).importProgress; p.begin(['copy', 'import', 'save'], 'plongees.ssrf', { name: 'plongees.ssrf', size: 3565158, dives: 312 }); p.phase('copy', 3565158); p.report(3565158); p.phase('import', 0, true); p.piece(184, 312); await new Promise((r) => setTimeout(r, 600)); f.goReplace('importFile'); return 1; })()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "fichier-progres-iphone",
+  "mockup": "docs/mockups/ios-importer-fichier-progres.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { (await import('/src/lib/navigation.svelte.js')).showSection('logbook'); await new Promise((r) => setTimeout(r, 1500)); const p = (await import('/src/lib/import-progress.svelte.js')).importProgress; p.begin(['copy', 'import', 'save'], 'plongees.ssrf', { name: 'plongees.ssrf', size: 3565158, dives: 312 }); p.phase('copy', 3565158); p.report(3565158); p.phase('import', 0, true); p.piece(214, 312); await new Promise((r) => setTimeout(r, 900)); return 1; })()"
+   }
+  ]
+ },
+ {
+  "name": "fichier-progres-ipad",
+  "mockup": "docs/mockups/tablette-importer-fichier-progres.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { (await import('/src/lib/navigation.svelte.js')).showSection('logbook'); await new Promise((r) => setTimeout(r, 1500)); const p = (await import('/src/lib/import-progress.svelte.js')).importProgress; p.begin(['copy', 'import', 'save'], 'plongees.ssrf', { name: 'plongees.ssrf', size: 3565158, dives: 312 }); p.phase('copy', 3565158); p.report(3565158); p.phase('import', 0, true); p.piece(214, 312); await new Promise((r) => setTimeout(r, 900)); return 1; })()"
+   }
+  ]
+ },
+ {
+  "name": "fichier-progres-android-carnet",
+  "note": "From the logbook's menu: the overlay; compared with the first launch's mock-up (no mock-up of its own).",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer-fichier-progres.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { (await import('/src/lib/navigation.svelte.js')).showSection('logbook'); await new Promise((r) => setTimeout(r, 1500)); const p = (await import('/src/lib/import-progress.svelte.js')).importProgress; p.begin(['copy', 'import', 'save'], 'plongees.ssrf', { name: 'plongees.ssrf', size: 3565158, dives: 312 }); p.phase('copy', 3565158); p.report(3565158); p.phase('import', 0, true); p.piece(184, 312); await new Promise((r) => setTimeout(r, 900)); return 1; })()"
+   }
+  ]
+ },
+ {
+  "name": "fichier-progres-bureau-carnet",
+  "note": "From the logbook's menu: the overlay; compared with the first launch's mock-up (no mock-up of its own).",
+  "mockup": "docs/mockups/bureau-premier-lancement-production-importer-fichier-progres.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async () => { (await import('/src/lib/navigation.svelte.js')).showSection('logbook'); await new Promise((r) => setTimeout(r, 1500)); const p = (await import('/src/lib/import-progress.svelte.js')).importProgress; p.begin(['copy', 'import', 'save'], 'plongees.ssrf', { name: 'plongees.ssrf', size: 3565158, dives: 312 }); p.phase('copy', 3565158); p.report(3565158); p.phase('import', 0, true); p.piece(184, 312); await new Promise((r) => setTimeout(r, 900)); return 1; })()"
+   }
+  ]
+ }
+]

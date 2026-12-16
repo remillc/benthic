@@ -30,8 +30,9 @@
   const spoken = $derived(t('importFlow.spoken', { phase: phaseLabel, n: percent }));
 </script>
 
-<!-- A .benthic import draws its own steps (components/BenthicProgressSteps.svelte): the one line stays out of its way. -->
-{#if importState.active && importState.visible && !benthicRun.active}
+<!-- A .benthic import draws its own steps (components/BenthicProgressSteps.svelte), and so does a dive file's import (its progress
+     screen, task 2026-12-16-609): the one line stays out of their way. -->
+{#if importState.active && importState.visible && !benthicRun.active && !importState.file}
   <ProgressCard
     class="bc-import-progress"
     group={t('importFlow.group')}

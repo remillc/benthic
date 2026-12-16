@@ -11467,7 +11467,7 @@ Applies to every screen with this panel on iPad (and check the Android tablet in
 
 **Check:** screenshots on iPad landscape beside the mock-ups; the curve ends 56 px before the panel's edge.
 
-## [ ] 2026-12-16-609 Import of a dive file: show its progress
+## [x] 2026-12-16-609 Import of a dive file: show its progress
 
 Christian, 16 December 2026. Importing a file (Subsurface .ssrf, UDDF, FIT, CSV, divelogs.de export…) can take a while, and today nothing shows that it is working. Show a progress screen, the same form as the existing .benthic import progress on each platform:
 
@@ -11479,3 +11479,5 @@ Christian, 16 December 2026. Importing a file (Subsurface .ssrf, UDDF, FIT, CSV,
 **Mock-ups** (`docs/mockups`): `android-premier-lancement-production-importer-fichier-progres`, `android-tablette-premier-lancement-production-importer-fichier-progres-paysage`, `ios-importer-fichier-progres`, `tablette-importer-fichier-progres` (iPad), `bureau-premier-lancement-production-importer-fichier-progres`. macOS: same as the desktop one, in the macOS window.
 
 **Check:** a large .ssrf (300+ dives) on each platform; cancel midway adds nothing; screenshots beside the mock-ups.
+
+Done in « Show the progress of a dive file import, the .benthic import's screen ». Three steps, not four: « Lecture du fichier » (the copy into the app, its bytes; done: « Format Subsurface reconnu, 312 plongées », the count when the first launch counted it), « Plongées et sites » (« Plongées » for FIT, Suunto and other computer formats: the core reads dives, sites, cylinders and weights in one call, which reports only the pieces of a big UDDF file, so « Sites » and « Équipement et bouteilles » cannot be separate steps; indeterminate wave otherwise) and « Enregistrement du carnet » (cannot be cancelled). « Annuler » during the core's import undoes its step before anything is saved. Android, Windows and Linux: the first launch's step (FirstLaunchBenthic) and, from the logbook, the overlay of the .benthic replace; iPhone and iPad: the « Importation » sheet (BenthicOpenDialog). Checked with a 348-dive .ssrf (cancel during the copy and during the import: 40 dives stay; full import: 348) through the desktop host; tests/visual/file-import-609.json.

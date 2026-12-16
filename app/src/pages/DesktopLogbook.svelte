@@ -32,6 +32,7 @@
   import RenumberDialog from '../components/RenumberDialog.svelte';
   import RenumberFromDialog from '../components/RenumberFromDialog.svelte';
   import { showSnackbar } from '../lib/snackbar.js';
+  import { isCancelled } from '../lib/import-progress.js';
   import { importSitesUddf } from '../lib/site-receive.js';
   import { siteChange } from '../lib/sites.svelte.js';
   import { offerUndo } from '../lib/undo.js';
@@ -879,6 +880,8 @@
       const n = await importFile(file);
       offerUndo(t('logbook.importedFrom', { n, name: file.name }));
     } catch (e) {
+      // « Annuler » of the file's progress screen: nothing was added.
+      if (isCancelled(e)) return void showSnackbar(t('importFlow.cancelled'));
       const code = String(/** @type {any} */ (e)?.message ?? '');
       console.error('Import a file', code);
       f7.dialog.create({ title: t('logbook.importTitle'), text: t(importErrorKey(code)), buttons: [{ text: t('dialog.ok') }] }).open();

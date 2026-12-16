@@ -11,6 +11,16 @@
   import { progressSteps, sizeText } from '../lib/benthic-import-text.js';
   import { formatNumber } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
+  import { importState } from '../lib/import-progress.svelte.js';
+  import { fileStepViews } from '../lib/file-import-steps.js';
+
+  // `file`: the import of a dive file (task 2026-12-16-609, *-importer-fichier-progres): the same list, its steps read from the
+  // import's progress (lib/file-import-steps.js).
+  /** @type {{ file?: boolean }} */
+  let { file = false } = $props();
+  /** @param {number} bytes */
+  const bytes = (bytes) => sizeText(bytes, t, (n) => formatNumber(n, Number.isInteger(n) ? 0 : 1));
+  const fileSteps = $derived(file ? fileStepViews(importState, t, (n) => formatNumber(n), bytes) : []);
 
   const counts = $derived(benthicRun.counts);
   const steps = $derived(progressSteps(benthicRun.phase, { dives: !!counts && counts.dives > 0, media: !!counts && counts.media > 0 }));
@@ -26,6 +36,30 @@
   }
 </script>
 
+{#if file}
+<div class="bc-benthic-steps" role="group" aria-label={t('fileImport.group')}>
+  {#each fileSteps as step (step.key)}
+    <div class="bc-benthic-steps--step" data-step={step.key} data-state={step.state}>
+      <span class="bc-benthic-steps--mark" class:bc-benthic-steps--done={step.state === 'done'} class:bc-benthic-steps--current={step.state === 'current'}>
+        {#if step.state === 'done'}<Icon name="check" size={16} weight={2.6} />{:else if step.state === 'current'}<span class="bc-benthic-steps--dot"></span>{/if}
+      </span>
+      <span class="bc-benthic-steps--text">
+        <span class="bc-benthic-steps--name" class:bc-benthic-steps--waiting={step.state === 'waiting'} class:bc-benthic-steps--name-current={step.state === 'current'}>{step.title}</span>
+        {#if step.line}
+          <span class="bc-benthic-steps--detail"><ProgressLine done={step.line.done} total={step.line.total} count={step.line.count} /></span>
+        {:else if step.detail}
+          <span class="bc-benthic-steps--detail">{step.detail}</span>
+        {/if}
+      </span>
+    </div>
+    {#if step.state === 'current'}
+      <div class="bc-benthic-steps--bar">
+        <LinearWavyProgress value={step.fraction} indeterminate={step.indeterminate} label={step.title} />
+      </div>
+    {/if}
+  {/each}
+</div>
+{:else}
 <div class="bc-benthic-steps" role="group" aria-label={t('benthicImport.progress.group')}>
   {#each steps as step (step.key)}
     <div class="bc-benthic-steps--step" data-step={step.key} data-state={step.state}>
@@ -53,6 +87,7 @@
     {/if}
   {/each}
 </div>
+{/if}
 
 <style>
   @layer bc.components {

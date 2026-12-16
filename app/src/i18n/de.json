@@ -6035,6 +6035,24 @@
     "cancel": "Abbrechen",
     "cancelled": "Import abgebrochen. Kein Tauchgang wurde geändert."
   },
+  "fileImport": {
+    "title": "Logbuch-Import",
+    "stepRead": "Datei wird gelesen",
+    "stepDives": "Tauchgänge",
+    "stepDivesSites": "Tauchgänge und Tauchplätze",
+    "stepSave": "Logbuch wird gespeichert",
+    "readDone": {
+      "one": "Format {format} erkannt, {count} Tauchgang",
+      "other": "Format {format} erkannt, {count} Tauchgänge"
+    },
+    "readFormat": "Format {format} erkannt",
+    "readDives": {
+      "one": "{count} Tauchgang",
+      "other": "{count} Tauchgänge"
+    },
+    "card": "{format}, {size}",
+    "group": "Fortschritt des Datei-Imports"
+  },
   "exportFlow": {
     "prepare": "Logbuch wird vorbereitet",
     "write": "Datei wird erstellt",

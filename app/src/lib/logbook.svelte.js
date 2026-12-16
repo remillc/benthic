@@ -25,6 +25,7 @@ import { fitFilesInZip, isZipName, MAX_ZIP_BYTES, toBase64 } from './zip-fit.js'
 import { chronologicalRenumber } from './time-shift.js';
 import { stageFile } from './staged-file.js';
 import { importProgress } from './import-progress.svelte.js';
+import { CANCELLED, isCancelled } from './import-progress.js';
 import { importPayload } from './import-files.js';
 import { isRelease } from './edition.js';
 import { sheetVariant } from './account-sheet.js';
@@ -542,18 +543,32 @@ export async function savePlan(request, replaceId = 0, title = '') {
  * @returns {Promise<number>} the number of dives added to the logbook
  */
 export function importFile(file) {
-  // One progress line from the copy to the end of the import (lib/import-progress.js).
-  return importProgress.session(['copy', 'import', 'save'], file.name, async () => {
-    if (isZipName(file.name) && file.size <= MAX_ZIP_BYTES) {
-      const fits = await fitFilesInZip(new Uint8Array(await file.arrayBuffer()));
-      if (fits.length) return importFits(fits);
-    }
-    // The file goes to the app's cache in pieces and the core reads it there: a logbook is never one string
-    // (the plugin's bridge and the Android Java heap cannot hold 100 MB).
-    importProgress.phase('copy', file.size);
-    const staged = await stageFile(BenthicCore, file, undefined, importProgress.reporter('copy'));
-    return importData(file.name, { path: staged.path });
-  });
+  // One progress screen from the copy to the end of the import (lib/import-progress.js, components/FileImportScreen.svelte).
+  return importProgress.session(['copy', 'import', 'save'], file.name, async () => (await stageForImport(file))(), importedFile(file));
+}
+
+/** What the progress screen of a dive file shows on its card. @param {File} file @param {number} [dives] when counted before */
+export function importedFile(file, dives = 0) {
+  return { name: file.name, size: file.size, dives };
+}
+
+/**
+ * The first part of importFile, inside its progress flow: the file copied into the app's cache (« Lecture du fichier », the one
+ * part that writes nothing anywhere), and the import that brings it into the open logbook, to run once the logbook is there (the
+ * first launch copies the file before it makes the logbook, so that « Annuler » during the copy leaves nothing).
+ * @param {File} file
+ * @returns {Promise<() => Promise<number>>} the import: the dives added
+ */
+export async function stageForImport(file) {
+  if (isZipName(file.name) && file.size <= MAX_ZIP_BYTES) {
+    const fits = await fitFilesInZip(new Uint8Array(await file.arrayBuffer()));
+    if (fits.length) return () => importFits(fits);
+  }
+  // The file goes to the app's cache in pieces and the core reads it there: a logbook is never one string
+  // (the plugin's bridge and the Android Java heap cannot hold 100 MB).
+  importProgress.phase('copy', file.size);
+  const staged = await stageFile(BenthicCore, file, undefined, importProgress.reporter('copy'));
+  return () => importData(file.name, { path: staged.path });
 }
 
 /**
@@ -598,6 +613,7 @@ async function importFits(fits) {
     try {
       added += await importData(fit.name, toBase64(fit.data));
     } catch (e) {
+      if (isCancelled(e)) throw e;
       failure = e;
     }
   }
@@ -606,18 +622,44 @@ async function importFits(fits) {
 }
 
 /**
+ * « Annuler » pressed while the core was importing a dive file: its one undoable step is undone and nothing is saved, so the
+ * logbook is as it was (on screen, in its file and in the account). Ends the flow with CANCELLED.
+ * @returns {Promise<never>}
+ */
+async function dropCancelledImport() {
+  const undone = await BenthicCore.undo({ redo: false });
+  invalidateCoreCache();
+  logbook.undoText = undone.undo;
+  logbook.redoText = '';
+  logbook.dives = await BenthicCore.listLoadedDives();
+  logbook.sitesVersion++;
+  throw new Error(CANCELLED);
+}
+
+/**
  * The same import from a file already in the cache (a file another app sent, lib/open-link.js) or from small contents.
  * @param {string} name the file's name; the core reads the format from its extension
  * @param {string|{ path: string }} data base64 contents (a small file), or the staged file the core reads where it is
  *   (a logbook; it is deleted after the import)
+ * @param {import('./import-progress.js').ImportFile|null} [file] a dive file the diver brought (shared with the app): its
+ *   progress screen instead of the line
  * @returns {Promise<number>} the number of dives added to the logbook
  */
-export function importData(name, data) {
+export function importData(name, data, file = null) {
   return importProgress.session(['import', 'save'], name, async () => {
+    if (file) importProgress.describe(file);
     const before = logbook.dives.length;
-    // The core reports nothing inside the import: the segment is indeterminate (« Lecture des plongées… »).
-    importProgress.phase('import');
+    // The core reports nothing inside the import but the pieces of a big UDDF file: else the segment is indeterminate. On the
+    // progress screen of a dive file, « Annuler » stays during the core's import: what it added is undone once it returns.
+    const screen = !!importProgress.state.file;
+    try {
+      importProgress.phase('import', 0, screen);
+    } catch (e) {
+      if (typeof data !== 'string') await BenthicCore.discardImport({ path: data.path }).catch(() => {});
+      throw e;
+    }
     const result = await BenthicCore.importDives(typeof data === 'string' ? { name, data } : { name, path: data.path });
+    if (importProgress.cancelled) await dropCancelledImport();
     importProgress.phase('save');
     logbook.undoText = result.undo;
     logbook.redoText = result.redo ?? '';
@@ -637,8 +679,14 @@ export function importData(name, data) {
  * @param {File|null} [companion] Poseidon MkVI: the .txt of the same dive
  * @returns {Promise<number>} the number of dives added to the logbook
  */
-export async function importCsvFile(file, params, companion = null) {
+export function importCsvFile(file, params, companion = null) {
+  return importProgress.session(['import', 'save'], file.name, () => csvImport(file, params, companion), importedFile(file));
+}
+
+/** importCsvFile inside its progress flow. @param {File} file @param {import('benthic-core').CsvParams} params @param {File|null} companion */
+async function csvImport(file, params, companion) {
   const before = logbook.dives.length;
+  importProgress.phase('import', 0, true);
   const result = await runCsvImport(
     {
       stage: async (f) => (await stageFile(BenthicCore, f)).path,
@@ -647,6 +695,8 @@ export async function importCsvFile(file, params, companion = null) {
     },
     { file, companion, params, dryRun: false },
   );
+  if (importProgress.cancelled) await dropCancelledImport();
+  importProgress.phase('save');
   logbook.undoText = result.undo;
   logbook.redoText = result.redo ?? '';
   logbook.dives = await BenthicCore.listLoadedDives();
