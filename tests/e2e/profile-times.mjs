@@ -9,7 +9,7 @@
 // round step at or before the exit (« 60 min » for a 78-minute dive) and stays inside the chart; on every device the labels stay apart.
 // The desktop draws the Android tablet's chart (task 2026-12-10-571, Christian, 10 December 2026; mock-up
 // docs/mockups/bureau-carnet-profil-droite: « 0 20 40 60 »): the tablet's labels (every 20 min, 10 or 5 for short dives,
-// the unit on the last one only), drawn 811 wide and scaled to the pane, so SVG lengths are scaled to the screen here.
+// the unit on the last one only), drawn at a fixed scale (the mock-up's), so SVG lengths are scaled to the screen here.
 // With BC_SHOTS=<folder>: a screenshot of each device.
 
 /** In the page: the row and the axis labels of the last visible profile (or of the one under `scope`). */
@@ -45,8 +45,8 @@ function measureRow(scope, minutes) {
   const expectedEnd = minutes ? zeroX + (minutes / lastMinutes) * (lastX - zeroX) : curveEnd;
   const steps = values.slice(1).map((v, i) => v - values[i]);
   const gaps = labels.slice(1).map((l, i) => r(l).left - r(labels[i]).right);
-  // The exit's place on the screen: the axis's end, scaled from the drawing (the desktop draws its chart 811 wide and
-  // scales it to the pane, task 2026-12-10-571) to the screen.
+  // The exit's place on the screen: the axis's end, scaled from the drawing (the desktop draws its chart at the mock-up's scale,
+  // task 2026-12-10-571, 16 December 2026) to the screen.
   const box = /** @type {SVGSVGElement} */ (svg).viewBox?.baseVal;
   const scale = box && box.width ? r(svg).width / box.width : 1;
   const exitX = r(svg).left + axisEnd * scale;
