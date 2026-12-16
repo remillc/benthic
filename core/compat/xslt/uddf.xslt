@@ -4,7 +4,7 @@
   Benthic's copy of Subsurface's xslt/uddf.xslt (the UDDF import). Loaded in priority over Subsurface's file of the
   same name (core/compat/qthelper_compat.cpp); Subsurface's file is not modified. A change of the Subsurface pin
   must re-port it: compare this file with the pinned xslt/uddf.xslt and carry the changes over. Everything is as in
-  Subsurface's stylesheet except the dive site (decided 16 December 2026):
+  Subsurface's stylesheet except the dive site (decided 16 December 2026) and its speed (same day, see below):
 
   - The dive site is named after its most specific field: the site's <name>, else its geography/location.
     Subsurface joined geography/location and name with " / " for the dive_site layout, and used the name alone for
@@ -18,16 +18,35 @@
     (read_uddf_in_pieces), so a site met in several pieces is one site. read_import_file renumbers the sites of a
     file once it is read, so that those of another file do not meet them.
   - Unchanged on purpose: the dive_site layout gives a site only when it has GPS (geography/gps/longitude).
+  - Speed: the lookups by id use xsl:key instead of //element[@id = ...], and the absolute paths into
+    /uddf/diver/owner/equipment and count(//tankdata) are computed once in global variables. Subsurface evaluated
+    them for every dive or every profile sample, and libxslt walks the whole document each time: a divelogs.de export
+    of 1338 dives (116 MB) took hours, it now takes seconds. A sample's time reads preceding-sibling::t[1] only for
+    the <d> layout that has <t> elements, no longer for every <waypoint>. The output is the same, byte for byte, on
+    Subsurface's UDDF test files.
 -->
 <xsl:stylesheet xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
   version="1.0">
   <xsl:include href="commonTemplates.xsl"/>
   <xsl:include href="benthic-geo.xsl"/>
+
+  <!-- Benthic: indexes and values computed once (see "Speed" above). -->
+  <xsl:key name="bc-site" match="divesite/site" use="@id"/>
+  <xsl:key name="bc-dive-site" match="dive_site" use="@id"/>
+  <xsl:key name="bc-diver" match="diver" use="@id"/>
+  <xsl:key name="bc-buddy" match="diver/buddy" use="@id"/>
+  <xsl:key name="bc-equipment" match="equipment" use="@id"/>
+  <xsl:key name="bc-gas-mix" match="gas_mix" use="@id"/>
+  <xsl:key name="bc-gas-def-mix" match="gas_def/gas_mix" use="@id"/>
+  <xsl:key name="bc-mix" match="gasdefinitions/mix" use="@id"/>
+  <xsl:variable name="bc-tankdata-count" select="count(//tankdata)"/>
+  <xsl:variable name="bc-owner-equipment" select="/uddf/diver/owner/equipment"/>
+  <xsl:variable name="bc-o2sensors" select="$bc-owner-equipment/rebreather/o2sensor"/>
   <xsl:strip-space elements="*"/>
   <xsl:output method="xml" indent="yes"/>
 
   <xsl:variable name="is_apd_inspiration">
-    <xsl:value-of select="boolean(/uddf/diver/owner/equipment/divecomputer/@id = 'INSPIRATION')"/>
+    <xsl:value-of select="boolean($bc-owner-equipment/divecomputer/@id = 'INSPIRATION')"/>
   </xsl:variable>
 
   <xsl:template match="/">
@@ -35,13 +54,13 @@
       <settings>
         <divecomputerid>
           <xsl:attribute name="deviceid">
-            <xsl:value-of select="/uddf/diver/owner/equipment/divecomputer/@id" />
+            <xsl:value-of select="$bc-owner-equipment/divecomputer/@id" />
           </xsl:attribute>
           <xsl:attribute name="model">
-            <xsl:value-of select="/uddf/diver/owner/equipment/divecomputer/model" />
+            <xsl:value-of select="$bc-owner-equipment/divecomputer/model" />
           </xsl:attribute>
           <xsl:attribute name="nickname">
-            <xsl:value-of select="/uddf/diver/owner/equipment/divecomputer/name" />
+            <xsl:value-of select="$bc-owner-equipment/divecomputer/name" />
           </xsl:attribute>
           <xsl:choose>
             <xsl:when test="/UDDF/history != ''">
@@ -139,7 +158,7 @@
 
   <xsl:template match="dive">
     <xsl:variable name="tankdata">
-      <xsl:value-of select="count(//tankdata)"/>
+      <xsl:value-of select="$bc-tankdata-count"/>
     </xsl:variable>
     <xsl:variable name="divemode">
       <xsl:if test="samples/waypoint/divemode/@type">
@@ -256,8 +275,8 @@
       </xsl:if>
 
       <!-- The dive's site (Subsurface wrote a <location> here): the first site its links point to. -->
-      <xsl:variable name="site-a" select="(//dive_site[geography/gps/longitude != ''][@id = current()/dive_site_ref/@ref or @id = current()/informationbeforedive/dive_site_ref/@ref])[1]"/>
-      <xsl:variable name="site-b" select="(//divesite/site[name != ''][@id = current()/informationbeforedive/link/@ref])[1]"/>
+      <xsl:variable name="site-a" select="(key('bc-dive-site', current()/dive_site_ref/@ref | current()/informationbeforedive/dive_site_ref/@ref)[geography/gps/longitude != ''])[1]"/>
+      <xsl:variable name="site-b" select="(key('bc-site', current()/informationbeforedive/link/@ref)[name != ''])[1]"/>
       <xsl:choose>
         <xsl:when test="$site-a">
           <xsl:attribute name="divesiteid">
@@ -276,7 +295,7 @@
           <xsl:variable name="ref">
             <xsl:value-of select="@ref"/>
           </xsl:variable>
-          <xsl:for-each select="//diver/buddy[@id = $ref]/personal/firstname|//diver/buddy[@id = $ref]/personal/lastname">
+          <xsl:for-each select="key('bc-buddy', $ref)/personal/firstname|key('bc-buddy', $ref)/personal/lastname">
             <xsl:value-of select="."/>
             <xsl:if test="following-sibling::* != ''">
               <xsl:value-of select="' '"/>
@@ -285,7 +304,7 @@
           <xsl:variable name="next">
             <xsl:value-of select="following-sibling::link/@ref"/>
           </xsl:variable>
-          <xsl:if test="//diver/buddy[@id = $next]/personal/firstname != ''">
+          <xsl:if test="key('bc-buddy', $next)/personal/firstname != ''">
             <xsl:value-of select="', '"/>
           </xsl:if>
         </xsl:for-each>
@@ -302,7 +321,7 @@
           <xsl:variable name="ref">
             <xsl:value-of select="buddy_ref/@ref|informationbeforedive/buddy_ref/@ref"/>
           </xsl:variable>
-          <xsl:for-each select="//diver[@id=$ref]/personal/first_name|//diver[@id=$ref]/personal/nick_name|//diver[@id=$ref]/personal/family_name|//diver/buddy[@id=$ref]/personal/first_name|//diver/buddy[@id=$ref]/personal/nick_name|//diver/buddy[@id=$ref]/personal/family_name">
+          <xsl:for-each select="key('bc-diver', $ref)/personal/first_name|key('bc-diver', $ref)/personal/nick_name|key('bc-diver', $ref)/personal/family_name|key('bc-buddy', $ref)/personal/first_name|key('bc-buddy', $ref)/personal/nick_name|key('bc-buddy', $ref)/personal/family_name">
             <xsl:value-of select="."/>
             <xsl:if test=". != '' and (following-sibling::*[1] != '' or following-sibling::*[2] != '')"> / </xsl:if>
           </xsl:for-each>
@@ -348,16 +367,16 @@
               <xsl:value-of select="./gas_ref/@ref"/>
             </xsl:variable>
             <xsl:attribute name="size">
-              <xsl:value-of select="//equipment[@id=$idx]/tank/volume"/>
+              <xsl:value-of select="key('bc-equipment', $idx)/tank/volume"/>
             </xsl:attribute>
             <xsl:attribute name="description">
-              <xsl:value-of select="//equipment[@id=$idx]/general/name"/>
+              <xsl:value-of select="key('bc-equipment', $idx)/general/name"/>
             </xsl:attribute>
             <xsl:attribute name="o2">
-              <xsl:value-of select="//gas_mix[@id=$gas]/o2"/>
+              <xsl:value-of select="key('bc-gas-mix', $gas)/o2"/>
             </xsl:attribute>
             <xsl:attribute name="he">
-              <xsl:value-of select="//gas_mix[@id=$gas]/he"/>
+              <xsl:value-of select="key('bc-gas-mix', $gas)/he"/>
             </xsl:attribute>
             <xsl:if test="./pressure_start != ''">
               <xsl:attribute name="start">
@@ -417,10 +436,10 @@
           </xsl:if>
 
           <xsl:attribute name="o2">
-            <xsl:value-of select="//gasdefinitions/mix[@id=$gas]/o2"/>
+            <xsl:value-of select="key('bc-mix', $gas)/o2"/>
           </xsl:attribute>
           <xsl:attribute name="he">
-            <xsl:value-of select="//gasdefinitions/mix[@id=$gas]/he"/>
+            <xsl:value-of select="key('bc-mix', $gas)/he"/>
           </xsl:attribute>
 
           <xsl:if test="tankpressurebegin != ''">
@@ -448,7 +467,7 @@
         <xsl:for-each select="samples/waypoint[switchmix]">
           <xsl:if test="(preceding-sibling::waypoint[divemode]|self::waypoint[divemode])[last()]/divemode/@type != 'closedcircuit' or (self::waypoint[divemode]|following-sibling::waypoint[divemode])[1]/divemode/@type != 'closedcircuit'">
             <xsl:variable name="reference" select="switchmix/@ref"/>
-            <xsl:for-each select="//gasdefinitions/mix[@id=$reference]">
+            <xsl:for-each select="key('bc-mix', $reference)">
               <cylinder use="OC-gas">
                 <xsl:attribute name="description">
                   <xsl:choose>
@@ -476,12 +495,12 @@
 
       <divecomputer>
         <xsl:attribute name="deviceid">
-          <xsl:value-of select="/uddf/diver/owner/equipment/divecomputer/@id" />
+          <xsl:value-of select="$bc-owner-equipment/divecomputer/@id" />
         </xsl:attribute>
         <xsl:attribute name="model">
           <xsl:choose>
-            <xsl:when test="/uddf/diver/owner/equipment/divecomputer/model != ''">
-                <xsl:value-of select="/uddf/diver/owner/equipment/divecomputer/model" />
+            <xsl:when test="$bc-owner-equipment/divecomputer/model != ''">
+                <xsl:value-of select="$bc-owner-equipment/divecomputer/model" />
               </xsl:when>
               <xsl:otherwise>
               <xsl:value-of select="/uddf/generator/name|/UDDF/history/modified/application/name"/>
@@ -512,17 +531,17 @@
             </xsl:attribute>
           </extradata>
         </xsl:if>
-        <xsl:if test="/uddf/diver/owner/equipment/divecomputer/serialnumber">
+        <xsl:if test="$bc-owner-equipment/divecomputer/serialnumber">
           <extradata key="Serial">
             <xsl:attribute name="value">
-              <xsl:value-of select="/uddf/diver/owner/equipment/divecomputer/serialnumber"/>
+              <xsl:value-of select="$bc-owner-equipment/divecomputer/serialnumber"/>
             </xsl:attribute>
           </extradata>
         </xsl:if>
-        <xsl:if test="/uddf/diver/owner/equipment/divecomputer/softwareupdate/softwareversion">
+        <xsl:if test="$bc-owner-equipment/divecomputer/softwareupdate/softwareversion">
           <extradata key="FW Version">
             <xsl:attribute name="value">
-              <xsl:value-of select="/uddf/diver/owner/equipment/divecomputer/softwareupdate/softwareversion"/>
+              <xsl:value-of select="$bc-owner-equipment/divecomputer/softwareupdate/softwareversion"/>
             </xsl:attribute>
           </extradata>
         </xsl:if>
@@ -545,7 +564,7 @@
 
         <xsl:variable name="batteryvoltage_values" select="samples/waypoint[batteryvoltage]"/>
 
-        <xsl:for-each select="/uddf/diver/owner/equipment/rebreather/battery">
+        <xsl:for-each select="$bc-owner-equipment/rebreather/battery">
           <xsl:variable name="reference" select="@id"/>
 
           <!-- On the APD Inspiration, battery slots 3 and 4 contain the second controller's readings for the batteries.-->
@@ -569,9 +588,9 @@
           </xsl:if>
         </xsl:for-each>
 
-        <xsl:if test="/uddf/diver/owner/equipment/rebreather/scrubbermonitor">
+        <xsl:if test="$bc-owner-equipment/rebreather/scrubbermonitor">
           <xsl:choose>
-            <xsl:when test="/uddf/diver/owner/equipment/rebreather/scrubbermonitor/@id = 'tempstik' and samples/waypoint/scrubber[@ref = 'tempstik']">
+            <xsl:when test="$bc-owner-equipment/rebreather/scrubbermonitor/@id = 'tempstik' and samples/waypoint/scrubber[@ref = 'tempstik']">
               <!-- APD Inspiration Tempstik -->
               <extradata key="Tempstik at Begin">
                 <xsl:attribute name="value">
@@ -591,7 +610,7 @@
             </xsl:when>
             <xsl:otherwise>
               <xsl:variable name="scrubber_values" select="samples/waypoint[scrubber]"/>
-              <xsl:for-each select="/uddf/diver/owner/equipment/rebreather/scrubbermonitor[@id]">
+              <xsl:for-each select="$bc-owner-equipment/rebreather/scrubbermonitor[@id]">
                 <xsl:variable name="reference" select="@id"/>
 
                 <extradata key="Scrubber Monitor at Begin">
@@ -615,9 +634,9 @@
           </xsl:choose>
         </xsl:if>
 
-        <xsl:if test="/uddf/diver/owner/equipment/*[self::divecomputer or self::rebreather]/timerdevice">
+        <xsl:if test="$bc-owner-equipment/*[self::divecomputer or self::rebreather]/timerdevice">
           <xsl:choose>
-            <xsl:when test="/uddf/diver/owner/equipment/rebreather/timerdevice/@id = 'elapsed_on_time' and informationafterdive/timer[@ref = 'elapsed_on_time']">
+            <xsl:when test="$bc-owner-equipment/rebreather/timerdevice/@id = 'elapsed_on_time' and informationafterdive/timer[@ref = 'elapsed_on_time']">
               <!-- APD Inspiration 'Elapsed on time' timer -->
               <extradata key="Elapsed on time at End [hh:mm:ss]">
                 <xsl:attribute name="value">
@@ -630,7 +649,7 @@
             <xsl:otherwise>
               <xsl:variable name="timer_values" select="*[self::informationbeforedive or self::informationafterdive][timer]"/>
 
-              <xsl:for-each select="/uddf/diver/owner/equipment/*[self::divecomputer or self::rebreather]/timerdevice[@id]">
+              <xsl:for-each select="$bc-owner-equipment/*[self::divecomputer or self::rebreather]/timerdevice[@id]">
                 <xsl:variable name="reference" select="@id"/>
 
                 <xsl:if test="$timer_values[self::informationbeforedive]/timer[@ref = $reference]">
@@ -706,7 +725,7 @@
 
           <xsl:variable name="type">
             <xsl:choose>
-              <xsl:when test="translate(//gas_def/gas_mix[@id=$idx]/o2, ',', '.') &gt; 0">
+              <xsl:when test="translate(key('bc-gas-def-mix', $idx)/o2, ',', '.') &gt; 0">
                 <xsl:value-of select="25"/> <!-- SAMPLE_EVENT_GASCHANGE2 -->
               </xsl:when>
               <xsl:otherwise>
@@ -727,7 +746,7 @@
             <xsl:attribute name="o2">
               <xsl:call-template name="gasConvert">
                 <xsl:with-param name="mix">
-                  <xsl:value-of select="translate(//gas_def/gas_mix[@id=$idx]/o2, ',', '.')"/>
+                  <xsl:value-of select="translate(key('bc-gas-def-mix', $idx)/o2, ',', '.')"/>
                 </xsl:with-param>
               </xsl:call-template>
             </xsl:attribute>
@@ -743,7 +762,7 @@
         <xsl:for-each select="samples/waypoint[switchmix and not(divemode)]">
           <!-- Index to look up gas per cent -->
           <xsl:variable name="reference" select="switchmix/@ref"/>
-          <xsl:variable name="helium_fraction" select="translate(//gasdefinitions/mix[@id=$reference]/he, ',', '.')"/>
+          <xsl:variable name="helium_fraction" select="translate(key('bc-mix', $reference)/he, ',', '.')"/>
 
           <xsl:variable name="type">
             <xsl:choose>
@@ -768,7 +787,7 @@
             <xsl:attribute name="o2">
               <xsl:call-template name="gasConvert">
                 <xsl:with-param name="mix">
-                  <xsl:value-of select="translate(//gasdefinitions/mix[@id=$reference]/o2, ',', '.')"/>
+                  <xsl:value-of select="translate(key('bc-mix', $reference)/o2, ',', '.')"/>
                 </xsl:with-param>
               </xsl:call-template>
             </xsl:attribute>
@@ -839,7 +858,7 @@
           <xsl:variable name="reference" select="(preceding-sibling::waypoint[switchmix]|self::waypoint[switchmix])[last()]/switchmix/@ref"/>
           <xsl:variable name="type">
             <xsl:choose>
-              <xsl:when test="translate(//gasdefinitions/mix[@id=$reference]/he, ',', '.') &gt; 0">
+              <xsl:when test="translate(key('bc-mix', $reference)/he, ',', '.') &gt; 0">
                 <xsl:value-of select="25"/> <!-- SAMPLE_EVENT_GASCHANGE2 -->
               </xsl:when>
               <xsl:otherwise>
@@ -860,7 +879,7 @@
             <xsl:attribute name="o2">
               <xsl:call-template name="gasConvert">
                 <xsl:with-param name="mix">
-                  <xsl:value-of select="translate(//gasdefinitions/mix[@id=$reference]/o2, ',', '.')"/>
+                  <xsl:value-of select="translate(key('bc-mix', $reference)/o2, ',', '.')"/>
                 </xsl:with-param>
               </xsl:call-template>
             </xsl:attribute>
@@ -868,7 +887,7 @@
             <xsl:attribute name="he">
               <xsl:call-template name="gasConvert">
                 <xsl:with-param name="mix">
-                  <xsl:value-of select="translate(//gasdefinitions/mix[@id=$reference]/he, ',', '.')"/>
+                  <xsl:value-of select="translate(key('bc-mix', $reference)/he, ',', '.')"/>
                 </xsl:with-param>
               </xsl:call-template>
             </xsl:attribute>
@@ -893,7 +912,7 @@
               <xsl:attribute name="time">
                 <xsl:call-template name="timeConvert">
                   <xsl:with-param name="timeSec">
-                    <xsl:value-of select="divetime|preceding-sibling::t[1]"/>
+                    <xsl:value-of select="divetime|self::d/preceding-sibling::t[1]"/>
                   </xsl:with-param>
                 </xsl:call-template>
               </xsl:attribute>
@@ -946,7 +965,7 @@
               </xsl:if>
 
               <xsl:variable name="ppo2_values" select="ppo2"/>
-              <xsl:for-each select="/uddf/diver/owner/equipment/rebreather/o2sensor">
+              <xsl:for-each select="$bc-o2sensors">
                 <xsl:variable name="reference" select="@id"/>
                 <xsl:if test="position() &lt;= $max_num_o2sensors and $ppo2_values[@ref = $reference]">
                   <xsl:variable name="sensor_name" select="concat('sensor', position())"/>
