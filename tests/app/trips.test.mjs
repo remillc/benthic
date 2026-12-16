@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   assignFiles, cleanFields, combineTrips, currentTripSafety, planReconcile, tripDays, tripFigures, tripPath, tripSitePoints, tripsByYear, tripsOf,
-  utcLabel, writeTrip, zoneOffsetMinutes, zoneShiftOffer, countryCodeOf, countryOptions, isBare,
+  utcLabel, writeTrip, zoneOffsetMinutes, zoneShiftOffer, countryCodeOf, countryOptions, isBare, isEmptyTrip, planJoins, emptyTripOf, fileIdOfKey, emptyTripKey,
 } from '../../app/src/lib/trips.js';
 
 const NOW = '2026-12-06T10:00:00.000Z';
@@ -183,4 +183,53 @@ test('a typed country gives its code, whatever its case and accents; any other t
   assert.equal(countryCodeOf('egypte', fr), 'EG');
   assert.equal(countryCodeOf('Mexi', fr), '');
   assert.equal(countryCodeOf('', fr), '');
+});
+
+// ---- Trips made before their dives (task 2026-12-16-610) ----
+
+test('a trip with no dive yet keeps its file: never an orphan, never followed', () => {
+  const trips = tripsOf([dive(1, 'a', '2026-03-12T09:00:00', 7)]);
+  const empty = file('roatan', [], { location: 'Roatán', arrivesOn: '2027-04-12', leavesOn: '2027-04-19' });
+  assert.ok(isEmptyTrip(empty));
+  assert.deepEqual(planReconcile([empty], trips), { writes: [], removes: [], mediaMoves: [], removedDocuments: [] });
+  assert.deepEqual(planReconcile([empty], []), { writes: [], removes: [], mediaMoves: [], removedDocuments: [] });
+  // A file whose dives left their trip is still an orphan: its list is not empty.
+  assert.deepEqual(planReconcile([file('gone', ['zz'])], trips).removes, [tripPath('gone')]);
+  assert.equal(assignFiles([empty], trips).byTrip.size, 0);
+  assert.equal(cleanFields({ location: '  Roatán ' }).location, 'Roatán');
+});
+
+test('the list shows a trip with no dive yet by its arrival, else the day it was made', () => {
+  const trips = tripsOf([dive(1, 'a', '2026-03-12T09:00:00', 7)]);
+  const dated = file('roatan', [], { location: 'Roatán', arrivesOn: '2027-04-12', leavesOn: '2027-04-19' });
+  const undated = file('later', [], { location: 'Bonaire', createdAt: '2025-06-01T08:00:00Z' });
+  const years = tripsByYear(trips, new Map(), [file('t', ['a']), dated, undated]);
+  assert.deepEqual(years.map((y) => [y.year, y.trips.map((t) => t.trip.key)]), [['2027', ['f-roatan']], ['2026', [7]], ['2025', ['f-later']]]);
+  assert.deepEqual(emptyTripOf(dated), { key: 'f-roatan', location: 'Roatán', autogen: false, dives: [], start: '2027-04-12', end: '2027-04-19' });
+  assert.equal(fileIdOfKey(emptyTripKey('abc')), 'abc');
+  assert.equal(fileIdOfKey(7), '');
+});
+
+test('dates take the dives in no trip within them, both days included, never one in a trip', () => {
+  const dives = [
+    dive(1, 'a', '2027-04-11T23:30:00', 0), // the day before
+    dive(2, 'b', '2027-04-12T08:00:00', 0),
+    dive(3, 'c', '2027-04-19T22:00:00', 0),
+    dive(4, 'd', '2027-04-15T09:00:00', 9), // in another trip: never moved
+    dive(5, 'e', '2027-04-20T07:00:00', 0), // the day after
+  ];
+  const empty = file('roatan', [], { arrivesOn: '2027-04-12', leavesOn: '2027-04-19' });
+  assert.deepEqual(planJoins([empty], new Map(), dives), [{ file: empty, tripKey: null, diveIds: [2, 3] }]);
+  // Without dates, nothing joins by itself.
+  assert.deepEqual(planJoins([file('nodates', [])], new Map(), dives), []);
+  // A trip with dives takes them too, by its own key.
+  const withDives = file('t9', ['d'], { arrivesOn: '2027-04-12', leavesOn: '2027-04-19' });
+  assert.deepEqual(planJoins([withDives], new Map([[9, withDives]]), dives), [{ file: withDives, tripKey: 9, diveIds: [2, 3] }]);
+  // A file not matched to a trip of the logbook (its dives left) takes nothing.
+  assert.deepEqual(planJoins([withDives], new Map(), dives), []);
+  // Two trips whose dates overlap: the one that arrives first takes a dive both hold.
+  const later = file('later', [], { arrivesOn: '2027-04-19', leavesOn: '2027-04-25' });
+  assert.deepEqual(planJoins([later, empty], new Map(), dives).map((j) => [j.file.id, j.diveIds]), [['roatan', [2, 3]], ['later', [5]]]);
+  // A departure before the arrival counts as the arrival day only.
+  assert.deepEqual(planJoins([file('odd', [], { arrivesOn: '2027-04-12', leavesOn: '2027-04-01' })], new Map(), dives)[0].diveIds, [2]);
 });

@@ -1,0 +1,730 @@
+[
+ {
+  "name": "profil-accueil-android",
+  "mockup": "docs/mockups/profil-accueil-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "ios-profil-accueil",
+  "mockup": "docs/mockups/ios-profil-accueil.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-profil-accueil-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-accueil-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "bureau-profil-accueil",
+  "mockup": "docs/mockups/bureau-profil-accueil.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "profil-voyages-android",
+  "mockup": "docs/mockups/profil-voyages-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "ios-profil-voyages",
+  "mockup": "docs/mockups/ios-profil-voyages.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-profil-voyages-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-voyages-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "tablette-profil-voyages",
+  "mockup": "docs/mockups/tablette-profil-voyages.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "bureau-profil-voyages",
+  "mockup": "docs/mockups/bureau-profil-voyages.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "click": ".bc-profile-nav--row",
+    "text": "Voyages"
+   },
+   {
+    "wait": 2000
+   }
+  ]
+ },
+ {
+  "name": "profil-voyage-nouveau-android",
+  "mockup": "docs/mockups/profil-voyage-nouveau-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/new');return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{const set=(label,v)=>{const l=[...document.querySelectorAll('.page-current label, .page-current .bc-text-field')].find(x=>x.textContent.trim().startsWith(label));const i=l&&l.querySelector('input');if(i){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));}};set('Lieu','Roatán');set('Région','Islas de la Bahía');return 1})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "Pays, Type, the dates and the time zone are left empty: the script fills the text fields only."
+ },
+ {
+  "name": "ios-profil-voyage-nouveau",
+  "mockup": "docs/mockups/ios-profil-voyage-nouveau.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/new');return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{const set=(label,v)=>{const l=[...document.querySelectorAll('.page-current label, .page-current .bc-text-field')].find(x=>x.textContent.trim().startsWith(label));const i=l&&l.querySelector('input');if(i){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));}};set('Lieu','Roatán');set('Région','Islas de la Bahía');return 1})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "Pays, Type, the dates and the time zone are left empty: the script fills the text fields only."
+ },
+ {
+  "name": "android-tablette-profil-voyage-nouveau-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-voyage-nouveau-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/new');return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{const set=(label,v)=>{const l=[...document.querySelectorAll('.page-current label, .page-current .bc-text-field')].find(x=>x.textContent.trim().startsWith(label));const i=l&&l.querySelector('input');if(i){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));}};set('Lieu','Roatán');set('Région','Islas de la Bahía');return 1})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "Pays, Type, the dates and the time zone are left empty: the script fills the text fields only."
+ },
+ {
+  "name": "tablette-profil-voyage-nouveau",
+  "mockup": "docs/mockups/tablette-profil-voyage-nouveau.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/new');return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{const set=(label,v)=>{const l=[...document.querySelectorAll('.page-current label, .page-current .bc-text-field')].find(x=>x.textContent.trim().startsWith(label));const i=l&&l.querySelector('input');if(i){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));}};set('Lieu','Roatán');set('Région','Islas de la Bahía');return 1})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "Pays, Type, the dates and the time zone are left empty: the script fills the text fields only."
+ },
+ {
+  "name": "bureau-profil-voyage-nouveau",
+  "mockup": "docs/mockups/bureau-profil-voyage-nouveau.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/new');return 1})()"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{const set=(label,v)=>{const l=[...document.querySelectorAll('.page-current label, .page-current .bc-text-field')].find(x=>x.textContent.trim().startsWith(label));const i=l&&l.querySelector('input');if(i){i.value=v;i.dispatchEvent(new Event('input',{bubbles:true}));}};set('Lieu','Roatán');set('Région','Islas de la Bahía');return 1})()"
+   },
+   {
+    "wait": 500
+   }
+  ],
+  "note": "Pays, Type, the dates and the time zone are left empty: the script fills the text fields only."
+ },
+ {
+  "name": "profil-voyage-vide-android",
+  "mockup": "docs/mockups/profil-voyage-vide-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__emptyKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "ios-profil-voyage-vide",
+  "mockup": "docs/mockups/ios-profil-voyage-vide.dc.html",
+  "device": "iphone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__emptyKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "android-tablette-profil-voyage-vide-paysage",
+  "mockup": "docs/mockups/android-tablette-profil-voyage-vide-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__emptyKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "tablette-profil-voyage-vide",
+  "mockup": "docs/mockups/tablette-profil-voyage-vide.dc.html",
+  "device": "ipad",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "import('/src/lib/layout.svelte.js').then(m=>{m.layout.portrait=false;return 1})"
+   },
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__emptyKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "bureau-profil-voyage-vide",
+  "mockup": "docs/mockups/bureau-profil-voyage-vide.dc.html",
+  "device": "desktop",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__emptyKey);return 1})()"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "profil-voyage-menu-android",
+  "mockup": "docs/mockups/profil-voyage-menu-android.dc.html",
+  "device": "phone",
+  "route": "/",
+  "plus": true,
+  "direct": true,
+  "setup": [
+   {
+    "eval": "(async()=>{const L=await import('/src/lib/logbook.svelte.js');const T=await import('/src/lib/trips.svelte.js');const pick=()=>T.logTrips().find(t=>t.start.startsWith('2025-03-30'));let tr=pick();if(!tr)return;if(!tr.location){const r=await L.tripChange({action:'location',tripId:tr.key,value:'Cozumel'});await L.tripChange({action:'notes',tripId:r.trip.tripId,value:'Courant fort à Colombia le 15. Demander Luis comme guide la prochaine fois.'});}tr=pick();await T.loadTrips();const enc=new TextEncoder();if(!T.tripWithFile(tr.key).file){const fav=tr.dives[0].benthicId;await T.saveTrip({trip:tr,fields:{region:'Quintana Roo',country:'MX',kind:'centre',centre:'Arrecife Azul Divers',accommodation:'Hôtel Playa Sol, San Miguel',arrivesOn:'2025-03-29',leavesOn:'2025-04-05',timeZone:'America/Cancun',timeZoneChecked:true,wildlife:['Tortue verte','Raie aigle','Requin nourrice','Mérou de Nassau','Poisson-crapaud splendide'],favoriteDiveId:fav,rating:5,wouldReturn:true,companions:['Marc Tremblay','Julie Gagnon','Éric Roy'],rentedGear:'Bouteilles, plombs',emergencyNumber:'911',chamber:'Clinique hyperbare de San Miguel',insuranceLine:'+1 919 684-9111'},files:[{bytes:enc.encode('%PDF-1.4 a'),mime:'application/pdf',name:'Réservation du centre'},{bytes:enc.encode('%PDF-1.4 b'),mime:'application/pdf',name:'Assurance voyage'},{bytes:enc.encode('jpg'),mime:'image/jpeg',name:'Reçu de location'}]});}window.__tripKey=pick().key;})()"
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');await T.loadTrips();const pick=()=>T.tripsState.files.find(f=>f.location==='Roatán'&&!f.dives.length);if(!pick())await T.saveTrip({trip:{dives:[]},fields:{location:'Roatán',region:'Islas de la Bahía',country:'HN',kind:'centre',arrivesOn:'2027-04-12',leavesOn:'2027-04-19',timeZone:'America/Tegucigalpa',timeZoneChecked:true}});window.__emptyKey='f-'+pick().id;})()"
+   },
+   {
+    "wait": 1500
+   },
+   {
+    "eval": "import(\"/src/lib/navigation.svelte.js\").then(m=>m.chooseSection(\"profile\"))"
+   },
+   {
+    "wait": 2500
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/profile/trips/');return 1})()"
+   },
+   {
+    "wait": 2000
+   },
+   {
+    "eval": "(async()=>{const T=await import('/src/lib/trips.svelte.js');window.__tripKey=T.logTrips().find(t=>t.start.startsWith('2025-03-30')).key;})()"
+   },
+   {
+    "eval": "(()=>{document.querySelector('.views > .view.tab-active').f7View.router.navigate('/trips/'+window.__tripKey);return 1})()"
+   },
+   {
+    "wait": 3500
+   },
+   {
+    "click": ".bc-trip--buttons .popover-open"
+   },
+   {
+    "wait": 600
+   }
+  ]
+ }
+]

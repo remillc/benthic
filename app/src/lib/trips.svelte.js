@@ -193,3 +193,8 @@ export async function openTripDocument(doc) {
   const pdf = doc.mime === 'application/pdf';
   await shareDocument({ title: doc.name, images: pdf ? [] : [{ bytes }], pdfs: pdf ? [{ bytes }] : [] }, pdf ? 'pdf' : 'images');
 }
+
+// ---- Trips with no dive yet (task 2026-12-16-610; lib/trip-joins.svelte.js) ----
+
+/** Whether the trips' files and the logbook's trips may be changed now (the clean-up pass's own rule). */
+export const tripFilesWritable = () => canReconcile();

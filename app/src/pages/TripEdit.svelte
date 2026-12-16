@@ -8,6 +8,10 @@
   // changes asks first (LeaveGuard). « Lieu » and « Notes » are the logbook's trip (each change one undoable step, as
   // before); every other field is the trip's Benthic file. Photos added here go to the trip's own photos at once (as the dive
   // photos); documents are sealed when the form is saved.
+  // « Nouveau voyage » (task 2026-12-16-610; profil-voyage-nouveau-android, ios-profil-voyage-nouveau, tablette-, android-tablette-
+  // and bureau-profil-voyage-nouveau), route « /trips/new »: the cover, Lieu (required: « Créer » waits for it), Région, Pays,
+  // then Organisation and the dates. The trip is a file with no dive (lib/trips.js); its dates take the dives in no trip at once
+  // (lib/trip-joins.svelte.js). A trip with no dive yet (« /trips/f-<id>/edit ») is changed with the same form.
   import { onMount } from 'svelte';
   import { Page, Navbar, f7, theme } from 'framework7-svelte';
   import { BenthicCore } from 'benthic-core';
@@ -31,7 +35,8 @@
   import { diver, loadProfile } from '../lib/profile.svelte.js';
   import { kindLabel, documentTitle } from '../lib/documents-text.js';
   import { t, currentLanguage } from '../lib/i18n.js';
-  import { TRIP_KINDS, countryCodeOf, countryNamer, countryOptions, cleanList } from '../lib/trips.js';
+  import { TRIP_KINDS, countryCodeOf, countryNamer, countryOptions, cleanList, emptyTripKey, fileIdOfKey } from '../lib/trips.js';
+  import { joinDatedDives } from '../lib/trip-joins.svelte.js';
   import SuggestField from '../components/SuggestField.svelte';
   import { completions, countValues } from '../lib/desktop-sites.js';
   import { deskSites, loadRegions } from '../lib/desktop-sites.svelte.js';
@@ -43,19 +48,25 @@
   import { gear } from '../lib/inventory.svelte.js';
   import { isDirty } from '../lib/leave-guard.js';
 
-  /** @type {{ f7route: { params: { id: string } }, f7router: any }} */
+  /** @type {{ f7route: { params: { id?: string } }, f7router: any }} */
   let { f7route, f7router } = $props();
 
   const ios = theme.ios;
   const MAX_BYTES = 10 * 1024 * 1024;
+  /** « Nouveau voyage »: no trip and no file yet. */
+  const creating = !f7route.params.id;
+  /** A trip with no dive yet: the id of its file. */
+  const emptyId = fileIdOfKey(f7route.params.id ?? '');
+  /** The form of a trip that lives in its file only (no logbook trip): « Nouveau voyage » and a trip with no dive yet. */
+  const fileOnly = creating || !!emptyId;
   let tripId = Number(f7route.params.id);
   const entry = tripWithFile(tripId);
   const trip = entry.trip;
-  const file = entry.file;
+  const file = entry.file ?? (emptyId ? (tripsState.files.find((f) => f.id === emptyId) ?? null) : null);
   const year = new Date().getFullYear();
 
   // ---- The draft ----
-  let location = $state(trip?.location ?? '');
+  let location = $state(trip?.location ?? file?.location ?? '');
   let notes = $state('');
   let startNotes = '';
   let region = $state(file?.region ?? '');
@@ -88,7 +99,7 @@
 
   onMount(async () => {
     loadProfile();
-    const detail = await BenthicCore.getTrip({ tripId }).catch(() => null);
+    const detail = trip ? await BenthicCore.getTrip({ tripId }).catch(() => null) : null;
     notes = startNotes = detail?.notes ?? '';
     opened = snapshot();
   });
@@ -126,7 +137,7 @@
   }
 
   const order = $derived(!!(arrivesOn && leavesOn && leavesOn < arrivesOn));
-  const canSave = $derived(!!trip && !saving && !order && countryValid);
+  const canSave = $derived((!!trip || fileOnly) && !saving && !order && countryValid && (!fileOnly || location.trim() !== ''));
   const inProfile = profileWide() && navigation.section === 'profile';
 
   // ---- Choices ----
@@ -154,7 +165,7 @@
   const completeRegion = (/** @type {string} */ text) => completions(text, regionCounts, siteRegions);
   if (desktopApp) cachedSites().then((/** @type {any[]} */ list) => loadRegions(list, logbook.sitesVersion)).catch((/** @type {unknown} */ e) => console.error('Sites', e));
   const kinds = $derived([none, ...TRIP_KINDS.map((k) => ({ value: k, label: t(`trips.kinds.${k}`) }))]);
-  const zones = $derived([none, ...zoneOptions(trip?.start ?? '')]);
+  const zones = $derived([none, ...zoneOptions(trip?.start ?? arrivesOn)]);
   const dives = $derived([none, ...(trip?.dives ?? []).filter((d) => d.benthicId).map((d) => ({ value: d.benthicId, label: [d.site || t('dive.siteNotSet'), d.number ? t('detail.number', { number: d.number }) : ''].filter(Boolean).join(' · ') }))]);
   const certs = $derived([{ value: '', label: t('trips.edit.noCert') }, ...diver.certs.filter((c) => c.kind === 'certification').map((c) => ({ value: c.id, label: `${kindLabel(c)} ${documentTitle(c)}`.trim() }))]);
 
@@ -168,11 +179,14 @@
     (async () => {
       photosOn = await tripPhotosEnabled();
       const f = fileId ? { ...(file ?? {}), id: fileId } : null;
-      photos = trip ? await tripPhotos(/** @type {any} */ (f), trip).catch(() => []) : [];
+      photos = trip || f ? await tripPhotos(/** @type {any} */ (f), trip).catch(() => []) : [];
     })();
   });
   const ownPhotos = $derived(photos.filter((p) => p.own));
-  const cover = $derived(coverHash ? (photos.find((p) => p.hash === coverHash)?.fullSrc ?? '') : '');
+  /** « Nouveau voyage »: the cover chosen on the device, added to the trip's photos once it is made. @type {File|null} */
+  let pendingCover = $state(null);
+  const pendingSrc = $derived(pendingCover ? URL.createObjectURL(pendingCover) : '');
+  const cover = $derived(pendingSrc || (coverHash ? (photos.find((p) => p.hash === coverHash)?.fullSrc ?? '') : ''));
   let choosingCover = $state(false);
   /** @type {HTMLInputElement|undefined} */
   let photoInput = $state();
@@ -181,6 +195,7 @@
   /** The trip's file, made when the trip has none yet (its photos need its id). */
   async function ensureFile() {
     if (fileId || !trip) return fileId;
+    // (A trip with no dive yet always has its file; « Nouveau voyage » keeps its cover until it is made.)
     const saved = await saveTrip({ trip, fields: {} });
     fileId = saved.id;
     return fileId;
@@ -191,13 +206,17 @@
     const input = /** @type {HTMLInputElement} */ (e.currentTarget);
     const chosen = [...(input.files ?? [])];
     input.value = '';
-    if (!chosen.length || !trip) return;
+    if (creating && !fileId) {
+      if (chosen[0]) pendingCover = chosen[0];
+      return;
+    }
+    if (!chosen.length || !(trip || fileId)) return;
     try {
       const id = await ensureFile();
       const before = new Set(photos.map((p) => p.hash));
       await addTripPhotos(id, chosen);
       if (photoForCover) {
-        const after = await tripPhotos(/** @type {any} */ ({ id }), trip);
+        const after = await tripPhotos(/** @type {any} */ ({ id }), trip ?? null);
         const fresh = after.find((p) => p.own && !before.has(p.hash));
         if (fresh) coverHash = fresh.hash;
       }
@@ -284,10 +303,45 @@
   };
 
   // ---- Saving ----
+  /** The Benthic fields of the form. */
+  const fieldsOf = () => ({
+    ...(file ?? {}),
+    coverHash, region, country, kind, centre, centreContact, accommodation, arrivesOn, leavesOn, timeZone,
+    timeZoneChecked: timeZone === (file?.timeZone ?? '') ? !!file?.timeZoneChecked : false,
+    wildlife, favoriteDiveId, rating, wouldReturn, companions,
+    certificationIds: certificationId ? [certificationId] : [],
+    rentedGear, documents, emergencyNumber, chamber, insuranceLine,
+  });
+
+  /** « Créer », or « Enregistrer » on a trip with no dive yet: its file, then the dives its dates hold join it. */
+  async function saveFileOnly() {
+    const empty = { dives: [] };
+    let saved = await saveTrip({ id: fileId || null, trip: empty, fields: { ...fieldsOf(), location: location.trim() }, files: added.map(({ bytes, mime, name }) => ({ bytes, mime, name })) });
+    fileId = saved.id;
+    if (pendingCover) {
+      await addTripPhotos(saved.id, [pendingCover]);
+      const own = (await tripPhotos(saved, null)).find((p) => p.own);
+      if (own) saved = await saveTrip({ id: saved.id, trip: empty, fields: { ...saved, coverHash: own.hash } });
+      pendingCover = null;
+    }
+    const datesChanged = saved.arrivesOn && (saved.arrivesOn !== file?.arrivesOn || saved.leavesOn !== file?.leavesOn);
+    const joined = datesChanged ? await joinDatedDives([saved]) : [];
+    return joined.find((j) => j.fileId === saved.id)?.tripKey ?? null;
+  }
+
   async function save() {
-    if (!canSave || !trip) return;
+    if (!canSave) return;
     saving = true;
     try {
+      if (fileOnly) {
+        const key = await saveFileOnly();
+        opened = snapshot();
+        showSnackbar(t(creating ? 'trips.edit.created' : 'trips.edit.saved'));
+        if (creating) f7router.navigate(`/trips/${key ?? emptyTripKey(fileId)}`, { reloadCurrent: true });
+        else leave();
+        return;
+      }
+      if (!trip) return;
       if (location.trim() !== trip.location) {
         const r = await tripChange({ action: 'location', tripId, value: location.trim() });
         if (r.trip?.tripId) tripId = r.trip.tripId;
@@ -297,19 +351,14 @@
         if (r.trip?.tripId) tripId = r.trip.tripId;
       }
       if (!gear.readOnly) {
-        await saveTrip({
+        const saved = await saveTrip({
           id: fileId || null,
           trip,
-          fields: {
-            ...(file ?? {}),
-            coverHash, region, country, kind, centre, centreContact, accommodation, arrivesOn, leavesOn, timeZone,
-            timeZoneChecked: timeZone === (file?.timeZone ?? '') ? !!file?.timeZoneChecked : false,
-            wildlife, favoriteDiveId, rating, wouldReturn, companions,
-            certificationIds: certificationId ? [certificationId] : [],
-            rentedGear, documents, emergencyNumber, chamber, insuranceLine,
-          },
+          fields: fieldsOf(),
           files: added.map(({ bytes, mime, name }) => ({ bytes, mime, name })),
         });
+        // New dates take the dives in no trip that they hold (task 2026-12-16-610).
+        if (saved.arrivesOn && (saved.arrivesOn !== file?.arrivesOn || saved.leavesOn !== file?.leavesOn)) await joinDatedDives([saved]);
       }
       opened = snapshot();
       showSnackbar(t('trips.edit.saved'));
@@ -327,14 +376,84 @@
 </script>
 
 {#snippet coverBlock()}
-  <div class="bc-trip-edit--cover">
-    {#if cover}<img src={cover} alt="" />{/if}
+  <!-- A trip that lives in its file only, without a photo: a suitcase on grey-blue, pale on a phone, deep in a pane. -->
+  <div class="bc-trip-edit--cover" class:bc-trip-edit--cover-pale={fileOnly && !cover && !inProfile} class:bc-trip-edit--cover-none={fileOnly && !cover && inProfile}>
+    {#if cover}<img src={cover} alt="" />{:else if fileOnly}<Icon name="suitcase" size={inProfile ? 36 : 32} weight={1.6} />{/if}
   </div>
   {#if photosOn}
-    <button type="button" class="bc-trip-edit--cover-button" onclick={() => (choosingCover = true)}>
-      {#if !ios}<Icon name="camera" size={18} />{/if}{t('trips.changeCover')}
+    <button type="button" class="bc-trip-edit--cover-button" onclick={() => (creating && !fileId ? pickPhotos(true) : (choosingCover = true))}>
+      {#if !ios}<Icon name="camera" size={18} />{/if}{fileOnly && !cover ? t('trips.addCover') : t('trips.changeCover')}
     </button>
   {/if}
+{/snippet}
+
+<!-- « Nouveau voyage » and a trip with no dive yet (task 2026-12-16-610): Lieu, required, then Organisation and the dates. -->
+{#snippet newIosPlace()}
+  <h2 class="bc-trip-edit--ios-title">{t('trips.edit.place')}</h2>
+  <div class="bc-trip-edit--ios-group">
+    {@render iosText(t('trips.edit.place'), location, (v) => (location = v))}
+    {@render iosText(t('trips.edit.region'), region, (v) => (region = v))}
+    {@render iosSelect(t('trips.edit.country'), country, countries, (v) => (country = v))}
+  </div>
+  <p class="bc-trip-edit--ios-note">{t('trips.edit.requiredIos')}</p>
+{/snippet}
+
+{#snippet newIosPlan()}
+  <h2 class="bc-trip-edit--ios-title">{t('trips.organisation')}</h2>
+  <div class="bc-trip-edit--ios-group">
+    {@render iosSelect(t('trips.edit.kindIos'), kind, kinds, (v) => (kind = v))}
+    {@render iosText(t('trips.edit.centreIos'), centre, (v) => (centre = v), t('trips.edit.centreIos'))}
+    {@render iosText(t('trips.edit.contactIos'), centreContact, (v) => (centreContact = v), t('trips.edit.contactHintIos'))}
+    {@render iosText(t('trips.accommodation'), accommodation, (v) => (accommodation = v), t('trips.accommodation'))}
+  </div>
+  <h2 class="bc-trip-edit--ios-title">{t('trips.edit.dates')}</h2>
+  <div class="bc-trip-edit--ios-group">
+    {@render iosDate(t('trips.edit.arrives'), arrivesOn, 'arrives')}
+    {@render iosDate(t('trips.edit.leaves'), leavesOn, 'leaves')}
+    {@render iosSelect(t('trips.edit.timeZone'), timeZone, zones, (v) => (timeZone = v))}
+  </div>
+  {#if order}<p class="bc-trip-edit--ios-note bc-trip-edit--error" role="alert">{t('trips.edit.order')}</p>{/if}
+  <p class="bc-trip-edit--ios-note">{t('trips.edit.datesHelper')}</p>
+  <p class="bc-trip-edit--later">{t('trips.edit.later')}</p>
+{/snippet}
+
+{#snippet newMdPlace()}
+  <h2 class="bc-trip-edit--title">{t('trips.edit.place')}</h2>
+  <div class="bc-trip-edit--fields">
+    <TextField label={t('trips.edit.place')} bind:value={location} supporting={t('trips.edit.required')} />
+    <div class:bc-trip-edit--pair={inProfile}>
+      {#if desktopApp}
+        <SuggestField label={t('trips.edit.region')} bind:value={region} suggest={completeRegion} />
+        <SuggestField label={t('trips.edit.country')} bind:value={() => countryText, typeCountry} suggest={completeCountry} invalid={!!countryError.error} supporting={countryError.error} />
+      {:else}
+        <TextField label={t('trips.edit.region')} bind:value={region} />
+        <SelectField label={t('trips.edit.country')} bind:value={country} options={countries} searchLabel={t('trips.edit.countrySearch')} />
+      {/if}
+    </div>
+  </div>
+{/snippet}
+
+{#snippet newMdPlan()}
+  <h2 class="bc-trip-edit--title">{t('trips.organisation')}</h2>
+  <div class="bc-trip-edit--fields">
+    <SelectField label={t('trips.edit.kind')} bind:value={kind} options={kinds} />
+    <TextField label={t('trips.edit.centre')} bind:value={centre} placeholder={t('trips.edit.centre')} />
+    <TextField label={t('trips.edit.contact')} bind:value={centreContact} placeholder={t('trips.edit.contactHint')} />
+    <TextField label={t('trips.accommodation')} bind:value={accommodation} placeholder={t('trips.accommodation')} />
+  </div>
+  <!-- Wide: the dates under their own title (android-tablette- and bureau-profil-voyage-nouveau); a phone runs on. -->
+  {#if inProfile}<h2 class="bc-trip-edit--title">{t('trips.edit.dates')}</h2>{/if}
+  <div class="bc-trip-edit--fields">
+    <div class="bc-trip-edit--dates">
+      <div class="bc-trip-edit--pair">
+        <DateField label={t('trips.edit.arrives')} bind:value={arrivesOn} minYear={1950} maxYear={year + 5} plain />
+        <DateField label={t('trips.edit.leaves')} bind:value={leavesOn} minYear={1950} maxYear={year + 5} plain supporting={order ? t('trips.edit.order') : ''} />
+      </div>
+      <p class="bc-trip-edit--dates-helper">{t('trips.edit.datesHelper')}</p>
+    </div>
+    <SelectField label={t('trips.edit.timeZone')} bind:value={timeZone} options={zones} searchLabel={t('trips.edit.timeZoneSearch')} supporting={t('trips.edit.timeZoneHelper')} />
+  </div>
+  <p class="bc-trip-edit--later">{t('trips.edit.later')}</p>
 {/snippet}
 
 {#snippet chipsEditor(/** @type {'wildlife'|'companions'} */ which)}
@@ -581,7 +700,31 @@
 {/snippet}
 
 {#snippet body()}
-  {#if trip}
+  {#if fileOnly}
+    {#if inProfile}
+      <div class="bc-trip-edit--wide bc-trip-edit--new" class:bc-trip-edit--ios={ios} class:bc-trip-edit--md={!ios}>
+        <div class="bc-trip-edit--column">
+          {@render coverBlock()}
+          {#if ios}{@render newIosPlace()}{:else}{@render newMdPlace()}{/if}
+        </div>
+        <div class="bc-trip-edit--column bc-trip-edit--column-plan">
+          {#if ios}{@render newIosPlan()}{:else}{@render newMdPlan()}{/if}
+        </div>
+      </div>
+    {:else if ios}
+      <div class="bc-trip-edit--ios bc-trip-edit--new">
+        {@render coverBlock()}
+        {@render newIosPlace()}{@render newIosPlan()}
+      </div>
+    {:else}
+      <div class="bc-trip-edit--md">
+        <h1 class="bc-trip-edit--heading">{creating ? t('trips.newTrip') : t('trips.edit.title')}</h1>
+        {@render coverBlock()}
+        {@render newMdPlace()}{@render newMdPlan()}
+      </div>
+    {/if}
+    <div class="bc-trip-edit--bottom"></div>
+  {:else if trip}
     {#if inProfile}
       <!-- Wide: two columns in the detail pane (bureau-, android-tablette- and tablette-profil-voyage-modifier). -->
       <div class="bc-trip-edit--wide" class:bc-trip-edit--ios={ios} class:bc-trip-edit--md={!ios}>
@@ -620,17 +763,17 @@
         </a>
       {/if}
     {/snippet}
-    {#snippet title()}{#if ios || inProfile}{t('trips.edit.title')}{/if}{/snippet}
+    {#snippet title()}{#if ios || inProfile}{creating ? t('trips.newTrip') : t('trips.edit.title')}{/if}{/snippet}
     {#snippet right()}
       {#if ios}
-        <a href="#ok" class="link external bc-trip-edit--ok" role="button" aria-disabled={!canSave} onclick={(e) => (e.preventDefault(), save())}>{t('trips.edit.ok')}</a>
+        <a href="#ok" class="link external bc-trip-edit--ok" role="button" aria-disabled={!canSave} onclick={(e) => (e.preventDefault(), save())}>{creating ? t('trips.edit.create') : t('trips.edit.ok')}</a>
       {:else}
-        <button type="button" class="bc-trip-edit--save" disabled={!canSave} onclick={save}>{t('trips.edit.save')}</button>
+        <button type="button" class="bc-trip-edit--save" disabled={!canSave} onclick={save}>{creating ? t('trips.edit.create') : t('trips.edit.save')}</button>
       {/if}
     {/snippet}
   </Navbar>
   {#if inProfile}
-    <ProfileFrame section="trips" list={panes ? 'trips' : null} selected={String(tripId)} onpick={pickTrip} bar="main">{@render body()}</ProfileFrame>
+    <ProfileFrame section="trips" list={panes ? 'trips' : null} selected={fileOnly ? (f7route.params.id ?? null) : String(tripId)} onpick={pickTrip} bar="main">{@render body()}</ProfileFrame>
   {:else}
     {@render body()}
   {/if}
@@ -640,7 +783,7 @@
 <input bind:this={photoInput} class="bc-trip-edit--file" type="file" accept="image/*" multiple tabindex="-1" aria-hidden="true" onchange={addPhotos} />
 <input bind:this={docInput} class="bc-trip-edit--file" type="file" accept="application/pdf,image/*" tabindex="-1" aria-hidden="true" onchange={addDocument} />
 {#if picking}
-  {@const parts = partsOf((picking === 'arrives' ? arrivesOn : leavesOn) || (trip?.start ?? '').slice(0, 10), year + 5)}
+  {@const parts = partsOf((picking === 'arrives' ? arrivesOn : leavesOn) || (trip?.start ?? arrivesOn).slice(0, 10), year + 5)}
   <DatePickerDialog
     year={parts.year}
     month={parts.month}
@@ -754,6 +897,69 @@
         object-fit: cover;
         display: block;
       }
+    }
+
+    .bc-trip-edit--cover-pale,
+    .bc-trip-edit--cover-none {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .bc-trip-edit--cover-pale {
+      background: var(--bc-trip-cover-pale);
+      color: var(--bc-trip-on-cover-pale);
+    }
+
+    .bc-trip-edit--cover-none {
+      background: var(--bc-trip-cover-none);
+      color: var(--bc-trip-on-cover-none);
+    }
+
+    /* The dates of « Nouveau voyage »: 12 px apart, the helper under both, 16 px in (profil-voyage-nouveau-android). */
+    .bc-trip-edit--dates {
+      margin-top: 18px;
+
+      .bc-trip-edit--pair {
+        column-gap: 12px;
+
+        :global(.bc-button-field--field) {
+          margin-top: 0;
+        }
+      }
+    }
+
+    .bc-trip-edit--wide .bc-trip-edit--later {
+      margin-inline: 16px;
+    }
+
+    .bc-trip-edit--md:not(.bc-trip-edit--wide) .bc-trip-edit--dates {
+      --bc-field-margin: 0px;
+      padding-inline: 16px;
+    }
+
+    /* iOS: the values in the text's colour, an empty row's hint pale (ios-profil-voyage-nouveau). */
+    .bc-trip-edit--new .bc-trip-edit--ios-input {
+      color: var(--bc-text);
+
+      &::placeholder {
+        color: var(--bc-trip-ios-hint);
+      }
+    }
+
+    .bc-trip-edit--dates-helper {
+      margin: 8px 16px 0;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--bc-text-2);
+    }
+
+    /* « Souvenirs, documents et sécurité sur place se remplissent ensuite… »: the form's last words. */
+    .bc-trip-edit--later {
+      margin: 24px 32px 0;
+      font-size: 14px;
+      line-height: 20px;
+      color: var(--bc-text-2);
     }
 
     .bc-trip-edit--cover-button {

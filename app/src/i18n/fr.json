@@ -19,7 +19,6 @@
       "one": "{n} plongée",
       "other": "{n} plongées"
     },
-    "createHint": "Un voyage se crée dans le Carnet, en regroupant des plongées.",
     "empty": "Aucun voyage pour l’instant.",
     "dates": "du {range}",
     "oneDay": "le {date}",
@@ -79,7 +78,7 @@
     "diveLine": "N° {n} · {when}",
     "changeCover": "Changer la photo de couverture",
     "share": "Partager le voyage",
-    "moreOptions": "Plus d’options : changer la photo de couverture, partager, fusionner avec un autre voyage, défaire le voyage",
+    "moreOptions": "Plus d’options : ajouter des plongées, changer la photo de couverture, partager, fusionner avec un autre voyage, défaire le voyage",
     "moreOptionsIos": "Plus d’options : changer la photo de couverture, ajouter des plongées, partager, fusionner, défaire",
     "coverLabel": "Photo de couverture, {place}",
     "chooseCover": "Photo de couverture",
@@ -131,7 +130,14 @@
       "leaveTitle": "Quitter sans enregistrer ?",
       "leaveText": "Vos changements seront perdus.",
       "leave": "Quitter",
-      "order": "Le départ suit l’arrivée."
+      "order": "Le départ suit l’arrivée.",
+      "create": "Créer",
+      "required": "Obligatoire.",
+      "requiredIos": "Le lieu est obligatoire.",
+      "dates": "Dates",
+      "datesHelper": "Les plongées entre ces dates s’ajoutent d’elles-mêmes au voyage, sauf celles qui font déjà partie d’un voyage.",
+      "later": "Souvenirs, documents et sécurité sur place se remplissent ensuite dans la fiche du voyage.",
+      "created": "Voyage créé"
     },
     "shift": {
       "offer": "Les heures des plongées semblent à l’heure de chez vous : {shift} sur place.",
@@ -143,7 +149,20 @@
       "failed": "Les heures n’ont pas pu être décalées."
     },
     "emergencyHeading": "Voyage · {place}",
-    "zoneCity": "heure de {city}"
+    "zoneCity": "heure de {city}",
+    "newTrip": "Nouveau voyage",
+    "noDives": "Aucune plongée",
+    "addCover": "Ajouter une photo de couverture",
+    "notGiven": "Non indiqué",
+    "emptyTitle": "Aucune plongée pour l’instant",
+    "emptyDated": "Les plongées du {range} s’y ajouteront d’elles-mêmes, sauf celles qui font déjà partie d’un voyage.",
+    "emptyUndated": "Ajoutez les dates du voyage pour que ses plongées s’y ajoutent d’elles-mêmes.",
+    "delete": "Supprimer le voyage",
+    "deleteTitle": "Supprimer ce voyage ?",
+    "deleteText": "Ses documents et ses photos sont supprimés aussi.",
+    "deleteConfirm": "Supprimer",
+    "deleted": "Voyage supprimé",
+    "moreOptionsEmpty": "Plus d’options : ajouter des plongées, changer la photo de couverture, supprimer le voyage"
   },
   "docs": {
     "card": {

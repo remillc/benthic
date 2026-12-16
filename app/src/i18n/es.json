@@ -23,7 +23,6 @@
       "many": "{n} inmersiones",
       "other": "{n} inmersiones"
     },
-    "createHint": "Un viaje se crea en el diario, agrupando inmersiones.",
     "empty": "Aún no hay viajes.",
     "dates": "{range}",
     "oneDay": "{date}",
@@ -87,7 +86,7 @@
     "diveLine": "N.º {n} · {when}",
     "changeCover": "Cambiar foto de portada",
     "share": "Compartir viaje",
-    "moreOptions": "Más opciones: cambiar foto de portada, compartir, fusionar con otro viaje, deshacer el viaje",
+    "moreOptions": "Más opciones: añadir inmersiones, cambiar foto de portada, compartir, fusionar con otro viaje, deshacer el viaje",
     "moreOptionsIos": "Más opciones: cambiar foto de portada, añadir inmersiones, compartir, fusionar, deshacer",
     "coverLabel": "Foto de portada, {place}",
     "chooseCover": "Foto de portada",
@@ -139,7 +138,14 @@
       "leaveTitle": "¿Salir sin guardar?",
       "leaveText": "Se perderán los cambios.",
       "leave": "Salir",
-      "order": "La salida va después de la llegada."
+      "order": "La salida va después de la llegada.",
+      "create": "Crear",
+      "required": "Obligatorio.",
+      "requiredIos": "El lugar es obligatorio.",
+      "dates": "Fechas",
+      "datesHelper": "Las inmersiones entre estas fechas se añaden solas al viaje, salvo las que ya forman parte de un viaje.",
+      "later": "Recuerdos, documentos y seguridad en el lugar se completan después en la ficha del viaje.",
+      "created": "Viaje creado"
     },
     "shift": {
       "offer": "Las horas de las inmersiones parecen la hora de origen: {shift} en destino.",
@@ -151,7 +157,20 @@
       "failed": "No se pudieron desplazar las horas."
     },
     "emergencyHeading": "Viaje · {place}",
-    "zoneCity": "hora de {city}"
+    "zoneCity": "hora de {city}",
+    "newTrip": "Nuevo viaje",
+    "noDives": "Ninguna inmersión",
+    "addCover": "Añadir foto de portada",
+    "notGiven": "Sin indicar",
+    "emptyTitle": "Aún no hay inmersiones",
+    "emptyDated": "Las inmersiones del {range} se añadirán solas, salvo las que ya forman parte de un viaje.",
+    "emptyUndated": "Añada las fechas del viaje para que sus inmersiones se añadan solas.",
+    "delete": "Eliminar el viaje",
+    "deleteTitle": "¿Eliminar este viaje?",
+    "deleteText": "Sus documentos y fotos también se eliminan.",
+    "deleteConfirm": "Eliminar",
+    "deleted": "Viaje eliminado",
+    "moreOptionsEmpty": "Más opciones: añadir inmersiones, cambiar foto de portada, eliminar el viaje"
   },
   "docs": {
     "card": {
