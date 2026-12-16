@@ -9,10 +9,13 @@
   // (lib/trips.svelte.js). The trip's steps of the old screen stay, each one undoable: remove a dive or split the trip there (a
   // long press or a right click on a dive), add dives, merge with another trip, ungroup. The trip id is that of the current
   // load: never stored.
+  // A trip with no dive yet (task 2026-12-16-610; profil-voyage-vide-android, ios-profil-voyage-vide, …-voyage-vide): its route
+  // is « /trips/f-<file id> »; the sheet shows the cover, a card that says which dives will join, and Organisation, each row
+  // with « Non indiqué » when empty. Once dives join, the same page shows the trip they made. No floating toolbar (task 610):
+  // the actions are at the top right, « Ajouter des plongées » first in the ⋮ menu, which opens under its button.
   import { onDestroy, onMount } from 'svelte';
   import { Page, Link, List, Popover, f7, theme } from 'framework7-svelte';
   import { BenthicCore } from 'benthic-core';
-  import FloatingToolbar from '../components/FloatingToolbar.svelte';
   import MenuItem from '../components/MenuItem.svelte';
   import Icon from '../components/Icon.svelte';
   import SiteMap from '../components/SiteMap.svelte';
@@ -31,9 +34,12 @@
   import { formatDate, formatDateTime, formatDuration, formatHours, formatNumber, depthUnit, formatDepth } from '../lib/format.js';
   import { t } from '../lib/i18n.js';
   import { confirmAction } from '../lib/dialogs.js';
+  import { gear } from '../lib/inventory.svelte.js';
+  import { fillEmptyTrip } from '../lib/trip-joins.svelte.js';
+  import { signalAccountData } from '../lib/account-sync-signal.js';
   import { offerUndo } from '../lib/undo.js';
-  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer } from '../lib/trips.js';
-  import { tripsState, loadTrips, tripWithFile, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos, openTripDocument } from '../lib/trips.svelte.js';
+  import { tripFigures, tripSitePoints, tripSiteNames, zoneShiftOffer, fileIdOfKey, isEmptyTrip, emptyTripKey } from '../lib/trips.js';
+  import { tripsState, loadTrips, tripWithFile, filesByTrip, tripStore, saveTrip, tripPhotos, tripPhotosEnabled, addTripPhotos, openTripDocument } from '../lib/trips.svelte.js';
   import { tripPlace, tripDates, regionLine, dayRange, diveLine, zoneLabel, shiftText } from '../lib/trip-text.js';
   import { mediaState, openOriginal } from '../lib/dive-media.svelte.js';
   import { shareMedia } from '../lib/media-share.js';
@@ -49,12 +55,14 @@
   const diveMenuClass = `bc-trip-dive-menu-${uid}`;
 
   const ios = theme.ios;
-  let tripId = $state(Number(f7route.params.id));
+  /** A trip with no dive yet: the id of its file (« /trips/f-<id> »). */
+  const fileKey = fileIdOfKey(f7route.params.id);
+  let tripId = $state(fileKey ? NaN : Number(f7route.params.id));
 
   /** The core's trip: its notes (the dives and the place come from the logbook's list). @type {import('benthic-core').TripDetail|null} */
   let detail = $state(null);
   const readDetail = async () => {
-    detail = await BenthicCore.getTrip({ tripId }).catch(() => null);
+    detail = Number.isNaN(tripId) ? null : await BenthicCore.getTrip({ tripId }).catch(() => null);
   };
   onMount(() => {
     readDetail();
@@ -73,9 +81,19 @@
     }
   });
 
+  // A trip with no dive yet: its file; once dives joined it, the trip they made, in place.
+  const emptyFile = $derived(fileKey && Number.isNaN(tripId) ? (tripsState.files.find((f) => f.id === fileKey) ?? null) : null);
+  $effect(() => {
+    if (!fileKey || !Number.isNaN(tripId)) return;
+    const f = tripsState.files.find((x) => x.id === fileKey);
+    if (!f || isEmptyTrip(f)) return;
+    for (const [key, x] of filesByTrip()) if (x.id === fileKey) tripId = key;
+    if (!Number.isNaN(tripId)) readDetail();
+  });
+  const empty = $derived(!!emptyFile && isEmptyTrip(emptyFile));
   const entry = $derived(tripWithFile(tripId));
   const trip = $derived(entry.trip);
-  const file = $derived(entry.file);
+  const file = $derived(entry.file ?? emptyFile);
   const figures = $derived(trip ? tripFigures(trip.dives) : null);
   const region = $derived(regionLine(file));
   const notes = $derived(detail && detail.tripId === tripId ? detail.notes : '');
@@ -121,7 +139,7 @@
     tripsState.files;
     (async () => {
       photosOn = await tripPhotosEnabled();
-      photos = tr ? await tripPhotos(f, tr).catch(() => []) : [];
+      photos = tr || f ? await tripPhotos(f, tr).catch(() => []) : [];
     })();
   });
   const cover = $derived(file?.coverHash ? (photos.find((p) => p.hash === file.coverHash)?.fullSrc ?? '') : '');
@@ -174,6 +192,73 @@
     } finally {
       shifting = false;
     }
+  }
+
+  // ---- A trip with no dive yet ----
+  /** « Les plongées du 12 au 19 avril 2027 s’y ajouteront… », or the call to give its dates. */
+  const emptyText = $derived(emptyFile?.arrivesOn ? t('trips.emptyDated', { range: dayRange(emptyFile.arrivesOn, emptyFile.leavesOn || emptyFile.arrivesOn, { year: true }) }) : t('trips.emptyUndated'));
+  const emptyLine = $derived(emptyFile ? [region, emptyFile.arrivesOn ? tripDates(emptyFile.arrivesOn, emptyFile.leavesOn || emptyFile.arrivesOn) : ''].filter(Boolean).join(' · ') : '');
+
+  /** Dives in no trip, the closest to the trip's arrival (else today) first. */
+  function looseNear(/** @type {string} */ day) {
+    const start = new Date(day || Date.now()).getTime();
+    return logbook.dives
+      .filter((d) => !d.trip && d.benthicId)
+      .sort((a, b) => Math.abs(new Date(a.date).getTime() - start) - Math.abs(new Date(b.date).getTime() - start))
+      .slice(0, 8);
+  }
+
+  /** « Ajouter des plongées » on a trip with no dive yet: the chosen dive makes the logbook's trip, with the trip's place. */
+  function chooseFirstDive() {
+    const f = emptyFile;
+    if (!f) return;
+    const dives = looseNear(f.arrivesOn ?? '');
+    if (!dives.length) return showSnackbar(t('tripScreen.noLooseDive'));
+    f7.actions
+      .create({
+        buttons: [
+          [
+            { text: t('tripScreen.addDive'), label: true },
+            ...dives.map((d) => ({
+              text: `${formatDateTime(d.date)} · ${d.site || t('dive.siteNotSet')}`,
+              onClick: async () => {
+                try {
+                  tripId = await fillEmptyTrip(f, [d.id]);
+                  readDetail();
+                } catch (e) {
+                  const code = String(/** @type {any} */ (e)?.message ?? '');
+                  console.error('First dive of a trip', code);
+                  showSnackbar(code.startsWith('WRITE_LOCKED') ? t('edit.writeLocked') : t('edit.failed'));
+                }
+              },
+            })),
+          ],
+          [{ text: t('logbook.cancel'), bold: true }],
+        ],
+      })
+      .open();
+  }
+
+  function confirmDelete() {
+    const f = emptyFile;
+    if (!f) return;
+    confirmAction({
+      title: t('trips.deleteTitle'),
+      text: t('trips.deleteText'),
+      action: t('trips.deleteConfirm'),
+      danger: true,
+      onConfirm: async () => {
+        try {
+          await tripStore().removeEmpty(f.id);
+          await loadTrips();
+          signalAccountData('edit');
+          showSnackbar(t('trips.deleted'));
+          if (!embedded) f7router.back();
+        } catch {
+          showSnackbar(t('trips.edit.saveFailed'));
+        }
+      },
+    });
   }
 
   // ---- The trip's steps (the logbook's) ----
@@ -246,6 +331,7 @@
   }
 
   function chooseDiveToAdd() {
+    if (empty) return chooseFirstDive();
     const dives = looseDives();
     if (!dives.length) return showSnackbar(t('tripScreen.noLooseDive'));
     f7.actions
@@ -320,9 +406,10 @@
   /** @param {string} hash */
   async function setCover(hash) {
     choosingCover = false;
-    if (!trip) return;
+    const owner = trip ?? (empty ? { dives: [] } : null);
+    if (!owner) return;
     try {
-      await saveTrip({ id: file?.id ?? null, trip, fields: { ...(file ?? {}), coverHash: hash } });
+      await saveTrip({ id: file?.id ?? null, trip: /** @type {any} */ (owner), fields: { ...(file ?? {}), coverHash: hash } });
     } catch {
       showSnackbar(t('trips.edit.saveFailed'));
     }
@@ -332,14 +419,15 @@
     const input = /** @type {HTMLInputElement} */ (e.currentTarget);
     const chosen = [...(input.files ?? [])];
     input.value = '';
-    if (!chosen.length || !trip) return;
+    const owner = /** @type {any} */ (trip ?? (empty ? { dives: [] } : null));
+    if (!chosen.length || !owner) return;
     try {
-      const saved = file ?? (await saveTrip({ trip, fields: {} }));
+      const saved = file ?? (await saveTrip({ trip: owner, fields: {} }));
       const before = new Set(photos.map((p) => p.hash));
       await addTripPhotos(saved.id, chosen);
       const after = await tripPhotos(saved, trip);
       const added = after.find((p) => p.own && !before.has(p.hash));
-      if (added) await saveTrip({ id: saved.id, trip, fields: { ...saved, coverHash: added.hash } });
+      if (added) await saveTrip({ id: saved.id, trip: owner, fields: { ...saved, coverHash: added.hash } });
     } catch (err) {
       console.error('Trip cover', err);
       showSnackbar(t('detail.mediaAddFailed'));
@@ -369,7 +457,7 @@
     }
   }
 
-  const editPath = $derived(`/trips/${tripId}/edit`);
+  const editPath = $derived(Number.isNaN(tripId) && fileKey ? `/trips/${emptyTripKey(fileKey)}/edit` : `/trips/${tripId}/edit`);
 </script>
 
 {#snippet coverButtons()}
@@ -384,12 +472,12 @@
         <Link class="bc-trip--round" iconOnly onClick={chooseDiveToAdd}><Icon name="plus" size={24} /><span class="bc-sr-only">{t('tripScreen.addDives')}</span></Link>
       {/if}
       <Link class="bc-trip--round" iconOnly popoverOpen={`.${menuClass}`}>
-        <Icon name={ios ? 'ellipsis' : 'more'} size={24} weight={ios ? 2 : 4} /><span class="bc-sr-only">{ios ? t('trips.moreOptionsIos') : t('trips.moreOptions')}</span>
+        <Icon name={ios ? 'ellipsis' : 'more'} size={24} weight={ios ? 2 : 4} /><span class="bc-sr-only">{empty ? t('trips.moreOptionsEmpty') : ios ? t('trips.moreOptionsIos') : t('trips.moreOptions')}</span>
       </Link>
     {:else}
       <Link href={editPath} class="bc-trip--round" iconOnly><Icon name="edit" size={22} /><span class="bc-sr-only">{t('tripScreen.edit')}</span></Link>
       <Link class="bc-trip--round" iconOnly popoverOpen={`.${menuClass}`}>
-        <Icon name="more" size={24} weight={4} /><span class="bc-sr-only">{t('trips.moreOptions')}</span>
+        <Icon name="more" size={24} weight={4} /><span class="bc-sr-only">{empty ? t('trips.moreOptionsEmpty') : t('trips.moreOptions')}</span>
       </Link>
     {/if}
   </div>
@@ -625,16 +713,69 @@
   {/if}
 {/snippet}
 
+{#snippet emptyOrganisation()}
+  {@const f = emptyFile}
+  {#if f}
+    <section class="bc-trip--section bc-trip--o5 bc-trip--given">
+      <h2 class="bc-trip--title">{t('trips.organisation')}</h2>
+      <div class="bc-trip--card">
+        {@render givenRow(ios ? t('trips.edit.centreIos') : t('trips.centre'), f.centre ?? '')}
+        {@render givenRow(t('trips.accommodation'), f.accommodation ?? '')}
+        {@render givenRow(ios ? t('trips.edit.dates') : t('trips.stay'), stay)}
+        {@render givenRow(t('trips.timeZone'), f.timeZone ? zoneLabel(f.timeZone, f.arrivesOn ?? '') : '')}
+      </div>
+    </section>
+  {/if}
+{/snippet}
+
+{#snippet givenRow(/** @type {string} */ label, /** @type {string} */ value)}
+  <div class="bc-trip--row"><span class="bc-trip--label">{label}</span><span class="bc-trip--value" class:bc-trip--not-given={!value}>{value || t('trips.notGiven')}</span></div>
+{/snippet}
+
+{#snippet emptyBody()}
+  {@const f = emptyFile}
+  {#if f}
+    <div class="bc-trip--body bc-trip--empty-trip" class:bc-trip--wide={wide}>
+      <header class="bc-trip--cover" class:bc-trip--cover-photo={!!cover} class:bc-trip--cover-none={!cover}>
+        {#if cover}<img class="bc-trip--cover-image" src={cover} alt={t('trips.coverLabel', { place: f.location ?? '' })} />{:else}<span class="bc-trip--cover-icon"><Icon name="suitcase" size={36} weight={1.6} /></span>{/if}
+        {@render coverButtons()}
+        <div class="bc-trip--cover-text">
+          {#if f.kind}<p class="bc-trip--kind">{t(`trips.kinds.${f.kind}`)}</p>{/if}
+          <h1 class="bc-trip--place" class:bc-trip--not-set={!f.location}>{f.location || t('tripScreen.placeToSpecify')}</h1>
+          {#if emptyLine}<p class="bc-trip--line">{emptyLine}</p>{/if}
+        </div>
+      </header>
+      <div class="bc-trip--columns">
+        <div class="bc-trip--column">
+          <div class="bc-trip--card bc-trip--no-dives bc-trip--o1">
+            <span class="bc-trip--no-dives-icon"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15q2.25-2 4.5 0t4.5 0 4.5 0 4.5 0 M3 19q2.25-2 4.5 0t4.5 0 4.5 0 4.5 0 M12 4v7 M9 8l3 3 3-3" /></svg></span>
+            <p class="bc-trip--no-dives-title">{t('trips.emptyTitle')}</p>
+            <p class="bc-trip--no-dives-text">{emptyText}</p>
+          </div>
+        </div>
+        <div class="bc-trip--column">
+          {@render emptyOrganisation()}
+        </div>
+      </div>
+    </div>
+  {/if}
+{/snippet}
+
 {#snippet menus()}
   <!-- The trip's menu (⋮ on Android, ⋯ on iOS), and a dive's. -->
   <Popover class="bc-menu bc-trip-menu {menuClass}" backdrop={false}>
     <List noChevron>
+      <!-- « Ajouter des plongées » first (task 610, profil-voyage-menu-android), but where the cover has its own « + ». -->
+      {#if ios || !wide}<MenuItem icon="plus" text={t('tripScreen.addDives')} onclick={chooseDiveToAdd} />{/if}
       {#if photosOn}<MenuItem icon="camera" text={t('trips.changeCover')} onclick={changeCover} />{/if}
-      {#if ios}<MenuItem icon="plus" text={t('tripScreen.addDives')} onclick={chooseDiveToAdd} />{/if}
-      <MenuItem icon="share" text={t('trips.share')} onclick={shareTrip} />
-      <li class="bc-menu-divider" role="separator"></li>
-      <MenuItem icon="merge" text={t('tripScreen.merge')} onclick={chooseTripToMerge} />
-      <MenuItem icon="ungroup" text={t('tripScreen.ungroup')} onclick={confirmUngroup} />
+      {#if empty}
+        {#if !gear.readOnly}<MenuItem icon="delete" text={t('trips.delete')} destructive onclick={confirmDelete} />{/if}
+      {:else}
+        <MenuItem icon="share" text={t('trips.share')} onclick={shareTrip} />
+        <li class="bc-menu-divider" role="separator"></li>
+        <MenuItem icon="merge" text={t('tripScreen.merge')} onclick={chooseTripToMerge} />
+        <MenuItem icon="ungroup" text={t('tripScreen.ungroup')} onclick={confirmUngroup} />
+      {/if}
     </List>
   </Popover>
   <Popover class="bc-menu bc-trip-dive-menu {diveMenuClass}" backdrop={false}>
@@ -651,32 +792,23 @@
   </Popover>
 {/snippet}
 
+{#snippet content()}
+  {#if empty}{@render emptyBody()}{:else}{@render body()}{/if}
+{/snippet}
+
 {#if embedded}
-  <div class="bc-trip--embedded">{@render body()}</div>
+  <div class="bc-trip--embedded">{@render content()}</div>
   {@render menus()}
 {:else}
 <Page class="bc-trip{ios ? ' bc-trip--ios' : ''}">
   {#if inProfile}
-    <ProfileFrame section="trips" list={panes ? 'trips' : null} selected={String(tripId)} onpick={pickTrip} bar="none">{@render body()}</ProfileFrame>
+    <ProfileFrame section="trips" list={panes ? 'trips' : null} selected={Number.isNaN(tripId) ? f7route.params.id : String(tripId)} onpick={pickTrip} bar="none">{@render content()}</ProfileFrame>
   {:else}
-    {@render body()}
+    {@render content()}
   {/if}
 
   {@render menus()}
 
-  {#snippet fixedContent()}
-    {#if !ios && !wide && trip}
-      <FloatingToolbar
-        label={t('tripScreen.actions')}
-        clearFab={layout.split && !layout.rail && navigation.section === 'logbook'}
-        actions={[
-          { key: 'edit', icon: 'edit', label: t('tripScreen.edit'), text: t('detail.edit'), onclick: () => f7router.navigate(editPath) },
-          { key: 'add', icon: 'plus', label: t('tripScreen.addDives'), onclick: chooseDiveToAdd },
-          { key: 'more', icon: 'more', label: t('trips.moreOptions'), menu: `.${menuClass}` },
-        ]}
-      />
-    {/if}
-  {/snippet}
 </Page>
 {/if}
 
@@ -727,6 +859,69 @@
       overflow: hidden;
       color: var(--bc-trip-on-cover);
       background: var(--bc-trip-cover-light), var(--bc-trip-cover);
+    }
+
+    /* A trip without a cover photo and no dive yet (profil-voyage-vide-android): grey-blue, a suitcase in the middle. */
+    .bc-trip--cover-none {
+      background: var(--bc-trip-cover-none);
+    }
+
+    .bc-trip--cover-icon {
+      position: absolute;
+      left: 50%;
+      top: calc(var(--f7-safe-area-top, var(--bc-safe-top, 0px)) + 82px);
+      transform: translateX(-50%);
+      display: flex;
+      color: var(--bc-trip-on-cover-none);
+    }
+
+    /* « Aucune plongée pour l’instant »: a white card, the waves with their arrow in a pale disc, the text centred. */
+    .bc-trip--card.bc-trip--no-dives {
+      margin-top: 24px;
+      padding: 28px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+
+      p {
+        margin: 0;
+      }
+    }
+
+    .bc-trip--no-dives-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bc-trip-empty-disc);
+
+      svg {
+        fill: none;
+        stroke: var(--bc-trip-on-empty-disc);
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+    }
+
+    .bc-trip--no-dives-title {
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 600;
+    }
+
+    .bc-trip--no-dives-text {
+      font-size: 15px;
+      line-height: 21px;
+      color: var(--bc-text-2);
+    }
+
+    .bc-trip--value.bc-trip--not-given {
+      color: var(--bc-field-placeholder);
     }
 
     .bc-trip--cover-photo::after {
@@ -793,6 +988,10 @@
       position: relative;
       z-index: 1;
       padding: 0 20px 22px;
+    }
+
+    .bc-trip--cover-none .bc-trip--cover-text {
+      padding-bottom: 16px;
     }
 
     .bc-trip--kind {
@@ -1208,6 +1407,55 @@
       .bc-trip--title {
         margin: 20px 32px 8px;
       }
+
+      /* A trip with no dive yet (ios-profil-voyage-vide): the text a little higher, the card close under the cover, and
+         Organisation as grouped rows, the label on the left and the value on the right. */
+      .bc-trip--cover-none .bc-trip--cover-text {
+        padding-bottom: 30px;
+      }
+
+      .bc-trip--cover-icon {
+        top: calc(var(--f7-safe-area-top, var(--bc-safe-top, 0px)) + 72px);
+      }
+
+      .bc-trip--card.bc-trip--no-dives {
+        margin-top: 6px;
+      }
+
+      .bc-trip--given {
+        .bc-trip--title {
+          font-size: 13px;
+          line-height: 18px;
+          font-weight: 400;
+          text-transform: uppercase;
+        }
+
+        .bc-trip--row {
+          min-height: 44px;
+          flex-direction: row;
+          align-items: center;
+          justify-content: space-between;
+          gap: 12px;
+        }
+
+        .bc-trip--label {
+          flex: none;
+          font-size: 17px;
+          line-height: 22px;
+          color: var(--bc-text);
+        }
+
+        .bc-trip--value {
+          font-size: 17px;
+          line-height: 22px;
+          color: var(--bc-text-2);
+          text-align: end;
+        }
+
+        .bc-trip--value.bc-trip--not-given {
+          color: var(--bc-trip-ios-hint);
+        }
+      }
     }
 
     /* ---- Wide: the cover in the pane, then two columns (tablette-profil-voyage, bureau-profil-voyage) ---- */
@@ -1226,6 +1474,10 @@
 
       .bc-trip--buttons {
         padding: 16px 16px 0;
+      }
+
+      .bc-trip--cover-icon {
+        top: 64px;
       }
 
       .bc-trip--title {

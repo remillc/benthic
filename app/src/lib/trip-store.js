@@ -50,7 +50,8 @@ export function createTripStore(store, box, { now = () => new Date(), newId = ma
     /**
      * Writes the Benthic fields of a trip: its file when it has one (`id`), else a new file listing the trip's dives. `files` are
      * new documents to seal and add; a kept document is one of `fields.documents`, and one that left the list is removed.
-     * @param {{ id?: string|null, trip: LogTrip, fields: Record<string, any>, files?: { bytes: Uint8Array, mime: string, name: string }[] }} o
+     * A trip with no dive yet passes `{ dives: [] }` as its trip (task 2026-12-16-610).
+     * @param {{ id?: string|null, trip: { dives: LogTrip['dives'] }, fields: Record<string, any>, files?: { bytes: Uint8Array, mime: string, name: string }[] }} o
      * @returns {Promise<TripFile>}
      */
     async save({ id, trip, fields, files = [] }) {
@@ -74,6 +75,19 @@ export function createTripStore(store, box, { now = () => new Date(), newId = ma
       const removes = (existing?.documents ?? []).filter((d) => !kept.has(d.hash)).map((d) => `documents/${d.hash}.json`);
       await commit([...writes, [tripPath(tripId), file]], removes);
       return file;
+    },
+
+    /**
+     * Deletes a trip with no dive yet (task 2026-12-16-610): its file, its documents and its photo file. A trip with dives is
+     * undone in the logbook instead (its file then goes with the clean-up pass).
+     * @param {string} id
+     */
+    async removeEmpty(id) {
+      const existing = /** @type {TripFile|null} */ (await store.read(tripPath(id)));
+      if (!existing || existing.dives?.length) return;
+      const removes = [tripPath(id), ...(existing.documents ?? []).map((d) => `documents/${d.hash}.json`)];
+      if (await store.read(mediaPathOf(tripMediaId(id)))) removes.push(mediaPathOf(tripMediaId(id)));
+      await commit([], removes);
     },
 
     /** One document of a trip, opened. @param {TripDocument} doc @returns {Promise<Uint8Array|null>} */

@@ -42,6 +42,21 @@ export const RELEASE_NOTES = {
       title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes' },
       lines: [
         {
+          label: 'new',
+          fr: 'Profil, « Voyages » : « Nouveau voyage » crée un voyage avant ses plongées. Avec ses dates, les plongées de ces jours s’y ajoutent d’elles-mêmes, sauf celles qui font déjà partie d’un voyage.',
+          en: 'Profile, “Trips”: “New trip” makes a trip before its dives. With its dates, the dives of those days join it by themselves, except those already in a trip.',
+          de: 'Profil, „Reisen“: „Neue Reise“ legt eine Reise vor ihren Tauchgängen an. Mit ihren Daten kommen die Tauchgänge dieser Tage von selbst dazu, außer solche, die schon zu einer Reise gehören.',
+          es: 'Perfil, «Viajes»: «Nuevo viaje» crea un viaje antes de sus inmersiones. Con sus fechas, las inmersiones de esos días se añaden solas, salvo las que ya forman parte de un viaje.',
+        },
+        {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'Fiche d’un voyage sur Android : plus de barre flottante en bas. « Ajouter des plongées » est le premier choix du menu ⋮, en haut à droite.',
+          en: 'A trip’s page on Android: no more floating bar at the bottom. “Add dives” is the first choice of the ⋮ menu, at the top right.',
+          de: 'Seite einer Reise unter Android: keine schwebende Leiste mehr unten. „Tauchgänge hinzufügen“ ist die erste Wahl im Menü ⋮ oben rechts.',
+          es: 'Ficha de un viaje en Android: ya no hay barra flotante abajo. «Añadir inmersiones» es la primera opción del menú ⋮, arriba a la derecha.',
+        },
+        {
           label: 'fixed',
           only: 'plus',
           fr: 'Voyages : ouvrir un autre carnet ne supprime plus la région, le pays et les autres informations des voyages de votre compte.',
@@ -94,6 +109,20 @@ export const RELEASE_NOTES = {
     {
       title: OTHER,
       lines: [
+        {
+          label: 'fixed',
+          fr: 'Bouton du compte : déconnecté, il montre la silhouette, plus l’initiale d’un ancien courriel.',
+          en: 'Account button: when signed out, it shows the silhouette, no longer the initial of a former e-mail.',
+          de: 'Kontoschaltfläche: Abgemeldet zeigt sie die Silhouette, nicht mehr den Anfangsbuchstaben einer früheren E-Mail.',
+          es: 'Botón de la cuenta: sin sesión, muestra la silueta, ya no la inicial de un correo anterior.',
+        },
+        {
+          label: 'fixed',
+          fr: 'Import depuis divelogs.de : la progression avance pendant le téléchargement et la lecture des plongées.',
+          en: 'Import from divelogs.de: the progress moves while the dives are downloaded and read.',
+          de: 'Import von divelogs.de: Der Fortschritt bewegt sich, während die Tauchgänge heruntergeladen und gelesen werden.',
+          es: 'Importar desde divelogs.de: el progreso avanza mientras se descargan y se leen las inmersiones.',
+        },
         {
           label: 'improved',
           fr: 'Connexion avec Google ou Apple : le message d’échec a une icône d’erreur rouge.',
@@ -167,6 +196,22 @@ export const RELEASE_NOTES = {
           en: 'At start, the white line on the blue header shows the exchange with the server again.',
           de: 'Beim Start zeigt die weiße Linie im blauen Kopfbereich wieder den Austausch mit dem Server.',
           es: 'Al iniciar, la línea blanca del encabezado azul vuelve a mostrar el intercambio con el servidor.',
+        },
+        {
+          label: 'fixed',
+          only: 'desktop',
+          fr: 'Un second clic sur l’icône du compte ferme son menu.',
+          en: 'A second click on the account icon closes its menu.',
+          de: 'Ein zweiter Klick auf das Kontosymbol schließt sein Menü.',
+          es: 'Un segundo clic en el icono de la cuenta cierra su menú.',
+        },
+        {
+          label: 'fixed',
+          only: 'desktop',
+          fr: 'Quand la fenêtre change de taille, la colonne du carnet la suit, même après avoir déplacé la séparation.',
+          en: 'When the window changes size, the logbook column follows it, even after moving the divider.',
+          de: 'Wenn sich die Fenstergröße ändert, folgt ihr die Logbuchspalte, auch nach dem Verschieben der Trennlinie.',
+          es: 'Cuando la ventana cambia de tamaño, la columna del diario la sigue, incluso tras mover la separación.',
         },
         {
           label: 'fixed',

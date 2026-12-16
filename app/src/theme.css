@@ -572,6 +572,15 @@
     --bc-trip-star-line: #B4790F;
     --bc-trip-cover: linear-gradient(180deg, #7FD3E0 0%, #0E7C9E 45%, #0A4F6E 100%);
     --bc-trip-cover-light: radial-gradient(120% 60% at 30% -10%, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0) 60%);
+    /* A trip without a cover photo (task 2026-12-16-610): pale in the list and the phone's form, deep under the sheet's texts. */
+    --bc-trip-cover-pale: linear-gradient(180deg, #D7E3EA 0%, #A9BFCB 100%);
+    --bc-trip-on-cover-pale: #5C7480;
+    --bc-trip-cover-none: linear-gradient(180deg, #9FB4BF 0%, #4E6672 100%);
+    --bc-trip-on-cover-none: #E3ECF1;
+    --bc-trip-empty-disc: #E6EEF7;
+    --bc-trip-on-empty-disc: #114477;
+    /* The hint of an empty row in the iOS form of « Nouveau voyage » (ios-profil-voyage-nouveau). */
+    --bc-trip-ios-hint: #C4C4C6;
     --bc-trip-on-cover: #FFFFFF;
     --bc-trip-cover-button: rgb(0 0 0 / 0.28);
     --bc-trip-chip-line: #C9C8C3;
@@ -920,6 +929,13 @@
     --bc-trip-star-line: #B4790F;
     --bc-trip-cover: linear-gradient(180deg, #4E9FB0 0%, #0B5E78 45%, #073A52 100%);
     --bc-trip-cover-light: radial-gradient(120% 60% at 30% -10%, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0) 60%);
+    --bc-trip-cover-pale: linear-gradient(180deg, #4A5A63 0%, #33424A 100%);
+    --bc-trip-on-cover-pale: #B8C8D1;
+    --bc-trip-cover-none: linear-gradient(180deg, #55666F 0%, #2C3A41 100%);
+    --bc-trip-on-cover-none: #D3DEE4;
+    --bc-trip-empty-disc: #22364D;
+    --bc-trip-on-empty-disc: #A9C7EA;
+    --bc-trip-ios-hint: #5A5D62;
     --bc-trip-on-cover: #FFFFFF;
     --bc-trip-cover-button: rgb(0 0 0 / 0.36);
     --bc-trip-chip-line: #5A5D62;

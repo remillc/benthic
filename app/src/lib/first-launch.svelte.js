@@ -135,6 +135,8 @@ export const flow = $state({
     total: 0,
     done: 0,
     phase: /** @type {'download'|'read'} */ ('download'),
+    /** The read step's bar, 0..1 (first-launch-import.js, readFraction). */
+    read: 0,
     error: '',
     /** The download stopped on a lost connection with part of the dives kept (« Téléchargement interrompu »). */
     interrupted: false,
@@ -334,7 +336,7 @@ export function resetFlow() {
   Object.assign(flow.create, { source: '', file: null, name: '', total: 0, done: 0, sent: 0, deviceReady: false, fresh: false, dropDevice: false, retry: null });
   flow.two = newTwoLogbooks();
   Object.assign(flow.plus, { email: '', purchased: false, counts: { dives: 0, sites: 0, gear: 0, certifications: 0, known: true } });
-  Object.assign(flow.divelogs, { user: '', password: '', total: 0, done: 0, phase: 'download', error: '', interrupted: false, progress: newDownloadProgress() });
+  Object.assign(flow.divelogs, { user: '', password: '', total: 0, done: 0, phase: 'download', read: 0, error: '', interrupted: false, progress: newDownloadProgress() });
 }
 
 // Development builds only: lets a headless check put the first launch in any state.

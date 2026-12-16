@@ -94,7 +94,8 @@ test('task 530: the wide editing screen takes the detail pane, in two columns, a
   assert.match(edit, /<ProfileFrame section="trips" list=\{panes [^>]*onpick=\{pickTrip\} bar="main">/);
   assert.doesNotMatch(edit, /bar="dialog"/);
   // The two columns: cover, Lieu, Photos, Organisation on the left; Souvenirs, Sur place, Sécurité, Notes on the right.
-  const wide = edit.slice(edit.indexOf('<div class="bc-trip-edit--wide"'));
+  // (The editing of a trip with dives: the form of « Nouveau voyage », task 610, comes first in the file.)
+  const wide = edit.slice(edit.indexOf('<div class="bc-trip-edit--wide"', edit.indexOf('{:else if trip}')));
   const [left, right] = wide.split('<div class="bc-trip-edit--column">').slice(1, 3);
   for (const s of ['coverBlock', 'mdPlace', 'mdPhotos', 'mdOrganisation', 'iosPlace', 'iosPhotos', 'iosOrganisation']) assert.match(left, new RegExp(`@render ${s}\(\)`));
   for (const s of ['mdMemories', 'mdOnSite', 'mdSafety', 'mdNotes', 'iosMemories', 'iosOnSite', 'iosSafety', 'iosNotes']) assert.match(right, new RegExp(`@render ${s}\(\)`));
@@ -133,7 +134,8 @@ test('task 530, follow-up: stars, dates, contact hint, iOS bar and chips as the 
   assert.match(edit, /<StarsInput value=\{rating\} label=\{t\('trips\.rating'\)\} onchange=\{\(v\) => \(rating = v\)\} size=\{26\} step=\{28\} \/>/);
   assert.match(src('components/StarsInput.svelte'), /width: var\(--bc-stars-step\);/);
   // Arrival and departure: 2026-03-11, no calendar icon.
-  assert.equal((edit.match(/<DateField [^>]*\bplain\b/g) ?? []).length, 2);
+  // (Every date field of the form, « Nouveau voyage »'s included since task 610.)
+  assert.equal((edit.match(/<DateField [^>]*\bplain\b/g) ?? []).length, (edit.match(/<DateField /g) ?? []).length);
   assert.match(src('components/DateField.svelte'), /value \? \(plain \? value : formatFieldDate\(value\)\) : placeholder/);
   assert.match(src('components/ButtonField.svelte'), /\{#if !bare\}<span class="bc-button-field--arrow">/);
   assert.match(edit, /<span class="bc-trip-edit--ios-input">\{value\}<\/span>/);

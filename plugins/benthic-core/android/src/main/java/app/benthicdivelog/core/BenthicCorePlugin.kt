@@ -1014,14 +1014,16 @@ class BenthicCorePlugin : Plugin() {
     /**
      * Import, step 1: downloads the divelogs.de logbook once into the app's
      * cache. `user` and `password` are only passed to the core, never kept or
-     * logged. Writes {dives, path}; with no dive, no file (path empty).
+     * logged. Writes {dives, path}; with no dive, no file (path empty). `ids` (optional): one batch of the
+     * list divelogsCheck gave, the app's download batch by batch (its progress).
      */
     @PluginMethod
     fun divelogsDownload(call: PluginCall) = onCoreThread(call) {
         val target = File(context.cacheDir, "$IMPORT_PREFIX${System.currentTimeMillis()}.dld")
+        val ids = call.paths("ids").joinToString(",")
         try {
             val result = JSObject(
-                NativeCore.divelogsDownload(call.getString("user").orEmpty(), call.getString("password").orEmpty(), target.absolutePath),
+                NativeCore.divelogsDownload(call.getString("user").orEmpty(), call.getString("password").orEmpty(), ids, target.absolutePath),
             )
             val dives = result.optInt("dives")
             Log.i(TAG, "divelogsDownload: $dives dives")
@@ -1034,7 +1036,7 @@ class BenthicCorePlugin : Plugin() {
 
     /**
      * Step 2's "Continuer" with divelogs.de: checks the credentials before
-     * the import starts (divelogs_check), {dives}. Rejects with LOGIN_FAILED,
+     * the import starts (divelogs_check), {dives, ids}. Rejects with LOGIN_FAILED,
      * NETWORK… The credentials are only passed to the core.
      */
     @PluginMethod

@@ -42,7 +42,7 @@
     "wait": 1200
    },
    {
-    "eval": "(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core')); const { BenthicCore: core } = await import(url); core.divelogsCheck = async () => ({ dives: 312 }); core.divelogsDownload = () => new Promise(() => {}); core.discardImport = async () => ({}); const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { user: 'christian', password: 'x' }); return 1; })()"
+    "eval": "(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core')); const { BenthicCore: core } = await import(url); core.divelogsCheck = async () => ({ dives: 312, ids: Array.from({ length: 312 }, (_, i) => String(i + 1)) }); core.divelogsDownload = () => new Promise(() => {}); core.discardImport = async () => ({}); const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { user: 'christian', password: 'x' }); return 1; })()"
    },
    {
     "wait": 300
@@ -54,7 +54,7 @@
     "wait": 800
    },
    {
-    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { phase: 'read', done: 312, total: 312 }); return 1; })()"
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { phase: 'read', done: 312, total: 312, read: 0.4 }); return 1; })()"
    },
    {
     "wait": 1200
@@ -127,7 +127,7 @@
     "wait": 1200
    },
    {
-    "eval": "(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core')); const { BenthicCore: core } = await import(url); core.divelogsCheck = async () => ({ dives: 312 }); core.divelogsDownload = () => new Promise(() => {}); core.discardImport = async () => ({}); const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { user: 'christian', password: 'x' }); return 1; })()"
+    "eval": "(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core')); const { BenthicCore: core } = await import(url); core.divelogsCheck = async () => ({ dives: 312, ids: Array.from({ length: 312 }, (_, i) => String(i + 1)) }); core.divelogsDownload = () => new Promise(() => {}); core.discardImport = async () => ({}); const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { user: 'christian', password: 'x' }); return 1; })()"
    },
    {
     "wait": 300
@@ -139,7 +139,7 @@
     "wait": 800
    },
    {
-    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { phase: 'read', done: 312, total: 312 }); return 1; })()"
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { phase: 'read', done: 312, total: 312, read: 0.4 }); return 1; })()"
    },
    {
     "wait": 1200

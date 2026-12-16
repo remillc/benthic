@@ -302,8 +302,9 @@ test('a file or a divelogs.de download goes into the new device logbook with the
   await createDeviceLogbook(again.deps, async () => 1);
   assert.ok(!again.calls.some((c) => c[0] === 'remove'), 'an existing device logbook keeps its dives');
   assert.match(sources.steps, /importFile\(source\.file\)/);
-  // A resumable divelogs.de download is several files (task 224): each is read back, imported and discarded.
-  assert.match(sources.steps, /for \(const path of source\.paths \?\? \[source\.path\]\)[\s\S]*downloadedFile\(path/);
+  // A divelogs.de download is several files (one per batch of ids): one import line that counts them, each file imported
+  // where it is (the core deletes it), and one save after the last (16 December 2026: one line and one save a file before).
+  assert.match(sources.steps, /importProgress\.session\(\['import', 'save'\], 'divelogs\.dld'[\s\S]*?addDownloadToLogbook\([\s\S]*?source,[\s\S]*?\(done, total\) => importProgress\.report\(done, total\)[\s\S]*?finally \{\s*importProgress\.phase\('save'\);\s*await importer\.finish\(\);/);
 });
 
 test('the picked file is read first without touching anything; no dive, or unreadable, leaves first launch as it was', async () => {
@@ -455,7 +456,8 @@ test('the tablet empty logbook: the dive computer button and the three ways, ove
 });
 
 test('a new device logbook loses the sample’s sites with its dives: no « site sans plongée » in an empty logbook', () => {
-  assert.equal([...sources.steps.matchAll(/remove: removeSample,/g)].length, 2);
+  // Three new-logbook paths: the empty one, the import of a .benthic and the import of a dive file (task 609).
+  assert.equal([...sources.steps.matchAll(/remove: removeSample,/g)].length, 3);
   const lib = read('lib/logbook.svelte.js');
   const fn = lib.slice(lib.indexOf('export async function removeSample('), lib.indexOf('\n}\n', lib.indexOf('export async function removeSample(')));
   assert.match(fn, /await deleteDives\(ids\)[\s\S]*siteQuery\(\{ kind: 'list' \}\)[\s\S]*filter\(\(s\) => !s\.dives\)[\s\S]*siteAction\(\{ action: 'delete', uuids: unused \}\)/);

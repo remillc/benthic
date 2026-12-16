@@ -16,6 +16,8 @@
   import WelcomeStart from './pages/WelcomeStart.svelte';
   import WelcomeEntry from './pages/WelcomeEntry.svelte';
   import { isRelease } from './lib/edition.js';
+  // Dives that come into the logbook join the trip whose dates hold them (task 2026-12-16-610).
+  import './lib/trip-joins.svelte.js';
   import Sites from './pages/Sites.svelte';
   import Statistics from './pages/Statistics.svelte';
   import StatisticsResult from './pages/StatisticsResult.svelte';
@@ -279,6 +281,8 @@
     { path: '/dives/:id', component: DiveDetail },
     // One import() per lazy(): Vite attaches the CSS of only one chunk to an expression holding two imports, and the
     // release trip screen was shown without its styles.
+    // « Nouveau voyage » (task 2026-12-16-610): before '/trips/:id', which would take « new » as a trip.
+    ...(isRelease ? [{ path: '/trips/new', ...lazy(() => import('./pages/TripEdit.svelte')) }] : []),
     { path: '/trips/:id', ...(isRelease ? lazy(() => import('./pages/Trip.svelte')) : lazy(() => import('./pages/TripAlpha.svelte'))) },
     ...(isRelease ? [{ path: '/trips/:id/edit', ...lazy(() => import('./pages/TripEdit.svelte')) }] : []),
     { path: '/trips/:trip/dives/:id', component: DiveDetail },

@@ -11,6 +11,10 @@
 //   - merge: the older trip (by the first of its listed dives) keeps its file; the photos, wildlife, companions and documents of
 //     the other files are combined into it, and the other files go;
 //   - a file none of whose dives is in a trip any more is removed (its documents with it), as the data of a deleted dive.
+// A trip with no dive yet (task 2026-12-16-610: made in « Voyages » before its dives) is a file whose `dives` list is empty: it
+// holds its place in `location` and is never removed by these rules. Subsurface keeps no trip without a dive (its git and XML
+// files write a trip through its dives only), so such a trip lives in its file alone until a dive joins it; the logbook's trip
+// is then made from that dive, with the file's place, and the file lists its dives as any other.
 // A file whose list only follows its trip keeps its `updatedAt`: two devices that run the same plan write the same bytes.
 
 import { normalise } from './site-search.js';
@@ -38,6 +42,7 @@ export const tripMediaId = (id) => `trip:${id}`;
 /**
  * The Benthic fields of a trip, each optional in the file. Texts are trimmed; an empty one is left out.
  * @typedef {Object} TripFields
+ * @property {string} [location] the place of a trip with no dive yet (the logbook's trip holds it once it has dives)
  * @property {string} [coverHash] the media hash of the cover (one of the trip's photos, or a photo of its dives)
  * @property {string} [region]
  * @property {string} [country] ISO 3166-1 alpha-2 code (« MX »)
@@ -62,9 +67,9 @@ export const tripMediaId = (id) => `trip:${id}`;
  * @property {string} [insuranceLine] the insurance's emergency line
  */
 
-/** @typedef {TripFields & { format: number, id: string, createdAt: string, updatedAt: string, dives: string[] }} TripFile */
+/** @typedef {TripFields & { format: number, id: string, createdAt: string, updatedAt: string, dives: string[], location?: string }} TripFile */
 
-const TEXT_FIELDS = /** @type {const} */ (['coverHash', 'region', 'country', 'centre', 'centreContact', 'accommodation', 'timeZone', 'favoriteDiveId', 'rentedGear', 'emergencyNumber', 'chamber', 'insuranceLine']);
+const TEXT_FIELDS = /** @type {const} */ (['location', 'coverHash', 'region', 'country', 'centre', 'centreContact', 'accommodation', 'timeZone', 'favoriteDiveId', 'rentedGear', 'emergencyNumber', 'chamber', 'insuranceLine']);
 const LIST_FIELDS = /** @type {const} */ (['wildlife', 'companions', 'certificationIds']);
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -130,6 +135,9 @@ export function writeTrip({ existing, id, dives, fields, now }) {
   return /** @type {TripFile} */ ({ ...base, ...cleanFields(fields), ...(docs ? { documents: docs } : {}), dives: [...dives], updatedAt: now });
 }
 
+/** A trip with no dive yet: its file lists none (never one whose dives left it: that list keeps them). @param {TripFile} file */
+export const isEmptyTrip = (file) => Array.isArray(file.dives) && file.dives.length === 0;
+
 /** True when a file holds no Benthic field at all (only its dives). @param {TripFile} file */
 export const isBare = (file) => Object.keys(cleanFields(file)).length === 0;
 
@@ -184,6 +192,7 @@ export function assignFiles(files, trips) {
   /** @type {TripFile[]} */
   const orphans = [];
   for (const file of files) {
+    if (isEmptyTrip(file)) continue;
     /** @type {Map<number, { trip: LogTrip, n: number }>} */
     const counts = new Map();
     for (const id of file.dives ?? []) {
@@ -326,19 +335,76 @@ export function tripSitePoints(details) {
 /** The distinct site names of a trip, in the order of its dives. @param {readonly LogDive[]} dives */
 export const tripSiteNames = (dives) => cleanList(dives.map((d) => d.site ?? ''));
 
+/** The route key of a trip with no dive yet (« /trips/f-<id> »): the core's trip ids are numbers. @param {string} id */
+export const emptyTripKey = (id) => `f-${id}`;
+
+/** The file id of an empty trip's key, or '' for the core's trip id. @param {string|number} key */
+export const fileIdOfKey = (key) => (typeof key === 'string' && key.startsWith('f-') ? key.slice(2) : '');
+
 /**
- * The list of « Voyages »: the trips by year (the year of the first dive), the newest first, each with its file.
- * @param {LogTrip[]} trips @param {Map<number, TripFile>} byTrip
- * @returns {{ year: string, trips: { trip: LogTrip, file: TripFile|null }[] }[]}
+ * A trip with no dive yet, as the screens list it: no dives, its days from its dates (else the day it was made).
+ * @param {TripFile} file
+ * @returns {{ key: string, location: string, autogen: boolean, dives: LogDive[], start: string, end: string }}
  */
-export function tripsByYear(trips, byTrip) {
-  /** @type {Map<string, { trip: LogTrip, file: TripFile|null }[]>} */
+export function emptyTripOf(file) {
+  const start = file.arrivesOn || String(file.createdAt ?? '').slice(0, 10);
+  return { key: emptyTripKey(file.id), location: file.location ?? '', autogen: false, dives: [], start, end: file.leavesOn || start };
+}
+
+/**
+ * The list of « Voyages »: the trips by year (the year of the first dive, or of its arrival for a trip with no dive yet), the
+ * newest first, each with its file. `files`: the trip files, whose empty trips join the list.
+ * @param {LogTrip[]} trips @param {Map<number, TripFile>} byTrip @param {TripFile[]} [files]
+ * @returns {{ year: string, trips: { trip: LogTrip|ReturnType<typeof emptyTripOf>, file: TripFile|null }[] }[]}
+ */
+export function tripsByYear(trips, byTrip, files = []) {
+  /** @type {{ trip: LogTrip|ReturnType<typeof emptyTripOf>, file: TripFile|null }[]} */
+  const all = trips.map((trip) => ({ trip, file: byTrip.get(trip.key) ?? null }));
+  for (const file of files) if (isEmptyTrip(file)) all.push({ trip: emptyTripOf(file), file });
+  all.sort((a, b) => b.trip.start.localeCompare(a.trip.start));
+  /** @type {Map<string, typeof all>} */
   const years = new Map();
-  for (const trip of trips) {
-    const year = trip.start.slice(0, 4);
-    years.set(year, [...(years.get(year) ?? []), { trip, file: byTrip.get(trip.key) ?? null }]);
+  for (const entry of all) {
+    const year = entry.trip.start.slice(0, 4);
+    years.set(year, [...(years.get(year) ?? []), entry]);
   }
   return [...years.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([year, list]) => ({ year, trips: list }));
+}
+
+// ---- Dives that join a trip by its dates (task 2026-12-16-610) ----
+
+/**
+ * Which dives join which dated trip: a dive in no trip whose start (the logbook's local time, the trip's time zone) falls
+ * between the trip's arrival and departure, both days included. A dive in a trip is never moved; a dive two trips' dates hold
+ * goes to the one that arrives first. A trip without dates takes nothing.
+ * @param {TripFile[]} files the trips to fill (a trip with dives: its file must be matched to it, `byTrip`)
+ * @param {Map<number, TripFile>} byTrip the file of each trip of the logbook
+ * @param {readonly LogDive[]} dives the dives that may join (in no trip)
+ * @returns {{ file: TripFile, tripKey: number|null, diveIds: number[] }[]} `tripKey` null: the trip has no dive yet
+ */
+export function planJoins(files, byTrip, dives) {
+  /** @type {Map<string, number>} */
+  const keyOfFile = new Map();
+  for (const [key, f] of byTrip) keyOfFile.set(f.id, key);
+  const dated = files
+    .filter((f) => f.arrivesOn && (isEmptyTrip(f) || keyOfFile.has(f.id)))
+    .sort((a, b) => String(a.arrivesOn).localeCompare(String(b.arrivesOn)) || String(a.createdAt).localeCompare(String(b.createdAt)) || a.id.localeCompare(b.id));
+  /** @type {Set<number>} */
+  const taken = new Set();
+  /** @type {{ file: TripFile, tripKey: number|null, diveIds: number[] }[]} */
+  const out = [];
+  for (const file of dated) {
+    const from = /** @type {string} */ (file.arrivesOn);
+    const to = file.leavesOn && file.leavesOn >= from ? file.leavesOn : from;
+    const diveIds = dives
+      .filter((d) => !d.trip && !taken.has(d.id) && d.date.slice(0, 10) >= from && d.date.slice(0, 10) <= to)
+      .sort((a, b) => a.date.localeCompare(b.date) || a.id - b.id)
+      .map((d) => d.id);
+    if (!diveIds.length) continue;
+    for (const id of diveIds) taken.add(id);
+    out.push({ file, tripKey: isEmptyTrip(file) ? null : (keyOfFile.get(file.id) ?? null), diveIds });
+  }
+  return out;
 }
 
 /**

@@ -1,0 +1,128 @@
+[
+ {
+  "name": "divelogs-download-phone",
+  "mockup": "docs/mockups-release/android-premier-lancement-production-importer-divelogs-progres.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "note": "The download moves batch by batch (16 December 2026): 7 batches of 25 came in, the 8th waits.",
+  "setup": [
+   {
+    "eval": "(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core')); const { BenthicCore: core } = await import(url); core.divelogsCheck = async () => ({ dives: 312, ids: Array.from({ length: 312 }, (_, i) => String(i + 1)) }); let n = 0; core.divelogsDownload = (o) => (n++ < 7 ? new Promise((r) => setTimeout(() => r({ dives: o.ids.length, path: 'part' + n + '.dld' }), 40)) : new Promise(() => {})); let c = 0; core.importCount = () => (c++ < 0 ? Promise.resolve({ dives: 25 }) : new Promise(() => {})); core.discardImport = async () => ({}); return 1; })()"
+   },
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.resetFlow(); const l = await import('/src/lib/logbook.svelte.js'); l.logbook.welcome = true; f.flow.stack = ['start', 'import', 'importDivelogs']; Object.assign(f.flow.divelogs, { user: 'christian', password: 'x' }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "click": ".bc-first-launch-divelogs--action"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "divelogs-download-tablet",
+  "mockup": "docs/mockups-release/android-tablette-premier-lancement-production-importer-divelogs-progres-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "note": "The empty logbook's « Télécharger depuis divelogs.de »: 7 batches of 25 came in, the 8th waits.",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/logbook.svelte.js');m.logbook.dives=[];await new Promise(r=>setTimeout(r,300));const v=document.querySelector('#view-logbook').f7View;if(v.router.currentRoute.path!=='/pane/empty'&&document.querySelector('.page-master-detail'))v.router.navigate('/pane/empty',{reloadDetail:true,animate:false});await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "click": ".bc-logbook--empty-option, .bc-release-empty--row",
+    "text": "divelogs"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { user: 'christian', password: 'x' }); return 1; })()"
+   },
+   {
+    "eval": "(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core')); const { BenthicCore: core } = await import(url); core.divelogsCheck = async () => ({ dives: 312, ids: Array.from({ length: 312 }, (_, i) => String(i + 1)) }); let n = 0; core.divelogsDownload = (o) => (n++ < 7 ? new Promise((r) => setTimeout(() => r({ dives: o.ids.length, path: 'part' + n + '.dld' }), 40)) : new Promise(() => {})); let c = 0; core.importCount = () => (c++ < 0 ? Promise.resolve({ dives: 25 }) : new Promise(() => {})); core.discardImport = async () => ({}); return 1; })()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "click": ".bc-first-launch-divelogs--action"
+   },
+   {
+    "wait": 1500
+   }
+  ]
+ },
+ {
+  "name": "divelogs-read-phone",
+  "mockup": "docs/mockups/android-premier-lancement-production-importer-divelogs-lecture.dc.html",
+  "device": "phone",
+  "route": "/",
+  "direct": true,
+  "note": "The read step's bar is determinate (the mock-up draws it indeterminate): 5 of the 13 files counted.",
+  "setup": [
+   {
+    "eval": "(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core')); const { BenthicCore: core } = await import(url); core.divelogsCheck = async () => ({ dives: 312, ids: Array.from({ length: 312 }, (_, i) => String(i + 1)) }); let n = 0; core.divelogsDownload = (o) => (n++ < 99 ? new Promise((r) => setTimeout(() => r({ dives: o.ids.length, path: 'part' + n + '.dld' }), 40)) : new Promise(() => {})); let c = 0; core.importCount = () => (c++ < 5 ? Promise.resolve({ dives: 25 }) : new Promise(() => {})); core.discardImport = async () => ({}); return 1; })()"
+   },
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); f.resetFlow(); const l = await import('/src/lib/logbook.svelte.js'); l.logbook.welcome = true; f.flow.stack = ['start', 'import', 'importDivelogs']; Object.assign(f.flow.divelogs, { user: 'christian', password: 'x' }); return 1; })()"
+   },
+   {
+    "wait": 800
+   },
+   {
+    "click": ".bc-first-launch-divelogs--action"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ },
+ {
+  "name": "divelogs-read-tablet",
+  "mockup": "docs/mockups-release/android-tablette-premier-lancement-production-importer-divelogs-progres-paysage.dc.html",
+  "device": "tablet",
+  "route": "/",
+  "direct": true,
+  "note": "No tablet mock-up of the read step: compared with the download one. 5 of the 13 files counted, the import into the open logbook follows.",
+  "setup": [
+   {
+    "eval": "(async()=>{(await import('/src/lib/navigation.svelte.js')).showSection('logbook');await new Promise(r=>setTimeout(r,1500));})()"
+   },
+   {
+    "eval": "(async()=>{const m=await import('/src/lib/logbook.svelte.js');m.logbook.dives=[];await new Promise(r=>setTimeout(r,300));const v=document.querySelector('#view-logbook').f7View;if(v.router.currentRoute.path!=='/pane/empty'&&document.querySelector('.page-master-detail'))v.router.navigate('/pane/empty',{reloadDetail:true,animate:false});await new Promise(r=>setTimeout(r,900));})()"
+   },
+   {
+    "click": ".bc-logbook--empty-option, .bc-release-empty--row",
+    "text": "divelogs"
+   },
+   {
+    "wait": 1200
+   },
+   {
+    "eval": "(async () => { const f = await import('/src/lib/first-launch.svelte.js'); Object.assign(f.flow.divelogs, { user: 'christian', password: 'x' }); return 1; })()"
+   },
+   {
+    "eval": "(async () => { const url = performance.getEntriesByType('resource').map((r) => r.name).find((n) => n.includes('core-api.js') || n.includes('benthic-core')); const { BenthicCore: core } = await import(url); core.divelogsCheck = async () => ({ dives: 312, ids: Array.from({ length: 312 }, (_, i) => String(i + 1)) }); let n = 0; core.divelogsDownload = (o) => (n++ < 99 ? new Promise((r) => setTimeout(() => r({ dives: o.ids.length, path: 'part' + n + '.dld' }), 40)) : new Promise(() => {})); let c = 0; core.importCount = () => (c++ < 5 ? Promise.resolve({ dives: 25 }) : new Promise(() => {})); core.discardImport = async () => ({}); return 1; })()"
+   },
+   {
+    "wait": 300
+   },
+   {
+    "click": ".bc-first-launch-divelogs--action"
+   },
+   {
+    "wait": 2500
+   }
+  ]
+ }
+]

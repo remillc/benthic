@@ -182,3 +182,15 @@ test('the .benthic export holds the trips with their documents opened, the .ssrf
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a trip with no dive yet (task 610) is kept by the reconcile pass and can be deleted with its documents', async () => {
+  const { store, trips } = device();
+  const saved = await trips.save({ trip: { dives: [] }, fields: { location: 'Roatán', arrivesOn: '2027-04-12', leavesOn: '2027-04-19' }, files: [{ bytes: bytes(10, 3), mime: 'application/pdf', name: 'Billet' }] });
+  assert.deepEqual(saved.dives, []);
+  assert.equal(saved.location, 'Roatán');
+  assert.equal(await trips.reconcile(tripsOf([dive(1, 'a', '2027-01-01T09:00:00', 7)])), 0);
+  assert.ok(await store.read(tripPath(saved.id)));
+  await trips.removeEmpty(saved.id);
+  assert.equal(await store.read(tripPath(saved.id)), null);
+  assert.equal(await store.read(`documents/${saved.documents?.[0].hash}.json`), null);
+});

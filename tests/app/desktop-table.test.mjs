@@ -261,12 +261,17 @@ test('fittingColumns drops the trailing columns that do not fit and keeps N° an
   assert.ok(keys(700).length > keys(560).length);
 });
 
-test('tableWidthFor: 760 in a wide window, 57 % of the view in a narrow one, the remembered width otherwise', async () => {
+test('tableWidthFor: 760 in a wide window, 57 % of the view in a narrow one, the remembered share otherwise', async () => {
   const { tableWidthFor } = await import('../../app/src/lib/desktop-table.js');
   assert.equal(tableWidthFor(null, 1344), 760);
   assert.equal(tableWidthFor(null, 1104), 629);
   assert.equal(tableWidthFor(null, 1824), 760);
   assert.equal(tableWidthFor(500, 1104), 500);
+  // The handle is remembered as a share of the view: the pane follows the window when it changes size.
+  assert.equal(tableWidthFor(0.5, 1104), 552);
+  assert.equal(tableWidthFor(0.5, 1600), 800);
+  assert.equal(clampTableWidth(tableWidthFor(0.5, 700), 700), 420);
+  assert.equal(clampTableWidth(tableWidthFor(0.9, 1600), 1600), 1200);
 });
 
 test('column widths: clamped to the minimum and maximum, unknown columns dropped (task 181)', async () => {

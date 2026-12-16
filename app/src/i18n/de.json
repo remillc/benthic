@@ -19,7 +19,6 @@
       "one": "{n} Tauchgang",
       "other": "{n} Tauchgänge"
     },
-    "createHint": "Eine Reise entsteht im Logbuch, indem Tauchgänge gruppiert werden.",
     "empty": "Noch keine Reisen.",
     "dates": "{range}",
     "oneDay": "{date}",
@@ -79,7 +78,7 @@
     "diveLine": "Nr. {n} · {when}",
     "changeCover": "Titelfoto ändern",
     "share": "Reise teilen",
-    "moreOptions": "Weitere Optionen: Titelfoto ändern, teilen, mit anderer Reise zusammenführen, Reise auflösen",
+    "moreOptions": "Weitere Optionen: Tauchgänge hinzufügen, Titelfoto ändern, teilen, mit anderer Reise zusammenführen, Reise auflösen",
     "moreOptionsIos": "Weitere Optionen: Titelfoto ändern, Tauchgänge hinzufügen, teilen, zusammenführen, auflösen",
     "coverLabel": "Titelfoto, {place}",
     "chooseCover": "Titelfoto",
@@ -131,7 +130,14 @@
       "leaveTitle": "Ohne Speichern verlassen?",
       "leaveText": "Deine Änderungen gehen verloren.",
       "leave": "Verlassen",
-      "order": "Die Abreise liegt nach der Anreise."
+      "order": "Die Abreise liegt nach der Anreise.",
+      "create": "Erstellen",
+      "required": "Pflichtfeld.",
+      "requiredIos": "Der Ort ist ein Pflichtfeld.",
+      "dates": "Daten",
+      "datesHelper": "Tauchgänge zwischen diesen Daten kommen von selbst zur Reise, außer solche, die schon zu einer Reise gehören.",
+      "later": "Erinnerungen, Dokumente und Sicherheit vor Ort füllen Sie später auf der Seite der Reise aus.",
+      "created": "Reise erstellt"
     },
     "shift": {
       "offer": "Die Tauchzeiten wirken wie Heimatzeit: {shift} vor Ort.",
@@ -143,7 +149,20 @@
       "failed": "Die Zeiten konnten nicht verschoben werden."
     },
     "emergencyHeading": "Reise · {place}",
-    "zoneCity": "Uhrzeit {city}"
+    "zoneCity": "Uhrzeit {city}",
+    "newTrip": "Neue Reise",
+    "noDives": "Keine Tauchgänge",
+    "addCover": "Titelfoto hinzufügen",
+    "notGiven": "Nicht angegeben",
+    "emptyTitle": "Noch keine Tauchgänge",
+    "emptyDated": "Tauchgänge vom {range} kommen von selbst dazu, außer solche, die schon zu einer Reise gehören.",
+    "emptyUndated": "Geben Sie die Reisedaten an, damit die Tauchgänge von selbst dazukommen.",
+    "delete": "Reise löschen",
+    "deleteTitle": "Diese Reise löschen?",
+    "deleteText": "Ihre Dokumente und Fotos werden ebenfalls gelöscht.",
+    "deleteConfirm": "Löschen",
+    "deleted": "Reise gelöscht",
+    "moreOptionsEmpty": "Weitere Optionen: Tauchgänge hinzufügen, Titelfoto ändern, Reise löschen"
   },
   "docs": {
     "card": {

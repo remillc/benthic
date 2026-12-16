@@ -19,7 +19,6 @@
       "one": "{n} dive",
       "other": "{n} dives"
     },
-    "createHint": "A trip is made in the Logbook, by grouping dives.",
     "empty": "No trips yet.",
     "dates": "{range}",
     "oneDay": "{date}",
@@ -79,7 +78,7 @@
     "diveLine": "No. {n} · {when}",
     "changeCover": "Change cover photo",
     "share": "Share trip",
-    "moreOptions": "More options: change cover photo, share, merge with another trip, undo the trip",
+    "moreOptions": "More options: add dives, change cover photo, share, merge with another trip, undo the trip",
     "moreOptionsIos": "More options: change cover photo, add dives, share, merge, undo",
     "coverLabel": "Cover photo, {place}",
     "chooseCover": "Cover photo",
@@ -131,7 +130,14 @@
       "leaveTitle": "Leave without saving?",
       "leaveText": "Your changes will be lost.",
       "leave": "Leave",
-      "order": "Departure comes after arrival."
+      "order": "Departure comes after arrival.",
+      "create": "Create",
+      "required": "Required.",
+      "requiredIos": "The place is required.",
+      "dates": "Dates",
+      "datesHelper": "Dives between these dates join the trip by themselves, except those already in a trip.",
+      "later": "Memories, documents and on-site safety are filled in later on the trip’s page.",
+      "created": "Trip created"
     },
     "shift": {
       "offer": "The dive times look like home time: {shift} on site.",
@@ -143,7 +149,20 @@
       "failed": "The times could not be shifted."
     },
     "emergencyHeading": "Trip · {place}",
-    "zoneCity": "{city} time"
+    "zoneCity": "{city} time",
+    "newTrip": "New trip",
+    "noDives": "No dives",
+    "addCover": "Add a cover photo",
+    "notGiven": "Not set",
+    "emptyTitle": "No dives yet",
+    "emptyDated": "Dives from {range} join this trip by themselves, except those already in a trip.",
+    "emptyUndated": "Add the trip’s dates so that its dives join it by themselves.",
+    "delete": "Delete trip",
+    "deleteTitle": "Delete this trip?",
+    "deleteText": "Its documents and photos are deleted too.",
+    "deleteConfirm": "Delete",
+    "deleted": "Trip deleted",
+    "moreOptionsEmpty": "More options: add dives, change cover photo, delete trip"
   },
   "docs": {
     "card": {
