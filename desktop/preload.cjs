@@ -97,6 +97,8 @@ if (fromApp) contextBridge.exposeInMainWorld('benthicDesktop', {
       return () => ipcRenderer.removeListener('bc:bluetooth', listener);
     },
   },
+  /** The USB serial ports for the download (desktop/usb-ports.cjs): [{address, vid, pid, manufacturer, name, driver}]. */
+  usb: { serialPorts: () => invoke('bc:usb', 'serialPorts') },
   /** « Continuer avec Google » and « Continuer avec Apple » (desktop/provider-sign-in.cjs): the system browser, the answer of the plugin's googleSignIn / appleSignIn. */
   signIn: { google: (options) => invoke('bc:signin', 'google', options), apple: (options) => invoke('bc:signin', 'apple', options) },
   /** Release edition: a call to the Benthic server (main process, no CORS): resolves { status, text }. */

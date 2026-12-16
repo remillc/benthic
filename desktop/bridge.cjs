@@ -26,6 +26,7 @@
 //                            'btRequest' {seq, op, ...} (a GATT operation of the download, web-bluetooth.js).
 //   bluetooth.scan/stop/select/ended/onEvent   the device choice of Web Bluetooth (desktop/bluetooth.cjs);
 //   bluetooth.send({method, args})  'btReply' or 'btNotify' to the window's helper (ipc 'bc:bt', no answer)
+//   usb.serialPorts()        the USB serial ports for the download (desktop/usb-ports.cjs)
 //   credentials.get(kind)    the stored secret or null: kind 'cloud' {email, password},
 //                            'git' {url, username, branch, token} or 'server' (release edition: the Benthic
 //                            server's session {email, sessionToken, repositoryUrl, branch, gitUsername, gitToken})

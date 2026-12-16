@@ -3704,7 +3704,6 @@
     "noneFound": "Kein Tauchcomputer gefunden.",
     "searchAgain": "Erneut suchen",
     "vendorBluetooth": "{vendor}, Bluetooth",
-    "unknownModel": "Modell wählen",
     "chooseVendor": "Marke des Tauchcomputers",
     "chooseProduct": "{vendor}-Modell",
     "forceAll": "Alles erneut herunterladen",
@@ -3766,7 +3765,37 @@
     "mineMany": "Deine Tauchcomputer",
     "menuOn": "Ein",
     "others": "Andere Computer in der Nähe",
-    "usb": "Per USB verbunden",
+    "usb": "Per USB angeschlossen",
+    "hintUsb": {
+      "phone": "Tauchcomputer per USB-Kabel anschließen oder in den Bluetooth-Übertragungsmodus nahe beim Telefon bringen.",
+      "tablet": "Tauchcomputer per USB-Kabel anschließen oder in den Bluetooth-Übertragungsmodus nahe beim Tablet bringen."
+    },
+    "hintUsbOnly": "Computer per USB-Kabel angeschlossen.",
+    "plugged": "Per USB angeschlossen, bereit",
+    "vendorUsb": "{vendor} · USB-Kabel",
+    "unknownModel": "Unbekanntes Modell",
+    "usbUnknownDevice": "Unbekanntes USB-Gerät",
+    "usbUnsupported": "Kein unterstützter Tauchcomputer",
+    "bluetoothOffUsb": "Bluetooth ist aus: Nur angeschlossene Computer werden angezeigt.",
+    "usbPicker": {
+      "vendorTitle": "Hersteller wählen",
+      "vendorText": "Nur Hersteller, deren Computer sich per USB-Kabel herunterladen lassen, werden aufgeführt.",
+      "vendorSearch": "Hersteller suchen",
+      "vendors": "Hersteller",
+      "products": "{vendor}-Modelle per USB-Kabel",
+      "productSearch": "Modell suchen",
+      "remember": "Benthic merkt sich dieses Modell für dieses Kabel: Beim nächsten Mal erscheint es direkt."
+    },
+    "usbDeniedText": "Ohne USB-Berechtigung kann Benthic den angeschlossenen Computer nicht lesen. Auf „Erneut versuchen“ tippen: Android fragt noch einmal.",
+    "keepCable": "Kabel bis zum Ende angeschlossen lassen",
+    "unplugged": {
+      "title": "Kabel getrennt",
+      "text": {
+        "none": "Kabel wieder anschließen: Der Download wird dort fortgesetzt, wo er aufgehört hat.",
+        "one": "Der empfangene Tauchgang bleibt im Logbuch. Kabel wieder anschließen: Der Download wird dort fortgesetzt, wo er aufgehört hat.",
+        "other": "Die {n} empfangenen Tauchgänge bleiben im Logbuch. Kabel wieder anschließen: Der Download wird dort fortgesetzt, wo er aufgehört hat."
+      }
+    },
     "bluetoothNearby": "In der Nähe, per Bluetooth",
     "lastDownload": "{vendor} · letzter Download am {date}",
     "inRange": "In Reichweite, bereit",
@@ -3839,6 +3868,7 @@
     "diveWhen": "{date}, {time}",
     "lost": {
       "title": "Verbindung verloren",
+      "kept": "Bereits im Logbuch",
       "text": {
         "none": "Tauchcomputer näher heranbringen: Der Download wird dort fortgesetzt, wo er stoppte.",
         "one": "Der empfangene Tauchgang bleibt im Logbuch. Tauchcomputer näher heranbringen: Der Download wird dort fortgesetzt, wo er stoppte.",

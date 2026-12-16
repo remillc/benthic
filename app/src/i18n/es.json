@@ -3875,7 +3875,6 @@
     "noneFound": "No se encontró ningún ordenador de buceo.",
     "searchAgain": "Buscar de nuevo",
     "vendorBluetooth": "{vendor}, Bluetooth",
-    "unknownModel": "Modelo por elegir",
     "chooseVendor": "Marca del ordenador de buceo",
     "chooseProduct": "Modelo {vendor}",
     "forceAll": "Descargar todo de nuevo",
@@ -3941,6 +3940,36 @@
     "menuOn": "Activado",
     "others": "Otros ordenadores cercanos",
     "usb": "Conectado por USB",
+    "hintUsb": {
+      "phone": "Conecta el ordenador de buceo con un cable USB o ponlo en modo de transferencia Bluetooth cerca del teléfono.",
+      "tablet": "Conecta el ordenador de buceo con un cable USB o ponlo en modo de transferencia Bluetooth cerca de la tableta."
+    },
+    "hintUsbOnly": "Ordenador conectado por cable USB.",
+    "plugged": "Conectado por USB, listo",
+    "vendorUsb": "{vendor} · cable USB",
+    "unknownModel": "Modelo desconocido",
+    "usbUnknownDevice": "Dispositivo USB desconocido",
+    "usbUnsupported": "No es un ordenador de buceo compatible",
+    "bluetoothOffUsb": "El Bluetooth está desactivado: solo se muestran los ordenadores conectados.",
+    "usbPicker": {
+      "vendorTitle": "Elegir el fabricante",
+      "vendorText": "Solo se muestran los fabricantes cuyos ordenadores se descargan por cable USB.",
+      "vendorSearch": "Buscar un fabricante",
+      "vendors": "Fabricantes",
+      "products": "Modelos de {vendor} por cable USB",
+      "productSearch": "Buscar un modelo",
+      "remember": "Benthic recuerda este modelo para este cable: la próxima vez aparecerá directamente."
+    },
+    "usbDeniedText": "Sin el permiso USB, Benthic no puede leer el ordenador conectado. Toca Reintentar: Android te lo volverá a pedir.",
+    "keepCable": "Mantén el cable conectado hasta el final",
+    "unplugged": {
+      "title": "Cable desconectado",
+      "text": {
+        "none": "Vuelve a conectar el cable: la descarga se reanudará donde se detuvo.",
+        "one": "La inmersión recibida se conserva en el diario. Vuelve a conectar el cable: la descarga se reanudará donde se detuvo.",
+        "other": "Las {n} inmersiones recibidas se conservan en el diario. Vuelve a conectar el cable: la descarga se reanudará donde se detuvo."
+      }
+    },
     "bluetoothNearby": "Cerca, por Bluetooth",
     "lastDownload": "{vendor} · última descarga el {date}",
     "inRange": "Al alcance, listo",
@@ -4015,6 +4044,7 @@
     "diveWhen": "{date}, {time}",
     "lost": {
       "title": "Conexión perdida",
+      "kept": "Ya en el diario",
       "text": {
         "none": "Acerca el ordenador de buceo: la descarga continúa donde se detuvo.",
         "one": "La inmersión recibida se conserva en el diario. Acerca el ordenador de buceo: la descarga continúa donde se detuvo.",

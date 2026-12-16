@@ -3676,7 +3676,6 @@
     "noneFound": "Aucun ordinateur de plongée trouvé.",
     "searchAgain": "Rechercher à nouveau",
     "vendorBluetooth": "{vendor}, Bluetooth",
-    "unknownModel": "Modèle à choisir",
     "chooseVendor": "Marque de l'ordinateur",
     "chooseProduct": "Modèle {vendor}",
     "forceAll": "Tout retélécharger",
@@ -3739,6 +3738,36 @@
     "menuOn": "Activé",
     "others": "Autres ordinateurs à proximité",
     "usb": "Branché par USB",
+    "hintUsb": {
+      "phone": "Branchez l’ordinateur par câble USB, ou mettez-le en mode transfert Bluetooth près du téléphone.",
+      "tablet": "Branchez l’ordinateur par câble USB, ou mettez-le en mode transfert Bluetooth près de la tablette."
+    },
+    "hintUsbOnly": "Ordinateur branché par câble USB.",
+    "plugged": "Branché par USB, prêt",
+    "vendorUsb": "{vendor} · câble USB",
+    "unknownModel": "Modèle inconnu",
+    "usbUnknownDevice": "Appareil USB inconnu",
+    "usbUnsupported": "Pas un ordinateur de plongée pris en charge",
+    "bluetoothOffUsb": "Le Bluetooth est désactivé : seuls les ordinateurs branchés s’affichent.",
+    "usbPicker": {
+      "vendorTitle": "Choisir le fabricant",
+      "vendorText": "Seuls les fabricants dont les ordinateurs se téléchargent par câble USB sont listés.",
+      "vendorSearch": "Rechercher un fabricant",
+      "vendors": "Fabricants",
+      "products": "Modèles {vendor} par câble USB",
+      "productSearch": "Rechercher un modèle",
+      "remember": "Benthic retient ce modèle pour ce câble : la prochaine fois, il apparaîtra directement."
+    },
+    "usbDeniedText": "Sans l’autorisation USB, Benthic ne peut pas lire l’ordinateur branché. Touchez Réessayer : Android vous la demandera de nouveau.",
+    "keepCable": "Gardez le câble branché jusqu’à la fin",
+    "unplugged": {
+      "title": "Câble débranché",
+      "text": {
+        "none": "Rebranchez le câble : le téléchargement reprendra où il s’est arrêté.",
+        "one": "La plongée reçue est gardée dans le carnet. Rebranchez le câble : le téléchargement reprendra où il s’est arrêté.",
+        "other": "Les {n} plongées reçues sont gardées dans le carnet. Rebranchez le câble : le téléchargement reprendra où il s’est arrêté."
+      }
+    },
     "bluetoothNearby": "À proximité, en Bluetooth",
     "lastDownload": "{vendor} · dernier téléchargement le {date}",
     "inRange": "À portée, prêt",
@@ -3811,6 +3840,7 @@
     "diveWhen": "{date}, {time}",
     "lost": {
       "title": "Connexion perdue",
+      "kept": "Déjà dans le carnet",
       "text": {
         "none": "Rapprochez l’ordinateur : le téléchargement reprendra où il s’est arrêté.",
         "one": "La plongée reçue est gardée dans le carnet. Rapprochez l’ordinateur : le téléchargement reprendra où il s’est arrêté.",

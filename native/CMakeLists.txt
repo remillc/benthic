@@ -20,6 +20,7 @@ list(APPEND SOURCES
   "${COMPAT}/cloud_compat.cpp"
   "${COMPAT}/https_mbedtls.cpp"
   "${COMPAT}/bluetooth_compat.cpp"
+  "${COMPAT}/usb_serial_compat.cpp"
   "${COMPAT}/import-shearwater_compat.cpp"
   "${COMPAT}/import-cobalt_compat.cpp"
   "${COMPAT}/import-divinglog_compat.cpp"

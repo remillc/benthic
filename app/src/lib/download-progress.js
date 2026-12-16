@@ -73,14 +73,14 @@ export class TimeLeft {
 }
 
 /**
- * The key of the hint pill under the ring, or null when there is none (over USB: nothing to keep near).
+ * The key of the hint pill under the ring: over USB, « Gardez le câble branché jusqu’à la fin » (task 2026-12-16-612).
  * @param {'phone'|'iphone'|'tablet'|'desktop'} kind
  * @param {string} product the model's name, empty when unknown
  * @param {boolean} usb
- * @returns {string|null}
+ * @returns {string}
  */
 export function keepNearKey(kind, product, usb) {
-  if (usb) return null;
+  if (usb) return 'download.keepCable';
   return product ? `download.keepNear.${kind}` : `download.keepNearNoName.${kind}`;
 }
 

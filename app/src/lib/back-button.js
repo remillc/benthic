@@ -121,6 +121,9 @@ function dispatch(layersOnly) {
   // 3b'. The account deletion wizard goes back one step (pages/DeleteAccount.svelte).
   const wizardStep = document.querySelector('.page-current .bc-delete-wizard--body:not([data-step="1"])');
   if (wizardStep && !modal && !layersOnly) return cancel(wizardStep, 'wizard-step');
+  // The download's USB chooser (task 2026-12-16-612): one step back, the models to the makers, the makers to the list.
+  const usbPicker = document.querySelector('.page-current .bc-download--picker');
+  if (usbPicker && !modal && !layersOnly) return cancel(usbPicker, 'download-picker');
   const gearStep = document.querySelector('.page-current .bc-piece-edit--stage[data-step="form"]');
   if (gearStep && !modal && !layersOnly) return cancel(gearStep, 'gear-type-step');
   // 3b''. The profile information edited in place stops editing, without saving (pages/ProfileInfo.svelte).

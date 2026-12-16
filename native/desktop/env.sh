@@ -25,6 +25,14 @@ LIBZIP_TAG=rel-1-5-1
 MBEDTLS_TAG=mbedtls-3.6.7   # used under GPL-2.0-or-later; OpenSSL's Apache 2.0 is not GPL v2 compatible
 SQLITE_VERSION=3190200
 SQLITE_YEAR=2017
+# USB HID dive computers (desktop only; docs/architecture.md, section 16). BSD license (one of hidapi's three).
+HIDAPI_TAG=hidapi-0.14.0
+# Its pkg-config name and static library, as hidapi's CMake installs them: hidraw (Linux, through libudev), the
+# system's HID API elsewhere (Windows hid.dll, macOS IOKit).
+case $TARGET in
+  linux-*) HIDAPI_PC=hidapi-hidraw ;;
+  *) HIDAPI_PC=hidapi ;;
+esac
 
 LLVM_MINGW_VERSION=20261104
 LLVM_MINGW_DIR=${LLVM_MINGW_DIR:-$HOME/llvm-mingw-$LLVM_MINGW_VERSION-ucrt-ubuntu-22.04-x86_64}

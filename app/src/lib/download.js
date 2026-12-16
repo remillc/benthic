@@ -8,7 +8,8 @@
  * the core names it), the Bluetooth address ("LE:" + MAC for Bluetooth Low
  * Energy, the MAC alone for Classic) and the device's Bluetooth name.
  * `classicAddress`: the same device paired as Bluetooth Classic, tried when BLE fails.
- * @typedef {{ vendor: string, product: string, address: string, name: string, classicAddress?: string }} Computer
+ * Over USB (lib/usb.js), `transport` is "serial" or "usbhid" and `address` the USB device's.
+ * @typedef {{ vendor: string, product: string, address: string, name: string, classicAddress?: string, transport?: 'serial'|'usbhid' }} Computer
  */
 
 import { f7 } from 'framework7-svelte';
