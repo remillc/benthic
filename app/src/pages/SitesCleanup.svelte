@@ -33,8 +33,14 @@
   /** The sites the running merges remove: their pairs leave the list as soon as the merge is confirmed. @type {Set<number>} */
   const leaving = new Set();
 
+  /** The newest load: a slower, older one must not put back a pair whose site a merge has just removed. */
+  let loading = 0;
+
   async function load() {
-    pairs = withoutLeaving(await possibleDuplicates(), leaving);
+    const mine = ++loading;
+    const found = await possibleDuplicates();
+    if (mine !== loading) return;
+    pairs = withoutLeaving(found, leaving);
     loaded = true;
     const done = editing;
     editing = null;
@@ -106,7 +112,9 @@
           await siteChange({ action: 'merge', uuid: keep.uuid, other: other.uuid });
           offerSiteUndo();
         } catch (e) {
-          console.error('Merge sites', e);
+          // A site that is gone already (a list a merge made out of date) is not an error to report: the list is reloaded.
+          if (String(/** @type {any} */ (e)?.message ?? e).includes('NOT_FOUND')) console.info('Merge sites: a site is gone', e);
+          else console.error('Merge sites', e);
           showSnackbar(t('edit.failed'));
           leaving.delete(other.uuid);
           await load(); // the pair is back

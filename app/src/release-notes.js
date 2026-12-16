@@ -39,6 +39,18 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: OTHER,
+      lines: [
+        {
+          label: 'fixed',
+          fr: '« Nettoyer les sites » : après une fusion, la liste des doublons ne remet plus un site déjà fusionné.',
+          en: '“Clean up sites”: after a merge, the list of duplicates no longer brings back a site that was already merged.',
+          de: '„Orte aufräumen“: Nach einem Zusammenführen zeigt die Liste der Duplikate keinen bereits zusammengeführten Ort mehr.',
+          es: '«Limpiar sitios»: tras una fusión, la lista de duplicados ya no vuelve a mostrar un sitio ya fusionado.',
+        },
+      ],
+    },
+    {
       title: DESKTOP,
       lines: [
         {
