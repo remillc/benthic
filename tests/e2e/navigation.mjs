@@ -3662,6 +3662,12 @@ async function profileLayersFlows(expect) {
           button.click();
           await tick();
         },
+        /** The Plafond chip: shown, disabled, pressed; and how many other chips are disabled. */
+        ceilingChip(index) {
+          const buttons = [...instances[index].target.querySelectorAll('.bc-dive-profile--filter')];
+          const button = buttons.find((b) => b.querySelector('.chip-label')?.textContent === t('profile.ceiling'));
+          return { shown: !!button, disabled: !!button?.disabled, pressed: button?.getAttribute('aria-pressed') ?? null, otherDisabled: buttons.filter((b) => b !== button && b.disabled).length };
+        },
         /** The chips' widths, in their order: a chip keeps its size when a curve is chosen (no shift of the row). */
         widths(index) {
           return [...instances[index].target.querySelectorAll('.bc-dive-profile--chip')].map((c) => Math.round(c.getBoundingClientRect().width * 10) / 10).join(',');
@@ -3688,6 +3694,7 @@ async function profileLayersFlows(expect) {
       await window.__layerTest.add(window.__layerTest.sparse);
       await window.__layerTest.add();
     });
+        expect(`${label}: a dive without a ceiling still shows Plafond, greyed out and off`, { shown: true, disabled: true, pressed: 'false', otherDisabled: 0 }, await tab.run(() => window.__layerTest.ceilingChip(2)));
     expect(`${label}: unavailable curves return when the next dive has data`, { state: JSON.stringify({ temperature: true, gas: true, ppo2: true, ceiling: true, tissues: true }) }, { state: JSON.stringify(await tab.run(() => window.__layerTest.state(3))) });
     // The temperature is already on: turned off then on again, it is the last right-hand scale turned on.
     await tab.run(async () => {
