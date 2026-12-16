@@ -190,13 +190,14 @@ test('tablets and the desktop open the validation as a dialog, the phone keeps i
   assert.match(logbook, /function validateChecked\(\) \{\s*if \(layout\.split \|\| layout\.desktop\) validating = \[\.\.\.checkedIds\];\s*else f7router\.navigate\(`\/validate\?ids=\$\{checkedIds\.join\(','\)\}`\)/);
   assert.match(logbook, /<ValidationDialog ids={validating}/);
   // Task 2026-11-24-382: « Faire signer la plongée » is no longer in the ⋮ menu; it is « Faire signer » of the Signatures card (Benthic+),
-  // which calls startValidation. The desktop header button (between Plan and Share) stays, Benthic+ only.
+  // which calls startValidation. On the desktop, « Faire signer la plongée » stays in the detail's ⋮ menu (between Plan and Share), Benthic+ only.
   assert.doesNotMatch(detail, /text=\{t\('validation\.menuOne'\)\}\s+onclick/);
   assert.match(detail, /onsign: startValidation/);
-  const header = detail.slice(detail.indexOf('bc-dive-detail--desk-actions'));
+  const header = detail.slice(detail.indexOf('const deskMoreEntries'));
   const at = (key) => header.indexOf(key);
-  assert.ok(at('desktopDetail.plan') < at('desktopDetail.validate') && at('desktopDetail.validate') < at('desktopDetail.share'));
-  assert.match(detail, /\{#if benthicPlusSubscriber\(\)\}\s+<button[^\n]*desk-action[^\n]*desktopDetail\.validate/);
+  assert.ok(at('desktopDetail.plan') < at('validation.menuOne') && at('validation.menuOne') < at('desktopDetail.share'));
+  assert.match(detail, /benthicPlusSubscriber\(\) \? \[\{ key: 'validate', label: 'validation\.menuOne'/);
+  assert.match(detail, /else if \(key === 'validate'\) startValidation\(\);/);
   assert.match(detail, /<ValidationDialog ids=\{\[dive\.id\]\}/);
   const dialog = readFileSync(new URL('../../app/src/components/ValidationDialog.svelte', import.meta.url), 'utf8');
   assert.match(dialog, /<ValidationSteps /);

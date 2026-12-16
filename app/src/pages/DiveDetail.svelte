@@ -26,6 +26,7 @@
   import { gasChangeLine, gasChanges } from '../lib/gas-summary.js';
   import { reducedMotion } from '../lib/reduced-motion.js';
   import MenuItem from '../components/MenuItem.svelte';
+  import DesktopContextMenu from '../components/DesktopContextMenu.svelte';
   import RenumberDiveDialog from '../components/RenumberDiveDialog.svelte';
   import RenumberFromDialog from '../components/RenumberFromDialog.svelte';
   import ShareSheet from '../components/ShareSheet.svelte';
@@ -847,6 +848,33 @@
     return { destroy: () => scroller.removeEventListener('scroll', schedule) };
   }
 
+
+  // --- Desktop: the ⋮ menu of the dive's actions, each with its name (Christian, 16 December 2026). ---------------------------
+  /** @type {{x: number, y: number}|null} */
+  let deskMoreAt = $state(null);
+  /** @param {MouseEvent} e */
+  function openDeskMore(e) {
+    const r = /** @type {HTMLElement} */ (e.currentTarget).getBoundingClientRect();
+    deskMoreAt = { x: r.right - 280, y: r.bottom + 4 };
+  }
+  const deskMoreEntries = $derived(
+    /** @type {import('../lib/desktop-table.js').MenuEntry[]} */ ([
+      { key: 'plan', label: 'desktopDetail.plan', icon: 'plan' },
+      ...(benthicPlusSubscriber() ? [{ key: 'validate', label: 'validation.menuOne', icon: 'seal' }] : []),
+      { key: 'share', label: 'desktopDetail.share', icon: 'share' },
+      { key: 'export', label: 'desktopDetail.export', icon: 'export', shortcut: desktopMac ? '⇧⌘E' : 'Ctrl+Maj+E' },
+      { key: 'separator' },
+      { key: 'delete', label: 'desktopDetail.delete', icon: 'delete', danger: true, shortcut: desktopMac ? '⌫' : 'Suppr' },
+    ]),
+  );
+  /** @param {string} key */
+  function deskMoreChoose(key) {
+    deskMoreAt = null;
+    if (key === 'plan') f7router.navigate(`/plan/${diveParam}`);
+    else if (key === 'validate') startValidation();
+    else if (key === 'share') sharing = true;
+    else if (key === 'export' || key === 'delete') deskCommand(key);
+  }
 </script>
 
 <!--
@@ -952,17 +980,14 @@
     <DiveDetailSkeleton {desk} />
   {:else}
     {#if desk}
-    <!-- Desktop (task 2026-12-10-571, bureau-carnet-profil-droite): the Android tablet's header; its actions, round buttons
-         over the map, top right, in place of the tablet's ⋮ menu. -->
+    <!-- Desktop (task 2026-12-10-571, bureau-carnet-profil-droite): the Android tablet's header. Its actions are in a ⋮ menu,
+         with their names, top right over the map (Christian, 16 December 2026, in place of the mock-up's row of round buttons). -->
     <div class="bc-dive-detail--desk-actions">
-      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.plan')} title={t('desktopDetail.plan')} onclick={() => f7router.navigate(`/plan/${diveParam}`)}><Icon name="plan" size={22} /></button>
-      {#if benthicPlusSubscriber()}
-        <button type="button" class="bc-dive-detail--desk-action" aria-label={t('validation.menuOne')} title={t('desktopDetail.validate')} onclick={startValidation}><Icon name="seal" size={22} /></button>
-      {/if}
-      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.share')} title={t('desktopDetail.share')} onclick={() => (sharing = true)}><Icon name="share" size={22} /></button>
-      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.export')} title="{t('desktopDetail.export')} ({desktopMac ? '⇧⌘E' : 'Ctrl+Maj+E'})" onclick={() => deskCommand('export')}><Icon name="export" size={22} /></button>
-      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('desktopDetail.delete')} title="{t('desktopDetail.delete')} ({desktopMac ? '⌫' : 'Suppr'})" onclick={() => deskCommand('delete')}><Icon name="delete" size={22} /></button>
+      <button type="button" class="bc-dive-detail--desk-action" aria-label={t('detail.moreOptions')} title={t('detail.moreOptions')} aria-haspopup="menu" aria-expanded={deskMoreAt !== null} onclick={openDeskMore}><Icon name="more" size={22} /></button>
     </div>
+    {#if deskMoreAt}
+      <DesktopContextMenu x={deskMoreAt.x} y={deskMoreAt.y} heading="" entries={deskMoreEntries} onchoose={deskMoreChoose} onclose={() => (deskMoreAt = null)} />
+    {/if}
     {/if}
     <div class="bc-dive-detail--hero" use:watchScroll>
       {#if dive.siteCoordinates}
