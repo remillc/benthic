@@ -95,6 +95,13 @@ export const RELEASE_NOTES = {
       title: OTHER,
       lines: [
         {
+          label: 'fixed',
+          fr: 'Import depuis divelogs.de : la progression avance pendant le téléchargement et la lecture des plongées.',
+          en: 'Import from divelogs.de: the progress moves while the dives are downloaded and read.',
+          de: 'Import von divelogs.de: Der Fortschritt bewegt sich, während die Tauchgänge heruntergeladen und gelesen werden.',
+          es: 'Importar desde divelogs.de: el progreso avanza mientras se descargan y se leen las inmersiones.',
+        },
+        {
           label: 'improved',
           fr: 'Connexion avec Google ou Apple : le message d’échec a une icône d’erreur rouge.',
           en: 'Sign-in with Google or Apple: the failure message has a red error icon.',
@@ -175,18 +182,6 @@ export const RELEASE_NOTES = {
           en: '“New logbook”: the button shows that the logbook is being prepared, which can take a few seconds.',
           de: '„Neues Logbuch“: Die Schaltfläche zeigt, dass das Logbuch vorbereitet wird; das kann einige Sekunden dauern.',
           es: '«Nuevo diario»: el botón muestra que el diario se está preparando, lo que puede tardar unos segundos.',
-        },
-      ],
-    },
-    {
-      title: OTHER,
-      lines: [
-        {
-          label: 'fixed',
-          fr: 'Import depuis divelogs.de : la progression avance pendant le téléchargement et la lecture des plongées.',
-          en: 'Import from divelogs.de: the progress moves while the dives are downloaded and read.',
-          de: 'Import von divelogs.de: Der Fortschritt bewegt sich, während die Tauchgänge heruntergeladen und gelesen werden.',
-          es: 'Importar desde divelogs.de: el progreso avanza mientras se descargan y se leen las inmersiones.',
         },
       ],
     },
