@@ -167,6 +167,14 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'improved',
+          only: 'mobile',
+          fr: 'Télécharger des plongées : le bouton « Télécharger » de chaque ordinateur est bleu.',
+          en: 'Download dives: each computer’s “Download” button is blue.',
+          de: 'Tauchgänge herunterladen: Die Schaltfläche „Herunterladen“ jedes Computers ist blau.',
+          es: 'Descargar inmersiones: el botón «Descargar» de cada ordenador es azul.',
+        },
+        {
+          label: 'improved',
           fr: 'Profil d’une plongée : le bouton Plafond est toujours là, grisé quand la plongée n’a pas de plafond.',
           en: 'Dive profile: the Ceiling button is always there, greyed out when the dive has no ceiling.',
           de: 'Tauchprofil: Die Schaltfläche Deckelung ist immer da, ausgegraut, wenn der Tauchgang keine Deckelung hat.',
