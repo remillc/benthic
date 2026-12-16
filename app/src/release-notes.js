@@ -37,7 +37,21 @@ export const PLUS_FIRST = new Map([
 
 /** @type {Record<string, Group[]>} */
 export const RELEASE_NOTES = {
-  next: [],
+  next: [
+    {
+      title: DESKTOP,
+      lines: [
+        {
+          label: 'fixed',
+          only: 'desktop',
+          fr: 'Dans une grande fenêtre, les textes du profil de plongée gardent leur taille.',
+          en: 'In a large window, the text of the dive profile keeps its size.',
+          de: 'In einem großen Fenster behalten die Texte des Tauchprofils ihre Größe.',
+          es: 'En una ventana grande, los textos del perfil de inmersión mantienen su tamaño.',
+        },
+      ],
+    },
+  ],
   '0.12.0': [
     {
       title: MOBILE,

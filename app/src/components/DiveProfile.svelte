@@ -56,12 +56,13 @@
   let frameWidth = $state(320);
   /**
    * The drawing's width. Phone and tablet: the frame's. Desktop (task 2026-12-10-571, bureau-carnet-profil-droite): the
-   * Android tablet's chart (811 wide, as in android-tablette-accueil-paysage), scaled to the frame with its proportions kept,
-   * so that it never overflows a narrow pane.
+   * Android tablet's chart (811 wide, as in android-tablette-accueil-paysage) is drawn at the scale the mock-up shows it
+   * in its 558 px pane, whatever the pane's width (decided on 16 December 2026): the curve stretches with the pane, the
+   * text and the height stay at the mock-up's size.
    */
-  const width = $derived(hover ? DESK_DRAW_WIDTH : frameWidth);
+  const width = $derived(hover ? frameWidth / DESK_SCALE : frameWidth);
   /** Frame pixels per drawing unit. */
-  const drawScale = $derived(hover ? frameWidth / DESK_DRAW_WIDTH : 1);
+  const drawScale = $derived(hover ? DESK_SCALE : 1);
   let shown = $state(0);
   /**
    * Keeps the width state at the element's width. A ResizeObserver reports it after the browser has laid the page out, so
@@ -79,8 +80,11 @@
     return { destroy: () => observer.disconnect() };
   }
   const HEIGHT = 184;
-  /** The desktop's drawing width: the Android tablet's chart (task 2026-12-10-571). */
-  const DESK_DRAW_WIDTH = 811;
+  /**
+   * The desktop's scale: the mock-up draws the Android tablet's 811-wide chart (task 2026-12-10-571) in a 558 px pane
+   * (bureau-carnet-profil-droite at 1440 px).
+   */
+  const DESK_SCALE = 558 / 811;
   const MARGIN_LEFT = 30;
   const MARGIN_TOP = 6;
   // Under the plot: the time axis (21), then the row of entry and exit times (16).
@@ -442,8 +446,8 @@
   </div>
 
   <div class="bc-dive-profile--frame" use:widthOf>
-    <!-- Desktop: the chart is scaled to the pane; geometricPrecision scales its text with it (no hinting), so « Sortie »
-         stays aligned with the axis's end at any pane width. -->
+    <!-- Desktop: the drawing is scaled by DESK_SCALE; geometricPrecision scales its text with it (no hinting), so « Sortie »
+         stays aligned with the axis's end. -->
     <svg
       bind:this={svgEl}
       width={hover ? '100%' : width}
