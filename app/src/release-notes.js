@@ -198,6 +198,14 @@ export const RELEASE_NOTES = {
           es: 'Un segundo clic en el icono de la cuenta cierra su menú.',
         },
         {
+          label: 'improved',
+          only: 'desktop',
+          fr: 'Carnet : les actions d’une plongée (Planifier, Partager, Exporter, Supprimer) sont dans le menu ⋮, avec leur nom.',
+          en: 'Logbook: a dive’s actions (Plan, Share, Export, Delete) are in the ⋮ menu, with their names.',
+          de: 'Logbuch: Die Aktionen eines Tauchgangs (Planen, Teilen, Exportieren, Löschen) sind im Menü ⋮, mit ihrem Namen.',
+          es: 'Diario: las acciones de una inmersión (Planificar, Compartir, Exportar, Eliminar) están en el menú ⋮, con su nombre.',
+        },
+        {
           label: 'fixed',
           only: 'desktop',
           fr: 'Quand la fenêtre change de taille, la colonne du carnet la suit, même après avoir déplacé la séparation.',

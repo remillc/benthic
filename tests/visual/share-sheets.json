@@ -73,7 +73,7 @@
   "direct": true,
   "setup": [
    {
-    "eval": "(async()=>{const row=[...document.querySelectorAll('.bc-desktop-logbook--row')].find(e=>/Coleridge/.test(e.textContent))||document.querySelector('.bc-desktop-logbook--row');row?.click();await new Promise(r=>setTimeout(r,1500));const b=[...document.querySelectorAll('.bc-dive-detail--desk-action')].find(e=>/artag/.test(e.getAttribute('aria-label')||''));b.click();await new Promise(r=>setTimeout(r,1200));})()"
+    "eval": "(async()=>{const row=[...document.querySelectorAll('.bc-desktop-logbook--row')].find(e=>/Coleridge/.test(e.textContent))||document.querySelector('.bc-desktop-logbook--row');row?.click();await new Promise(r=>setTimeout(r,1500));document.querySelector('.bc-dive-detail--desk-action').click();await new Promise(r=>setTimeout(r,300));const b=[...document.querySelectorAll('.bc-context-menu--item')].find(e=>/artag/.test(e.textContent||''));b.click();await new Promise(r=>setTimeout(r,1200));})()"
    }
   ]
  },
