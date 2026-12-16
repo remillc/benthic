@@ -30,6 +30,12 @@
   const offerPanel = $derived(!desktopApp && (currentStep() === 'benthicPlusOffer' || currentStep() === 'benthicPlusAll'));
   const plusPanel = $derived(currentStep() === 'benthicPlusReady');
 
+  /** The iPad's panel width in landscape (task 2026-12-15-606): 620 dp on the server screens (ipad-serveur-*), 600 dp on
+   *  the Benthic+ sign-in and offer (tablette-btplus-*); the CSS below applies it on iOS only. */
+  const ipadPanel = $derived(
+    (currentStep() ?? '').startsWith('server') ? 'server' : ['benthicPlusConnect', 'benthicPlusOffer', 'benthicPlusAll'].includes(currentStep()) ? 'plus' : '',
+  );
+
   /** The lockup: large on a tablet, the phone's on the first step, the Benthic+ sign-in and offer, the name alone on the other steps. */
   const lockup = $derived(lockupSize(layout, flow.stack.length <= 1, currentStep() === 'benthicPlusConnect' || offerPanel));
 
@@ -56,7 +62,7 @@
 
 <Page class="bc-welcome-release" noToolbar>
   <div class="bc-welcome-release--page" class:bc-welcome-release--plus={plusHero}>
-    <section class="bc-welcome-release--panel" class:bc-welcome-release--compact={flow.stack.length > 1} class:bc-welcome-release--ready={plusPanel}>
+    <section class="bc-welcome-release--panel" class:bc-welcome-release--compact={flow.stack.length > 1} class:bc-welcome-release--ready={plusPanel} class:bc-welcome-release--ipad-server={ipadPanel === 'server'} class:bc-welcome-release--ipad-plus={ipadPanel === 'plus'}>
       <div class="bc-welcome-release--panel-light" aria-hidden="true"></div>
       <div class="bc-welcome-release--panel-rays"><FirstLaunchRays /></div>
       <svg class="bc-welcome-release--panel-profile" width="300" height="34" viewBox="0 0 300 140" preserveAspectRatio="none" aria-hidden="true">
@@ -203,6 +209,52 @@
         height: 300px;
         min-height: 0;
         margin: 24px 0 0;
+      }
+    }
+
+    /* A tablet in landscape, 700 dp high or more (the mock-ups' boards, 800 and 820 dp; task 2026-12-15-606): the profile is
+       300 dp high, 42 dp under the lead (404 dp from the top on the boards), as on the offer. */
+    @media (orientation: landscape) and (min-width: 768px) and (min-height: 700px) {
+      /* The title 212 dp from the top on the boards: 48 dp under the brand. */
+      .bc-welcome-release--headline:not(.bc-welcome-release--headline-offer) {
+        margin-top: 48px;
+      }
+
+      .bc-welcome-release--profile {
+        flex: none;
+        height: 300px;
+        min-height: 0;
+        margin: 42px 0 0;
+      }
+
+      .bc-welcome-release--profile-offer {
+        margin-top: 24px;
+      }
+
+      /* The iPad (task 2026-12-15-606): the panel is 620 dp on the server screens (ipad-serveur-*) and 600 dp on the Benthic+
+         sign-in and offer (tablette-btplus-*) instead of the Android tablet's 700; the steps' column takes the rest. */
+      :global(html.ios:not(.bc-desktop-app)) {
+        .bc-welcome-release--ipad-server {
+          width: min(620px, 58%);
+        }
+
+        .bc-welcome-release--ipad-plus {
+          width: min(600px, 58%);
+        }
+
+        /* The texts keep the boards' 540 and 520 dp measures, past the 56 dp padding on the right of a 600 dp panel. */
+        .bc-welcome-release--ipad-server,
+        .bc-welcome-release--ipad-plus {
+          .bc-welcome-release--headline {
+            width: 540px;
+            max-width: calc(100% + 32px);
+          }
+
+          .bc-welcome-release--intro {
+            width: 520px;
+            max-width: calc(100% + 32px);
+          }
+        }
       }
     }
 

@@ -99,6 +99,14 @@ export const RELEASE_NOTES = {
           es: 'Tableta: en las pantallas de inicio de sesión y de Benthic+, la etiqueta «Prof. máx.» sigue el perfil de inmersión del panel azul, sea cual sea su ancho.',
         },
         {
+          label: 'improved',
+          only: 'mobile',
+          fr: 'iPad : sur les écrans de connexion et de Benthic+, le panneau bleu est plus étroit et laisse plus de place à droite ; son profil de plongée est un peu moins haut.',
+          en: 'iPad: on the sign-in and Benthic+ screens, the blue panel is narrower and leaves more room on the right; its dive profile is a little less tall.',
+          de: 'iPad: Auf den Anmelde- und Benthic+-Bildschirmen ist die blaue Fläche schmaler und lässt rechts mehr Platz; ihr Tauchprofil ist etwas niedriger.',
+          es: 'iPad: en las pantallas de inicio de sesión y de Benthic+, el panel azul es más estrecho y deja más espacio a la derecha; su perfil de inmersión es un poco más bajo.',
+        },
+        {
           label: 'fixed',
           fr: '« Nettoyer les sites » : après une fusion, la liste des doublons ne remet plus un site déjà fusionné.',
           en: '“Clean up sites”: after a merge, the list of duplicates no longer brings back a site that was already merged.',

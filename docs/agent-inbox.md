@@ -11467,7 +11467,7 @@ Applies to every screen with this panel on iPad (and check the Android tablet in
 
 **Check:** screenshots on iPad landscape beside the mock-ups; the curve ends 56 px before the panel's edge.
 
-Done in « iPad: the panel's depth chip follows the dive profile at any width (task 606) ». The profile (components/ReleaseProfile.svelte) already fills the panel between its 56 dp side paddings and is redrawn to its box; the dot and the duration chip were shares of its width, the depth chip now is too (4.8 %, as the mock-ups at 700, 620 and 600 dp). The app's iPad panel stays 58 % of the screen (684 dp at 1180), not the 620 or 600 dp of the mock-ups: to decide.
+Done in « iPad: the panel's depth chip follows the dive profile at any width (task 606) ». The profile (components/ReleaseProfile.svelte) already fills the panel between its 56 dp side paddings and is redrawn to its box; the dot and the duration chip were shares of its width, the depth chip now is too (4.8 %, as the mock-ups at 700, 620 and 600 dp). Then, as the mock-ups draw it (« iPad: the blue panel at the mock-ups' width, the profile 300 dp high (task 606) »): on iPad in landscape the panel is 620 dp on the server steps and 600 dp on the Benthic+ sign-in, offer and full list (at most 58 % of the screen), the steps' column takes the rest; on every tablet in landscape 700 dp high or more the title is 48 dp under the brand and the profile 300 dp high, 42 dp under the lead (404 dp from the top on the boards). The Android tablet's panel stays 700 dp.
 
 ## [ ] 2026-12-16-609 Import of a dive file: show its progress
 
