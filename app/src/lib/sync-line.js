@@ -17,6 +17,8 @@ export const SYNC_LINE = {
   completeMs: 600,
   holdMs: 300,
   fadeMs: 1100,
+  /** An exchange that ended before the line was drawn still shows it sliding this long (ms), then completing. */
+  minRunMs: 800,
   /** A still line while the progress is unknown and motion is reduced. */
   stillOpacity: 0.5,
   /** How a known fraction follows the core's stages (ms). */

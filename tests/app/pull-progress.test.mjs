@@ -16,6 +16,9 @@ test('the device copy is shown first, then the pull runs: the flag covers exactl
   assert.match(logbook, /logbook\.sync = 'syncing';\s*logbook\.pulling = true;\s*logbook\.loading = false;[\s\S]*const server = await probe;/);
   // Cleared when the load ends, whatever happened.
   assert.match(logbook, /\} finally \{\s*logbook\.loading = false;\s*logbook\.pulling = false;/);
+  // Each run is counted, so that the line shows one that ended before the screen was drawn again (the desktop at start).
+  assert.match(logbook, /logbook\.pulling = true;\s*logbook\.loading = false;\s*logbook\.pullRuns\+\+;/);
+  assert.match(line, /const runs = logbook\.pullRuns;[\s\S]*phase = 'running';[\s\S]*SYNC_LINE\.minRunMs/);
   // Not set by the syncs that follow an edit.
   assert.equal([...logbook.matchAll(/logbook\.pulling = true/g)].length, 1);
 });

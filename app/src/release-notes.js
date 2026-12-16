@@ -39,6 +39,19 @@ export const PLUS_FIRST = new Map([
 export const RELEASE_NOTES = {
   next: [
     {
+      title: DESKTOP,
+      lines: [
+        {
+          label: 'fixed',
+          only: 'desktop',
+          fr: 'Au lancement, la ligne blanche sur l’en-tête bleu montre de nouveau l’échange avec le serveur.',
+          en: 'At start, the white line on the blue header shows the exchange with the server again.',
+          de: 'Beim Start zeigt die weiße Linie im blauen Kopfbereich wieder den Austausch mit dem Server.',
+          es: 'Al iniciar, la línea blanca del encabezado azul vuelve a mostrar el intercambio con el servidor.',
+        },
+      ],
+    },
+    {
       title: { fr: 'Voyages', en: 'Trips', de: 'Reisen', es: 'Viajes' },
       lines: [
         {

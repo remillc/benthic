@@ -114,6 +114,11 @@ export const logbook = $state({
    */
   pulling: false,
   /**
+   * How many times `pulling` was set. The exchange can end before the screen is drawn again (the desktop asks the server
+   * early, its answer is often there already): the sync line (components/SyncProfileLine.svelte) then still shows that it ran.
+   */
+  pullRuns: 0,
+  /**
    * The top of the list as it was at the last load (lib/snapshot.js): drawn
    * while the dives are read at start, never used as data.
    * @type {import('./snapshot.js').Snapshot|null}
@@ -1697,6 +1702,7 @@ async function loadCloud(force, pre = null) {
       logbook.sync = 'syncing';
       logbook.pulling = true;
       logbook.loading = false;
+      logbook.pullRuns++;
       shownHead = cached.head ?? '';
       knownHead = shownHead;
     }

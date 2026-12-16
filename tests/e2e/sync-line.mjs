@@ -155,5 +155,18 @@ export async function syncLineFlows(h) {
   tab = await openTab(1400, 900, false, false, true, { theme: 'md' });
   await tab.run(() => !!document.querySelector('.bc-desktop-logbook--table'));
   await walk('sync line desktop', tab, { onBand: true });
+  // An exchange that started and ended before the screen was drawn (the desktop's early answer): the line still shows, then goes.
+  await sleep(3000);
+  await tab.run(() => {
+    const l = window.__logbook;
+    l.pulling = true;
+    l.pullRuns++;
+    l.pulling = false;
+    return 1;
+  });
+  await sleep(200);
+  expect('sync line desktop: an exchange ended before drawing still shows the line', { present: true }, { present: (await tab.run(read)).present });
+  await sleep(3500);
+  expect('sync line desktop: that line is gone afterwards', { present: false }, await tab.run(read));
   tab.ws.close();
 }
