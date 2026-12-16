@@ -60,7 +60,18 @@ test('the dives read go into the open logbook, never to « Nouveau carnet » or 
   const onread = steps.match(/function divelogsRead\(read\) \{[\s\S]*?\n  \}/)?.[0] ?? '';
   assert.match(onread, /if \(flow\.intoOpen\) void divelogsIntoOpen\(read\);\s*else importIsRead\(/);
   const into = steps.match(/async function divelogsIntoOpen\(read\) \{[\s\S]*?\n  \}/)?.[0] ?? '';
-  assert.match(into, /addDownloadToLogbook\(\s*\{ import: \(path\) => importData\('divelogs\.dld', \{ path \}\)/);
+  // The files are imported without the import line (FileImportProgress): the read step's bar shows it, and the logbook is
+  // saved once after the last file, failure or not.
+  assert.match(into, /const importer = quietImporter\('divelogs\.dld'\);/);
+  assert.match(into, /addDownloadToLogbook\(\s*\{ import: \(path\) => importer\.import\(path\)/);
+  assert.match(into, /\(done, total\) => \(flow\.divelogs\.read = readFraction\('import', done \/ total, true\)\)/);
+  assert.match(into, /\} finally \{\s*await importer\.finish\(\);/);
+  assert.doesNotMatch(into, /importData|importProgress\.(begin|session|phase)/);
+  const lb = read('lib/logbook.svelte.js');
+  const quiet = lb.match(/export function quietImporter\(name\) \{[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.match(quiet, /BenthicCore\.importDives\(\{ name, path \}\)/);
+  assert.doesNotMatch(quiet, /importProgress/);
+  assert.equal(quiet.match(/persistChanges\(\)/g)?.length, 1);
   assert.match(into, /leave\(\);/);
   assert.match(into, /offerUndo\(t\('logbook\.imported', \{ n: added \}\), undefined, 6000, steps\)/);
   assert.doesNotMatch(into, /createLog|importIsRead|replaceOpenLogbook/);
@@ -83,6 +94,19 @@ test('addDownloadToLogbook: each file imported in turn, one undoable step each',
   assert.deepEqual(discarded, []);
   // One file (the download that does not resume).
   assert.deepEqual(await addDownloadToLogbook(calls, { path: 'x' }, code), { added: 10, steps: 1 });
+});
+
+test('addDownloadToLogbook: the progress counts every file, a skipped one too', async () => {
+  const seen = [];
+  const calls = {
+    import: async (path) => {
+      if (path === 'b') throw new Error('NO_NEW_DIVES: nothing');
+      return 5;
+    },
+    discard: async () => {},
+  };
+  await addDownloadToLogbook(calls, { path: 'a', paths: ['a', 'b', 'c', 'd'] }, code, (done, total) => seen.push(`${done}/${total}`));
+  assert.deepEqual(seen, ['1/4', '2/4', '3/4', '4/4']);
 });
 
 test('addDownloadToLogbook: nothing new is skipped; a failure discards the files left and goes on', async () => {

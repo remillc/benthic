@@ -627,13 +627,15 @@ export class BenthicCoreDesktop extends WebPlugin {
 
   /**
    * Downloads the divelogs.de logbook once into the temp folder. `user` and `password` are only
-   * passed to the core. Resolves {dives, path}; with no dive, no file (path empty).
-   * @param {{user?: string, password?: string}} options
+   * passed to the core. Resolves {dives, path}; with no dive, no file (path empty). `ids`: one batch of the list
+   * divelogsCheck gave (the app's download batch by batch, its progress); none: every dive.
+   * @param {{user?: string, password?: string, ids?: string[]}} options
    */
   async divelogsDownload(options) {
     const target = joinPath(this.importDir, `${IMPORT_PREFIX}${Date.now()}.dld`);
+    const ids = Array.isArray(options?.ids) ? options.ids.join(',') : '';
     try {
-      const result = JSON.parse(await this.core('divelogsDownload', { user: options?.user ?? '', password: options?.password ?? '', outPath: target }));
+      const result = JSON.parse(await this.core('divelogsDownload', { user: options?.user ?? '', password: options?.password ?? '', ids, outPath: target }));
       const dives = Number(result.dives) || 0;
       return { dives, path: dives > 0 ? target : '' };
     } catch (e) {

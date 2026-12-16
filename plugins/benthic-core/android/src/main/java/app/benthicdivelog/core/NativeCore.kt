@@ -101,7 +101,8 @@ internal object NativeCore {
 
     external fun importCount(path: String): String
     external fun divelogsCheck(user: String, password: String): String
-    external fun divelogsDownload(user: String, password: String, outPath: String): String
+    /** `ids`: comma-separated, one batch of the list divelogsCheck gave; empty: every dive. */
+    external fun divelogsDownload(user: String, password: String, ids: String, outPath: String): String
 
     /** The one call allowed off the core thread, even during a load (see benthic.h). */
     external fun cloudProbe(): String

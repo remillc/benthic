@@ -436,11 +436,12 @@ static void send_import_progress(int done, int total)
 
 + (NSString *)divelogsDownload:(NSString *)user
 		      password:(NSString *)password
+			   ids:(NSString *)ids
 		       outPath:(NSString *)outPath
 			 error:(NSError **)error
 {
 	std::string json, message;
-	int ret = benthic::divelogs_download(str(user), str(password), str(outPath), json, message);
+	int ret = benthic::divelogs_download(str(user), str(password), str(ids), str(outPath), json, message);
 	return json_or_fail(ret, json, message, error);
 }
 

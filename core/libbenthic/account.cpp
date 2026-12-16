@@ -429,17 +429,57 @@ int divelogs_check(const std::string &user, const std::string &password, std::st
 		error = list.error;
 		return -1;
 	}
-	json = "{\"dives\":" + std::to_string(list.count) + '}';
+	// The ids too: the app downloads them in batches (divelogs_download with `ids`) to show its progress.
+	json = "{\"dives\":" + std::to_string(list.count) + ",\"ids\":[";
+	bool first = true;
+	std::string id;
+	auto add_id = [&]() {
+		if (id.empty())
+			return;
+		json += first ? "\"" : ",\"";
+		for (char c: id)
+			if (c != '"' && c != '\\' && static_cast<unsigned char>(c) >= 0x20)
+				json += c;
+		json += '"';
+		first = false;
+		id.clear();
+	};
+	for (char c: list.ids) {
+		if (c == ',')
+			add_id();
+		else
+			id += c;
+	}
+	add_id();
+	json += "]}";
 	return 0;
 }
 
 int divelogs_download(const std::string &user, const std::string &password, const std::string &out_path,
 		      std::string &json, std::string &error)
 {
-	divelogs_list list = divelogs_fetch_list(user, password);
-	if (!list.error.empty()) {
-		error = list.error;
+	return divelogs_download(user, password, std::string(), out_path, json, error);
+}
+
+int divelogs_download(const std::string &user, const std::string &password, const std::string &ids,
+		      const std::string &out_path, std::string &json, std::string &error)
+{
+	divelogs_list list;
+	if (ids.empty()) {
+		list = divelogs_fetch_list(user, password);
+		if (!list.error.empty()) {
+			error = list.error;
+			return -1;
+		}
+	} else if (user.empty() || password.empty()) {
+		error = "INVALID_CREDENTIALS";
 		return -1;
+	} else {
+		// One batch of the app's download: the ids come from the list read before.
+		list.ids = ids;
+		for (char c: ids)
+			list.count += c == ',';
+		++list.count;
 	}
 	int status = 0;
 	std::string reply;

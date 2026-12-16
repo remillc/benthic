@@ -43,11 +43,11 @@
   import { logbookFileName, nameFromFile, sanitiseLogbookName } from '../lib/logbook-name.js';
   import { summariseImport, summariseScan, summaryText } from '../lib/import-summary.js';
   import { scanBlob, scanLogbook, stageFile } from '../lib/staged-file.js';
-  import { CLOUD_SERVICES, ICLOUD_SERVICE, cloudServices, cloudComing, createDeviceLogbook, downloadedFile, readImportFile } from '../lib/release-welcome.js';
-  import { logbook, startWithoutAccount, removeSample, importFile, importData, importCsvFile, accountReady, replaceOpenLogbook } from '../lib/logbook.svelte.js';
+  import { CLOUD_SERVICES, ICLOUD_SERVICE, cloudServices, cloudComing, createDeviceLogbook, readImportFile } from '../lib/release-welcome.js';
+  import { logbook, startWithoutAccount, removeSample, importFile, importData, importCsvFile, accountReady, replaceOpenLogbook, quietImporter } from '../lib/logbook.svelte.js';
   import { deviceStore } from '../lib/device-store.js';
   import { importProgress } from '../lib/import-progress.svelte.js';
-  import { addDownloadToLogbook } from '../lib/first-launch-import.js';
+  import { addDownloadToLogbook, readFraction } from '../lib/first-launch-import.js';
   import { offerUndo } from '../lib/undo.js';
   import { isCancelled } from '../lib/import-progress.js';
   import { isRelease } from '../lib/edition.js';
@@ -230,16 +230,25 @@
     if (source.kind === 'file') return source.csv ? () => importCsvFile(source.file, source.csv.params, source.csv.companion) : () => importFile(source.file);
     // Already in the app's cache: the core reads it where it is (and deletes it).
     if (source.kind === 'staged') return () => importData(source.fileName, { path: source.path });
-    return async () => {
-      // A resumable download is several files (one per batch), each imported then discarded.
-      let added = 0;
-      for (const path of source.paths ?? [source.path]) {
-        const file = await downloadedFile(path, (p) => Capacitor.convertFileSrc(p), (u) => fetch(u));
-        added += await importFile(file);
-        await BenthicCore.discardImport({ path }).catch(() => {});
-      }
-      return added;
-    };
+    // The download is several files (one per batch of ids): one import line for all of them, which counts the files, and
+    // one save after the last (not one line and one save a file).
+    return () =>
+      importProgress.session(['import', 'save'], 'divelogs.dld', async () => {
+        const importer = quietImporter('divelogs.dld');
+        importProgress.phase('import', 1);
+        try {
+          const { added } = await addDownloadToLogbook(
+            { import: (path) => importer.import(path), discard: (o) => BenthicCore.discardImport(o) },
+            source,
+            errorCode,
+            (done, total) => importProgress.report(done, total),
+          );
+          return added;
+        } finally {
+          importProgress.phase('save');
+          await importer.finish();
+        }
+      });
   }
 
   /** The name is kept as the logbook's label on this device (see report: the file itself is not renamed). */
@@ -678,16 +687,25 @@
   /**
    * « Télécharger depuis divelogs.de » of the empty logbook (12 December 2026): the dives read go into the open logbook, as
    * any import into it (one undoable step a file), then the first launch closes on the logbook with « n plongées importées ».
-   * A failure goes back to the form with its message.
+   * A failure goes back to the form with its message. The import stays on the progress screen, in the read step's own bar
+   * (no import line over it): one file of the download after the other, saved once at the end.
    * @param {{ path: string, paths?: string[] }} read
    */
   async function divelogsIntoOpen(read) {
+    const importer = quietImporter('divelogs.dld');
     try {
-      const { added, steps } = await addDownloadToLogbook(
-        { import: (path) => importData('divelogs.dld', { path }), discard: (o) => BenthicCore.discardImport(o) },
-        read,
-        errorCode,
-      );
+      let result;
+      try {
+        result = await addDownloadToLogbook(
+          { import: (path) => importer.import(path), discard: (o) => BenthicCore.discardImport(o) },
+          read,
+          errorCode,
+          (done, total) => (flow.divelogs.read = readFraction('import', done / total, true)),
+        );
+      } finally {
+        await importer.finish();
+      }
+      const { added, steps } = result;
       leave();
       if (added) offerUndo(t('logbook.imported', { n: added }), undefined, 6000, steps);
       else showSnackbar(t('logbook.importNothingNew'));

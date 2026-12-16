@@ -665,8 +665,9 @@ void register_methods()
 	});
 	add("divelogsDownload", core, [](const Args &a) {
 		std::string json, error;
-		return json_or_fail(benthic::divelogs_download(a.str("user"), a.str("password"), a.str("outPath"), json, error), json,
-				    error);
+		return json_or_fail(benthic::divelogs_download(a.str("user"), a.str("password"), a.str("ids"), a.str("outPath"), json,
+							       error),
+				    json, error);
 	});
 	add("setCloudTestEmail", core, [](const Args &a) {
 		benthic::set_cloud_test_email(a.str("email"));

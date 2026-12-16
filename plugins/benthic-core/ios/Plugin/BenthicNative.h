@@ -83,10 +83,12 @@ NS_ASSUME_NONNULL_BEGIN
 + (nullable NSString *)divelogsCheck:(NSString *)user
 			    password:(NSString *)password
 			       error:(NSError **)error NS_SWIFT_NAME(divelogsCheck(user:password:));
+/** `ids`: comma-separated, one batch of the list divelogsCheck gave; empty: every dive. */
 + (nullable NSString *)divelogsDownload:(NSString *)user
 			       password:(NSString *)password
+				    ids:(NSString *)ids
 				outPath:(NSString *)outPath
-				  error:(NSError **)error NS_SWIFT_NAME(divelogsDownload(user:password:outPath:));
+				  error:(NSError **)error NS_SWIFT_NAME(divelogsDownload(user:password:ids:outPath:));
 /** Network only: may run off the core queue. */
 + (nullable NSString *)gitCheck:(NSString *)url
 		       username:(NSString *)username
