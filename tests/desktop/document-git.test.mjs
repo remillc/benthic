@@ -223,6 +223,28 @@ describe('a git repository', { skip: gitBackend() ? false : 'git is not installe
     assert.equal(inRepo('versions', 'rev-list', '--count', 'benthic'), '2');
   });
 
+  test('« Renommer le carnet »: the document is modified until « Enregistrer », then the repository keeps the name for another computer (task 611)', async () => {
+    server.create('named');
+    const a = await newMachine(root.dir, fresh());
+    await save(a, 'named');
+    assert.equal((await a.api.status()).modified, false);
+    assert.deepEqual(await a.api.rename({ name: 'Carnet de Valérie', check: true }), { taken: false, fileName: '' });
+    const s = await a.api.rename({ name: 'Carnet de Valérie' });
+    assert.equal(s.document.name, 'Carnet de Valérie');
+    assert.equal((await a.api.status()).modified, true);
+    const commits = inRepo('named', 'rev-list', '--count', 'main');
+    await a.api.save();
+    assert.equal((await a.api.status()).modified, false);
+    assert.equal(inRepo('named', 'rev-list', '--count', 'main'), commits);
+    assert.equal(JSON.parse(inRepo('named', 'show', 'benthic:logbook/name.json')).name, 'Carnet de Valérie');
+    const b = await other();
+    await open(b, 'named');
+    assert.equal((await b.api.status()).document.name, 'Carnet de Valérie');
+    const back = await a.restart();
+    await back.api.start({ name: 'x' });
+    assert.equal((await back.api.status()).document.name, 'Carnet de Valérie');
+  });
+
   test('a conflict: told, nothing written; « replace anyway » is a commit on top of the server’s, whose versions stay', async () => {
     server.create('conflict');
     const a = await newMachine(root.dir, fresh());

@@ -1028,11 +1028,12 @@
   const tabletMenu = $derived(!layout.phone && !desktopApp);
   /**
    * The logbook's own commands as a block at the top of the menu (Renommer, Nouveau carnet, Importer un carnet…, Exporter le
-   * carnet): tablets and iPhone (mock-ups android-tablette-carnet-menu-paysage, ipad-carnet-menu, ios-carnet-menu). The Android
-   * phone keeps its order and gets the two new items at the end (android-carnet-menu).
+   * carnet): tablets, iPhone and the Android phone (mock-ups android-tablette-carnet-menu-paysage, ipad-carnet-menu, ios-carnet-menu,
+   * android-carnet-menu, android-carnet-menu-gratuit; task 2026-12-16-611 for the phone).
    */
-  const logbookBlock = $derived(tabletMenu || (!desktopApp && theme.ios));
-  const androidPhoneMenu = $derived(!desktopApp && !logbookBlock);
+  const logbookBlock = $derived(!desktopApp);
+  /** The Android phone: the label and the two-line items of the tablet's menu. */
+  const androidPhoneMenu = $derived(!desktopApp && layout.phone && !theme.ios);
   const releaseEmpty = $derived(isRelease && layout.split && !logbook.loading && !logbook.error && logbook.dives.length === 0);
 
   let renaming = $state(false);
@@ -1115,10 +1116,16 @@
   }
 
   /** « Mon carnet · Dépôt git » then « Aucune plongée »: the logbook's name and where it is kept. */
-  const emptyBand = $derived.by(() => {
+  const keptWhere = $derived(
+    logbook.email || logbook.repository ? (logbook.mode === 'git' ? t(logbook.benthicPlus ? 'welcomeSteps.keptServer' : 'welcomeSteps.keptGit') : t('welcomeSteps.keptCloud')) : t(ipad() ? 'welcomeSteps.keptDeviceIpad' : 'welcomeSteps.keptDevice'),
+  );
+  const emptyBand = $derived(`${logbookName || t('welcomeSteps.defaultName')} · ${keptWhere}\n${t('welcomeSteps.bandNoDives')}`);
+
+  /** The Android phone's menu label (android-carnet-menu, android-carnet-menu-gratuit): « Mon carnet · Benthic+ », « · sur ce téléphone ». */
+  const phoneMenuLabel = $derived.by(() => {
     const name = logbookName || t('welcomeSteps.defaultName');
-    const where = logbook.email || logbook.repository ? (logbook.mode === 'git' ? t(logbook.benthicPlus ? 'welcomeSteps.keptServer' : 'welcomeSteps.keptGit') : t('welcomeSteps.keptCloud')) : t(ipad() ? 'welcomeSteps.keptDeviceIpad' : 'welcomeSteps.keptDevice');
-    return `${name} · ${where}\n${t('welcomeSteps.bandNoDives')}`;
+    const where = logbook.benthicPlus ? t('logbook.place.plus') : logbook.email || logbook.repository ? keptWhere : t('logbook.place.phone');
+    return t('logbook.place.label', { name, place: where });
   });
 
   /**
@@ -1751,7 +1758,7 @@
     the trip above / below.
   -->
   <Popover class="bc-menu bc-logbook-menu" backdrop={false}>
-    <List noChevron mediaList={tabletMenu}>
+    <List noChevron mediaList={tabletMenu || androidPhoneMenu}>
       <!-- Undo and Redo always come first. -->
       {#if logbook.dives.length && logbook.undoText}
         <MenuItem icon="undo" text={t('logbook.menuUndo')} onclick={() => undoRedo(false)} />
@@ -1763,12 +1770,15 @@
         <!-- Tablet (task 2026-11-22-324, mock-up android-tablette-carnet-menu-paysage): the logbook's name and where it is kept,
              then what can be done with the logbook itself. -->
         <li class="bc-menu-label bc-logbook-menu--label">{emptyBand.split('\n')[0]}</li>
+      {:else if androidPhoneMenu && !selecting}
+        <li class="bc-menu-label bc-logbook-menu--label">{phoneMenuLabel}</li>
       {/if}
       {#if !desktopApp && !selecting}
         <MenuItem icon="edit" text={t('welcomeSteps.menuRename')} onclick={() => (renaming = true)} />
       {/if}
       {#if logbookBlock && !selecting}
-        <!-- Task 2026-12-07-535 (tablets, iPhone): « Nouveau carnet » and « Importer un carnet… » replace the open logbook. -->
+        <!-- Task 2026-12-07-535 (tablets, iPhone, and the Android phone since task 611): « Nouveau carnet » and « Importer un carnet… »
+             replace the open logbook. -->
         <li class="bc-menu-divider" role="separator"></li>
         <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} supporting={replacesLine} twoLines onclick={newLogbook} />
         <MenuItem icon="download" text={t('welcomeSteps.menuImport')} supporting={replacesLine} twoLines onclick={importLogbook} />
@@ -1783,7 +1793,6 @@
         />
         {#if logbook.dives.length}<li class="bc-menu-divider" role="separator"></li>{/if}
       {/if}
-      <!-- Filtrer, Renuméroter and Ordinateurs stay under the block until the mock-ups draw them (to-do #335). -->
       {#if logbook.dives.length}
       <MenuItem icon="filter" text={t(filtered ? 'logbook.menuFilterOn' : 'logbook.menuFilter')} link="/filter" />
       {#if selecting && checkedCount >= 2}
@@ -1845,12 +1854,6 @@
           <MenuItem icon="delete" text={t('logbook.menuDelete')} destructive onclick={deleteChecked} />
         {/if}
       {/if}
-      {/if}
-      {#if androidPhoneMenu && !selecting}
-        <!-- The Android phone (task 2026-12-07-535, mock-up android-carnet-menu): the two items after the others. -->
-        <li class="bc-menu-divider" role="separator"></li>
-        <MenuItem icon="plus" text={t('welcomeSteps.menuNew')} supporting={replacesLine} twoLines onclick={newLogbook} />
-        <MenuItem icon="download" text={t('welcomeSteps.menuImport')} supporting={replacesLine} twoLines onclick={importLogbook} />
       {/if}
     </List>
   </Popover>

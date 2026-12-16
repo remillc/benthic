@@ -78,7 +78,8 @@ const isPairs = (value) => Array.isArray(value) && value.every((p) => Array.isAr
  * @typedef {{ kind: 'file', path: string } | { kind: 'webdav', baseUrl: string, username: string, path: string } | { kind: 'git', url: string, branch: string, username: string }} Place
  * @typedef {{ commit: string, tree: string, data: string }} Baseline the logbook's commit and tree, and the print of its Benthic data
  * @typedef {{ id: string, name: string, place: Place|null, seen: any, sent: any, pendingPush: boolean, savedAt: string, openedAt: number }} Known a document with a place, as the recent list keeps it
- * @typedef {Known & { adopted: boolean, baseline: Baseline|null }} Current `adopted`: the logbook of this computer from before the documents, never saved yet
+ * @typedef {Known & { adopted: boolean, baseline: Baseline|null, renamed?: boolean }} Current `adopted`: the logbook of this computer from before the documents, never saved yet;
+ *   `renamed`: a git repository's name changed since its last save (written with the next one)
  * @typedef {{ id: string, carnet: boolean, leaves?: boolean, reset?: string, data: string, prior: Current|null, next: Current|null, setAside: string, previousData: string }} Apply `carnet`: a logbook opens (false: none); `leaves`: the logbook is no document any more (Benthic+); `reset`: the open one goes back to this commit instead, its folder stays; `prior`: the document before, to give the change up while only folders moved
  * @typedef {{ keep: boolean, replace: boolean }} Transfer the document goes to the account of a new Benthic+ subscriber: `keep`: « Conserver », resumed after a stop; `replace`: the account's own logbook may be replaced
  * @typedef {{ version: number, active: boolean, current: Current|null, session: boolean, apply: Apply|null, saving: any, transfer: Transfer|null, recent: Known[] }} State

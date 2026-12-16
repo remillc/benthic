@@ -195,7 +195,7 @@ export function allowed(readOnly) {
 export const WRITE_COMMANDS = Object.freeze(
   new Set([
     'new', 'import', 'download', 'manual', 'edit', 'editTogether', 'delete', 'merge', 'paste', 'addToTrip', 'shiftTime', 'sign',
-    'renumberFrom', 'renumber', 'undo', 'redo', 'mergePrevious', 'mergeNext', 'newLogbook',
+    'renumberFrom', 'renumber', 'undo', 'redo', 'mergePrevious', 'mergeNext', 'newLogbook', 'rename',
   ]),
 );
 

@@ -35,7 +35,8 @@ function menuTemplate(texts, send, logbooks = {}) {
         item(l.saveAs, 'saveAs', 'Shift+Cmd+S'),
         closeItem,
       ]
-    : [item(l.newLogbook, 'newLogbook', 'Shift+Cmd+N'), item(l.renameLogbook, 'renameLogbook'), { type: 'separator' }, closeItem];
+    : // « Renommer le carnet… » is in the logbook's ⋮ menu, not here (task 2026-12-16-611).
+      [item(l.newLogbook, 'newLogbook', 'Shift+Cmd+N'), { type: 'separator' }, closeItem];
   return [
     {
       label: 'Benthic',

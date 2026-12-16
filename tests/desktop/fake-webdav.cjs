@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0
-// A small WebDAV server for the tests of the logbook document: Basic authentication, PROPFIND (Depth 0 and 1), MKCOL, PUT (If-Match,
+// A small WebDAV server for the tests of the logbook document: Basic authentication, PROPFIND (Depth 0 and 1), MKCOL, MOVE, PUT (If-Match,
 // If-None-Match), GET. `root` is the path it serves WebDAV under: a Nextcloud is '/remote.php/dav/files/<user>/', any other
 // server '/dav/'; everything else answers 404 like a web server. `trouble` makes the next requests of a method fail.
 'use strict';
@@ -80,6 +80,26 @@ function startFakeWebdav({ root = '/remote.php/dav/files/alice/', user = 'alice'
           const etag = newEtag();
           files.set(key, { bytes: body, etag, modified: new Date(Math.floor(Date.now() / 1000) * 1000) });
           return done(current ? 204 : 201, { ETag: etag });
+        }
+        case 'MOVE': {
+          // A file renamed (« Renommer le carnet »): Destination is a whole address under the root; Overwrite: F keeps the one there.
+          const file = files.get(key);
+          if (!file) return done(404);
+          let to = '';
+          try {
+            to = decodeURIComponent(new URL(String(request.headers.destination)).pathname);
+          } catch {
+            return done(400);
+          }
+          if (!to.startsWith(root)) return done(502);
+          const target = to.slice(root.length);
+          const targetParent = target.includes('/') ? `${target.slice(0, target.lastIndexOf('/'))}/` : '';
+          if (!folders.has(targetParent)) return done(409);
+          if (files.has(target) && request.headers.overwrite === 'F') return done(412);
+          const existed = files.has(target);
+          files.delete(key);
+          files.set(target, file);
+          return done(existed ? 204 : 201);
         }
         case 'GET': {
           const file = files.get(key);

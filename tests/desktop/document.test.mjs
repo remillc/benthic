@@ -356,6 +356,48 @@ describe('the life of a document, in a file', () => {
     a.dialogs.push({ canceled: true });
     assert.deepEqual(await a.api.chooseSave(), { canceled: true });
   });
+  test('« Renommer le carnet »: the file is renamed in its folder, the list follows, it is saved and opened again there; a name taken is refused (task 611)', async () => {
+    const a = await newMachine(root.dir, fresh('rename'));
+    const first = await saveToFile(a, 'one.benthic');
+    const bytes = readFileSync(first);
+    writeFileSync(a.documentsFile('Taken.benthic'), 'another logbook');
+    assert.deepEqual(await a.api.rename({ name: 'Taken', check: true }), { taken: true, fileName: 'Taken.benthic' });
+    assert.equal(await codeOf(a.api.rename({ name: 'Taken' })), 'EXISTS');
+    assert.equal(readFileSync(a.documentsFile('Taken.benthic'), 'utf8'), 'another logbook');
+    assert.deepEqual(await a.api.rename({ name: 'Carnet de Valérie', check: true }), { taken: false, fileName: 'Carnet de Valérie.benthic' });
+    const s = await a.api.rename({ name: 'Carnet de Valérie' });
+    const moved = a.documentsFile('Carnet de Valérie.benthic');
+    assert.ok(!existsSync(first));
+    assert.equal(Buffer.compare(readFileSync(moved), bytes), 0);
+    assert.equal(s.document.name, 'Carnet de Valérie');
+    assert.equal(s.document.place.fileName, 'Carnet de Valérie.benthic');
+    assert.deepEqual(s.recent.map((d) => d.name), ['Carnet de Valérie']);
+    assert.equal((await a.api.status()).modified, false);
+    // Saved again: no conflict, written under the new name only.
+    a.editDives('after the rename');
+    await a.api.save();
+    assert.ok(!existsSync(first));
+    assert.notEqual(Buffer.compare(readFileSync(moved), bytes), 0);
+    // Started again, then opened from the recent list.
+    const again = await a.restart();
+    assert.equal((await again.api.start({ name: 'x' })).action, 'ready');
+    const { recent } = await again.api.status();
+    assert.deepEqual(recent.map((d) => d.name), ['Carnet de Valérie']);
+    await again.api.open({ id: recent[0].id });
+    assert.equal((await again.api.status()).document.name, 'Carnet de Valérie');
+    const b = await other();
+    await openFile(b, moved);
+    assert.equal(await b.dives(), await again.dives());
+  });
+
+  test('« Renommer le carnet » of a logbook never saved: only its name', async () => {
+    const a = await newMachine(root.dir, fresh('rename-new'));
+    assert.deepEqual(await a.api.rename({ name: 'Mes plongées', check: true }), { taken: false, fileName: '' });
+    const s = await a.api.rename({ name: 'Mes plongées' });
+    assert.equal(s.document.name, 'Mes plongées');
+    assert.equal(s.document.saved, false);
+    assert.equal(await codeOf(a.api.rename({ name: '  ' })), 'BAD_ARGUMENT');
+  });
 });
 
 describe('a forced stop', () => {
@@ -521,6 +563,33 @@ describe('a WebDAV server', () => {
     const back = await a.restart();
     assert.equal((await back.api.start({ name: 'x' })).action, 'restarting');
     await sameLogbook(again, back);
+  });
+
+  test('« Renommer le carnet »: the file is renamed on the server (MOVE), never over another one, then saved and opened there (task 611)', async () => {
+    const a = await newMachine(root.dir, fresh('dav-rename'));
+    await save(a, 'before');
+    server.touch('Dives/Taken.benthic', 'another logbook');
+    assert.equal((await a.api.rename({ name: 'Taken', check: true })).taken, true);
+    assert.equal(await codeOf(a.api.rename({ name: 'Taken' })), 'EXISTS');
+    assert.equal(server.files.get('Dives/Taken.benthic').bytes.toString(), 'another logbook');
+    const s = await a.api.rename({ name: 'Renamed' });
+    assert.equal(s.document.name, 'Renamed');
+    assert.equal(s.document.place.path, 'Dives/Renamed.benthic');
+    assert.ok(!server.files.has('Dives/before.benthic') && server.files.has('Dives/Renamed.benthic'));
+    assert.equal((await a.api.status()).modified, false);
+    a.editDives('after the rename');
+    await a.api.save();
+    // The password follows the new name: asked for nothing after a restart.
+    const again = await a.restart();
+    assert.equal((await again.api.start({ name: 'x' })).action, 'ready');
+    const b = await other();
+    await open(b, 'Renamed');
+    assert.equal(await b.dives(), await again.dives());
+    // Changed there by another computer: not renamed until it is opened again.
+    b.editDives('on b');
+    await b.api.save();
+    assert.equal(await codeOf(again.api.rename({ name: 'Third' })), 'CONFLICT/changed');
+    assert.ok(server.files.has('Dives/Renamed.benthic'));
   });
 
   test('a long transfer says how far it is, and « Annuler » stops it: nothing changed here nor there, and the next one works', async () => {

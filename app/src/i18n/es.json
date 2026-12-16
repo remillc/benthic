@@ -595,7 +595,16 @@
     "emptyLocal": "En este teléfono · sin inmersiones",
     "emptyLocalTablet": "En esta tableta · sin inmersiones",
     "emptyLocalDesktop": "En este ordenador · sin inmersiones",
-    "emptyServer": "Conectado al servidor de Benthic, sin inmersiones"
+    "emptyServer": "Conectado al servidor de Benthic, sin inmersiones",
+    "place": {
+      "label": "{name} · {place}",
+      "git": "repositorio git",
+      "file": "archivo",
+      "webdav": "servidor WebDAV",
+      "plus": "Benthic+",
+      "computer": "en este ordenador",
+      "phone": "en este teléfono"
+    }
   },
   "sync": {
     "failure": {
@@ -4993,7 +5002,14 @@
       "title": "Renombrar el diario",
       "name": "Nombre del diario",
       "save": "Renombrar",
-      "failed": "No se pudo renombrar el diario."
+      "failed": "No se pudo renombrar el diario.",
+      "menu": "Cambiar nombre del diario…",
+      "noteGit": "El nombre aparece en el encabezado y en el título de la ventana. Se guarda en el repositorio git con el diario al próximo «Guardar».",
+      "noteFile": "El archivo también cambia de nombre, en la misma carpeta: «{file}».",
+      "notePlus": "El nombre aparece en el encabezado del diario, en todos sus dispositivos.",
+      "noteComputer": "El nombre aparece en el encabezado y en el título de la ventana.",
+      "exists": "Ya hay un archivo con este nombre en esta carpeta.",
+      "changed": "El archivo cambió en el servidor. Ábralo de nuevo y luego cámbiele el nombre."
     },
     "menu": {
       "newDocument": "Nuevo diario",
@@ -5003,7 +5019,6 @@
       "saveAs": "Guardar como…",
       "newLogbook": "Nuevo diario…",
       "closeLogbook": "Cerrar diario",
-      "renameLogbook": "Cambiar nombre del diario…",
       "label": "Diario «{name}»"
     },
     "new": {

@@ -71,6 +71,25 @@ function createMasAccess({ app, userData, enabled = false }) {
     },
 
     /**
+     * The document's file was renamed, and its id with it: the bookmark follows the file (the system resolves it to the new name).
+     * @param {string} from @param {string} to
+     */
+    rename(from, to) {
+      if (!enabled || from === to) return;
+      const data = read();
+      if (from in data) {
+        data[to] = data[from];
+        delete data[from];
+        write(data);
+      }
+      const stop = open.get(from);
+      if (stop) {
+        open.delete(from);
+        open.set(to, stop);
+      }
+    },
+
+    /**
      * Opens the access to a logbook's file with its bookmark (before the file is read or written). Resolves true
      * when the file can be read after that. A file chosen through the system (a double click, « Open with ») has no
      * bookmark but is reachable for this session: the file is simply tried.

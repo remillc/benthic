@@ -553,7 +553,16 @@
     "emptyLocal": "Sur ce téléphone · aucune plongée",
     "emptyLocalTablet": "Sur cette tablette · aucune plongée",
     "emptyLocalDesktop": "Sur cet ordinateur · aucune plongée",
-    "emptyServer": "Connecté au serveur Benthic, aucune plongée"
+    "emptyServer": "Connecté au serveur Benthic, aucune plongée",
+    "place": {
+      "label": "{name} · {place}",
+      "git": "dépôt git",
+      "file": "fichier",
+      "webdav": "serveur WebDAV",
+      "plus": "Benthic+",
+      "computer": "sur cet ordinateur",
+      "phone": "sur ce téléphone"
+    }
   },
   "sync": {
     "failure": {
@@ -4764,7 +4773,14 @@
       "title": "Renommer le carnet",
       "name": "Nom du carnet",
       "save": "Renommer",
-      "failed": "Le carnet n’a pas pu être renommé."
+      "failed": "Le carnet n’a pas pu être renommé.",
+      "menu": "Renommer le carnet…",
+      "noteGit": "Le nom s’affiche dans l’en-tête et dans le titre de la fenêtre. Il est gardé dans le dépôt git avec le carnet, au prochain « Enregistrer ».",
+      "noteFile": "Le fichier est renommé aussi, dans le même dossier : « {file} ».",
+      "notePlus": "Le nom s’affiche dans l’en-tête du carnet, sur tous vos appareils.",
+      "noteComputer": "Le nom s’affiche dans l’en-tête et dans le titre de la fenêtre.",
+      "exists": "Un fichier de ce nom existe déjà dans ce dossier.",
+      "changed": "Le fichier a changé sur le serveur. Ouvrez-le de nouveau, puis renommez-le."
     },
     "menu": {
       "newDocument": "Nouveau carnet",
@@ -4774,7 +4790,6 @@
       "saveAs": "Enregistrer sous…",
       "newLogbook": "Nouveau carnet…",
       "closeLogbook": "Fermer le carnet",
-      "renameLogbook": "Renommer le carnet…",
       "label": "Carnet « {name} »"
     },
     "new": {

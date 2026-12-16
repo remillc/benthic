@@ -553,7 +553,16 @@
     "emptyLocal": "On this phone · no dives",
     "emptyLocalTablet": "On this tablet · no dives",
     "emptyLocalDesktop": "On this computer · no dives",
-    "emptyServer": "Connected to the Benthic server, no dives"
+    "emptyServer": "Connected to the Benthic server, no dives",
+    "place": {
+      "label": "{name} · {place}",
+      "git": "git repository",
+      "file": "file",
+      "webdav": "WebDAV server",
+      "plus": "Benthic+",
+      "computer": "on this computer",
+      "phone": "on this phone"
+    }
   },
   "sync": {
     "failure": {
@@ -4764,7 +4773,14 @@
       "title": "Rename logbook",
       "name": "Logbook name",
       "save": "Rename",
-      "failed": "The logbook could not be renamed."
+      "failed": "The logbook could not be renamed.",
+      "menu": "Rename logbook…",
+      "noteGit": "The name shows in the header and in the window title. It is kept in the git repository with the logbook at the next “Save”.",
+      "noteFile": "The file is renamed too, in the same folder: “{file}”.",
+      "notePlus": "The name shows in the logbook header on all your devices.",
+      "noteComputer": "The name shows in the header and in the window title.",
+      "exists": "A file with this name is already in this folder.",
+      "changed": "The file changed on the server. Open it again, then rename it."
     },
     "menu": {
       "newDocument": "New Logbook",
@@ -4774,7 +4790,6 @@
       "saveAs": "Save As…",
       "newLogbook": "New Logbook…",
       "closeLogbook": "Close Logbook",
-      "renameLogbook": "Rename logbook…",
       "label": "Logbook “{name}”"
     },
     "new": {

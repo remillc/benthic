@@ -23,7 +23,9 @@ test('« Fichier » of a Benthic Bureau buyer: the logbook is a document (task 2
   const recent = file.submenu.find((i) => i.submenu);
   recent.submenu[0].click();
   assert.deepEqual(sent, ['openRecent:f-1']);
-  for (const menu of [template[1], menuTemplate(texts, () => {}, { documents: { on: false, recents: [] } })[1]]) assert.deepEqual(names(menu).slice(0, 3), ['Nouveau carnet…', 'Renommer le carnet…', 'Fermer le carnet']);
+  for (const menu of [template[1], menuTemplate(texts, () => {}, { documents: { on: false, recents: [] } })[1]]) assert.deepEqual(names(menu).slice(0, 2), ['Nouveau carnet…', 'Fermer le carnet']);
+  // « Renommer le carnet… » is in the logbook's ⋮ menu only (task 2026-12-16-611).
+  assert.ok(![file, template[1]].some((m) => JSON.stringify(m).includes('Renommer')));
 });
 
 test('« Fenêtre » is translated', () => {

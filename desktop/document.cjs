@@ -34,6 +34,8 @@ const FILTERS = [{ name: 'Benthic', extensions: ['benthic'] }];
 /** The logbooks of other apps « Ouvrir… » takes (app/src/lib/import-formats.js: the ones that hold a whole logbook and need no question). */
 const OTHER_LOGBOOKS = ['ssrf', 'xml', 'uddf', 'udcf', 'sde', 'db', 'log', 'dld', 'divelogs', 'jlb', 'sql'];
 const isBenthic = (/** @type {string} */ file) => /\.benthic$/i.test(file);
+/** The logbook's name in a git repository's `benthic` branch, when it is not the repository's own (task 2026-12-16-611). */
+const NAME_FILE = 'logbook/name.json';
 /** The files the `benthic` branch may hold, as the renderer names them. */
 const GIT_FILE = /^[a-z][a-z-]*\/((photos|files)\/)?[A-Za-z0-9._-]+\.json$/;
 /** Never removed there: the profile (personal data, never written either), and what another app sealed or manages. */
@@ -64,6 +66,19 @@ function nameOf(place) {
   const last = (place.kind === 'file' ? path.basename(place.path) : (place.kind === 'git' ? new URL(place.url).pathname : place.path).split('/').pop()) ?? '';
   return last.replace(place.kind === 'file' ? /\.[A-Za-z0-9]+$/ : /\.(benthic|git)$/i, '') || last;
 }
+
+/** The name a git repository's `benthic` branch keeps, or ''. @param {[string, string][]} files */
+function nameIn(files) {
+  try {
+    const name = JSON.parse(files.find(([p]) => p === NAME_FILE)?.[1] ?? '{}').name;
+    return typeof name === 'string' ? name.trim().slice(0, 100) : '';
+  } catch {
+    return '';
+  }
+}
+
+/** A name as a file name: the characters no system takes become « _ ». @param {string} name */
+const fileStem = (name) => name.replace(/[\\/:*?"<>|]/g, '_').trim() || 'Benthic';
 
 /** The author of a commit, without its date. @param {string} who */
 const authorOf = (who) => who.replace(/ \d+ [+-]\d{4}$/, '') || AUTHOR;
@@ -207,7 +222,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
   }
 
   /** @param {unknown} print the print of the renderer's data now */
-  const isModified = (print) => !!store.state.current && (divesModified() || print !== store.state.current.baseline?.data);
+  const isModified = (print) => !!store.state.current && (divesModified() || print !== store.state.current.baseline?.data || !!store.state.current.renamed);
 
   function state() {
     const s = store.state;
@@ -225,6 +240,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
         savedAt: doc.savedAt,
         pendingPush: doc.pendingPush,
         adopted: doc.adopted,
+        renamed: !!doc.renamed,
         data: doc.baseline?.data ?? null,
         divesModified: divesModified(),
         divesAt: divesAt(),
@@ -506,7 +522,8 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       seen: s.doc.seen,
       sent: s.doc.sent,
       from: { repo: /** @type {GitRepo} */ (carnet()), commit: s.head.commit },
-      files: gitFiles,
+      // The name, when it is not the repository's own: another computer opens it under that name.
+      files: s.name !== nameOf(s.doc.place) ? [...gitFiles, [NAME_FILE, JSON.stringify({ format: 1, name: s.name })]] : gitFiles,
       managed,
       replace: s.replace,
       onSend: (sent) => {
@@ -651,7 +668,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
 
     /** « Enregistrer sous… », a file: the system's dialog, which asks itself before replacing one. @param {{ name?: string }} o @param {number} _key @param {any} event */
     async chooseSave({ name }, _key, event) {
-      const stem = String(name ?? store.state.current?.name ?? '').replace(/[\\/:*?"<>|]/g, '_').trim() || 'Benthic';
+      const stem = fileStem(String(name ?? store.state.current?.name ?? ''));
       const chosen = await electron().dialog.showSaveDialog(windowOf(event), { defaultPath: path.join(documentsFolder(), `${stem}.benthic`), filters: FILTERS, ...mas.dialogOptions() });
       if (chosen.canceled || !chosen.filePath) return { canceled: true };
       const file = /\.benthic$/i.test(chosen.filePath) ? chosen.filePath : `${chosen.filePath}.benthic`;
@@ -841,6 +858,69 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       return true;
     },
 
+    // --- Rename ---
+
+    /**
+     * « Renommer le carnet » (task 2026-12-16-611). A file, on this computer or on a WebDAV server, is renamed in its folder:
+     * « <name>.benthic » (EXISTS: a file of that name is there, nothing changes). A git repository keeps the name in its `benthic`
+     * branch with the next save: the document is modified until then. A document never saved only takes the name.
+     * @param {{ name?: string, check?: boolean }} o `check`: only says whether the file's new name is free
+     * @returns {Promise<any>} with `check`: `{ taken, fileName }` (`fileName` '' for no file); else the state
+     */
+    async rename({ name, check = false }) {
+      idle();
+      const current = store.state.current;
+      if (!current) throw coded('NO_DOCUMENT');
+      const title = cleanName(name);
+      const place = current.place;
+      if (place?.kind !== 'file' && place?.kind !== 'webdav') {
+        if (check) return { taken: false, fileName: '' };
+        if (title !== current.name) store.update({ current: { ...current, name: title, renamed: place?.kind === 'git' ? true : current.renamed } });
+        return state();
+      }
+      const fileName = `${fileStem(title)}.benthic`;
+      /** @type {Place} */
+      const target =
+        place.kind === 'file' ? { ...place, path: path.join(path.dirname(place.path), fileName) } : { ...place, path: `${place.path.includes('/') ? place.path.slice(0, place.path.lastIndexOf('/') + 1) : ''}${fileName}` };
+      const id = identity(target);
+      // The same file (a change of case where the system does not tell them apart) is never « taken ».
+      const moves = target.path !== place.path;
+      if (check) {
+        if (id === current.id || !moves) return { taken: false, fileName };
+        const taken = place.kind === 'file' ? fs.existsSync(target.path) : !!(await webdav.stat(accessOf({ id: current.id, place }), target.path).catch(() => null));
+        return { taken, fileName };
+      }
+      let seen = current.seen;
+      if (moves) {
+        if (place.kind === 'file') {
+          mas.begin(current.id, place.path);
+          if (id !== current.id && fs.existsSync(target.path)) throw coded('EXISTS');
+          try {
+            await fs.promises.rename(place.path, target.path);
+          } catch (e) {
+            throw fileError(e);
+          }
+        } else {
+          const access = accessOf({ id: current.id, place });
+          const now = await webdav.stat(access, place.path);
+          if (!now) throw coded('NOT_FOUND');
+          // Changed there since this computer read or wrote it: the diver saves or opens it first.
+          if (seen && !webdav.sameVersion(now, seen)) throw coded('CONFLICT', '', { reason: 'changed', modified: '' });
+          seen = await webdav.move(access, place.path, target.path);
+          if (id !== current.id) keepAccess(id, access);
+        }
+      }
+      if (id !== current.id) {
+        mas.rename(current.id, id);
+        if (memory.has(current.id)) memory.set(id, memory.get(current.id));
+      }
+      const next = { ...current, id, name: title, place: target, seen };
+      const listed = store.state.recent.some((d) => d.id === current.id);
+      store.update({ current: next, recent: listed ? store.withRecent(next).filter((d, i) => i === 0 || d.id !== current.id) : store.state.recent });
+      dropForgotten();
+      return state();
+    },
+
     // --- Open ---
 
     /**
@@ -868,7 +948,7 @@ function createDocuments({ userData, tempDir, newHelper, setWindow, reload = () 
       try {
         if (place.kind === 'git') {
           const opened = await git.open({ id: docId, access, seen: known?.seen ?? null, sent: known?.sent ?? null, pending: known?.pendingPush ?? false, prefer });
-          session = { ...base, opened, seen: opened.seen, sent: opened.sent, pending: opened.pending, staged };
+          session = { ...base, name: nameIn(opened.files) || base.name, opened, seen: opened.seen, sent: opened.sent, pending: opened.pending, staged };
           return { token, kind: 'git', files: opened.files.filter(([p]) => managed(p) || GIT_SEALED.test(p)), residue: store.readResidue(docId), offline: opened.offline, pending: opened.pending };
         }
         const other = place.kind === 'file' && !isBenthic(place.path);

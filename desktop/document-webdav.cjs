@@ -277,4 +277,22 @@ async function upload(access, remote, source, { expected, signal, onProgress } =
   return after;
 }
 
-module.exports = { checkWebdav, parseServerAddress, cleanPath, stat, list, ensureFolder, download, upload, sameVersion };
+/**
+ * Renames a file in its folder (MOVE, never over another file: « Renommer le carnet », task 2026-12-16-611).
+ * @param {WebdavAccess} access @param {string} remote @param {string} target
+ * @returns {Promise<SeenRemote>} the file's version under its new name
+ * @throws EXISTS: a file of that name is there
+ */
+async function move(access, remote, target) {
+  if (await stat(access, target)) throw coded('EXISTS');
+  const response = await send(access, 'MOVE', urlOf(access, remote), { headers: { Destination: urlOf(access, target), Overwrite: 'F' } });
+  response.resume();
+  const status = response.statusCode ?? 0;
+  if (status === 412) throw coded('EXISTS');
+  if (status !== 201 && status !== 204) throw refused(status);
+  const after = await stat(access, target);
+  if (!after) throw coded('SERVER', 'moved file not found');
+  return after;
+}
+
+module.exports = { checkWebdav, parseServerAddress, cleanPath, stat, list, ensureFolder, download, upload, move, sameVersion };
