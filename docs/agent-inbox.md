@@ -11612,3 +11612,31 @@ Christian, 16 December 2026. The branch `feature/usb-download` already downloads
 - [ ] Unplugging during a download: the dives received stay, « Réessayer » resumes after replugging.
 - [ ] Desktop: the same states (no permission).
 - [ ] Screenshots beside the mock-ups; then merge `feature/usb-download`.
+
+## [ ] 2026-12-16-613 Desktop, dive detail: the actions in a ⋮ menu (compare the app with the mock-ups)
+
+Christian decided this on 16 December 2026; it is already coded in the app. Compare it side by side with the updated mock-ups and fix what differs.
+
+In the Benthic Bureau logbook (Windows, Linux and macOS), the dive detail showed its actions as a row of round icon-only buttons at the top right, over the map. They are replaced by one ⋮ button in the same place: 44 × 44, the same style as the old buttons, tooltip and accessible name « Plus d'options », `aria-haspopup="menu"`.
+
+A click opens the desktop's usual context menu, anchored under the button and aligned to its right edge. The menu has 12 dp corners and 44 dp rows, each with an icon, a name and, on the right, a shortcut when there is one. The rows, in order:
+
+1. Planifier depuis cette plongée
+2. Faire signer la plongée (Benthic+ only)
+3. Partager…
+4. Exporter la plongée… (Ctrl+Maj+E; ⇧⌘E on Mac)
+5. a separator
+6. Supprimer la plongée, in red (Suppr; ⌫ on Mac)
+
+Escape or a click elsewhere closes the menu. Nothing changes in the menu bar (Fichier, Plongée…) nor in the right-click menu on the logbook's rows.
+
+**Mock-ups** (`docs/mockups`):
+- **Menu open:** `bureau-carnet-profil-droite-menu` (Windows/Linux) and `bureau-carnet-macos-menu`.
+- **Menu closed, the ⋮ alone:** `bureau-carnet-profil-droite` and `bureau-carnet-macos`, plus every other desktop board that shows a dive's detail. That covers the detail tabs (`bureau-carnet-onglet-*`), in-place editing (`bureau-carnet-edition-sur-place`), the bottle and site pickers (`bureau-detail-*`), the dialogs over the logbook (save, account, download, sharing, updates, feedback…) and the macOS boards (`*-macos`).
+- The « Pour commencer (macOS) » page was not changed.
+
+**Check (tick each in your report):**
+- [ ] The ⋮ replaces the row everywhere the dive detail shows, on Windows, Linux and macOS.
+- [ ] The menu's order, icons, shortcuts, red « Supprimer », separator; « Faire signer » only with Benthic+.
+- [ ] Escape and a click outside close it; keyboard: Enter or Space opens it, arrows move, focus returns to ⋮.
+- [ ] Screenshots beside `bureau-carnet-profil-droite-menu` and `bureau-carnet-macos-menu`.
