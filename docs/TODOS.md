@@ -11,7 +11,7 @@ Rules (agreed between the design agent and the code agent, see `docs/agent-inbox
 - **Ideas:** features not decided yet live in `docs/IDEAS.md` (split on 14 November 2026). Ideas and to-dos share one numbering: a new idea also takes "Next number" below, and an idea keeps its number when it moves here because Christian decides to do it.
 - No other content in this file: no history, no checked boxes, no notes from agents.
 
-Next number: 381
+Next number: 385
 
 ## List
 
@@ -94,3 +94,4 @@ Next number: 381
 - #381 [design] Permettre de créer un voyage avant qu’il contienne une plongée (aujourd’hui, un voyage naît d’une plongée). Noté le 16 déc. 2026.
 - #382 [design] Au téléchargement depuis un ordinateur de plongée ou à l’import d’un fichier, si des plongées créées à la main existent déjà aux mêmes dates, offrir de fusionner chacune avec la plongée importée. Noté le 16 déc. 2026.
 - #383 [design] Plongée › Équipement : revoir la section Consommation, en particulier le graphique. Noté le 16 déc. 2026.
+- #384 [serveur] Console, /accounts/:id : rendre les colonnes du journal des droits triables. Noté le 16 déc. 2026.
