@@ -511,14 +511,17 @@ export function clampTableWidth(wanted, available, { minTable = 420, minDetail =
 }
 
 /**
- * The width of the table's pane: what the diver dragged it to, or, until then, 760 dp in a wide window and
- * 57 % of the view in a narrower one (fluid layout: the detail keeps its room in a 1200 dp window).
- * @param {number|null|undefined} stored the remembered width, null when the diver never moved the handle
+ * The width of the table's pane: where the diver dragged the handle, or, until then, 760 dp in a wide window and
+ * 57 % of the view in a narrower one (fluid layout: the detail keeps its room in a 1200 dp window). The handle is
+ * remembered as a share of the view, so the pane follows the window when it changes size (the caller keeps it
+ * within clampTableWidth's bounds); a width in px (above 1) was remembered by an older version and stays as it is.
+ * @param {number|null|undefined} stored the remembered share of the view (0 to 1), null when the diver never moved the handle
  * @param {number} available the width of the view
  * @returns {number}
  */
 export function tableWidthFor(stored, available) {
-  return typeof stored === 'number' ? stored : Math.min(760, Math.round(available * 0.57));
+  if (typeof stored === 'number') return stored <= 1 ? Math.round(stored * available) : stored;
+  return Math.min(760, Math.round(available * 0.57));
 }
 
 /**

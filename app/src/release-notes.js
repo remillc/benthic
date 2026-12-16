@@ -200,6 +200,14 @@ export const RELEASE_NOTES = {
         {
           label: 'fixed',
           only: 'desktop',
+          fr: 'Quand la fenêtre change de taille, la colonne du carnet la suit, même après avoir déplacé la séparation.',
+          en: 'When the window changes size, the logbook column follows it, even after moving the divider.',
+          de: 'Wenn sich die Fenstergröße ändert, folgt ihr die Logbuchspalte, auch nach dem Verschieben der Trennlinie.',
+          es: 'Cuando la ventana cambia de tamaño, la columna del diario la sigue, incluso tras mover la separación.',
+        },
+        {
+          label: 'fixed',
+          only: 'desktop',
           fr: 'Dans une grande fenêtre, les textes du profil de plongée gardent leur taille.',
           en: 'In a large window, the text of the dive profile keeps its size.',
           de: 'In einem großen Fenster behalten die Texte des Tauchprofils ihre Größe.',

@@ -1144,7 +1144,7 @@
     const left = view?.getBoundingClientRect().left ?? 0;
     const available = (view?.getBoundingClientRect().width ?? innerWidth);
     /** @param {PointerEvent} m */
-    const move = (m) => (desk.tableWidth = clampTableWidth(m.clientX - left, available));
+    const move = (m) => (desk.tableWidth = clampTableWidth(m.clientX - left, available) / available);
     const up = () => {
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', up);
@@ -1159,10 +1159,10 @@
     e.preventDefault();
     const view = /** @type {HTMLElement} */ (e.currentTarget).closest('.view');
     const available = view?.getBoundingClientRect().width ?? innerWidth;
-    setTableWidth(clampTableWidth(tableNow + (e.key === 'ArrowRight' ? 16 : -16), available));
+    setTableWidth(clampTableWidth(tableNow + (e.key === 'ArrowRight' ? 16 : -16), available) / available);
   }
 
-  /** The width the table has now, in px (the pane follows the window while the diver has not moved the handle). */
+  /** The width the table has now, in px (the pane follows the window, at the share of the view the handle was left at). */
   let tableNow = $state(760);
   // The view gives the table its width (Framework7's master-detail), again each time the window changes size.
   $effect(() => {
