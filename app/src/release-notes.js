@@ -92,6 +92,14 @@ export const RELEASE_NOTES = {
         },
         {
           label: 'fixed',
+          only: 'mobile',
+          fr: 'Tablette : sur les écrans de connexion et de Benthic+, l’étiquette « Profondeur max. » suit le profil de plongée du panneau bleu, quelle que soit sa largeur.',
+          en: 'Tablet: on the sign-in and Benthic+ screens, the “Max. depth” label follows the dive profile of the blue panel, whatever its width.',
+          de: 'Tablet: Auf den Anmelde- und Benthic+-Bildschirmen folgt die Beschriftung „Max. Tiefe“ dem Tauchprofil der blauen Fläche, egal wie breit sie ist.',
+          es: 'Tableta: en las pantallas de inicio de sesión y de Benthic+, la etiqueta «Prof. máx.» sigue el perfil de inmersión del panel azul, sea cual sea su ancho.',
+        },
+        {
+          label: 'fixed',
           fr: '« Nettoyer les sites » : après une fusion, la liste des doublons ne remet plus un site déjà fusionné.',
           en: '“Clean up sites”: after a merge, the list of duplicates no longer brings back a site that was already merged.',
           de: '„Orte aufräumen“: Nach einem Zusammenführen zeigt die Liste der Duplikate keinen bereits zusammengeführten Ort mehr.',

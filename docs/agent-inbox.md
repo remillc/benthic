@@ -11459,13 +11459,15 @@ Christian, December 2026 (correction to task 569's look; the texts and the behav
 
 Done in « Task 605: the keep-my-account option takes the look of the first choice ». components/AccountOtherDataDialog.svelte: the option has the download icon (arrow into a tray), the tonal blue card of the first choice on the Android phone, the Android tablet and the desktop, a blue row with a chevron on iPhone and iPad; its two colour variables left theme.css. Compared light and dark on the five platforms (tests/visual/other-data-605.json). The iPhone boards (compte-autre-*-ios) were not redrawn and still show the red option with a bin: the app follows the task text there.
 
-## [ ] 2026-12-15-606 iPad: the dive profile of the blue half-screen panel must not run to its right edge
+## [x] 2026-12-15-606 iPad: the dive profile of the blue half-screen panel must not run to its right edge
 
 Christian, 15 December 2026. On iPad (landscape), the blue panel on the left of the sign-in and Benthic+ screens is narrower than on the Android tablet (620 or 600 px instead of 700), but the dive profile kept its width and ran to the panel's right edge. Size the profile to the panel: the same 56 px margin on the left and on the right, whatever the panel's width (do not draw it at a fixed width); the dot at the deepest point and the two chips (« 32,4 m · Profondeur max. », « 54 min ») follow the curve.
 
 Applies to every screen with this panel on iPad (and check the Android tablet in portrait and any narrow window). Mock-ups redrawn: `ipad-serveur-conserver*`, `ipad-serveur-deux-carnets*`, `tablette-btplus-{offre,connexion,achat-apple}`.
 
 **Check:** screenshots on iPad landscape beside the mock-ups; the curve ends 56 px before the panel's edge.
+
+Done in « iPad: the panel's depth chip follows the dive profile at any width (task 606) ». The profile (components/ReleaseProfile.svelte) already fills the panel between its 56 dp side paddings and is redrawn to its box; the dot and the duration chip were shares of its width, the depth chip now is too (4.8 %, as the mock-ups at 700, 620 and 600 dp). The app's iPad panel stays 58 % of the screen (684 dp at 1180), not the 620 or 600 dp of the mock-ups: to decide.
 
 ## [ ] 2026-12-16-609 Import of a dive file: show its progress
 
