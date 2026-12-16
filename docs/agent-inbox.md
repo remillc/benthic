@@ -11485,3 +11485,36 @@ Christian, 16 December 2026. Importing a file (Subsurface .ssrf, UDDF, FIT, CSV,
 **Check:** a large .ssrf (300+ dives) on each platform; cancel midway adds nothing; screenshots beside the mock-ups.
 
 Done in « Show the progress of a dive file import, the .benthic import's screen ». Three steps, not four: « Lecture du fichier » (the copy into the app, its bytes; done: « Format Subsurface reconnu, 312 plongées », the count when the first launch counted it), « Plongées et sites » (« Plongées » for FIT, Suunto and other computer formats: the core reads dives, sites, cylinders and weights in one call, which reports only the pieces of a big UDDF file, so « Sites » and « Équipement et bouteilles » cannot be separate steps; indeterminate wave otherwise) and « Enregistrement du carnet » (cannot be cancelled). « Annuler » during the core's import undoes its step before anything is saved. Android, Windows and Linux: the first launch's step (FirstLaunchBenthic) and, from the logbook, the overlay of the .benthic replace; iPhone and iPad: the « Importation » sheet (BenthicOpenDialog). Checked with a 348-dive .ssrf (cancel during the copy and during the import: 40 dives stay; full import: 348) through the desktop host; tests/visual/file-import-609.json.
+
+## [ ] 2026-12-16-610 Trips: create a trip before it has a dive; Voyages in the Profil home; no floating toolbar on a trip
+
+Christian, 16 December 2026 (TODO #381).
+
+**1. Create a trip from Profil › Voyages.** Today a trip is born from dives grouped in the logbook. Add a way to create one with no dive:
+
+- **List:** « Nouveau voyage » — Android phone and tablet, desktop: an extended FAB at the bottom right of the list; iPhone and iPad: a « + » at the top right. The hint « Un voyage se crée dans le Carnet, en regroupant des plongées. » goes away.
+- **Form « Nouveau voyage »** (Android: full screen with ✕ and « Créer »; iPhone and iPad: sheet with « Annuler » / « Créer »; tablet and desktop: in the detail pane, two columns): cover (« Ajouter une photo de couverture »), Lieu (required: the only required field; « Créer » stays disabled while it is empty), Région, Pays; Type de voyage, Centre de plongée ou bateau, Site Web ou contact, Hébergement; Arrivée, Départ, Fuseau horaire. Under the dates: « Les plongées entre ces dates s'ajoutent d'elles-mêmes au voyage, sauf celles qui font déjà partie d'un voyage. » At the end: « Souvenirs, documents et sécurité sur place se remplissent ensuite dans la fiche du voyage. »
+- **Rules:**
+  - Dates are optional. Once a trip has dates, every dive whose start falls between Arrivée and Départ (in the trip's time zone, inclusive) joins the trip by itself: at creation, when the dates change, and when a dive is downloaded, imported or entered later.
+  - A dive that already belongs to a trip is never moved to another one.
+  - Without dates, nothing joins by itself; dives are added by hand (« Ajouter des plongées »).
+- **Trip with no dive yet:** the trip sheet shows the header (grey cover with a suitcase icon when there is no photo), a card « Aucune plongée pour l'instant » / « Les plongées du 12 au 19 avril 2027 s'y ajouteront d'elles-mêmes, sauf celles qui font déjà partie d'un voyage. » (without dates: « Ajoutez les dates du voyage pour que ses plongées s'y ajoutent d'elles-mêmes. »), then Organisation with « Non indiqué » for empty fields. No stats, map or photos sections while it has no dive. In the list, its card reads « 12 au 19 avril · Aucune plongée ».
+- A trip with no dive is kept in the logbook file like the others (check that Subsurface's file keeps an empty trip, or store it so that it survives a round trip; say what you did in your report).
+
+**2. Voyages in the Profil home.** The row « Voyages » (« N voyages · dernier : <lieu> ») was missing from the Profil home section on the mock-ups; the code (ProfileDiver.svelte) already has it between Entretien and Brevets. Check that it is there on every platform.
+
+**3. No floating toolbar on a trip.** Remove the floating action bar (Modifier, +, ⋮) at the bottom of the trip sheet, on Android phone and tablet (also on the logbook's trip page, `voyage-android`, `android-tablette-voyage-paysage`): the same actions are at the top right. « Ajouter des plongées » moves into the ⋮ menu (first item, as on iPad), and the ⋮ menu drops down under the ⋮ button at the top right.
+
+**Mock-ups** (`docs/mockups`): 
+- Android phone: `profil-accueil-android`, `profil-voyages-android`, `profil-voyage-nouveau-android`, `profil-voyage-vide-android`, `profil-voyage-android`, `profil-voyage-menu-android`, `voyage-android`;
+- iPhone: `ios-profil-accueil`, `ios-profil-voyages`, `ios-profil-voyage-nouveau`, `ios-profil-voyage-vide`;
+- Android tablet: `android-tablette-profil-{accueil,voyages,voyage-nouveau,voyage-vide}-paysage`, `android-tablette-voyage-paysage`;
+- iPad: `tablette-profil-voyages`, `tablette-profil-voyage-nouveau`, `tablette-profil-voyage-vide`;
+- desktop: `bureau-profil-{accueil,voyages,voyage-nouveau,voyage-vide}`. macOS: same as the desktop, in the macOS window.
+
+**Check (tick each in your report):**
+- [ ] A trip created with dates picks up the dives in its range, but not one already in another trip.
+- [ ] A trip created without dates stays empty until dates are given or dives are added by hand.
+- [ ] The empty trip survives closing and reopening the logbook, and a sync.
+- [ ] No floating toolbar left on a trip; the ⋮ menu opens under its button.
+- [ ] Screenshots beside the mock-ups, on the five platforms.
