@@ -101,10 +101,10 @@ export const RELEASE_NOTES = {
         {
           label: 'improved',
           only: 'mobile',
-          fr: 'iPad : sur les écrans de connexion et de Benthic+, le panneau bleu est plus étroit et laisse plus de place à droite ; son profil de plongée est un peu moins haut.',
-          en: 'iPad: on the sign-in and Benthic+ screens, the blue panel is narrower and leaves more room on the right; its dive profile is a little less tall.',
-          de: 'iPad: Auf den Anmelde- und Benthic+-Bildschirmen ist die blaue Fläche schmaler und lässt rechts mehr Platz; ihr Tauchprofil ist etwas niedriger.',
-          es: 'iPad: en las pantallas de inicio de sesión y de Benthic+, el panel azul es más estrecho y deja más espacio a la derecha; su perfil de inmersión es un poco más bajo.',
+          fr: 'iPad : sur les écrans de connexion et de Benthic+, le panneau bleu est plus étroit et laisse plus de place à droite. Son profil de plongée est un peu moins haut.',
+          en: 'iPad: on the sign-in and Benthic+ screens, the blue panel is narrower and leaves more room on the right. Its dive profile is a little less tall.',
+          de: 'iPad: Auf den Anmelde- und Benthic+-Bildschirmen ist die blaue Fläche schmaler und lässt rechts mehr Platz. Ihr Tauchprofil ist etwas niedriger.',
+          es: 'iPad: en las pantallas de inicio de sesión y de Benthic+, el panel azul es más estrecho y deja más espacio a la derecha. Su perfil de inmersión es un poco más bajo.',
         },
         {
           label: 'fixed',
